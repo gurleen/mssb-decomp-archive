@@ -1,4 +1,5 @@
 #include "game/rep_CC8.h"
+#include "game/rep_F80.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -39,7 +40,6 @@ extern u8 lbl_800F1D78[][16];
 
 extern BOOL fn_80022B68(void);
 extern void fn_80022CB4(void*, s32, s32, s32, void (*)(void*, void*, void*), void*);
-extern void fn_3_6AEC0(void);
 
 // .text:0x00059BCC size:0x60 mapped:0x80698C60
 BOOL fn_3_59BCC(s32 arg0) {

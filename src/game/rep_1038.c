@@ -82,7 +82,6 @@ extern struct {
 } g_Scores;
 extern VecXYZ lbl_3_data_18DD4[4];
 
-extern void fn_3_6AEE0(void);
 extern void fn_3_6B674(void);
 
 // .text:0x0006C1D8 size:0x238 mapped:0x806AB26C

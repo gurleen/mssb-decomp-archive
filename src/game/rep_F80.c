@@ -83,36 +83,23 @@ extern struct {
 extern void fn_3_CB344(s32 idx, u8 starPitchType);
 extern void fn_80011578(void);
 
+// .text:0x0006AEC0 size:0x20 mapped:0x806A9F54
+void fn_3_6AEC0(void) {
+    lbl_3_common_bss_32724._C8 = 0;
+    lbl_3_common_bss_32724._C9 = 0;
+    lbl_3_common_bss_32724._CA = 0;
+    lbl_3_common_bss_32724._D4 = 0;
+}
+
 // .text:0x0006AB58 size:0x368 mapped:0x806A9BEC
 void fn_3_6AB58(void) {
-    s32 type;
-
     lbl_3_common_bss_3223C._4 = game_atan2(g_Camera._284C.z - g_Camera._2840.z, g_Camera._284C.x - g_Camera._2840.x);
     fn_3_6AA98();
     fn_3_6A9B0();
     fn_3_6A83C();
     fn_3_6A414();
     fn_3_6A300();
-
-    if (g_Ball.framesSinceHit == 0 && (lbl_3_common_bss_35154._3AC & 3) == 0) {
-        if (g_Batter.captainStarSwingActivated != 0 || g_Batter.didNonCaptainStarSwingConnect) {
-            type = 4;
-        } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
-            type = 0;
-        } else if (g_Batter.displayContactSprite != 0) {
-            type = 3;
-        } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
-            type = 2;
-        } else {
-            type = 1;
-        }
-
-        if (g_Batter.batterHand == BATTING_HAND_RIGHT) {
-            fn_3_BE174(type, g_Batter.hitContactPos.x, -g_Batter.hitContactPos.y, g_Batter.hitContactPos.z);
-        } else {
-            fn_3_BE174(type, -g_Batter.hitContactPos.x, -g_Batter.hitContactPos.y, g_Batter.hitContactPos.z);
-        }
-    }
+    fn_3_6A160();
 }
 
 // .text:0x0006AB30 size:0x28 mapped:0x806A9BC4
@@ -374,4 +361,53 @@ void fn_3_6A2A4(s8 arg0) {
     elem->_59 = 1;
     elem->_54 = 1.0f;
     elem->_5A = 1;
+}
+
+// .text:0x0006A25C size:0x48 mapped:0x806A92F0
+void fn_3_6A25C(void) {
+    s32 i;
+
+    if (lbl_8036E548._2D90 != NULL) {
+        for (i = 0; i < 4; i++) {
+            lbl_8036E548._2D90->_2A8[i]._26 = 0;
+        }
+    }
+    fn_3_6A400();
+}
+
+// .text:0x0006A258 size:0x4 mapped:0x806A92EC
+void fn_3_6A258(void) {
+}
+
+// .text:0x0006A254 size:0x4 mapped:0x806A92E8
+void fn_3_6A254(void) {
+}
+
+// .text:0x0006A250 size:0x4 mapped:0x806A92E4
+void fn_3_6A250(void) {
+}
+
+// .text:0x0006A160 size:0xF0 mapped:0x806A91F4
+void fn_3_6A160(void) {
+    s32 type;
+
+    if (g_Ball.framesSinceHit == 0 && (lbl_3_common_bss_35154._3AC & 3) == 0) {
+        if (g_Batter.captainStarSwingActivated != 0 || g_Batter.didNonCaptainStarSwingConnect) {
+            type = 4;
+        } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
+            type = 0;
+        } else if (g_Batter.displayContactSprite != 0) {
+            type = 3;
+        } else if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
+            type = 2;
+        } else {
+            type = 1;
+        }
+
+        if (g_Batter.batterHand == BATTING_HAND_RIGHT) {
+            fn_3_BE174(type, g_Batter.hitContactPos.x, -g_Batter.hitContactPos.y, g_Batter.hitContactPos.z);
+        } else {
+            fn_3_BE174(type, -g_Batter.hitContactPos.x, -g_Batter.hitContactPos.y, g_Batter.hitContactPos.z);
+        }
+    }
 }

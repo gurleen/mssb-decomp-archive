@@ -77,11 +77,7 @@ void fn_3_6B144(void) {
         g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS &&
         g_GameLogic.gameStatus != GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING &&
         (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD || g_GameLogic.gameStatus != GAME_STATUS_PAUSED)) {
-        for (i = 0; i < 9; i++) {
-            if (lbl_8036E548._2C50[i] != NULL) {
-                lbl_8036E548._2C50[i]->_25D = 0;
-            }
-        }
+        fn_3_6AEE0();
         return;
     }
 
@@ -205,4 +201,15 @@ f32 fn_3_6AF9C(int idx) {
         return angle;
     }
     return shortAngleToRad(cur);
+}
+
+// .text:0x0006AEE0 size:0xBC mapped:0x806A9F74
+void fn_3_6AEE0(void) {
+    int i;
+
+    for (i = 0; i < 9; i++) {
+        if (lbl_8036E548._2C50[i] != NULL) {
+            lbl_8036E548._2C50[i]->_25D = 0;
+        }
+    }
 }

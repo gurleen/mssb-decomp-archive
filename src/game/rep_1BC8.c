@@ -1,4 +1,5 @@
 #include "game/rep_1BC8.h"
+#include "game/rep_F80.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_1188.h"
@@ -76,7 +77,6 @@ extern struct {
 } lbl_3_common_bss_32724;
 
 // .text outside every unit
-extern void fn_3_6AEC0(void);
 
 // .text:0x000B482C size:0x1A8 mapped:0x806F38C0
 void fn_3_B482C(void) {

@@ -47,9 +47,6 @@ u8 lbl_3_data_6EF0[4] = { 0, 1, 0, 1 };
 
 extern int fn_8004ACC4(int arg0);
 extern int fn_8004ACDC(int arg0);
-extern void fn_3_6A250(void);
-extern void fn_3_6A254(void);
-extern void fn_3_6A25C(void);
 
 // .text:0x0006C4D0 size:0x384 mapped:0x806AB564
 void fn_3_6C4D0(void) {

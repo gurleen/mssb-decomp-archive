@@ -126,8 +126,6 @@ extern VecXZ lbl_3_data_217D8[4];
 extern Unk2940Actor* fn_800111FC(Unk2940Actor* actor, int arg1);
 extern int fn_8004ACC4(int arg0);
 
-extern void fn_3_6A250(void);
-extern void fn_3_6A25C(void);
 extern void fn_3_6B674(void);
 
 // .text:0x000E19E8 size:0x278 mapped:0x80720A7C

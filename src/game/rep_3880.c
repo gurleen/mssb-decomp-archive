@@ -3403,8 +3403,7 @@ static inline s32 fn_3_ParamBase(u8 kind) {
 }
 
 // .text:0x0014737C size:0x3FC mapped:0x80786410
-// The size calculations still select their two parameter indices in the other
-// order. The growth branch also loads the float divisor with a different address mode.
+// Only the growth branch differs in the parameter indices and the load of 100000.0f.
 BOOL fn_3_14737C(Emitter3880* emitter) {
     Particle3880* p;
     Particle3880** link;
@@ -3442,8 +3441,13 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                     startAlpha = lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 7];
                     step = (lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8] - startAlpha) / grow;
                 } else {
+                    s32 base = 10;
+
+                    if (p->_4C == 1) {
+                        base = 0;
+                    }
                     size = scale * ((lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 6] / 100000.0f -
-                                     lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 5] / 100000.0f) / (life - grow));
+                                     lbl_3_data_26E9C[base + 5] / 100000.0f) / (life - grow));
                     startAlpha = lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8];
                     step = (lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 9] - startAlpha) / (life - grow);
                 }

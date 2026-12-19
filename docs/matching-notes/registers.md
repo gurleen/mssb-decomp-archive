@@ -2,6 +2,10 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The last of three input paths has two `li` instructions for zero where the target copies one with `mr`.** In `game/rep_13B8.c`, `fn_3_7E2BC` uses an `int` index, an `s32` count and an `int` base. Advance and retreat share the count, and the centered-stick branch uses the base local as a reverse flag. Searching variable reuse with only `int` missed the match. The final loop starts with `i = 0, count = 0`.
+
+- **A division result lands in f1 instead of f3 and displaces both constants.** In `fn_3_82670` in `game/rep_13B8.c`, the scaled running distance stays in a float. Both the quotient and remainder use its truncated integer value. The quotient goes through the local that held the reciprocal baseline length. A separate float for the quotient left the registers rotated.
+
 - **A roster ID and output pointer swap registers in a filter loop.** In `fn_2_2F544` in `menus/rep_0788.c`, the source roster is read through a pointer to `const struct MenuWork0788`. Giving the ID its own `int` and declaring the output pointer, roster, ID and index in that order matches. Without the qualifier, all 24 orders still put the roster base in r5.
 
 - **The same contact calculation loads high and low thresholds in reverse order, then divides in different registers.** In `game/game_batter.c`, `calculateContactAndHitType` uses one local `f32 offset` for both the threshold span and the distance from a threshold. Writing the subtractions into this local before multiplying or dividing matches all four unrolled iterations and the switch cases. The branches in `calculateHitVariables` compare the newly stored `g_Ball.currentStarSwing` directly.

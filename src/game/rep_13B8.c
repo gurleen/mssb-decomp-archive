@@ -143,11 +143,7 @@ void fn_3_8A7B4(void) {
 }
 
 // .text:0x0008A618 size:0x19C mapped:0x806C96AC
-// 96.50%: the loop's registers rotate (the target has g_Runners in r5, _107 in r4, 0 in r6, 1 in r0);
-// its copy inlined in fn_3_8A958 matches. Reading _107 into a local first scores 97.94% here but not there.
 void fn_3_8A618(void) {
-    int i;
-
     if (g_GameLogic.gameStatus == 2 && g_GameLogic.FrameCountOfCurrentPitch < g_RunningLogic._14 &&
         g_GameLogic.secondaryGameMode != 14 && g_FieldingLogic._107 == 0) {
         return;
@@ -160,14 +156,7 @@ void fn_3_8A618(void) {
     } else {
         fn_3_83714();
     }
-    for (i = 0; i < 4; i++) {
-        if (g_Runners[i].runnerOnFieldOrOutOrScored != 0) {
-            if (g_FieldingLogic._107 == 1 && g_Runners[i].stealingStatus != 0) {
-                fn_3_7FEA8(i, 1);
-            }
-            g_Runners[i].stealingStatus = 0;
-        }
-    }
+    fn_3_86DFC();
 }
 
 // .text:0x0008A5A4 size:0x74 mapped:0x806C9638
@@ -1026,20 +1015,28 @@ void fn_3_8781C(void) {
         }
     }
     if (g_Runners[0].baseNumberEarned_NotIncludingFieldersChoice == -1) {
-        u32 ballState = g_Ball.ballState;
-        u32 ballZone = g_Ball.ballZoneAwayFromHome;
-        // Read as unsigned, so that -1 (no zone) fails the test below; the target has no extsb
-        u32 caughtZone = (u8)g_Ball.ballZoneWhenCaught;
-        u32 fielding = g_FieldingLogic._10E;
+        u32 ballState;
+        u32 ballZone;
+        u32 caughtZone;
+        u32 fielding;
+        s16 base;
         int j;
 
+        ballState = g_Ball.ballState;
+        ballZone = g_Ball.ballZoneAwayFromHome;
+        // Treat the no-zone sentinel (-1) as outside the two nearest zones.
+        caughtZone = (u8)g_Ball.ballZoneWhenCaught;
+        fielding = g_FieldingLogic._10E;
         for (j = 0; j < 4; j++) {
             r = &g_Runners[j];
             if ((ballState == 1 && ballZone <= 2) || caughtZone <= 1 || fielding != 0) {
                 if (r->runnerOnFieldOrOutOrScored == 2) {
                     r->baseNumberEarned_NotIncludingFieldersChoice = r->currentBase;
-                } else if (r->runnerOnFieldOrOutOrScored != 0 && r->baseStandingOn >= 0) {
-                    r->baseNumberEarned_NotIncludingFieldersChoice = r->baseStandingOn;
+                } else if (r->runnerOnFieldOrOutOrScored != 0) {
+                    base = r->baseStandingOn;
+                    if (base >= 0) {
+                        r->baseNumberEarned_NotIncludingFieldersChoice = base;
+                    }
                 }
             } else if (r->runnerOnFieldOrOutOrScored == 3) {
                 r->baseNumberEarned_NotIncludingFieldersChoice = 0;
@@ -2106,8 +2103,6 @@ int fn_3_846C8(int runner) {
 }
 
 // .text:0x000842E4 size:0x3E4 mapped:0x806C3378
-// 99.96%: only the last return's frames + 20 differs, computed into r0 here where the target
-// adds in place in r3
 int fn_3_842E4(int runner) {
     int next;
     InMemRunnerType* r = &g_Runners[runner];
@@ -2188,10 +2183,13 @@ int fn_3_842E4(int runner) {
             return 1;
         }
         if (r->baseRoundingState == 2 && r->overrunBaseStage == 2) {
+            s32 previousFrames;
+
             frames = throwFrames + fn_3_A6810(g_Fielders[g_FieldingLogic._0BE]._14.x, g_Fielders[g_FieldingLogic._0BE]._14.z,
                                               lbl_3_data_4444[current].x, lbl_3_data_4444[current].z);
+            previousFrames = r->framesToPreviousBase;
             frames += 20;
-            return (frames < r->framesToPreviousBase) - 2;
+            return (frames < previousFrames) - 2;
         }
         return -1;
     }
@@ -2546,13 +2544,12 @@ void fn_3_82F80(int runner, s16* framesBack, s16* framesForward) {
 }
 
 // .text:0x00082670 size:0x910 mapped:0x806C1704
-// 99.92%: only float registers differ in the final 10000.0f rounding (the target keeps 10000.0f in f2)
 void fn_3_82670(int runner) {
     InMemRunnerType* r = &g_Runners[runner];
     int turnaround = r->turnaroundCode;
     f32 topSpeed;
     f32 boost;
-    f32 inv;
+    f32 baseFraction;
     int capped;
 
     if (lbl_3_common_bss_34C90._1D5 != 0) {
@@ -2731,15 +2728,16 @@ void fn_3_82670(int runner) {
             r->baseRunningTowards = r->currentBase;
         }
     }
-    inv = 1.0f / r->calculatedLengthOfCurrentBaseline;
-    r->percentRanPerFrame_slideAdj = r->groundVelocity[0] * inv;
-    r->velocityPercent_stamAdj = inv * (r->maximumBaseVelocity * r->staminaMult);
-    r->accelerationPercent_stamAdj = inv * (r->baseAcceleration * r->accelerationStaminaEffect);
+    baseFraction = 1.0f / r->calculatedLengthOfCurrentBaseline;
+    r->percentRanPerFrame_slideAdj = r->groundVelocity[0] * baseFraction;
+    r->velocityPercent_stamAdj = baseFraction * (r->maximumBaseVelocity * r->staminaMult);
+    r->accelerationPercent_stamAdj = baseFraction * (r->baseAcceleration * r->accelerationStaminaEffect);
 advance:
     if (r->percentRanPerFrame_slideAdj != 0.0f) {
-        int scaled = 10000.0f * (r->fractionalBasesRan + r->percentRanPerFrame_slideAdj);
-        r->fractionalBasesRan = scaled / 10000.0f;
-        r->percentTowardsNextBase = (scaled % 10000) / 10000.0f;
+        f32 scaled = 10000.0f * (r->fractionalBasesRan + r->percentRanPerFrame_slideAdj);
+        baseFraction = (int)scaled / 10000.0f;
+        r->fractionalBasesRan = baseFraction;
+        r->percentTowardsNextBase = ((int)scaled % 10000) / 10000.0f;
     }
 slide:
     r->percentFromCurrentBase_slideAdj = r->percentTowardsNextBase - r->slidingAdjustment_backwards;
@@ -3121,8 +3119,6 @@ void fn_3_810C4(int runner, int base) {
 }
 
 // .text:0x00080028 size:0x109C mapped:0x806BF0BC
-// 98.42%: the overrun and action steps schedule the target point's loads and the int-to-float
-// stack slots in another order, and some FPR pairs are swapped.
 void fn_3_80028(int runner) {
     InMemRunnerType* r = &g_Runners[runner];
     VecXYZ p;
@@ -3158,9 +3154,12 @@ void fn_3_80028(int runner) {
                 r->position.z = ((VecXZ*)&out)->z;
             } else if (r->overRun1BStage == 3) {
                 fn_3_7FFD0(&p, 1, 2, r->slidingAdjustment_backwards);
-                out.y = (p.y - r->position.y) / r->overrunBaseFrames_countDown;
-                out.x = (p.x - r->position.x) / r->overrunBaseFrames_countDown;
-                out.z = (p.z - r->position.z) / r->overrunBaseFrames_countDown;
+                d.x = p.x - r->position.x;
+                d.y = p.y - r->position.y;
+                d.z = p.z - r->position.z;
+                out.x = d.x / r->overrunBaseFrames_countDown;
+                out.y = d.y / r->overrunBaseFrames_countDown;
+                out.z = d.z / r->overrunBaseFrames_countDown;
                 r->position.x += out.x;
                 r->position.y += out.y;
                 r->position.z += out.z;
@@ -3175,9 +3174,12 @@ void fn_3_80028(int runner) {
                 } else {
                     fn_3_7FFD0(&p, r->baseStandingOn, (r->baseStandingOn + 1) & 3, r->slidingAdjustment_backwards);
                 }
-                out.x = (p.x - r->position.x) / r->actionFrames_countDown;
-                out.y = (p.y - r->position.y) / r->actionFrames_countDown;
-                out.z = (p.z - r->position.z) / r->actionFrames_countDown;
+                d.x = p.x - r->position.x;
+                d.y = p.y - r->position.y;
+                d.z = p.z - r->position.z;
+                out.x = d.x / r->actionFrames_countDown;
+                out.y = d.y / r->actionFrames_countDown;
+                out.z = d.z / r->actionFrames_countDown;
                 r->position.x += out.x;
                 r->position.y += out.y;
                 r->position.z += out.z;
@@ -3303,15 +3305,15 @@ void fn_3_80028(int runner) {
         }
     } else {
     normal:
-        d.x = r->nextBaseCoordinates.x - r->currentBaseCoordinates.x;
-        d.y = r->nextBaseCoordinates.y - r->currentBaseCoordinates.y;
-        d.z = r->nextBaseCoordinates.z - r->currentBaseCoordinates.z;
-        d.x *= r->percentTowardsNextBase;
-        d.y *= r->percentTowardsNextBase;
-        d.z *= r->percentTowardsNextBase;
-        bx = r->currentBaseCoordinates.x + d.x;
-        by = r->currentBaseCoordinates.y + d.y;
-        bz = r->currentBaseCoordinates.z + d.z;
+        p.x = r->nextBaseCoordinates.x - r->currentBaseCoordinates.x;
+        p.y = r->nextBaseCoordinates.y - r->currentBaseCoordinates.y;
+        p.z = r->nextBaseCoordinates.z - r->currentBaseCoordinates.z;
+        p.x *= r->percentTowardsNextBase;
+        p.y *= r->percentTowardsNextBase;
+        p.z *= r->percentTowardsNextBase;
+        bx = r->currentBaseCoordinates.x + p.x;
+        by = r->currentBaseCoordinates.y + p.y;
+        bz = r->currentBaseCoordinates.z + p.z;
         fn_3_7FED4(&out, r->fractionalBasesRan, r->percentTowardsNextBase);
         if (r->overrunning1BIndicator != 0 && r->fractionalBasesRan < 2.0f) {
             if (r->runningDirectionCode == 1) {
@@ -3392,8 +3394,8 @@ void fn_3_80028(int runner) {
                 }
                 if (a == 0.0f) {
                     out.x = bx;
-                out.y = by;
-                out.z = bz;
+                    out.y = by;
+                    out.z = bz;
                 } else {
                     t = 1.0f - b / a;
                     d.x *= t;
@@ -3595,7 +3597,6 @@ static inline Unk13B8Fielder* fielderAt(u8 base) {
 }
 
 // .text:0x0007F494 size:0x530 mapped:0x806BE528
-// 99.91%: only the body-check fielder's address and the probability row's offset swap r6 and r9
 int fn_3_7F494(int runner) {
     InMemRunnerType* r = &g_Runners[runner];
     int bodyCheck = 0;
@@ -3667,10 +3668,13 @@ int fn_3_7F494(int runner) {
                 ((g_Ball.fielderWBallIndex >= 0 && g_Ball.fielderWBallIndex == g_FieldingLogic._0D0[base] &&
                   g_Ball.timeSinceBallPickedUp <= 9) ||
                  (g_FieldingLogic._0C4 == base && g_Ball.framesUntilThrowReachesDest < 15))) {
-                u8 chance = bodyCheckProbabiliities[r->weight][fielderAt(base)->_1C9];
+                s16 fielder;
+                u8 chance;
 
-                fielderAt(base)->_211 = 1;
-                fielderAt(base)->_214 = r->baseRunningTowards;
+                fielder = g_FieldingLogic._0D0[base];
+                chance = bodyCheckProbabiliities[r->weight][fielderAt(base)->_1C9];
+                g_Fielders[fielder]._211 = 1;
+                g_Fielders[fielder]._214 = r->baseRunningTowards;
                 if (RandomInt_Game(100) < chance) {
                     r->actionCode = 2;
                     if (g_d_GameSettings.exhibitionMatchInd == 0 && lbl_3_common_bss_37400._40 == g_GameLogic.teamBatting) {
@@ -3905,12 +3909,11 @@ void fn_3_7EA68(void) {
 }
 
 // .text:0x0007E2BC size:0x7AC mapped:0x806BD350
-// 99.62%: the third loop's handled counter starts as li 0 here where the target copies it
-// from i with mr
 void fn_3_7E2BC(void) {
     InputStruct* input = &g_Controls[g_GameLogic.teams[g_GameLogic.teamBatting]];
     int i;
-    int reverse;
+    s32 count;
+    int base; // With the stick centered, this flags a request to reverse all runners.
     u16 buttons;
 
     if (g_d_GameSettings.GameModeSelected == 2 && g_Practice.loadingGuidedPractice != 0) {
@@ -3924,24 +3927,24 @@ void fn_3_7E2BC(void) {
         buttons = input->newButtonInput;
     }
     if (input->controlStickAngle < 0) {
-        reverse = 0;
+        base = 0;
         for (i = 0; i < 4; i++) {
             InMemRunnerType* r = &g_Runners[i];
             if (r->runnerOnFieldOrOutOrScored == 1) {
                 if (r->runningDirectionCode == 3) {
                     if (r->nextDirectionBeingProcessed != 2 && r->nextDirectionBeingProcessed != 1 &&
                         (input->newButtonInput & 0x800)) {
-                        reverse = 1;
+                        base = 1;
                         break;
                     }
                 } else if (r->runningDirectionCode == 1 && r->currentBase != 0 && r->nextDirectionBeingProcessed != 2 &&
                            r->nextDirectionBeingProcessed != 3 && (input->newButtonInput & 0x400)) {
-                    reverse = 1;
+                    base = 1;
                     break;
                 }
             }
         }
-        if (reverse != 0) {
+        if (base != 0) {
             for (i = 0; i < 4; i++) {
                 if (g_Runners[i].runnerOnFieldOrOutOrScored == 1) {
                     fn_3_7FEA8(i, 2);
@@ -3991,10 +3994,7 @@ void fn_3_7E2BC(void) {
             g_Runners[3].newButtonThisFrame_forMashPurposes = 1;
         }
     } else if (buttons & 0x800) {
-        int base = -1;
-        int j;
-        int waited;
-
+        base = -1;
         if (input->controlStickAngle >= 0xA00 && input->controlStickAngle < 0xE00) {
             base = 0;
         } else if (input->controlStickAngle >= 0x600) {
@@ -4005,12 +4005,12 @@ void fn_3_7E2BC(void) {
         if (base < 0) {
             return;
         }
-        for (j = 3, waited = 0; j >= 0; j--) {
-            InMemRunnerType* r = &g_Runners[j];
+        for (i = 3, count = 0; i >= 0; i--) {
+            InMemRunnerType* r = &g_Runners[i];
             if (r->runnerOnFieldOrOutOrScored != 1 || r->nextBase != base) {
                 continue;
             }
-            if (waited != 0) {
+            if (count != 0) {
                 if (r->_151 <= 0) {
                     r->_151 = 1;
                 } else {
@@ -4023,36 +4023,34 @@ void fn_3_7E2BC(void) {
             }
             if (r->runningDirectionCode == 1) {
                 if (r->nextDirectionBeingProcessed == 2 || r->nextDirectionBeingProcessed == 3) {
-                    fn_3_7FEA8(j, 1);
+                    fn_3_7FEA8(i, 1);
                     return;
                 }
-                if (waited != 0) {
+                if (count != 0) {
                     return;
                 }
-                waited++;
+                count++;
             } else if (r->runningDirectionCode == 3) {
                 if (r->nextDirectionBeingProcessed == 2 || r->nextDirectionBeingProcessed == 1) {
-                    fn_3_7FEA8(j, 1);
+                    fn_3_7FEA8(i, 1);
                     return;
                 }
                 if (input->newButtonInput & 0x800) {
-                    fn_3_7FEA8(j, 2);
+                    fn_3_7FEA8(i, 2);
                 }
                 return;
             } else if (r->runningDirectionCode == 5 && (buttons & 0x800)) {
-                fn_3_7FEA8(j, 1);
+                fn_3_7FEA8(i, 1);
                 return;
             } else {
                 if (input->newButtonInput & 0x800) {
-                    fn_3_7FEA8(j, 1);
+                    fn_3_7FEA8(i, 1);
                 }
                 return;
             }
         }
     } else if (buttons & 0x400) {
-        int base = -1;
-        int handled;
-
+        base = -1;
         if (input->controlStickAngle < 0xA00 || input->controlStickAngle >= 0xE00) {
             if (input->controlStickAngle >= 0x600) {
                 base = 3;
@@ -4065,7 +4063,7 @@ void fn_3_7E2BC(void) {
         if (base < 0) {
             return;
         }
-        for (handled = i = 0; i < 4; i++) {
+        for (i = 0, count = 0; i < 4; i++) {
             InMemRunnerType* r = &g_Runners[i];
             if (r->runnerOnFieldOrOutOrScored != 1 || r->currentBase != base) {
                 continue;
@@ -4088,7 +4086,8 @@ void fn_3_7E2BC(void) {
                 fn_3_7FEA8(i, 3);
                 return;
             }
-            if (handled >= 2) {
+            // The retreat path checks this limit without incrementing count.
+            if (count >= 2) {
                 return;
             }
         }

@@ -496,7 +496,7 @@ extern void fn_80036270(MenuTask0788* task, s32, s32, s32, s16*, s16*);
 extern void fn_800363D8(MenuTask0788* task, s32, s32, s32, s32);
 extern s32 fn_80062890(s32 id);
 extern BOOL fn_8006C79C(s32 index);
-extern BOOL fn_8006CDC0(s32 index);
+extern s32 fn_8006CDC0(s32 index);
 extern BOOL determineIfMissionDescriptionIsShown(s32 index);
 
 extern void fn_2_11A0(s32 arg0);
@@ -3729,9 +3729,19 @@ void fn_2_33E70(MenuTask0788* task, MenuItem0788* item) {
     }
 }
 
+static inline s16 menuLeadingDigit(s16 count, s16 kind, int place) {
+    s16 digit = (count / place) % 10;
+
+    if (count < place) {
+        return 23;
+    }
+    if (kind == 3) {
+        return digit;
+    }
+    return digit + 12;
+}
+
 // .text:0x000338D4 size:0x59C
-// 99.39%: in cases 1 and 2 the target branches around the `+ 12` (`bne; b`) where this
-// build skips it with `beq`; an empty `kind == 3` branch or a ternary did not reproduce it.
 void fn_2_338D4(MenuTask0788* task, MenuItem0788* item) {
     s16 part = item->_10 & 0xF;
     s16 value;
@@ -3784,22 +3794,10 @@ void fn_2_338D4(MenuTask0788* task, MenuItem0788* item) {
                 fn_800363D8(task, item->_0E, 1, 0x2C, digit);
                 break;
             case 1:
-                digit = (count / 10) % 10;
-                if (count < 10) {
-                    digit = 23;
-                } else if (kind != 3) {
-                    digit = digit + 12;
-                }
-                fn_800363D8(task, item->_0E, 1, 0x2C, digit);
+                fn_800363D8(task, item->_0E, 1, 0x2C, menuLeadingDigit(count, kind, 10));
                 break;
             case 2:
-                digit = (count / 100) % 10;
-                if (count < 100) {
-                    digit = 23;
-                } else if (kind != 3) {
-                    digit = digit + 12;
-                }
-                fn_800363D8(task, item->_0E, 1, 0x2C, digit);
+                fn_800363D8(task, item->_0E, 1, 0x2C, menuLeadingDigit(count, kind, 100));
                 break;
             case 3:
                 if (value < 0) {
@@ -5240,14 +5238,13 @@ void fn_2_2F710(MenuTask0788* task, MenuItem0788* item) {
 }
 
 // .text:0x0002F544 size:0x1CC
-// 99.70%: the target keeps the roster id in r7 and the list pointer in r5, this build the
-// reverse; declaration orders, a temporary and a permuter session did not swap them.
 void fn_2_2F544(MenuTask0788* task, MenuItem0788* item) {
     s16 state = fn_2_53BC8(item);
     s16 list[16];
     s16* entry;
+    const struct MenuWork0788* work;
+    int id;
     s16 i;
-    struct MenuWork0788* work;
 
     if (state != -1) {
         item->_04 = state;
@@ -5261,8 +5258,9 @@ void fn_2_2F544(MenuTask0788* task, MenuItem0788* item) {
         work = lbl_2_bss_1A8248;
         entry = list;
         for (i = 0; i < 9; i++) {
-            if (work->_40B8[i]._0 != lbl_803CB8F0[work->_441C]) {
-                *entry++ = work->_40B8[i]._0;
+            id = work->_40B8[i]._0;
+            if (id != lbl_803CB8F0[work->_441C]) {
+                *entry++ = id;
             }
         }
         lbl_80371C30[task->_14 + item->_0E]._00->_5C = list[item->_0A] << 16;
@@ -6793,12 +6791,12 @@ void fn_2_2AA8C(MenuTask0788* task, MenuItem0788* item) {
 }
 
 // .text:0x0002A77C size:0x310
-// 96.94%: in case 2 the target keeps fn_8006CDC0's result in r8 and adds the two table
-// values in the other operand order; locals and declaration orders did not change it.
 void fn_2_2A77C(MenuTask0788* task, MenuItem0788* item) {
     s16 state = fn_2_53BC8(item);
     u8 id;
     s32 kind;
+    int stars;
+    s32 starOffset;
 
     if (state != -1) {
         item->_04 = state;
@@ -6813,7 +6811,9 @@ void fn_2_2A77C(MenuTask0788* task, MenuItem0788* item) {
     case 2:
         id = lbl_800E869C[lbl_2_bss_1A824C->_197706];
         kind = fn_2_44F14(id);
-        fn_8000FE08(item->_14, 0, lbl_8010B444[kind][fn_8006CDC0(id)] + lbl_8010B3E8[lbl_2_bss_1A824C->_197706]);
+        stars = fn_8006CDC0(id);
+        starOffset = lbl_8010B444[kind][stars];
+        fn_8000FE08(item->_14, 0, starOffset + lbl_8010B3E8[lbl_2_bss_1A824C->_197706]);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         item->_04 = 3;
         break;
@@ -7969,8 +7969,6 @@ void fn_2_26C70(MenuTask0788* task, MenuItem0788* item) {
 }
 
 // .text:0x00026AF4 size:0x17C
-// 96.56%: the target's compare tree pivots on case 4 and this build's on case 3, over the
-// same cases 0 to 4 and 0x25; no set of extra empty cases reproduced it (5 and 7 give 99.76%).
 void fn_2_26AF4(MenuTask0788* task, MenuItem0788* item) {
     s16 state = fn_2_53BC8(item);
 
@@ -7995,9 +7993,11 @@ void fn_2_26AF4(MenuTask0788* task, MenuItem0788* item) {
             item->_04 = 0x25;
         }
         break;
-    case 4:
-    case 0x25:
     case 1:
+    case 5:
+    case 6:
+    case 7:
+    case 0x25:
         break;
     }
 }
@@ -11194,8 +11194,6 @@ void fn_2_1CF94(void) {
 }
 
 // .text:0x0001C860 size:0x734
-// 99.57%: in case 2 the target tests entry->_3 == 1 a second time (`cmpwi` on the byte
-// loaded for the outer test) where this build folds it; task and chr swap r28/r29.
 void fn_2_1C860(void) {
     MenuTask0788* task = lbl_803CC1B8;
     MenuCharacter0788* chr;
@@ -11204,6 +11202,7 @@ void fn_2_1C860(void) {
     s32 j;
     s32 i;
     u8 id;
+    s32 eligible;
 
     switch (task->_28) {
     case 0:
@@ -11259,8 +11258,9 @@ void fn_2_1C860(void) {
         chr = &lbl_2_bss_1A8248->_0000[lbl_2_bss_1A824C->_197716];
         if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x103) && i != j && lbl_800E8558[lbl_2_bss_1A824C->_197716]._3 == 1) {
             entry = &lbl_800E8558[lbl_2_bss_1A824C->_197716];
+            eligible = lbl_800E8558[lbl_2_bss_1A824C->_197716]._3;
             mission = lbl_80109AE8[entry->_2][lbl_2_bss_1A824C->_197718]._0;
-            if (entry->_3 == 1 && mission != -1) {
+            if (eligible == 1 && mission != -1) {
                 if (chr->_09[lbl_2_bss_1A824C->_197718]._0 < 0) {
                     chr->_09[lbl_2_bss_1A824C->_197718]._0 = 0;
                 } else {
@@ -11288,7 +11288,7 @@ void fn_2_1C860(void) {
         }
         break;
     case 3:
-        task->_0C->_10 = 1;
+        ((MenuTask0788*)lbl_803CC1B8)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
         break;

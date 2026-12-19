@@ -22,8 +22,8 @@ s16 lbl_803CB8E0[4] = { 999, 600, 200, 0 };
 s16 lbl_803CB8E8 = 15;
 typedef void (*StatCallback)(void* arg0, void* arg1, void* arg2);
 
-StatCallback lbl_803CBD38;
 StatCallback lbl_803CBD3C;
+StatCallback lbl_803CBD38;
 
 // .text:0x8006C488 size:0x4
 void fn_8006C488(void) {

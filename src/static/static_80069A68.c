@@ -105,12 +105,14 @@ extern SceneSound lbl_800EF808;
 extern SceneMenuState lbl_803716B8;
 extern SceneFlags lbl_8037169C;
 extern SceneAram lbl_803C6CF8;
-extern GXColor lbl_803CB8DC;
 extern u8 lbl_803CBBC0;
-extern s32 lbl_803CB8D8;
 extern u8 lbl_800EFBA4[];
-extern void* lbl_803CBD30;
-extern GXRenderModeObj* lbl_803CBD34;
+
+s32 lbl_803CB8D8 = 1;
+GXColor lbl_803CB8DC = { 0, 0, 0, 0 };
+GXRenderModeObj* lbl_803CBD34;
+void* lbl_803CBD30;
+
 typedef struct SceneCallback {
     /* 0x0 */ s32 id;
     /* 0x4 */ void (*func)(void);

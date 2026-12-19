@@ -47,7 +47,11 @@ typedef struct MbFielders {
     /* 0x2C50 */ MbFielder* fielders[9];
 } MbFielders;
 
-extern MbTrack lbl_802E4BC0[9];
+static struct {
+    /* 0x000 */ MbTrack tracks[9];
+    /* 0x120 */ u8 _120[8];
+} lbl_802E4BC0;
+
 extern MbFielders lbl_8036E548;
 extern s32 lbl_803CBD0C;
 
@@ -71,7 +75,7 @@ f32 lbl_803CB8B0 = 0.25f;
 f32 lbl_803CB8B4 = 0.35f;
 f32 lbl_803CB8B8 = 0.1f;
 s8 lbl_803CB8BC[5] = { -1, 2, 9, 10, 11 };
-s8 lbl_803CB8C4 = -1;
+s8 lbl_803CB8C4[1] = { -1 };
 s8 lbl_803CB8C8[3] = { -1, 14, 37 };
 
 // .text:0x80064430 size:0x104
@@ -127,7 +131,7 @@ s32 fn_800639BC(s8 fielder, Vec* pos, Vec* prev) {
     f32 depth;
 
     f = lbl_8036E548.fielders[fielder];
-    t = &lbl_802E4BC0[fielder];
+    t = &lbl_802E4BC0.tracks[fielder];
     ret = 0;
     for (i = 0; i < 3; i++) {
         if (f->charId == lbl_803CB8C8[i]) {
@@ -178,7 +182,7 @@ s32 fn_800639BC(s8 fielder, Vec* pos, Vec* prev) {
 
             depth = lbl_803CB8B0;
             deep = lbl_803CB8B4;
-            if (c == lbl_803CB8C4) {
+            if (c == lbl_803CB8C4[0]) {
                 depth = deep;
             }
             for (i = 0; i < 10; i++) {
@@ -228,7 +232,7 @@ s32 fn_800639BC(s8 fielder, Vec* pos, Vec* prev) {
 
 // .text:0x80063958 size:0x64
 void fn_80063958(s8 index) {
-    MbTrack* t = &lbl_802E4BC0[index];
+    MbTrack* t = &lbl_802E4BC0.tracks[index];
 
     memset(&t->pos, 0, sizeof(Vec));
     memset(&t->prev, 0, sizeof(Vec));

@@ -1,4 +1,5 @@
 #include "game/rep_1188.h"
+#include "game/rep_12D0.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 
@@ -61,7 +62,8 @@ extern s16 lbl_3_data_7F10[54];
 
 extern UnkSlot1188 lbl_80354720[2][9];
 extern struct {
-    /* 0x0000 */ u8 _0000[0x4709];
+    /* 0x0000 */ CharacterStats characters[54];
+    /* 0x21C0 */ u8 _21C0[0x4709 - 0x21C0];
     /* 0x4709 */ u8 _4709;
     /* 0x470A */ u8 _470A;
 } lbl_8034E9A0;
@@ -573,4 +575,42 @@ void fn_3_6D6D4(int runnerIdx) {
     frames = LinearInterpolateToNewRange(runner->speed, 0.0f, 100.0f, lbl_3_data_4BC4[8], lbl_3_data_4BC4[9]);
     runner->stamina_MashPercentTakenAwayPerFrame = 1.0f / frames;
     runner->FramesUntilNotSprinting = lbl_3_data_4C54[7];
+}
+
+// .text:0x0006D658 size:0x7C mapped:0x806AC6EC
+int fn_3_6D658(int team, int charID, int otherCharID) {
+    int chemistry = lbl_8034E9A0.characters[charID].stats.chemistryById[otherCharID];
+
+    if (!g_d_GameSettings.exhibitionMatchInd && g_d_GameSettings.humanTeamNumber == team &&
+        g_d_GameSettings.challengeCaptainStarBought[5]) {
+        chemistry += (int)lbl_3_data_5FC4[10];
+    }
+    if (chemistry > 100) {
+        chemistry = 100;
+    }
+    return chemistry;
+}
+
+// .text:0x0006D604 size:0x54 mapped:0x806AC698
+BOOL checkFieldingStat(int team, int rosterID, E(int, FIELDING_ABILITY) ability) {
+    if (g_d_GameSettings.minigamesEnabled) {
+        team = 0;
+    }
+    if ((1u << ability) & inMemRoster[team][rosterID].stats.FieldingStats) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// .text:0x0006D564 size:0xA0 mapped:0x806AC5F8
+int fn_3_6D564(int team, int rosterID, int delta) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_EXHIBITION_GAME ||
+        g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+        if (delta < 0 && lbl_803535C8[team][rosterID]._10 < -delta) {
+            lbl_803535C8[team][rosterID]._10 = 0;
+        } else {
+            lbl_803535C8[team][rosterID]._10 += delta;
+        }
+    }
+    return lbl_803535C8[team][rosterID]._10;
 }

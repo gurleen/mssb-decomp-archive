@@ -170,7 +170,6 @@ extern struct {
     /* 0xAD */ u8 _AD;
 } g_Scores;
 
-extern s32 fn_3_6D658(s32 team, s32 thrower, s32 receiver);
 
 
 

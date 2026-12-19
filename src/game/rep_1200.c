@@ -125,7 +125,6 @@ extern VecXYZ lbl_3_data_21380;
 s16 lbl_3_data_8080[4] = {1, 100, 60, 0};
 
 void fn_3_1DD48(void);
-int fn_3_6D564(int team, int rosterID, int arg);
 
 static s32 lbl_3_bss_172C[7];
 static s32 lbl_3_bss_1728;

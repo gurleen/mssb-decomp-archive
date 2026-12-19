@@ -329,7 +329,6 @@ extern u8 fn_800639BC(s8 fielder, VecXYZ* pos, VecXYZ* prev);
 extern void fn_80063958(s8 fielder);
 extern int RandomInt_Game_Range(int min, int max);
 extern s16 fn_3_9FD28(s16 ang);
-extern int fn_3_6D658(int team, int charID, int otherCharID);
 extern f32 lbl_3_data_4618[8];
 extern s16 lbl_3_data_4638[4];
 extern f32 lbl_3_data_48C4;

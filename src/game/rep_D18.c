@@ -148,7 +148,6 @@ extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_8003BF54(u8, int, int, int, int, int, int, int, int);
 extern int fn_8004CA6C(u16 buttons);
 extern void fn_8004CC2C(void);
-extern void fn_3_6D4A0(void);
 extern u8 calledWhenStartingMatch(void);
 extern int fn_80020218(void);
 extern int fn_80020278(u8 arg);

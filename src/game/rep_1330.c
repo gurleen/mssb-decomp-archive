@@ -44,7 +44,6 @@ extern struct {
 } g_RunningLogic;
 extern u8 g_Fielders[0x15A8];
 // Main-DOL bss objects that symbols.txt still covers with lbl_8034E9A0 (+0x4C28, +0x4E44)
-extern u8 lbl_803535C8[0x21C];
 extern u8 lbl_803537E4[0x2AC];
 extern u8 lbl_3_common_bss_32234[0x6];
 extern u8 lbl_3_common_bss_32230[0x4];

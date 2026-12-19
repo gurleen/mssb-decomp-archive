@@ -1312,38 +1312,6 @@ typedef struct _ChallengeTrackingStruct {
     /*0x033*/ u8 _33;
 } ChallengeTrackingStruct; // size: 0x34
 
-typedef struct _StatTable {
-    /*0x000*/ u8 CurveBallSpeed;
-    /*0x001*/ u8 FastBallSpeed;
-    /*0x002*/ u8 cursedBall;
-    /*0x003*/ u8 Curve;
-    /*0x004*/ u8 curveControl;
-    /*0x005*/ u8 UnusedBytes[27];
-    /*0x020*/ E(u32, FIELDING_ABILITIES) FieldingStats;
-    /*0x024*/ s16 CharID;
-    /*0x026*/ u8 FieldingArm;
-    /*0x027*/ u8 BattingStance;
-    /*0x028*/ u8 SlapContactSize;
-    /*0x029*/ u8 ChargeContactSize;
-    /*0x02A*/ u8 SlapHitPower;
-    /*0x02B*/ u8 ChargeHitPower;
-    /*0x02C*/ u8 BuntingContactSize;
-    /*0x02D*/ u8 HitTrajectoryPushPull;
-    /*0x02E*/ u8 HitTrajectoryHighLow;
-    /*0x02F*/ u8 Speed;
-    /*0x030*/ u8 ThrowingArm;
-    /*0x031*/ E(u8, CHARACTER_CLASS) CharacterClass;
-    /*0x032*/ u8 Weight;
-    /*0x033*/ u8 Captain;
-    /*0x034*/ u8 CaptainStarHitPitch;
-    /*0x035*/ u8 NonCaptainStarSwing;
-    /*0x036*/ u8 NonCaptainStarPitch;
-    /*0x037*/ u8 BattingStatBar;
-    /*0x038*/ u8 PitchingStatBar;
-    /*0x039*/ u8 RunningStatBar;
-    /*0x03A*/ u8 FieldingStatBar;
-} StatTable; // size: 0x3B
-
 typedef struct _ChemistryTable {
     /*0x000*/ u8 Mario;
     /*0x001*/ u8 Luigi;
@@ -1401,13 +1369,48 @@ typedef struct _ChemistryTable {
     /*0x035*/ u8 BoomerangBro;
 } ChemistryTable; // size: 0x36
 
-typedef struct _CharacterStats {
-
-    /*0x000*/ StatTable stats;
-    /*0x03B*/ ChemistryTable chemistry;
+typedef struct _StatTable {
+    /*0x000*/ u8 CurveBallSpeed;
+    /*0x001*/ u8 FastBallSpeed;
+    /*0x002*/ u8 cursedBall;
+    /*0x003*/ u8 Curve;
+    /*0x004*/ u8 curveControl;
+    /*0x005*/ u8 UnusedBytes[27];
+    /*0x020*/ E(u32, FIELDING_ABILITIES) FieldingStats;
+    /*0x024*/ s16 CharID;
+    /*0x026*/ u8 FieldingArm;
+    /*0x027*/ u8 BattingStance;
+    /*0x028*/ u8 SlapContactSize;
+    /*0x029*/ u8 ChargeContactSize;
+    /*0x02A*/ u8 SlapHitPower;
+    /*0x02B*/ u8 ChargeHitPower;
+    /*0x02C*/ u8 BuntingContactSize;
+    /*0x02D*/ u8 HitTrajectoryPushPull;
+    /*0x02E*/ u8 HitTrajectoryHighLow;
+    /*0x02F*/ u8 Speed;
+    /*0x030*/ u8 ThrowingArm;
+    /*0x031*/ E(u8, CHARACTER_CLASS) CharacterClass;
+    /*0x032*/ u8 Weight;
+    /*0x033*/ u8 Captain;
+    /*0x034*/ u8 CaptainStarHitPitch;
+    /*0x035*/ u8 NonCaptainStarSwing;
+    /*0x036*/ u8 NonCaptainStarPitch;
+    /*0x037*/ u8 BattingStatBar;
+    /*0x038*/ u8 PitchingStatBar;
+    /*0x039*/ u8 RunningStatBar;
+    /*0x03A*/ u8 FieldingStatBar;
+    // The chemistry row begins immediately after the three stat bars.
+    union {
+        /*0x03B*/ ChemistryTable chemistry;
+        /*0x03B*/ u8 chemistryById[54];
+    };
     /*0x071*/ u8 BytesAfterChemistry[3];
+} StatTable; // size: 0x74
+
+typedef struct _CharacterStats {
+    /*0x000*/ StatTable stats;
     /*0x074*/ s16 UnusedShorts[21];
-} CharacterStats;
+} CharacterStats; // size: 0xA0
 
 extern CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
@@ -3084,6 +3087,5 @@ extern void fn_3_5ED98(void);
 extern int RandomIndexFromWeights(u8* weights, int count);
 extern void fn_3_FBDAC(int);
 extern void fn_3_FBE24(void);
-extern BOOL checkFieldingStat(int, int, E(int, FIELDING_ABILITY));
 
 #endif // !__UNKNOWN_HOMES_H_

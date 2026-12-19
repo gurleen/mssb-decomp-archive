@@ -77,7 +77,6 @@ extern struct {
 
 extern u8 bodyCheckProbabiliities[][5];
 
-extern int fn_3_6D658(int team, int charID, int otherCharID);
 
 extern s16 lbl_3_data_1C58[5][4];
 extern s16 lbl_3_data_1C80[4];

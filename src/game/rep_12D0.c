@@ -1,6 +1,7 @@
 #include "game/rep_12D0.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_1188.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_18E8.h"
 #include "game/rep_3DA8.h"
@@ -54,30 +55,6 @@ extern struct {
     /* 0xC2 */ u8 _C2;
 } g_Scores;
 
-typedef struct Unk12D0PitcherStats {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u16 _04;
-    /* 0x06 */ u16 _06;
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u16 _0A;
-    /* 0x0C */ u16 _0C;
-    /* 0x0E */ u16 _0E;
-    /* 0x10 */ u16 _10;
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-    /* 0x16 */ u8 _16;
-    /* 0x17 */ u8 _17;
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19;
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _1C;
-    /* 0x1D */ u8 _1D;
-} Unk12D0PitcherStats; // size: 0x1E
-
 typedef struct Unk12D0PlayerStats {
     /* 0x00 */ s16 _00;
     /* 0x02 */ u8 _02;
@@ -111,7 +88,6 @@ typedef struct Unk12D0PlayerStats {
     /* 0x25 */ u8 _25;
 } Unk12D0PlayerStats; // size: 0x26
 
-extern Unk12D0PitcherStats lbl_803535C8[2][9];
 extern Unk12D0PlayerStats lbl_803537E4[2][9];
 
 extern struct {
@@ -162,7 +138,6 @@ extern struct {
 } lbl_3_common_bss_37400;
 
 extern int fn_3_6C938(int, int);
-extern int fn_3_6D564(int team, int rosterID, int arg);
 
 extern s8 lbl_3_common_bss_32888[2][100];
 

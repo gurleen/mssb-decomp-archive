@@ -4,10 +4,27 @@
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/static_800A94C4.h"
+
+// .text:0x0006D4A0 size:0xC4 mapped:0x806AC534
+void fn_3_6D4A0(void) {
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        g_Controls[i].controlStickAngle = 0;
+        g_Controls[i].controlStickMagnitude = 0;
+        g_Controls[i].buttonInput = 0;
+        g_Controls[i].newButtonInput = 0;
+        g_Controls[i]._08 = 0;
+        g_Controls[i].right_left = 0;
+        g_Controls[i].up_down = 0;
+        g_Controls[i].rightTriggerDistance = 0;
+        g_Controls[i].leftTriggerDistance = 0;
+    }
+    fn_800A97D0(16, 30);
+}
 
 // .text:0x0006D304 size:0x19C mapped:0x806AC398
-// Differs only at the loop top: the target holds the 0 for _0E in r3 and loads _00 into r0
-// before the stb; this build uses r0 for the 0 and loads _02 first.
 void fn_3_6D304(void) {
     int i;
     u16 buttons;

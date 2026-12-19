@@ -1,5 +1,6 @@
 #include "game/game_batter.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 
 #include "static/UnknownHomes_static.h"
@@ -228,7 +229,7 @@ void setDefaultInMemBatter(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         g_Batter.aiControlledInd = g_Practice.practiceBatterHandedness;
     } else if (g_d_GameSettings.minigamesEnabled) {
-        g_Batter.aiControlledInd = g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.rosterID];
+        g_Batter.aiControlledInd = g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.rosterID];
     } else {
         g_Batter.aiControlledInd = g_GameLogic.batterHandedness[g_GameLogic.homeTeamBattingInd_fieldingTeam];
     }

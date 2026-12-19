@@ -1,6 +1,7 @@
 #include "game/rep_37A8.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "game/rep_28A8.h"
@@ -678,7 +679,7 @@ void fn_3_144CB8(void) {
         }
         fielder = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
         input = &g_Controls[g_Minigame.minigameControlStruct.characterIndex[player]];
-        if (g_Minigame.minigameControlStruct.battingHandedness[player] != 0) {
+        if (g_Minigame.minigameControlStruct.cpuControlled[player] != 0) {
             input = &g_Minigame._1D7C[g_Minigame.minigameControlStruct.characterIndex[player]];
         }
         if (g_Minigame._1CA5[player] != 0) {
@@ -800,7 +801,7 @@ void fn_3_144ADC(int player) {
 
     input = &g_Controls[g_Minigame.minigameControlStruct.characterIndex[player]];
     fielder = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
-    if (g_Minigame.minigameControlStruct.battingHandedness[player] != 0) {
+    if (g_Minigame.minigameControlStruct.cpuControlled[player] != 0) {
         input = &g_Minigame._1D7C[g_Minigame.minigameControlStruct.characterIndex[player]];
     }
     if (MG._1B44[player] < 0x7FFE) {
@@ -1533,7 +1534,7 @@ void fn_3_142284(void) {
         port = g_Minigame.minigameControlStruct.characterIndex[i];
         if (port >= 0 && port < 4) {
             eta[i] = fn_3_142570(i);
-            if (g_Minigame.minigameControlStruct.battingHandedness[i] == 0) {
+            if (g_Minigame.minigameControlStruct.cpuControlled[i] == 0) {
                 continue;
             }
             memset(&g_Minigame._1D7C[port], 0, sizeof(InputStruct));

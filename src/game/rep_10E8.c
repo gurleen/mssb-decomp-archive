@@ -6,6 +6,12 @@
 #include "static/UnknownHomes_Static.h"
 #include "static/static_800A94C4.h"
 
+extern struct {
+    /* 0x00 */ u8 _00[0x1F];
+    /* 0x1F */ u8 rumble;
+} lbl_80366158;
+extern u8 lbl_3_data_60E4[][2];
+
 // .text:0x0006D4A0 size:0xC4 mapped:0x806AC534
 void fn_3_6D4A0(void) {
     int i;
@@ -128,4 +134,90 @@ void fn_3_6CD88(int i) {
         g_Controls[i].controlStickAngle = angle;
         g_Controls[i].controlStickMagnitude = magnitude;
     }
+}
+
+// Input mode 0 tests held buttons, 1 tests new presses, and the others include repeat.
+// .text:0x0006CC30 size:0x158 mapped:0x806ABCC4
+BOOL fn_3_6CC30(int port, int mode, int buttons) {
+    int i;
+
+    if (g_d_GameSettings.minigamesEnabled) {
+        for (i = 0; i < 4; i++) {
+            if (!g_Minigame.minigameControlStruct.cpuControlled[i] &&
+                g_Minigame.minigameControlStruct.characterIndex[i] == port) {
+                goto checkButtons;
+            }
+        }
+        return FALSE;
+    } else {
+        if (g_d_GameSettings._10 == 0 && port == 1) {
+            return FALSE;
+        }
+        if (g_d_GameSettings._10 == 3 && port == 0) {
+            return FALSE;
+        }
+    }
+
+checkButtons:
+    if (mode == 0) {
+        if (buttons & g_Controls[port].buttonInput) {
+            return TRUE;
+        }
+    } else if (mode == 1) {
+        if (buttons & g_Controls[port].newButtonInput) {
+            return TRUE;
+        }
+    } else if (buttons & g_Controls[port]._08) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// Return the first matching team or minigame port, one-based.
+// .text:0x0006C938 size:0x2F8 mapped:0x806AB9CC
+int fn_3_6C938(int mode, int buttons) {
+    int i;
+
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
+        return 0;
+    }
+    if (g_d_GameSettings.minigamesEnabled) {
+        for (i = 0; i < 4; i++) {
+            if (fn_3_6CC30(i, mode, buttons)) {
+                return i + 1;
+            }
+        }
+    } else {
+        for (i = 0; i < 2; i++) {
+            if (fn_3_6CC30(g_GameLogic.teams[i], mode, buttons)) {
+                return i + 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// .text:0x0006C854 size:0xE4 mapped:0x806AB8E8
+void fn_3_6C854(int player, int effect) {
+    int i;
+
+    if (!lbl_80366158.rumble) {
+        return;
+    }
+    if (g_Stats.replayInd) {
+        return;
+    }
+    if (g_d_GameSettings.minigamesEnabled) {
+        for (i = 0; i < 4; i++) {
+            if (g_Minigame.minigameControlStruct.characterIndex[i] == player) {
+                if (g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.minigameControlStruct.characterIndex[i]]) {
+                    return;
+                }
+                break;
+            }
+        }
+    } else {
+        player = g_GameLogic.teams[player];
+    }
+    fn_800A97EC(player, lbl_3_data_60E4[effect][0], lbl_3_data_60E4[effect][1]);
 }

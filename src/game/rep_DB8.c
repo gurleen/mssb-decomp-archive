@@ -1,5 +1,6 @@
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_DB8.h"
 #include "musyx/musyx.h"
@@ -150,7 +151,6 @@ extern void changeScene(u8, s16);
 extern void fn_800A7568(void);
 extern void fn_8006C9D8(void);
 extern void initializeUnknown(void);
-extern int fn_3_6C938(int, int);
 extern void fn_800203E0(int, s8);
 extern int fn_3_6BD6C(void);
 extern BOOL fn_80014F40(s16 id);

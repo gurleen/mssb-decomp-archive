@@ -1,6 +1,7 @@
 #include "game/rep_12D0.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "game/rep_1188.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_18E8.h"
@@ -137,7 +138,6 @@ extern struct {
     /* 0x40 */ s16 _40;
 } lbl_3_common_bss_37400;
 
-extern int fn_3_6C938(int, int);
 
 extern s8 lbl_3_common_bss_32888[2][100];
 

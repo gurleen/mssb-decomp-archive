@@ -1,6 +1,7 @@
 #include "game/rep_3520.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "game/rep_28A8.h"
@@ -2492,7 +2493,7 @@ void fn_3_13334C(void) {
     i = 0;
     do {
         character = g_Minigame.minigameControlStruct.characterIndex[i];
-        if (character < 0 || character >= 4 || g_Minigame.minigameControlStruct.battingHandedness[i] == 0) {
+        if (character < 0 || character >= 4 || g_Minigame.minigameControlStruct.cpuControlled[i] == 0) {
             continue;
         }
         g_Minigame._1DC8[character] = 1;

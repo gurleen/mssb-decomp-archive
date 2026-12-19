@@ -2,6 +2,7 @@
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_720.h"
 #include "game/rep_EA0.h"
@@ -72,7 +73,6 @@ extern struct {
     /* 0x13 */ u8 _13;
 } lbl_8037169C;
 
-extern int fn_3_6C938(int, int);
 static inline BOOL fn_3_7C194(void);
 void fn_8001B2D0(void);
 void fn_8001B224(void);

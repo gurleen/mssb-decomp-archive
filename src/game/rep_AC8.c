@@ -1,5 +1,6 @@
 #include "game/rep_AC8.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_18E8.h"
@@ -706,9 +707,9 @@ void fn_3_58E50(void) {
                 fn_3_6E24C(roster, idx);
                 f = &g_Fielders[idx];
                 if (idx == 0) {
-                    f->_1D2 = lbl_3_data_46F8[g_Minigame.minigameControlStruct.battingHandedness[i]][0];
+                    f->_1D2 = lbl_3_data_46F8[g_Minigame.minigameControlStruct.cpuControlled[i]][0];
                 } else {
-                    f->_1D2 = lbl_3_data_46F8[g_Minigame.minigameControlStruct.battingHandedness[i]][7];
+                    f->_1D2 = lbl_3_data_46F8[g_Minigame.minigameControlStruct.cpuControlled[i]][7];
                 }
             }
         }
@@ -815,18 +816,18 @@ void fn_3_58870(void) {
     }
     if (g_d_GameSettings.minigamesEnabled) {
         if (g_Minigame.minigamePlayerSelectedOrder >= 0) {
-            if (g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.minigamePlayerSelectedOrder] != 0) {
+            if (g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.minigamePlayerSelectedOrder] != 0) {
                 g_Fielders[0]._1C5 = 1;
                 g_Fielders[0]._1C6 = 1;
             }
         } else if (g_Minigame.minigameControlStruct._28[0] >= 0 &&
-                   g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.minigameControlStruct._28[0]] != 0) {
+                   g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.minigameControlStruct._28[0]] != 0) {
             g_Fielders[2]._1C5 = 1;
             g_Fielders[2]._1C6 = 1;
         }
         for (i = 1; i < 4; i++) {
             if (g_Minigame.minigameControlStruct._28[i] >= 0 &&
-                g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.minigameControlStruct._28[i]] != 0) {
+                g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.minigameControlStruct._28[i]] != 0) {
                 g_Fielders[i + 2]._1C5 = 1;
                 g_Fielders[i + 2]._1C6 = 1;
             }
@@ -10207,7 +10208,7 @@ void fn_3_2F924(s32 fielder) {
             f->_207 = 2;
             f->_1B4 = lbl_3_data_49DC[8];
             if (g_d_GameSettings.minigamesEnabled) {
-                if (g_Minigame.minigameControlStruct.battingHandedness[f->_20D] == 0) {
+                if (g_Minigame.minigameControlStruct.cpuControlled[f->_20D] == 0) {
                     fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 2);
                 }
             } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
@@ -10324,7 +10325,7 @@ void fn_3_2F484(void) {
             fn_3_2CBE0(i)) {
             continue;
         }
-        if (g_Minigame.minigameControlStruct.battingHandedness[i] == 0) {
+        if (g_Minigame.minigameControlStruct.cpuControlled[i] == 0) {
             fn_3_2EEC4(i);
         } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
             fn_3_2EEC4(i);
@@ -10523,7 +10524,7 @@ void fn_3_2E41C(void) {
 
             g_Minigame.minigameRelatedIndex = g_Minigame.minigameFielderIndex[i];
             g_Minigame._1922 = i;
-            if (g_d_GameSettings.GameModeSelected == 6 && g_Minigame.minigameControlStruct.battingHandedness[i] != 0) {
+            if (g_d_GameSettings.GameModeSelected == 6 && g_Minigame.minigameControlStruct.cpuControlled[i] != 0) {
                 fn_3_2DDB4();
             }
             input = &g_Controls[g_Minigame.minigameControlStruct.characterIndex[i]];
@@ -12077,7 +12078,7 @@ void fn_3_27860(s32 fielder) {
         if (f->_258 == 2 || f->_258 == 3) {
             fn_3_4DC14(fielder);
             if (g_d_GameSettings.minigamesEnabled) {
-                if (g_Minigame.minigameControlStruct.battingHandedness[f->_20D] == 0) {
+                if (g_Minigame.minigameControlStruct.cpuControlled[f->_20D] == 0) {
                     fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 0);
                 }
             } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
@@ -12087,7 +12088,7 @@ void fn_3_27860(s32 fielder) {
             fn_3_26A74(fielder);
             if (f->_258 == 0 || f->_258 == 1) {
                 if (g_d_GameSettings.minigamesEnabled) {
-                    if (g_Minigame.minigameControlStruct.battingHandedness[f->_20D] == 0) {
+                    if (g_Minigame.minigameControlStruct.cpuControlled[f->_20D] == 0) {
                         fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 0);
                     }
                 } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
@@ -12714,7 +12715,7 @@ void fn_3_25648(s32 fielder) {
     f->_014 = f->_000;
     f->_01C = f->_008;
     if (g_d_GameSettings.minigamesEnabled) {
-        if (g_Minigame.minigameControlStruct.battingHandedness[f->_20D] == 0) {
+        if (g_Minigame.minigameControlStruct.cpuControlled[f->_20D] == 0) {
             fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 0);
         }
     } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
@@ -12742,7 +12743,7 @@ BOOL fn_3_253A4(s32 fielder, s32 angle) {
         f->_174 = 0.0f;
     }
     if (g_d_GameSettings.minigamesEnabled) {
-        if (g_Minigame.minigameControlStruct.battingHandedness[f->_20D] == 0) {
+        if (g_Minigame.minigameControlStruct.cpuControlled[f->_20D] == 0) {
             fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 2);
         }
     } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {

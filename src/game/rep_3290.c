@@ -1,6 +1,7 @@
 #include "game/rep_3290.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "game/rep_3880.h"
@@ -76,7 +77,6 @@ extern f32 lbl_3_data_219B8[19];
 
 extern void fn_8004C108(VecXYZ* pos, int arg1);
 extern void Set_803cb848(int);
-extern int fn_3_6C938(int, int);
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void minigamesSetSomePointers2(void);
@@ -1040,7 +1040,7 @@ void fn_3_1133C4(void) {
     i = 0;
     do {
         if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0 && g_Minigame.minigameControlStruct.characterIndex[i] < 4 &&
-            i == g_Minigame.minigamePlayerSelectedOrder && g_Minigame.minigameControlStruct.battingHandedness[i]) {
+            i == g_Minigame.minigamePlayerSelectedOrder && g_Minigame.minigameControlStruct.cpuControlled[i]) {
             idx = g_Minigame.minigameControlStruct.characterIndex[i];
             g_Minigame._1DC4[idx] = TRUE;
             memset(&g_Minigame._1D7C[idx], 0, sizeof(InputStruct));

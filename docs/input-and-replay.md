@@ -1,0 +1,33 @@
+# Controller input and replay in GYQE01
+
+The original game already records inputs during a play. These notes distinguish what the matching code records from what we still need to verify for rollback multiplayer. Function names and data offsets refer to the USA Rev 0 build.
+
+## From controller to simulation
+
+1. [The main loop](../src/static/static_80008E00.c) calls [`fn_800A9520`](../src/static/static_800A94C4.c) before dispatching the [frame tasks](../src/static/static_800B0A14.c). It runs `PADRead` and `PADClamp`, then updates four 32-byte records at `lbl_803C77B8`. Button edges and repeats depend on previous polls. Each record also holds stick and trigger values, connection status and motor state.
+2. [`fn_3_5AE0C`](../src/game/rep_D18.c) starts a match by calling [`fn_3_6D4A0`](../src/game/rep_10E8.c). This clears the button, stick and trigger fields of all four `g_Controls` entries. It calls `fn_800A97D0(16, 30)` to set direction handling.
+3. [`fn_3_5B0C4`](../src/game/rep_D18.c) increments the frame count even when a pause or delay skips `fn_3_5ACA0`. Within that simulation function, `fn_3_FF4C` precedes controller processing. Record both poll order and simulation step when tracing a game.
+4. [`fn_3_6D304`](../src/game/rep_10E8.c) translates the four ports into 16-byte `InputStruct` records. It treats analog L/R values of at least 120 as presses and suppresses duplicate edges using the previous held mask. `fn_3_6CD88` computes stick angle and magnitude.
+5. `fn_3_6C938` returns zero in demo mode. Otherwise it returns the first matching team or minigame port, numbered from one. Its helper `fn_3_6CC30` filters inactive ports and selects held, newly pressed or repeating buttons. `fn_3_6C854` suppresses rumble during replay.
+
+## What the built-in replay preserves
+
+[`rep_1330.c`](../src/game/rep_1330.c) saves the starting state of a play in `g_Stats._44` and records the two team-to-port mappings in `g_Stats._3F`. The playback path can keep a separate copy of live state in `g_ReplayCopies` to restore afterward.
+
+`g_ReplayLogic` occupies 0x4B00 bytes at game REL `.bss` offset 0x24C04. It holds 1,200 pairs of eight-byte inputs. Each player's record has the following layout.
+
+| Offset | Type | Meaning |
+| --- | --- | --- |
+| 0x00 | s16 | Stick angle |
+| 0x02 | u16 | Held buttons with Start cleared |
+| 0x04 | u16 | Newly pressed buttons with Start cleared |
+| 0x06 | s8 | Stick X |
+| 0x07 | s8 | Stick Y |
+
+Both recording functions mask buttons with `0xEFFF`. Playback in `fn_3_7C4E4` recomputes stick magnitude. The records omit analog trigger distances, repeat timing and controller connection changes. They cannot reproduce every input that reaches the menus or game.
+
+## First determinism check
+
+A future replay test should start two runs from the same state, feed identical controller samples before edge detection, and compare gameplay fields after every simulation step. Include the team mappings, pad history, queue order, score, players, ball and random state. [Ball logic](../src/game/rep_540.c) uses both `g_Ball.StaticRandomInt1/2` and the separate [C library random generator](../src/Dolphin/MSL_C/MSL_Common/rand.c). Compare fields explicitly so pointer addresses and padding do not look like gameplay changes.
+
+Once straight replays agree, restore an earlier snapshot and repeat the same inputs through the original end frame. The first differing field and frame identify missing state. These tests remain to be run. The matching build has no network or rollback hooks.

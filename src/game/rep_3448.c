@@ -2594,7 +2594,7 @@ void fn_3_126604(void) {
         if (g_Minigame.minigameControlStruct.characterIndex[j] >= 0) {
             ch = g_Minigame.minigameControlStruct.characterIndex[j];
             lbl_80371C30[task->_14 + 14 + i]._00->_5C = ch << 16;
-            if (g_Minigame.minigameControlStruct.battingHandedness[j] != 0) {
+            if (g_Minigame.minigameControlStruct.cpuControlled[j] != 0) {
                 ch += 4;
             }
             lbl_80371C30[task->_14 + 22 + i]._00->_5C = ch << 16;
@@ -3508,7 +3508,7 @@ void fn_3_123990(void) {
             ch = g_Minigame.minigameControlStruct.characterIndex[i];
             if (ch < 0) {
                 lbl_80371C30[task->_14 + i]._00->_54 &= ~2;
-            } else if (g_Minigame.minigameControlStruct.battingHandedness[i] != 0) {
+            } else if (g_Minigame.minigameControlStruct.cpuControlled[i] != 0) {
                 fn_800363D8(task, i, 1, 6, ch + 4);
             } else {
                 fn_800363D8(task, i, 1, 6, ch);
@@ -3998,7 +3998,7 @@ void fn_3_121908(void) {
             }
             task->_22 = 1;
         } else if (g_Minigame._1A3C != 0 && g_Minigame._1907 == 1 &&
-                   g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.rosterID] == 0) {
+                   g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.rosterID] == 0) {
             if (g_Minigame.miniGameTurnCounter % 10 == g_Minigame._1AD8 && g_Scores._00 == g_Minigame._1AD9) {
                 task->_20 = 3;
             } else {
@@ -4027,7 +4027,7 @@ void fn_3_121908(void) {
         } else {
             task->_18 = 0xFFFF;
         }
-        if (g_Minigame._1907 - (g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.rosterID] == 0) != 0) {
+        if (g_Minigame._1907 - (g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.rosterID] == 0) != 0) {
             if (task->_18 >= 110 && lbl_3_data_21460[(task->_1E + 1U) % 7] == task->_20) {
                 task->_1A = 1;
             }
@@ -4035,7 +4035,7 @@ void fn_3_121908(void) {
             do {
                 ch = g_Minigame.minigameControlStruct.characterIndex[i];
                 if (ch >= 0 && ch < 4 && i != g_Minigame.rosterID &&
-                    g_Minigame.minigameControlStruct.battingHandedness[i] == 0 && g_Minigame.pauseInd == 0 &&
+                    g_Minigame.minigameControlStruct.cpuControlled[i] == 0 && g_Minigame.pauseInd == 0 &&
                     (g_Controls[ch].newButtonInput & 0x100)) {
                     task->_1A = 1;
                     break;

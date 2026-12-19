@@ -1532,7 +1532,7 @@ typedef struct _MiniGameControlStruct {
     /*0x000*/ s8 characterIndex[4];
     /*0x004*/ u8 _4[4]; // one per player, read by fn_3_126604 (rep_3448)
     /*0x008*/ u8 _8[4];
-    /*0x00C*/ u8 battingHandedness[4];
+    /*0x00C*/ u8 cpuControlled[4];
     /*0x010*/ u8 aIStrength[4];
     /*0x014*/ s8 _14[4];
     /*0x018*/ s8 _18[4];
@@ -3081,7 +3081,6 @@ extern s16 bODHitVertTraj[5][5][2];
 extern s16 HitVertTrajRanges[2][5][5][2];
 
 extern BOOL getAnimRelatedCoordinates(int, int, VecXYZ*);
-extern void fn_3_6C854(int, int);
 extern u32 playSoundEffect(int);
 extern void fn_3_5ED98(void);
 extern int RandomIndexFromWeights(u8* weights, int count);

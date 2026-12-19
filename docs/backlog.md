@@ -91,11 +91,13 @@ Batch 8 created the `challenge` and `menus` sources and gave both modules their 
 
 ## Unassigned game code
 
+The rumble and button helpers at 0x6C854–0x6CD88 belong with the controller functions in rep_10E8. See [input and replay](input-and-replay.md).
+
 The old 0x6D4A0–0x6D6D4 gap now links. The first function clears all four `g_Controls` entries and sets the pad direction threshold. It follows the other controller functions in rep_10E8. The next three functions read player stats, and the chemistry calculation uses rep_1188's challenge bonus table. The boundary at 0x6D564 follows that change of subject.
 
 Each game object has exactly one `repHeaderData` copy, so every gap is a neighbour's head or tail (`docs/matching-notes.md`, "Unit boundaries"). Each line below gives the likely owner. Decide when that unit is claimed, from pool bases and jump tables.
 
-- Batch 11 gave rep_1770, rep_1330, rep_3DA8, rep_3E00, rep_3D50 and rep_2390 their tails and rep_868 its tail, each by what it calls or reads; the remaining gaps are 0x1D86C (calls `fn_3_6D564` and rep_8C8's `fn_3_1FF48`; its callers are the units that call rep_868's tail, which alone is not evidence), 0x6A160, 0x6AEC0, 0x6B4C8 (reads rep_1B20's `lbl_3_data_FAA8`), 0x6C854, 0xB7EF0 (`vecDotProduct`, `fn_3_B7F18`, `fn_3_B7F70`, which rep_540, sta_c2 and rep_2998 declare locally), 0xC0810, 0xCB344, 0x113398 (rep_31F0's tail?) and 0x13C790. rep_12D0's `fn_3_7C194` is inlined into rep_1330's `fn_3_7D458` (written there as a `static inline`), but the empty `fn_3_7C190` before it is called with `bl` from the same function. `.data` 0x284E8–0x28508, which rep_3E00's `fn_3_1665E4` reads, is unassigned.
+- Batch 11 gave rep_1770, rep_1330, rep_3DA8, rep_3E00, rep_3D50 and rep_2390 their tails and rep_868 its tail, each by what it calls or reads; the remaining gaps are 0x1D86C (calls `fn_3_6D564` and rep_8C8's `fn_3_1FF48`; its callers are the units that call rep_868's tail, which alone is not evidence), 0x6A160, 0x6AEC0, 0x6B4C8 (reads rep_1B20's `lbl_3_data_FAA8`), 0xB7EF0 (`vecDotProduct`, `fn_3_B7F18`, `fn_3_B7F70`, which rep_540, sta_c2 and rep_2998 declare locally), 0xC0810, 0xCB344, 0x113398 (rep_31F0's tail?) and 0x13C790. rep_12D0's `fn_3_7C194` is inlined into rep_1330's `fn_3_7D458` (written there as a `static inline`), but the empty `fn_3_7C190` before it is called with `bl` from the same function. `.data` 0x284E8–0x28508, which rep_3E00's `fn_3_1665E4` reads, is unassigned.
 
 ## Unassigned challenge and menus code
 

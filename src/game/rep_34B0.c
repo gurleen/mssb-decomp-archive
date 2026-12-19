@@ -1,6 +1,7 @@
 #include "game/rep_34B0.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "game/rep_3880.h"
@@ -77,7 +78,6 @@ typedef struct UnkBarrelCell34B0 {
     /* 0x1 */ u8 colour;
 } UnkBarrelCell34B0; // size: 0x2
 
-extern int fn_3_6C938(int, int);
 extern void fn_8004C108(VecXYZ* pos, int arg1);
 
 
@@ -1106,7 +1106,7 @@ void fn_3_12DB80(void) {
     i = 0;
     do {
         idx = g_Minigame.minigameControlStruct.characterIndex[i];
-        if (idx >= 0 && idx < 4 && i == g_Minigame.rosterID && g_Minigame.minigameControlStruct.battingHandedness[i]) {
+        if (idx >= 0 && idx < 4 && i == g_Minigame.rosterID && g_Minigame.minigameControlStruct.cpuControlled[i]) {
             g_Minigame._1DBC[idx] = 1;
             memset(&g_Minigame._1D7C[idx], 0, sizeof(InputStruct));
             switch (g_Pitcher.pitcherActionState) {

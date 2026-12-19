@@ -2,6 +2,7 @@
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 
@@ -276,7 +277,7 @@ void fn_3_751B4(void) {
                g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
         g_Pitcher.AIInd = 1;
     } else if (g_d_GameSettings.minigamesEnabled) {
-        g_Pitcher.AIInd = g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.minigamePlayerSelectedOrder];
+        g_Pitcher.AIInd = g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.minigamePlayerSelectedOrder];
     } else {
         g_Pitcher.AIInd = g_GameLogic._140[g_GameLogic.awayTeamBattingInd_battingTeam];
     }

@@ -1,6 +1,7 @@
 #include "game/rep_36D8.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "game/rep_28A8.h"
@@ -186,7 +187,7 @@ void fn_3_1414AC(void) {
                 order[i] = n;
                 fn_3_6D964(i, n);
                 g_Runners[n].runnerOnFieldOrOutOrScored = 1;
-                if (g_Minigame.minigameControlStruct.battingHandedness[i] == 0) {
+                if (g_Minigame.minigameControlStruct.cpuControlled[i] == 0) {
                     g_Runners[n].unused_batterHandednessForCCS = 0;
                 } else {
                     g_Runners[n].unused_batterHandednessForCCS = 1;
@@ -1372,7 +1373,7 @@ void fn_3_13C7BC(void) {
     do {
         port = g_Minigame.minigameControlStruct.characterIndex[i];
         cpu = &cpus[i];
-        if (port >= 0 && port < 4 && g_Minigame.minigameControlStruct.battingHandedness[i]) {
+        if (port >= 0 && port < 4 && g_Minigame.minigameControlStruct.cpuControlled[i]) {
             g_Minigame._1DBC[port + 4] = 1;
             memset(&g_Minigame._1D7C[port], 0, sizeof(InputStruct));
             strength = g_Minigame.minigameControlStruct.aIStrength[i];

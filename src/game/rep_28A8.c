@@ -1,6 +1,7 @@
 #include "game/rep_28A8.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_1838.h"
@@ -212,7 +213,6 @@ extern u8 lbl_803CBC3C[];
 
 extern void fn_3_1DD48(void);
 extern void Set_803cb848(int);
-extern int fn_3_6C938(int, int);
 extern void changeScene(u8, s16);
 extern void fn_8004CC18(void);
 extern void fn_800203E0(int, int);
@@ -372,7 +372,7 @@ void fn_3_DFA20(void) {
     }
     for (i = 0; i < 4; i++) {
         g_Minigame.minigameControlStruct.characterIndex[i] = -1;
-        g_Minigame.minigameControlStruct.battingHandedness[i] = 0;
+        g_Minigame.minigameControlStruct.cpuControlled[i] = 0;
     }
     g_Minigame.miniGameNumberOfParticipants = 0;
     lbl_3_common_bss_34C58._30 = 0;
@@ -1154,14 +1154,14 @@ void fn_3_DD1A8(void) {
                     id = random_fn_3_9EE24(4);
                     g_Minigame.rosterID = id;
                     i++;
-                } while (i < 100 && g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.rosterID] != 0);
+                } while (i < 100 && g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.rosterID] != 0);
             } else {
                 i = 0;
                 do {
                     id = random_fn_3_9EE24(4);
                     g_Minigame.rosterID = id;
                     i++;
-                } while (i < 100 && g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.rosterID] == 0);
+                } while (i < 100 && g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.rosterID] == 0);
             }
         }
         changeScene(1, 6);
@@ -1236,7 +1236,7 @@ void fn_3_DCF44(void) {
     s32 i;
 
     for (i = 0; i < g_Minigame.miniGameNumberOfParticipants; i++) {
-        if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0 && !g_Minigame.minigameControlStruct.battingHandedness[i] &&
+        if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0 && !g_Minigame.minigameControlStruct.cpuControlled[i] &&
             (g_Controls[g_Minigame.minigameControlStruct.characterIndex[i]].newButtonInput & INPUT_BUTTON_START)) {
             lbl_3_common_bss_34C90._1D5 = 1;
             lbl_3_common_bss_34C90._000 = g_Minigame.minigameControlStruct.characterIndex[i];

@@ -1,6 +1,7 @@
 #include "game/rep_31A0.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "game/m_sound.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_1C0.h"
@@ -193,7 +194,6 @@ extern void fn_80062A74(void);
 extern void fn_80062A94(void);
 extern void fn_800189E4(void);
 extern int fn_80035838(AramEntry31A0* entry, int arg1);
-extern int fn_3_6C938(int, int);
 extern void possiblyTransitionBlackScreen(void);
 extern void fn_8004CC18(void);
 extern void fn_8004FDA0(int charID);
@@ -758,7 +758,7 @@ void fn_3_1104D4(void) {
     i = 0;
     do {
         port = g_Minigame.minigameControlStruct.characterIndex[i];
-        if (port >= 0 && port < 4 && i == g_Minigame.rosterID && g_Minigame.minigameControlStruct.battingHandedness[i] != 0) {
+        if (port >= 0 && port < 4 && i == g_Minigame.rosterID && g_Minigame.minigameControlStruct.cpuControlled[i] != 0) {
             g_Minigame._1DBC[port] = 1;
             memset(&g_Minigame._1D7C[port], 0, sizeof(InputStruct));
             switch (g_Pitcher.pitcherActionState) {
@@ -2018,7 +2018,7 @@ void fn_3_10C58C(void) {
 
     for (i = 0; i < 4; i++) {
         g_Minigame.minigameControlStruct.characterIndex[i] = -1;
-        g_Minigame.minigameControlStruct.battingHandedness[i] = 0;
+        g_Minigame.minigameControlStruct.cpuControlled[i] = 0;
         g_Minigame.minigameControlStruct._4[i] = 0xFF;
     }
     g_Minigame.miniGameNumberOfParticipants = 0;
@@ -2027,8 +2027,8 @@ void fn_3_10C58C(void) {
     for (i = 0; i < 4; i++) {
         if (g_Minigame._19DA[i] >= 0) {
             g_Minigame.minigameControlStruct.characterIndex[g_Minigame.miniGameNumberOfParticipants] = i;
-            g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.miniGameNumberOfParticipants] = g_Minigame._19DA[i];
-            if (g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.miniGameNumberOfParticipants] == 0) {
+            g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.miniGameNumberOfParticipants] = g_Minigame._19DA[i];
+            if (g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.miniGameNumberOfParticipants] == 0) {
                 g_Minigame._1907++;
             }
             fn_3_10C450(i, g_Minigame._19E8[i]._0);
@@ -2073,7 +2073,7 @@ void fn_3_10BE7C(void) {
     int k;
 
     for (i = 0; i < 4; i++) {
-        if (g_Minigame.minigameControlStruct.battingHandedness[i] == 0 && g_Minigame._19DA[i] >= 0) {
+        if (g_Minigame.minigameControlStruct.cpuControlled[i] == 0 && g_Minigame._19DA[i] >= 0) {
             taken[i] = g_Minigame._19E8[i]._0;
         } else {
             taken[i] = -1;
@@ -2199,7 +2199,7 @@ void fn_3_10B8D0(void) {
         }
         if (g_Minigame._1907 == 1) {
             for (i = 0; i < 4; i++) {
-                if (g_Minigame.minigameControlStruct.battingHandedness[i] == 0) {
+                if (g_Minigame.minigameControlStruct.cpuControlled[i] == 0) {
                     g_Minigame._1908 = i;
                     break;
                 }
@@ -3071,7 +3071,7 @@ void fn_3_108C54(void) {
             fn_3_10BE7C();
             g_Minigame.miniGameNumberOfParticipants = lbl_3_data_18920[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
             for (i = 0; i < 4; i++) {
-                if (g_Minigame.minigameControlStruct.battingHandedness[i] != 0) {
+                if (g_Minigame.minigameControlStruct.cpuControlled[i] != 0) {
                     if (g_Minigame.miniGameNumberOfParticipants == 1) {
                         g_Minigame.minigameControlStruct.characterIndex[i] = -1;
                     } else {
@@ -3190,7 +3190,7 @@ int fn_3_108854(void) {
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0 && g_Minigame.minigameControlStruct.battingHandedness[i] == 0 &&
+        if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0 && g_Minigame.minigameControlStruct.cpuControlled[i] == 0 &&
             (g_Controls[g_Minigame.minigameControlStruct.characterIndex[i]].newButtonInput & 0x1000)) {
             goto found;
         }

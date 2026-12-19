@@ -1,9 +1,12 @@
 #include "menus/rep_0010.h"
+#include "menus/rep_01A0.h"
+#include "menus/rep_0200.h"
+#include "menus/random.h"
+#include "menus/scene.h"
 // The weak dolsqrtf2 constants precede the first menu header in .rodata.
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
-#include "static/orderchange.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/pad.h"
 #include "Dolphin/os.h"
@@ -33,18 +36,6 @@ typedef struct {
     /* 0x4 */ u16 _4;
 } UnkPad0010; // size: 0x6
 
-typedef struct {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u16 _04;
-    /* 0x06 */ u16 _06;
-    /* 0x08 */ u8 _08[0xC - 0x8];
-    /* 0x0C */ u16 _0C[2];
-    /* 0x10 */ u8 _10;
-} UnkScene0010;
-
-extern UnkScene0010* lbl_803CBBCC;
-extern UnkScene0010 lbl_800E877C;
 extern void* lbl_803CC1B8;
 
 extern struct {
@@ -96,18 +87,15 @@ extern void fn_8004153C(void);
 extern void fn_800A97D0(s32 arg0, s32 arg1);
 extern void* ARAMTransfer(void* entry, void* dst, s32 arg2, u32 aram);
 extern void fn_800216F8(u8 group, int (*callback)(void));
-extern int fn_2_10FC(void);
-extern void fn_2_11A0(s32 arg0);
 extern BOOL fn_80022A24(u8 stadium, u8 arg1);
 extern void fn_800229CC(void);
-extern void fn_2_11D8(void);
 
 // .text:0x00000A14 size:0x5C
 void fn_2_A14(void) {
     fn_800B0A5C_insertQueue(fn_2_160, 0x1000);
     fn_800B0A5C_insertQueue(fn_2_110, 0xF000);
-    lbl_803CBBCC->_04 = 0;
-    lbl_803CBBCC->_02 = 0;
+    lbl_803CBBCC->substep = 0;
+    lbl_803CBBCC->step = 0;
 }
 
 // .text:0x00000978 size:0x9C
@@ -136,7 +124,7 @@ void fn_2_978(void) {
 
 // .text:0x00000940 size:0x38
 void fn_2_940(void) {
-    if (lbl_803CBBCC->_00 == 5) {
+    if (lbl_803CBBCC->phase == 5) {
         fn_800B0A14_removeQueue();
     }
 }
@@ -145,24 +133,24 @@ void fn_2_940(void) {
 void fn_2_794(void) {
     UnkTask0010* task = lbl_803CC1B8;
 
-    switch (lbl_803CBBCC->_00) {
+    switch (lbl_803CBBCC->phase) {
     case 0:
         task->_10 = 0;
         fn_2_A14();
         fn_800B0A5C_insertQueue(fn_2_940, 0x100);
-        lbl_803CBBCC->_00++;
+        lbl_803CBBCC->phase++;
         break;
     case 1:
-        lbl_803CBBCC->_00 = 3;
+        lbl_803CBBCC->phase = 3;
         break;
     case 3:
         fn_2_978();
-        lbl_803CBBCC->_00 = 4;
+        lbl_803CBBCC->phase = 4;
     case 4:
         if (task->_10 == 0) {
             break;
         }
-        lbl_803CBBCC->_00 = 5;
+        lbl_803CBBCC->phase = 5;
     case 5:
         task->_0C->_10 = task->_10;
         fn_800B0A14_removeQueue();
@@ -177,7 +165,7 @@ void fn_2_708(void) {
     lbl_803CB750 += OSGetTick();
     fn_8004153C();
     fn_800A97D0(0x10, 0x1E);
-    lbl_803CBBCC->_00 = 0;
+    lbl_803CBBCC->phase = 0;
     task->_14 = 0;
     fn_800B0A5C_insertQueue(fn_2_664, 0x1000);
     ((UnkTask0010*)lbl_803CC1B8)->_00 = fn_2_554;
@@ -294,7 +282,7 @@ s32 fn_2_1A8(u8 port, u8 kind, u16 mask) {
         buttons = lbl_803C77B8[port]._00;
         break;
     case 1:
-        buttons = lbl_803CBBCC->_0C[port];
+        buttons = lbl_803CBBCC->buttons[port];
         break;
     case 2:
         buttons = lbl_803C77B8[port]._04;
@@ -302,7 +290,7 @@ s32 fn_2_1A8(u8 port, u8 kind, u16 mask) {
     }
     buttons &= mask;
     if (kind == 1) {
-        lbl_803CBBCC->_10 |= 1 << port;
+        lbl_803CBBCC->consumed |= 1 << port;
     }
     if (buttons & PAD_BUTTON_A) {
         result = 4;
@@ -326,9 +314,9 @@ s32 fn_2_1A8(u8 port, u8 kind, u16 mask) {
 
 // .text:0x00000160 size:0x48
 void fn_2_160(void) {
-    lbl_803CBBCC->_0C[0] |= lbl_803C77B8[0]._02;
-    lbl_803CBBCC->_0C[1] |= lbl_803C77B8[1]._02;
-    lbl_803CBBCC->_10 = 0;
+    lbl_803CBBCC->buttons[0] |= lbl_803C77B8[0]._02;
+    lbl_803CBBCC->buttons[1] |= lbl_803C77B8[1]._02;
+    lbl_803CBBCC->consumed = 0;
 }
 
 // .text:0x00000110 size:0x50
@@ -336,8 +324,8 @@ void fn_2_110(void) {
     u8 i;
 
     for (i = 0; i < 2; i++) {
-        if (lbl_803CBBCC->_10 & (1 << i)) {
-            lbl_803CBBCC->_0C[i] = 0;
+        if (lbl_803CBBCC->consumed & (1 << i)) {
+            lbl_803CBBCC->buttons[i] = 0;
         }
     }
 }
@@ -345,7 +333,7 @@ void fn_2_110(void) {
 // .text:0x00000088 size:0x88
 void _prolog(void) {
     lbl_803CBBCC = &lbl_800E877C;
-    lbl_800E877C._02 = 0;
+    lbl_800E877C.step = 0;
     fn_800A7D4C(0, &lbl_2_data_C0);
     fn_800B0A5C_insertQueue(fn_2_708, 0x8000);
     fn_80062744();

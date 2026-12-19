@@ -1,6 +1,7 @@
 #include "menus/rep_01A0.h"
 #include "header_rep_data.h"
-#include "musyx/musyx.h"
+#include "static/sound_bank.h"
+#include "static/static_80021188.h"
 #include "musyx/seq.h"
 
 typedef struct {
@@ -29,8 +30,12 @@ extern void** lbl_2_bss_D984;
 extern void* lbl_803CC1B8;
 
 extern bool32 sndSeqGetValid(s32 seqID);
-extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
-extern void fn_800B0A14_removeQueue(void);
+
+// .text:0x000010FC size:0x34
+int fn_2_10FC(void) {
+    fn_80021518(0x1F, lbl_800EF808.groups[2]);
+    return 0;
+}
 
 // .text:0x000010AC size:0x50
 void fn_2_10AC(void** files) {

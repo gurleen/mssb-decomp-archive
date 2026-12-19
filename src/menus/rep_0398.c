@@ -1,6 +1,9 @@
 #include "header_rep_data.h"
 #include "menus/cursors.h"
 #include "menus/rep_0398.h"
+#include "menus/scene.h"
+#include "menus/selection.h"
+#include "menus/rep_0200.h"
 #include "menus/rep_0278.h"
 #include "menus/rep_0318.h"
 #include "menus/rep_04B0.h"
@@ -84,21 +87,6 @@ extern struct {
     /* 0x5D */ u8 _5D;
 } lbl_803C66B0;
 
-// Main-DOL .sbss object that symbols.txt lumped into lbl_803CBCD0 (+0x8)
-extern struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1;
-    /* 0x2 */ u8 _2[0x4 - 0x2];
-    /* 0x4 */ u8 _4;
-} lbl_803CBCD8;
-
-extern struct {
-    /* 0x0 */ u8 _0[0x4];
-    /* 0x4 */ u16 _4;
-    /* 0x6 */ u16 _6;
-    /* 0x8 */ u16 _8;
-} *lbl_803CBBCC;
-
 extern struct {
     /* 0x00 */ u8 _00[0x57];
     /* 0x57 */ u8 _57;
@@ -114,8 +102,6 @@ extern struct {
 extern u8 lbl_800EFBA4[0x10];
 
 extern void fn_800625A4(s32 port, s32 arg1);
-extern s32 fn_2_14F8(s32 min, s32 max);
-extern void fn_2_11A0(s32 arg0);
 extern void fn_2_85108(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_8004CC2C(void);
@@ -229,11 +215,11 @@ void fn_2_11698(void) {
     s32 i;
 
     best = -1;
-    switch (lbl_803CBBCC->_4) {
+    switch (lbl_803CBBCC->substep) {
     case 0:
-        if (lbl_803CBBCC->_6 == 13) {
+        if (lbl_803CBBCC->previousStep == 13) {
             fn_800625A4(0, 0x26);
-            lbl_803CBBCC->_4 = 1;
+            lbl_803CBBCC->substep = 1;
         } else if (g_d_GameSettings.GameModeSelected == 5) {
             changeScene(1, 6);
             fn_2_836A4();
@@ -249,7 +235,7 @@ void fn_2_11698(void) {
                     lbl_2_bss_F468._57 = 3;
                 }
             }
-            lbl_803CBBCC->_4 = 5;
+            lbl_803CBBCC->substep = 5;
         } else {
             fn_2_85108();
             if (lbl_803C66B0._55 == 0 && lbl_803C66B0._56 == 0) {
@@ -266,13 +252,13 @@ void fn_2_11698(void) {
                 }
                 lbl_8034E9A0._4703 = 1;
                 fn_800625A4(0, 0x27);
-                lbl_803CBBCC->_4 = 1;
+                lbl_803CBBCC->substep = 1;
             }
         }
         break;
     case 1:
         if (lbl_803C66B0._55 == 0 && lbl_803C66B0._56 == 0) {
-            lbl_803CBBCC->_4 = 2;
+            lbl_803CBBCC->substep = 2;
         }
         break;
     case 2:
@@ -283,13 +269,13 @@ void fn_2_11698(void) {
     case 3:
         if (lbl_803CBCD8._4 == 0 && lbl_803C66B0._5D == 0) {
             lbl_803C66B0._00 = 3;
-            lbl_803CBBCC->_4 = 11;
+            lbl_803CBBCC->substep = 11;
         }
         break;
     case 4:
         if (lbl_803C66B0._5D == 0) {
             lbl_2_bss_100B4 = 1;
-            lbl_803CBBCC->_4 = 12;
+            lbl_803CBBCC->substep = 12;
         }
         break;
     case 5:
@@ -305,7 +291,7 @@ void fn_2_11698(void) {
             lbl_803C5EA4._38 = 4;
             lbl_803CBBC4._0 = 0x5D;
             lbl_803CBBC4._5 = 0;
-            lbl_803CBBCC->_4 = 6;
+            lbl_803CBBCC->substep = 6;
         }
         break;
     case 6:
@@ -325,14 +311,14 @@ void fn_2_11698(void) {
                         lbl_803CBBC4._0 = 0x60;
                         lbl_8034E9A0._472A = 1;
                         fn_2_1C34(0x100);
-                        lbl_803CBBCC->_4 = 7;
+                        lbl_803CBBCC->substep = 7;
                     }
                 }
             } else if (lbl_8034E9A0._472E[0][0] & 0x200) {
                 fn_2_1C34(0x200);
                 lbl_803CBBC4._0 = 0x60;
                 lbl_8034E9A0._472A = 1;
-                lbl_803CBBCC->_4 = 8;
+                lbl_803CBBCC->substep = 8;
             }
         }
         break;
@@ -340,17 +326,17 @@ void fn_2_11698(void) {
         if (lbl_803CBBC4._5 != 0) {
             lbl_803CBBC4._5 = 0;
             lbl_2_bss_100B4 = 1;
-            lbl_803CBBCC->_4 = 12;
+            lbl_803CBBCC->substep = 12;
         }
         break;
     case 8:
         if (lbl_803CBBC4._5 != 0) {
-            lbl_803CBBCC->_4 = 11;
+            lbl_803CBBCC->substep = 11;
         }
         break;
     case 9:
         fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
-        lbl_803CBBCC->_4 = 10;
+        lbl_803CBBCC->substep = 10;
         break;
     case 10:
         switch (fn_8004CA6C(lbl_8034E9A0._472E[0][0])) {
@@ -370,7 +356,7 @@ void fn_2_11698(void) {
             lbl_8034E9A0._48B1 = 1;
             lbl_8034E978._26 = 1;
             changeScene(15, 6);
-            lbl_803CBBCC->_4 = 12;
+            lbl_803CBBCC->substep = 12;
             lbl_2_bss_758[0] = 1;
             break;
         case 2:
@@ -378,7 +364,7 @@ void fn_2_11698(void) {
             break;
         case 4:
             lbl_803297E0._CF5F = 0;
-            lbl_803CBBCC->_4 = 2;
+            lbl_803CBBCC->substep = 2;
             break;
         }
         break;
@@ -387,8 +373,8 @@ void fn_2_11698(void) {
             if (lbl_803CBCD8._4 != 0 || lbl_803C66B0._5D != 0) {
                 break;
             }
-            lbl_803CBCD8._1 = 0;
-            lbl_803CBCD8._0 = 0;
+            lbl_803CBCD8.countdown = 0;
+            lbl_803CBCD8.randomizing = 0;
             fn_2_11A0(11);
         } else {
             lbl_803CBBC4._4 = 1;
@@ -400,7 +386,7 @@ void fn_2_11698(void) {
                 fn_2_11A0(5);
             }
         }
-        lbl_803CBBCC->_8 = 0;
+        lbl_803CBBCC->previousSubstep = 0;
         break;
     case 12:
         if (lbl_2_bss_758[0] != 0) {
@@ -436,7 +422,7 @@ void fn_2_11340(u8 port) {
     s32 next;
 
     found = 0;
-    if (lbl_803CBCD8._0 != 0) {
+    if (lbl_803CBCD8.randomizing != 0) {
         prev = lbl_2_bss_F410._44;
         do {
             if (lbl_80361B20._F5 != 0) {
@@ -446,7 +432,7 @@ void fn_2_11340(u8 port) {
             }
         } while (prev == r);
         lbl_2_bss_F410._44 = r;
-        lbl_803CBCD8._1--;
+        lbl_803CBCD8.countdown--;
         fn_800625A4(0, 0x28);
         return;
     }
@@ -491,8 +477,8 @@ void fn_2_11340(u8 port) {
         }
     } else if (pressed & 0x20) {
         if (g_d_GameSettings.GameModeSelected != 5) {
-            lbl_803CBCD8._0 = 1;
-            lbl_803CBCD8._1 = 6;
+            lbl_803CBCD8.randomizing = 1;
+            lbl_803CBCD8.countdown = 6;
         }
     } else if (lbl_8034E9A0._472E[port][0] & 0x100) {
         if (lbl_2_bss_F410._44 < 6) {
@@ -504,16 +490,16 @@ void fn_2_11340(u8 port) {
                 fn_2_328();
                 fn_2_1C34(0x100);
                 fn_800625A4(0, 0x25);
-                lbl_803CBBCC->_4 = 4;
+                lbl_803CBBCC->substep = 4;
             }
         }
     } else if (lbl_8034E9A0._472E[port][0] & 0x200) {
-        if (lbl_803CBCD8._0 == 0 && lbl_803C66B0._5D == 0) {
+        if (lbl_803CBCD8.randomizing == 0 && lbl_803C66B0._5D == 0) {
             fn_2_2DC();
             fn_2_1C34(0x200);
-            lbl_803CBBCC->_6 = 12;
+            lbl_803CBBCC->previousStep = 12;
             fn_800625A4(0, 0x24);
-            lbl_803CBBCC->_4 = 3;
+            lbl_803CBBCC->substep = 3;
         }
     }
 }

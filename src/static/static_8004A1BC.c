@@ -1,17 +1,10 @@
 #include "static/static_8004A1BC.h"
+#include "menus/scene.h"
 #include "static/spani_default.h"
 #include "static/static_80048EB8.h"
 #include "static/static_8004C9FC.h"
 #include "musyx/musyx.h"
 #include "static/UnknownHomes_Static.h"
-
-typedef struct Scene {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u16 _04;
-    /* 0x06 */ u8 _06[0x10 - 0x06];
-    /* 0x10 */ u8 _10;
-} Scene;
 
 // The message window at lbl_803C50E8
 typedef struct MsgWindow {
@@ -72,7 +65,6 @@ typedef struct Card {
     /* 0x3E */ u8 _3E;
 } Card;
 
-extern Scene* lbl_803CBBCC;
 
 extern struct {
     /* 0x00 */ u8 _00[0x2C];
@@ -200,7 +192,7 @@ void fn_8004A9E0(void) {
     u8 port = task->window->port;
     u16 pressed = lbl_803C77B8[port]._02;
 
-    lbl_803CBBCC->_10 |= 1 << port;
+    lbl_803CBBCC->consumed |= 1 << port;
     switch (task->state) {
     case 0:
         task->timer = 15;
@@ -254,7 +246,7 @@ void fn_8004A7D0(void) {
     u8 port = task->window->port;
     u16 pressed = lbl_803C77B8[port]._02;
 
-    lbl_803CBBCC->_10 |= 1 << port;
+    lbl_803CBBCC->consumed |= 1 << port;
     switch (task->state) {
     case 0:
         lbl_803C50E8._44 = 0;
@@ -321,7 +313,7 @@ void fn_8004A5B8(void) {
     u8 port = task->window->port;
     u32 pressed = lbl_803C77B8[port]._02 & 0x100;
 
-    lbl_803CBBCC->_10 |= 1 << port;
+    lbl_803CBBCC->consumed |= 1 << port;
     switch (task->state) {
     case 0:
         lbl_803C50E8._44 = 0;
@@ -461,11 +453,11 @@ s32 fn_8004A328(Card* card) {
 
 // .text:0x8004A2BC size:0x6C
 void fn_8004A2BC(void) {
-    switch (lbl_803CBBCC->_04) {
+    switch (lbl_803CBBCC->substep) {
     case 0:
         fn_800B0A5C_insertQueue(fn_8004A1BC, 0x2000);
         lbl_803C5F04._2C = 0;
-        lbl_803CBBCC->_04++;
+        lbl_803CBBCC->substep++;
         break;
     case 1:
         break;

@@ -1,5 +1,7 @@
 #include "header_rep_data.h"
 #include "menus/rep_0A58.h"
+#include "menus/scene.h"
+#include "menus/rep_0200.h"
 #include "menus/rep_0788.h"
 #include "menus/rep_0B08.h"
 #include "menus/rep_10C0.h"
@@ -124,11 +126,6 @@ extern struct {
     /* 0x162604 */ u8 _162604[14][0x46];
 } *lbl_2_bss_1A8234;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x34];
-    /* 0x34 */ u8 _34;
-} *lbl_2_bss_1A823C;
-
 extern void* lbl_2_bss_1A8244;
 
 extern struct {
@@ -179,16 +176,11 @@ typedef struct MenuSave0A58 {
 
 extern MenuSave0A58 lbl_8034E9A0;
 extern struct {
-    /* 0x0 */ u8 _0[0x4];
-    /* 0x4 */ u16 _4;
-}* lbl_803CBBCC;
-extern struct {
     /* 0x00 */ u8 _00[0x12];
     /* 0x12 */ u8 _12;
     /* 0x13 */ u8 _13;
 } lbl_8037169C;
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_800E877C[0x38];
 extern u8 lbl_80361B20[0x130];
 extern u8 starMissionCompletionTracker[0x4508];
 extern u8 lbl_2_bss_1A8250[0x1978FC];
@@ -216,7 +208,6 @@ extern void fn_800363D8(MenuTask0A58* task, s32, s32, s32, s32);
 extern u32 fn_80036214(MenuTask0A58* task, s32, s32, s32);
 extern void fn_8000F8F4(MenuTask0A58* task);
 
-extern void fn_2_11A0(s32);
 // rep_0788's header declares these two stubs void(void); the callers here pass an index
 
 static u32 lbl_2_data_1F8F0[0xB1] = {
@@ -1348,14 +1339,14 @@ void fn_2_54BB0(void) {
     lbl_2_bss_1A824C = (void*)lbl_2_bss_1A8250;
     lbl_2_bss_1A8248 = (void*)starMissionCompletionTracker;
     lbl_2_bss_1A8244 = (void*)lbl_80361B20;
-    lbl_2_bss_1A823C = (void*)lbl_800E877C;
+    lbl_2_bss_1A823C = &lbl_800E877C;
     lbl_2_bss_1A8234 = (void*)lbl_2_bss_1A8250;
     lbl_2_bss_1A8230 = (void*)(lbl_2_bss_1A8250 + 0x162998);
     save = &lbl_8034E9A0;
     if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._0C == 12) {
         lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04 |= lbl_803C77B8[lbl_2_bss_1A824C->_197863]._00;
     }
-    switch (lbl_803CBBCC->_4) {
+    switch (lbl_803CBBCC->substep) {
     case 0:
         memset(lbl_2_bss_1A8250, 0, sizeof(lbl_2_bss_1A8250));
         fn_2_54474();
@@ -1370,11 +1361,11 @@ void fn_2_54BB0(void) {
         child->_28 = 0;
         task->_10 = 0;
         fn_8000F4B8(0, -1, -1, -1);
-        lbl_803CBBCC->_4 = 1;
+        lbl_803CBBCC->substep = 1;
         break;
     case 1:
         if (task->_10 == 1) {
-            lbl_803CBBCC->_4 = 2;
+            lbl_803CBBCC->substep = 2;
         }
         break;
     case 2:
@@ -1391,7 +1382,7 @@ void fn_2_54BB0(void) {
         fn_2_54890();
         lbl_2_bss_1A824C->_1976F6 = 0;
         lbl_2_bss_1A824C->_1976F4 = 0;
-        lbl_803CBBCC->_4 = 3;
+        lbl_803CBBCC->substep = 3;
         break;
     case 3:
         if (lbl_8037169C._12 != 0) {
@@ -1399,13 +1390,13 @@ void fn_2_54BB0(void) {
             lbl_2_bss_1A8234->_162604[1][1] = 1;
             lbl_2_bss_1A8234->_162604[1][2] = 1;
             lbl_2_bss_1A8234->_162600 = 16;
-            lbl_803CBBCC->_4 = 4;
+            lbl_803CBBCC->substep = 4;
         }
         break;
     case 4:
         if (lbl_2_bss_1A8234->_162600-- == 0) {
             lbl_2_bss_1A8234->_162604[1][4] = 1;
-            lbl_803CBBCC->_4 = 5;
+            lbl_803CBBCC->substep = 5;
         }
         break;
     case 5:
@@ -1419,22 +1410,22 @@ void fn_2_54BB0(void) {
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
         if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x100) {
-            lbl_803CBBCC->_4 = 6;
+            lbl_803CBBCC->substep = 6;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x200) {
-            lbl_803CBBCC->_4 = 8;
+            lbl_803CBBCC->substep = 8;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
     case 6:
         lbl_2_bss_1A8234->_162604[8][1] = 1;
         lbl_2_bss_1A8234->_162604[8][2] = 1;
-        lbl_803CBBCC->_4 = 7;
+        lbl_803CBBCC->substep = 7;
         lbl_2_bss_1A8234->_162600 = 16;
         break;
     case 7:
         if (lbl_2_bss_1A8234->_162600-- == 0) {
-            lbl_803CBBCC->_4 = 9;
+            lbl_803CBBCC->substep = 9;
         }
         break;
     case 8:
@@ -1444,7 +1435,7 @@ void fn_2_54BB0(void) {
         lbl_2_bss_1A8234->_162604[8][2] = 1;
         lbl_2_bss_1A8234->_162604[8][4] = 1;
         lbl_8034E978._05 = 1;
-        lbl_803CBBCC->_4 = 16;
+        lbl_803CBBCC->substep = 16;
         break;
     case 9:
         fn_2_72054(0, 17);
@@ -1456,12 +1447,12 @@ void fn_2_54BB0(void) {
         lbl_2_bss_1A8234->_162604[1][3] = 1;
         lbl_2_bss_1A8234->_162604[1][6] = 1;
         lbl_2_bss_1A8234->_162600 = 16;
-        lbl_803CBBCC->_4 = 10;
+        lbl_803CBBCC->substep = 10;
         break;
     case 10:
         if (lbl_2_bss_1A8234->_162600-- == 0) {
             lbl_2_bss_1A8234->_162604[1][5] = 1;
-            lbl_803CBBCC->_4 = 12;
+            lbl_803CBBCC->substep = 12;
         }
         break;
     case 12:
@@ -1475,7 +1466,7 @@ void fn_2_54BB0(void) {
             lbl_2_bss_1A824C->_197822 = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             lbl_2_bss_1A8234->_162604[3][6] = 1;
-            lbl_803CBBCC->_4 = 15;
+            lbl_803CBBCC->substep = 15;
         } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04 == 2) {
             lbl_2_bss_1A824C->_1976F6 = lbl_2_bss_1A824C->_1976F4;
             lbl_2_bss_1A824C->_1976F4 = (lbl_2_bss_1A824C->_1976F4 + 1) % 11;
@@ -1486,7 +1477,7 @@ void fn_2_54BB0(void) {
             lbl_2_bss_1A824C->_197822 = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             lbl_2_bss_1A8234->_162604[3][6] = 1;
-            lbl_803CBBCC->_4 = 15;
+            lbl_803CBBCC->substep = 15;
         } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04 == 8 || lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04 == 4) {
             lbl_2_bss_1A824C->_197700 = lbl_2_bss_1A824C->_1976FE;
             lbl_2_bss_1A824C->_1976FC = lbl_2_bss_1A824C->_1976FA;
@@ -1494,7 +1485,7 @@ void fn_2_54BB0(void) {
             lbl_2_bss_1A824C->_1976F4 = fn_2_5597C();
             lbl_2_bss_1A824C->_197822 = 0;
             lbl_2_bss_1A8234->_162604[3][6] = 1;
-            lbl_803CBBCC->_4 = 15;
+            lbl_803CBBCC->substep = 15;
         } else if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x100) &&
                    lbl_2_data_1FD84[lbl_2_bss_1A824C->_1976FA + lbl_2_bss_1A824C->_1976FE] >= 2) {
             lbl_2_bss_1A824C->_197822 = (lbl_2_bss_1A824C->_197822 + 1) %
@@ -1502,7 +1493,7 @@ void fn_2_54BB0(void) {
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             lbl_2_bss_1A8234->_162604[6][6] = 1;
         } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x200) {
-            lbl_803CBBCC->_4 = 13;
+            lbl_803CBBCC->substep = 13;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
@@ -1513,24 +1504,24 @@ void fn_2_54BB0(void) {
         lbl_2_bss_1A8234->_162604[8][6] = 1;
         fn_2_72054(0, 18);
         lbl_2_bss_1A8234->_162600 = 16;
-        lbl_803CBBCC->_4 = 14;
+        lbl_803CBBCC->substep = 14;
         break;
     case 14:
         if (lbl_2_bss_1A8234->_162600-- == 0) {
             lbl_2_bss_1A8234->_162604[1][1] = 1;
             lbl_2_bss_1A8234->_162604[1][2] = 1;
             lbl_2_bss_1A8234->_162600 = 16;
-            lbl_803CBBCC->_4 = 4;
+            lbl_803CBBCC->substep = 4;
         }
         break;
     case 15:
-        lbl_803CBBCC->_4 = 12;
+        lbl_803CBBCC->substep = 12;
         break;
     case 16:
         if (lbl_2_bss_1A8234->_162600-- == 0) {
             fn_80062948();
             changeScene(3, 6);
-            lbl_803CBBCC->_4 = 17;
+            lbl_803CBBCC->substep = 17;
         }
         break;
     case 17:
@@ -1538,7 +1529,7 @@ void fn_2_54BB0(void) {
             lbl_8036E548._307A = 0;
             lbl_2_bss_1A8234->_162604[13][0] = 1;
             lbl_2_bss_1A8230->_32A04[13][0] = 1;
-            lbl_803CBBCC->_4 = 18;
+            lbl_803CBBCC->substep = 18;
         }
         break;
     case 18:
@@ -1549,11 +1540,11 @@ void fn_2_54BB0(void) {
         child = fn_800B0A5C_insertQueue(fn_2_535B0, 2);
         child->_28 = 0;
         task->_10 = 0;
-        lbl_803CBBCC->_4 = 20;
+        lbl_803CBBCC->substep = 20;
         break;
     case 20:
         if (task->_10 == 1) {
-            lbl_803CBBCC->_4 = 12;
+            lbl_803CBBCC->substep = 12;
         }
         break;
     }

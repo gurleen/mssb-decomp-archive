@@ -1,4 +1,6 @@
 #include "menus/rep_0318.h"
+#include "menus/scene.h"
+#include "menus/rep_0200.h"
 #include "menus/cursors.h"
 #include "menus/rep_0278.h"
 #include "menus/rep_0568.h"
@@ -33,7 +35,6 @@ extern void fn_2_19F2C(void);
 extern void fn_80062A74(void);
 extern void fn_80021410(void);
 extern void fn_80035CA4(s32 id);
-extern void fn_2_11A0(s32 arg0);
 extern void fn_80021AC0(s32 team, s32 slot);
 extern void fn_800AD038(void* arg0);
 extern void fn_80066EAC(s32 team);
@@ -41,7 +42,6 @@ extern s32 fn_80050760(s32 team, u16 held, u16 trg, u16 rep, s32 arg4);
 extern void fn_800203E0(int, s8);
 extern void sndFXRelated(s32 arg0);
 extern s32 randRange_FUN_80042bf0(s32 min, s32 max);
-extern s32 fn_2_14F8(s32 min, s32 max);
 extern int fn_8006285C(void);
 extern void fn_800216F8(u8 group, int (*callback)(void));
 extern void initializeUnknown(void);
@@ -162,12 +162,6 @@ extern struct {
 } lbl_2_bss_100B8;
 extern u8 lbl_2_data_3CE0[8];
 
-extern struct {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ u16 _4;
-    /* 0x06 */ u16 _6;
-    /* 0x08 */ u16 _8;
-}* lbl_803CBBCC;
 extern struct {
     /* 0x0000 */ CharEntry0318 _0000[6][9];
     /* 0x21C0 */ u8 _21C0[0x4380 - 0x21C0];
@@ -371,13 +365,13 @@ static u8 lbl_2_bss_3A0;
 
 // .text:0x000110B0 size:0x244
 void fn_2_110B0(void) {
-    switch (lbl_803CBBCC->_4) {
+    switch (lbl_803CBBCC->substep) {
     case 0:
-        if (g_d_GameSettings.GameModeSelected == 5 || lbl_803CBBCC->_6 != 9) {
-            lbl_803CBBCC->_4 = 5;
+        if (g_d_GameSettings.GameModeSelected == 5 || lbl_803CBBCC->previousStep != 9) {
+            lbl_803CBBCC->substep = 5;
         } else {
             lbl_803297E0._CFA1 = 0;
-            lbl_803CBBCC->_4 = 1;
+            lbl_803CBBCC->substep = 1;
         }
         break;
     case 1:
@@ -392,7 +386,7 @@ void fn_2_110B0(void) {
         if (lbl_2_bss_F468._36 < 0 && lbl_803C66B0._5D[0] == 0 && lbl_803C66B0._5D[1] == 0) {
             fn_2_72630();
             lbl_2_bss_F468._33 = 0;
-            lbl_803CBBCC->_4 = 4;
+            lbl_803CBBCC->substep = 4;
         } else {
             lbl_2_bss_F468._36--;
         }
@@ -1039,7 +1033,7 @@ void fn_2_EC54(s32 port) {
     fn_2_EC34();
     lbl_2_bss_F468._2E = 1;
     lbl_2_bss_100B4 = 1;
-    lbl_803CBBCC->_4 = 8;
+    lbl_803CBBCC->substep = 8;
 }
 
 // .text:0x0000EC34 size:0x20
@@ -2229,7 +2223,7 @@ void fn_2_95D8(void) {
     s32 t;
     s32 i;
 
-    if (lbl_803CBBCC->_4 < 4) {
+    if (lbl_803CBBCC->substep < 4) {
         settings = &g_d_GameSettings;
         for (t = 0; t < 2; t++) {
             if (t == 0) {
@@ -2306,8 +2300,8 @@ void fn_2_95D8(void) {
             }
         }
     }
-    if ((lbl_803CBBCC->_4 >= 2 && lbl_803CBBCC->_4 < 4) || lbl_803CBBCC->_4 == 9 ||
-        lbl_803CBBCC->_4 == 19 || lbl_803CBBCC->_4 == 4) {
+    if ((lbl_803CBBCC->substep >= 2 && lbl_803CBBCC->substep < 4) || lbl_803CBBCC->substep == 9 ||
+        lbl_803CBBCC->substep == 19 || lbl_803CBBCC->substep == 4) {
         return;
     }
 }
@@ -2677,7 +2671,7 @@ void fn_2_86EC(void) {
     fn_2_7DDC();
     fn_2_7504();
     lbl_2_bss_F468._56 = 0;
-    lbl_803CBBCC->_4 = 2;
+    lbl_803CBBCC->substep = 2;
 }
 
 // .text:0x00007DDC size:0x910
@@ -2696,7 +2690,7 @@ void fn_2_7DDC(void) {
     lbl_8034E9A0._48AD = 0;
     lbl_803C66B0._00 = 2;
     memset(ports, 0xFF, sizeof(ports));
-    if (lbl_803CBBCC->_6 == 9) {
+    if (lbl_803CBBCC->previousStep == 9) {
         lbl_803C66B0._59[0] = 0;
         lbl_803C66B0._59[1] = 1;
     } else {
@@ -2726,7 +2720,7 @@ void fn_2_7DDC(void) {
     }
     fn_2_7265C();
     lbl_8034E9A0._472A = 0xFF;
-    if (lbl_803CBBCC->_6 != 11 && g_d_GameSettings.GameModeSelected != 5) {
+    if (lbl_803CBBCC->previousStep != 11 && g_d_GameSettings.GameModeSelected != 5) {
         lbl_2_bss_F468._00[0] = 10;
         lbl_2_bss_F468._00[1] = 10;
     } else {
@@ -2822,10 +2816,10 @@ void fn_2_7DDC(void) {
             break;
         }
     }
-    if (lbl_803CBBCC->_6 == 9) {
+    if (lbl_803CBBCC->previousStep == 9) {
         fn_800625A4(0, 10);
         fn_800625A4(1, 10);
-    } else if (lbl_803CBBCC->_6 != 11 && g_d_GameSettings.GameModeSelected == 5) {
+    } else if (lbl_803CBBCC->previousStep != 11 && g_d_GameSettings.GameModeSelected == 5) {
         fn_800625A4(0, 10);
         fn_800625A4(1, 10);
     } else {
@@ -2837,7 +2831,7 @@ void fn_2_7DDC(void) {
 
 // .text:0x00007D44 size:0x98
 void fn_2_7D44(void) {
-    if (lbl_803CBBCC->_6 == 9) {
+    if (lbl_803CBBCC->previousStep == 9) {
         memset(&lbl_2_bss_100B8, 0, sizeof(lbl_2_bss_100B8));
     }
     lbl_8034E9A0._4755 = 1;
@@ -2865,7 +2859,7 @@ void fn_2_7504(void) {
     lbl_2_bss_F468._61[0] = -1;
     lbl_2_bss_F468._65[1] = 0;
     lbl_2_bss_F468._65[0] = 0;
-    if (lbl_803CBBCC->_6 != 9) {
+    if (lbl_803CBBCC->previousStep != 9) {
         if (g_d_GameSettings._10 == 0 && g_d_GameSettings.GameModeSelected != 5) {
             lbl_2_bss_100B8._2E[0] = 1;
             lbl_2_bss_100B8._2E[1] = 1;
@@ -2902,7 +2896,7 @@ void fn_2_7504(void) {
             for (i = 0; i < 54; i++) {
                 lbl_2_bss_3A8[i] = lbl_8034E9A0._0000[i / 9][i % 9]._27 + lbl_8034E9A0._0000[i / 9][i % 9]._26 * 2;
             }
-            if (lbl_803CBBCC->_6 != 11 && lbl_803297E0._CFA1 == 0) {
+            if (lbl_803CBBCC->previousStep != 11 && lbl_803297E0._CFA1 == 0) {
                 for (i = 0; i < 9; i++) {
                     lbl_2_bss_3A8[starMissionCompletionTracker._40B8[i]._0] = starMissionCompletionTracker._40B8[i]._4;
                 }
@@ -3002,7 +2996,7 @@ void fn_2_6D3C(void) {
         fn_8006496C();
     }
     fn_2_82E58();
-    lbl_803CBBCC->_4 = 1;
+    lbl_803CBBCC->substep = 1;
 }
 
 // .text:0x00006AF4 size:0x248
@@ -3160,12 +3154,12 @@ void fn_2_6484(void) {
         if (lbl_2_bss_F468._35 == 0) {
             lbl_2_bss_F468._2E = 0;
             lbl_2_bss_100B4 = 1;
-            lbl_803CBBCC->_4 = 8;
+            lbl_803CBBCC->substep = 8;
             fn_800625A4(0, 0x13);
             fn_800625A4(1, 0x13);
         } else {
             fn_800625A4(1, 0x12);
-            lbl_803CBBCC->_4 = 2;
+            lbl_803CBBCC->substep = 2;
         }
         lbl_2_bss_F468._35 = 0;
         lbl_2_bss_F468._33 = 0;
@@ -3248,7 +3242,7 @@ void fn_2_61A0(void) {
             }
         }
         fn_2_11A0(9);
-        lbl_803CBBCC->_8 = 0;
+        lbl_803CBBCC->previousSubstep = 0;
     }
     fn_800AD038(lbl_8034E9A0._46E8);
     lbl_8034E9A0._4755 = 3;
@@ -3263,7 +3257,7 @@ void fn_2_6138(void) {
     lbl_2_bss_F468._4F = 0;
     lbl_2_bss_F468._2E = 0;
     lbl_2_bss_100B4 = 1;
-    lbl_803CBBCC->_4 = 8;
+    lbl_803CBBCC->substep = 8;
 }
 
 // .text:0x000060D4 size:0x64
@@ -3555,12 +3549,12 @@ void fn_2_5444(u8 port) {
         fn_800625A4(1, 0x13);
         lbl_2_bss_F468._2E = 0;
         lbl_2_bss_100B4 = 1;
-        lbl_803CBBCC->_4 = 8;
+        lbl_803CBBCC->substep = 8;
     } else if (g_d_GameSettings._10 == 0 && lbl_2_bss_100B8._2E[0] != 0) {
         fn_800625A4(1, 0x11);
         lbl_8034E9A0._472A = 0xFF;
         lbl_2_bss_F468._36 = 30;
-        lbl_803CBBCC->_4 = 3;
+        lbl_803CBBCC->substep = 3;
     } else if (g_d_GameSettings._10 == 0) {
         fn_2_52CC();
         fn_800625A4(0, 0x11);
@@ -3570,7 +3564,7 @@ void fn_2_5444(u8 port) {
         if (lbl_2_bss_100B8._2E[0] != 0 && lbl_2_bss_100B8._2E[1] != 0) {
             lbl_2_bss_F468._4F = 1;
             lbl_2_bss_F468._36 = 30;
-            lbl_803CBBCC->_4 = 7;
+            lbl_803CBBCC->substep = 7;
         }
     }
 }
@@ -4001,11 +3995,11 @@ void fn_2_3624(u8 port) {
                 }
                 lbl_2_bss_F468._2E = 0;
                 lbl_2_bss_100B4 = 1;
-                lbl_803CBBCC->_4 = 8;
+                lbl_803CBBCC->substep = 8;
             } else if (g_d_GameSettings._10 == 0) {
                 if (team != 0) {
                     lbl_2_bss_F468._36 = 30;
-                    lbl_803CBBCC->_4 = 3;
+                    lbl_803CBBCC->substep = 3;
                 } else {
                     fn_2_52CC();
                 }
@@ -4014,7 +4008,7 @@ void fn_2_3624(u8 port) {
                 if (lbl_2_bss_100B8._2E[0] != 0 && lbl_2_bss_100B8._2E[1] != 0) {
                     lbl_2_bss_F468._4F = 1;
                     lbl_2_bss_F468._36 = 30;
-                    lbl_803CBBCC->_4 = 7;
+                    lbl_803CBBCC->substep = 7;
                 }
             }
             fn_800625A4(team, 27);
@@ -4182,7 +4176,7 @@ void fn_2_323C(void) {
             lbl_2_bss_3A0 = 0;
             lbl_2_bss_F468._2E = 0;
             lbl_2_bss_100B4 = 1;
-            lbl_803CBBCC->_4 = 8;
+            lbl_803CBBCC->substep = 8;
             break;
         case 2:
             fn_8004CC2C();
@@ -4191,7 +4185,7 @@ void fn_2_323C(void) {
             lbl_2_bss_3A0 = 0;
             lbl_803CBD24._4 = 0;
             lbl_803297E0._CF5F = 0;
-            lbl_803CBBCC->_4 = 2;
+            lbl_803CBBCC->substep = 2;
             { int d; d = 1; }
             { int d; d = 1; }
             { int d; d = 1; }

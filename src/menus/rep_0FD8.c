@@ -1,4 +1,6 @@
 #include "menus/rep_0FD8.h"
+#include "menus/scene.h"
+#include "menus/rep_0200.h"
 #include "menus/rep_0318.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -7,7 +9,6 @@
 #include "static/static_80021188.h"
 #include "static/static_80062578.h"
 
-extern void fn_2_11A0(s32 arg0);
 extern void fn_8004A0FC(void);
 extern void fn_8003F23C(void);
 
@@ -41,11 +42,6 @@ extern struct {
     /* 0x1F */ u8 _1F;
 } lbl_80366158;
 extern struct {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ u16 _4;
-    /* 0x06 */ u16 _6;
-}* lbl_803CBBCC;
-extern struct {
     /* 0x00 */ u8 _00[0x10];
     /* 0x10 */ s16 _10;
 }* lbl_803CC1B8;
@@ -59,7 +55,7 @@ void fn_2_8EEC8(void) {
 
     switch (state->_10) {
     case 0:
-        if (lbl_803CBBCC->_6 != 5) {
+        if (lbl_803CBBCC->previousStep != 5) {
             fn_80062764(lbl_803CC1B8);
         }
         lbl_2_bss_B2C0 = fn_8006C0D0();

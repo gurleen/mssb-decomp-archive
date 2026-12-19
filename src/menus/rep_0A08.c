@@ -1,5 +1,6 @@
 #include "menus/cursors.h"
 #include "menus/rep_0A08.h"
+#include "menus/scene.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
@@ -130,10 +131,6 @@ extern struct {
     /* 0x0A */ u8 _0A[0x10 - 0xA];
 } lbl_800FEF70[];
 extern struct {
-    /* 0x00 */ u8 _00[0x6];
-    /* 0x06 */ u16 _6;
-} *lbl_803CBBCC;
-extern struct {
     /* 0x00 */ u16 _00;
     /* 0x02 */ u16 _02;
     /* 0x04 */ u8 _04;
@@ -208,12 +205,6 @@ extern struct {
     /* 0x48 */ u8 _48[0x52 - 0x48];
     /* 0x52 */ u8 _52;
 } lbl_803C50E8;
-extern struct {
-    /* 0x00 */ u8 _00[0x30];
-    /* 0x30 */ s16 _30;
-    /* 0x32 */ s16 _32;
-} lbl_800E877C;
-
 typedef struct AramEntry0A08 {
     /* 0x0 */ u32 _0[4];
 } AramEntry0A08; // size: 0x10
@@ -272,7 +263,7 @@ void fn_2_53408(void) {
     case 0:
         if (fn_80035838(&lbl_2_data_1F884, 8) != 0) {
             lbl_2_bss_33FBCC._0D = 0;
-            if (lbl_803CBBCC->_6 == 0x10) {
+            if (lbl_803CBBCC->previousStep == 0x10) {
                 lbl_2_bss_33FBCC._00 = 1;
                 lbl_8034E9A0._4756 = 1;
             } else {
@@ -739,7 +730,7 @@ void fn_2_52260(void) {
 void fn_2_52198(void) {
     s32 id;
 
-    if (lbl_803CBBCC->_6 == 5 || lbl_803CBBCC->_6 == 0x10) {
+    if (lbl_803CBBCC->previousStep == 5 || lbl_803CBBCC->previousStep == 0x10) {
         fn_800B0A5C_insertQueue(fn_80053FE8, 0);
         fn_800B0A5C_insertQueue(fn_2_82DE8, 0x3000);
     }

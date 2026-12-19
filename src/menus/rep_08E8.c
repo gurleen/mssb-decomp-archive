@@ -1,6 +1,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "menus/rep_08E8.h"
+#include "menus/scene.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/rep_0F60.h"
 #include "C3/control.h"
@@ -211,11 +212,6 @@ extern struct {
     /* 0x4 */ s32 _4;
     /* 0x8 */ s32 _8;
 } lbl_803C7898;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x30];
-    /* 0x30 */ s16 _30;
-} *lbl_2_bss_1A823C;
 
 typedef struct MenuPlayer08E8 {
     /* 0x000 */ u8 _000[0x8];

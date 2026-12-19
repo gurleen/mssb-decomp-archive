@@ -1,5 +1,7 @@
 #include "header_rep_data.h"
 #include "menus/rep_0788.h"
+#include "menus/scene.h"
+#include "menus/rep_0200.h"
 #include "menus/rep_0B08.h"
 #include "menus/rep_1028.h"
 #include "menus/rep_10C0.h"
@@ -176,11 +178,6 @@ extern struct {
     /* 0xF5 */ u8 _F5;
 } *lbl_2_bss_1A8244;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x30];
-    /* 0x30 */ s16 _30;
-    /* 0x32 */ s16 _32;
-} *lbl_2_bss_1A823C;
 extern MenuSpriteRef0788 lbl_80371C30[];
 extern struct {
     /* 0x0000 */ u8 _0000[0x307A];
@@ -499,8 +496,6 @@ extern BOOL fn_8006C79C(s32 index);
 extern s32 fn_8006CDC0(s32 index);
 extern BOOL determineIfMissionDescriptionIsShown(s32 index);
 
-extern void fn_2_11A0(s32 arg0);
-extern void fn_2_11D8(void);
 extern void fn_2_1C41C(void);
 extern void fn_2_1C490(void);
 extern void fn_2_38538(void);
@@ -515,11 +510,6 @@ extern void fn_8006877C(s32);
 extern void fn_80068838(void);
 extern u8 fn_80062794(s32);
 extern void fn_2_54474(void);
-extern struct {
-    /* 0x00 */ u8 _00[0x30];
-    /* 0x30 */ u16 _30;
-    /* 0x32 */ u16 _32;
-} lbl_800E877C;
 extern struct {
     /* 0x00 */ u8 _00[0x12];
     /* 0x12 */ u8 _12;

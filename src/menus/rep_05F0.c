@@ -1,4 +1,5 @@
 #include "menus/rep_05F0.h"
+#include "menus/rep_0200.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/gx.h"
@@ -6,7 +7,6 @@
 #include "static/static_8001FE00.h"
 
 extern void fn_2_19F2C(void);
-extern void fn_2_11A0(s32 arg0);
 
 typedef struct MenuTask05F0 {
     /* 0x00 */ u8 _00[0x10];

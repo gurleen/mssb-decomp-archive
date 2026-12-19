@@ -1,5 +1,7 @@
 #include "header_rep_data.h"
 #include "menus/rep_0AB0.h"
+#include "menus/scene.h"
+#include "menus/rep_0200.h"
 #include "menus/rep_0788.h"
 #include "menus/rep_0B08.h"
 #include "menus/rep_1028.h"
@@ -99,13 +101,6 @@ extern struct {
     /* 0x000 */ u8 _000[0x7A0 - 0x000];
     /* 0x7A0 */ void* _7A0;
 } lbl_80366B18;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x30 - 0x00];
-    /* 0x30 */ s16 _30;
-    /* 0x32 */ s16 _32;
-    /* 0x34 */ u8 _34;
-} *lbl_2_bss_1A823C;
 
 extern struct {
     /* 0x000000 */ u8 _000000[0x1972BC - 0x000000];
@@ -281,11 +276,6 @@ extern struct {
     /* 0x13 */ u8 _13;
 } lbl_8037169C;
 
-extern struct {
-    /* 0x0 */ u8 _0[0x4];
-    /* 0x4 */ u16 _4;
-} *lbl_803CBBCC;
-
 extern struct Unk8034E9A0 {
     /* 0x0000 */ u8 _0000[0x46F8];
     /* 0x46F8 */ s8 _46F8;
@@ -294,7 +284,6 @@ extern struct Unk8034E9A0 {
 extern u8 lbl_803616CC[0x454];
 extern u8 lbl_80361B20[0x130];
 extern u8 starMissionCompletionTracker[0x4508];
-extern u8 lbl_800E877C[0x38];
 extern u8 lbl_2_bss_1A8250[0x1978FC];
 extern void* lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[0x74];
@@ -311,7 +300,6 @@ extern s8 lbl_2_bss_33FBF5;
 
 // rep_0788
 
-extern void fn_2_11A0(s32);
 extern void fn_2_54474(void);
 extern void fn_8000F4B8(s32, s32, s32, s32);
 extern s32 lbl_2_data_35A0[];
@@ -4920,17 +4908,17 @@ void fn_2_5E104(void) {
     lbl_2_bss_1A8248 = (void*)starMissionCompletionTracker;
     lbl_2_bss_1A8244 = (void*)lbl_80361B20;
     lbl_2_bss_1A8240 = (void*)lbl_803616CC;
-    lbl_2_bss_1A823C = (void*)lbl_800E877C;
+    lbl_2_bss_1A823C = &lbl_800E877C;
     lbl_2_bss_1A8234 = (void*)lbl_2_bss_1A8250;
     lbl_2_bss_1A8230 = (void*)&lbl_2_bss_1A8250[0x162998];
     lbl_2_bss_340140 = (void*)&lbl_8036E548;
     lbl_2_bss_3401BC = lbl_2_bss_3401C0;
-    switch (lbl_803CBBCC->_4) {
+    switch (lbl_803CBBCC->substep) {
     case 0:
         fn_8001F228();
         memset(lbl_2_bss_1A8250, 0, sizeof(lbl_2_bss_1A8250));
         fn_2_54474();
-        lbl_803CBBCC->_4 = 1;
+        lbl_803CBBCC->substep = 1;
         fn_2_5EB78();
         fn_2_5E84C();
         g_d_GameSettings.StadiumID = 0;
@@ -4942,11 +4930,11 @@ void fn_2_5E104(void) {
         child = fn_800B0A5C_insertQueue(fn_2_5ED3C, 2);
         child->_28 = 0;
         task->_10 = 0;
-        lbl_803CBBCC->_4 = 2;
+        lbl_803CBBCC->substep = 2;
         break;
     case 2:
         if (task->_10 == 1) {
-            lbl_803CBBCC->_4 = 3;
+            lbl_803CBBCC->substep = 3;
         }
         break;
     case 3:
@@ -4967,18 +4955,18 @@ void fn_2_5E104(void) {
         task->_10 = 0;
         lbl_2_bss_1A824C->_197730 = 0;
         lbl_2_bss_1A824C->_197732 = 0;
-        lbl_803CBBCC->_4 = 4;
+        lbl_803CBBCC->substep = 4;
         break;
     case 4:
-        lbl_803CBBCC->_4 = 5;
+        lbl_803CBBCC->substep = 5;
         break;
     case 5:
         changeScene(1, 6);
-        lbl_803CBBCC->_4 = 6;
+        lbl_803CBBCC->substep = 6;
         break;
     case 6:
         if (lbl_8037169C._12 != 0) {
-            lbl_803CBBCC->_4 = 7;
+            lbl_803CBBCC->substep = 7;
         }
         break;
     case 7:
@@ -4986,12 +4974,12 @@ void fn_2_5E104(void) {
             lbl_8034E978._05 = 1;
             lbl_2_bss_1A8234->_162992 = 1;
             lbl_2_bss_1A8230->_32A86 = 1;
-            lbl_803CBBCC->_4 = 8;
+            lbl_803CBBCC->substep = 8;
         }
         break;
     case 8:
         fn_2_5EE34();
-        lbl_803CBBCC->_4 = 0;
+        lbl_803CBBCC->substep = 0;
         fn_2_11A0(5);
         lbl_2_bss_1A823C->_32 = 0;
         break;

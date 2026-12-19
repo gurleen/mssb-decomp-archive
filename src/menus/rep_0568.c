@@ -2,6 +2,8 @@
 #include "header_rep_data.h"
 #include "menus/cursors.h"
 #include "menus/rep_0568.h"
+#include "menus/scene.h"
+#include "menus/rep_0200.h"
 #include "menus/rep_04B0.h"
 #include "menus/rep_11C0.h"
 #include "static/UnknownHomes_Static.h"
@@ -336,11 +338,6 @@ static inline ActorRef0568* getRef(u8 index) {
 
 extern Mtx lbl_2_bss_1010C;
 
-extern struct {
-    /* 0x0 */ u8 _0[0x6];
-    /* 0x6 */ u16 _6;
-}* lbl_803CBBCC;
-
 Task0568* lbl_2_bss_1224;
 
 typedef struct Obj0568 {
@@ -376,7 +373,6 @@ extern void* ARAMTransfer(AramEntry0568* entry, void* dst, s32 arg2, u32 aram);
 extern ActorRef0568* fn_800111D8(Player0568* player);
 extern void fn_800B2B54(void* actor, u16 id, s32 mode);
 extern void fn_80025EEC(void* state, s32, s32);
-extern void fn_2_11A0(s32 arg0);
 extern void fn_800625A4(s32 index, s32 value);
 extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void* _OSAllocFromHeap(u32 align, u32 size);
@@ -1029,7 +1025,7 @@ void fn_2_18148(Task0568* task) {
             } else {
                 lbl_8036E548._0C04[task->_1E]._25D = task->_20 != 0;
             }
-            if (g_d_GameSettings.GameModeSelected == 5 || g_d_GameSettings._10 != 0 || lbl_803CBBCC->_6 == 5) {
+            if (g_d_GameSettings.GameModeSelected == 5 || g_d_GameSettings._10 != 0 || lbl_803CBBCC->previousStep == 5) {
                 fn_2_14BB8(task->_1E, 1);
             } else if (lbl_2_bss_100B8._10[0] != 0) {
                 fn_2_14BB8(task->_1E, task->_1E != 0);
@@ -1323,7 +1319,7 @@ void fn_2_16DA8(void) {
     do {
         lbl_2_bss_100B8._42[i] = 0;
     } while (i-- != 0);
-    if (lbl_803CBBCC->_6 == 5 || g_d_GameSettings.GameModeSelected == 5) {
+    if (lbl_803CBBCC->previousStep == 5 || g_d_GameSettings.GameModeSelected == 5) {
         lbl_2_bss_100B8._46[0] = 1;
         lbl_2_bss_100B8._46[1] = 0;
     } else {

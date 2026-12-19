@@ -1,6 +1,8 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "menus/rep_04B0.h"
+#include "menus/scene.h"
+#include "menus/selection.h"
 #include "menus/cursors.h"
 #include "menus/rep_0278.h"
 #include "menus/rep_0318.h"
@@ -100,17 +102,6 @@ extern struct {
 } lbl_803CBBC4;
 extern u8 lbl_2_bss_100B4;
 
-extern struct {
-    /* 0x0 */ u8 _0[2];
-    /* 0x2 */ u8 _2;
-} lbl_803CBCD8;
-
-extern struct {
-    /* 0x0 */ u8 _0[4];
-    /* 0x4 */ u16 _4;
-    /* 0x6 */ u16 _6;
-}* lbl_803CBBCC;
-
 typedef struct LITObj {
     /* 0x00 */ u8 _00[0xC0];
 } LITObj; // size: 0xC0
@@ -168,7 +159,6 @@ extern struct {
 extern void AnimateCharacter(int actor, int anim, u8, u8, u8, s16, u8, int);
 extern void QueueCharacterAnimation(int actor, int anim, u8, u8, s16, u8, int);
 extern void LITXForm(LITObj* light, Mtx view);
-extern s32 fn_2_14F8(s32 min, s32 max);
 extern void fn_800625A4(s32 port, s32 arg1);
 extern void fn_8004E504(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern void fn_8004E5B4(s32 arg0, s32 arg1, s32 arg2);
@@ -413,7 +403,7 @@ void fn_2_15E80(u8 port) {
         return;
     }
 
-    if (lbl_803CBBCC->_6 == 10 && lbl_8034E9A0._46E0[port] != -1 && g_d_GameSettings._10 == 0) {
+    if (lbl_803CBBCC->previousStep == 10 && lbl_8034E9A0._46E0[port] != -1 && g_d_GameSettings._10 == 0) {
         fn_8004E5B4(0, lbl_800FE5D4[lbl_2_bss_F410._10[0]], 1);
         for (i = 0; i < 2; i++) {
             switch (lbl_8034E9A0._46F8[i]) {
@@ -558,7 +548,7 @@ void fn_2_1560C(u8 port) {
         lbl_2_bss_100B8._12[0] = 1;
         fn_8004D4F0(lbl_8034E9A0._46F8[0], lbl_8034E9A0._46E0[0], 1);
         fn_2_14BB8(0, 0);
-        lbl_803CBBCC->_4 = 4;
+        lbl_803CBBCC->substep = 4;
     } else {
         if (lbl_2_bss_100B8._1C[port] != 0 || lbl_2_bss_100B8._42[port] != 0) {
             return;
@@ -649,7 +639,7 @@ void fn_2_151BC(u8 port) {
             }
             lbl_803C5EA4._5 = 0;
             lbl_803C6028._7F[lbl_8034E9A0._46F8[lbl_803C66B0._59[port]]] = -1;
-            if (lbl_803CBBCC->_6 == 10 && lbl_2_bss_100B8._10[0] == 0) {
+            if (lbl_803CBBCC->previousStep == 10 && lbl_2_bss_100B8._10[0] == 0) {
                 lbl_8034E9A0._4757[lbl_8034E9A0._46E0[0]] = 0;
                 fn_8004E5B4(0, lbl_8034E9A0._46E0[0], 0);
                 lbl_8034E9A0._46E0[0] = -1;
@@ -689,7 +679,7 @@ void fn_2_151BC(u8 port) {
         }
         lbl_2_bss_F468._46 = 0;
         lbl_2_bss_F468._45[0] = 0;
-        lbl_803CBBCC->_4 = 8;
+        lbl_803CBBCC->substep = 8;
     }
     if (g_d_GameSettings._10 == 1) {
         fn_2_14BB8(port, 1);

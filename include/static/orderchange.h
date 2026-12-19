@@ -3,9 +3,6 @@
 
 #include "mssbTypes.h"
 
-// Menu setup adds the system tick to this seed before drawing random choices.
-extern u32 lbl_803CB750;
-
 s32 fn_80042598(u8 team, s32 charId);
 void transferStatsToInMemRoster(u8 team);
 s32 randRange_FUN_80042bf0(s32 min, s32 max);

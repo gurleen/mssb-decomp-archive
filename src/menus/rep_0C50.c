@@ -1,5 +1,7 @@
 #include "menus/cursors.h"
 #include "menus/rep_0C50.h"
+#include "menus/scene.h"
+#include "menus/selection.h"
 #include "header_rep_data.h"
 #include "static/spani_desc.h"
 #include "static/UnknownHomes_Static.h"
@@ -52,11 +54,6 @@ extern struct {
     /* 0x3 */ u8 _3;
     /* 0x4 */ u8 _4;
 } lbl_803CBBC4;
-
-extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-} lbl_803CBCD8;
 
 extern struct {
     /* 0x00 */ u8 _00[2];
@@ -199,13 +196,6 @@ extern struct {
     /* 0x08 */ u16 _08;
     /* 0x0A */ u8 _0A[0x10 - 0xA];
 } lbl_800FEF70[]; // size: 0x10
-
-extern struct {
-    /* 0x0 */ u8 _0[0x2];
-    /* 0x2 */ u16 _2;
-    /* 0x4 */ u8 _4[0x6 - 0x4];
-    /* 0x6 */ u16 _6;
-}* lbl_803CBBCC;
 
 extern s32 fn_80042DA8(UnkTask0C50* task, s32 index, s32 value);
 extern void fn_80062674(s32 index);
@@ -1950,7 +1940,7 @@ void fn_2_7BFF8(UnkTask0C50* task, s32 index) {
             lbl_80371C30[0x6A + task->_14 + index]._00->_5C = 0xA0000;
             lbl_80371C30[0x6A + task->_14 + index]._00->_68 = 1;
         }
-        if (lbl_803CBBCC->_6 == 11) {
+        if (lbl_803CBBCC->previousStep == 11) {
             if (g_d_GameSettings.GameModeSelected != 5) {
                 if (index == 0 && g_d_GameSettings._10 == 0) {
                     p93 = 0;
@@ -2218,7 +2208,7 @@ void fn_2_7AE3C(UnkTask0C50* task, s32 index) {
                     lbl_80371C30[0x34 + task->_14 + i + index * 9]._00->_54 &= ~2;
                 }
             }
-            if (lbl_803CBBCC->_6 == 11 && index == 0 && g_d_GameSettings._10 == 0) {
+            if (lbl_803CBBCC->previousStep == 11 && index == 0 && g_d_GameSettings._10 == 0) {
                 lbl_80371C30[0x6A + task->_14 + index]._00->_5C = 0;
                 lbl_80371C30[0x6A + task->_14 + index]._00->_68 = 0;
             } else {
@@ -2227,7 +2217,7 @@ void fn_2_7AE3C(UnkTask0C50* task, s32 index) {
             }
             fn_2_75BE4(task, index);
         }
-        if (lbl_803CBBCC->_6 == 11 || g_d_GameSettings.GameModeSelected == 5) {
+        if (lbl_803CBBCC->previousStep == 11 || g_d_GameSettings.GameModeSelected == 5) {
             if (g_d_GameSettings.GameModeSelected != 5 || index == 0) {
                 lbl_80371C30[0x93 + task->_14 + index]._00->_5C = 0;
                 lbl_80371C30[0x93 + task->_14 + index]._00->_68 = 1;
@@ -2274,7 +2264,7 @@ void fn_2_7AC64(UnkTask0C50* task, s32 index) {
         }
         if (fn_2_75B58(task, index) && n == expected) {
             fn_80062674(index);
-            if (lbl_803CBBCC->_6 == 11 && index == 0 && g_d_GameSettings._10 == 0) {
+            if (lbl_803CBBCC->previousStep == 11 && index == 0 && g_d_GameSettings._10 == 0) {
                 fn_800625A4(0, 0x11);
             } else {
                 lbl_803C66B0._0D[index] = 2;
@@ -2933,7 +2923,7 @@ void fn_2_776A0(UnkTask0C50* task, s32 index) {
             fn_2_74F40(task, idx);
         }
     }
-    if ((buttons & 0x800) && lbl_803CBBCC->_2 == 10 && lbl_2_bss_F468._52[idx] != 0 &&
+    if ((buttons & 0x800) && lbl_803CBBCC->step == 10 && lbl_2_bss_F468._52[idx] != 0 &&
         g_d_GameSettings.GameModeSelected != 5 && lbl_2_bss_F468._54[idx] == 0)
     {
         if (lbl_803C66B0._55[idx]) {
@@ -3055,7 +3045,7 @@ void fn_2_76DF0(UnkTask0C50* task, u8 index) {
     u8 c;
 
     if (lbl_2_bss_F468._49[index] == 0) {
-        if (lbl_803CBBCC->_2 == 9) {
+        if (lbl_803CBBCC->step == 9) {
             if (g_d_GameSettings.GameModeSelected != 5) {
                 id = lbl_800FE5D4[lbl_2_bss_F410._10[(s32)index]];
             } else {
@@ -3159,7 +3149,7 @@ void fn_2_76DF0(UnkTask0C50* task, u8 index) {
         lbl_80371C30[0xE2 + task->_14 + index]._00->_68 = 4;
         lbl_2_bss_F468._49[index] = 1;
     }
-    if (lbl_803CBBCC->_2 == 10 && lbl_2_bss_F468._41[index] != 0 &&
+    if (lbl_803CBBCC->step == 10 && lbl_2_bss_F468._41[index] != 0 &&
         lbl_2_bss_F468._4D[index] != lbl_2_bss_F410._20[(s32)index])
     {
         fn_2_74F40(task, index);
@@ -3184,7 +3174,7 @@ void fn_2_76874(UnkTask0C50* task, u8 index) {
         lbl_80371C30[0xE0 + task->_14 + index]._00->_68 = 0;
         lbl_80371C30[0xB6 + task->_14 + index]._00->_68 = 4;
         lbl_80371C30[0xC6 + task->_14 + index]._00->_68 = 4;
-        if (lbl_803CBBCC->_2 == 9) {
+        if (lbl_803CBBCC->step == 9) {
             if (g_d_GameSettings.GameModeSelected != 5) {
                 id = lbl_800FE5D4[lbl_2_bss_F410._10[index]];
             } else {
@@ -3217,10 +3207,10 @@ void fn_2_76874(UnkTask0C50* task, u8 index) {
         } else {
             star = kind - 1;
             hit = translateStarPitchHitIndex(star);
-            if (hit != -1 && starMissionCompletionTracker._15F1[hit] == 0 && lbl_803CBBCC->_2 == 9) {
+            if (hit != -1 && starMissionCompletionTracker._15F1[hit] == 0 && lbl_803CBBCC->step == 9) {
                 swing = lbl_8034E9A0._0020[(s8)(id / 9)][(s8)(id % 9)]._15 + 11;
                 pitch = lbl_8034E9A0._0020[(s8)(id / 9)][(s8)(id % 9)]._16 + 11;
-            } else if (hit != -1 && starMissionCompletionTracker._43C2[hit] == 0 && lbl_803CBBCC->_2 == 10) {
+            } else if (hit != -1 && starMissionCompletionTracker._43C2[hit] == 0 && lbl_803CBBCC->step == 10) {
                 swing = lbl_8034E9A0._0020[(s8)(id / 9)][(s8)(id % 9)]._15 + 11;
                 pitch = lbl_8034E9A0._0020[(s8)(id / 9)][(s8)(id % 9)]._16 + 11;
             } else {
@@ -3242,7 +3232,7 @@ void fn_2_76874(UnkTask0C50* task, u8 index) {
         lbl_2_bss_F468._49[index] = 1;
     }
     // The cast keeps MWCC from reusing the promoted index here, as the target does.
-    if (lbl_803CBBCC->_2 == 10 && lbl_2_bss_F468._41[index] != 0 &&
+    if (lbl_803CBBCC->step == 10 && lbl_2_bss_F468._41[index] != 0 &&
         lbl_2_bss_F468._4D[index] != lbl_2_bss_F410._20[(s32)index])
     {
         fn_2_74F40(task, index);
@@ -3446,7 +3436,7 @@ void fn_2_74F40(UnkTask0C50* task, s32 index) {
     s8 kind;
     s32 i;
 
-    if (lbl_803CBBCC->_2 == 9 || lbl_803C66B0._5D[index] == 11) {
+    if (lbl_803CBBCC->step == 9 || lbl_803C66B0._5D[index] == 11) {
         if (g_d_GameSettings.GameModeSelected != 5) {
             id = lbl_800FE5D4[lbl_2_bss_F410._10[index]];
         } else {
@@ -3939,7 +3929,7 @@ void fn_2_73994(UnkTask0C50* task, s32 index) {
 
 // .text:0x000738C8 size:0xCC
 void fn_2_738C8(void) {
-    if (lbl_803CBBCC->_6 == 5) {
+    if (lbl_803CBBCC->previousStep == 5) {
         fn_800B0A5C_insertQueue(fn_80053FE8, 0);
     }
     if (g_d_GameSettings.GameModeSelected == 5) {

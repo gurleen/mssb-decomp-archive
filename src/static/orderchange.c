@@ -1,18 +1,13 @@
 #include "static/orderchange.h"
+#include "menus/random.h"
+#include "menus/scene.h"
+#include "menus/selection.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
 #include "Dolphin/os.h"
 #include "string.h"
 #include "static/static_8004157C.h"
 #include "static/spani_default.h"
-
-typedef struct Scene {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u16 _04;
-    /* 0x06 */ u16 _06;
-    /* 0x08 */ u16 _08;
-} Scene;
 
 typedef struct Sprite {
     /* 0x00 */ u8 _00[0x5C];
@@ -55,7 +50,6 @@ typedef struct DebugMenu {
     /* 0x18 */ DebugMenuItem* items;
 } DebugMenu;
 
-extern Scene* lbl_803CBBCC;
 extern SpriteRef lbl_80371C30[];
 extern u8 lbl_800EFBA4[16];
 
@@ -261,6 +255,8 @@ extern void fn_80062A74(void);
 extern void fn_80021410(void);
 extern void changeScene(s32 arg0, s32 arg1);
 
+u8 lbl_803CBCE0;
+MenuSelectionState lbl_803CBCD8;
 OrderSlot lbl_803CBCD0[2];
 u8 lbl_803CBCCC[4];
 u8 lbl_803CBCC9;
@@ -444,11 +440,11 @@ s32 fn_80048820(DebugMenu* menu, u16 held, u16 pressed, u16 repeat, u8 trigger) 
 
 // .text:0x80048764 size:0xBC
 void fn_80048764(void) {
-    switch (lbl_803CBBCC->_04) {
+    switch (lbl_803CBBCC->substep) {
     case 0:
         if (lbl_803C66B0._55 == 0 && lbl_803C66B0._56 == 0) {
             fn_800486E0(0x1000, -1, 0);
-            lbl_803CBBCC->_04++;
+            lbl_803CBBCC->substep++;
         }
         break;
     case 1:
@@ -656,7 +652,7 @@ void fn_80047CE0(void) {
     lbl_803C66B0._59 = 0;
     lbl_803C66B0._5A = 1;
     if (g_d_GameSettings._06 != 2) {
-        if (g_d_GameSettings.GameModeSelected != 5 && lbl_803CBBCC->_06 == 10) {
+        if (g_d_GameSettings.GameModeSelected != 5 && lbl_803CBBCC->previousStep == 10) {
             characterSelectScreen(0);
             characterSelectScreen(1);
         } else if (g_d_GameSettings.GameModeSelected == 5 && starMissionCompletionTracker.s._4445 == 0) {
@@ -675,7 +671,7 @@ void fn_80047CE0(void) {
         lbl_803297E0.s.pause._1A[0] = lbl_803297E0.s.pause._1A[1] = 0;
     }
     SetMenuNumber();
-    if (g_d_GameSettings._06 != 2 && lbl_803CBBCC->_06 != 10 && g_d_GameSettings._10 == 0 &&
+    if (g_d_GameSettings._06 != 2 && lbl_803CBBCC->previousStep != 10 && g_d_GameSettings._10 == 0 &&
         g_d_GameSettings.GameModeSelected != 5) {
         lbl_803297E0.s.pause._0B = 1;
         lbl_803297E0.s.pause._16[0] = 1;
@@ -1619,10 +1615,10 @@ s32 fn_80042D68(SpriteGroup* group, s32 index, s32 frame) {
 
 // .text:0x80042D38 size:0x30
 void fn_80042D38(u16 scene) {
-    lbl_803CBBCC->_06 = lbl_803CBBCC->_02;
-    lbl_803CBBCC->_08 = lbl_803CBBCC->_04;
-    lbl_803CBBCC->_02 = scene;
-    lbl_803CBBCC->_04 = 0;
+    lbl_803CBBCC->previousStep = lbl_803CBBCC->step;
+    lbl_803CBBCC->previousSubstep = lbl_803CBBCC->substep;
+    lbl_803CBBCC->step = scene;
+    lbl_803CBBCC->substep = 0;
 }
 
 // .text:0x80042C44 size:0xF4
@@ -1649,13 +1645,7 @@ void sndFXRelated(u16 id) {
     }
 }
 
-static inline s32 Rand(void) {
-    lbl_803CB750 = lbl_803CB750 * 0x5D588B65 + 1;
-    return lbl_803CB750 >> 16;
-}
-
 // .text:0x80042BF0 size:0x54
-// Only the order of the seed multiply and the range subtraction differs.
 s32 randRange_FUN_80042bf0(s32 min, s32 max) {
     s32 lo;
     s32 r;
@@ -1669,7 +1659,7 @@ s32 randRange_FUN_80042bf0(s32 min, s32 max) {
         lo = max;
         max = min;
     }
-    r = Rand();
+    r = (AdvanceMenuRandom() & 0xFFFF0000) >> 16;
     max = max - lo + 1;
     r %= max;
     return r + lo;

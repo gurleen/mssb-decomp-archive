@@ -1,16 +1,13 @@
 #include "menus/rep_0CF0.h"
+#include "menus/scene.h"
+#include "menus/rep_0200.h"
 #include "header_rep_data.h"
 #include "static/sub.h"
 #include "static/static_8004C9FC.h"
 
 extern s32 fn_8004A34C(void* window, u8 arg1, u8 msg, u8 arg3, u8 arg4);
 extern void fn_8004C9FC(void);
-extern void fn_2_11A0(s32 arg0);
 
-extern struct {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ u16 _4;
-}* lbl_803CBBCC;
 extern struct {
     /* 0x00 */ u8 _00[0x45];
     /* 0x45 */ u8 _45;
@@ -38,11 +35,11 @@ u8 lbl_2_data_2E5D0[2][13] = {
 void fn_2_854B0(void) {
     s32 next;
 
-    switch (lbl_803CBBCC->_4) {
+    switch (lbl_803CBBCC->substep) {
     case 0:
         fn_8004CA08(600);
         fn_8004A34C(&lbl_803C50E8, 0, 0x4A, 0, 0);
-        lbl_803CBBCC->_4 = 2;
+        lbl_803CBBCC->substep = 2;
         break;
     case 2:
         switch (lbl_803C50E8._45) {
@@ -54,17 +51,17 @@ void fn_2_854B0(void) {
             if (lbl_803C50E8._45 == 2) {
                 next = 3;
             }
-            lbl_803CBBCC->_4 = next;
+            lbl_803CBBCC->substep = next;
             break;
         }
         break;
     case 3:
         fn_8004A34C(&lbl_803C50E8, 0, 0x4B, 0, 0);
-        lbl_803CBBCC->_4 = 6;
+        lbl_803CBBCC->substep = 6;
         break;
     case 4:
         fn_8004A34C(&lbl_803C50E8, 0, 0x4C, 0, 0);
-        lbl_803CBBCC->_4 = 6;
+        lbl_803CBBCC->substep = 6;
         break;
     case 6:
         switch (lbl_803C50E8._45) {

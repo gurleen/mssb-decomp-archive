@@ -1,5 +1,8 @@
 #include "menus/cursors.h"
 #include "menus/rep_0438.h"
+#include "menus/scene.h"
+#include "menus/selection.h"
+#include "menus/rep_0200.h"
 #include "menus/rep_04B0.h"
 #include "menus/rep_0568.h"
 #include "header_rep_data.h"
@@ -106,12 +109,6 @@ extern struct {
 } lbl_2_bss_100B8; // size: 0x54
 
 extern struct {
-    /* 0x0 */ u8 _0[0x4];
-    /* 0x4 */ u16 _4;
-    /* 0x6 */ u16 _6;
-}* lbl_803CBBCC;
-
-extern struct {
     /* 0x00 */ u8 _00[0xF4];
     /* 0xF4 */ u8 _F4;
 } lbl_80361B20;
@@ -147,12 +144,6 @@ extern struct {
 } lbl_8036E548;
 
 extern struct {
-    /* 0x00 */ u8 _00[0x30];
-    /* 0x30 */ u16 _30;
-    /* 0x32 */ u16 _32;
-} lbl_800E877C;
-
-extern struct {
     /* 0x00 */ u8 _00[0x98];
     /* 0x98 */ void* _98;
 } lbl_800EF808;
@@ -161,12 +152,6 @@ extern struct {
     /* 0x00 */ u8 _00[0x47];
     /* 0x47 */ u8 _47;
 } lbl_803C50E8;
-
-// Main-DOL .sbss object that symbols.txt lumped into lbl_803CBCD0 (+0x8)
-extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-} lbl_803CBCD8;
 
 extern u8 lbl_800FE930[2][6];
 extern u8 lbl_800FE5D4[12];
@@ -319,7 +304,6 @@ extern void fn_800625A4(s32 index, s32 value);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_2_82E58(void);
 extern void fn_2_19F2C(void);
-extern void fn_2_11A0(s32 arg0);
 extern void fn_80062A74(void);
 extern void fn_80021410(void);
 extern void fn_80035CA4(int arg);
@@ -342,18 +326,18 @@ void fn_2_12F88(void) {
     s32 j;
     s32 ok;
 
-    switch (lbl_803CBBCC->_4) {
+    switch (lbl_803CBBCC->substep) {
     case 0:
-        if (lbl_803CBBCC->_6 == 12 && g_d_GameSettings.GameModeSelected == 5 && lbl_803C66B0._55 != 0) {
+        if (lbl_803CBBCC->previousStep == 12 && g_d_GameSettings.GameModeSelected == 5 && lbl_803C66B0._55 != 0) {
             break;
         }
         fn_2_123CC();
-        lbl_803CBBCC->_4++;
+        lbl_803CBBCC->substep++;
     case 1:
-        lbl_803CBBCC->_4 = 2;
+        lbl_803CBBCC->substep = 2;
         fn_2_12CD8();
         fn_2_738C8();
-        if (lbl_803CBBCC->_6 == 5 || (lbl_803CBBCC->_6 == 12 && g_d_GameSettings.GameModeSelected == 5)) {
+        if (lbl_803CBBCC->previousStep == 5 || (lbl_803CBBCC->previousStep == 12 && g_d_GameSettings.GameModeSelected == 5)) {
             fn_2_1641C();
         }
         changeScene(1, 6);
@@ -379,7 +363,7 @@ void fn_2_12F88(void) {
             lbl_8034E9A0._48B1 = 1;
             changeScene(3, 6);
         }
-        lbl_803CBBCC->_4 = 5;
+        lbl_803CBBCC->substep = 5;
         break;
     case 5:
         if (lbl_2_bss_100B4._1 != 0) {
@@ -404,7 +388,7 @@ void fn_2_12F88(void) {
                 break;
             }
         }
-        lbl_803CBBCC->_4 = 6;
+        lbl_803CBBCC->substep = 6;
     case 6:
         if (g_d_GameSettings.GameModeSelected != 5 && fn_80062578() == 0) {
             break;
@@ -495,7 +479,7 @@ void fn_2_12F88(void) {
         if (ok == 0) {
             break;
         }
-        lbl_803CBBCC->_4 = 9;
+        lbl_803CBBCC->substep = 9;
     case 9:
         if (g_d_GameSettings.GameModeSelected == 5) {
             if (lbl_803C50E8._47) {
@@ -514,7 +498,7 @@ void fn_2_12F88(void) {
         break;
     case 10:
         fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
-        lbl_803CBBCC->_4 = 11;
+        lbl_803CBBCC->substep = 11;
         break;
     case 11:
         switch (fn_8004CA6C(lbl_8034E9A0._472C[lbl_8034E9A0._46F8[lbl_803CBD24._4]]._2)) {
@@ -534,14 +518,14 @@ void fn_2_12F88(void) {
             lbl_2_bss_100B8._41 = 1;
             lbl_2_bss_100B8._40 = 1;
             changeScene(15, 6);
-            lbl_803CBBCC->_4 = 5;
+            lbl_803CBBCC->substep = 5;
             break;
         case 2:
             fn_8004CC2C();
             break;
         case 4:
             lbl_803CBD24._4 = 0;
-            lbl_803CBBCC->_4 = 2;
+            lbl_803CBBCC->substep = 2;
             lbl_803297E0._CF5F = 0;
             break;
         }
@@ -551,7 +535,7 @@ void fn_2_12F88(void) {
 
 // .text:0x00012CD8 size:0x2B0
 void fn_2_12CD8(void) {
-    if (lbl_803CBBCC->_6 == 5) {
+    if (lbl_803CBBCC->previousStep == 5) {
         lbl_2_bss_F410._10[0] = 0;
         lbl_2_bss_F410._10[1] = 1;
     }
@@ -636,7 +620,7 @@ void fn_2_12A70(void) {
         if (g_d_GameSettings.GameModeSelected != 5) {
             lbl_2_bss_100B4._0 = 1;
         }
-        lbl_803CBBCC->_4 = 4;
+        lbl_803CBBCC->substep = 4;
         if (g_d_GameSettings._10 == 0) {
             lbl_2_bss_100B8._10[1] = 0;
             lbl_2_bss_100B8._10[3] = 0;
@@ -686,7 +670,7 @@ void fn_2_123CC(void) {
         lbl_803C5EA4._37 = lbl_803C5EA4._38;
         lbl_803C5EA4._38 = 5;
     }
-    if (lbl_803CBBCC->_6 == 5 || (lbl_803CBBCC->_6 == 12 && g_d_GameSettings.GameModeSelected == 5)) {
+    if (lbl_803CBBCC->previousStep == 5 || (lbl_803CBBCC->previousStep == 12 && g_d_GameSettings.GameModeSelected == 5)) {
         fn_2_129D0();
         lbl_8034E9A0._472A = 0xFF;
         lbl_8034E9A0._46E0[1] = -1;

@@ -1,5 +1,7 @@
 #include "menus/cursors.h"
 #include "menus/rep_0CA0.h"
+#include "menus/scene.h"
+#include "menus/selection.h"
 #include "header_rep_data.h"
 #include "menus/rep_0C50.h"
 
@@ -49,15 +51,6 @@ extern struct {
     /* 0x5D */ u8 _5D;
 } lbl_803C66B0;
 
-// Main-DOL .sbss object that symbols.txt lumped into lbl_803CBCD0 (+0x8)
-extern struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ s8 _1;
-    /* 0x2 */ u8 _2[0x4 - 0x2];
-    /* 0x4 */ u8 _4;
-    /* 0x5 */ u8 _5;
-} lbl_803CBCD8;
-
 extern struct {
     /* 0x00 */ u8 _00[0xE4];
     /* 0xE4 */ u8 _E4[0xF4 - 0xE4];
@@ -98,13 +91,6 @@ extern struct {
     /* 0x08 */ u16 _08;
     /* 0x0A */ u8 _0A[0x10 - 0xA];
 } lbl_800FEF70[]; // size: 0x10
-
-extern struct {
-    /* 0x0 */ u8 _0[0x2];
-    /* 0x2 */ u16 _2;
-    /* 0x4 */ u8 _4[0x6 - 0x4];
-    /* 0x6 */ u16 _6;
-}* lbl_803CBBCC;
 
 static u8 lbl_2_bss_ABC4[0x6D4];
 static u8 lbl_2_bss_ABC0;
@@ -278,7 +264,7 @@ void fn_2_845A8(void) {
     }
     if (lbl_803CBCD8._4 == 0 && lbl_803C66B0._5D != 37 && lbl_803C66B0._5D != 36) {
         sel = lbl_2_bss_F410._44;
-        if (lbl_803CBBCC->_2 != 13 && lbl_2_bss_F468._58 == 0 && lbl_2_data_2E2EC == sel &&
+        if (lbl_803CBBCC->step != 13 && lbl_2_bss_F468._58 == 0 && lbl_2_data_2E2EC == sel &&
             lbl_2_data_2E2ED == -1) {
             if (lbl_80361B20._F5 == 0 && lbl_2_data_2DC84[sel] == 1) {
                 fn_800363D8(task, 0, 1, 0x20, 0x12);
@@ -394,8 +380,8 @@ void fn_2_83B34(UnkTask0CA0* task, s32 sel) {
             lbl_80371C30[6 + task->_14 + i]._00->_68 = 0;
             lbl_80371C30[6 + task->_14 + i]._00->_5C = 0;
         }
-        if (lbl_803CBCD8._0 != 0) {
-            if (lbl_803CBCD8._1 == 0) {
+        if (lbl_803CBCD8.randomizing != 0) {
+            if (lbl_803CBCD8.countdown == 0) {
                 lbl_80371C30[task->_14]._00->_58 = (lbl_80371C30[task->_14]._00->_58 & 0xFFFFFF00) | 0xFF;
                 lbl_80371C30[task->_14 + 1]._00->_58 = (lbl_80371C30[task->_14 + 1]._00->_58 & 0xFFFFFF00) | 0xFF;
                 lbl_80371C30[task->_14]._00->_5C = 0;
@@ -445,7 +431,7 @@ void fn_2_83B34(UnkTask0CA0* task, s32 sel) {
     if (lbl_803C66B0._2B == 1) {
         n = 0;
         want = 0;
-        if (lbl_803CBCD8._1 == 0) {
+        if (lbl_803CBCD8.countdown == 0) {
             n = fn_80042DA8(task, 0, 10) != 0;
             n += fn_80042DA8(task, 1, 0) != 0;
             want += 3;
@@ -455,9 +441,9 @@ void fn_2_83B34(UnkTask0CA0* task, s32 sel) {
             lbl_2_data_2E2ED = lbl_2_data_2E2EC;
             lbl_2_data_2E2EC = sel;
             task->_18 = 0;
-            if (lbl_803CBCD8._1 < 0) {
-                lbl_803CBCD8._1 = 0;
-                lbl_803CBCD8._0 = 0;
+            if (lbl_803CBCD8.countdown < 0) {
+                lbl_803CBCD8.countdown = 0;
+                lbl_803CBCD8.randomizing = 0;
             }
             lbl_803C66B0._2B = 2;
             lbl_803C66B0._5D = 0;
@@ -547,7 +533,7 @@ void fn_2_836A4(void) {
     lbl_8034E978._09 = lbl_8034E978._08;
     lbl_8034E978._00 = 12;
     lbl_8034E978._08 = lbl_800FEF70[12]._08;
-    if (lbl_803CBBCC->_6 != 9) {
+    if (lbl_803CBBCC->previousStep != 9) {
         fn_800B0A5C_insertQueue(fn_2_82DE8, 0x3000);
     }
     fn_800B0A5C_insertQueue(fn_2_834F0, 0x3000);

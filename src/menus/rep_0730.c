@@ -1,5 +1,6 @@
 #include "header_rep_data.h"
 #include "menus/rep_0730.h"
+#include "menus/scene.h"
 #include "menus/rep_0B08.h"
 #include "menus/rep_0F60.h"
 #include "menus/rep_0788.h"
@@ -243,13 +244,6 @@ extern struct {
 } *lbl_2_bss_1A8248;
 
 extern struct {
-    /* 0x00 */ u8 _00[0x30];
-    /* 0x30 */ s16 _30;
-    /* 0x32 */ s16 _32;
-    /* 0x34 */ u8 _34;
-} *lbl_2_bss_1A823C;
-
-extern struct {
     /* 0x000000 */ Entry0730 _000000[70][864];
     /* 0x162600 */ u8 _162600[0x162992 - 0x162600];
     /* 0x162992 */ u8 _162992;
@@ -275,7 +269,6 @@ extern struct Unk8034E9A0 {
 
 extern u8 lbl_80361B20[0x130];
 extern u8 starMissionCompletionTracker[0x4508];
-extern u8 lbl_800E877C[0x38];
 extern u8 lbl_8036E548[];
 extern u8 lbl_803CB8F0[8];
 
@@ -398,7 +391,7 @@ void fn_2_1B7B4(void) {
     lbl_2_bss_1A8248 = (void*)starMissionCompletionTracker;
     lbl_2_bss_1A8238 = (void*)&starMissionCompletionTracker[0x1610];
     lbl_2_bss_1A8244 = (void*)lbl_80361B20;
-    lbl_2_bss_1A823C = (void*)lbl_800E877C;
+    lbl_2_bss_1A823C = &lbl_800E877C;
     lbl_2_bss_1A8234 = (void*)lbl_2_bss_1A8250;
     lbl_2_bss_1A8230 = (void*)&lbl_2_bss_1A8250[0x162998];
     lbl_2_bss_340140 = (void*)lbl_8036E548;

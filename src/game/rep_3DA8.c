@@ -178,8 +178,6 @@ void fn_3_1663AC(void) {
 }
 
 // .text:0x00165D24 size:0x688 mapped:0x807A4DB8
-// 99.99%: the target tests the empty cases with `cmpwi r0,6; bge` (cases 6 and 7, which
-// MWCC drops here when both are listed); `case 6:` alone gives `beq`.
 BOOL fn_3_165D24(void) {
     GameControlsStruct* logic = &g_GameLogic;
     InMemBatterType* batter = &g_Batter;
@@ -201,7 +199,11 @@ BOOL fn_3_165D24(void) {
             return FALSE;
         }
         switch (bss->_46) {
-            case 6:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
                 break;
             case 8:
                 if (lbl_3_common_bss_32A94._61 >= 4 ||
@@ -969,8 +971,6 @@ void fn_3_1637EC(void) {
 }
 
 // .text:0x00162D54 size:0xA98 mapped:0x807A1DE8
-// 99.92%: in the win-mission loop the target loads the entry's _2 before _1 and forms
-// starMissionCompletionTracker's address before lbl_80109AE8's; the base swaps both pairs.
 void fn_3_162D54(void) {
     s32 i;
     s32 k;
@@ -980,7 +980,6 @@ void fn_3_162D54(void) {
     s32 type;
     s16 flags;
     UnkMissionDef* m;
-    UnkCharEntry* entry;
 
     if (g_d_GameSettings.bJMatchInd != 1) {
         if (lbl_3_common_bss_32A94._4C[side] == 1) {
@@ -1028,11 +1027,12 @@ void fn_3_162D54(void) {
             }
         }
         if (g_Scores._A4 == side) {
+            type = lbl_800E8558[lbl_80353A90._103]._2;
             id = lbl_800E8558[lbl_80353A90._103]._1;
-            m = lbl_80109AE8[lbl_800E8558[lbl_80353A90._103]._2];
-            for (i = 0; i < 10; i++, m++) {
-                if (MISSION_STATUS(id, i) >= 0 && m->type == 1) {
-                    MISSION_STATUS(id, i) = -1;
+            m = lbl_80109AE8[type];
+            for (k = 0; k < 10; k++) {
+                if (MISSION_STATUS(id, k) >= 0 && m[k].type == 1) {
+                    MISSION_STATUS(id, k) = -1;
                 }
             }
             for (k = 0; k < 9; k++) {

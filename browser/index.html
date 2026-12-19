@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Mario Superstar Baseball • MSSB Decomp</title>
+  <link rel="icon" href="ballpark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="player.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 56 40" width="56" height="40" aria-hidden="true">
+        <path d="M8 11H30M1 20H28M8 29H30" stroke="#f85741" stroke-width="4"/>
+        <g transform="rotate(30 35 20)">
+          <circle fill="#fff4d9" cx="35" cy="20" r="18"/>
+          <path d="M25 5Q40 20 25 35M45 5Q30 20 45 35" fill="none" stroke="#ed4a36" stroke-width="2"/>
+          <path d="M25 5Q40 20 25 35M45 5Q30 20 45 35" fill="none" stroke="#ed4a36" stroke-width="5" stroke-dasharray="1.5 3"/>
+        </g>
+      </svg>
+      <strong>MSSB</strong><span>Decomp</span>
+    </div>
+    <div class="edition">GYQE01 <i></i> USA Rev 0</div>
+  </header>
+  <main>
+    <section id="player" aria-label="Game player">
+      <div class="view">
+        <canvas id="screen" width="640" height="480" tabindex="0" aria-label="Mario Superstar Baseball"></canvas>
+        <div id="poster">
+          <h1 class="sr-only">Mario Superstar Baseball</h1>
+          <button id="play">
+            <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2Q4 0 6 1L19 9Q20 10 19 11L6 19Q4 20 4 18Z" fill="currentColor"/></svg>
+            <span>Play ball</span>
+          </button>
+        </div>
+        <div id="notice" role="alert" hidden></div>
+      </div>
+      <div class="toolbar">
+        <span id="status" role="status">Ready to play</span>
+        <span id="fps"></span>
+        <button id="stop" hidden title="Stop game and close memory card"><span></span>Stop</button>
+        <button id="reload" hidden>Reload</button>
+        <button id="sound" aria-label="Mute sound" title="Mute sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9H7L12 5V19L7 15H3Z"/>
+            <path class="waves" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/>
+            <path class="silence" d="M16 10L21 15M16 15L21 10"/>
+          </svg>
+        </button>
+        <button id="fullscreen" aria-label="Fullscreen" title="Fullscreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+    <aside>
+      <h2>Controls</h2>
+      <div class="toggle" role="group" aria-label="Show controls for">
+        <button id="keyboard" aria-pressed="true">Keyboard</button>
+        <button id="gamepad" aria-pressed="false">Gamepad</button>
+      </div>
+      <div id="keyboard-help">
+        <dl>
+          <dt>Move &amp; aim</dt><dd><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dd>
+          <dt>Swing, pitch &amp; select</dt><dd><small>A</small><kbd>X</kbd></dd>
+          <dt>Bunt &amp; back</dt><dd><small>B</small><kbd>Z</kbd></dd>
+          <dt>Start &amp; pause</dt><dd><kbd>Enter</kbd></dd>
+          <dt>X / Y / Z</dt><dd><kbd>S</kbd><kbd>A</kbd><kbd>D</kbd></dd>
+          <dt>L / R</dt><dd><kbd>Q</kbd><kbd>W</kbd></dd>
+          <dt>D-pad</dt><dd><kbd>T</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd></dd>
+          <dt>C-stick</dt><dd><kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></dd>
+        </dl>
+        <p>Hold <b>Shift</b> while moving for a lighter stick tilt.</p>
+      </div>
+      <div id="gamepad-help" hidden>
+        <dl>
+          <dt>Move &amp; aim</dt><dd>Left stick</dd>
+          <dt>Swing, pitch &amp; select</dt><dd>Bottom face</dd>
+          <dt>Bunt &amp; back</dt><dd>Right face</dd>
+          <dt>Start &amp; pause</dt><dd>Start / Options</dd>
+          <dt>X / Y</dt><dd>Left / top face</dd>
+          <dt>Z</dt><dd>Either bumper</dd>
+          <dt>L / R</dt><dd>Triggers</dd>
+          <dt>C-stick</dt><dd>Right stick</dd>
+        </dl>
+        <p>Press any button on a standard gamepad to connect it to player one.</p>
+      </div>
+      <div class="storage">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H15L19 7V21H5ZM9 3V9H15V3M9 16H15"/></svg>
+        <div><strong id="card">Local memory card</strong><p>Use the same browser and port to keep your saves. Stop before closing the tab.</p></div>
+      </div>
+    </aside>
+  </main>
+  <footer>
+    <span>Local build · GameCube USA</span>
+    <span>Powered by <a href="https://github.com/alishobeiri/gamecube-webgpu/tree/833644c0581bdfa31dde738074c3b977d511468f" target="_blank" rel="noopener noreferrer">Dolphin WebGPU</a> · <a href="/LICENSE" target="_blank" rel="noopener">GPL-2.0+</a></span>
+  </footer>
+</body>
+</html>

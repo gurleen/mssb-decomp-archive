@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0b2541"/>
+      <stop offset=".38" stop-color="#234f73"/>
+      <stop offset=".62" stop-color="#cf7461"/>
+      <stop offset=".8" stop-color="#ffbd6b"/>
+    </linearGradient>
+    <linearGradient id="grass" x2="0" y2="1">
+      <stop stop-color="#458359"/><stop offset="1" stop-color="#103d3b"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fffedb" stop-opacity=".86"/>
+      <stop offset="1" stop-color="#ffcf97" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="halftone" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.2" fill="#082435"/>
+    </pattern>
+    <pattern id="fans" width="40" height="18" patternUnits="userSpaceOnUse">
+      <path fill="#2c4f62" d="M0 0H40V18H0Z"/>
+      <path stroke="#edab6c" stroke-width="4" stroke-linecap="round" d="M2 4h2M29 5h3M18 11h2M7 16h1"/>
+      <path stroke="#f1db9e" stroke-width="3" stroke-linecap="round" d="M13 3h4M36 15h2M23 6h1"/>
+      <path stroke="#b85444" stroke-width="4" d="M3 11h6M24 16h5M37 2h2"/>
+    </pattern>
+    <pattern id="bulbs" width="18" height="18" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="16" height="16" rx="4" fill="#ffe89b"/>
+      <circle cx="9" cy="9" r="6" fill="#fffbe1"/>
+    </pattern>
+    <path id="star" d="M0-15L3.5-5L15-5L6 2L9 13L0 6L-9 13L-6 2L-15-5L-3.5-5Z"/>
+    <path id="spark" d="M0-8L1-1L7 0L1 1L0 9L-1 1L-7 0L-1-1Z"/>
+    <g id="tower">
+      <path fill="#132c3f" d="M-12 14H12L21 248H-21Z"/>
+      <path stroke="#395064" stroke-width="5" d="M-9 35L11 65L-11 95L11 125L-11 155L11 185L-11 215"/>
+      <g transform="rotate(12)">
+        <rect x="-60" y="-33" width="120" height="66" rx="5" fill="#0c263b"/>
+        <rect x="-54" y="-27" width="108" height="54" fill="url(#bulbs)"/>
+      </g>
+      <ellipse rx="140" ry="120" fill="url(#light)"/>
+      <use href="#spark" transform="translate(25 -7) scale(3)" fill="#fff"/>
+      <use href="#spark" transform="translate(-38 3) scale(1.7)" fill="#fff"/>
+    </g>
+    <g id="flag">
+      <path stroke="#132b3d" stroke-width="4" d="M0 0V-58"/>
+      <path fill="#f65032" d="M2-56Q12-61 24-55T58-53Q37-46 25-42T2-35Z"/>
+    </g>
+    <g id="stands">
+      <path d="M0 428V326H34V295H73V389H103V315H148V362H192V339H218V393H250V343H290V373H344V326H383V383H403V361H448V391H481V505H0Z" fill="#7a4d53" opacity=".55"/>
+      <path d="M0 373H58V339H70V336H81V302H84V336H96V339H108V373H128V334H163V396H243V376H280V401H294V385H355V359H397V406H481V509H0Z" fill="#39465a"/>
+      <path stroke="#f4b469" stroke-width="4" stroke-dasharray="5 6" d="M141 348H157M141 358H157M141 368H157M141 378H152M310 398H348M301 410H346M71 366H95M74 357H86M367 373H389"/>
+      <path fill="#fffbc3" opacity=".08" d="M50 217L660 509H94Z"/>
+      <use href="#tower" transform="translate(40 226)"/>
+      <use href="#tower" transform="translate(221 363) scale(.62)"/>
+      <use href="#flag" transform="translate(132 402) scale(.73)"/>
+      <use href="#flag" transform="translate(302 447) scale(.55)"/>
+      <path fill="#102e44" d="M0 350Q212 440 481 446V578H0Z"/>
+      <path fill="url(#fans)" d="M0 377Q194 448 481 457V487Q185 484 0 427ZM0 461Q192 509 481 508V530Q205 536 0 526Z"/>
+      <path fill="none" stroke="#f0a24e" stroke-width="6" d="M0 354Q212 444 481 450M0 436Q176 494 481 497M0 535Q230 539 481 536"/>
+      <path fill="none" stroke="#0f293d" stroke-width="14" d="M66 392L81 442M162 424L171 459M248 441L255 480M325 450L331 483M404 451L407 489M53 471L65 531M178 487L184 531M281 499L285 534M390 507L392 534"/>
+      <path stroke="#cea25c" stroke-width="5" d="M89 561L82 305"/>
+      <path fill="#192f40" d="M0 536H481V565Q178 564 0 604Z"/>
+      <path stroke="#335269" stroke-width="3" d="M0 552L481 543M89 540V594M217 542V580M348 542V570"/>
+    </g>
+    <g id="title" text-anchor="middle" font-family="Impact, Haettenschweiler, 'Arial Black', sans-serif" font-weight="900">
+      <text x="0" y="0" font-size="57" letter-spacing="5" textLength="229" lengthAdjust="spacingAndGlyphs">MARIO</text>
+      <text x="0" y="117" font-size="139" textLength="752" lengthAdjust="spacingAndGlyphs">SUPERSTAR</text>
+      <text x="0" y="218" font-size="113" textLength="592" lengthAdjust="spacingAndGlyphs">BASEBALL</text>
+    </g>
+  </defs>
+  <rect width="960" height="720" fill="url(#sky)"/>
+  <path fill="#ffd59d" opacity=".26" d="M0 270L372 385L0 310ZM960 280L510 418L960 313ZM0 111L310 213L0 129ZM960 99L675 202L960 112Z"/>
+  <rect width="960" height="500" fill="url(#halftone)" opacity=".23"/>
+  <g fill="#ffe9b8">
+    <use href="#spark" x="60" y="74"/><use href="#spark" x="224" y="58"/><use href="#spark" x="367" y="36"/>
+    <use href="#spark" x="804" y="116"/><use href="#spark" x="862" y="42"/><use href="#spark" x="618" y="63"/>
+    <use href="#spark" x="108" y="137"/><use href="#spark" x="728" y="35"/>
+    <circle cx="671" cy="49" r="2"/><circle cx="196" cy="101" r="2"/><circle cx="928" cy="113" r="2"/><circle cx="119" cy="44" r="2"/>
+  </g>
+  <path fill="url(#grass)" d="M0 547H960V720H0Z"/>
+  <path fill="#86b666" opacity=".21" d="M0 560H59L191 720H0ZM146 560H231L353 720H269ZM350 560H410L460 720H403ZM901 560H960V720H769ZM729 560H814L691 720H607ZM550 560H610L557 720H500Z"/>
+  <use href="#stands"/>
+  <use href="#stands" transform="translate(960 0) scale(-1 1)"/>
+  <path d="M480 682L225 619Q480 533 735 619Z" fill="#d7864f"/>
+  <path d="M480 673L289 625L480 599L671 625Z" fill="#326649"/>
+  <ellipse cx="480" cy="632" rx="44" ry="11" fill="#eeab66"/>
+  <path fill="#fff4de" d="M465 631H495V634H465ZM462 594L480 591L498 594L480 597ZM248 622L264 619L278 622L264 626ZM682 622L698 619L712 622L698 626Z"/>
+  <path stroke="#fff4de" stroke-width="3.5" fill="none" d="M0 559L480 680L960 559"/>
+  <ellipse cx="480" cy="685" rx="73" ry="21" fill="#d7864f"/>
+  <path fill="#fff4de" d="M465 680H495V685L480 692L465 685Z"/>
+  <path d="M429 676H454V695H420ZM531 676H506V695H540Z" fill="none" stroke="#f8dfb4" stroke-width="2"/>
+  <g transform="translate(481 118) rotate(-3) skewX(-9)" stroke-linejoin="round">
+    <g fill="#ffcb60">
+      <use href="#star" x="-168" y="-21"/><use href="#star" x="168" y="-21"/>
+      <path d="M-194-27L-302-22L-194-16ZM194-27L302-22L194-16Z"/>
+    </g>
+    <use href="#title" y="10" fill="#f35835" stroke="#0d2438" stroke-width="19"/>
+    <use href="#title" y="8" fill="#f35835" stroke="#f35835" stroke-width="4"/>
+    <use href="#title" fill="#fff2cc" stroke="#0d2438" stroke-width="6" paint-order="stroke"/>
+  </g>
+</svg>

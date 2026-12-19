@@ -131,19 +131,19 @@ typedef struct ModelActor {
     /* 0x025C */ s8 _25C;
     /* 0x025D */ u8 _25D;
     /* 0x025E */ u8 _25E;
-    /* 0x025F */ s8 _25F;
-    /* 0x0260 */ s8 _260;
-    /* 0x0261 */ s8 _261;
-    /* 0x0262 */ s8 _262;
-    /* 0x0263 */ s8 _263;
-    /* 0x0264 */ s8 _264;
-    /* 0x0265 */ s8 _265;
-    /* 0x0266 */ s8 _266;
-    /* 0x0267 */ s8 _267;
+    /* 0x025F */ u8 loop;
+    /* 0x0260 */ u8 nextLoop;
+    /* 0x0261 */ u8 queuedLoop;
+    /* 0x0262 */ u8 noRoot;
+    /* 0x0263 */ u8 nextNoRoot;
+    /* 0x0264 */ u8 queuedNoRoot;
+    /* 0x0265 */ u8 mirror;
+    /* 0x0266 */ u8 nextMirror;
+    /* 0x0267 */ u8 queuedMirror;
     /* 0x0268 */ u8 _268;
-    /* 0x0269 */ s8 _269;
-    /* 0x026A */ s8 _26A;
-    /* 0x026B */ s8 _26B;
+    /* 0x0269 */ u8 blend;
+    /* 0x026A */ u8 nextBlend;
+    /* 0x026B */ u8 queuedBlend;
     /* 0x026C */ u8 _26C;
     /* 0x026D */ s8 _26D;
     /* 0x026E */ s8 _26E;
@@ -236,7 +236,7 @@ typedef struct ModelWork {
     };
     union {
         /* 0x2CEC */ ModelBufRow rows[9];
-        /* 0x2CEC */ void* rowPtrs[9][5];
+        /* 0x2CEC */ void* rowPtrs[9 * 5];
         struct {
             /* 0x2CEC */ u8 _2CEC[0x2CFC - 0x2CEC];
             /* 0x2CFC */ void* _2CFC;

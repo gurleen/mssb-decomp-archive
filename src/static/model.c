@@ -590,11 +590,9 @@ void challengeMapMaybe(void) {
 }
 
 // .text:0x8001F228 size:0x298
-// 98.16%: the target keeps the li/cmpwi/bge guard before the last loop (the 2D6A bytes);
-// an s32 counter brings the guard back but moves the work base out of r5 (95.44%).
 void fn_8001F228(void) {
     s32 i;
-    int j;
+    s32 j;
     int k;
 
     lbl_8036E548._307A = 0;
@@ -615,10 +613,12 @@ void fn_8001F228(void) {
     lbl_8036E548.files = NULL;
     lbl_8036E548._2C88 = NULL;
     lbl_8036E548._2C8C = NULL;
+    // The four spans start five pointers apart and overlap inside rowPtrs.
     for (j = 0; j < 16; j++) {
         lbl_8036E548.bufs[j] = NULL;
         for (k = 0; k < 4; k++) {
-            lbl_8036E548.rowPtrs[k][j] = NULL;
+            void** row = &lbl_8036E548.rowPtrs[k * 5];
+            row[j] = NULL;
         }
     }
     for (j = 0; j < 13; j++) {
@@ -1520,19 +1520,17 @@ void fn_8001C528(void) {
         lbl_8036E548.actorData[i]._68 = 0;
         lbl_8036E548.actorData[i]._6A = 0;
         lbl_8036E548.actorData[i]._25E = 1;
-        lbl_8036E548.actorData[i]._25F = 0;
-        lbl_8036E548.actorData[i]._262 = 0;
+        lbl_8036E548.actorData[i].loop = 0;
+        lbl_8036E548.actorData[i].noRoot = 0;
         lbl_8036E548.actorData[i]._268 = 0;
-        lbl_8036E548.actorData[i]._269 = 0;
-        lbl_8036E548.actorData[i]._26A = 0;
-        lbl_8036E548.actorData[i]._26B = 0;
+        lbl_8036E548.actorData[i].blend = 0;
+        lbl_8036E548.actorData[i].nextBlend = 0;
+        lbl_8036E548.actorData[i].queuedBlend = 0;
         lbl_8036E548.actorData[i]._26F = 0;
     }
 }
 
 // .text:0x8001C234 size:0x2F4
-// 97.72%: registers only: done, the work base, the loop pointer, lbl_80366158, i and
-// actor are allocated r25-r30 in another order (declaration orders and if/continue tried).
 void fn_8001C234(u32* done) {
     ModelActor* actor;
     f32 frames;
@@ -1564,37 +1562,35 @@ void fn_8001C234(u32* done) {
             if (actor->_64 >= 0) {
                 frames = actor->_6C;
                 if (g_d_GameSettings.minigamesEnabled && g_d_GameSettings._06 == 2) {
-                    fn_8001BA44(i, actor->_64, actor->_260, actor->_263, actor->_6C, actor->_266, actor->_26A);
+                    fn_8001BA44(i, actor->_64, actor->nextLoop, actor->nextNoRoot, actor->_6C, actor->nextMirror, actor->nextBlend);
                 } else {
-                    fn_8001BE50(i, actor->_64, actor->_260, actor->_263, actor->_6C, actor->_266, actor->_26A);
+                    fn_8001BE50(i, actor->_64, actor->nextLoop, actor->nextNoRoot, actor->_6C, actor->nextMirror, actor->nextBlend);
                 }
                 actor->_60 = actor->_62;
                 actor->_62 = actor->_64;
                 actor->_64 = -1;
-                actor->_25F = actor->_260;
-                actor->_262 = actor->_263;
-                actor->_265 = actor->_266;
-                actor->_269 = actor->_26A;
+                actor->loop = actor->nextLoop;
+                actor->noRoot = actor->nextNoRoot;
+                actor->mirror = actor->nextMirror;
+                actor->blend = actor->nextBlend;
                 actor->_26C = actor->_26D;
                 actor->_6A = 0;
                 if (actor->_66 >= 0) {
                     actor->_64 = actor->_66;
                     actor->_6C = actor->_6E;
-                    actor->_260 = actor->_261;
-                    actor->_263 = actor->_264;
+                    actor->nextLoop = actor->queuedLoop;
+                    actor->nextNoRoot = actor->queuedNoRoot;
                     actor->_25E = 2;
-                    actor->_266 = actor->_267;
-                    actor->_26A = actor->_26B;
+                    actor->nextMirror = actor->queuedMirror;
+                    actor->nextBlend = actor->queuedBlend;
                     actor->_26D = actor->_26E;
                     actor->_66 = -1;
-                } else {
-                    goto clear;
+                    continue;
                 }
             } else {
                 frames = 0.0f;
-            clear:
-                actor->_25E = 0;
             }
+            actor->_25E = 0;
         } else {
             frames = fn_800B4C40(lbl_8036E548._0060->slots[actor->_255].node, lbl_8036E548._0060);
         }
@@ -1605,8 +1601,6 @@ void fn_8001C234(u32* done) {
 }
 
 // .text:0x8001BE50 size:0x3E4
-// 99.56%: the slot pointer and the &actors[idx] temporary swap r28/r30 throughout;
-// declaration orders and the inlined helpers' forms change nothing.
 void fn_8001BE50(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8 blend) {
     ModelActor* actor = lbl_8036E548.actors[idx];
     ModelSlot* slot;
@@ -1614,10 +1608,10 @@ void fn_8001BE50(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8
     ANIMBank* bank;
     f32 speed = 0.0f;
     int seq;
-    if (actor == NULL) {
+    if (lbl_8036E548.actors[idx] == NULL) {
         return;
     }
-    slot = &lbl_8036E548._0060->slots[actor->_255];
+    slot = fn_800111D8(actor);
     if (blend != 0) {
         speed = 1.0f / blend;
     }
@@ -1685,8 +1679,6 @@ void fn_8001BE50(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8
 }
 
 // .text:0x8001BA44 size:0x40C
-// 98.74%: the target copies the actor into r28 right after loading it (mr r28,r10) and
-// keeps the &actors[idx] temporary in r29; the rest is that renumbering.
 void fn_8001BA44(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8 blend) {
     ModelActor* actor = lbl_8036E548.actors[idx];
     ModelSlot* slot;
@@ -1698,14 +1690,14 @@ void fn_8001BA44(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8
     if (actor == NULL) {
         return;
     }
-    slot = &lbl_8036E548._0060->slots[actor->_255];
+    slot = fn_800111D8(actor);
     if (blend != 0) {
         speed = 1.0f / blend;
     }
     if (actor->_26C == 0) {
-        fn_800B2B54(actor->models[0], getActorJoint(actor, 4), 0xD);
+        fn_800B2B54(actor->models[0], getActorJoint(lbl_8036E548.actors[idx], 4), 0xD);
     } else {
-        fn_800B2B54(actor->models[0], getActorJoint(actor, 4), 1);
+        fn_800B2B54(actor->models[0], getActorJoint(lbl_8036E548.actors[idx], 4), 1);
         fn_800B2B54(slot->node, lbl_8036E548.actors[idx] != NULL ? lbl_8036E548.actors[idx]->joints[4] : 0xFFFF, 1);
         fn_800B2B4C(slot->node, 0.125f);
         slot->node->_8C = 0.0f;
@@ -1747,7 +1739,7 @@ void fn_8001BA44(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8
             slot->seqNum = seq;
             slot->time = 0.0f;
             slot->_58 = 1;
-            slot->_59 = slot->_5A = bank != NULL;
+            slot->_5A = slot->_59 = bank != NULL;
             slot->_60 = speed;
         }
     } else {
@@ -1793,15 +1785,15 @@ void AnimateCharacter(s32 idx, int anim, int a, u8 mode, int b, int c, int d, in
     }
     actor->_64 = anim;
     actor->_6C = c;
-    actor->_260 = a;
+    actor->nextLoop = a;
     actor->_25E = mode;
-    actor->_263 = b;
-    actor->_266 = d;
+    actor->nextNoRoot = b;
+    actor->nextMirror = d;
     actor->_26D = 0;
     if (e == -1) {
-        actor->_26A = 5;
+        actor->nextBlend = 5;
     } else {
-        actor->_26A = e;
+        actor->nextBlend = e;
     }
     actor->_66 = -1;
     if ((anim >= 0x3F && anim < 0x4B) || (anim >= 0x4B && anim < 0x69)) {
@@ -1815,14 +1807,14 @@ void QueueCharacterAnimation(s32 idx, int anim, int a, int b, int c, int d, int 
 
     actor->_66 = anim;
     actor->_6E = c;
-    actor->_261 = a;
-    actor->_264 = b;
-    actor->_267 = d;
+    actor->queuedLoop = a;
+    actor->queuedNoRoot = b;
+    actor->queuedMirror = d;
     actor->_26E = 0;
     if (e == -1) {
-        actor->_26B = 5;
+        actor->queuedBlend = 5;
     } else {
-        actor->_26B = e;
+        actor->queuedBlend = e;
     }
     if ((anim >= 0x3F && anim < 0x4B) || (anim >= 0x4B && anim < 0x69)) {
         lbl_8036E548.actors[idx]->_26E = 1;
@@ -1991,9 +1983,6 @@ void fn_8001B2D0(void) {
 }
 
 // .text:0x8001B224 size:0xAC
-// 92.74%: the target loads actor->_62 second among the call's arguments and keeps the
-// actor in r8; here _62 is loaded last and the actor is in r7. Casts, locals and a
-// permuter session found nothing plausible.
 void fn_8001B224(void) {
     int i;
     ModelActor* actor;
@@ -2002,7 +1991,7 @@ void fn_8001B224(void) {
     for (i = 0; i < 13; i++) {
         actor = lbl_8036E548.actors[i];
         if (actor != NULL && (actor->_25D != 0 || i <= 8)) {
-            fn_8001BE50(i, actor->_62, actor->_25F, actor->_262, actor->_6A + 1, actor->_265, 0);
+            fn_8001BE50(i, actor->_62, actor->loop, actor->noRoot, actor->_6A + 1, actor->mirror, 0);
         }
     }
 }
@@ -3133,13 +3122,10 @@ void fn_80017D28(ModelActor* src) {
 }
 
 // .text:0x80017814 size:0x514
-// 99.94%: only the layout pointer differs: the target loads it into r3 and copies it to r26
-// after the NULL test; here it lives in r26 from the load (if/else, assignment-in-test and
-// re-read forms tried).
 void fn_80017814(ModelActor* actor, s32 idx, s32 kind, void (*callback)(ModelSlot*)) {
     u32* base = (u32*)actor->_08;
     ModelSlot* slot = &lbl_8036E548._0060->slots[idx];
-    void* layout;
+    ActorLayout* layout;
     void* geo;
     void* skn;
     void* tex;
@@ -3157,8 +3143,8 @@ void fn_80017814(ModelActor* actor, s32 idx, s32 kind, void (*callback)(ModelSlo
     }
     tex = ((void**)actor->_08)[0];
     convertTextureHeader(tex);
-    layout = ((void**)actor->_08)[1];
-    if (layout != NULL) {
+    if (((void**)actor->_08)[1] != NULL) {
+        layout = ((void**)actor->_08)[1];
         geo = ((void**)actor->_08)[2];
         skn = ((void**)actor->_08)[3];
         LoadActorLayout(layout);
@@ -3239,19 +3225,19 @@ void fn_80017814(ModelActor* actor, s32 idx, s32 kind, void (*callback)(ModelSlo
     actor->_6E = -1;
     actor->_25D = 0;
     actor->_25E = 0;
-    actor->_25F = 0;
-    actor->_260 = 0;
-    actor->_261 = 0;
-    actor->_262 = 0;
-    actor->_263 = 0;
-    actor->_264 = 0;
-    actor->_265 = 0;
-    actor->_266 = 0;
-    actor->_267 = 0;
+    actor->loop = 0;
+    actor->nextLoop = 0;
+    actor->queuedLoop = 0;
+    actor->noRoot = 0;
+    actor->nextNoRoot = 0;
+    actor->queuedNoRoot = 0;
+    actor->mirror = 0;
+    actor->nextMirror = 0;
+    actor->queuedMirror = 0;
     actor->_268 = 0;
-    actor->_269 = 0;
-    actor->_26A = 0;
-    actor->_26B = 0;
+    actor->blend = 0;
+    actor->nextBlend = 0;
+    actor->queuedBlend = 0;
     actor->_26C = 0;
     actor->_26D = 0;
     actor->_26E = 0;
@@ -3741,7 +3727,8 @@ static inline u8 loadFaceAnimAt(ModelActor* actor, u8 charId, int idx, s32 n) {
     return FALSE;
 }
 
-static inline u8 findFaceAnim(ModelActor* actor, int idx) {
+static inline u8 findFaceAnim(ModelActor* actor, u8 idx) {
+    u8 ready;
     u8 charId = actor->_252;
     ModelSub2C* sub;
     int i;
@@ -3754,7 +3741,8 @@ static inline u8 findFaceAnim(ModelActor* actor, int idx) {
                 sub->_60 = charId;
                 sub->_61 = idx;
                 sub->state.file = ((void**)actor->_08)[4];
-                return TRUE;
+                ready = TRUE;
+                goto done;
             }
         }
         lbl_803CBBF9 = 1;
@@ -3767,13 +3755,17 @@ static inline u8 findFaceAnim(ModelActor* actor, int idx) {
     }
     if (loadFaceAnimAt(actor, charId, idx, lbl_803CBC28)) {
         lbl_803CBBF9 = 0;
-        return TRUE;
+        ready = TRUE;
+    } else {
+        ready = FALSE;
     }
-    return FALSE;
+done:
+    return ready;
 }
 
 static inline u8 loadBenchFaces(void) {
-    int idx;
+    ModelActor* actor;
+    u8 idx;
 
     if (lbl_803CB7C2 != 0) {
         lbl_803CB7C2 = 0;
@@ -3796,8 +3788,9 @@ static inline u8 loadBenchFaces(void) {
     if (lbl_803CBBF8 == 0) {
         return TRUE;
     }
+    actor = lbl_8036E548.actors[lbl_803CBBF0 + lbl_803CBC2C];
     idx = lbl_803CBBF0 + lbl_803CBC2C;
-    if (findFaceAnim(lbl_8036E548.actors[idx], (u8)idx)) {
+    if (findFaceAnim(actor, idx)) {
         lbl_803CBBF0++;
     }
     if (lbl_803CBBF8 == lbl_803CBBF0) {
@@ -3819,6 +3812,7 @@ static inline u8 loadBenchPoses(void) {
 }
 
 // .text:0x8001594C size:0x9F8
+// 99.84%: the second copy of loadBenchFaces cycles three registers.
 BOOL fn_8001594C(int team) {
     int i;
     int j;
@@ -3954,6 +3948,8 @@ BOOL fn_80015468(int team) {
 
 // .text:0x8001500C size:0x45C
 BOOL fn_8001500C(int team, int player, int idx) {
+    BOOL result;
+
     if (lbl_8036E548._2D77 == 1) {
         return FALSE;
     }
@@ -4006,6 +4002,7 @@ BOOL fn_8001500C(int team, int player, int idx) {
     } else {
         lbl_8036E548._2D78 = fn_80017098(team, player, 1, idx, 0, -1);
     }
+    result = lbl_8036E548._2D78;
     if (lbl_8036E548._2D78 != 0) {
         if (idx == 9) {
             lbl_8036E548._2D77 = 2;
@@ -4016,7 +4013,7 @@ BOOL fn_8001500C(int team, int player, int idx) {
             return FALSE;
         }
     }
-    return lbl_8036E548._2D78;
+    return result;
 }
 
 // .text:0x80014F40 size:0xCC
@@ -4629,7 +4626,7 @@ BOOL fn_80011CA8(ModelActor* actor, int set, int seq) {
 }
 
 // .text:0x80011BE4 size:0xC4
-void fn_80011BE4(s32 idx) {
+void fn_80011BE4(int idx) {
     ModelSub2C* sub;
     ModelPose* pose;
     int i;
@@ -4723,7 +4720,6 @@ void fn_80011A60(void) {
 }
 
 // .text:0x8001196C size:0xF4
-// 99.18%: registers only; the base pointer copies and the pose pointer swap r8/r9.
 void fn_8001196C(void) {
     ModelSub2C* sub;
     ModelPose* pose;
@@ -4742,7 +4738,7 @@ void fn_8001196C(void) {
         if (lbl_8036E548.actors[i] != NULL) {
             pose = lbl_8036E548.actors[i]->_30;
             if (pose != NULL && lbl_8036E548.actors[i]->_254 == i) {
-                pose->_D1 = pose->_D0;
+                pose->_D1 = lbl_8036E548.actors[i]->_30->_D0;
                 pose->_D0 = -1;
                 pose->parts[0].state.current = -2;
                 pose->parts[1].state.current = -2;
@@ -4938,37 +4934,33 @@ void fn_80011358(int idx, int part) {
 }
 
 // .text:0x800111FC size:0x15C
-// 89.54%: (alt ? 4 : 0) is computed with srawi/and where the target uses rlwinm, the
-// target loads actor->_62 first among the call's arguments (as in fn_8001B224), and it
-// copies the selected actor into r31 after storing it.
 ModelActor* fn_800111FC(ModelActor* actor, BOOL alt) {
     ModelActor* target;
     int slot;
 
-    if (g_d_GameSettings.GameModeSelected != 6) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
         return actor;
     }
     slot = actor->_255 % 4;
     lbl_8036E548.actorData[slot + 4]._25D = 0;
     lbl_8036E548.actorData[slot]._25D = 0;
-    target = &lbl_8036E548.actorData[slot + (alt ? 4 : 0)];
-    lbl_8036E548.actors[slot] = target;
+    target = lbl_8036E548.actors[slot] = &lbl_8036E548.actorData[slot + 4 * (alt != 0)];
     if (target->_255 != actor->_255) {
-        fn_8001BA44(slot, actor->_62, actor->_25F, actor->_262, 0, actor->_265, actor->_269);
+        fn_8001BA44(slot, actor->_62, actor->loop, actor->noRoot, 0, actor->mirror, actor->blend);
         target->_64 = actor->_64;
         target->_6C = actor->_6C;
         target->_25E = actor->_25E;
-        target->_260 = actor->_260;
-        target->_263 = actor->_263;
-        target->_266 = actor->_266;
-        target->_26A = actor->_26A;
+        target->nextLoop = actor->nextLoop;
+        target->nextNoRoot = actor->nextNoRoot;
+        target->nextMirror = actor->nextMirror;
+        target->nextBlend = actor->nextBlend;
         target->_26D = actor->_26D;
         target->_66 = actor->_66;
         target->_6E = actor->_6E;
-        target->_261 = actor->_261;
-        target->_264 = actor->_264;
-        target->_267 = actor->_267;
-        target->_26B = actor->_26B;
+        target->queuedLoop = actor->queuedLoop;
+        target->queuedNoRoot = actor->queuedNoRoot;
+        target->queuedMirror = actor->queuedMirror;
+        target->queuedBlend = actor->queuedBlend;
         target->_26E = actor->_26E;
     }
     return target;

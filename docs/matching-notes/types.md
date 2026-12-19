@@ -3,6 +3,8 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **A halfword animation ID loads before four byte arguments in the target and after them in the build.** The animation flags in `ModelActor` are `u8`, like the parameters that consume them. Declaring them as `s8` changed the order even though both versions used `lbz` with no visible sign extension. This fixed both `fn_800111FC` and `fn_8001B224` in `static/model.c`.
+
 - **An index sum and a sign-extended flag share r0 only in one arm of a loop.** In `fn_2_7AE3C` in `menus/rep_0C50.c`, one `s32` holds the controller offset throughout the function. Casting it to `s8` at each addition of 17 matches the three `extsb` instructions. A separate byte in the highlight arm kept the other offset live across it, moving both the sum and the comparison out of r0.
 - **The address of a saved byte moves ahead of the last few stores in an inlined copy.** In `static/orderchange.c`, both sides of the lineup swap use the same signed character field. Declaring the saved slots as `OrderSlot[2]` and using `.charId` in place of an unsigned byte subscript matched all three copies in `fn_800471F4`.
 - **A 16-bit angle returned in r3 is sign-extended again for the next call.** In `game/rep_AC8.c`, saving the angle from `fn_3_9FB8C` in an `s32` before passing it to `getComponentsFromSAng` or `fn_3_9FCA4` produces the extra `extsh`. The existing 16-bit declarations in `rep_1838.h` work for all callers. In `fn_3_4DC14`, passing the components of one `VecXYZ` also restores the address calculations around those instructions.

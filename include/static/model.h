@@ -29,7 +29,7 @@ MtxPtr fn_800118AC(Mtx src, Mtx dst);
 void fn_8001196C(void);
 void fn_80011A60(void);
 void fn_80011B64(s32 idx);
-void fn_80011BE4(s32 idx);
+void fn_80011BE4(int idx);
 BOOL fn_80011CA8(struct ModelActor* actor, int set, int seq);
 void fn_800126EC(struct ModelSub2C* sub, void* tex, u8* idx);
 u8 LoadModel(struct ModelActor* actor);

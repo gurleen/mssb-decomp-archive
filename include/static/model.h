@@ -42,7 +42,7 @@ BOOL fn_80014A18(int team);
 BOOL fn_80014D4C(int id);
 BOOL fn_80014E50(int id);
 BOOL fn_80014F40(int id);
-u8 fn_8001500C(int team, int player, int idx);
+BOOL fn_8001500C(int team, int player, int idx);
 BOOL fn_80015468(int team);
 BOOL fn_8001594C(int team);
 BOOL fn_80016344(int charId, int idx, u8 flag, int player);

@@ -116,7 +116,7 @@ game/rep_FE0.c:
 	.rodata     start:0x00000FE0 end:0x00001038
 
 game/rep_1038.c:
-	.text       start:0x0006BEA4 end:0x0006C410
+	.text       start:0x0006B4C8 end:0x0006C410
 	.rodata     start:0x00001038 end:0x00001090
 
 game/rep_1090.c:

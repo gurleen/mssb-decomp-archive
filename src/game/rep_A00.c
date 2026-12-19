@@ -1,4 +1,5 @@
 #include "game/rep_A00.h"
+#include "game/rep_1038.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -216,7 +217,6 @@ void fn_8001D074(s32, BOOL);
 void fn_800B0A14_removeQueue(void);
 UnkA00Task* fn_800B0A5C_insertQueue(void (*)(void), s32);
 void fn_80052798(s32);
-BOOL fn_3_6B4C8(void);
 void QueueCharacterAnimation(int actor, int anim, u8, u8, s16, u8, int);
 void AnimateCharacter(int actor, int anim, u8, u8, u8, s16, u8, int);
 

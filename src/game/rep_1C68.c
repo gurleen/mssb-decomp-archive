@@ -20,7 +20,6 @@
 #include "static/model.h"
 
 extern void fn_3_1DD48(void);
-extern int fn_3_6BA64(void);
 extern u8 lbl_3_data_FAF4[4][4];
 extern u8 lbl_3_data_FC08[4][4];
 extern void* lbl_3_data_FC20[4];

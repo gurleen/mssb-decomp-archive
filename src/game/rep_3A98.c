@@ -1,4 +1,5 @@
 #include "game/rep_3A98.h"
+#include "game/rep_1038.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_1200.h"
@@ -31,7 +32,6 @@ extern struct {
 
 
 // .text outside every unit
-extern void fn_3_6B870(void);
 
 // .text:0x0015B610 size:0x18C mapped:0x8079A6A4
 void fn_3_15B610(void) {

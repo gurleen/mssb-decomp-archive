@@ -1,4 +1,5 @@
 #include "game/rep_1A80.h"
+#include "game/rep_1038.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -109,7 +110,6 @@ extern struct {
 extern u8 lbl_3_data_6104[8];
 
 extern void fn_8004CC18(void);
-extern int fn_3_6BD6C(void);
 extern void fn_80035B50(int arg);
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBC3C[];

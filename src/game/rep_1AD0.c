@@ -64,7 +64,6 @@ extern struct {
 } lbl_80354768;
 
 extern void fn_3_1DD48(void);
-extern int fn_3_6BA64(void);
 extern void fn_80011BE4(int arg);
 
 // .text:0x000B1C14 size:0x9C mapped:0x806F0CA8

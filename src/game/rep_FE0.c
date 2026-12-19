@@ -3,25 +3,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_1838.h"
-
-typedef struct {
-    /* 0x000 */ u8 _000[0x34];
-    /* 0x034 */ f32 _034;
-    /* 0x038 */ f32 _038;
-    /* 0x03C */ f32 _03C;
-    /* 0x040 */ f32 _040;
-    /* 0x044 */ f32 _044;
-    /* 0x048 */ f32 _048;
-    /* 0x04C */ u8 _04C[0x25D - 0x4C];
-    /* 0x25D */ u8 _25D;
-    /* 0x25E */ u8 _25E[0x275 - 0x25E];
-    /* 0x275 */ u8 _275;
-} UnkFE0Actor;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x2C50];
-    /* 0x2C50 */ UnkFE0Actor* _2C50[13];
-} lbl_8036E548;
+#include "static/model_work.h"
 
 typedef struct {
     /* 0x000 */ f32 _000;
@@ -68,7 +50,7 @@ extern struct {
 // .text:0x0006B144 size:0x384 mapped:0x806AA1D8
 void fn_3_6B144(void) {
     int i;
-    UnkFE0Actor* actor;
+    ModelActor* actor;
     f32 angle;
 
     if (g_GameLogic.gameStatus != GAME_STATUS_DEFAULT && g_GameLogic.gameStatus != GAME_STATUS_AT_BAT &&
@@ -82,10 +64,10 @@ void fn_3_6B144(void) {
     }
 
     for (i = 0; i < 9; i++) {
-        if (lbl_8036E548._2C50[i] == NULL) {
+        if (lbl_8036E548.actors[i] == NULL) {
             continue;
         }
-        actor = lbl_8036E548._2C50[i];
+        actor = lbl_8036E548.actors[i];
         actor->_25D = 0;
         actor->_275 = g_Fielders[i]._1E6;
         if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
@@ -106,17 +88,17 @@ void fn_3_6B144(void) {
         }
         actor->_25D = 1;
         if (g_UnkAnimation_31EAC[i]._42 == 0) {
-            actor->_034 = g_Fielders[i]._000;
-            actor->_038 = -g_Fielders[i]._004 - g_Fielders[i]._00C;
-            actor->_03C = g_Fielders[i]._008;
+            actor->pos.x = g_Fielders[i]._000;
+            actor->pos.y = -g_Fielders[i]._004 - g_Fielders[i]._00C;
+            actor->pos.z = g_Fielders[i]._008;
         }
         angle = fn_3_6AF9C(i);
         if (g_Fielders[i]._20A != 0) {
             angle = g_UnkAnimation_31EAC[i]._28;
         }
-        actor->_044 = angle;
-        actor->_040 = 0.0f;
-        actor->_048 = 0.0f;
+        actor->_40.y = angle;
+        actor->_40.x = 0.0f;
+        actor->_40.z = 0.0f;
         g_UnkAnimation_31EAC[i]._28 = angle;
         if (g_Fielders[i]._263 != 0) {
             actor->_25D = 2;
@@ -208,8 +190,8 @@ void fn_3_6AEE0(void) {
     int i;
 
     for (i = 0; i < 9; i++) {
-        if (lbl_8036E548._2C50[i] != NULL) {
-            lbl_8036E548._2C50[i]->_25D = 0;
+        if (lbl_8036E548.actors[i] != NULL) {
+            lbl_8036E548.actors[i]->_25D = 0;
         }
     }
 }

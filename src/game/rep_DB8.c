@@ -135,15 +135,12 @@ extern struct {
 extern void possiblyTransitionBlackScreen(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void Set_803cb848(int);
-extern int fn_3_6BA64(void);
-extern void fn_3_6B870(void);
 extern void starMissionRelated2(void);
 extern void changeScene(u8, s16);
 extern void fn_800A7568(void);
 extern void fn_8006C9D8(void);
 extern void initializeUnknown(void);
 extern void fn_800203E0(int, s8);
-extern int fn_3_6BD6C(void);
 extern BOOL fn_80014F40(s16 id);
 extern BOOL fn_80014D4C(s16 id);
 extern BOOL fn_80014E50(s16 id);
@@ -172,7 +169,6 @@ extern struct {
 extern void fn_3_1DD48(void);
 extern void fn_3_1DC30(void);
 extern int fn_80035838(void*, int);
-extern int fn_3_6B5D8(void);
 extern void fn_8004CC4C(int, int, int, int, int);
 extern void fn_8004CA48(s16, int, int, int);
 extern void fn_8004CC2C(void);

@@ -82,7 +82,7 @@ typedef struct {
     /* 0x1C */ u8 _1C[0x5C - 0x1C];
 } UnkAnimState3448; // size: 0x5C
 
-extern struct {
+typedef struct {
     /* 0x00 */ void* _00[1];
     /* 0x04 */ UnkAnimState3448 _04[1];
     /* 0x60 */ void* _60;
@@ -112,7 +112,9 @@ extern struct {
     /* 0xDA */ u8 _DA;
     /* 0xDB */ u8 _DB;
     /* 0xDC */ u8 _DC;
-} lbl_3_common_bss_32724;
+} MinigameAssets3448;
+
+extern MinigameAssets3448 lbl_3_common_bss_32724;
 
 typedef struct {
     /* 0x00 */ u32 _00[4];
@@ -1433,16 +1435,14 @@ void fn_3_12B7A0(void) {
 }
 
 // .text:0x0012A910 size:0xE90 mapped:0x807699A4
-// 99.99%: the target loads the lbl_3_data_9D50 entry of the last loop into r29 (who's
-// register), the base into r0; storing it through who or n first changed nothing.
 void fn_3_12A910(void) {
     UnkTask3448* task = lbl_803CC1B8;
     UnkSprite3448* sprite;
-    u8* rec;
     s32 frame;
     int i;
     int n;
-    int who;
+    int selection;
+    int ch;
     BOOL show;
     s8 idx;
 
@@ -1521,7 +1521,7 @@ void fn_3_12A910(void) {
             n = 0;
             for (i = 0; i < 4; i++) {
                 if (g_Minigame._19DA[i] == 0) {
-                    who = i;
+                    selection = i;
                     n++;
                 }
             }
@@ -1530,7 +1530,7 @@ void fn_3_12A910(void) {
                 lbl_3_common_bss_32724._DB = 4;
             } else {
                 task->_1C = 3;
-                lbl_3_common_bss_32724._DB = who;
+                lbl_3_common_bss_32724._DB = selection;
             }
             task->_1A = 0;
         } else if (g_GameLogic._125 == 3 && g_d_GameSettings.GameModeSelected != 6) {
@@ -1652,8 +1652,9 @@ void fn_3_12A910(void) {
             lbl_80371C30[task->_14 + 62 + i]._00->_5C = g_Minigame._19E8[i]._0 << 16;
             lbl_80371C30[task->_14 + 54 + i]._00->_54 |= 2;
             lbl_80371C30[task->_14 + 54 + i]._00->_68 = 1;
-            rec = lbl_800E8558[g_Minigame._19E8[i]._0];
-            lbl_80371C30[task->_14 + 58 + i]._00->_5C = lbl_3_data_9D50[rec[0]][rec[5]] << 16;
+            ch = g_Minigame._19E8[i]._0;
+            selection = lbl_3_data_9D50[lbl_800E8558[ch][0]][lbl_800E8558[ch][5]];
+            lbl_80371C30[task->_14 + 58 + i]._00->_5C = selection << 16;
         } else {
             lbl_80371C30[task->_14 + 42 + i]._00->_5C = 0;
             lbl_80371C30[task->_14 + 42 + i]._00->_54 &= ~2;
@@ -3751,13 +3752,12 @@ void fn_3_122D24(void) {
 }
 
 // .text:0x001226D4 size:0x650 mapped:0x80761768
-// 99.67%: the first digit loop computes its digit into r0 and copies it to r29 in the target.
-// Declaration orders, another counter, a digit local and an inline loop helper do not produce it.
 void fn_3_1226D4(void) {
     UnkTask3448* task = lbl_803CC1B8;
     MiniGameStruct* minigame = &g_Minigame;
     s32 diff;
     s32 step;
+    u32 digit;
     u32 n;
     u32 j;
 
@@ -3854,15 +3854,24 @@ void fn_3_1226D4(void) {
     } else {
         lbl_80371C30[task->_14]._00->_64 = 0x10A;
     }
-    for (j = 1; j <= 3; j++) {
-        fn_800363D8(task, 4, j, 0x11B, (n % 1000) / 100);
-    }
-    for (j = 1; j <= 3; j++) {
-        fn_800363D8(task, 3, j, 0x11B, (n % 100) / 10);
-    }
-    for (j = 1; j <= 3; j++) {
-        fn_800363D8(task, 2, j, 0x11B, n % 10);
-    }
+
+    digit = (n % 1000) / 100;
+    j = 1;
+    do {
+        fn_800363D8(task, 4, j, 0x11B, digit);
+    } while (++j <= 3);
+
+    digit = (n % 100) / 10;
+    j = 1;
+    do {
+        fn_800363D8(task, 3, j, 0x11B, digit);
+    } while (++j <= 3);
+
+    digit = n % 10;
+    j = 1;
+    do {
+        fn_800363D8(task, 2, j, 0x11B, digit);
+    } while (++j <= 3);
 }
 
 // .text:0x00122334 size:0x3A0 mapped:0x807613C8
@@ -3932,14 +3941,14 @@ void fn_3_122334(void) {
 }
 
 // .text:0x00121908 size:0xA2C mapped:0x8076099C
-// 98.96%: the target tests task->_1A == 0 as a cntlzw boolean, and allocates the g_Minigame
-// base of the _1907 test in other registers.
+// 99.22% from the g_Minigame base register and the loop counter setup in case 4.
 void fn_3_121908(void) {
     UnkTask3448* task = lbl_803CC1B8;
     MiniGameStruct* minigame = &g_Minigame;
     u32 level;
     u32 i;
     s8 ch;
+    BOOL showPrompt;
     u8 mode;
     u8 sym;
 
@@ -4041,7 +4050,8 @@ void fn_3_121908(void) {
                     break;
                 }
             } while (++i < 4);
-            if (task->_1A == 0) {
+            showPrompt = task->_1A ? FALSE : TRUE;
+            if (showPrompt) {
                 lbl_80371C30[task->_14 + 8]._00->_54 |= 2;
             } else {
                 lbl_80371C30[task->_14 + 8]._00->_54 &= ~2;
@@ -5293,15 +5303,13 @@ BOOL fn_3_11D6A0(void) {
 }
 
 // .text:0x0011D3AC size:0x2F4 mapped:0x8075C440
-// The target indexes the six entries after _60 as (i + 1) << 2 to (i + 5) << 2 without
-// stepping i, as an unrolled loop would; loops holding ANIMGet do not unroll here, and
-// file[i + k] reuses i << 2. Registers then differ through the model loop.
 void fn_3_11D3AC(void) {
     u32* entry;
     u32* file;
     void* layout;
     void* geo;
     void* tex;
+    MinigameAssets3448* assets;
     int i;
     int j;
 
@@ -5310,22 +5318,31 @@ void fn_3_11D3AC(void) {
     for (i = 0; i < 81; i++) {
         lbl_8036E548._2DA0[i] = (u8*)file + file[i];
     }
+
+    assets = &lbl_3_common_bss_32724;
     for (j = 0; j < 1; j++) {
         entry = &file[i];
-        lbl_3_common_bss_32724._00[j] = (u8*)file + entry[0];
-        lbl_3_common_bss_32724._04[j]._00 = (u8*)file + entry[1];
+        assets->_00[j] = (u8*)file + entry[0];
+        assets->_04[j]._00 = (u8*)file + entry[1];
         i += 2;
     }
-    lbl_3_common_bss_32724._60 = (u8*)file + file[i++];
-    lbl_3_common_bss_32724._70[0] = (u8*)file + file[i++];
+    assets->_60 = (u8*)file + file[i++];
+
+    lbl_3_common_bss_32724._70[0] = (u8*)file + file[i];
     ANIMGet(lbl_3_common_bss_32724._70[0]);
-    lbl_3_common_bss_32724._70[1] = (u8*)file + file[i++];
+    i++;
+    lbl_3_common_bss_32724._70[1] = (u8*)file + file[i];
     ANIMGet(lbl_3_common_bss_32724._70[1]);
-    lbl_3_common_bss_32724._70[2] = (u8*)file + file[i++];
+    i++;
+    lbl_3_common_bss_32724._70[2] = (u8*)file + file[i];
     ANIMGet(lbl_3_common_bss_32724._70[2]);
-    lbl_3_common_bss_32724._64[0] = (u8*)file + file[i++];
-    lbl_3_common_bss_32724._64[1] = (u8*)file + file[i++];
-    lbl_3_common_bss_32724._64[2] = (u8*)file + file[i++];
+    i++;
+
+    lbl_3_common_bss_32724._64[0] = (u8*)file + file[i];
+    i++;
+    lbl_3_common_bss_32724._64[1] = (u8*)file + file[i];
+    i++;
+    lbl_3_common_bss_32724._64[2] = (u8*)file + file[i];
 
     for (i = 0; i < 27; i++) {
         layout = lbl_8036E548._2DA0[i * 3];
@@ -5343,11 +5360,11 @@ void fn_3_11D3AC(void) {
     }
 
     for (i = 0; i < 1; i++) {
-        fn_80025DDC(lbl_3_common_bss_32724._00[i]);
-        fn_80025FFC(lbl_3_common_bss_32724._00[i], &lbl_3_common_bss_32724._04[i]);
-        fn_80025EEC(&lbl_3_common_bss_32724._04[i], 0, 0);
+        fn_80025DDC(assets->_00[i]);
+        fn_80025FFC(assets->_00[i], &assets->_04[i]);
+        fn_80025EEC(&assets->_04[i], 0, 0);
         if (i == 0) {
-            lbl_3_common_bss_32724._04[i]._1A = 1;
+            assets->_04[i]._1A = 1;
         }
     }
     convertTextureHeader(lbl_3_common_bss_32724._64[0]);

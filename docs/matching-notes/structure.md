@@ -3,6 +3,10 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **A four-byte load and a halfword load from adjacent zero-filled objects initialize six flags.** In `fn_80011CA8` (`static/model.c`), `u8 used[6] = { 0 }` uses a single six-byte initializer in `.sbss2`. Give the owning unit that range and the local symbol the full size. The second relocation then names the same symbol plus four.
+
+- **The same inlined selector uses a conditional fallthrough for variable parts and a separate branch for constant parts.** In `loadPosePart` (`static/model.c`), compute the base file index before testing the two overrides, then use it in the last `else`. Writing the base expression in the last arm adds a branch in `fn_80012B90`. Assigning the result up front drops two branches from `fn_80013680`.
+
 - **The target forms an array address before branching and loads its element in just one arm.** In `fn_2_808D8` in `menus/rep_0C50.c`, take the selection pointer before testing the mode and pass it to an inline helper. It shares the sprite writes with `fn_2_760CC`. Calling the whole function directly delayed the address calculation and changed both the register saves and the stack size.
 - **A movement flag appears to be set on the stationary path.** Check which of the existing movement helpers the original inlined. In `game/rep_AC8.c`, `fn_3_30D74` calls `fn_3_30A58`, which inlines `fn_3_308B8`. Zero displacement clears two motion fields and returns before setting `_1D9`. The similar `fn_3_52F4C` sets that flag even when the fielder stays put.
 

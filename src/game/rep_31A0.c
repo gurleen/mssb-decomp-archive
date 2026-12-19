@@ -4,6 +4,7 @@
 #include "game/rep_10E8.h"
 #include "game/m_sound.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/model.h"
 #include "game/rep_1C0.h"
 #include "game/rep_1D58.h"
 #include "game/rep_31F0.h"
@@ -181,9 +182,6 @@ extern u8 lbl_3_data_1894C[6][7];
 extern u8 lbl_3_data_18978[8];
 
 extern void* ARAMTransfer(AramEntry31A0* entry, int arg1, int arg2, u32 aram);
-extern void fn_8001CA40(int arg);
-extern void fn_80011BE4(int arg);
-extern void fn_80018B38(void);
 extern void fn_80035B50(int arg);
 extern void fn_3_1471C4(void);
 extern void fn_3_1471C0(void);
@@ -192,7 +190,6 @@ extern void fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
 extern void fn_8006C398(struct UnkStats3448* stats);
 extern void fn_80062A74(void);
 extern void fn_80062A94(void);
-extern void fn_800189E4(void);
 extern int fn_80035838(AramEntry31A0* entry, int arg1);
 extern void possiblyTransitionBlackScreen(void);
 extern void fn_8004CC18(void);
@@ -207,15 +204,10 @@ extern void fn_80050FE8(int arg0, int arg1, int arg2, int arg3, int arg4, int ar
 extern void fn_8004CC2C(void);
 extern void fn_8004CC4C(int arg0, int arg1, int arg2, int arg3, int arg4);
 extern void fn_8004D0F0(void);
-extern void fn_800189B8(void);
-extern void fn_80018B74(void);
 extern BOOL fn_80020388(void);
-extern BOOL fn_80016F7C(void);
 extern void fn_8003A540(int arg);
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
-extern void fn_80011B64(int port);
-extern int fn_80016710(int charID, int port);
 extern void fn_800203E0(int, s8);
 extern s16 fn_8006C13C(struct UnkStats3448* stats);
 

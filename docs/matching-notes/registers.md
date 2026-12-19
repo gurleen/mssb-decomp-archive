@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **A copy of the actor pointer before the null branch and no copy of the bone count at the reverse loop.** In `fn_8001D180` and the copies of `restorePartDispObj` in `fn_80011CA8` (`static/model.c`), test the local actor and read the joint through `actors[idx]`. The reverse search starts with `p = &src->bones[n = src->numBones]`. The separate assignment to `n` added an extra move in the standalone function. Keeping the hidden bone local to its branch gives the restore path the right register.
+
 - **One constant load followed by register copies for a ranked list.** In `game/rep_AC8.c`, `fn_3_361D8` and `fn_3_38304` keep three or four fielders in distance order. Separate locals produced several immediate loads. Fixed arrays with chained assignments such as `players[0] = players[1] = players[2] = -1` let MWCC keep the elements in registers and copy the initializer. Both callers also needed `fn_3_365D0` to return the selected player from a common exit.
 
 - **The operands of a comparison following a call land in different registers.** In `fn_3_4EFC8` and `fn_3_4F504`, adding the fixed delay to the fielder's frame before adding the return value of `fn_3_A6810` reproduces the comparison with the runner's deadline. In `fn_3_33088`, `fn_3_33DD0` and `fn_3_34A40`, saving the first absolute angle in an `int` before computing the second fixes the same symptom.

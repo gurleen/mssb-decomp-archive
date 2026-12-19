@@ -4,7 +4,9 @@
 #include "menus/scene.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/rep_0F60.h"
-#include "C3/control.h"
+#include "static/model_work.h"
+#include "static/anim.h"
+#include "C3/actor.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/vec.h"
 #include "musyx/musyx.h"
@@ -213,141 +215,6 @@ extern struct {
     /* 0x8 */ s32 _8;
 } lbl_803C7898;
 
-typedef struct MenuPlayer08E8 {
-    /* 0x000 */ u8 _000[0x8];
-    /* 0x008 */ void* _008;
-    /* 0x00C */ u8 _00C[0x10 - 0xC];
-    /* 0x010 */ s32 _010;
-    /* 0x014 */ s32 _014;
-    /* 0x018 */ s32 _018;
-    /* 0x01C */ s32 _01C;
-    /* 0x020 */ s32 _020;
-    /* 0x024 */ u8 _024[0x30 - 0x24];
-    /* 0x030 */ struct MenuPose08E8* _030;
-    /* 0x034 */ f32 _034;
-    /* 0x038 */ f32 _038;
-    /* 0x03C */ f32 _03C;
-    /* 0x040 */ f32 _040;
-    /* 0x044 */ f32 _044;
-    /* 0x048 */ f32 _048;
-    /* 0x04C */ u8 _04C[0x255 - 0x4C];
-    /* 0x255 */ s8 _255;
-    /* 0x256 */ u8 _256;
-    /* 0x257 */ s8 _257;
-    /* 0x258 */ u8 _258[0x25D - 0x258];
-    /* 0x25D */ u8 _25D;
-    /* 0x25E */ u8 _25E[0x27C - 0x25E];
-} MenuPlayer08E8; // size: 0x27C
-
-typedef struct MenuActor08E8 {
-    /* 0x00 */ u8 _00[0x98];
-    /* 0x98 */ u8 _98;
-} MenuActor08E8;
-
-typedef struct MenuActorRef08E8 {
-    /* 0x00 */ MenuActor08E8* _00;
-    /* 0x04 */ void* _04;
-    /* 0x08 */ u8 _08[0xE - 0x8];
-    /* 0x0E */ u16 _0E;
-    /* 0x10 */ Control _10;
-    /* 0x54 */ f32 _54;
-    /* 0x58 */ u8 _58;
-    /* 0x59 */ u8 _59;
-    /* 0x5A */ u8 _5A;
-    /* 0x5B */ u8 _5B;
-    /* 0x5C */ f32 _5C;
-    /* 0x60 */ f32 _60;
-    /* 0x64 */ u8 _64[0x68 - 0x64];
-    /* 0x68 */ void* _68;
-    /* 0x6C */ u8 _6C;
-    /* 0x6D */ u8 _6D[0x90 - 0x6D];
-} MenuActorRef08E8; // size: 0x90
-
-typedef struct MenuModelList08E8 {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u8 _02[0x34 - 0x2];
-    /* 0x34 */ MenuActorRef08E8 _34[1];
-} MenuModelList08E8;
-
-typedef struct MenuAnimState08E8 {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ f32 _04;
-    /* 0x08 */ u8 _08[0x11 - 0x8];
-    /* 0x11 */ u8 _11_7 : 1;
-    /* 0x11 */ u8 _11_0 : 7;
-    /* 0x12 */ u8 _12[0x20 - 0x12];
-} MenuAnimState08E8; // size: 0x20
-
-typedef struct MenuPoseBlock08E8 {
-    /* 0x00 */ void* _00;
-    /* 0x04 */ u8 _04[0xC - 0x4];
-    /* 0x0C */ MenuAnimState08E8 _0C;
-    /* 0x2C */ u32 _2C;
-    /* 0x30 */ u8 _30[0x5C - 0x30];
-} MenuPoseBlock08E8; // size: 0x5C
-
-typedef struct MenuPose08E8 {
-    /* 0x00 */ u8* _00;
-    /* 0x04 */ MenuPoseBlock08E8 _04;
-    /* 0x60 */ u8 _60;
-    /* 0x61 */ u8 _61[0x64 - 0x61];
-    /* 0x64 */ u8* _64;
-    /* 0x68 */ MenuPoseBlock08E8 _68;
-    /* 0xC4 */ u8 _C4;
-    /* 0xC5 */ u8 _C5[0xCC - 0xC5];
-    /* 0xCC */ u8 _CC;
-} MenuPose08E8;
-
-typedef struct MenuFielder08E8 {
-    /* 0x000 */ u8 _000[0x34];
-    /* 0x034 */ f32 _034;
-    /* 0x038 */ f32 _038;
-    /* 0x03C */ f32 _03C;
-    /* 0x040 */ u8 _040[0x25D - 0x40];
-    /* 0x25D */ u8 _25D;
-} MenuFielder08E8;
-
-typedef struct MenuBufSet08E8 {
-    /* 0x00 */ u8* _00[4];
-    /* 0x10 */ u8 _10[0x14 - 0x10];
-} MenuBufSet08E8; // size: 0x14
-
-typedef struct LITObj {
-    /* 0x00 */ u8 _00[0xC0];
-} LITObj; // size: 0xC0
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x60];
-    /* 0x0060 */ MenuModelList08E8* _0060;
-    /* 0x0064 */ u8 _0064[0xAC - 0x64];
-    /* 0x00AC */ LITObj* _00AC[4];
-    /* 0x00BC */ u8 _00BC[0x13C - 0xBC];
-    /* 0x013C */ MenuModelList08E8* _013C;
-    /* 0x0140 */ u8 _0140[0xC04 - 0x140];
-    /* 0x0C04 */ MenuPlayer08E8 _0C04[4];
-    /* 0x15F4 */ u8 _15F4[0x2C50 - 0x15F4];
-    /* 0x2C50 */ MenuFielder08E8* _2C50[14];
-    /* 0x2C88 */ void* _2C88;
-    /* 0x2C8C */ void* _2C8C;
-    /* 0x2C90 */ u32 _2C90;
-    /* 0x2C94 */ u32 _2C94;
-    /* 0x2C98 */ u32 _2C98;
-    /* 0x2C9C */ u32 _2C9C;
-    /* 0x2CA0 */ u8 _2CA0[0x2CEC - 0x2CA0];
-    /* 0x2CEC */ MenuBufSet08E8 _2CEC[4];
-    /* 0x2D3C */ u8 _2D3C[0x2D6A - 0x2D3C];
-    /* 0x2D6A */ s8 _2D6A[4];
-    /* 0x2D6E */ u8 _2D6E[0x2D77 - 0x2D6E];
-    /* 0x2D77 */ u8 _2D77;
-    /* 0x2D78 */ u8 _2D78[0x2D7B - 0x2D78];
-    /* 0x2D7B */ u8 _2D7B;
-    /* 0x2D7C */ u8 _2D7C;
-    /* 0x2D7D */ u8 _2D7D[0x2D7F - 0x2D7D];
-    /* 0x2D7F */ s8 _2D7F[9];
-    /* 0x2D88 */ u8 _2D88;
-    /* 0x2D89 */ s8 _2D89[4];
-} lbl_8036E548;
-
 typedef struct DrawCallback08E8 {
     /* 0x0 */ s32 _0;
     /* 0x4 */ void (*fn)(void);
@@ -486,19 +353,13 @@ extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 extern void fn_80052968(void);
 extern void* lbl_803CC1B8;
-extern s32 fn_80016710(s32, s32);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_80014204(s32);
-extern MenuActorRef08E8* fn_800111D8(MenuFielder08E8* fielder);
-extern void ACTSetAnimation(MenuActor08E8* actor, void* animBank, char* sequenceName, u16 seqNum, f32 time, f32 speed);
-extern void fn_800B4CA0(MenuActor08E8* actor, f32 frame);
-extern void fn_800B4C04(MenuActor08E8* actor, f32 speed);
-extern void fn_800B4AFC(MenuActor08E8* actor, u8 flag);
-extern void Set_FUN_800b2b6c(MenuActor08E8* actor, void* arg1);
-extern void fn_800BDA24(MenuActorRef08E8* ref);
-extern u8 fn_800B3C04(s32 arg0, MenuActor08E8* actor, Mtx mtx);
-extern int fn_80024DB0(MenuAnimState08E8* anim);
-extern void fn_80024FA4(MenuActorRef08E8* model, u32 animId, MenuAnimState08E8* anim, s32 arg3);
+extern void fn_800B4CA0(ModelNode* actor, f32 frame);
+extern void fn_800B4C04(ModelNode* actor, f32 speed);
+extern void fn_800B4AFC(ModelNode* actor, u8 flag);
+extern void Set_FUN_800b2b6c(ModelNode* actor, void* arg1);
+extern void fn_800BDA24(ModelSlot* ref);
+extern u8 fn_800B3C04(s32 arg0, ModelNode* actor, Mtx mtx);
 
 // rep_10C0
 extern void fn_2_93BF8(MenuCamera08E8* camera);
@@ -1797,27 +1658,27 @@ void fn_2_48DB4(void) {
     GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor color2 = { 0xFF, 0xFF, 0xFF, 0xFF };
 
-    LITAlloc(&lbl_8036E548._00AC[0]);
-    LITAlloc(&lbl_8036E548._00AC[1]);
-    LITAlloc(&lbl_8036E548._00AC[2]);
-    LITAlloc(&lbl_8036E548._00AC[3]);
-    LITInitAttn(lbl_8036E548._00AC[0], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(lbl_8036E548._00AC[0], 5.0f, -40.0f, -35.0f);
-    LITInitDir(lbl_8036E548._00AC[0], 0.0f, 0.0f, 0.0f);
-    LITInitColor(lbl_8036E548._00AC[0], color2);
-    LITInitDir(lbl_8036E548._00AC[0], -5.0f, -40.0f, -35.0f);
-    LITInitAttn(lbl_8036E548._00AC[1], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(lbl_8036E548._00AC[1], -5.0f, -45.0f, -30.0f);
-    LITInitDir(lbl_8036E548._00AC[1], 0.0f, 0.0f, 0.0f);
-    LITInitColor(lbl_8036E548._00AC[1], color1);
-    LITInitAttn(lbl_8036E548._00AC[2], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(lbl_8036E548._00AC[2], 0.0f, -40.0f, -35.0f);
-    LITInitDir(lbl_8036E548._00AC[2], 0.0f, 0.0f, 0.0f);
-    LITInitColor(lbl_8036E548._00AC[2], color0);
-    LITInitAttn(lbl_8036E548._00AC[3], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(lbl_8036E548._00AC[3], 0.0f, -40.0f, -35.0f);
-    LITInitDir(lbl_8036E548._00AC[3], 0.0f, 0.0f, 0.0f);
-    LITInitColor(lbl_8036E548._00AC[3], color0);
+    LITAlloc(&lbl_8036E548.lights[0]);
+    LITAlloc(&lbl_8036E548.lights[1]);
+    LITAlloc(&lbl_8036E548.lights[2]);
+    LITAlloc(&lbl_8036E548.lights[3]);
+    LITInitAttn(lbl_8036E548.lights[0], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(lbl_8036E548.lights[0], 5.0f, -40.0f, -35.0f);
+    LITInitDir(lbl_8036E548.lights[0], 0.0f, 0.0f, 0.0f);
+    LITInitColor(lbl_8036E548.lights[0], color2);
+    LITInitDir(lbl_8036E548.lights[0], -5.0f, -40.0f, -35.0f);
+    LITInitAttn(lbl_8036E548.lights[1], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(lbl_8036E548.lights[1], -5.0f, -45.0f, -30.0f);
+    LITInitDir(lbl_8036E548.lights[1], 0.0f, 0.0f, 0.0f);
+    LITInitColor(lbl_8036E548.lights[1], color1);
+    LITInitAttn(lbl_8036E548.lights[2], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(lbl_8036E548.lights[2], 0.0f, -40.0f, -35.0f);
+    LITInitDir(lbl_8036E548.lights[2], 0.0f, 0.0f, 0.0f);
+    LITInitColor(lbl_8036E548.lights[2], color0);
+    LITInitAttn(lbl_8036E548.lights[3], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(lbl_8036E548.lights[3], 0.0f, -40.0f, -35.0f);
+    LITInitDir(lbl_8036E548.lights[3], 0.0f, 0.0f, 0.0f);
+    LITInitColor(lbl_8036E548.lights[3], color0);
 }
 
 // .text:0x00048D54 size:0x60
@@ -1825,51 +1686,51 @@ void fn_2_48D54(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        LITXForm(lbl_8036E548._00AC[i], fn_80052768_getCamera(0)->view);
+        LITXForm(lbl_8036E548.lights[i], fn_80052768_getCamera(0)->view);
     }
 }
 
 // .text:0x00048D08 size:0x4C
 void fn_2_48D08(void) {
-    MenuPlayer08E8* player = &lbl_8036E548._0C04[lbl_2_bss_1A824C->_19769C];
+    ModelActor* player = &lbl_8036E548.actorData[lbl_2_bss_1A824C->_19769C];
 
-    player->_034 = 0.0f;
-    player->_038 = 0.0f;
-    player->_03C = 0.0f;
-    player->_040 = 0.0f;
-    player->_044 = 0.0f;
-    player->_048 = 0.0f;
+    player->pos.x = 0.0f;
+    player->pos.y = 0.0f;
+    player->pos.z = 0.0f;
+    player->_40.x = 0.0f;
+    player->_40.y = 0.0f;
+    player->_40.z = 0.0f;
 }
 
 // .text:0x00048BE0 size:0x128
 void fn_2_48BE0(void) {
     Vec pos;
     Vec delta;
-    MenuPlayer08E8* player = &lbl_8036E548._0C04[lbl_2_bss_1A824C->_19769C];
+    ModelActor* player = &lbl_8036E548.actorData[lbl_2_bss_1A824C->_19769C];
 
-    memcpy(&pos, &player->_034, sizeof(Vec));
+    memcpy(&pos, &player->pos, sizeof(Vec));
     PSVECSubtract(&pos, (Vec*)lbl_2_data_132F8, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
     if (0.0f != delta.x || 0.0f != delta.z) {
         lbl_2_bss_55B8 = fn_2_4A1E8(delta.z, delta.x);
     }
-    memcpy(lbl_2_data_132F8, &player->_034, sizeof(Vec));
-    player->_034 = pos.x;
-    player->_038 = pos.y;
-    player->_03C = pos.z;
-    player->_040 = lbl_2_data_132EC.x;
-    player->_044 = lbl_2_bss_55B8;
-    player->_048 = lbl_2_data_132EC.z;
+    memcpy(lbl_2_data_132F8, &player->pos, sizeof(Vec));
+    player->pos.x = pos.x;
+    player->pos.y = pos.y;
+    player->pos.z = pos.z;
+    player->_40.x = lbl_2_data_132EC.x;
+    player->_40.y = lbl_2_bss_55B8;
+    player->_40.z = lbl_2_data_132EC.z;
 }
 
 // .text:0x00048A1C size:0x1C4
 void fn_2_48A1C(void) {
     Vec pos;
     Vec delta;
-    MenuPlayer08E8* player = &lbl_8036E548._0C04[lbl_2_bss_1A824C->_19769C];
+    ModelActor* player = &lbl_8036E548.actorData[lbl_2_bss_1A824C->_19769C];
 
-    memcpy(&pos, &player->_034, sizeof(Vec));
+    memcpy(&pos, &player->pos, sizeof(Vec));
     PSVECSubtract(&pos, &lbl_2_data_13310, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
@@ -1878,13 +1739,13 @@ void fn_2_48A1C(void) {
     if (0.0f != delta.x || 0.0f != delta.z) {
         lbl_2_bss_55BC = fn_2_4A1E8(delta.z, delta.x);
     }
-    memcpy(&lbl_2_data_13310, &player->_034, sizeof(Vec));
-    player->_034 = pos.x;
-    player->_038 = pos.y;
-    player->_03C = pos.z;
-    player->_040 = lbl_2_data_13304.x;
-    player->_044 = lbl_2_bss_55BC;
-    player->_048 = lbl_2_data_13304.z;
+    memcpy(&lbl_2_data_13310, &player->pos, sizeof(Vec));
+    player->pos.x = pos.x;
+    player->pos.y = pos.y;
+    player->pos.z = pos.z;
+    player->_40.x = lbl_2_data_13304.x;
+    player->_40.y = lbl_2_bss_55BC;
+    player->_40.z = lbl_2_data_13304.z;
 }
 
 // .text:0x000489DC size:0x40
@@ -1991,70 +1852,70 @@ void fn_2_47FF8(void) {
     fn_80052968();
 }
 
-static inline void fn_2_47CFC_startAnim(MenuAnimState08E8* anim, f32 speed) {
+static inline void fn_2_47CFC_startAnim(AnimSub* anim, f32 speed) {
     if (anim != NULL) {
-        anim->_04 = speed;
+        anim->speed = speed;
     }
     if (anim != NULL) {
-        anim->_11_7 = 1;
+        anim->active = 1;
     }
     fn_80024DB0(anim);
 }
 
-static inline void fn_2_47CFC_startPose(MenuPoseBlock08E8* block, MenuActorRef08E8* model) {
-    MenuAnimState08E8* anim = &block->_0C;
+static inline void fn_2_47CFC_startPose(AnimState* block, ModelSlot* model) {
+    AnimSub* anim = &block->sub;
 
     if (anim != NULL) {
-        anim->_04 = 0.5f;
+        anim->speed = 0.5f;
     }
     if (anim != NULL) {
-        anim->_11_7 = 1;
+        anim->active = 1;
     }
     fn_80024DB0(anim);
-    fn_80024FA4(model, block->_2C, &block->_0C, -1);
+    fn_80024FA4((struct Model*)model, block->file, &block->sub, -1);
 }
 
 // .text:0x00047CFC size:0x2FC
 void fn_2_47CFC(void) {
     Mtx44 proj;
     Vec scale;
-    MenuActorRef08E8* ref;
-    MenuPlayer08E8* player;
-    MenuPose08E8* pose;
-    MenuPoseBlock08E8* block;
+    ModelSlot* ref;
+    ModelActor* player;
+    ModelPose* pose;
+    AnimState* block;
     s32 i;
 
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     fn_2_8D024();
     for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
-        player = &lbl_8036E548._0C04[i];
-        ref = &lbl_8036E548._0060->_34[i];
+        player = &lbl_8036E548.actorData[i];
+        ref = &lbl_8036E548._0060->slots[i];
         ref->_6C = player->_25D & 1;
-        CTRLSetTranslation(&ref->_10, lbl_8036E548._0C04[i]._034, lbl_8036E548._0C04[i]._038,
-                           lbl_8036E548._0C04[i]._03C);
-        CTRLSetRotation(&ref->_10, 57.295776f * player->_040, 57.295776f * player->_044,
-                        57.295776f * player->_048);
+        CTRLSetTranslation(&ref->ctrl, lbl_8036E548.actorData[i].pos.x, lbl_8036E548.actorData[i].pos.y,
+                           lbl_8036E548.actorData[i].pos.z);
+        CTRLSetRotation(&ref->ctrl, 57.295776f * player->_40.x, 57.295776f * player->_40.y,
+                        57.295776f * player->_40.z);
         if (lbl_2_bss_1A824C->_197848[0] == 0) {
             memcpy(&scale, &lbl_2_data_12EA8, sizeof(Vec));
             if (lbl_2_bss_1A8248->_441C == 5 && i == 0) {
                 PSVECScale(&scale, 0.8f, &scale);
-                CTRLSetScale(&ref->_10, scale.x, scale.y, scale.z);
+                CTRLSetScale(&ref->ctrl, scale.x, scale.y, scale.z);
             } else {
-                CTRLSetScale(&ref->_10, scale.x, scale.y, scale.z);
+                CTRLSetScale(&ref->ctrl, scale.x, scale.y, scale.z);
             }
         } else {
             memcpy(&scale, &lbl_2_data_12EB4, sizeof(Vec));
-            CTRLSetScale(&ref->_10, scale.x, scale.y, scale.z);
+            CTRLSetScale(&ref->ctrl, scale.x, scale.y, scale.z);
         }
-        ref->_54 = 0.5f;
+        ref->speed = 0.5f;
         ref->_5A = 1;
-        pose = player->_030;
+        pose = player->_30;
         if (pose != NULL) {
-            block = &pose->_04;
-            if (block->_00 != NULL && pose->_68._00 != NULL && pose->_CC != 0) {
-                fn_2_47CFC_startPose(block, &lbl_8036E548._013C->_34[pose->_60]);
-                fn_2_47CFC_startPose(&player->_030->_68, &lbl_8036E548._013C->_34[player->_030->_C4]);
+            block = &pose->parts[0].state;
+            if (block->hdr != NULL && pose->parts[1].state.hdr != NULL && pose->_CC != 0) {
+                fn_2_47CFC_startPose(block, &lbl_8036E548._013C->slots[pose->parts[0]._60]);
+                fn_2_47CFC_startPose(&player->_30->parts[1].state, &lbl_8036E548._013C->slots[player->_30->parts[1]._60]);
             }
         }
     }
@@ -2062,49 +1923,49 @@ void fn_2_47CFC(void) {
 }
 
 // .text:0x00047B24 size:0x1D8
-void fn_2_47B24(MenuModelList08E8* list) {
+void fn_2_47B24(ModelTable* list) {
     Mtx m;
     MtxPtr view;
-    MenuActor08E8* actor;
+    ModelNode* actor;
     u16 i;
     u16 j;
-    MenuActorRef08E8* ref;
-    MenuFielder08E8* fielder;
+    ModelSlot* ref;
+    ModelActor* fielder;
 
     if (lbl_2_bss_340140->_307A == 3) {
         return;
     }
-    for (i = 0; i < list->_00; i++) {
-        fielder = lbl_8036E548._2C50[i];
+    for (i = 0; i < list->count; i++) {
+        fielder = lbl_8036E548.actors[i];
         if (fielder == NULL || fielder->_25D == 0) {
             continue;
         }
         ref = fn_800111D8(fielder);
-        if (ref->_00 == NULL) {
+        if (ref->node == NULL) {
             continue;
         }
         if (ref->_58 != 0) {
-            ACTSetAnimation(ref->_00, ref->_04, NULL, ref->_0E, 0.0f, ref->_60);
+            ACTSetAnimation((Actor*)ref->node, ref->anim, NULL, ref->seqNum, 0.0f, ref->_60);
         }
         if (ref->_59 != 0) {
-            fn_800B4CA0(ref->_00, ref->_5C);
+            fn_800B4CA0(ref->node, ref->time);
         }
         if (ref->_5A != 0) {
-            fn_800B4C04(ref->_00, ref->_54);
+            fn_800B4C04(ref->node, ref->speed);
         }
         if (ref->_5B & 2) {
-            fn_800B4AFC(ref->_00, ref->_5B & 1);
+            fn_800B4AFC(ref->node, ref->_5B & 1);
         }
-        Set_FUN_800b2b6c(ref->_00, ref->_68);
+        Set_FUN_800b2b6c(ref->node, ref->_68);
         if (ref->_6C != 0) {
             fn_800BDA24(ref);
         }
         for (j = 0; j < fn_800527BC(); j++) {
             view = fn_80052734(j)->view;
-            PSMTXTrans(m, fielder->_034, fielder->_038, fielder->_03C);
+            PSMTXTrans(m, fielder->pos.x, fielder->pos.y, fielder->pos.z);
             PSMTXConcat(view, m, m);
-            actor = ref->_00;
-            actor->_98 = (actor->_98 & (u8)~(3 << (j * 3))) | (fn_800B3C04(j, actor, m) << (j * 3));
+            actor = ref->node;
+            actor->flags = (actor->flags & (u8)~(3 << (j * 3))) | (fn_800B3C04(j, actor, m) << (j * 3));
         }
         ref->_58 = 0;
         ref->_59 = 0;
@@ -2130,10 +1991,10 @@ void fn_2_478F4(void) {
     fn_80014204(4);
     lbl_8036E548._013C = fn_80023AA4();
     for (i = 0; i < 4; i++) {
-        lbl_8036E548._0C04[i]._255 = i;
-        lbl_8036E548._2C50[i] = NULL;
+        lbl_8036E548.actorData[i]._255 = i;
+        lbl_8036E548.actors[i] = NULL;
         lbl_8036E548._2D6A[i] = -1;
-        lbl_8036E548._0C04[i]._257 = -1;
+        lbl_8036E548.actorData[i]._257 = -1;
     }
     for (i = 0; i < 9; i++) {
         lbl_8036E548._2D7F[i] = -1;
@@ -2167,7 +2028,7 @@ void fn_2_477C0(void) {
     lbl_8036E548._2C8C = buf;
     ptr = buf;
     for (i = 0; i < 4; i++) {
-        lbl_8036E548._0C04[i]._008 = ptr;
+        lbl_8036E548.actorData[i]._08 = ptr;
         ptr += max;
     }
 }
@@ -2221,19 +2082,19 @@ void fn_2_47540(void) {
     buf = _OSAllocFromHeap(0x20, (max2 + (max1 + max3 + max0)) * 4);
     lbl_8036E548._2C88 = buf;
     for (i = 0; i < 4; i++) {
-        lbl_8036E548._2CEC[i]._00[0] = buf;
+        lbl_8036E548.rows[i]._00 = buf;
         buf += max2;
-        lbl_8036E548._2CEC[i]._00[1] = buf;
+        lbl_8036E548.rows[i]._04 = buf;
         buf += max1;
-        lbl_8036E548._2CEC[i]._00[2] = buf;
+        lbl_8036E548.rows[i]._08 = buf;
         buf += max3;
-        lbl_8036E548._2CEC[i]._00[3] = buf;
+        lbl_8036E548.rows[i]._0C = buf;
         buf += max0;
-        lbl_8036E548._0C04[i]._010 = 0;
-        lbl_8036E548._0C04[i]._01C = 0;
-        lbl_8036E548._0C04[i]._020 = 0;
-        lbl_8036E548._0C04[i]._014 = 0;
-        lbl_8036E548._0C04[i]._018 = 0;
+        lbl_8036E548.actorData[i].anims[0] = NULL;
+        lbl_8036E548.actorData[i].anims[3] = NULL;
+        lbl_8036E548.actorData[i].anims[4] = NULL;
+        lbl_8036E548.actorData[i].anims[1] = NULL;
+        lbl_8036E548.actorData[i].anims[2] = NULL;
     }
 }
 

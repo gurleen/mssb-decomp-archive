@@ -18,6 +18,5 @@ void* _OSAllocFromHeap(u32 align, u32 size);
 void* ActorObjectInitTable(s32 count);
 void fn_800B4724(struct ObjActor* actor, void* skin);
 void DOSetWorldMatrix(struct ObjDisplay* obj, MtxPtr m);
-void ACTSort(struct ObjActor* actor);
 
 #endif // !__STATIC_OBJINIT_H_

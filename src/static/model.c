@@ -135,32 +135,11 @@ typedef struct ModelLoadReq {
 
 extern f32 charSizeMultipliers[54][2];
 extern RosterEntry inMemRoster[2][9];
-extern u8 lbl_803CBC3C[4];
 extern u8 lbl_8036C4FC[0x204C];
 extern u8 lbl_803CBBC0;
-extern ModelActor* lbl_803CBC18;
 void fn_800B9AA8(void*);
-extern u32 lbl_803CBBF0;
-extern u8 lbl_803CBBFB;
-extern u8 lbl_803CBBFC;
-extern u8 lbl_803CBBFD;
-extern void* lbl_803CBC00;
-extern u8 lbl_803CBC0C;
-extern ModelSub2C* lbl_803CBC1C;
-extern ModelPose* lbl_803CBC20;
-extern u8 lbl_803CBBFA;
-extern u8 lbl_803CBBF9;
-extern s32 lbl_803CBC28;
-extern u8 lbl_803CBC34[8];
-extern u8 lbl_803CBBF8;
-extern void* lbl_803CBC24;
-extern u8 lbl_803CBC2C;
 extern s8 lbl_80354720[2][9][4];
-extern ModelSub2C* lbl_803CBC10;
-extern u8 lbl_803CBC14;
-extern u8 lbl_803CBC15;
 extern ModelLoadReq* lbl_803CC1B8;
-extern ModelSub2C lbl_80118220[13];
 extern LightPos lbl_80367318[4];
 extern LightSet lbl_800F7478[];
 extern struct {
@@ -231,7 +210,6 @@ void DrawShadows(u8 on);
 void fn_800BF048(void (*cb)(void));
 void fn_80023B04(s32 count);
 ModelTable* fn_80023AA4(void);
-extern void** lbl_803CBC30;
 u8 GetDrawShadows(void);
 void fn_800BEC00(BOOL alt);
 void fn_800BD1E8(s32 arg0);
@@ -239,7 +217,6 @@ void fn_800BE09C(ModelTable* table, ShadowCamera* cam);
 void fn_800BF058(void (*draw)(void* model, MtxPtr view));
 void fn_800BDFE0(ModelTable* table);
 void fn_800BDEA0(void);
-extern void (*lbl_803CBBF4)(void);
 s32 fn_80024C6C(ModelActor* actor, s32 part);
 void fn_800B2C88(u16 id, Mtx m);
 void fn_800BEA04(Vec pos);
@@ -256,6 +233,34 @@ s32 fn_80062ED4(ModelActor* actor, ModelSlot* slot);
 extern AramEntry lbl_800F1D78[];
 extern AramEntry lbl_800F71D8[];
 extern AramEntry lbl_800F5D98[];
+
+ModelSub2C lbl_80118220[13];
+
+// MWCC emits these uninitialized globals in reverse declaration order.
+u8 lbl_803CBC3C[4];
+u8 lbl_803CBC34[8];
+void** lbl_803CBC30;
+u8 lbl_803CBC2C;
+s32 lbl_803CBC28;
+void* lbl_803CBC24;
+ModelPose* lbl_803CBC20;
+ModelSub2C* lbl_803CBC1C;
+ModelActor* lbl_803CBC18;
+u8 lbl_803CBC15;
+u8 lbl_803CBC14;
+ModelSub2C* lbl_803CBC10;
+u8 lbl_803CBC0C;
+void* lbl_803CBC08;
+u8 lbl_803CBC04;
+void* lbl_803CBC00;
+u8 lbl_803CBBFD;
+u8 lbl_803CBBFC;
+u8 lbl_803CBBFB;
+u8 lbl_803CBBFA;
+u8 lbl_803CBBF9;
+u8 lbl_803CBBF8;
+void (*lbl_803CBBF4)(void);
+u32 lbl_803CBBF0;
 
 AramEntry* lbl_803CB790 = lbl_800F1D78;
 AramEntry* lbl_803CB794 = lbl_800F71D8;
@@ -1201,22 +1206,28 @@ void fn_8001D2D4(void) {
     }
 }
 
+static inline ModelNode* partModel(ModelPose* pose, int part) {
+    if (part & 1) {
+        return lbl_8036E548._013C->slots[pose->parts[1]._60].node;
+    } else {
+        return lbl_8036E548._013C->slots[pose->parts[0]._60].node;
+    }
+}
+
 // .text:0x8001D180 size:0x154
-// 96.65%: the target keeps a second copy of actor (mr r9,r6) for the loop body; this build
-// uses one register, so the loop registers differ (getActorJoint and re-read forms are worse).
 void fn_8001D180(int idx, int part, BOOL restore) {
-    ModelActor* actor = lbl_8036E548.actors[idx];
     ModelPose* pose;
+    ModelActor* actor = lbl_8036E548.actors[idx];
     ModelNode** p;
     ModelNode* model;
-    ModelNode* bone;
+    int n;
     ModelNode* src;
     int joint;
-    int n;
+    ModelNode* bone;
     int k;
 
     if (actor != NULL) {
-        joint = actor->joints[lbl_803CB7B4[part]];
+        joint = lbl_8036E548.actors[idx]->joints[lbl_803CB7B4[part]];
     } else {
         joint = 0xFFFF;
     }
@@ -1228,23 +1239,18 @@ void fn_8001D180(int idx, int part, BOOL restore) {
         model = actor->models[k];
         if (!restore) {
             if (model != NULL) {
-                bone = model->bones[joint];
-                if (bone != NULL) {
-                    bone->dispObj = NULL;
+                ModelNode* hidden = model->bones[joint];
+                if (hidden != NULL) {
+                    hidden->dispObj = NULL;
                 }
             }
         } else if (lbl_800EEAAC[actor->_252] >= 0 && (pose = actor->_30) != NULL) {
             bone = model->bones[joint];
-            if (part & 1) {
-                src = lbl_8036E548._013C->slots[pose->parts[1]._60].node;
-            } else {
-                src = lbl_8036E548._013C->slots[pose->parts[0]._60].node;
-            }
+            src = partModel(pose, part);
             if (src == NULL) {
                 return;
             }
-            n = src->numBones;
-            p = &src->bones[n];
+            p = &src->bones[n = src->numBones];
             do {
                 p--;
                 n--;
@@ -1397,7 +1403,7 @@ BOOL fn_8001C920(int id) {
         lbl_803CBC3C[1] = 1;
     }
     if (lbl_803CBC3C[1] == 1) {
-        if (g_d_GameSettings.minigamesEnabled || g_d_GameSettings.GameModeSelected == 2) {
+        if (g_d_GameSettings.minigamesEnabled || g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             idx = id * 19 + 18;
         } else {
             idx = id * 19 + 5;
@@ -1457,7 +1463,7 @@ int fn_8001C67C_animation(int charId, int idx) {
                 memcpy(lbl_8036E548.bufs[0], lbl_8036E548._2D48, lbl_8036E548._2D4C);
                 goto load;
             }
-            if (g_d_GameSettings.GameModeSelected == 2) {
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
                 n = charId * 19 + 10;
             } else {
                 n = charId * 19 + 2;
@@ -3400,7 +3406,7 @@ BOOL fn_80017340(int idx) {
         }
         lbl_8036E548._2D89[j] = actor->_252;
         actor->anims[1] = lbl_8036E548._2CB0[j];
-        if (g_d_GameSettings.GameModeSelected == 2) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             entry = actor->_252 * 19 + 11;
         } else {
             entry = actor->_252 * 19 + 3;
@@ -3534,7 +3540,7 @@ BOOL fn_80016B60(ModelActor* actor) {
         }
     } else if (lbl_8036E548._2D8D == 3) {
         actor->anims[1] = lbl_8036E548.rows[actor->_255]._04;
-        if (g_d_GameSettings.GameModeSelected == 2) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             entry = actor->_252 * 19 + 11;
         } else if (g_d_GameSettings.GameModeSelected == 6) {
             entry = actor->_252 * 19 + 14;
@@ -3550,7 +3556,7 @@ BOOL fn_80016B60(ModelActor* actor) {
         }
     } else if (lbl_8036E548._2D8D == 5) {
         actor->anims[3] = lbl_8036E548.rows[actor->_255]._08;
-        if (g_d_GameSettings.minigamesEnabled != 0 || g_d_GameSettings.GameModeSelected == 2) {
+        if (g_d_GameSettings.minigamesEnabled != 0 || g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             entry = actor->_252 * 19 + 18;
         } else {
             entry = actor->_252 * 19 + 5;
@@ -3567,7 +3573,7 @@ BOOL fn_80016B60(ModelActor* actor) {
         actor->anims[0] = lbl_8036E548.rows[actor->_255]._0C;
         if (g_d_GameSettings.GameModeSelected == 7) {
             entry = actor->_252 * 19 + 9;
-        } else if (g_d_GameSettings.GameModeSelected == 2) {
+        } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             entry = actor->_252 * 19 + 10;
         } else {
             entry = actor->_252 * 19 + 2;
@@ -3593,10 +3599,6 @@ BOOL fn_80016B60(ModelActor* actor) {
     return FALSE;
 }
 
-// .text:0x80016710 size:0x450
-void fn_80016710(void) {
-}
-
 static inline BOOL loadUmpireAnim(int idx) {
     ModelActor* actor = &lbl_8036E548.actorData[idx];
 
@@ -3618,7 +3620,7 @@ static inline BOOL loadPlayerAnim(int idx) {
     if (lbl_8036E548._2D8D == 0) {
         lbl_8036E548._2D8D = 1;
         lbl_8036E548._2D7F[idx] = actor->_252;
-        if (g_d_GameSettings.GameModeSelected == 2) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             actor->anims[5] = lbl_8036E548.bufs[0];
             fn_80021BBC(actor->_252, actor->anims[5]);
         } else if (idx >= 9) {
@@ -3635,7 +3637,7 @@ static inline BOOL loadPlayerAnim(int idx) {
     return FALSE;
 }
 
-static inline u8 loadFaceAnim(u8 charId, int idx) {
+static inline u8 loadFaceAnim(u8 charId, int idx, int slot) {
     s16 id = lbl_800EEB18[charId];
 
     if (id == -1 || ((void**)lbl_8036E548.actorData[idx]._08)[4] == NULL) {
@@ -3643,18 +3645,62 @@ static inline u8 loadFaceAnim(u8 charId, int idx) {
         return TRUE;
     }
     if (lbl_803CBBFA == 0) {
-        fn_80021ADC(id, lbl_80118220[0].files);
+        fn_80021ADC(id, lbl_80118220[slot].files);
         lbl_803CBBFA = 1;
     }
     if ((s32)lbl_803C6CF8._715 == 1) {
-        lbl_80118220[0]._60 = charId;
-        lbl_80118220[0]._61 = idx;
-        lbl_80118220[0].state.hdr = lbl_80118220[0].files;
-        fn_80025FFC(((void**)lbl_8036E548.actorData[idx]._08)[4], &lbl_80118220[0].state);
+        lbl_80118220[slot]._60 = charId;
+        lbl_80118220[slot]._61 = idx;
+        lbl_80118220[slot].state.hdr = lbl_80118220[slot].files;
+        fn_80025FFC(((void**)lbl_8036E548.actorData[idx]._08)[4], &lbl_80118220[slot].state);
+        lbl_8036E548.actorData[idx]._2C = &lbl_80118220[slot];
         lbl_803CBBFA = 0;
-        lbl_8036E548.actorData[idx]._2C = &lbl_80118220[0];
         return TRUE;
     }
+    return FALSE;
+}
+
+// .text:0x80016710 size:0x450
+// 98.46%: register allocation and load order in the two copies of loadFaceAnim.
+BOOL fn_80016710(int charId, int idx) {
+    if (lbl_8036E548._2D77 == 6) {
+        return TRUE;
+    }
+    if (lbl_8036E548._2D77 == 1) {
+        return FALSE;
+    }
+    if (lbl_8036E548._2D77 == 2) {
+        lbl_8036E548.actors[idx] = &lbl_8036E548.actorData[idx];
+        lbl_8036E548._2D8D = 0;
+        lbl_8036E548._2D77 = 3;
+    }
+    if (lbl_8036E548._2D77 == 3) {
+        if (!loadPlayerAnim(idx)) {
+            return FALSE;
+        }
+        lbl_8036E548._2D77 = 4;
+    }
+    if (lbl_8036E548._2D77 == 4) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
+            if (!loadFaceAnim(charId, idx, 0)) {
+                return FALSE;
+            }
+        } else if (!loadFaceAnim(charId, idx, idx)) {
+            return FALSE;
+        }
+        lbl_8036E548._2D77 = 5;
+    }
+    if (lbl_8036E548._2D77 == 5) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
+            if (!fn_80013680(&lbl_8036E548.actorData[idx])) {
+                return FALSE;
+            }
+        } else if (!fn_80012B90(&lbl_8036E548.actorData[idx])) {
+            return FALSE;
+        }
+        return TRUE;
+    }
+    fn_80017098(0, 0, 0, idx, 1, charId);
     return FALSE;
 }
 
@@ -3684,7 +3730,7 @@ BOOL fn_80016344(int charId, int idx, u8 flag, int player) {
         lbl_8036E548._2D77 = 4;
     }
     if (lbl_8036E548._2D77 == 4) {
-        if (!loadFaceAnim(charId, idx)) {
+        if (!loadFaceAnim(charId, idx, 0)) {
             return FALSE;
         }
         lbl_8036E548._2D77 = 5;
@@ -4071,7 +4117,7 @@ BOOL fn_80014D4C(int id) {
         return TRUE;
     }
     if (lbl_8036E548._2D52 <= 1) {
-        if (g_d_GameSettings.GameModeSelected == 2) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             idx = id * 19 + 10;
         } else {
             idx = id * 19 + 2;
@@ -4159,24 +4205,20 @@ BOOL fn_80014A18(int team) {
 }
 
 // .text:0x80014990 size:0x88
-// 96.76%: the NULL-actor return is `bne` over a `b` in the target, one `beq` here.
 void fn_80014990(s32 idx, void* file, void* hdr) {
     ModelActor* actor;
     ModelSub2C* sub;
 
-    if (idx >= 0 && idx < 13) {
-        actor = lbl_8036E548.actors[idx];
-        if (actor == NULL) {
-            return;
-        }
-        sub = &lbl_80118220[idx];
-        actor->_2C = sub;
-        sub->_60 = actor->_252;
-        sub->_61 = actor->_254;
-        sub->state.hdr = hdr;
-        sub->state.file = file;
-        fn_80025FFC(file, &sub->state);
+    if (idx < 0 || idx >= 13 || (actor = lbl_8036E548.actors[idx]) == NULL) {
+        return;
     }
+    sub = &lbl_80118220[idx];
+    actor->_2C = sub;
+    sub->_60 = actor->_252;
+    sub->_61 = actor->_254;
+    sub->state.hdr = hdr;
+    sub->state.file = file;
+    fn_80025FFC(file, &sub->state);
 }
 
 // .text:0x800145F8 size:0x398
@@ -4279,14 +4321,14 @@ static inline void restorePartDispObj(int idx, int part) {
     ModelPose* pose;
     ModelNode** p;
     ModelNode* model;
-    ModelNode* bone;
+    int n;
     ModelNode* src;
     int joint;
-    int n;
+    ModelNode* bone;
     int k;
 
     if (actor != NULL) {
-        joint = actor->joints[lbl_803CB7B4[part]];
+        joint = lbl_8036E548.actors[idx]->joints[lbl_803CB7B4[part]];
     } else {
         joint = 0xFFFF;
     }
@@ -4296,18 +4338,14 @@ static inline void restorePartDispObj(int idx, int part) {
     k = 0;
     do {
         model = actor->models[k];
-        if (lbl_800EEAAC[actor->_252] >= 0 && (pose = actor->_30) != NULL) {
+        if (lbl_800EEAAC[actor->_252] >= 0 && actor->_30 != NULL) {
+            pose = actor->_30;
             bone = model->bones[joint];
-            if (part & 1) {
-                src = lbl_8036E548._013C->slots[pose->parts[1]._60].node;
-            } else {
-                src = lbl_8036E548._013C->slots[pose->parts[0]._60].node;
-            }
+            src = partModel(pose, part);
             if (src == NULL) {
                 return;
             }
-            n = src->numBones;
-            p = &src->bones[n];
+            p = &src->bones[n = src->numBones];
             do {
                 p--;
                 n--;
@@ -4336,20 +4374,26 @@ static inline void relocateFiles(ModelSub2C* sub) {
     }
 }
 
-static inline u8 loadPosePart(ModelPose* pose, int part, BOOL first, BOOL has, void* tex) {
+// The part selectors run in reverse order. Each pair of files starts at 0, 2 or 4.
+static inline u8 loadPosePart(ModelPose* pose, u8 other, BOOL first, BOOL has, void* tex) {
     ModelSub2C* sub;
     int type;
     u8 same = first == has;
 
     if (lbl_803CBC0C == 0 && (s32)lbl_803C6CF8._715 == 1) {
-        if (first && pose->_CD != (u8)(part == 0)) {
-            type = part + 2;
-        } else if (same) {
-            type = part + 4;
+        int base = 1 - other;
+        if (first && other != pose->_CD) {
+            type = 3 - other;
+        } else if ((s32)same != 0) {
+            type = 5 - other;
         } else {
-            type = part;
+            type = base;
         }
-        lbl_803CBC1C = &pose->parts[part];
+        if (other) {
+            lbl_803CBC1C = &pose->parts[0];
+        } else {
+            lbl_803CBC1C = &pose->parts[1];
+        }
         lbl_803CBC0C = 1;
         fn_80021CA4(pose->_CF, type, lbl_803CBC1C->files);
     }
@@ -4365,16 +4409,16 @@ static inline u8 loadPosePart(ModelPose* pose, int part, BOOL first, BOOL has, v
 }
 
 // .text:0x80013680 size:0xB84
+// 99.89%: first and the file index table swap r22 and r23.
 u8 fn_80013680(ModelActor* actor) {
     int team = actor->_252;
     int idx = actor->_254;
     void* tex;
-    ModelPose* pose;
     u8 i;
     u8 j;
     u8 k;
     BOOL first;
-    BOOL has;
+    u8 has;
     int flag;
 
     if (lbl_803CBBFB == 0) {
@@ -4408,7 +4452,7 @@ u8 fn_80013680(ModelActor* actor) {
             for (i = 0; i < 13; i++) {
                 if (lbl_8036E548.poses[i]._D0 == -1) {
                     lbl_803CBC20 = &lbl_8036E548.poses[i];
-                    lbl_8036E548.poses[i].tex = tex;
+                    lbl_803CBC20->tex = tex;
                     lbl_8036E548.poses[i]._CF = team;
                     lbl_8036E548.poses[i]._D1 = lbl_8036E548.poses[i]._D0;
                     lbl_8036E548.poses[i]._D0 = idx;
@@ -4419,15 +4463,14 @@ u8 fn_80013680(ModelActor* actor) {
             }
             if (i == 13) {
                 for (j = 0; j < 13; j++) {
-                    pose = &lbl_8036E548.poses[j];
-                    lbl_803CBC20 = pose;
+                    lbl_803CBC20 = &lbl_8036E548.poses[j];
                     for (k = 0; k < 13; k++) {
-                        if (lbl_8036E548.actors[k] != NULL && pose->_CF == lbl_8036E548.actors[k]->_252) {
+                        if (lbl_8036E548.actors[k] != NULL && lbl_803CBC20->_CF == lbl_8036E548.actors[k]->_252) {
                             break;
                         }
                     }
                     if (k == 13) {
-                        pose->tex = lbl_803CBC00;
+                        lbl_803CBC20->tex = lbl_803CBC00;
                         lbl_8036E548.poses[j]._CF = team;
                         lbl_8036E548.poses[j]._D1 = lbl_8036E548.poses[j]._D0;
                         lbl_8036E548.poses[j]._D0 = idx;
@@ -4451,12 +4494,12 @@ u8 fn_80013680(ModelActor* actor) {
         first = idx < 9;
         for (;;) {
             if (lbl_803CBBFC == 0) {
-                if (!loadPosePart(lbl_803CBC20, 1, first, has, lbl_803CBC00)) {
+                if (!loadPosePart(lbl_803CBC20, 0, first, has, lbl_803CBC00)) {
                     break;
                 }
                 lbl_803CBBFC = 1;
             } else {
-                if (lbl_803CBBFD == 0 && loadPosePart(lbl_803CBC20, 0, first, has, lbl_803CBC00)) {
+                if (lbl_803CBBFD == 0 && loadPosePart(lbl_803CBC20, 1, first, has, lbl_803CBC00)) {
                     lbl_803CBBFD = 1;
                 }
                 break;
@@ -4479,7 +4522,76 @@ u8 fn_80013680(ModelActor* actor) {
 }
 
 // .text:0x80012B90 size:0xAF0
-void fn_80012B90(void) {
+// Each pose takes three steps. Set up its slots, then wait for both parts.
+u8 fn_80012B90(ModelActor* actor) {
+    int team = actor->_252;
+    int idx = actor->_254;
+    ModelPose* pose;
+    int group;
+    int slot;
+
+    if (lbl_803CBC04 < 3) {
+        pose = &lbl_8036E548.poses[idx * 3];
+    } else if (lbl_803CBC04 < 6) {
+        pose = &lbl_8036E548.poses[idx * 3 + 1];
+    } else if (lbl_803CBC04 < 9) {
+        pose = &lbl_8036E548.poses[idx * 3 + 2];
+    }
+    switch (lbl_803CBC04) {
+    case 0:
+    case 3:
+    case 6:
+        lbl_803CBC08 = pose->tex = *(void**)actor->_08;
+        pose->_CF = team;
+        if (lbl_803CBC04 == 0) {
+            pose->_D1 = pose->_D0;
+            pose->_D0 = actor->_254;
+        } else {
+            pose->_D1 = 9;
+            pose->_D0 = 9;
+        }
+        pose->_CD = actor->_25A;
+        pose->_CE = actor->_25B;
+        pose->_CC = 1;
+        slot = idx * 3;
+        group = lbl_803CBC04 / 3;
+        slot = group + slot;
+        lbl_803CBC04++;
+        pose->parts[0]._60 = slot * 2;
+        pose->parts[1]._60 = slot * 2 + 1;
+        break;
+    case 1:
+    case 2:
+        if (loadPosePart(pose, !pose->_CD, TRUE, FALSE, lbl_803CBC08)) {
+            pose->_CD = !pose->_CD;
+            lbl_803CBC04++;
+        }
+        break;
+    case 4:
+        if (loadPosePart(pose, 0, FALSE, TRUE, lbl_803CBC08)) {
+            lbl_803CBC04 = 5;
+        }
+        break;
+    case 5:
+        if (loadPosePart(pose, 1, FALSE, TRUE, lbl_803CBC08)) {
+            lbl_803CBC04 = 6;
+        }
+        break;
+    case 7:
+        if (loadPosePart(pose, 0, FALSE, FALSE, lbl_803CBC08)) {
+            lbl_803CBC04 = 8;
+        }
+        break;
+    case 8:
+        if (loadPosePart(pose, 1, FALSE, FALSE, lbl_803CBC08)) {
+            actor->_30 = &lbl_8036E548.poses[idx * 3];
+            lbl_803CBC04 = 0;
+            lbl_803CBC08 = NULL;
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
 }
 
 // .text:0x800127F8 size:0x398
@@ -4561,9 +4673,6 @@ static inline void stashPart(ModelSub2C* tmp, ModelSub2C* src) {
 }
 
 // .text:0x80011CA8 size:0xA44
-// 99.67%: registers in the two inlined restorePartDispObj copies (actor and the models
-// pointer swap r8/r9, the bone count and pointer r6/r7), the symptom fn_8001D180 shares;
-// the target's two .sbss2 symbols lbl_803CD308/30C are one 6-byte initializer here.
 BOOL fn_80011CA8(ModelActor* actor, int set, int seq) {
     ModelSub2C tmp[6];
     u8 used[6] = { 0, 0, 0, 0, 0, 0 };

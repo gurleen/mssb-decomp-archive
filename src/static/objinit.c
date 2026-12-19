@@ -3,7 +3,7 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/os.h"
 #include "string.h"
-#include "C3/control.h"
+#include "C3/actor.h"
 #include "C3/unktypes.h"
 #include "charPipeline/structures/Tree.h"
 #include "charPipeline/structures/List.h"
@@ -412,7 +412,7 @@ ObjActor* f_InitActorWithLayout(ObjLayout* layout, u8* mem) {
     if (actor->skinObject != NULL) {
         BuildBoneSkinOrientationMatrix((ObjBone*)actor->hierarchy.Root, m);
     }
-    ACTSort(actor);
+    ACTSort((Actor*)actor);
     actor->_80 = 0;
     actor->_82 = 0;
     actor->_84 = 0;

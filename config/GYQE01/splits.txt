@@ -59,6 +59,7 @@ static/model.c:
 	.sdata      start:0x803CB790 end:0x803CB7C8
 	.sbss       start:0x803CBBF0 end:0x803CBC40
 	.sdata2     start:0x803CC4B8 end:0x803CC530
+	.sbss2      start:0x803CD308 end:0x803CD30E
 
 static/static_8001FE00.c:
 	extab       start:0x800059D0 end:0x80005A28

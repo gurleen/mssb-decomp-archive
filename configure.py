@@ -685,7 +685,7 @@ config.libs = [
             Object(NonMatching, "static/movie.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_800B0724.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/sound.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "static/static_800B0A14.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "static/static_800B0A14.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/sprt.c", extra_cflags=["-cpp_exceptions on"]),
         ],
     },

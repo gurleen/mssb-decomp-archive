@@ -152,16 +152,14 @@ lbl_3_data_1134_s lbl_3_data_1134[34] = {
     { { 0x4b, 0x4c, 0x40}, { 0x3c, 0x3c }, 0x0 }
 };
 
-typedef struct{
-    /* 0x00 */ f32 _00[4];
-    /* 0x10 */ f32 _10;
-    /* 0x14 */ f32 _14;
-    /* 0x18 */ f32 _18;
+typedef struct {
+    /* 0x00 */ f32 depth[5];
+    /* 0x14 */ f32 referenceZ;
+    /* 0x18 */ f32 xScale;
 } lbl_3_data_12CC_s;
 
 lbl_3_data_12CC_s lbl_3_data_12CC = {
-    { -20, -10, -3, 40 },
-    100,
+    { -20, -10, -3, 40, 100 },
     50,
     0.9,
 };
@@ -228,7 +226,6 @@ inline void fn_3_17B2C_inline(lbl_3_data_A40_s* p) {
 }
 
 // .text:0x0001CE90 size:0x9DC mapped:0x8065BF24
-// 99.91%: the inlined fn_3_166F4 and fn_3_17110 swap f28/f29/f30, as in fn_3_1850C
 void fn_3_1CE90(void) {
     g_pCamera = &g_Camera;
     if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT || g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY) {
@@ -357,20 +354,28 @@ void inline fn_3_1C8AC_inline(Vec* v, f32 c, f32 s) {
     g_pCamera->_2880 = 0.0f;
 }
 
-void inline fn_3_1C8AC_inline_2() {
-    Vec v;
-    f32 _f30 = shortAngleToRad_Capped(g_pCamera->_289E);
-    f32 f30 = COSF(_f30) * 20.f;
-    f32 _f29 = SINF(_f30);
+static inline void applyCameraYaw(f32 yaw, f32 horizontal, f32 sinPitch) {
+    Vec offset;
+    f32 cosYaw = COSF(yaw);
+    f32 sinYaw = SINF(yaw);
 
-    f32 _f28 = shortAngleToRad_Capped(g_pCamera->_289C);
-    f32 _f31 = COSF(_f28);
-    f32 _f6 = SINF(_f28);
+    offset.x = cosYaw * horizontal;
+    offset.z = sinYaw * horizontal;
+    offset.y = sinPitch * 20.0f;
+    fn_3_1C8AC_inline(&offset, cosYaw, sinYaw);
+}
 
-    v.x = _f31 * f30;
-    v.z = _f6 * f30;
-    v.y = _f29 * 20.f;
-    fn_3_1C8AC_inline(&v, _f31, _f6);
+static inline void applyCameraPitch(f32 pitch, f32 horizontal) {
+    f32 sinPitch = SINF(pitch);
+
+    applyCameraYaw(shortAngleToRad_Capped(g_pCamera->_289C), horizontal, sinPitch);
+}
+
+static inline void updateCameraFromAngles(void) {
+    f32 pitch = shortAngleToRad_Capped(g_pCamera->_289E);
+    f32 horizontal = COSF(pitch) * 20.0f;
+
+    applyCameraPitch(pitch, horizontal);
 }
 
 // .text:0x0001C8AC size:0x214 mapped:0x8065B940
@@ -414,65 +419,48 @@ u8 fn_3_1C898(void) {
 
 // .text:0x0001C684 size:0x214 mapped:0x8065B718
 void fn_3_1C684(void) {
-    f32 _f31;
-    f32 f30;
-    f32 _f30;
-    f32 _f29;
-    f32 _f28;
-    f32 _f6;
-    Vec v;
     lbl_3_data_A40_s* p = &lbl_3_data_A40[g_pCamera->_0000];
-    
-    
+
     VEC_COPY(&g_pCamera->_2858, &p->_00);
     g_pCamera->_289C = p->_10[0];
     g_pCamera->_289E = p->_10[1];
     g_pCamera->_2878 = p->_0C;
 
-    _f30 = shortAngleToRad_Capped(g_pCamera->_289E);
-    f30 = COSF(_f30) * 20.f;
-    _f29 = SINF(_f30);
+    updateCameraFromAngles();
+}
 
-    _f28 = shortAngleToRad_Capped(g_pCamera->_289C);
-    _f31 = COSF(_f28);
-    _f6 = SINF(_f28);
-    
-    v.x = _f31 * f30;
-    v.z = _f6 * f30;
-    v.y = _f29 * 20.f;
-    fn_3_1C8AC_inline(&v, _f31, _f6);
+static inline f32 cameraLerp(f32 start, f32 end, f32 t) {
+    return (end - start) * t + start;
 }
 
 // .text:0x0001C1B0 size:0x4D4 mapped:0x8065B244
 void fn_3_1C1B0(void) {
     int i;
-    f32 f0;
-    f32 f1;
-    f32 t1;
-    f32 t5;
-    f32 f31;
-    f32 sp18;
-    f32 sp14;
-    f32 sp10;
-    f32 spC;
-    f32 f5;
+    f32 fraction;
+    f32 radius;
+    f32 span;
+    f32 sinYaw;
+    f32 sinPitch;
+    f32 cosPitch;
+    f32 cosYaw;
+    f32 length;
+    f32 scaleZ;
     f32 tmp;
     Vec v;
-    inMemCamera* cam = g_pCamera;
+
     fn_3_1BA18();
     fn_3_1B370();
     for (i = 3; i > 0; i--) {
-        if (g_pCamera->_0018.z > lbl_3_data_12CC._00[i]) {
+        if (g_pCamera->_0018.z > lbl_3_data_12CC.depth[i]) {
             break;
         }
     }
-    // regswap here
-    {
-        t1 = (lbl_3_data_12CC._00[i + 1] - lbl_3_data_12CC._00[i]);
-        f0 = (g_pCamera->_0018.z - lbl_3_data_12CC._00[i]) / t1;
-        g_pCamera->_0018.z = -((((lbl_3_data_12E8[i + 1].z - lbl_3_data_12E8[i].z) * ((g_pCamera->_0018.z - lbl_3_data_12CC._00[i]) / t1) + lbl_3_data_12E8[i].z) * (g_pCamera->_0018.z - lbl_3_data_12CC._14)) - g_pCamera->_0018.z);
-    }
-    g_pCamera->_0018.x *= lbl_3_data_12CC._18;
+    span = lbl_3_data_12CC.depth[i + 1] - lbl_3_data_12CC.depth[i];
+    fraction = (g_pCamera->_0018.z - lbl_3_data_12CC.depth[i]) / span;
+    scaleZ = cameraLerp(lbl_3_data_12E8[i].z, lbl_3_data_12E8[i + 1].z,
+                        (g_pCamera->_0018.z - lbl_3_data_12CC.depth[i]) / span);
+    g_pCamera->_0018.z -= scaleZ * (g_pCamera->_0018.z - lbl_3_data_12CC.referenceZ);
+    g_pCamera->_0018.x *= lbl_3_data_12CC.xScale;
     if (g_Ball.currentStarSwing == 0 && g_pCamera->_0E3 != 0) {
         f32 scale = (g_pCamera->_0E3 - 1) / (f32)g_pCamera->_0E3;
         VEC_SUB(&v, &g_pCamera->_0024, &g_pCamera->_0018);
@@ -480,10 +468,10 @@ void fn_3_1C1B0(void) {
         VEC_ADD(&g_pCamera->_0018, &g_pCamera->_0018, &v);
         g_pCamera->_0E3--;
     }
-    g_pCamera->_0C4.z = lbl_3_data_12E8[i].x + f0 * (lbl_3_data_12E8[i + 1].x - lbl_3_data_12E8[i].x);
-    g_pCamera->_0C4.x = lbl_3_data_12E8[i].y + f0 * (lbl_3_data_12E8[i + 1].y - lbl_3_data_12E8[i].y);
+    g_pCamera->_0C4.z = cameraLerp(lbl_3_data_12E8[i].x, lbl_3_data_12E8[i + 1].x, fraction);
+    g_pCamera->_0C4.x = cameraLerp(lbl_3_data_12E8[i].y, lbl_3_data_12E8[i + 1].y, fraction);
     fn_3_1B17C();
-    f0 = g_pCamera->_0C4.x * g_pCamera->_0D0;
+    radius = g_pCamera->_0C4.x * g_pCamera->_0D0;
     g_pCamera->_0C4.y = (g_pCamera->_0018.x / lbl_3_data_1324._0) * lbl_3_data_1324._4;
 
     if (g_pCamera->_0C4.y < 0.001f && g_pCamera->_0C4.y > -0.001f) {
@@ -492,22 +480,21 @@ void fn_3_1C1B0(void) {
     if (g_pCamera->_0C4.z < 0.001f && g_pCamera->_0C4.z > -0.001f) {
         g_pCamera->_0C4.z = 0.0f;
     }
-    getComponentsFromRad(g_pCamera->_0C4.z, &sp10, &sp14);
-    getComponentsFromRad(g_pCamera->_0C4.y, &spC, &sp18);
+    getComponentsFromRad(g_pCamera->_0C4.z, &cosPitch, &sinPitch);
+    getComponentsFromRad(g_pCamera->_0C4.y, &cosYaw, &sinYaw);
 
-    // regswap here
-    tmp = (sp10 / spC);
-    sp18 *= tmp;
-    tmp = SQ(sp18) + SQ(sp14) + SQ(sp10);
-    f5 = dolsqrtf2(tmp);
+    tmp = cosPitch / cosYaw;
+    sinYaw *= tmp;
+    tmp = SQ(sinYaw) + SQ(sinPitch) + SQ(cosPitch);
+    length = dolsqrtf2(tmp);
 
-    sp18 /= f5;
-    sp14 /= f5;
-    sp10 /= f5;
+    sinYaw /= length;
+    sinPitch /= length;
+    cosPitch /= length;
 
-    v.x = -(f0 * sp18);
-    v.y = -(f0 * sp14);
-    v.z = -(f0 * sp10);
+    v.x = -(radius * sinYaw);
+    v.y = -(radius * sinPitch);
+    v.z = -(radius * cosPitch);
 
     VEC_COPY(&g_pCamera->_2890, &g_pCamera->_2840);
     VEC_COPY(&g_pCamera->_284C, &g_pCamera->_0018);
@@ -516,7 +503,7 @@ void fn_3_1C1B0(void) {
 
     if (g_pCamera->_283E != 0) {
         fn_3_1AEB8();
-    }   
+    }
 }
 
 // .text:0x0001C130 size:0x80 mapped:0x8065B1C4
@@ -791,18 +778,36 @@ void fn_3_1AE44(u8 arg4, s32 arg5, f32 arg1, f32 arg2, f32 arg3) {
     }
 }
 
+static inline void applyCameraPitchRadians(f32 pitch, f32 horizontal) {
+    f32 sinPitch = SINF(pitch);
+
+    applyCameraYaw(fn_3_9FEA8(g_pCamera->_2870), horizontal, sinPitch);
+}
+
+static inline void updateCameraFromRadians(void) {
+    f32 pitch = fn_3_9FEA8(g_pCamera->_2874);
+    f32 horizontal = COSF(pitch) * 20.0f;
+
+    applyCameraPitchRadians(pitch, horizontal);
+}
+
 // .text:0x00019FA4 size:0xEA0 mapped:0x80659038
-// 97.38%: the point copy and the inlined fn_3_19B3C differ in registers, and the
-// zoom lerp loads lbl_3_data_A40[]._0C and the int-to-float constant differently
 void fn_3_19FA4(void) {
-    VecXYZ points[5];
+    int segmentFrames;
+    int totalFrames;
+    s32 i;
+    lbl_3_data_A40_s* from;
+    lbl_3_data_A40_s* to;
+    union {
+        Vec positions[5];
+        f32 angles[5];
+    } path;
     VecXZ keys[5];
     VecXZ out;
-    s32 i;
-    int dur;
-    int sum;
     f32 t;
     f32 zoom;
+    f32 elapsed;
+    f32 duration;
 
     if (g_pCamera->_000E < S16_MAX - 1) {
         g_pCamera->_000E++;
@@ -814,87 +819,66 @@ void fn_3_19FA4(void) {
     }
 
     if (g_pCamera->_0014 == 0) {
-        dur = g_pCamera->_000A[g_pCamera->_0013];
-        if (g_pCamera->_000E > dur) {
+        segmentFrames = g_pCamera->_000A[g_pCamera->_0013];
+        if (g_pCamera->_000E > segmentFrames) {
             g_pCamera->_000E = 1;
             g_pCamera->_0013++;
-            dur = g_pCamera->_000A[(u8)g_pCamera->_0013];
+            segmentFrames = g_pCamera->_000A[(u8)g_pCamera->_0013];
             if (g_pCamera->_0013 >= g_pCamera->_0012 - 1) {
                 g_pCamera->_0014 = 1;
             }
         }
     }
     if (g_pCamera->_0014 != 0) {
-        f32 f28;
-        lbl_3_data_A40_s* p = &lbl_3_data_A40[g_pCamera->_0004[g_pCamera->_0013]];
-        VEC_COPY(&g_pCamera->_2858, &p->_00);
-        g_pCamera->_289C = p->_10[0];
-        g_pCamera->_289E = p->_10[1];
-        g_pCamera->_2878 = p->_0C;
-        {
-            Vec v;
-            f32 _f30 = shortAngleToRad_Capped(g_pCamera->_289E);
-            f32 f30 = COSF(_f30) * 20.f;
-            f32 _f29 = SINF(_f30);
-
-            f32 _f28 = shortAngleToRad_Capped(g_pCamera->_289C);
-            f32 _f31 = COSF(_f28);
-            f32 _f6 = SINF(_f28);
-
-            v.x = _f31 * f30;
-            v.z = _f6 * f30;
-            v.y = _f29 * 20.f;
-            fn_3_1C8AC_inline(&v, _f31, _f6);
-        }
+        from = &lbl_3_data_A40[g_pCamera->_0004[g_pCamera->_0013]];
+        VEC_COPY(&g_pCamera->_2858, &from->_00);
+        g_pCamera->_289C = from->_10[0];
+        g_pCamera->_289E = from->_10[1];
+        g_pCamera->_2878 = from->_0C;
+        updateCameraFromAngles();
     } else if (g_pCamera->_0015 != 0) {
         for (i = 0; i < g_pCamera->_0012; i++) {
-            lbl_3_data_A40_s* p = &lbl_3_data_A40[g_pCamera->_0004[i]];
-            VEC_COPY(&points[i], &p->_00);
+            from = &lbl_3_data_A40[g_pCamera->_0004[i]];
+            VEC_COPY(&path.positions[i], &from->_00);
         }
-        sum = 0;
+        totalFrames = 0;
         for (i = 0; i < g_pCamera->_0012 - 1; i++) {
-            sum += g_pCamera->_000A[i];
+            totalFrames += g_pCamera->_000A[i];
         }
-        t = (f32)g_pCamera->_0010 / (f32)sum;
-        fn_3_28E4((Vec*)&g_pCamera->_2858, (Vec*)points, g_pCamera->_0012, t);
+        t = (f32)g_pCamera->_0010 / (f32)totalFrames;
+        fn_3_28E4((Vec*)&g_pCamera->_2858, path.positions, g_pCamera->_0012, t);
 
         keys[0].z = 0.0f;
-        sum = 0;
+        totalFrames = 0;
         for (i = 1; i < g_pCamera->_0012; i++) {
-            sum += g_pCamera->_000A[i - 1];
-            keys[i].z = sum;
+            totalFrames += g_pCamera->_000A[i - 1];
+            keys[i].z = totalFrames;
         }
-        fn_3_19B3C(0, &points[0].x);
+        fn_3_19B3C(0, path.angles);
         for (i = 0; i < g_pCamera->_0012; i++) {
-            keys[i].x = (&points[0].x)[i];
+            keys[i].x = path.angles[i];
         }
         running_roundBasePosition(t, &out, keys, g_pCamera->_0012);
         g_pCamera->_2870 = fn_3_9FDD8(out.x);
 
-        fn_3_19B3C(1, &points[0].x);
+        fn_3_19B3C(1, path.angles);
         for (i = 0; i < g_pCamera->_0012; i++) {
-            keys[i].x = (&points[0].x)[i];
+            keys[i].x = path.angles[i];
         }
         running_roundBasePosition(t, &out, keys, g_pCamera->_0012);
         g_pCamera->_2874 = fn_3_9FDD8(out.x);
 
-        zoom = lbl_3_data_A40[g_pCamera->_0004[g_pCamera->_0013]]._0C;
-        g_pCamera->_2878 = (f32)g_pCamera->_000E * (lbl_3_data_A40[g_pCamera->_0004[g_pCamera->_0013 + 1]]._0C - zoom) / (f32)dur + zoom;
         {
-            Vec v;
-            f32 _f30 = fn_3_9FEA8(g_pCamera->_2874);
-            f32 f30 = COSF(_f30) * 20.f;
-            f32 _f29 = SINF(_f30);
+            const lbl_3_data_A40_s* start = &lbl_3_data_A40[g_pCamera->_0004[g_pCamera->_0013]];
+            const lbl_3_data_A40_s* end = &lbl_3_data_A40[g_pCamera->_0004[g_pCamera->_0013 + 1]];
 
-            f32 _f28 = fn_3_9FEA8(g_pCamera->_2870);
-            f32 _f31 = COSF(_f28);
-            f32 _f6 = SINF(_f28);
-
-            v.x = _f31 * f30;
-            v.z = _f6 * f30;
-            v.y = _f29 * 20.f;
-            fn_3_1C8AC_inline(&v, _f31, _f6);
+            elapsed = g_pCamera->_000E;
+            duration = segmentFrames;
+            zoom = start->_0C;
+            t = elapsed * (end->_0C - zoom) / duration;
+            g_pCamera->_2878 = t + zoom;
         }
+        updateCameraFromRadians();
         g_pCamera->_289C = radToShortAngle(g_pCamera->_2870);
         g_pCamera->_289E = fn_3_9FF04(g_pCamera->_2874);
         if (g_pCamera->_0010 < S16_MAX - 1) {
@@ -903,14 +887,17 @@ void fn_3_19FA4(void) {
             g_pCamera->_0010 = S16_MAX;
         }
     } else {
-        lbl_3_data_A40_s* from = &lbl_3_data_A40[g_pCamera->_0004[g_pCamera->_0013]];
-        lbl_3_data_A40_s* to = &lbl_3_data_A40[g_pCamera->_0004[g_pCamera->_0013 + 1]];
         f32 angle;
         f32 diff;
 
-        g_pCamera->_2858.x = (f32)g_pCamera->_000E * (to->_00.x - from->_00.x) / (f32)dur + from->_00.x;
-        g_pCamera->_2858.y = (f32)g_pCamera->_000E * (to->_00.y - from->_00.y) / (f32)dur + from->_00.y;
-        g_pCamera->_2858.z = (f32)g_pCamera->_000E * (to->_00.z - from->_00.z) / (f32)dur + from->_00.z;
+        from = &lbl_3_data_A40[g_pCamera->_0004[g_pCamera->_0013]];
+        to = &lbl_3_data_A40[g_pCamera->_0004[g_pCamera->_0013 + 1]];
+        diff = (f32)g_pCamera->_000E * (to->_00.x - from->_00.x) / (f32)segmentFrames;
+        g_pCamera->_2858.x = diff + from->_00.x;
+        diff = (f32)g_pCamera->_000E * (to->_00.y - from->_00.y) / (f32)segmentFrames;
+        g_pCamera->_2858.y = diff + from->_00.y;
+        diff = (f32)g_pCamera->_000E * (to->_00.z - from->_00.z) / (f32)segmentFrames;
+        g_pCamera->_2858.z = diff + from->_00.z;
         for (i = 0; i < 2; i++) {
             angle = shortAngleToRad_Capped(from->_10[i]);
             diff = shortAngleToRad_Capped(to->_10[i]) - angle;
@@ -918,9 +905,9 @@ void fn_3_19FA4(void) {
                 diff = -(6.2831855f - diff);
             }
             if (diff < -3.1415927f) {
-                diff += 6.2831855f;
+                diff = 6.2831855f + diff;
             }
-            diff = diff * (f32)g_pCamera->_000E / (f32)dur;
+            diff = diff * (f32)g_pCamera->_000E / (f32)segmentFrames;
             if (i == 0) {
                 g_pCamera->_2870 = diff + angle;
                 g_pCamera->_2870 = fn_3_9FEA8(g_pCamera->_2870);
@@ -929,23 +916,11 @@ void fn_3_19FA4(void) {
                 g_pCamera->_2874 = fn_3_9FEA8(g_pCamera->_2874);
             }
         }
-        zoom = from->_0C;
-        g_pCamera->_2878 = (f32)g_pCamera->_000E * (to->_0C - zoom) / (f32)dur + zoom;
-        {
-            Vec v;
-            f32 _f30 = fn_3_9FEA8(g_pCamera->_2874);
-            f32 f30 = COSF(_f30) * 20.f;
-            f32 _f29 = SINF(_f30);
-
-            f32 _f28 = fn_3_9FEA8(g_pCamera->_2870);
-            f32 _f31 = COSF(_f28);
-            f32 _f6 = SINF(_f28);
-
-            v.x = _f31 * f30;
-            v.z = _f6 * f30;
-            v.y = _f29 * 20.f;
-            fn_3_1C8AC_inline(&v, _f31, _f6);
-        }
+        elapsed = g_pCamera->_000E;
+        duration = segmentFrames;
+        diff = elapsed * (to->_0C - from->_0C) / duration;
+        g_pCamera->_2878 = diff + from->_0C;
+        updateCameraFromRadians();
         g_pCamera->_289C = radToShortAngle(g_pCamera->_2870);
         g_pCamera->_289E = fn_3_9FF04(g_pCamera->_2874);
     }
@@ -955,7 +930,7 @@ void fn_3_19FA4(void) {
 void fn_3_19CB0(s16 arg) {
     int i;
     lbl_3_data_1134_s* p = &lbl_3_data_1134[arg];
-    
+
     g_pCamera->_0002 = arg;
     for (i = 0; i < 3; i++) {
         g_pCamera->_0004[i] = p->_0[i];
@@ -973,16 +948,6 @@ void fn_3_19CB0(s16 arg) {
     }
 
     {
-        f32 _f31;
-        f32 f30;
-        f32 _f30;
-        f32 _f29;
-        f32 _f28;
-        f32 _f6;
-        f32 _f4;
-        f32 _f3;
-        f32 _f2;
-        Vec v;
         lbl_3_data_A40_s *p = &lbl_3_data_A40[g_pCamera->_0004[0]];
         fn_3_17B2C_inline(p);
         g_pCamera->_287C = 0.0f;
@@ -991,28 +956,16 @@ void fn_3_19CB0(s16 arg) {
         g_pCamera->_0010 = 0;
         g_pCamera->_0013 = 0;
         g_pCamera->_0014 = 0;
-        
-        _f30 = shortAngleToRad_Capped(g_pCamera->_289E);
-        f30 = COSF(_f30) * 20.f;
-        _f29 = SINF(_f30);
 
-        _f28 = shortAngleToRad_Capped(g_pCamera->_289C);
-        _f31 = COSF(_f28);
-        _f6 = SINF(_f28);
-
-        v.x = _f31 * f30;
-        v.z = _f6 * f30;
-        v.y = _f29 * 20.f;
-
-        fn_3_1C8AC_inline(&v, _f31, _f6);
+        updateCameraFromAngles();
     }
 }
 
 // .text:0x00019B3C size:0x174 mapped:0x80658BD0
 void fn_3_19B3C(int arg, f32* arg2) {
     int sp8[3];
-    int i;
-    
+    s32 i;
+
     for (i = 0; i < g_pCamera->_0012; i++) {
         sp8[i] = lbl_3_data_A40[g_pCamera->_0004[i]]._10[arg];
     }
@@ -1080,38 +1033,48 @@ void fn_3_19770(void) {
     cam->_11A = 1;
 }
 
+static inline inMemCamera* currentCamera(void) {
+    return g_pCamera;
+}
+
 // .text:0x000195BC size:0x1B4 mapped:0x80658650
 void fn_3_195BC(void) {
+    const int sampleCount = 10;
     int j;
     int i;
-    const int count = 10;
-    inMemCamera* cam = g_pCamera;
-    Vec sp8;
-    sp8.x = sp8.y = sp8.z = 0.f;
+    inMemCamera* cam;
+    f32 average[3];
+    f32* axis;
 
-    for (i = 0; i < 3; i++) {
-        for (j = 0; j < count; j++) {
-            if (i == 1 && (&g_Ball.pastCoordinates[j].x)[i] < 1.f) {
-                (&sp8.x)[i] += 1.f;
+    cam = currentCamera();
+    average[0] = average[1] = average[2] = 0.0f;
+    axis = average;
+
+    for (i = 0; i < 3; i++, axis++) {
+        for (j = 0; j < sampleCount; j++) {
+            if (i == 1 && (&g_Ball.pastCoordinates[j].x)[i] < 1.0f) {
+                *axis += 1.0f;
             } else {
-                (&sp8.x)[i] += (&g_Ball.pastCoordinates[j].x)[i];
+                *axis += (&g_Ball.pastCoordinates[j].x)[i];
             }
         }
-        (&sp8.x)[i] *= (1.f / count);
+        *axis *= (1.0f / sampleCount);
     }
 
-    cam->_0FC.x = sp8.x;
-    cam->_0FC.y = sp8.y * 0.85f;
-    cam->_0FC.z = sp8.z;
+    cam->_0FC.x = average[0];
+    cam->_0FC.y = average[1] * 0.85f;
+    cam->_0FC.z = average[2];
 
     if (g_pCamera->_11A == 1) {
         VEC_COPY(&cam->_0F0, &cam->_0FC);
     } else {
-        sp8.x = (cam->_0FC.x - cam->_0F0.x) * 0.2f;
-        sp8.y = (cam->_0FC.y - cam->_0F0.y) * 0.2f;
-        sp8.z = (cam->_0FC.z - cam->_0F0.z) * 0.2f;
-        
-        VEC_ADD(&cam->_0F0, &cam->_0F0, &sp8);
+        average[0] = (cam->_0FC.x - cam->_0F0.x) * 0.2f;
+        average[1] = (cam->_0FC.y - cam->_0F0.y) * 0.2f;
+        average[2] = (cam->_0FC.z - cam->_0F0.z) * 0.2f;
+
+        cam->_0F0.x += average[0];
+        cam->_0F0.y += average[1];
+        cam->_0F0.z += average[2];
     }
 }
 
@@ -1281,8 +1244,6 @@ void fn_3_18FF8(void) {
 }
 
 // .text:0x0001850C size:0xAEC mapped:0x806575A0
-// 99.94%: the inlined fn_3_16900 and fn_3_1785C swap f28/f29/f30; fn_3_17DA0
-// matched once its copy of that camera code was written out with its own locals
 void fn_3_1850C(void) {
     u8 status = g_GameLogic.gameStatus;
 
@@ -1343,13 +1304,6 @@ void fn_3_1850C(void) {
 
 // .text:0x00017DA0 size:0x76C mapped:0x80656E34
 void fn_3_17DA0(void) {
-    f32 _f31;
-    f32 f30;
-    f32 _f30;
-    f32 _f29;
-    f32 _f28;
-    f32 _f6;
-    Vec v;
     int star;
     u8 frames;
 
@@ -1399,19 +1353,7 @@ void fn_3_17DA0(void) {
             g_pCamera->_0000 = g_pCamera->_28A7;
         }
         fn_3_17B2C_inline(&lbl_3_data_A40[g_pCamera->_0000]);
-
-        _f30 = shortAngleToRad_Capped(g_pCamera->_289E);
-        f30 = COSF(_f30) * 20.f;
-        _f29 = SINF(_f30);
-
-        _f28 = shortAngleToRad_Capped(g_pCamera->_289C);
-        _f31 = COSF(_f28);
-        _f6 = SINF(_f28);
-
-        v.x = _f31 * f30;
-        v.z = _f6 * f30;
-        v.y = _f29 * 20.f;
-        fn_3_1C8AC_inline(&v, _f31, _f6);
+        updateCameraFromAngles();
 
         if (g_GameLogic._106 < S16_MAX - 1) {
             g_GameLogic._106++;
@@ -1445,14 +1387,6 @@ void fn_3_17DA0(void) {
 
 // .text:0x00017B2C size:0x274 mapped:0x80656BC0
 void fn_3_17B2C(void) {
-    f32 _f31;
-    f32 f30;
-    f32 _f30;
-    f32 _f29;
-    f32 _f28;
-    f32 _f6;
-    Vec v;
-    lbl_3_data_A40_s* p;
     if (g_GameLogic.sceneID == SCENE_ID_REPLAY_AT_BAT) {
         if (g_pCamera->_28A0 == 0) {
             g_pCamera->_0000 = random_fn_3_9EE24(4) + 0x4d;
@@ -1461,19 +1395,7 @@ void fn_3_17B2C(void) {
         g_pCamera->_0000 = g_pCamera->_28A7;
     }
     fn_3_17B2C_inline(&lbl_3_data_A40[g_pCamera->_0000]);
-
-    _f30 = shortAngleToRad_Capped(g_pCamera->_289E);
-    f30 = COSF(_f30) * 20.f;
-    _f29 = SINF(_f30);
-
-    _f28 = shortAngleToRad_Capped(g_pCamera->_289C);
-    _f31 = COSF(_f28);
-    _f6 = SINF(_f28);
-    
-    v.x = _f31 * f30;
-    v.z = _f6 * f30;
-    v.y = _f29 * 20.f;
-    fn_3_1C8AC_inline(&v, _f31, _f6);
+    updateCameraFromAngles();
 }
 
 // .text:0x00017AF0 size:0x3C mapped:0x80656B84
@@ -1487,14 +1409,8 @@ void fn_3_17AF0(void) {
 
 // .text:0x0001785C size:0x294 mapped:0x806568F0
 void fn_3_1785C(void) {
-    f32 _f31;
-    f32 f30;
-    f32 _f30;
-    f32 _f29;
-    f32 _f28;
-    f32 _f6;
-    Vec v;
     lbl_3_data_A40_s* p;
+
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_0x9) {
         p = &lbl_3_data_A40[81];
     } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
@@ -1510,19 +1426,7 @@ void fn_3_1785C(void) {
     }
 
     fn_3_17B2C_inline(p);
-
-    _f30 = shortAngleToRad_Capped(g_pCamera->_289E);
-    f30 = COSF(_f30) * 20.f;
-    _f29 = SINF(_f30);
-
-    _f28 = shortAngleToRad_Capped(g_pCamera->_289C);
-    _f31 = COSF(_f28);
-    _f6 = SINF(_f28);
-    
-    v.x = _f31 * f30;
-    v.z = _f6 * f30;
-    v.y = _f29 * 20.f;
-    fn_3_1C8AC_inline(&v, _f31, _f6);
+    updateCameraFromAngles();
 }
 
 // .text:0x00017804 size:0x58 mapped:0x80656898
@@ -1622,27 +1526,8 @@ void fn_3_1731C(void) {
 
 // .text:0x00017110 size:0x20C mapped:0x806561A4
 void fn_3_17110(void) {
-    f32 _f31;
-    f32 f30;
-    f32 _f30;
-    f32 _f29;
-    f32 _f28;
-    f32 _f6;
-    Vec v;
     fn_3_17B2C_inline(&lbl_3_data_A40[87]);
-
-    _f30 = shortAngleToRad_Capped(g_pCamera->_289E);
-    f30 = COSF(_f30) * 20.f;
-    _f29 = SINF(_f30);
-
-    _f28 = shortAngleToRad_Capped(g_pCamera->_289C);
-    _f31 = COSF(_f28);
-    _f6 = SINF(_f28);
-    
-    v.x = _f31 * f30;
-    v.z = _f6 * f30;
-    v.y = _f29 * 20.f;
-    fn_3_1C8AC_inline(&v, _f31, _f6);
+    updateCameraFromAngles();
 }
 
 // .text:0x00016F04 size:0x20C mapped:0x80655F98
@@ -1715,8 +1600,8 @@ void fn_3_16BA0(void) {
 
 // .text:0x00016900 size:0x2A0 mapped:0x80655994
 void fn_3_16900(void) {
-    if (g_d_GameSettings.minigamesEnabled == FALSE){
-        if (g_GameLogic._125 == 3){
+    if (g_d_GameSettings.minigamesEnabled == FALSE) {
+        if (g_GameLogic._125 == 3) {
             fn_3_FBDAC(0x68);
         }
         fn_3_FD670();
@@ -1728,54 +1613,16 @@ void fn_3_16900(void) {
             }
             fn_3_FD670();
         } else {
-            f32 _f31;
-            f32 f30;
-            f32 _f30;
-            f32 _f29;
-            f32 _f28;
-            f32 _f6;
-            Vec v;
             fn_3_17B2C_inline(p);
-
-            _f30 = shortAngleToRad_Capped(g_pCamera->_289E);
-            f30 = COSF(_f30) * 20.f;
-            _f29 = SINF(_f30);
-
-            _f28 = shortAngleToRad_Capped(g_pCamera->_289C);
-            _f31 = COSF(_f28);
-            _f6 = SINF(_f28);
-
-            v.x = _f31 * f30;
-            v.z = _f6 * f30;
-            v.y = _f29 * 20.f;
-            fn_3_1C8AC_inline(&v, _f31, _f6);
+            updateCameraFromAngles();
         }
     }
 }
 
 // .text:0x000166F4 size:0x20C mapped:0x80655788
 void fn_3_166F4(void) {
-    f32 _f31;
-    f32 f30;
-    f32 _f30;
-    f32 _f29;
-    f32 _f28;
-    f32 _f6;
-    Vec v;
     fn_3_17B2C_inline(&lbl_3_data_A40[88]);
-
-    _f30 = shortAngleToRad_Capped(g_pCamera->_289E);
-    f30 = COSF(_f30) * 20.f;
-    _f29 = SINF(_f30);
-
-    _f28 = shortAngleToRad_Capped(g_pCamera->_289C);
-    _f31 = COSF(_f28);
-    _f6 = SINF(_f28);
-
-    v.x = _f31 * f30;
-    v.z = _f6 * f30;
-    v.y = _f29 * 20.f;
-    fn_3_1C8AC_inline(&v, _f31, _f6);
+    updateCameraFromAngles();
 }
 
 // .text:0x0001650C size:0x1E8 mapped:0x806555A0

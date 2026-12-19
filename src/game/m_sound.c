@@ -52,7 +52,7 @@ typedef struct SoundLoadTask {
     /* 0x12 */ u8 _12[2];
     /* 0x14 */ u8 head;
     /* 0x15 */ u8 tail;
-    /* 0x16 */ s8 queue[14 * 3];
+    /* 0x16 */ SoundLoad queue[14];
 } SoundLoadTask;
 
 // Emitter parameters in hundred-thousandths, indexed by emitter type
@@ -369,7 +369,7 @@ static u8 lbl_3_bss_1761;
 static u8 lbl_3_bss_1760;
 
 // Queues a sound group load for fn_3_8B094, as fn_3_8B258 does; the callers expand it in place
-#define QUEUE_SOUND_LOAD(state, id, arg)                                                                   \
+#define QUEUE_SOUND_LOAD(newState, newId, newArg)                                                          \
     do {                                                                                                   \
         u8 head_;                                                                                          \
         u8 next_;                                                                                          \
@@ -377,9 +377,9 @@ static u8 lbl_3_bss_1760;
         if (lbl_3_bss_1768 != NULL &&                                                                      \
             lbl_3_bss_1768->tail != (next_ = ((head_ = lbl_3_bss_1768->head) + 1) % 14)) {                 \
             lbl_3_bss_1768->head = next_;                                                                  \
-            lbl_3_bss_1768->queue[head_ * 3] = (id);                                                       \
-            lbl_3_bss_1768->queue[head_ * 3 + 1] = (state);                                                \
-            lbl_3_bss_1768->queue[head_ * 3 + 2] = (arg);                                                  \
+            lbl_3_bss_1768->queue[head_].id = (newId);                                                     \
+            lbl_3_bss_1768->queue[head_].state = (newState);                                               \
+            lbl_3_bss_1768->queue[head_].arg = (newArg);                                                   \
         }                                                                                                  \
     } while (0)
 
@@ -863,21 +863,22 @@ void fn_3_8FC0C(void) {
     }
 }
 
+static inline s32 usesAlternateStadiumSounds(void) {
+    BOOL active = g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE ||
+                  g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE ||
+                  g_d_GameSettings.StadiumID == STADIUM_ID_YOHSI_PARK ||
+                  g_d_GameSettings.StadiumID == STADIUM_ID_DK_JUNGLE;
+
+    return active != FALSE;
+}
+
 // .text:0x0008F21C size:0x9F0 mapped:0x806CE2B0
-// 99.37%: the target tests the stadium with four separate compares (this merges 2 and 3 into a
-// range check; assigning the || chain to dome keeps them, 99.04%) and tests the flag through
-// (-x | x) >> 31; "dome = dome != FALSE;" reproduces that test (99.78%) but is no plausible source
 void fn_3_8F21C(void) {
-    BOOL dome = FALSE;
     BOOL stop = FALSE;
     BOOL out;
     int i;
 
-    if (g_d_GameSettings.StadiumID == 1 || g_d_GameSettings.StadiumID == 2 || g_d_GameSettings.StadiumID == 3 ||
-        g_d_GameSettings.StadiumID == 5) {
-        dome = TRUE;
-    }
-    if (dome != FALSE) {
+    if (usesAlternateStadiumSounds() != FALSE) {
         if (g_FieldingLogic._107 != 0) {
             for (i = 1; i < 4; i++) {
                 if (lbl_3_common_bss_34C58._26 <= 1 && g_Runners[i].runnerOnFieldOrOutOrScored == 2) {
@@ -1025,6 +1026,7 @@ stop_sounds:
         }
     }
 }
+
 
 // .text:0x0008F1C8 size:0x54 mapped:0x806CE25C
 void fn_3_8F1C8(void) {
@@ -2137,19 +2139,18 @@ BOOL fn_3_8B258(s32 state, s32 id, s32 arg) {
         return FALSE;
     }
     lbl_3_bss_1768->head = next;
-    lbl_3_bss_1768->queue[head * 3] = id;
-    lbl_3_bss_1768->queue[head * 3 + 1] = state;
-    lbl_3_bss_1768->queue[head * 3 + 2] = arg;
+    lbl_3_bss_1768->queue[head].id = id;
+    lbl_3_bss_1768->queue[head].state = state;
+    lbl_3_bss_1768->queue[head].arg = arg;
     return TRUE;
 }
 
 // .text:0x0008B094 size:0x1C4 mapped:0x806CA128
-// 93.01%: the target reads the state byte as task + (tail * 3 + 0x17) with lbzx/stbx, keeping
-// task in r31; this keeps task + tail * 3 instead and shifts the saved registers
 void fn_3_8B094(void) {
     SoundLoadTask* task = lbl_803CC1B8;
     u8 tail;
     u8 next;
+    s8* statePtr;
     s8 state;
     int arg;
     u8 id;
@@ -2162,23 +2163,24 @@ void fn_3_8B094(void) {
     }
     tail = task->tail;
     next = (tail + 1) % 14;
-    state = task->queue[tail * 3 + 1];
-    arg = task->queue[tail * 3 + 2];
-    id = task->queue[tail * 3];
+    arg = task->queue[tail].arg;
+    id = task->queue[tail].id;
+    statePtr = &task->queue[tail].state;
+    state = *statePtr;
     switch (state) {
     case 0:
         fn_800A8878(arg, arg);
         if (&lbl_8034E478[(s8)id] == fn_800A88C0()) {
-            task->queue[tail * 3 + 1] = 2;
+            *statePtr = 2;
         } else {
             fn_800A8AB8(0);
-            task->queue[tail * 3 + 1]++;
+            (*statePtr)++;
         }
         break;
     case 1:
         fn_800A8AB0(2);
         LoadFile(lbl_800E87B4[(s8)id], &lbl_8034E478[(s8)id], 0, 0, 1);
-        task->queue[tail * 3 + 1]++;
+        (*statePtr)++;
     case 2:
         if (fn_800A8518(1)) {
             task->tail = next;

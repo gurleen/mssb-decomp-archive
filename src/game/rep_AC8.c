@@ -4,6 +4,7 @@
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_18E8.h"
+#include "game/rep_1838.h"
 #include "game/rep_1188.h"
 #include "game/rep_1CB8.h"
 #include "game/rep_3E58.h"
@@ -288,17 +289,6 @@ extern struct {
     };
 } lbl_8036E548;
 
-// rep_1838.h declares fn_3_9FCA4 and getComponentsFromSAng with s16 angles, but callers here
-// sign-extend the s16 results of fn_3_9FB8C before passing them, as for int parameters.
-// Including rep_1838.h would make these two a redeclaration error, so its other functions are
-// declared here too.
-extern s16 radToShortAngle(f32 v);
-extern s16 fn_3_9FB8C(f32 x, f32 y);
-extern s16 fn_3_9FCA4(s32 a, s32 b);
-extern s16 fn_3_9FCF8(s16 a, s16 b);
-extern void getComponentsFromSAng(s32 ang, f32* x, f32* y);
-extern bool calculateLineIntersection(VecXZ* out, VecXZ* a, VecXZ* b);
-extern f32 fn_3_9EFD0(VecXYZ* start, VecXYZ* end, VecXYZ* point, VecXYZ* closest);
 extern u8 lbl_800E8558[][6];
 extern struct {
     /* 0x00 */ u8 _00[0x40];
@@ -328,8 +318,6 @@ extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 extern u8 fn_800639BC(s8 fielder, VecXYZ* pos, VecXYZ* prev);
 extern void fn_80063958(s8 fielder);
-extern int RandomInt_Game_Range(int min, int max);
-extern s16 fn_3_9FD28(s16 ang);
 extern f32 lbl_3_data_4618[8];
 extern s16 lbl_3_data_4638[4];
 extern f32 lbl_3_data_48C4;
@@ -342,7 +330,6 @@ extern struct {
 } lbl_3_common_bss_34C90;
 extern VecXZ lbl_3_data_4300[9];
 extern f32 lbl_3_data_4348[7][2];
-extern void fn_3_9F79C(f32 a, f32 b, f32 c, f32* x, f32* y);
 
 typedef struct {
     /* 0x0 */ f32 _0;
@@ -372,7 +359,6 @@ extern f32 lbl_3_data_4B98;
 extern s16 lbl_3_data_4B9C[6];
 extern u8 lbl_3_data_4714[2][4][6];
 extern f32 lbl_3_data_5FC4[12];
-extern int RandomInt_Game(int max);
 extern f32 lbl_3_data_46F0;
 extern f32 lbl_3_data_46F4;
 extern f32 lbl_3_data_21A14[7];
@@ -381,11 +367,6 @@ extern struct {
     /* 0x360 */ s16 mins[8];
 } lbl_3_data_79B4;
 extern s16 lbl_3_data_7F10[54];
-extern f32 game_atan2(f32 x, f32 y);
-extern f32 fn_3_9FEA8(f32 v);
-extern s16 fn_3_9FE6C_normalizeAngle(s16);
-extern f32 shortAngleToRad_Capped(s16);
-extern void getComponentsFromRad(f32 v, f32* x, f32* y);
 
 // Per-action fielder handlers, indexed by the fielder's action (_1D3)
 typedef struct {
@@ -500,8 +481,6 @@ void fn_3_5985C(s32 fielder, s32 action) {
 }
 
 // .text:0x000596F8 size:0x164 mapped:0x8069878C
-// 94.21%: the second loop's setup is scheduled differently and the bonus product lands
-// in f0 instead of f1.
 void fn_3_596F8(void) {
     s32 i;
     s32 team;
@@ -520,8 +499,11 @@ void fn_3_596F8(void) {
 
         f->_1D2 = lbl_3_data_46F8[ai][i];
         if (ai != 0) {
-            s32 bonus = lbl_3_data_470C[0] + (s32)((lbl_3_data_470C[1] - lbl_3_data_470C[0]) *
-                                                   g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.homeTeamBattingInd_fieldingTeam]);
+            s32 bonus;
+            f32 range = lbl_3_data_470C[1] - lbl_3_data_470C[0];
+
+            range *= g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+            bonus = lbl_3_data_470C[0] + (s32)range;
 
             if (i <= 1) {
                 f->_1D2 += bonus / 2;
@@ -570,8 +552,6 @@ void fn_3_595C4(void) {
 }
 
 // .text:0x00059338 size:0x28C mapped:0x806983CC
-// 94.05%: the first loop walks the mapping with lwzu in the target; the inlined
-// fn_3_596F8 carries that function's own differences.
 void fn_3_59338(void) {
     s32 i;
 
@@ -3010,16 +2990,15 @@ s32 fn_3_50898(s32 fielder, f32* x, f32* z) {
 }
 
 // .text:0x0004FB34 size:0xD64 mapped:0x8068EBC8
-// 99.71%: registers only; the target keeps margin, step and close in other saved registers.
 void fn_3_4FB34(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
-    s32 i;
+    s32 diff;
     s32 start;
     s32 frames;
     s32 k;
     s32 off;
-    s32 diff;
     s32 prevFrames = 9999;
+    s32 i;
     s32 bestIdx = 0;
     s32 found = 0;
     s32 close = 0;
@@ -3182,10 +3161,11 @@ void fn_3_4FB34(s32 fielder) {
             if (fn_3_9FCF8((s16)fn_3_9FB8C(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
                                       g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z),
                            f->_180) < 128) {
-                arrive = f->_186 + fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
-                                              g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z,
-                                              lbl_3_data_4444[1].x, lbl_3_data_4444[1].z);
-                if (g_RunningLogic._0E - 20 > arrive + 20) {
+                arrive = f->_186 + 20 +
+                         fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
+                                    g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z,
+                                    lbl_3_data_4444[1].x, lbl_3_data_4444[1].z);
+                if (g_RunningLogic._0E - 20 > arrive) {
                     g_FieldingLogic._0F2 |= 1 << fielder;
                 }
             }
@@ -3194,7 +3174,6 @@ void fn_3_4FB34(s32 fielder) {
 }
 
 // .text:0x0004F504 size:0x630 mapped:0x8068E598
-// 99.96%: as in fn_3_4EFC8, the last test's two sums compare in swapped registers.
 void fn_3_4F504(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 i;
@@ -3283,18 +3262,17 @@ void fn_3_4F504(s32 fielder) {
             g_FieldingLogic._0F2 |= 1 << fielder;
         }
     } else if (result == 1) {
-        arrive = f->_186 + fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
-                                      g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z, lbl_3_data_4444[1].x,
-                                      lbl_3_data_4444[1].z);
-        if (arrive + 60 < g_RunningLogic._0E + 30) {
+        arrive = f->_186 + 60 +
+                 fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
+                            g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z,
+                            lbl_3_data_4444[1].x, lbl_3_data_4444[1].z);
+        if (g_RunningLogic._0E + 30 > arrive) {
             g_FieldingLogic._0F2 |= 1 << fielder;
         }
     }
 }
 
 // .text:0x0004EFC8 size:0x53C mapped:0x8068E05C
-// 99.96%: the last test's two sums swap r0 and r3 (cmpw r0,r3; ble in the target). Writing
-// the test as _0E + 30 > arrive + 60 gives the target's branch, with the sums still swapped.
 void fn_3_4EFC8(s32 fielder, BOOL flag) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 i;
@@ -3382,10 +3360,11 @@ void fn_3_4EFC8(s32 fielder, BOOL flag) {
             g_FieldingLogic._0F2 |= 1 << fielder;
         }
     } else if (result == 1) {
-        arrive = f->_186 + fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
-                                      g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z, lbl_3_data_4444[1].x,
-                                      lbl_3_data_4444[1].z);
-        if (arrive + 60 < g_RunningLogic._0E + 30) {
+        arrive = f->_186 + 60 +
+                 fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
+                            g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z,
+                            lbl_3_data_4444[1].x, lbl_3_data_4444[1].z);
+        if (g_RunningLogic._0E + 30 > arrive) {
             g_FieldingLogic._0F2 |= 1 << fielder;
         }
     }
@@ -3583,25 +3562,21 @@ void fn_3_4E1BC(void) {
 }
 
 // .text:0x0004DC14 size:0x5A8 mapped:0x8068CCA8
-// 98.65%: registers only; the callee-saved registers of slow, mode, travel and the angles
-// differ (for example travel in r30 against r25), and declaration orders tried do not fix it.
 void fn_3_4DC14(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
+    s32 hAngle;
     s32 target = -1;
     s32 pass = 0;
     s32 i;
     s32 travel;
-    BOOL slow;
-    s32 mode;
+    s32 vAngle;
     f32 speed;
     f32 lift;
-    s32 hAngle;
-    s32 vAngle;
+    BOOL slow;
+    s32 mode;
     s32 spread;
     s32 angle;
-    f32 cz;
-    f32 v;
-    f32 cx;
+    VecXYZ velocity;
     f32 h;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
@@ -3651,7 +3626,8 @@ void fn_3_4DC14(s32 fielder) {
         }
     } else if (f->_254 == 0) {
         vAngle = RandomInt_Game_Range(lbl_3_data_48C8[mode][0], lbl_3_data_48C8[mode][1]);
-        hAngle = fn_3_9FD28(RandomInt_Game_Range(lbl_3_data_48C8[mode][2], lbl_3_data_48C8[mode][3]) + travel);
+        spread = RandomInt_Game_Range(lbl_3_data_48C8[mode][2], lbl_3_data_48C8[mode][3]);
+        hAngle = fn_3_9FD28(spread + travel);
     } else if (!slow) {
         vAngle = RandomInt_Game_Range(lbl_3_data_48C8[mode][4], lbl_3_data_48C8[mode][5]);
         spread = RandomInt_Game_Range(lbl_3_data_48C8[mode][6], lbl_3_data_48C8[mode][7]);
@@ -3667,15 +3643,15 @@ void fn_3_4DC14(s32 fielder) {
         }
         hAngle = fn_3_9FD28(spread + travel);
     }
-    getComponentsFromSAng(vAngle, &h, &v);
-    v *= lift;
-    getComponentsFromSAng(hAngle, &cx, &cz);
+    getComponentsFromSAng(vAngle, &h, &velocity.y);
+    velocity.y *= lift;
+    getComponentsFromSAng(hAngle, &velocity.x, &velocity.z);
     h *= speed;
-    cx *= h;
-    cz *= h;
-    g_Ball.physicsSubstruct.velocity.x = cx;
-    g_Ball.physicsSubstruct.velocity.y = v;
-    g_Ball.physicsSubstruct.velocity.z = cz;
+    velocity.x *= h;
+    velocity.z *= h;
+    g_Ball.physicsSubstruct.velocity.x = velocity.x;
+    g_Ball.physicsSubstruct.velocity.y = velocity.y;
+    g_Ball.physicsSubstruct.velocity.z = velocity.z;
     g_Ball.physicsSubstruct.acceleration.x = 0.0f;
     g_Ball.physicsSubstruct.acceleration.y = 0.0f;
     g_Ball.physicsSubstruct.acceleration.z = 0.0f;
@@ -3747,9 +3723,6 @@ BOOL fn_3_4DB84(s32 fielder) {
 }
 
 // .text:0x0004D20C size:0x978 mapped:0x8068C2A0
-// 97.45%: the target branches over a separate `b` for the early return of the pitcher (goto,
-// else and nested forms give one `beq`), and both inlined fn_3_52F4C copies keep dx and dz in
-// the other saved FPRs.
 void fn_3_4D20C(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 base;
@@ -3757,103 +3730,90 @@ void fn_3_4D20C(s32 fielder) {
     f32 dz;
     f32 dist;
     f32 step;
-    f32 x;
-    f32 z;
 
-    if ((g_Ball.homeRunClassification == 0 || fielder > 1) && g_Ball.framesSinceHit >= 15 &&
-        (fielder != 1 || g_FieldingLogic._118 == 0) && (g_Ball.framesSinceHit >= f->_1D2 - 15 || fielder == 0)) {
-        if (g_Ball.framesSinceHit < f->_1D2 && fielder == 0) {
-            return;
+    if (g_Ball.homeRunClassification != 0 && fielder <= 1) {
+        return;
+    }
+    if (g_Ball.framesSinceHit < 15) {
+        return;
+    }
+    if (fielder == 1 && g_FieldingLogic._118 != 0) {
+        return;
+    }
+    if ((g_Ball.framesSinceHit < f->_1D2 - 15 && fielder != 0) ||
+        (g_Ball.framesSinceHit < f->_1D2 && fielder == 0)) {
+        return;
+    }
+    if (fn_3_53130(fielder) == 0) {
+        if (g_FieldingLogic._0C4 == f->_18C) {
+            fn_3_A7C88();
         }
-        if (fn_3_53130(fielder) == 0) {
-            if (g_FieldingLogic._0C4 == f->_18C) {
-                fn_3_A7C88();
-            }
-            if (f->_1D7 == 1) {
-                if (f->_216) {
-                    dx = f->_014 - f->_000;
-                    dz = f->_01C - f->_008;
-                    dist = dolsqrtf2(dx * dx + dz * dz);
-                    if (dist < f->_058) {
-                        step = dist;
-                    } else {
-                        step = f->_058;
-                    }
-                    f->_030 = dx * step;
-                    f->_034 = dz * step;
-                    f->_050 = step;
-                    f->_000 += f->_030;
-                    f->_008 += f->_034;
-                    f->_068 = dist - step;
-                } else if (f->_252) {
-                    fn_3_261E8(fielder);
-                    f->_1A2 = 0;
+        if (f->_1D7 == 1) {
+            if (f->_216) {
+                dx = f->_014 - f->_000;
+                dz = f->_01C - f->_008;
+                dist = dolsqrtf2(dx * dx + dz * dz);
+                if (dist < f->_058) {
+                    step = dist;
                 } else {
-                    base = f->_18C;
-                    if (g_FieldingLogic._101[base] == 0) {
-                        if (f->_1D8[0] == 1) {
-                            if (g_Fielders[0]._18C == 1) {
-                                x = lbl_3_data_4444[1].x;
-                                dx = x - g_Fielders[0]._000;
-                                if (dx > 15.0f) {
-                                    dx = 15.0f;
-                                }
-                                dx /= 3.0f;
-                                z = lbl_3_data_4444[1].z - dx;
-                            } else if (g_Fielders[0]._18C == 3) {
-                                x = lbl_3_data_4444[3].x;
-                                dx = g_Fielders[0]._000 - x;
-                                if (dx > 15.0f) {
-                                    dx = 15.0f;
-                                }
-                                dx /= 3.0f;
-                                z = lbl_3_data_4444[3].z - dx;
-                            } else {
-                                x = lbl_3_data_4444[g_Fielders[0]._18C].x;
-                                z = lbl_3_data_4444[g_Fielders[0]._18C].z;
-                            }
-                            fn_3_52F4C(0, x, z);
+                    step = f->_058;
+                }
+                f->_030 = dx * step;
+                f->_034 = dz * step;
+                f->_050 = step;
+                f->_000 += f->_030;
+                f->_008 += f->_034;
+                f->_068 = dist - step;
+            } else if (f->_252) {
+                fn_3_261E8(fielder);
+                f->_1A2 = 0;
+            } else {
+                base = f->_18C;
+                if (g_FieldingLogic._101[base] == 0) {
+                    if (f->_1D8[0] == 1) {
+                        fn_3_4CFB0();
+                    } else {
+                        fn_3_52F4C(fielder, lbl_3_data_4444[base].x, lbl_3_data_4444[base].z);
+                    }
+                    fn_3_526DC(fielder);
+                } else if (g_FieldingLogic._101[base] == 1) {
+                    if (f->_0A8[base] > lbl_3_data_4780[f->_1C9]) {
+                        dx = lbl_3_data_4444[base].x - f->_000;
+                        dz = lbl_3_data_4444[base].z - f->_008;
+                        f->_014 = lbl_3_data_4444[base].x;
+                        f->_01C = lbl_3_data_4444[f->_18C].z;
+                        f->_030 = 0.03f * dx / f->_0A8[f->_18C];
+                        f->_034 = 0.03f * dz / f->_0A8[f->_18C];
+                        f->_050 = 0.03f;
+                        f->_068 = f->_0A8[f->_18C];
+                        f->_000 += f->_030;
+                        f->_008 += f->_034;
+                    } else {
+                        dz = lbl_3_data_4444[base].z - f->_008;
+                        dx = lbl_3_data_4444[base].x - f->_000;
+                        if (dolsqrtf2(dx * dx + dz * dz) < 0.1f) {
+                            f->_000 = lbl_3_data_4444[f->_18C].x;
+                            f->_008 = lbl_3_data_4444[f->_18C].z;
+                            fn_3_530EC(fielder);
                         } else {
-                            fn_3_52F4C(fielder, lbl_3_data_4444[base].x, lbl_3_data_4444[base].z);
-                        }
-                        fn_3_526DC(fielder);
-                    } else if (g_FieldingLogic._101[base] == 1) {
-                        if (f->_0A8[base] > lbl_3_data_4780[f->_1C9]) {
-                            f->_014 = lbl_3_data_4444[base].x;
-                            f->_01C = lbl_3_data_4444[f->_18C].z;
-                            f->_030 = 0.03f * (lbl_3_data_4444[base].x - f->_000) / f->_0A8[f->_18C];
-                            f->_034 = 0.03f * (lbl_3_data_4444[base].z - f->_008) / f->_0A8[f->_18C];
-                            f->_050 = 0.03f;
-                            f->_068 = f->_0A8[f->_18C];
+                            f->_030 = dx / 5.0f;
+                            f->_034 = dz / 5.0f;
                             f->_000 += f->_030;
                             f->_008 += f->_034;
-                        } else {
-                            dz = lbl_3_data_4444[base].z - f->_008;
-                            dx = lbl_3_data_4444[base].x - f->_000;
-                            if (dolsqrtf2(dx * dx + dz * dz) < 0.1f) {
-                                f->_000 = lbl_3_data_4444[f->_18C].x;
-                                f->_008 = lbl_3_data_4444[f->_18C].z;
-                                fn_3_530EC(fielder);
-                            } else {
-                                f->_030 = dx / 5.0f;
-                                f->_034 = dz / 5.0f;
-                                f->_000 += f->_030;
-                                f->_008 += f->_034;
-                            }
                         }
-                        f->_030 = 0.0f;
-                        f->_034 = 0.0f;
-                        f->_050 = 0.0f;
                     }
+                    f->_030 = 0.0f;
+                    f->_034 = 0.0f;
+                    f->_050 = 0.0f;
                 }
             }
-            if (f->_1D7 == 1 && f->_050 != 0.0f) {
-                f->_17E = f->_068 / f->_058;
-            }
-            fn_3_5372C(fielder);
-            if (g_Ball.fielderBeingThrownTo == fielder) {
-                fn_3_4E638();
-            }
+        }
+        if (f->_1D7 == 1 && f->_050 != 0.0f) {
+            f->_17E = f->_068 / f->_058;
+        }
+        fn_3_5372C(fielder);
+        if (g_Ball.fielderBeingThrownTo == fielder) {
+            fn_3_4E638();
         }
     }
 }
@@ -3961,22 +3921,16 @@ void fn_3_4C9C8(void) {
 }
 
 // .text:0x0004BA0C size:0xFBC mapped:0x8068AAA0
-// 92.09%: first draft; the inlined fn_3_4B8D0/fn_3_5985C stores recompute
-// &g_FieldingLogic._0F8[fielder] in the target, and loop registers differ.
 void fn_3_4BA0C(void) {
     UnkAC8Fielder* f;
-    s32 i;
-    s32 base;
-    s16 fielder;
-    s32 action;
     s32 pick;
     s32 farBase = -1;
-    s32 first;
-    s32 second;
-    s32 third;
-    f32 d0;
-    f32 d1;
-    f32 d2;
+    s32 base;
+    s32 action;
+    s32 i;
+    s16 fielder;
+    s32 players[3];
+    f32 distances[3];
 
     if (g_Strikes.outs < 3 && g_RunningLogic._10) {
         for (base = 0; base < 4; base++) {
@@ -3991,17 +3945,19 @@ void fn_3_4BA0C(void) {
             if (g_FieldingLogic._101[i] == 0) {
                 fielder = g_FieldingLogic._0D0[i];
                 if (fielder >= 0) {
-                    action = g_FieldingLogic._0F8[fielder];
+                    s32 player = fielder;
+
+                    action = g_FieldingLogic._0F8[g_FieldingLogic._0D0[i]];
                     if (action == 7) {
                         if (i == g_FieldingLogic._0CC) {
-                            if (!(g_Fielders[fielder]._0A8[g_FieldingLogic._0CC] < 3.0f)) {
+                            if (!(g_Fielders[player]._0A8[g_FieldingLogic._0CC] < 3.0f)) {
                                 fn_3_4B8D0(fielder);
                             }
-                        } else if (g_Fielders[fielder]._0A8[i] > 2.5f) {
+                        } else if (g_Fielders[player]._0A8[i] > 2.5f) {
                             fn_3_4B8D0(fielder);
                         }
                     } else if (action == 1 || action == 10 || action == 11) {
-                        if (g_Fielders[fielder]._0A8[i] > 2.0f) {
+                        if (g_Fielders[player]._0A8[i] > 2.0f) {
                             fn_3_4B8D0(fielder);
                         }
                     }
@@ -4011,21 +3967,18 @@ void fn_3_4BA0C(void) {
                 }
             }
         }
-        third = -1;
-        d2 = 999.9f;
-        second = -1;
-        d1 = 999.9f;
-        first = -1;
+        players[0] = players[1] = players[2] = -1;
+        distances[0] = distances[1] = distances[2] = 999.9f;
         for (i = 0; i < 6; i++) {
             if (g_Fielders[i]._1ED == 0 &&
                 (g_FieldingLogic._0F8[i] == 0 || g_FieldingLogic._0F8[i] == 8 || g_FieldingLogic._0F8[i] == 9 ||
                  (g_FieldingLogic._0F8[i] == 9 && g_FieldingLogic._0D8 == i))) {
-                if (first == -1) {
-                    first = i;
-                } else if (second == -1) {
-                    second = i;
+                if (players[0] == -1) {
+                    players[0] = i;
+                } else if (players[1] == -1) {
+                    players[1] = i;
                 } else {
-                    third = i;
+                    players[2] = i;
                 }
             }
         }
@@ -4040,30 +3993,34 @@ void fn_3_4BA0C(void) {
                     return;
                 }
             }
-            if (first != -1) {
-                d0 = dolsqrtf2(SQ(g_Fielders[first]._000 - lbl_3_data_4444[base].x) +
-                               SQ(g_Fielders[first]._008 - lbl_3_data_4444[base].z));
-                if (second >= 0) {
-                    d1 = dolsqrtf2(SQ(g_Fielders[second]._000 - lbl_3_data_4444[base].x) +
-                                   SQ(g_Fielders[second]._008 - lbl_3_data_4444[base].z));
+            if (players[0] != -1) {
+                distances[0] = dolsqrtf2(SQ(g_Fielders[players[0]]._000 - lbl_3_data_4444[base].x) +
+                                         SQ(g_Fielders[players[0]]._008 - lbl_3_data_4444[base].z));
+                if (players[1] >= 0) {
+                    distances[1] = dolsqrtf2(SQ(g_Fielders[players[1]]._000 - lbl_3_data_4444[base].x) +
+                                             SQ(g_Fielders[players[1]]._008 - lbl_3_data_4444[base].z));
                 }
-                if (third >= 0) {
-                    d2 = dolsqrtf2(SQ(g_Fielders[third]._000 - lbl_3_data_4444[base].x) +
-                                   SQ(g_Fielders[third]._008 - lbl_3_data_4444[base].z));
+                if (players[2] >= 0) {
+                    distances[2] = dolsqrtf2(SQ(g_Fielders[players[2]]._000 - lbl_3_data_4444[base].x) +
+                                             SQ(g_Fielders[players[2]]._008 - lbl_3_data_4444[base].z));
                 }
-                if (d0 < d1) {
-                    if (d0 < d2) {
-                        third = first;
+                if (distances[0] < distances[1]) {
+                    if (distances[0] < distances[2]) {
+                        pick = players[0];
+                    } else {
+                        pick = players[2];
                     }
-                } else if (d1 < d2) {
-                    third = second;
+                } else if (distances[1] < distances[2]) {
+                    pick = players[1];
+                } else {
+                    pick = players[2];
                 }
-                f = &g_Fielders[third];
+                f = &g_Fielders[pick];
                 f->_18C = base;
                 f->_1D7 = 1;
-                fn_3_5985C(third, 1);
-                g_FieldingLogic._0D0[base] = third;
-                if (g_FieldingLogic._0D8 == third) {
+                fn_3_5985C(pick, 1);
+                g_FieldingLogic._0D0[base] = pick;
+                if (g_FieldingLogic._0D8 == pick) {
                     g_FieldingLogic._0D8 = -1;
                     g_FieldingLogic.playerAtMoundCutoffLocation = 0;
                 }
@@ -4095,41 +4052,48 @@ void fn_3_4BA0C(void) {
                     g_FieldingLogic.playerAtMoundCutoffLocation = 0;
                 }
             }
-        } else if ((g_FieldingLogic._0D8 == -1 || g_Fielders[g_FieldingLogic._0D8]._18C != 5) &&
-                   (g_Ball.ballState != 0 || g_Ball.ballZoneAwayFromHome > 1)) {
+        } else if (g_FieldingLogic._0D8 == -1 || g_Fielders[g_FieldingLogic._0D8]._18C != 5) {
+            distances[1] = distances[2] = 999.9f;
+            if (g_Ball.ballState == 0 && g_Ball.ballZoneAwayFromHome <= 1) {
+                return;
+            }
             for (i = 0; i < 9; i++) {
                 if (g_FieldingLogic._0F8[i] == 7) {
                     if (g_Fielders[i]._0B8 < 8.0f) {
-                        return;
+                        goto done;
                     }
                     break;
                 }
             }
-            if (first >= 0) {
-                d0 = g_Fielders[first]._0B8;
-                if (second >= 0) {
-                    d1 = g_Fielders[second]._0B8;
+            if (players[0] >= 0) {
+                distances[0] = g_Fielders[players[0]]._0B8;
+                if (players[1] >= 0) {
+                    distances[1] = g_Fielders[players[1]]._0B8;
                 }
-                if (third >= 0) {
-                    d2 = g_Fielders[second]._0B8;
+                if (players[2] >= 0) {
+                    // The original tests the third player but reads the second player again.
+                    distances[2] = g_Fielders[players[1]]._0B8;
                 }
-                if (d0 < d1) {
-                    if (!(d0 < d2)) {
-                        first = third;
+                if (distances[0] < distances[1]) {
+                    if (distances[0] < distances[2]) {
+                        pick = players[0];
+                    } else {
+                        pick = players[2];
                     }
-                } else if (d1 < d2) {
-                    first = second;
+                } else if (distances[1] < distances[2]) {
+                    pick = players[1];
                 } else {
-                    first = third;
+                    pick = players[2];
                 }
-                f = &g_Fielders[first];
-                f->_18C = 5;
-                f->_1D7 = 2;
-                fn_3_5985C(first, 14);
-                g_FieldingLogic._0D8 = first;
+                g_Fielders[pick]._18C = 5;
+                g_Fielders[pick]._1D7 = 2;
+                fn_3_5985C(pick, 14);
+                g_FieldingLogic._0D8 = pick;
             }
         }
     }
+done:
+    return;
 }
 
 // .text:0x0004B8D0 size:0x13C mapped:0x8068A964
@@ -4198,9 +4162,9 @@ void fn_3_4B128(s32 fielder) {
     default:
         if (g_FieldingLogic._0C4 >= 1 && g_FieldingLogic._0C4 <= 3 && g_FieldingLogic._0E6 == 1 &&
             (g_FieldingLogic._0C4 == 2 || fielder != 7)) {
-            getComponentsFromSAng(fn_3_9FB8C(g_Ball.throwDestination.x - g_Ball.AtBat_Contact_BallPos.x,
-                                             g_Ball.throwDestination.z - g_Ball.AtBat_Contact_BallPos.z),
-                                  &cx, &cz);
+            angle = fn_3_9FB8C(g_Ball.throwDestination.x - g_Ball.AtBat_Contact_BallPos.x,
+                                g_Ball.throwDestination.z - g_Ball.AtBat_Contact_BallPos.z);
+            getComponentsFromSAng(angle, &cx, &cz);
             x = 20.0f * cx + lbl_3_data_4444[g_FieldingLogic._0C4].x;
             z = 20.0f * cz + lbl_3_data_4444[g_FieldingLogic._0C4].z;
             angle = fn_3_9FB8C(x, z);
@@ -4316,8 +4280,6 @@ void fn_3_4A9AC(s32 fielder) {
 }
 
 // .text:0x0004A408 size:0x5A4 mapped:0x8068949C
-// 98.81%: matches with fn_3_52560, fn_3_4EFC8, fn_3_4F504, fn_3_4FB34 and this taking s32;
-// rep_13B8's fn_3_8604C then needs an s32 counter (escalated).
 void fn_3_4A408(s32 fielder, f32* x, f32* z) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 frame;
@@ -5520,9 +5482,21 @@ done:
     f->_184 = frame;
 }
 
+static inline void targetPredictedBall(s32 fielder) {
+    UnkAC8Fielder* f = &g_Fielders[fielder];
+
+    fn_3_52F4C(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.x,
+               g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.z);
+    if (f->_184 <= 1) {
+        f->_1DC = 5;
+    }
+}
+
+static inline void targetCurrentBall(s32 fielder) {
+    fn_3_52F4C(fielder, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z);
+}
+
 // .text:0x000433E0 size:0x13E4 mapped:0x80682474
-// 99.99%: only stack slots differ: the target gives the final framesToReach copy's sqrt
-// temporary offset 16, before the inlined fn_3_52F4C copies of the _1DC == 4 and 5 cases.
 void fn_3_433E0(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     f32 x;
@@ -5622,13 +5596,9 @@ void fn_3_433E0(s32 fielder) {
         } else if (f->_1DC == 3) {
             fn_3_42BD0(fielder);
         } else if (f->_1DC == 4) {
-            fn_3_52F4C(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.x,
-                       g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.z);
-            if (f->_184 <= 1) {
-                f->_1DC = 5;
-            }
+            targetPredictedBall(fielder);
         } else if (f->_1DC == 5) {
-            fn_3_52F4C(fielder, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z);
+            targetCurrentBall(fielder);
         }
     }
     f->_184--;
@@ -6131,9 +6101,11 @@ void fn_3_402A8(void) {
     fn_3_4A124();
 }
 
+static inline s16 fielderPositionAngle(s32 index) {
+    return g_Fielders[index]._182;
+}
+
 // .text:0x0003FCF0 size:0x5B8 mapped:0x8067ED84
-// 93.52%: in the __abs test the target reloads g_Fielders[3] and [5]._182 after the inlined
-// fn_3_5985C stores; reading them there gives that block but shifts registers elsewhere (93.00%).
 void fn_3_3FCF0(BOOL useLanding) {
     s32 third;
     s16 a3;
@@ -6146,10 +6118,10 @@ void fn_3_3FCF0(BOOL useLanding) {
         angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                            g_Ball.physicsSubstruct.hitLandingSpotDistFromHome);
     }
-    a2 = g_Fielders[2]._182;
-    a3 = g_Fielders[3]._182;
-    a4 = g_Fielders[4]._182;
-    a5 = g_Fielders[5]._182;
+    a2 = fielderPositionAngle(2);
+    a3 = fielderPositionAngle(3);
+    a4 = fielderPositionAngle(4);
+    a5 = fielderPositionAngle(5);
     if (g_Fielders[0]._1DA == 0 && g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 25.0f && g_Ball.maxYOfHit < 8.0f) {
         fn_3_3F760();
         return;
@@ -6171,8 +6143,13 @@ void fn_3_3FCF0(BOOL useLanding) {
             fn_3_5985C(0, 4);
         }
     } else if (angle < a3 + third * 2) {
+        int first;
+        int second;
+
         fn_3_5985C(0, 4);
-        if (__abs(angle - a3) < __abs(angle - a5)) {
+        first = __abs(angle - g_Fielders[3]._182);
+        second = __abs(angle - g_Fielders[5]._182);
+        if (first < second) {
             fn_3_5985C(3, 3);
         } else {
             fn_3_5985C(5, 3);
@@ -6353,8 +6330,6 @@ static inline void assignCutoffs(void) {
 }
 
 // .text:0x0003EB6C size:0x4C8 mapped:0x8067DC00
-// 97.71%: registers only. With fn_3_52560 and its callers taking s32 (see fn_3_4A408) this
-// drops to 97.43%.
 void fn_3_3EB6C(void) {
     UnkAC8Fielder* f;
     s32 i;
@@ -6393,7 +6368,6 @@ void fn_3_3EB6C(void) {
 }
 
 // .text:0x0003E690 size:0x4DC mapped:0x8067D724
-// 96.04%: registers only; 99.79% with fn_3_52560 and its callers taking s32 (see fn_3_4A408).
 void fn_3_3E690(void) {
     UnkAC8Fielder* f;
     s32 i;
@@ -7904,18 +7878,12 @@ void fn_3_38790(s32 fielder, BOOL relay) {
 }
 
 // .text:0x00038304 size:0x48C mapped:0x80677398
-// 97.20%: the target keeps fn_3_365D0's result in idx0's register (r30) and copies it to
-// r3, and copies idx1's -1 into idx0 instead of loading -1 again.
 void fn_3_38304(void) {
     BOOL deep;
     s32 pick;
     s32 i;
-    s32 idx0;
-    s32 idx1;
-    s32 idx2;
-    f32 t0;
-    f32 t2;
-    f32 t1;
+    s32 players[3];
+    f32 distances[3];
     f32 landing;
 
     if (g_FieldingLogic._0B0 >= 0 && g_Fielders[g_FieldingLogic._0B0]._080 < 5.0f) {
@@ -7961,45 +7929,42 @@ void fn_3_38304(void) {
                               g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
         }
     } else {
-
-        idx2 = -1;
-        t2 = 999.9f;
-        idx0 = idx1 = -1;
-        t0 = t1 = t2;
+        players[0] = players[1] = players[2] = -1;
+        distances[0] = distances[1] = distances[2] = 999.9f;
         for (i = 0; i < 9; i++) {
             f32 t = g_Fielders[i]._080;
 
-            if (t0 > t) {
-                t2 = t1;
-                idx2 = idx1;
-                t1 = t0;
-                idx1 = idx0;
-                t0 = t;
-                idx0 = i;
-            } else if (t1 > t) {
-                t2 = t1;
-                idx2 = idx1;
-                t1 = t;
-                idx1 = i;
-            } else if (t2 > t) {
-                t2 = t;
-                idx2 = i;
+            if (distances[0] > t) {
+                distances[2] = distances[1];
+                players[2] = players[1];
+                distances[1] = distances[0];
+                players[1] = players[0];
+                distances[0] = t;
+                players[0] = i;
+            } else if (distances[1] > t) {
+                distances[2] = distances[1];
+                players[2] = players[1];
+                distances[1] = t;
+                players[1] = i;
+            } else if (distances[2] > t) {
+                distances[2] = t;
+                players[2] = i;
             }
         }
         if (landing > 40.0f) {
-            if (t0 <= 8.0f && idx0 == g_FieldingLogic._0B0) {
-                pick = idx0;
-            } else if (t1 - t0 > 20.0f) {
-                pick = idx0;
-            } else if (t2 - t1 > 20.0f) {
-                pick = fn_3_36678(idx0, idx1, 0, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+            if (distances[0] <= 8.0f && players[0] == g_FieldingLogic._0B0) {
+                pick = players[0];
+            } else if (distances[1] - distances[0] > 20.0f) {
+                pick = players[0];
+            } else if (distances[2] - distances[1] > 20.0f) {
+                pick = fn_3_36678(players[0], players[1], 0, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                                   g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
             } else {
-                pick = fn_3_365D0(idx0, idx1, idx2, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                pick = fn_3_365D0(players[0], players[1], players[2], g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                                   g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
             }
         } else {
-            pick = fn_3_365D0(idx0, idx1, idx2, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+            pick = fn_3_365D0(players[0], players[1], players[2], g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                               g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
         }
     }
@@ -8666,84 +8631,74 @@ s32 fn_3_365D0(s32 a, s32 b, s32 c, f32 x, f32 z) {
         return a;
     }
     if (g_FieldingLogic._0B0 < 0) {
-        return fn_3_36678(a, r, 1, x, z);
+        r = fn_3_36678(a, r, 1, x, z);
+    } else {
+        r = fn_3_36678(a, r, 0, x, z);
     }
-    return fn_3_36678(a, r, 0, x, z);
+    return r;
 }
 
 // .text:0x000361D8 size:0x3F8 mapped:0x8067526C
-// 94.04%: registers only; the target zeroes one index and copies it into the other two
-// (mr), and allocates the loop's saved registers in another order.
 s32 fn_3_361D8(f32 x, f32 z) {
-    s32 idx2;
-    s32 idx1;
-    s32 idx0;
+    s32 players[4];
     s32 i;
-    s32 idx3;
-    f32 d0;
-    f32 d1;
-    f32 d2;
-    f32 d3;
-    s32 ang0;
-    s32 ang1;
-    s32 ang2;
-    s32 ang3;
+    f32 distances[4];
+    s32 angles[4];
 
-    idx0 = idx1 = idx2 = 0;
-    d0 = d1 = d2 = d3 = 999.9f;
-    idx3 = 0;
+    players[0] = players[1] = players[2] = players[3] = 0;
+    distances[0] = distances[1] = distances[2] = distances[3] = 999.9f;
     for (i = 0; i < 9; i++) {
         f32 dx = g_Fielders[i]._000 - x;
         f32 dz = g_Fielders[i]._008 - z;
         f32 dist = dolsqrtf2(dx * dx + dz * dz);
         s32 angle = fn_3_9FB8C(dx, dz);
 
-        if (d0 > dist) {
-            d2 = d1;
-            idx2 = idx1;
-            d1 = d0;
-            ang2 = ang1;
-            idx1 = idx0;
-            ang1 = ang0;
-            d0 = dist;
-            idx0 = i;
-            ang0 = angle;
-        } else if (d1 > dist) {
-            d2 = d1;
-            idx2 = idx1;
-            d1 = dist;
-            ang2 = ang1;
-            idx1 = i;
-            ang1 = angle;
-        } else if (d2 > dist) {
-            d3 = d2;
-            idx3 = idx2;
-            d2 = dist;
-            ang3 = ang2;
-            idx2 = i;
-            ang2 = angle;
-        } else if (d3 > dist) {
-            d3 = dist;
-            idx3 = i;
-            ang3 = angle;
+        if (distances[0] > dist) {
+            distances[2] = distances[1];
+            players[2] = players[1];
+            distances[1] = distances[0];
+            angles[2] = angles[1];
+            players[1] = players[0];
+            angles[1] = angles[0];
+            distances[0] = dist;
+            players[0] = i;
+            angles[0] = angle;
+        } else if (distances[1] > dist) {
+            distances[2] = distances[1];
+            players[2] = players[1];
+            distances[1] = dist;
+            angles[2] = angles[1];
+            players[1] = i;
+            angles[1] = angle;
+        } else if (distances[2] > dist) {
+            distances[3] = distances[2];
+            players[3] = players[2];
+            distances[2] = dist;
+            angles[3] = angles[2];
+            players[2] = i;
+            angles[2] = angle;
+        } else if (distances[3] > dist) {
+            distances[3] = dist;
+            players[3] = i;
+            angles[3] = angle;
         }
     }
-    if (d3 - 15.0f < d2) {
-        if (fn_3_9FCF8(ang1, ang2) < 0x180) {
-            if (fn_3_9FCF8(ang0, ang3) > 0x200 && fn_3_9FCF8(ang1, ang3) > 0x200) {
-                idx2 = idx3;
+    if (distances[3] - 15.0f < distances[2]) {
+        if (fn_3_9FCF8(angles[1], angles[2]) < 0x180) {
+            if (fn_3_9FCF8(angles[0], angles[3]) > 0x200 && fn_3_9FCF8(angles[1], angles[3]) > 0x200) {
+                players[2] = players[3];
             }
-        } else if (fn_3_9FCF8(ang0, ang2) < 0x180) {
-            if (fn_3_9FCF8(ang0, ang3) > 0x200 && fn_3_9FCF8(ang1, ang3) > 0x200) {
-                idx2 = idx3;
+        } else if (fn_3_9FCF8(angles[0], angles[2]) < 0x180) {
+            if (fn_3_9FCF8(angles[0], angles[3]) > 0x200 && fn_3_9FCF8(angles[1], angles[3]) > 0x200) {
+                players[2] = players[3];
             }
-        } else if (fn_3_9FCF8(ang0, ang1) < 0x180 && fn_3_9FCF8(ang0, ang3) > 0x200 &&
-                   fn_3_9FCF8(ang2, ang3) > 0x200) {
-            idx1 = idx2;
-            idx2 = idx3;
+        } else if (fn_3_9FCF8(angles[0], angles[1]) < 0x180 && fn_3_9FCF8(angles[0], angles[3]) > 0x200 &&
+                   fn_3_9FCF8(angles[2], angles[3]) > 0x200) {
+            players[1] = players[2];
+            players[2] = players[3];
         }
     }
-    return fn_3_365D0(idx0, idx1, idx2, x, z);
+    return fn_3_365D0(players[0], players[1], players[2], x, z);
 }
 
 // .text:0x00035E1C size:0x3BC mapped:0x80674EB0
@@ -8831,7 +8786,6 @@ void fn_3_35D28(s32 fielder) {
 }
 
 // .text:0x00034A40 size:0x12E8 mapped:0x80673AD4
-// 99.96%: registers only, in the __abs of the last angle difference (r3 and r0 swapped).
 void fn_3_34A40(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 i;
@@ -8935,9 +8889,10 @@ void fn_3_34A40(s32 fielder) {
             fn_3_52F4C(fielder, x, z);
             if (f->_074 < 20.0f && dist < 5.0f) {
                 if (lbl_3_bss_170[0] >= 0) {
-                    if (__abs(lbl_3_bss_170[0] -
-                              radToShortAngle(atan2(g_Ball.AtBat_Contact_BallPos.z - f->_008,
-                                                    g_Ball.AtBat_Contact_BallPos.x - f->_000))) > 0x80) {
+                    int angleDiff = __abs(lbl_3_bss_170[0] -
+                                          radToShortAngle(atan2(g_Ball.AtBat_Contact_BallPos.z - f->_008,
+                                                                g_Ball.AtBat_Contact_BallPos.x - f->_000)));
+                    if (angleDiff > 0x80) {
                         f->_1D6 = 8;
                     }
                 } else {
@@ -9062,12 +9017,11 @@ void fn_3_341E8(void) {
 }
 
 // .text:0x00033DD0 size:0x418 mapped:0x80672E64
-// 99.81%: registers only; in the last test the target puts angle - center->_182 in r5 and its
-// sign in r4, this the reverse (as in fn_3_33088; the permuter found nothing).
 void fn_3_33DD0(s32* primary, s32* secondary) {
     UnkAC8Fielder* center = &g_Fielders[7];
     s32 side = 6;
     s32 angle;
+    int centerDelta;
     UnkAC8Fielder* f;
     s32 centerState;
     s32 sideState;
@@ -9194,12 +9148,15 @@ void fn_3_33DD0(s32* primary, s32* secondary) {
                 *secondary = 7;
             }
         }
-    } else if (__abs(angle - center->_182) < __abs(angle - f->_182) + 0x40) {
-        *primary = 7;
-        *secondary = side;
     } else {
-        *primary = side;
-        *secondary = 7;
+        centerDelta = __abs(angle - center->_182);
+        if (centerDelta < __abs(angle - f->_182) + 0x40) {
+            *primary = 7;
+            *secondary = side;
+        } else {
+            *primary = side;
+            *secondary = 7;
+        }
     }
 }
 
@@ -9210,12 +9167,11 @@ void fn_3_33D9C(void) {
 }
 
 // .text:0x000334EC size:0x8B0 mapped:0x80672580
-// 99.84%: registers only; in the near-mound branch the target keeps the zero stored to _0B0
-// in r5 and g_FieldingLogic in r4, this one step higher. Declaration batches did not move them.
 void fn_3_334EC(s32 arg0) {
     s32 best;
     s32 i;
     s32 margin;
+    s32 delta;
     s16 prev;
     f32 dx;
     f32 dz;
@@ -9270,7 +9226,9 @@ void fn_3_334EC(s32 arg0) {
         }
         if (g_Ball.Hit_HorizontalAngle >= 0x3A8 - margin && g_Ball.Hit_HorizontalAngle < margin + 0x458 && arg0 == 0) {
             g_FieldingLogic._0B0 = 0;
-            if (g_Ball.Hit_HorizontalAngle < g_Fielders[3]._182 + (g_Fielders[5]._182 - g_Fielders[3]._182) / 2) {
+            delta = g_Fielders[5]._182 - g_Fielders[3]._182;
+            delta /= 2;
+            if (g_Ball.Hit_HorizontalAngle < g_Fielders[3]._182 + delta) {
                 g_FieldingLogic._0B2 = 3;
             } else {
                 g_FieldingLogic._0B2 = 5;
@@ -9291,14 +9249,17 @@ void fn_3_334EC(s32 arg0) {
             fn_3_5985C(3, 22);
         } else if (g_Ball.Hit_HorizontalAngle < g_Fielders[3]._182 + (g_Fielders[5]._182 - g_Fielders[3]._182) / 2) {
             g_FieldingLogic._0B0 = 3;
-        } else if (g_Ball.Hit_HorizontalAngle < g_Fielders[5]._182 + (g_Fielders[4]._182 - g_Fielders[5]._182) * 3 / 5) {
-            g_FieldingLogic._0B0 = 5;
-        } else if (g_Ball.Hit_HorizontalAngle < g_Fielders[4]._182 - (g_Fielders[4]._182 - g_Fielders[5]._182) / 5) {
-            g_FieldingLogic._0B0 = 4;
-            g_FieldingLogic._0B2 = 5;
-            fn_3_5985C(5, 22);
         } else {
-            g_FieldingLogic._0B0 = 4;
+            delta = g_Fielders[4]._182 - g_Fielders[5]._182;
+            if (g_Ball.Hit_HorizontalAngle < g_Fielders[5]._182 + delta * 3 / 5) {
+                g_FieldingLogic._0B0 = 5;
+            } else if (g_Ball.Hit_HorizontalAngle < g_Fielders[4]._182 - delta / 5) {
+                g_FieldingLogic._0B0 = 4;
+                g_FieldingLogic._0B2 = 5;
+                fn_3_5985C(5, 22);
+            } else {
+                g_FieldingLogic._0B0 = 4;
+            }
         }
     }
     fn_3_5985C(g_FieldingLogic._0B0, 21);
@@ -9332,12 +9293,12 @@ void fn_3_33458(void) {
 }
 
 // .text:0x00033088 size:0x3D0 mapped:0x8067211C
-// 99.80%: the two angle differences in the last test take each other's registers.
 void fn_3_33088(void) {
     UnkAC8Fielder* center = &g_Fielders[7];
     s32 angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                            g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
     s32 side = 6;
+    int centerDelta;
     UnkAC8Fielder* f;
     f32 distCenter;
     f32 distSide;
@@ -9366,10 +9327,13 @@ void fn_3_33088(void) {
         g_FieldingLogic._0B2 = 7;
     } else if (f->_1DD == 1) {
         g_FieldingLogic._0B2 = side;
-    } else if (__abs(angle - center->_182) < __abs(angle - f->_182) + 0x60) {
-        g_FieldingLogic._0B2 = 7;
     } else {
-        g_FieldingLogic._0B2 = side;
+        centerDelta = __abs(angle - center->_182);
+        if (centerDelta < __abs(angle - f->_182) + 0x60) {
+            g_FieldingLogic._0B2 = 7;
+        } else {
+            g_FieldingLogic._0B2 = side;
+        }
     }
 }
 
@@ -9774,32 +9738,11 @@ void fn_3_313B0(void) {
 }
 
 // .text:0x00030D74 size:0x63C mapped:0x8066FE08
-// 98.63%: registers only: the first loop's counter and fielder pointer take r29 and r30 in
-// the target (here r27 and r29).
 void fn_3_30D74(void) {
     s32 i;
-    f32 z;
-    f32 x;
 
     if (lbl_3_common_bss_34C90._1D5 == 0) {
-        for (i = 2; i < 9; i++) {
-            UnkAC8Fielder* f = &g_Fielders[i];
-            f32 dx;
-            f32 dz;
-            f32 dx2;
-            f32 dz2;
-
-            fn_3_58F58(i, &x, &z);
-            dx = f->_000 - x;
-            dz = f->_008 - z;
-            dx2 = dx * dx;
-            dz2 = dz * dz;
-            if (dolsqrtf2(dx2 + dz2) < 0.1f) {
-                x = f->_000;
-                z = f->_008;
-            }
-            fn_3_52F4C(i, x, z);
-        }
+        fn_3_30A58();
         for (i = 2; i < 9; i++) {
             UnkAC8Fielder* f = &g_Fielders[i];
             BOOL moving = FALSE;
@@ -9877,8 +9820,6 @@ void fn_3_30A58(void) {
         f32 dz;
         f32 dx2;
         f32 dz2;
-        f32 mz;
-        f32 mx;
 
         fn_3_58F58(i, &x, &z);
         dx = f->_000 - x;
@@ -9889,18 +9830,7 @@ void fn_3_30A58(void) {
             x = f->_000;
             z = f->_008;
         }
-        f->_014 = x;
-        f->_01C = z;
-        mx = x - f->_000;
-        mz = z - f->_008;
-        if (mx == 0.0f && mz == 0.0f) {
-            f->_050 = 0.0f;
-            f->_068 = 0.0f;
-        } else {
-            f->_064 = atan2(mz, mx);
-            f->_068 = dolsqrtf2(mx * mx + mz * mz);
-            f->_1D9 = 1;
-        }
+        fn_3_308B8(i, x, z);
     }
 }
 
@@ -10773,8 +10703,6 @@ void fn_3_2D308(s32 fielder) {
 }
 
 // .text:0x0002D080 size:0x288 mapped:0x8066C114
-// Registers differ: the fielder pointer is computed earlier than in the target
-// and the float temporaries take other registers.
 s32 fn_3_2D080(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     f32 bestY = 99.0f;
@@ -10784,10 +10712,6 @@ s32 fn_3_2D080(s32 fielder) {
     s32 i = 0;
     s32 margin = lbl_3_data_1C3C[1];
     s32 frames;
-    f32 x;
-    f32 z;
-    f32 dist;
-    f32 speed;
 
     while (i < 360) {
         if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > 4.5f) {
@@ -10800,18 +10724,8 @@ s32 fn_3_2D080(s32 fielder) {
             }
             continue;
         }
-        x = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
-        z = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
-        if (x == f->_000 && z == f->_008) {
-            frames = 1;
-        } else {
-            dist = dolsqrtf2(SQ(x - f->_000) + SQ(z - f->_008));
-            speed = f->_058;
-            if (speed == 0.0f) {
-                speed = 1.0f;
-            }
-            frames = (s32)(dist / speed) + (f->_1D1 / 2u);
-        }
+        frames = fn_3_52560(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
+                            g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
         if (frames < i - margin) {
             if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->_0F4) {
                 break;
@@ -11076,6 +10990,7 @@ BOOL fn_3_2BB04(s32 fielder) {
     f32 dz;
     f32 dist;
     s32 i;
+    s32 pathAngle;
     s32 diff;
     VecXYZ pts[4]; // segment start and end, point, closest point
 
@@ -11104,7 +11019,8 @@ BOOL fn_3_2BB04(s32 fielder) {
                 dist = dolsqrtf2(dx * dx + dz * dz);
                 if (dist < f->_0E8) {
                     diff = fn_3_9FE6C_normalizeAngle(g_Ball.ballTravelAngle + 0x800);
-                    diff = fn_3_9FCA4(diff, fn_3_9FB8C(dx, dz));
+                    pathAngle = fn_3_9FB8C(dx, dz);
+                    diff = fn_3_9FCA4(diff, pathAngle);
                     angled = TRUE;
                     if (diff <= 0x400 && diff >= -0x400) {
                         goto found;
@@ -11225,11 +11141,13 @@ BOOL fn_3_2B694(s32 fielder) {
 void fn_3_2B5C0(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 ballAngle;
+    s32 pathAngle;
     s16 diff;
 
     f->_261 = 0;
     ballAngle = fn_3_9FB8C(g_Ball.AtBat_Contact_BallPos.x - f->_000, g_Ball.AtBat_Contact_BallPos.z - f->_008);
-    diff = fn_3_9FCA4(ballAngle, fn_3_9FB8C(f->_21C - f->_000, f->_224 - f->_008));
+    pathAngle = fn_3_9FB8C(f->_21C - f->_000, f->_224 - f->_008);
+    diff = fn_3_9FCA4(ballAngle, pathAngle);
     if (diff < -0x500 || diff > 0x500) {
         f->_261 = 3;
     } else if (diff < -0x200) {
@@ -11251,6 +11169,7 @@ BOOL fn_3_2AD68(s32 fielder) {
     f32 dx2;
     f32 dz2;
     f32 dist;
+    s32 pathAngle;
     s32 diff;
     VecXYZ pts[4]; // segment start and end, point, closest point
 
@@ -11371,7 +11290,8 @@ found:
         dx = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x - f->_000;
         dz = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z - f->_008;
         diff = fn_3_9FE6C_normalizeAngle(g_Ball.ballTravelAngle + 0x800);
-        diff = fn_3_9FCA4(diff, fn_3_9FB8C(dx, dz));
+        pathAngle = fn_3_9FB8C(dx, dz);
+        diff = fn_3_9FCA4(diff, pathAngle);
         if (diff > 0) {
             f->_254 = 2;
         } else if (diff <= 0) {
@@ -11401,22 +11321,21 @@ BOOL fn_3_2ACD8(s32 fielder, s32 frame) {
 }
 
 // .text:0x0002A69C size:0x63C mapped:0x80669730
-// 97.73%: registers only: the target keeps base in r30 and f in r28 (here r27 and r29),
-// and lead and gap in f4 and f2.
 BOOL fn_3_2A69C(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
-    s16 base = g_FieldingLogic._0C4;
-    f32 lead;
+    f32 vx;
+    f32 vz;
+    s16 base;
     f32 gap;
+    f32 lead;
     f32 dx;
     f32 dz;
     f32 dist;
-    s32 angle;
-    s16 turn;
 
-    if (base < 0 || base > 3) {
+    if (g_FieldingLogic._0C4 < 0 || g_FieldingLogic._0C4 > 3) {
         return FALSE;
     }
+    base = g_FieldingLogic._0C4;
     if (fielder != g_Ball.fielderBeingThrownTo) {
         return FALSE;
     }
@@ -11466,26 +11385,15 @@ BOOL fn_3_2A69C(s32 fielder) {
             }
         } else {
             fn_3_2C238(fielder, 8, g_Ball.framesUntilThrowReachesDest, 1, 0);
-            dz = lbl_3_data_4444[base].z - f->_008;
-            dx = lbl_3_data_4444[base].x - f->_000;
-            dist = dolsqrtf2(dx * dx + dz * dz);
-            dx /= dist;
-            dz /= dist;
-            dx = 1.1f * (f->_058 * dx);
-            dz = 1.1f * (f->_058 * dz);
-            f->_21C = dx * g_Ball.framesUntilThrowReachesDest + f->_000;
-            f->_224 = dz * g_Ball.framesUntilThrowReachesDest + f->_008;
+            vz = lbl_3_data_4444[base].z - f->_008;
+            vx = lbl_3_data_4444[base].x - f->_000;
+            dist = dolsqrtf2(vx * vx + vz * vz);
+            vx = 1.1f * (f->_058 * (vx / dist));
+            vz = 1.1f * (f->_058 * (vz / dist));
+            f->_21C = vx * g_Ball.framesUntilThrowReachesDest + f->_000;
+            f->_224 = vz * g_Ball.framesUntilThrowReachesDest + f->_008;
         }
-        f->_261 = 0;
-        angle = fn_3_9FB8C(g_Ball.AtBat_Contact_BallPos.x - f->_000, g_Ball.AtBat_Contact_BallPos.z - f->_008);
-        turn = fn_3_9FCA4(angle, fn_3_9FB8C(f->_21C - f->_000, f->_224 - f->_008));
-        if (turn < -0x500 || turn > 0x500) {
-            f->_261 = 3;
-        } else if (turn < -0x200) {
-            f->_261 = 1;
-        } else if (turn > 0x200) {
-            f->_261 = 2;
-        }
+        fn_3_2B5C0(fielder);
         return TRUE;
     }
     return FALSE;
@@ -11839,8 +11747,6 @@ laser_catch:
 }
 
 // .text:0x00028224 size:0xA84 mapped:0x806672B8
-// 98.80%: registers only, from the first wall line's distance on (dx and dz one FPR
-// higher in the target), and the backward searches' counter in r24 against r25.
 s32 fn_3_28224(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     f32 reach = f->_0F4;
@@ -11849,6 +11755,7 @@ s32 fn_3_28224(s32 fielder) {
     s32 i;
     s32 j;
     s32 n;
+    s32 frame;
     f32 dx;
     f32 dz;
     f32 dist;
@@ -11880,15 +11787,17 @@ s32 fn_3_28224(s32 fielder) {
             f->_130 = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
             f->_12C = lbl_3_data_4930[5];
             if (!(dolsqrtf2(SQ(f->_000 - f->_128) + SQ(f->_008 - f->_130)) > lbl_3_data_4930[4])) {
+                line.dst.y = -lbl_3_data_4930[5];
                 line.src.x = f->_000;
                 line.src.z = f->_008;
-                line.dst.y = -lbl_3_data_4930[5];
                 line.src.y = -lbl_3_data_4930[5];
                 dx = f->_128 - f->_000;
                 dz = f->_130 - f->_008;
                 dist = dolsqrtf2(dx * dx + dz * dz);
-                line.dst.x = dx / dist * lbl_3_data_4930[4] + f->_000;
-                line.dst.z = dz / dist * lbl_3_data_4930[4] + f->_008;
+                dx /= dist;
+                dz /= dist;
+                line.dst.x = dx * lbl_3_data_4930[4] + f->_000;
+                line.dst.z = dz * lbl_3_data_4930[4] + f->_008;
                 if ((checkCollision(&line, &hit, 0, FALSE) & 0x7F) != 2) {
                     return 0;
                 }
@@ -11901,39 +11810,42 @@ s32 fn_3_28224(s32 fielder) {
                     j--;
                 }
                 limit = reach + lbl_3_data_4930[9];
-                i = j;
+                frame = j;
                 for (n = 0; n < 5; n++) {
-                    if (i < lbl_3_data_49DC[2]) {
+                    if (frame < lbl_3_data_49DC[2]) {
                         break;
                     }
-                    if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > limit && n != 0) {
-                        i++;
+                    if (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y > limit && n != 0) {
+                        frame++;
                         break;
                     }
-                    i--;
+                    frame--;
                 }
-                f->_24C = i;
-                f->_134 = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
-                f->_138 = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y - 2.0f;
-                f->_13C = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
-                f->_134 += g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x /
-                           g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist * lbl_3_data_4930[12];
-                f->_13C += g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z /
-                           g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist * lbl_3_data_4930[12];
+                f->_24C = frame;
+                f->_134 = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x;
+                f->_138 = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y - 2.0f;
+                f->_13C = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
+                dx = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x /
+                     g_Ball.physicsSubstruct.futureCoordsAndDist[frame].dist;
+                dz = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z /
+                     g_Ball.physicsSubstruct.futureCoordsAndDist[frame].dist;
+                f->_134 += dx * lbl_3_data_4930[12];
+                f->_13C += dz * lbl_3_data_4930[12];
                 f->_140 = game_atan2(f->_128 - f->_000, f->_130 - f->_008);
                 f->_144 = game_atan2(-f->_128, -f->_130);
                 f->_148 = 0.0f;
-                if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > lbl_3_data_4930[9] + f->_0F4) {
+                reach = f->_0F4;
+                if (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y > lbl_3_data_4930[9] + reach) {
                     f->_138 = lbl_3_data_4930[9];
-                    fn_3_2C238(fielder, 4, i, 1, 0);
+                    fn_3_2C238(fielder, 4, frame, 1, 0);
                 } else {
-                    f->_138 = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y - f->_0F4;
-                    fn_3_2C238(fielder, 4, i, 0, 0);
+                    f->_138 = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y - reach;
+                    fn_3_2C238(fielder, 4, frame, 0, 0);
                 }
                 f->_25C = lbl_3_data_49DC[3];
-                fn_3_1AE44(2, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
-                           g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y,
-                           g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
+                fn_3_1AE44(2, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                           g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y,
+                           g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
                 return 1;
             }
         }
@@ -11951,8 +11863,10 @@ s32 fn_3_28224(s32 fielder) {
     f->_130 = hit.position.z;
     f->_12C = lbl_3_data_4930[5];
     dist = dolsqrtf2(hit.normal.x * hit.normal.x + hit.normal.z * hit.normal.z);
-    nx = hit.normal.x / dist * lbl_3_data_4930[6];
-    nz = hit.normal.z / dist * lbl_3_data_4930[6];
+    nx = hit.normal.x / dist;
+    nz = hit.normal.z / dist;
+    nx *= lbl_3_data_4930[6];
+    nz *= lbl_3_data_4930[6];
     f->_134 = f->_128 + nx;
     f->_138 = f->_12C + lbl_3_data_4930[8];
     f->_13C = f->_130 + nz;
@@ -12451,8 +12365,6 @@ void fn_3_26664(s32 fielder) {
 }
 
 // .text:0x000261E8 size:0x47C mapped:0x8066527C
-// 99.84%: in the _25C branch the target loads _12C before _148, and the _164 quotient
-// takes f1 where this takes f0.
 void fn_3_261E8(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     struct _VecXYZ pos;
@@ -12466,7 +12378,9 @@ void fn_3_261E8(s32 fielder) {
             n = f->_25C;
             f->_228 = (f->_128 - f->_000) / n;
             f->_230 = (f->_130 - f->_008) / n;
-            dy = (f->_12C - f->_148) / n;
+            dy = f->_12C;
+            dy -= f->_148;
+            dy /= n;
             f->_148 += dy;
             f->_25C--;
             if (f->_25C == 0) {
@@ -12476,7 +12390,9 @@ void fn_3_261E8(s32 fielder) {
             n = frames;
             f->_228 = (f->_134 - f->_000) / n;
             f->_230 = (f->_13C - f->_008) / n;
-            dy = (f->_138 - f->_148) / n;
+            dy = f->_138;
+            dy -= f->_148;
+            dy /= n;
             f->_164 = dy;
             f->_148 += dy;
         }
@@ -12533,19 +12449,17 @@ void fn_3_261E8(s32 fielder) {
 }
 
 // .text:0x00025C40 size:0x5A8 mapped:0x80664CD4
-// 99.86%: registers only; in the catch lerp the target keeps pos.x in f5 and pos.y in f6
-// (here f4 and f5). Declaration orders and lerp forms tried do not move them.
 void fn_3_25C40(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 ch = fielder;
     VecXYZ pos;
+    VecXYZ delta;
     f32 dx;
     f32 dz;
     f32 scale;
     f32 ox;
     f32 oz;
     f32 t;
-    f32 dy;
 
     if (g_d_GameSettings.minigamesEnabled) {
         if (fielder == 0) {
@@ -12603,15 +12517,15 @@ void fn_3_25C40(s32 fielder) {
             getAnimRelatedCoordinates(ch, 78, &pos);
         }
         t = (f32)f->_24C / g_Ball.catchAnimationTotalFrames;
-        dx = g_Ball.AtBat_Contact_BallPos.x - pos.x;
-        dy = g_Ball.AtBat_Contact_BallPos.y - pos.y;
-        dz = g_Ball.AtBat_Contact_BallPos.z - pos.z;
-        dx *= t;
-        dy *= t;
-        dz *= t;
-        g_Ball.fielderActionCatchCoords.x = pos.x + dx;
-        g_Ball.fielderActionCatchCoords.y = pos.y + dy;
-        g_Ball.fielderActionCatchCoords.z = pos.z + dz;
+        delta.x = g_Ball.AtBat_Contact_BallPos.x - pos.x;
+        delta.y = g_Ball.AtBat_Contact_BallPos.y - pos.y;
+        delta.z = g_Ball.AtBat_Contact_BallPos.z - pos.z;
+        delta.x *= t;
+        delta.y *= t;
+        delta.z *= t;
+        g_Ball.fielderActionCatchCoords.x = pos.x + delta.x;
+        g_Ball.fielderActionCatchCoords.y = pos.y + delta.y;
+        g_Ball.fielderActionCatchCoords.z = pos.z + delta.z;
         if (f->_24C == 1) {
             g_Ball.catchAnimationTotalFrames = 0;
         }

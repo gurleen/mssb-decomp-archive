@@ -3,6 +3,10 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **A movement flag appears to be set on the stationary path.** Check which of the existing movement helpers the original inlined. In `game/rep_AC8.c`, `fn_3_30D74` calls `fn_3_30A58`, which inlines `fn_3_308B8`. Zero displacement clears two motion fields and returns before setting `_1D9`. The similar `fn_3_52F4C` sets that flag even when the fielder stays put.
+
+- **The last two branches of a search loop go to the right destinations in reverse order.** In `fn_3_4BA0C`, the player at the cutoff can end the search in two ways. A branch to a shared exit for the short distance and a `break` for the other case reproduce the original branch order. The later distance comparison really does read the second player's distance again when a third player exists.
+
 - **A conditional branch followed by a jump over the other arm turns into one conditional branch.** In `menus/rep_0788.c`, `fn_2_338D4` renders tens and hundreds with the same rule. A shared inline `menuLeadingDigit` returns the blank glyph for a leading zero, then returns the plain digit or the digit plus 12. The early returns preserve the target's `bne` and `b` without repeating the division.
 
 - **A function with no `extab` entry whose body saves FPRs or GPRs itself (`stwu r1` then `stfd f14` mixed with the work, paired-single `psq_l`/`ps_madds0` code, `mtctr`/`bdnz`):** the original is a hand-written `asm` function, so transcribe it rather than write C. Generate the body from the `auto_*.s` file with a script: `asm void f(register ... ) { nofralloc` then each instruction, with dtk's `qrN` operands written as `N` and `.L_XXXXXXXX` labels as `L_XXXXXXXX:`. Seven skinning functions of `C3/static_800BF074.c` (`SKN1Vecs16Norms16`, `SKN2Vecs16Norms16NoTouch`, `SKNAccVecs16Norms16Iu161` and their copies, 0x92C bytes in all, plus `SKNFlushByIndex1`/`2` and `SKNBzero32B`) matched on the first build this way.

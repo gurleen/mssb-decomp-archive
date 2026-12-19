@@ -2,6 +2,10 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **One constant load followed by register copies for a ranked list.** In `game/rep_AC8.c`, `fn_3_361D8` and `fn_3_38304` keep three or four fielders in distance order. Separate locals produced several immediate loads. Fixed arrays with chained assignments such as `players[0] = players[1] = players[2] = -1` let MWCC keep the elements in registers and copy the initializer. Both callers also needed `fn_3_365D0` to return the selected player from a common exit.
+
+- **The operands of a comparison following a call land in different registers.** In `fn_3_4EFC8` and `fn_3_4F504`, adding the fixed delay to the fielder's frame before adding the return value of `fn_3_A6810` reproduces the comparison with the runner's deadline. In `fn_3_33088`, `fn_3_33DD0` and `fn_3_34A40`, saving the first absolute angle in an `int` before computing the second fixes the same symptom.
+
 - **The last of three input paths has two `li` instructions for zero where the target copies one with `mr`.** In `game/rep_13B8.c`, `fn_3_7E2BC` uses an `int` index, an `s32` count and an `int` base. Advance and retreat share the count, and the centered-stick branch uses the base local as a reverse flag. Searching variable reuse with only `int` missed the match. The final loop starts with `i = 0, count = 0`.
 
 - **A division result lands in f1 instead of f3 and displaces both constants.** In `fn_3_82670` in `game/rep_13B8.c`, the scaled running distance stays in a float. Both the quotient and remainder use its truncated integer value. The quotient goes through the local that held the reciprocal baseline length. A separate float for the quotient left the registers rotated.

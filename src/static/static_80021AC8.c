@@ -2112,7 +2112,7 @@ BOOL fn_80022A24(s32 stadium, s32 part) {
         if (lbl_803716B8._1CC != NULL) {
             lbl_803716B8._1D0 = lbl_803716B8._1CC;
         } else {
-            lbl_803716B8._1D0 = fn_800A6354(0xED440);
+            lbl_803716B8._1D0 = (void*)fn_800A6354(0xED440);
         }
     }
     lbl_803716B8._1CC = NULL;

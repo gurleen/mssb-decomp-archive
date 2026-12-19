@@ -2,6 +2,7 @@
 #include "static/static_80021AC8.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
+#include "Unknown/File_0x800a64e0.h"
 #include "string.h"
 #include "musyx/musyx.h"
 
@@ -75,10 +76,6 @@ extern struct {
     /* 0x000 */ u8 _000[0x715];
     /* 0x715 */ s8 _715;
 } lbl_803C6CF8;
-extern struct {
-    /* 0x000 */ u8 _000[0x366];
-    /* 0x366 */ u8 _366;
-} gDataDecompressorValues;
 extern u8 lbl_80118740[0x40000];
 extern u8 lbl_80158740[0x4000];
 extern u8 lbl_8015C740[0x21BE0];
@@ -148,7 +145,7 @@ void fn_80021758(void) {
         task->step = 1;
         break;
     case 1:
-        if (lbl_803C6CF8._715 != 1 || gDataDecompressorValues._366 != 0) {
+        if (lbl_803C6CF8._715 != 1 || gDataDecompressorValues.ShouldWriteDataFlag != 0) {
             break;
         }
         fn_80021980(lbl_800EF808.groups[task->group]);

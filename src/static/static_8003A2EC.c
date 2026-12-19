@@ -7,6 +7,7 @@
 #include "Dolphin/mtx.h"
 #include "string.h"
 #include "Dolphin/ar.h"
+#include "Unknown/File_0x800a6304.h"
 
 // A ring of decals (shadows) laid on the ground, drawn with one of 13 textures
 typedef struct Decal {
@@ -651,8 +652,6 @@ extern s32 fn_8004A34C(void* window, u8 arg1, u8 msg, u8 arg3, u8 arg4);
 extern void fn_800A9E34(u8 chan, u8 arg1, s64 time);
 extern void fn_800AA930(CardRequest* req, MenuSlot* slot, s64 time);
 extern void fn_800B0A14_removeQueue(void);
-extern s32 fn_800A6418(u32 size);
-extern void fn_800A63C8(void);
 extern s32 fn_8004A328(void* card);
 extern void fn_800A9864(u8 chan, u8 arg1, s64 time);
 extern s32 lbl_803CBC48;

@@ -2,6 +2,7 @@
 #define __STATIC_STATIC_80021AC8_H_
 
 #include "mssbTypes.h"
+#include "Unknown/File_0x800a6304.h"
 
 typedef void (*AramCallback)(void* file, void* dst, void* user);
 
@@ -34,8 +35,5 @@ void fn_80022D58(void);
 // Defined in units not yet split
 void* ARAMTransfer(void* file, void* dst, s32 arg2, s32 arg3);
 void fn_800A7568(void);
-void fn_800A6304(void);
-void* fn_800A6354(u32 size);
-s32 fn_800A6418(u32 size);
 
 #endif // !__STATIC_STATIC_80021AC8_H_

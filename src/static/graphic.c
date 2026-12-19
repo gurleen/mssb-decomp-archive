@@ -37,7 +37,7 @@ typedef struct Graphic {
 } Graphic;
 
 extern Graphic lbl_803C7420;
-extern u8 lbl_802ED140[0x2000];
+static u8 lbl_802ED140[0x2000];
 GXColor lbl_803CBAD0 = { 0, 0, 0, 0xFF };
 
 extern void fn_800AD054(void* lo, void* hi);

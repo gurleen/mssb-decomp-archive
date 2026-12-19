@@ -4,25 +4,6 @@
 #include "Dolphin/dvd.h"
 #include "Dolphin/ar.h"
 
-typedef struct DataVars {
-    /* 0x000 */ OSThread t;
-    /* 0x318 */ u8 _318[0x320 - 0x318];
-    /* 0x320 */ OSSemaphore s[2];
-    /* 0x338 */ u8 _338[0x33C - 0x338];
-    /* 0x33C */ u32 CachedBytesToRead;
-    /* 0x340 */ u8 _340[0x354 - 0x340];
-    /* 0x354 */ u8* DataReadTop;
-    /* 0x358 */ u8 _358[0x35C - 0x358];
-    /* 0x35C */ void* _35C;
-    /* 0x360 */ s8 segmentCount;
-    /* 0x361 */ u8 _361[0x364 - 0x361];
-    /* 0x364 */ s8 error;
-    /* 0x365 */ s8 compressedFlag;
-    /* 0x366 */ u8 ShouldWriteDataFlag;
-} DataVars;
-
-extern DataVars gDataDecompressorValues;
-
 typedef struct DvdSys {
     /* 0x000 */ OSThread thread;
     /* 0x318 */ OSThread readThread;
@@ -63,23 +44,19 @@ typedef struct DvdSys {
     /* 0x723 */ u8 streamEnd;
 } DvdSys;
 
-typedef struct DvdSysStacks {
-    /* 0x0000 */ u8 readStack[0x1000];
-    /* 0x1000 */ u8 stack[0x1000];
-    /* 0x2000 */ DVDFileInfo fileInfo;
-} DvdSysStacks;
+static DVDFileInfo lbl_802ECF80;
+static u8 lbl_802EBF80[0x1000];
+static u8 lbl_802EAF80[0x1000];
 
 extern DvdSys lbl_803C6CF8;
 extern struct {
     /* 0x00 */ u8 _00[0x5C];
     /* 0x5C */ OSThreadQueue retraceQueue;
 } lbl_803C7420;
-extern DvdSysStacks lbl_802EAF80;
 
 extern void* _OSAllocFromHeap(s32 heap, u32 size);
 extern void fn_800ACF14(void* ptr);
 extern void* fn_800ACF34(s32 heap, u32 size);
-extern void StartThreadForReadingFromDisk(void);
 
 void (*lbl_8010F420[16])(void) = {
     fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4,
@@ -168,18 +145,16 @@ void fn_800A77A0(void) {
 }
 
 // .text:0x800A76BC size:0xE4
-// The target reaches the stacks and file info from this unit's .bss pool base (0x802EAF80); with them as
-// statics it matches, but that .bss cannot be split yet (link-order cycle with Unknown/ .bss), so extern.
 void fn_800A76BC(void) {
     DVDInit();
     lbl_803C6CF8.u.status = 1;
     gDataDecompressorValues._35C = NULL;
     lbl_803C6CF8.tempBuf = NULL;
-    lbl_803C6CF8.fileInfo = &lbl_802EAF80.fileInfo;
+    lbl_803C6CF8.fileInfo = &lbl_802ECF80;
     lbl_803C6CF8.driveCallbacks = lbl_8010F420;
-    OSCreateThread(&lbl_803C6CF8.thread, (void* (*)(void*))fn_800A6900, NULL, lbl_802EAF80.stack + 0x1000, 0x1000, 14, OS_THREAD_ATTR_DETACH);
+    OSCreateThread(&lbl_803C6CF8.thread, (void* (*)(void*))fn_800A6900, NULL, lbl_802EBF80 + 0x1000, 0x1000, 14, OS_THREAD_ATTR_DETACH);
     OSResumeThread(&lbl_803C6CF8.thread);
-    OSCreateThread(&lbl_803C6CF8.readThread, (void* (*)(void*))fn_800A77A0, NULL, lbl_802EAF80.readStack + 0x1000, 0x1000, 8,
+    OSCreateThread(&lbl_803C6CF8.readThread, (void* (*)(void*))fn_800A77A0, NULL, lbl_802EAF80 + 0x1000, 0x1000, 8,
                    OS_THREAD_ATTR_DETACH);
     OSResumeThread(&lbl_803C6CF8.readThread);
     lbl_803C6CF8.timeoutOn = 0;
@@ -481,7 +456,7 @@ void fn_800A6900(void) {
                     OSCancelThread(&gDataDecompressorValues.t);
                     StartThreadForReadingFromDisk();
                     OSCancelThread(&lbl_803C6CF8.readThread);
-                    OSCreateThread(&lbl_803C6CF8.readThread, (void* (*)(void*))fn_800A77A0, NULL, lbl_802EAF80.readStack + 0x1000,
+                    OSCreateThread(&lbl_803C6CF8.readThread, (void* (*)(void*))fn_800A77A0, NULL, lbl_802EAF80 + 0x1000,
                                    0x1000, 8, OS_THREAD_ATTR_DETACH);
                     OSResumeThread(&lbl_803C6CF8.readThread);
                     lbl_803C6CF8.u.flags[0] = 1;

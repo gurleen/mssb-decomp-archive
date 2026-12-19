@@ -2,13 +2,9 @@
 #include "Dolphin/os.h"
 #include "Dolphin/gx.h"
 
-typedef struct DvdSysTex {
-    /* 0x000 */ u8 coords[0x150];
-    /* 0x150 */ GXTlutObj tlut;
-    /* 0x15C */ GXTexObj texObj;
-} DvdSysTex;
-
-extern DvdSysTex lbl_802ECFC0;
+static GXTexObj lbl_802ED11C;
+static GXTlutObj lbl_802ED110;
+static u8 lbl_802ECFC0[0x150];
 
 u8 lbl_8010F460[0xC00] = {
     0x00, 0x33, 0x33, 0x00, 0x00, 0x31, 0x13, 0x00, 0x00, 0x31, 0x13, 0x00, 0x00, 0x31, 0x13, 0x00,
@@ -209,14 +205,12 @@ u16 lbl_80110060[16] = {
 };
 
 // .text:0x800A7AD8 size:0xD4
-// The target reaches coords, tlut and texObj from this unit's .bss pool base (0x802ECFC0); with them as
-// statics it matches, but that .bss cannot be split yet (link-order cycle with Unknown/ .bss), so extern.
 void fn_800A7AD8(void) {
     s32 x;
     s32 y;
     u8* p;
 
-    p = &lbl_802ECFC0.coords[0xEE];
+    p = &lbl_802ECFC0[0xEE];
     y = 0x38;
     do {
         x = 0x88;
@@ -229,7 +223,7 @@ void fn_800A7AD8(void) {
         } while (x > 0);
     } while (y > 0);
     DCFlushRangeNoSync(p, 0x100);
-    GXInitTlutObj(&lbl_802ECFC0.tlut, lbl_80110060, GX_TL_RGB5A3, 16);
-    GXInitTexObjCI(&lbl_802ECFC0.texObj, lbl_8010F460, 0x80, 0x80, GX_TF_C4, GX_CLAMP, GX_CLAMP, GX_FALSE, 0);
-    GXInitTexObjLOD(&lbl_802ECFC0.texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXInitTlutObj(&lbl_802ED110, lbl_80110060, GX_TL_RGB5A3, 16);
+    GXInitTexObjCI(&lbl_802ED11C, lbl_8010F460, 0x80, 0x80, GX_TF_C4, GX_CLAMP, GX_CLAMP, GX_FALSE, 0);
+    GXInitTexObjLOD(&lbl_802ED11C, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 }

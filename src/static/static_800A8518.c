@@ -14,14 +14,14 @@ extern struct {
     /* 0x718 */ s32 entryNum;
 } lbl_803C6CF8;
 
-extern DVDCommandBlock lbl_802EF140;
-extern DVDCommandBlock lbl_802EF170;
-extern DVDCommandBlock lbl_802EF1A0;
-extern DVDCommandBlock lbl_802EF1D0;
-extern DVDCommandBlock lbl_802EF200;
-extern DVDCommandBlock lbl_802EF230;
-extern DVDCommandBlock lbl_802EF260;
-extern DVDCommandBlock lbl_802EF290;
+static DVDCommandBlock lbl_802EF290;
+static DVDCommandBlock lbl_802EF260;
+static DVDCommandBlock lbl_802EF230;
+static DVDCommandBlock lbl_802EF200;
+static DVDCommandBlock lbl_802EF1D0;
+static DVDCommandBlock lbl_802EF1A0;
+static DVDCommandBlock lbl_802EF170;
+static DVDCommandBlock lbl_802EF140;
 
 StreamEntry* lbl_803CC154;
 StreamEntry* lbl_803CC150;

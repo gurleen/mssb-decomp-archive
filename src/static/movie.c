@@ -1,4 +1,5 @@
 #include "static/movie.h"
+#include "Unknown/File_0x800a6304.h"
 #include "Dolphin/ai.h"
 #include "Dolphin/ar.h"
 #include "Dolphin/gx.h"
@@ -125,7 +126,6 @@ extern s32 lbl_803CC1A4;
 extern u32 lbl_803CC1AC;
 extern OSThread lbl_802FB220;
 
-extern void fn_800A63C8(void);
 extern Mtx44 lbl_802FB1E0;
 extern s16* lbl_803CBB00[2];
 extern u8 lbl_801112C0[0x20];
@@ -148,11 +148,6 @@ extern u32* lbl_803CBAF8[2];
 extern u8* lbl_803CC174;
 extern u32 lbl_803CC178;
 extern u32 lbl_803CC1A0;
-extern struct {
-    /* 0x000 */ u32 free;
-    /* 0x004 */ u8 _004[0x210 - 0x4];
-} data_803C6780;
-extern s32 fn_800A6418(u32 size);
 extern void ARQSetChunkSize(u32 size);
 extern void ARQFlushQueue(void);
 
@@ -164,7 +159,7 @@ void fn_800B05E4(s32 aramSize, u32 size) {
     lbl_803CC1A8 = 0;
     memset(ring, 0, sizeof(MovieRing));
     if (aramSize == -1) {
-        ring->size = lbl_803CC1AC < data_803C6780.free ? lbl_803CC1AC : data_803C6780.free;
+        ring->size = lbl_803CC1AC < gAramHeap.free ? lbl_803CC1AC : gAramHeap.free;
     } else {
         ring->size = lbl_803CC1AC < aramSize ? lbl_803CC1AC : aramSize;
     }

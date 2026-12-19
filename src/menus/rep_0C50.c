@@ -1,3 +1,4 @@
+#include "menus/cursors.h"
 #include "menus/rep_0C50.h"
 #include "header_rep_data.h"
 #include "static/spani_desc.h"
@@ -135,16 +136,6 @@ extern u8 lbl_800FE930[2][6];
 // MWCC emits these in reverse declaration order.
 s32 lbl_2_bss_A844[0x37C / 4];
 s32 lbl_2_bss_A840;
-extern struct {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ u8 _08[0x10 - 0x8];
-    /* 0x10 */ s32 _10[2];
-    /* 0x18 */ u8 _18[0x20 - 0x18];
-    /* 0x20 */ s32 _20[2];
-    /* 0x28 */ u8 _28[0x4C - 0x28];
-    /* 0x4C */ s32 _4C;
-} lbl_2_bss_F410;
 extern struct {
     /* 0x00 */ s32 _00[4];
     /* 0x10 */ u8 _10[0x20 - 0x10];

@@ -1,4 +1,5 @@
 #include "menus/rep_0318.h"
+#include "menus/cursors.h"
 #include "menus/rep_0278.h"
 #include "menus/rep_0568.h"
 #include "header_rep_data.h"
@@ -152,13 +153,6 @@ typedef struct Menu0318 {
 
 extern Menu0318 lbl_2_bss_F468;
 extern u8 lbl_2_bss_100B4;
-extern struct {
-    /* 0x00 */ u8 _00[0x20];
-    /* 0x20 */ s32 _20[2];
-    /* 0x28 */ u8 _28[0x4C - 0x28];
-    /* 0x4C */ s32 _4C;
-    /* 0x50 */ u8 _50[0x58 - 0x50];
-} lbl_2_bss_F410;
 extern struct {
     /* 0x00 */ u8 _00[0x2D];
     /* 0x2D */ u8 _2D;
@@ -1056,8 +1050,8 @@ void fn_2_EC34(void) {
 }
 
 // .text:0x0000EAE0 size:0x154
-// 82%: the target addresses the cursor as word i + 8 of lbl_2_bss_F410
-// (86% with that cast), saves r27-r31, and allocates registers differently.
+// The original branches unconditionally back to the input call. The extra saved
+// registers r27 and r31 do not appear in the loop.
 void fn_2_EAE0(void) {
     s32 i;
 
@@ -1074,7 +1068,7 @@ void fn_2_EAE0(void) {
                 } while (lbl_2_bss_F410._20[0] == lbl_2_bss_F410._20[1]);
             }
             while (1) {
-                fn_2_1D54(&lbl_2_bss_F410._20[i],
+                fn_2_1D54(&lbl_2_bss_F410.words[i + 8],
                           lbl_8034E9A0._46FC[lbl_8034E9A0._46F8[i]] == 0 ? lbl_8034E9A0._46F8[i] : lbl_8034E9A0._46F8[0] == 0,
                           54);
             }
@@ -1231,19 +1225,17 @@ static inline s32 isRosterLocked(void) {
 }
 
 // .text:0x0000CE44 size:0x1168
-// 96.7%: registers, and the target keeps &lbl_2_bss_F468._08[port] in one register
-// from its first store to the last loop and clears _26 with i and 0 in separate registers.
+// 99.01%: the captain lookup is scheduled differently and port is in r30 instead of r31.
 void fn_2_CE44(s32 port) {
     s32 used = 0;
-    int pad = port;
     s8 freeCount = 0;
     s32 cap;
     s32 i;
     s32 c;
     s32 t;
     s32 cursor;
-    s8 slot;
-    s8 id;
+    s32 k;
+    s32 slot;
 
     if (isRosterLocked() & 1) {
         sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
@@ -1271,7 +1263,7 @@ void fn_2_CE44(s32 port) {
             return;
         }
     }
-    lbl_2_bss_F468._08[pad] = lbl_2_bss_F468._00[port];
+    lbl_2_bss_F468._08[port] = lbl_2_bss_F468._00[port];
     if (used == 0) {
         lbl_2_bss_F468._37[port] = 0;
         if (lbl_2_bss_F468._00[port] == 9) {
@@ -1294,7 +1286,7 @@ void fn_2_CE44(s32 port) {
         if (lbl_2_bss_F468._00[port] != 9 && lbl_2_bss_F468._00[port] != 10 && used != 0) {
             fn_2_4970(port, cap);
         } else if (lbl_2_bss_F468._00[port] == 9) {
-            lbl_2_bss_F468._08[pad] = lbl_2_bss_F468._00[port];
+            lbl_2_bss_F468._08[port] = lbl_2_bss_F468._00[port];
             lbl_2_bss_F468._00[port]--;
             if (cap == lbl_803C6724._02[port][8]) {
                 lbl_2_bss_F468._00[port]--;
@@ -1317,13 +1309,15 @@ void fn_2_CE44(s32 port) {
                     }
                 }
                 for (t = 0; t < 2; t++) {
-                    for (i = 0; i < 9; i++) {
-                        lbl_803C6724._26[t][i] = 0;
+                    s32 j;
+
+                    for (j = 0; j < 9; j++) {
+                        lbl_803C6724._26[t][j] = 0;
                     }
                 }
                 fn_2_EC54(port);
             } else {
-                lbl_2_bss_F468._08[pad] = lbl_2_bss_F468._00[port];
+                lbl_2_bss_F468._08[port] = lbl_2_bss_F468._00[port];
                 lbl_2_bss_F468._00[port] = 8;
                 if (cap == lbl_803C6724._02[port][8]) {
                     lbl_2_bss_F468._00[port]--;
@@ -1380,7 +1374,7 @@ void fn_2_CE44(s32 port) {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                 return;
             }
-            lbl_2_bss_F468._08[pad] = lbl_2_bss_F468._00[port];
+            lbl_2_bss_F468._08[port] = lbl_2_bss_F468._00[port];
             lbl_2_bss_F468._00[port]--;
             if (lbl_2_bss_F468._00[port] < 0) {
                 lbl_2_bss_F468._00[port] = 8;
@@ -1391,8 +1385,9 @@ void fn_2_CE44(s32 port) {
                     lbl_2_bss_F468._00[port] = 8;
                 }
             }
+            cursor = lbl_2_bss_F468._08[port];
             for (i = 0; i < 9; i++) {
-                if (lbl_803C6724._14[port][i] == lbl_2_bss_F468._08[pad]) {
+                if (lbl_803C6724._14[port][i] == cursor) {
                     slot = i;
                 }
             }
@@ -1400,11 +1395,10 @@ void fn_2_CE44(s32 port) {
                 fn_2_C698(slot, port);
                 fn_800506E8(port, lbl_803C6724._02[port][slot], 0);
                 fn_80067B40(port, lbl_803C6724._02[port][slot], 0);
-                id = lbl_803C6724._02[port][slot];
+                lbl_8034E9A0._4757[lbl_803C6724._02[port][slot]] = 0;
                 lbl_803C6724._26[port][slot] = 0;
                 lbl_803C6724._02[port][slot] = -1;
                 lbl_2_bss_F468._3D[0] = 0;
-                lbl_8034E9A0._4757[id] = 0;
                 lbl_803C6724._4A[port][slot] = 0;
                 lbl_2_bss_F468._37[port] = 0;
             }
@@ -1416,7 +1410,7 @@ void fn_2_CE44(s32 port) {
                 fn_2_1C34(0x200);
                 return;
             } else if (used != 0) {
-                lbl_2_bss_F468._08[pad] = lbl_2_bss_F468._00[port];
+                lbl_2_bss_F468._08[port] = lbl_2_bss_F468._00[port];
                 lbl_2_bss_F468._00[port] = 8;
                 if (cap == lbl_803C6724._02[port][8]) {
                     lbl_2_bss_F468._00[port]--;
@@ -1442,13 +1436,13 @@ void fn_2_CE44(s32 port) {
                 lbl_2_bss_F468._5F[1] = 0;
                 lbl_2_bss_F468._5F[0] = 0;
                 for (t = 0; t < 2; t++) {
-                    for (i = 1; i < 9; i++) {
-                        lbl_8034E9A0._4757[lbl_803C6724._02[t][i]] = 0;
-                        fn_800506E8(lbl_8034E9A0._46F8[t], lbl_803C6724._02[t][i], 0);
-                        fn_80067B40(t, lbl_803C6724._02[t][i], 0);
-                        lbl_803C6724._02[t][i] = -1;
-                        lbl_803C6724._4A[t][i] = 0;
-                        lbl_803C6724._26[t][i] = 0;
+                    for (k = 1; k < 9; k++) {
+                        lbl_8034E9A0._4757[lbl_803C6724._02[t][k]] = 0;
+                        fn_800506E8(lbl_8034E9A0._46F8[t], lbl_803C6724._02[t][k], 0);
+                        fn_80067B40(t, lbl_803C6724._02[t][k], 0);
+                        lbl_803C6724._02[t][k] = -1;
+                        lbl_803C6724._4A[t][k] = 0;
+                        lbl_803C6724._26[t][k] = 0;
                     }
                     lbl_2_bss_F468._37[t] = 0;
                     if (lbl_2_bss_F468._00[t] == 9) {
@@ -1825,18 +1819,16 @@ void fn_2_B324(void) {
 }
 
 // .text:0x0000AEE8 size:0x43C
-// 99.9%: the target keeps cap in r29 (later j's register) apart from the remainder
-// in r26; the permuter matched it only with a redundant copy (`id = ...; cap = id;`).
 void fn_2_AEE8(void) {
     u8 order[2][54];
     u8 value[54];
     s32 t;
     s32 i;
     s32 j;
+    s32 cap;
     u8 max;
     u8 tmpOrder;
     u8 tmpValue;
-    s32 cap;
     s32 row;
     s32 col;
 
@@ -2226,20 +2218,19 @@ void fn_2_9ACC(u16 team) {
 }
 
 // .text:0x000095D8 size:0x4F4
-// 95.0%: the target keeps g_d_GameSettings's address from the first loop for
-// the second instead of forming it again, so its first loop uses r25-r31.
 void fn_2_95D8(void) {
+    GameInitVariables* settings;
     s32 j;
     s32 cap;
     u32 color[2];
     s8 chars[54];
-    s32 i;
     s32 cursor;
     s8 slots[2][9];
     s32 t;
-    s32 y;
+    s32 i;
 
     if (lbl_803CBBCC->_4 < 4) {
+        settings = &g_d_GameSettings;
         for (t = 0; t < 2; t++) {
             if (t == 0) {
                 cursor = lbl_2_bss_F468._00[t];
@@ -2273,7 +2264,7 @@ void fn_2_95D8(void) {
                 }
             }
         }
-        y = 5;
+        cursor = 5;
         for (t = 0; t < 2; t++) {
             for (j = 0; j < 9; j++) {
                 slots[t][j] = -1;
@@ -2307,18 +2298,16 @@ void fn_2_95D8(void) {
             if (lbl_8034E9A0._4757[i] != 0 && chars[i] == -1) {
                 color[0] = 0x888F;
             }
-            if (g_d_GameSettings._10 != 1 || i != lbl_2_bss_F410._20[1]) {
-                y++;
+            if (settings->_10 != 1 || i != lbl_2_bss_F410._20[1]) {
+                cursor++;
             }
-            if (y == 26) {
-                y = 6;
+            if (cursor == 26) {
+                cursor = 6;
             }
         }
     }
-    if ((lbl_803CBBCC->_4 >= 2 && lbl_803CBBCC->_4 < 4) || lbl_803CBBCC->_4 == 9 || lbl_803CBBCC->_4 == 19) {
-        return;
-    }
-    if (lbl_803CBBCC->_4 == 4) {
+    if ((lbl_803CBBCC->_4 >= 2 && lbl_803CBBCC->_4 < 4) || lbl_803CBBCC->_4 == 9 ||
+        lbl_803CBBCC->_4 == 19 || lbl_803CBBCC->_4 == 4) {
         return;
     }
 }
@@ -2954,14 +2943,7 @@ void fn_2_7504(void) {
 }
 
 // .text:0x00006D3C size:0x7C8
-// 99%: registers only, in the written-out copy of fn_2_6884 (the target
-// keeps i in r3); calling fn_2_6884 there scores 98.3%.
 void fn_2_6D3C(void) {
-    s32 i;
-    s32 j;
-    u8 id;
-    s8 group;
-
     if (g_d_GameSettings.GameModeSelected == 5 && lbl_803C5EA4._11 == 0) {
         if (lbl_2_bss_F468._28[4] == 0) {
             if (lbl_2_bss_F468._2D == 0) {
@@ -3013,23 +2995,7 @@ void fn_2_6D3C(void) {
         } else {
             fn_2_6AF4();
         }
-        for (i = 0; i < 9; i++) {
-            id = starMissionCompletionTracker._40B8[i]._0;
-            lbl_803C6724._02[0][i] = starMissionCompletionTracker._40B8[i]._0;
-            lbl_80354720[0][i]._1 = starMissionCompletionTracker._40B8[i]._2;
-            lbl_80354720[0][i]._0 = i;
-            lbl_803C6724._4A[0][i] = 1;
-            lbl_80354720[0][i]._2 = i;
-            lbl_8034E9A0._4757[id] = 1;
-            group = fn_2_C324(id);
-            if (group != -1) {
-                for (j = 0; j < 5; j++) {
-                    if (lbl_80108EDC[group][j] != -1) {
-                        lbl_8034E9A0._4757[lbl_80108EDC[group][j]] = 1;
-                    }
-                }
-            }
-        }
+        fn_2_6884();
         lbl_803297E0._CFA1 = 0;
     }
     if (g_d_GameSettings.GameModeSelected == 5) {
@@ -3077,7 +3043,7 @@ void fn_2_6884(void) {
 
     for (i = 0; i < 9; i++) {
         id = starMissionCompletionTracker._40B8[i]._0;
-        lbl_803C6724._02[0][i] = starMissionCompletionTracker._40B8[i]._0;
+        lbl_803C6724._02[0][i] = id;
         lbl_80354720[0][i]._1 = starMissionCompletionTracker._40B8[i]._2;
         lbl_80354720[0][i]._0 = i;
         lbl_803C6724._4A[0][i] = 1;

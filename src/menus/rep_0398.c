@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "menus/cursors.h"
 #include "menus/rep_0398.h"
 #include "menus/rep_0278.h"
 #include "menus/rep_0318.h"
@@ -97,11 +98,6 @@ extern struct {
     /* 0x6 */ u16 _6;
     /* 0x8 */ u16 _8;
 } *lbl_803CBBCC;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x44];
-    /* 0x44 */ s32 _44;
-} lbl_2_bss_F410;
 
 extern struct {
     /* 0x00 */ u8 _00[0x57];

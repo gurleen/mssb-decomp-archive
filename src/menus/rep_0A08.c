@@ -1,3 +1,4 @@
+#include "menus/cursors.h"
 #include "menus/rep_0A08.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -132,11 +133,6 @@ extern struct {
     /* 0x00 */ u8 _00[0x6];
     /* 0x06 */ u16 _6;
 } *lbl_803CBBCC;
-extern struct {
-    /* 0x00 */ u8 _00[0x50];
-    /* 0x50 */ s32 _50;
-    /* 0x54 */ s32 _54;
-} lbl_2_bss_F410;
 extern struct {
     /* 0x00 */ u16 _00;
     /* 0x02 */ u16 _02;

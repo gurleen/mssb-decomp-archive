@@ -1,3 +1,4 @@
+#include "menus/cursors.h"
 #include "menus/rep_0CA0.h"
 #include "header_rep_data.h"
 #include "menus/rep_0C50.h"
@@ -63,11 +64,6 @@ extern struct {
     /* 0xF4 */ u8 _F4;
     /* 0xF5 */ u8 _F5;
 } lbl_80361B20;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x44];
-    /* 0x44 */ s32 _44;
-} lbl_2_bss_F410;
 
 // Main-DOL .sbss object that symbols.txt lumps into lbl_803CBBC2 (+0x2)
 extern struct {

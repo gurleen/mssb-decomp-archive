@@ -1,6 +1,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "menus/rep_04B0.h"
+#include "menus/cursors.h"
 #include "menus/rep_0278.h"
 #include "menus/rep_0318.h"
 #include "menus/rep_0568.h"
@@ -57,19 +58,6 @@ extern struct {
     /* 0x78 */ u8 _78[0x7F - 0x78];
     /* 0x7F */ s8 _7F[4];
 } lbl_803C6028;
-
-typedef struct Select04B0 {
-    union {
-        // Menu cursors, one word each
-        /* 0x00 */ s32 _00[0x58 / 4];
-        struct {
-            /* 0x00 */ u8 _pad00[0x10];
-            /* 0x10 */ s32 _10[2];
-        };
-    };
-} Select04B0; // size: 0x58
-
-extern Select04B0 lbl_2_bss_F410;
 
 extern struct {
     /* 0x00 */ u8 _00[0x45];
@@ -447,16 +435,16 @@ void fn_2_15E80(u8 port) {
 
     if (lbl_2_bss_100B8._10[idx] == 0 || pad._0 != 0 || pad._2 != 0 || pad._2 != 0) {
         lbl_803C6724._0[port] = lbl_2_bss_F410._10[idx];
-        first = lbl_2_bss_F410._00[slot];
+        first = lbl_2_bss_F410.words[slot];
         do {
-            prev = lbl_2_bss_F410._00[slot];
+            prev = lbl_2_bss_F410.words[slot];
             fn_2_14CA0(idx, &pad);
-            cur = lbl_2_bss_F410._00[slot];
+            cur = lbl_2_bss_F410.words[slot];
         } while (lbl_8034E9A0._4757[lbl_800FE5D4[cur]] != 0 && first != cur && prev != cur);
-        if (lbl_2_bss_F410._00[port + 4] == lbl_2_bss_F410._00[(port ^ 1) + 4] && lbl_803C5EA4._5 != 0) {
-            lbl_2_bss_F410._00[slot]++;
-            if (lbl_2_bss_F410._00[slot] >= 12) {
-                lbl_2_bss_F410._00[slot] = 0;
+        if (lbl_2_bss_F410.words[port + 4] == lbl_2_bss_F410.words[(port ^ 1) + 4] && lbl_803C5EA4._5 != 0) {
+            lbl_2_bss_F410.words[slot]++;
+            if (lbl_2_bss_F410.words[slot] >= 12) {
+                lbl_2_bss_F410.words[slot] = 0;
             }
         } else if ((pad._4 & 0xF) == 0 || (pad._4 & 0x20)) {
     call:

@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "menus/cursors.h"
 #include "menus/rep_0F10.h"
 #include "string.h"
 #include "static/static_8001FE00.h"
@@ -30,12 +31,6 @@ extern struct {
     /* 0x22 */ u8 _22;
     /* 0x23 */ u8 _23;
 } lbl_2_bss_33FBCC;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x50];
-    /* 0x50 */ s32 _50;
-    /* 0x54 */ s32 _54;
-} lbl_2_bss_F410;
 
 typedef struct MenuTask0F10 {
     /* 0x00 */ void (*_00)(void);

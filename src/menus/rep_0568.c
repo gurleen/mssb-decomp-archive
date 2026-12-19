@@ -1,5 +1,6 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
+#include "menus/cursors.h"
 #include "menus/rep_0568.h"
 #include "menus/rep_04B0.h"
 #include "menus/rep_11C0.h"
@@ -253,16 +254,6 @@ typedef struct Task0568 {
 } Task0568;
 
 extern void* lbl_803CC1B8;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ s32 _0C;
-    /* 0x10 */ s32 _10[2];
-    /* 0x18 */ s32 _18[4];
-    /* 0x28 */ u8 _28[0x30 - 0x28];
-    /* 0x30 */ s32 _30[2];
-} lbl_2_bss_F410;
 
 extern struct {
     /* 0x00 */ u8 _00[0xF4];

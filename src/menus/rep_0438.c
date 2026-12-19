@@ -1,3 +1,4 @@
+#include "menus/cursors.h"
 #include "menus/rep_0438.h"
 #include "menus/rep_04B0.h"
 #include "menus/rep_0568.h"
@@ -103,11 +104,6 @@ extern struct {
     /* 0x4A */ u8 _4A;
     /* 0x4B */ u8 _4B[0x54 - 0x4B];
 } lbl_2_bss_100B8; // size: 0x54
-
-extern struct {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ s32 _10[2];
-} lbl_2_bss_F410;
 
 extern struct {
     /* 0x0 */ u8 _0[0x4];

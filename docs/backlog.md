@@ -158,7 +158,6 @@ Each game object has exactly one `repHeaderData` copy, so every gap is a neighbo
 - `fn_2_7F8BC` (menus rep_0C50) writes `x = x | 2` where `x |= 2` compiles the same: the longer form puts it over MWCC's auto-inline limit, so it stays out of line in `fn_2_81628`, as in the target. `fn_2_76874` and `fn_2_76DF0` index `lbl_2_bss_F410` with an explicit `(s32)index`.
 - `fn_2_348C` (menus rep_0318) matches only with `lbl_803CB748[i] = lbl_803CB748[i];`, and `fn_2_11340` (rep_0398, 98.36%) keeps `lbl_8034E9A0._46F8[port] = lbl_8034E9A0._46F8[port];`: the target stores the loaded value back in both.
 - `fn_3_8781C` (rep_13B8) reads `g_Ball.ballZoneWhenCaught` through a `(u8)` cast, which keeps it at 99.75%; it scores lower without the cast.
-- `calculateHitVariables` (game_batter) is at 99.46%. The permuter reached a match only with casts no programmer would write.
 - `fn_3_A7040` (rep_18E8) is at 98.93% with a conditional whose two arms are equal, `(a > b ? x : x)`, which reproduces a compare the target keeps; without it the function is at 98.49%.
 - `fn_3_135520` (rep_3520) stays out of line, as in the target, only because it is written with `else if` and a `goto out;` to a shared `return 0`, which compiles the same but counts as larger for MWCC's auto-inline limit.
 - `fn_3_80028` (rep_13B8, 97.54%) passes `(VecXZ*)&out` to `running_roundBasePosition` in case 2, which keeps the target's step stores.

@@ -49,7 +49,13 @@ extern f32 lbl_3_data_5AF8[3][5];
 extern u8 lbl_3_data_7690[NUM_CHOOSABLE_CHARACTERS][2];
 extern s16 lbl_3_data_5CD4[4];
 extern s16 buntVerticalAngles[5][2][2][2];
-int lbl_3_bss_34 = 0;
+// The only known use of this 12-byte object reads the first word as a voice ID.
+static struct {
+    SND_VOICEID voice;
+    u8 _04[8];
+} lbl_3_bss_34;
+static u8 pad_05_00000030_bss[4];
+
 extern struct {
     u8 _00[0x28];
     u8 _28;
@@ -62,18 +68,6 @@ extern struct {
 #define FRAME_COUNT_BEGIN_RETREATING 300
 #define FRAME_COUNT_BUNT_RETREAT (FRAME_COUNT_BEGIN_RETREATING + 30)
 #define FRAME_COUNT_BUNT_LATE_RETREAT (FRAME_COUNT_BEGIN_RETREATING + 12)
-
-// fabricated
-inline f32 inv_lerp(f32 value, f32 low, f32 high)
-{
-    return (value - low) / (high - low);
-}
-
-// fabricated
-inline f32 flipped_inv_lerp(f32 value, f32 low, f32 high)
-{
-    return 1.0f - inv_lerp(value, low, high);
-}
 
 // UNUSED .text:0x000108F8 size:0x188 mapped:0x8064f98c
 static void calculateBuntVerticalAngle_unused(void);
@@ -666,7 +660,7 @@ void ifSwing(void) {
             g_Batter.chargeStatus = CHARGE_SWING_STAGE_NONE;
             g_Batter.isFullyCharged = FALSE;
             if (g_Batter.captainStarSwingActivated) {
-                sndFXKeyOff(lbl_3_bss_34);
+                sndFXKeyOff(lbl_3_bss_34.voice);
             }
         } else {
             if (g_Batter.contactMadeInd == 0 && g_Batter.framesSinceStartOfSwing < 0xf) {
@@ -1014,26 +1008,27 @@ void calculateHitVariables(void) {
 
     // Same code as starHitSetting_unused, but its first three stores come in a different order
     if (g_Batter.captainStarSwingActivated) {
-        E(u8, CAPTAIN_STAR_TYPE) starType = (s8)g_Batter.captainStarSwingActivated;
-        g_Ball.currentStarSwing = starType;
-        g_Ball.currentStarSwing2 = starType;
+        g_Ball.currentStarSwing = g_Batter.captainStarSwingActivated;
+        g_Ball.currentStarSwing2 = g_Batter.captainStarSwingActivated;
         g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = FALSE;
-        if (starType == CAPTAIN_STAR_TYPE_DK || starType == CAPTAIN_STAR_TYPE_DIDDY) {
+        if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DK || g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DIDDY) {
             g_Ball.matchFramesAndBallAngle.bananaHitStartFrame =
                 g_Ball.hangtimeOfHit * g_hitFloats.DKStarHangtimePercentStart;
             g_Ball.matchFramesAndBallAngle.bananaHitEndFrame =
                 g_Ball.hangtimeOfHit * g_hitFloats.DKStarHangtimePercentEnd;
             g_Ball.directionOfBananaHit = g_Batter.batterHand;
-        } else if (starType == CAPTAIN_STAR_TYPE_WARIO || starType == CAPTAIN_STAR_TYPE_WALUIGI) {
+        } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_WARIO ||
+                   g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_WALUIGI) {
             g_Ball.warioWaluStarHitDirection = RandomInt_Game(2);
             g_Ball.unused_garlicHitRelated.x = 0.0f;
             g_Ball.matchFramesAndBallAngle.garlicHitFramesUntilHitGroundForSplit =
                 g_hitShorts.framesBeforeGroundWhenGarlicSplits;
-        } else if (starType == CAPTAIN_STAR_TYPE_BOWSER || starType == CAPTAIN_STAR_TYPE_BOWSERJR) {
+        } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_BOWSER ||
+                   g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_BOWSERJR) {
             g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = TRUE;
             g_Ball.hardHitIndicator = TRUE;
             g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower * g_hitFloats.bulletStarEnergyMultiplier;
-        } else if (starType == CAPTAIN_STAR_TYPE_PEACH || starType == CAPTAIN_STAR_TYPE_DAISY) {
+        } else if (g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_PEACH || g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_DAISY) {
             g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = TRUE;
         }
     }
@@ -1073,15 +1068,16 @@ extern f32 ContactPerfectThresholds[3][3];
 
 // .text:0x00011ED0 size:0x60C mapped:0x80650f64
 void calculateContactAndHitType(void) {
+    f32 offset;
     f32 contactSize;
     f32 chargeUp;
-    // arr[0][x] is low threshold, arr[1][x] is high threshold
-    f32 arr[2][4];
+    // Low and high limits for the four contact thresholds.
+    f32 thresholds[2][4];
 
     f32 xPosFromPerfect;
     f32 contactQualityAbsolute;
     int i, j;
-    
+
     contactSize = g_Batter.contactSize_capped[BAT_CONTACT_TYPE_SLAP];
     chargeUp = g_Batter.chargeUp;
     if (g_Batter.captainStarSwingActivated) {
@@ -1096,15 +1092,15 @@ void calculateContactAndHitType(void) {
     } else if (g_Batter.chemLinksOnBase != 0) {
         contactSize *= lbl_3_data_4618.chemMult[g_Batter.chemLinksOnBase - 1];
     }
-    
-    for (j = 0; j < ARRAY_SIZE(arr); j++) {
-        for (i = 0; i < ARRAY_SIZE(*arr); i++) {
-            arr[j][i] = ballContactArray[g_Batter.trimmedBat][g_Batter.hitGeneralType][g_Batter.easyBatting][j][i];
+
+    for (j = 0; j < ARRAY_SIZE(thresholds); j++) {
+        for (i = 0; i < ARRAY_SIZE(*thresholds); i++) {
+            thresholds[j][i] = ballContactArray[g_Batter.trimmedBat][g_Batter.hitGeneralType][g_Batter.easyBatting][j][i];
         }
     }
 
     xPosFromPerfect = g_Batter.hitContactPos.x - g_Batter.batPosition2.x;
-    
+
     if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
         xPosFromPerfect = -xPosFromPerfect;
     }
@@ -1115,7 +1111,7 @@ void calculateContactAndHitType(void) {
         contactQualityAbsolute =
             ((xPosFromPerfect / BatterHitbox[g_Batter.charID].HorizontalRangeFar) * 100.0f) + 100.0f;
     }
-    
+
     if (contactQualityAbsolute < 0.0f) {
         contactQualityAbsolute = 0.0f;
     }
@@ -1124,7 +1120,8 @@ void calculateContactAndHitType(void) {
     }
     g_Batter.contactQualityAbsolute = contactQualityAbsolute;
     for (i = 0; i < ARRAY_SIZE(g_Batter.rightNiceThreshold); i++) {
-        g_Batter.rightNiceThreshold[i] = arr[0][i] + (contactSize / 100.f) * (arr[1][i] - arr[0][i]);
+        offset = thresholds[1][i] - thresholds[0][i];
+        g_Batter.rightNiceThreshold[i] = thresholds[0][i] + (contactSize / 100.0f) * offset;
     }
     for (i = 0; i < ARRAY_SIZE(g_Batter.rightNiceThreshold); i++) {
         if (g_Batter.rightNiceThreshold[i] > g_Batter.contactQualityAbsolute) {
@@ -1132,22 +1129,23 @@ void calculateContactAndHitType(void) {
         }
     }
     g_Batter.contactType = i;
-    
+
     switch (g_Batter.contactType) {
         case HIT_CONTACT_TYPE_RIGHT_SOUR: {
             g_Batter.contactQuality = g_Batter.contactQualityAbsolute / g_Batter.rightNiceThreshold[0];
         } break;
         case HIT_CONTACT_TYPE_RIGHT_NICE: {
-            g_Batter.contactQuality = inv_lerp(g_Batter.contactQualityAbsolute, g_Batter.rightNiceThreshold[0],
-                                               g_Batter.rightNiceThreshold[1]);
+            offset = g_Batter.contactQualityAbsolute - g_Batter.rightNiceThreshold[0];
+            g_Batter.contactQuality = offset / (g_Batter.rightNiceThreshold[1] - g_Batter.rightNiceThreshold[0]);
         } break;
         case HIT_CONTACT_TYPE_PERFECT: {
             if (g_Batter.contactQualityAbsolute < 100.0f) {
-                g_Batter.contactQuality = inv_lerp(g_Batter.contactQualityAbsolute, g_Batter.rightNiceThreshold[1],
-                                                   g_Batter.rightNiceThreshold[2]);
+                offset = g_Batter.contactQualityAbsolute - g_Batter.rightNiceThreshold[1];
+                g_Batter.contactQuality = offset / (g_Batter.rightNiceThreshold[2] - g_Batter.rightNiceThreshold[1]);
             } else {
-                g_Batter.contactQuality = flipped_inv_lerp(g_Batter.contactQualityAbsolute, g_Batter.rightNiceThreshold[1],
-                                                    g_Batter.rightNiceThreshold[2]);
+                offset = g_Batter.contactQualityAbsolute - g_Batter.rightNiceThreshold[1];
+                g_Batter.contactQuality =
+                    1.0f - offset / (g_Batter.rightNiceThreshold[2] - g_Batter.rightNiceThreshold[1]);
             }
             if (ContactPerfectThresholds[g_Batter.hitGeneralType][0] <= g_Batter.contactQualityAbsolute &&
                 ContactPerfectThresholds[g_Batter.hitGeneralType][1] >= g_Batter.contactQualityAbsolute) {
@@ -1155,13 +1153,13 @@ void calculateContactAndHitType(void) {
             }
         } break;
         case HIT_CONTACT_TYPE_LEFT_NICE: {
-            g_Batter.contactQuality = flipped_inv_lerp(g_Batter.contactQualityAbsolute, g_Batter.rightNiceThreshold[2],
-                                                g_Batter.rightNiceThreshold[3]);
+            offset = g_Batter.contactQualityAbsolute - g_Batter.rightNiceThreshold[2];
+            g_Batter.contactQuality =
+                1.0f - offset / (g_Batter.rightNiceThreshold[3] - g_Batter.rightNiceThreshold[2]);
         } break;
         default: { // HIT_CONTACT_TYPE_LEFT_SOUR
-            // I think the inv_lerp here is correct based on the loading order for 200.0f
-            g_Batter.contactQuality =
-                flipped_inv_lerp(g_Batter.contactQualityAbsolute, g_Batter.rightNiceThreshold[3], 200.0f);
+            offset = g_Batter.contactQualityAbsolute - g_Batter.rightNiceThreshold[3];
+            g_Batter.contactQuality = 1.0f - offset / (200.0f - g_Batter.rightNiceThreshold[3]);
         } break;
     }
 
@@ -1174,35 +1172,35 @@ void calculateContactAndHitType(void) {
     }
 
     if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_SLAP || g_Batter.hitGeneralType == BAT_CONTACT_TYPE_CHARGE) {
-        int r5 = HIT_TYPE_SLAP_SOUR;
+        int contactRating = HIT_TYPE_SLAP_SOUR;
         if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) {
-            r5 = HIT_TYPE_SLAP_PERFECT;
+            contactRating = HIT_TYPE_SLAP_PERFECT;
         } else if (g_Batter.contactType == HIT_CONTACT_TYPE_RIGHT_NICE ||
                    g_Batter.contactType == HIT_CONTACT_TYPE_LEFT_NICE) {
-            r5 = HIT_TYPE_SLAP_NICE;
+            contactRating = HIT_TYPE_SLAP_NICE;
         }
 
         if (g_Pitcher.starPitchType != 0) {
             g_Batter.hitType = 0x12;
         }
-        
+
         if (g_Pitcher.ChargePitchType == 3) {
             if (g_Batter.hitGeneralType == HIT_TYPE_SLAP_SOUR) {
-                g_Batter.hitType = r5 + HIT_TYPE_PERFECT_PITCH;
+                g_Batter.hitType = contactRating + HIT_TYPE_PERFECT_PITCH;
             } else {
-                g_Batter.hitType = r5 + HIT_TYPE_PERFECT_PITCH_CHARGE;
+                g_Batter.hitType = contactRating + HIT_TYPE_PERFECT_PITCH_CHARGE;
             }
         } else if (g_Pitcher.TypeOfPitch == 0) {
             if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_SLAP) {
-                g_Batter.hitType = r5 + HIT_TYPE_SLAP;
+                g_Batter.hitType = contactRating + HIT_TYPE_SLAP;
             } else {
-                g_Batter.hitType = r5 + HIT_TYPE_CHARGE;
+                g_Batter.hitType = contactRating + HIT_TYPE_CHARGE;
             }
         } else {
             if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_SLAP) {
-                g_Batter.hitType = r5 + HIT_TYPE_CHANGE_UP;
+                g_Batter.hitType = contactRating + HIT_TYPE_CHANGE_UP;
             } else {
-                g_Batter.hitType = r5 + HIT_TYPE_CHANGE_UP_CHARGE;
+                g_Batter.hitType = contactRating + HIT_TYPE_CHANGE_UP_CHARGE;
             }
         }
     }

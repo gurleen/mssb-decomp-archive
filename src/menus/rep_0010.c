@@ -1,4 +1,6 @@
 #include "menus/rep_0010.h"
+// The weak dolsqrtf2 constants precede the first menu header in .rodata.
+#include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/orderchange.h"
@@ -109,8 +111,6 @@ void fn_2_A14(void) {
 }
 
 // .text:0x00000978 size:0x9C
-// 60.77%: the target dispatches through a jump table (cases 0 to 9); every
-// switch tried, with or without the empty cases, builds a compare tree.
 void fn_2_978(void) {
     u8 mode = lbl_80366158._1D;
 
@@ -122,18 +122,13 @@ void fn_2_978(void) {
     case 1:
         fn_2_11A0(0xE);
         break;
+    case 2:
+        break;
     case 7:
         fn_2_11A0(1);
         break;
     case 9:
         fn_2_11A0(1);
-        break;
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 8:
         break;
     }
     lbl_80366158._1D = 1;
@@ -147,7 +142,6 @@ void fn_2_940(void) {
 }
 
 // .text:0x00000794 size:0x1AC
-// 85.70%: only the inlined fn_2_978's switch differs (see there).
 void fn_2_794(void) {
     UnkTask0010* task = lbl_803CC1B8;
 

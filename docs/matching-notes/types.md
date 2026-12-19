@@ -3,6 +3,7 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **The address of a saved byte moves ahead of the last few stores in an inlined copy.** In `static/orderchange.c`, both sides of the lineup swap use the same signed character field. Declaring the saved slots as `OrderSlot[2]` and using `.charId` in place of an unsigned byte subscript matched all three copies in `fn_800471F4`.
 - **A 16-bit angle returned in r3 is sign-extended again for the next call.** In `game/rep_AC8.c`, saving the angle from `fn_3_9FB8C` in an `s32` before passing it to `getComponentsFromSAng` or `fn_3_9FCA4` produces the extra `extsh`. The existing 16-bit declarations in `rep_1838.h` work for all callers. In `fn_3_4DC14`, passing the components of one `VecXYZ` also restores the address calculations around those instructions.
 
 - **A global pointer loaded as `lis; addi rX,rX,sym@l; lwz rX,0(rX)` into the argument register, then `mr r31,r3`,** where the target loads it straight into the saved register (`lwz r31,sym@l(r4); mr r3,r31`): the global is a `void*` and the local takes it through a conversion, `UnkTask* task = lbl_803CC1B8;` with `extern void* lbl_803CC1B8;`. A typed global lets MWCC copy-propagate the load into the call's argument; it showed only once a loop with a call kept `task` live. Example: `fn_3_912B4` in `rep_1610.c`.

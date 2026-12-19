@@ -1,6 +1,7 @@
 #include "menus/rep_0010.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/orderchange.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/pad.h"
 #include "Dolphin/os.h"
@@ -43,7 +44,6 @@ typedef struct {
 extern UnkScene0010* lbl_803CBBCC;
 extern UnkScene0010 lbl_800E877C;
 extern void* lbl_803CC1B8;
-extern s32 lbl_803CB750;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x46F8];

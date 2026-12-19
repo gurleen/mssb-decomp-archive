@@ -28,6 +28,8 @@ Both recording functions mask buttons with `0xEFFF`. Playback in `fn_3_7C4E4` re
 
 ## Random state and frame order
 
+Before a match, [`fn_2_708`](../src/menus/rep_0010.c) adds `OSGetTick()` to the unsigned seed at `lbl_803CB750`. [`randRange_FUN_80042bf0`](../src/static/orderchange.c) advances it once per draw unless both bounds are equal. The [team and stadium selection routines](../src/static/mb_subfunc.c) can draw again to reject a duplicate or locked choice. When replaying from the menus, capture the tick contribution at each call or restore the seed immediately after it. When starting from a match snapshot, check the resulting rosters, stadium and home team.
+
 [`fn_3_FF4C`](../src/game/rep_540.c) advances both ball random values before `fn_3_6D304` reads the controllers. Each update keeps the low 15 bits. At the end of `fn_3_5B0C4`, `lbl_3_data_228` receives the two current values at offsets 0x08 and 0x0C, even on a skipped simulation step. Trace these writes separately from the frame counter at offset 0x00, which increments only when `fn_3_5ACA0` runs.
 
 [`fn_3_5A87C`](../src/game/rep_D18.c) seeds `g_UnkSimulation_31AC0.randomState` from `FrameCountWhileNotAtMainMenu`. [`random_fn_3_9EE24`](../src/game/rep_1838.c) updates that unsigned word using the frame counter, both ball random values and the requested bound. Its division uses the previous word as an unsigned value. The simulation delay flag and countdown share this 12-byte object at game REL `.bss` offset 0x31AC0. The two input records alone carry none of this state.

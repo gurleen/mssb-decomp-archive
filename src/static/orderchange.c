@@ -57,7 +57,6 @@ typedef struct DebugMenu {
 
 extern Scene* lbl_803CBBCC;
 extern SpriteRef lbl_80371C30[];
-extern u32 lbl_803CB750;
 extern u8 lbl_800EFBA4[16];
 
 typedef struct RosterEntry {
@@ -262,7 +261,7 @@ extern void fn_80062A74(void);
 extern void fn_80021410(void);
 extern void changeScene(s32 arg0, s32 arg1);
 
-u8 lbl_803CBCD0[2][4];
+OrderSlot lbl_803CBCD0[2];
 u8 lbl_803CBCCC[4];
 u8 lbl_803CBCC9;
 u8 lbl_803CBCC8;
@@ -703,7 +702,6 @@ void fn_80047CE0(void) {
     }
 }
 
-// .text:0x800471F4 size:0xAEC
 static inline void CopyRoster(RosterEntry* dst, RosterEntry* src) {
     memcpy(dst->_00, src->_00, sizeof(dst->_00));
     dst->charId = src->charId;
@@ -748,8 +746,7 @@ static inline void CopyRoster(RosterEntry* dst, RosterEntry* src) {
     dst->_74[20] = src->_74[20];
 }
 
-// Draft: the target keeps the field addresses of the loops' entries in saved registers and
-// on the stack
+// .text:0x800471F4 size:0xAEC
 u8 fn_800471F4(u8 mode, u8 player) {
     s32 i;
     u8 tmp;
@@ -759,7 +756,7 @@ u8 fn_800471F4(u8 mode, u8 player) {
             if (i == lbl_803297E0.s.pause.slot[player] - 1) {
                 lbl_803CBCCC[player] = i;
                 CopyRoster(&lbl_803C5144[player], &inMemRoster[player][lbl_803CBCCC[player]]);
-                lbl_803CBCD0[player][2] = lbl_80354720[player][lbl_803CBCCC[player]].charId;
+                lbl_803CBCD0[player].charId = lbl_80354720[player][lbl_803CBCCC[player]].charId;
                 memcpy(lbl_802E4B14[player], lbl_8034E9A0.s._47F9[player][lbl_803CBCCC[player]], 9);
                 memcpy(lbl_802E4B00[player], lbl_8034E9A0.s._489B[player], 9);
             }
@@ -772,7 +769,7 @@ u8 fn_800471F4(u8 mode, u8 player) {
                     lbl_80354720[player][lbl_803CBCCC[player]].charId = lbl_80354720[player][i].charId;
                     memcpy(lbl_8034E9A0.s._47F9[player][lbl_803CBCCC[player]], lbl_8034E9A0.s._47F9[player][i], 9);
                     CopyRoster(&inMemRoster[player][i], &lbl_803C5144[player]);
-                    lbl_80354720[player][i].charId = lbl_803CBCD0[player][2];
+                    lbl_80354720[player][i].charId = lbl_803CBCD0[player].charId;
                     tmp = lbl_802E4B14[player][i];
                     lbl_802E4B14[player][i] = lbl_802E4B14[player][lbl_803CBCCC[player]];
                     lbl_802E4B14[player][lbl_803CBCCC[player]] = tmp;
@@ -787,7 +784,7 @@ u8 fn_800471F4(u8 mode, u8 player) {
                     lbl_803297E0.t.swap[player][0] = lbl_803CBCCC[player];
                     lbl_80354720[player][lbl_803CBCCC[player]].charId = lbl_80354720[player][i].charId;
                     lbl_803297E0.t.swap[player][1] = i;
-                    lbl_80354720[player][i].charId = lbl_803CBCD0[player][2];
+                    lbl_80354720[player][i].charId = lbl_803CBCD0[player].charId;
                 }
             }
         }
@@ -1652,13 +1649,13 @@ void sndFXRelated(u16 id) {
     }
 }
 
-// .text:0x80042BF0 size:0x54
 static inline s32 Rand(void) {
     lbl_803CB750 = lbl_803CB750 * 0x5D588B65 + 1;
     return lbl_803CB750 >> 16;
 }
 
-// The target multiplies the seed before it subtracts lo; this build subtracts first
+// .text:0x80042BF0 size:0x54
+// Only the order of the seed multiply and the range subtraction differs.
 s32 randRange_FUN_80042bf0(s32 min, s32 max) {
     s32 lo;
     s32 r;

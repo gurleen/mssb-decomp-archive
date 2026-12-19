@@ -1,4 +1,5 @@
 #include "static/mb_subfunc.h"
+#include "static/orderchange.h"
 #include "static/static_8006C100.h"
 #include "Dolphin/os.h"
 #include "static/UnknownHomes_Static.h"
@@ -160,7 +161,6 @@ typedef struct MbAram {
 extern MbLoader lbl_80366B18;
 extern MbAram lbl_803C6CF8;
 
-extern s32 randRange_FUN_80042bf0(s32 min, s32 max);
 extern s32 ARAMTransfer(void* src, s32 arg1, s32 arg2, s32 arg3);
 extern void fn_800111B4(s32 handle);
 extern u32 fn_800A8864(void);

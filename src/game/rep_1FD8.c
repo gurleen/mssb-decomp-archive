@@ -1996,8 +1996,6 @@ void fn_3_C2244(void) {
 }
 
 // .text:0x000C1C18 size:0x62C mapped:0x80700CAC
-// 96.33%: halfWidth and height swap f25/f26, the second color takes r25 (target r27, i in
-// r25), and the code between the two quads is scheduled differently.
 void fn_3_C1C18(Rep1FD8CameraSlot* slot) {
     Vec pos;
     Mtx m = {
@@ -2007,11 +2005,10 @@ void fn_3_C1C18(Rep1FD8CameraSlot* slot) {
     };
     f32 dx;
     f32 dy;
-    u32 color;
+    s32 color;
     Rep1FD8CameraTask* task = slot->task;
-    f32 height;
     s32 i;
-    f32 halfWidth;
+    s32 angleIndex;
     f32 size;
 
     GXClearVtxDesc();
@@ -2036,30 +2033,30 @@ void fn_3_C1C18(Rep1FD8CameraSlot* slot) {
     }
     color = (s32)(task->_2A * lbl_3_data_1787C) | 0xFFFFFF00;
     PSMTXMultVec(slot->view, &task->_14, &pos);
-    halfWidth = 512.0f * ((100.0f + task->_24) / 100.0f) * -pos.z / 1280.0f / 2.0f;
-    height = 256.0f * ((100.0f + task->_24) / 100.0f) * -pos.z / 1280.0f;
+    dx = 512.0f * ((100.0f + task->_24) / 100.0f) * -pos.z / 1280.0f / 2.0f;
+    dy = 256.0f * ((100.0f + task->_24) / 100.0f) * -pos.z / 1280.0f;
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(pos.x - halfWidth, pos.y - 0.25f * height, pos.z);
+    GXPosition3f32(pos.x - dx, pos.y - 0.25f * dy, pos.z);
     GXColor1u32(color);
     GXTexCoord2u16(0, 0);
-    GXPosition3f32(pos.x - halfWidth, pos.y + 0.75f * height, pos.z);
+    GXPosition3f32(pos.x - dx, pos.y + 0.75f * dy, pos.z);
     GXColor1u32(color);
     GXTexCoord2u16(0, 1);
-    GXPosition3f32(pos.x + halfWidth, pos.y + 0.75f * height, pos.z);
+    GXPosition3f32(pos.x + dx, pos.y + 0.75f * dy, pos.z);
     GXColor1u32(color);
     GXTexCoord2u16(1, 1);
-    GXPosition3f32(pos.x + halfWidth, pos.y - 0.25f * height, pos.z);
+    GXPosition3f32(pos.x + dx, pos.y - 0.25f * dy, pos.z);
     GXColor1u32(color);
     GXTexCoord2u16(1, 0);
     GXEnd();
     size = 256.0f * -pos.z / 1280.0f;
     color = task->_2A | 0xFFFFFF00;
-    for (i = task->_29; i < 2; i++) {
+    for (angleIndex = i = task->_29; i < 2; i++, angleIndex++) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, task->_27[i], GX_COLOR0A0);
         SetDisplayStateTexture(lbl_3_bss_9D98 + (task->_27[i] << 5), 0, 0);
-        dx = (100.0f + task->_25[i]) / 100.0f * size * cos(0.0000958738f * task->_20[i]);
-        dy = (100.0f + task->_25[i]) / 100.0f * size * sin(0.0000958738f * task->_20[i]);
+        dx = (100.0f + task->_25[i]) / 100.0f * size * cos(0.0000958738f * task->_20[angleIndex]);
+        dy = (100.0f + task->_25[i]) / 100.0f * size * sin(0.0000958738f * task->_20[angleIndex]);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         GXPosition3f32(pos.x, pos.y, pos.z);
         GXColor1u32(color);

@@ -46,12 +46,6 @@ extern struct {
 } g_Scores;
 
 extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-    /* 0x6 */ u8 _6;
-} g_UnkSimulation_31AC0;
-
-extern struct {
     /* 0x00 */ u8 _00[0x13];
     /* 0x13 */ u8 _13;
 } lbl_8037169C;
@@ -292,8 +286,8 @@ void fn_3_1158F8(void) {
     memset(g_Minigame._1D7C, 0, 0x78);
     Set_803cb848(1);
     g_FieldingLogic._0AE = 0;
-    g_UnkSimulation_31AC0._5 = 0;
-    g_UnkSimulation_31AC0._6 = 4;
+    g_UnkSimulation_31AC0.delaySimulation = 0;
+    g_UnkSimulation_31AC0.delayFrames = 4;
 }
 
 // .text:0x001158B0 size:0x48 mapped:0x80754944

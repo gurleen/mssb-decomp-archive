@@ -26,6 +26,10 @@ The original game already records inputs during a play. These notes distinguish 
 
 Both recording functions mask buttons with `0xEFFF`. Playback in `fn_3_7C4E4` recomputes stick magnitude. The records omit analog trigger distances, repeat timing and controller connection changes. They cannot reproduce every input that reaches the menus or game.
 
+## Random state outside the ball
+
+[`fn_3_5A87C`](../src/game/rep_D18.c) seeds `g_UnkSimulation_31AC0.randomState` from `FrameCountWhileNotAtMainMenu`. [`random_fn_3_9EE24`](../src/game/rep_1838.c) updates that unsigned word using the frame counter, both ball random values and the requested bound. Its division uses the previous word as an unsigned value. The simulation delay flag and countdown share this 12-byte object at game REL `.bss` offset 0x31AC0. The two input records alone carry none of this state.
+
 ## First determinism check
 
 A future replay test should start two runs from the same state, feed identical controller samples before edge detection, and compare gameplay fields after every simulation step. Include the team mappings, pad history, queue order, score, players, ball and random state. [Ball logic](../src/game/rep_540.c) uses both `g_Ball.StaticRandomInt1/2` and the separate [C library random generator](../src/Dolphin/MSL_C/MSL_Common/rand.c). Compare fields explicitly so pointer addresses and padding do not look like gameplay changes.

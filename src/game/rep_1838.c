@@ -221,17 +221,7 @@ f32 fn_3_9FAA4(f32 x, f32 y) {
 
 // .text:0x0009F9C8 size:0xDC mapped:0x806DEA5C
 void getComponentsFromSAng(s16 ang, f32* x, f32* y) {
-    f32 v;
-    if (ang < 0) {
-        ang += SANG_ANG_360;
-    }
-    if (ang >= SANG_ANG_360) {
-        ang -= SANG_ANG_360;
-    }
-    v = (ang * 2) * PI / (f32)SANG_ANG_360;
-    if (v > PI) {
-        v = -(TAU - v);
-    }
+    f32 v = shortAngleToRad_Capped(ang);
     getComponentsFromRad(v, x, y);
 }
 
@@ -243,12 +233,14 @@ void getComponentsFromRad(f32 v, f32* x, f32* y) {
 
 // .text:0x0009F79C size:0x1C8 mapped:0x806DE830
 void fn_3_9F79C(f32 a, f32 x, f32 y, f32* outX, f32* outY) {
-    f32 c, s, v, mag;
-    mag = game_atan2(x, y);
-    getComponentsFromRad(mag + a, &c, &s);
-    v = dolsqrtf2(x * x + y * y);
-    *outX = c * v;
-    *outY = s * v;
+    f32 angle, length;
+    VecXZ dir;
+
+    angle = game_atan2(x, y);
+    getComponentsFromRad(angle + a, &dir.x, &dir.z);
+    length = dolsqrtf2(x * x + y * y);
+    *outX = dir.x * length;
+    *outY = dir.z * length;
 }
 
 // .text:0x0009F658 size:0x144 mapped:0x806DE6EC
@@ -347,14 +339,18 @@ static u8 static_clamp(int v, int min, int max) {
 // .text:0x0009EEB8 size:0xF4 mapped:0x806DDF4C
 int RandomInt_Game(int max) {
     int ret;
-    int absmax = ABS(max);
+    int bound = max;
 
-    if (absmax <= 1) {
+    if (max < 0) {
+        max = -max;
+    }
+
+    if (max <= 1) {
         return 0;
     }
 
     g_Ball.StaticRandomInt1 = g_Ball.StaticRandomInt1 - ((u8)g_Ball.StaticRandomInt2) +
-                              g_Ball.StaticRandomInt2 / absmax + g_Ball.totalFramesAtPlay;
+                              g_Ball.StaticRandomInt2 / max + g_Ball.totalFramesAtPlay;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.instructionNumber >= 0) {
         return 0;
@@ -364,9 +360,11 @@ int RandomInt_Game(int max) {
         g_Ball.StaticRandomInt1 += rand();
     }
 
-    ret = g_Ball.StaticRandomInt1 % absmax;
-    ret = ABS(ret);
-    if (max < 0) {
+    ret = g_Ball.StaticRandomInt1 % max;
+    if (ret < 0) {
+        ret = -ret;
+    }
+    if (bound < 0) {
         return -ret;
     } else {
         return ret;
@@ -375,41 +373,46 @@ int RandomInt_Game(int max) {
 
 // .text:0x0009EE24 size:0x94 mapped:0x806DDEB8
 int random_fn_3_9EE24(int max) {
-    int absMax;
-    int ret, r2;
-    absMax = ABS(max);
-
-    if (absMax <= 1) {
-        return 0;
-    }
-    ret = unkSimulationRelatedStruct._00 + g_d_GameSettings.FrameCountWhileNotAtMainMenu +
-          (g_d_GameSettings.FrameCountWhileNotAtMainMenu >> 1) - g_Ball.StaticRandomInt1 +
-          ((u8)g_Ball.StaticRandomInt2) + (unkSimulationRelatedStruct._00 / absMax);
-    unkSimulationRelatedStruct._00 = ret;
-    ret %= (u32)absMax;
-    r2 = ABS(ret);
+    int ret;
+    int bound = max;
 
     if (max < 0) {
-        return -r2;
+        max = -max;
+    }
+
+    if (max <= 1) {
+        return 0;
+    }
+    g_UnkSimulation_31AC0.randomState =
+        g_UnkSimulation_31AC0.randomState + g_d_GameSettings.FrameCountWhileNotAtMainMenu +
+        (g_d_GameSettings.FrameCountWhileNotAtMainMenu >> 1) - g_Ball.StaticRandomInt1 +
+        (u8)g_Ball.StaticRandomInt2 + g_UnkSimulation_31AC0.randomState / max;
+    ret = g_UnkSimulation_31AC0.randomState % max;
+    if (ret < 0) {
+        ret = -ret;
+    }
+    if (bound < 0) {
+        return -ret;
     } else {
-        return r2;
+        return ret;
     }
 }
 
 // .text:0x0009ED1C size:0x108 mapped:0x806DDDB0
 int RandomInt_Game_Range(int min, int max) {
-    int diff = max - min + 1;
-    return RandomInt_Game(diff) + min;
+    return RandomInt_Game(max - min + 1) + min;
 }
 
 // .text:0x0009EBCC size:0x150 mapped:0x806DDC60
 f32 RandomF32_Game_Range(f32 a, f32 b) {
-    return RandomInt_Game((int)((b - a) * 1000.f) + 1) * (1.f / 1000.f) + a;
+    int diff = (int)((b - a) * 1000.f) + 1;
+    return RandomInt_Game(diff) * (1.f / 1000.f) + a;
 }
 
 // .text:0x0009EAE4 size:0xE8 mapped:0x806DDB78
 f32 RandomF32_UNK_Range(f32 a, f32 b) {
-    return random_fn_3_9EE24((int)((b - a) * 1000.f) + 1) * (1.f / 1000.f) + a;
+    int diff = (int)((b - a) * 1000.f) + 1;
+    return random_fn_3_9EE24(diff) * (1.f / 1000.f) + a;
 }
 
 // .text:0x0009EA1C size:0xC8 mapped:0x806DDAB0
@@ -455,39 +458,6 @@ void fn_3_9E7D4(int team) {
     }
 }
 
-// RandomInt_Game with |max| taken by a branch: the form RandomIndexFromWeights and fn_3_9E368 inline.
-static inline int RandomInt_Branch(int max) {
-    int ret;
-    int absmax = max;
-
-    if (max < 0) {
-        absmax = -max;
-    }
-
-    if (absmax <= 1) {
-        return 0;
-    }
-
-    g_Ball.StaticRandomInt1 = g_Ball.StaticRandomInt1 - ((u8)g_Ball.StaticRandomInt2) +
-                              g_Ball.StaticRandomInt2 / absmax + g_Ball.totalFramesAtPlay;
-
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.instructionNumber >= 0) {
-        return 0;
-    }
-
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-        g_Ball.StaticRandomInt1 += rand();
-    }
-
-    ret = g_Ball.StaticRandomInt1 % absmax;
-    ret = ABS(ret);
-    if (max < 0) {
-        return -ret;
-    } else {
-        return ret;
-    }
-}
-
 // .text:0x0009E5A0 size:0x234 mapped:0x806DD634
 int RandomIndexFromWeights(u8* weights, int count) {
     int local[10];
@@ -499,7 +469,7 @@ int RandomIndexFromWeights(u8* weights, int count) {
         local[i] = weights[i];
         total += local[i];
     }
-    r = RandomInt_Branch(total);
+    r = RandomInt_Game(total);
     for (i = 0; i < count; i++) {
         if (r < local[i]) {
             return i;
@@ -520,7 +490,7 @@ int fn_3_9E368(int* weights, int count) {
         local[i] = weights[i];
         total += local[i];
     }
-    r = RandomInt_Branch(total);
+    r = RandomInt_Game(total);
     for (i = 0; i < count; i++) {
         if (r < local[i]) {
             return i;
@@ -531,26 +501,22 @@ int fn_3_9E368(int* weights, int count) {
 }
 
 // .text:0x0009E078 size:0x2F0 mapped:0x806DD10C
-// The target's inlined random helpers compute i + 1 in each branch and keep a copy of it for
-// the sign test, where this hoists n; the copy loop also allocates differently.
 void fn_3_9E078(int* order, int count, BOOL useGameRandom) {
     int src[20];
     int used[20];
     int i;
     int j;
     int r;
-    int n;
 
     for (i = 0; i < count; i++) {
-        used[i] = 0;
         src[i] = order[i];
+        used[i] = 0;
     }
     for (i = count - 1; i >= 0; i--) {
-        n = i + 1;
         if (useGameRandom) {
-            r = RandomInt_Game(n);
+            r = RandomInt_Game(i + 1);
         } else {
-            r = random_fn_3_9EE24(n);
+            r = random_fn_3_9EE24(i + 1);
         }
         for (j = 0; j < count; j++) {
             if (used[j] == 0) {

@@ -56,12 +56,6 @@ extern struct {
 } lbl_3_common_bss_34C90;
 
 extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-    /* 0x6 */ u8 _6;
-} g_UnkSimulation_31AC0;
-
-extern struct {
     /* 0x00 */ int _00;
     /* 0x04 */ u8 _04[0xAA - 0x4];
     /* 0xAA */ u8 _AA;
@@ -971,8 +965,8 @@ void fn_3_DDF1C(void) {
     fn_3_BF158();
     g_FieldingLogic._0AE = 0;
     g_GameLogic.homeRunWordAnimationCompletedInd = 0;
-    g_UnkSimulation_31AC0._5 = 0;
-    g_UnkSimulation_31AC0._6 = 4;
+    g_UnkSimulation_31AC0.delaySimulation = 0;
+    g_UnkSimulation_31AC0.delayFrames = 4;
 }
 
 // .text:0x000DDD60 size:0x1BC mapped:0x8071CDF4

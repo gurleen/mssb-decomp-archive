@@ -76,15 +76,6 @@ extern struct {
 } g_Scores;
 
 extern struct {
-    /* 0x0 */ s32 _0;
-    /* 0x4 */ u8 _4;
-    /* 0x5 */ u8 _5;
-    /* 0x6 */ u8 _6;
-    /* 0x7 */ u8 _7[2];
-    /* 0x9 */ u8 _9;
-} g_UnkSimulation_31AC0;
-
-extern struct {
     /* 0x00 */ s32 _00;
     /* 0x04 */ s32 _04;
     /* 0x08 */ s32 _08;
@@ -300,12 +291,12 @@ void fn_3_5B0C4(void) {
     lbl_80366158._28 = 0;
     lbl_80366158._28 = 0;
     fn_3_10007C();
-    if (g_UnkSimulation_31AC0._5 != 0) {
-        if (g_UnkSimulation_31AC0._6 == 0) {
-            g_UnkSimulation_31AC0._5 = 0;
+    if (g_UnkSimulation_31AC0.delaySimulation != 0) {
+        if (g_UnkSimulation_31AC0.delayFrames == 0) {
+            g_UnkSimulation_31AC0.delaySimulation = 0;
             goto run;
         }
-        g_UnkSimulation_31AC0._6--;
+        g_UnkSimulation_31AC0.delayFrames--;
         lbl_803CBC3C = 1;
     } else {
     run:
@@ -340,8 +331,8 @@ void fn_3_5B0C4(void) {
 void fn_3_5AE9C(void) {
     changeScene(4, 0);
     g_GameLogic.framesOfExitingToMenu = 0;
-    g_UnkSimulation_31AC0._4 = 0;
-    g_UnkSimulation_31AC0._9 = 0;
+    g_UnkSimulation_31AC0.loadingState = 0;
+    g_UnkSimulation_31AC0._09 = 0;
     lbl_8036E548._307E = 0;
     g_d_GameSettings.minigamesEnabled = 0;
     g_d_GameSettings._13 = 0;
@@ -386,8 +377,8 @@ void fn_3_5AE9C(void) {
 // .text:0x0005AE0C size:0x90 mapped:0x80699EA0
 void fn_3_5AE0C(void) {
     fn_3_6D4A0();
-    g_UnkSimulation_31AC0._7[1] = 0;
-    g_UnkSimulation_31AC0._7[0] = 0;
+    g_UnkSimulation_31AC0._08 = 0;
+    g_UnkSimulation_31AC0._07 = 0;
     fn_3_5A87C();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         fn_3_DFA20();
@@ -454,9 +445,9 @@ void fn_3_5A87C(void) {
     lbl_80366158._28 = 0;
     lbl_3_data_228._00 = 0;
     lbl_3_data_228._04 = 0;
-    g_UnkSimulation_31AC0._0 = g_d_GameSettings.FrameCountWhileNotAtMainMenu;
-    g_UnkSimulation_31AC0._5 = 0;
-    g_UnkSimulation_31AC0._6 = 4;
+    g_UnkSimulation_31AC0.randomState = g_d_GameSettings.FrameCountWhileNotAtMainMenu;
+    g_UnkSimulation_31AC0.delaySimulation = 0;
+    g_UnkSimulation_31AC0.delayFrames = 4;
     g_d_GameSettings.humanTeamNumber = 0;
     g_GameLogic._125 = 0;
     g_GameLogic.EventTriggers_EndOfGame = 0;
@@ -650,102 +641,102 @@ void fn_3_5A28C(void) {
     UnkTaskD18* task = lbl_803CC1B8;
     s16 group;
 
-    switch (g_UnkSimulation_31AC0._4) {
+    switch (g_UnkSimulation_31AC0.loadingState) {
     case 0:
         lbl_8037169C._1B = calledWhenStartingMatch();
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
     case 1:
         lbl_3_common_bss_32724._A4 = 0;
         if (fn_80020218() != 0) {
             if (fn_80020278(lbl_8037169C._1B) != 0) {
                 lbl_3_common_bss_32724._A4 = 1;
-                g_UnkSimulation_31AC0._4++;
+                g_UnkSimulation_31AC0.loadingState++;
             }
         } else {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 2:
         task->_10 = 0;
         fn_800216F8(1, fn_3_910AC);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 3:
         if (task->_10 != 0) {
             task->_10 = 0;
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 4:
         group = fn_800698F8(getSlotCharID(lbl_800EF808._39A));
         fn_800216F8(group + 5, fn_3_90F48);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 5:
         if (task->_10 != 0) {
             if (lbl_800EF808._39A != 17) {
                 lbl_800EF808._39A++;
-                g_UnkSimulation_31AC0._4 = 4;
+                g_UnkSimulation_31AC0.loadingState = 4;
             } else {
                 lbl_800EF808._39A = 0;
                 task->_10 = 0;
-                g_UnkSimulation_31AC0._4++;
+                g_UnkSimulation_31AC0.loadingState++;
             }
         }
         break;
     case 6:
         fn_800216F8(g_d_GameSettings.StadiumID + 39, fn_3_90798);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 7:
         if (task->_10 != 0) {
             task->_10 = 0;
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 8:
         lbl_3_data_228._10 = 0;
         fn_800B0A5C_insertQueue(manageLoadingState, 0);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 9:
         if (lbl_3_data_228._10 != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 10:
         if (fn_80035838(lbl_3_data_3D80, 2) != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 11:
         if (fn_80035838(&lbl_3_data_3D80[g_GameLogic.logo[0].ID / 4 + 17], 15) != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 12:
         if (fn_80035838(&lbl_3_data_3D80[g_GameLogic.logo[1].ID / 4 + 17], 16) != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 13:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && fn_80069B68() == 0) {
             break;
         }
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
     case 14:
         fn_8001CE74();
         fn_8001A3FC(0);
-        g_UnkSimulation_31AC0._4 = 17;
+        g_UnkSimulation_31AC0.loadingState = 17;
         break;
     case 17:
         lbl_3_common_bss_34C58._00 = (u32)ARAMTransfer(&lbl_3_data_3D60, 0, 0, 0);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 18:
         if (lbl_803C6CF8._715 == 1) {
             fn_3_906FC();
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     default:
@@ -761,11 +752,11 @@ void fn_3_5A28C(void) {
 void fn_3_59F40(void) {
     UnkTaskD18* task = lbl_803CC1B8;
 
-    switch (g_UnkSimulation_31AC0._4) {
+    switch (g_UnkSimulation_31AC0.loadingState) {
     case 0:
         task->_10 = 0;
         lbl_3_common_bss_32724._D8 = 0;
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 1:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -773,92 +764,92 @@ void fn_3_59F40(void) {
         } else {
             fn_800216F8(46, fn_3_90764);
         }
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 2:
         if (task->_10 != 0) {
             task->_10 = 0;
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 3:
         lbl_3_common_bss_34C58._00 = (u32)ARAMTransfer(&lbl_3_data_3D60, 0, 0, 0);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 4:
         if (lbl_803C6CF8._715 == 1) {
             fn_3_906FC();
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 5:
         fn_8001CE74();
         lbl_8036E548._2D7D = 0;
         fn_8001A25C(&lbl_8036E548);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 6:
         if (lbl_8036E548._2D7D != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 7:
         if (fn_3_BF878() != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 8:
         if (lbl_3_common_bss_35154._3B0 == 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 9:
         if (fn_3_11D6A0() != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 10:
         fn_3_106E50();
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 11:
         if (lbl_803C6CF8._715 == 1) {
             fn_3_106DFC();
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 12:
         lbl_80366B18._7B0 = ARAMTransfer(&lbl_3_data_4160[2], 0, 1, 0);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 13:
         if (lbl_803C6CF8._715 == 1) {
             fn_800111B4(lbl_80366B18._7B0);
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 14:
         if (fn_80035838(&lbl_3_data_3D80[0], 2) != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 15:
         if (fn_80035838(&lbl_3_data_3D80[3], 3) != 0) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                g_UnkSimulation_31AC0._4 = 16;
+                g_UnkSimulation_31AC0.loadingState = 16;
             } else {
-                g_UnkSimulation_31AC0._4 = 17;
+                g_UnkSimulation_31AC0.loadingState = 17;
             }
         }
         break;
     case 16:
         if (fn_80035838(&lbl_3_data_3D80[4], 14) != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 17:
         if (fn_80035838(&lbl_3_data_3D80[5], 20) != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 18:
@@ -871,68 +862,68 @@ void fn_3_59F40(void) {
 void fn_3_59C2C(void) {
     UnkTaskD18* task = lbl_803CC1B8;
 
-    switch (g_UnkSimulation_31AC0._4) {
+    switch (g_UnkSimulation_31AC0.loadingState) {
     case 0:
         task->_10 = 0;
         fn_800216F8(3, fn_3_91064);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 1:
         if (task->_10 != 0) {
             task->_10 = 0;
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 2:
         fn_800216F8(g_d_GameSettings.StadiumID + 39, fn_3_90798);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 3:
         if (task->_10 != 0) {
             task->_10 = 0;
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 4:
         lbl_3_data_228._10 = 0;
         fn_800B0A5C_insertQueue(manageLoadingState, 0);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 5:
         if (lbl_3_data_228._10 == 1) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 6:
         if (fn_80035838(lbl_3_data_3D80, 2) != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 7:
         if (fn_80035838(&lbl_3_data_3D80[14], 11) != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 8:
         if (fn_80035838(&lbl_3_data_3D80[29], 9) != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 9:
         lbl_3_common_bss_34C58._00 = (u32)ARAMTransfer(&lbl_3_data_3D70, 0, 0, 0);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 10:
         if (lbl_803C6CF8._715 == 1) {
             fn_3_906FC();
             lbl_3_common_bss_34C58._2C = 0;
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 11:
         if (fn_3_90928() != 0) {
             lbl_3_common_bss_34C58._2C = 0;
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 12:
@@ -941,26 +932,26 @@ void fn_3_59C2C(void) {
         fn_8001A3FC(2);
         lbl_8036E548._2D7D = 0;
         fn_80019A60(&lbl_8036E548);
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 13:
         if (lbl_8036E548._2D7D != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 14:
         if (fn_3_1665E4() != 0) {
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 15:
         fn_3_106E50();
-        g_UnkSimulation_31AC0._4++;
+        g_UnkSimulation_31AC0.loadingState++;
         break;
     case 16:
         if (lbl_803C6CF8._715 == 1) {
             fn_3_106DFC();
-            g_UnkSimulation_31AC0._4++;
+            g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     default:

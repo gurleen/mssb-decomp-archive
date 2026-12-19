@@ -34,12 +34,6 @@ extern struct {
 } g_Scores;
 
 extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-    /* 0x6 */ u8 _6;
-} g_UnkSimulation_31AC0;
-
-extern struct {
     /* 0x0 */ u8 _0[0x8];
     /* 0x8 */ u8 _8;
 } lbl_3_common_bss_32220;
@@ -368,8 +362,8 @@ void fn_3_1121A4(void) {
     fn_3_BF1AC();
     Set_803cb848(1);
     g_FieldingLogic._0AE = 0;
-    g_UnkSimulation_31AC0._5 = 0;
-    g_UnkSimulation_31AC0._6 = 4;
+    g_UnkSimulation_31AC0.delaySimulation = 0;
+    g_UnkSimulation_31AC0.delayFrames = 4;
 }
 
 // .text:0x00112128 size:0x7C mapped:0x807511BC

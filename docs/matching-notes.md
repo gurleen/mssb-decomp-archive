@@ -31,6 +31,8 @@ Read [`matching-notes/types.md`](matching-notes/types.md) when an extension, con
 
 Read [`matching-notes/structure.md`](matching-notes/structure.md) when instructions are missing, extra, reordered or differently scheduled, or the frame size differs.
 
+- **An inlined absolute value uses a branch at some call sites and shifts at others.** In `game/rep_1838.c`, preserve the signed bound and negate a negative parameter in place in `RandomInt_Game`. Passing `i + 1` or `max - min + 1` directly gives `srawi`, `xor`, `subf`. Passing a named local such as the weight total or the scaled float range gives the branch. One definition matches both forms.
+
 ## `...rodata.0` in the base, constants one by one in the target
 
 The base shows `lis rX,...rodata.0@ha; addi` and then `lfs f0,100(rX)`, while the target names each constant (`lfs f0,lbl_3_rodata_418C@l(r4)`). MWCC pools a function's `.rodata` references once it touches enough of them (three float constants alone stayed separate in `fn_3_16D810`; adding a `GXColor` initializer pooled all four).

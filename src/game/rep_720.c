@@ -56,11 +56,6 @@ static u8 lbl_3_bss_48[0x50];
 static u32 lbl_3_bss_44;
 static u8 lbl_3_bss_40[4];
 
-extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-} g_UnkSimulation_31AC0;
-
 typedef struct {
     /* 0x000 */ u8 _000[0x25C];
     /* 0x25C */ u8 _25C;
@@ -1379,7 +1374,7 @@ void fn_3_17DA0(void) {
                     g_GameLogic.sceneID = SCENE_ID_REPLAY_AT_BAT;
                 }
                 if (g_Ball.framesSinceHit == frames - 4) {
-                    g_UnkSimulation_31AC0._5 = 1;
+                    g_UnkSimulation_31AC0.delaySimulation = 1;
                 }
             } else {
                 g_GameLogic.sceneID = SCENE_ID_LIVE_BALL;

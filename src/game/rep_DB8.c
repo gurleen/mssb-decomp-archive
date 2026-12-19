@@ -65,15 +65,6 @@ extern struct {
 } lbl_8034E9A0;
 
 extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-    /* 0x6 */ u8 _6;
-    /* 0x7 */ u8 _7;
-    /* 0x8 */ u8 _8;
-    /* 0x9 */ u8 _9;
-} g_UnkSimulation_31AC0;
-
-extern struct {
     /* 0x000 */ u8 _000[0x715];
     /* 0x715 */ s8 _715;
 } lbl_803C6CF8;
@@ -397,7 +388,7 @@ void fn_3_6011C(void) {
     fn_3_8F21C();
     fn_3_8FC80();
     if ((g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) &&
-        (g_d_GameSettings.GameModeSelected != 4 || g_UnkSimulation_31AC0._8 == 0) && lbl_3_common_bss_34C90._1D5 == 0) {
+        (g_d_GameSettings.GameModeSelected != 4 || g_UnkSimulation_31AC0._08 == 0) && lbl_3_common_bss_34C90._1D5 == 0) {
         if (lbl_3_common_bss_32724._9E >= 0) {
             if (fn_80014F40(lbl_3_common_bss_32724._9E) != 0) {
                 lbl_3_common_bss_32724._9E = -1;
@@ -491,9 +482,9 @@ void fn_3_5F930(void) {
     s32 j;
 
     if (g_d_GameSettings.GameModeSelected == 4) {
-        if (g_UnkSimulation_31AC0._8 == 0) {
+        if (g_UnkSimulation_31AC0._08 == 0) {
             if (lbl_803C77B8[0]._02 & 0x1000) {
-                g_UnkSimulation_31AC0._8 = 1;
+                g_UnkSimulation_31AC0._08 = 1;
             }
         } else if (lbl_803C6CF8._715 == 1) {
             if (g_GameLogic._125 == 1) {
@@ -636,8 +627,8 @@ void fn_3_5F720(void) {
     fn_3_6EBB4(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0]);
     g_FieldingLogic._0AE = 0;
     g_GameLogic.homeRunWordAnimationCompletedInd = 0;
-    g_UnkSimulation_31AC0._5 = 0;
-    g_UnkSimulation_31AC0._6 = 4;
+    g_UnkSimulation_31AC0.delaySimulation = 0;
+    g_UnkSimulation_31AC0.delayFrames = 4;
 }
 
 // .text:0x0005F3FC size:0x324 mapped:0x8069E490
@@ -700,7 +691,7 @@ void fn_3_5F3FC(void) {
         }
         g_GameLogic._125++;
     default:
-        if (g_d_GameSettings.GameModeSelected == 4 && g_UnkSimulation_31AC0._8 != 0) {
+        if (g_d_GameSettings.GameModeSelected == 4 && g_UnkSimulation_31AC0._08 != 0) {
             return;
         }
         if (g_GameLogic.freeFieldingPracticeInd != 0) {
@@ -1108,7 +1099,7 @@ void fn_3_5DF54(void) {
     if (g_Stats.replayInd != 0) {
         return;
     }
-    if (g_d_GameSettings.GameModeSelected == 4 && g_UnkSimulation_31AC0._8 != 0) {
+    if (g_d_GameSettings.GameModeSelected == 4 && g_UnkSimulation_31AC0._08 != 0) {
         return;
     }
     g_GameLogic.pre_PostMiniGameInd = 1;
@@ -1256,7 +1247,7 @@ void fn_3_5DA9C(void) {
     g_GameLogic.playOverInd = 0;
     g_Scores._C1 = g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] - g_Scores._A0;
     g_Pitcher._15D = 0;
-    if (g_d_GameSettings.GameModeSelected == 4 && (lbl_3_data_228._00 >= 10800 || g_UnkSimulation_31AC0._8 != 0)) {
+    if (g_d_GameSettings.GameModeSelected == 4 && (lbl_3_data_228._00 >= 10800 || g_UnkSimulation_31AC0._08 != 0)) {
         g_GameLogic.framesOfExitingToMenu = 1;
     } else if (g_GameLogic.EventTriggers_EndOfGame != 0) {
         fn_3_5D9F8();
@@ -1724,9 +1715,9 @@ void fn_3_5C418(void) {
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY) {
         flag = 1;
     }
-    if (g_UnkSimulation_31AC0._8 == 0) {
+    if (g_UnkSimulation_31AC0._08 == 0) {
         if (lbl_803C77B8[0]._02 & 0x1000) {
-            g_UnkSimulation_31AC0._8 = 1;
+            g_UnkSimulation_31AC0._08 = 1;
         }
     } else {
         if (flag) {
@@ -1736,9 +1727,9 @@ void fn_3_5C418(void) {
             if (lbl_803C6CF8._715 == 1) {
                 lbl_3_common_bss_32724._96 = 1;
                 g_GameLogic.framesOfExitingToMenu = 1;
-            } else if (g_UnkSimulation_31AC0._9 == 0) {
+            } else if (g_UnkSimulation_31AC0._09 == 0) {
                 fn_800A7568();
-                g_UnkSimulation_31AC0._9 = 1;
+                g_UnkSimulation_31AC0._09 = 1;
             }
         }
     }

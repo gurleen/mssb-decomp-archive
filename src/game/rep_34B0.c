@@ -31,12 +31,6 @@ extern struct {
     /* 0xAA */ u8 _AA;
 } g_Scores;
 
-extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-    /* 0x6 */ u8 _6;
-} g_UnkSimulation_31AC0;
-
 extern u8 lbl_3_common_bss_32234[0x8];
 
 extern struct {
@@ -364,8 +358,8 @@ void fn_3_131114(void) {
     fn_3_BF1AC();
     fn_3_BF158();
     g_FieldingLogic._0AE = 0;
-    g_UnkSimulation_31AC0._5 = 0;
-    g_UnkSimulation_31AC0._6 = 4;
+    g_UnkSimulation_31AC0.delaySimulation = 0;
+    g_UnkSimulation_31AC0.delayFrames = 4;
 }
 
 // Not in the target as a function: the value parameter gives the target's `mr r3,r4`, as in

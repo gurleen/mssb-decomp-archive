@@ -1415,17 +1415,17 @@ typedef struct _CharacterStats {
 extern CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 typedef struct _UnkSimulationRelatedStruct {
-    /*0x00*/ u32 _00; // frameCountRelated
-    /*0x04*/ u8 _04;  // loadingStateRelated?
-    /*0x05*/ u8 _05;  // highLevelSimulationIndicator
-    /*0x06*/ u8 _06;  // highLevelSimulationSomething
+    /*0x00*/ u32 randomState;
+    /*0x04*/ u8 loadingState;
+    /*0x05*/ u8 delaySimulation;
+    /*0x06*/ u8 delayFrames;
     /*0x07*/ u8 _07;
     /*0x08*/ u8 _08; // endDemo?
     /*0x09*/ u8 _09;
     // padding 2 bytes
 } UnkSimulationRelatedStruct; // size: 0xC
 
-extern UnkSimulationRelatedStruct unkSimulationRelatedStruct;
+extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 
 extern f32 vecDotProduct(VecXYZ* a, VecXYZ* b);
 

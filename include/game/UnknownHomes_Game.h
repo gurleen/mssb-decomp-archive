@@ -689,10 +689,8 @@ typedef struct _HitShorts {
     /*0x0C*/ s16 NEggBounces;
     /*0x0E*/ s16 _0C;
     /*0x10*/ s16 framesBeforeGroundWhenGarlicSplits;
-    /*0x12*/ s16 FrameWhenPeachHitAppearsAgain;
-    /*0x14*/ s16 FrameWhenDaisyHitAppearsAgain; // unsure
-    /*0x16*/ s16 _16;
-    /*0x18*/ s16 _18;
+    /*0x12*/ s16 invisibleBallStartFrame[2]; // star swings 11 and 12
+    /*0x16*/ s16 invisibleBallEndFrame[2];
     /*0x1A*/ s16 regularHitGamePause;
     /*0x1C*/ s16 captainStarHitGamePause;
     /*0x1E*/ s16 moonshotGamePause;
@@ -710,10 +708,8 @@ extern HitShorts g_hitShorts;
     2,   // NEggBounces
     30,  // _0C
     120, // framesBeforeGroundWhenGarlicSplits
-    1,   // FrameWhenPeachHitAppearsAgain
-    1,   // FrameWhenDaisyHitAppearsAgain
-    160, // _16
-    160, // _18
+    {1, 1},     // invisibleBallStartFrame
+    {160, 160}, // invisibleBallEndFrame
     1,   // regularHitGamePause
     50,  // captainStarHitGamePause
     50   // moonshotGamePause

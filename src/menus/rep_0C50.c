@@ -1,5 +1,6 @@
 #include "menus/rep_0C50.h"
 #include "header_rep_data.h"
+#include "static/spani_desc.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 #include "musyx/musyx.h"
@@ -29,16 +30,6 @@ typedef struct {
     /* 0x04 */ u8 _04[0x8 - 0x4];
 } UnkSpriteRef0C50; // size: 0x8
 
-// Read by fn_80034E20; a _00 of 3 ends the list.
-typedef struct {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ s32 _04[3];
-    /* 0x10 */ u8 _10[2];
-    /* 0x12 */ s16 _12;
-    /* 0x14 */ s32 _14[3];
-} UnkSpriteDesc0C50; // size: 0x20
-
 extern UnkSpriteRef0C50 lbl_80371C30[];
 extern void* lbl_803CC1B8;
 
@@ -61,7 +52,6 @@ extern struct {
     /* 0x4 */ u8 _4;
 } lbl_803CBBC4;
 
-// Main-DOL .sbss object that symbols.txt lumped into lbl_803CBCD0 (+0x8)
 extern struct {
     /* 0x0 */ u8 _0[0x5];
     /* 0x5 */ u8 _5;
@@ -140,14 +130,11 @@ extern struct {
     /* 0x38 */ u8 _38;
 } lbl_803C5EA4;
 
-extern UnkSpriteDesc0C50 lbl_2_data_2AADC[];
-extern UnkSpriteDesc0C50 lbl_2_data_2B4DC[];
-extern UnkSpriteDesc0C50 lbl_2_data_2B59C[];
-
 extern u8 lbl_800FE930[2][6];
 
-s32 lbl_2_bss_A840;
+// MWCC emits these in reverse declaration order.
 s32 lbl_2_bss_A844[0x37C / 4];
+s32 lbl_2_bss_A840;
 extern struct {
     /* 0x00 */ s32 _00;
     /* 0x04 */ s32 _04;
@@ -186,14 +173,10 @@ extern struct {
     /* 0x63 */ u8 _63[2];
     /* 0x65 */ u8 _65[2];
 } lbl_2_bss_F468;
-extern UnkSpriteDesc0C50 lbl_2_data_2D33C[];
-extern UnkSpriteDesc0C50 lbl_2_data_2AF4C[];
-extern u8 lbl_2_data_2B3A4[];
 
 extern u8 lbl_800FE5D4[];
 extern u8 lbl_80108EC4[];
 extern u8 lbl_803CB8D0[];
-extern u8 lbl_2_data_2AF08[];
 
 extern struct {
     /* 0x00 */ u8 _00[0x10];
@@ -236,7 +219,7 @@ extern struct {
 extern s32 fn_80042DA8(UnkTask0C50* task, s32 index, s32 value);
 extern void fn_80062674(s32 index);
 extern void fn_800626EC(s32 index);
-extern void fn_80034E20(UnkTask0C50* task, UnkSpriteDesc0C50* desc);
+extern void fn_80034E20(UnkTask0C50* task, SpaniDesc* desc);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800363D8(UnkTask0C50* task, s32 id, s32 part, s32 kind, s32 value);
 extern void fn_800625A4(s32 index, s32 value);
@@ -254,6 +237,420 @@ extern s32 fn_80064918(s16 id);
 extern u8 lbl_800EFBA4[0x10];
 extern u8 fn_80067B40(u8 team, u8 charID, s32 arg2);
 extern u8 lbl_80108ED0[0xC];
+
+// The three groups of menu data each begin with the same options and controller labels.
+typedef struct LineupMenuLabels {
+    /* 0x000 */ char battingOrder[2][32];
+    /* 0x040 */ char _040[2][32];
+    /* 0x080 */ char handedness[4][4];
+    /* 0x090 */ char toggle[2][32];
+    /* 0x0D0 */ char debugOptions[5][32];
+    /* 0x170 */ char players[8][32];
+    /* 0x270 */ u32 _270[8];
+    /* 0x290 */ s16 _290[12];
+} LineupMenuLabels; // size: 0x2A8
+
+#define LINEUP_MENU_LABELS { \
+        { "BAT FIRST", "BAT LAST" }, \
+        { "FL", "PC" }, \
+        { "RR", "RL", "LR", "LL" }, \
+        { "OFF", "ON" }, \
+        { "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET" }, \
+        { "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>" }, \
+        { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F }, \
+        { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 }, \
+    }
+
+// The roster and team selection screens each carry this file table.
+typedef struct LineupFile {
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ u32 _04;
+    /* 0x08 */ u32 _08;
+    /* 0x0C */ u32 _0C;
+} LineupFile;
+
+#define LINEUP_FILES { \
+        { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 }, \
+        { 0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 }, \
+        { 0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 }, \
+        { 0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC }, \
+        { 0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 }, \
+        { 0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 }, \
+        { 0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700 }, \
+        { 0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C }, \
+        { 0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900 }, \
+        { 0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC }, \
+        { 0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720 }, \
+        { 0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC }, \
+        { 0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C }, \
+        { 0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC }, \
+        { 0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544 }, \
+        { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 }, \
+    }
+
+#define LINEUP_ORDER { \
+        2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4, \
+        4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6, \
+    }
+
+#define LINEUP_SPRITE(anim, alpha, mode, layer, parent, file, index) \
+    { 0, anim, 0.0f, 0.0f, { 255, 255, 255, alpha }, mode, layer, parent, file, { 0 }, 0.0f, 0, 1, index }
+
+static LineupMenuLabels lbl_2_data_2A3C0 = LINEUP_MENU_LABELS;
+static u8 lbl_2_data_2A668[2][13] = {
+    { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
+    { 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7 },
+};
+static char lbl_2_data_2A684[8][0x20] = {
+    "BATTING", "DEFENCE", "RUN", "FALL", "BATTING_2", "DEFENCE_2", "RUN_2", "FALL_2",
+};
+static char lbl_2_data_2A784[5][0x20] = {
+    "ONE   INNING", "THREE INNING", "FIVE  INNING", "SEVEN INNING", "NINE  INNING",
+};
+static char lbl_2_data_2A824[2][0x20] = { "OFF", "ON" };
+static char lbl_2_data_2A864[2][0x20] = { "MANUAL", "AUTO" };
+static char lbl_2_data_2A8A4[2][0x20] = { "NO", "YES" };
+static char lbl_2_data_2A8E4[2][0x20] = { "NORMAL", "EASY" };
+static char lbl_2_data_2A924[2][8] = { "FIRST", "LAST" };
+static char lbl_2_data_2A934[4][0x20] = {
+    "EASY      MODE", "NORMAL    MODE", "HARD      MODE", "VERY HARD MODE",
+};
+static LineupFile lbl_2_data_2A9B4[16] = LINEUP_FILES;
+static u8 lbl_2_data_2AAB4[40] = LINEUP_ORDER;
+
+SpaniDesc lbl_2_data_2AADC[] = {
+    LINEUP_SPRITE(47, 255, 0, 2, 0xFF, 9, 0),
+    LINEUP_SPRITE(52, 255, 1, 5, 0xFF, 9, 0),
+    LINEUP_SPRITE(51, 255, 0, 2, 0, 9, 0),
+    LINEUP_SPRITE(49, 255, 0, 2, 0, 9, 1),
+    LINEUP_SPRITE(49, 255, 0, 2, 0, 9, 2),
+    LINEUP_SPRITE(49, 255, 0, 2, 0, 9, 3),
+    LINEUP_SPRITE(49, 255, 0, 2, 0, 9, 4),
+    LINEUP_SPRITE(46, 255, 0, 2, 0, 9, 5),
+    LINEUP_SPRITE(46, 255, 0, 2, 0, 9, 6),
+    LINEUP_SPRITE(46, 255, 0, 2, 0, 9, 7),
+    LINEUP_SPRITE(46, 255, 0, 2, 0, 9, 8),
+    { 3 },
+};
+
+static LineupMenuLabels lbl_2_data_2AC60 ATTRIBUTE_ALIGN(8) = LINEUP_MENU_LABELS;
+u8 lbl_2_data_2AF08[12] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
+static u8 lbl_2_data_2AF14[14] = { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0 };
+static u8 lbl_2_data_2AF24[40] = LINEUP_ORDER;
+
+SpaniDesc lbl_2_data_2AF4C[] = {
+    LINEUP_SPRITE(44, 255, 1, 20, 0xFF, 9, 0),
+    LINEUP_SPRITE(43, 255, 0, 8, 0, 9, 0),
+    LINEUP_SPRITE(0, 255, 0, 6, 0, 15, 10),
+    LINEUP_SPRITE(1, 255, 0, 6, 0, 15, 9),
+    LINEUP_SPRITE(25, 255, 0, 6, 0, 9, 8),
+    LINEUP_SPRITE(25, 255, 0, 6, 0, 9, 7),
+    LINEUP_SPRITE(25, 255, 0, 6, 0, 9, 6),
+    LINEUP_SPRITE(25, 255, 0, 6, 0, 9, 5),
+    LINEUP_SPRITE(25, 255, 0, 6, 0, 9, 4),
+    LINEUP_SPRITE(25, 255, 0, 6, 0, 9, 3),
+    LINEUP_SPRITE(25, 255, 0, 6, 0, 9, 2),
+    LINEUP_SPRITE(25, 255, 0, 6, 0, 9, 1),
+    { 3 },
+};
+
+static LineupMenuLabels lbl_2_data_2B0F0 ATTRIBUTE_ALIGN(8) = LINEUP_MENU_LABELS;
+static u8 lbl_2_data_2B398[12] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
+u8 lbl_2_data_2B3A4[14] = { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0 };
+static u8 lbl_2_data_2B3B4[40] = LINEUP_ORDER;
+static LineupFile lbl_2_data_2B3DC[16] = LINEUP_FILES;
+
+SpaniDesc lbl_2_data_2B4DC[] = {
+    LINEUP_SPRITE(301, 255, 1, 22, 0xFF, 1, 0),
+    LINEUP_SPRITE(301, 255, 1, 22, 0xFF, 1, 0),
+    LINEUP_SPRITE(291, 255, 1, 22, 0, 1, 0),
+    LINEUP_SPRITE(291, 255, 0, 22, 1, 1, 0),
+    LINEUP_SPRITE(302, 255, 1, 21, 0xFF, 1, 0),
+    { 3 },
+};
+
+SpaniDesc lbl_2_data_2B59C[] = {
+    LINEUP_SPRITE(71, 255, 0, 20, 0xFF, 1, 0),
+    LINEUP_SPRITE(71, 255, 0, 20, 0xFF, 1, 0),
+    LINEUP_SPRITE(71, 255, 0, 7, 0xFF, 1, 0),
+    LINEUP_SPRITE(71, 255, 0, 7, 0xFF, 1, 0),
+    LINEUP_SPRITE(80, 255, 0, 19, 0, 1, 1),
+    LINEUP_SPRITE(80, 255, 0, 19, 1, 1, 0),
+    LINEUP_SPRITE(74, 255, 0, 19, 0, 1, 1),
+    LINEUP_SPRITE(74, 255, 0, 19, 1, 1, 0),
+    LINEUP_SPRITE(75, 255, 0, 19, 0, 1, 1),
+    LINEUP_SPRITE(75, 255, 0, 19, 1, 1, 0),
+    LINEUP_SPRITE(76, 255, 2, 19, 0, 1, 1),
+    LINEUP_SPRITE(76, 255, 2, 19, 1, 1, 0),
+    LINEUP_SPRITE(306, 255, 0, 19, 0, 1, 1),
+    LINEUP_SPRITE(306, 255, 0, 19, 1, 1, 0),
+    LINEUP_SPRITE(307, 255, 0, 7, 12, 1, 0),
+    LINEUP_SPRITE(307, 255, 0, 7, 13, 1, 0),
+    LINEUP_SPRITE(2, 255, 0, 7, 14, 15, 0),
+    LINEUP_SPRITE(2, 255, 0, 7, 15, 15, 0),
+    LINEUP_SPRITE(309, 255, 0, 6, 0, 1, 1),
+    LINEUP_SPRITE(309, 255, 0, 6, 1, 1, 0),
+    LINEUP_SPRITE(0, 255, 0, 6, 18, 15, 0),
+    LINEUP_SPRITE(0, 255, 0, 6, 19, 15, 0),
+    LINEUP_SPRITE(69, 255, 0, 18, 2, 1, 1),
+    LINEUP_SPRITE(69, 255, 0, 18, 3, 1, 0),
+    LINEUP_SPRITE(70, 255, 0, 6, 22, 1, 0),
+    LINEUP_SPRITE(70, 255, 0, 6, 23, 1, 0),
+    LINEUP_SPRITE(1, 255, 0, 17, 0, 6, 1),
+    LINEUP_SPRITE(1, 255, 0, 17, 1, 6, 0),
+    LINEUP_SPRITE(22, 255, 0, 19, 0, 6, 1),
+    LINEUP_SPRITE(22, 255, 0, 19, 1, 6, 0),
+    LINEUP_SPRITE(21, 255, 0, 19, 28, 6, 0),
+    LINEUP_SPRITE(21, 255, 0, 19, 29, 6, 0),
+    LINEUP_SPRITE(14, 255, 0, 8, 28, 6, 0),
+    LINEUP_SPRITE(14, 255, 0, 8, 29, 6, 0),
+    LINEUP_SPRITE(16, 255, 0, 8, 30, 6, 0),
+    LINEUP_SPRITE(16, 255, 0, 8, 30, 6, 8),
+    LINEUP_SPRITE(16, 255, 0, 8, 30, 6, 7),
+    LINEUP_SPRITE(16, 255, 0, 8, 30, 6, 6),
+    LINEUP_SPRITE(16, 255, 0, 8, 30, 6, 5),
+    LINEUP_SPRITE(16, 255, 0, 8, 30, 6, 4),
+    LINEUP_SPRITE(16, 255, 0, 8, 30, 6, 3),
+    LINEUP_SPRITE(16, 255, 0, 8, 30, 6, 2),
+    LINEUP_SPRITE(16, 255, 0, 8, 30, 6, 1),
+    LINEUP_SPRITE(16, 255, 0, 8, 31, 6, 0),
+    LINEUP_SPRITE(16, 255, 0, 8, 31, 6, 8),
+    LINEUP_SPRITE(16, 255, 0, 8, 31, 6, 7),
+    LINEUP_SPRITE(16, 255, 0, 8, 31, 6, 6),
+    LINEUP_SPRITE(16, 255, 0, 8, 31, 6, 5),
+    LINEUP_SPRITE(16, 255, 0, 8, 31, 6, 4),
+    LINEUP_SPRITE(16, 255, 0, 8, 31, 6, 3),
+    LINEUP_SPRITE(16, 255, 0, 8, 31, 6, 2),
+    LINEUP_SPRITE(16, 255, 0, 8, 31, 6, 1),
+    LINEUP_SPRITE(15, 255, 0, 19, 30, 6, 0),
+    LINEUP_SPRITE(15, 255, 0, 19, 30, 6, 8),
+    LINEUP_SPRITE(15, 255, 0, 19, 30, 6, 7),
+    LINEUP_SPRITE(15, 255, 0, 19, 30, 6, 6),
+    LINEUP_SPRITE(15, 255, 0, 19, 30, 6, 5),
+    LINEUP_SPRITE(15, 255, 0, 19, 30, 6, 4),
+    LINEUP_SPRITE(15, 255, 0, 19, 30, 6, 3),
+    LINEUP_SPRITE(15, 255, 0, 19, 30, 6, 2),
+    LINEUP_SPRITE(15, 255, 0, 19, 30, 6, 1),
+    LINEUP_SPRITE(15, 255, 0, 19, 31, 6, 0),
+    LINEUP_SPRITE(15, 255, 0, 19, 31, 6, 8),
+    LINEUP_SPRITE(15, 255, 0, 19, 31, 6, 7),
+    LINEUP_SPRITE(15, 255, 0, 19, 31, 6, 6),
+    LINEUP_SPRITE(15, 255, 0, 19, 31, 6, 5),
+    LINEUP_SPRITE(15, 255, 0, 19, 31, 6, 4),
+    LINEUP_SPRITE(15, 255, 0, 19, 31, 6, 3),
+    LINEUP_SPRITE(15, 255, 0, 19, 31, 6, 2),
+    LINEUP_SPRITE(15, 255, 0, 19, 31, 6, 1),
+    LINEUP_SPRITE(17, 255, 0, 8, 30, 6, 0),
+    LINEUP_SPRITE(17, 255, 0, 8, 30, 6, 8),
+    LINEUP_SPRITE(17, 255, 0, 8, 30, 6, 7),
+    LINEUP_SPRITE(17, 255, 0, 8, 30, 6, 6),
+    LINEUP_SPRITE(17, 255, 0, 8, 30, 6, 5),
+    LINEUP_SPRITE(17, 255, 0, 8, 30, 6, 4),
+    LINEUP_SPRITE(17, 255, 0, 8, 30, 6, 3),
+    LINEUP_SPRITE(17, 255, 0, 8, 30, 6, 2),
+    LINEUP_SPRITE(17, 255, 0, 8, 30, 6, 1),
+    LINEUP_SPRITE(17, 255, 0, 8, 31, 6, 0),
+    LINEUP_SPRITE(17, 255, 0, 8, 31, 6, 8),
+    LINEUP_SPRITE(17, 255, 0, 8, 31, 6, 7),
+    LINEUP_SPRITE(17, 255, 0, 8, 31, 6, 6),
+    LINEUP_SPRITE(17, 255, 0, 8, 31, 6, 5),
+    LINEUP_SPRITE(17, 255, 0, 8, 31, 6, 4),
+    LINEUP_SPRITE(17, 255, 0, 8, 31, 6, 3),
+    LINEUP_SPRITE(17, 255, 0, 8, 31, 6, 2),
+    LINEUP_SPRITE(17, 255, 0, 8, 31, 6, 1),
+    LINEUP_SPRITE(131, 255, 0, 8, 52, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 53, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 54, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 55, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 56, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 57, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 58, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 59, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 60, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 61, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 62, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 63, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 64, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 65, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 66, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 67, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 68, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 8, 69, 1, 0),
+    LINEUP_SPRITE(13, 255, 0, 8, 0, 6, 1),
+    LINEUP_SPRITE(13, 255, 0, 8, 1, 6, 0),
+    LINEUP_SPRITE(11, 255, 0, 7, 106, 6, 0),
+    LINEUP_SPRITE(11, 255, 0, 7, 107, 6, 0),
+    LINEUP_SPRITE(12, 255, 0, 7, 106, 6, 5),
+    LINEUP_SPRITE(12, 255, 0, 7, 106, 6, 4),
+    LINEUP_SPRITE(12, 255, 0, 7, 106, 6, 3),
+    LINEUP_SPRITE(12, 255, 0, 7, 106, 6, 2),
+    LINEUP_SPRITE(12, 255, 0, 7, 106, 6, 1),
+    LINEUP_SPRITE(12, 255, 0, 7, 107, 6, 5),
+    LINEUP_SPRITE(12, 255, 0, 7, 107, 6, 4),
+    LINEUP_SPRITE(12, 255, 0, 7, 107, 6, 3),
+    LINEUP_SPRITE(12, 255, 0, 7, 107, 6, 2),
+    LINEUP_SPRITE(12, 255, 0, 7, 107, 6, 1),
+    LINEUP_SPRITE(6, 255, 0, 18, 0, 6, 1),
+    LINEUP_SPRITE(6, 255, 0, 18, 1, 6, 0),
+    LINEUP_SPRITE(5, 255, 0, 18, 120, 6, 0),
+    LINEUP_SPRITE(5, 255, 0, 18, 121, 6, 0),
+    LINEUP_SPRITE(7, 255, 0, 18, 0, 6, 1),
+    LINEUP_SPRITE(7, 255, 0, 18, 1, 6, 0),
+    LINEUP_SPRITE(8, 255, 0, 18, 124, 6, 0),
+    LINEUP_SPRITE(8, 255, 0, 18, 125, 6, 0),
+    LINEUP_SPRITE(9, 255, 0, 18, 0, 6, 1),
+    LINEUP_SPRITE(9, 255, 0, 18, 1, 6, 0),
+    LINEUP_SPRITE(10, 255, 0, 17, 128, 6, 0),
+    LINEUP_SPRITE(10, 255, 0, 17, 129, 6, 0),
+    LINEUP_SPRITE(4, 255, 0, 18, 0xFF, 6, 0),
+    LINEUP_SPRITE(2, 255, 0, 19, 0, 6, 1),
+    LINEUP_SPRITE(2, 255, 0, 19, 1, 6, 0),
+    LINEUP_SPRITE(2, 255, 0, 19, 0, 6, 1),
+    LINEUP_SPRITE(2, 255, 0, 19, 1, 6, 0),
+    LINEUP_SPRITE(0, 255, 0, 18, 133, 6, 0),
+    LINEUP_SPRITE(0, 255, 0, 18, 134, 6, 0),
+    LINEUP_SPRITE(0, 255, 0, 18, 135, 6, 0),
+    LINEUP_SPRITE(0, 255, 0, 18, 136, 6, 0),
+    LINEUP_SPRITE(77, 255, 0, 7, 0, 1, 1),
+    LINEUP_SPRITE(77, 255, 0, 7, 1, 1, 0),
+    LINEUP_SPRITE(7, 255, 0, 19, 0xFF, 1, 0),
+    LINEUP_SPRITE(7, 255, 0, 19, 0xFF, 1, 0),
+    LINEUP_SPRITE(19, 255, 0, 8, 143, 1, 1),
+    LINEUP_SPRITE(19, 255, 0, 8, 144, 1, 0),
+    LINEUP_SPRITE(9, 255, 0, 19, 0xFF, 1, 0),
+    LINEUP_SPRITE(9, 255, 0, 19, 0xFF, 1, 0),
+    LINEUP_SPRITE(18, 255, 0, 8, 147, 1, 1),
+    LINEUP_SPRITE(18, 255, 0, 8, 148, 1, 0),
+    LINEUP_SPRITE(120, 255, 1, 8, 0, 1, 1),
+    LINEUP_SPRITE(120, 255, 1, 8, 1, 1, 0),
+    LINEUP_SPRITE(118, 255, 1, 8, 151, 1, 0),
+    LINEUP_SPRITE(118, 255, 1, 8, 152, 1, 0),
+    LINEUP_SPRITE(116, 255, 0, 8, 151, 1, 4),
+    LINEUP_SPRITE(116, 255, 0, 8, 151, 1, 3),
+    LINEUP_SPRITE(116, 255, 0, 8, 151, 1, 2),
+    LINEUP_SPRITE(116, 255, 0, 8, 151, 1, 1),
+    LINEUP_SPRITE(116, 255, 0, 8, 152, 1, 4),
+    LINEUP_SPRITE(116, 255, 0, 8, 152, 1, 3),
+    LINEUP_SPRITE(116, 255, 0, 8, 152, 1, 2),
+    LINEUP_SPRITE(116, 255, 0, 8, 152, 1, 1),
+    LINEUP_SPRITE(115, 255, 0, 8, 151, 1, 4),
+    LINEUP_SPRITE(115, 255, 0, 8, 151, 1, 3),
+    LINEUP_SPRITE(115, 255, 0, 8, 151, 1, 2),
+    LINEUP_SPRITE(115, 255, 0, 8, 151, 1, 1),
+    LINEUP_SPRITE(115, 255, 0, 8, 152, 1, 4),
+    LINEUP_SPRITE(115, 255, 0, 8, 152, 1, 3),
+    LINEUP_SPRITE(115, 255, 0, 8, 152, 1, 2),
+    LINEUP_SPRITE(115, 255, 0, 8, 152, 1, 1),
+    LINEUP_SPRITE(117, 0, 0, 9, 0xFF, 1, 0),
+    LINEUP_SPRITE(124, 255, 1, 8, 0, 1, 1),
+    LINEUP_SPRITE(124, 255, 1, 8, 1, 1, 0),
+    LINEUP_SPRITE(123, 255, 0, 8, 151, 1, 0),
+    LINEUP_SPRITE(123, 255, 0, 8, 152, 1, 0),
+    LINEUP_SPRITE(130, 255, 0, 8, 172, 1, 1),
+    LINEUP_SPRITE(130, 255, 0, 8, 173, 1, 1),
+    LINEUP_SPRITE(122, 255, 0, 8, 151, 1, 0),
+    LINEUP_SPRITE(122, 255, 0, 8, 152, 1, 0),
+    LINEUP_SPRITE(172, 255, 0, 5, 2, 1, 1),
+    LINEUP_SPRITE(172, 255, 0, 5, 3, 1, 0),
+    LINEUP_SPRITE(165, 255, 0, 5, 2, 1, 1),
+    LINEUP_SPRITE(165, 255, 0, 5, 3, 1, 0),
+    LINEUP_SPRITE(170, 255, 1, 5, 182, 1, 0),
+    LINEUP_SPRITE(170, 255, 1, 5, 183, 1, 0),
+    LINEUP_SPRITE(167, 255, 1, 5, 182, 1, 0),
+    LINEUP_SPRITE(167, 255, 1, 5, 183, 1, 0),
+    LINEUP_SPRITE(167, 255, 1, 5, 182, 1, 0),
+    LINEUP_SPRITE(167, 255, 1, 5, 183, 1, 0),
+    LINEUP_SPRITE(167, 255, 1, 5, 182, 1, 0),
+    LINEUP_SPRITE(167, 255, 1, 5, 183, 1, 0),
+    LINEUP_SPRITE(167, 255, 1, 5, 182, 1, 0),
+    LINEUP_SPRITE(167, 255, 1, 5, 183, 1, 0),
+    LINEUP_SPRITE(167, 255, 1, 5, 182, 1, 0),
+    LINEUP_SPRITE(167, 255, 1, 5, 183, 1, 0),
+    LINEUP_SPRITE(167, 255, 1, 5, 182, 1, 0),
+    LINEUP_SPRITE(167, 255, 1, 5, 183, 1, 0),
+    LINEUP_SPRITE(169, 255, 1, 5, 182, 1, 0),
+    LINEUP_SPRITE(169, 255, 1, 5, 183, 1, 0),
+    LINEUP_SPRITE(166, 255, 1, 5, 182, 1, 0),
+    LINEUP_SPRITE(166, 255, 1, 5, 183, 1, 0),
+    LINEUP_SPRITE(130, 255, 0, 5, 184, 1, 3),
+    LINEUP_SPRITE(130, 255, 0, 5, 185, 1, 3),
+    LINEUP_SPRITE(175, 255, 0, 5, 184, 1, 2),
+    LINEUP_SPRITE(175, 255, 0, 5, 185, 1, 2),
+    LINEUP_SPRITE(176, 255, 0, 5, 184, 1, 1),
+    LINEUP_SPRITE(176, 255, 0, 5, 185, 1, 1),
+    LINEUP_SPRITE(176, 255, 0, 5, 184, 1, 0),
+    LINEUP_SPRITE(176, 255, 0, 5, 185, 1, 0),
+    LINEUP_SPRITE(168, 255, 0, 5, 186, 1, 5),
+    LINEUP_SPRITE(168, 255, 0, 5, 187, 1, 5),
+    LINEUP_SPRITE(168, 255, 0, 5, 188, 1, 4),
+    LINEUP_SPRITE(168, 255, 0, 5, 189, 1, 4),
+    LINEUP_SPRITE(168, 255, 0, 5, 190, 1, 3),
+    LINEUP_SPRITE(168, 255, 0, 5, 191, 1, 3),
+    LINEUP_SPRITE(168, 255, 0, 5, 192, 1, 2),
+    LINEUP_SPRITE(168, 255, 0, 5, 193, 1, 2),
+    LINEUP_SPRITE(168, 255, 0, 5, 194, 1, 1),
+    LINEUP_SPRITE(168, 255, 0, 5, 195, 1, 1),
+    LINEUP_SPRITE(168, 255, 0, 5, 196, 1, 0),
+    LINEUP_SPRITE(168, 255, 0, 5, 197, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 5, 198, 1, 0),
+    LINEUP_SPRITE(131, 255, 0, 5, 199, 1, 0),
+    LINEUP_SPRITE(174, 255, 2, 5, 182, 1, 0),
+    LINEUP_SPRITE(174, 255, 2, 5, 183, 1, 0),
+    LINEUP_SPRITE(165, 255, 0, 5, 2, 1, 1),
+    LINEUP_SPRITE(165, 255, 0, 5, 3, 1, 0),
+    LINEUP_SPRITE(156, 255, 0, 5, 226, 1, 0),
+    LINEUP_SPRITE(156, 255, 0, 5, 227, 1, 0),
+    LINEUP_SPRITE(133, 255, 0, 5, 226, 1, 0),
+    LINEUP_SPRITE(133, 255, 0, 5, 227, 1, 0),
+    LINEUP_SPRITE(132, 255, 0, 5, 226, 1, 0),
+    LINEUP_SPRITE(132, 255, 0, 5, 227, 1, 0),
+    LINEUP_SPRITE(173, 255, 1, 5, 226, 1, 0),
+    LINEUP_SPRITE(173, 255, 1, 5, 227, 1, 0),
+    { 3 },
+};
+
+SpaniDesc lbl_2_data_2D33C[] = {
+    LINEUP_SPRITE(52, 255, 1, 20, 0xFF, 6, 0),
+    LINEUP_SPRITE(58, 255, 1, 8, 0xFF, 6, 0),
+    LINEUP_SPRITE(56, 255, 1, 8, 0xFF, 6, 0),
+    LINEUP_SPRITE(57, 255, 0, 8, 2, 6, 6),
+    LINEUP_SPRITE(57, 255, 0, 8, 2, 6, 5),
+    LINEUP_SPRITE(57, 255, 0, 8, 2, 6, 4),
+    LINEUP_SPRITE(57, 255, 0, 8, 2, 6, 3),
+    LINEUP_SPRITE(57, 255, 0, 8, 2, 6, 2),
+    LINEUP_SPRITE(57, 255, 0, 8, 2, 6, 1),
+    LINEUP_SPRITE(57, 255, 0, 8, 2, 6, 0),
+    LINEUP_SPRITE(59, 255, 1, 8, 2, 6, 6),
+    LINEUP_SPRITE(59, 255, 1, 8, 2, 6, 5),
+    LINEUP_SPRITE(59, 255, 1, 8, 2, 6, 4),
+    LINEUP_SPRITE(59, 255, 1, 8, 2, 6, 3),
+    LINEUP_SPRITE(59, 255, 1, 8, 2, 6, 2),
+    LINEUP_SPRITE(59, 255, 1, 8, 2, 6, 1),
+    LINEUP_SPRITE(59, 255, 1, 8, 2, 6, 0),
+    LINEUP_SPRITE(55, 255, 0, 7, 3, 6, 0),
+    LINEUP_SPRITE(55, 255, 0, 7, 4, 6, 0),
+    LINEUP_SPRITE(55, 255, 0, 7, 5, 6, 0),
+    LINEUP_SPRITE(55, 255, 0, 7, 6, 6, 0),
+    LINEUP_SPRITE(55, 255, 0, 7, 7, 6, 0),
+    LINEUP_SPRITE(55, 255, 0, 7, 8, 6, 0),
+    LINEUP_SPRITE(55, 255, 0, 7, 9, 6, 0),
+    LINEUP_SPRITE(53, 255, 0, 7, 2, 6, 6),
+    LINEUP_SPRITE(53, 255, 0, 7, 2, 6, 5),
+    LINEUP_SPRITE(53, 255, 0, 7, 2, 6, 4),
+    LINEUP_SPRITE(53, 255, 0, 7, 2, 6, 3),
+    LINEUP_SPRITE(53, 255, 0, 7, 2, 6, 2),
+    LINEUP_SPRITE(53, 255, 0, 7, 2, 6, 1),
+    LINEUP_SPRITE(53, 255, 0, 7, 2, 6, 0),
+    LINEUP_SPRITE(49, 255, 1, 8, 0xFF, 6, 0),
+    LINEUP_SPRITE(48, 255, 1, 7, 31, 6, 0),
+    LINEUP_SPRITE(48, 255, 0, 7, 31, 6, 0),
+    { 3 },
+};
+
+#undef LINEUP_SPRITE
+#undef LINEUP_ORDER
+#undef LINEUP_FILES
+#undef LINEUP_MENU_LABELS
 
 static inline BOOL isAnimDone(UnkTask0C50* task, s32 index, s32 value) {
     return !!fn_80042DA8(task, index, value);
@@ -290,10 +687,9 @@ void fn_2_82CF0(void) {
 }
 
 // .text:0x0008279C size:0x554
-// 99.57%: registers only: flag and the _46F8 load in the first loop, and the add operands
-// of the unrolled clearing loop (reading task->_14 there through an inline accessor fixes them).
 void fn_2_8279C(void) {
     UnkTask0C50* task = lbl_803CC1B8;
+    BOOL flag;
     s8 off;
     s32 value;
     s32 a;
@@ -316,9 +712,8 @@ void fn_2_8279C(void) {
             lbl_80371C30[0x7A + task->_14 + i]._00->_5C = off << 16;
             lbl_80371C30[0x18 + task->_14 + i]._00->_5C = (off + 4) << 16;
         } else {
-            BOOL flag = FALSE;
-
             lbl_80371C30[0x7A + task->_14 + i]._00->_5C = lbl_8034E9A0._46F8[i] << 16;
+            flag = FALSE;
             if (g_d_GameSettings._10 == 0 && i != 0) {
                 flag = TRUE;
             }
@@ -348,8 +743,8 @@ void fn_2_8279C(void) {
         fn_800363D8(task, 0x8C, 1, 3, lbl_2_data_2B3A4[c]);
     }
     for (j = 0; j < 10; j++) {
-        lbl_80371C30[0x6E + task->_14 + j]._00->_5C = 0;
-        lbl_80371C30[0x6E + task->_14 + j]._00->_68 = 0;
+        lbl_80371C30[j + (0x6E + task->_14)]._00->_5C = 0;
+        lbl_80371C30[j + (0x6E + task->_14)]._00->_68 = 0;
     }
     lbl_80371C30[task->_14 + 0x1C]._00->_54 &= ~2;
     lbl_80371C30[task->_14 + 0x1D]._00->_54 &= ~2;
@@ -638,16 +1033,41 @@ void fn_2_80B5C(UnkTask0C50* task, s32 index) {
     }
 }
 
+static inline void initLineupIcons(UnkTask0C50* task, u8 icon1, u8 icon2) {
+    lbl_80371C30[task->_14 + 0x82]._00->_5C = lbl_2_data_2B3A4[icon1] << 16;
+    fn_800363D8(task, 0x89, 1, 3, lbl_2_data_2B3A4[icon1]);
+    fn_800363D8(task, 0x8B, 1, 3, lbl_2_data_2B3A4[icon2]);
+    lbl_80371C30[task->_14 + 0x7E]._00->_5C = lbl_2_data_2B3A4[icon1] << 16;
+    lbl_80371C30[task->_14 + 0x80]._00->_5C = 0;
+    lbl_80371C30[task->_14 + 0x89]._00->_5C = 0;
+    lbl_80371C30[task->_14 + 0x8B]._00->_5C = 0xA0000;
+    lbl_80371C30[task->_14 + 0x78]._00->_5C = 0;
+    lbl_80371C30[task->_14 + 0x7C]._00->_5C = 0;
+    lbl_80371C30[task->_14 + 0x80]._00->_68 = 1;
+    lbl_80371C30[task->_14 + 0x89]._00->_68 = 1;
+    lbl_80371C30[task->_14 + 0x8B]._00->_68 = 4;
+    lbl_80371C30[task->_14 + 0x78]._00->_68 = 1;
+    lbl_80371C30[task->_14 + 0x7C]._00->_68 = 1;
+}
+
+static inline void initSelectedLineupIcons(UnkTask0C50* task, const s32* selection) {
+    s32 slot1 = lbl_800FE930[lbl_80361B20._F4][selection[0]];
+    s32 slot2 = lbl_800FE930[lbl_80361B20._F4][lbl_803C6724._00[0]];
+    u8 icon1 = lbl_8034E9A0._0020[slot1 / 9][slot1 % 9]._14;
+    u8 icon2 = lbl_8034E9A0._0020[slot2 / 9][slot2 % 9]._14;
+
+    initLineupIcons(task, icon1, icon2);
+}
+
 // .text:0x000808D8 size:0x284
-// 87.04%: the inlined fn_2_760CC is scheduled differently: the target forms &lbl_2_bss_F410
-// before the branch, saves r25 and has a 48-byte frame (12 bytes of locals) to the base's 32.
-// Writing the body out in place scores lower (85.43%).
 void fn_2_808D8(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0._0D[index] == 0 ? TRUE : FALSE) {
+        const s32* selection = lbl_2_bss_F410._10;
+
         if (g_d_GameSettings.GameModeSelected != 5) {
             fn_2_7630C(task, index);
         } else {
-            fn_2_760CC(task);
+            initSelectedLineupIcons(task, selection);
         }
         fn_2_74F40(task, index);
         fn_800626EC(index);
@@ -1639,13 +2059,11 @@ void fn_2_7BFF8(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x0007AE3C size:0x11BC
-// 99.78%: registers only: where the first pass highlights the found slot, the target
-// computes with r0 and the base with r22/r23; assigning off there instead costs more.
 void fn_2_7AE3C(UnkTask0C50* task, s32 index) {
     s32 i;
     s8 found;
     s8 id;
-    s8 off;
+    s32 off;
 
     if (lbl_803C66B0._0D[index] == 0 ? TRUE : FALSE) {
         lbl_80371C30[task->_14 + 6]._00->_68 = 1;
@@ -1693,9 +2111,8 @@ void fn_2_7AE3C(UnkTask0C50* task, s32 index) {
                 id = lbl_803C6724._14[index][i];
                 if (g_d_GameSettings._10 == 0 && lbl_2_bss_F468._37[index] == 0 && index == 1) {
                     if (i == found) {
-                        s8 first = lbl_8034E9A0._46F8[0] == 0;
-
-                        lbl_80371C30[0x46 + task->_14 + i + index * 9]._00->_64 = first + 17;
+                        off = lbl_8034E9A0._46F8[0] == 0;
+                        lbl_80371C30[0x46 + task->_14 + i + index * 9]._00->_64 = (s8)off + 17;
                         lbl_80371C30[0x46 + task->_14 + i + index * 9]._00->_54 |= 2;
                     } else {
                         lbl_80371C30[0x46 + task->_14 + i + index * 9]._00->_54 &= ~2;
@@ -1709,7 +2126,7 @@ void fn_2_7AE3C(UnkTask0C50* task, s32 index) {
                         }
                     }
                     if (g_d_GameSettings._10 == 0 && index != 0) {
-                        lbl_80371C30[0x46 + task->_14 + id + index * 9]._00->_64 = off + 17;
+                        lbl_80371C30[0x46 + task->_14 + id + index * 9]._00->_64 = (s8)off + 17;
                     } else {
                         lbl_80371C30[0x46 + task->_14 + id + index * 9]._00->_64 = lbl_8034E9A0._46F8[index] + 17;
                     }
@@ -1783,7 +2200,7 @@ void fn_2_7AE3C(UnkTask0C50* task, s32 index) {
             for (i = 0; i < 9; i++) {
                 id = lbl_803C6724._14[index][i];
                 if (index != 0) {
-                    lbl_80371C30[0x46 + task->_14 + id + index * 9]._00->_64 = off + 17;
+                    lbl_80371C30[0x46 + task->_14 + id + index * 9]._00->_64 = (s8)off + 17;
                 } else {
                     lbl_80371C30[0x46 + task->_14 + id + index * 9]._00->_64 = lbl_8034E9A0._46F8[index] + 17;
                 }
@@ -2455,8 +2872,6 @@ void fn_2_7836C(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x0007805C size:0x310
-// 99.49%: prev and the common addresses (&lbl_2_bss_F468 + index, &_0D[index], index * 9)
-// sit in rotated saved registers.
 void fn_2_7805C(UnkTask0C50* task, s32 index) {
     s32 n;
     s8 prev;
@@ -2471,7 +2886,7 @@ void fn_2_7805C(UnkTask0C50* task, s32 index) {
         }
     }
     if (lbl_803C66B0._0D[index] == 0 ? TRUE : FALSE) {
-        if (prev != lbl_2_bss_F468._00[index]) {
+        if (lbl_2_bss_F468._61[index] != lbl_2_bss_F468._00[index]) {
             lbl_80371C30[0x46 + task->_14 + prev + index * 9]._00->_68 = 4;
             if (lbl_803C6724._02[index][found] != -1 && lbl_803C6724._02[index][found] != 0x36) {
                 lbl_80371C30[0x34 + task->_14 + prev + index * 9]._00->_68 = 1;
@@ -2956,25 +3371,12 @@ void fn_2_7630C(UnkTask0C50* task, u8 index) {
 
 // .text:0x000760CC size:0x240
 void fn_2_760CC(UnkTask0C50* task) {
-    s32 a = lbl_800FE930[lbl_80361B20._F4][lbl_2_bss_F410._10[0]];
-    s32 b = lbl_800FE930[lbl_80361B20._F4][lbl_803C6724._00[0]];
-    u8 c = lbl_8034E9A0._0020[a / 9][a % 9]._14;
-    u8 d = lbl_8034E9A0._0020[b / 9][b % 9]._14;
+    s32 slot1 = lbl_800FE930[lbl_80361B20._F4][lbl_2_bss_F410._10[0]];
+    s32 slot2 = lbl_800FE930[lbl_80361B20._F4][lbl_803C6724._00[0]];
+    u8 icon1 = lbl_8034E9A0._0020[slot1 / 9][slot1 % 9]._14;
+    u8 icon2 = lbl_8034E9A0._0020[slot2 / 9][slot2 % 9]._14;
 
-    lbl_80371C30[task->_14 + 0x82]._00->_5C = lbl_2_data_2B3A4[c] << 16;
-    fn_800363D8(task, 0x89, 1, 3, lbl_2_data_2B3A4[c]);
-    fn_800363D8(task, 0x8B, 1, 3, lbl_2_data_2B3A4[d]);
-    lbl_80371C30[task->_14 + 0x7E]._00->_5C = lbl_2_data_2B3A4[c] << 16;
-    lbl_80371C30[task->_14 + 0x80]._00->_5C = 0;
-    lbl_80371C30[task->_14 + 0x89]._00->_5C = 0;
-    lbl_80371C30[task->_14 + 0x8B]._00->_5C = 0xA0000;
-    lbl_80371C30[task->_14 + 0x78]._00->_5C = 0;
-    lbl_80371C30[task->_14 + 0x7C]._00->_5C = 0;
-    lbl_80371C30[task->_14 + 0x80]._00->_68 = 1;
-    lbl_80371C30[task->_14 + 0x89]._00->_68 = 1;
-    lbl_80371C30[task->_14 + 0x8B]._00->_68 = 4;
-    lbl_80371C30[task->_14 + 0x78]._00->_68 = 1;
-    lbl_80371C30[task->_14 + 0x7C]._00->_68 = 1;
+    initLineupIcons(task, icon1, icon2);
 }
 
 // .text:0x0007609C size:0x30
@@ -3199,8 +3601,6 @@ void fn_2_74CD8(void) {
 }
 
 // .text:0x000747FC size:0x4DC
-// 98.97%: the target reads lbl_2_bss_A844 through addi and lwz 0 and loads the 0 for _4751
-// earlier; lbl_2_bss_A844[lbl_8034E9A0._4751] after the store gives the addi but a lwzx (97.96%).
 void fn_2_747FC(void) {
     UnkTask0C50* task = lbl_803CC1B8;
     s32 sel = lbl_2_bss_F410._00;
@@ -3244,8 +3644,8 @@ void fn_2_747FC(void) {
                 if (lbl_2_bss_F410._00 != lbl_2_bss_F410._04) {
                     fn_800625A4(0, 0x56);
                 }
-                lbl_8034E9A0._4751 = 0;
                 lbl_2_bss_A840 = lbl_2_bss_A844[0];
+                lbl_8034E9A0._4751 = 0;
             } else {
                 id = sel + 0x11;
                 if (isAnimDone(task, id, 0x37) == TRUE) {

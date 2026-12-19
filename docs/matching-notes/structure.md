@@ -3,6 +3,7 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **The target forms an array address before branching and loads its element in just one arm.** In `fn_2_808D8` in `menus/rep_0C50.c`, take the selection pointer before testing the mode and pass it to an inline helper. It shares the sprite writes with `fn_2_760CC`. Calling the whole function directly delayed the address calculation and changed both the register saves and the stack size.
 - **A movement flag appears to be set on the stationary path.** Check which of the existing movement helpers the original inlined. In `game/rep_AC8.c`, `fn_3_30D74` calls `fn_3_30A58`, which inlines `fn_3_308B8`. Zero displacement clears two motion fields and returns before setting `_1D9`. The similar `fn_3_52F4C` sets that flag even when the fielder stays put.
 
 - **The last two branches of a search loop go to the right destinations in reverse order.** In `fn_3_4BA0C`, the player at the cutoff can end the search in two ways. A branch to a shared exit for the short distance and a `break` for the other case reproduce the original branch order. The later distance comparison really does read the second player's distance again when a third player exists.

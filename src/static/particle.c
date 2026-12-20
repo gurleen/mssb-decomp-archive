@@ -2464,8 +2464,6 @@ static inline f32 arcEase(u16 t, u16 dur)
 }
 
 // .text:0x8002C56C size:0x864
-// 99.98%: the target loads dur[1] before dur[2] for the sum (r8, r9); sum orders, statement
-// orders and counter types change nothing.
 BOOL fn_8002C56C(void* arg)
 {
     Emitter* e = arg;
@@ -2511,8 +2509,13 @@ BOOL fn_8002C56C(void* arg)
     }
     do {
         if (p->t[2] != 0) {
+            u16 dur1;
+            u16 dur2;
+
             alive++;
-            total = p->dur[0] + p->dur[1] + p->dur[2];
+            dur1 = p->dur[1];
+            dur2 = p->dur[2];
+            total = p->dur[0] + dur1 + dur2;
             elapsed = total - (p->t[0] + p->t[1] + p->t[2]);
             if (p->delay != 0) {
                 p->delay -= (lbl_80366158._28 == 0);
@@ -2524,13 +2527,13 @@ BOOL fn_8002C56C(void* arg)
                     PSVECScale(&p->vel, p->velScale * s, &b);
                     p->t[0] -= (lbl_80366158._28 == 0);
                 } else if (p->t[1] != 0) {
-                    s = arcEase(p->t[1], p->dur[1]);
+                    s = arcEase(p->t[1], dur1);
                     PSVECAdd(&e->_30, &p->pos, &a);
                     PSVECScale(&a, 1.0 - s + p->posScale * s, &v);
                     PSVECScale(&p->vel, p->velScale * s, &b);
                     p->t[1] -= (lbl_80366158._28 == 0);
                 } else {
-                    s = arcEase(p->t[2], p->dur[2]);
+                    s = arcEase(p->t[2], dur2);
                     PSVECAdd(&e->_30, &p->pos, &a);
                     memcpy(&v, &a, sizeof(Vec));
                     PSVECScale(&p->vel, p->velScaleEnd * (1.0f - s), &b);

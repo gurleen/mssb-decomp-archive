@@ -35,7 +35,7 @@ typedef struct {
     /* 0x040 */ u8 _040[0x50 - 0x40];
     /* 0x050 */ f32 _050;
     /* 0x054 */ u8 _054[0x20D - 0x54];
-    /* 0x20D */ s8 _20D;
+    /* 0x20D */ u8 _20D;
     /* 0x20E */ u8 _20E[0x268 - 0x20E];
 } Unk3290Fielder; // size: 0x268
 
@@ -120,16 +120,11 @@ void fn_3_1160BC(void) {
 // .text:0x001160B8 size:0x4 mapped:0x8075514C
 void fn_3_1160B8(void) {}
 
-static inline void setFielderPlayer(int fielder, u8 player) { g_Fielders[fielder]._20D = player; }
-
 // .text:0x00115C24 size:0x494 mapped:0x80754CB8
-// 99.20%: only registers differ in the fielder loop (n in r9, fielder in r6 where the target
-// has r11, r9) and the g_Fielders and g_Minigame lis come in the other order; the int fielder
-// through setFielderPlayer's int parameter removed the clrlwi without hoisting the addresses.
 void fn_3_115C24(void) {
-    int n;
     int fielder;
     s32 i;
+    int n;
     u8 strength;
 
     if (g_GameLogic._125 == 0) {
@@ -170,12 +165,11 @@ void fn_3_115C24(void) {
         for (i = 0, n = 0; i < 4; i++) {
             if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0) {
                 g_Minigame.minigameControlStruct._28[n] = i;
-                fielder = n;
-                fielder += 2;
+                fielder = n + 2;
+                g_Fielders[fielder]._20D = i;
                 g_Minigame.minigameFielderIndex[g_Minigame.minigameControlStruct._28[n]] = fielder;
                 g_Minigame.minigameControlStruct._14[n] = i;
                 n++;
-                setFielderPlayer(fielder, i);
             }
         }
         fn_3_58870();

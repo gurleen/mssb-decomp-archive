@@ -111,8 +111,8 @@ extern struct {
     /* 0x4C */ Vec _4C;
     /* 0x58 */ u8 _58[0x64 - 0x58];
     /* 0x64 */ s16 numAreas;
-    /* 0x66 */ s16 _66;
-    /* 0x68 */ s16 _68;
+    /* 0x66 */ s16 randomSeed;
+    /* 0x68 */ s16 savedRandomSeed;
     /* 0x6A */ u8 _6A;
     /* 0x6B */ u8 _6B;
     /* 0x6C */ u8 _6C;
@@ -233,7 +233,7 @@ void fn_3_B9FB8(s32 stadium, void* file) {
         lbl_3_data_10AB0[stadium](file);
         lbl_3_common_bss_350E4._14 = _OSAllocFromHeap(4, lbl_3_common_bss_350E4._30 * sizeof(StadiumSort1D58));
         fn_8001B214(fn_3_B8298);
-        lbl_3_common_bss_350E4._66 = rand();
+        lbl_3_common_bss_350E4.randomSeed = rand();
         lbl_8036E548._3088 = 1;
         lbl_3_bss_1901 = 0;
     }
@@ -501,7 +501,7 @@ void fn_3_B93CC(void) {
         return;
     }
     if (g_GameLogic.gameStatus == 0) {
-        lbl_3_common_bss_350E4._66 = rand();
+        lbl_3_common_bss_350E4.randomSeed = rand();
     }
     if (lbl_80366158._28 != 0) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && lbl_3_common_bss_350E4._1C != NULL) {
@@ -587,7 +587,7 @@ void processStadiumObjectFunction(int stadium, s32 object, int type, struct _Col
 void fn_3_B9124(void) {
     memcpy(lbl_3_common_bss_350E4._04, lbl_3_common_bss_350E4._00,
            lbl_3_common_bss_350E4._30 * sizeof(StadiumObject1D58));
-    lbl_3_common_bss_350E4._68 = lbl_3_common_bss_350E4._66;
+    lbl_3_common_bss_350E4.savedRandomSeed = lbl_3_common_bss_350E4.randomSeed;
 }
 
 // .text:0x000B908C size:0x98 mapped:0x806F8120
@@ -598,7 +598,7 @@ void fn_3_B908C(void) {
     }
     memcpy(lbl_3_common_bss_350E4._00, lbl_3_common_bss_350E4._04,
            lbl_3_common_bss_350E4._30 * sizeof(StadiumObject1D58));
-    lbl_3_common_bss_350E4._66 = lbl_3_common_bss_350E4._68;
+    lbl_3_common_bss_350E4.randomSeed = lbl_3_common_bss_350E4.savedRandomSeed;
 }
 
 // .text:0x000B902C size:0x60 mapped:0x806F80C0
@@ -986,4 +986,13 @@ s32 fn_3_B7FC8(u32 id, s32 arg1) {
     pos.y += -30.0f;
     pos.z += 100.0f * (f32)sin(angle);
     return fn_3_8BBC4(id, &pos, NULL, arg1);
+}
+
+// .text:0x000B7F70 size:0x58 mapped:0x806F7004
+s16 fn_3_B7F70(s16 range) {
+    if (range < 0) {
+        range *= -1;
+    }
+    lbl_3_common_bss_350E4.randomSeed = (lbl_3_common_bss_350E4.randomSeed * 5 + 1) % 32768;
+    return lbl_3_common_bss_350E4.randomSeed % range;
 }

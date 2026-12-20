@@ -91,14 +91,6 @@ extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void minigamesSetSomePointers2(void);
 
-static inline void setCpuFlags(u8 value) {
-    s8 i = 0;
-
-    do {
-        g_Minigame._1DBC[i + 4] = value;
-    } while (++i < 4);
-}
-
 s32 lbl_3_data_265F0 = -1;
 
 // .bss is laid out in reverse declaration order
@@ -316,8 +308,6 @@ void fn_3_1410F0(void) {
 }
 
 // .text:0x00140CE0 size:0x410 mapped:0x8077FD74
-// 97.52%: the inlined fn_3_13F7E4 loop starts its pointers from the address the setCpuFlags
-// loop used (kept in r7) in the target; here it loads g_Minigame's address again.
 void fn_3_140CE0(void) {
     if (fn_3_108854()) {
         return;
@@ -337,7 +327,7 @@ void fn_3_140CE0(void) {
     }
     fn_3_13C7BC();
     fn_3_7DD6C();
-    setCpuFlags(0);
+    fn_3_13C790();
     fn_3_13F7E4();
     fn_3_13F6C8();
     fn_3_1406F4();
@@ -1308,9 +1298,6 @@ bool fn_3_13D578(s8 player) {
 }
 
 // .text:0x0013C7BC size:0xDBC mapped:0x8077B850
-// 99.58%: the target keeps g_Minigame's address in r23 from the first loop on and starts the
-// first loop's pointer as a copy of it; here that loop uses the address itself and the later
-// loops load it again.
 void fn_3_13C7BC(void) {
     s8 chomp = -1;
     s8 star = -1;
@@ -1334,7 +1321,7 @@ void fn_3_13C7BC(void) {
 
     i = 0;
     do {
-        g_Minigame._1DBC[i + 4] = 0;
+        g_Minigame.runningCpuInput[i] = 0;
     } while (++i < 4);
     i = 0;
     do {
@@ -1374,7 +1361,7 @@ void fn_3_13C7BC(void) {
         port = g_Minigame.minigameControlStruct.characterIndex[i];
         cpu = &cpus[i];
         if (port >= 0 && port < 4 && g_Minigame.minigameControlStruct.cpuControlled[i]) {
-            g_Minigame._1DBC[port + 4] = 1;
+            g_Minigame.runningCpuInput[port] = 1;
             memset(&g_Minigame._1D7C[port], 0, sizeof(InputStruct));
             strength = g_Minigame.minigameControlStruct.aIStrength[i];
             if (cpu->_2 < 10 || cpu->_2 > 13) {
@@ -1554,5 +1541,14 @@ void fn_3_13C7BC(void) {
                 break;
             }
         }
+    } while (++i < 4);
+}
+
+// .text:0x0013C790 size:0x2C mapped:0x8077B824
+void fn_3_13C790(void) {
+    s8 i = 0;
+
+    do {
+        g_Minigame.runningCpuInput[i] = 0;
     } while (++i < 4);
 }

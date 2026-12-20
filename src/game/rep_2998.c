@@ -108,9 +108,6 @@ extern void fn_800BDF70(StadiumModel1D58* model);
 extern void fn_800BF058(void (*cb)(StadiumModel1D58* model, MtxPtr view));
 extern void fn_8003A548(void (*cb)(void));
 
-// fn_3_B7F70 lies in unsplit code
-extern s16 fn_3_B7F70(s16 range);
-
 Rep2998Prop lbl_3_data_18ED0[11] = {
     { { -18.0f, 0.0f, 52.0f }, 0.0f, 0, 1, 1, 0, 0.0f, 360.0f },
     { { -35.0f, 0.0f, 35.0f }, 0.0f, 0, 1, 2, 0, 315.0f, 180.0f },

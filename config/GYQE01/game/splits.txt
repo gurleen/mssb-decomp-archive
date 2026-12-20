@@ -230,17 +230,17 @@ game/rep_1C68.c:
 	.data       start:0x00010A90 end:0x00010AB0
 
 game/rep_1CB8.c:
-	.text       start:0x000B79AC end:0x000B7EF0
+	.text       start:0x000B79AC end:0x000B7F70
 	.rodata     start:0x00001CB8 end:0x00001D58
 
 game/rep_1D58.c:
-	.text       start:0x000B7FC8 end:0x000BA150
+	.text       start:0x000B7F70 end:0x000BA150
 	.rodata     start:0x00001D58 end:0x00001E08
 	.data       start:0x00011168 end:0x000111A8
 	.bss        start:0x00001900 end:0x00009950
 
 game/rep_1E08.c:
-	.text       start:0x000BA150 end:0x000C0810
+	.text       start:0x000BA150 end:0x000C0854
 	.rodata     start:0x00001E08 end:0x00001F58
 	.data       start:0x000111A8 end:0x00017248
 	.bss        start:0x00009950 end:0x00009D20
@@ -270,7 +270,7 @@ game/sta_c0.c:
 	.bss        start:0x00009F38 end:0x00009FD8
 
 game/rep_2308.c:
-	.text       start:0x000CABB4 end:0x000CB344
+	.text       start:0x000CABB4 end:0x000CB3AC
 	.rodata     start:0x00002308 end:0x00002390
 	.data       start:0x00017D08 end:0x00017DC0
 
@@ -347,7 +347,7 @@ game/rep_31F0.c:
 	.bss        start:0x0000B698 end:0x0000B6B8
 
 game/rep_3290.c:
-	.text       start:0x001133C4 end:0x0011669C
+	.text       start:0x00113398 end:0x0011669C
 	.rodata     start:0x00003290 end:0x00003310
 	.data       start:0x00022558 end:0x000225F0
 
@@ -374,7 +374,7 @@ game/rep_3520.c:
 	.bss        start:0x0000B700 end:0x0000B790
 
 game/rep_36D8.c:
-	.text       start:0x0013C7BC end:0x00141C44
+	.text       start:0x0013C790 end:0x00141C44
 	.rodata     start:0x000036D8 end:0x000037A8
 	.data       start:0x000265F0 end:0x00026698
 	.bss        start:0x0000B790 end:0x0000B7C0

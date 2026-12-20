@@ -41,7 +41,7 @@ The unit's data and helpers are already in place, so these give the cheapest byt
 - **One function left:** rep_9B0's `fn_3_219CC` (87.36%, the target keeps `&g_GameLogic` and the captain offset apart for an `lwzx`) and rep_3A98's `fn_3_15B494` (95.47%).
 - **rep_31A0** (61 of 63) has two partials. `fn_3_10CC20` is 99.93% after exiting the CPU assignment loop when `k == 0`. The later `continue` for a locked player still differs by one branch (see [structure.md](matching-notes/structure.md)). `fn_3_10BE7C` is 99.26%. The final loop's index and pointer registers rotate after the last shuffle.
 - **sta_c4** (24 of 27): `fn_3_FA58C` (0xE4C) 99.69% (`slot` and `i` swap saved registers), `FB3D8` 99.57% (min/max float registers swapped), `F9E78` 99.10% (writes out `fn_3_F9164`'s sound code; `idx` belongs in r31).
-- **rep_1E08** (48 of 55; data defined): every function attempted. `fn_3_BA7F4` 99.96% (f30/f31 in the inlined `fn_3_BB15C`), `BD1D8` 99.83%, `BD8FC` 99.70%, `C0134` 98.82%, `BD504` 98.49% (a dead `b` after the first switch's compare tree), `BD80C` 97.63%, `BCA20` 87.98% (float registers and scheduling). `.bss` 0x9D00 (0x20) is a guess.
+- **rep_1E08** (50 of 57; data defined): every function attempted. `fn_3_BA7F4` 99.96% (f30/f31 in the inlined `fn_3_BB15C`), `BD1D8` 99.83%, `BD8FC` 99.70%, `C0134` 98.82%, `BD504` 98.49% (a dead `b` after the first switch's compare tree), `BD80C` 97.63%, `BCA20` 87.98% (float registers and scheduling). `.bss` 0x9D00 (0x20) is a guess.
 - **rep_3D50** (3 of 4) links again once `fn_3_161078` (95.90%, prologue register allocation; every declaration order and a permuter session in batch 12) matches.
 - **rep_3880** (123 of 124) has one partial, `fn_3_14737C` (97.29%). Computing the start index before the end index matches the fade-out branch. Only the initial growth branch still differs in the index registers and in how it loads the 100000.0f divisor.
 - **rep_3310** (48 of 58): the five model-load functions now step a local actor array by the index (`actor = ..._34; actor += i;`), which gives `addi r0,table,0x34; lwzx`, but the `lwzx` operands come in the other order: `fn_3_119E30` 99.77%, `11881C` 99.58%, `1194AC` 96.50%, `11897C` 95.79%, `119EE0` 87.63%. `11AC6C` 99.85%, `116B74` 99.62%, `11A408` 99.03%, `117588` 98.54%, `117B78` 94.91%. It still defines its own copies of the Piranha Panic layout (Open questions).
@@ -79,7 +79,9 @@ Batch 8 created the `challenge` and `menus` sources and gave both modules their 
 - **menus:** none left; units with no code are listed below.
 - **challenge:** none left.
 
-## Unassigned game code
+## Game code boundaries
+
+The 90 game `.text` ranges now cover 0x0–0x16E3A4 continuously. Some boundaries are inferred, and several units still need matching work.
 
 The rumble and button helpers at 0x6C854–0x6CD88 belong with the controller functions in rep_10E8. See [input and replay](input-and-replay.md).
 
@@ -91,9 +93,11 @@ The six functions at 0x6B4C8–0x6BEA4 link at the start of rep_1038. They load 
 
 The five functions at 0x1D86C–0x1DEB8 link at the start of rep_868. `fn_3_1DD68` is inlined into `fn_3_1DEB8`. The CPU pitcher change routines share the two-team position table at offset 0x14 of `lbl_3_common_bss_34C90` and update the flag at 0x202 that `fn_3_1E328` clears.
 
-Each game object has exactly one `repHeaderData` copy, so every gap is a neighbour's head or tail (`docs/matching-notes.md`, "Unit boundaries"). Each line below gives the likely owner. Decide when that unit is claimed, from pool bases and jump tables.
+The vector math at 0xB7EF0–0xB7F70 is grouped with the collision helpers in rep_1CB8. That boundary is inferred. The next function updates the stadium seed that rep_1D58 initializes, saves and restores. The queue callback at 0xC0810 clears the flag at 0x479 set and tested in rep_1E08. `fn_3_CB344` uses the same star pitch flag and minigame exclusions as `fn_3_CB284` in rep_2308.
 
-- Batch 11 gave rep_1770, rep_1330, rep_3DA8, rep_3E00, rep_3D50 and rep_2390 their tails and rep_868 its tail, each by what it calls or reads; the remaining gaps are 0xB7EF0 (`vecDotProduct`, `fn_3_B7F18`, `fn_3_B7F70`, which rep_540, sta_c2 and rep_2998 declare locally), 0xC0810, 0xCB344, 0x113398 (rep_31F0's tail?) and 0x13C790. rep_12D0's `fn_3_7C194` is inlined into rep_1330's `fn_3_7D458` (written there as a `static inline`), but the empty `fn_3_7C190` before it is called with `bl` from the same function. `.data` 0x284E8–0x28508, which rep_3E00's `fn_3_1665E4` reads, is unassigned.
+The four-port resets at 0x113398 and 0x13C790 open rep_3290 and rep_36D8. Both are also inlined into their minigames' step functions.
+
+rep_12D0's `fn_3_7C194` is inlined into rep_1330's `fn_3_7D458` (written there as a `static inline`), but the empty `fn_3_7C190` before it is called with `bl` from the same function. `.data` 0x284E8–0x28508, which rep_3E00's `fn_3_1665E4` reads, is unassigned.
 
 ## Unassigned challenge and menus code
 

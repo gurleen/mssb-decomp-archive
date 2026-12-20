@@ -367,7 +367,7 @@ void fn_3_131114(void) {
 static inline void setCpuInputFlags(u8 value) {
     s8 i = 0;
     do {
-        g_Minigame._1DBC[(int)i] = value;
+        g_Minigame.battingCpuInput[(int)i] = value;
     } while (++i < 4);
 }
 
@@ -1095,13 +1095,13 @@ void fn_3_12DB80(void) {
 
     i = 0;
     do {
-        g_Minigame._1DBC[i] = 0;
+        g_Minigame.battingCpuInput[i] = 0;
     } while (++i < 4);
     i = 0;
     do {
         idx = g_Minigame.minigameControlStruct.characterIndex[i];
         if (idx >= 0 && idx < 4 && i == g_Minigame.rosterID && g_Minigame.minigameControlStruct.cpuControlled[i]) {
-            g_Minigame._1DBC[idx] = 1;
+            g_Minigame.battingCpuInput[idx] = 1;
             memset(&g_Minigame._1D7C[idx], 0, sizeof(InputStruct));
             switch (g_Pitcher.pitcherActionState) {
             case 3:
@@ -1141,6 +1141,6 @@ void fn_3_12DB54(void) {
     s8 i = 0;
 
     do {
-        g_Minigame._1DBC[i] = 0;
+        g_Minigame.battingCpuInput[i] = 0;
     } while (++i < 4);
 }

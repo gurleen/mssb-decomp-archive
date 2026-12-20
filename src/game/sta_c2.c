@@ -524,8 +524,6 @@ extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 extern StaC2SpriteRef lbl_80371C30[];
 
-// fn_3_B7F70 lies in unsplit code
-extern s16 fn_3_B7F70(s16 range);
 extern void AnimateActorBones(StaC2Actor* actor);
 extern void fn_800B4CA0(StaC2Actor* actor, f32 frame);
 

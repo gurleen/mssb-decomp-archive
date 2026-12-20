@@ -745,13 +745,13 @@ void fn_3_1104D4(void) {
 
     i = 0;
     do {
-        g_Minigame._1DBC[i] = 0;
+        g_Minigame.battingCpuInput[i] = 0;
     } while (++i < 4);
     i = 0;
     do {
         port = g_Minigame.minigameControlStruct.characterIndex[i];
         if (port >= 0 && port < 4 && i == g_Minigame.rosterID && g_Minigame.minigameControlStruct.cpuControlled[i] != 0) {
-            g_Minigame._1DBC[port] = 1;
+            g_Minigame.battingCpuInput[port] = 1;
             memset(&g_Minigame._1D7C[port], 0, sizeof(InputStruct));
             switch (g_Pitcher.pitcherActionState) {
             case 2:
@@ -778,7 +778,7 @@ void fn_3_1104A8(void) {
     s8 i = 0;
 
     do {
-        g_Minigame._1DBC[i] = 0;
+        g_Minigame.battingCpuInput[i] = 0;
     } while (++i < 4);
 }
 
@@ -3474,7 +3474,7 @@ void fn_3_107E80(void) {
 // .text:0x00107E3C size:0x44 mapped:0x80746ED0
 u32 minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(s8 port) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && port >= 0 && port < 4) {
-        return g_Minigame._1DBC[port];
+        return g_Minigame.battingCpuInput[port];
     }
     return 0;
 }
@@ -3482,7 +3482,7 @@ u32 minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(s8 port) {
 // .text:0x00107DF8 size:0x44 mapped:0x80746E8C
 u32 fn_3_107DF8(s8 port) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && port >= 0 && port < 4) {
-        return g_Minigame._1DBC[port + 4];
+        return g_Minigame.runningCpuInput[port];
     }
     return 0;
 }
@@ -3490,7 +3490,7 @@ u32 fn_3_107DF8(s8 port) {
 // .text:0x00107DB4 size:0x44 mapped:0x80746E48
 u32 fn_3_107DB4(s8 port) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && port >= 0 && port < 4) {
-        return g_Minigame._1DC4[port];
+        return g_Minigame.pitchingCpuInput[port];
     }
     return 0;
 }
@@ -3498,7 +3498,7 @@ u32 fn_3_107DB4(s8 port) {
 // .text:0x00107D70 size:0x44 mapped:0x80746E04
 u32 fn_3_107D70(s8 port) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && port >= 0 && port < 4) {
-        return g_Minigame._1DC8[port];
+        return g_Minigame.fieldingCpuInput[port];
     }
     return 0;
 }

@@ -88,8 +88,6 @@ extern struct {
     /* 0x40 */ s16 _40;
 } lbl_3_common_bss_37400;
 
-void fn_3_B7F18(Vec* out, Vec* a, Vec* b);
-
 // .text:0x0001014C size:0x17C mapped:0x8064F1E0
 void ballPhysica(void) {
     if (g_Ball.matchFramesAndBallAngle.ballOverWallFrames != 0) {

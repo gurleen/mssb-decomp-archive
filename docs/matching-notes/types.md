@@ -3,6 +3,8 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **MWCC reloads a global address between a four-byte clear and the next loop.** In `rep_36D8.c`, splitting `_1DBC[i + 4]` into the four-byte `runningCpuInput[i]` array at 0x1DC0 let the compiler keep the base address across loops in both `fn_3_13C7BC` and `fn_3_140CE0`. The port checks and the separate four-byte resets identify the boundary.
+
 - **A halfword animation ID loads before four byte arguments in the target and after them in the build.** The animation flags in `ModelActor` are `u8`, like the parameters that consume them. Declaring them as `s8` changed the order even though both versions used `lbz` with no visible sign extension. This fixed both `fn_800111FC` and `fn_8001B224` in `static/model.c`.
 
 - **An index sum and a sign-extended flag share r0 only in one arm of a loop.** In `fn_2_7AE3C` in `menus/rep_0C50.c`, one `s32` holds the controller offset throughout the function. Casting it to `s8` at each addition of 17 matches the three `extsb` instructions. A separate byte in the highlight arm kept the other offset live across it, moving both the sum and the comparison out of r0.

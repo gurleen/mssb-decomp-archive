@@ -2496,7 +2496,7 @@ void fn_3_13334C(void) {
         if (character < 0 || character >= 4 || g_Minigame.minigameControlStruct.cpuControlled[i] == 0) {
             continue;
         }
-        g_Minigame._1DC8[character] = 1;
+        g_Minigame.fieldingCpuInput[character] = 1;
         memset(&g_Minigame._1D7C[character], 0, sizeof(InputStruct));
         g_Minigame._1D7C[character].controlStickAngle = -1;
         input = &g_Minigame._1D7C[character];
@@ -2641,7 +2641,7 @@ void fn_3_133320(void) {
 
     i = 0;
     do {
-        g_Minigame._1DC8[i] = 0;
+        g_Minigame.fieldingCpuInput[i] = 0;
     } while (++i < 4);
 }
 

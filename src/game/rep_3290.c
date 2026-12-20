@@ -340,16 +340,6 @@ void fn_3_115738(void) {
     }
 }
 
-static inline void clearWallFlags(void) {
-    s8 j;
-
-    j = 0;
-    do {
-        g_Minigame._1DC4[j] = 0;
-        j++;
-    } while (j < 4);
-}
-
 static inline void updateCoins(void) {
     int i;
 
@@ -382,7 +372,7 @@ void fn_3_115540(void) {
         } else if (g_Minigame.wallBallGameState == 2) {
             fn_3_1133C4();
             fn_3_75560();
-            clearWallFlags();
+            fn_3_113398();
             fn_3_113A48();
         }
         if (g_Minigame.ballStoppedBreakingWallsInd) {
@@ -1029,14 +1019,14 @@ void fn_3_1133C4(void) {
 
     i = 0;
     do {
-        g_Minigame._1DC4[i] = FALSE;
+        g_Minigame.pitchingCpuInput[i] = FALSE;
     } while (++i < 4);
     i = 0;
     do {
         if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0 && g_Minigame.minigameControlStruct.characterIndex[i] < 4 &&
             i == g_Minigame.minigamePlayerSelectedOrder && g_Minigame.minigameControlStruct.cpuControlled[i]) {
             idx = g_Minigame.minigameControlStruct.characterIndex[i];
-            g_Minigame._1DC4[idx] = TRUE;
+            g_Minigame.pitchingCpuInput[idx] = TRUE;
             memset(&g_Minigame._1D7C[idx], 0, sizeof(InputStruct));
             switch (mg->_1DCF) {
             case 0:
@@ -1109,5 +1099,14 @@ void fn_3_1133C4(void) {
                 break;
             }
         }
+    } while (++i < 4);
+}
+
+// .text:0x00113398 size:0x2C mapped:0x8075242C
+void fn_3_113398(void) {
+    s8 i = 0;
+
+    do {
+        g_Minigame.pitchingCpuInput[i] = 0;
     } while (++i < 4);
 }

@@ -1,4 +1,5 @@
 #include "game/rep_1838.h"
+#include "game/rep_1CB8.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/rand.h"

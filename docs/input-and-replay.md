@@ -10,6 +10,8 @@ The original game already records inputs during a play. These notes distinguish 
 4. [`fn_3_6D304`](../src/game/rep_10E8.c) translates the four ports into 16-byte `InputStruct` records. It treats analog L/R values of at least 120 as presses and suppresses duplicate edges using the previous held mask. `fn_3_6CD88` computes stick angle and magnitude.
 5. `fn_3_6C938` returns zero in demo mode. Otherwise it returns the first matching team or minigame port, numbered from one. Its helper `fn_3_6CC30` filters inactive ports and selects held, newly pressed or repeating buttons. `fn_3_6C854` suppresses rumble during replay.
 
+[Minigames](../src/game/rep_31A0.c) select generated input by role and port. The four arrays in [`MiniGameStruct`](../include/game/UnknownHomes_Game.h) at 0x1DBC, 0x1DC0, 0x1DC4 and 0x1DC8 are the batting, running, pitching and fielding flags. [Chain Chomp Sprint](../src/game/rep_36D8.c) clears all four running flags in `fn_3_13C790`. [Wall Ball](../src/game/rep_3290.c) clears the pitching flags in `fn_3_113398`. Capture those flags and the generated input records at 0x1D7C when comparing a replay with CPU players.
+
 ## What the built-in replay preserves
 
 [`rep_1330.c`](../src/game/rep_1330.c) saves the starting state of a play in `g_Stats._44` and records the two team-to-port mappings in `g_Stats._3F`. The playback path can keep a separate copy of live state in `g_ReplayCopies` to restore afterward.
@@ -39,6 +41,8 @@ The [scene dispatcher](../src/menus/rep_0200.c) saves the previous step and subs
 [CPU pitcher changes](../src/game/rep_868.c) also consume this state. `fn_3_1D86C` checks the current pitcher against the stamina threshold and builds a list of eligible roster slots. It prefers players from a different character class. For a replay across a substitution, compare the eligible IDs in order, the random draw bound, the proposed positions and the change flag for the fielding team.
 
 [Minigame selection](../src/game/rep_31A0.c) can advance this same random state before the first pitch. `fn_3_10F684` draws once per CPU slot with a shrinking bound and marks each chosen entry unavailable. Other paths in `fn_3_10BE7C` call [`fn_3_9E078`](../src/game/rep_1838.c) with `useGameRandom` set to zero. This selects `random_fn_3_9EE24`. A bound of one returns zero without advancing the state. For a replay that includes team selection, compare the first draw's bound and result, the character IDs and CPU flags per port, and the random state after selection.
+
+The [stadium object system](../src/game/rep_1D58.c) starts its own generator from `rand()`. `fn_3_B7F70` updates the seed with `(5 * seed + 1) % 32768` and returns the remainder modulo the absolute range. `fn_3_B9124` saves the seed alongside the object copy and `fn_3_B908C` restores both. Track both the live and saved seeds at offsets 0x66 and 0x68 of `lbl_3_common_bss_350E4` when replaying a play that touches stadium objects.
 
 ## First determinism check
 

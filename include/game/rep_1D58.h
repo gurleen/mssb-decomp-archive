@@ -112,6 +112,7 @@ typedef struct StadiumObject1D58 {
     /* 0xCC */ u8 _CC[0xE8 - 0xCC];
 } StadiumObject1D58; // size: 0xE8
 
+s16 fn_3_B7F70(s16 range);
 s32 fn_3_B7FC8(u32 id, s32 arg1);
 void fn_3_B80D0(void);
 void fn_3_B8184(struct StadiumModel1D58* model, Mtx view);

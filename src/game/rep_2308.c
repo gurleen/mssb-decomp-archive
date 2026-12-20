@@ -115,6 +115,16 @@ Unk2308Draw lbl_3_data_17D18[2][2] = {
 };
 s32 lbl_3_data_17DB8[2] = { 3, 0 };
 
+// .text:0x000CB344 size:0x68 mapped:0x8070A3D8
+void fn_3_CB344(s32 idx, u8 starPitchType) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES ||
+        (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY &&
+         g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
+        fn_3_C1770(idx);
+    }
+    lbl_3_common_bss_35154._467 = starPitchType;
+}
+
 // .text:0x000CB284 size:0xC0 mapped:0x8070A318
 void fn_3_CB284(s32 idx, s32 windup, f32 proportion) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES ||

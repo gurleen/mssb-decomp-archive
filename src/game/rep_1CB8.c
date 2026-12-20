@@ -6,6 +6,18 @@
 
 extern f32 lbl_3_data_4444[10];
 
+// .text:0x000B7F18 size:0x58 mapped:0x806F6FAC
+void fn_3_B7F18(Vec* out, Vec* a, Vec* b) {
+    out->x = a->y * b->z - a->z * b->y;
+    out->y = a->z * b->x - a->x * b->z;
+    out->z = a->x * b->y - a->y * b->x;
+}
+
+// .text:0x000B7EF0 size:0x28 mapped:0x806F6F84
+f32 vecDotProduct(VecXYZ* a, VecXYZ* b) {
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
 // .text:0x000B7E44 size:0xAC mapped:0x806F6ED8
 // The target loads 0.06 through `addi; lfd 0(rX)` before the int-to-float
 // conversion; this version loads it directly and schedules it later.

@@ -1423,8 +1423,6 @@ typedef struct _UnkSimulationRelatedStruct {
 
 extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 
-extern f32 vecDotProduct(VecXYZ* a, VecXYZ* b);
-
 // One 0x4508-byte object: code in every module reaches all its fields from this symbol
 typedef struct _StarMissionCompletionTracker {
     /*0x0000*/ ChallengeTrackingStruct characters[54]; // indexed by character ID
@@ -2279,9 +2277,10 @@ typedef struct _MiniGameStruct {
     /*0x1D76*/ s16 _1D76;
     /*0x1D78*/ u8 _1D78[4];
     /*0x1D7C*/ InputStruct _1D7C[4];
-    /*0x1DBC*/ u8 _1DBC[8];
-    /*0x1DC4*/ u8 _1DC4[4];
-    /*0x1DC8*/ u8 _1DC8[4];
+    /*0x1DBC*/ u8 battingCpuInput[4];
+    /*0x1DC0*/ u8 runningCpuInput[4];
+    /*0x1DC4*/ u8 pitchingCpuInput[4];
+    /*0x1DC8*/ u8 fieldingCpuInput[4];
     /*0x1DCC*/ s16 _1DCC;
     // Minigames share these fields: Wall Ball (rep_3290) reads _1DCE, _1DCF and _1DD0,
     // Bob-omb Derby (rep_31F0) _1DCE_s16 and _1DD0_u8

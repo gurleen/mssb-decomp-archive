@@ -304,7 +304,6 @@ extern void fn_80025EEC(struct Rep1FD8Anim* anim, s32, s32);
 extern void fn_80035750(void* arg0, void* arg1, s32 arg2);
 extern void fn_80034E20(Rep1FD8Task* task, void* desc);
 extern u8 lbl_3_data_10C1C[0x120];
-extern s16 fn_3_B7F70(s16 range);
 extern BOOL fn_80033928(u8 id);
 extern void SetDisplayStateTexture(void* tex, s32, s32);
 extern void* _OSAllocFromHeap(u32 align, u32 size);

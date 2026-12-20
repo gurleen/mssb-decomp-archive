@@ -337,7 +337,6 @@ extern struct {
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
 extern camera_803c639c_s* fn_80052734(s32 idx);
-extern s16 fn_3_B7F70(s16 range);
 
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];

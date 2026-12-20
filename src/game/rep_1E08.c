@@ -1986,6 +1986,16 @@ extern void fn_8003A550(s32 idx, VecXYZ* pos, Vec* dir, BOOL flag);
 extern void fn_800363D8(UnkTask1E08* task, s32 id, s32 part, s32 kind, s32 value);
 extern void fn_8003656C(UnkTask1E08* task, s32 id, s32 part, s32 kind, s32 value);
 
+// .text:0x000C0824 size:0x30 mapped:0x806FF8B8
+void fn_3_C0824(void) {
+    fn_800B0A5C_insertQueue(fn_3_C0810, 0xFFFF);
+}
+
+// .text:0x000C0810 size:0x14 mapped:0x806FF8A4
+void fn_3_C0810(void) {
+    lbl_3_common_bss_35154._479 = 0;
+}
+
 // .text:0x000C07B0 size:0x60 mapped:0x806FF844
 void fn_3_C07B0(void) {
     if (fn_80033928(0x10) || fn_80033A24(fn_3_C0134, 0x80, 0, 0, 0, 0x10) != NULL) {

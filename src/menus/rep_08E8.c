@@ -2764,15 +2764,13 @@ s32 fn_2_44E2C(s32 id) {
 }
 
 // .text:0x00044504 size:0x928
-// The target reads _31 in the first roster loop through a pointer (add, then
-// lbz with no extsb) where this indexes it (lbzx, extsb); the rest follows
-// from that in register numbers.
+// The first roster loop still swaps r4 and r5 for the tracker and its current record.
 void fn_2_44504(void) {
     s32 i;
-    s32 k;
     s32 n;
     s32 stars;
     s16 id;
+    s32 k;
     s16 tmp;
 
     for (i = 0; i < 0x36; i++) {
@@ -2785,7 +2783,9 @@ void fn_2_44504(void) {
     stars = fn_8006C6C4();
     n = 0;
     for (i = 0; i < 0x36; i++) {
-        if (((MenuCharacter08E8*)lbl_2_bss_1A8248)[i]._31 == 1 && i != lbl_803CB8F0[lbl_2_bss_1A8248->_441C]) {
+        const u8* roster = (const u8*)&lbl_2_bss_1A8248->_0000;
+        const s8* flags = (const s8*)(roster + OFFSET_OF(MenuCharacter08E8, _31));
+        if (flags[i * (s32)sizeof(MenuCharacter08E8)] == 1 && i != lbl_803CB8F0[lbl_2_bss_1A8248->_441C]) {
             lbl_2_bss_1A824C->_1977A2[n] = i;
             n++;
         }
@@ -2793,7 +2793,7 @@ void fn_2_44504(void) {
     for (i = 0, k = 0; i < 9; i++) {
         if (stars + k < 0x20) {
             id = lbl_2_bss_1A8248->_40B8[i]._0;
-            if (((MenuCharacter08E8*)lbl_2_bss_1A8248)[id]._05 == 4) {
+            if (lbl_2_bss_1A8248->_0000[id]._05 == 4) {
                 lbl_2_bss_1A824C->_1977A2[n] = id;
                 n++;
                 k++;
@@ -2801,18 +2801,18 @@ void fn_2_44504(void) {
         }
     }
     for (i = 0, k = 0; i < n; i++) {
-        id = lbl_2_bss_1A824C->_1977A2[i];
-        if (id != 10000 && ((MenuCharacter08E8*)lbl_2_bss_1A8248)[id]._00->_02 == 4) {
-            lbl_2_bss_1A824C->_197818[k] = id;
+        const s16* item = &lbl_2_bss_1A824C->_1977A2[i];
+        if (*item != 10000 && lbl_2_bss_1A8248->_0000[*item]._00->_02 == 4) {
+            lbl_2_bss_1A824C->_197818[k] = *item;
             k++;
             lbl_2_bss_1A824C->_1977A2[i] = 10000;
         }
     }
     if (stars >= 10) {
         for (i = 0, k = 0; i < n; i++) {
-            id = lbl_2_bss_1A824C->_1977A2[i];
-            if (id != 10000 && ((MenuCharacter08E8*)lbl_2_bss_1A8248)[id]._00->_03 == 1) {
-                lbl_2_bss_1A824C->_19780E[k] = id;
+            const s16* item = &lbl_2_bss_1A824C->_1977A2[i];
+            if (*item != 10000 && lbl_2_bss_1A8248->_0000[*item]._00->_03 == 1) {
+                lbl_2_bss_1A824C->_19780E[k] = *item;
                 k++;
                 lbl_2_bss_1A824C->_1977A2[i] = 10000;
             }
@@ -2825,7 +2825,7 @@ void fn_2_44504(void) {
     for (i = 0; i < n + 1; i++) {
         id = lbl_2_bss_1A824C->_1977A2[i];
         if (id != 10000) {
-            lbl_2_bss_1A824C->_197450[i + 1].key = ((MenuCharacter08E8*)lbl_2_bss_1A8248)[id]._00->_02;
+            lbl_2_bss_1A824C->_197450[i + 1].key = lbl_2_bss_1A8248->_0000[id]._00->_02;
             lbl_2_bss_1A824C->_197450[i + 1].value = lbl_2_bss_1A824C->_1977A2[i];
         } else {
             lbl_2_bss_1A824C->_197450[i + 1].key = 10000;
@@ -2836,7 +2836,7 @@ void fn_2_44504(void) {
     for (i = 0; i < 0x36; i++) {
         lbl_2_bss_1A824C->_1977A2[i] = -1;
     }
-    for (i = 0, k = 0; i < 0x36; i++) {
+    for (k = 0, i = 0; i < 0x36; i++) {
         if (lbl_2_bss_1A824C->_197450[i + 1].value != 10000) {
             lbl_2_bss_1A824C->_1977A2[k] = lbl_2_bss_1A824C->_197450[i + 1].value;
             k++;

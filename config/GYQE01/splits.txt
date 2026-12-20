@@ -1171,14 +1171,20 @@ static/static_800ACF14.c:
 	.text       start:0x800ACF14 end:0x800AD070
 
 static/movie.c:
-	extab       start:0x80006808 end:0x800068E8
-	extabindex  start:0x8000876C end:0x800088BC
-	.text       start:0x800AD070 end:0x800B0724
+	extab       start:0x80006808 end:0x800068A8
+	extabindex  start:0x8000876C end:0x8000885C
+	.text       start:0x800AD070 end:0x800AFBF0
 	.rodata     start:0x800E7B50 end:0x800E7CB0
 	.data       start:0x801101C0 end:0x801112F0
 	.sdata      start:0x803CBAD8 end:0x803CBB10
-	.sbss       start:0x803CC170 end:0x803CC1B0
+	.sbss       start:0x803CC170 end:0x803CC1A8
 	.sdata2     start:0x803CCEE8 end:0x803CCF08
+
+static/movie_stream.c:
+	extab       start:0x800068A8 end:0x800068E8
+	extabindex  start:0x8000885C end:0x800088BC
+	.text       start:0x800AFBF0 end:0x800B0724
+	.sbss       start:0x803CC1A8 end:0x803CC1B0
 
 static/static_800B0724.c:
 	extab       start:0x800068E8 end:0x800068F0

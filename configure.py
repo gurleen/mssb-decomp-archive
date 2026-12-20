@@ -696,6 +696,7 @@ config.libs = [
             Object(NonMatching, "static/mcard.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_800ACF14.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/movie.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "static/movie_stream.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_800B0724.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/sound.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_800B0A14.c", extra_cflags=["-cpp_exceptions on"]),

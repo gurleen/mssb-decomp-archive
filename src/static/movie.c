@@ -1,5 +1,7 @@
 #include "static/movie.h"
-#include "Unknown/File_0x800a6304.h"
+#include "static/movie_stream.h"
+#include "static/dvd_work.h"
+#include "static/graphic.h"
 #include "Dolphin/ai.h"
 #include "Dolphin/ar.h"
 #include "Dolphin/gx.h"
@@ -61,56 +63,12 @@ typedef struct MovieHeader {
     /* 0x0C */ s32 _0C;
 } MovieHeader;
 
-typedef struct MovieRing {
-    /* 0x00 */ u32 start;
-    /* 0x04 */ u32 end;
-    /* 0x08 */ u32 readPos;
-    /* 0x0C */ u32 writePos;
-    /* 0x10 */ u32 size;
-    /* 0x14 */ u32 _14;
-    /* 0x18 */ volatile u32 _18;
-    /* 0x1C */ volatile u32 _1C;
-    /* 0x20 */ volatile u32 _20;
-    /* 0x24 */ volatile u32 _24;
-    /* 0x28 */ u8 _28;
-    /* 0x29 */ volatile u8 _29;
-} MovieRing;
-
-typedef struct MovieBuffer {
-    /* 0x00 */ u8* _00;
-    /* 0x04 */ u32 _04;
-    /* 0x08 */ void* _08;
-    /* 0x0C */ u32 end;
-    /* 0x10 */ u32 pos;
-    /* 0x14 */ u32 write;
-    /* 0x18 */ u32 size;
-    /* 0x1C */ u32 free;
-    /* 0x20 */ u32 used;
-} MovieBuffer;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x700];
-    /* 0x700 */ u8* bufEnd;
-    /* 0x704 */ u8* writePtr;
-    /* 0x708 */ u8* readPtr;
-    /* 0x70C */ s32 streamSize;
-    /* 0x710 */ u32 streamDone;
-    /* 0x714 */ u8 _714;
-    /* 0x715 */ volatile s8 _715;
-    /* 0x716 */ u8 _716[0x722 - 0x716];
-    /* 0x722 */ s8 error;
-} lbl_803C6CF8;
-extern MovieRing lbl_803C79D4;
-extern MovieBuffer lbl_803C7A00;
 extern OSMessageQueue lbl_802FB870;
 
 extern u16 lbl_803CBAE4;
 extern u32 fn_800E4B1C(void* arg);
 extern void fn_800E4B90(void* arg, u8* buf, u32 blocks, u16 blockSize);
 extern GXTexObj lbl_803C78A4;
-extern ARQRequest lbl_803C78C4[2];
-extern ARQRequest lbl_803C7994[2];
-extern u8 lbl_803CC1A8;
 extern GXTexFmt lbl_803CBAD8[2];
 
 #define ALIGN32(x) (((x) + 31) & ~31)
@@ -123,7 +81,6 @@ extern MoviePlayer* lbl_803CC170;
 extern u8 lbl_803CC17E;
 extern u8 lbl_803CC181;
 extern s32 lbl_803CC1A4;
-extern u32 lbl_803CC1AC;
 extern OSThread lbl_802FB220;
 
 extern Mtx44 lbl_802FB1E0;
@@ -144,337 +101,79 @@ extern u32* lbl_803CBAF8[2];
 extern u8* lbl_803CC174;
 extern u32 lbl_803CC178;
 extern u32 lbl_803CC1A0;
-extern void ARQSetChunkSize(u32 size);
-extern void ARQFlushQueue(void);
-
-// .text:0x800B05E4 size:0x140
-void fn_800B05E4(s32 aramSize, u32 size) {
-    MovieRing* ring = &lbl_803C79D4;
-    MovieBuffer* buf = &lbl_803C7A00;
-
-    lbl_803CC1A8 = 0;
-    memset(ring, 0, sizeof(MovieRing));
-    if (aramSize == -1) {
-        ring->size = lbl_803CC1AC < gAramHeap.free ? lbl_803CC1AC : gAramHeap.free;
-    } else {
-        ring->size = lbl_803CC1AC < aramSize ? lbl_803CC1AC : aramSize;
-    }
-    ring->size = ALIGN32(ring->size);
-    ring->readPos = ring->writePos = ring->start = fn_800A6418(ring->size);
-    ring->end = ring->start + ring->size;
-    ARQSetChunkSize(0x1000);
-    ARQFlushQueue();
-    size = ALIGN32(size);
-    buf->_04 = lbl_803C6CF8.streamSize;
-    buf->_00 = lbl_803C6CF8.bufEnd - lbl_803C6CF8.streamSize;
-    buf->_04 = lbl_803C6CF8.streamSize;
-    buf->_08 = _OSAllocFromHeap(32, size);
-    buf->end = (u32)buf->_08 + size;
-    buf->write = (u32)buf->_08;
-    buf->pos = (u32)buf->_08;
-    buf->size = size;
-    buf->free = 0;
-    buf->used = 0;
-}
-
-// .text:0x800B0580 size:0x64
-void fn_800B0580(u32 request) {
-    MovieRing* ring = &lbl_803C79D4;
-
-    ring->writePos += ring->_18;
-    if (ring->writePos >= ring->end) {
-        ring->writePos -= ring->size;
-    }
-    lbl_803C79D4._1C += ring->_18;
-    lbl_803C79D4._14 += ring->_18;
-    lbl_803C79D4._29 = 0;
-}
-
-// .text:0x800B03F4 size:0x18C
-void fn_800B03F4(u8* src, u32 size) {
-    MovieRing* ring = &lbl_803C79D4;
-    u32 first;
-    u32 second;
-    u32 end;
-
-    if (ring->writePos + size > ring->end) {
-        first = ring->end - ring->writePos;
-        second = size - first;
-    } else {
-        first = size;
-        second = 0;
-    }
-    if (second != 0) {
-        end = ring->start + second;
-    } else {
-        end = ring->writePos + size;
-    }
-    if ((ring->writePos > ring->readPos && end > ring->readPos && second != 0) ||
-        (ring->writePos < ring->readPos && end > ring->readPos)) {
-        ring->_29 = 3;
-        return;
-    }
-    if (lbl_803C79D4._14 > lbl_803C79D4.size) {
-        while (TRUE) {
-        }
-    }
-    ring->_18 = size;
-    lbl_803CC1A8++;
-    ring->_29 = 1;
-    DCFlushRangeNoSync(src, first);
-    ARQPostRequest(&lbl_803C7994[0], 0, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (u32)src, ring->writePos, first,
-                   fn_800B0580);
-    if (second != 0) {
-        while (ring->_29 != 0) {
-        }
-        ring->_29 = 1;
-        DCFlushRangeNoSync(src + first, second);
-        ARQPostRequest(&lbl_803C7994[1], 0, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (u32)src + first, ring->start,
-                       second, fn_800B0580);
-    }
-}
-
-// .text:0x800B0390 size:0x64
-void fn_800B0390(u32 request) {
-    MovieRing* ring = &lbl_803C79D4;
-
-    ring->readPos += ring->_24;
-    if (ring->readPos >= ring->end) {
-        ring->readPos -= ring->size;
-    }
-    lbl_803C79D4._14 -= ring->_24;
-    lbl_803C79D4._20 += ring->_24;
-    lbl_803C79D4._29 = 0;
-}
-
-// .text:0x800B0230 size:0x160
-void fn_800B0230(u8* dest, u32 size) {
-    MovieRing* ring = &lbl_803C79D4;
-    u32 first;
-    u32 second;
-    u32 end;
-
-    if (size != 0) {
-        end = ring->readPos + size;
-        if (end > ring->end) {
-            first = ring->end - ring->readPos;
-            second = size - first;
-        } else {
-            first = size;
-            second = 0;
-        }
-        if (second != 0) {
-            end = ring->start + second;
-        }
-        if ((ring->writePos > ring->readPos && end > ring->writePos) ||
-            (ring->writePos < ring->readPos && end > ring->writePos && second != 0)) {
-            ring->_29 = 3;
-            return;
-        }
-        ring->_24 = size;
-        ring->_29 = 2;
-        DCInvalidateRange(dest, first);
-        ARQPostRequest(&lbl_803C78C4[0], 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, ring->readPos, (u32)dest, first,
-                       fn_800B0390);
-        DCInvalidateRange(dest, first);
-        if (second != 0) {
-            while (ring->_29 != 0) {
-            }
-            ring->_29 = 2;
-            DCInvalidateRange(dest + first, second);
-            ARQPostRequest(&lbl_803C78C4[1], 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, ring->start, (u32)dest + first,
-                           second, fn_800B0390);
-            DCInvalidateRange(dest + first, second);
-        }
-    }
-}
-
-// .text:0x800B0134 size:0xFC
-s32 fn_800B0134(u32 size) {
-    BOOL enabled;
-    u32 first;
-    u32 second;
-    u8* src;
-    u8* wrap;
-
-    while (lbl_803C6CF8.streamDone < size) {
-    }
-    enabled = OSDisableInterrupts();
-    if (lbl_803C6CF8.readPtr + size < lbl_803C7A00._00 + lbl_803C7A00._04) {
-        src = lbl_803C6CF8.readPtr;
-        first = size;
-        wrap = NULL;
-        second = 0;
-    } else {
-        first = (lbl_803C7A00._00 + lbl_803C7A00._04) - lbl_803C6CF8.readPtr;
-        src = lbl_803C6CF8.readPtr;
-        wrap = lbl_803C7A00._00;
-        second = size - first;
-    }
-    OSRestoreInterrupts(enabled);
-    if (size >= first) {
-        fn_800B03F4(src, size);
-    } else {
-        fn_800B03F4(src, first);
-        while (lbl_803C79D4._29 != 0) {
-        }
-        fn_800B03F4(wrap, second);
-    }
-    while (lbl_803C79D4._29 != 0) {
-    }
-    if (size != 0) {
-        fn_800A6D10(size);
-    }
-    return 1;
-}
-
-// .text:0x800B0008 size:0x12C
-s32 fn_800B0008(u32 size) {
-    MovieBuffer* buf = &lbl_803C7A00;
-    u32 aligned = ALIGN32(size);
-    u32 first;
-    u32 second;
-    u8* wrap;
-
-    if (buf->free >= buf->size) {
-        return 1;
-    }
-    if (buf->write + aligned > buf->end) {
-        first = buf->end - buf->write;
-        wrap = buf->_08;
-        second = aligned - first;
-    } else {
-        first = aligned;
-        wrap = NULL;
-        second = 0;
-    }
-    fn_800B0230((u8*)buf->write, first);
-    while (lbl_803C79D4._29 != 0) {
-    }
-    if (second != 0) {
-        fn_800B0230(wrap, second);
-        while (lbl_803C79D4._29 != 0) {
-        }
-    }
-    if (buf->write + aligned < buf->end) {
-        buf->write += first;
-    } else {
-        buf->write = (u32)buf->_08 + second;
-    }
-    buf->free += aligned;
-    if (lbl_803C79D4._20 > lbl_803CC1AC) {
-        memset((void*)(buf->write - (lbl_803C79D4._20 - lbl_803CC1AC)), 0, lbl_803C79D4._20 - lbl_803CC1AC);
-    }
-    return 1;
-}
-
-// .text:0x800AFFC0 size:0x48
-void fn_800AFFC0(u32 n) {
-    MovieBuffer* buf = &lbl_803C7A00;
-
-    buf->pos += n;
-    if (buf->pos >= buf->end) {
-        buf->pos -= buf->size;
-    }
-    buf->free -= n;
-    buf->used += n;
-}
-
-// .text:0x800AFFB0 size:0x10
-BOOL fn_800AFFB0(void) {
-    return lbl_803C79D4._28;
-}
-
-// fn_800B0134 with the stream pointer read once; fn_800AFD4C inlines this form.
-static inline s32 streamToAram(u32 size) {
-    BOOL enabled;
-    u32 first;
-    u32 second;
-    u8* src;
-    u8* wrap;
-
-    while (lbl_803C6CF8.streamDone < size) {
-    }
-    enabled = OSDisableInterrupts();
-    src = lbl_803C6CF8.readPtr;
-    if (src + size < lbl_803C7A00._00 + lbl_803C7A00._04) {
-        first = size;
-        wrap = NULL;
-        second = 0;
-    } else {
-        first = (lbl_803C7A00._00 + lbl_803C7A00._04) - src;
-        wrap = lbl_803C7A00._00;
-        second = size - first;
-    }
-    OSRestoreInterrupts(enabled);
-    if (size >= first) {
-        fn_800B03F4(src, size);
-    } else {
-        fn_800B03F4(src, first);
-        while (lbl_803C79D4._29 != 0) {
-        }
-        fn_800B03F4(wrap, second);
-    }
-    while (lbl_803C79D4._29 != 0) {
-    }
-    if (size != 0) {
-        fn_800A6D10(size);
-    }
-    return 1;
-}
-
-// .text:0x800AFD4C size:0x264
-s32 fn_800AFD4C(void) {
-    MovieRing* ring = &lbl_803C79D4;
-    u32 size;
-
-    if (ring->_28 != 0) {
-        return 1;
-    }
-    if (ring->size > ring->_1C + 0x4000) {
-        size = 0x4000;
-    } else {
-        size = ring->size - ring->_1C;
-    }
-    streamToAram(size);
-    if (lbl_803C79D4._1C >= ring->size) {
-        fn_800B0008(lbl_803C7A00.size);
-        // A discarded read of the volatile counter; the target loads it here.
-        lbl_803C79D4._1C;
-        fn_800A6C80();
-        while (lbl_803C6CF8._715 != 1) {
-        }
-        ring->_28 = 1;
-        return 1;
-    }
-    return 1;
-}
-
-// .text:0x800AFC10 size:0x13C
-void fn_800AFC10(void) {
-    MovieBuffer* buf = &lbl_803C7A00;
-    MovieRing* ring = &lbl_803C79D4;
-
-    ring->writePos = ring->start;
-    ring->readPos = ring->start;
-    ring->_20 = 0;
-    buf->write = (u32)buf->_08;
-    buf->pos = (u32)buf->_08;
-    buf->free = 0;
-    buf->used = 0;
-    fn_800B0008(buf->size);
-}
-
-// .text:0x800AFBF0 size:0x20
-void fn_800AFBF0(void) {
-    fn_800A63C8();
-}
 
 // .text:0x800AF9B4 size:0x23C
-// Its body matches only in a file without fn_800AFBF0 to fn_800B05E4, which this file
-// inlines into it while the target calls them with bl: the unit is two objects.
+// Copy from the DVD buffer or the ARAM staging buffer. Only return whole
+// cache lines to the producer, keeping the partial line for the next read.
 s32 fn_800AF9B4(u8* dest, u32 size) {
-    return 0;
+    u32 first;
+    u32 consumed;
+    u8* src;
+    u8* wrap;
+    u32 offset;
+    BOOL enabled;
+
+    if (lbl_803CC1A0 + size > lbl_803CC1A4) {
+        return 0;
+    }
+    while (*lbl_803CBAF8[lbl_803CC181] < size) {
+        if (!fn_800AFFB0() && lbl_803CC181) {
+            fn_800AFD4C();
+        } else if (!lbl_803CC181) {
+            OSSleepThread(&lbl_803C7420.retraceQueue);
+        }
+        if (lbl_803CC17C) {
+            return 0;
+        }
+        if (lbl_803CC170 != NULL && lbl_803CC170->flags == 4) {
+            return 0;
+        }
+    }
+
+    enabled = OSDisableInterrupts();
+    offset = lbl_803CC1A0 & 31;
+    if (*lbl_803CBAE8[lbl_803CC181] < *lbl_803CBAF0[lbl_803CC181]) {
+        src = (u8*)*lbl_803CBAE8[lbl_803CC181] + offset;
+        first = (u8*)*lbl_803CBAF0[lbl_803CC181] - src;
+        wrap = NULL;
+    } else {
+        src = (u8*)*lbl_803CBAE8[lbl_803CC181] + offset;
+        first = lbl_803CC174 + lbl_803CC178 - src;
+        wrap = lbl_803CC174;
+    }
+    OSRestoreInterrupts(enabled);
+    if (size < first) {
+        memcpy(dest, src, size);
+    } else {
+        memcpy(dest, src, first);
+        memcpy(dest + first, wrap, size - first);
+    }
+
+    consumed = ((lbl_803CC1A0 + size) & ~31) - (lbl_803CC1A0 & ~31);
+    if (consumed != 0) {
+        if (lbl_803CC181) {
+            fn_800AFFC0(consumed);
+        } else {
+            fn_800A6D10(consumed);
+        }
+        if (lbl_803CC181) {
+            s32 space = lbl_803C7A00.size - lbl_803C7A00.available;
+            s32 remaining = lbl_803CC1AC - lbl_803C79D4.bytesRead;
+
+            if (space > 0) {
+                if (remaining > space) {
+                    fn_800B0008(space & ~31);
+                } else if (lbl_803CC1AC > lbl_803C79D4.bytesRead) {
+                    fn_800B0008(remaining);
+                }
+            }
+            if (lbl_803C79D4.bytesWritten < lbl_803CC1AC) {
+                fn_800B0134(consumed);
+            }
+        }
+    }
+    lbl_803CC1A0 += size;
+    return 1;
 }
 
 // .text:0x800AF5FC size:0x3B8
@@ -639,8 +338,8 @@ s32 fn_800ADB04(MovieHeader* header, MoviePlayer* player, u8 arg2, u8 stream) {
     lbl_803CC1A4 = header->_0C;
     if (lbl_803CC181 != 0) {
         lbl_803CC1AC = lbl_803CC1A4;
-        if (lbl_803C7A00._08 != NULL) {
-            fn_800ACFB0(lbl_803C7A00._08);
+        if (lbl_803C7A00.data != NULL) {
+            fn_800ACFB0(lbl_803C7A00.data);
         }
     }
     for (i = 0; i < 6; i++) {
@@ -792,7 +491,7 @@ u32 fn_800AD490(MoviePlayer* player) {
     if (flags & 4) {
         return 4;
     }
-    error = lbl_803C6CF8.error;
+    error = lbl_803C6CF8.driveStatus;
     switch (error) {
     case 0:
         break;

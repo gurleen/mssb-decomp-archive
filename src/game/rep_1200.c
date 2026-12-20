@@ -23,6 +23,7 @@
 #include "game/m_sound.h"
 #include "game/rep_D0.h"
 #include "musyx/musyx.h"
+#include "game/rep_868.h"
 #include "game/rep_2308.h"
 #include "game/rep_12D0.h"
 #include "game/rep_1330.h"
@@ -124,8 +125,6 @@ extern VecXYZ lbl_3_data_21380;
 
 // .data 0x8080-0x8088: only this unit uses it, but splits.txt does not assign it here yet
 s16 lbl_3_data_8080[4] = {1, 100, 60, 0};
-
-void fn_3_1DD48(void);
 
 static s32 lbl_3_bss_172C[7];
 static s32 lbl_3_bss_1728;

@@ -3,6 +3,8 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **The caller copies a one with `mr` while an identical decision tree uses `li`.** In `rep_868.c`, `fn_3_1DEB8` inlines `fn_3_1DD68` after setting the AI difficulty multipliers. Keeping the score reads directly in the comparisons and using early returns matches both the standalone function and the inlined copy.
+
 - **A four-byte load and a halfword load from adjacent zero-filled objects initialize six flags.** In `fn_80011CA8` (`static/model.c`), `u8 used[6] = { 0 }` uses a single six-byte initializer in `.sbss2`. Give the owning unit that range and the local symbol the full size. The second relocation then names the same symbol plus four.
 
 - **The same inlined selector uses a conditional fallthrough for variable parts and a separate branch for constant parts.** In `loadPosePart` (`static/model.c`), compute the base file index before testing the two overrides, then use it in the last `else`. Writing the base expression in the last arm adds a branch in `fn_80012B90`. Assigning the result up front drops two branches from `fn_80013680`.

@@ -205,7 +205,6 @@ static s16 lbl_3_data_18BB8[24][3] = {
 s16 lbl_3_data_18C48[10] = { 100, 180, 600, 279, 3, 1, 60, 70, 2, 0 };
 extern u8 lbl_803CBC3C[];
 
-extern void fn_3_1DD48(void);
 extern void Set_803cb848(int);
 extern void changeScene(u8, s16);
 extern void fn_8004CC18(void);

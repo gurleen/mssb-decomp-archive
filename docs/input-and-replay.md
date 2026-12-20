@@ -36,6 +36,8 @@ The [scene dispatcher](../src/menus/rep_0200.c) saves the previous step and subs
 
 [`fn_3_5A87C`](../src/game/rep_D18.c) seeds `g_UnkSimulation_31AC0.randomState` from `FrameCountWhileNotAtMainMenu`. [`random_fn_3_9EE24`](../src/game/rep_1838.c) updates that unsigned word using the frame counter, both ball random values and the requested bound. Its division uses the previous word as an unsigned value. The simulation delay flag and countdown share this 12-byte object at game REL `.bss` offset 0x31AC0. The two input records alone carry none of this state.
 
+[CPU pitcher changes](../src/game/rep_868.c) also consume this state. `fn_3_1D86C` checks the current pitcher against the stamina threshold and builds a list of eligible roster slots. It prefers players from a different character class. For a replay across a substitution, compare the eligible IDs in order, the random draw bound, the proposed positions and the change flag for the fielding team.
+
 [Minigame selection](../src/game/rep_31A0.c) can advance this same random state before the first pitch. `fn_3_10F684` draws once per CPU slot with a shrinking bound and marks each chosen entry unavailable. Other paths in `fn_3_10BE7C` call [`fn_3_9E078`](../src/game/rep_1838.c) with `useGameRandom` set to zero. This selects `random_fn_3_9EE24`. A bound of one returns zero without advancing the state. For a replay that includes team selection, compare the first draw's bound and result, the character IDs and CPU flags per port, and the random state after selection.
 
 ## First determinism check

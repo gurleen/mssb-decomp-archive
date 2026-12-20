@@ -166,8 +166,6 @@ extern struct {
         /* 0x25C */ u8 _25C;
     }* _0;
 } lbl_3_common_bss_1323C;
-extern void fn_3_1DD48(void);
-extern void fn_3_1DC30(void);
 extern int fn_80035838(void*, int);
 extern void fn_8004CC4C(int, int, int, int, int);
 extern void fn_8004CA48(s16, int, int, int);

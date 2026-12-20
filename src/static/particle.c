@@ -1899,41 +1899,43 @@ BOOL fn_8002F9FC(void* arg)
 }
 
 // .text:0x8002F5F4 size:0x408
-// 85.50%: first draft; the target keeps params in r28 and schedules the float setup
-// differently, and the per-particle stores differ. Not yet compared in detail.
-void fn_8002F5F4(Vec* pos, Vec* dir, EffectParams* params)
+void fn_8002F5F4(Vec* pos, Vec* dir, void* arg)
 {
-    f32 scale = params->_0C[3] / 100000.0f;
-    f32 start = (-params->_0C[4] * scale) / (params->count - 1);
-    f32 range = (start + scale) - start;
-    Emitter* e = fn_80033A24(fn_8002F9FC, 0x80, 0, params->count * 2, TRUE, 8);
+    Particle* p;
+    SparkLineParams* spark = arg;
+    s32 i;
+    f32 range;
+    f32 scale = spark->length / 100000.0f;
+    f32 start = (-spark->offset * scale) / (spark->count - 1);
+    f32 end = start + scale;
+    Emitter* e = fn_80033A24(fn_8002F9FC, 0x80, 0, spark->count * 2, TRUE, 8);
 
     if (e != NULL) {
-        s32 i = 0;
-        Particle* p;
         Particle* q;
         Vec v;
         f32 size;
-        s32 c;
+        u32 c;
 
-        e->_10 = params->_00;
+        e->_10 = spark->file;
+        range = end - start;
+        i = 0;
         p = e->particles;
         do {
-            PSVECScale(dir, start + (i * range) / (params->count - 1), &v);
+            PSVECScale(dir, start + (i * range) / (spark->count - 1), &v);
             PSVECAdd(pos, &v, &v);
             p->pos.x = v.x;
             p->pos.y = v.y;
             p->pos.z = v.z;
-            if (i >= params->count - params->_0C[0]) {
-                size = params->_0C[2] / 100000.0f +
-                       ((params->_0C[1] / 100000.0f - params->_0C[2] / 100000.0f) * (params->count - i - 1)) / params->_0C[0];
+            if (i >= spark->count - spark->taperCount) {
+                size = spark->endSize / 100000.0f +
+                       ((spark->size / 100000.0f - spark->endSize / 100000.0f) * (spark->count - i - 1)) / spark->taperCount;
             } else {
-                size = params->_0C[1] / 100000.0f;
+                size = spark->size / 100000.0f;
             }
             p->_38 = p->_3C = size;
-            c = params->_0C[5];
-            p->_40 = (c << 24) | (c << 16) | (c << 8) | 0xFF;
-            p->_4D = params->_04;
+            c = spark->intensity;
+            p->_40 = (c << 8) | (c << 16) | (c << 24) | 0xFF;
+            p->_4D = spark->tex;
             p->_4E = 0;
             p->_4F = 1;
             q = p->next;
@@ -1941,9 +1943,9 @@ void fn_8002F5F4(Vec* pos, Vec* dir, EffectParams* params)
             q->pos.y = v.y;
             q->pos.z = v.z;
             q->_38 = q->_3C = size;
-            c = params->_0C[5];
-            q->_40 = (c << 24) | (c << 16) | (c << 8) | 0xFF;
-            q->_4D = params->_0C[6 + i];
+            c = spark->intensity;
+            q->_40 = (c << 8) | (c << 16) | (c << 24) | 0xFF;
+            q->_4D = spark->textures[i];
             q->_4E = 0;
             q->_4F = 0;
             p = q->next;

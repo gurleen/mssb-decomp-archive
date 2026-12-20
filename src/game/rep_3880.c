@@ -1,5 +1,6 @@
 #include "game/rep_3880.h"
 #include "static/scene.h"
+#include "static/spark_line.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
@@ -215,11 +216,6 @@ typedef struct {
     /* 0x08 */ s32 _08[18];
 } UnkBurst3880; // size: 0x50
 
-typedef struct {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04[16];
-} UnkSpark3880; // size: 0x44
-
 // .data outside this unit's split
 extern f32 lbl_3_data_21770[6];
 
@@ -230,7 +226,7 @@ static UnkBurst3880 lbl_3_data_266B0[3] = {
     { 0, 7, { 4, 78000, 60000, 50000, 12, 6, 109000, 101000, 0, 60, 4500000, 9500000, -1000000, 4500000, 0xFFFFFF00, 0, 0, 0 } },
     { 0, 18, { 0, 90000, 120000, 10000, 20, 10, 103000, 105999, 0, 60, 10000000, 18000000, 1000000, -1000000, 0x3C3C3C00, 0, 0, 0 } },
 };
-static UnkSpark3880 lbl_3_data_267A0 = { 0, { 20, 8, 0, 250000, 50000, 550000, 0, 0, 12, 13, 14, 15, 16, 17, 18, 19 } };
+static SparkLineParams lbl_3_data_267A0 = { 0, 20, 8, 0, 250000, 50000, 550000, 0, 0, { 12, 13, 14, 15, 16, 17, 18, 19 } };
 static s16 lbl_3_data_267E4[4][2] = { { 11, 10 }, { 15, 14 }, { 17, 16 }, { 13, 12 } };
 UnkBurst3880 lbl_3_data_267F4 = {
     0, 10, { 3, 100000, 30000, 10000, 12, 8, 110000, 50000, 0, 60, 4500000, 20000000, 0, 2000000, 0xFFFFFF00, 0, 75000, 0 }
@@ -285,7 +281,6 @@ extern void fn_800B27DC(Mtx44 proj, GXProjectionType type);
 extern void fn_800B2160(s32 mode);
 extern void fn_800B1468(Vec* corners, u32 color, TexInfo3880* tex);
 extern void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
-extern void fn_8002F5F4(Vec* pos, Vec* dir, UnkSpark3880* spark);
 extern void fn_80030470(Vec* pos, Vec* dir, Vec* back, UnkBurst3880* burst, s32 n);
 extern Particle3880* fn_80031F34(Particle3880* particles, s32 count);
 extern void fn_80033794(void* particles);
@@ -397,7 +392,7 @@ BOOL fn_3_15767C(Emitter3880* emitter) {
                 if (PSVECMag(&dir)) {
                     lbl_3_data_266B0[0]._00 = lbl_3_data_266B0[1]._00 = lbl_3_data_266B0[2]._00 =
                         lbl_3_common_bss_32724._6C;
-                    lbl_3_data_267A0._00 = lbl_3_common_bss_35154._004;
+                    lbl_3_data_267A0.file = lbl_3_common_bss_35154._004;
                     if (piranha->kind <= 3 && piranha->kind >= 0) {
                         ids = lbl_3_data_267E4[piranha->kind];
                         lbl_3_data_266B0[0]._04 = ids[0];

@@ -4,6 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
+#include "static/spark_line.h"
 
 struct Emitter;
 struct Particle;
@@ -125,7 +126,6 @@ void fn_8002DCE4(Vec* start, Vec* end, DriftParams* params);
 BOOL fn_8002F1AC(Vec* pos, s32 key);
 BOOL fn_8002ECA0(void* e);
 void fn_8002F258(Vec* pos, s32 id, struct FlareParams* params);
-void fn_8002F5F4(Vec* pos, Vec* dir, struct EffectParams* params);
 BOOL fn_8002F9FC(void* e);
 void fn_8002FDB8(struct Emitter* e, Vec* pos, Vec* dir, Vec* back, struct EffectParams* params);
 void fn_80030470(Vec* pos, Vec* dir, Vec* back, struct EffectParams* params, s32 id);

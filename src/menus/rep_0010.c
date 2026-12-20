@@ -7,6 +7,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/sprt.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/pad.h"
 #include "Dolphin/os.h"
@@ -62,7 +63,7 @@ extern struct {
 
 extern u32 lbl_2_bss_B644;
 
-u32 lbl_2_data_0[2][23] = {
+u32 lbl_2_data_0[2][SPRT_LAYER_COUNT] = {
     { 0xA40, 0, 0, 0, 0x900, 0x5E60, 0x4DE0, 0x2700, 0, 0, 0, 0, 0, 0x400, 0x8C0, 0x20, 0x6A0 },
     { 0 },
 };
@@ -78,8 +79,6 @@ u32 lbl_2_bss_0;
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0A14_removeQueue(void);
 extern void fn_800A7D4C(s32 arg0, void* arg1);
-extern void fn_80036C88(u32* arg0, u32* arg1);
-extern void fn_800B0D28(u32* arg0);
 extern void fn_80062744(void);
 extern void fn_8001E474(void);
 extern void fn_8001F228(void);

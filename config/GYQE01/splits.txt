@@ -144,6 +144,11 @@ static/spani_default.c:
 	.sbss       start:0x803CBC90 end:0x803CBCA0
 	.sdata2     start:0x803CC6E8 end:0x803CC720
 
+static/sprt_sizes.c:
+	extab       start:0x80005E40 end:0x80005E48
+	extabindex  start:0x800078C0 end:0x800078CC
+	.text       start:0x80036C88 end:0x80037054
+
 static/physics.c:
 	extab       start:0x80005E48 end:0x80005EE8
 	extabindex  start:0x800078CC end:0x800079BC

@@ -2,6 +2,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/sprt.h"
 #include "game/rep_1E08.h"
 #include "game/rep_D18.h"
 #include "Dolphin/pad.h"
@@ -38,10 +39,8 @@ extern struct {
 extern UnkSlot0 lbl_80354720[2][9];
 
 extern void* ARAMTransfer(UnkAramEntry0* entry, int arg1, int arg2, u32 aram);
-extern void fn_80036C88(u32* arg0, u32* arg1);
 extern void fn_8004B270(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
-extern void fn_800B0D28(u32* arg0);
 extern void fn_800BF038(void (*callback)(void));
 
 UnkAramEntry0 lbl_3_data_0 = { { 0x00000000, 0x000046E0, 0x06CF8800, 0x000046E0 } };
@@ -50,7 +49,7 @@ char lbl_3_data_10[12][22] = {
     "Hirosima Stadium    ", "Jingu Stadium       ", "Green Stadium Kobe  ", "Osaka Dome          ",
     "Seibu Dome          ", "Fukuoka Dome        ", "Chiba Marine Stadium", "Sapporo Dome        ",
 };
-u32 lbl_3_data_118[2][23] = {
+u32 lbl_3_data_118[2][SPRT_LAYER_COUNT] = {
     { 0x1040, 0, 0, 0x1880, 0x1C40, 0x65A0, 0x6B20, 0x2E40, 0, 0xFA0, 0, 0, 0, 0x940, 0x1000, 0x560, 0xBE0 },
     { 0 },
 };

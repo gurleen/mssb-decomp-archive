@@ -9,6 +9,9 @@ struct SprtVtx;
 struct SprtTex;
 struct SprtLayer;
 
+enum { SPRT_LAYER_COUNT = 23 };
+
+BOOL fn_80036C88(u32* sizes, u32* out);
 void fn_800B0D28(u32* value);
 void fn_800B0D38(s32 index, s32 mode);
 s32 AllocateSprite(s32 index, s32 size);

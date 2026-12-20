@@ -658,6 +658,7 @@ config.libs = [
             Object(Matching, "static/lookat.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/particle.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/spani_default.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "static/sprt_sizes.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/physics.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/uitexture.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/static_8003A2EC.c", extra_cflags=["-cpp_exceptions on"]),

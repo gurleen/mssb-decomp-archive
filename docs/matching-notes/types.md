@@ -3,6 +3,8 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **In an unrolled sum after `memcpy`, the first two loads use r5 and r0 instead of r6 and r5.** Check the source pointer's qualifier. In `static/sprt_sizes.c`, the non-const pointer in the two callers' declarations gives the matching loads. A separate `s32` counter for the distribution loop also keeps its increment distinct from the amount per layer.
+
 - **A loop bound lands in r3 immediately before a call.** Check whether the callee takes that value. In menus `fn_2_8DCD8`, MWCC reuses the final signed count from `fn_2_8DB14` as the argument to `fn_80023B04`. Including `static/objinit.h` also restores the narrow slot and ID parameters of `fn_8002399C` in `fn_2_8D270`.
 
 - **A byte argument is extended ahead of an indexed store and a constant stays inside the loop.** In menus `fn_2_8D9DC`, both slot fields are signed bytes as in `ModelActor`. Writing `player->_254 = player->_255 = i` through the indexed pointer table matches the standalone loop and its three inlined versions, including the one that keeps 0x1C in r25.

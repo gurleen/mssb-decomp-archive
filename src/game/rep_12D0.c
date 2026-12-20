@@ -368,13 +368,9 @@ Unk12D0PlayerStats* fn_3_7BB74(void) {
 }
 
 // .text:0x0007B308 size:0x86C mapped:0x806BA39C
-// 95.03%: in the target the second loop keeps `1` and its counter in one register, and the
-// `_A0` loop reuses the lbl_80353A90 base register from the loops before it (the base
-// recomputes it); the rest are register numbers.
 void fn_3_7B308(void) {
     int t;
     int i;
-    s32 j;
     Unk12D0Slot* slot;
     int found;
 
@@ -449,29 +445,29 @@ void fn_3_7B308(void) {
         lbl_3_common_bss_32A94._50[t][1] = 0;
         lbl_3_common_bss_32A94._67[t] = 0;
         lbl_3_common_bss_32A94._58[t][0] = -1;
-        for (j = 1; j <= 9; j++) {
-            lbl_3_common_bss_32A94._69[t][j] = 0;
+        for (i = 1; i <= 9L; i++) {
+            lbl_3_common_bss_32A94._69[t][i] = 0;
         }
     }
     for (t = 0; t < 2; t++) {
-        for (j = 0; j < 19; j++) {
-            lbl_80353A90._08[t][j] = 0xFFFF;
-            lbl_80353A90._54[t][j] = 0;
+        for (i = 0; i < 19L; i++) {
+            lbl_80353A90._08[t][i] = 0xFFFF;
+            lbl_80353A90._54[t][i] = 0;
         }
         lbl_80353A90._F0[t] = 0;
         lbl_80353A90._101[t] = -1;
     }
     for (t = 0; t < 2; t++) {
-        for (j = 0; j < 10; j++) {
-            lbl_80353A90._BE[t][j][0] = -1;
-            lbl_80353A90._BE[t][j][1] = 0;
+        for (i = 0; i < 10L; i++) {
+            lbl_80353A90._BE[t][i][0] = -1;
+            lbl_80353A90._BE[t][i][1] = 0;
         }
         for (i = 0; i < 5; i++) {
             lbl_80353A90._E6[t][i] = -1;
         }
     }
-    for (j = 0; j < 30; j++) {
-        lbl_80353A90._A0[j] = -1;
+    for (i = 0; i < 30L; i++) {
+        lbl_80353A90._A0[i] = -1;
     }
     lbl_80353A90._F3 = -1;
     lbl_80353A90._F4 = -1;
@@ -513,10 +509,10 @@ void fn_3_7B308(void) {
             }
         }
     }
-    lbl_3_common_bss_32A94._50[0][0] = g_GameLogic.battingOrderAndPositionMapping[0][0][0];
-    lbl_3_common_bss_32A94._50[1][0] = g_GameLogic.battingOrderAndPositionMapping[1][0][0];
     lbl_803535C8[g_GameLogic.teamFielding][g_GameLogic.battingOrderAndPositionMapping[g_Scores._AD ^ 1][0][0]]._12 = 1;
     lbl_803535C8[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_Scores._AD][0][0]]._12 = 1;
+    lbl_3_common_bss_32A94._50[0][0] = g_GameLogic.battingOrderAndPositionMapping[0][0][0];
+    lbl_3_common_bss_32A94._50[1][0] = g_GameLogic.battingOrderAndPositionMapping[1][0][0];
     for (t = 0; t < 2; t++) {
         found = 0;
         for (i = 0; i < 9; i++) {
@@ -1315,8 +1311,6 @@ void fn_3_79040(void) {
 }
 
 // .text:0x00078AC4 size:0x57C mapped:0x806B7B58
-// 99.72%: one extra `b` to the epilogue after the unrolled state == 5 loop (break, return,
-// while, continue and pointer forms all keep it); everything else matches.
 void fn_3_78AC4(void) {
     s32 state = lbl_3_common_bss_32A94._20;
     BOOL batterSafe = FALSE;
@@ -1366,58 +1360,59 @@ void fn_3_78AC4(void) {
                 break;
             }
         }
-    } else {
-        if (g_Runners[0].runnerOnFieldOrOutOrScored == 2 && g_Runners[0].currentBase == 0) {
+        return;
+    }
+
+    if (g_Runners[0].runnerOnFieldOrOutOrScored == 2 && g_Runners[0].currentBase == 0) {
+        lbl_3_common_bss_32A94._20 = 0;
+        return;
+    }
+    if (state == -1 || state == 0 || state == 4) {
+        if (state == -1 && g_Runners[0].currentBase >= 1 &&
+            (g_Ball.AtBat_ContactResult == 1 || g_Ball.AtBat_ContactResult == 2)) {
+            lbl_3_common_bss_32A94._20 = 0;
+        }
+        if (lbl_3_common_bss_32A94._20 == 4 && g_Strikes.allForcedRunnersReachedTheirBaseInd == 0 &&
+            g_Runners[0].forceOutCd == 0) {
+            g_Strikes.allForcedRunnersReachedTheirBaseInd = 3;
+        }
+    } else if (state >= 100) {
+        if (g_Runners[1].runnerOnFieldOrOutOrScored == 2 || g_Runners[2].runnerOnFieldOrOutOrScored == 2 ||
+            g_Runners[3].runnerOnFieldOrOutOrScored == 2) {
             lbl_3_common_bss_32A94._20 = 0;
             return;
         }
-        if (state == -1 || state == 0 || state == 4) {
-            if (state == -1 && g_Runners[0].currentBase >= 1 &&
-                (g_Ball.AtBat_ContactResult == 1 || g_Ball.AtBat_ContactResult == 2)) {
-                lbl_3_common_bss_32A94._20 = 0;
-            }
-            if (lbl_3_common_bss_32A94._20 == 4 && g_Strikes.allForcedRunnersReachedTheirBaseInd == 0 &&
-                g_Runners[0].forceOutCd == 0) {
-                g_Strikes.allForcedRunnersReachedTheirBaseInd = 3;
-            }
-        } else if (state >= 100) {
-            if (g_Runners[1].runnerOnFieldOrOutOrScored == 2 || g_Runners[2].runnerOnFieldOrOutOrScored == 2 ||
-                g_Runners[3].runnerOnFieldOrOutOrScored == 2) {
-                lbl_3_common_bss_32A94._20 = 0;
-                return;
-            }
-            if (g_Runners[1].baseStandingOn >= 0 && g_Runners[1].runnerOnFieldOrOutOrScored != 2) {
-                lbl_3_common_bss_32A94._20 = 23;
-                return;
-            }
-            if (g_Runners[2].baseStandingOn >= 0 && g_Runners[2].runnerOnFieldOrOutOrScored != 2) {
-                lbl_3_common_bss_32A94._20 = 13;
-                return;
-            }
-            if (g_Runners[3].baseStandingOn >= 0 && g_Runners[3].runnerOnFieldOrOutOrScored != 2) {
-                lbl_3_common_bss_32A94._20 = 12;
-            }
-        } else if (state >= 10) {
-            if (g_Runners[state / 10].runnerOnFieldOrOutOrScored == 2 ||
-                g_Runners[state % 10].runnerOnFieldOrOutOrScored == 2) {
-                lbl_3_common_bss_32A94._20 = 0;
-                return;
-            }
-            if (g_Runners[state / 10].baseStandingOn >= 0 && g_Runners[state / 10].runnerOnFieldOrOutOrScored != 2) {
-                lbl_3_common_bss_32A94._20 = state % 10;
-                return;
-            }
-            if (g_Runners[state % 10].baseStandingOn >= 0 && g_Runners[state % 10].runnerOnFieldOrOutOrScored != 2) {
-                lbl_3_common_bss_32A94._20 = state / 10;
-            }
-        } else {
-            status = g_Runners[state].runnerOnFieldOrOutOrScored;
-            if (status == 2) {
-                lbl_3_common_bss_32A94._20 = 0;
-            }
-            if (((g_Runners[state].baseStandingOn >= 0 && status == 1) || status == 3) && batterSafe) {
-                lbl_3_common_bss_32A94._20 = 4;
-            }
+        if (g_Runners[1].baseStandingOn >= 0 && g_Runners[1].runnerOnFieldOrOutOrScored != 2) {
+            lbl_3_common_bss_32A94._20 = 23;
+            return;
+        }
+        if (g_Runners[2].baseStandingOn >= 0 && g_Runners[2].runnerOnFieldOrOutOrScored != 2) {
+            lbl_3_common_bss_32A94._20 = 13;
+            return;
+        }
+        if (g_Runners[3].baseStandingOn >= 0 && g_Runners[3].runnerOnFieldOrOutOrScored != 2) {
+            lbl_3_common_bss_32A94._20 = 12;
+        }
+    } else if (state >= 10) {
+        if (g_Runners[state / 10].runnerOnFieldOrOutOrScored == 2 ||
+            g_Runners[state % 10].runnerOnFieldOrOutOrScored == 2) {
+            lbl_3_common_bss_32A94._20 = 0;
+            return;
+        }
+        if (g_Runners[state / 10].baseStandingOn >= 0 && g_Runners[state / 10].runnerOnFieldOrOutOrScored != 2) {
+            lbl_3_common_bss_32A94._20 = state % 10;
+            return;
+        }
+        if (g_Runners[state % 10].baseStandingOn >= 0 && g_Runners[state % 10].runnerOnFieldOrOutOrScored != 2) {
+            lbl_3_common_bss_32A94._20 = state / 10;
+        }
+    } else {
+        status = g_Runners[state].runnerOnFieldOrOutOrScored;
+        if (status == 2) {
+            lbl_3_common_bss_32A94._20 = 0;
+        }
+        if (((g_Runners[state].baseStandingOn >= 0 && status == 1) || status == 3) && batterSafe) {
+            lbl_3_common_bss_32A94._20 = 4;
         }
     }
 }
@@ -1519,13 +1514,10 @@ void fn_3_78730(void) {
 }
 
 // .text:0x00078574 size:0x1BC mapped:0x806B7608
-// 99.01%: from the g_Ball load on, volatile registers differ (g_Ball r6 for r7, _0C4 r7 for r8,
-// runner r10 for r6); every declaration order gives the same.
 void fn_3_78574(s32 fielder) {
     BOOL beatRunner = FALSE;
     int frames;
     int base;
-    InMemRunnerType* runner;
 
     if (g_FieldingLogic._126 == -1) {
         if (g_FieldingLogic._107 == 1) {
@@ -1551,14 +1543,13 @@ void fn_3_78574(s32 fielder) {
     if (g_Ball.AtBat_ContactResult != 3 && lbl_3_common_bss_32A94._22 < 1 && g_Ball.ballZoneAwayFromHome < 2 &&
         g_Strikes.outs <= g_Strikes.storedOuts) {
         base = (g_FieldingLogic._0C4 + 3) & 3;
-        runner = &g_Runners[base];
-        if (runner->runnerOnFieldOrOutOrScored == 1) {
+        if (g_Runners[base].runnerOnFieldOrOutOrScored == 1) {
             frames = g_Ball.framesUntilThrowReachesDest + 15;
-            if (runner->forceOutCd == 0) {
-                if (g_FieldingLogic._0C4 != runner->baseRunningTowards) {
+            if (g_Runners[base].forceOutCd == 0) {
+                if (g_FieldingLogic._0C4 != g_Runners[base].baseRunningTowards) {
                     return;
                 }
-                if (g_FieldingLogic._0C4 == runner->currentBase) {
+                if (g_FieldingLogic._0C4 == g_Runners[base].currentBase) {
                     return;
                 }
                 frames += 30;

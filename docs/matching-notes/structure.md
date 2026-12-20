@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **An extra branch to the epilogue follows an unrolled loop.** In `fn_3_78AC4`, keep the `break` inside the state 5 runner loop and return immediately after the loop. Moving the remaining checks out of the `else` removes the extra branch after the last runner.
+
 - **The four-channel color loop decrements three pointers instead of using a single index.** In `fn_8000A3EC`, copy the signed countdown into an unsigned channel index. Use the signed value in the alpha test and the unsigned value for all three byte accesses. Declare the two color pointers before the two key pointers, and take a byte pointer to a local `u32` before the vertex loop. This produces `lbzx` and `stbx` with r10 for the channel.
 - **Two component loops unroll eight times each instead of four and two.** In `static/anim.c` (`fn_80024FA4`), count down from the component count to zero and read each range start before the inner loop. Use a byte destination pointer for 8-bit samples and a halfword index for 16-bit samples. For the latter, advance the B pointer before the A pointer after each store. The packed 4-bit components need pointers to both inputs and a fresh indexed destination access for each mask.
 - **A clip change reloads its active bit just after setting it.** In `fn_80025EEC`, put the clip selection in an inline helper taking the signed clip index. Test the assignment to `sub->active` inside the helper, then reset the timing and pass flags in the caller.

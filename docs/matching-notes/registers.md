@@ -2,6 +2,10 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **A pointer to one runner changes all the temporary registers in the throw check.** In `fn_3_78574`, index `g_Runners[base]` directly for every field read, including the final time comparison. MWCC still computes the address once.
+
+- **Two loops load the same constant twice and a later loop reloads its array base.** In `fn_3_7B308`, reuse one `int i` across the inner loops and use `9L`, `19L`, `10L` and `30L` where the original has entry checks. A separate `s32` counter gives the entry checks but loses the register reuse. Write both pitcher flags before copying the two batting order entries.
+
 - **An immediate argument appears much earlier in a run of indexed stores.** In `fn_3_94760` (game/rep_16B8.c), masking both captain indices with `0x7FFFFFFF` lets MWCC issue `li r6,37` and the second sprite address at the right time. Each row is two bytes, so the left shift already drops that bit and the generated index stays `slwi`. A `u16` cast instead changes the index calculation to `rlwinm`. The mask is a scheduling choice. Game setup derives both nonnegative indices from the logo IDs divided by four.
 
 - **One extra saved register shifts both score loops and grows the frame from 48 to 64 bytes.** In `fn_3_91FC4` (`game/rep_16B8.c`), a separate local for each inline copy of the inning routine kept the two run counts in different registers. Share a single variable between the regular and extra inning loops and keep a different local for the totals. A scoped macro keeps both copies identical.

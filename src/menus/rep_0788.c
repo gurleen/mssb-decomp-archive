@@ -339,11 +339,16 @@ extern struct {
     /* 0x16268A */ u8 _16268A;
     /* 0x16268B */ u8 _16268B[0x16283A - 0x16268B];
     /* 0x16283A */ u8 _16283A;
-    /* 0x16283B */ u8 _16283B[0x162842 - 0x16283B];
+    /* 0x16283B */ u8 _16283B[0x162841 - 0x16283B];
+    /* 0x162841 */ u8 _162841;
     /* 0x162842 */ u8 _162842;
     /* 0x162843 */ u8 _162843[0x16284A - 0x162843];
     /* 0x16284A */ u8 _16284A;
-    /* 0x16284B */ u8 _16284B[0x162871 - 0x16284B];
+    /* 0x16284B */ u8 _16284B[0x162860 - 0x16284B];
+    /* 0x162860 */ u8 _162860;
+    /* 0x162861 */ u8 _162861;
+    /* 0x162862 */ u8 _162862;
+    /* 0x162863 */ u8 _162863[0x162871 - 0x162863];
     /* 0x162871 */ u8 _162871;
     /* 0x162872 */ u8 _162872;
     /* 0x162873 */ u8 _162873[0x162874 - 0x162873];
@@ -497,12 +502,9 @@ extern BOOL fn_8006C79C(s32 index);
 extern s32 fn_8006CDC0(s32 index);
 extern BOOL determineIfMissionDescriptionIsShown(s32 index);
 
-extern void fn_2_1C41C(void);
-extern void fn_2_1C490(void);
 extern void fn_2_38538(void);
 extern void fn_2_38F48(void);
 extern void fn_2_39408(void);
-extern void fn_2_40B90(void);
 extern void fn_800203E0(int, s8);
 extern void changeScene(u8, s16);
 extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -8787,13 +8789,7 @@ void fn_2_24488(void) {
         task->_18 = 0;
         break;
     case 1:
-        if (lbl_2_bss_1A824C->_1978FB == 1) {
-            lbl_2_bss_1A8234->_16268A = 1;
-            lbl_2_bss_1A8234->_162874 = 0;
-        } else {
-            lbl_2_bss_1A8234->_162874 = 1;
-            lbl_2_bss_1A8234->_16268A = 0;
-        }
+        fn_2_1C3A8();
         break;
     }
     fn_2_53F88(task);
@@ -10521,30 +10517,6 @@ void fn_2_1FF10(s32 index) {}
 // .text:0x0001FF0C size:0x4
 void fn_2_1FF0C(s32 index) {}
 
-// Inlined only into fn_2_1D440: fn_2_1C714 with fewer checks, counting in _4423/_4428
-static inline void unlockGroupSlots(s32 id) {
-    s32 i;
-
-    for (i = 0; i < 51; i++) {
-        if (id == lbl_2_bss_1A8248->_40EE[i]._2 && (lbl_2_bss_1A8248->_40EE[i]._3 == 1 || lbl_2_bss_1A8248->_40EE[i]._3 == 0)) {
-            if (lbl_2_bss_1A8248->_441C == 5) {
-                if (lbl_2_bss_1A8248->_40EE[i]._4 == 1) {
-                    lbl_2_bss_1A8248->_40EE[i]._3 = 3;
-                } else {
-                    lbl_2_bss_1A8248->_40EE[i]._3 = 0;
-                }
-            } else {
-                lbl_2_bss_1A8248->_40EE[i]._3 = 0;
-            }
-        }
-    }
-    lbl_2_bss_1A8248->_440C[id] = 1;
-    if (!(lbl_2_bss_1A8248->_4428 & (1 << id))) {
-        lbl_2_bss_1A8248->_4423++;
-        lbl_2_bss_1A8248->_4428 |= (1 << id);
-    }
-}
-
 // .text:0x0001D440 size:0x2ACC
 void fn_2_1D440(void) {
     MenuTask0788* task = lbl_803CC1B8;
@@ -10850,37 +10822,37 @@ void fn_2_1D440(void) {
                 break;
             case 1:
                 if (lbl_2_bss_1A824C->_1976A4 == i && (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x100)) {
-                    unlockGroupSlots(0);
+                    fn_2_1C504(0);
                 }
                 break;
             case 2:
                 if (lbl_2_bss_1A824C->_1976A4 == i && (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x100)) {
-                    unlockGroupSlots(1);
+                    fn_2_1C504(1);
                 }
                 break;
             case 3:
                 if (lbl_2_bss_1A824C->_1976A4 == i && (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x100)) {
-                    unlockGroupSlots(2);
+                    fn_2_1C504(2);
                 }
                 break;
             case 4:
                 if (lbl_2_bss_1A824C->_1976A4 == i && (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x100)) {
-                    unlockGroupSlots(3);
+                    fn_2_1C504(3);
                 }
                 break;
             case 5:
                 if (lbl_2_bss_1A824C->_1976A4 == i && (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x100)) {
-                    unlockGroupSlots(4);
+                    fn_2_1C504(4);
                 }
                 break;
             }
         }
         if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x60) {
-            unlockGroupSlots(0);
-            unlockGroupSlots(1);
-            unlockGroupSlots(2);
-            unlockGroupSlots(3);
-            unlockGroupSlots(4);
+            fn_2_1C504(0);
+            fn_2_1C504(1);
+            fn_2_1C504(2);
+            fn_2_1C504(3);
+            fn_2_1C504(4);
         }
         if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x201) {
             lbl_2_bss_1A824C->_1976A4 = 0;
@@ -11285,8 +11257,7 @@ void fn_2_1C860(void) {
     }
 }
 
-// .text:0x0001C714 size:0x14C
-void fn_2_1C714(s32 id) {
+static inline void setGroupSlots(s32 id, u8 state) {
     s32 i;
 
     for (i = 0; i < 51; i++) {
@@ -11295,7 +11266,7 @@ void fn_2_1C714(s32 id) {
                 if (lbl_2_bss_1A8248->_441C == 5) {
                     lbl_2_bss_1A8248->_40EE[i]._3 = 3;
                 } else {
-                    lbl_2_bss_1A8248->_40EE[i]._3 = 0;
+                    lbl_2_bss_1A8248->_40EE[i]._3 = state;
                 }
             } else {
                 lbl_2_bss_1A8248->_40EE[i]._3 = 0;
@@ -11316,6 +11287,99 @@ void fn_2_1C714(s32 id) {
         if (!(lbl_2_bss_1A8248->_4426 & (1 << id))) {
             lbl_2_bss_1A8248->_4422++;
             lbl_2_bss_1A8248->_4426 |= (1 << id);
+        }
+    }
+}
+
+// .text:0x0001C714 size:0x14C
+void fn_2_1C714(s32 id) {
+    setGroupSlots(id, 0);
+}
+
+// .text:0x0001C5C8 size:0x14C
+void fn_2_1C5C8(s32 id) {
+    setGroupSlots(id, 2);
+}
+
+// .text:0x0001C504 size:0xC4
+void fn_2_1C504(s32 id) {
+    s32 i;
+
+    for (i = 0; i < 51; i++) {
+        if (id == lbl_2_bss_1A8248->_40EE[i]._2 && (lbl_2_bss_1A8248->_40EE[i]._3 == 1 || lbl_2_bss_1A8248->_40EE[i]._3 == 0)) {
+            if (lbl_2_bss_1A8248->_441C == 5) {
+                if (lbl_2_bss_1A8248->_40EE[i]._4 == 1) {
+                    lbl_2_bss_1A8248->_40EE[i]._3 = 3;
+                } else {
+                    lbl_2_bss_1A8248->_40EE[i]._3 = 0;
+                }
+            } else {
+                lbl_2_bss_1A8248->_40EE[i]._3 = 0;
+            }
+        }
+    }
+    lbl_2_bss_1A8248->_440C[id] = 1;
+    if (!(lbl_2_bss_1A8248->_4428 & (1 << id))) {
+        lbl_2_bss_1A8248->_4423++;
+        lbl_2_bss_1A8248->_4428 |= (1 << id);
+    }
+}
+
+// .text:0x0001C490 size:0x74
+void fn_2_1C490(void) {
+    lbl_2_bss_1A8234->_162841 = 1;
+    lbl_2_bss_1A8234->_162860 = 1;
+    lbl_2_bss_1A8234->_162861 = 1;
+    lbl_2_bss_1A8234->_162862 = 1;
+    lbl_2_bss_1A8234->_162657 = 0;
+    lbl_2_bss_1A8234->_162676 = 0;
+    lbl_2_bss_1A8234->_162677 = 0;
+    lbl_2_bss_1A8234->_162678 = 0;
+}
+
+// .text:0x0001C41C size:0x74
+void fn_2_1C41C(void) {
+    lbl_2_bss_1A8234->_162657 = 1;
+    lbl_2_bss_1A8234->_162676 = 1;
+    lbl_2_bss_1A8234->_162677 = 1;
+    lbl_2_bss_1A8234->_162678 = 1;
+    lbl_2_bss_1A8234->_162841 = 0;
+    lbl_2_bss_1A8234->_162860 = 0;
+    lbl_2_bss_1A8234->_162861 = 0;
+    lbl_2_bss_1A8234->_162862 = 0;
+}
+
+// .text:0x0001C3A8 size:0x74
+void fn_2_1C3A8(void) {
+    if (lbl_2_bss_1A824C->_1978FB == 1) {
+        lbl_2_bss_1A8234->_16268A = 1;
+        lbl_2_bss_1A8234->_162874 = 0;
+    } else {
+        lbl_2_bss_1A8234->_162874 = 1;
+        lbl_2_bss_1A8234->_16268A = 0;
+    }
+}
+
+// .text:0x0001C33C size:0x6C
+// The game stops if a challenge value is out of range. MWCC emits a final blr after the last loop.
+void fn_2_1C33C(void) {
+    s16 count;
+
+    if (lbl_2_bss_1A8248->_441C >= 6) {
+        for (;;) {
+        }
+    }
+    if (lbl_2_bss_1A8248->_4415 >= 4) {
+        for (;;) {
+        }
+    }
+    count = lbl_2_bss_1A8248->_43BC;
+    if (count < 0 || count > 999) {
+        for (;;) {
+        }
+    }
+    if (lbl_2_bss_1A823C->_30 == 5 && lbl_2_bss_1A8248->_4420 >= 5) {
+        for (;;) {
         }
     }
 }

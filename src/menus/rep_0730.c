@@ -32,7 +32,7 @@ typedef struct TexFile0730 {
 } TexFile0730;
 
 typedef struct Entry0730 {
-    /* 0x00 */ s32 _00;
+    /* 0x00 */ u32 _00;
     /* 0x04 */ s16 _04;
     /* 0x06 */ s16 _06;
     /* 0x08 */ s16 _08;
@@ -46,6 +46,12 @@ typedef struct Entry0730 {
 } Entry0730; // size: 0x18
 
 extern void* lbl_803CC1B8;
+
+extern struct {
+    /* 0x00 */ u8 _00[0x12];
+    /* 0x12 */ u8 _12;
+    /* 0x13 */ u8 _13;
+} lbl_8037169C;
 
 extern struct {
     /* 0x000 */ u8 _000[0x715];
@@ -298,7 +304,6 @@ extern struct {
 } lbl_80366B18;
 
 extern void fn_2_37D98(void);
-extern void fn_2_40A9C(void);
 
 // .data:0x00004B90 size:0x10
 u32 lbl_2_data_4B90[4] = { 0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 };
@@ -314,6 +319,27 @@ struct {
     GXColor _0;
     u32 _4[2];
 } lbl_2_data_4BA8 = { { 0x00, 0x00, 0x00, 0x00 }, { 0x01000001, 0x02010000 } };
+
+// .text:0x0001C244 size:0xF8
+void fn_2_1C244(void) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 70; i++) {
+        for (j = 0; j < 864; j++) {
+            if (i >= 35 && j >= 100 && lbl_2_bss_1A8234->_000000[i][j]._00 != 0) {
+                return;
+            }
+        }
+    }
+}
+
+// .text:0x0001C21C size:0x28
+void fn_2_1C21C(void) {
+    Vec pos;
+
+    fn_2_68DAC(0, &pos);
+}
 
 // .text:0x0001C0D4 size:0x148
 void fn_2_1C0D4(void) {
@@ -1032,4 +1058,43 @@ s32 fn_2_1A420(void) {
         }
     }
     return !!flag;
+}
+
+// .text:0x0001A2AC size:0x174
+void fn_2_1A2AC(void) {
+    MenuTask0730* task = lbl_803CC1B8;
+
+    switch (task->_28) {
+    case 0:
+        lbl_2_bss_1A824C->_19783E = 0;
+        changeScene(1, 6);
+        task->_28 = 1;
+        break;
+    case 1:
+        if (lbl_8037169C._12) {
+            task->_28 = 2;
+        }
+        break;
+    case 2:
+        if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x100) {
+            changeScene(3, 6);
+            task->_28 = 3;
+        }
+        break;
+    case 3:
+        if (lbl_8037169C._13) {
+            task->_28 = 4;
+        }
+        break;
+    case 4:
+        task->_0C->_10 = 1;
+        fn_800B0A14_removeQueue();
+        task->_28 = 0;
+        break;
+    }
+    if (lbl_2_bss_1A824C->_19783F == 1) {
+        ((MenuTask0730*)lbl_803CC1B8)->_0C->_10 = 1;
+        fn_800B0A14_removeQueue();
+        task->_28 = 0;
+    }
 }

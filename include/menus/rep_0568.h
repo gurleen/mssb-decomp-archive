@@ -42,5 +42,6 @@ void fn_2_195DC(void);
 void fn_2_19778(void);
 void fn_2_197AC(u8 index);
 void fn_2_19D04(void);
+void fn_2_19F2C(void);
 
 #endif // !__MENUS_rep_0568_H_

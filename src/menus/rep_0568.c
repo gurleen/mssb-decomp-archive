@@ -127,22 +127,41 @@ typedef struct Player0568 {
 } Player0568; // size: 0x27C
 
 extern struct {
-    /* 0x0000 */ u8 _0000[0x60];
+    /* 0x0000 */ void* _0000;
+    /* 0x0004 */ void* _0004;
+    /* 0x0008 */ void* _0008;
+    /* 0x000C */ void* _000C[21];
     /* 0x0060 */ struct ModelList0568* _0060;
-    /* 0x0064 */ u8 _0064[0xAC - 0x64];
+    /* 0x0064 */ struct ModelList0568* _0064;
+    /* 0x0068 */ struct ModelList0568* _0068;
+    /* 0x006C */ struct ModelList0568* _006C;
+    /* 0x0070 */ u32 _0070;
+    /* 0x0074 */ void* _0074;
+    /* 0x0078 */ void* _0078;
+    /* 0x007C */ u8 _007C[0xAC - 0x7C];
     /* 0x00AC */ void* _00AC[4];
-    /* 0x00BC */ u8 _00BC[0x13C - 0xBC];
+    /* 0x00BC */ void* _00BC[21];
+    /* 0x0110 */ void* _0110;
+    /* 0x0114 */ u8 _0114[0x13C - 0x114];
     /* 0x013C */ void* _013C;
     /* 0x0140 */ Pose0568 _0140[13];
     /* 0x0C04 */ Player0568 _0C04[13];
     /* 0x2C50 */ Player0568* _2C50[13];
-    /* 0x2C84 */ u8 _2C84[0x2C8C - 0x2C84];
+    /* 0x2C84 */ void** _2C84;
+    /* 0x2C88 */ void* _2C88;
     /* 0x2C8C */ u8* _2C8C;
-    /* 0x2C90 */ u8 _2C90[0x2D94 - 0x2C90];
+    /* 0x2C90 */ u8 _2C90[0x2CAC - 0x2C90];
+    /* 0x2CAC */ void* _2CAC[16];
+    /* 0x2CEC */ u8 _2CEC[0x2D90 - 0x2CEC];
+    /* 0x2D90 */ void* _2D90;
     /* 0x2D94 */ struct {
         /* 0x00 */ u8 _00[0x28];
     }* _2D94;
-    /* 0x2D98 */ u8 _2D98[0x3078 - 0x2D98];
+    /* 0x2D98 */ void* _2D98;
+    /* 0x2D9C */ s32* _2D9C;
+    /* 0x2DA0 */ void* _2DA0[180];
+    /* 0x3070 */ void (*_3070)(MtxPtr);
+    /* 0x3074 */ void (*_3074)(MtxPtr);
     /* 0x3078 */ u16 _3078;
     /* 0x307A */ u8 _307A;
     /* 0x307B */ u8 _307B;
@@ -400,6 +419,49 @@ static inline s32 settingsChanged(void) {
         changed = 1;
     }
     return changed;
+}
+
+// .text:0x00019F2C size:0x288
+void fn_2_19F2C(void) {
+    s32 i;
+
+    lbl_8036E548._0000 = NULL;
+    lbl_8036E548._2D9C = NULL;
+    for (i = 0; i < 180; i++) {
+        lbl_8036E548._2DA0[i] = NULL;
+    }
+    lbl_8036E548._0008 = NULL;
+    for (i = 0; i < 21; i++) {
+        lbl_8036E548._000C[i] = NULL;
+    }
+    lbl_8036E548._0060 = NULL;
+    lbl_8036E548._0064 = NULL;
+    lbl_8036E548._0068 = NULL;
+    lbl_8036E548._006C = NULL;
+    lbl_8036E548._0070 = 0;
+    lbl_8036E548._0074 = NULL;
+    lbl_8036E548._0078 = NULL;
+    for (i = 0; i < 4; i++) {
+        lbl_8036E548._00AC[i] = NULL;
+    }
+    for (i = 0; i < 21; i++) {
+        lbl_8036E548._00BC[i] = NULL;
+    }
+    lbl_8036E548._0110 = NULL;
+    for (i = 0; i < 13; i++) {
+        memset(&lbl_8036E548._0C04[i], 0, sizeof(Player0568));
+    }
+    lbl_8036E548._2C84 = NULL;
+    lbl_8036E548._2C88 = NULL;
+    lbl_8036E548._2C8C = NULL;
+    for (i = 0; i < 16; i++) {
+        lbl_8036E548._2CAC[i] = NULL;
+    }
+    lbl_8036E548._2D90 = NULL;
+    lbl_8036E548._2D94 = NULL;
+    lbl_8036E548._2D98 = NULL;
+    lbl_8036E548._3070 = NULL;
+    lbl_8036E548._3074 = NULL;
 }
 
 // .text:0x00019D04 size:0x228

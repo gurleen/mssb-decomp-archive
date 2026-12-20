@@ -1,5 +1,8 @@
 #include "header_rep_data.h"
 #include "menus/rep_0840.h"
+#include "menus/rep_0730.h"
+#include "menus/rep_0788.h"
+#include "static/model_work.h"
 #include "menus/rep_09B8.h"
 #include "menus/rep_0B08.h"
 #include "menus/rep_0F60.h"
@@ -206,7 +209,8 @@ extern struct {
     /* 0x1978B3 */ u8 _1978B3[0x1978EF - 0x1978B3];
     /* 0x1978EF */ s8 _1978EF;
     /* 0x1978F0 */ s8 _1978F0;
-    /* 0x1978F1 */ u8 _1978F1[0x1978F4 - 0x1978F1];
+    /* 0x1978F1 */ u8 _1978F1[2];
+    /* 0x1978F3 */ u8 _1978F3;
     /* 0x1978F4 */ u8 _1978F4;
     /* 0x1978F5 */ s8 _1978F5;
     /* 0x1978F6 */ s8 _1978F6;
@@ -251,8 +255,6 @@ extern s16 lbl_2_data_296B8[36];
 extern s16 lbl_2_data_29700[36];
 
 extern void fn_8006877C(s32);
-extern void fn_2_1C41C(void);
-extern void fn_2_1C490(void);
 
 AramEntry0840 lbl_2_data_12298 = { { 0x00000000, 0x000150CE, 0x08E98800, 0x000150D0 } };
 s16 lbl_2_data_122A8[4][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
@@ -262,6 +264,69 @@ static inline void setScreen(u8 id) {
     lbl_8034E978._00 = id;
     lbl_8034E978._09 = lbl_8034E978._08;
     lbl_8034E978._08 = lbl_800FEF70[id]._08;
+}
+
+// .text:0x00040B90 size:0x128
+void fn_2_40B90(void) {
+    MenuTask0840* task = lbl_803CC1B8;
+
+    switch (task->_28) {
+    case 0:
+        lbl_2_bss_1A824C->_1978F3 = 0;
+        task->_28 = 1;
+        break;
+    case 1:
+        lbl_8036E548._307A = 0;
+        fn_2_20218();
+        lbl_2_bss_1A8234->_162604[13][0] = 1;
+        lbl_2_bss_1A8230->_32A04[13][0] = 1;
+        task->_28 = 2;
+        break;
+    case 2:
+        task->_28 = 3;
+        break;
+    case 3:
+        fn_2_1BFD0();
+        task->_28 = 4;
+        break;
+    case 4:
+        lbl_8034E978._26 = 1;
+        task->_28 = 5;
+        break;
+    case 5:
+        task->_0C->_10 = 1;
+        fn_800B0A14_removeQueue();
+        task->_28 = 0;
+        break;
+    }
+}
+
+// .text:0x00040A9C size:0xF4
+void fn_2_40A9C(void) {
+    MenuTask0840* task = lbl_803CC1B8;
+
+    switch (task->_28) {
+    case 0:
+        lbl_2_bss_1A824C->_1978F3 = 0;
+        task->_28 = 1;
+        break;
+    case 1:
+        lbl_8036E548._307A = 0;
+        fn_2_20218();
+        lbl_2_bss_1A8234->_162604[13][0] = 1;
+        lbl_2_bss_1A8230->_32A04[13][0] = 1;
+        task->_28 = 2;
+        break;
+    case 2:
+        fn_2_1BF50();
+        task->_28 = 3;
+        break;
+    case 3:
+        task->_0C->_10 = 1;
+        fn_800B0A14_removeQueue();
+        task->_28 = 0;
+        break;
+    }
 }
 
 // .text:0x000409CC size:0xD0

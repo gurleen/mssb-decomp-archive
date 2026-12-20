@@ -1,6 +1,7 @@
 #include "menus/cursors.h"
 #include "menus/random.h"
 #include "menus/rep_0278.h"
+#include "menus/rep_0568.h"
 #include "menus/scene.h"
 #include "menus/selection.h"
 #include "menus/rep_0200.h"
@@ -99,7 +100,6 @@ extern u8 lbl_803C5EA4[0x3A];
 extern u8 lbl_800EFBA4[0x10];
 
 extern void fn_800625A4(s32 index, s32 value);
-extern void fn_2_19F2C(void);
 extern void initializeUnknown(void);
 extern void fn_80062764(void* task);
 extern s32 fn_80022B68(void);

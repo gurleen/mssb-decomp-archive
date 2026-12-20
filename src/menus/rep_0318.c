@@ -31,7 +31,6 @@ extern void fn_800649BC(void);
 extern void fn_80069854(void);
 extern s32 fn_80062578(void);
 extern s32 fn_80050F78(s32 arg0);
-extern void fn_2_19F2C(void);
 extern void fn_80062A74(void);
 extern void fn_80021410(void);
 extern void fn_80035CA4(s32 id);

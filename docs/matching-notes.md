@@ -77,6 +77,8 @@ Compare the built module with the original (`build/GYQE01/game/game.rel` against
 
 ## Unit boundaries: evidence for a `splits.txt` proposal
 
+- **A lone `blr` after an infinite loop can be the previous function's epilogue.** In menus `fn_2_1C33C`, MWCC emits the two conditional returns followed by `b .` and an unreachable `blr`. Its 0x6C bytes match the old 0x68-byte function and the following four-byte symbol together. No direct branch or REL relocation targets 0x1C3A4. The corrected boundary keeps `fn_2_1C3A8` at the same address and leaves the linked REL byte-identical.
+
 - **One object per `repHeaderData`.** Every game object starts its `.rodata` with its own copy of `header_rep_data.h`'s 0x50-byte `repHeaderData`, and units are named after where that copy sits. The module has 92 copies and 92 units, so code outside every unit's range is the tail or head of a neighbouring unit, not an object of its own. A unit with no code yet (`rep_A78`, `rep_D68`) is still one object.
 - **Jump tables close an object's `.data`, and each object's `.data` starts on an 8-byte boundary.** Zero padding before an 8-aligned run of tables marks a boundary (`0x10A30` after `fn_3_B482C`'s table). Proven with test files compiled with the game's flags.
 - **One base register reaching several objects proves they share a file; one group of readers does not.** The block 0x8110–0xD5B8 holds tables read only by single units' functions, yet lies outside those units' `.data` (rep_1770, rep_16B8, rep_3A48, rep_3448).

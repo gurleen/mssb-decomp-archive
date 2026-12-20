@@ -52,7 +52,7 @@ typedef struct AramTaskState {
 } AramTaskState;
 
 extern AramTaskState* lbl_803CC1B8;
-extern s32 lbl_8017E320[0x208];
+s32 lbl_8017E320[0x208];
 
 // ARAM file tables: one entry per sound, model and texture file
 SoundFile lbl_800EFBE8[0x15] = {
@@ -2133,35 +2133,33 @@ void fn_800229CC(void) {
     fn_800A6304();
 }
 
-// Differs: the target walks the file table with two pointers and a byte offset per inner
-// loop (the loop over four tables unrolled by two); registers and loop setup differ.
 // .text:0x800227E4 size:0x1E8
 void fn_800227E4(void) {
-    s32 i;
     s32 j;
+    s32 i;
     s32* buf;
-    SoundFile* file;
+    s32 file;
 
     lbl_803716B8.aramBase = fn_800A6418(0x4D6600);
-    buf = lbl_8017E320;
-    file = lbl_800EFD38;
+    file = 0;
     lbl_803716B8._1E9 = 1;
+    buf = lbl_8017E320;
     for (i = 0; i < 4; i++) {
         lbl_803716B8.aramTables[i] = buf;
         buf += lbl_803CB7E0[i];
-        for (j = 0; j < lbl_803CB7E0[i]; j++) {
-            lbl_803716B8.aramTables[i][j] = lbl_803716B8.aramBase + file->aram;
-            file++;
+        for (j = 0; j < lbl_803CB7E0[i]; j++, file++) {
+            lbl_803716B8.aramTables[i][j] = lbl_803716B8.aramBase + lbl_800EFD38[file].aram;
         }
     }
     AramPush(&lbl_800F1D68, (void*)lbl_803716B8.aramBase, 2, 0, (AramCallback)fn_800227A0, NULL);
 }
 
-// Differs: registers only, the zero for _1E9 in r0 against r5.
 // .text:0x800227A0 size:0x44
 void fn_800227A0(void) {
+    u8 flags = lbl_803716B8._1EA;
+
     lbl_803716B8._1E9 = 0;
-    lbl_803716B8._1EA |= 1;
+    lbl_803716B8._1EA = flags | 1;
     lbl_803716B8._1EA |= 2;
     lbl_803716B8._1EA |= 4;
     lbl_803716B8._1EA |= 8;
@@ -2191,8 +2189,7 @@ void fn_8002244C(void* file, u8* data, s32 id) {
     s32 lo = (u16)id;
 
     *(u32*)(data + 0xC) = size;
-    data += size;
-    // the target adds size + data, operands swapped
+    data = (u8*)(size + (size_t)data);
     AramPush(&lbl_800EFD38[lo + 54], data, 3, lbl_803716B8._1DC[lo], (AramCallback)fn_80022620, NULL);
 }
 

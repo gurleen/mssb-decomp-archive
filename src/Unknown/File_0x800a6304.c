@@ -10,16 +10,16 @@ void fn_800A6304(void) {
     }
 }
 
-// The target keeps the new address in r5 and the heap base in r6.
 // .text:0x800A6354 size:0x74
 u32 fn_800A6354(u32 size) {
     AramHeap* heap = &gAramHeap;
+    u32 previous;
     u32 address;
 
     size = ALIGN_NEXT(size, 32);
-    address = heap->high[heap->highCount].address - size;
+    previous = heap->high[heap->highCount].address;
     heap->highCount++;
-    heap->high[heap->highCount].address = address;
+    address = heap->high[heap->highCount].address = previous - size;
     heap->high[heap->highCount].size = size;
     heap->free = address - (heap->low[heap->lowCount].address + heap->low[heap->lowCount].size);
     return heap->high[heap->highCount].address;

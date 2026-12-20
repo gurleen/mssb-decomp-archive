@@ -1235,12 +1235,7 @@ static inline void ClearSlot(u8 chan) {
     *slot = 0;
 }
 
-static inline void PackSave(void) {
-    SaveFile* const save = &lbl_802D4B00;
-    s32 i;
-
-    memset(save, 0, (sizeof(SaveFile)) - sizeof(save->_D51C));
-    memset(lbl_802D4B00._D51C, 0xEE, sizeof(lbl_802D4B00._D51C));
+static inline void WriteSaveHeader(SaveFile* const save) {
     save->header._4C = lbl_800EF808._397;
     save->header._4D = lbl_800EF808._398;
     save->header._4E = lbl_80366158.rumble;
@@ -1251,6 +1246,14 @@ static inline void PackSave(void) {
     memcpy(save->header.characterSetUnlocked, g_d_GameSettings.characterSetUnlocked,
            sizeof(save->header.characterSetUnlocked));
     save->header._5AC = g_d_GameSettings._00;
+}
+
+static inline void PackSave(SaveFile* const save) {
+    s32 i;
+
+    memset(save, 0, (sizeof(SaveFile)) - sizeof(save->_D51C));
+    memset(lbl_802D4B00._D51C, 0xEE, sizeof(lbl_802D4B00._D51C));
+    WriteSaveHeader(save);
     lbl_802D4B00.headerSize = 4 + sizeof(SaveHeader);
     i = 2;
     do {
@@ -1530,7 +1533,11 @@ void fn_8003F2B8(void) {
     case 13:
         if (fn_8004157C() == 0) {
             lbl_80366158._20 = 0;
-            PackSave();
+            {
+                SaveFile* const save = &lbl_802D4B00;
+
+                PackSave(save);
+            }
             QueueCardSave(task->_15, task->_16, task->_17, task->_1A, task->_1B);
             task->_14++;
             return;
@@ -2125,22 +2132,12 @@ void fn_8003E8D8(void) {
     }
 }
 
-static inline void StoreSave(u8 mask, u8 slot) {
-    SaveFile* const save = &lbl_802D4B00;
+static inline void StoreSave(SaveFile* const save, u8 mask, u8 slot) {
     SaveBlock* block = lbl_802D4B00.blocks;
     u8* dst46 = lbl_802D4B00.header._46;
     s32 i;
 
-    save->header._4C = lbl_800EF808._397;
-    save->header._4D = lbl_800EF808._398;
-    save->header._4E = lbl_80366158.rumble;
-    memcpy(save->header._4F, lbl_80361B20, sizeof(save->header._4F));
-    memcpy(save->header._148, lbl_803616CC, sizeof(save->header._148));
-    save->header._59C = g_d_GameSettings._12;
-    memcpy(save->header._59D, &g_d_GameSettings._13_arr[1], sizeof(save->header._59D));
-    memcpy(save->header.characterSetUnlocked, g_d_GameSettings.characterSetUnlocked,
-           sizeof(save->header.characterSetUnlocked));
-    save->header._5AC = g_d_GameSettings._00;
+    WriteSaveHeader(save);
     memcpy(lbl_802D4B00.header._00, lbl_80354768._CF18, sizeof(lbl_80354768._CF18));
     memcpy(lbl_802D4B00.header._36, lbl_80354768._CF4E, sizeof(lbl_80354768._CF4E));
     lbl_802D4B00.headerSize = 4 + sizeof(SaveHeader);
@@ -2201,7 +2198,6 @@ static inline void RetryOrQuit(MenuTask* task) {
 }
 
 // .text:0x8003C00C size:0x28CC
-// Case 16 uses different base registers for the two writes to the save header.
 void fn_8003C00C(void) {
     MenuTask* task = lbl_803CC1B8;
     CardRequest req;
@@ -2515,14 +2511,17 @@ void fn_8003C00C(void) {
             return;
         }
         break;
-    case 16:
-        PackSave();
+    case 16: {
+        SaveFile* const save = &lbl_802D4B00;
+
+        PackSave(save);
         lbl_80366158._20 = 0;
-        StoreSave(task->_1B, task->_20);
+        StoreSave(save, task->_1B, task->_20);
         QueueCardSave(task->_15, task->_16, task->_17, task->_1A, task->_1B);
         fn_8004A34C(&lbl_803C50E8, task->_15, 22, 0, 0);
         task->_14++;
         return;
+    }
     case 17:
         if (lbl_803CC1B8->_10 != 0) {
             lbl_803C50E8._46 = 1;
@@ -2588,7 +2587,9 @@ void fn_8003C00C(void) {
             if (task->_21 == 3) {
                 ClearBlock(task->_20);
             } else {
-                StoreSave(task->_1B, task->_20);
+                SaveFile* const save = &lbl_802D4B00;
+
+                StoreSave(save, task->_1B, task->_20);
             }
             lbl_80366158._20 = 0;
             QueueCardSave(task->_15, task->_16, task->_17, task->_1A, task->_1B);
@@ -2785,9 +2786,13 @@ void fn_8003C00C(void) {
             break;
         }
         if (task->_1A == 4) {
-            StoreSave(task->_1B, task->_20);
+            SaveFile* const save = &lbl_802D4B00;
+
+            StoreSave(save, task->_1B, task->_20);
         } else {
-            StoreSave(7, 3);
+            SaveFile* const save = &lbl_802D4B00;
+
+            StoreSave(save, 7, 3);
         }
         fn_800415A0(50);
         task->_14++;
@@ -2806,7 +2811,9 @@ void fn_8003C00C(void) {
                 return;
             }
             if (task->_1A != 5) {
-                StoreSave(task->_1B, task->_20);
+                SaveFile* const save = &lbl_802D4B00;
+
+                StoreSave(save, task->_1B, task->_20);
             } else {
                 ClearBlock(task->_20);
             }
@@ -2855,7 +2862,11 @@ void fn_8003C00C(void) {
             fn_800A63C8();
             lbl_803CBCBC = 0;
         }
-        StoreSave(7, 3);
+        {
+            SaveFile* const save = &lbl_802D4B00;
+
+            StoreSave(save, 7, 3);
+        }
         switch (lbl_803C7838.status) {
         case 17:
             task->_1C = 1;
@@ -3574,7 +3585,6 @@ void fn_8003AC90(void) {
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 }
 
-// .text:0x8003A8A0 size:0x3F0
 static inline s32 CompSize(u8 type) {
     switch (type) {
     case 0:
@@ -3590,16 +3600,17 @@ static inline s32 CompSize(u8 type) {
     }
 }
 
-// 76.49%: the target unrolls the vertex descriptor loop six times (ctr 2 plus one more);
-// no loop form tried here gets MWCC to unroll it
+// .text:0x8003A8A0 size:0x3F0
 void fn_8003A8A0(Model* model, MtxPtr view, s32 arg2) {
     Mtx mtx;
-    GXVtxDescList list[27];
-    s32 i;
+    GXVtxDescList list[GX_VA_MAX_ATTR + 1];
     DrawCmd* cmd;
+    s32 i;
+    s32 j;
     s32 n;
+    s32 attr;
+    s32 shift;
     u32 type;
-    s32 i2;
     TextureEntry* textures;
     u32 map;
 
@@ -3621,7 +3632,7 @@ void fn_8003A8A0(Model* model, MtxPtr view, s32 arg2) {
         GXSetNumTexGens(0);
     }
     cmd = model->list->cmds;
-    for (i = 0; i < model->list->count; i++, cmd++) {
+    for (j = 0; j < model->list->count; cmd++, j++) {
         switch (cmd->kind) {
         case 1:
             map = (cmd->flags >> 13) & 7;
@@ -3631,19 +3642,24 @@ void fn_8003A8A0(Model* model, MtxPtr view, s32 arg2) {
         case 2:
             GXClearVtxDesc();
             n = 0;
-            type = cmd->flags & 3;
-            if (type != 0) {
+            if (cmd->flags & 3) {
                 list[0].mAttr = GX_VA_PNMTXIDX;
-                list[0].mType = type;
+                list[0].mType = cmd->flags & 3;
                 n = 1;
             }
-            for (i2 = 1; i2 < 14; i2++) {
-                type = (cmd->flags >> (i2 * 2)) & 3;
+            for (attr = GX_VA_POS, shift = 2; attr <= GX_VA_TEX7; attr++, shift += 2) {
+                type = (cmd->flags >> shift) & 3;
                 if (type != 0) {
-                    list[n].mAttr = i2 + 8;
+                    list[n].mAttr = attr;
                     list[n].mType = type;
                     n++;
                 }
+            }
+            type = (cmd->flags >> 26) & 3;
+            if (type != 0) {
+                list[n].mAttr = attr;
+                list[n].mType = type;
+                n++;
             }
             list[n].mAttr = GX_VA_NULL;
             GXSetVtxDescv(list);

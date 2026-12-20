@@ -482,8 +482,6 @@ void fn_3_145AD0(int player) {
 }
 
 // .text:0x001453BC size:0x714 mapped:0x80784450
-// 99.92%: the distance test's coordinate z pointer and the target row offset swap r7 and r8,
-// and the target loads the row's x before z; the x-first order of the terms is worse.
 void fn_3_1453BC(int coin) {
     int team;
     Unk37A8Entry* entry;
@@ -550,8 +548,10 @@ void fn_3_1453BC(int coin) {
     }
     target = MG._1BE8[coin];
     if (target >= 0) {
-        dist = dolsqrtf2(SQ(g_Minigame.wallBall_coinCoordinates[coin].z - lbl_3_data_21BC4[target][1].z) +
-                         SQ(g_Minigame.wallBall_coinCoordinates[coin].x - lbl_3_data_21BC4[target][1].x));
+        f32 coinX = g_Minigame.wallBall_coinCoordinates[coin].x;
+        f32 coinZ = g_Minigame.wallBall_coinCoordinates[coin].z;
+        dist = dolsqrtf2(SQ(coinX - lbl_3_data_21BC4[target][1].x) +
+                         SQ(coinZ - lbl_3_data_21BC4[target][1].z));
         entry = &MG._0000[target];
         if (entry->_2A == 2 && dist < lbl_3_data_21E24[1]) {
             if (MG._1B84[coin] == entry->_2C || entry->_2C == 4 || MG._1B84[coin] == 5) {
@@ -1084,8 +1084,6 @@ void fn_3_1439EC(s32 idx) {
 }
 
 // .text:0x00143770 size:0x27C mapped:0x80782804
-// 98.54%: the target forms the list pointers before its first open[] store. Not fixed by the
-// order or form (loop, chained) of the setup stores, declaration orders, or a permuter session.
 s32 fn_3_143770(Unk37A8Entry* entry) {
     s32 open[4];
     s32 free[4];
@@ -1097,14 +1095,13 @@ s32 fn_3_143770(Unk37A8Entry* entry) {
     s32 nFree;
     s32* list;
     s32* count;
-    int i;
+    s32 i;
     f32 angle;
 
     if (entry->_2E == 0) {
-        open[0] = -1;
-        open[1] = -1;
-        open[2] = -1;
-        open[3] = -1;
+        for (i = 0; i < 4; i++) {
+            open[i] = -1;
+        }
         nOpen = 0;
         nFree = 0;
         for (i = 0; i < 4; i++) {

@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Two array addresses form after the first initialization store.** In `fn_3_143770` use an `s32` counter for both the four-element initialization loop and the selection loop. Changing the counter alone gets partway there. Writing out all four stores or using an `int` counter changes the order.
+- **The loads of a vector's x and z fields are reversed in a distance test.** In `fn_3_1453BC` load the coin's x and z into separate `f32` locals in that order. Keep the subtractions inside `SQ` so MWCC emits two multiplies and an add. Saving the differences in locals produces a fused multiply-add.
 
 - **A destination pointer is formed before the transform call while the target loads it afterward.** In `SKNIt` and `fn_800BF2A8`, pass the list and position array to the inline helper, then compute the store destination there. Use a local byte count for the next list and a `u8` buffer index for the weights. Check both calls in the two-bone loop against the relocations. GQR6 uses `fn_800C02C8` on 12-byte vertices and GQR7 uses `SKN2Vecs16Norms16NoTouch` on 24-byte vertices.
 - **Address loads move around the first few stores when initializing a task.** Check how later button flags are assigned. In Challenge `fn_1_F37C`, testing `(buttons & PAD_BUTTON_START) != 0` matched the order of the particle settings and float constants. Extracting bit 12 with a shift and mask gives the same flag but schedules those loads differently.

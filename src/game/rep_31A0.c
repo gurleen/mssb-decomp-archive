@@ -2049,8 +2049,11 @@ void fn_3_10C450(int player, int charID) {
     }
 }
 
+static inline int getPoolCharacter(const int* pool, int index) {
+    return pool[index];
+}
+
 // .text:0x0010BE7C size:0x5D4 mapped:0x8074AF10
-// The final loop still uses different registers for the pool and player indices.
 void fn_3_10BE7C(void) {
     int pool[12];
     int taken[4];
@@ -2130,8 +2133,7 @@ void fn_3_10BE7C(void) {
         }
         fn_3_9E078(pool, count, 0);
     }
-    k = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0, k = 0; i < 4; i++) {
         if (g_Minigame._19DA[i] != 0 && g_Minigame._19E8[i]._1 == 0) {
             for (n = k; n < 6; k++, n++) {
                 for (j = 0; j < 4; j++) {
@@ -2143,7 +2145,7 @@ void fn_3_10BE7C(void) {
                     break;
                 }
             }
-            chr = pool[n];
+            chr = getPoolCharacter(pool, n);
             g_Minigame._19E8[i]._0 = chr;
             k++;
             g_Minigame._19D2[i] = 20;

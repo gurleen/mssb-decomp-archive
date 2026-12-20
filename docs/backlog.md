@@ -9,7 +9,6 @@ The work queue and open questions for matching batches. Each batch's pull reques
 
 The unit's data and helpers are already in place, so these give the cheapest bytes. Functions an earlier session time-boxed carry a comment saying what still differs.
 
-- **rep_AC8** (224 of 225 functions match, 1,424 bytes left). `fn_3_3F760` (98.96%) differs in registers after the hit angle check. `58F58` matches with separate offsets for the position and the depth. The fielding code now uses `rep_1838.h` directly. See the [two-candidate search](matching-notes/structure.md) and its [empty slot behavior](input-and-replay.md#fielding-during-a-throw).
 - **menus rep_08E8** (116 of 127, 7.6 KB left): every function attempted, the 11 partials in two sessions each: `fn_2_46D94` 99.86%, `47540` 99.02%, `44504` 98.97%, `49F7C` 98.28%, `45204` 97.98%, `472C4` 97.66%, `4D194` 96.69%, `4C9C4` 94.64%, `430F4` 94.37%, `4AB1C` 89.03% (the target keeps dead clamps), `4906C` 58.97%. `44504` and `4906C` share one problem (the target reloads a pointer each iteration and adds the field offset; the build folds it into the index); `4D194` and `4C9C4` differ only in scheduling where the inlined `fn_2_4C6A8` begins.
 - **menus rep_0568** (34 of 35, data defined). The remaining 584 bytes in `fn_2_16A98` match except for the order of `addi r3,r3,0x68` and `mr r5,r23` at the second `fn_80025EEC` call. The original only sets the animation slot and sequence for `anim < 3`. Its sole caller passes zero.
 - **menus rep_04B0** (22 of 23): links once `fn_2_15E80` (99.93%) matches: only the zero stored to `_4A`/`_4B` (r4 in the target, r0 here) differs; its condition repeats `pad._2 != 0` (Decisions). Batch 12 ruled out store orders, copying the zero through each local, every declaration order, field types, helpers and a 15,000-iteration permuter run.
@@ -67,6 +66,8 @@ Batch 15 found about 160 KB of main-DOL code that no unit covered, above the SDK
 ## Code coverage
 
 Every range of `.text` and `.init` in the DOL and three RELs has a source unit. Some units still have partial matches and link from the original binaries.
+
+All 225 functions in [the fielding unit](../src/game/rep_AC8.c) match and link from source. See the [two-candidate search](matching-notes/structure.md) and its [empty slot behavior](input-and-replay.md#fielding-during-a-throw).
 
 Startup and the MetroTRK interrupt vectors include hardware-specific PowerPC assembly. A native port will need its own platform startup. The global label `gTRKInterruptVectorTable` marks the base of the table. The local symbol `__TRK_interrupt_vectors` gives DTK the extent of the executable range (formerly `pad_00_800034AC_init`) so it can recover the 49 relocations in the handlers.
 

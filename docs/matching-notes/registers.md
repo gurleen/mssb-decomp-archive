@@ -2,6 +2,7 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Registers shift at a branch that compares how soon two fielders can reach the ball.** In `fn_3_3F760`, the shift begins at the hit-angle test and affects 63 instructions. Inlining `framesAheadOfPitcher` with the fielder’s frame in a local before the subtraction fixes both branches. Returning the subtraction directly from the same pointer helper restores the mismatch.
 - **A two-dimensional lookup swaps the registers for `mulli` and `slwi`.** In `fn_3_58F58` the table starts at position 2. Compute byte offsets for the full position and row separately, then subtract two strides from the address before adding the row offset. MWCC folds the bias into the two float loads and assigns r6 to the position and r7 to the row.
 - **Two zero indices get separate `li` instructions around a multiply by zero.** In the merge loop of `fn_800C07BC`, `i = k = 0` followed by `j = half` reproduces this sequence in both inlined sorts. Declaring `half` last and advancing a byte pointer with `base2 += half * size` keeps the right half in the expected register across the first recursive call.
 - **An array begins just after a file header and its address goes through r0 before the loop.** In `LoadActorLayout` (C3 `act.c`), use `(ActorBone *)((u32)layout + sizeof(ActorLayout))` and index `bones[i]`. Walking the pointer or adding one to the typed header pointer removes the `mr r4,r0`.

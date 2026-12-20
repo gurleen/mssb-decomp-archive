@@ -6178,9 +6178,13 @@ void fn_3_3FCF0(BOOL useLanding) {
     }
 }
 
+static inline s32 framesAheadOfPitcher(const UnkAC8Fielder* f) {
+    s32 frame = f->_186;
+
+    return g_Fielders[0]._186 - frame;
+}
+
 // .text:0x0003F760 size:0x590 mapped:0x8067E7F4
-// 98.96%: registers only; from the Hit_HorizontalAngle test on, the target's volatile
-// registers are one higher (g_Ball's base in r7 against r6); the permuter found nothing.
 void fn_3_3F760(void) {
     fn_3_5985C(0, 3);
     if (g_Fielders[1]._1DA == 0) {
@@ -6197,33 +6201,33 @@ void fn_3_3F760(void) {
     if (g_Ball.Hit_HorizontalAngle < 0x400) {
         if (g_Fielders[2]._1DA == 0) {
             if (g_Fielders[3]._186 - 15 < g_Fielders[2]._186) {
-                if (g_Fielders[0]._186 - g_Fielders[3]._186 < 120) {
+                if (framesAheadOfPitcher(&g_Fielders[3]) < 120) {
                     fn_3_5985C(3, 3);
                 }
             } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[2]._186].pos.z < lbl_3_data_4444[1].z) {
-                if (g_Fielders[0]._186 - g_Fielders[2]._186 < 80) {
+                if (framesAheadOfPitcher(&g_Fielders[2]) < 80) {
                     fn_3_5985C(2, 3);
                 }
-            } else if (g_Fielders[0]._186 - g_Fielders[3]._186 < 120) {
+            } else if (framesAheadOfPitcher(&g_Fielders[3]) < 120) {
                 fn_3_5985C(3, 3);
             }
-        } else if (g_Fielders[3]._1DA == 0 && g_Fielders[0]._186 - g_Fielders[3]._186 < 120) {
+        } else if (g_Fielders[3]._1DA == 0 && framesAheadOfPitcher(&g_Fielders[3]) < 120) {
             fn_3_5985C(3, 3);
         }
     } else if (g_Fielders[4]._1DA == 0) {
         if (g_Fielders[5]._186 - 15 < g_Fielders[4]._186) {
-            if (g_Fielders[0]._186 - g_Fielders[5]._186 < 120) {
+            if (framesAheadOfPitcher(&g_Fielders[5]) < 120) {
                 fn_3_5985C(5, 3);
             }
         } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[4]._186].pos.z < lbl_3_data_4444[1].z) {
             if ((g_Runners[2].runnerOnFieldOrOutOrScored != 1 || g_Fielders[4]._186 <= 0) &&
-                g_Fielders[0]._186 - g_Fielders[4]._186 < 80) {
+                framesAheadOfPitcher(&g_Fielders[4]) < 80) {
                 fn_3_5985C(4, 3);
             }
-        } else if (g_Fielders[0]._186 - g_Fielders[5]._186 < 120) {
+        } else if (framesAheadOfPitcher(&g_Fielders[5]) < 120) {
             fn_3_5985C(5, 3);
         }
-    } else if (g_Fielders[5]._1DA == 0 && g_Fielders[0]._186 - g_Fielders[5]._186 < 120) {
+    } else if (g_Fielders[5]._1DA == 0 && framesAheadOfPitcher(&g_Fielders[5]) < 120) {
         fn_3_5985C(5, 3);
     }
 }

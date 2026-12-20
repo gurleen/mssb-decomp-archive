@@ -3937,10 +3937,10 @@ void fn_3_122334(void) {
 }
 
 // .text:0x00121908 size:0xA2C mapped:0x8076099C
-// 99.22% from the g_Minigame base register and the loop counter setup in case 4.
 void fn_3_121908(void) {
     UnkTask3448* task = lbl_803CC1B8;
     MiniGameStruct* minigame = &g_Minigame;
+    const volatile u8* cpuControlled;
     u32 level;
     u32 i;
     s8 ch;
@@ -4032,7 +4032,8 @@ void fn_3_121908(void) {
         } else {
             task->_18 = 0xFFFF;
         }
-        if (g_Minigame._1907 - (g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.rosterID] == 0) != 0) {
+        cpuControlled = g_Minigame.minigameControlStruct.cpuControlled;
+        if (g_Minigame._1907 - (cpuControlled[g_Minigame.rosterID] == 0) != 0) {
             if (task->_18 >= 110 && lbl_3_data_21460[(task->_1E + 1U) % 7] == task->_20) {
                 task->_1A = 1;
             }
@@ -4112,14 +4113,11 @@ void fn_3_121908(void) {
 }
 
 // .text:0x00121304 size:0x604 mapped:0x80760398
-// 99.82%: the target keeps i in r19 and leaderPoints in r22, the base the reverse. Moving i, leader
-// or leaderPoints anywhere, and the order of the leader/tied/i setup, change nothing.
 void fn_3_121304(void) {
     UnkTask3448* task = lbl_803CC1B8;
-    s16* points;
+    UnkTask3448* scoreTask = lbl_803CC1B8;
     s32 ch;
     s32 leader;
-    s16* leaderPoints;
     u32 tied;
     s8 idx;
     s32 diff;
@@ -4156,28 +4154,26 @@ void fn_3_121304(void) {
     case 1:
         leader = fn_3_107CD0();
         tied = fn_3_107C88();
-        leaderPoints = g_Minigame.minigamePoints_current_Latest[leader];
         i = 0;
         do {
             idx = g_Minigame.minigameControlStruct._14[i];
             if (idx >= 0) {
-                points = g_Minigame.minigamePoints_current_Latest[idx];
-                diff = g_Minigame.miniGameCurrentPoints[idx] - points[0];
+                diff = g_Minigame.miniGameCurrentPoints[idx] - g_Minigame.minigamePoints_current_Latest[idx][0];
                 if (diff != 0) {
                     if (diff > 0) {
-                        task->_24_arr[idx] = 1;
+                        scoreTask->_24_arr[idx] = 1;
                     }
                     step = diff / 8;
                     if (step != 0) {
-                        points[0] += step;
+                        g_Minigame.minigamePoints_current_Latest[idx][0] += step;
                     } else {
-                        points[0] += diff / __abs(diff);
+                        g_Minigame.minigamePoints_current_Latest[idx][0] += diff / __abs(diff);
                     }
                     playSound = 1;
                 } else {
-                    points[0] = g_Minigame.miniGameCurrentPoints[idx];
-                    if (task->_24_arr[idx] != 0) {
-                        task->_24_arr[idx] = 0;
+                    g_Minigame.minigamePoints_current_Latest[idx][0] = g_Minigame.miniGameCurrentPoints[idx];
+                    if (scoreTask->_24_arr[idx] != 0) {
+                        scoreTask->_24_arr[idx] = 0;
                         lbl_80371C30[task->_14 + 0x19 + i]._00->_5C = 0;
                         lbl_80371C30[task->_14 + 0x19 + i]._00->_68 = 1;
                         lbl_80371C30[task->_14 + 0x1D + i * 4]._00->_5C = 0;
@@ -4186,7 +4182,7 @@ void fn_3_121304(void) {
                         lbl_80371C30[task->_14 + 0x20 + i * 4]._00->_5C = 0;
                     }
                 }
-                n = points[0];
+                n = g_Minigame.minigamePoints_current_Latest[idx][0];
                 if (n > 9999) {
                     n = 9999;
                 }
@@ -4199,7 +4195,8 @@ void fn_3_121304(void) {
                 } else {
                     fn_3_125424(task, i + 1, 0);
                 }
-                if (tied == 0 && points[0] == leaderPoints[0]) {
+                if (tied == 0 &&
+                    g_Minigame.minigamePoints_current_Latest[idx][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
                     lbl_80371C30[task->_14 + 0x2D + i]._00->_54 |= 2;
                 } else {
                     lbl_80371C30[task->_14 + 0x2D + i]._00->_54 &= ~2;
@@ -4692,13 +4689,11 @@ void fn_3_11F480(void) {
 }
 
 // .text:0x0011F02C size:0x454 mapped:0x8075E0C0
-// 99.73%: the target keeps i in r19 and leaderPoints in r21, the base the reverse. Moving any two
-// declarations, other counters for case 0's loops and indexing leaderPoints directly change nothing.
 void fn_3_11F02C(void) {
     u32 i;
     UnkTask3448* task = lbl_803CC1B8;
+    UnkTask3448* scoreTask = lbl_803CC1B8;
     s32 leader;
-    s16* leaderPoints;
     u32 tied;
     s32 diff;
     u32 n;
@@ -4726,7 +4721,6 @@ void fn_3_11F02C(void) {
     case 1:
         leader = fn_3_107CD0();
         tied = fn_3_107C88();
-        leaderPoints = g_Minigame.minigamePoints_current_Latest[leader];
         i = 0;
         do {
             if (g_Minigame._1DFC[i] != 0) {
@@ -4741,12 +4735,12 @@ void fn_3_11F02C(void) {
             if (diff > 0) {
                 g_Minigame.minigamePoints_current_Latest[i][0]++;
                 playSound = 1;
-                task->_24_arr[i] = 1;
+                scoreTask->_24_arr[i] = 1;
             } else if (diff < 0) {
                 playSound = 1;
                 g_Minigame.minigamePoints_current_Latest[i][0]--;
-            } else if (task->_24_arr[i] != 0) {
-                task->_24_arr[i] = 0;
+            } else if (scoreTask->_24_arr[i] != 0) {
+                scoreTask->_24_arr[i] = 0;
                 lbl_80371C30[task->_14 + 0x19 + i]._00->_5C = 0;
                 lbl_80371C30[task->_14 + 0x19 + i]._00->_68 = 1;
                 lbl_80371C30[task->_14 + 0x1D + i * 2]._00->_5C = 0;
@@ -4758,7 +4752,8 @@ void fn_3_11F02C(void) {
             }
             fn_800363D8(task, 0x1D + i * 2, 1, 0x66, (n % 100) / 10);
             fn_800363D8(task, 0x1E + i * 2, 1, 0x66, n % 10);
-            if (tied == 0 && g_Minigame.minigamePoints_current_Latest[i][0] == leaderPoints[0]) {
+            if (tied == 0 &&
+                g_Minigame.minigamePoints_current_Latest[i][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
                 lbl_80371C30[task->_14 + 0x25 + i]._00->_54 |= 2;
             } else {
                 lbl_80371C30[task->_14 + 0x25 + i]._00->_54 &= ~2;

@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/save_flags.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "menus/rep_0730.h"
@@ -69,7 +70,6 @@ extern struct Unk8034E9A0 {
     /* 0x46F8 */ s8 _46F8;
 } lbl_8034E9A0;
 
-extern u8 lbl_80361B20[0x130];
 extern u8 starMissionCompletionTracker[0x4508];
 extern u8 lbl_8036E548[];
 extern u8 lbl_803CB8F0[8];

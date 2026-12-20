@@ -1,11 +1,10 @@
 #include "game/rep_1838.h"
+#include "static/save_flags.h"
 #include "game/rep_1CB8.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/rand.h"
 #include "static/UnknownHomes_Static.h"
-
-extern u8 lbl_80361B20[0x130];
 
 // .text:0x000A0018 size:0x84 mapped:0x806DF0AC
 f32 shortAngleToRad_Capped(s16 ang) {

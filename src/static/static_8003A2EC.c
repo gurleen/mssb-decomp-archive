@@ -1,4 +1,5 @@
 #include "static/static_8003A2EC.h"
+#include "static/save_state.h"
 #include "static/mcard.h"
 #include "static/scene.h"
 #include "static/uitexture.h"
@@ -149,14 +150,6 @@ typedef struct SaveFile {
     /* 0x5F8 */ SaveBlock blocks[3];
     /* 0xD51C */ u8 _D51C[0x10000 - 0xD51C];
 } SaveFile; // size: 0x10000
-
-// The game's copy of the saved data
-typedef struct SaveData {
-    /* 0x0000 */ u8 blocks[3][0x4508];
-    /* 0xCF18 */ u8 _CF18[0x36];
-    /* 0xCF4E */ u8 _CF4E[0x10];
-    /* 0xCF5E */ u8 _CF5E[3];
-} SaveData;
 
 // Serial number of the memory card in each slot
 typedef u64 MenuSlot;
@@ -627,15 +620,11 @@ extern s32 lbl_803CBC50;
 extern u8 lbl_8023DD80[];
 extern ScreenEffect lbl_803C5090;
 
-extern SaveData lbl_80354768;
-extern u8 lbl_80361B20[0xF7];
-extern u8 lbl_803616CC[0x454];
 extern struct {
     /* 0x000 */ u8 _000[0x397];
     /* 0x397 */ u8 _397;
     /* 0x398 */ u8 _398;
 } lbl_800EF808;
-
 
 extern union {
     u8 raw[0x4508];
@@ -724,7 +713,7 @@ void fn_80041150(u8 mask, u8 slot) {
         lbl_800EF808._398 = save->header._4D;
         lbl_80366158.rumble = save->header._4E;
         memcpy(lbl_80361B20, save->header._4F, sizeof(save->header._4F));
-        memcpy(lbl_803616CC, save->header._148, sizeof(save->header._148));
+        memcpy(&lbl_803616CC, save->header._148, sizeof(save->header._148));
         g_d_GameSettings._12 = save->header._59C;
         memcpy(&g_d_GameSettings._13_arr[1], save->header._59D, sizeof(save->header._59D));
         memcpy(g_d_GameSettings.characterSetUnlocked, save->header.characterSetUnlocked,
@@ -743,7 +732,7 @@ void fn_80041150(u8 mask, u8 slot) {
         for (i = 0; i < 3; i++) {
             memcpy(lbl_80354768.blocks[i], block[i].data, sizeof(block[i].data));
         }
-        memcpy(lbl_80354768._CF5E, src46, sizeof(lbl_80354768._CF5E));
+        memcpy(lbl_80354768.occupied, src46, sizeof(lbl_80354768.occupied));
         memcpy(lbl_80354768._CF18, src00, sizeof(lbl_80354768._CF18));
         memcpy(lbl_80354768._CF4E, src36, sizeof(lbl_80354768._CF4E));
     }
@@ -1203,7 +1192,7 @@ static inline void WriteSaveHeader(SaveFile* const save) {
     save->header._4D = lbl_800EF808._398;
     save->header._4E = lbl_80366158.rumble;
     memcpy(save->header._4F, lbl_80361B20, sizeof(save->header._4F));
-    memcpy(save->header._148, lbl_803616CC, sizeof(save->header._148));
+    memcpy(save->header._148, &lbl_803616CC, sizeof(save->header._148));
     save->header._59C = g_d_GameSettings._12;
     memcpy(save->header._59D, &g_d_GameSettings._13_arr[1], sizeof(save->header._59D));
     memcpy(save->header.characterSetUnlocked, g_d_GameSettings.characterSetUnlocked,
@@ -2107,19 +2096,19 @@ static inline void StoreSave(SaveFile* const save, u8 mask, u8 slot) {
     for (i = 0; i < 3; i++) {
         if ((mask & 2) && i == slot) {
             memcpy(lbl_80354768.blocks[i], starMissionCompletionTracker.raw, sizeof(starMissionCompletionTracker.raw));
-            lbl_80354768._CF5E[slot] = 1;
+            lbl_80354768.occupied[slot] = 1;
             dst46[slot] = 1;
         }
         memcpy(block[i].data, lbl_80354768.blocks[i], sizeof(block[i].data));
         block[i].size = sizeof(SaveBlock);
     }
-    memcpy(dst46, lbl_80354768._CF5E, sizeof(lbl_80354768._CF5E));
+    memcpy(dst46, lbl_80354768.occupied, sizeof(lbl_80354768.occupied));
 }
 
 static inline void ClearBlock(u8 slot) {
     memset(lbl_80354768.blocks[slot], 0, sizeof(lbl_80354768.blocks[slot]));
     memcpy(lbl_802D4B00.blocks[slot].data, lbl_80354768.blocks[slot], sizeof(lbl_802D4B00.blocks[slot].data));
-    lbl_80354768._CF5E[slot] = 0;
+    lbl_80354768.occupied[slot] = 0;
     lbl_802D4B00.header._46[slot] = 0;
     lbl_802D4B00.blocks[slot].size = sizeof(SaveBlock);
     lbl_802D4B00.headerSize = 4 + sizeof(SaveHeader);

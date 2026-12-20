@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/save_flags.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "menus/rep_0A58.h"
@@ -116,7 +117,6 @@ typedef struct MenuSave0A58 {
 
 extern MenuSave0A58 lbl_8034E9A0;
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_80361B20[0x130];
 extern u8 starMissionCompletionTracker[0x4508];
 
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);

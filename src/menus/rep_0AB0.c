@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/save_state.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "menus/rep_0AB0.h"
@@ -110,11 +111,6 @@ extern struct {
     /* 0xF4 */ u8 _F4;
 } *lbl_2_bss_1A8244;
 
-extern struct Unk80354768 {
-    /* 0x0000 */ u8 _0000[0xCF18 - 0x0000];
-    /* 0xCF18 */ u8 _CF18[54];
-} lbl_80354768;
-
 extern struct {
     /* 0x0000 */ u8 _0000[0x2208 - 0x0000];
     /* 0x2208 */ Unk1A8248Entry _2208[29];
@@ -165,8 +161,6 @@ extern struct Unk8034E9A0 {
     /* 0x46F8 */ s8 _46F8;
 } lbl_8034E9A0;
 
-extern u8 lbl_803616CC[0x454];
-extern u8 lbl_80361B20[0x130];
 extern u8 starMissionCompletionTracker[0x4508];
 extern void* lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[0x74];
@@ -2436,7 +2430,7 @@ void fn_2_66038(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00065E50 size:0x1E8
 void fn_2_65E50(MenuTask0AB0* task, MenuItem0AB0* item) {
-    struct Unk80354768* p = &lbl_80354768;
+    SaveData* p = &lbl_80354768;
     s16 state = fn_2_53BC8(item);
 
     if (state != -1) {
@@ -2474,7 +2468,7 @@ void fn_2_65E50(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00065C84 size:0x1CC
 void fn_2_65C84(MenuTask0AB0* task, MenuItem0AB0* item) {
-    struct Unk80354768* p = &lbl_80354768;
+    SaveData* p = &lbl_80354768;
     s16 state = fn_2_53BC8(item);
 
     if (state != -1) {
@@ -2556,7 +2550,7 @@ void fn_2_65A00(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00065850 size:0x1B0
 void fn_2_65850(MenuTask0AB0* task, MenuItem0AB0* item) {
-    struct Unk80354768* p = &lbl_80354768;
+    SaveData* p = &lbl_80354768;
     s16 state = fn_2_53BC8(item);
 
     if (state != -1) {
@@ -4790,7 +4784,7 @@ void fn_2_5E104(void) {
     lbl_2_bss_1A824C = &lbl_2_bss_1A8250;
     lbl_2_bss_1A8248 = (void*)starMissionCompletionTracker;
     lbl_2_bss_1A8244 = (void*)lbl_80361B20;
-    lbl_2_bss_1A8240 = (void*)lbl_803616CC;
+    lbl_2_bss_1A8240 = (void*)&lbl_803616CC;
     lbl_2_bss_1A823C = &lbl_800E877C;
     lbl_2_bss_1A8234 = &lbl_2_bss_1A8250.main;
     lbl_2_bss_1A8230 = &lbl_2_bss_1A8250.sub;
@@ -5859,7 +5853,7 @@ void fn_2_5AE54(void) {
 // .text:0x0005A224 size:0xC30
 void fn_2_5A224(void) {
     MenuTask0AB0* task = lbl_803CC1B8;
-    struct Unk80354768* p = &lbl_80354768;
+    SaveData* p = &lbl_80354768;
     MenuTask0AB0* child;
 
     switch (lbl_2_bss_1A823C->_32) {
@@ -6102,7 +6096,7 @@ void fn_2_5A224(void) {
 // .text:0x00059CF8 size:0x52C
 void fn_2_59CF8(void) {
     MenuTask0AB0* task = lbl_803CC1B8;
-    struct Unk80354768* p = &lbl_80354768;
+    SaveData* p = &lbl_80354768;
     s32 i;
     s32 j;
 
@@ -6303,7 +6297,7 @@ void fn_2_5979C(void) {
 void fn_2_587F8(void) {
     MenuTask0AB0* task = lbl_803CC1B8;
     GameInitVariables* settings = &g_d_GameSettings;
-    struct Unk80354768* p = &lbl_80354768;
+    SaveData* p = &lbl_80354768;
     s32 i;
     u8 id;
 

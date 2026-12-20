@@ -1,4 +1,5 @@
 #include "menus/rep_0318.h"
+#include "static/save_flags.h"
 #include "static/lineup.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -258,7 +259,6 @@ extern struct {
     /* 0x00 */ u8 _00[0x10];
     /* 0x10 */ s16 _10;
 }* lbl_803CC1B8;
-extern u8 lbl_80361B20[0x130];
 extern struct {
     /* 0x0000 */ u8 _0000[0xCF5F];
     /* 0xCF5F */ u8 _CF5F;

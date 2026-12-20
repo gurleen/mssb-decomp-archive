@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/save_flags.h"
 #include "static/scene.h"
 #include "menus/rep_0788.h"
 #include "menus/rep_09B8.h"
@@ -306,7 +307,6 @@ extern s16 lbl_2_data_3EF0[2];
 extern u8 lbl_2_data_3F60[][9];
 extern u8 lbl_2_data_3F98[][0x1FE];
 
-
 extern struct {
     /* 0x00000 */ u8 _00000[0x32A55];
     /* 0x32A55 */ u8 _32A55;
@@ -519,7 +519,6 @@ typedef struct MenuOptions0788 {
 } MenuOptions0788;
 extern MenuOptions0788 lbl_803C50E8;
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_80361B20[0x130];
 extern u8 lbl_2_data_3CE0[8];
 extern s16 lbl_2_data_38CC[10];
 extern s16 lbl_2_data_2E6C[10];

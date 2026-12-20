@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/save_flags.h"
 #include "static/static_800ACF14.h"
 #include "header_rep_data.h"
 #include "menus/rep_08E8.h"
@@ -233,7 +234,6 @@ typedef struct MenuMissionDef08E8 {
 
 extern MenuCharEntry08E8 lbl_800E8558[54];
 extern MenuCharDef08E8 lbl_801094E4[54];
-extern u8 lbl_80361C18[0x38];
 extern struct {
     /* 0x0000 */ u8 _0000[0x4380];
     /* 0x4380 */ u8 _4380[6][0x48];
@@ -341,7 +341,6 @@ extern void LITInitPos(LITObj* light, f32 x, f32 y, f32 z);
 extern void LITInitColor(LITObj* light, GXColor color);
 extern void LITInitDir(LITObj* light, f32 nx, f32 ny, f32 nz);
 extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-
 
 // rep_09B8 (an empty function there)
 

@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/save_flags.h"
 #include "C3/frustum.h"
 #include "header_rep_data.h"
 #include "menus/rep_04B0.h"
@@ -50,7 +51,6 @@ typedef struct State04B0 {
 } State04B0; // size: 0x54
 
 extern State04B0 lbl_2_bss_100B8;
-extern u8 lbl_80361B20[0x130];
 extern u8 lbl_80108EC4[];
 extern u8 lbl_800FE5D4[];
 extern u8 lbl_800FE930[2][6];

@@ -1,4 +1,5 @@
 #include "static/mb_subfunc.h"
+#include "static/save_state.h"
 #include "static/lineup.h"
 #include "static/orderchange.h"
 #include "static/static_8006C100.h"
@@ -67,11 +68,6 @@ typedef struct MbSound {
     /* 0x398 */ u8 _398;
 } MbSound;
 
-typedef struct MbStadiumState {
-    /* 0x00 */ u8 _00[0xF5];
-    /* 0xF5 */ u8 _F5;
-} MbStadiumState;
-
 typedef struct MbTeams {
     /* 0x00 */ u8 _00[0x2];
     /* 0x02 */ s8 _02[2][9];
@@ -80,21 +76,6 @@ typedef struct MbTeams {
     /* 0x38 */ u8 _38[0x5C - 0x38];
 } MbTeams; // size: 0x5C
 
-typedef struct MbStatGroup {
-    /* 0x0 */ s32 a;
-    /* 0x4 */ s16 b;
-    /* 0x6 */ s16 c;
-} MbStatGroup; // size: 0x8
-
-typedef struct MbStats {
-    /* 0x000 */ MbStatGroup head[5];
-    /* 0x028 */ MbStatGroup rows[6][5];
-    /* 0x118 */ MbStatGroup tail[5];
-    /* 0x140 */ StatBlock slots[32];
-    /* 0x400 */ u8 _400[0x454 - 0x400];
-} MbStats; // size: 0x454
-
-extern MbStats lbl_803616CC;
 extern s32 lbl_800E88C4[6][5][3];
 extern s32 lbl_800E8A2C[5][3];
 extern s32 lbl_800E8A68[5][3];
@@ -132,7 +113,6 @@ extern MbTeams lbl_803C6724;
 extern MbRosterEntry inMemRoster[2][9];
 extern MbGameOptions gameInitOptions;
 extern MbSound lbl_800EF808;
-extern MbStadiumState lbl_80361B20;
 extern u8 lbl_802E4CE8[][0x50];
 
 extern u8 lbl_800E88A4[][2];
@@ -932,7 +912,7 @@ u8 fn_80067264(s32 team, s32 captain) {
 void fn_800671FC(void) {
     u8 stadium;
 
-    if (lbl_80361B20._F5 != 0) {
+    if (lbl_80361B20[0xF5] != 0) {
         stadium = randRange_FUN_80042bf0(0, 5);
     } else {
         do {
@@ -1658,23 +1638,23 @@ void fn_80064534(void) {
 
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 5; j++) {
-            lbl_803616CC.rows[i][j].a = lbl_800E88C4[i][j][0];
-            lbl_803616CC.rows[i][j].b = lbl_800E88C4[i][j][1];
-            lbl_803616CC.rows[i][j].c = lbl_800E88C4[i][j][2];
+            lbl_803616CC.rows[i][j].score = lbl_800E88C4[i][j][0];
+            lbl_803616CC.rows[i][j].tieBreak = lbl_800E88C4[i][j][1];
+            lbl_803616CC.rows[i][j].charId = lbl_800E88C4[i][j][2];
         }
     }
     for (j = 0; j < 5; j++) {
-        lbl_803616CC.head[j].a = lbl_800E8A2C[j][0];
-        lbl_803616CC.head[j].b = lbl_800E8A2C[j][1];
-        lbl_803616CC.head[j].c = lbl_800E8A2C[j][2];
+        lbl_803616CC.first[j].score = lbl_800E8A2C[j][0];
+        lbl_803616CC.first[j].tieBreak = lbl_800E8A2C[j][1];
+        lbl_803616CC.first[j].charId = lbl_800E8A2C[j][2];
     }
     for (j = 0; j < 5; j++) {
-        lbl_803616CC.tail[j].a = lbl_800E8A68[j][0];
-        lbl_803616CC.tail[j].b = lbl_800E8A68[j][1];
-        lbl_803616CC.tail[j].c = lbl_800E8A68[j][2];
+        lbl_803616CC.overall[j].score = lbl_800E8A68[j][0];
+        lbl_803616CC.overall[j].tieBreak = lbl_800E8A68[j][1];
+        lbl_803616CC.overall[j].charId = lbl_800E8A68[j][2];
     }
     for (i = 0; i < 32; i++) {
         fn_8006C398(&lbl_803616CC.slots[i]);
-        lbl_803616CC.slots[i]._14 = lbl_800E869C[i];
+        lbl_803616CC.slots[i].charId = lbl_800E869C[i];
     }
 }

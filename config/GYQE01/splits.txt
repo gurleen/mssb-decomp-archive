@@ -1452,6 +1452,9 @@ static/player_stats.c:
 static/roster.c:
 	.bss        start:0x80353B98 end:0x80354768
 
+static/save_state.c:
+	.bss        start:0x80354768 end:0x80366158
+
 static/model_work.c:
 	.bss        start:0x8036E548 end:0x803716B8
 

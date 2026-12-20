@@ -1,4 +1,6 @@
 #include "game/rep_3448.h"
+#include "static/static_8006C100.h"
+#include "static/save_state.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
@@ -145,7 +147,6 @@ extern struct {
 
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_800E8558[][6];
-extern u8 lbl_80361B20[];
 extern struct {
     /* 0x00 */ u8 _00[0x8];
     /* 0x08 */ u16 _08;
@@ -164,11 +165,6 @@ extern struct {
     /* 0x398 */ u8 _398;
 } lbl_800EF808;
 
-// Filled from UnkStats3448 by fn_8006C2B4
-typedef struct UnkTotals3448 {
-    /* 0x00 */ s16 _00[8];
-} UnkTotals3448;
-
 typedef struct {
     /* 0x000 */ VecXYZ position;
     /* 0x00C */ u8 _00C[0x268 - 0xC];
@@ -177,13 +173,6 @@ typedef struct {
 extern UnkFielder3448 g_Fielders[9];
 
 extern s16 lbl_80109410[8];
-extern struct {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ u8 _04[0x6 - 0x4];
-    /* 0x06 */ s16 _06;
-    /* 0x08 */ u8 _08[0x28 - 0x8];
-} lbl_803616CC[];
-
 extern UnkSpriteRef3448 lbl_80371C30[];
 extern void* lbl_803CC1B8;
 
@@ -839,9 +828,6 @@ extern void fn_800BD190(void* geo, void* tex);
 extern void fn_80025DDC(void* anim);
 extern void fn_80025FFC(void* anim, UnkAnimState3448* state);
 extern void fn_80025EEC(UnkAnimState3448* state, s32, s32);
-extern s32 fn_8006C100(s16);
-extern s16 fn_8006C268(struct UnkTotals3448* totals);
-extern void fn_8006C2B4(struct UnkTotals3448* totals, struct UnkStats3448* stats);
 
 static inline u32 getFrame(UnkTask3448* task, u32 i) {
     return lbl_80371C30[task->_14 + i]._00->_5C >> 16;
@@ -2285,8 +2271,8 @@ remove:
 void fn_3_127B68(void) {
     UnkTask3448* task = lbl_803CC1B8;
     UnkTask3448* self = lbl_803CC1B8;
-    UnkTotals3448 totals;
-    UnkStats3448 stats;
+    StatTotals totals;
+    StatBlock stats;
     u32 i;
     s16 n;
     s16 diff;
@@ -2313,9 +2299,9 @@ void fn_3_127B68(void) {
             inMemRoster[0][g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1908]].stats.CharID << 16;
         i = 0;
         do {
-            lbl_80371C30[task->_14 + (stats._0C[i] + 3)]._00->_72 = lbl_3_data_22B00[i];
+            lbl_80371C30[task->_14 + (stats.order[i] + 3)]._00->_72 = lbl_3_data_22B00[i];
         } while (++i < 6);
-        n = stats._00[0];
+        n = stats.ratings[0];
         if (n > 9999) {
             n = 9999;
         }
@@ -2323,7 +2309,7 @@ void fn_3_127B68(void) {
         fn_800363D8(task, 4, 3, 6, n >= 100 ? (n % 1000) / 100 : 10);
         fn_800363D8(task, 4, 2, 6, n >= 10 ? (n % 100) / 10 : 10);
         fn_800363D8(task, 4, 1, 6, n % 10);
-        n = stats._00[1];
+        n = stats.ratings[1];
         if (n > 9999) {
             n = 9999;
         }
@@ -2340,7 +2326,7 @@ void fn_3_127B68(void) {
         fn_800363D8(task, 5, 3, 6, (n % 1000) / 100);
         fn_800363D8(task, 5, 2, 6, (n % 100) / 10);
         fn_800363D8(task, 5, 1, 6, n % 10);
-        n = stats._00[2];
+        n = stats.ratings[2];
         if (n > 9999) {
             n = 9999;
         }
@@ -2348,7 +2334,7 @@ void fn_3_127B68(void) {
         fn_800363D8(task, 6, 3, 6, n >= 100 ? (n % 1000) / 100 : 10);
         fn_800363D8(task, 6, 2, 6, n >= 10 ? (n % 100) / 10 : 10);
         fn_800363D8(task, 6, 1, 6, n % 10);
-        n = stats._00[3];
+        n = stats.ratings[3];
         if (n > 99) {
             n = 99;
         }
@@ -2359,14 +2345,14 @@ void fn_3_127B68(void) {
         }
         fn_800363D8(task, 7, 2, 6, (n % 100) / 10);
         fn_800363D8(task, 7, 1, 6, n % 10);
-        n = stats._00[4];
+        n = stats.ratings[4];
         if (n > 999) {
             n = 999;
         }
         fn_800363D8(task, 8, 3, 6, n >= 100 ? (n % 1000) / 100 : 10);
         fn_800363D8(task, 8, 2, 6, n >= 10 ? (n % 100) / 10 : 10);
         fn_800363D8(task, 8, 1, 6, n % 10);
-        n = stats._00[5];
+        n = stats.ratings[5];
         if (n > 999) {
             n = 999;
         }
@@ -2380,7 +2366,7 @@ void fn_3_127B68(void) {
         fn_800363D8(task, 9, 3, 6, (n % 1000) / 100);
         fn_800363D8(task, 9, 2, 6, (n % 100) / 10);
         fn_800363D8(task, 9, 1, 6, n % 10);
-        fn_800363D8(task, 10, 1, 0x71, stats._12);
+        fn_800363D8(task, 10, 1, 0x71, stats.rank);
         n = stats._13;
         if (n > 99) {
             n = 99;
@@ -2442,11 +2428,11 @@ void fn_3_127B68(void) {
                 fn_3_90064(lbl_3_data_81FC[0x2F]);
             }
             if (i < 6) {
-                diff = totals._00[stats._0C[i] - 1] - self->_24_s16[i];
+                diff = totals.stats[stats.order[i] - 1] - self->_24_s16[i];
             } else if (i == 6) {
-                diff = totals._00[6] - self->_24_s16[i];
+                diff = totals.rankBonus - self->_24_s16[i];
             } else {
-                diff = totals._00[7] - self->_24_s16[i];
+                diff = totals.bonus - self->_24_s16[i];
             }
             if (diff != 0) {
                 step = diff / 3;
@@ -2472,7 +2458,7 @@ void fn_3_127B68(void) {
 // .text:0x001274B4 size:0x6B4 mapped:0x80766548
 void fn_3_1274B4(void) {
     UnkTask3448* task = lbl_803CC1B8;
-    UnkRecord3448* rec;
+    MinigameRecord* rec;
     s16 n;
     u32 i;
     s16 score;
@@ -2505,9 +2491,9 @@ void fn_3_1274B4(void) {
             } else {
                 lbl_80371C30[task->_14 + 5 + i]._00->_5C = lbl_3_data_23878[g_Minigame.GameMode_MiniGame] << 16;
             }
-            lbl_80371C30[task->_14 + 20 + i]._00->_5C = rec[i]._06 << 16;
+            lbl_80371C30[task->_14 + 20 + i]._00->_5C = rec[i].charId << 16;
             fn_800363D8(task, i + 0x32, 1, 0x12, i);
-            score = rec[i]._00;
+            score = rec[i].score;
             if (g_Minigame._1A3C != 0) {
                 if (score > 9999) {
                     score = 9999;
@@ -2520,11 +2506,11 @@ void fn_3_1274B4(void) {
             fn_800363D8(task, 0x43 + i * 4, 1, 0x16, (score % 100) / 10);
             fn_800363D8(task, 0x44 + i * 4, 1, 0x16, score % 10);
             if (g_Minigame._1A3C != 0) {
-                lbl_80371C30[task->_14 + 0x5F + i]._00->_5C = (u8)fn_8006C100(rec[i]._00) << 16;
+                lbl_80371C30[task->_14 + 0x5F + i]._00->_5C = (u8)fn_8006C100(rec[i].score) << 16;
                 lbl_80371C30[task->_14 + 0x5A + i]._00->_68 = 1;
                 lbl_80371C30[task->_14 + 0x64 + i]._00->_68 = 1;
             } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
-                n = rec[i]._04;
+                n = rec[i].tieBreak;
                 if (n > 999) {
                     n = 999;
                 }
@@ -2604,8 +2590,8 @@ void fn_3_126604(void) {
         }
     } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE) {
         lbl_80371C30[task->_14 + 41]._00->_54 |= 2;
-        n = lbl_803616CC[g_Minigame.GameMode_MiniGame]._00;
-        lbl_80371C30[task->_14 + 40]._00->_5C = lbl_803616CC[g_Minigame.GameMode_MiniGame]._06 << 16;
+        n = lbl_803616CC.byMode[g_Minigame.GameMode_MiniGame][0].score;
+        lbl_80371C30[task->_14 + 40]._00->_5C = lbl_803616CC.byMode[g_Minigame.GameMode_MiniGame][0].charId << 16;
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
             lbl_80371C30[task->_14 + 38]._00->_64 = 13;
             if (!g_d_GameSettings.exhibitionMatchInd) {
@@ -3196,7 +3182,7 @@ void fn_3_124CE0(void) {
         break;
     case 1:
         if (task->_1E != 0) {
-            n = lbl_803616CC[g_Minigame.GameMode_MiniGame]._00;
+            n = lbl_803616CC.byMode[g_Minigame.GameMode_MiniGame][0].score;
         } else {
             n = g_Minigame.pointsReqToWin_challenge;
         }
@@ -5106,7 +5092,7 @@ u16 fn_3_11DDC4(u8* data, u32 len) {
 
 // .text:0x0011DACC size:0x2F8 mapped:0x8075CB60
 void fn_3_11DACC(u8* out, u8* buf, u8 seed, u8 key) {
-    UnkRecord3448 rec;
+    MinigameRecord rec;
     u32 n;
     BOOL flag;
     u32 score;
@@ -5118,13 +5104,13 @@ void fn_3_11DACC(u8* out, u8* buf, u8 seed, u8 key) {
 
     fn_3_109DE0(&rec);
     if (g_Minigame._1A3C != 0) {
-        score = rec._00;
+        score = rec.score;
         flag = TRUE;
         n = random_fn_3_9EE24(1000);
     } else {
-        score = rec._00;
+        score = rec.score;
         flag = FALSE;
-        n = rec._04;
+        n = rec.tieBreak;
     }
     if (score > 9999) {
         score = 9999;
@@ -5132,7 +5118,7 @@ void fn_3_11DACC(u8* out, u8* buf, u8 seed, u8 key) {
     if (n > 999) {
         n = 999;
     }
-    bonus = rec._06;
+    bonus = rec.charId;
     bits = seed;
     extra = 0;
     buf[0] = flag;

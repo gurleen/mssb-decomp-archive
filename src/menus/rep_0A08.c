@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/save_state.h"
 #include "static/lineup.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -15,31 +16,7 @@
 #include "static/static_8004C9FC.h"
 #include "static/mb_subfunc.h"
 
-typedef struct MenuSaveSlot0A08 {
-    /* 0x0000 */ u8 _0000[0xAF8];
-    /* 0x0AF8 */ union {
-        /* 0x0AF8 */ u8 _0AF8[0xB10];
-        struct {
-            /* 0x0AF8 */ u8 _0AF8_pad[0x1606 - 0xAF8];
-            /* 0x1606 */ s8 _1606;
-        };
-    };
-    /* 0x1608 */ u8 _1608[0x441B - 0x1608];
-    /* 0x441B */ u8 _441B;
-    /* 0x441C */ u8 _441C[0x4508 - 0x441C];
-} MenuSaveSlot0A08; // size: 0x4508
-
-extern struct {
-    /* 0x0000 */ MenuSaveSlot0A08 _0000[3];
-    /* 0xCF18 */ u8 _CF18[0xCF5E - 0xCF18];
-    /* 0xCF5E */ u8 _CF5E[3];
-    /* 0xCF61 */ u8 _CF61[0xCF64 - 0xCF61];
-} lbl_80354768;
 extern u8 lbl_800EFBA4[0x10];
-extern struct {
-    /* 0x00 */ u8 _00[0xF6];
-    /* 0xF6 */ u8 _F6;
-} lbl_80361B20;
 // One character's stats, as in inMemRoster and at the start of lbl_8034E9A0
 typedef struct CharEntry0A08 {
     /* 0x00 */ u8 _00[0x1E];
@@ -314,7 +291,7 @@ void fn_2_52690(void) {
         } else {
             lbl_2_bss_9E08 = 5;
         }
-        lbl_2_bss_F410._54 = lbl_80361B20._F6;
+        lbl_2_bss_F410._54 = lbl_80361B20[0xF6];
         break;
     case 2:
         if (lbl_800E877C._30 == 8 || lbl_800E877C._30 == 9) {
@@ -323,7 +300,7 @@ void fn_2_52690(void) {
             } else {
                 lbl_803C50E8._52 = 1;
             }
-            fn_8003BF54(0, 0, 0, 0, 1, 1, 2, lbl_80361B20._F6, 0);
+            fn_8003BF54(0, 0, 0, 0, 1, 1, 2, lbl_80361B20[0xF6], 0);
             ((MenuTask0A08*)lbl_803CC1B8)->_10 = 0;
             lbl_2_bss_9E08 = 9;
         } else {
@@ -340,7 +317,7 @@ void fn_2_52690(void) {
             } else if (lbl_800E877C._30 == 10) {
                 starMissionCompletionTracker._43BC = 0;
             }
-            fn_8003BF54(0, 0, 0, 0, 1, 1, 2, lbl_80361B20._F6, 0);
+            fn_8003BF54(0, 0, 0, 0, 1, 1, 2, lbl_80361B20[0xF6], 0);
             ((MenuTask0A08*)lbl_803CC1B8)->_10 = 0;
             lbl_2_bss_9E08 = 9;
             break;
@@ -620,7 +597,7 @@ void fn_2_52690(void) {
             break;
         case 3:
         case 4:
-            fn_8003BF54(0, 0, 0, 0, 1, 1, 2, lbl_80361B20._F6, 0);
+            fn_8003BF54(0, 0, 0, 0, 1, 1, 2, lbl_80361B20[0xF6], 0);
             ((MenuTask0A08*)lbl_803CC1B8)->_10 = 0;
             lbl_2_bss_9E08 = 9;
             break;
@@ -673,7 +650,7 @@ void fn_2_52260(void) {
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     } else if (buttons[1] & 0x100) {
         lbl_8034E9A0._4754 = sel;
-        lbl_80361B20._F6 = sel;
+        lbl_80361B20[0xF6] = sel;
         if (lbl_8034E9A0._4756 == 0 && lbl_2_bss_33FBCC._0F == -1) {
             lbl_2_bss_33FBCC._02 = 0;
             lbl_2_bss_F410._54 = 0;
@@ -681,7 +658,7 @@ void fn_2_52260(void) {
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (lbl_8034E9A0._4756 == 1 || lbl_2_bss_33FBCC._0F != -1) {
             if (lbl_2_bss_33FBCC._0F != -1) {
-                if (lbl_80354768._CF5E[sel] != 0) {
+                if (lbl_80354768.occupied[sel] != 0) {
                     fn_8004A34C(lbl_2_bss_33FB4C, 0, 0x29, 0, 0);
                     sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                     lbl_2_bss_9E08 = 7;
@@ -786,9 +763,9 @@ void fn_2_51C58(void) {
         switch (cursor) {
         case 0:
             lbl_2_bss_33FBCC._17 = 0x4A;
-            memset(lbl_80354768._0000[lbl_8034E9A0._4754]._0AF8, 0, sizeof(lbl_80354768._0000[0]._0AF8));
-            memcpy(&starMissionCompletionTracker, &lbl_80354768._0000[lbl_8034E9A0._4754], sizeof(MenuSaveSlot0A08));
-            lbl_80361B20._F6 = sel;
+            memset(lbl_80354768.slots[lbl_8034E9A0._4754]._0AF8, 0, sizeof(lbl_80354768.slots[0]._0AF8));
+            memcpy(&starMissionCompletionTracker, &lbl_80354768.slots[lbl_8034E9A0._4754], sizeof(MissionSaveSlot));
+            lbl_80361B20[0xF6] = sel;
             lbl_2_bss_33FBCC._06 = 0;
             lbl_2_bss_33FBCC._02 = 2;
             break;
@@ -798,25 +775,25 @@ void fn_2_51C58(void) {
             lbl_2_bss_33FBCC._22 = 0x52;
             lbl_8034E978._26 = 1;
             fn_2_5163C();
-            lbl_80361B20._F6 = sel;
+            lbl_80361B20[0xF6] = sel;
             lbl_2_bss_33FBCC._06 = 1;
             lbl_2_bss_33FBCC._0E = 1;
             lbl_2_bss_9E08 = 10;
             break;
         case 2:
-            if (lbl_80354768._0000[lbl_8034E9A0._4754]._441B != 0) {
+            if (lbl_80354768.slots[lbl_8034E9A0._4754]._441B != 0) {
                 fn_8004A34C(&lbl_803C50E8, 0, 0x38, 0, 0);
             } else {
                 fn_8004A34C(&lbl_803C50E8, 0, 0x37, 0, 0);
             }
-            lbl_80361B20._F6 = sel;
+            lbl_80361B20[0xF6] = sel;
             lbl_2_bss_33FBCC._06 = 0;
             lbl_2_bss_9E08 = 16;
             break;
         case 3:
             lbl_2_bss_33FBCC._0F = lbl_8034E9A0._4754;
             lbl_2_bss_33FBCC._15 = 3;
-            memcpy(&starMissionCompletionTracker, &lbl_80354768._0000[lbl_2_bss_33FBCC._0F], sizeof(MenuSaveSlot0A08));
+            memcpy(&starMissionCompletionTracker, &lbl_80354768.slots[lbl_2_bss_33FBCC._0F], sizeof(MissionSaveSlot));
             lbl_803C50E8._52 = 5;
             lbl_2_bss_F410._50++;
             if (lbl_2_bss_F410._50 == 3) {
@@ -928,8 +905,8 @@ void fn_2_519F0(void) {
 
 // .text:0x00051890 size:0x160
 void fn_2_51890(void) {
-    if (lbl_80354768._0000[lbl_80361B20._F6]._1606 != 0) {
-        if (lbl_80354768._0000[lbl_8034E9A0._4754]._441B != 0) {
+    if (lbl_80354768.slots[lbl_80361B20[0xF6]]._1606 != 0) {
+        if (lbl_80354768.slots[lbl_8034E9A0._4754]._441B != 0) {
             lbl_2_bss_F410._54 = 1;
             lbl_2_bss_33FBCC._05 = 3;
             lbl_2_bss_33FBCC._07[0] = 0;
@@ -948,7 +925,7 @@ void fn_2_51890(void) {
             lbl_2_bss_33FBCC._07[4] = 1;
             lbl_2_bss_33FBCC._07[5] = 1;
         }
-    } else if (lbl_80354768._0000[lbl_8034E9A0._4754]._441B != 0) {
+    } else if (lbl_80354768.slots[lbl_8034E9A0._4754]._441B != 0) {
         lbl_2_bss_F410._54 = 1;
         lbl_2_bss_33FBCC._05 = 1;
         lbl_2_bss_33FBCC._07[0] = 0;

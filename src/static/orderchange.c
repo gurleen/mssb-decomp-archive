@@ -1,4 +1,5 @@
 #include "static/orderchange.h"
+#include "static/save_flags.h"
 #include "static/lineup.h"
 #include "menus/random.h"
 #include "menus/scene.h"
@@ -83,7 +84,6 @@ typedef struct RosterEntry {
 
 extern RosterEntry inMemRoster[2][9];
 extern RosterEntry lbl_803C5144[2];
-extern u8 lbl_80361B20[];
 extern s8 lbl_800E86F0[12];
 
 // The pause menu's state, inside lbl_803297E0

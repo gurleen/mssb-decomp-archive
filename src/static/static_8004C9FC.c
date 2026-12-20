@@ -1,4 +1,5 @@
 #include "static/static_8004C9FC.h"
+#include "static/save_flags.h"
 #include "static/scene.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/character.h"
@@ -101,7 +102,6 @@ extern CrowdState lbl_803C6028;
 
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_800E854C[12];
-extern u8 lbl_80361B20[];
 extern struct {
     /* 0x0000 */ u8 _0000[0x43D6];
     /* 0x43D6 */ u8 _43D6[54];

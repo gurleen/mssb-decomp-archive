@@ -1,4 +1,6 @@
 #include "game/rep_31A0.h"
+#include "static/static_8006C100.h"
+#include "static/save_state.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -42,14 +44,6 @@ typedef struct {
     /* 0x0 */ int player;
     /* 0x4 */ int wait;
 } UnkQueue31A0; // size: 0x8
-
-extern struct {
-    /* 0x000 */ struct UnkRecord3448 _000[5];
-    /* 0x028 */ struct UnkRecord3448 _028[6][5];
-    /* 0x118 */ struct UnkRecord3448 _118[5];
-    /* 0x140 */ struct UnkStats3448 _140[32];
-    /* 0x400 */ s8 _400[1];
-} lbl_803616CC;
 
 extern struct {
     /* 0x000 */ u8 _000[0x715];
@@ -126,7 +120,6 @@ extern struct {
 } lbl_3_common_bss_37400;
 
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_80361B20[0x130];
 
 extern struct {
     /* 0x00 */ u8 _00[0x74];
@@ -174,7 +167,6 @@ extern void fn_3_1471C4(void);
 extern void fn_3_1471C0(void);
 extern void changeScene(u8, s16);
 extern void fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
-extern void fn_8006C398(struct UnkStats3448* stats);
 extern void fn_80062A74(void);
 extern void fn_80062A94(void);
 extern int fn_80035838(AramEntry31A0* entry, int arg1);
@@ -196,7 +188,6 @@ extern void fn_8003A540(int arg);
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void fn_800203E0(int, s8);
-extern s16 fn_8006C13C(struct UnkStats3448* stats);
 
 u8 lbl_3_data_21268[8] = { 1, 2, 4, 5, 3, 6, 7, 0 };
 u8 lbl_3_data_21270[8] = { 1, 4, 1, 4, 0, 3, 1, 0 };
@@ -2522,7 +2513,7 @@ void fn_3_10AD48(void) {
 
 // .text:0x0010A0A0 size:0xCA8 mapped:0x80749134
 void fn_3_10A0A0(void) {
-    struct UnkRecord3448 rec;
+    MinigameRecord rec;
     int rank;
     int levelIndex;
     int ok;
@@ -2746,30 +2737,30 @@ void fn_3_10A01C(void) {
 }
 
 // .text:0x00109DE0 size:0x23C mapped:0x80748E74
-void fn_3_109DE0(struct UnkRecord3448* rec) {
-    struct UnkStats3448 stats;
+void fn_3_109DE0(MinigameRecord* rec) {
+    StatBlock stats;
 
-    memset(rec, 0, sizeof(struct UnkRecord3448));
+    memset(rec, 0, sizeof(MinigameRecord));
     if (g_Minigame._1907 == 1) {
-        rec->_06 = inMemRoster[0][g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1908]].stats.CharID;
+        rec->charId = inMemRoster[0][g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1908]].stats.CharID;
         if (g_Minigame._1A3C != 0) {
             fn_3_10754C(&stats);
-            rec->_00 = fn_8006C13C(&stats);
-            rec->_04 = 0;
+            rec->score = fn_8006C13C(&stats);
+            rec->tieBreak = 0;
         } else {
-            rec->_00 = g_Minigame.miniGameCurrentPoints[g_Minigame._1908];
-            if (rec->_00 > lbl_80109410[g_Minigame.GameMode_MiniGame]) {
-                rec->_00 = lbl_80109410[g_Minigame.GameMode_MiniGame];
+            rec->score = g_Minigame.miniGameCurrentPoints[g_Minigame._1908];
+            if (rec->score > lbl_80109410[g_Minigame.GameMode_MiniGame]) {
+                rec->score = lbl_80109410[g_Minigame.GameMode_MiniGame];
             }
             switch (g_Minigame.GameMode_MiniGame) {
             case 1:
-                rec->_04 = g_Minigame.bOD_HitPowerOfEachChar[g_Minigame._1908];
-                if (rec->_04 > 999) {
-                    rec->_04 = 999;
+                rec->tieBreak = g_Minigame.bOD_HitPowerOfEachChar[g_Minigame._1908];
+                if (rec->tieBreak > 999) {
+                    rec->tieBreak = 999;
                 }
                 break;
             default:
-                rec->_04 = 0;
+                rec->tieBreak = 0;
                 break;
             }
         }
@@ -2777,29 +2768,29 @@ void fn_3_109DE0(struct UnkRecord3448* rec) {
 }
 
 // .text:0x00109D88 size:0x58 mapped:0x80748E1C
-struct UnkRecord3448* fn_3_109D88(void) {
+MinigameRecord* fn_3_109D88(void) {
     if (g_Minigame._1A3C != 0) {
-        return lbl_803616CC._118;
+        return lbl_803616CC.overall;
     }
     if (g_Minigame.GameMode_MiniGame != 0) {
-        return lbl_803616CC._028[g_Minigame.GameMode_MiniGame - 1];
+        return lbl_803616CC.rows[g_Minigame.GameMode_MiniGame - 1];
     }
-    return lbl_803616CC._000;
+    return lbl_803616CC.first;
 }
 
 // .text:0x00109CE8 size:0xA0 mapped:0x80748D7C
-u32 fn_3_109CE8(struct UnkRecord3448* rec) {
-    struct UnkRecord3448* table;
+u32 fn_3_109CE8(MinigameRecord* rec) {
+    MinigameRecord* table;
     u32 i;
 
     if (g_Minigame._1907 == 1) {
         table = fn_3_109D88();
         i = 0;
         do {
-            if (rec->_00 > table[i]._00) {
+            if (rec->score > table[i].score) {
                 break;
             }
-            if (rec->_00 == table[i]._00 && rec->_04 > table[i]._04) {
+            if (rec->score == table[i].score && rec->tieBreak > table[i].tieBreak) {
                 break;
             }
             i++;
@@ -2810,10 +2801,10 @@ u32 fn_3_109CE8(struct UnkRecord3448* rec) {
 
 // .text:0x0010952C size:0x7BC mapped:0x807485C0
 void fn_3_10952C(void) {
-    struct UnkRecord3448 rec;
-    struct UnkRecord3448* table;
-    struct UnkStats3448 stats;
-    struct UnkStats3448* best;
+    MinigameRecord rec;
+    MinigameRecord* table;
+    StatBlock stats;
+    StatBlock* best;
     u32 rank;
     u32 i;
     int slot;
@@ -2829,24 +2820,24 @@ void fn_3_10952C(void) {
         if (rank < 5) {
             table = fn_3_109D88();
             for (i = 4; i > rank; i--) {
-                memcpy(&table[i], &table[i - 1], sizeof(struct UnkRecord3448));
+                memcpy(&table[i], &table[i - 1], sizeof(MinigameRecord));
             }
-            memcpy(&table[rank], &rec, sizeof(struct UnkRecord3448));
+            memcpy(&table[rank], &rec, sizeof(MinigameRecord));
             g_Minigame._1A43 = rank + 1;
         }
         if (g_Minigame._1A3C != 0) {
             fn_3_10754C(&stats);
-            slot = lbl_800E8558[stats._14]._2;
-            best = &lbl_803616CC._140[slot];
+            slot = lbl_800E8558[stats.charId]._2;
+            best = &lbl_803616CC.slots[slot];
             if (fn_8006C13C(&stats) > fn_8006C13C(best)) {
                 fn_3_10754C(best);
                 g_Minigame._1A46[0] = 1;
-            } else if (fn_8006C13C(&stats) == fn_8006C13C(best) && stats._12 < best->_12) {
+            } else if (fn_8006C13C(&stats) == fn_8006C13C(best) && stats.rank < best->rank) {
                 fn_3_10754C(best);
                 g_Minigame._1A46[0] = 1;
             }
-            if (3 - lbl_803616CC._400[slot] > stats._12) {
-                lbl_803616CC._400[slot] = 3 - stats._12;
+            if (3 - lbl_803616CC.medals[slot] > stats.rank) {
+                lbl_803616CC.medals[slot] = 3 - stats.rank;
                 g_Minigame._1A46[0] = 1;
             }
         }
@@ -3727,7 +3718,7 @@ void fn_3_10768C(void) {
 }
 
 // .text:0x0010754C size:0x140 mapped:0x807465E0
-void fn_3_10754C(struct UnkStats3448* stats) {
+void fn_3_10754C(StatBlock* stats) {
     UnkRank31A0 ranks[4];
     u32 i;
 
@@ -3735,21 +3726,21 @@ void fn_3_10754C(struct UnkStats3448* stats) {
     if (g_Minigame._1A3C != 0 && g_Minigame._1908 >= 0 && g_Minigame._1908 < 4) {
         i = 0;
         do {
-            stats->_00[i] = g_Minigame._1E10[i];
+            stats->ratings[i] = g_Minigame._1E10[i];
         } while (++i < 6);
         i = 0;
         do {
-            stats->_0C[i] = g_Minigame._1E1C[i];
+            stats->order[i] = g_Minigame._1E1C[i];
         } while (++i < 6);
         fn_3_1079C8(ranks, 1);
         i = 0;
         do {
             if (g_Minigame._1908 == ranks[i].id) {
-                stats->_12 = ranks[i].rank;
+                stats->rank = ranks[i].rank;
             }
         } while (++i < g_Minigame.miniGameNumberOfParticipants);
         stats->_13 = g_Minigame._1E22[g_Minigame._1908];
-        stats->_14 = inMemRoster[0][g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1908]].stats.CharID;
+        stats->charId = inMemRoster[0][g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1908]].stats.CharID;
     }
 }
 

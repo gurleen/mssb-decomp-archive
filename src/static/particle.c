@@ -1390,16 +1390,15 @@ s32 fn_80032038(const void* lhs, const void* rhs)
 }
 
 // .text:0x80031F34 size:0x104
-// 95.38%: the target computes both offsets from n in r25 and uses r26 only for the countdown.
+// The target computes both offsets from n in r25 and uses r26 only for the countdown.
 Particle* fn_80031F34(Particle* list, s32 n)
 {
+    ZSortEntry* entries;
     Particle* p;
     ZSortEntry* ent;
     s32 i = 0;
-    ZSortEntry* entries;
     int length = n;
     s32 remaining = length;
-    ZSortEntry* e2;
     Vec v;
 
     if (n != 0) {
@@ -1418,12 +1417,12 @@ Particle* fn_80031F34(Particle* list, s32 n)
         }
         fn_800C07BC(entries, entries + length, n, sizeof(ZSortEntry), fn_80032038);
         list = entries[0].p;
-        e2 = entries;
+        ent = entries;
         while (--remaining != 0) {
-            e2->p->next = e2[1].p;
-            e2++;
+            ent->p->next = ent[1].p;
+            ent++;
         }
-        e2->p->next = NULL;
+        ent->p->next = NULL;
         fn_800ACFB0(entries);
     }
     return list;
@@ -4036,7 +4035,6 @@ void fn_80026998(SmokeParams* params)
 }
 
 // .text:0x800263FC size:0x59C
-// 99.68%: registers only, in the inline copy of fn_80031F34. The target keeps n in r21.
 BOOL fn_800263FC(void* arg)
 {
     Emitter* e = arg;

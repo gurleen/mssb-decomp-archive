@@ -308,9 +308,6 @@ void fn_3_146928(void) {
 }
 
 // .text:0x00146408 size:0x520 mapped:0x8078549C
-// 98.08%: the target keeps the coin loop's &g_Minigame in r26 through the inlined piranha loop
-// (mr r28,r26) for the points loop; this reloads it (see registers.md, "Unsolved"). Counter
-// types in fn_3_142CA8 and fn_3_143714 and a permuter session did not change it.
 void fn_3_146408(void) {
     if (fn_3_108854() != 0) {
         return;
@@ -1310,11 +1307,11 @@ void fn_3_142DB4(int idx) {
 
 // .text:0x00142CA8 size:0x10C mapped:0x80781D3C
 void fn_3_142CA8(void) {
-    s32 i;
-    s32 j;
+    int i;
+    int j;
 
     for (i = 0; i < 4; i++) {
-        for (j = 0; j < 10; j++) {
+        for (j = 0; j < 10L; j++) {
             g_Minigame.miniGameCurrentPoints[i] += MG._1B58[i][j];
             MG._1B58[i][j] = 0;
         }

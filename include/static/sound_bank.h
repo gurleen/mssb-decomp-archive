@@ -15,6 +15,18 @@ typedef struct SoundGroupData {
     /* 0x18 */ void* samples;
 } SoundGroupData;
 
+typedef struct SoundTaskState {
+    /* 0x00 */ u8 _00[0x10];
+    /* 0x10 */ s16 state;
+    /* 0x12 */ u16 priority;
+} SoundTaskState;
+
+typedef struct SoundBankLoad {
+    /* 0x00 */ s32 group;
+    /* 0x04 */ void (*onLoad)(struct SoundBankLoad* task, SoundGroupData* data);
+    /* 0x08 */ SoundTaskState* owner;
+} SoundBankLoad;
+
 typedef struct SoundBank {
     /* 0x000 */ s32 _000;
     /* 0x004 */ SoundGroupData* groups[0x30];

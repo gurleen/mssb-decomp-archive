@@ -1,4 +1,5 @@
 #include "static/static_80062578.h"
+#include "static/sound_bank.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/mb_subfunc.h"
 #include "static/static_80021188.h"
@@ -15,13 +16,6 @@ typedef struct LoopSounds {
     /* 0x0C */ u8 playing2;
     /* 0x0D */ u8 stop2;
 } LoopSounds; // size: 0x10
-
-extern struct {
-    /* 0x000 */ s32 _00;
-    /* 0x004 */ struct SoundGroupData* groups[0xE3];
-    /* 0x390 */ u8 _390[8];
-    /* 0x398 */ u8 _398;
-} lbl_800EF808;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x48AE];
@@ -47,15 +41,8 @@ u8 lbl_80108B3C[0x48] = {
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x6B, 0x69, 0x75, 0x7F, 0x7F, 0x7F,
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x00, 0x00, 0x00,
 };
-typedef struct SoundLoadTask {
-    /* 0x00 */ s32 group;
-    /* 0x04 */ void* onLoad;
-    /* 0x08 */ void* owner;
-} SoundLoadTask;
 
-
-
-SoundLoadTask lbl_80108B84 = { 0x25, fn_8006282C, NULL };
+SoundBankLoad lbl_80108B84 = { 0x25, fn_8006282C, NULL };
 
 u8 lbl_803CB888 = 0x69;
 u8 lbl_803CB889 = 0x7D;
@@ -163,7 +150,7 @@ s32 fn_8006285C(void) {
 }
 
 // .text:0x8006282C size:0x30
-void fn_8006282C(void) {
+void fn_8006282C(SoundBankLoad* load, SoundGroupData* data) {
     fn_80021518(0x20, lbl_800EF808.groups[0x25]);
 }
 

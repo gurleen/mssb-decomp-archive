@@ -1,4 +1,6 @@
 #include "static/static_80069A68.h"
+#include "static/static_80021188.h"
+#include "static/sound_bank.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "static/spani_default.h"
@@ -28,11 +30,16 @@ typedef struct FadeParams {
 } FadeParams;
 
 typedef struct SceneTask {
-    /* 0x00 */ void (*func)(void);
-    /* 0x04 */ u8 _04[0xC - 0x4];
-    /* 0x0C */ struct SceneTask* parent;
-    /* 0x10 */ s16 _10;
-    /* 0x12 */ u16 priority;
+    union {
+        SoundTaskState sound;
+        struct {
+            /* 0x00 */ void (*func)(void);
+            /* 0x04 */ u8 _04[0xC - 0x4];
+            /* 0x0C */ struct SceneTask* parent;
+            /* 0x10 */ s16 _10;
+            /* 0x12 */ u16 priority;
+        };
+    };
     union {
         /* 0x14 */ u16 _14;
         /* 0x14 */ u32* texFile;
@@ -67,11 +74,6 @@ typedef struct SceneObjSlot {
     /* 0x4 */ u32 _4;
 } SceneObjSlot;
 
-typedef struct SceneSound {
-    /* 0x00 */ u8 _00[0xC0];
-    /* 0x0C0 */ void* _C0;
-} SceneSound;
-
 typedef struct SceneMenuState {
     /* 0x000 */ u8 _000[0x1E9];
     /* 0x1E9 */ u8 _1E9;
@@ -86,7 +88,6 @@ typedef struct SceneAram {
 
 extern SceneTask* lbl_803CC1B8;
 extern SceneObjSlot lbl_80371C30[];
-extern SceneSound lbl_800EF808;
 extern SceneMenuState lbl_803716B8;
 extern SceneAram lbl_803C6CF8;
 extern u8 lbl_803CBBC0;
@@ -96,12 +97,6 @@ s32 lbl_803CB8D8 = 1;
 GXColor lbl_803CB8DC = { 0, 0, 0, 0 };
 GXRenderModeObj* lbl_803CBD34;
 void* lbl_803CBD30;
-
-typedef struct SceneCallback {
-    /* 0x0 */ s32 id;
-    /* 0x4 */ void (*func)(void);
-    /* 0x8 */ void* arg;
-} SceneCallback;
 
 static GXRenderModeObj lbl_80109250 = {
     VI_TVMODE_NTSC_INT, 608, 448, 448, 27, 16, 666, 448, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
@@ -118,7 +113,7 @@ static u32 lbl_801092D8[4] = { 0x40B, 0x40078660, 0x6C7B000, 0x1AF54 };
 static u32 lbl_801092E8[4] = { 0x40B, 0x4006C850, 0x6C96000, 0x2C884 };
 static u32 lbl_801092F8[32] = { 0x1, 0x0, 0x0, 0xFFFFFFFF, 0x21400FF, 0x16000000, 0x0, 0x10000, 0x0, 0x0, 0x0, 0xFFFFFFFF, 0x3140000, 0x16000000, 0x0, 0x10001, 0x2, 0x0, 0x0, 0xFFFFFFFF, 0x3020000, 0x16000000, 0x0, 0x10001, 0x30000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
 static u32 lbl_80109378[16] = { 0x3, 0x0, 0x0, 0xFFFFFFFF, 0x30100FF, 0x16000000, 0x0, 0x0, 0x30000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
-static SceneCallback lbl_801093B8 = { 0x0000002F, fn_80069A68, 0x00000000 };
+static SoundBankLoad lbl_801093B8 = { 0x2F, fn_80069A68, NULL };
 
 extern void fn_80008E00(void (*func)(s32));
 extern void fn_8000900C(void);
@@ -135,10 +130,6 @@ extern s32 fn_800ADAFC(void);
 extern s32 fn_800ADB04(void* arg0, void* arg1, s32 arg2, s32 arg3);
 extern void fn_800ADBFC(void);
 extern void fn_800ADC40(void* arg0, u32 arg1);
-extern BOOL fn_80021518(s32 group, void* data);
-extern void fn_8002149C(s32 arg0);
-extern void fn_800214D0(void);
-extern void fn_800215F8(SceneCallback* callback);
 extern s32 ARAMTransfer(void* src, void* dst, s32 arg2, s32 arg3);
 extern void convertTextureHeader(void* tex);
 extern BOOL fn_80022B68(void);
@@ -199,7 +190,7 @@ void fn_8006BE00(void) {
             if (lbl_80366158._29 == 0 || lbl_80366158._29 == 1) {
                 fn_80008E00(fn_8006C088);
             }
-            lbl_801093B8.arg = lbl_803CC1B8;
+            lbl_801093B8.owner = &lbl_803CC1B8->sound;
             fn_800215F8(&lbl_801093B8);
             task->texFile[0] += (u32)task->texFile;
             convertTextureHeader((void*)task->texFile[0]);
@@ -895,6 +886,6 @@ void fn_80069A98(void) {
 }
 
 // .text:0x80069A68 size:0x30
-void fn_80069A68(void) {
-    fn_80021518(0x35, lbl_800EF808._C0);
+void fn_80069A68(SoundBankLoad* load, SoundGroupData* data) {
+    fn_80021518(0x35, lbl_800EF808.groups[0x2F]);
 }

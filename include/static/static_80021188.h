@@ -5,6 +5,9 @@
 #include "static/static_800ACF14.h"
 #include "musyx/musyx.h"
 
+struct SoundGroupData;
+struct SoundBankLoad;
+
 s32 fn_80021188(void);
 s32 fn_800211BC(void);
 u8 fn_800211F0(void);
@@ -19,8 +22,8 @@ void fn_8002149C(s32 group);
 BOOL fn_800214D0(void);
 BOOL fn_80021518(u16 group, struct SoundGroupData* data);
 s32 fn_8002158C(void);
-void fn_800215F8(struct SoundLoadTask* task);
-void fn_80021650(s32 arg0, struct SoundGroupData* data, struct SoundLoadTask* task);
+void fn_800215F8(struct SoundBankLoad* task);
+void fn_80021650(void* file, void* dst, void* user);
 void fn_800216F8(u8 group, void* callback);
 void fn_80021758(void);
 void fn_80021954(struct SoundGroupData** group);
@@ -31,7 +34,6 @@ void fn_80021AC0(void);
 void fn_80021AC4(void);
 
 // Defined in units not yet split
-void initSound(void* config, s32 arg1, void* aram, u32 aramSize, u8 arg4, u8 arg5, void* header);
 void fn_800A8F68(void);
 void fn_800A648C(void);
 void fn_800ACD44(void);

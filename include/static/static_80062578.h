@@ -4,6 +4,9 @@
 #include "mssbTypes.h"
 #include "musyx/musyx.h"
 
+struct SoundBankLoad;
+struct SoundGroupData;
+
 // Per-port pad locks: rows[i].port[p] is the state of lock i for port p
 typedef struct PadLock {
     /* 0x00 */ struct {
@@ -26,7 +29,7 @@ void fn_80062764(void* arg);
 BOOL fn_80062794(SND_VOICEID voice);
 s32 fn_800627C4(void);
 s32 fn_800627F8(void);
-void fn_8006282C(void);
+void fn_8006282C(struct SoundBankLoad* load, struct SoundGroupData* data);
 s32 fn_8006285C(void);
 s32 fn_80062890(s32 id);
 s32 fn_800628D4(s32 charID);

@@ -697,13 +697,12 @@ void fn_800E2580(VideoState* state, u8* dst, s32 stride, u8 value, u8 type, s32 
 
     if (type == 6) {
         BitBuffer* buf = &state->fixvl[plane_idx];
-        readPixelRow(buf, dst);
-        dst += stride;
-        readPixelRow(buf, dst);
-        dst += stride;
-        readPixelRow(buf, dst);
-        dst += stride;
-        readPixelRow(buf, dst);
+        u8* row = dst;
+        s32 i;
+        for (i = 0; i != 4; i++) {
+            readPixelRow(buf, row);
+            row += stride;
+        }
         return;
     }
     shift = state->basis_shift;

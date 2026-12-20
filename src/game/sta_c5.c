@@ -88,7 +88,7 @@ typedef struct StaC5Draw {
     /* 0x44 */ u8 _44[0x74 - 0x44];
     /* 0x74 */ StaC5Model* _74;
     /* 0x78 */ struct StadiumObjectCollision* _78;
-    /* 0x7C */ void (*_7C)();
+    /* 0x7C */ void (*_7C)(void* arg);
     /* 0x80 */ void (*_80)();
     /* 0x84 */ void (*_84)(void);
     /* 0x88 */ void* _88;
@@ -142,7 +142,7 @@ typedef struct StaC5Ball {
     /* 0x44 */ u8 _44[0x74 - 0x44];
     /* 0x74 */ StaC5Model* _74;
     /* 0x78 */ u8 _78[0x7C - 0x78];
-    /* 0x7C */ void (*_7C)(struct StaC5Ball* obj);
+    /* 0x7C */ void (*_7C)(void* arg);
     /* 0x80 */ u8 _80[0x99 - 0x80];
     /* 0x99 */ u8 _99;
     /* 0x9A */ u8 _9A[0x9C - 0x9A];
@@ -823,7 +823,6 @@ void fn_3_F6FCC(void) {
 }
 
 // .text:0x000F6C60 size:0x36C mapped:0x80735CF4
-// 99.41%: only the volatile registers of the inlined fn_3_F6A94 loop differ.
 void fn_3_F6C60(void) {
     s32 n;
     u32 size;
@@ -851,19 +850,16 @@ void fn_3_F6C60(void) {
 }
 
 // .text:0x000F6A94 size:0x1CC mapped:0x80735B28
-// 97.13%: volatile registers differ (B21D/B21E addresses and the start*4 pointer). The
-// target loads _40[*n - 1] before _3C[*n - 1]; swapping the sum fixes that order (95.65%,
-// fn_3_F6C60 99.54%) but forms the B21E address after the loads.
 void fn_3_F6A94(s32* n) {
     Mtx m;
     Control control;
     struct StadiumObjectCollision* collision;
     s32 i;
-    u16 start;
+    s32 index;
 
-    start = lbl_3_common_bss_350E4._40[*n] = lbl_3_common_bss_350E4._3C[*n - 1] + lbl_3_common_bss_350E4._40[*n - 1];
-    for (i = 0; i < lbl_3_bss_B21E; i++) {
-        lbl_3_common_bss_350E4._44[start + i] = lbl_3_bss_B21D + i;
+    index = lbl_3_common_bss_350E4._40[*n] = lbl_3_common_bss_350E4._40[*n - 1] + lbl_3_common_bss_350E4._3C[*n - 1];
+    for (i = 0; i < lbl_3_bss_B21E; i++, index++) {
+        lbl_3_common_bss_350E4._44[index] = lbl_3_bss_B21D + i;
         lbl_3_common_bss_350E4._3C[*n]++;
     }
     fn_3_B8574();
@@ -1172,7 +1168,9 @@ void fn_3_F5C30(StaC5Ball* obj) {
 }
 
 // .text:0x000F56CC size:0x564 mapped:0x80734760
-void fn_3_F56CC(StaC5Ball* obj) {
+void fn_3_F56CC(void* arg) {
+    StaC5Ball* obj = arg;
+
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         return;
     }
@@ -1386,11 +1384,11 @@ void fn_3_F4BA0(StaC5Ball* obj) {
 }
 
 // .text:0x000F46A0 size:0x500 mapped:0x80733734
-// 96.91%: the entry schedules the copy of fwd (lwzu) and the two pool bases in another
-// order than the target; declaration orders tried change nothing.
-void fn_3_F46A0(StaC5Ball* obj) {
+void fn_3_F46A0(void* arg) {
+    StaC5Ball* obj = arg;
     Vec dir;
     Vec fwd = { 0.0f, 0.0f, -1.0f };
+    Vec up = { 0.0f, 1.0f, 0.0f }; // Unused, retained next to fwd in .rodata
     f32 angle;
 
     dir.x = lbl_3_bss_AEEC - obj->pos.x;
@@ -1983,8 +1981,8 @@ void fn_3_F13F8(StaC5Draw* draw) {
 }
 
 // .text:0x000F0FA4 size:0x454 mapped:0x80730038
-// 99.17%: model gets r4 and &g_GameLogic r3, the reverse of the target.
-void fn_3_F0FA4(StaC5Draw* draw) {
+void fn_3_F0FA4(void* arg) {
+    StaC5Draw* draw = arg;
     StaC5Model* model = draw->_74;
 
     if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {

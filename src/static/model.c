@@ -616,17 +616,19 @@ void fn_8001F228(void) {
 }
 
 // .text:0x8001F16C size:0xBC
-// 99.15%: registers only; the loop counter and the actors[] pointer swap r28/r30.
 void fn_8001F16C(void) {
-    ModelTable* table;
+    struct {
+        int i;
+        ModelTable* table;
+    } cursor;
     ModelSlot* slot;
-    int i;
 
     if (lbl_8036E548._307A != 0 && lbl_8036E548._307A != 3) {
-        table = lbl_8036E548._0060;
-        for (i = 0; i < table->count; i++) {
-            if (lbl_8036E548.actors[i] != NULL) {
-                slot = &lbl_8036E548._0060->slots[lbl_8036E548.actors[i]->_255];
+        cursor.i = 0;
+        cursor.table = lbl_8036E548._0060;
+        for (; cursor.i < cursor.table->count; cursor.i++) {
+            if (lbl_8036E548.actors[cursor.i] != NULL) {
+                slot = &lbl_8036E548._0060->slots[lbl_8036E548.actors[cursor.i]->_255];
                 if (slot->node != NULL && slot->_6C != 0) {
                     fn_800B2D5C(slot->node);
                 }
@@ -4348,8 +4350,32 @@ static inline void relocateFiles(ModelSub2C* sub) {
     }
 }
 
+// The pose loop reads the layout index directly and keeps the table address for the other files.
+// Expand in both callers to preserve the local register order in fn_800126EC.
+#define SETUP_MODEL_PART(sub, tex, layoutIdx, idx)                          \
+    do {                                                                    \
+        void* layout;                                                       \
+        void* geo;                                                          \
+        ModelSlot* slot;                                                    \
+                                                                            \
+        slot = &lbl_8036E548._013C->slots[(sub)->_60];                      \
+        layout = (sub)->files[(layoutIdx)];                                 \
+        geo = (sub)->files[(idx)[1]];                                       \
+        LoadActorLayout(layout);                                            \
+        convertGeometryAndSknHeader(geo, NULL);                             \
+        haveActLayoutPointToGeoHeader(layout, geo);                         \
+        fn_800BD190(geo, (tex));                                            \
+        fn_800238E0(lbl_8036E548._013C, (sub)->_60, (sub)->_60, layout);    \
+        if ((sub)->files[2] != NULL) {                                      \
+            fn_80025DDC((sub)->files[(idx)[2]]);                            \
+            fn_80025C58((sub)->files[(idx)[2]], (struct Model*)slot);       \
+        }                                                                   \
+        (sub)->state.hdr = (sub)->files[(idx)[3]];                          \
+        fn_80025FFC((sub)->files[(idx)[2]], &(sub)->state);                 \
+    } while (0)
+
 // The part selectors run in reverse order. Each pair of files starts at 0, 2 or 4.
-static inline u8 loadPosePart(ModelPose* pose, u8 other, BOOL first, BOOL has, void* tex) {
+static inline u8 loadPosePart(ModelPose* pose, u8 other, BOOL first, BOOL has, void* tex, u8* indices) {
     ModelSub2C* sub;
     int type;
     u8 same = first == has;
@@ -4375,7 +4401,7 @@ static inline u8 loadPosePart(ModelPose* pose, u8 other, BOOL first, BOOL has, v
         sub = lbl_803CBC1C;
         lbl_803CBC0C = 0;
         relocateFiles(sub);
-        fn_800126EC(sub, tex, lbl_803CB7C4);
+        SETUP_MODEL_PART(sub, tex, lbl_803CB7C4[0], indices);
         lbl_803CBC1C = NULL;
         return TRUE;
     }
@@ -4383,7 +4409,6 @@ static inline u8 loadPosePart(ModelPose* pose, u8 other, BOOL first, BOOL has, v
 }
 
 // .text:0x80013680 size:0xB84
-// 99.89%: first and the file index table swap r22 and r23.
 u8 fn_80013680(ModelActor* actor) {
     int team = actor->_252;
     int idx = actor->_254;
@@ -4392,6 +4417,7 @@ u8 fn_80013680(ModelActor* actor) {
     u8 j;
     u8 k;
     BOOL first;
+    u8* indices;
     u8 has;
     int flag;
 
@@ -4464,16 +4490,17 @@ u8 fn_80013680(ModelActor* actor) {
         } else {
             flag = actor->_25B;
         }
+        indices = lbl_803CB7C4;
         has = flag != 0;
         first = idx < 9;
         for (;;) {
             if (lbl_803CBBFC == 0) {
-                if (!loadPosePart(lbl_803CBC20, 0, first, has, lbl_803CBC00)) {
+                if (!loadPosePart(lbl_803CBC20, 0, first, has, lbl_803CBC00, indices)) {
                     break;
                 }
                 lbl_803CBBFC = 1;
             } else {
-                if (lbl_803CBBFD == 0 && loadPosePart(lbl_803CBC20, 1, first, has, lbl_803CBC00)) {
+                if (lbl_803CBBFD == 0 && loadPosePart(lbl_803CBC20, 1, first, has, lbl_803CBC00, indices)) {
                     lbl_803CBBFD = 1;
                 }
                 break;
@@ -4536,28 +4563,28 @@ u8 fn_80012B90(ModelActor* actor) {
         break;
     case 1:
     case 2:
-        if (loadPosePart(pose, !pose->_CD, TRUE, FALSE, lbl_803CBC08)) {
+        if (loadPosePart(pose, !pose->_CD, TRUE, FALSE, lbl_803CBC08, lbl_803CB7C4)) {
             pose->_CD = !pose->_CD;
             lbl_803CBC04++;
         }
         break;
     case 4:
-        if (loadPosePart(pose, 0, FALSE, TRUE, lbl_803CBC08)) {
+        if (loadPosePart(pose, 0, FALSE, TRUE, lbl_803CBC08, lbl_803CB7C4)) {
             lbl_803CBC04 = 5;
         }
         break;
     case 5:
-        if (loadPosePart(pose, 1, FALSE, TRUE, lbl_803CBC08)) {
+        if (loadPosePart(pose, 1, FALSE, TRUE, lbl_803CBC08, lbl_803CB7C4)) {
             lbl_803CBC04 = 6;
         }
         break;
     case 7:
-        if (loadPosePart(pose, 0, FALSE, FALSE, lbl_803CBC08)) {
+        if (loadPosePart(pose, 0, FALSE, FALSE, lbl_803CBC08, lbl_803CB7C4)) {
             lbl_803CBC04 = 8;
         }
         break;
     case 8:
-        if (loadPosePart(pose, 1, FALSE, FALSE, lbl_803CBC08)) {
+        if (loadPosePart(pose, 1, FALSE, FALSE, lbl_803CBC08, lbl_803CB7C4)) {
             actor->_30 = &lbl_8036E548.poses[idx * 3];
             lbl_803CBC04 = 0;
             lbl_803CBC08 = NULL;
@@ -4610,25 +4637,10 @@ u8 LoadModel(ModelActor* actor) {
 
 // .text:0x800126EC size:0x10C
 void fn_800126EC(ModelSub2C* sub, void* tex, u8* idx) {
-    void* layout;
-    void* geo;
-    ModelSlot* slot;
-
-    slot = &lbl_8036E548._013C->slots[sub->_60];
-    layout = sub->files[idx[0]];
-    geo = sub->files[idx[1]];
-    LoadActorLayout(layout);
-    convertGeometryAndSknHeader(geo, NULL);
-    haveActLayoutPointToGeoHeader(layout, geo);
-    fn_800BD190(geo, tex);
-    fn_800238E0(lbl_8036E548._013C, sub->_60, sub->_60, layout);
-    if (sub->files[2] != NULL) {
-        fn_80025DDC(sub->files[idx[2]]);
-        fn_80025C58(sub->files[idx[2]], (struct Model*)slot);
-    }
-    sub->state.hdr = sub->files[idx[3]];
-    fn_80025FFC(sub->files[idx[2]], &sub->state);
+    SETUP_MODEL_PART(sub, tex, idx[0], idx);
 }
+
+#undef SETUP_MODEL_PART
 
 static inline void copyPart(ModelSub2C* dst, ModelSub2C* src) {
     dst->files = src->files;

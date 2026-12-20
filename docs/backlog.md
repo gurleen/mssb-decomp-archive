@@ -34,7 +34,7 @@ The unit's data and helpers are already in place, so these give the cheapest byt
 - **sta_c4** (24 of 27): `fn_3_FA58C` (0xE4C) 99.69% (`slot` and `i` swap saved registers), `FB3D8` 99.57% (min/max float registers swapped), `F9E78` 99.10% (writes out `fn_3_F9164`'s sound code; `idx` belongs in r31).
 - **rep_1E08** (52 of 57, data defined). The remaining functions are `fn_3_BD1D8` 99.83%, `BD80C` 99.80%, `BD8FC` 99.74%, `C0134` 98.82% and `BCA20` 87.98%. The first two differ only in registers. In `BD8FC` the compiler loads white twice where the original copies the first register. `.bss` 0x9D00 (0x20) is a guess.
 - **rep_3D50** (3 of 4) links again once `fn_3_161078` (95.90%, prologue register allocation; every declaration order and a permuter session in batch 12) matches.
-- **rep_3880** (123 of 124) has one partial, `fn_3_14737C` (97.29%). Computing the start index before the end index matches the fade-out branch. Only the initial growth branch still differs in the index registers and in how it loads the 100000.0f divisor.
+- **rep_3880** (123 of 124) has one partial, `fn_3_14737C` (99.04%). Computing the start index before the end index matches the fade-out branch. Both branches now have the original instruction sequence. Register assignments in the initial growth branch still differ.
 - **rep_3310** (55 of 58): three model lookups left, `fn_3_1194AC`, `11897C` and `119EE0` (99.57%). The helper `actorModel` matches `119E30` and `11881C`. Using it in the other three functions still puts the table address or the index in different registers. The coin callback now indexes the 50-element Piranha Panic array by `i - 0x85`.
 
 ## Main DOL

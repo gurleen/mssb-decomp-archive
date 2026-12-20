@@ -3396,7 +3396,7 @@ static inline s32 fn_3_ParamBase(u8 kind) {
 }
 
 // .text:0x0014737C size:0x3FC mapped:0x80786410
-// Only the growth branch differs in the parameter indices and the load of 100000.0f.
+// Only register assignments in the growth branch still differ.
 BOOL fn_3_14737C(Emitter3880* emitter) {
     Particle3880* p;
     Particle3880** link;
@@ -3429,8 +3429,18 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                 alpha = p->color[3];
                 scale = p->_4C == 1 ? p->vel.x : 1.0f;
                 if (grow > life - p->_4A) {
-                    size = scale * ((lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 5] / 100000.0f -
-                                     lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 4] / 100000.0f) / grow);
+                    s32 base = 10;
+                    f32 startSize;
+                    f32 endSize;
+
+                    if (p->_4C == 1) {
+                        base = 0;
+                    }
+                    endSize = lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 5];
+                    startSize = lbl_3_data_26E9C[base + 4];
+                    endSize /= 100000.0f;
+                    startSize /= 100000.0f;
+                    size = scale * ((endSize - startSize) / grow);
                     startAlpha = lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 7];
                     step = (lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8] - startAlpha) / grow;
                 } else {

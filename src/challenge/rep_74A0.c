@@ -60,7 +60,7 @@ typedef struct Prim74A0 {
 typedef struct DList74A0 {
     /* 0x00 */ u8 _00[0x4];
     /* 0x04 */ Prim74A0* prims;
-    /* 0x08 */ u32 count;
+    /* 0x08 */ u16 count;
 } DList74A0;
 
 typedef struct Shape74A0 {
@@ -341,8 +341,6 @@ void fn_1_1D450(void) {
 }
 
 // .text:0x0001D110 size:0x340
-// 99.86%: in the inlined fn_1_1A1EC the target keeps the node in r23 and the
-// child in r26; here both share r26.
 void fn_1_1D110(void) {
     Task74A0* task = lbl_803CC1B8;
     Model74A0* model;
@@ -381,14 +379,12 @@ void fn_1_1D0E8(Model74A0* model) {
 }
 
 // .text:0x0001CBE4 size:0x504
-// 99.31%: registers only; the target keeps task in r31, the zero in r30 and
-// the 0.0f address in r29 (here r29, r31, r30).
 void fn_1_1CBE4(void) {
     Task74A0* task = lbl_803CC1B8;
     u32 i;
     char* name;
 
-    switch (task->_10) {
+    switch (((Task74A0*)lbl_803CC1B8)->_10) {
     case 0:
         for (i = 0; i < 24; i++) {
             lbl_1_bss_6A94[i] = 0;
@@ -422,7 +418,7 @@ void fn_1_1CBE4(void) {
         break;
     case 3:
         if (lbl_803C6CF8._715 == 1) {
-            task->_10 = 1;
+            ((Task74A0*)lbl_803CC1B8)->_10 = 1;
         }
         break;
     case 8:
@@ -515,7 +511,6 @@ void fn_1_1C8C0(void) {
 }
 
 // .text:0x0001C3CC size:0x4F4
-// 84.07%: differs only in its inlined copy of fn_1_1B2C8.
 void fn_1_1C3CC(void) {
     Task74A0* task = lbl_803CC1B8;
     Mtx44 m;
@@ -757,16 +752,24 @@ void fn_1_1B424(void) {
 }
 
 // .text:0x0001B2C8 size:0x15C
-// 32.40%: the target converts every stick value and loads every field before
-// the first store; no statement order or local tried reproduces that schedule.
 void fn_1_1B2C8(void) {
     Actor74A0* actor = &lbl_8036E548._C04[((Task74A0*)lbl_803CC1B8)->_14];
+    Vec position;
 
-    actor->_034.x += lbl_803C77B8[0]._10 / 768.0f;
-    actor->_034.y = actor->_034.y + lbl_803C77B8[0]._15 / 768.0f - lbl_803C77B8[0]._14 / 768.0f;
-    actor->_034.z += lbl_803C77B8[0]._11 / 768.0f;
-    lbl_1_data_FB18.x -= lbl_803C77B8[0]._13 * 0.001953125f;
-    lbl_1_data_FB18.y -= lbl_803C77B8[0]._12 * 0.001953125f;
+    position.x = actor->_034.x;
+    position.y = actor->_034.y;
+    position.z = actor->_034.z;
+
+    position.x += lbl_803C77B8[0]._10 / 768.0f;
+    position.z += lbl_803C77B8[0]._11 / 768.0f;
+    position.y += lbl_803C77B8[0]._15 / 768.0f;
+    position.y -= lbl_803C77B8[0]._14 / 768.0f;
+    lbl_1_data_FB18.y -= lbl_803C77B8[0]._12 / 512.0f;
+    lbl_1_data_FB18.x -= lbl_803C77B8[0]._13 / 512.0f;
+
+    actor->_034.x = position.x;
+    actor->_034.y = position.y;
+    actor->_034.z = position.z;
     actor->_040.x = lbl_1_data_FB18.x;
     actor->_040.y = lbl_1_data_FB18.y;
     actor->_040.z = lbl_1_data_FB18.z;
@@ -1013,7 +1016,9 @@ void fn_1_1A290(ModelTable74A0* table, Mtx mtx) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     for (i = 0; i < table->count; i++) {
         Model74A0* model = &table->models[i];
-        if (table->models[i]._00 != NULL && table->models[i]._6C != 0) {
+        Node74A0* node = model->_00;
+
+        if (node != NULL && table->models[i]._6C != 0) {
             fn_1_1A1EC(model, mtx);
         }
     }
@@ -1042,8 +1047,6 @@ void fn_1_1A1EC(Model74A0* model, Mtx mtx) {
 }
 
 // .text:0x00019D60 size:0x48C
-// 78.84%: the target unrolls the vertex descriptor loop 6 times (13 passes),
-// and its prim->type tree has one more `b`; no loop form tried unrolls it here.
 void fn_1_19D60(Shape74A0* shape, Mtx mtx) {
     GXColor color;
     Mtx m;
@@ -1051,7 +1054,7 @@ void fn_1_19D60(Shape74A0* shape, Mtx mtx) {
     VtxArray74A0* arr;
     Prim74A0* prim;
     s32 i;
-    u32 j;
+    s32 j;
     s32 n;
     s32 attr;
     s32 shift;
@@ -1086,9 +1089,8 @@ void fn_1_19D60(Shape74A0* shape, Mtx mtx) {
         }
     }
     prim = shape->dlist->prims;
-    for (j = 0; j < shape->dlist->count; j++, prim++) {
+    for (j = 0; j < shape->dlist->count; prim++, j++) {
         switch (prim->type) {
-        case 0:
         case 1:
             break;
         case 2:
@@ -1099,7 +1101,7 @@ void fn_1_19D60(Shape74A0* shape, Mtx mtx) {
                 desc[0].mType = prim->desc & 3;
                 n = 1;
             }
-            for (attr = GX_VA_POS, shift = 2; attr <= GX_POS_MTX_ARRAY; attr++, shift += 2) {
+            for (attr = GX_VA_POS, shift = 2; attr <= GX_VA_TEX7; attr++, shift += 2) {
                 type = (prim->desc >> shift) & 3;
                 if (type != 0) {
                     desc[n].mAttr = attr;
@@ -1107,8 +1109,16 @@ void fn_1_19D60(Shape74A0* shape, Mtx mtx) {
                     n++;
                 }
             }
+            type = (prim->desc >> 26) & 3;
+            if (type != 0) {
+                desc[n].mAttr = attr;
+                desc[n].mType = type;
+                n++;
+            }
             desc[n].mAttr = GX_VA_NULL;
             GXSetVtxDescv(desc);
+            break;
+        case 3:
             break;
         }
         if (prim->list != NULL) {
@@ -1199,8 +1209,8 @@ void fn_1_18E04(Particle74A0* p, f32 angle) {
     f32 rad;
 
     rad = 0.017453292f * angle;
-    s = sin(rad);
-    c = cos(rad);
+    s = sinf_kludge(rad);
+    c = cosf_kludge(rad);
 
     p->_10.x = (s * lbl_1_data_FB24[1]) / 100000.0f;
     p->_10.y = (c * lbl_1_data_FB24[1]) / 100000.0f;
@@ -1208,7 +1218,6 @@ void fn_1_18E04(Particle74A0* p, f32 angle) {
 }
 
 // .text:0x0001857C size:0x888
-// 99.96%: the inlined fn_1_18EE4 keeps its scale in f30, the target in f31.
 BOOL fn_1_1857C(Emitter74A0* e) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec dir;

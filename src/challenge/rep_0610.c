@@ -2455,7 +2455,6 @@ void fn_1_17B5C(void) {
 }
 
 // .text:0x000179CC size:0x190
-// Inherits fn_1_126CC's difference through its inlined copy
 void fn_1_179CC(void) {
     switch (lbl_1_bss_5F72) {
     case 0:
@@ -3991,15 +3990,24 @@ void fn_1_12820(Unk0060* arg0, Mtx arg1) {
 }
 
 // .text:0x000126CC size:0x154
-// The conversions' stack slots match the target; the scheduling of the
-// loads, conversions and stores differs throughout; 37%
 void fn_1_126CC(void) {
     Unk8036E548Actor* actor = &lbl_8036E548._0C04[lbl_1_bss_5F73];
-    actor->_034 += lbl_803C77B8[0]._10 / 768.0f;
-    actor->_03C += lbl_803C77B8[0]._11 / 768.0f;
-    actor->_038 = actor->_038 + lbl_803C77B8[0]._15 / 768.0f - lbl_803C77B8[0]._14 / 768.0f;
+    Vec position;
+
+    position.x = actor->_034;
+    position.y = actor->_038;
+    position.z = actor->_03C;
+
+    position.x += lbl_803C77B8[0]._10 / 768.0f;
+    position.z += lbl_803C77B8[0]._11 / 768.0f;
+    position.y += lbl_803C77B8[0]._15 / 768.0f;
+    position.y -= lbl_803C77B8[0]._14 / 768.0f;
     lbl_1_data_AD0C.y -= lbl_803C77B8[0]._12 / 512.0f;
     lbl_1_data_AD0C.x -= lbl_803C77B8[0]._13 / 512.0f;
+
+    actor->_034 = position.x;
+    actor->_038 = position.y;
+    actor->_03C = position.z;
     actor->_040 = lbl_1_data_AD0C.x;
     actor->_044 = lbl_1_data_AD0C.y;
     actor->_048 = lbl_1_data_AD0C.z;

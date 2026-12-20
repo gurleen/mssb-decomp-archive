@@ -2025,8 +2025,6 @@ void fn_3_94E68(void) {
 }
 
 // .text:0x00094BC4 size:0x2A4 mapped:0x806D3C58
-// 98.79%: the target computes idx as base + (j + 1) (addi, then add); every
-// form tried here reassociates it to (j + base) + 1.
 void fn_3_94BC4(void) {
     UnkTask1770* task = lbl_803CC1B8;
     UnkSprite1770* sprite;
@@ -2047,9 +2045,9 @@ void fn_3_94BC4(void) {
     for (i = 0, count = 0; i < 9; i++) {
         if (lbl_3_common_bss_37400._12[i]._3 != 0) {
             base = lbl_3_data_E758[count];
-            lbl_80371C30[task->_14 + base]._00->_5C = lbl_3_common_bss_37400._12[i]._4 << 16;
+            lbl_80371C30[task->_14 + lbl_3_data_E758[count]]._00->_5C = lbl_3_common_bss_37400._12[i]._4 << 16;
             for (j = 0; j < 5; j++) {
-                idx = base + (j + 1);
+                idx = base + j + 1;
                 if (j >= lbl_3_common_bss_37400._12[i]._1) {
                     lbl_80371C30[task->_14 + idx]._00->_54 &= ~2;
                 } else {
@@ -2082,13 +2080,12 @@ void fn_3_94BC4(void) {
 }
 
 // .text:0x0009497C size:0x248 mapped:0x806D3A10
-// 93.71%: the inner loop unrolls as in the target, but the target forms
-// (task->_14 + k) + E758[i] and loads task->_14 first; registers differ with it.
 void fn_3_9497C(void) {
     UnkTask1770* task = lbl_803CC1B8;
     u16 state;
     s32 i;
     s32 j;
+    s32 idx;
     UnkSprite1770* sprite;
 
     if (lbl_3_common_bss_32724._96 != 0) {
@@ -2116,9 +2113,10 @@ void fn_3_9497C(void) {
     if (state != 2) {
         for (i = 0; i < task->_1A; i++) {
             for (j = 0; j < 5; j++) {
-                sprite = lbl_80371C30[task->_14 + 1 + j + lbl_3_data_E758[i]]._00;
+                idx = lbl_3_data_E758[i] + j + 1;
+                sprite = lbl_80371C30[task->_14 + idx]._00;
                 if ((sprite->_5C >> 16) > 40) {
-                    sprite->_5C = 60 << 16;
+                    lbl_80371C30[task->_14 + idx]._00->_5C = 60 << 16;
                 }
             }
         }

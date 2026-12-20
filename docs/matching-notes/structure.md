@@ -3,6 +3,7 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **Address loads move around the first few stores when initializing a task.** Check how later button flags are assigned. In Challenge `fn_1_F37C`, testing `(buttons & PAD_BUTTON_START) != 0` matched the order of the particle settings and float constants. Extracting bit 12 with a shift and mask gives the same flag but schedules those loads differently.
 - **The code matches but the save-size panic refers to a different string offset.** In `mcard.c`, five file-scope `static const char[]` definitions after the CRC table put the opening path and palette-version message before the size check. The two unsupported-format messages in `fn_800AC508` also have no trailing newline. Their alignment hides the difference until a full link.
 - **A matrix base is loaded once and the first matrix uses an explicit zero displacement.** In `fn_80035168`, a pointer to an array produced `mr` at the first selection. Four consecutive `Mtx` definitions let MWCC form its data pool and emit `addi` with displacements 0, 48, 96 and 144. Each matrix occupies 48 bytes in the original data section.
 - **A descriptor loop computes the slot before testing for the terminator, then branches back unconditionally.** In `fn_80034E20`, set a local descriptor pointer after the free-slot search and calculate `slot = n + i` at the top of an open-ended loop. Breaking on type 3 keeps the slot in r25 across the allocation call.

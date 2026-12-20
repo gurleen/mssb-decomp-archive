@@ -9,6 +9,7 @@
 #include "challenge/rep_7920.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
+#include "Dolphin/pad.h"
 #include "C3/control.h"
 #include "string.h"
 #include "static/lookat.h"
@@ -4913,11 +4914,9 @@ void fn_1_F50C(void) {
 }
 
 // .text:0x0000F37C size:0x190
-// The target computes lbl_1_data_F10C's address before the 10.0f and creates the
-// int-to-float constant before 10.0f and 100000.0f; only scheduling differs
 void fn_1_F37C(void) {
     fn_1_F798((UnkBurst0610*)&lbl_1_data_F10C, lbl_1_data_F0A8, 18);
-    if (lbl_803C77B8[0]._04 & 0x1100) {
+    if (lbl_803C77B8[0]._04 & (PAD_BUTTON_A | PAD_BUTTON_START)) {
         UnkTaskF50C* task;
         lbl_1_data_F10C._00 = lbl_1_bss_3098[0];
         lbl_1_data_F174[0]->_0 = lbl_1_bss_3098[0];
@@ -4936,8 +4935,8 @@ void fn_1_F37C(void) {
         task->_3E = 1;
         task->_38 = lbl_1_bss_30A4;
         lbl_1_bss_30A4 += 2;
-        task->_3F = (lbl_803C77B8[0]._04 >> 12) & 1;
-    } else if (lbl_803C77B8[0]._04 & 0x200) {
+        task->_3F = (lbl_803C77B8[0]._04 & PAD_BUTTON_START) != 0;
+    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_B) {
         lbl_1_bss_307C = 0;
         lbl_1_bss_5F71 = 10;
     }

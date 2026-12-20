@@ -1282,7 +1282,7 @@ void fn_8001CE74(void) {
     } else {
         id = g_d_GameSettings.StadiumID;
     }
-    fn_8001CA40(id);
+    fn_8001CA40((u8)id);
     fn_800BD2DC();
     if (lbl_800F7478[g_d_GameSettings._54].ambient.a != 0) {
         fn_800BD2CC(1, lbl_800F7478[g_d_GameSettings._54].ambient);
@@ -1313,7 +1313,7 @@ void fn_8001CCC8(void) {
     } else {
         id = g_d_GameSettings.StadiumID;
     }
-    fn_8001CA40(id);
+    fn_8001CA40((u8)id);
     fn_800BD2DC();
     if (lbl_800F7478[g_d_GameSettings._54].ambient.a != 0) {
         fn_800BD2CC(1, lbl_800F7478[g_d_GameSettings._54].ambient);
@@ -1335,7 +1335,7 @@ void fn_8001CBD4(void) {
     } else {
         id = g_d_GameSettings.StadiumID;
     }
-    fn_8001CA40(id);
+    fn_8001CA40((u8)id);
 }
 
 static inline void updateLightDir(void) {
@@ -1361,9 +1361,11 @@ void fn_8001CB10(LightDesc* desc, s32 count) {
 }
 
 // .text:0x8001CA40 size:0xD0
-void fn_8001CA40(u8 set) {
-    g_d_GameSettings._54 = set;
-    fn_8001CB10(lbl_800F7478[set].lights, 4);
+void fn_8001CA40(int set) {
+    u8 id = set;
+
+    g_d_GameSettings._54 = id;
+    fn_8001CB10(lbl_800F7478[id].lights, 4);
 }
 
 // .text:0x8001C920 size:0x120

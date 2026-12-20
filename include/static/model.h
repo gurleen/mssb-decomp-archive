@@ -93,7 +93,7 @@ void fn_8001C528(void);
 BOOL fn_8001C588(int id);
 int fn_8001C67C_animation(int, int);
 BOOL fn_8001C920(int id);
-void fn_8001CA40(u8 set);
+void fn_8001CA40(int set);
 void fn_8001CB10(struct LightDesc* desc, s32 count);
 void fn_8001CBD4(void);
 void fn_8001CCC8(void);

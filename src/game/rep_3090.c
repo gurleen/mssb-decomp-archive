@@ -1,5 +1,6 @@
 #include "game/rep_3090.h"
 #include "static/scene.h"
+#include "static/model_work.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "Dolphin/mtxext.h"
@@ -120,24 +121,6 @@ typedef struct Unk3090Pose {
     /* 0x54 */ u8 _54;
 } Unk3090Pose; // size: 0x58
 
-typedef struct {
-    /* 0x000 */ u8 _000[0x34];
-    /* 0x034 */ Vec _034;
-    /* 0x040 */ u8 _040[0x68 - 0x40];
-    /* 0x068 */ s16 _068;
-    /* 0x06A */ u8 _06A[0x162 - 0x6A];
-    /* 0x162 */ u16 _162[1];
-    /* 0x164 */ u8 _164[0x252 - 0x164];
-    /* 0x252 */ s8 _252;
-    /* 0x253 */ u8 _253[0x257 - 0x253];
-    /* 0x257 */ s8 _257;
-} Unk3090Model;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x2C50];
-    /* 0x2C50 */ Unk3090Model* _2C50[9];
-} lbl_8036E548;
-
 extern struct Unk3090Fielder {
     /* 0x000 */ Vec _000;
     /* 0x00C */ f32 _00C;
@@ -217,14 +200,10 @@ extern s32 lbl_3_data_3A40[];
 extern s32 lbl_3_data_3B1C[];
 extern s32 lbl_3_data_3B34[];
 
-extern void fn_80011358(int, u8);
-extern void fn_8001CA40(int arg);
 extern void fn_80052798(s32);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 
-extern void** fn_800111D8(Unk3090Model* model);
 extern void fn_800B2C44(void* skeleton, u16 joint, Vec* pos);
-extern u8 LoadModel(Unk3090Model* model);
 extern void fn_800B0A14_removeQueue(Unk3090Queue* queue);
 
 s32 lbl_3_data_1C0A8[2] = { 1, 2 };
@@ -1128,7 +1107,7 @@ void fn_3_106270(Vec* out) {
     if (id < 9 && id >= 0) {
         memcpy(out, &g_Fielders[id]._000, sizeof(Vec));
         if (g_Fielders[id]._178 != -1) {
-            if (lbl_8036E548._2C50[id] != NULL) {
+            if (lbl_8036E548.actors[id] != NULL) {
                 if (stats->replayInd != 0 && stats->_3C == 7) {
                     memset(out, 0, sizeof(Vec));
                     getAnimRelatedCoordinates(id, 4, (VecXYZ*)out);
@@ -1175,7 +1154,7 @@ void fn_3_106270(Vec* out) {
         runner = &g_Runners[id - 9];
         memcpy(out, &runner->position, sizeof(Vec));
         if (runner->rosterID != -1) {
-            if (lbl_8036E548._2C50[id] != NULL) {
+            if (lbl_8036E548.actors[id] != NULL) {
                 if (lbl_3_common_bss_DE94._0000->_0938 == -1) {
                     lbl_3_common_bss_DE94._0000->_0938 = lbl_3_data_3B4C[runner->charID];
                     lbl_3_common_bss_DE94._0000->_0950 = 0;
@@ -1219,26 +1198,26 @@ void fn_3_106270(Vec* out) {
 
 // .text:0x0010617C size:0xF4 mapped:0x80745210
 BOOL fn_3_10617C(int player, int bone, Vec* out) {
-    Unk3090Model* model = lbl_8036E548._2C50[player];
+    ModelActor* model = lbl_8036E548.actors[player];
     Vec pos;
 
     if (model == NULL) {
         return FALSE;
     }
-    bone = model->_162[bone];
+    bone = model->joints[bone];
     if (bone == 0xFFFF) {
         out->x = 0.0f;
         out->y = 0.0f;
         out->z = 0.0f;
         return FALSE;
     }
-    fn_800B2C44(*fn_800111D8(model), bone, &pos);
+    fn_800B2C44(fn_800111D8(model)->node, bone, &pos);
     out->x = pos.x;
     out->y = pos.y;
     out->z = pos.z;
-    out->x += model->_034.x;
-    out->y += model->_034.y;
-    out->z += model->_034.z;
+    out->x += model->pos.x;
+    out->y += model->pos.y;
+    out->z += model->pos.z;
     return TRUE;
 }
 
@@ -2455,7 +2434,7 @@ static inline s32 findCaptainIndex(GameControlsStruct* logic, GameInitVariables*
     s32 found = 0;
 
     for (i = 0; i < 9; i++) {
-        if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == lbl_8036E548._2C50[i]->_257) {
+        if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == lbl_8036E548.actors[i]->_257) {
             found = i;
         }
     }
@@ -2467,8 +2446,8 @@ static inline s32 findCaptainKind(GameControlsStruct* logic, GameInitVariables* 
     s32 kind = 0;
 
     for (i = 0; i < 9; i++) {
-        if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == lbl_8036E548._2C50[i]->_257) {
-            kind = lbl_8036E548._2C50[i]->_252;
+        if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == lbl_8036E548.actors[i]->_257) {
+            kind = lbl_8036E548.actors[i]->_252;
         }
     }
     return kind;
@@ -2484,10 +2463,10 @@ BOOL fn_3_FDB30(void) {
     Unk3090Sound* sound = &lbl_3_common_bss_32724;
     lbl_3_common_bss_DE94_s2* cam = lbl_3_common_bss_DE94._0000;
     s32 stage = starMissionCompletionTracker._441C;
-    u8 level = starMissionCompletionTracker._4415;
+    int level = starMissionCompletionTracker._4415;
     Unk3090Task* newTask;
     Unk3090Point* point;
-    Unk3090Model* model;
+    ModelActor* model;
     u8 idx;
     s32 i;
     s32 found;
@@ -2877,7 +2856,7 @@ BOOL fn_3_FDB30(void) {
             lbl_3_common_bss_1323C->_27F = 2;
             point = &lbl_3_data_1F18C[cam->_0000[1]];
             idx = point->_10;
-            model = lbl_8036E548._2C50[idx];
+            model = lbl_8036E548.actors[idx];
             lbl_3_common_bss_1323C->_000[idx]._28 = 0;
             lbl_3_common_bss_1323C->_000[idx]._29 = 1;
             lbl_3_common_bss_1323C->_000[idx]._14 = lbl_3_data_1F1F0[model->_252];
@@ -2888,13 +2867,13 @@ BOOL fn_3_FDB30(void) {
             lbl_3_common_bss_1323C->_27F = 3;
             point = &lbl_3_data_1F18C[cam->_0000[1]];
             idx = point->_10;
-            model = lbl_8036E548._2C50[idx];
+            model = lbl_8036E548.actors[idx];
             if (model != NULL) {
                 lbl_3_common_bss_1323C->_000[idx]._28 = 0;
                 lbl_3_common_bss_1323C->_000[idx]._29 = 1;
                 memcpy(&lbl_3_common_bss_1323C->_000[idx]._00, &point->_00, sizeof(Vec));
-                lbl_3_common_bss_1323C->_000[idx]._18 = 0.3f + (f32)fabs(PSVECDistance(&lbl_3_common_bss_1323C->_000[idx]._00, &model->_034));
-                frames = model->_068 / 2;
+                lbl_3_common_bss_1323C->_000[idx]._18 = 0.3f + (f32)fabs(PSVECDistance(&lbl_3_common_bss_1323C->_000[idx]._00, &model->pos));
+                frames = model->_68 / 2;
                 if (frames == 0.0f) {
                     frames = 1.0f;
                 }
@@ -3101,7 +3080,7 @@ BOOL fn_3_FDB30(void) {
         case 0x45:
             fn_3_100038();
             arg = cam->_0000[1];
-            if (lbl_8036E548._2C50[arg] == NULL) {
+            if (lbl_8036E548.actors[arg] == NULL) {
                 cam->_0000 += 2;
                 continue;
             }
@@ -3119,7 +3098,7 @@ BOOL fn_3_FDB30(void) {
             }
             continue;
         case 0x48:
-            model = lbl_8036E548._2C50[lbl_3_data_1E434[cam->_0000[1]]._14];
+            model = lbl_8036E548.actors[lbl_3_data_1E434[cam->_0000[1]]._14];
             if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == model->_257) {
                 fn_3_24ADC(cam->_0000[1], FALSE);
                 cam->_0000 += 3;
@@ -3295,7 +3274,7 @@ BOOL fn_3_FDB30(void) {
 // .text:0x000FDA1C size:0x114 mapped:0x8073CAB0
 void fn_3_FDA1C(void) {
     Unk3090Task* task = lbl_803CC1B8;
-    Unk3090Model* model;
+    ModelActor* model;
     Unk3090Queue* queue;
     struct Unk3090Fielder* fielder;
 
@@ -3304,7 +3283,7 @@ void fn_3_FDA1C(void) {
         task->_22 = 1;
         break;
     case 1:
-        model = lbl_8036E548._2C50[task->_1E];
+        model = lbl_8036E548.actors[task->_1E];
         fielder = &g_Fielders[task->_1E];
         if (fielder->_218 == 0) {
             if (task->_1E < 9) {

@@ -42,6 +42,8 @@ GXColor lbl_803CBAD0 = { 0, 0, 0, 0xFF };
 
 extern void fn_800AD054(void* lo, void* hi);
 
+static void SetupCopy(void);
+
 // .text:0x800A84C4 size:0x54
 void fn_800A84C4(u32 retraceCount) {
     if (lbl_803C7420.drawing == 0) {
@@ -126,15 +128,6 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
     GXSetCopyClear(lbl_803CBAD0, 0xFFFFFF);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     VISetBlack(FALSE);
-}
-
-static inline void SetupCopy(void) {
-    GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
-    GXSetDispCopySrc(0, 0, lbl_803C7420.rmode->fbWidth, lbl_803C7420.rmode->efbHeight);
-    GXSetDispCopyDst(lbl_803C7420.rmode->fbWidth, lbl_803C7420.rmode->xfbHeight);
-    GXSetDispCopyYScale((f32)lbl_803C7420.rmode->xfbHeight / (f32)lbl_803C7420.rmode->efbHeight);
-    GXSetScissor(0, 0, lbl_803C7420.rmode->fbWidth, lbl_803C7420.rmode->efbHeight);
-    GXSetCopyFilter(lbl_803C7420.rmode->aa, lbl_803C7420.rmode->sample_pattern, GX_TRUE, lbl_803C7420.rmode->vfilter);
 }
 
 // .text:0x800A7F10 size:0x1D8
@@ -231,4 +224,15 @@ void fn_800A7BAC(u8 arg0) {
     }
     PPCSync();
     OSWakeupThread(&lbl_803C7420.drawQueue);
+}
+
+// MWCC emits this helper first and inlines both calls. Its conversion
+// double must precede the viewport constants in .sdata2.
+static void SetupCopy(void) {
+    GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
+    GXSetDispCopySrc(0, 0, lbl_803C7420.rmode->fbWidth, lbl_803C7420.rmode->efbHeight);
+    GXSetDispCopyDst(lbl_803C7420.rmode->fbWidth, lbl_803C7420.rmode->xfbHeight);
+    GXSetDispCopyYScale((f32)lbl_803C7420.rmode->xfbHeight / (f32)lbl_803C7420.rmode->efbHeight);
+    GXSetScissor(0, 0, lbl_803C7420.rmode->fbWidth, lbl_803C7420.rmode->efbHeight);
+    GXSetCopyFilter(lbl_803C7420.rmode->aa, lbl_803C7420.rmode->sample_pattern, GX_TRUE, lbl_803C7420.rmode->vfilter);
 }

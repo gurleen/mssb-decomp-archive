@@ -80,7 +80,7 @@ extern void convertTextureHeader(void* tex);
 extern void fn_8002955C(Vec* pos, s32 arg1, Unk2390Burst* burst);
 extern void fn_8002F5F4(Vec* pos, Vec* dir, Unk2390Spark* spark);
 extern void fn_80030470(Vec* pos, Vec* dir, Vec* back, Unk2390Trail* trail, s32 n);
-extern void fn_80030D88(Vec* pos, Vec* dir, Unk2390Trail* trail, s32 n);
+extern void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
 
 // .text:0x000CB6EC size:0x4C mapped:0x8070A780
 void fn_3_CB6EC(f32 x, f32 y, f32 z) {

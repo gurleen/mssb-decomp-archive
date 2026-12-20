@@ -31,7 +31,7 @@ extern struct {
 extern u8 lbl_800FC0FC[][3];
 
 extern void fn_8002955C(Vec* pos, s32 arg1, Unk3C80Burst* burst);
-extern void fn_80030D88(Vec* pos, Vec* vel, Unk3C80Trail* trail, s32 arg3);
+extern void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
 extern void fn_80031CA4(Vec* pos, Unk3C80Glow* glow);
 extern s32 fn_8004AD54(u8 stadium, s32 type);
 

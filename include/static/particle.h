@@ -131,7 +131,7 @@ BOOL fn_8002F9FC(void* e);
 void fn_8002FDB8(struct Emitter* e, Vec* pos, Vec* dir, Vec* back, struct EffectParams* params);
 void fn_80030470(Vec* pos, Vec* dir, Vec* back, struct EffectParams* params, s32 id);
 void fn_80030720(struct Emitter* e, Vec* pos, Vec* dir, struct EffectParams* params);
-void fn_80030D88(Vec* pos, Vec* dir, struct EffectParams* params, s32 id);
+void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
 BOOL fn_8002E3DC(void* e);
 BOOL fn_8002E828(void* e);
 BOOL fn_80031034(void* e);

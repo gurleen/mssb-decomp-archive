@@ -20,7 +20,7 @@ typedef void (*ShadowSetupCallback)(struct ModelTable** table);
 
 void fn_800BDEA0(void);
 void fn_800BDF70(void* model);
-void fn_800BDFE0(struct ModelTable* group);
+void fn_800BDFE0(void* models);
 void fn_800BE09C(struct ModelTable* table, ShadowCamera* camera);
 void fn_800BEA04(Vec pos);
 u8 GetDrawShadows(void);

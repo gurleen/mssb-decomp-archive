@@ -293,7 +293,7 @@ extern void fn_800BD670(void* model, Mtx mtx);
 extern void fn_800BDA94(Unk0060Elem* model, Mtx mtx);
 extern void fn_800B2C88(UnkList0610* list, u16 index, Mtx out);
 extern void fn_80031CA4(Vec* pos, UnkBurst0610* glow);
-extern void fn_80030D88(Vec* pos, Vec* dir, UnkBurst0610* burst, s32 n);
+extern void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
 extern void fn_8004B1B8(s32 v);
@@ -4881,7 +4881,7 @@ void fn_1_F50C(void) {
         actor->_038 = task->_14.y;
         actor->_03C = task->_14.z;
     }
-    fn_80030D88(&task->_14, &task->_20, (UnkBurst0610*)&lbl_1_data_F10C, 5);
+    fn_80030D88(&task->_14, &task->_20, &lbl_1_data_F10C, 5);
     if (task->_3E != 0) {
         task->_3E = 0;
         if (task->_3F != 0) {

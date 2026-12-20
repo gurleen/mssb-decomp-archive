@@ -107,7 +107,7 @@ extern struct {
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_80030D88(Vec* pos, Vec* dir, Emitter7A28* emitter, s32 n);
+extern void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
 extern void fn_8002F5F4(Vec* pos, Vec* dir, Fireball7A28* fireball);
 extern void fn_80030470(Vec* pos, Vec* dir, Vec* back, Emitter7A28* emitter, s32 n);
 extern void fn_80048820(Menu7A28* menu, u16 held, u16 pressed, u16 repeat, u8 trigger);

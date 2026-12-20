@@ -284,7 +284,7 @@ extern void fn_800B24D4(s32 id);
 extern void fn_800B27DC(Mtx44 proj, GXProjectionType type);
 extern void fn_800B2160(s32 mode);
 extern void fn_800B1468(Vec* corners, u32 color, TexInfo3880* tex);
-extern void fn_80030D88(Vec* pos, Vec* dir, UnkBurst3880* burst, s32 n);
+extern void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
 extern void fn_8002F5F4(Vec* pos, Vec* dir, UnkSpark3880* spark);
 extern void fn_80030470(Vec* pos, Vec* dir, Vec* back, UnkBurst3880* burst, s32 n);
 extern Particle3880* fn_80031F34(Particle3880* particles, s32 count);

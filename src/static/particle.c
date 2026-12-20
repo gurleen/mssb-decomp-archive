@@ -1638,10 +1638,10 @@ BOOL fn_80031034(void* arg)
 }
 
 // .text:0x80030D88 size:0x2AC
-// 98.80%: the target copies params to r7 before dir to r5 at entry; this copies them
-// the other way round. The rest matches.
-void fn_80030D88(Vec* pos, Vec* dir, EffectParams* params, s32 id)
+void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id)
 {
+    EffectParams* params = effect;
+
     if (params->count > 0) {
         Emitter* e = fn_800339F0(NULL, id);
 

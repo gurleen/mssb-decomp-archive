@@ -44,9 +44,8 @@ void fn_800BDF70(void* model) {
 }
 
 // .text:0x800BDFE0 size:0xBC
-// 95.00%: registers only; the target gives group r29 and i r28 (and saves r28 later). int,
-// a slot pointer and a group copy were tried.
-void fn_800BDFE0(struct ModelTable* group) {
+void fn_800BDFE0(void* models) {
+    struct ModelTable* group = models;
     s32 i;
 
     if (lbl_803009F8.enabled && lbl_803009F8.draw != NULL) {

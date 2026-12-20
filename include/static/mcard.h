@@ -23,7 +23,7 @@ void fn_800ABB60(void);
 void fn_800ABBD0(void);
 void fn_800ABF44(void);
 void fn_800AC508(char* fileName, void* banner, s32 bannerSize, void* icon, u32 iconSize, s32 iconSpeed, s32 iconAnim, char* comment, char* comment2, s32 blocks);
-s32 fn_800ACC6C(s32 type, s32 a, s32 b);
+s32 fn_800ACC6C(s32 banner, s32 size, s32 dataSize);
 void fn_800ACCD4(void);
 void fn_800ACCE8(void);
 void fn_800ACD44(void);

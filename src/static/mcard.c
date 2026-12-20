@@ -164,6 +164,12 @@ static const u16 lbl_800E7800[256] = {
     0x6E17, 0x7E36, 0x4E55, 0x5E74, 0x2E93, 0x3EB2, 0x0ED1, 0x1EF0,
 };
 
+static const char fileNameError[] = "MemoryCard FileName Error!!";
+static const char loadSizeError[] = "MemoryCard LoadSize Error!!";
+static const char saveSizeError[] = "MemoryCard SaveSize Error!!";
+static const char openingPath[] = "/opening.bnr";
+static const char paletteVersionError[] = "invalid version number for texture palette";
+
 static inline s32 CheckSlot(u8 chan) {
     fn_800ACD64(lbl_803C7838.slots[chan].probe);
     if (lbl_803C7838.error == 0xF) {
@@ -245,7 +251,7 @@ static inline s32 FindFile(u8 chan, char* fileName) {
     strncpy(name, fileName, 0x20);
     name[0x20] = 0;
     if (strlen(name) >= 0x20) {
-        OSPanic("mcard.c", 510, "MemoryCard FileName Error!!");
+        OSPanic("mcard.c", 510, fileNameError);
     }
     result = CARDOpen(chan, fileName, &info);
     switch (result) {
@@ -372,42 +378,41 @@ void fn_800ACCD4(void) {
 }
 
 // .text:0x800ACC6C size:0x68
-// Only the operand order of the final add differs (add r5,r5,r3 against r5,r3,r5).
-s32 fn_800ACC6C(s32 type, s32 a, s32 b) {
+s32 fn_800ACC6C(s32 banner, s32 size, s32 dataSize) {
     s32 blocks;
 
-    switch (type) {
+    switch (banner) {
     case 0:
-        type = 0;
+        banner = 0;
         break;
     case 1:
-        type = 0x1800;
+        banner = 0x1800;
         break;
     case 2:
-        type = 0xE00;
+        banner = 0xE00;
         break;
     }
-    b = a + b;
-    b += type;
-    blocks = b / 0x2000;
-    if (b % 0x2000 != 0) {
+    size += dataSize;
+    size = banner + size;
+    blocks = size / 0x2000;
+    if (size % 0x2000 != 0) {
         blocks++;
     }
     return blocks;
 }
 
 // .text:0x800AC508 size:0x764
-// The target pools "/opening.bnr" and the palette-version string ahead of fn_800ABF44's, so four
+// The target pools openingPath and the palette-version string ahead of fn_800ABF44's, so four
 // string offsets differ; the masked iconSpeed and the CARDStat base also swap r23/r24.
 void fn_800AC508(char* fileName, void* banner, s32 bannerSize, void* icon, u32 iconSize, s32 iconSpeed, s32 iconAnim, char* comment, char* comment2, s32 blocks) {
     TEXDescriptorPtr desc;
     u8* opening = NULL;
     u8* dst;
     TEXPalettePtr pal;
-    s32 shift;
     s32 i;
     s16 hasClut;
     char* comments;
+    u8 speed;
 
     memset(&lbl_802EF330, 0, 0x6C);
     lbl_802EF330.length = blocks << 13;
@@ -456,7 +461,7 @@ void fn_800AC508(char* fileName, void* banner, s32 bannerSize, void* icon, u32 i
             dst += 0xE00;
             break;
         default:
-            OSPanic("mcard.c", 814, "Unsupported banner texture format.\n");
+            OSPanic("mcard.c", 814, "Unsupported banner texture format.");
             break;
         }
         fn_800ACFB0(pal);
@@ -467,27 +472,28 @@ void fn_800AC508(char* fileName, void* banner, s32 bannerSize, void* icon, u32 i
         pal = _OSAllocFromHeap(0x20, iconSize);
         memcpy(pal, icon, iconSize);
         BindPalette(pal);
-        for (i = 0, shift = 0; i < pal->numDescriptors && i < 8; i++, shift += 2) {
+        speed = iconSpeed & CARD_STAT_SPEED_MASK;
+        for (i = 0; i < pal->numDescriptors && i < CARD_ICON_MAX; i++) {
             desc = TEXGet(pal, i);
             switch (desc->textureHeader->format) {
             case GX_TF_RGB5A3:
-                lbl_802EF330.iconFormat = (lbl_802EF330.iconFormat & ~(CARD_STAT_ICON_MASK << shift)) | (CARD_STAT_ICON_RGB5A3 << shift);
+                CARDSetIconFormat(&lbl_802EF330, i, CARD_STAT_ICON_RGB5A3);
                 memcpy(dst, desc->textureHeader->data, 0x800);
                 dst += 0x800;
                 break;
             case GX_TF_C8:
-                lbl_802EF330.iconFormat = (lbl_802EF330.iconFormat & ~(CARD_STAT_ICON_MASK << shift)) | (CARD_STAT_ICON_C8 << shift);
+                CARDSetIconFormat(&lbl_802EF330, i, CARD_STAT_ICON_C8);
                 memcpy(dst, desc->textureHeader->data, 0x400);
                 hasClut = 1;
                 dst += 0x400;
                 break;
             default:
-                OSPanic("mcard.c", 849, "Unsupported icon texture formant.\n");
+                OSPanic("mcard.c", 849, "Unsupported icon texture formant.");
                 break;
             }
-            lbl_802EF330.iconSpeed = (lbl_802EF330.iconSpeed & ~(CARD_STAT_SPEED_MASK << shift)) | ((iconSpeed & CARD_STAT_SPEED_MASK) << shift);
+            CARDSetIconSpeed(&lbl_802EF330, i, speed);
         }
-        for (; i < 8; i++) {
+        for (; i < CARD_ICON_MAX; i++) {
             CARDSetIconFormat(&lbl_802EF330, i, CARD_STAT_ICON_NONE);
             CARDSetIconSpeed(&lbl_802EF330, i, CARD_STAT_SPEED_END);
         }
@@ -496,7 +502,7 @@ void fn_800AC508(char* fileName, void* banner, s32 bannerSize, void* icon, u32 i
             memcpy(dst, desc->CLUTHeader->data, 0x200);
             dst += 0x200;
         }
-        lbl_802EF330.bannerFormat |= iconAnim & CARD_STAT_ANIM_MASK;
+        lbl_802EF330.bannerFormat |= (u8)(iconAnim & CARD_STAT_ANIM_MASK);
         fn_800ACFB0(pal);
     }
     if (opening != NULL) {
@@ -507,7 +513,6 @@ void fn_800AC508(char* fileName, void* banner, s32 bannerSize, void* icon, u32 i
 }
 
 // .text:0x800ABF44 size:0x5C4
-// Only the SizeOver string's pool offset differs (see fn_800AC508).
 void fn_800ABF44(void) {
     McardWriteTask* wr;
     CARDStat* stat = &lbl_802EF330;
@@ -535,7 +540,7 @@ void fn_800ABF44(void) {
         strncpy(name, stat->fileName, 0x20);
         name[0x20] = 0;
         if (strlen(name) >= 0x20) {
-            OSPanic("mcard.c", 938, "MemoryCard FileName Error!!");
+            OSPanic("mcard.c", 938, fileNameError);
         }
         result = CARDOpen(wr->chan, stat->fileName, &wr->fileInfo);
         switch (result) {
@@ -699,7 +704,7 @@ void fn_800ABF44(void) {
 static inline BOOL ReadOpening(u8* buf) {
     DVDFileInfo info;
 
-    if (!DVDOpen("/opening.bnr", &info)) {
+    if (!DVDOpen((char*)openingPath, &info)) {
         return FALSE;
     }
     if (OSRoundUp32B(info.length) < 0x1960) {
@@ -718,7 +723,7 @@ static inline void BindPalette(TEXPalettePtr pal) {
     u16 i;
 
     if (pal->versionNumber != 2142000) {
-        OSPanic("mcard.c", 1327, "invalid version number for texture palette");
+        OSPanic("mcard.c", 1327, paletteVersionError);
     }
     pal->descriptorArray = (TEXDescriptorPtr)((u32)pal->descriptorArray + (u32)pal);
     for (i = 0; i < pal->numDescriptors; i++) {
@@ -1162,7 +1167,7 @@ void fn_800AAEE4(struct McardRequest* req, u64 serial) {
     u8 retries;
 
     if (req->size % 0x200 != 0) {
-        OSPanic("mcard.c", 2082, "MemoryCard SaveSize Error!!");
+        OSPanic("mcard.c", 2082, saveSizeError);
     }
     lbl_803C7838.op = 1;
     task = fn_800B0A5C_insertQueue(fn_800AAFEC, 0xFF);
@@ -1315,12 +1320,12 @@ void fn_800AA930(struct McardRequest* req, u64 serial) {
     McardTask* task;
 
     if (req->size % 0x200 != 0) {
-        OSPanic("mcard.c", 2416, "MemoryCard LoadSize Error!!");
+        OSPanic("mcard.c", 2416, loadSizeError);
     }
     strncpy(name, req->name, 0x20);
     name[0x20] = 0;
     if (strlen(name) >= 0x20) {
-        OSPanic("mcard.c", 2425, "MemoryCard FileName Error!!");
+        OSPanic("mcard.c", 2425, fileNameError);
     }
     task = fn_800B0A5C_insertQueue(fn_800AAA70, 0xFF);
     task->_3C = req->chan;
@@ -1462,7 +1467,7 @@ void fn_800AA34C(u8 chan, u8 async, char* fileName, u64 serial, u8 checkSerial) 
     strncpy(name, fileName, 0x20);
     name[0x20] = 0;
     if (strlen(name) >= 0x20) {
-        OSPanic("mcard.c", 2666, "MemoryCard FileName Error!!");
+        OSPanic("mcard.c", 2666, fileNameError);
     }
     task = fn_800B0A5C_insertQueue(fn_800AA44C, 0xFF);
     memset(&task->state, 0, 0x2C);

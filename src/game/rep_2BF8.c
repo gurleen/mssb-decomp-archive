@@ -906,21 +906,19 @@ void fn_3_EC804(void) {
 }
 
 // .text:0x000EC014 size:0x7F0 mapped:0x8072B0A8
-// 99.96%: the stadium of the playStadiumSound(2) copy sits in r28 in the target, r24 in the base
-// (helper forms, an in-place copy with locals at every position, and block-scoped locals change
-// nothing).
 void fn_3_EC014(void) {
     UnkTask2BF8* task = lbl_803CC1B8;
+    UnkTask2BF8* soundTask = lbl_803CC1B8;
     MiniGameStruct* minigame;
     u32 count;
     u32 i;
     s32 sym;
 
     if (lbl_3_common_bss_32724._96 != 0 || g_GameLogic.gameStatus == GAME_STATUS_TRANSITION || task->_1C == 7) {
-        if (task->_1C != 0 && task->voice != SND_ID_ERROR) {
-            sndFXKeyOff(task->voice);
-            sndFXCtrl(task->voice, 7, 0);
-            task->voice = SND_ID_ERROR;
+        if (task->_1C != 0 && soundTask->voice != SND_ID_ERROR) {
+            sndFXKeyOff(soundTask->voice);
+            sndFXCtrl(soundTask->voice, 7, 0);
+            soundTask->voice = SND_ID_ERROR;
         }
         fn_80034CEC(task);
         fn_800B0A14_removeQueue();
@@ -939,7 +937,7 @@ void fn_3_EC014(void) {
         do {
             g_Minigame._1931[i] = 0;
         } while (++i < 3);
-        task->voice = SND_ID_ERROR;
+        soundTask->voice = SND_ID_ERROR;
         task->_1C = 1;
         break;
     case 1:
@@ -950,7 +948,7 @@ void fn_3_EC014(void) {
             } while (++i < 3);
             lbl_80371C30[task->_14 + 13]._00->_68 = 1;
             lbl_80371C30[task->_14 + 14]._00->_68 = 1;
-            task->voice = playStadiumSound(2);
+            soundTask->voice = playStadiumSound(2);
             task->_1C = 2;
         }
         break;
@@ -983,9 +981,9 @@ void fn_3_EC014(void) {
                         g_Minigame._1927[i] = 3;
                         playStadiumSound(3);
                         if (i == 2) {
-                            sndFXKeyOff(task->voice);
-                            sndFXCtrl(task->voice, 7, 0);
-                            task->voice = SND_ID_ERROR;
+                            sndFXKeyOff(soundTask->voice);
+                            sndFXCtrl(soundTask->voice, 7, 0);
+                            soundTask->voice = SND_ID_ERROR;
                         }
                         g_Minigame._1931[i] = 3;
                     }

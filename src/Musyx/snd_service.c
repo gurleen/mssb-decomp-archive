@@ -120,7 +120,7 @@ void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp) {
   return NULL;
 }
 
-f64 sndSqrt(f64 v)
+f32 sndSqrt(f32 v)
 {
   return dolsqrtf(v);
 }

@@ -339,8 +339,9 @@ typedef struct DSPvoice {
   u16 srcCoefSelect;
   u16 itdShiftL;
   u16 itdShiftR;
-  u32 FILLER;
-  u8 FILLER2[2];
+  u8 filterMode; // 0xD4
+  u16 filterA;   // 0xD6
+  u16 filterB;   // 0xD8
   u8 singleOffset;
   struct {
     u32 posHi;
@@ -945,6 +946,8 @@ void synthKillVoicesByMacroReferences(u16* ref);
 void synthExit();
 u16 sndRand(void);
 s16 sndSin(u16 angle);
+f32 sndSqrt(f32 v);
+f32 sndCos(f32 angle);
 void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
 void sndConvertMs(u32* time);
 void sndConvertTicks(u32* out, SYNTH_VOICE* svoice);
@@ -1122,6 +1125,7 @@ void hwStart(u32 v, u8 studio);
 void hwKeyOff(u32 v);
 void hwFrameDone();
 
+extern u32 dspCompressorOn;
 extern u32 dspHRTFOn;
 
 extern u16* dspCmdList;

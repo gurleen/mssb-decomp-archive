@@ -28,6 +28,7 @@ void hwInitSampleMem(u32 baseAddr, u32 length);
 void hwExitSampleMem();
 void hwSetVirtualSampleLoopBuffer(u32 voice, void* addr, u32 len);
 u16 hwGetSampleID(u32 voice);
+void* hwGetSampleExtraData(u32 voice);
 u8 hwGetSampleType(u32 voice);
 void hwChangeStudioMix(u8 studio, u32 isMaster);
 void hwSetStreamLoopPS(u32 voice, u8 ps);

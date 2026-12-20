@@ -43,6 +43,8 @@ u16* dspCmdPtr = NULL;
 
 u16 dspCmdFirstSize = 0;
 
+u32 dspCompressorOn = FALSE;
+
 u32 dspHRTFOn = FALSE;
 
 s16* dspHrtfHistoryBuffer = NULL;

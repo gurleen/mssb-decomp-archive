@@ -1269,27 +1269,27 @@ static inline u8 IsKnownFlag(u8 flag) {
 
 static inline u8 IsSaveValid(void) {
     SaveFile* save = &lbl_802D4B00;
-    SaveBlock* block = save->blocks;
+    SaveBlock* blocks = save->blocks;
     s32 b;
     s32 i;
     s32 j;
 
-    for (b = 0; b < 3; block++, b++) {
+    for (b = 0; b < 3; b++) {
         if ((IsKnownFlag(lbl_802D4B00.header._46[b]) & 1) == 0) {
             return 0;
         }
-        if ((block->star._1606 != 0 && block->star._441B == 0) || block->star._441B != 0) {
+        if ((blocks[b].star._1606 != 0 && blocks[b].star._441B == 0) || blocks[b].star._441B != 0) {
             for (i = 0; i < 9; i++) {
                 for (j = 0; j < 9; j++) {
-                    if (block->star.entries[i].id == block->star.entries[j].id && i != j) {
+                    if (blocks[b].star.entries[i].id == blocks[b].star.entries[j].id && i != j) {
                         return 0;
                     }
                 }
             }
-            if (block->star._4415 >= 4) {
+            if (blocks[b].star._4415 >= 4) {
                 return 0;
             }
-            if (block->star._43BC < 0 || block->star._43BC > 1000) {
+            if (blocks[b].star._43BC < 0 || blocks[b].star._43BC > 1000) {
                 return 0;
             }
         }
@@ -1297,19 +1297,41 @@ static inline u8 IsSaveValid(void) {
     return 1;
 }
 
+static inline void QueueCardCheck(u8 a15, u8 a16, u8 a17, u8 a1A, u8 a1B, u8 a21) {
+    MenuTask* child = fn_800B0A5C_insertQueue(fn_8004053C, 0x8000);
+
+    child->_14 = 0;
+    child->_15 = a15;
+    child->_16 = a16;
+    child->_17 = a17;
+    child->_18 = 1;
+    child->_1A = a1A;
+    child->_1B = a1B;
+    child->_1D = 0;
+    child->_21 = a21;
+    lbl_803CC1B8->_10 = 0;
+}
+
+static inline void QueueCardSave(u8 a15, u8 a16, u8 a17, u8 a1A, u8 a1B) {
+    MenuTask* child = fn_800B0A5C_insertQueue(fn_8003B5B0, 0x8000);
+
+    child->_14 = 0;
+    child->_15 = a15;
+    child->_16 = a16;
+    child->_17 = a17;
+    child->_18 = 1;
+    child->_1A = a1A;
+    child->_1B = a1B;
+    child->_1D = 0;
+    lbl_803CC1B8->_10 = 0;
+}
+
 // .text:0x8003F2B8 size:0x1284
-// 99.69%: registers only; case 13's a15 takes r30 for r25, and IsSaveValid's save and block
-// pointers take r11 and r7 for r10 and r11 (declaration orders and loop forms tried)
 void fn_8003F2B8(void) {
     MenuTask* task = lbl_803CC1B8;
     MenuTask* child;
     MenuTask* parent;
     MenuSlot* slot;
-    u8 a15;
-    u8 a1B;
-    u8 a1A;
-    u8 a17;
-    u8 a16;
 
     switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
     case 4:
@@ -1336,35 +1358,11 @@ void fn_8003F2B8(void) {
         lbl_80366158._20 = 1;
         task->_14 = 1;
         return;
-    case 1: {
-        u8 a1B;
-        u8 a1A;
-        u8 a17;
-        u8 a16;
-        u8 a15;
-        u8 a21;
-
+    case 1:
         task->_1D = 0;
-        a21 = task->_21;
-        a1B = task->_1B;
-        a1A = task->_1A;
-        a17 = task->_17;
-        a16 = task->_16;
-        a15 = task->_15;
-        child = fn_800B0A5C_insertQueue(fn_8004053C, 0x8000);
-        child->_14 = 0;
-        child->_15 = a15;
-        child->_16 = a16;
-        child->_17 = a17;
-        child->_18 = 1;
-        child->_1A = a1A;
-        child->_1B = a1B;
-        child->_1D = 0;
-        child->_21 = a21;
-        lbl_803CC1B8->_10 = 0;
+        QueueCardCheck(task->_15, task->_16, task->_17, task->_1A, task->_1B, task->_21);
         task->_14++;
         return;
-    }
     case 2:
         if (lbl_803CC1B8->_10 != 0) {
             task->_1D = 0;
@@ -1533,21 +1531,7 @@ void fn_8003F2B8(void) {
         if (fn_8004157C() == 0) {
             lbl_80366158._20 = 0;
             PackSave();
-            a1B = task->_1B;
-            a1A = task->_1A;
-            a17 = task->_17;
-            a16 = task->_16;
-            a15 = task->_15;
-            child = fn_800B0A5C_insertQueue(fn_8003B5B0, 0x8000);
-            child->_14 = 0;
-            child->_15 = a15;
-            child->_16 = a16;
-            child->_17 = a17;
-            child->_18 = 1;
-            child->_1A = a1A;
-            child->_1B = a1B;
-            child->_1D = 0;
-            lbl_803CC1B8->_10 = 0;
+            QueueCardSave(task->_15, task->_16, task->_17, task->_1A, task->_1B);
             task->_14++;
             return;
         }
@@ -1869,12 +1853,6 @@ void fn_8003E8D8(void) {
     MenuTask* parent;
     MenuSlot* slot;
     CardChannel* chan;
-    u8 a15;
-    u8 a16;
-    u8 a17;
-    u8 a1A;
-    u8 a1B;
-    u8 a21;
 
     switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
     case 4:
@@ -1915,23 +1893,7 @@ void fn_8003E8D8(void) {
         break;
     case 4:
         task->_1D = 0;
-        a21 = task->_21;
-        a1B = task->_1B;
-        a1A = task->_1A;
-        a17 = task->_17;
-        a16 = task->_16;
-        a15 = task->_15;
-        child = fn_800B0A5C_insertQueue(fn_8004053C, 0x8000);
-        child->_14 = 0;
-        child->_15 = a15;
-        child->_16 = a16;
-        child->_17 = a17;
-        child->_18 = 1;
-        child->_1A = a1A;
-        child->_1B = a1B;
-        child->_1D = 0;
-        child->_21 = a21;
-        lbl_803CC1B8->_10 = 0;
+        QueueCardCheck(task->_15, task->_16, task->_17, task->_1A, task->_1B, task->_21);
         task->_14++;
         return;
     case 5:
@@ -2239,8 +2201,7 @@ static inline void RetryOrQuit(MenuTask* task) {
 }
 
 // .text:0x8003C00C size:0x28CC
-// 99.63%: registers only; case 8's and case 21's copies of the task fields sit two registers low,
-// and case 16 keeps PackSave's save pointer in r29 for r26 (StoreSave then reuses neither)
+// Case 16 uses different base registers for the two writes to the save header.
 void fn_8003C00C(void) {
     MenuTask* task = lbl_803CC1B8;
     CardRequest req;
@@ -2391,34 +2352,10 @@ void fn_8003C00C(void) {
             return;
         }
         break;
-    case 8: {
-        u8 a1B;
-        u8 a1A;
-        u8 a17;
-        u8 a16;
-        u8 a15;
-        u8 a21;
-
-        a21 = task->_21;
-        a1B = task->_1B;
-        a1A = task->_1A;
-        a17 = task->_17;
-        a16 = task->_16;
-        a15 = task->_15;
-        child = fn_800B0A5C_insertQueue(fn_8004053C, 0x8000);
-        child->_14 = 0;
-        child->_15 = a15;
-        child->_16 = a16;
-        child->_17 = a17;
-        child->_18 = 1;
-        child->_1A = a1A;
-        child->_1B = a1B;
-        child->_1D = 0;
-        child->_21 = a21;
-        lbl_803CC1B8->_10 = 0;
+    case 8:
+        QueueCardCheck(task->_15, task->_16, task->_17, task->_1A, task->_1B, task->_21);
         task->_14++;
         return;
-    }
     case 9:
         if (lbl_803CC1B8->_10 != 0) {
             task->_1D = 0;
@@ -2578,35 +2515,14 @@ void fn_8003C00C(void) {
             return;
         }
         break;
-    case 16: {
-        u8 a1B;
-        u8 a1A;
-        u8 a17;
-        u8 a16;
-        u8 a15;
-
+    case 16:
         PackSave();
         lbl_80366158._20 = 0;
         StoreSave(task->_1B, task->_20);
-        a1B = task->_1B;
-        a1A = task->_1A;
-        a17 = task->_17;
-        a16 = task->_16;
-        a15 = task->_15;
-        child = fn_800B0A5C_insertQueue(fn_8003B5B0, 0x8000);
-        child->_14 = 0;
-        child->_15 = a15;
-        child->_16 = a16;
-        child->_17 = a17;
-        child->_18 = 1;
-        child->_1A = a1A;
-        child->_1B = a1B;
-        child->_1D = 0;
-        lbl_803CC1B8->_10 = 0;
+        QueueCardSave(task->_15, task->_16, task->_17, task->_1A, task->_1B);
         fn_8004A34C(&lbl_803C50E8, task->_15, 22, 0, 0);
         task->_14++;
         return;
-    }
     case 17:
         if (lbl_803CC1B8->_10 != 0) {
             lbl_803C50E8._46 = 1;
@@ -2664,12 +2580,6 @@ void fn_8003C00C(void) {
         task->_14++;
     case 21:
         if (lbl_803CBCB8 == 0) {
-            u8 a1B;
-            u8 a1A;
-            u8 a17;
-            u8 a16;
-            u8 a15;
-
             if (task->_1D) {
                 lbl_803C50E8._46 = 1;
                 task->_14 = 12;
@@ -2681,21 +2591,7 @@ void fn_8003C00C(void) {
                 StoreSave(task->_1B, task->_20);
             }
             lbl_80366158._20 = 0;
-            a1B = task->_1B;
-            a1A = task->_1A;
-            a17 = task->_17;
-            a16 = task->_16;
-            a15 = task->_15;
-            child = fn_800B0A5C_insertQueue(fn_8003B5B0, 0x8000);
-            child->_14 = 0;
-            child->_15 = a15;
-            child->_16 = a16;
-            child->_17 = a17;
-            child->_18 = 1;
-            child->_1A = a1A;
-            child->_1B = a1B;
-            child->_1D = 0;
-            lbl_803CC1B8->_10 = 0;
+            QueueCardSave(task->_15, task->_16, task->_17, task->_1A, task->_1B);
             fn_8004A34C(&lbl_803C50E8, task->_15, 12, 0, 0);
             task->_14++;
             return;
@@ -3418,12 +3314,6 @@ void fn_8003AECC(void) {
     MenuTask* parent;
     MenuSlot* slot;
     CardChannel* chan;
-    u8 a15;
-    u8 a16;
-    u8 a17;
-    u8 a1A;
-    u8 a1B;
-    u8 a21;
 
     switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
     case 4:
@@ -3441,23 +3331,7 @@ void fn_8003AECC(void) {
         return;
     case 1:
         task->_1D = 0;
-        a21 = task->_21;
-        a1B = task->_1B;
-        a1A = task->_1A;
-        a17 = task->_17;
-        a16 = task->_16;
-        a15 = task->_15;
-        child = fn_800B0A5C_insertQueue(fn_8004053C, 0x8000);
-        child->_14 = 0;
-        child->_15 = a15;
-        child->_16 = a16;
-        child->_17 = a17;
-        child->_18 = 1;
-        child->_1A = a1A;
-        child->_1B = a1B;
-        child->_1D = 0;
-        child->_21 = a21;
-        lbl_803CC1B8->_10 = 0;
+        QueueCardCheck(task->_15, task->_16, task->_17, task->_1A, task->_1B, task->_21);
         task->_14++;
         return;
     case 2:

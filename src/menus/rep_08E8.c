@@ -1388,13 +1388,7 @@ s32 fn_2_4A068(u16* str) {
     return p - str;
 }
 
-// .text:0x0004A064 size:0x4
-void fn_2_4A064(void) {
-}
-
-// .text:0x00049F7C size:0xE8
-// Matches except for one unreachable trailing blr the base emits after the
-// out-of-line loop preheader.
+// .text:0x00049F7C size:0xEC
 s32 fn_2_49F7C(u16* str, s32 max, u16 c, s32 pos) {
     s32 len = fn_2_4A068(str);
 

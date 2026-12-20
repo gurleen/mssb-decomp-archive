@@ -77,6 +77,8 @@ Compare the built module with the original (`build/GYQE01/game/game.rel` against
 
 ## Unit boundaries: evidence for a `splits.txt` proposal
 
+- **A spare `blr` after a loop preheader can belong to that function.** The existing source for menus `fn_2_49F7C` produces all 0xEC bytes at 0x49F7C through 0x4A067 in `menus.rel`. MWCC places the loop setup after the string insertion return, branches back to the loop, then emits an unreachable `blr`. No direct branch or REL relocation targets 0x4A064. Defining an empty function there added a second `blr` and displaced `fn_2_4A068` by four bytes.
+
 - **A lone `blr` after an infinite loop can be the previous function's epilogue.** In menus `fn_2_1C33C`, MWCC emits the two conditional returns followed by `b .` and an unreachable `blr`. Its 0x6C bytes match the old 0x68-byte function and the following four-byte symbol together. No direct branch or REL relocation targets 0x1C3A4. The corrected boundary keeps `fn_2_1C3A8` at the same address and leaves the linked REL byte-identical.
 
 - **One object per `repHeaderData`.** Every game object starts its `.rodata` with its own copy of `header_rep_data.h`'s 0x50-byte `repHeaderData`, and units are named after where that copy sits. The module has 92 copies and 92 units, so code outside every unit's range is the tail or head of a neighbouring unit, not an object of its own. A unit with no code yet (`rep_A78`, `rep_D68`) is still one object.

@@ -161,7 +161,6 @@ game/m_sound.c:
 game/rep_1610.c:
 	.text       start:0x000910F4 end:0x0009143C
 	.rodata     start:0x00001610 end:0x00001668
-	.data       start:0x0000D5B8 end:0x0000D638
 
 game/rep_1668.c:
 	.text       start:0x0009143C end:0x00091520
@@ -170,7 +169,7 @@ game/rep_1668.c:
 game/rep_16B8.c:
 	.text       start:0x00091520 end:0x00098EA8
 	.rodata     start:0x000016B8 end:0x00001720
-	.data       start:0x0000D638 end:0x0000F4A4
+	.data       start:0x00008D88 end:0x0000F4A4
 
 game/rep_1720.c:
 	.text       start:0x00098EA8 end:0x000993A8

@@ -115,7 +115,7 @@ extern u16 lbl_3_data_D22C[4];
 extern u16 lbl_3_data_D234[14];
 extern u8 lbl_3_data_D250[5];
 extern UnkSpriteDesc1770 lbl_3_data_D258[9];
-extern UnkSpriteDesc1770 lbl_3_data_D378[12];
+extern UnkSpriteDesc1770 lbl_3_data_D378[10];
 extern UnkSpriteDesc1770 lbl_3_data_D4F8[6];
 
 u8 lbl_3_data_F4A8[0x28] = {

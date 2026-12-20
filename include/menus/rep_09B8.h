@@ -29,5 +29,6 @@ void fn_2_513E4(void);
 u16 fn_2_513E8(u16* p, u16 k);
 u16 fn_2_51470(s32 idx, u16 k);
 u16* fn_2_5156C(s32 idx, u16 k);
+void fn_2_515DC(s32 index);
 
 #endif // !__MENUS_rep_09B8_H_

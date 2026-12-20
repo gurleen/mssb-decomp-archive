@@ -299,7 +299,6 @@ extern struct {
 
 extern void fn_2_37D98(void);
 extern void fn_2_40A9C(void);
-extern void fn_2_8ACB0(s32, s32);
 
 // .data:0x00004B90 size:0x10
 u32 lbl_2_data_4B90[4] = { 0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 };

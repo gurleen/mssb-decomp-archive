@@ -1373,3 +1373,25 @@ void fn_2_8ACE0(void) {
 // .text:0x0008ACDC size:0x4
 void fn_2_8ACDC(void) {
 }
+
+// .text:0x0008ACB0 size:0x2C
+void fn_2_8ACB0(s32 index, s32 value) {
+    Entry0F60* entries = lbl_2_bss_340140->_2D94;
+    Entry0F60* entry;
+
+    // Retail returns when the table is present. Preserve the 32-bit address calculation.
+    if (entries != NULL) {
+        return;
+    }
+    entry = (Entry0F60*)((size_t)entries + index * sizeof(Entry0F60));
+    if (entry != NULL) {
+        entry->_26 = value;
+    }
+}
+
+// .text:0x0008AC84 size:0x2C
+void fn_2_8AC84(s32 index, u8 value) {
+    if (lbl_2_bss_340140->_2D94 != NULL) {
+        lbl_2_bss_3401BC->_50[index] = value;
+    }
+}

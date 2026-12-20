@@ -100,5 +100,6 @@ void fn_2_81628(void);
 void fn_2_8279C(void);
 void fn_2_82CF0(void);
 void fn_2_82DE8(void);
+void fn_2_82E58(void);
 
 #endif // !__MENUS_rep_0C50_H_

@@ -106,7 +106,6 @@ extern s32 fn_80022B68(void);
 extern void fn_8003F23C(void);
 extern void fn_80062A94(void);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
-extern void fn_2_82E58(void);
 extern void fn_80062A74(void);
 extern void fn_80035B50(int arg);
 extern void fn_800AD054(s32 arg0, s32 arg1);

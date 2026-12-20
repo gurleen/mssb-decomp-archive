@@ -637,6 +637,14 @@ static inline BOOL isAnimDone(UnkTask0C50* task, s32 index, s32 value) {
     return !!fn_80042DA8(task, index, value);
 }
 
+// .text:0x00082E58 size:0x68
+void fn_2_82E58(void) {
+    if (lbl_803CBBCC->previousStep != 11 && g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+        fn_800B0A5C_insertQueue(fn_2_82DE8, 0x3000);
+    }
+    fn_800B0A5C_insertQueue(fn_2_8279C, 0x3000);
+}
+
 // .text:0x00082DE8 size:0x70
 void fn_2_82DE8(void) {
     lbl_8034E9A0._4748 = lbl_803CC1B8;

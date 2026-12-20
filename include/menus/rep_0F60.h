@@ -5,6 +5,8 @@
 
 struct Obj0F60;
 
+void fn_2_8AC84(s32 index, u8 value);
+void fn_2_8ACB0(s32 index, s32 value);
 void fn_2_8ACDC(void);
 void fn_2_8ACE0(void);
 void fn_2_8AEE0(void);

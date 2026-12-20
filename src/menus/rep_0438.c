@@ -302,7 +302,6 @@ extern void fn_8004D460(s32 arg0, s32 arg1);
 extern void fn_8004E5B4(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_800625A4(s32 index, s32 value);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
-extern void fn_2_82E58(void);
 extern void fn_2_19F2C(void);
 extern void fn_80062A74(void);
 extern void fn_80021410(void);

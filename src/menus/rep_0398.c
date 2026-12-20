@@ -12,7 +12,7 @@
 #include "menus/rep_0010.h"
 #include "menus/rep_0CA0.h"
 #include "static/static_8001FE00.h"
-#include "static/spani_default.h"
+#include "static/spani_work.h"
 #include "static/static_8004C9FC.h"
 
 extern struct {
@@ -102,7 +102,6 @@ extern struct {
 extern u8 lbl_800EFBA4[0x10];
 
 extern void fn_800625A4(s32 port, s32 arg1);
-extern void fn_2_85108(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_8004CC2C(void);
 extern void fn_8004D0F0(void);
@@ -502,4 +501,15 @@ void fn_2_11340(u8 port) {
             lbl_803CBBCC->substep = 3;
         }
     }
+}
+
+// .text:0x000112F4 size:0x4C
+BOOL fn_2_112F4(struct SpaniTask* task, s32 slot, s32 index, const u16* frames, u16 value) {
+    SpaniObj* obj = lbl_80371C30[task->_14 + slot].obj;
+
+    if ((s32)(obj->_5C >> 16) == frames[index + 1] - 1) {
+        obj->_64 = value;
+        return TRUE;
+    }
+    return FALSE;
 }

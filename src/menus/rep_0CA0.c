@@ -4,10 +4,13 @@
 #include "menus/selection.h"
 #include "header_rep_data.h"
 #include "menus/rep_0C50.h"
+#include "musyx/musyx.h"
 
 typedef struct UnkTask0CA0 {
     /* 0x00 */ void (*_00)(void);
-    /* 0x04 */ u8 _04[0x14 - 0x4];
+    /* 0x04 */ u8 _04[0x10 - 0x4];
+    /* 0x10 */ s16 state;
+    /* 0x12 */ u16 priority;
     /* 0x14 */ u16 _14;
     /* 0x16 */ u8 _16[0x18 - 0x16];
     /* 0x18 */ u16 _18;
@@ -41,9 +44,12 @@ typedef struct {
 
 extern UnkSpriteRef0CA0 lbl_80371C30[];
 extern void* lbl_803CC1B8;
+extern u8 lbl_800EFBA4[0x10];
 
 extern struct {
-    /* 0x00 */ u8 _00[0x2B];
+    /* 0x00 */ u8 _00;
+    /* 0x01 */ u8 _01;
+    /* 0x02 */ u8 _02[0x2B - 2];
     /* 0x2B */ u8 _2B;
     /* 0x2C */ u8 _2C[0x31 - 0x2C];
     /* 0x31 */ u8 _31;
@@ -175,10 +181,11 @@ static s8 lbl_2_data_2E2EC = -1;
 static s8 lbl_2_data_2E2ED = -1;
 
 extern s32 fn_80042DA8(UnkTask0CA0* task, s32 index, s32 value);
+extern void fn_800625A4(s32 port, s32 step);
 extern void fn_80062674(s32 index);
 extern void fn_800626EC(s32 index);
 extern void fn_80034E20(UnkTask0CA0* task, UnkSpriteDesc0CA0* desc);
-extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
+extern UnkTask0CA0* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800363D8(UnkTask0CA0* task, s32 id, s32 part, s32 kind, s32 value);
 extern void fn_80034CEC(UnkTask0CA0* task);
 extern void fn_800B0A14_removeQueue(void);
@@ -195,6 +202,110 @@ static inline s16 getIcon0CA0(s32 sel, s16 special) {
         b = TRUE;
     }
     return b ? special : lbl_2_data_2DC84[sel];
+}
+
+// .text:0x00085310 size:0x1A0
+BOOL fn_2_85310(u16 held, u16 pressed, u16 repeat) {
+    BOOL done = FALSE;
+
+    if (repeat & 3) {
+        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 63, 0);
+        if (lbl_2_bss_F410._00 == 1) {
+            fn_800625A4(0, 1);
+        } else {
+            fn_800625A4(0, 2);
+        }
+        lbl_2_bss_F410._00 ^= 1;
+    } else if (pressed & 0x100) {
+        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 63, 0);
+        fn_800625A4(0, 3);
+        done = TRUE;
+    } else if (pressed & 0x200) {
+        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 63, 0);
+        if (lbl_2_bss_F410._00 == 1) {
+            fn_800625A4(0, 3);
+            done = TRUE;
+        } else {
+            fn_800625A4(0, 2);
+            lbl_2_bss_F410._00 = 1;
+        }
+    }
+    if (held | pressed | repeat) {
+        lbl_2_bss_F410._04 = 600;
+    } else if (--lbl_2_bss_F410._04 == 0) {
+        fn_800625A4(0, 3);
+        done = TRUE;
+    }
+    return done;
+}
+
+// .text:0x000851A8 size:0x168
+void fn_2_851A8(void) {
+    switch (((UnkTask0CA0*)lbl_803CC1B8)->state) {
+    case 0:
+        fn_800625A4(0, 0);
+        ((UnkTask0CA0*)lbl_803CC1B8)->state++;
+        // fall through
+    case 1:
+        if (lbl_803C66B0._01 == 0) {
+            lbl_803C66B0._01 = 1;
+            fn_800626EC(0);
+            switch (lbl_803C66B0._5D) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+                break;
+            case 4:
+                fn_80062674(0);
+                break;
+            }
+        }
+        if (lbl_803C66B0._01 == 1) {
+            switch (lbl_803C66B0._5D) {
+            case 0:
+            case 1:
+            case 2:
+                lbl_803C66B0._01 = 2;
+                fn_80062674(0);
+                break;
+            case 3:
+                if (lbl_2_bss_F410._00 == 0) {
+                    lbl_803C66B0._01 = 2;
+                    fn_800B0A5C_insertQueue(fn_2_85160, ((UnkTask0CA0*)lbl_803CC1B8)->priority)->state = 180;
+                } else {
+                    fn_800625A4(0, 4);
+                }
+                break;
+            case 4:
+                lbl_803C66B0._01 = 2;
+                fn_80062674(0);
+                fn_800B0A14_removeQueue();
+                break;
+            }
+        }
+        break;
+    }
+}
+
+// .text:0x00085160 size:0x48
+void fn_2_85160(void) {
+    if (--((UnkTask0CA0*)lbl_803CC1B8)->state == 0) {
+        fn_800625A4(0, 4);
+        fn_800B0A14_removeQueue();
+    }
+}
+
+// .text:0x0008515C size:0x4
+void fn_2_8515C(void) {
+}
+
+// .text:0x00085108 size:0x54
+void fn_2_85108(void) {
+    lbl_8034E978._00 = 5;
+    lbl_8034E978._09 = lbl_8034E978._08;
+    lbl_8034E978._08 = lbl_800FEF70[5]._08;
+    fn_800B0A5C_insertQueue(fn_2_84FA8, 0x3000);
 }
 
 // .text:0x00084FA8 size:0x160

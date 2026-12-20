@@ -16,5 +16,10 @@ void fn_2_84194(struct UnkTask0CA0* task);
 void fn_2_84388(struct UnkTask0CA0* task);
 void fn_2_845A8(void);
 void fn_2_84FA8(void);
+void fn_2_85108(void);
+void fn_2_8515C(void);
+void fn_2_85160(void);
+void fn_2_851A8(void);
+BOOL fn_2_85310(u16 held, u16 pressed, u16 repeat);
 
 #endif // !__MENUS_rep_0CA0_H_

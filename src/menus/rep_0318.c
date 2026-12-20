@@ -48,7 +48,6 @@ extern void initializeUnknown(void);
 extern void fn_80062A94(void);
 extern s32 fn_800697B0(void);
 extern void fn_8006496C(void);
-extern void fn_2_82E58(void);
 extern void fn_80050FE8(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5);
 extern void fn_800628D4(int charID);
 

@@ -1,5 +1,6 @@
 #include "header_rep_data.h"
 #include "menus/rep_0788.h"
+#include "menus/rep_09B8.h"
 #include "menus/scene.h"
 #include "menus/rep_0200.h"
 #include "menus/rep_0B08.h"
@@ -502,7 +503,6 @@ extern void fn_2_38538(void);
 extern void fn_2_38F48(void);
 extern void fn_2_39408(void);
 extern void fn_2_40B90(void);
-extern void fn_2_515DC(s32 arg0);
 extern void fn_800203E0(int, s8);
 extern void changeScene(u8, s16);
 extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);

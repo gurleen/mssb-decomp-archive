@@ -1,6 +1,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "menus/rep_1028.h"
+#include "menus/rep_0F60.h"
 #include "menus/rep_0840.h"
 #include "menus/rep_08E8.h"
 #include "static/UnknownHomes_Static.h"
@@ -169,7 +170,6 @@ extern f32 fn_800B4A94(void* actor);
 extern s32 fn_80062890(s32 id);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_2_8AC84(s32 index, u8 value);
 
 static inline f32 calcAngle(f32 dx, f32 dz) { return atan2(-dx, -dz); }
 static inline Shadow1028* getShadows(void) { return lbl_2_bss_340140->_2D94; }

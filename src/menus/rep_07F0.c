@@ -1,4 +1,5 @@
 #include "menus/rep_07F0.h"
+#include "menus/rep_09B8.h"
 #include "menus/rep_0898.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -113,7 +114,6 @@ extern u8 fn_80068514(s32 arg0, s32 arg1);
 extern u8 fn_8006862C(s32 arg0, s32 arg1);
 extern void fn_8006877C(s32 arg0);
 extern void fn_800A86B4(s32 arg0);
-extern void fn_2_515DC(s32 arg0);
 
 typedef struct UnkEntry07F0 {
     /* 0x00 */ void (*_00)(void);
@@ -416,4 +416,8 @@ void fn_2_37460(void) {
         task->_28 = 0;
         break;
     }
+}
+
+// .text:0x0003745C size:0x4
+void fn_2_3745C(void) {
 }

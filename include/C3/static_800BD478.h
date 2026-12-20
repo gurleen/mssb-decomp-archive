@@ -8,18 +8,9 @@ typedef struct ActorLayoutBones {
     /* 0x20 */ ActorBone bones[1];
 } ActorLayoutBones;
 
-// This game's actor: the SDK's with more fields after it
-typedef struct ActorEx {
-    /* 0x00 */ u8 _00[0x1C];
-    /* 0x1C */ Control worldControl;
-    /* 0x60 */ u8 _60[0x98 - 0x60];
-    /* 0x98 */ u8 _98;
-    /* 0x99 */ u8 _99;
-} ActorEx;
-
 typedef struct ActorSlot {
-    /* 0x00 */ ActorEx* actor;
-    /* 0x04 */ u32 _04;
+    /* 0x00 */ Actor* actor;
+    /* 0x04 */ ANIMBank* bank;
     /* 0x08 */ void (*_08)(struct ActorSlot* slot);
     /* 0x0C */ s16 _0C;
     /* 0x0E */ u16 _0E;
@@ -33,7 +24,7 @@ typedef struct ActorSlot {
     /* 0x60 */ f32 _60;
     /* 0x64 */ u16 _64;
     /* 0x66 */ u16 _66;
-    /* 0x68 */ s32 _68;
+    /* 0x68 */ u16* _68;
     /* 0x6C */ u8 _6C;
     /* 0x6D */ u8 _6D;
     /* 0x70 */ s32 _70[8];
@@ -48,11 +39,11 @@ typedef struct ActorGroup {
 
 void fn_800BD478(Actor** actor, ActorLayoutBones* layout);
 void fn_800BD548(ActorSlot* slot, u8 count, ...);
-void fn_800BD670(ActorGroup* group, s32 arg1);
-void fn_800BD8C4(ActorGroup* group, s32 arg1);
+void fn_800BD670(ActorGroup* group, MtxPtr camera);
+void fn_800BD8C4(ActorGroup* group, MtxPtr camera);
 void fn_800BDA24(ActorSlot* slot);
-void fn_800BDA94(ActorSlot* slot, s32 arg1);
-void fn_800BDC88(ActorGroup* group, u16 index, s16 arg2, s32 arg3, u32 arg4, s32 arg5);
+void fn_800BDA94(ActorSlot* slot, MtxPtr camera);
+void fn_800BDC88(ActorGroup* group, u16 index, s16 arg2, ActorLayout* layout, ANIMBank* bank, sHdr* skin);
 ActorGroup* ActorObjectInitTable(u16 count);
 
 #endif // _C3_STATIC_800BD478_H_

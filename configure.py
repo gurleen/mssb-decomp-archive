@@ -732,7 +732,7 @@ config.libs = [
             Object(Matching, "C3/control/control.c", extra_cflags=["-inline deferred"]),
             Object(NonMatching, "C3/geoPalette/DisplayObject.c"),
             Object(Matching, "C3/light/light.c"),
-            Object(NonMatching, "C3/static_800BD478.c"),
+            Object(Matching, "C3/static_800BD478.c"),
             Object(NonMatching, "C3/static_800BDE8C.c"),
             Object(Matching, "C3/static_800BF074.c"),
         ],

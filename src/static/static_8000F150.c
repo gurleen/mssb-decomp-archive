@@ -1,4 +1,5 @@
 #include "static/static_8000F150.h"
+#include "static/sab_entry.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/static_8000BA3C.h"
 #include "static/sub.h"
@@ -155,14 +156,6 @@ typedef struct AnimValues {
     /* 0x1C */ s32 color;
     /* 0x20 */ u8 _20[0x50 - 0x20];
 } AnimValues; // size: 0x50
-
-typedef struct TextAnim {
-    /* 0x00 */ u8 _00[0x38];
-    /* 0x38 */ SabFile* file;
-} TextAnim; // size: 0x3C
-
-extern TextAnim lbl_803C4BE0[];
-
 
 static u8 lbl_800E8F60[101][4] = {
     { 8, 9, 9, 11 }, { 11, 9, 9, 11 }, { 11, 9, 9, 11 }, { 11, 9, 9, 11 }, { 11, 9, 9, 11 }, { 11, 9, 9, 11 },
@@ -1588,7 +1581,7 @@ static inline void drawGlyph(TextBox* box, s32 x, s32 y, u16 u, u16 v, u16 w, u3
     fn_800100A4(x, y, u, v, w, color, font, box->_00);
 }
 
-static inline TextAnim* getModelAnim(TextModel* model) {
+static inline SabEntry* getModelAnim(TextModel* model) {
     return &lbl_803C4BE0[model->_66];
 }
 
@@ -2353,7 +2346,7 @@ void fn_8000F534(TextModel* model, BOOL active) {
     AnimValues cur;
     AnimValues next;
     TextBox* box;
-    TextAnim* anim;
+    SabEntry* anim;
     TextSlot* slot;
     BOOL flag = FALSE;
     u16 frame;

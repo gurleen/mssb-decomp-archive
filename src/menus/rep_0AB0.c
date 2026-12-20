@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "menus/rep_0AB0.h"
 #include "menus/work.h"
@@ -158,12 +159,6 @@ extern struct {
     /* 0x08 */ u16 _08;
     /* 0x0A */ u8 _0A[0x10 - 0xA];
 } lbl_800FEF70[];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
 
 extern struct Unk8034E9A0 {
     /* 0x0000 */ u8 _0000[0x46F8];

@@ -72,11 +72,6 @@ extern struct {
 } lbl_803C6CF8;
 
 extern struct {
-    /* 0x00 */ u8 _00[0x13];
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
-
-extern struct {
     /* 0x00 */ u8 _00[0x40];
     /* 0x40 */ s16 _40;
     /* 0x42 */ s16 _42;

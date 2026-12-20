@@ -1,4 +1,5 @@
 #include "game/rep_2BF8.h"
+#include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "game/rep_720.h"
@@ -110,10 +111,6 @@ extern u8 lbl_800EFBA4[0x10];
 extern struct {
     /* 0x00 */ s32 _00;
 } g_Scores;
-extern struct {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ u8 _10;
-} lbl_8037169C;
 extern s16 lbl_80109410[8];
 extern UnkSpriteRef2BF8 lbl_80371C30[];
 extern void* lbl_803CC1B8;
@@ -1210,7 +1207,7 @@ void fn_3_EB6E0(void) {
         }
         break;
     case 1:
-        if (lbl_8037169C._10 == 0) {
+        if (lbl_8037169C.scene == 0) {
             getSprite(task, 0)->_68 = 1;
             if (isSpriteDone(task, 0)) {
                 getSprite(task, 0)->_68 = 0;

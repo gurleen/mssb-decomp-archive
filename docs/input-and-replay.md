@@ -63,6 +63,8 @@ The remaining eight copies complete the 0x45F0-byte snapshot. [The replay code](
 
 Game offsets are relative to the game REL's `.bss`. DOL addresses are absolute. The [animation code](../src/game/rep_E08.c) clears the throw type in four records. Each replay path copies just the first 20-byte record, including the destination, fielder index, throw type and animation ID. Whether the other three affect a later frame still needs testing. The game restores stadium objects separately.
 
+The [model code](../src/static/model.c) also keeps a separate 0x204C-byte backup at DOL address `0x8036C4FC`. The start-of-play path calls `fn_8001B2D0` to save all 13 [actor records](../include/static/model_work.h) from `lbl_8036E548.actorData` at `0x8036F14C`. On restore, `fn_8001B224` copies them back and restarts animations for eligible actors. The records contain pointers, so the raw bytes depend on the layout of the running game.
+
 ## Random state and frame order
 
 Before a match, [`fn_2_708`](../src/menus/rep_0010.c) adds `OSGetTick()` to the unsigned seed at `lbl_803CB750`. [`randRange_FUN_80042bf0`](../src/static/orderchange.c) and [`fn_2_14F8`](../src/menus/rep_0278.c) share [the same generator](../include/menus/random.h). Both use the high 16 bits of the next word to select an inclusive value and skip the draw when the bounds are equal. The [team and stadium selection routines](../src/static/mb_subfunc.c) can draw again to reject a duplicate or locked choice.

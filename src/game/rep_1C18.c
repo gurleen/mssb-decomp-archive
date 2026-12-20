@@ -33,11 +33,6 @@ extern struct {
     /* 0x307A */ u8 _307A;
 } lbl_8036E548;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x13];
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
-
 extern u8 lbl_800EFBA4[0x10];
 
 // In rep_1B20's .data range

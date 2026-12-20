@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "menus/rep_0A58.h"
 #include "menus/work.h"
@@ -114,11 +115,6 @@ typedef struct MenuSave0A58 {
 } MenuSave0A58;
 
 extern MenuSave0A58 lbl_8034E9A0;
-extern struct {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_80361B20[0x130];
 extern u8 starMissionCompletionTracker[0x4508];

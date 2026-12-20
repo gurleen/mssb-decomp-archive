@@ -188,11 +188,6 @@ typedef struct {
 
 extern Unk3090Sound lbl_3_common_bss_32724;
 
-extern struct {
-    u8 _00[0x13];
-    u8 _13;
-} lbl_8037169C;
-
 extern s32 lbl_3_data_37AC[];
 extern s32 lbl_3_data_3888[];
 extern s32 lbl_3_data_3964[];

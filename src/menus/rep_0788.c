@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/scene.h"
 #include "menus/rep_0788.h"
 #include "menus/rep_09B8.h"
 #include "menus/scene.h"
@@ -512,11 +513,6 @@ extern void fn_8006877C(s32);
 extern void fn_80068838(void);
 extern u8 fn_80062794(s32);
 extern void fn_2_54474(void);
-extern struct {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
 typedef struct MenuOptions0788 {
     /* 0x00 */ u8 _00[0x47];
     /* 0x47 */ u8 _47;

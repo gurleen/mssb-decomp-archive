@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "menus/rep_0730.h"
 #include "menus/work.h"
@@ -34,12 +35,6 @@ typedef struct TexFile0730 {
 } TexFile0730;
 
 extern void* lbl_803CC1B8;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
 
 extern struct {
     /* 0x000 */ u8 _000[0x715];

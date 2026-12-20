@@ -1449,6 +1449,12 @@ HVQM4/hvqm4dec.c:
 static/player_stats.c:
 	.bss        start:0x803535C8 end:0x80353A90
 
+static/model_work.c:
+	.bss        start:0x8036E548 end:0x803716B8
+
+static/spani_work.c:
+	.bss        start:0x8039C3E0 end:0x803C5090
+
 static/pad_state.c:
 	.bss        start:0x803C77B8 end:0x803C7838
 

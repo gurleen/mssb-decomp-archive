@@ -147,10 +147,6 @@ extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_800E8558[][6];
 extern u8 lbl_80361B20[];
 extern struct {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-} lbl_8037169C;
-extern struct {
     /* 0x00 */ u8 _00[0x8];
     /* 0x08 */ u16 _08;
     /* 0x0A */ u8 _0A[0x10 - 0xA];

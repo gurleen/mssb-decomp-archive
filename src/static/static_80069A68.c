@@ -77,12 +77,6 @@ typedef struct SceneMenuState {
     /* 0x1E9 */ u8 _1E9;
 } SceneMenuState;
 
-typedef struct SceneFlags {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-} SceneFlags;
-
 typedef struct SceneAram {
     /* 0x000 */ u8 _000[0x715];
     /* 0x715 */ u8 _715;
@@ -94,7 +88,6 @@ extern SceneTask* lbl_803CC1B8;
 extern SceneObjSlot lbl_80371C30[];
 extern SceneSound lbl_800EF808;
 extern SceneMenuState lbl_803716B8;
-extern SceneFlags lbl_8037169C;
 extern SceneAram lbl_803C6CF8;
 extern u8 lbl_803CBBC0;
 extern u8 lbl_800EFBA4[];

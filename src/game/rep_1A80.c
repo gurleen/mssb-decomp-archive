@@ -1,4 +1,5 @@
 #include "game/rep_1A80.h"
+#include "static/scene.h"
 #include "game/rep_1038.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -89,11 +90,6 @@ extern struct {
     /* 0x2D5F */ u8 _2D5F[0x307E - 0x2D5F];
     /* 0x307E */ u8 _307E;
 } lbl_8036E548;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x13];
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
 
 extern struct {
     /* 0x0000 */ struct {

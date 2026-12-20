@@ -27,6 +27,29 @@ typedef struct SceneGlobals {
     /* 0x2B */ u8 _2B[0x30 - 0x2B];
 } SceneGlobals;
 
+// The scene fader's state
+typedef struct SceneState {
+    /* 0x00 */ void* tex;
+    /* 0x04 */ void* image;
+    /* 0x08 */ u16 duration;
+    /* 0x0A */ u8 _0A[0xC - 0xA];
+    /* 0x0C */ u16 _0C;
+    /* 0x0E */ u16 _0E;
+    /* 0x10 */ u8 scene;
+    /* 0x11 */ u8 next;
+    /* 0x12 */ u8 _12;
+    /* 0x13 */ u8 _13;
+    /* 0x14 */ u8 _14;
+    /* 0x15 */ u8 _15;
+    /* 0x16 */ u8 _16;
+    /* 0x17 */ u8 _17;
+    /* 0x18 */ u8 _18;
+    /* 0x19 */ u8 step;
+    /* 0x1A */ u8 _1A;
+    /* 0x1B */ u8 _1B;
+} SceneState; // size: 0x1C
+
 extern SceneGlobals lbl_80366158;
+extern SceneState lbl_8037169C;
 
 #endif // !__STATIC_SCENE_H_

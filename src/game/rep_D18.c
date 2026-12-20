@@ -140,11 +140,6 @@ extern struct {
     /* 0x39A */ u8 _39A;
 } lbl_800EF808;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x1B];
-    /* 0x1B */ u8 _1B;
-} lbl_8037169C;
-
 static AramEntryD18 lbl_3_data_3D60 = { { 0x0000040B, 0x400098A0, 0x0773D800, 0x00003C88 } };
 static AramEntryD18 lbl_3_data_3D70 = { { 0x0000040B, 0x40000970, 0x07741800, 0x00000368 } };
 static AramEntryD18 lbl_3_data_3D80[62] = {

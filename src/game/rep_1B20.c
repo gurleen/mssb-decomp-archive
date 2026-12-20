@@ -41,13 +41,6 @@ extern struct {
 } lbl_3_common_bss_32724;
 
 extern struct {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ u8 _10;
-    /* 0x11 */ u8 _11[0x13 - 0x11];
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
-
-extern struct {
     /* 0x0000 */ u8 _0000[0x2D46];
     /* 0x2D46 */ u8 _2D46;
     /* 0x2D47 */ u8 _2D47[0x2D52 - 0x2D47];
@@ -610,7 +603,7 @@ int fn_3_B32B8(void) {
     if (g_Practice._186 != 0 || g_Practice.guidedPracticeCompletionRelated != 0) {
         return 0;
     }
-    if (g_GameLogic.FrameCountOfCurrentPitch < 30 || lbl_8037169C._10 != 0) {
+    if (g_GameLogic.FrameCountOfCurrentPitch < 30 || lbl_8037169C.scene != 0) {
         return 0;
     }
     if (g_Practice.pauseMenuLoading != 0) {

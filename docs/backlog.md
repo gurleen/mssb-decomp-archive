@@ -68,6 +68,8 @@ All 225 functions in [the fielding unit](../src/game/rep_AC8.c) match and link f
 
 Startup and the MetroTRK interrupt vectors include hardware-specific PowerPC assembly. A native port will need its own platform startup. The global label `gTRKInterruptVectorTable` marks the base of the table. The local symbol `__TRK_interrupt_vectors` gives DTK the extent of the executable range (formerly `pad_00_800034AC_init`) so it can recover the 49 relocations in the handlers.
 
+The [model and scene state](../src/static/model_work.c) and the [864 sprite objects and 20 animation files](../src/static/spani_work.c) link from source. Each sprite slot at `lbl_80371C30` is eight bytes. The 864 slots used in `spani_default.c` account for only 0x1B00 of the 0x2A7B0 bytes before the sprite objects. The rest still needs identification.
+
 ## Game code boundaries
 
 The game REL now links the eleven [live play globals](../src/game/play_state.c) at `.bss` offsets 0x2DD38–0x31AC0 and the 12-byte simulation state immediately after them from source. The [replay map](input-and-replay.md#live-state-and-replay-offsets) covers all 19 snapshot fields. The [runner animation records and flags](../src/game/animation_state.c) and [both teams’ player and pitcher tables](../src/static/player_stats.c) link from source. The four throw records account for 0x50 of the 0x3E0 bytes assigned to `g_UnkThrowing_31ACC`. The remaining 0x390 bytes are unidentified. The `g_ReplayCopies` symbol covers 0x114BC bytes. The replay code accesses a 0x45F0-byte snapshot there, leaving the following 0xCECC bytes to identify.

@@ -46,6 +46,9 @@ typedef struct SpaniSlot {
     /* 0x4 */ SpaniTask* task;
 } SpaniSlot; // size: 0x8
 
+#define SPANI_OBJECT_COUNT 0x360
+
 extern SpaniSlot lbl_80371C30[];
+extern SpaniObj lbl_8039C3E0[SPANI_OBJECT_COUNT];
 
 #endif // !__STATIC_SPANI_WORK_H_

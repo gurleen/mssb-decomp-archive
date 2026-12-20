@@ -124,7 +124,6 @@ typedef struct ModelLoadReq {
 
 extern f32 charSizeMultipliers[54][2];
 extern RosterEntry inMemRoster[2][9];
-extern u8 lbl_8036C4FC[0x204C];
 extern u8 lbl_803CBBC0;
 void fn_800B9AA8(void*);
 extern s8 lbl_80354720[2][9][4];

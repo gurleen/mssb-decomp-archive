@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/scene.h"
 #include "menus/rep_0C50.h"
 #include "menus/scene.h"
 #include "menus/selection.h"
@@ -165,11 +166,6 @@ extern struct {
 extern u8 lbl_800FE5D4[];
 extern u8 lbl_80108EC4[];
 extern u8 lbl_803CB8D0[];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ u8 _10;
-} lbl_8037169C;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x15F1];
@@ -3681,7 +3677,7 @@ void fn_2_7463C(UnkTask0C50* task) {
                 lbl_80371C30[3 + task->_14 + i]._00->_54 &= ~2;
             }
         }
-        if (lbl_8037169C._10) {
+        if (lbl_8037169C.scene) {
             changeScene(1, 6);
         }
         lbl_80371C30[task->_14 + 0x20]._00->_5C = 0;

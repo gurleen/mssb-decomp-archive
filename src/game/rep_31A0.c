@@ -81,14 +81,6 @@ typedef struct {
 } UnkTask31A0;
 
 extern struct {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-} lbl_8037169C;
-
-extern struct {
     /* 0x00 */ u8 _00[0xB8];
     /* 0xB8 */ u8 _B8;
     /* 0xB9 */ u8 _B9;

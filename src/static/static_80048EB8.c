@@ -1,4 +1,5 @@
 #include "static/static_80048EB8.h"
+#include "static/scene.h"
 #include "static/orderchange.h"
 #include "static/spani_default.h"
 #include "static/static_8004157C.h"
@@ -101,11 +102,6 @@ extern struct {
 
 
 extern u8 lbl_803C5EE0[0x16];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-} lbl_8037169C;
 
 extern struct {
     /* 0x00 */ u8 _00[4];

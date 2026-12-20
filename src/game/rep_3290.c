@@ -1,4 +1,5 @@
 #include "game/rep_3290.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
 #include "game/animation_state.h"
@@ -46,11 +47,6 @@ extern struct {
     /* 0x04 */ u8 _04[0xAA - 0x04];
     /* 0xAA */ u8 _AA;
 } g_Scores;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x13];
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
 
 extern u8 lbl_800EFBA4[0x10];
 

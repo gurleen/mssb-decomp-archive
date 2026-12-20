@@ -423,6 +423,7 @@ config.libs = [
             Object(Matching, "Dolphin/os/OSSync.c"),
             Object(Matching, "Dolphin/os/OSThread.c"),
             Object(Matching, "Dolphin/os/OSTime.c"),
+            Object(Matching, "Dolphin/os/__start.c"),
             Object(Matching, "Dolphin/os/__ppc_eabi_init.cpp"),
         ],
         extra_cflags=["-str noreadonly", "-sym on"]
@@ -575,6 +576,7 @@ config.libs = [
             Object(Matching, "Dolphin/TRK_MINNOW_DOLPHIN/targsupp.c",
                    extra_cflags=["-inline deferred", "-func_align 16"]),
             Object(Matching, "Dolphin/TRK_MINNOW_DOLPHIN/mpc_7xx_603e.c"),
+            Object(Matching, "Dolphin/TRK_MINNOW_DOLPHIN/__exception.s"),
             Object(Matching, "Dolphin/TRK_MINNOW_DOLPHIN/dolphin_trk.c"),
             Object(Matching, "Dolphin/TRK_MINNOW_DOLPHIN/main_TRK.c"),
             Object(Matching, "Dolphin/TRK_MINNOW_DOLPHIN/dolphin_trk_glue.c"),

@@ -44,7 +44,7 @@ Replace with your Discord server's ID and invite URL.
 
 A work-in-progress decompilation of Mario Superstar Baseball.
 
-This repository does **not** contain any game assets or assembly whatsoever. An existing copy of the game is required.
+This repository contains source code, including platform-specific PowerPC assembly. You need your own copy of the game to supply the original binaries and assets.
 
 Supported versions:
 

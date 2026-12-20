@@ -3,7 +3,7 @@
 The work queue and open questions for matching batches. Each batch's pull request updates it (`.claude/skills/run-batch/SKILL.md`). This file keeps what the tools cannot show:
 - a unit's functions, their state and which stubs each waits on: `python3 tools/match.py <unit>`;
 - prototype cleanup: `python3 tools/check_prototypes.py`;
-- unassigned code: the `auto_*_text` units in `objdiff.json`.
+- uncovered code ranges appear as `auto_*_text` or `auto_*_init` units in `objdiff.json`.
 
 ## Follow-ups
 
@@ -73,7 +73,9 @@ Batch 15 found about 160 KB of main-DOL code that no unit covered, above the SDK
 
 ## Code coverage
 
-Every range of regular `.text` in the DOL and three RELs has a source unit. Some units still have partial matches and link from the original binaries. The two remaining unassigned code ranges are in `.init` at 0x80003100 and 0x800034AC.
+Every range of `.text` and `.init` in the DOL and three RELs has a source unit. Some units still have partial matches and link from the original binaries.
+
+Startup and the MetroTRK interrupt vectors include hardware-specific PowerPC assembly. A native port will need its own platform startup. The global label `gTRKInterruptVectorTable` marks the base of the table. The local symbol `__TRK_interrupt_vectors` gives DTK the extent of the executable range (formerly `pad_00_800034AC_init`) so it can recover the 49 relocations in the handlers.
 
 ## Game code boundaries
 

@@ -531,7 +531,6 @@ void fn_3_11B75C(void) {
 }
 
 // .text:0x0011AC6C size:0xAF0 mapped:0x80759D00
-// 99.85%: only registers differ, in the inlined fn_3_117494 (as in fn_3_116B74).
 void fn_3_11AC6C(void) {
     UnkObj3310* obj;
     s32 i;
@@ -652,8 +651,6 @@ void fn_3_11A92C(UnkObj3310* obj, s32 id) {
 }
 
 // .text:0x0011A408 size:0x524 mapped:0x8075949C
-// 99.03%: registers in the setAnim block of the note-block case differ, and the target
-// computes id * 0x90 again for the texture scroll where the base keeps it in r24.
 void fn_3_11A408(void) {
     UnkObj3310* obj;
     UnkObj3310* shadow;
@@ -664,7 +661,7 @@ void fn_3_11A408(void) {
     Vec pos;
     MaybeWallBallStruct* wall;
     s32 i;
-    s32 id;
+    int id;
     u8 big = FALSE;
 
     lbl_8036E548._2D94[0xFB]._26 = 0;
@@ -761,9 +758,10 @@ void fn_3_11A408(void) {
 
 // .text:0x0011A38C size:0x7C mapped:0x80759420
 void fn_3_11A38C(s32 i, u16 frame) {
+    void* anim;
     UnkActor3310* actor = &lbl_8036E548._0068->_34[i];
-    void* anim = lbl_3_common_bss_32724._70;
 
+    anim = lbl_3_common_bss_32724._70;
     setAnim(actor, anim, frame);
 }
 
@@ -1665,7 +1663,7 @@ void fn_3_117494(void) {
     MiniGameStruct* mg = &g_Minigame;
     UnkObj3310* objs = lbl_8036E548._2D94;
 
-    objs[0xED]._26 = 0;
+    lbl_8036E548._2D94[0xED]._26 = 0;
     objs[0x65]._26 = 0;
     objs[0xED]._00 = NULL;
     if (mg->_CCE[0] != 0 && (mg->_CCC > 60 || mg->_CCC % 2 != 0)) {
@@ -1695,8 +1693,6 @@ void fn_3_11741C(s32 i) {
 }
 
 // .text:0x00116B74 size:0x8A8 mapped:0x80755C08
-// 99.62%: only registers differ: in the inlined fn_3_117494 the target keeps the object
-// table in r26 and &g_Minigame in r27, the base the reverse.
 void fn_3_116B74(void) {
     switch (g_Minigame.GameMode_MiniGame) {
     case MINI_GAME_ID_BOBOMB_DERBY:

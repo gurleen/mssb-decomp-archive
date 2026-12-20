@@ -1288,6 +1288,7 @@ C3/static_800BDE8C.c:
 	extabindex  start:0x80008D24 end:0x80008D90
 	.text       start:0x800BDE8C end:0x800BF074
 	.rodata     start:0x800E8030 end:0x800E8060
+	.bss        start:0x803009F8 end:0x80300A48
 	.sdata      start:0x803CBB68 end:0x803CBB70
 	.sdata2     start:0x803CD068 end:0x803CD0E0
 

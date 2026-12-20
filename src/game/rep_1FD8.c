@@ -12,6 +12,7 @@
 #include "Dolphin/mtxext.h"
 #include "C3/control.h"
 #include "C3/geoPalette.h"
+#include "C3/shadow.h"
 #include "game/rep_1D58.h"
 #include "game/rep_AC8.h"
 #include "game/rep_23E8.h"
@@ -230,8 +231,6 @@ extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 extern BOOL fn_8001B728(s32, s32, Vec*);
-extern void fn_800BF058(void (*draw)(StadiumModel1D58* model, Mtx view));
-extern void fn_800BDF70(StadiumModel1D58* model);
 extern Rep1FD8Spawner* fn_80033A24(BOOL (*update)(Rep1FD8Spawner*), s32, s32, s32, s32, u8);
 extern void pitchingMachinePitching(u8 id);
 extern Rep1FD8Task* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
@@ -305,7 +304,6 @@ extern u8 lbl_3_data_10C1C[0x120];
 extern BOOL fn_80033928(u8 id);
 extern void SetDisplayStateTexture(void* tex, s32, s32);
 extern Rep1FD8Spawner* fn_800339F0(Rep1FD8Spawner* start, u8 id);
-extern void fn_800BEBCC(u8 idx, Vec dir);
 
 static const u8 lbl_3_rodata_2028[3] = { 0xA0, 0x46, 0x00 };
 static const Vec lbl_3_rodata_202C[6] = {
@@ -1899,6 +1897,7 @@ void fn_3_C2644(void) {
 // .text:0x000C24A0 size:0x1A4 mapped:0x80701534
 void fn_3_C24A0(void) {
     Vec dir;
+    Vec light;
     s16 timer;
     u8 alpha;
 
@@ -1931,7 +1930,8 @@ void fn_3_C24A0(void) {
     dir.y = -lbl_80367318[0].pos.y;
     dir.z = -lbl_80367318[0].pos.z;
     PSVECNormalize(&dir, &dir);
-    fn_800BEBCC(0, dir);
+    light = dir;
+    fn_800BEBCC(0, &light);
 }
 
 // .text:0x000C23E0 size:0xC0 mapped:0x80701474

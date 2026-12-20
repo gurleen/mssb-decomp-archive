@@ -8,6 +8,7 @@
 #include "Dolphin/rand.h"
 #include "C3/control.h"
 #include "C3/geoPalette.h"
+#include "C3/shadow.h"
 #include "musyx/musyx.h"
 #include "game/m_sound.h"
 #include "game/rep_540.h"
@@ -104,8 +105,6 @@ extern void fn_800B4BC8(ModelActor1D58* actor, s32 arg1);
 extern void fn_800B4C04(ModelActor1D58* actor, f32 speed);
 extern f32 fn_800B4C40(ModelActor1D58* actor);
 extern void fn_800B4CA0(ModelActor1D58* actor, f32 frame);
-extern void fn_800BDF70(StadiumModel1D58* model);
-extern void fn_800BF058(void (*cb)(StadiumModel1D58* model, MtxPtr view));
 extern void fn_8003A548(void (*cb)(void));
 
 Rep2998Prop lbl_3_data_18ED0[11] = {

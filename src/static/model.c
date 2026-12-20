@@ -10,6 +10,7 @@
 #include "C3/geoPalette.h"
 #include "C3/anim.h"
 #include "C3/actor.h"
+#include "C3/shadow.h"
 #include "Dolphin/gx.h"
 #include "static/static_80021188.h"
 #include "static/static_8003A2EC.h"
@@ -59,15 +60,6 @@ typedef struct ModelCamera {
     /* 0x007C */ Vec target;
     /* 0x0088 */ Vec up;
 } ModelCamera; // size: 0x94
-
-typedef struct ShadowCamera {
-    /* 0x00 */ Vec eye;
-    /* 0x0C */ Vec up;
-    /* 0x18 */ Vec target;
-    /* 0x24 */ f32 _24[7];
-    /* 0x40 */ Mtx view;
-    /* 0x70 */ u8 _70[0xE4 - 0x70];
-} ShadowCamera; // size: 0xE4
 
 typedef struct JointPair {
     /* 0x0000 */ u16 a;
@@ -152,7 +144,6 @@ extern struct {
     /* 0x000 */ u8 _000[0x1E8];
     /* 0x1E8 */ u8 _1E8;
 } lbl_803716B8;
-void fn_800BEBCC(s32 id, Vec* dir);
 void fn_800B2D5C(ModelNode* node);
 void LITAlloc(LITObj** light);
 void LITInitAttn(LITObj* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
@@ -204,19 +195,10 @@ f32 fn_800B4A44(ModelNode* node, u16 joint, ModelTable* table);
 f32 fn_800B4C40(ModelNode* node, ModelTable* table);
 void fn_8004B208(ModelActor* actor, s16 anim, s32 arg2, f32 frames);
 s32 fn_8004AD54(u8 stadium, u8 arg1);
-void DrawShadows(u8 on);
-void fn_800BF048(void (*cb)(void));
 void fn_80023B04(s32 count);
 ModelTable* fn_80023AA4(void);
-u8 GetDrawShadows(void);
-void fn_800BEC00(BOOL alt);
 void fn_800BD1E8(s32 arg0);
-void fn_800BE09C(ModelTable* table, ShadowCamera* cam);
-void fn_800BF058(void (*draw)(void* model, MtxPtr view));
-void fn_800BDFE0(ModelTable* table);
-void fn_800BDEA0(void);
 void fn_800B2C88(u16 id, Mtx m);
-void fn_800BEA04(Vec pos);
 void fn_800BD8C4(ModelTable* table, MtxPtr view);
 s32 fn_800638B4(ModelActor* actor, ModelSlot* slot);
 s32 fn_80063010(ModelActor* actor, ModelSlot* slot);
@@ -2148,7 +2130,7 @@ void fn_8001AB10(void* model, MtxPtr view) {
 }
 
 // .text:0x8001AAF0 size:0x20
-void fn_8001AAF0(void) {
+void fn_8001AAF0(struct ModelTable** table) {
     fn_8003AC90();
 }
 

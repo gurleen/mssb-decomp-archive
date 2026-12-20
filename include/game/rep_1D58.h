@@ -115,7 +115,7 @@ typedef struct StadiumObject1D58 {
 s16 fn_3_B7F70(s16 range);
 s32 fn_3_B7FC8(u32 id, s32 arg1);
 void fn_3_B80D0(void);
-void fn_3_B8184(struct StadiumModel1D58* model, Mtx view);
+void fn_3_B8184(void* slot, Mtx view);
 struct StadiumObject1D58* fn_3_B827C(void);
 void fn_3_B828C(struct StadiumObject1D58* obj);
 void fn_3_B8298(void);

@@ -13,6 +13,7 @@
 #include "C3/anim.h"
 #include "C3/control.h"
 #include "C3/geoPalette.h"
+#include "C3/shadow.h"
 #include "game/rep_D0.h"
 #include "game/rep_1C0.h"
 #include "game/rep_1FD8.h"
@@ -183,7 +184,6 @@ extern void fn_800B9AA8(LITObj* light);
 extern void fn_800BD190(void* geo, void* tex);
 extern void fn_800BD2CC(s32 arg0, GXColor color);
 extern void fn_800BDA94(StadiumModel1D58* model, Mtx mtx);
-extern void fn_800BEA04(Vec pos);
 extern UnkView1D58* fn_800BF068(void);
 extern void fn_800C07BC(void* base, void* tmp, s32 count, s32 size, s32 (*compare)(const void* a, const void* b));
 
@@ -930,7 +930,8 @@ StadiumObject1D58* fn_3_B827C(void) {
 }
 
 // .text:0x000B8184 size:0xF8 mapped:0x806F7218
-void fn_3_B8184(StadiumModel1D58* model, Mtx view) {
+void fn_3_B8184(void* slot, Mtx view) {
+    StadiumModel1D58* model = slot;
     Mtx mv;
     Mtx m;
     ModelActor1D58* actor;

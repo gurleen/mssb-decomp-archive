@@ -616,7 +616,6 @@ void fn_3_591AC(void) {
 }
 
 // .text:0x00058F58 size:0x254 mapped:0x80697FEC
-// 99.87%: the lbl_3_data_4554 element address takes pos * 0x18 and row * 8 in swapped registers.
 void fn_3_58F58(s32 pos, f32* x, f32* z) {
     BOOL bunt = FALSE;
     s32 depth = g_Pitcher.pitchTotalTimeCounter <= 0 ? 1 : 2;
@@ -663,8 +662,16 @@ void fn_3_58F58(s32 pos, f32* x, f32* z) {
             *z = lbl_3_data_45B4[pos - 2].z;
             return;
         }
-        *x = lbl_3_data_4554[pos - 2][row].x;
-        *z = lbl_3_data_4554[pos - 2][row].z;
+        {
+            // The depth table starts at position 2. MWCC folds the two-stride bias into both loads.
+            const size_t stride = sizeof(lbl_3_data_4554[0]);
+            size_t posOffset = pos * stride;
+            size_t rowOffset = row * sizeof(VecXZ);
+            const VecXZ* coords = (const VecXZ*)((size_t)lbl_3_data_4554 + posOffset - 2 * stride + rowOffset);
+
+            *x = coords->x;
+            *z = coords->z;
+        }
         return;
     }
     *x = lbl_3_data_45D4[pos - 6].x;

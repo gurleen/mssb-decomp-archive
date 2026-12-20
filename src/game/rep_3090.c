@@ -1949,8 +1949,44 @@ void fn_3_103C30(Vec* pos) {
     }
 }
 
-// 99.90%: registers only, in code shared with fn_3_1000D8: the fielder angle sum (constant
-// in f0 in the target) and dist in cases 4 to 7 (f4/f3 in the target, f6/f4 here).
+static inline f32 ballCameraDistanceZ(void) {
+    return (g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z < 0.0f)
+           ? -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z
+           : g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+}
+
+static inline void getBallCameraDelta(Vec* delta, f32 dz, BOOL projectY) {
+    delta->x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
+    if (projectY) {
+        delta->y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+    }
+    if (dz == 0.0f) {
+        delta->z = 0.0001f;
+    } else {
+        delta->z = dz;
+    }
+}
+
+static inline void projectBallForCamera(const Vec* delta, f32 scale, BOOL reverse, BOOL projectY) {
+    if (reverse) {
+        g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta->x) - delta->x * scale;
+        if (projectY) {
+            g_pCamera->_2840.y = (g_Ball.AtBat_Contact_BallPos.y + delta->y) - delta->y * scale;
+        } else {
+            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
+        }
+        g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + delta->z) - delta->z * scale;
+    } else {
+        g_pCamera->_2840.x = delta->x * scale + (g_Ball.AtBat_Contact_BallPos.x - delta->x);
+        if (projectY) {
+            g_pCamera->_2840.y = delta->y * scale + (g_Ball.AtBat_Contact_BallPos.y - delta->y);
+        } else {
+            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
+        }
+        g_pCamera->_2840.z = delta->z * scale + (g_Ball.AtBat_Contact_BallPos.z - delta->z);
+    }
+}
+
 // .text:0x00101CC4 size:0x1F6C mapped:0x80740D58
 void fn_3_101CC4(void) {
     Mtx rot;
@@ -1960,7 +1996,6 @@ void fn_3_101CC4(void) {
     Vec delta;
     f32 dist;
     f32 dx;
-    f32 dy;
     f32 dz;
     f32 scale;
     s16 id = lbl_3_common_bss_DE94._0000->_0946;
@@ -2028,7 +2063,8 @@ void fn_3_101CC4(void) {
                     g_pCamera->_2840.y = 0.1f;
                 }
                 if (id < 9 && id >= 0) {
-                    PSMTXRotRad(rot, 'Y', -fn_3_9FEA8(1.5707964f + g_Fielders[id]._048));
+                    angles[0] = g_Fielders[id]._048;
+                    PSMTXRotRad(rot, 'Y', -fn_3_9FEA8(1.5707964f + angles[0]));
                     memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
                     offset.x = g_pCamera->_2840.x - g_Fielders[id]._000.x;
                     offset.y = g_pCamera->_2840.y - g_Fielders[id]._000.y;
@@ -2094,66 +2130,32 @@ void fn_3_101CC4(void) {
             VEC_COPY(&g_pCamera->_2840, &g_Ball.pastCoordinates[1]);
             break;
         case 4:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, TRUE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * scale;
-            g_pCamera->_2840.y = (g_Ball.AtBat_Contact_BallPos.y + delta.y) - delta.y * scale;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + delta.z) - delta.z * scale;
+            projectBallForCamera(&delta, scale, TRUE, TRUE);
             break;
         case 6:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, TRUE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = delta.x * scale + (g_Ball.AtBat_Contact_BallPos.x - delta.x);
-            g_pCamera->_2840.y = delta.y * scale + (g_Ball.AtBat_Contact_BallPos.y - delta.y);
-            g_pCamera->_2840.z = delta.z * scale + (g_Ball.AtBat_Contact_BallPos.z - delta.z);
+            projectBallForCamera(&delta, scale, FALSE, TRUE);
             break;
         case 5:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, FALSE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * scale;
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + delta.z) - delta.z * scale;
+            projectBallForCamera(&delta, scale, TRUE, FALSE);
             break;
         case 7:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, FALSE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = delta.x * scale + (g_Ball.AtBat_Contact_BallPos.x - delta.x);
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = delta.z * scale + (g_Ball.AtBat_Contact_BallPos.z - delta.z);
+            projectBallForCamera(&delta, scale, FALSE, FALSE);
             break;
         case 8:
             VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
@@ -2222,8 +2224,6 @@ void fn_3_101CC4(void) {
     }
 }
 
-// 99.89%: registers only: the fielder angle sum (constant in f0 in the target) and dist in
-// cases 4 to 7 (f4/f3 in the target, f6/f4 here); a permuter session found nothing.
 // .text:0x001000D8 size:0x1BEC mapped:0x8073F16C
 void fn_3_1000D8(void) {
     Mtx rot;
@@ -2233,7 +2233,6 @@ void fn_3_1000D8(void) {
     Vec delta;
     f32 dist;
     f32 dx;
-    f32 dy;
     f32 dz;
     f32 scale;
     s16 id = lbl_3_common_bss_DE94._0000->_0946;
@@ -2278,7 +2277,8 @@ void fn_3_1000D8(void) {
                     g_pCamera->_2840.y = 0.1f;
                 }
                 if (id < 9 && id >= 0) {
-                    PSMTXRotRad(rot, 'Y', -fn_3_9FEA8(1.5707964f + g_Fielders[id]._048));
+                    angles[0] = g_Fielders[id]._048;
+                    PSMTXRotRad(rot, 'Y', -fn_3_9FEA8(1.5707964f + angles[0]));
                     memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
                     offset.x = g_pCamera->_2840.x - g_Fielders[id]._000.x;
                     offset.y = g_pCamera->_2840.y - g_Fielders[id]._000.y;
@@ -2338,66 +2338,32 @@ void fn_3_1000D8(void) {
             VEC_COPY(&g_pCamera->_2840, &g_Ball.pastCoordinates[1]);
             break;
         case 4:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, TRUE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * scale;
-            g_pCamera->_2840.y = (g_Ball.AtBat_Contact_BallPos.y + delta.y) - delta.y * scale;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + delta.z) - delta.z * scale;
+            projectBallForCamera(&delta, scale, TRUE, TRUE);
             break;
         case 6:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, TRUE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = delta.x * scale + (g_Ball.AtBat_Contact_BallPos.x - delta.x);
-            g_pCamera->_2840.y = delta.y * scale + (g_Ball.AtBat_Contact_BallPos.y - delta.y);
-            g_pCamera->_2840.z = delta.z * scale + (g_Ball.AtBat_Contact_BallPos.z - delta.z);
+            projectBallForCamera(&delta, scale, FALSE, TRUE);
             break;
         case 5:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, FALSE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * scale;
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + delta.z) - delta.z * scale;
+            projectBallForCamera(&delta, scale, TRUE, FALSE);
             break;
         case 7:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, FALSE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = delta.x * scale + (g_Ball.AtBat_Contact_BallPos.x - delta.x);
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = delta.z * scale + (g_Ball.AtBat_Contact_BallPos.z - delta.z);
+            projectBallForCamera(&delta, scale, FALSE, FALSE);
             break;
         case 8:
             VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);

@@ -886,6 +886,7 @@ config.libs = [
             Object(Matching, "game/kinoko.c"),
             Object(Matching, "game/rep_4090.c"),
             Object(Matching, "game/rep_4138.c"),
+            Object(Matching, "game/play_state.c"),
         ]
     ),
     Rel(

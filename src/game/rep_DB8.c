@@ -1,6 +1,6 @@
 #include "header_rep_data.h"
 #include "static/scene.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/play_state.h"
 #include "game/rep_10E8.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/static_8004AC00.h"
@@ -77,39 +77,6 @@ extern struct {
 } lbl_8037169C;
 
 extern struct {
-    /* 0x00 */ int _00;
-    /* 0x04 */ s16 _04[4][19];
-    /* 0x9C */ s16 _9C;
-    /* 0x9E */ s16 _9E;
-    /* 0xA0 */ s16 _A0;
-    /* 0xA2 */ s16 _A2;
-    /* 0xA4 */ s16 _A4;
-    /* 0xA6 */ s16 _A6;
-    /* 0xA8 */ u8 _A8[2];
-    /* 0xAA */ u8 _AA;
-    /* 0xAB */ u8 _AB;
-    /* 0xAC */ u8 _AC;
-    /* 0xAD */ u8 _AD;
-    /* 0xAE */ u8 _AE;
-    /* 0xAF */ s8 _AF[2];
-    /* 0xB1 */ u8 _B1[0xB3 - 0xB1];
-    /* 0xB3 */ s8 _B3[2];
-    /* 0xB5 */ s8 _B5[2];
-    /* 0xB7 */ s8 _B7[2];
-    /* 0xB9 */ u8 _B9[2];
-    /* 0xBB */ u8 _BB[2];
-    /* 0xBD */ u8 _BD[2];
-    /* 0xBF */ u8 _BF[0xC1 - 0xBF];
-    /* 0xC1 */ u8 _C1;
-    /* 0xC2 */ u8 _C2;
-    /* 0xC3 */ u8 _C3;
-    /* 0xC4 */ u8 _C4;
-    /* 0xC5 */ u8 _C5;
-    /* 0xC6 */ u8 _C6;
-    /* 0xC7 */ u8 _C7;
-} g_Scores;
-
-extern struct {
     /* 0x00 */ u8 _00[0x40];
     /* 0x40 */ s16 _40;
     /* 0x42 */ s16 _42;
@@ -124,15 +91,6 @@ extern u8 lbl_803CBC3C[];
 extern struct {
     /* 0x00 */ u32 _00;
 } lbl_3_data_228;
-
-extern struct {
-    /* 0x00 */ s16 _00;
-    /* 0x02 */ s16 _02;
-    /* 0x04 */ u8 _04[0x11 - 0x4];
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-} g_RunningLogic;
 
 extern void possiblyTransitionBlackScreen(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);

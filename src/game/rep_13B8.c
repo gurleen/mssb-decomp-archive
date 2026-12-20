@@ -18,26 +18,8 @@
 #include "game/rep_DB8.h"
 #include "static/UnknownHomes_Static.h"
 
-extern struct {
-    /* 0x00 */ u8 _00[0x9C];
-    /* 0x9C */ s16 _9C;
-} g_Scores;
-
-extern struct {
-    /* 0x00 */ s16 _00;
-    /* 0x02 */ s16 _02;
-    /* 0x04 */ s16 _04;
-    /* 0x06 */ s16 _06[4];
-    /* 0x0E */ s16 _0E;
-    /* 0x10 */ u8 _10;
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-    /* 0x16 */ u8 _16[0x1F - 0x16];
-    /* 0x1F */ s8 _1F;
-} g_RunningLogic;
+extern InMemScores g_Scores;
+extern InMemRunningLogic g_RunningLogic;
 
 extern struct {
     /* 0x00 */ u8 _00[0x40];

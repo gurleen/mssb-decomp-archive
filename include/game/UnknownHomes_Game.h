@@ -2,6 +2,7 @@
 #define __UNKNOWN_HOMES_GAME_H_
 
 #include "mssbTypes.h"
+#include "game/play_types.h"
 #include "Dolphin/pad.h"
 
 #define SQRT2_LINKAGE extern
@@ -2973,14 +2974,14 @@ extern g_FieldingLogic_s g_FieldingLogic;
 typedef struct {
     /* 0x0000 */ GameControlsStruct gameLogic;
     /* 0x0158 */ inMemStrikes strikes;
-    /* 0x017C */ u8 scores[0xC8];
+    /* 0x017C */ InMemScores scores;
     /* 0x0244 */ InMemBallType ball;
     /* 0x1E3C */ InMemPitcherType pitcher;
     /* 0x1FB4 */ InMemBatterType batter;
     /* 0x2064 */ AIStruct aiLogic;
     /* 0x2120 */ g_FieldingLogic_s fieldingLogic;
-    /* 0x2270 */ u8 runningLogic[0x20];
-    /* 0x2290 */ u8 fielders[0x15A8];
+    /* 0x2270 */ InMemRunningLogic runningLogic;
+    /* 0x2290 */ UnkAC8Fielder fielders[PLAYERS_PER_TEAM];
     /* 0x3838 */ InMemRunnerType runners[4];
     /* 0x3D88 */ u8 _3D88[0x6];
     /* 0x3D8E */ u8 _3D8E[0x4];

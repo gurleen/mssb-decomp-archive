@@ -70,6 +70,8 @@ Startup and the MetroTRK interrupt vectors include hardware-specific PowerPC ass
 
 ## Game code boundaries
 
+The game REL now links the eleven [live play globals](../src/game/play_state.c) at `.bss` offsets 0x2DD38–0x31AC0 and the 12-byte simulation state immediately after them from source. The [replay map](input-and-replay.md#live-state-and-replay-offsets) lists both sets of offsets. The `g_ReplayCopies` symbol covers 0x114BC bytes. The replay code accesses a 0x45F0-byte snapshot there, leaving the following 0xCECC bytes to identify.
+
 The 90 game `.text` ranges now cover 0x0–0x16E3A4 continuously. Some boundaries are inferred, and several units still need matching work.
 
 The rumble and button helpers at 0x6C854–0x6CD88 belong with the controller functions in rep_10E8. See [input and replay](input-and-replay.md).

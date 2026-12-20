@@ -1,7 +1,7 @@
 #include "game/rep_1330.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
-#include "game/UnknownHomes_Game.h"
+#include "game/play_state.h"
 #include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_720.h"
@@ -29,22 +29,6 @@ typedef struct {
 extern ReplayState g_ReplayCopies;
 extern ReplayInput g_ReplayLogic[][2];
 
-extern struct {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ s16 _04[2][19];
-    /* 0x50 */ u8 _50[0xA0 - 0x50];
-    /* 0xA0 */ s16 _A0;
-    /* 0xA2 */ u8 _A2[0xC2 - 0xA2];
-    /* 0xC2 */ u8 _C2;
-    /* 0xC3 */ u8 _C3[0xC8 - 0xC3];
-} g_Scores;
-extern struct {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13[0x20 - 0x13];
-} g_RunningLogic;
-extern u8 g_Fielders[0x15A8];
-// Main-DOL bss objects that symbols.txt still covers with lbl_8034E9A0 (+0x4C28, +0x4E44)
 extern u8 lbl_803537E4[0x2AC];
 extern u8 lbl_3_common_bss_32234[0x6];
 extern u8 lbl_3_common_bss_32230[0x4];
@@ -185,13 +169,13 @@ void fn_3_7D2E0(void) {
 void fn_3_7CF88(void) {
     memcpy(&g_Stats._44.gameLogic, &g_GameLogic, sizeof(g_Stats._44.gameLogic));
     memcpy(&g_Stats._44.strikes, &g_Strikes, sizeof(g_Stats._44.strikes));
-    memcpy(g_Stats._44.scores, &g_Scores, sizeof(g_Stats._44.scores));
+    memcpy(&g_Stats._44.scores, &g_Scores, sizeof(g_Stats._44.scores));
     memcpy(&g_Stats._44.ball, &g_Ball, sizeof(g_Stats._44.ball));
     memcpy(&g_Stats._44.pitcher, &g_Pitcher, sizeof(g_Stats._44.pitcher));
     memcpy(&g_Stats._44.batter, &g_Batter, sizeof(g_Stats._44.batter));
     memcpy(&g_Stats._44.aiLogic, &g_AiLogic, sizeof(g_Stats._44.aiLogic));
     memcpy(&g_Stats._44.fieldingLogic, &g_FieldingLogic, sizeof(g_Stats._44.fieldingLogic));
-    memcpy(g_Stats._44.runningLogic, &g_RunningLogic, sizeof(g_Stats._44.runningLogic));
+    memcpy(&g_Stats._44.runningLogic, &g_RunningLogic, sizeof(g_Stats._44.runningLogic));
     memcpy(g_Stats._44.fielders, g_Fielders, sizeof(g_Stats._44.fielders));
     memcpy(g_Stats._44.runners, g_Runners, sizeof(g_Stats._44.runners));
     memcpy(g_Stats._44._4128, lbl_803537E4, sizeof(g_Stats._44._4128));
@@ -257,13 +241,13 @@ void fn_3_7C9D8(BOOL keepCopies) {
     }
     memcpy(&g_GameLogic, &g_Stats._44.gameLogic, sizeof(g_Stats._44.gameLogic));
     memcpy(&g_Strikes, &g_Stats._44.strikes, sizeof(g_Stats._44.strikes));
-    memcpy(&g_Scores, g_Stats._44.scores, sizeof(g_Stats._44.scores));
+    memcpy(&g_Scores, &g_Stats._44.scores, sizeof(g_Stats._44.scores));
     memcpy(&g_Ball, &g_Stats._44.ball, sizeof(g_Stats._44.ball));
     memcpy(&g_Pitcher, &g_Stats._44.pitcher, sizeof(g_Stats._44.pitcher));
     memcpy(&g_Batter, &g_Stats._44.batter, sizeof(g_Stats._44.batter));
     memcpy(&g_AiLogic, &g_Stats._44.aiLogic, sizeof(g_Stats._44.aiLogic));
     memcpy(&g_FieldingLogic, &g_Stats._44.fieldingLogic, sizeof(g_Stats._44.fieldingLogic));
-    memcpy(&g_RunningLogic, g_Stats._44.runningLogic, sizeof(g_Stats._44.runningLogic));
+    memcpy(&g_RunningLogic, &g_Stats._44.runningLogic, sizeof(g_Stats._44.runningLogic));
     memcpy(g_Fielders, g_Stats._44.fielders, sizeof(g_Stats._44.fielders));
     memcpy(g_Runners, g_Stats._44.runners, sizeof(g_Stats._44.runners));
     memcpy(lbl_803537E4, g_Stats._44._4128, sizeof(g_Stats._44._4128));
@@ -292,13 +276,13 @@ void fn_3_7C9D8(BOOL keepCopies) {
 void fn_3_7C7AC(void) {
     memcpy(&g_ReplayCopies.gameLogic, &g_GameLogic, sizeof(g_ReplayCopies.gameLogic));
     memcpy(&g_ReplayCopies.strikes, &g_Strikes, sizeof(g_ReplayCopies.strikes));
-    memcpy(g_ReplayCopies.scores, &g_Scores, sizeof(g_ReplayCopies.scores));
+    memcpy(&g_ReplayCopies.scores, &g_Scores, sizeof(g_ReplayCopies.scores));
     memcpy(&g_ReplayCopies.ball, &g_Ball, sizeof(g_ReplayCopies.ball));
     memcpy(&g_ReplayCopies.pitcher, &g_Pitcher, sizeof(g_ReplayCopies.pitcher));
     memcpy(&g_ReplayCopies.batter, &g_Batter, sizeof(g_ReplayCopies.batter));
     memcpy(&g_ReplayCopies.aiLogic, &g_AiLogic, sizeof(g_ReplayCopies.aiLogic));
     memcpy(&g_ReplayCopies.fieldingLogic, &g_FieldingLogic, sizeof(g_ReplayCopies.fieldingLogic));
-    memcpy(g_ReplayCopies.runningLogic, &g_RunningLogic, sizeof(g_ReplayCopies.runningLogic));
+    memcpy(&g_ReplayCopies.runningLogic, &g_RunningLogic, sizeof(g_ReplayCopies.runningLogic));
     memcpy(g_ReplayCopies.fielders, g_Fielders, sizeof(g_ReplayCopies.fielders));
     memcpy(g_ReplayCopies.runners, g_Runners, sizeof(g_ReplayCopies.runners));
     memcpy(g_ReplayCopies._4128, lbl_803537E4, sizeof(g_ReplayCopies._4128));
@@ -354,13 +338,13 @@ void fn_3_7C1FC(BOOL arg0) {
     stats->_39 = 0;
     memcpy(&g_GameLogic, &g_ReplayCopies.gameLogic, sizeof(g_ReplayCopies.gameLogic));
     memcpy(&g_Strikes, &g_ReplayCopies.strikes, sizeof(g_ReplayCopies.strikes));
-    memcpy(&g_Scores, g_ReplayCopies.scores, sizeof(g_ReplayCopies.scores));
+    memcpy(&g_Scores, &g_ReplayCopies.scores, sizeof(g_ReplayCopies.scores));
     memcpy(&g_Ball, &g_ReplayCopies.ball, sizeof(g_ReplayCopies.ball));
     memcpy(&g_Pitcher, &g_ReplayCopies.pitcher, sizeof(g_ReplayCopies.pitcher));
     memcpy(&g_Batter, &g_ReplayCopies.batter, sizeof(g_ReplayCopies.batter));
     memcpy(&g_AiLogic, &g_ReplayCopies.aiLogic, sizeof(g_ReplayCopies.aiLogic));
     memcpy(&g_FieldingLogic, &g_ReplayCopies.fieldingLogic, sizeof(g_ReplayCopies.fieldingLogic));
-    memcpy(&g_RunningLogic, g_ReplayCopies.runningLogic, sizeof(g_ReplayCopies.runningLogic));
+    memcpy(&g_RunningLogic, &g_ReplayCopies.runningLogic, sizeof(g_ReplayCopies.runningLogic));
     memcpy(g_Fielders, g_ReplayCopies.fielders, sizeof(g_ReplayCopies.fielders));
     memcpy(g_Runners, g_ReplayCopies.runners, sizeof(g_ReplayCopies.runners));
     memcpy(lbl_803537E4, g_ReplayCopies._4128, sizeof(g_ReplayCopies._4128));

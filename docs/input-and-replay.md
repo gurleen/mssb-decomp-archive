@@ -28,6 +28,28 @@ The original game already records inputs during a play. These notes distinguish 
 
 Both recording functions mask buttons with `0xEFFF`. Playback in `fn_3_7C4E4` recomputes stick magnitude. The records omit analog trigger distances, repeat timing and controller connection changes. They cannot reproduce every input that reaches the menus or game.
 
+### Live state and replay offsets
+
+The eleven [live globals](../src/game/play_state.c) occupy 0x3D88 bytes beginning at offset 0x2DD38 in the game REL's `.bss`. The first 0x3D88 bytes of [`ReplayState`](../include/game/UnknownHomes_Game.h) contain the same fields in a different order. Compare each field separately when checking a restore. For example, the live ball is at 0x2FA58 and its copy starts 0x244 bytes into the snapshot.
+
+| Game REL `.bss` | Live variable | Replay offset | Snapshot member | Bytes |
+| ---: | --- | ---: | --- | ---: |
+| `0x2DD38` | `g_Runners` | `0x3838` | `runners` | `0x0550` |
+| `0x2E288` | `g_Fielders` | `0x2290` | `fielders` | `0x15A8` |
+| `0x2F830` | `g_Batter` | `0x1FB4` | `batter` | `0x00B0` |
+| `0x2F8E0` | `g_Pitcher` | `0x1E3C` | `pitcher` | `0x0178` |
+| `0x2FA58` | `g_Ball` | `0x0244` | `ball` | `0x1BF8` |
+| `0x31650` | `g_RunningLogic` | `0x2270` | `runningLogic` | `0x0020` |
+| `0x31670` | `g_FieldingLogic` | `0x2120` | `fieldingLogic` | `0x0150` |
+| `0x317C0` | `g_Scores` | `0x017C` | `scores` | `0x00C8` |
+| `0x31888` | `g_Strikes` | `0x0158` | `strikes` | `0x0024` |
+| `0x318AC` | `g_GameLogic` | `0x0000` | `gameLogic` | `0x0158` |
+| `0x31A04` | `g_AiLogic` | `0x2064` | `aiLogic` | `0x00BC` |
+
+The next live global, `g_UnkSimulation_31AC0`, contains the random seed and delay counters. The replay copy functions skip it. Capture those 12 bytes separately in a rollback test.
+
+The full snapshot is 0x45F0 bytes. The rest includes throwing and animation state and copies of two main-DOL buffers. The game also restores stadium objects separately. Testing rollback still requires verifying the frame order, random generators and controller state described here.
+
 ## Random state and frame order
 
 Before a match, [`fn_2_708`](../src/menus/rep_0010.c) adds `OSGetTick()` to the unsigned seed at `lbl_803CB750`. [`randRange_FUN_80042bf0`](../src/static/orderchange.c) and [`fn_2_14F8`](../src/menus/rep_0278.c) share [the same generator](../include/menus/random.h). Both use the high 16 bits of the next word to select an inclusive value and skip the draw when the bounds are equal. The [team and stadium selection routines](../src/static/mb_subfunc.c) can draw again to reject a duplicate or locked choice.

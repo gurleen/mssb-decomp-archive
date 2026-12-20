@@ -158,7 +158,7 @@ typedef struct AnimValues {
 
 typedef struct TextAnim {
     /* 0x00 */ u8 _00[0x38];
-    /* 0x38 */ AnimFile* file;
+    /* 0x38 */ SabFile* file;
 } TextAnim; // size: 0x3C
 
 extern TextAnim lbl_803C4BE0[];

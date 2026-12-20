@@ -674,7 +674,7 @@ void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
 }
 
 // .text:0x8000D838 size:0x6C
-s32 fn_8000D838(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
+s32 fn_8000D838(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
     SpriteNest nest[30];
 
     if (file->_06 == 0) {
@@ -691,7 +691,7 @@ s32 fn_8000D838(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
 // Differs: the schedule of the colour loop and the saved registers that follow from it
 // (statement and declaration orders tried in random batches), and the prologue's load order.
 // .text:0x8000D164 size:0x6D4
-s32 fn_8000D164(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
+s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
     SpriteVerts verts;
     Mtx m;
     InterpPoint pt;
@@ -889,7 +889,7 @@ s32 fn_8000D164(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
 // Differs: four saved registers in the target (stw r28-r31, not stmw r27): case 3 computes its
 // source pointer into p's register there, into a fifth one here.
 // .text:0x8000CEF0 size:0x274
-u32 fn_8000CEF0(AnimFile* file, s32 idx, u32 frame, s32 skip, u32* dst) {
+u32 fn_8000CEF0(SabFile* file, s32 idx, u32 frame, s32 skip, u32* dst) {
     AnimTrack* track = ((AnimTrack**)file->tracks)[idx + 2];
     AnimFrame* f;
     u32* p;
@@ -977,7 +977,7 @@ u32 fn_8000CEF0(AnimFile* file, s32 idx, u32 frame, s32 skip, u32* dst) {
 // Differs: saved-register numbers only (p and end swapped, and case 3's pointers);
 // declaration orders tried.
 // .text:0x8000CC4C size:0x2A4
-void fn_8000CC4C(AnimFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
+void fn_8000CC4C(SabFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
     u32* p = (u32*)(f + 1);
     u8* srcEnd = src + 4 + size;
     u32 end = offset + size;
@@ -1090,7 +1090,7 @@ void fn_8000CC4C(AnimFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
 // Differs: like fn_8000BA3C, from which it was written: the colour loop's schedule and the
 // saved registers, plus the prologue's order of spills.
 // .text:0x8000C194 size:0xAB8
-s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
+s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
     SpriteKey keys[2];
     SpriteVerts verts;
     Mtx m;
@@ -1405,7 +1405,7 @@ s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
 // Differs: the schedule of the colour loop and the saved registers that follow from it, and
 // case 3's source pointer, which the build computes from the entry pointer (rec + 8).
 // .text:0x8000BA3C size:0x758
-s32 fn_8000BA3C(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, SpriteNest* nest) {
+s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, SpriteNest* nest) {
     SpriteKey keys[2];
     SpriteVerts verts;
     Mtx m;

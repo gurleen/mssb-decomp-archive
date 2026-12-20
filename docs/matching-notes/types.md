@@ -3,6 +3,8 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **Two signed coordinate conversions use each other's stack slots.** In `fn_80036134`, load the two `s16` coordinates into `s16` locals and let the assignments to the destination vector convert them. Using `f32` locals moves both conversions before the first store.
+- **A run of direct GX color stores differs only around one vertex.** In Challenge `fn_1_10E2C`, the three packed colors match as `unsigned int`. MWCC schedules the fifteenth vertex differently when the arguments use `u32`, which is `unsigned long` in this build. The caller `fn_1_10CEC` matches with the same change.
 - **A float argument moves into f1 before the branch that computes a boolean.** Check the order of the parameters even if their registers already agree. In `ACTSetBoneTrack(bone, track, time, blend)`, placing `time` third moved the `fmr` ahead of the blend test in `ACTSetAnimation` and fixed the load of `0.0f` in `fn_8001C67C_animation`. Both signatures had the same argument registers. The model caller also keeps a pointer to slot 4 through the bone loop.
 - **The last frame index and a zero-extended search index use each other's registers.** In `ANIMGetKeyFrameFromTrack`, the field and the countdown are `u16`. The frame count used in the comparison and remainder is an `int`. Initialize both with `count = numFrames = animTrack->totalFrames;`.
 

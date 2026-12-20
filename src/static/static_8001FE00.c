@@ -76,7 +76,7 @@ extern struct {
 void fn_8000F8F4(SceneTask* task);
 u16 fn_8000F988(SceneTask* task, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void fn_8000FEE8(u16 id);
-void fn_8003649C(struct SpaniTask* task, s32 id, s32 part, u16 kind, s32 value);
+void fn_8003649C(struct SpaniTask* task, s32 id, s32 part, s32 kind, s32 value);
 extern struct {
     /* 0x000 */ u8 _000[0x715];
     /* 0x715 */ s8 _715;

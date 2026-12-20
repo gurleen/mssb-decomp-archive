@@ -3,6 +3,8 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **A matrix base is loaded once and the first matrix uses an explicit zero displacement.** In `fn_80035168`, a pointer to an array produced `mr` at the first selection. Four consecutive `Mtx` definitions let MWCC form its data pool and emit `addi` with displacements 0, 48, 96 and 144. Each matrix occupies 48 bytes in the original data section.
+- **A descriptor loop computes the slot before testing for the terminator, then branches back unconditionally.** In `fn_80034E20`, set a local descriptor pointer after the free-slot search and calculate `slot = n + i` at the top of an open-ended loop. Breaking on type 3 keeps the slot in r25 across the allocation call.
 - **A six-element search unrolls three times in the target and six times in the build.** In `game/rep_AC8.c`, `fn_3_35E1C` keeps the first two eligible players in an `s32 candidates[2]` array. The later distance check loops over those same two slots. That loop gives a shared load of -1 and the original three-way unroll in the earlier search. Two independent integer variables lost both patterns. Short indices added sign extensions.
 
 - **Every function matches, but the conversion double follows the viewport literals in `.sdata2` and the link hash fails.** In `static/graphic.c`, declare `SetupCopy` as a static function and define it last. With deferred inlining MWCC emits its conversion before it sees the draw thread’s 0.0f and 1.0f, inlines the helper into both callers and leaves the linker to discard the standalone copy. Check both the section and the final binary. Explicit `inline` changes the pool order.

@@ -128,7 +128,7 @@ extern struct {
     /* 0x31 */ u8 _31[0x38 - 0x31];
 } lbl_80366B18[];
 extern void fn_80034E20(CrowdTask* task, CrowdDesc* desc);
-extern void fn_800363D8(CrowdTask* task, s32 id, u32 part, u16 kind, s32 value);
+extern void fn_800363D8(CrowdTask* task, s32 id, u32 part, s32 kind, s32 value);
 extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
 extern s32 fn_80036214(CrowdTask* task, s32 id, s32 arg2, s32 arg3);
 

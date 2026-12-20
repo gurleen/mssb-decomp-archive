@@ -1,4 +1,8 @@
 #include "static/spani_work.h"
+#include "static/sprt.h"
+#include "static/static_8000A0AC.h"
+#include "static/static_8000BA3C.h"
+#include "static/static_8000F150.h"
 #include "static/static_800ACF14.h"
 #include "Dolphin/os.h"
 #include "Dolphin/mtx.h"
@@ -9,8 +13,8 @@
 typedef struct SabEntry {
     /* 0x00 */ Mtx mtx;
     /* 0x30 */ void* _30; // the loaded file: a SAB file, or two offsets to the texture and SAB parts
-    /* 0x34 */ void* _34;
-    /* 0x38 */ struct SabFile* _38;
+    /* 0x34 */ TexFile* _34;
+    /* 0x38 */ SabFile* _38;
 } SabEntry; // size: 0x3C
 
 // Passed to the callback fn_80034BCC
@@ -38,37 +42,13 @@ typedef struct SabInfo {
     /* 0x24 */ u8 _24[0x50 - 0x24];
 } SabInfo; // size: 0x50
 
+// A fixed-size SAB record array starts just after the four-byte frame header.
 typedef struct SabPart {
-    /* 0x00 */ u16 count;
-    /* 0x02 */ u16 _02;
+    /* 0x00 */ AnimFrame frame;
     /* 0x04 */ SabInfo info[1];
 } SabPart;
 
-typedef struct SabAnim {
-    /* 0x00 */ s32 count;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ SabPart* parts[1];
-} SabAnim;
-
-typedef struct SabTable {
-    /* 0x00 */ s32 count;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ SabAnim* anims[1];
-} SabTable;
-
-typedef struct SabFile {
-    /* 0x00 */ u16 width;
-    /* 0x02 */ u16 height;
-    /* 0x04 */ u8 _04[0x8 - 0x4];
-    /* 0x08 */ SabTable* table;
-} SabFile;
-
-extern u32 fn_8000CEF0(SabFile* sab, u16 id, s32 arg2, s32 arg3, SabInfo* out);
-extern void fn_8000CC4C(SabFile* sab, SabPart* part, void* src, s32 offset, s32 size);
 extern void convertTextureHeader(void* tex);
-extern void fn_8000B9C8(SabFile* sab);
-extern void fn_80011140(void);
-
 
 extern SpaniObj lbl_8039C3E0[0x360];
 extern SabEntry lbl_803C4BE0[20];
@@ -85,25 +65,12 @@ extern struct {
 extern f32 lbl_803CBBDC;
 extern f32 lbl_803CBBE0;
 extern u8 lbl_803CBBE4;
-extern void fn_800B2854(void* buf, u32 size, Mtx44 proj, s32 arg3, s32 count, s32* kinds, s32 arg6);
-extern void fn_800B27A4(s32 arg0);
-extern void fn_800B0D38(s32 arg0, s32 arg1);
-extern void fn_8000A094(s32 (*callback)(SpaniHook* hook));
-extern void fn_8000F534(SpaniObj* obj, s32 arg1);
-extern u8 fn_8000D838(u32* frame, SabFile* sab, u16 anim, Mtx m, s32 arg4, u32 color, u32* out, void* tex);
 extern camera_803c639c_s* fn_80052734(s32 idx);
-extern void fn_800B216C(s32 arg0, s32 arg1, s32 arg2);
-extern void fn_800B21A8(u8 arg0);
-extern void fn_800B24D4(u8 arg0);
-extern void fn_800B27DC(Mtx44 m, s32 arg1);
-extern void DrawTextOnCondition(u8 arg0);
 
-Mtx lbl_800F78E0[4] = {
-    { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } },
-    { { 0.399218738f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.399218738f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.399218738f, -511.0f } },
-    { { 0.00156250002f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.00156250002f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.00156250002f, -2.0f } },
-    { { 0.200390622f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.200390622f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.200390622f, -256.5f } },
-};
+Mtx lbl_800F78E0 = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } };
+Mtx lbl_800F7910 = { { 0.399218738f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.399218738f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.399218738f, -511.0f } };
+Mtx lbl_800F7940 = { { 0.00156250002f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.00156250002f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.00156250002f, -2.0f } };
+Mtx lbl_800F7970 = { { 0.200390622f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.200390622f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.200390622f, -256.5f } };
 
 SpaniObj* lbl_803CBC9C;
 s32 lbl_803CBC98;
@@ -121,11 +88,11 @@ Mtx44 lbl_801F8640;
 
 // .text:0x80036A3C size:0x24C mapped:0x80036A3C
 void fn_80036A3C(void) {
-    s32 kinds[23];
+    u32 kinds[SPRT_LAYER_COUNT];
     s32 i;
 
     C_MTXFrustum(lbl_801F8680, -0.175f, 0.175f, -0.25f, 0.25f, 1.0f, 512.0f);
-    for (i = 0; i < 23; i++) {
+    for (i = 0; i < SPRT_LAYER_COUNT; i++) {
         switch (i) {
         case 12:
             kinds[i] = 9;
@@ -146,9 +113,9 @@ void fn_80036A3C(void) {
             break;
         }
     }
-    fn_800B2854(lbl_801F86C0, sizeof(lbl_801F86C0), lbl_801F8680, 0, 23, kinds, 0);
+    fn_800B2854(lbl_801F86C0, sizeof(lbl_801F86C0), lbl_801F8680, 0, SPRT_LAYER_COUNT, kinds, NULL);
     fn_800B27A4(10);
-    for (i = 13; i < 23; i++) {
+    for (i = 13; i < SPRT_LAYER_COUNT; i++) {
         fn_800B0D38(i, 2);
     }
     for (i = 0; i < 0x360; i++) {
@@ -176,22 +143,22 @@ void fn_800369DC(f32 zoom) {
 u16 fn_80036824(s32 id, s32 anim, u16 frame) {
     s32 i = fn_80035DD4(id);
     s32 k;
-    SabPart** pp;
-    SabAnim* a;
-    SabPart* p;
+    AnimFrame** pp;
+    AnimTrack* a;
+    AnimFrame* p;
     s32 m;
     SabInfo* info;
 
     if (i == -1) {
         OSPanic("spani_default.c", 298, "It is a number not registered. \n");
     }
-    a = (SabAnim*)((u32*)lbl_803C4BE0[i]._38->table)[anim + 2];
+    a = ((AnimTrack**)lbl_803C4BE0[i]._38->tracks)[anim + 2];
     k = a->count;
-    pp = &a->parts[--k];
+    pp = &a->frames[--k];
     do {
         p = *pp--;
         m = p->count;
-        info = &p->info[m];
+        info = &((SabPart*)p)->info[m];
         do {
             m--;
             info--;
@@ -203,27 +170,33 @@ u16 fn_80036824(s32 id, s32 anim, u16 frame) {
     return 0;
 }
 
-// Differs: registers only (i and index swapped, value in r5 not r30); declaration orders did not help.
+// Read the active animation once before looking up the track in its SAB file.
+static inline s32 getActiveAnim(s32 index) {
+    const volatile SpaniObj* objects = lbl_8039C3E0;
+
+    return objects[index]._64;
+}
+
 // .text:0x8003664C size:0x1D8 mapped:0x8003664C
-void fn_8003664C(s32 id, s32 index, s16 value, u32 sel) {
+void fn_8003664C(s32 id, s32 index, u16 value, u32 sel) {
     s32 i = fn_80035DD4(id);
     u32 k;
-    SabPart** pp;
-    SabAnim* a;
-    SabPart* p;
+    AnimFrame** pp;
+    AnimTrack* a;
+    AnimFrame* p;
     s32 m;
     SabInfo* info;
 
     if (i == -1) {
         OSPanic("spani_default.c", 350, "It is a number not registered. \n");
     }
-    a = (SabAnim*)((u32*)lbl_803C4BE0[i]._38->table)[lbl_8039C3E0[index]._64 + 2];
+    a = ((AnimTrack**)lbl_803C4BE0[i]._38->tracks)[getActiveAnim(index) + 2];
     k = a->count;
-    pp = &a->parts[--k];
+    pp = &a->frames[--k];
     do {
         p = *pp--;
         m = p->count;
-        info = &p->info[m];
+        info = &((SabPart*)p)->info[m];
         do {
             m--;
             info--;
@@ -234,53 +207,65 @@ void fn_8003664C(s32 id, s32 index, s16 value, u32 sel) {
     } while (--k != 0);
 }
 
-// Differs: as fn_8003649C, the registers of the two table loads.
+// Differs: The two indexed loads after the frame query use different registers.
 // .text:0x8003656C size:0xE0 mapped:0x8003656C
-void fn_8003656C(SpaniTask* task, s32 id, s32 part, u16 kind, s32 value) {
+void fn_8003656C(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
     SabInfo info;
     s32 v;
-    SpaniObj* obj = lbl_80371C30[task->_14 + id].obj;
-    u16 anim = obj->_64;
-    u8 n = obj->_66;
-    SabFile* sab = lbl_803C4BE0[n]._38;
-    SabPart* p;
+    SpaniObj* obj;
+    u8 n;
+    SabFile* sab;
+    u16 anim;
+    AnimTrack* a;
+    AnimFrame* p;
+    SabInfo* data;
 
-    if (fn_8000CEF0(sab, kind, 0, value, &info) != 0) {
+    obj = lbl_80371C30[task->_14 + id].obj;
+    anim = obj->_64;
+    n = obj->_66;
+    sab = lbl_803C4BE0[n]._38;
+    if (fn_8000CEF0(lbl_803C4BE0[n]._38, kind, 0, value, (u32*)&info) != 0) {
         v = info._1C;
     } else {
         v = 0;
     }
-    p = (SabPart*)((u32*)((u32*)lbl_803C4BE0[n]._38->table)[anim + 2])[part + 2];
-    fn_8000CC4C(sab, p, &v, (u32)&((SabInfo*)((u8*)p + 4))->_1C - (u32)((u8*)p + 4), 4);
+    a = ((AnimTrack**)lbl_803C4BE0[n]._38->tracks)[anim + 2];
+    p = ((AnimFrame**)a)[part + 2];
+    data = ((SabPart*)p)->info;
+    fn_8000CC4C(sab, p, (u8*)&v, (u8*)&data->_1C - (u8*)data, sizeof(v));
 }
 
-// Differs: `sth v` scheduled after the anim index, and the registers of the two table loads.
+// Differs: The part and track indices are calculated in a different order.
 // .text:0x8003649C size:0xD0 mapped:0x8003649C
-void fn_8003649C(SpaniTask* task, s32 id, s32 part, u16 kind, s32 value) {
+void fn_8003649C(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
     SabInfo info;
     u16 v;
     SpaniObj* obj = lbl_80371C30[task->_14 + id].obj;
     u16 anim = obj->_64;
     u8 n = obj->_66;
-    SabPart* p;
+    AnimTrack* a;
+    AnimFrame* p;
+    SabInfo* data;
 
-    if (fn_8000CEF0(lbl_803C4BE0[n]._38, kind, 0, value, &info) != 0) {
+    if (fn_8000CEF0(lbl_803C4BE0[n]._38, kind, 0, value, (u32*)&info) != 0) {
         v = info._06;
     } else {
         v = 0;
     }
-    p = (SabPart*)((u32*)((u32*)lbl_803C4BE0[n]._38->table)[anim + 2])[part + 2];
-    fn_8000CC4C(lbl_803C4BE0[n]._38, p, &v, (u32)&((SabInfo*)((u8*)p + 4))->_06 - (u32)((u8*)p + 4), 2);
+    a = ((AnimTrack**)lbl_803C4BE0[n]._38->tracks)[anim + 2];
+    p = ((AnimFrame**)a)[part + 2];
+    data = ((SabPart*)p)->info;
+    fn_8000CC4C(lbl_803C4BE0[n]._38, p, (u8*)&v, (u8*)&data->_06 - (u8*)data, sizeof(v));
 }
 
 // .text:0x800363D8 size:0xC4 mapped:0x800363D8
-void fn_800363D8(SpaniTask* task, s32 id, u32 part, u16 kind, s32 value) {
+void fn_800363D8(SpaniTask* task, s32 id, u32 part, s32 kind, s32 value) {
     SabInfo info;
     u16 v;
 
     if (part < 10) {
         SpaniObj* obj = lbl_80371C30[task->_14 + id].obj;
-        if (fn_8000CEF0(lbl_803C4BE0[obj->_66]._38, kind, 0, value, &info) != 0) {
+        if (fn_8000CEF0(lbl_803C4BE0[obj->_66]._38, kind, 0, value, (u32*)&info) != 0) {
             v = info._06;
         } else {
             v = 0;
@@ -303,7 +288,7 @@ void fn_80036270(SpaniTask* task, s32 id, s32 arg2, s32 arg3, s16* x, s16* y) {
     SabInfo info;
     SpaniObj* obj = lbl_80371C30[task->_14 + id].obj;
 
-    fn_8000CEF0(lbl_803C4BE0[obj->_66]._38, obj->_64, arg2, arg3, &info);
+    fn_8000CEF0(lbl_803C4BE0[obj->_66]._38, obj->_64, arg2, arg3, (u32*)&info);
     *x = info.x;
     *y = info.y;
 }
@@ -313,7 +298,7 @@ s32 fn_80036214(SpaniTask* task, s32 id, s32 arg2, s32 arg3) {
     SabInfo info;
     SpaniObj* obj = lbl_80371C30[task->_14 + id].obj;
 
-    fn_8000CEF0(lbl_803C4BE0[obj->_66]._38, obj->_64, arg2, arg3, &info);
+    fn_8000CEF0(lbl_803C4BE0[obj->_66]._38, obj->_64, arg2, arg3, (u32*)&info);
     return info._1C;
 }
 
@@ -324,44 +309,46 @@ void fn_80036134(SpaniTask* task, s32 id, s32 arg2, s32 id2) {
     s16 x;
     s16 y;
 
-    fn_8000CEF0(lbl_803C4BE0[obj->_66]._38, obj->_64, arg2, obj->_5C >> 16, &info);
+    fn_8000CEF0(lbl_803C4BE0[obj->_66]._38, obj->_64, arg2, obj->_5C >> 16, (u32*)&info);
     x = info.x;
     y = info.y;
     lbl_80371C30[task->_14 + id2].obj->_48.x = x;
     lbl_80371C30[task->_14 + id2].obj->_48.y = y;
 }
 
-// Differs: registers and the loops' layout; a transcription of the target's pointer walks.
 // .text:0x80035F20 size:0x214 mapped:0x80035F20
 SabInfo* fn_80035F20(s32 id, s32 index, u16 frame, s16 sel) {
     s32 i = fn_80035DD4(id);
     u32 k;
-    SabPart** pp;
-    SabAnim* a;
-    SabPart* p;
+    AnimFrame** pp;
+    AnimTrack* a;
+    AnimFrame* p;
     s32 m;
     SabInfo* info;
 
     if (i == -1) {
         OSPanic("spani_default.c", 796, "It is a number not registered. \n");
     }
-    a = (SabAnim*)((u32*)lbl_803C4BE0[i]._38->table)[lbl_8039C3E0[index]._64 + 2];
+    a = ((AnimTrack**)lbl_803C4BE0[i]._38->tracks)[getActiveAnim(index) + 2];
     k = a->count;
-    pp = &a->parts[--k];
+    pp = &a->frames[--k];
     if (sel == -1) {
-        p = *pp;
-        m = p->count;
-        info = &p->info[m];
+        AnimFrame* last;
+        s32 count;
+
+        last = *pp;
+        count = last->count;
+        info = &((SabPart*)last)->info[count];
         do {
-            m--;
+            count--;
             info--;
-        } while (m != 0);
+        } while (count != 0);
         return &info[frame];
     }
     do {
         p = *pp--;
         m = p->count;
-        info = &p->info[m];
+        info = &((SabPart*)p)->info[m];
         do {
             if (k == sel) {
                 goto found;
@@ -371,9 +358,11 @@ SabInfo* fn_80035F20(s32 id, s32 index, u16 frame, s16 sel) {
         } while (m != 0);
     } while (--k != 0);
 found:
-    while (m != 0) {
-        m--;
-        info--;
+    if (m != 0) {
+        do {
+            m--;
+            info--;
+        } while (m != 0);
     }
     return info;
 }
@@ -481,10 +470,10 @@ BOOL fn_80035838(void* entry, u8 id) {
         if (lbl_803C6CF8._715 == 1) {
             i = lbl_803CBC91;
             file = lbl_803C4BE0[i]._30;
-            lbl_803C4BE0[i]._34 = (u8*)file + file[0];
+            lbl_803C4BE0[i]._34 = (TexFile*)((u8*)file + file[0]);
             lbl_803C4BE0[i]._38 = (SabFile*)((u8*)file + file[1]);
             convertTextureHeader(lbl_803C4BE0[i]._34);
-            fn_8000B9C8(lbl_803C4BE0[i]._38);
+            fn_8000B9C8((struct RelocHeader*)lbl_803C4BE0[i]._38);
             done = TRUE;
             lbl_803CBC90++;
         }
@@ -506,7 +495,7 @@ void fn_80035750(SabFile* sab, void* tex, s32 id) {
     lbl_803C4BE0[i]._34 = tex;
     lbl_803C4BE0[i]._38 = sab;
     convertTextureHeader(lbl_803C4BE0[i]._34);
-    fn_8000B9C8(lbl_803C4BE0[i]._38);
+    fn_8000B9C8((struct RelocHeader*)lbl_803C4BE0[i]._38);
 }
 
 // .text:0x800356B8 size:0x98 mapped:0x800356B8
@@ -526,23 +515,21 @@ void fn_800356B8(void) {
     lbl_803C5F74[0] = 0;
 }
 
-// Differs: `width >> 1` gives srawi where the target has srwi and a signed conversion
-// (`(s32)(width / 2U)` gives that, 98.02%), the lbl_800F78E0 base sits in r31 with
-// `addi r24,r31,0`, and the sab/part registers in the _AC loop.
+// Differs: Only the registers for the two table reads in the part update loop differ.
 // .text:0x80035168 size:0x550 mapped:0x80035168
 void fn_80035168(void) {
-    Mtx* depths = lbl_800F78E0;
     SpaniObj* o;
     s32 i;
-    MtxPtr depth;
+    s32 j;
     u32 color;
-    u32 out;
+    MtxPtr depth;
+    u16* out;
     Mtx tmp;
     Mtx m;
-    s32 j;
     SabFile* sab;
-    SabPart* p;
-    u8 k;
+    AnimFrame* p;
+    AnimTrack* track;
+    SabInfo* data;
 
     if (lbl_803C77B8[0]._00 & 0x1000) {
         if (lbl_803C77B8[3]._04 & 1) {
@@ -560,40 +547,40 @@ void fn_80035168(void) {
             lbl_803CBC98++;
         }
     }
-    fn_8000A094(fn_80034BCC);
-    for (i = lbl_803CBC98, o = &lbl_8039C3E0[i]; i < lbl_803CB814; i++, o++) {
+    fn_8000A094((void*)fn_80034BCC);
+    for (i = lbl_803CBC98, o = &lbl_8039C3E0[i]; i < lbl_803CB814; o++, i++) {
         if (o->_54 == 0) {
             continue;
         }
         if (!(o->_54 & 2)) {
             if (o->_54 & 4) {
-                fn_8000F534(o, 0);
+                fn_8000F534((struct TextModel*)o, FALSE);
             }
             continue;
         }
         if (o->parent != NULL && o->_A8 == 0) {
             if (o->_54 & 4) {
-                fn_8000F534(o, 0);
+                fn_8000F534((struct TextModel*)o, FALSE);
             }
             continue;
         }
         fn_800B24D4(o->_67);
         if (o->_70 != 0) {
-            fn_800B27DC(lbl_801F8640, 0);
-            depth = depths[0];
+            fn_800B27DC(lbl_801F8640, GX_PERSPECTIVE);
+            depth = lbl_800F78E0;
             fn_800B21A8(o->_71);
         } else {
-            fn_800B27DC(lbl_801F8680, 0);
+            fn_800B27DC(lbl_801F8680, GX_PERSPECTIVE);
             if (o->_67 == 0x15) {
-                depth = depths[3];
+                depth = lbl_800F7970;
                 lbl_803CBBE0 = 256.5f;
                 fn_800B216C(1, 3, 0);
             } else {
                 if (o->_67 >= 0xF && o->_67 <= 0x16) {
-                    depth = depths[1];
+                    depth = lbl_800F7910;
                     lbl_803CBBE0 = 511.0f;
                 } else {
-                    depth = depths[2];
+                    depth = lbl_800F7940;
                     lbl_803CBBE0 = 2.0f;
                 }
                 fn_800B21A8(o->_71);
@@ -615,8 +602,8 @@ void fn_80035168(void) {
             o->_74 = o->color;
         } else {
             if (o->parent == NULL) {
-                o->_3C.x -= (f32)(lbl_803C4BE0[o->_66]._38->width >> 1);
-                o->_3C.y -= (f32)(lbl_803C4BE0[o->_66]._38->height >> 1);
+                o->_3C.x -= (s32)(lbl_803C4BE0[o->_66]._38->width / 2U);
+                o->_3C.y -= (s32)(lbl_803C4BE0[o->_66]._38->height / 2U);
                 o->_74 = o->color;
                 PSMTXIdentity(o->_78);
             }
@@ -629,8 +616,10 @@ void fn_80035168(void) {
         for (j = 0; j < 10; j++) {
             if (o->_AC[j] != 0xFFFF) {
                 sab = lbl_803C4BE0[o->_66]._38;
-                p = (SabPart*)((u32*)((u32*)sab->table)[o->_64 + 2])[j + 2];
-                fn_8000CC4C(sab, p, &o->_AC[j], (u32)&((SabInfo*)((u8*)p + 4))->_06 - (u32)((u8*)p + 4), 2);
+                track = ((AnimTrack**)sab->tracks)[o->_64 + 2];
+                p = ((AnimFrame**)track)[j + 2];
+                data = ((SabPart*)p)->info;
+                fn_8000CC4C(sab, p, (u8*)&o->_AC[j], (u8*)&data->_06 - (u8*)data, sizeof(o->_AC[j]));
             }
         }
         if (o->parent == NULL) {
@@ -666,13 +655,13 @@ void fn_80035168(void) {
             }
         }
         if (o->_54 & 4) {
-            fn_8000F534(o, 1);
+            fn_8000F534((struct TextModel*)o, TRUE);
         }
     }
-    for (k = 1; k < 9; k++) {
-        fn_800B24D4(k);
+    for (i = 1; i < 9; i++) {
+        fn_800B24D4(i);
         fn_800B21A8(0);
-        DrawTextOnCondition(k);
+        DrawTextOnCondition(i);
     }
     fn_800B24D4(2);
 }

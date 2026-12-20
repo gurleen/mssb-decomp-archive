@@ -2,6 +2,7 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The SAB slot search occupies r28 and the sprite index occupies r29, with the two table loads in the opposite order.** In `fn_8003664C` and `fn_80035F20`, reading the sprite's active animation through a local `const volatile SpaniObj*` in `getActiveAnim` gives the observed load order. The qualifier models a single read. The assembly alone cannot establish the original declaration. The `sel == -1` path in `fn_80035F20` also needs its own frame pointer and record count.
 - **The captain index uses `lwzx` from a base and an offset hoisted separately out of a loop.** A local pointer to `g_GameLogic` keeps that address separate from the captain offset. In `fn_3_219CC`, another pointer to `g_d_GameSettings` and reading the model before taking the fielder pointer also put the loop setup in order.
 - **The multiply for a lineup row precedes the load of the current batter in the build.** In `fn_3_15B494` the inline `currentBattingOrder(team)` does the first lookup. The second lookup reads the team field again. Saving the team in a single local changes the order even when the compiler only loads it once.
 

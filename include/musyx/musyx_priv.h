@@ -946,7 +946,13 @@ void synthKillVoicesByMacroReferences(u16* ref);
 void synthExit();
 u16 sndRand(void);
 s16 sndSin(u16 angle);
+// The Gekko routine returns the double-precision product in f1. The caller
+// rounds only after subtracting x in hwLowPassFrqToCoef.
+#ifdef __MWERKS__
 f32 sndSqrt(f32 v);
+#else
+f64 sndSqrt(f32 v);
+#endif
 f32 sndCos(f32 angle);
 void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
 void sndConvertMs(u32* time);

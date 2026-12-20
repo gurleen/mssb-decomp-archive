@@ -320,6 +320,9 @@ void hwSetPolyPhaseFilter(unsigned long v, unsigned char salCoefSel)
 
 void hwLowPassFrqToCoef(u32 frq, u16* a0, u16* b1)
 {
+#ifndef __MWERKS__
+#pragma STDC FP_CONTRACT OFF
+#endif
   f32 x = 2.0f - sndCos(6.2831855f * frq / 32000.0f);
   f32 b;
 

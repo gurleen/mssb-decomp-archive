@@ -1,25 +1,9 @@
-
-/*
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-*/
-
 #include "musyx/musyx_priv.h"
 
 #define SYNTH_FX_MIDISET 0xFF
+
+static u32 lpfDefaultLow;
+static u32 lpfDefaultHigh;
 
 static u8 midi_lastNote[8][16];
 
@@ -39,14 +23,6 @@ inline bool32 GetGlobalFlagSet(u8 chan, u8 midiSet, s32 flag) {
   return (flag & inpGlobalMIDIDirtyFlags[midiSet][chan]) != 0;
 }
 
-/*
-
-
-
-
-
-
-*/
 static void inpResetGlobalMIDIDirtyFlags() {
   u32 i, j;
   for (i = 0; i < 8; ++i) {
@@ -74,10 +50,13 @@ void inpSetGlobalMIDIDirtyFlag(u8 chan, u8 midiSet, s32 flag) {
   inpGlobalMIDIDirtyFlags[midiSet][chan] |= flag;
 }
 
+// RPNs 0x7F7D and 0x7F7E set the low and high filter boundaries.
+// MIDI data entry supplies bits 9..15 and 2..8 in separate messages.
 void inpSetRPNHi(u8 set, u8 channel, u8 value) {
   u16 rpn;  // r28
   u32 i;    // r31
   u8 range; // r29
+  u32 low, high;
 
   rpn = (midi_ctrl[set][channel][100]) | (midi_ctrl[set][channel][101] << 8);
   switch (rpn) {
@@ -92,12 +71,58 @@ void inpSetRPNHi(u8 set, u8 channel, u8 value) {
       }
     }
     break;
+  case 0x7F7D:
+    low = (value << 9) | (inpChannelDefaults[set][channel].lpfLowerFrqBoundary & 0x1FF);
+    inpChannelDefaults[set][channel].lpfLowerFrqBoundary = low;
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+        synthVoice[i].lpfLowerFrqBoundary = low;
+      }
+    }
+    break;
+  case 0x7F7E:
+    high = (value << 9) | (inpChannelDefaults[set][channel].lpfUpperFrqBoundary & 0x1FF);
+    inpChannelDefaults[set][channel].lpfUpperFrqBoundary = high;
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+        synthVoice[i].lpfUpperFrqBoundary = high;
+      }
+    }
+    break;
   default:
     break;
   }
 }
 
-void inpSetRPNLo(u8 set, u8 channel, u8 value) {}
+static void inpSetRPNLo(u8 set, u8 channel, u8 value) {
+  u16 rpn;
+  u32 i;
+  u32 low, high;
+
+  rpn = midi_ctrl[set][channel][100] | (midi_ctrl[set][channel][101] << 8);
+  switch (rpn) {
+  case 0x7F7D:
+    low = (value << 2) | (inpChannelDefaults[set][channel].lpfLowerFrqBoundary & 0xFE00);
+    inpChannelDefaults[set][channel].lpfLowerFrqBoundary = low;
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+        synthVoice[i].lpfLowerFrqBoundary = low;
+      }
+    }
+    break;
+  case 0x7F7E:
+    high = (value << 2) | (inpChannelDefaults[set][channel].lpfUpperFrqBoundary & 0xFE00);
+    inpChannelDefaults[set][channel].lpfUpperFrqBoundary = high;
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+        synthVoice[i].lpfUpperFrqBoundary = high;
+      }
+    }
+    break;
+  default:
+    break;
+  }
+}
 
 void inpSetRPNDec(u8 set, u8 channel) {
   u16 rpn;  // r28
@@ -116,6 +141,26 @@ void inpSetRPNDec(u8 set, u8 channel) {
       if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
         synthVoice[i].pbUpperKeyRange = range;
         synthVoice[i].pbLowerKeyRange = range;
+      }
+    }
+    break;
+  case 0x7F7D:
+    if (inpChannelDefaults[set][channel].lpfLowerFrqBoundary != 0) {
+      --inpChannelDefaults[set][channel].lpfLowerFrqBoundary;
+    }
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+        synthVoice[i].lpfLowerFrqBoundary = inpChannelDefaults[set][channel].lpfLowerFrqBoundary;
+      }
+    }
+    break;
+  case 0x7F7E:
+    if (inpChannelDefaults[set][channel].lpfUpperFrqBoundary != 0) {
+      --inpChannelDefaults[set][channel].lpfUpperFrqBoundary;
+    }
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+        synthVoice[i].lpfUpperFrqBoundary = inpChannelDefaults[set][channel].lpfUpperFrqBoundary;
       }
     }
     break;
@@ -145,6 +190,26 @@ void inpSetRPNInc(u8 set, u8 channel) {
       }
     }
     break;
+  case 0x7F7D:
+    if (inpChannelDefaults[set][channel].lpfLowerFrqBoundary != 0x3FFF) {
+      ++inpChannelDefaults[set][channel].lpfLowerFrqBoundary;
+    }
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+        synthVoice[i].lpfLowerFrqBoundary = inpChannelDefaults[set][channel].lpfLowerFrqBoundary;
+      }
+    }
+    break;
+  case 0x7F7E:
+    if (inpChannelDefaults[set][channel].lpfUpperFrqBoundary != 0x3FFF) {
+      ++inpChannelDefaults[set][channel].lpfUpperFrqBoundary;
+    }
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+        synthVoice[i].lpfUpperFrqBoundary = inpChannelDefaults[set][channel].lpfUpperFrqBoundary;
+      }
+    }
+    break;
   default:
     break;
   }
@@ -152,6 +217,8 @@ void inpSetRPNInc(u8 set, u8 channel) {
 
 void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value) {
   u32 i;
+  u32 changed;
+
   if (channel == 0xFF) {
     return;
   }
@@ -160,48 +227,65 @@ void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value) {
     switch (ctrl) {
     case 6:
       inpSetRPNHi(set, channel, value);
+      changed = TRUE;
       break;
     case 38:
       inpSetRPNLo(set, channel, value);
+      changed = TRUE;
       break;
     case 96:
       inpSetRPNDec(set, channel);
+      changed = TRUE;
       break;
     case 97:
       inpSetRPNInc(set, channel);
+      changed = TRUE;
+      break;
+    default:
+      changed = (u8)(value & 0x7F) != midi_ctrl[set][channel][ctrl];
       break;
     }
 
     midi_ctrl[set][channel][ctrl] = value & 0x7f;
-    for (i = 0; i < synthInfo.voiceNum; ++i) {
-      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
-        synthVoice[i].midiDirtyFlags = 0x1fff;
-        synthKeyStateUpdate(&synthVoice[i]);
+    if (changed) {
+      for (i = 0; i < synthInfo.voiceNum; ++i) {
+        if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+          synthVoice[i].midiDirtyFlags = 0x7fff;
+          synthKeyStateUpdate(&synthVoice[i]);
+        }
       }
+      inpGlobalMIDIDirtyFlags[set][channel] = 0xff;
     }
-    inpGlobalMIDIDirtyFlags[set][channel] = 0xff;
-
   } else {
     switch (ctrl) {
     case 6:
       inpSetRPNHi(set, channel, value);
+      changed = TRUE;
       break;
     case 38:
       inpSetRPNLo(set, channel, value);
+      changed = TRUE;
       break;
     case 96:
       inpSetRPNDec(set, channel);
+      changed = TRUE;
       break;
     case 97:
       inpSetRPNInc(set, channel);
+      changed = TRUE;
+      break;
+    default:
+      changed = (u8)(value & 0x7F) != fx_ctrl[channel][ctrl];
       break;
     }
 
     fx_ctrl[channel][ctrl] = value & 0x7f;
-    for (i = 0; i < synthInfo.voiceNum; ++i) {
-      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
-        synthVoice[i].midiDirtyFlags = 0x1fff;
-        synthKeyStateUpdate(&synthVoice[i]);
+    if (changed) {
+      for (i = 0; i < synthInfo.voiceNum; ++i) {
+        if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+          synthVoice[i].midiDirtyFlags = 0x7fff;
+          synthKeyStateUpdate(&synthVoice[i]);
+        }
       }
     }
   }
@@ -329,6 +413,8 @@ void inpResetChannelDefaults(u8 midi, u8 midiSet) {
   channelDefaults =
       midiSet != 0xFF ? &inpChannelDefaults[midiSet][midi] : &inpFXChannelDefaults[midi];
   channelDefaults->pbRange = 2;
+  channelDefaults->lpfLowerFrqBoundary = lpfDefaultLow;
+  channelDefaults->lpfUpperFrqBoundary = lpfDefaultHigh;
 }
 
 void inpAddCtrl(CTRL_DEST* dest, u8 ctrl, long scale, u8 comb, u32 isVar) {
@@ -388,57 +474,133 @@ u8 inpGetMidiLastNote(u8 midi, u8 midiSet) {
 }
 
 static u16 _GetInputValue(SYNTH_VOICE* svoice, CTRL_DEST* inp, u8 midi, u8 midiSet) {
-  u32 i;     // r26
-  u32 value; // r29
-  u8 ctrl;   // r28
-  s32 tmp;   // r31
-  s32 vtmp;  // r30
-  u32 sign;  // r25
+  u32 i;
+  u32 value;
+  u8 ctrl;
+  s32 tmp;
+  s32 vtmp;
+  u32 sign;
 
+  // The first source replaces the value and sets its sign. Signed inputs
+  // are stored with 0x2000 as the center of the 14-bit controller range.
   for (value = 0, i = 0; i < inp->numSource; ++i) {
     if (inp->source[i].combine & 0x10) {
-      tmp = (svoice != NULL ? varGet(svoice, 0, inp->source[i].midiCtrl) : 0);
-    } else {
-      ctrl = inp->source[i].midiCtrl;
-      if (ctrl == 128 || ctrl == 1 || ctrl == 10 || ctrl == 160 || ctrl == 161 || ctrl == 131) {
-        switch (ctrl) {
-        case 160:
-        case 161:
-          if (svoice != NULL) {
-            tmp = svoice->lfo[ctrl - 160].value << 1;
-            svoice->lfoUsedByInput[ctrl - 160] = 1;
-          } else {
-            tmp = 0;
-          }
-          break;
-        default:
-          tmp = inpGetMidiCtrl(ctrl, midi, midiSet) - 0x2000;
-          break;
-        }
-      } else if (ctrl == 163) {
-        tmp = svoice != NULL ? svoice->orgVolume >> 9 : 0;
-      } else if (ctrl < 163) {
-        if (ctrl < 162) {
-          tmp = inpGetMidiCtrl(ctrl, midi, midiSet);
-        } else if (svoice == NULL) {
-          tmp = 0;
-        } else {
-          tmp = svoice->orgNote << 7;
-        }
-      } else if (ctrl > 164) {
+      tmp = svoice != NULL ? varGet(svoice, 0, inp->source[i].midiCtrl) : 0;
+      goto signed_input;
+    }
+    ctrl = inp->source[i].midiCtrl;
+    if (ctrl == 128 || ctrl == 1 || ctrl == 10 || ctrl == 160 || ctrl == 161 || ctrl == 131) {
+      switch (ctrl) {
+      case 160:
+      case 161:
         if (svoice != NULL) {
-          tmp = (synthRealTime - svoice->macStartTime) << 8;
-          if (tmp > 0x3fff) {
-            tmp = 0x3fff;
-          }
+          tmp = svoice->lfo[ctrl - 160].value * 2;
+          svoice->lfoUsedByInput[ctrl - 160] = 1;
+        } else {
+          tmp = 0;
+        }
+        break;
+      default:
+        tmp = inpGetMidiCtrl(ctrl, midi, midiSet) - 0x2000;
+        break;
+      }
 
+    signed_input:
+      tmp = (tmp * (inp->source[i].scale >> 1)) >> 15;
+      tmp = CLAMP_INV(tmp, -0x2000, 0x1FFF);
+      switch (inp->source[i].combine & 0xF) {
+      case 0:
+        value = tmp + 0x2000;
+        sign = 1;
+        break;
+      case 1:
+        if (sign) {
+          vtmp = (s32)value - 0x2000 + tmp;
+          value = CLAMP_INV(vtmp, -0x2000, 0x1FFF) + 0x2000;
+        } else {
+          vtmp = value + tmp;
+          value = CLAMP(vtmp, 0, 0x3FFF);
+        }
+        break;
+      case 2:
+        if (sign) {
+          vtmp = (((s32)value - 0x2000) * tmp) >> 13;
+        } else {
+          vtmp = (tmp * value) >> 13;
+          sign = 1;
+        }
+        value = CLAMP_INV(vtmp, -0x2000, 0x1FFF) + 0x2000;
+        break;
+      case 3:
+        if (sign) {
+          vtmp = (s32)value - 0x2000 - tmp;
+          value = CLAMP_INV(vtmp, -0x2000, 0x1FFF) + 0x2000;
+        } else {
+          vtmp = value - tmp;
+          value = CLAMP(vtmp, 0, 0x3FFF);
+        }
+        break;
+      }
+    } else {
+      switch (ctrl) {
+      case 162:
+        tmp = svoice != NULL ? svoice->orgNote << 7 : 0;
+        break;
+      case 163:
+        tmp = svoice != NULL ? svoice->orgVolume >> 9 : 0;
+        break;
+      case 164:
+        if (svoice != NULL) {
+          tmp = (synthRealTime - svoice->macStartTime) >> 8;
+          if (tmp > 0x3FFF) {
+            tmp = 0x3FFF;
+          }
           svoice->timeUsedByInput = 1;
         } else {
           tmp = 0;
         }
+        break;
+      default:
+        tmp = inpGetMidiCtrl(ctrl, midi, midiSet);
+        break;
       }
-
-      tmp = (tmp * inp->source[i].scale / 2) >> 15;
+      tmp = (tmp * (inp->source[i].scale >> 1)) >> 15;
+      if (tmp > 0x3FFF) {
+        tmp = 0x3FFF;
+      }
+      switch (inp->source[i].combine & 0xF) {
+      case 0:
+        value = tmp;
+        sign = 0;
+        break;
+      case 1:
+        if (sign) {
+          vtmp = (s32)value - 0x2000 + tmp;
+          value = CLAMP_INV(vtmp, -0x2000, 0x1FFF) + 0x2000;
+        } else {
+          value += tmp;
+          value = value > 0x3FFF ? 0x3FFF : value;
+        }
+        break;
+      case 2:
+        if (sign) {
+          vtmp = (tmp * ((s32)value - 0x2000)) >> 14;
+          value = CLAMP_INV(vtmp, -0x2000, 0x1FFF) + 0x2000;
+        } else {
+          value = (value * tmp) >> 14;
+          value = value > 0x3FFF ? 0x3FFF : value;
+        }
+        break;
+      case 3:
+        if (sign) {
+          vtmp = (s32)value - 0x2000 - tmp;
+          value = CLAMP_INV(vtmp, -0x2000, 0x1FFF) + 0x2000;
+        } else {
+          vtmp = value - tmp;
+          value = CLAMP(vtmp, 0, 0x3FFF);
+        }
+        break;
+      }
     }
   }
 
@@ -498,6 +660,14 @@ u16 inpGetTremolo(SYNTH_VOICE* svoice) {
   return GetInputValue(svoice, &svoice->inpTremolo, 0x1000);
 }
 
+u16 inpGetFilterSwitch(SYNTH_VOICE* svoice) {
+  return GetInputValue(svoice, &svoice->inpFilterSwitch, 0x2000);
+}
+
+u16 inpGetFilterParameter(SYNTH_VOICE* svoice) {
+  return GetInputValue(svoice, &svoice->inpFilterParameter, 0x4000);
+}
+
 u16 inpGetAuxA(u8 studio, u8 index, u8 midi, u8 midiSet) {
   static u32 dirtyMask[4] = {0x80000001, 0x80000002, 0x80000004, 0x80000008};
   return GetGlobalInputValue(&inpAuxA[studio][index], dirtyMask[index], midi, midiSet);
@@ -507,6 +677,11 @@ u16 inpGetAuxB(u8 studio, u8 index, u8 midi, u8 midiSet) {
   static u32 dirtyMask[4] = {0x80000010, 0x80000020, 0x80000040, 0x80000080};
 
   return GetGlobalInputValue(&inpAuxB[studio][index], dirtyMask[index], midi, midiSet);
+}
+
+void inpSetLPFDefaultRange(u32 lowFrq, u32 highFrq) {
+  lpfDefaultLow = lowFrq;
+  lpfDefaultHigh = highFrq;
 }
 
 void inpInit(SYNTH_VOICE* svoice) {
@@ -560,8 +735,16 @@ void inpInit(SYNTH_VOICE* svoice) {
     svoice->inpDoppler.source[0].scale = 0x10000;
     svoice->inpDoppler.numSource = 1;
     svoice->inpTremolo.numSource = 0;
+    svoice->inpFilterSwitch.source[0].midiCtrl = 79;
+    svoice->inpFilterSwitch.source[0].combine = 0;
+    svoice->inpFilterSwitch.source[0].scale = 0x10000;
+    svoice->inpFilterSwitch.numSource = 1;
+    svoice->inpFilterParameter.source[0].midiCtrl = 31;
+    svoice->inpFilterParameter.source[0].combine = 0;
+    svoice->inpFilterParameter.source[0].scale = 0x10000;
+    svoice->inpFilterParameter.numSource = 1;
 
-    svoice->midiDirtyFlags = 0x1fff;
+    svoice->midiDirtyFlags = 0x7fff;
     svoice->lfoUsedByInput[0] = 0;
     svoice->lfoUsedByInput[1] = 0;
     svoice->timeUsedByInput = 0;
@@ -575,6 +758,7 @@ void inpInit(SYNTH_VOICE* svoice) {
 
     inpResetGlobalMIDIDirtyFlags();
   }
+  inpSetLPFDefaultRange(80, 16000);
 }
 
 u8 inpTranslateExCtrl(u8 ctrl) {

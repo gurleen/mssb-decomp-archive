@@ -793,10 +793,23 @@ extern SYNTH_VOICE* synthVoice;
 extern DSPvoice* dspVoice;
 typedef s32 (*SND_COMPARE)(void*, void*);
 
+// MusyX packs the channel defaults at a nine-byte stride.
+#ifdef __MWERKS__
+#pragma push
+#pragma pack(1)
+#else
+#pragma pack(push, 1)
+#endif
 typedef struct CHANNEL_DEFAULTS {
-  // total size: 0x1
-  u8 pbRange; // offset 0x0, size 0x1
+  u8 pbRange;
+  u32 lpfLowerFrqBoundary;
+  u32 lpfUpperFrqBoundary;
 } CHANNEL_DEFAULTS;
+#ifdef __MWERKS__
+#pragma pop
+#else
+#pragma pack(pop)
+#endif
 
 typedef struct FX_TAB {
   // total size: 0xA
@@ -966,6 +979,7 @@ void sndStreamDeactivate(u32 stid);
 void hwActivateStudio(u8 studio, u32 isMaster, SND_STUDIO_TYPE type);
 void hwDeactivateStudio(u8);
 void hwSetPriority(u32 v, u32 prio);
+void hwSetADSR(u32 v, void* adsr, u8 mode);
 u32 hwIsActive(u32);
 u32 hwGlobalActivity();
 void hwSetAUXProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void* userA,

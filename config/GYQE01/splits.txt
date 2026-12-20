@@ -1332,7 +1332,10 @@ Musyx/synthdata.c:
 
 Musyx/synthmacros.c:
 	.text       start:0x800CB030 end:0x800CFF18
+	.data       start:0x801123F8 end:0x80112840
+	.bss        start:0x8031BBA8 end:0x8031BBC8
 	.sbss       start:0x803CC2F0 end:0x803CC310
+	.sdata2     start:0x803CD158 end:0x803CD180
 
 Musyx/synthvoice.c:
 	.text       start:0x800CFF18 end:0x800D1BDC
@@ -1373,6 +1376,10 @@ Musyx/snd_math.c:
 
 Musyx/snd_midictrl.c:
 	.text       start:0x800DA13C end:0x800DC44C
+	.rodata     start:0x800E8098 end:0x800E81A8
+	.data       start:0x80115060 end:0x801150F0
+	.bss        start:0x8031F620 end:0x80326420
+	.sbss       start:0x803CC398 end:0x803CC3A0
 
 Musyx/snd_service.c:
 	.text       start:0x800DC44C end:0x800DC720

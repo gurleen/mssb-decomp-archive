@@ -207,6 +207,11 @@ static inline BOOL isAnimDone(void* task, s32 id, s32 frame) {
     return fn_80042DA8(task, id, frame) != 0;
 }
 
+static inline BOOL isStarAnimDone(void* task, s32 alt, s32 normal) {
+    s32 result = fn_80042DA8(task, g_d_GameSettings._06 == 2 ? alt : normal, 0);
+    return result != 0;
+}
+
 static inline BOOL isAnimAt(void* task, s32 id, s32 frame) {
     return fn_80042D68(task, id, frame) != 0;
 }
@@ -887,9 +892,10 @@ static inline void finishStarMenuAnimations(SpaniTask* task) {
     s32 done;
 
     if (lbl_803297E0._CF73 != 0) {
-        done = isAnimDone(task, g_d_GameSettings._06 == 2 ? 0x16E : 0x1D7, 0);
-        done += isAnimDone(task, g_d_GameSettings._06 == 2 ? 0x16A : 0x1D3, 0);
-        done += isAnimDone(task, g_d_GameSettings._06 == 2 ? 0x16C : 0x1D5, 0);
+        done = 0;
+        done += isStarAnimDone(task, 0x16E, 0x1D7);
+        done += isStarAnimDone(task, 0x16A, 0x1D3);
+        done += isStarAnimDone(task, 0x16C, 0x1D5);
         if (done == 3) {
             getSpaniObj(task, g_d_GameSettings._06 == 2 ? 0x16A : 0x1D3)->_54 &= ~2;
             getSpaniObj(task, g_d_GameSettings._06 == 2 ? 0x16B : 0x1D4)->_54 &= ~2;
@@ -1622,16 +1628,17 @@ void fn_8005CCE4(SpaniTask* task, s32 team) {
 }
 
 // .text:0x8005C830 size:0x4B4
-// 99.49%: registers only; the target keeps charID in r27 and the counters
-// one register higher.
 void fn_8005C830(SpaniTask* task, s32 team, s32 row) {
-    s32 i;
     s32 j;
-    s8 charID;
+    s32 i;
+    s32 charID;
+
     for (j = 0; j < 9; j++) {
         charID = lbl_8034E9A0._47F9[team][row][j];
         for (i = 0; i < 9; i++) {
-            if (inMemRoster[team][i].stats.CharID == charID) {
+            s32 rosterID = inMemRoster[team][i].stats.CharID;
+
+            if (rosterID == charID) {
                 if (lbl_803297E0._CF52[team] == 0) {
                     if (g_d_GameSettings._06 != 2) {
                         lbl_80371C30[task->_14 + 0x52 + i + team * 9].obj->_5C = 0;
@@ -1985,17 +1992,6 @@ void fn_8005AF68(SpaniTask* task) {
     }
 }
 
-static inline s32 nextHand(StatTable* stats) {
-    s32 hand = stats->BattingStance + stats->FieldingArm * 2;
-    hand++;
-    if (hand == 4) {
-        hand = 0;
-    }
-    stats->BattingStance = hand % 2;
-    stats->FieldingArm = hand / 2;
-    return hand;
-}
-
 static inline u16 getPadTrig(s32 pad, s32 team) {
     if (g_d_GameSettings._06 != 2) {
         return lbl_8034E9A0._472C[pad]._2;
@@ -2004,15 +2000,12 @@ static inline u16 getPadTrig(s32 pad, s32 team) {
 }
 
 // .text:0x8005A350 size:0xC18
-// 99.88%: registers only; nextHand's sum lands in r10 (r6 here), and the
-// two isAnimDone sums of the CF71 block put their first result in r27.
 void fn_8005A350(SpaniTask* task, s32 team) {
     s32 pad = team;
     s32 cur;
     s32 hand;
     s8 slot;
     s32 done;
-    s32 i;
 
     if (g_d_GameSettings._10 == 0) {
         if (team != 0) {
@@ -2029,7 +2022,13 @@ void fn_8005A350(SpaniTask* task, s32 team) {
         if (lbl_803297E0._CF52[team] == 0 && g_d_GameSettings._06 != 2) {
             if (lbl_803297E0._CF46[team] != 0) {
                 cur = lbl_803297E0._CF46[team] - 1;
-                hand = nextHand(&inMemRoster[team][cur].stats);
+                hand = inMemRoster[team][cur].stats.BattingStance + inMemRoster[team][cur].stats.FieldingArm * 2;
+                hand++;
+                if (hand == 4) {
+                    hand = 0;
+                }
+                inMemRoster[team][cur].stats.BattingStance = hand % 2;
+                inMemRoster[team][cur].stats.FieldingArm = hand / 2;
                 lbl_80371C30[task->_14 + 0xAC + cur + team * 9].obj->_5C = hand << 16;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
@@ -2132,8 +2131,9 @@ void fn_8005A350(SpaniTask* task, s32 team) {
                 break;
             }
         } else {
-            done = isAnimDone(task, g_d_GameSettings._06 == 2 ? 0x16A : 0x1D3, 0);
-            done += isAnimDone(task, g_d_GameSettings._06 == 2 ? 0x16C : 0x1D5, 0);
+            done = 0;
+            done += isStarAnimDone(task, 0x16A, 0x1D3);
+            done += isStarAnimDone(task, 0x16C, 0x1D5);
             if (done == 2) {
                 lbl_803297E0._CF73 = 0;
                 lbl_803297E0._CF71[0] = 0;

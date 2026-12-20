@@ -1023,7 +1023,12 @@ void fn_80033620(Emitter* e)
 // .text:0x800335EC size:0x34
 f32 fn_800335EC(s32 angle)
 {
-    s32 i = __abs(angle + 0x600) & 0x7FF;
+    s32 i = angle + 0x600;
+
+    if (i < 0) {
+        i = -i;
+    }
+    i &= 0x7FF;
     if (i >= 0x401) {
         i = 0x800 - i;
     }
@@ -1045,9 +1050,6 @@ f32 fn_800335BC(s32 angle)
 }
 
 // .text:0x800332B8 size:0x304
-// 98.06%: the last table lookup negates a copy of pitch (the target negates it in place),
-// and the target keeps angle on the stack. With every lookup a call of fn_800335BC or
-// fn_800335EC it is small enough to be inlined into fn_800297F0 and fn_80027300.
 void fn_800332B8(Vec* dirIn, Vec* out, f32 yawMin, f32 yawMax, f32 pitchMin, f32 pitchMax)
 {
     Mtx m;
@@ -1059,7 +1061,6 @@ void fn_800332B8(Vec* dirIn, Vec* out, f32 yawMin, f32 yawMax, f32 pitchMin, f32
     s32 yaw;
     s32 pitch;
     s32 i;
-    f32 angle;
 
     if (dirIn != NULL) {
         memcpy(&dir, dirIn, sizeof(Vec));
@@ -1072,11 +1073,7 @@ void fn_800332B8(Vec* dirIn, Vec* out, f32 yawMin, f32 yawMax, f32 pitchMin, f32
         yaw = base;
     }
     out->x = fn_800335BC(yaw);
-    i = __abs(yaw + 0x600) & 0x7FF;
-    if (i >= 0x401) {
-        i = 0x800 - i;
-    }
-    out->y = lbl_8017ED68[i];
+    out->y = fn_800335EC(yaw);
     pitch = 2048.0f * (pitchMin / 360.0f) + 0.5f;
     if (pitchMax != pitchMin) {
         pitch += rand() % (s32)(2048.0f * ((pitchMax - pitchMin) / 360.0f) + 0.5f);
@@ -1086,12 +1083,19 @@ void fn_800332B8(Vec* dirIn, Vec* out, f32 yawMin, f32 yawMax, f32 pitchMin, f32
         i = 0x800 - i;
     }
     out->z = out->x * lbl_8017ED68[i];
-    out->x *= fn_800335BC(pitch);
+    if (pitch < 0) {
+        pitch = -(u32)pitch;
+    }
+    pitch &= 0x7FF;
+    if (pitch >= 0x401) {
+        pitch = 0x800 - pitch;
+    }
+    out->x *= lbl_8017ED68[pitch];
     if (dirIn != NULL && PSVECMag(dirIn)) {
-        angle = acos(PSVECDotProduct(&up, dirIn));
+        q.w = acos(PSVECDotProduct(&up, dirIn));
         PSVECCrossProduct(&up, dirIn, &axis);
         if (PSVECMag(&axis)) {
-            C_QUATRotAxisRad(&q, &axis, angle);
+            C_QUATRotAxisRad(&q, &axis, q.w);
             PSMTXQuat(m, &q);
             PSMTXMultVec(m, out, out);
         } else {
@@ -1145,8 +1149,6 @@ static inline void stepDrift(DriftParticle* p)
 }
 
 // .text:0x800328E0 size:0x7EC
-// 99.85%: registers only, in the respawn's second lookup of a: the target computes a + 0x600
-// and its absolute value in r6 (r3 here); __abs, abs and hand-written forms change nothing.
 BOOL fn_800328E0(void* arg)
 {
     ArcEmitter* e = arg;
@@ -1155,6 +1157,7 @@ BOOL fn_800328E0(void* arg)
     s32 alive = 0;
     s32 a;
     s32 i;
+    s32 sineIndex;
     Quaternion q;
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec dir;
@@ -1212,12 +1215,15 @@ BOOL fn_800328E0(void* arg)
                 i = 0x800 - i;
             }
             c1 = lbl_8017ED68[i];
-            i = __abs(a + 0x600);
-            i &= 0x7FF;
-            if (i >= 0x401) {
-                i = 0x800 - i;
+            sineIndex = a + 0x600;
+            if (sineIndex < 0) {
+                sineIndex = -sineIndex;
             }
-            c2 = lbl_8017ED68[i];
+            sineIndex &= 0x7FF;
+            if (sineIndex >= 0x401) {
+                sineIndex = 0x800 - sineIndex;
+            }
+            c2 = lbl_8017ED68[sineIndex];
             r = rand();
             speed = e->_30 / 60.0f * ((rand() & 0xF) + 90) / 100.0f;
             speed /= 0.001f;
@@ -2304,8 +2310,6 @@ BOOL fn_8002D82C(void* arg)
 }
 
 // .text:0x8002CE4C size:0x9E0
-// 99.87%: registers only, in the w/h lookups: the target keeps size in f2 and the second
-// index in r4 (f1 and r0 here); the lookup and size forms of fn_8002DCE4 change nothing.
 void fn_8002CE4C(Vec* start, Vec* end, ArcParams* params)
 {
     f32 splitMin;
@@ -2339,8 +2343,8 @@ void fn_8002CE4C(Vec* start, Vec* end, ArcParams* params)
     s32 d;
     s32 a;
     s32 i;
-    f32 size;
     f32 w;
+    f32 size;
     f32 h;
     Vec dir;
     Emitter* e;
@@ -2416,8 +2420,9 @@ void fn_8002CE4C(Vec* start, Vec* end, ArcParams* params)
             if (i >= 0x401) {
                 i = 0x800 - i;
             }
-            w = size * lbl_8017ED68[i];
-            h = size * fn_800335EC(a);
+            h = w = size;
+            w *= lbl_8017ED68[i];
+            h *= fn_800335EC(a);
             p->w = w;
             p->h = h;
             p->rgba = 0xFFFFFFFF;
@@ -3270,9 +3275,6 @@ void fn_8002955C(Vec* pos, Vec* dir, PuffParams* params)
 }
 
 // .text:0x80028F48 size:0x614
-// 99.83%: registers only: the target gives the two table lookups other scratch registers
-// (r0, r6), the residue fn_800332B8's and fn_800328E0's lookups show too. Writing the second
-// as `i = __abs(ang + 0x600); i &= 0x7FF;` gained a little; no form tried reaches r0/r6.
 BOOL fn_80028F48(void* arg)
 {
     Emitter* e = arg;
@@ -3293,6 +3295,7 @@ BOOL fn_80028F48(void* arg)
     s32 a;
     s32 ang;
     s32 i;
+    s32 sineIndex;
     f32 c;
     f32 s;
 
@@ -3372,12 +3375,15 @@ BOOL fn_80028F48(void* arg)
                 i = 0x800 - i;
             }
             c = s * lbl_8017ED68[i];
-            i = __abs(ang + 0x600);
-            i &= 0x7FF;
-            if (i >= 0x401) {
-                i = 0x800 - i;
+            sineIndex = ang + 0x600;
+            if (sineIndex < 0) {
+                sineIndex = -sineIndex;
             }
-            s *= lbl_8017ED68[i];
+            sineIndex &= 0x7FF;
+            if (sineIndex >= 0x401) {
+                sineIndex = 0x800 - sineIndex;
+            }
+            s *= lbl_8017ED68[sineIndex];
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3f32(v.x + c, v.y + s, v.z);
             GXColor1u32(p->_34);

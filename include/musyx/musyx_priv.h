@@ -1019,7 +1019,9 @@ void salInvertMatrix(SND_FMATRIX* out, const SND_FMATRIX* in);
 u32 salInitAi(SND_SOME_CALLBACK, u32, u32*);
 u32 salInitDsp(u32);
 u32 salInitDspCtrl(u8 numVoices, u8 numStudios, u32 defaultStudioDPL2);
-u32 salStartAi();
+void salStartAi(void);
+u32 salExitAi(void);
+u32 salExitDsp(void);
 void salInitHRTFBuffer();
 void salActivateVoice(DSPvoice* dsp_vptr, u8 studio);
 void salDeactivateVoice(DSPvoice* dsp_vptr);
@@ -1030,6 +1032,7 @@ void salCalcVolume(u8 voltab_index, SAL_VOLINFO* vi, f32 vol, u32 pan, u32 span,
                    u32 itd, u32 dpl2);
 void salReconnectVoice(DSPvoice* dsp_vptr, u8 studio);
 void* salMalloc(u32 len);
+void* salMallocPhysical(u32 len);
 void salFree(void* addr);
 
 #define SAL_MAX_STUDIONUM 8

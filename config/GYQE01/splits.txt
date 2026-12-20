@@ -1402,6 +1402,7 @@ Musyx/hw_aramdma.c:
 
 Musyx/hw_dolphin.c:
 	.text       start:0x800DE2A0 end:0x800DE7F0
+	.bss        start:0x80326D40 end:0x80328DA0
 	.sbss       start:0x803CC3C8 end:0x803CC3F8
 
 Musyx/hw_memory.c:

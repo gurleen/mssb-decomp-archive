@@ -757,7 +757,7 @@ config.libs = [
             Object(Matching, "Musyx/snd_service.c"),
             Object(Matching, "Musyx/hardware.c"),
             Object(NonMatching, "Musyx/hw_aramdma.c"),
-            Object(NonMatching, "Musyx/hw_dolphin.c"),
+            Object(Matching, "Musyx/hw_dolphin.c"),
             Object(Matching, "Musyx/hw_memory.c"),
             Object(Matching, "Musyx/reverb_fx.c"),
             Object(Matching, "Musyx/reverb.c"),

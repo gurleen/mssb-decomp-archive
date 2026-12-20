@@ -801,7 +801,6 @@ s32 fn_80040FE0(void* buf, u32 size, s32 mask) {
     return 0x11;
 }
 
-// .text:0x80040C14 size:0x3CC
 static inline s32 CardResultCode(s32 result) {
     switch (result) {
     case 0:
@@ -832,28 +831,27 @@ static inline s32 SaveBlockMask(u32 flags, s32 block) {
     return mask;
 }
 
-static inline u32 BadSizeMask(SaveFile* save, s32 mask) {
+static inline u32 BadSizeMask(SaveFile* save, MenuTask* task) {
+    s32 mask = SaveBlockMask(task->_1B, task->_20);
     u32 bad = 0;
     s32 i;
-    u32 bit;
 
     for (i = 0; i < 4; i++) {
-        bit = 1 << i;
-        if (mask & bit) {
+        if (mask & (1 << i)) {
             if (i == 0) {
                 if (save->headerSize != 4 + sizeof(SaveHeader)) {
-                    bad |= bit;
+                    bad |= 1 << i;
                 }
-            } else if (*(u16*)((u8*)save + 0x5FA + (i - 1) * sizeof(SaveBlock)) != sizeof(SaveBlock)) {
-                bad |= bit;
+            } else if (*(u16*)((u8*)save + OFFSET_OF(SaveFile, blocks[0].size) + (i - 1) * sizeof(SaveBlock)) !=
+                       sizeof(SaveBlock)) {
+                bad |= 1 << i;
             }
         }
     }
     return bad;
 }
 
-// 99.01%: registers only, in the block mask and size check; the size check reads each block's
-// size at a byte offset, which keeps the target's li/mulli per unrolled copy
+// .text:0x80040C14 size:0x3CC
 void fn_80040C14(void) {
     MenuTask* task = lbl_803CC1B8;
     McardRequest req;
@@ -889,7 +887,7 @@ void fn_80040C14(void) {
             } else {
                 switch (lbl_803C7838.error) {
                 case 17:
-                    if (BadSizeMask(&lbl_802D4B00, SaveBlockMask(task->_1B, task->_20)) == 0) {
+                    if (BadSizeMask(&lbl_802D4B00, task) == 0) {
                         task->_1C = 1;
                     } else {
                         task->_1C = 4;
@@ -3682,31 +3680,26 @@ void fn_8003A688(s32 i, f32 width, f32 height) {
 }
 
 // .text:0x8003A550 size:0x138
-// 98.97%: registers only; tex and ndir take r26 and r25 for r25 and r26, and the new head
-// takes r0 for r4
 void fn_8003A550(s32 tex, Vec* pos, Vec* dir, u8 arg3) {
-    Vec* ndir;
+    s32 next;
     u16 head = lbl_802D3D80.head;
-    Decal* decal;
     f32 x;
 
     if (lbl_802D3D80.enabled) {
-        decal = &lbl_802D3D80.decals[head];
-        decal->tex = tex;
-        ndir = &decal->dir;
+        lbl_802D3D80.decals[head].tex = tex;
         lbl_802D3D80.decals[head].pos = *pos;
-        PSVECNormalize(dir, ndir);
-        PSVECScale(ndir, lbl_802D3D80.halfSize[tex][0], &decal->side);
+        PSVECNormalize(dir, &lbl_802D3D80.decals[head].dir);
+        PSVECScale(&lbl_802D3D80.decals[head].dir, lbl_802D3D80.halfSize[tex][0], &lbl_802D3D80.decals[head].side);
         x = -lbl_802D3D80.decals[head].side.z;
         lbl_802D3D80.decals[head].side.z = lbl_802D3D80.decals[head].side.x;
         lbl_802D3D80.decals[head].side.x = x;
-        PSVECScale(ndir, lbl_802D3D80.halfSize[tex][1], ndir);
+        PSVECScale(&lbl_802D3D80.decals[head].dir, lbl_802D3D80.halfSize[tex][1], &lbl_802D3D80.decals[head].dir);
         lbl_802D3D80.decals[head].dir.y = lbl_803CB82C;
         lbl_802D3D80.decals[head].alpha = 0xFF;
         lbl_802D3D80.decals[head]._26 = arg3;
-        head = (head + 1) % 64;
-        lbl_802D3D80.head = head;
-        lbl_802D3D80.tail = (lbl_802D3D80.tail + (head == lbl_802D3D80.tail)) % 64;
+        next = (head + 1) % 64;
+        lbl_802D3D80.head = next;
+        lbl_802D3D80.tail = (lbl_802D3D80.tail + ((u16)next == lbl_802D3D80.tail)) % 64;
     }
 }
 

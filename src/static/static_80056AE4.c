@@ -868,26 +868,31 @@ static inline void helperW(SpaniTask* task, s32 team) {
     }
 }
 
-static inline void helperX(SpaniTask* task) {
-    s32 done;
+static inline void removeStarMenuTexts(SpaniTask* task) {
     s32 i;
+
+    for (i = 0; i < 3; i++) {
+        fn_8000FEE8(lbl_803297E0.texts[i]);
+    }
+    fn_8000F8F4((struct TextModelSet*)task);
+}
+
+static inline void finishStarMenuAnimations(SpaniTask* task) {
+    s32 done;
 
     if (lbl_803297E0._CF73 != 0) {
         done = isAnimDone(task, g_d_GameSettings._06 == 2 ? 0x16E : 0x1D7, 0);
         done += isAnimDone(task, g_d_GameSettings._06 == 2 ? 0x16A : 0x1D3, 0);
         done += isAnimDone(task, g_d_GameSettings._06 == 2 ? 0x16C : 0x1D5, 0);
         if (done == 3) {
-        getSpaniObj(task, g_d_GameSettings._06 == 2 ? 0x16A : 0x1D3)->_54 &= ~2;
-        getSpaniObj(task, g_d_GameSettings._06 == 2 ? 0x16B : 0x1D4)->_54 &= ~2;
-        getSpaniObj(task, g_d_GameSettings._06 == 2 ? 0x16C : 0x1D5)->_54 &= ~2;
-        getSpaniObj(task, g_d_GameSettings._06 == 2 ? 0x16E : 0x1D7)->_54 &= ~2;
-        for (i = 0; i < 3; i++) {
-            fn_8000FEE8(lbl_803297E0.texts[i]);
-        }
-        fn_8000F8F4((struct TextModelSet*)task);
-        lbl_803297E0._CF71[1] = 0;
-        lbl_803297E0._CF74 = 0;
-        lbl_803297E0._CF73 = 0;
+            getSpaniObj(task, g_d_GameSettings._06 == 2 ? 0x16A : 0x1D3)->_54 &= ~2;
+            getSpaniObj(task, g_d_GameSettings._06 == 2 ? 0x16B : 0x1D4)->_54 &= ~2;
+            getSpaniObj(task, g_d_GameSettings._06 == 2 ? 0x16C : 0x1D5)->_54 &= ~2;
+            getSpaniObj(task, g_d_GameSettings._06 == 2 ? 0x16E : 0x1D7)->_54 &= ~2;
+            removeStarMenuTexts(task);
+            lbl_803297E0._CF71[1] = 0;
+            lbl_803297E0._CF74 = 0;
+            lbl_803297E0._CF73 = 0;
         }
     }
 }
@@ -2117,7 +2122,7 @@ void fn_8005A350(SpaniTask* task, s32 team) {
                     getSpaniObj(task, g_d_GameSettings._06 == 2 ? 0x16C : 0x1D5)->_68 = 4;
                     lbl_803297E0._CF73 = 1;
                 }
-                helperX(task);
+                finishStarMenuAnimations(task);
                 break;
             }
         } else {
@@ -2179,7 +2184,7 @@ void starMissionRelated1(SpaniTask* task) {
         lbl_803297E0.texts[1] = fn_8000F988((struct TextModelSet*)task, g_d_GameSettings._06 == 2 ? 0x19C : 0x206, 1, 0, lbl_8010B3E8[set] + determineIfMissionDescriptionIsShown(lbl_803297E0._CF9C), 0);
         shown = determineIfMissionDescriptionIsShown(lbl_803297E0._CF9C);
         getSpaniObj(task, 0x1DC)->_5C = (4 - shown) << 16;
-        if (*(s8*)&starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF75].shownOnPauseMenu != 0) {
+        if ((s8)starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF75].shownOnPauseMenu != 0) {
             text = lbl_8010A768[set][lbl_803297E0._CF75]._0;
         } else if (lbl_8010A768[set][lbl_803297E0._CF75]._6 <= starMissionCompletionTracker._4415) {
             text = 0x1C5;
@@ -2250,7 +2255,7 @@ void fn_800596D4(SpaniTask* task) {
         lbl_80371C30[task->_14 + 0x1FB + lbl_803297E0._CF76].obj->_54 &= ~2;
         lbl_80371C30[task->_14 + 0x1FB + lbl_803297E0._CF76].obj->_68 = 1;
         set = lbl_800E8558[lbl_803297E0._CF9C].set;
-        if (*(s8*)&starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF75].shownOnPauseMenu != 0) {
+        if ((s8)starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF75].shownOnPauseMenu != 0) {
             text = lbl_8010A768[set][lbl_803297E0._CF75]._0;
         } else if (lbl_8010A768[set][lbl_803297E0._CF75]._6 <= starMissionCompletionTracker._4415) {
             text = 0x1C5;
@@ -2753,11 +2758,9 @@ void starMenu(void) {
 }
 
 // .text:0x800576F0 size:0x518
-// 99.83%: registers only in case 2's text loop; the target keeps i in r29 and
-// the lbl_803297E0 pointer in r28, the base the other way round.
 void challengeCheckStarsMenuLoading(void) {
     SpaniTask* task = lbl_803CC1B8;
-    s32 i;
+    s32 done;
 
     switch (lbl_803297E0._CF92) {
     case 1:
@@ -2787,16 +2790,13 @@ void challengeCheckStarsMenuLoading(void) {
             lbl_803297E0._CF93 = 1;
         }
         if (lbl_803297E0._CF93 != 0) {
-            i = isAnimDone(task, 1, 0);
-            i += isAnimDone(task, 0x1E, 0);
-            if (i == 2) {
+            done = isAnimDone(task, 1, 0);
+            done += isAnimDone(task, 0x1E, 0);
+            if (done == 2) {
                 lbl_803297E0._CF94 = 1;
                 lbl_803297E0._CF93 = 0;
                 lbl_803297E0._CF92 = 0;
-                for (i = 0; i < 3; i++) {
-                    fn_8000FEE8(lbl_803297E0.texts[i]);
-                }
-                fn_8000F8F4((struct TextModelSet*)task);
+                removeStarMenuTexts(task);
             }
         }
         break;
@@ -2851,8 +2851,6 @@ void challengeCheckStarsMenuLoading(void) {
 }
 
 // .text:0x800572C0 size:0x430
-// 99.46%: registers only around the CF97 + 0x45 slot and the mission tracker
-// lookup (the tracker base and the mission offset added the other way round).
 void someChallengeStarFunction2(SpaniTask* task) {
     u8 set;
     u16 text;
@@ -2882,7 +2880,7 @@ void someChallengeStarFunction2(SpaniTask* task) {
         }
         lbl_80371C30[task->_14 + 0x45 + lbl_803297E0._CF97].obj->_54 &= ~2;
         lbl_80371C30[task->_14 + 0x45 + lbl_803297E0._CF97].obj->_68 = 1;
-        if (*(s8*)&starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF98].shownOnPauseMenu != 0) {
+        if ((s8)starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF98].shownOnPauseMenu != 0) {
             text = lbl_8010A768[set][lbl_803297E0._CF98]._0;
         } else if (challengeStarRelatedInd(lbl_803297E0._CF9C, lbl_803297E0._CF98)) {
             text = lbl_8010A768[set][lbl_803297E0._CF98]._0;
@@ -2901,12 +2899,11 @@ void someChallengeStarFunction2(SpaniTask* task) {
 }
 
 // .text:0x80056F70 size:0x350
-// 99.81%: registers only in the mission tracker lookup (the tracker base and
-// the mission offset added the other way round).
 void someChallengeStarFunction(SpaniTask* task) {
     s16 set;
     s32 i;
     s16 text;
+    s32 mission;
 
     if (lbl_803297E0._CF93 == 0) {
         set = lbl_800E8558[lbl_803297E0._CF9C].set;
@@ -2927,9 +2924,10 @@ void someChallengeStarFunction(SpaniTask* task) {
             lbl_80371C30[task->_14 + 0x31 + lbl_803297E0._CF98].obj->_68 = 1;
             lbl_80371C30[task->_14 + 0x45 + lbl_803297E0._CF98].obj->_5C = 0x10000;
         }
-        if (*(s8*)&starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF98].shownOnPauseMenu != 0) {
-            text = lbl_8010A768[set][lbl_803297E0._CF98]._0;
-        } else if (challengeStarRelatedInd(lbl_803297E0._CF9C, lbl_803297E0._CF98)) {
+        mission = lbl_803297E0._CF98;
+        if ((s8)starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[mission].shownOnPauseMenu != 0) {
+            text = lbl_8010A768[set][mission]._0;
+        } else if (challengeStarRelatedInd(lbl_803297E0._CF9C, mission)) {
             text = lbl_8010A768[set][lbl_803297E0._CF98]._0;
         } else if (lbl_8010A768[set][lbl_803297E0._CF98]._6 <= starMissionCompletionTracker._4415) {
             text = 0x1C5;
@@ -2984,7 +2982,7 @@ void drawStarProgressionMenu(SpaniTask* task) {
     getSpaniObj(task, 0x25)->_5C = charId << 16;
     shown = determineIfMissionDescriptionIsShown(charId);
     getSpaniObj(task, 0x26)->_5C = (4 - shown) << 16;
-    if (*(s8*)&starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[0].shownOnPauseMenu != 0) {
+    if ((s8)starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[0].shownOnPauseMenu != 0) {
         text = lbl_8010A768[set][0]._0;
     } else if (lbl_8010A768[set][0]._6 <= starMissionCompletionTracker._4415) {
         text = 0x1C5;

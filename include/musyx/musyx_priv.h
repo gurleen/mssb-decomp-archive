@@ -22,7 +22,6 @@ typedef struct SYNTH_VOICELIST {
 } SYNTH_VOICELIST;
 extern SYNTH_VOICELIST voicePrioSortVoices[64];
 extern u8 voicePrioSortVoicesRoot[256];
-extern SYNTH_VOICELIST voicePrioSortVoices[64];
 
 typedef struct SYNTH_ROOTLIST {
   // total size: 0x4
@@ -943,6 +942,7 @@ void voiceKill(u32 vi);
 extern u64 synthRealTime;
 u32 synthGetTicksPerSecond(SYNTH_VOICE* svoice);
 void synthKillVoicesByMacroReferences(u16* ref);
+void synthKillVoicesBySampleReferences(u16* ref);
 void synthExit();
 u16 sndRand(void);
 s16 sndSin(u16 angle);
@@ -1147,7 +1147,7 @@ void aramFreeStreamBuffer(u8 id);
 void* aramStoreData(void* src, u32 len);
 void aramRemoveData(void *aram, u32 len, void *aramWrite);
 u8 aramAllocateStreamBuffer(u32 len);
-u32 macStart(u16 macid, u8 priority, u8 maxVoices, u16 allocId, u8 key, u8 vol, u8 panning, u8 midi,
+u32 macStart(u16 macid, u8 priority, u8 maxVoices, u32 allocId, u8 key, u8 vol, u8 panning, u8 midi,
              u8 midiSet, u8 section, u16 step, u16 trackid, u8 new_vid, u8 vGroup, u8 studio,
              u32 itd);
 void macHandle(u32 deltaTime);

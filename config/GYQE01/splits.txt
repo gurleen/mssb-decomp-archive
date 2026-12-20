@@ -1312,6 +1312,7 @@ Musyx/seq.c:
 
 Musyx/synth.c:
 	.text       start:0x800C4AB4 end:0x800C7F60
+	.bss        start:0x8030E388 end:0x8030F970
 	.sbss       start:0x803CC248 end:0x803CC290
 	.sdata2     start:0x803CD100 end:0x803CD140
 
@@ -1335,6 +1336,7 @@ Musyx/synthmacros.c:
 
 Musyx/synthvoice.c:
 	.text       start:0x800CFF18 end:0x800D1BDC
+	.bss        start:0x8031BBC8 end:0x8031CB88
 	.sbss       start:0x803CC310 end:0x803CC328
 
 Musyx/synth_ac.c:

@@ -1,7 +1,4 @@
-
-#include "musyx/musyx_priv.h"
-
-void voiceResetLastStarted(SYNTH_VOICE* svoice);
+#include "musyx/synth.h"
 
 static VID_LIST vidList[128];
 static u8 synth_last_started[8][16];
@@ -95,6 +92,9 @@ void vidRemoveVoiceReferences(SYNTH_VOICE* svoice) {
     vidRemove(&svoice->vidList);
   } else if (svoice->child != 0xFFFFFFFF) {
     svoice->vidList->root = svoice->child;
+    if (svoice->vidList != svoice->vidMasterList) {
+      svoice->vidMasterList->root = svoice->child;
+    }
     synthVoice[svoice->child & 0xFF].parent = 0xFFFFFFFF;
     synthVoice[svoice->child & 0xFF].vidMasterList = svoice->vidMasterList;
     if (svoice->vidList != svoice->vidMasterList) {
@@ -123,6 +123,7 @@ u32 vidMakeNew(SYNTH_VOICE* svoice, u32 isMaster) {
   VID_LIST* vl;  // r31
 
   vid = get_newvid();
+restart:
   lvl = NULL;
   nvl = vidRoot;
 
@@ -133,6 +134,10 @@ u32 vidMakeNew(SYNTH_VOICE* svoice, u32 isMaster) {
 
     if (nvl->vid == vid) {
       vid = get_newvid();
+      // The ID wrapped. Search again from the head of the sorted list.
+      if (vid < nvl->vid) {
+        goto restart;
+      }
     }
 
     lvl = nvl;
@@ -180,6 +185,20 @@ u32 vidGetInternalId(u32 vid) {
   return 0xffffffff;
 }
 
+SND_VOICEID vidGetPublicId(u32 id) {
+  VID_LIST* vl;
+  u32 voice;
+
+  for (vl = vidRoot; vl != NULL; vl = vl->next) {
+    for (voice = vl->root; voice != 0xFFFFFFFF; voice = synthVoice[voice & 0xFF].child) {
+      if (voice == id) {
+        return vl->vid;
+      }
+    }
+  }
+  return 0xFFFFFFFF;
+}
+
 static void voiceInitPrioSort() {
   u32 i;
 
@@ -194,7 +213,7 @@ static void voiceInitPrioSort() {
   voicePrioSortRootListRoot = 0xffff;
 }
 
-void voiceRemovePriority(const SYNTH_VOICE* svoice) {
+static void voiceRemovePriority(SYNTH_VOICE* svoice) {
   SYNTH_VOICELIST* vps = &voicePrioSortVoices[svoice->id & 0xFF]; // r31
   SYNTH_ROOTLIST* rps;                                            // r30
   if (vps->user != 1) {
@@ -279,16 +298,139 @@ void voiceSetPriority(SYNTH_VOICE* svoice, u8 prio) {
   hwSetPriority(svoice->id & 0xFF, ((u32)prio << 24) | (svoice->age >> 15));
 }
 
-#pragma dont_inline on
-u32 voiceAllocate(u8 priority, u8 maxVoices, u16 allocId, u8 fxFlag) {
-  long i;               // r31
-  long num;             // r26
-  long voice;           // r30
-  u16 p;                // r29
-  u32 type_alloc;       // r25
-  SYNTH_VOICELIST* sfv; // r27
+static s32 voiceAllocateFind(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag) {
+  s32 i;
+  s32 num;
+  s32 voice;
+  u16 p;
+  u32 type_alloc;
+
+  if (!synthIdleWaitActive) {
+    if (fxFlag) {
+      type_alloc = voiceFxRunning >= synthInfo.maxSFX && synthInfo.voiceNum > synthInfo.maxSFX;
+      if (synthInfo.maxSFX <= maxVoices) {
+        goto find_free;
+      }
+    } else {
+      type_alloc = voiceMusicRunning >= synthInfo.maxMusic && synthInfo.voiceNum > synthInfo.maxMusic;
+      if (synthInfo.maxMusic <= maxVoices) {
+        goto find_free;
+      }
+    }
+
+    // If the source has reached its limit, only replace a voice of that source.
+    num = 0;
+    voice = -1;
+    for (p = voicePrioSortRootListRoot; p != 0xFFFF && priority >= p && voice == -1;
+         p = voicePrioSortRootList[p].next) {
+      for (i = voicePrioSortVoicesRoot[p]; i != 0xFF; i = voicePrioSortVoices[i].next) {
+        if (allocId == synthVoice[i].allocId) {
+          ++num;
+          if (!synthVoice[i].block && (!type_alloc || fxFlag == synthVoice[i].fxFlag) &&
+              (synthVoice[i].cFlags & 2) == 0) {
+            if (voice != -1) {
+              if (synthVoice[i].age < synthVoice[voice].age) {
+                voice = i;
+              }
+            } else {
+              voice = i;
+            }
+          }
+        }
+      }
+    }
+    if (num >= maxVoices) {
+      return voice;
+    }
+    for (; p != 0xFFFF && num < maxVoices; p = voicePrioSortRootList[p].next) {
+      for (i = voicePrioSortVoicesRoot[p]; i != 0xFF; i = voicePrioSortVoices[i].next) {
+        if (allocId == synthVoice[i].allocId) {
+          ++num;
+        }
+      }
+    }
+    if (num >= maxVoices) {
+      return voice;
+    }
+
+  find_free:
+    if (voiceListRoot != 0xFF && !type_alloc) {
+      return voiceListRoot;
+    }
+    if (priority < voicePrioSortRootListRoot) {
+      return -1;
+    }
+    voice = -1;
+    for (p = voicePrioSortRootListRoot; p != 0xFFFF && priority >= p && voice == -1;
+         p = voicePrioSortRootList[p].next) {
+      for (i = voicePrioSortVoicesRoot[p]; i != 0xFF; i = voicePrioSortVoices[i].next) {
+        if (!synthVoice[i].block && (!type_alloc || fxFlag == synthVoice[i].fxFlag) &&
+            (synthVoice[i].cFlags & 2) == 0) {
+          if (voice != -1) {
+            if (synthVoice[voice].age > synthVoice[i].age) {
+              voice = i;
+            }
+          } else {
+            voice = i;
+          }
+        }
+      }
+    }
+    if (voice == -1) {
+      return -1;
+    }
+    if (synthVoice[voice].prio <= priority) {
+      return voice;
+    }
+  }
+  return -1;
 }
-#pragma dont_inline reset
+
+u32 voiceAllocate(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag) {
+  s32 voice;
+  s32 i;
+  SYNTH_VOICELIST* sfv;
+
+  if ((voice = voiceAllocateFind(priority, maxVoices, allocId, fxFlag)) != -1) {
+    sfv = &voiceList[voice];
+    if (sfv->user == 1) {
+      if ((i = sfv->prev) != 0xFF) {
+        voiceList[i].next = sfv->next;
+      } else {
+        voiceListRoot = sfv->next;
+      }
+      if ((i = sfv->next) != 0xFF) {
+        voiceList[i].prev = sfv->prev;
+      }
+      if (voice == voiceListInsert) {
+        voiceListInsert = sfv->prev;
+      }
+      sfv->user = 0;
+    } else if (synthVoice[voice].fxFlag) {
+      --voiceFxRunning;
+    } else {
+      --voiceMusicRunning;
+    }
+    if (fxFlag) {
+      ++voiceFxRunning;
+    } else {
+      ++voiceMusicRunning;
+    }
+  }
+  return voice;
+}
+
+int voiceAllocatePeek(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag, u32* currentAllocId) {
+  s32 voice = voiceAllocateFind(priority, maxVoices, allocId, fxFlag);
+  if (voice == -1) {
+    return FALSE;
+  }
+  if (voiceList[voice].user == 1) {
+    return FALSE;
+  }
+  *currentAllocId = synthVoice[voice].allocId;
+  return TRUE;
+}
 
 void voiceFree(SYNTH_VOICE* svoice) {
   u32 i;                // r29
@@ -458,6 +600,39 @@ void synthKillVoicesByMacroReferences(u16* ref) {
     } else {
       for (i = 0; i < synthInfo.voiceNum; ++i) {
         if (synthVoice[i].addr != NULL && *ref == synthVoice[i].macroId) {
+          voiceKill(i);
+        }
+      }
+      ++ref;
+    }
+  }
+}
+
+void synthKillVoicesBySampleReferences(u16* ref) {
+  u32 i;
+  u16 id;
+
+  for (i = 0; i < synthInfo.voiceNum; ++i) {
+    if (synthVoice[i].addr == NULL && synthVoice[i].block == 0) {
+      voiceKill(i);
+    }
+  }
+
+  while (*ref != 0xFFFF) {
+    if ((*ref & 0x8000)) {
+      id = *ref & 0x3fff;
+      while (id <= ref[1]) {
+        for (i = 0; i < synthInfo.voiceNum; ++i) {
+          if (synthVoice[i].addr != NULL && id == synthVoice[i].sampleId) {
+            voiceKill(i);
+          }
+        }
+        ++id;
+      }
+      ref += 2;
+    } else {
+      for (i = 0; i < synthInfo.voiceNum; ++i) {
+        if (synthVoice[i].addr != NULL && *ref == synthVoice[i].sampleId) {
           voiceKill(i);
         }
       }

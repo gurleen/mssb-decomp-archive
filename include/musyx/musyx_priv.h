@@ -170,8 +170,15 @@ typedef struct _PBADPCMLOOP {
   u16 loop_yn2;        // offset 0x4, size 0x2
 } _PBADPCMLOOP;
 
+typedef struct _PBLPF {
+  u16 enabled;
+  u16 yn1;
+  u16 a0;
+  u16 b0;
+} _PBLPF;
+
 typedef struct _PB {
-  // total size: 0xBC
+  // total size: 0xC4
   u16 nextHi;             // offset 0x0, size 0x2
   u16 nextLo;             // offset 0x2, size 0x2
   u16 currHi;             // offset 0x4, size 0x2
@@ -191,7 +198,8 @@ typedef struct _PB {
   _PBADPCM adpcm;         // offset 0x7E, size 0x28
   _PBSRC src;             // offset 0xA6, size 0xE
   _PBADPCMLOOP adpcmLoop; // offset 0xB4, size 0x6
-  u16 streamLoopCnt;      // offset 0xBA, size 0x2
+  _PBLPF lpf;             // offset 0xBA, size 0x8
+  u16 streamLoopCnt;      // offset 0xC2, size 0x2
 } _PB;
 
 typedef struct SAMPLE_INFO {
@@ -1020,6 +1028,11 @@ u32 salInitAi(SND_SOME_CALLBACK, u32, u32*);
 u32 salInitDsp(u32);
 u32 salInitDspCtrl(u8 numVoices, u8 numStudios, u32 defaultStudioDPL2);
 void salStartAi(void);
+void* salAiGetDest(void);
+void salCtrlDsp(s16* dest);
+void salBuildCommandList(s16* dest, u32 delay);
+u32 salSynthSendMessage(DSPvoice* voice, u32 message);
+u32 aramGetZeroBuffer(void);
 u32 salExitAi(void);
 u32 salExitDsp(void);
 void salInitHRTFBuffer();

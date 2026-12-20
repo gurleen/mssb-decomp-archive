@@ -91,7 +91,7 @@ u32 salExitAi(void) {
   return TRUE;
 }
 
-void* salAiGetDest() {
+void* salAiGetDest(void) {
   u8 index; // r31
   index = (salAIBufferIndex + 2) % 4;
   return (void*)((u8*)salAIBufferBase + index * DMA_BUFFER_LEN);
@@ -145,8 +145,8 @@ void salStartDsp(u16* cmdList) {
     ;
 }
 
-void salCtrlDsp(u32 unk) {
-  salBuildCommandList(unk, salGetStartDelay());
+void salCtrlDsp(s16* dest) {
+  salBuildCommandList(dest, salGetStartDelay());
   salStartDsp(dspCmdList);
 }
 

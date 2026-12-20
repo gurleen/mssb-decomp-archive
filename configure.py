@@ -748,7 +748,7 @@ config.libs = [
             Object(Matching, "Musyx/synth_adsr.c"),
             Object(NonMatching, "Musyx/synth_vsamples.c"),
             Object(NonMatching, "Musyx/s_data.c"),
-            Object(NonMatching, "Musyx/hw_dspctrl.c"),
+            Object(Matching, "Musyx/hw_dspctrl.c"),
             Object(NonMatching, "Musyx/hw_volconv.c"),
             Object(NonMatching, "Musyx/snd3d.c"),
             Object(Matching, "Musyx/snd_init.c"),

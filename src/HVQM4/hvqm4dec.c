@@ -1194,9 +1194,9 @@ void fn_800E40E4(VideoState* inState, MCPlane* inMc) {
     s32* poffs;
     s32 n;
     s32 j;
-    VideoState* state = inState;
+    VideoState* state;
     MCPlane* mc = inMc;
-    Plane* plane = state->planes;
+    Plane* plane = (state = inState)->planes;
 
     for (i = 0; i < 3; i++) {
         blocks = mc->block;

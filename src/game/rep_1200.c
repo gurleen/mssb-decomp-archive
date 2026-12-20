@@ -1512,7 +1512,6 @@ void fn_3_70838(void) {
 }
 
 // .text:0x00070768 size:0xD0 mapped:0x806AF7FC
-// Registers only: the last fmuls has its operands swapped (f0,f0,f1 in the target).
 int fn_3_70768(f32* outX, BOOL curve, f32 targetZ) {
     int frames = 0;
     f32 z = g_Pitcher.ballCurrentPosition.z;
@@ -1528,6 +1527,7 @@ int fn_3_70768(f32* outX, BOOL curve, f32 targetZ) {
     f32 decel;
     f32 slowedVz;
     f32 dist;
+    f32 deltaX;
 
     if (z < targetZ) {
         return 0;
@@ -1558,8 +1558,10 @@ int fn_3_70768(f32* outX, BOOL curve, f32 targetZ) {
         if (z < targetZ) break;
     }
     dist = z - prevZ;
-    dist = (1.0f - (z - targetZ) / dist) * (x - prevX);
-    *outX = prevX + dist;
+    dist = 1.0f - (z - targetZ) / dist;
+    deltaX = x - prevX;
+    x = deltaX * dist;
+    *outX = prevX + x;
     return frames;
 }
 

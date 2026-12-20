@@ -1,4 +1,5 @@
 #include "static/mcard.h"
+#include "static/static_800ACF14.h"
 #include "Dolphin/os.h"
 #include "Dolphin/card.h"
 #include "string.h"
@@ -112,8 +113,6 @@ extern s32 CARDFormatAsync(s32 chan, CARDCallback callback);
 extern s32 CARDGetXferredBytes(s32 chan);
 extern s32 CARDSetAttributesAsync(s32 chan, s32 fileNo, u8 attr, CARDCallback callback);
 extern s32 CARDSetAttributes(s32 chan, s32 fileNo, u8 attr);
-extern void fn_800ACFB0(void* ptr);
-extern void* _OSAllocFromHeap(s32 heap, u32 size);
 extern McardTask* lbl_803CC1B8;
 extern McardState lbl_803C7838;
 extern u64 lbl_802EF2C0[2];

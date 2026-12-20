@@ -1,4 +1,6 @@
 #include "static/static_80008E00.h"
+#include "static/graphic.h"
+#include "static/scene.h"
 #include "static/static_8000F150.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
@@ -37,55 +39,16 @@ extern u8 lbl_803CBBC2;
 extern void* fn_800B0A5C_insertQueue(void (*func)(void), u16 priority);
 extern void fn_8001D2D4(void);
 
-typedef struct FileIdPair {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04;
-} FileIdPair;
-
-extern struct {
-    /* 0x00 */ FileIdPair files;
-    /* 0x08 */ u32 _08;
-    /* 0x0C */ u32 resetCode;
-    /* 0x10 */ u8 _10[0x1C - 0x10];
-    /* 0x1C */ u8 _1C;
-    /* 0x1D */ u8 _1D;
-    /* 0x1E */ u8 _1E[0x20 - 0x1E];
-    /* 0x20 */ u8 _20;
-    /* 0x21 */ u8 _21;
-    /* 0x22 */ u8 _22;
-    /* 0x23 */ u8 _23;
-    /* 0x24 */ u8 _24;
-    /* 0x25 */ u8 _25;
-    /* 0x26 */ u8 _26;
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28;
-    /* 0x29 */ u8 _29;
-} lbl_80366158;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x50];
-    /* 0x050 */ FileIdPair files;
-    /* 0x058 */ u8 _058[0x388 - 0x58];
-    /* 0x388 */ OSSemaphore sema;
-    /* 0x394 */ u8 _394[0x396 - 0x394];
-    /* 0x396 */ volatile u8 _396;
-} lbl_803C7420;
-
 typedef struct MainSave {
     /* 0x000 */ u8 _000[0x1B9];
     /* 0x1B9 */ u8 _1B9;
 } MainSave;
 
-typedef struct DrawList {
-    /* 0x00 */ u8 _00[0x40];
-} DrawList;
-
-extern DrawList lbl_801181A0[2];
+extern u32 lbl_801181A0[2][16];
 extern u8 lbl_803CBBC0;
 extern s32 lbl_803CBBA8;
 extern GXColor lbl_803CD300;
 
-extern void initRenderMode(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_800BEC30(s32 arg0);
 extern void fn_800A7AD8(void);
 extern void fn_800A76BC(void);
@@ -94,14 +57,12 @@ extern void StartThreadForReadingFromDisk(void);
 extern void f_initSound(void);
 extern void fn_800A983C(void);
 extern void resetAllDrawingStructs_tonop(void);
-extern void fn_800A7D7C(DrawList* list, s32 count);
 extern void fn_80021AA0(void);
 extern void DrawShadows(s32 arg0);
 extern void fn_8004B270(void);
 extern void fn_80052188(void);
 extern void fn_8001F16C(void);
 extern void fn_8001AF98(void);
-extern void fn_800A7BAC(s32 arg0);
 extern s32 OSWaitSemaphore(OSSemaphore* sema);
 extern OSThread* GXSetCurrentGXThread(void);
 extern void fn_8001E784(void);
@@ -114,7 +75,6 @@ extern void fn_800AD95C(MainSave* save, u8 arg1);
 extern void RunDrawScripts_with_stack_variables(void);
 extern void fn_800B251C(void);
 extern u8 GetDrawShadows(void);
-extern void fn_800A7DB0(void);
 extern void soundQuit(void);
 extern void fn_800A94C4(void);
 
@@ -170,7 +130,7 @@ void main(void) {
     BOOL menu;
     GXColor clear;
 
-    initRenderMode(0, 0x40000, 0x10);
+    initRenderMode(NULL, 0x40000, 0x10);
     fn_800BEC30(1);
     somethingSetTexturePointer();
     fn_800A7AD8();
@@ -180,7 +140,7 @@ void main(void) {
     f_initSound();
     fn_800A983C();
     resetAllDrawingStructs_tonop();
-    fn_800A7D7C(&lbl_801181A0[lbl_803CBBC0], 0x10);
+    fn_800A7D7C(lbl_801181A0[lbl_803CBBC0], 0x10);
     fn_80021AA0();
     DrawShadows(0);
     fn_80036A3C();
@@ -198,7 +158,7 @@ void main(void) {
     lbl_80366158._28 = 0;
     fn_80052188();
     fn_80064534();
-    sema = &lbl_803C7420.sema;
+    sema = &lbl_803C7420.drawSem;
     do {
         if (prev == 0) {
             fn_8001F16C();
@@ -213,7 +173,7 @@ void main(void) {
         fn_800A7BAC(0);
         lbl_803CBBC0 ^= 1;
         fn_800A9520();
-        fn_800A7D7C(&lbl_801181A0[lbl_803CBBC0], 0x10);
+        fn_800A7D7C(lbl_801181A0[lbl_803CBBC0], 0x10);
         cur = fn_80009028();
         if (prev != cur) {
             if (cur == 0) {
@@ -238,7 +198,7 @@ void main(void) {
         OSWaitSemaphore(sema);
         GXSetCurrentGXThread();
         fn_8003A090();
-        while (lbl_803C7420._396 != 0) {
+        while (lbl_803C7420.drawing != 0) {
         }
         GXSetCurrentGXThread();
         GXFlush();

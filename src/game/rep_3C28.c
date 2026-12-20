@@ -1,4 +1,5 @@
 #include "game/rep_3C28.h"
+#include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/mtx.h"
@@ -15,11 +16,6 @@ extern struct {
     /* 0x440 */ Vec _440;
     /* 0x44C */ Vec _44C;
 } lbl_3_common_bss_35154;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 extern void fn_8002C2D0(Vec* pos, Vec* dir, Unk3C28Trail* trail);
 

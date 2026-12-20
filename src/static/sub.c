@@ -1,4 +1,5 @@
 #include "static/sub.h"
+#include "static/static_800ACF14.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
 #include "static/UnknownHomes_Static.h"
@@ -6,9 +7,6 @@
 #include "string.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/mtxext.h"
-
-extern void fn_800ACF14(void* data);
-extern void* fn_800ACF34(u32 align, u32 size);
 
 extern OSThread* GXGetCurrentGXThread(void);
 extern void fn_800A7E00(void);

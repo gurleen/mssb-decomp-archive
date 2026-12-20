@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/static_800ACF14.h"
 #include "menus/rep_0730.h"
 #include "menus/scene.h"
 #include "menus/rep_0B08.h"
@@ -291,7 +292,6 @@ extern void* ARAMTransfer(void* entry, s32 arg1, s32 arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
 extern void fn_80068720(s32);
 extern void fn_80021410(void);
-extern void fn_800ACFB0(void* data);
 
 extern struct {
     /* 0x00 */ u8 _00[0x9C];

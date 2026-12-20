@@ -1,4 +1,5 @@
 #include "game/rep_3310.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
@@ -241,10 +242,6 @@ extern struct {
     /* 0x0C */ u8 _0C[0x30 - 0xC];
 } lbl_3_data_21BC4[7];
 
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void minigamesSetSomePointers2(void);

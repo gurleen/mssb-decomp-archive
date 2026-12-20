@@ -1,4 +1,5 @@
 #include "game/rep_3D50.h"
+#include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -31,11 +32,6 @@ extern struct {
     /* 0x479 */ u8 _479;
     /* 0x47A */ u16 _47A[2];
 } lbl_3_common_bss_35154;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 extern UnkTask3D50* lbl_803CC1B8;
 

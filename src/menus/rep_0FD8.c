@@ -1,4 +1,5 @@
 #include "menus/rep_0FD8.h"
+#include "static/scene.h"
 #include "menus/scene.h"
 #include "menus/rep_0200.h"
 #include "menus/rep_0318.h"
@@ -37,10 +38,6 @@ extern struct {
 extern struct {
     /* 0x00 */ u8 _00;
 } lbl_803C50E8;
-extern struct {
-    /* 0x00 */ u8 _00[0x1F];
-    /* 0x1F */ u8 _1F;
-} lbl_80366158;
 extern struct {
     /* 0x00 */ u8 _00[0x10];
     /* 0x10 */ s16 _10;
@@ -94,7 +91,7 @@ void fn_2_8EDC4(void) {
     switch (state->_18) {
     case 0:
         if (lbl_803C50E8._00 == 0) {
-            lbl_80366158._1F = 1;
+            lbl_80366158.rumble = 1;
             fn_8003F23C();
             state->_18++;
             break;

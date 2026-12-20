@@ -1,4 +1,6 @@
 #include "challenge/rep_0138.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -21,7 +23,6 @@ extern void fn_800BCE38(void* geo);
 extern void fn_800BD190(void* geo, void* tex);
 extern void convertTextureHeader(void* tex);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
-extern void fn_800AD038(void* arg0);
 extern void fn_800B472C(void* arg0);
 extern void* ARAMTransfer(void* entry, s32 arg1, s32 arg2, u32 aram);
 extern void fn_800B9AA8(void* light);
@@ -36,11 +37,6 @@ extern s32 fn_800B7D3C(s32 arg0, Vec* corners, Mtx mtx);
 extern void DOVARender(struct DObj0138* obj, MtxPtr camera, u8 numLights, va_list* list);
 extern void fn_800B996C(void (*callback)(GXTevStageID, GXIndTexStageID, GXIndTexMtxID, GXTexCoordID, GXTexMapID));
 extern u8 lbl_803CBBC0;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ void* _08;
-} lbl_80366158;
 
 typedef struct Task0138 {
     /* 0x00 */ void (*_00)(void);
@@ -984,7 +980,7 @@ void fn_1_66C4(void) {
     s32 save230;
     s32 save231;
 
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     task->_10 = 0;
     save230 = lbl_1_common_bss_472B4._230;
     save231 = lbl_1_common_bss_472B4._231;

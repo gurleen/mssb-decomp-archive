@@ -1,4 +1,6 @@
 #include "challenge/rep_74A0.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -178,12 +180,6 @@ extern Light74A0 lbl_80367318[4];
 
 extern void* lbl_803CC1B8;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ void* _08;
-} lbl_80366158;
-
-extern void fn_800AD038(void* arg0);
 extern void fn_800246D4(s32 (*compare)(Sort74A0*, Sort74A0*), Sort74A0* src, Sort74A0* dst, s32 size, s32 count);
 extern void fn_800B2C88(Node74A0* node, u16 index, Mtx out);
 extern void fn_800B806C(s32 arg0, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ, f32 arg7);
@@ -316,7 +312,7 @@ static u16 lbl_1_bss_69F0;
 
 // .text:0x0001D514 size:0x7C
 void fn_1_1D514(void) {
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     ((Task74A0*)lbl_803CC1B8)->_10 = 0;
     ((Task74A0*)lbl_803CC1B8)->_00 = fn_1_1D470;
     lbl_1_bss_69F6 = 0xFF;
@@ -550,7 +546,7 @@ void fn_1_1B7DC(void) {
     GXColor black = { 0, 0, 0, 0 };
 
     if (lbl_803C77B8[0]._02 & PAD_BUTTON_B) {
-        fn_800AD038(lbl_80366158._08);
+        fn_800AD038(lbl_80366158.moduleHeapLo);
         SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, black);
         ((Task74A0*)lbl_803CC1B8)->_0C->_10 = 1;
         minigamesSetSomePointers();

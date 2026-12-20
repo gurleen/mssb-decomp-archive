@@ -1,4 +1,6 @@
 #include "static/dvdsys.h"
+#include "static/graphic.h"
+#include "static/static_800ACF14.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
 #include "Dolphin/dvd.h"
@@ -49,15 +51,6 @@ static u8 lbl_802EBF80[0x1000];
 static u8 lbl_802EAF80[0x1000];
 
 extern DvdSys lbl_803C6CF8;
-extern struct {
-    /* 0x00 */ u8 _00[0x5C];
-    /* 0x5C */ OSThreadQueue retraceQueue;
-} lbl_803C7420;
-
-extern void* _OSAllocFromHeap(s32 heap, u32 size);
-extern void fn_800ACF14(void* ptr);
-extern void* fn_800ACF34(s32 heap, u32 size);
-
 void (*lbl_8010F420[16])(void) = {
     fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4,
     fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4,

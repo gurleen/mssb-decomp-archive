@@ -1,4 +1,6 @@
 #include "game/rep_1FD8.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -288,10 +290,6 @@ extern struct {
     /* 0x1A */ u8 _1A[0x1D - 0x1A];
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 extern void fn_80023B90(Rep1FD8LightData* data, Rep1FD8Light* light);
 extern void fn_800528B4(void);
 extern Rep1FD8ModelTable* ActorObjectInitTable(u16 count);
@@ -306,7 +304,6 @@ extern void fn_80034E20(Rep1FD8Task* task, void* desc);
 extern u8 lbl_3_data_10C1C[0x120];
 extern BOOL fn_80033928(u8 id);
 extern void SetDisplayStateTexture(void* tex, s32, s32);
-extern void* _OSAllocFromHeap(u32 align, u32 size);
 extern Rep1FD8Spawner* fn_800339F0(Rep1FD8Spawner* start, u8 id);
 extern void fn_800BEBCC(u8 idx, Vec dir);
 

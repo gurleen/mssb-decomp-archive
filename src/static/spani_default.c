@@ -1,4 +1,5 @@
 #include "static/spani_work.h"
+#include "static/static_800ACF14.h"
 #include "Dolphin/os.h"
 #include "Dolphin/mtx.h"
 #include "static/UnknownHomes_Static.h"
@@ -66,7 +67,6 @@ extern u32 fn_8000CEF0(SabFile* sab, u16 id, s32 arg2, s32 arg3, SabInfo* out);
 extern void fn_8000CC4C(SabFile* sab, SabPart* part, void* src, s32 offset, s32 size);
 extern void convertTextureHeader(void* tex);
 extern void fn_8000B9C8(SabFile* sab);
-extern void fn_800ACFB0(void* data);
 extern void fn_80011140(void);
 
 

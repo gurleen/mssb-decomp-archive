@@ -1,4 +1,5 @@
 #include "static/static_8004C9FC.h"
+#include "static/scene.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/character.h"
 #include "Dolphin/rand.h"
@@ -126,10 +127,6 @@ extern struct {
     /* 0x30 */ u8 _30;
     /* 0x31 */ u8 _31[0x38 - 0x31];
 } lbl_80366B18[];
-extern struct {
-    /* 0x00 */ u8 _00[0x20];
-    /* 0x20 */ u8 _20;
-} lbl_80366158;
 extern void fn_80034E20(CrowdTask* task, CrowdDesc* desc);
 extern void fn_800363D8(CrowdTask* task, s32 id, u32 part, u16 kind, s32 value);
 extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);

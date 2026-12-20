@@ -1,4 +1,6 @@
 #include "static/static_80069A68.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "static/spani_default.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
@@ -51,16 +53,6 @@ typedef struct SceneTask {
     /* 0x3C */ s8 _3C;
 } SceneTask;
 
-typedef struct SceneGlobals {
-    /* 0x00 */ u8 _00[0x20];
-    /* 0x20 */ u8 _20;
-    /* 0x21 */ u8 _21[0x27 - 0x21];
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28;
-    /* 0x29 */ u8 _29;
-    /* 0x2A */ u8 _2A;
-} SceneGlobals;
-
 typedef struct SceneObj {
     /* 0x00 */ u8 _00[0x54];
     /* 0x54 */ u32 flags;
@@ -99,7 +91,6 @@ typedef struct SceneAram {
 
 
 extern SceneTask* lbl_803CC1B8;
-extern SceneGlobals lbl_80366158;
 extern SceneObjSlot lbl_80371C30[];
 extern SceneSound lbl_800EF808;
 extern SceneMenuState lbl_803716B8;
@@ -140,8 +131,6 @@ extern void fn_80008E00(void (*func)(s32));
 extern void fn_8000900C(void);
 extern void fn_800A7F10(s32 arg0);
 extern void fn_80009018(void* arg0);
-extern void* _OSAllocFromHeap(u32 align, u32 size);
-extern void fn_800ACFB0(void* ptr);
 extern void fn_800AD070(void);
 extern void fn_800AD500(void* arg0, void* arg1);
 extern u32 fn_800AD6BC(void* arg0);
@@ -157,8 +146,6 @@ extern BOOL fn_80021518(s32 group, void* data);
 extern void fn_8002149C(s32 arg0);
 extern void fn_800214D0(void);
 extern void fn_800215F8(SceneCallback* callback);
-extern void fn_800ACF14(void* ptr);
-extern void* fn_800ACF34(u32 align, u32 size);
 extern s32 ARAMTransfer(void* src, void* dst, s32 arg2, s32 arg3);
 extern void convertTextureHeader(void* tex);
 extern BOOL fn_80022B68(void);

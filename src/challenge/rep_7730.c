@@ -1,4 +1,6 @@
 #include "challenge/rep_7730.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -16,7 +18,6 @@
 extern void* lbl_803CC1B8;
 
 extern void convertTextureHeader(void* tex);
-extern void* _OSAllocFromHeap(u32 align, u32 size);
 extern s32 fn_80035838(void* entry, s32 arg1);
 extern s32 fn_80035DD4(s32 arg0);
 extern void fn_80034E20(struct SpriteTask7730* task, struct SpriteDesc7730* desc);
@@ -90,7 +91,6 @@ extern void fn_80048C1C(void);
 extern void fn_80048C28(void);
 extern void fn_80048D4C(void);
 
-extern void fn_800AD038(void* arg0);
 extern void fn_800B1188(void);
 extern void fn_800B24D4(s32 id);
 extern void fn_800A7D4C(s32, void*);
@@ -118,11 +118,6 @@ extern void SetDisplayStateTexture(void* tex, s32, s32);
 extern void fn_800BD670(struct ModelTable7730* table, MtxPtr mtx);
 
 extern u8 lbl_803CBBC0;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ void* _08;
-} lbl_80366158;
 
 extern struct {
     /* 0x000 */ u8 _000[0x715];
@@ -698,7 +693,7 @@ void fn_1_26928(void) {
         task->_1E = 0;
         ((LoadTask7730*)lbl_803CC1B8)->_00 = fn_1_267F4;
     } else if (lbl_803C77B8[0]._02 & 0x200) {
-        fn_800AD038(lbl_80366158._08);
+        fn_800AD038(lbl_80366158.moduleHeapLo);
         ((LoadTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
     } else if (lbl_803C77B8[0]._02 & 0x1000) {
@@ -1934,7 +1929,7 @@ s32 fn_1_22874(RopeParams7730* params) {
 void fn_1_22644(void) {
     SprTask7730* task = lbl_803CC1B8;
 
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     task->_25 = 0;
     fn_1_22DF4(lbl_803CC1B8);
     fn_1_23AD8(lbl_1_bss_47010, &lbl_1_bss_43EE0._48, &lbl_1_bss_43EE0._3C);
@@ -2327,7 +2322,7 @@ void fn_1_2040C(void) {
     fn_80048C14(3);
     fn_80048E00(0, 32);
     fn_80048E00(1, 0);
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     ((GameTask7730*)lbl_803CC1B8)->_00 = fn_1_2004C;
 }
 
@@ -3065,7 +3060,7 @@ void fn_1_1DA54(void) {
                 size = ((task->_2C->width + 7) / 8 * 8) * ((task->_2C->height + 3) / 4 * 4);
                 break;
             default:
-                fn_800AD038(lbl_80366158._08);
+                fn_800AD038(lbl_80366158.moduleHeapLo);
                 ((AnimTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
                 fn_800B0A14_removeQueue();
                 return;
@@ -3076,7 +3071,7 @@ void fn_1_1DA54(void) {
                 size = ((task->_2C->width + 7) / 8 * 8) * ((task->_2C->height + 7) / 8 * 8);
                 break;
             default:
-                fn_800AD038(lbl_80366158._08);
+                fn_800AD038(lbl_80366158.moduleHeapLo);
                 ((AnimTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
                 fn_800B0A14_removeQueue();
                 return;
@@ -3095,7 +3090,7 @@ void fn_1_1D944(void) {
     AnimTask7730* task = lbl_803CC1B8;
 
     if (lbl_803C77B8[0]._02 & 0x200) {
-        fn_800AD038(lbl_80366158._08);
+        fn_800AD038(lbl_80366158.moduleHeapLo);
         ((AnimTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         return;

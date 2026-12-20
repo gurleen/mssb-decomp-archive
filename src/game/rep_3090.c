@@ -1,4 +1,5 @@
 #include "game/rep_3090.h"
+#include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "Dolphin/mtxext.h"
@@ -118,11 +119,6 @@ typedef struct Unk3090Pose {
     /* 0x50 */ f32 _50;
     /* 0x54 */ u8 _54;
 } Unk3090Pose; // size: 0x58
-
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 
 typedef struct {
     /* 0x000 */ u8 _000[0x34];

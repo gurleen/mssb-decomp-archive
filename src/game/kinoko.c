@@ -1,4 +1,5 @@
 #include "game/kinoko.h"
+#include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "header_rep_data.h"
@@ -7,11 +8,6 @@
 #include "Dolphin/os.h"
 #include "string.h"
 #include "static/sub.h"
-
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 
 extern u8 lbl_803CBBC0;
 

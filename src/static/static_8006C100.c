@@ -1,4 +1,5 @@
 #include "static/static_8006C100.h"
+#include "static/scene.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 
@@ -7,13 +8,6 @@ typedef struct StatTotals {
     /* 0x0C */ s16 _0C;
     /* 0x0E */ s16 _0E;
 } StatTotals; // size: 0x10
-
-typedef struct UnkQueueState {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} UnkQueueState;
-
-extern UnkQueueState lbl_80366158;
 
 extern f32 lbl_801093E8[6];
 extern s16 lbl_80109400[8];

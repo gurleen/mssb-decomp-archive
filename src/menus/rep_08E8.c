@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/static_800ACF14.h"
 #include "header_rep_data.h"
 #include "menus/rep_08E8.h"
 #include "menus/scene.h"
@@ -148,8 +149,8 @@ extern struct {
 
 extern struct {
     /* 0x000000 */ u8 _000000[0x195424];
-    /* 0x195424 */ s32 _195424;
-    /* 0x195428 */ s32 _195428;
+    /* 0x195424 */ void* _195424;
+    /* 0x195428 */ void* _195428;
     /* 0x19542C */ s32 _19542C[15];
     /* 0x195468 */ u8 _195468[0x1972B8 - 0x195468];
     /* 0x1972B8 */ u8 _1972B8;
@@ -208,12 +209,6 @@ extern struct {
     /* 0x1978F5 */ u8 _1978F5[0x1978F7 - 0x1978F5];
     /* 0x1978F7 */ u8 _1978F7;
 } *lbl_2_bss_1A824C;
-
-extern struct {
-    /* 0x0 */ s32 _0;
-    /* 0x4 */ s32 _4;
-    /* 0x8 */ s32 _8;
-} lbl_803C7898;
 
 typedef struct DrawCallback08E8 {
     /* 0x0 */ s32 _0;
@@ -337,7 +332,6 @@ extern void fn_80034CEC(void* task);
 extern void fn_80034E20(void* task, u32* layout);
 extern void fn_80035B50(s32);
 extern s32 fn_80035838(AramEntry08E8* entry, s32 count);
-extern void fn_800AD054(s32 arg0, s32 arg1);
 extern void fn_800BD670(void* model, MtxPtr mtx);
 extern void fn_80031CA4(Vec* pos, u32* glow);
 extern void LITXForm(LITObj* light, Mtx view);
@@ -561,8 +555,8 @@ void fn_2_4E858(void* task) {
 
 // .text:0x0004E824 size:0x34
 void fn_2_4E824(void) {
-    lbl_2_bss_1A824C->_195424 = lbl_803C7898._4;
-    lbl_2_bss_1A824C->_195428 = lbl_803C7898._8;
+    lbl_2_bss_1A824C->_195424 = lbl_803C7898.lo;
+    lbl_2_bss_1A824C->_195428 = lbl_803C7898.hi;
 }
 
 // .text:0x0004E7EC size:0x38

@@ -1,4 +1,6 @@
 #include "challenge/rep_0250.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -81,11 +83,6 @@ extern struct {
     /* 0x0C */ u8 _0C;
 } lbl_1_common_bss_47698;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ void* _08;
-} lbl_80366158;
-
 extern void fn_80034CEC(Task0250* task);
 extern void fn_80034E20(Task0250* task, SpriteDesc0250* desc);
 extern s32 fn_80035838(AramEntry0250* entry, u8 arg1);
@@ -97,7 +94,6 @@ extern SpriteSize0250* fn_80035F20(u8 id, s32 arg1, u16 arg2, s16 arg3);
 extern void fn_8003664C(u8 id, s32 arg1, u16 arg2, s32 arg3);
 extern u16 fn_80036824(u8 id, s32 arg1, s32 arg2);
 extern void fn_800111B4(void* arg0);
-extern void fn_800AD038(void* arg0);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
 
@@ -298,7 +294,7 @@ void fn_1_97E4(void) {
     case 0x200:
         fn_80034CEC(lbl_1_bss_2FCC);
         fn_80035A00();
-        fn_800AD038(lbl_80366158._08);
+        fn_800AD038(lbl_80366158.moduleHeapLo);
         task->_0C->_10 = 1;
         break;
     case 0x800:

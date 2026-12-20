@@ -1,4 +1,6 @@
 #include "challenge/rep_0610.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -272,11 +274,6 @@ extern struct {
     /* 0x715 */ s8 _715;
 } lbl_803C6CF8;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ void* _08;
-} lbl_80366158;
-
 typedef struct UnkBurst0610 {
     /* 0x00 */ void* _00;
     /* 0x04 */ u8 _04[0x50 - 0x4];
@@ -296,7 +293,6 @@ extern void SetDisplayStateTexture(void*, s32, s32);
 extern void fn_800B9A9C(u8, f32);
 extern void fn_800B9AA8(LITObj* light);
 extern void LITXForm(LITObj* light, Mtx view);
-extern void fn_800AD038(void*);
 extern void fn_800A7D4C(s32, void*);
 extern void fn_800324EC(u16, s32, s32, UnkBurst0610*);
 extern void fn_8002955C(Vec* pos, s32 arg1, UnkBurst0610* burst);
@@ -2427,7 +2423,7 @@ static inline void setElemAnim(Unk0060Elem* elem, UnkAnimRef0610* anim, u16 fram
 
 // .text:0x00017D90 size:0x16C
 void fn_1_17D90(void) {
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     lbl_803CC1B8->_10 = 0;
     lbl_803CC1B8->_00 = fn_1_17B5C;
     fn_1_E8D4();
@@ -3469,20 +3465,20 @@ void fn_1_1496C(void) {
     } else if (lbl_803C77B8[0]._02 & 0x200) {
         memset(&lbl_8036E548, 0, 0x3154);
         lbl_1_bss_3070 = 0;
-        fn_800AD038(lbl_80366158._08);
+        fn_800AD038(lbl_80366158.moduleHeapLo);
         lbl_803CC1B8->_0C->_10 = 1;
     }
 }
 
 // .text:0x00014928 size:0x44
 void fn_1_14928(void) {
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     lbl_803CC1B8->_0C->_10 = 1;
 }
 
 // .text:0x000148CC size:0x5C
 void fn_1_148CC(void) {
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     lbl_803CC1B8->_10 = 0;
     lbl_803CC1B8->_00 = fn_1_176EC;
     lbl_1_bss_30B8 = 1;

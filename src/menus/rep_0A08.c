@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/static_800ACF14.h"
 #include "menus/rep_0A08.h"
 #include "menus/scene.h"
 #include "header_rep_data.h"
@@ -98,8 +99,8 @@ extern struct {
     /* 0x21C0 */ u8 _21C0[0x46E0 - 0x21C0];
     /* 0x46E0 */ s32 _46E0[2];
     /* 0x46E8 */ u8 _46E8[0x46F0 - 0x46E8];
-    /* 0x46F0 */ s32 _46F0;
-    /* 0x46F4 */ s32 _46F4;
+    /* 0x46F0 */ void* _46F0;
+    /* 0x46F4 */ void* _46F4;
     /* 0x46F8 */ u8 _46F8[0x4711 - 0x46F8];
     /* 0x4711 */ u8 _4711;
     /* 0x4712 */ u8 _4712[0x472B - 0x4712];
@@ -166,9 +167,7 @@ typedef struct MenuTask0A08 {
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_80041150(s32 arg0, u8 arg1);
 extern void fn_80062A74(void);
-extern void fn_800AD054(s32 arg0, s32 arg1);
 extern void fn_80021410(void);
-extern void fn_800ACFB0(void* arg0);
 extern struct {
     /* 0x00 */ u8 _00[0x36];
     /* 0x36 */ u8 _36;

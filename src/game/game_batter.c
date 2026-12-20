@@ -1,4 +1,5 @@
 #include "game/game_batter.h"
+#include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_10E8.h"
 #include "header_rep_data.h"
@@ -55,11 +56,6 @@ static struct {
     u8 _04[8];
 } lbl_3_bss_34;
 static u8 pad_05_00000030_bss[4];
-
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 
 #define FRAME_COUNT_HOLD_FOR_BUNT 8
 // acts more like a flag than an actual timer

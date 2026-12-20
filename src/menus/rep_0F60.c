@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/scene.h"
 #include "header_rep_data.h"
 #include "menus/model.h"
 #include "menus/rep_0F60.h"
@@ -276,10 +277,6 @@ extern u8 lbl_800E869C[];
 extern u8 lbl_800F5D98[];
 extern u8 lbl_800F71D8[];
 extern u8 lbl_803CBC3C;
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 extern Save0F60* lbl_2_bss_1A824C;
 extern Mtx lbl_2_bss_1A81D4;
 

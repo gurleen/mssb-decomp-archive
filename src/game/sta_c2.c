@@ -1,4 +1,6 @@
 #include "game/sta_c2.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -481,11 +483,6 @@ extern struct {
     /* 0x6D */ u8 _6D;
 } lbl_3_common_bss_350E4;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
 extern void fn_800528C0(f32 x, f32 y, f32 z, s16* screenX, s16* screenY);
 extern struct {
     /* 0x0000 */ u8 _0000[0x6C];
@@ -504,8 +501,6 @@ extern void fn_80033620(StaC2Emitter* emitter);
 extern void* lbl_803CC1B8;
 extern void fn_80034CEC(StaC2Task* task);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_800ACF14(void* data);
-extern void* fn_800ACF34(u32 align, u32 size);
 extern void fn_800C07BC(void* base, void* tmp, s32 count, s32 size, s32 (*compare)(const void* a, const void* b));
 extern StaC2Task* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_80034E20(StaC2Task* task, void* desc);
@@ -517,7 +512,6 @@ extern void fn_80025DDC(void* anim);
 extern void fn_80025C58(void* anim, StaC2Model* model);
 extern void fn_80025FFC(void* anim, StaC2Anim* state);
 extern void fn_80035750(void* arg0, void* arg1, s32 arg2);
-extern void* _OSAllocFromHeap(u32 align, u32 size);
 extern StaC2Emitter* fn_80033A24(BOOL (*update)(StaC2Emitter*), u8, s32, s32, s32, u8);
 extern void fn_80033964(StaC2Emitter* emitter);
 extern u8 lbl_3_data_8404[6][15][2];

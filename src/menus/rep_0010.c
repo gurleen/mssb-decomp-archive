@@ -1,4 +1,5 @@
 #include "menus/rep_0010.h"
+#include "static/scene.h"
 #include "menus/rep_01A0.h"
 #include "menus/rep_0200.h"
 #include "menus/random.h"
@@ -50,11 +51,6 @@ extern struct {
     /* 0x00 */ u8 _00[0x55];
     /* 0x55 */ u8 _55[4];
 } lbl_803C66B0;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x1D];
-    /* 0x1D */ u8 _1D;
-} lbl_80366158;
 
 extern struct {
     /* 0x000 */ u8 _000[0x715];

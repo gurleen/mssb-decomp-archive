@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/static_800ACF14.h"
 #include "menus/rep_0AB0.h"
 #include "menus/scene.h"
 #include "menus/rep_0200.h"
@@ -244,7 +245,6 @@ extern void fn_8001F228(void);
 extern s32 fn_80035838(AramEntry0AB0* entry, s32 count);
 extern void fn_80035B50(s32);
 extern void fn_800111B4(void* arg);
-extern void fn_800ACFB0(void* data);
 extern void* ARAMTransfer(AramEntry0AB0* entry, s32 arg1, s32 arg2, u32 aram);
 
 extern void fn_8000FE54(void);

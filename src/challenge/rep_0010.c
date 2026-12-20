@@ -1,4 +1,6 @@
 #include "challenge/rep_0010.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -75,15 +77,8 @@ extern struct {
     /* 0x715 */ s8 _715;
 } lbl_803C6CF8;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ s32 _08;
-} lbl_80366158;
-
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0C80(void (*callback)(void));
-extern void fn_800AD054(s32 arg0, s32 arg1);
 extern void fn_800A7D4C(s32 arg0, void* arg1);
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
@@ -98,7 +93,6 @@ extern void LoadFile(void* list, void* dest, s32 arg2, s32 arg3, s32 arg4);
 extern BOOL fn_800A8518(s32 arg0);
 extern u32 fn_800A88C8(void);
 extern void fn_800A8B78(void* arg0);
-extern void fn_800ACFB0(void* data);
 extern void fn_800B0A14_removeQueue(void);
 extern u8 lbl_800F1D78[][16];
 extern void fn_80009144(void);
@@ -302,7 +296,7 @@ void fn_1_1240(Draw0010* draw) {
 void fn_1_11D0(void) {
     resetAllDrawingStructs();
     fn_80009144();
-    fn_800AD054(lbl_80366158._08, lbl_80366158._04);
+    fn_800AD054(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
     GXSetCopyClear(lbl_1_data_A8, 0xFFFFFF);
     ((Task0010*)lbl_803CC1B8)->_00 = fn_1_16A0;
 }
@@ -315,7 +309,7 @@ void fn_1_1148(void) {
     task->_14 = 0;
     resetAllDrawingStructs();
     fn_80009144();
-    fn_800AD054(lbl_80366158._08, lbl_80366158._04);
+    fn_800AD054(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
     GXSetCopyClear(lbl_1_data_A8, 0xFFFFFF);
     ((Task0010*)lbl_803CC1B8)->_00 = fn_1_16A0;
 }
@@ -323,7 +317,7 @@ void fn_1_1148(void) {
 // .text:0x0000110C size:0x3C
 void _prolog(void) {
     fn_800B0C80(fn_1_1148);
-    fn_800AD054(lbl_80366158._08, lbl_80366158._04);
+    fn_800AD054(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
 }
 
 // .text:0x00001108 size:0x4

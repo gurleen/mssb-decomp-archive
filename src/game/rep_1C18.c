@@ -1,4 +1,5 @@
 #include "game/rep_1C18.h"
+#include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
@@ -36,11 +37,6 @@ extern struct {
     /* 0x00 */ u8 _00[0x13];
     /* 0x13 */ u8 _13;
 } lbl_8037169C;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x27];
-    /* 0x27 */ u8 _27;
-} lbl_80366158;
 
 extern u8 lbl_800EFBA4[0x10];
 

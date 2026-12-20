@@ -1,4 +1,5 @@
 #include "game/sta_c5.h"
+#include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -323,10 +324,7 @@ extern bool fn_800527C4(Vec* pos);
 extern void fn_80064430(Vec* pos, s32 type, f32 arg2, f32 arg3);
 extern BOOL fn_8001B728(s32, s32, Vec*);
 extern s32 fn_8005268C(void);
-extern void fn_800ACF14(void* data);
-extern void* fn_800ACF34(u32 align, u32 size);
 extern void fn_800C07BC(void* base, void* tmp, s32 count, s32 size, s32 (*compare)(const void* a, const void* b));
-extern void* _OSAllocFromHeap(u32 align, u32 size);
 extern void fn_8003A144(void);
 extern void* fn_80039AB4(void);
 extern void SetDisplayStateTexture(void* tex, s32, s32);

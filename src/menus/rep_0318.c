@@ -1,4 +1,5 @@
 #include "menus/rep_0318.h"
+#include "static/static_800ACF14.h"
 #include "menus/scene.h"
 #include "menus/rep_0200.h"
 #include "menus/cursors.h"
@@ -36,7 +37,6 @@ extern void fn_80062A74(void);
 extern void fn_80021410(void);
 extern void fn_80035CA4(s32 id);
 extern void fn_80021AC0(s32 team, s32 slot);
-extern void fn_800AD038(void* arg0);
 extern void fn_80066EAC(s32 team);
 extern s32 fn_80050760(s32 team, u16 held, u16 trg, u16 rep, s32 arg4);
 extern void fn_800203E0(int, s8);

@@ -1,4 +1,5 @@
 #include "challenge/rep_7BF0.h"
+#include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -105,11 +106,6 @@ typedef struct Task7BF0 {
 
 extern void* lbl_803CC1B8;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ void* _08;
-} lbl_80366158;
-
 extern void fn_800A97D0(s32 arg0, s32 arg1);
 extern void fn_800B0A14_removeQueue(void);
 extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
@@ -197,7 +193,7 @@ void fn_1_29A9C(void) {
 
 // .text:0x14BC size:0x54
 void fn_1_29A48(void) {
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     fn_800A97D0(0x10, 0x1E);
     ((Task7BF0*)lbl_803CC1B8)->_0C->_10 = 1;
     fn_800B0A14_removeQueue();

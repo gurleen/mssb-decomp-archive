@@ -1,4 +1,6 @@
 #include "menus/cursors.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "menus/random.h"
 #include "menus/rep_0278.h"
 #include "menus/rep_0568.h"
@@ -27,8 +29,8 @@ extern struct {
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x46F0];
-    /* 0x46F0 */ s32 _46F0;
-    /* 0x46F4 */ s32 _46F4;
+    /* 0x46F0 */ void* _46F0;
+    /* 0x46F4 */ void* _46F4;
     /* 0x46F8 */ s8 _46F8[4];
     /* 0x46FC */ u8 _46FC[0x4700 - 0x46FC];
     /* 0x4700 */ u8 _4700[8];
@@ -89,13 +91,6 @@ extern struct {
     /* 0x98 */ void* _98;
 } lbl_800EF808;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x27];
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28;
-    /* 0x29 */ u8 _29;
-} lbl_80366158;
-
 extern u8 lbl_803C5EA4[0x3A];
 extern u8 lbl_800EFBA4[0x10];
 
@@ -108,9 +103,7 @@ extern void fn_80062A94(void);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_80062A74(void);
 extern void fn_80035B50(int arg);
-extern void fn_800AD054(s32 arg0, s32 arg1);
 extern void fn_80021410(void);
-extern void fn_800ACFB0(void* arg0);
 extern void fn_80021AC8(void);
 
 typedef struct AramEntry0278 {

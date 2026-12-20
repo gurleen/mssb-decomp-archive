@@ -1,4 +1,6 @@
 #include "game/rep_1D58.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -134,16 +136,10 @@ extern struct {
 } lbl_8036E548;
 
 extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
-extern struct {
     /* 0x000 */ u8 _000[0x715];
     /* 0x715 */ s8 _715;
 } lbl_803C6CF8;
 
-extern void* _OSAllocFromHeap(u32 align, u32 size);
 extern void* ARAMTransfer(AramEntry1D58* entry, int arg1, int arg2, u32 aram);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void* skn);
@@ -174,9 +170,6 @@ extern void fn_8003A8A0(struct DODisplayObj* obj, MtxPtr view, s32 arg2);
 extern s32 fn_8005268C(void);
 extern void fn_800528B4(void);
 extern void fn_800638CC(void);
-extern void fn_800ACF14(void* data);
-extern void* fn_800ACF34(u32 align, u32 size);
-extern void fn_800ACFB0(void* data);
 extern void fn_800B2BFC(ModelActor1D58* actor, u16 arg1, u16 arg2);
 extern void fn_800B313C(ModelActor1D58* actor);
 extern u8 fn_800B3C04(s32 arg0, ModelActor1D58* actor, Mtx mtx);

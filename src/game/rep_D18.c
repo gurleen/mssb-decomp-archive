@@ -1,4 +1,5 @@
 #include "game/rep_D18.h"
+#include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -30,16 +31,6 @@
 typedef struct AramEntryD18 {
     /* 0x0 */ u32 _0[4];
 } AramEntryD18; // size: 0x10
-
-extern struct {
-    /* 0x00 */ u8 _00[0x1C];
-    /* 0x1C */ u8 _1C;
-    /* 0x1D */ u8 _1D[0x27 - 0x1D];
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28;
-    /* 0x29 */ u8 _29;
-    /* 0x2A */ u8 _2A;
-} lbl_80366158;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x6C];

@@ -1,4 +1,6 @@
 #include "static/particle.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "static/sub.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
@@ -474,18 +476,11 @@ typedef struct EmitterList {
     /* 0x4 */ Emitter* next;
 } EmitterList;
 
-typedef struct UnkParticleState {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} UnkParticleState;
-
 extern Particle* lbl_803CBC74;
 extern u8 lbl_803CBC78;
 extern s32 lbl_803CBC7C;
 extern Emitter* lbl_803CBC80;
 extern EmitterList lbl_803CBC84;
-extern UnkParticleState lbl_80366158;
-
 extern void fn_800118AC(Mtx src, Mtx dst);
 typedef struct LightData {
     /* 0x0 */ u8 _00[6];
@@ -553,8 +548,6 @@ extern void fn_80023B90(LightData* data, void* light);
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
 extern void fn_8003A540(s32 value);
-extern void* _OSAllocFromHeap(u32 align, u32 size);
-extern void fn_800ACFB0(void* data);
 extern void fn_800C07BC(void* base, void* work, s32 count, s32 size, s32 (*compare)(ZSortEntry*, ZSortEntry*));
 
 // .bss, from the highest address down

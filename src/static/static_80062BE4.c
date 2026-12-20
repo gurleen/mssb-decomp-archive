@@ -1,4 +1,5 @@
 #include "static/static_80062BE4.h"
+#include "static/scene.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/particle.h"
 #include "static/static_8004AC00.h"
@@ -44,11 +45,6 @@ typedef struct FlipOwner {
     /* 0x00 */ u8 _00[0x94];
     /* 0x94 */ s32 (*buildMtx)(u16* id, FlipBone* bone, MtxPtr m);
 } FlipOwner;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];

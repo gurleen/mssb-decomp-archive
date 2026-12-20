@@ -1,4 +1,5 @@
 #include "static/static_8004B6EC.h"
+#include "static/scene.h"
 #include "static/anim.h"
 #include "static/static_8004AC00.h"
 #include "static/particle.h"
@@ -84,11 +85,6 @@ EffectParams* lbl_800FC488[3] = { &lbl_800FC398, &lbl_800FC3E8, &lbl_800FC438 };
 EffectOffset lbl_800FC494[54] = { 0 };
 
 extern BOOL fn_8001B728(s32 idx, s32 kind, Vec* pos);
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
 extern void fn_8001D180(s32 idx, s32 arg1, s32 arg2);
 extern void fn_800B2B74(void* actor, u16 id);
 extern void fn_800B2BA8(void* dst, u16 id, void* src, u16 index);

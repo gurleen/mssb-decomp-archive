@@ -1,10 +1,9 @@
 #include "C3/DisplayObject.h"
+#include "static/static_800ACF14.h"
 extern void OSReport(const char* msg, ...);
 #include "string.h"
 #include "stl/math.h"
 
-extern void* _OSAllocFromHeap(u32 align, u32 size);
-extern void fn_800ACFB0(void* data);
 extern void SKNLoadFile(void* skn, void* hdr);
 extern MtxPtr fn_800BEB80(u8 index);
 extern f32 lbl_80111750[][3];

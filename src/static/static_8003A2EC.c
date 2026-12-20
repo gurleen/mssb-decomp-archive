@@ -1,4 +1,5 @@
 #include "static/static_8003A2EC.h"
+#include "static/scene.h"
 #include "static/uitexture.h"
 #include "static/static_8004157C.h"
 #include "Dolphin/gx.h"
@@ -665,12 +666,6 @@ extern SaveData lbl_80354768;
 extern u8 lbl_80361B20[0xF7];
 extern u8 lbl_803616CC[0x454];
 extern struct {
-    /* 0x00 */ u8 _00[0x1F];
-    /* 0x1F */ u8 _1F;
-    /* 0x20 */ u8 _20;
-    /* 0x21 */ u8 _21;
-} lbl_80366158;
-extern struct {
     /* 0x000 */ u8 _000[0x397];
     /* 0x397 */ u8 _397;
     /* 0x398 */ u8 _398;
@@ -762,7 +757,7 @@ void fn_80041150(u8 mask, u8 slot) {
     if (mask & 5) {
         fn_8002128C(save->header._4C);
         lbl_800EF808._398 = save->header._4D;
-        lbl_80366158._1F = save->header._4E;
+        lbl_80366158.rumble = save->header._4E;
         memcpy(lbl_80361B20, save->header._4F, sizeof(save->header._4F));
         memcpy(lbl_803616CC, save->header._148, sizeof(save->header._148));
         g_d_GameSettings._12 = save->header._59C;
@@ -1248,7 +1243,7 @@ static inline void PackSave(void) {
     memset(lbl_802D4B00._D51C, 0xEE, sizeof(lbl_802D4B00._D51C));
     save->header._4C = lbl_800EF808._397;
     save->header._4D = lbl_800EF808._398;
-    save->header._4E = lbl_80366158._1F;
+    save->header._4E = lbl_80366158.rumble;
     memcpy(save->header._4F, lbl_80361B20, sizeof(save->header._4F));
     memcpy(save->header._148, lbl_803616CC, sizeof(save->header._148));
     save->header._59C = g_d_GameSettings._12;
@@ -2176,7 +2171,7 @@ static inline void StoreSave(u8 mask, u8 slot) {
 
     save->header._4C = lbl_800EF808._397;
     save->header._4D = lbl_800EF808._398;
-    save->header._4E = lbl_80366158._1F;
+    save->header._4E = lbl_80366158.rumble;
     memcpy(save->header._4F, lbl_80361B20, sizeof(save->header._4F));
     memcpy(save->header._148, lbl_803616CC, sizeof(save->header._148));
     save->header._59C = g_d_GameSettings._12;

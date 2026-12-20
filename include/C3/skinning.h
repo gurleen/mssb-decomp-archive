@@ -1,6 +1,8 @@
 #ifndef _DOLPHIN_CP_SKINNING_H_
 #define _DOLPHIN_CP_SKINNING_H_
 
+#include "Dolphin/OS/OSCache.h"
+
 typedef struct _sStats {
     /* 0x00 */ u32 cycles[2];
     /* 0x08 */ u32 loadStores[2];

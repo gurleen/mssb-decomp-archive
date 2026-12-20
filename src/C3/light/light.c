@@ -1,6 +1,5 @@
 #include "C3/charPipeline.h"
-
-extern void* _OSAllocFromHeap(u32 align, u32 size);
+#include "static/static_800ACF14.h"
 
 // .text:0x800BD300 size:0xA0
 void LITXForm(Light *light, Mtx view) {

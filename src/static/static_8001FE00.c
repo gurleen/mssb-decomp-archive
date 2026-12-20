@@ -1,4 +1,5 @@
 #include "static/static_8001FE00.h"
+#include "static/static_800ACF14.h"
 #include "static/spani_default.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/mtx.h"
@@ -85,8 +86,6 @@ void fn_80034CEC(struct SpaniTask* task);
 void fn_80034E20(struct SpaniTask* task, struct SpaniDesc* desc);
 void* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
 void fn_800B0A14_removeQueue(void);
-void fn_800ACF14(void* data);
-void* fn_800ACF34(u32 align, u32 size);
 void convertTextureHeader(void* tex);
 void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
 void fn_800B2160(s32 mode);

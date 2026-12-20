@@ -7,14 +7,6 @@ typedef struct HeapBlock {
     /* 0x4 */ u32 size;
 } HeapBlock;
 
-typedef struct Heap {
-    /* 0x0 */ u32 free;
-    /* 0x4 */ u8* lo;
-    /* 0x8 */ u8* hi;
-} Heap;
-
-extern Heap lbl_803C7898;
-
 // .text:0x800AD054 size:0x1C
 void fn_800AD054(void* lo, void* hi) {
     lbl_803C7898.lo = lo;

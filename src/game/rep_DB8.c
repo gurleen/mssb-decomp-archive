@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_10E8.h"
 #include "static/UnknownHomes_Static.h"
@@ -183,11 +184,6 @@ extern struct {
     /* 0x1DA */ s8 _1DA;
     /* 0x1DB */ u8 _1DB;
 } lbl_3_common_bss_34C90;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x27];
-    /* 0x27 */ u8 _27;
-} lbl_80366158;
 
 extern u8 lbl_800EFBA4[0x10];
 

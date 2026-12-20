@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/static_800ACF14.h"
 #include "game/m_sound.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -74,7 +75,6 @@ typedef struct SeqEntry {
 
 extern BOOL fn_800214D0(void);
 extern BOOL fn_80021518(s32 group, void* data);
-extern void fn_800ACFB0(void* ptr);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
 
 extern unsigned long sndRemoveListener(SND_LISTENER* li);

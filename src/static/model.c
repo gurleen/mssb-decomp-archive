@@ -1,4 +1,5 @@
 #include "static/model.h"
+#include "static/scene.h"
 #include "static/model_work.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/character.h"
@@ -151,10 +152,6 @@ extern struct {
     /* 0x000 */ u8 _000[0x1E8];
     /* 0x1E8 */ u8 _1E8;
 } lbl_803716B8;
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 void fn_800BEBCC(s32 id, Vec* dir);
 void fn_800B2D5C(ModelNode* node);
 void LITAlloc(LITObj** light);

@@ -1,4 +1,5 @@
 #include "game/sta_c6.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -174,11 +175,6 @@ extern struct {
     /* 0x00 */ u8 _00[0x6C];
     /* 0x6C */ StaC6ModelTable* _6C;
 } lbl_8036E548;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];

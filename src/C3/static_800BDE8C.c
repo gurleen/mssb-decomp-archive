@@ -1,4 +1,6 @@
 #include "C3/static_800BDE8C.h"
+#include "static/graphic.h"
+#include "static/static_800ACF14.h"
 
 // In .bss that splits.txt cannot give this unit yet (see the report)
 extern ShadowState lbl_803009F8;
@@ -8,22 +10,6 @@ f32 lbl_803CBB68 = 20.0f;
 int __abs(int n);
 
 #define ALIGN32(x) (((u32)(x) + 0x1F) & ~0x1F)
-
-extern struct {
-    /* 0x00 */ u32 _00;
-    /* 0x04 */ u32 _04;
-    /* 0x08 */ u32 _08;
-} lbl_803C7898;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x50];
-    /* 0x50 */ u32 _50;
-    /* 0x54 */ u32 _54;
-    /* 0x58 */ u32 _58;
-} lbl_803C7420;
-
-extern void fn_800AD054(u32 arg0, u32 arg1);
-extern void OSSetArenaLo(void* addr);
 
 // .text:0x800BDE8C size:0x14
 void fn_800BDE8C(u32 arg0) {
@@ -207,8 +193,8 @@ void fn_800BEC30(u8 count) {
     s32 i;
     u32 v;
 
-    cur = ALIGN32(lbl_803C7898._04);
-    hi = lbl_803C7898._08;
+    cur = ALIGN32(lbl_803C7898.lo);
+    hi = (u32)lbl_803C7898.hi;
     lbl_803009F8.copyBuf = (void**)cur;
     cur = ALIGN32(cur + count * sizeof(void*));
     size = GXGetTexBufferSize(640, 480, GX_TF_I4, GX_FALSE, 0);
@@ -227,10 +213,10 @@ void fn_800BEC30(u8 count) {
     cur = ALIGN32((u32)lbl_803009F8.tlutData + 16 * sizeof(u16));
     lbl_803009F8.entries = (ShadowEntry*)ALIGN32(cur);
     end = ALIGN32((u32)lbl_803009F8.entries + count * sizeof(ShadowEntry));
-    fn_800AD054(end, hi);
-    lbl_803C7420._50 = end;
-    lbl_803C7420._54 = hi;
-    lbl_803C7420._58 = ALIGN32(hi - end);
+    fn_800AD054((void*)end, (void*)hi);
+    lbl_803C7420.heapLo = (void*)end;
+    lbl_803C7420.heapHi = (void*)hi;
+    lbl_803C7420.heapSize = ALIGN32(hi - end);
     OSSetArenaLo((void*)hi);
     for (i = 0; i < count; i++) {
         GXInitTexObjCI(&lbl_803009F8.texObj[i], lbl_803009F8.copyBuf[i], 640, 480, GX_TF_C4, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT15);

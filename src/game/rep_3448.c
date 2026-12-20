@@ -1,4 +1,5 @@
 #include "game/rep_3448.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
@@ -166,11 +167,6 @@ extern struct {
     /* 0x000 */ u8 _000[0x398];
     /* 0x398 */ u8 _398;
 } lbl_800EF808;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 // Filled from UnkStats3448 by fn_8006C2B4
 typedef struct UnkTotals3448 {

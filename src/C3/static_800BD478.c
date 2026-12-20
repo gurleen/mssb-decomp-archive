@@ -1,8 +1,8 @@
 #include "C3/static_800BD478.h"
+#include "static/static_800ACF14.h"
 #include "string.h"
 
 extern void OSReport(const char* msg, ...);
-extern void* _OSAllocFromHeap(u32 align, u32 size);
 
 extern void fn_800BC824(struct DODisplayObj* dispObj, GXTexObj* texObj);
 extern struct { u8 _00[8]; GXTexObj* _08; }* fn_800BF068(void);

@@ -1,4 +1,5 @@
 #include "menus/rep_09B8.h"
+#include "static/static_800ACF14.h"
 #include "header_rep_data.h"
 #include "menus/rep_08E8.h"
 #include "static/UnknownHomes_Static.h"
@@ -6,7 +7,6 @@
 #include "string.h"
 #include "static/objinit.h"
 
-extern void fn_800ACFB0(void* data);
 extern void fn_2_380B0(void);
 extern void fn_2_381A8(void);
 extern void fn_2_382A0(void);

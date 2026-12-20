@@ -1,4 +1,5 @@
 #include "static/static_8004B284.h"
+#include "static/scene.h"
 #include "static/static_8004AC00.h"
 #include "static/particle.h"
 #include "static/UnknownHomes_Static.h"
@@ -88,11 +89,6 @@ static u16 lbl_800FC124[32][7] = {
     { 34, 4, 34, 4, 4, 4, 34 },
     { 34, 4, 34, 4, 4, 4, 34 },
 };
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 extern BOOL getAnimRelatedCoordinates(int, int, Vec*);
 extern s32 fn_800698F8(s32 charID);

@@ -1,4 +1,5 @@
 #include "game/rep_2308.h"
+#include "static/scene.h"
 #include "game/rep_1F58.h"
 #include "game/rep_3AE8.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
@@ -85,11 +86,6 @@ extern struct {
     /* 0x434 */ u8 _434[0x467 - 0x434];
     /* 0x467 */ s8 _467;
 } lbl_3_common_bss_35154;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 extern Unk2308Task* lbl_803CC1B8;
 extern u8 lbl_803CBBC0;

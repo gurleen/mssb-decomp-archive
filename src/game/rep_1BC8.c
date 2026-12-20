@@ -1,4 +1,5 @@
 #include "game/rep_1BC8.h"
+#include "static/scene.h"
 #include "game/rep_F80.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -41,11 +42,6 @@ extern struct {
 extern u8 lbl_3_data_FAA8[3][9];
 // .data of rep_1BC8's neighbours
 extern u8 lbl_3_data_10578[0x20];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x27];
-    /* 0x27 */ u8 _27;
-} lbl_80366158;
 
 extern struct {
     /* 0x000 */ u8 _000[0x7AC];

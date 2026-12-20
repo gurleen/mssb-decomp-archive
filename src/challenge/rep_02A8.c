@@ -1,4 +1,5 @@
 #include "challenge/rep_02A8.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -107,7 +108,6 @@ extern BOOL fn_800214D0(void);
 extern BOOL fn_80021518(s32 group, void* data);
 extern void fn_80021954(void** group);
 extern void fn_80021980(void* group);
-extern void fn_800ACFB0(void* ptr);
 extern s32 fn_80062890(s16 arg0);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
 extern void fn_800B0A14_removeQueue(void);

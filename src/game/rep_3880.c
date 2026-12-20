@@ -1,4 +1,5 @@
 #include "game/rep_3880.h"
+#include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
@@ -186,11 +187,6 @@ extern struct {
     /* 0x68 */ TexSet3880* _68;
     /* 0x6C */ TexSet3880* _6C;
 } lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 extern struct {
     /* 0x00 */ u8 _00[0x4];

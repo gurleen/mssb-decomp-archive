@@ -1,4 +1,6 @@
 #include "challenge/rep_7A28.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -102,14 +104,8 @@ extern struct {
     /* 0x715 */ s8 _715;
 } lbl_803C6CF8;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ void* _08;
-} lbl_80366158;
-
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
-extern void fn_800AD038(void* arg0);
 extern void fn_800B0A14_removeQueue(void);
 extern void fn_80030D88(Vec* pos, Vec* dir, Emitter7A28* emitter, s32 n);
 extern void fn_8002F5F4(Vec* pos, Vec* dir, Fireball7A28* fireball);
@@ -204,7 +200,7 @@ void fn_1_28200(void) {
     Task7A28* task = lbl_803CC1B8;
 
     task->_10 = 0;
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     task->_14 = _OSAllocFromHeap(0x20, sizeof(Camera7978));
     fn_1_273D8(task->_14);
     task->_1C = _OSAllocFromHeap(0x20, sizeof(Menu7A28));
@@ -252,7 +248,7 @@ void fn_1_27E98(void) {
 
 // .text:0x8F0 size:0x48
 void fn_1_27E50(void) {
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     ((Task7A28*)lbl_803CC1B8)->_0C->_10 = 1;
     fn_800B0A14_removeQueue();
 }

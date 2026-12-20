@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/static_800ACF14.h"
 #include "menus/rep_0438.h"
 #include "menus/scene.h"
 #include "menus/selection.h"
@@ -30,10 +31,10 @@ extern struct {
     /* 0x4380 */ u8 _4380[6][4][0x12];
     /* 0x4530 */ u8 _4530[0x46E0 - 0x4530];
     /* 0x46E0 */ s32 _46E0[2];
-    /* 0x46E8 */ s32 _46E8;
-    /* 0x46EC */ s32 _46EC;
-    /* 0x46F0 */ s32 _46F0;
-    /* 0x46F4 */ s32 _46F4;
+    /* 0x46E8 */ void* _46E8;
+    /* 0x46EC */ void* _46EC;
+    /* 0x46F0 */ void* _46F0;
+    /* 0x46F4 */ void* _46F4;
     /* 0x46F8 */ s8 _46F8[2];
     /* 0x46FA */ u8 _46FA[0x4701 - 0x46FA];
     /* 0x4701 */ u8 _4701;
@@ -68,12 +69,6 @@ extern struct {
     /* 0x59 */ u8 _59;
     /* 0x5A */ u8 _5A;
 } lbl_803C66B0;
-
-extern struct {
-    /* 0x0 */ s32 _0;
-    /* 0x4 */ s32 _4;
-    /* 0x8 */ s32 _8;
-} lbl_803C7898;
 
 extern struct {
     /* 0x00 */ u8 _00[0x5];
@@ -294,7 +289,6 @@ static inline void copyChar0438(CharEntry0438* dst, CharEntry0438* src) {
     dst->_74[20] = src->_74[20];
 }
 
-extern void fn_800AD038(s32 arg0);
 extern void fn_800628D4(s32 charID);
 extern void fn_8004EEF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern void fn_8004D990(s32 arg0, s32 arg1, s32 arg2);
@@ -306,8 +300,6 @@ extern void fn_80062A74(void);
 extern void fn_80021410(void);
 extern void fn_80035CA4(int arg);
 extern void fn_80035B50(int arg);
-extern void fn_800AD054(s32 arg0, s32 arg1);
-extern void fn_800ACFB0(void* arg0);
 extern void fn_80021AC0(s32 arg0, s32 arg1);
 extern void fn_80021AC4(void);
 extern s32 fn_80062578(void);
@@ -644,14 +636,14 @@ void fn_2_129D0(void) {
 
 // .text:0x000129AC size:0x24
 void fn_2_129AC(void) {
-    lbl_8034E9A0._46E8 = lbl_803C7898._4;
-    lbl_8034E9A0._46EC = lbl_803C7898._8;
+    lbl_8034E9A0._46E8 = lbl_803C7898.lo;
+    lbl_8034E9A0._46EC = lbl_803C7898.hi;
 }
 
 // .text:0x00012988 size:0x24
 void fn_2_12988(void) {
-    lbl_8034E9A0._46F0 = lbl_803C7898._4;
-    lbl_8034E9A0._46F4 = lbl_803C7898._8;
+    lbl_8034E9A0._46F0 = lbl_803C7898.lo;
+    lbl_8034E9A0._46F4 = lbl_803C7898.hi;
 }
 
 // .text:0x000123CC size:0x5BC

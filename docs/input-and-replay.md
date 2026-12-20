@@ -44,6 +44,12 @@ The [scene dispatcher](../src/menus/rep_0200.c) saves the previous step and subs
 
 The [stadium object system](../src/game/rep_1D58.c) starts its own generator from `rand()`. `fn_3_B7F70` updates the seed with `(5 * seed + 1) % 32768` and returns the remainder modulo the absolute range. `fn_3_B9124` saves the seed alongside the object copy and `fn_3_B908C` restores both. Track both the live and saved seeds at offsets 0x66 and 0x68 of `lbl_3_common_bss_350E4` when replaying a play that touches stadium objects.
 
+## State shared across modules
+
+The DOL and the three RELs share [`SceneGlobals`](../include/static/scene.h) at 0x80366158. Trace the byte at offset 0x28 when comparing frame order. For example, [particle delays and spawner timers](../src/game/rep_1FD8.c) count down only when this byte is zero. The rumble setting at 0x1F is read by the [controller code](../src/game/rep_10E8.c).
+
+The first three words are heap boundaries. The [module loader](../src/static/static_800096DC.c) takes the initial pair from the graphics state and records the new low boundary after linking a module. For a portable replay test, compare allocation offsets relative to the arena base. Raw addresses can change across runs.
+
 ## First determinism check
 
 A future replay test should start two runs from the same state, feed identical controller samples before edge detection, and compare gameplay fields after every simulation step. Include the team mappings, pad history, queue order, score, players, ball and random state. [Ball logic](../src/game/rep_540.c) uses both `g_Ball.StaticRandomInt1/2` and the separate [C library random generator](../src/Dolphin/MSL_C/MSL_Common/rand.c). Compare fields explicitly so pointer addresses and padding do not look like gameplay changes.

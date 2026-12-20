@@ -1,4 +1,5 @@
 #include "game/rep_1C0.h"
+#include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -152,7 +153,6 @@ extern void fn_8003A2C0(void);
 extern void fn_8003AD84(void* tex);
 extern void fn_8003AE5C(u8 arg);
 extern void* ARAMTransfer(StadiumAramEntry* entry, int arg1, int arg2, u32 aram);
-extern void fn_800ACFB0(void* data);
 extern void fn_800B2AC8(void* layout);
 extern void fn_800B49E4(void* layout);
 extern BOOL fn_800B7D3C(s32 arg, Vec* corners, Mtx mtx);

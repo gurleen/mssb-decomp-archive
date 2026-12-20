@@ -138,10 +138,6 @@ extern s32 lbl_803CC188;
 extern void (*lbl_803CC18C)(void);
 
 const GXColor lbl_803CCEE8 = { 255, 255, 255, 255 };
-extern struct {
-    /* 0x00 */ u8 _00[0x5C];
-    /* 0x5C */ OSThreadQueue retraceQueue;
-} lbl_803C7420;
 extern u32* lbl_803CBAE8[2];
 extern u32* lbl_803CBAF0[2];
 extern u32* lbl_803CBAF8[2];

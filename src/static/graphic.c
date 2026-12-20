@@ -1,4 +1,5 @@
 #include "static/graphic.h"
+#include "static/static_800ACF14.h"
 #include "Dolphin/os.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/vi.h"
@@ -15,32 +16,8 @@ typedef struct DrawNode {
     /* 0x4 */ void (*draw)(struct DrawNode* node);
 } DrawNode;
 
-typedef struct Graphic {
-    /* 0x000 */ void* xfb;
-    /* 0x004 */ void* fifoBase;
-    /* 0x008 */ GXFifoObj* fifo;
-    /* 0x00C */ GXRenderModeObj* rmode;
-    /* 0x010 */ GXRenderModeObj rmodeObj;
-    /* 0x04C */ u32* drawList;
-    /* 0x050 */ void* heapLo;
-    /* 0x054 */ void* heapHi;
-    /* 0x058 */ u32 heapSize;
-    /* 0x05C */ OSThreadQueue retraceQueue;
-    /* 0x064 */ u8 _064[0x68 - 0x64];
-    /* 0x068 */ OSThread drawThread;
-    /* 0x380 */ OSThreadQueue drawQueue;
-    /* 0x388 */ OSSemaphore drawSem;
-    /* 0x394 */ u8 retraceInterval;
-    /* 0x395 */ s8 retraceCount;
-    /* 0x396 */ u8 drawing;
-    /* 0x397 */ u8 field;
-} Graphic;
-
-extern Graphic lbl_803C7420;
 static u8 lbl_802ED140[0x2000];
 GXColor lbl_803CBAD0 = { 0, 0, 0, 0xFF };
-
-extern void fn_800AD054(void* lo, void* hi);
 
 static void SetupCopy(void);
 

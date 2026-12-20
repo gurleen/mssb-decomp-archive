@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/scene.h"
 #include "header_rep_data.h"
 #include "menus/model.h"
 #include "menus/cursors.h"
@@ -240,11 +241,6 @@ extern struct {
     /* 0x397 */ u8 _397;
     /* 0x398 */ u8 _398;
 } lbl_800EF808;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x1F];
-    /* 0x1F */ u8 _1F;
-} lbl_80366158;
 
 extern struct {
     /* 0x0 */ u16 _0;
@@ -529,7 +525,7 @@ static inline s32 settingsChanged(void) {
     s32 changed = 0;
 
     if (lbl_800EF808._398 != fn_8003AE70(0) || lbl_800EF808._397 != fn_8003AE70(1) ||
-        lbl_80366158._1F != fn_8003AE70(2)) {
+        lbl_80366158.rumble != fn_8003AE70(2)) {
         changed = 1;
     }
     return changed;
@@ -780,7 +776,7 @@ void fn_2_197AC(u8 index) {
 // .text:0x00019778 size:0x34
 void fn_2_19778(void) {
     s8 a = lbl_800EF808._398;
-    s8 b = lbl_80366158._1F;
+    s8 b = lbl_80366158.rumble;
     s8 c = lbl_800EF808._396;
 
     lbl_2_bss_1033C._6 = a;
@@ -818,10 +814,10 @@ void fn_2_195DC(void) {
         break;
     case 2:
         if (lbl_2_bss_1033C._8 != 0) {
-            lbl_80366158._1F = 1;
+            lbl_80366158.rumble = 1;
             fn_800A97EC(0, 50, 1);
         } else {
-            lbl_80366158._1F = 0;
+            lbl_80366158.rumble = 0;
         }
         break;
     }
@@ -840,7 +836,7 @@ s8 fn_2_19554(void) {
 // .text:0x00019520 size:0x34
 void fn_2_19520(void) {
     s8 a = lbl_800EF808._398;
-    s8 b = lbl_80366158._1F;
+    s8 b = lbl_80366158.rumble;
     s8 c = lbl_800EF808._396;
 
     lbl_2_bss_1033C._6 = a;
@@ -851,7 +847,7 @@ void fn_2_19520(void) {
 // .text:0x000194E8 size:0x38
 void fn_2_194E8(void) {
     fn_80021204();
-    gameInitOptions._25 = lbl_80366158._1F;
+    gameInitOptions._25 = lbl_80366158.rumble;
 }
 
 // .text:0x000194BC size:0x2C

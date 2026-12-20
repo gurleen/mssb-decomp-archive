@@ -1,4 +1,5 @@
 #include "game/rep_3520.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_10E8.h"
@@ -89,11 +90,6 @@ typedef struct Unk3520Fielder {
 } Unk3520Fielder; // size: 0x268
 
 extern Unk3520Fielder g_Fielders[9];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 extern struct {
     /* 0x00 */ u8 _00[0x40];

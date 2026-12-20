@@ -1,4 +1,5 @@
 #include "game/rep_10E8.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
@@ -6,10 +7,6 @@
 #include "static/UnknownHomes_Static.h"
 #include "static/static_800A94C4.h"
 
-extern struct {
-    /* 0x00 */ u8 _00[0x1F];
-    /* 0x1F */ u8 rumble;
-} lbl_80366158;
 extern u8 lbl_3_data_60E4[][2];
 
 // .text:0x0006D4A0 size:0xC4 mapped:0x806AC534

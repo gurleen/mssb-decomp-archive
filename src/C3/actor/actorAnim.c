@@ -1,10 +1,7 @@
 #include "C3/actorAnim.h"
 #include "static/static_80021188.h"
 
-
-
 // .text:0x800B4D64 size:0x138
-// Differs: scheduling only; the target sets up time and track before the blend test.
 void ACTSetAnimation(Actor *actor, ANIMBank *animBank, char *sequenceName, u16 seqNum, f32 time, f32 speed) {
     u16 i;
     ANIMSequences *seq;
@@ -23,14 +20,14 @@ void ACTSetAnimation(Actor *actor, ANIMBank *animBank, char *sequenceName, u16 s
         if (actor->_8C < 1.0f && bone->_134 != 0) {
             blend = TRUE;
         }
-        ACTSetBoneTrack(bone, track, blend, time);
+        ACTSetBoneTrack(bone, track, time, blend);
         if (actor->boneArray[i]->_134 & 0x1C) {
             actor->boneArray[i]->_134 |= 0x20;
         } else {
             actor->boneArray[i]->_134 &= 0xFFDF;
         }
     }
-    actor->_8C = (speed != 0.0f) ? 0.0f : 1.0f;
+    actor->_8C = speed ? 0.0f : 1.0f;
     actor->_90 = speed;
 }
 

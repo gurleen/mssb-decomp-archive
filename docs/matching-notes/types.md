@@ -3,7 +3,10 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
-- **A heap allocation saves two words at -8 and -4 and the remaining differences are register choices.** Use a block header before the payload, `HeapBlock* hdr = (HeapBlock*)p - 1`, with a pointer to the previous heap boundary and the total allocation size. In `static_800ACF14.c` the high-end allocator computes the block size and remaining space before writing the header. The low-end allocator reuses the rounded size as the end address. This keeps the rounded size in r7 through `add r7,r7,r3`.
+- **A float argument moves into f1 before the branch that computes a boolean.** Check the order of the parameters even if their registers already agree. In `ACTSetBoneTrack(bone, track, time, blend)`, placing `time` third moved the `fmr` ahead of the blend test in `ACTSetAnimation` and fixed the load of `0.0f` in `fn_8001C67C_animation`. Both signatures had the same argument registers. The model caller also keeps a pointer to slot 4 through the bone loop.
+- **The last frame index and a zero-extended search index use each other's registers.** In `ANIMGetKeyFrameFromTrack`, the field and the countdown are `u16`. The frame count used in the comparison and remainder is an `int`. Initialize both with `count = numFrames = animTrack->totalFrames;`.
+
+- **A heap allocation saves two words at -8 and -4 and the remaining differences are register choices.** Use a block header before the payload, `HeapBlock* hdr = (HeapBlock*)p - 1`, with a pointer to the previous heap boundary and the total allocation size. In `static_800ACF14.c` the high-end allocator computes the block size and remaining space before writing the header. The low-end allocator and `SndAlloc` both reuse the rounded size as the end address. Add the payload address to that variable after computing the block size. This keeps the rounded size in r7 through `add r7,r7,r3`.
 
 - **In an unrolled sum after `memcpy`, the first two loads use r5 and r0 instead of r6 and r5.** Check the source pointer's qualifier. In `static/sprt_sizes.c`, the non-const pointer in the two callers' declarations gives the matching loads. A separate `s32` counter for the distribution loop also keeps its increment distinct from the amount per layer.
 

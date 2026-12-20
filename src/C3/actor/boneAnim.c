@@ -2,7 +2,7 @@
 #include "static/static_80021188.h"
 
 // .text:0x800B79D0 size:0x36C
-void ACTSetBoneTrack(sBone *bone, struct ANIMAnimTrack *track, BOOL flag, f32 time) {
+void ACTSetBoneTrack(sBone *bone, struct ANIMAnimTrack *track, f32 time, BOOL flag) {
     u8 type;
     Quaternion q;
 

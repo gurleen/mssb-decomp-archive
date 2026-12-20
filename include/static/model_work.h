@@ -43,7 +43,7 @@ typedef struct ModelNode {
     /* 0x0098 */ u8 flags;
     /* 0x0099 */ u8 _99;
     /* 0x009A */ u8 _009A[0xE8 - 0x9A];
-    /* 0x00E8 */ struct BoneTrackRef* _E8;
+    /* 0x00E8 */ struct ANIMPipe* animPipe;
     /* 0x00EC */ MtxPtr mtx;
     /* 0x00F0 */ u8 _00F0[0x100 - 0xF0];
     /* 0x0100 */ struct ModelNode* next;

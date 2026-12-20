@@ -1,12 +1,5 @@
 #include "static/static_800ACF14.h"
 
-// A heap that allocates from both ends of one arena; each block keeps the
-// previous end and its own size in the 8 bytes before it.
-typedef struct HeapBlock {
-    /* 0x0 */ u8* prev;
-    /* 0x4 */ u32 size;
-} HeapBlock;
-
 // .text:0x800AD054 size:0x1C
 void fn_800AD054(void* lo, void* hi) {
     lbl_803C7898.lo = lo;

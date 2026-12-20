@@ -1,4 +1,5 @@
 #include "static/sound.h"
+#include "static/static_800ACF14.h"
 #include "Dolphin/ai.h"
 #include "Dolphin/ar.h"
 #include "Dolphin/os.h"
@@ -26,37 +27,40 @@ SoundConfig lbl_801112F0 = { 64, 48, 16, 1, 0, 0x800000 };
 SoundHeap* lbl_803CBB10 = &lbl_802FE8A0;
 
 // .text:0x800B099C size:0x78
-// 99.17%: total and the aligned size swap r4/r6 against the target's r6/r7.
 void* SndAlloc(u32 size) {
     u8* cur;
     u8* p;
+    HeapBlock* hdr;
     u32 total;
-    u8* next;
+    u32 next;
     s32 remain;
 
-    size = (size + 3) & ~3;
+    next = ALIGN_NEXT(size, 4);
     cur = lbl_803CBB10->cur;
-    p = (u8*)(((u32)cur + 8 + 31) & ~31);
-    total = (p - cur) + size;
-    next = cur + total;
-    remain = lbl_803CBB10->end - next;
+    p = (u8*)ALIGN_NEXT((u32)cur + sizeof(HeapBlock), 32);
+    hdr = (HeapBlock*)p - 1;
+    total = p - cur;
+    total += next;
+    next += (u32)p;
+    remain = lbl_803CBB10->end - (u8*)next;
     if (remain < 0) {
         OSReport("sNp_SndAlloc:: no enough space:%d\n", remain);
         while (TRUE) {
         }
     }
-    ((u8**)p)[-2] = cur;
-    ((u32*)p)[-1] = total;
+    hdr->prev = cur;
+    hdr->size = total;
     lbl_803CBB10->free = remain;
-    lbl_803CBB10->cur = next;
+    lbl_803CBB10->cur = (u8*)next;
     return p;
 }
 
 // .text:0x800B0938 size:0x64
 void SndFree(void* addr) {
-    u8* base = ((u8**)addr)[-2];
+    HeapBlock* hdr = (HeapBlock*)addr - 1;
+    u8* base = hdr->prev;
 
-    if (base + ((u32*)addr)[-1] != lbl_803CBB10->cur) {
+    if (base + hdr->size != lbl_803CBB10->cur) {
         OSReport("sNp_SndFree err\n");
         while (TRUE) {
         }

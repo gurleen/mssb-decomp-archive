@@ -10,6 +10,7 @@
 #include "C3/geoPalette.h"
 #include "C3/anim.h"
 #include "C3/actor.h"
+#include "C3/skinning.h"
 #include "C3/shadow.h"
 #include "Dolphin/gx.h"
 #include "static/static_80021188.h"
@@ -65,12 +66,6 @@ typedef struct JointPair {
     /* 0x0000 */ u16 a;
     /* 0x0002 */ u16 b;
 } JointPair; // size: 0x4
-
-typedef struct BoneTrackRef {
-    /* 0x00 */ u8 _00[0xC - 0x0];
-    /* 0x0C */ void* _0C;
-    /* 0x10 */ void* _10;
-} BoneTrackRef; // size: 0x14
 
 typedef struct LightSet {
     /* 0x0000 */ LightDesc lights[4];
@@ -1402,12 +1397,10 @@ fail:
 }
 
 // .text:0x8001C67C size:0x2A4
-// 98.52%: the slot table and the bone offset swap r27/r28 in the bone-track loop, and the
-// 0.0f argument is loaded one instruction earlier.
 int fn_8001C67C_animation(int charId, int idx) {
-    ModelTable* table;
-    ModelNode* node;
-    BoneTrackRef* ref;
+    ModelSlot* slot;
+    Actor* actor;
+    struct ANIMPipe* pipe;
     int i;
     int n;
 
@@ -1415,17 +1408,17 @@ int fn_8001C67C_animation(int charId, int idx) {
         if ((s32)lbl_803C6CF8._715 != 1) {
             return FALSE;
         }
-        table = lbl_8036E548._0064;
-        node = table->slots[4].node;
-        ref = node->bones[0]->_E8;
-        if (ref != NULL && ref->_0C != NULL) {
-            for (i = 0; i < node->numBones; i++) {
-                ACTSetBoneTrack((sBone*)node->bones[i], NULL, node->_8C < 1.0f, 0.0f);
+        slot = &lbl_8036E548._0064->slots[4];
+        actor = (Actor*)slot->node;
+        pipe = actor->boneArray[0]->animPipe;
+        if (pipe != NULL && pipe->currentTrack != NULL) {
+            for (i = 0; i < actor->totalBones; i++) {
+                ACTSetBoneTrack(actor->boneArray[i], NULL, 0.0f, actor->_8C < 1.0f);
             }
-            table->slots[4]._58 = 0;
-            table->slots[4]._59 = 0;
-            table->slots[4]._5A = 0;
-            table->slots[4]._60 = 0.0f;
+            slot->_58 = 0;
+            slot->_59 = 0;
+            slot->_5A = 0;
+            slot->_60 = 0.0f;
         }
         lbl_803CBC3C[2] = 1;
     }

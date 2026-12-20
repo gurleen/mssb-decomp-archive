@@ -61,23 +61,9 @@ extern struct {
 
 // A MusyX listener at 0x00 and emitter at 0x90, with the vectors passed for them
 extern struct {
-    /* 0x00 */ u8 _00[0xC];
-    /* 0x0C */ Vec pos;
-    /* 0x18 */ u8 _18[0x1C - 0x18];
-    /* 0x1C */ Vec dir;
-    /* 0x28 */ Vec heading;
-    /* 0x34 */ u8 _34[0x40 - 0x34];
-    /* 0x40 */ Vec up;
-    /* 0x4C */ u8 _4C[0x88 - 0x4C];
-    /* 0x88 */ f32 _88;
-    /* 0x8C */ u8 _8C[0x90 - 0x8C];
-    /* 0x90 */ u8 _90[0xA0 - 0x90];
-    /* 0xA0 */ Vec emitterPos;
-    /* 0xAC */ Vec emitterDir;
-    /* 0xB8 */ u8 _B8[0xBC - 0xB8];
-    /* 0xBC */ f32 _BC;
-    /* 0xC0 */ u8 _C0[0xE0 - 0xC0];
-    /* 0xE0 */ u8 _E0;
+    /* 0x00 */ SND_LISTENER listener;
+    /* 0x90 */ SND_EMITTER emitter;
+    /* 0xE0 */ u8 active;
 } lbl_1_common_bss_49994;
 
 extern struct {
@@ -94,13 +80,6 @@ extern struct {
     /* 0x08 */ f32 speed;
     /* 0x0C */ u8 vol;
 } lbl_1_common_bss_49970;
-
-extern s32 sndAddEmitter(void* em, Vec* pos, Vec* dir, f32 maxDis, f32 comp, u32 flags, u16 fxid, u8 maxVol, u8 minVol, void* room);
-extern s32 sndAddListener(void* li, Vec* pos, Vec* dir, Vec* heading, Vec* up, f32 front, f32 back, f32 speed, f32 volPosOff, u32 flags, u8 vol, void* room);
-extern s32 sndUpdateEmitter(void* em, Vec* pos, Vec* dir, u8 maxVol, void* room);
-extern s32 sndUpdateListener(void* li, Vec* pos, Vec* dir, Vec* heading, Vec* up, u8 vol, void* room);
-extern s32 sndRemoveEmitter(void* em);
-extern s32 sndRemoveListener(void* li);
 
 extern void* ARAMTransfer(AramEntry02A8* entry, s32 arg1, s32 arg2, u32 aram);
 extern u8 fn_800211F0(void);
@@ -748,7 +727,7 @@ void fn_1_B4A4(void) {
         break;
     case 2:
         task->_00 = fn_1_A95C;
-        lbl_1_common_bss_49994._E0 = 0;
+        lbl_1_common_bss_49994.active = 0;
         lbl_1_bss_2FE8 = 0;
         break;
     }
@@ -772,115 +751,122 @@ void fn_1_A95C(void) {
 
     if (trg & 0x100) {
         fx = lbl_1_data_188C[lbl_1_bss_2FEA];
-        if (lbl_1_common_bss_49994._E0 != 0) {
-            sndRemoveListener(&lbl_1_common_bss_49994);
-            sndRemoveEmitter(lbl_1_common_bss_49994._90);
+        if (lbl_1_common_bss_49994.active != 0) {
+            sndRemoveListener(&lbl_1_common_bss_49994.listener);
+            sndRemoveEmitter(&lbl_1_common_bss_49994.emitter);
         }
         lbl_1_common_bss_49980.fxid = fx;
         lbl_1_common_bss_49980.maxVol = 127.0f;
         lbl_1_common_bss_49980.minVol = 0.0f;
         lbl_1_common_bss_49980.comp = 0.0f;
         lbl_1_common_bss_49980.maxDis = 100.0f;
-        sndAddEmitter(lbl_1_common_bss_49994._90, &lbl_1_common_bss_49994.emitterPos, &lbl_1_common_bss_49994.emitterDir, lbl_1_common_bss_49980.maxDis, lbl_1_common_bss_49980.comp, 1, lbl_1_common_bss_49980.fxid, lbl_1_common_bss_49980.maxVol, lbl_1_common_bss_49980.minVol, NULL);
+        sndAddEmitter(&lbl_1_common_bss_49994.emitter, &lbl_1_common_bss_49994.emitter.pos,
+                      &lbl_1_common_bss_49994.emitter.dir, lbl_1_common_bss_49980.maxDis,
+                      lbl_1_common_bss_49980.comp, 1, lbl_1_common_bss_49980.fxid,
+                      lbl_1_common_bss_49980.maxVol, lbl_1_common_bss_49980.minVol, NULL);
         lbl_1_common_bss_49970.front = 100.0f;
         lbl_1_common_bss_49970.back = 10.0f;
         lbl_1_common_bss_49970.vol = 0x7F;
         lbl_1_common_bss_49970.speed = 1.0f;
-        lbl_1_common_bss_49994.heading.x = 0.0f;
-        lbl_1_common_bss_49994.heading.y = 0.0f;
-        lbl_1_common_bss_49994.heading.z = -1.0f;
-        lbl_1_common_bss_49994.up.x = 0.0f;
-        lbl_1_common_bss_49994.up.y = 1.0f;
-        lbl_1_common_bss_49994.up.z = 0.0f;
-        sndAddListener(&lbl_1_common_bss_49994, &lbl_1_common_bss_49994.pos, &lbl_1_common_bss_49994.dir, &lbl_1_common_bss_49994.heading, &lbl_1_common_bss_49994.up, lbl_1_common_bss_49970.front, lbl_1_common_bss_49970.back, lbl_1_common_bss_49970.speed, 0.0f, 0, lbl_1_common_bss_49970.vol, NULL);
-        lbl_1_common_bss_49994._E0 = 1;
+        lbl_1_common_bss_49994.listener.heading.x = 0.0f;
+        lbl_1_common_bss_49994.listener.heading.y = 0.0f;
+        lbl_1_common_bss_49994.listener.heading.z = -1.0f;
+        lbl_1_common_bss_49994.listener.up.x = 0.0f;
+        lbl_1_common_bss_49994.listener.up.y = 1.0f;
+        lbl_1_common_bss_49994.listener.up.z = 0.0f;
+        sndAddListener(&lbl_1_common_bss_49994.listener, &lbl_1_common_bss_49994.listener.pos,
+                       &lbl_1_common_bss_49994.listener.dir, &lbl_1_common_bss_49994.listener.heading,
+                       &lbl_1_common_bss_49994.listener.up, lbl_1_common_bss_49970.front,
+                       lbl_1_common_bss_49970.back, lbl_1_common_bss_49970.speed, 0,
+                       lbl_1_common_bss_49970.vol, NULL);
+        lbl_1_common_bss_49994.active = 1;
     } else if (trg & 0x1200) {
-        lbl_1_common_bss_49994._E0 = 0;
+        lbl_1_common_bss_49994.active = 0;
         fn_1_A718();
         ((Task02A8*)lbl_803CC1B8)->_00 = fn_1_A348;
     } else if (hold & 0x800) {
         if (rep & 1) {
             switch ((s8)lbl_1_bss_2FEC) {
             case 0:
-                lbl_1_common_bss_49994.pos.x -= 0.1;
+                lbl_1_common_bss_49994.listener.pos.x -= 0.1;
                 break;
             case 1:
-                lbl_1_common_bss_49994.pos.y -= 0.1;
+                lbl_1_common_bss_49994.listener.pos.y -= 0.1;
                 break;
             case 2:
-                lbl_1_common_bss_49994.pos.z -= 0.1;
+                lbl_1_common_bss_49994.listener.pos.z -= 0.1;
                 break;
             case 3:
-                lbl_1_common_bss_49994.dir.y -= 0.1;
+                lbl_1_common_bss_49994.listener.dir.y -= 0.1;
                 break;
             case 4:
-                lbl_1_common_bss_49994.dir.y -= 0.1;
+                lbl_1_common_bss_49994.listener.dir.y -= 0.1;
                 break;
             case 5:
-                lbl_1_common_bss_49994.dir.z -= 0.1;
+                lbl_1_common_bss_49994.listener.dir.z -= 0.1;
                 break;
             case 6:
-                lbl_1_common_bss_49994.heading.x -= 0.1;
+                lbl_1_common_bss_49994.listener.heading.x -= 0.1;
                 break;
             case 7:
-                lbl_1_common_bss_49994.heading.y -= 0.1;
+                lbl_1_common_bss_49994.listener.heading.y -= 0.1;
                 break;
             case 8:
-                lbl_1_common_bss_49994.heading.z -= 0.1;
+                lbl_1_common_bss_49994.listener.heading.z -= 0.1;
                 break;
             case 9:
-                lbl_1_common_bss_49994.up.x -= 0.1;
+                lbl_1_common_bss_49994.listener.up.x -= 0.1;
                 break;
             case 10:
-                lbl_1_common_bss_49994.up.y -= 0.1;
+                lbl_1_common_bss_49994.listener.up.y -= 0.1;
                 break;
             case 11:
-                lbl_1_common_bss_49994.up.z -= 0.1;
+                lbl_1_common_bss_49994.listener.up.z -= 0.1;
                 break;
             case 12:
-                lbl_1_common_bss_49994._88 -= 10.0;
+                lbl_1_common_bss_49994.listener.vol -= 10.0;
                 break;
             }
         } else if (rep & 2) {
             switch ((s8)lbl_1_bss_2FEC) {
             case 0:
-                lbl_1_common_bss_49994.pos.x += 0.1;
+                lbl_1_common_bss_49994.listener.pos.x += 0.1;
                 break;
             case 1:
-                lbl_1_common_bss_49994.pos.y += 0.1;
+                lbl_1_common_bss_49994.listener.pos.y += 0.1;
                 break;
             case 2:
-                lbl_1_common_bss_49994.pos.z += 0.1;
+                lbl_1_common_bss_49994.listener.pos.z += 0.1;
                 break;
             case 3:
-                lbl_1_common_bss_49994.dir.y += 0.1;
+                lbl_1_common_bss_49994.listener.dir.y += 0.1;
                 break;
             case 4:
-                lbl_1_common_bss_49994.dir.y += 0.1;
+                lbl_1_common_bss_49994.listener.dir.y += 0.1;
                 break;
             case 5:
-                lbl_1_common_bss_49994.dir.z += 0.1;
+                lbl_1_common_bss_49994.listener.dir.z += 0.1;
                 break;
             case 6:
-                lbl_1_common_bss_49994.heading.x += 0.1;
+                lbl_1_common_bss_49994.listener.heading.x += 0.1;
                 break;
             case 7:
-                lbl_1_common_bss_49994.heading.y += 0.1;
+                lbl_1_common_bss_49994.listener.heading.y += 0.1;
                 break;
             case 8:
-                lbl_1_common_bss_49994.heading.z += 0.1;
+                lbl_1_common_bss_49994.listener.heading.z += 0.1;
                 break;
             case 9:
-                lbl_1_common_bss_49994.up.x += 0.1;
+                lbl_1_common_bss_49994.listener.up.x += 0.1;
                 break;
             case 10:
-                lbl_1_common_bss_49994.up.y += 0.1;
+                lbl_1_common_bss_49994.listener.up.y += 0.1;
                 break;
             case 11:
-                lbl_1_common_bss_49994.up.z += 0.1;
+                lbl_1_common_bss_49994.listener.up.z += 0.1;
                 break;
             case 12:
-                lbl_1_common_bss_49994._88 += 10.0;
+                lbl_1_common_bss_49994.listener.vol += 10.0;
                 break;
             }
         } else if (rep & 8) {
@@ -898,49 +884,49 @@ void fn_1_A95C(void) {
         if (rep & 1) {
             switch ((s8)lbl_1_bss_2FED) {
             case 0:
-                lbl_1_common_bss_49994.emitterPos.x -= 0.1;
+                lbl_1_common_bss_49994.emitter.pos.x -= 0.1;
                 break;
             case 1:
-                lbl_1_common_bss_49994.emitterPos.y -= 0.1;
+                lbl_1_common_bss_49994.emitter.pos.y -= 0.1;
                 break;
             case 2:
-                lbl_1_common_bss_49994.emitterPos.z -= 0.1;
+                lbl_1_common_bss_49994.emitter.pos.z -= 0.1;
                 break;
             case 3:
-                lbl_1_common_bss_49994.emitterDir.y -= 0.1;
+                lbl_1_common_bss_49994.emitter.dir.y -= 0.1;
                 break;
             case 4:
-                lbl_1_common_bss_49994.emitterDir.y -= 0.1;
+                lbl_1_common_bss_49994.emitter.dir.y -= 0.1;
                 break;
             case 5:
-                lbl_1_common_bss_49994.emitterDir.z -= 0.1;
+                lbl_1_common_bss_49994.emitter.dir.z -= 0.1;
                 break;
             case 6:
-                lbl_1_common_bss_49994._BC -= 10.0;
+                lbl_1_common_bss_49994.emitter.maxVol -= 10.0;
                 break;
             }
         } else if (rep & 2) {
             switch ((s8)lbl_1_bss_2FED) {
             case 0:
-                lbl_1_common_bss_49994.emitterPos.x += 0.1;
+                lbl_1_common_bss_49994.emitter.pos.x += 0.1;
                 break;
             case 1:
-                lbl_1_common_bss_49994.emitterPos.y += 0.1;
+                lbl_1_common_bss_49994.emitter.pos.y += 0.1;
                 break;
             case 2:
-                lbl_1_common_bss_49994.emitterPos.z += 0.1;
+                lbl_1_common_bss_49994.emitter.pos.z += 0.1;
                 break;
             case 3:
-                lbl_1_common_bss_49994.emitterDir.y += 0.1;
+                lbl_1_common_bss_49994.emitter.dir.y += 0.1;
                 break;
             case 4:
-                lbl_1_common_bss_49994.emitterDir.y += 0.1;
+                lbl_1_common_bss_49994.emitter.dir.y += 0.1;
                 break;
             case 5:
-                lbl_1_common_bss_49994.emitterDir.z += 0.1;
+                lbl_1_common_bss_49994.emitter.dir.z += 0.1;
                 break;
             case 6:
-                lbl_1_common_bss_49994._BC += 10.0;
+                lbl_1_common_bss_49994.emitter.maxVol += 10.0;
                 break;
             }
         } else if (rep & 8) {
@@ -963,75 +949,78 @@ void fn_1_A95C(void) {
             lbl_1_bss_2FEA = 0;
         }
     }
-    if (lbl_1_common_bss_49994._E0 != 0) {
-        sndUpdateListener(&lbl_1_common_bss_49994, &lbl_1_common_bss_49994.pos, &lbl_1_common_bss_49994.dir, &lbl_1_common_bss_49994.heading, &lbl_1_common_bss_49994.up, 0x80, NULL);
-        sndUpdateEmitter(lbl_1_common_bss_49994._90, &lbl_1_common_bss_49994.emitterPos, &lbl_1_common_bss_49994.emitterDir, 0x80, NULL);
+    if (lbl_1_common_bss_49994.active != 0) {
+        sndUpdateListener(&lbl_1_common_bss_49994.listener, &lbl_1_common_bss_49994.listener.pos,
+                          &lbl_1_common_bss_49994.listener.dir, &lbl_1_common_bss_49994.listener.heading,
+                          &lbl_1_common_bss_49994.listener.up, 0x80, NULL);
+        sndUpdateEmitter(&lbl_1_common_bss_49994.emitter, &lbl_1_common_bss_49994.emitter.pos,
+                         &lbl_1_common_bss_49994.emitter.dir, 0x80, NULL);
     }
     for (i = 0; i < 13; i++) {
         switch ((s8)lbl_1_bss_2FEC) {
         case 0:
-            lbl_1_bss_300C[0] = lbl_1_common_bss_49994.pos.x;
+            lbl_1_bss_300C[0] = lbl_1_common_bss_49994.listener.pos.x;
             break;
         case 1:
-            lbl_1_bss_300C[1] = lbl_1_common_bss_49994.pos.y;
+            lbl_1_bss_300C[1] = lbl_1_common_bss_49994.listener.pos.y;
             break;
         case 2:
-            lbl_1_bss_300C[2] = lbl_1_common_bss_49994.pos.z;
+            lbl_1_bss_300C[2] = lbl_1_common_bss_49994.listener.pos.z;
             break;
         case 3:
-            lbl_1_bss_300C[3] = lbl_1_common_bss_49994.dir.y;
+            lbl_1_bss_300C[3] = lbl_1_common_bss_49994.listener.dir.y;
             break;
         case 4:
-            lbl_1_bss_300C[4] = lbl_1_common_bss_49994.dir.y;
+            lbl_1_bss_300C[4] = lbl_1_common_bss_49994.listener.dir.y;
             break;
         case 5:
-            lbl_1_bss_300C[5] = lbl_1_common_bss_49994.dir.z;
+            lbl_1_bss_300C[5] = lbl_1_common_bss_49994.listener.dir.z;
             break;
         case 6:
-            lbl_1_bss_300C[6] = lbl_1_common_bss_49994.heading.x;
+            lbl_1_bss_300C[6] = lbl_1_common_bss_49994.listener.heading.x;
             break;
         case 7:
-            lbl_1_bss_300C[7] = lbl_1_common_bss_49994.heading.y;
+            lbl_1_bss_300C[7] = lbl_1_common_bss_49994.listener.heading.y;
             break;
         case 8:
-            lbl_1_bss_300C[8] = lbl_1_common_bss_49994.heading.z;
+            lbl_1_bss_300C[8] = lbl_1_common_bss_49994.listener.heading.z;
             break;
         case 9:
-            lbl_1_bss_300C[9] = lbl_1_common_bss_49994.up.x;
+            lbl_1_bss_300C[9] = lbl_1_common_bss_49994.listener.up.x;
             break;
         case 10:
-            lbl_1_bss_300C[10] = lbl_1_common_bss_49994.up.y;
+            lbl_1_bss_300C[10] = lbl_1_common_bss_49994.listener.up.y;
             break;
         case 11:
-            lbl_1_bss_300C[11] = lbl_1_common_bss_49994.up.z;
+            lbl_1_bss_300C[11] = lbl_1_common_bss_49994.listener.up.z;
             break;
         case 12:
-            lbl_1_bss_300C[12] = lbl_1_common_bss_49994._88;
+            lbl_1_bss_300C[12] = lbl_1_common_bss_49994.listener.vol;
             break;
         }
     }
     for (i = 0; i < 7; i++) {
         switch ((s8)lbl_1_bss_2FED) {
         case 0:
-            lbl_1_bss_2FF0[0] = lbl_1_common_bss_49994.emitterPos.x;
+            lbl_1_bss_2FF0[0] = lbl_1_common_bss_49994.emitter.pos.x;
             break;
         case 1:
-            lbl_1_bss_2FF0[1] = lbl_1_common_bss_49994.emitterPos.y;
+            lbl_1_bss_2FF0[1] = lbl_1_common_bss_49994.emitter.pos.y;
             break;
         case 2:
-            lbl_1_bss_2FF0[2] = lbl_1_common_bss_49994.emitterPos.z;
+            lbl_1_bss_2FF0[2] = lbl_1_common_bss_49994.emitter.pos.z;
             break;
         case 3:
-            lbl_1_bss_2FF0[3] = lbl_1_common_bss_49994.emitterDir.y;
+            lbl_1_bss_2FF0[3] = lbl_1_common_bss_49994.emitter.dir.y;
             break;
         case 4:
-            lbl_1_bss_2FF0[4] = lbl_1_common_bss_49994.emitterDir.y;
+            lbl_1_bss_2FF0[4] = lbl_1_common_bss_49994.emitter.dir.y;
             break;
         case 5:
-            lbl_1_bss_2FF0[5] = lbl_1_common_bss_49994.emitterDir.z;
+            lbl_1_bss_2FF0[5] = lbl_1_common_bss_49994.emitter.dir.z;
             break;
         case 6:
-            lbl_1_bss_2FF0[6] = lbl_1_common_bss_49994._BC;
+            lbl_1_bss_2FF0[6] = lbl_1_common_bss_49994.emitter.maxVol;
             break;
         }
     }
@@ -1227,11 +1216,13 @@ void fn_1_A1F4(List02A8* list, ListEntry02A8* entries, s32 count, s32 page) {
 // Differs only in registers: the entry pointer takes r3 and the string r4, the
 // target the reverse (r5/r3). Declaration orders and loop forms did not change it.
 void fn_1_A184(List02A8* list) {
-    s32 n = ListVisible02A8(list);
-    ListEntry02A8* entry = &list->_00[list->_08];
-    s32 i;
     char* p;
+    s32 n;
+    s32 i;
+    ListEntry02A8* entry;
 
+    n = ListVisible02A8(list);
+    entry = &list->_00[list->_08];
     for (i = 0; i < n; i++, entry++) {
         if ((p = entry->_00) != NULL) {
             while (*p++ != 0) {

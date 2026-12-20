@@ -77,20 +77,12 @@ extern BOOL fn_800214D0(void);
 extern BOOL fn_80021518(s32 group, void* data);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
 
-extern unsigned long sndRemoveListener(SND_LISTENER* li);
-extern unsigned long sndUpdateListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading,
-                                       SND_FVECTOR* up, u8 vol, SND_ROOM* room);
-extern unsigned long sndAddListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading,
-                                    SND_FVECTOR* up, f32 front_sur, f32 back_sur, f32 soundSpeed, unsigned long flags,
-                                    unsigned char vol, SND_ROOM* room);
 extern bool32 sndSeqGetValid(s32 seqID);
 extern bool32 sndSeqLoop(s32 seqID, bool32 on);
 extern void fn_800216F8(u8 group, int (*callback)(void));
 extern int fn_8006285C(void);
 extern void fn_800A86B4(s32 arg0);
 extern void fn_800A8B78(void);
-extern unsigned long sndCheckEmitter(SND_EMITTER* em);
-extern unsigned long sndRemoveEmitter(SND_EMITTER* em);
 extern SoundLoadTask* lbl_803CC1B8;
 extern struct {
     /* 0x00 */ s16 _0;
@@ -137,10 +129,6 @@ extern struct {
     /* 0x000 */ u8 _000[0x25C];
     /* 0x25C */ u8 _25C;
 } lbl_3_common_bss_134C4;
-extern unsigned long sndAddEmitter(SND_EMITTER* em_buffer, SND_FVECTOR* pos, SND_FVECTOR* dir, f32 maxDis, f32 comp,
-                                   unsigned long flags, unsigned short fxid, unsigned char maxVol, unsigned char minVol,
-                                   SND_ROOM* room);
-extern unsigned long sndUpdateEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, u8 maxVol, SND_ROOM* room);
 extern camera_803c639c_s* fn_80052734(s32 idx);
 extern u32 fn_800A8864(void);
 extern void fn_800A8878(u8 a, u8 b);
@@ -2030,7 +2018,7 @@ void fn_3_8B9BC(SND_FVECTOR* pos) {
 
 // .text:0x0008B964 size:0x58 mapped:0x806CA9F8
 void fn_3_8B964(SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading) {
-    if (lbl_3_common_bss_32B20.listener.room != NULL) {
+    if (lbl_3_common_bss_32B20.listener.flags != 0) {
         sndUpdateListener(&lbl_3_common_bss_32B20.listener, pos, dir, heading, &lbl_3_data_8D70, 0x7F, NULL);
     }
 }

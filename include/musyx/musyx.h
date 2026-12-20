@@ -117,7 +117,7 @@ typedef struct SND_FMATRIX {
 } SND_FMATRIX;
 
 typedef struct SND_PARAMETER {
-  u8 ctrl;
+  u16 ctrl;
   union {
     u8 value7;
     u16 value14;
@@ -184,7 +184,6 @@ typedef struct SND_DOOR {
 typedef struct SND_LISTENER {
   struct SND_LISTENER* next;
   struct SND_LISTENER* prev;
-  SND_ROOM* room;
 
   u32 flags;
   SND_FVECTOR pos;
@@ -198,6 +197,7 @@ typedef struct SND_LISTENER {
   f32 surroundDisBack;
   f32 soundSpeed;
   f32 vol;
+  f32 _8C;
 } SND_LISTENER;
 
 #define SND_LISTENER_DEFAULT 0x00000000
@@ -206,7 +206,6 @@ typedef struct SND_LISTENER {
 typedef struct SND_EMITTER {
   struct SND_EMITTER* next;
   struct SND_EMITTER* prev;
-  SND_ROOM* room;
 
   SND_PARAMETER_INFO* paraInfo;
 
@@ -227,7 +226,7 @@ typedef struct SND_EMITTER {
 
   u16 VolLevelCnt;
   f32 fade;
-
+  u32 _4C;
 } SND_EMITTER;
 
 #define SND_EMITTER_DEFAULTKEY 0xFF
@@ -242,6 +241,18 @@ typedef struct SND_EMITTER {
 #define SND_EMITTER_ITD 0x00000010
 #define SND_EMITTER_HARDSTART 0x00000020
 #define SND_EMITTER_NOSILENTSTART 0x00000040
+
+u32 sndAddListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading,
+                   SND_FVECTOR* up, f32 front, f32 back, f32 soundSpeed, u32 flags,
+                   u8 vol, const f32* options);
+u32 sndUpdateListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading,
+                      SND_FVECTOR* up, u8 vol, SND_ROOM* room);
+u32 sndRemoveListener(SND_LISTENER* li);
+SND_VOICEID sndAddEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, f32 maxDis,
+                          f32 comp, u32 flags, u16 fxid, u8 maxVol, u8 minVol, SND_ROOM* room);
+bool32 sndUpdateEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, u8 maxVol, SND_ROOM* room);
+bool32 sndCheckEmitter(SND_EMITTER* em);
+u32 sndRemoveEmitter(SND_EMITTER* em);
 
 s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize);
 void sndQuit(void);

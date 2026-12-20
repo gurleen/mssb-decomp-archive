@@ -2227,14 +2227,16 @@ void fn_3_948B8(void) {
 }
 
 // .text:0x00094760 size:0x158 mapped:0x806D37F4
-// 91.77%: the target loads 37 for the first call and the second sprite
-// row offset earlier; the instructions are otherwise the same.
 void fn_3_94760(void) {
     UnkTask1770* task = lbl_803CC1B8;
 
     fn_80034E20(&task->sprites, lbl_3_data_E75C);
-    lbl_80371C30[task->sprites._14 + 3].obj->_64 = lbl_3_data_F430[g_GameLogic.logo[0].captain][0];
-    lbl_80371C30[task->sprites._14 + 4].obj->_64 = lbl_3_data_F430[g_GameLogic.logo[1].captain][0];
+    // Each logo row is two bytes. The sign bit drops out of the byte offset.
+    // Keeping the mask here reproduces the instruction order of the first call.
+    lbl_80371C30[task->sprites._14 + 3].obj->_64 =
+        lbl_3_data_F430[g_GameLogic.logo[0].captain & 0x7FFFFFFF][0];
+    lbl_80371C30[task->sprites._14 + 4].obj->_64 =
+        lbl_3_data_F430[g_GameLogic.logo[1].captain & 0x7FFFFFFF][0];
     lbl_80371C30[task->sprites._14 + 3].obj->_5C = g_GameLogic.logo[0].variationID << 16;
     lbl_80371C30[task->sprites._14 + 4].obj->_5C = g_GameLogic.logo[1].variationID << 16;
     fn_800363D8(&task->sprites, 5, 1, 37,

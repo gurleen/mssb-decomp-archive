@@ -835,7 +835,7 @@ config.libs = [
             Object(Matching, "game/m_sound.c"),
             Object(Matching, "game/rep_1610.c"),
             Object(Matching, "game/rep_1668.c"),
-            Object(NonMatching, "game/rep_16B8.c"),
+            Object(Matching, "game/rep_16B8.c"),
             Object(Matching, "game/rep_1720.c"),
             Object(Matching, "game/rep_1770.c"),
             Object(Matching, "game/rep_17E0.c"),

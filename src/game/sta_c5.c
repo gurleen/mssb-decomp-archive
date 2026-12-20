@@ -1001,7 +1001,7 @@ struct StadiumObjectCollision* fn_3_F6504(s32 idx, MtxPtr mtx) {
 }
 
 // .text:0x000F6084 size:0x480 mapped:0x80735118
-// 99.41% of the sort routine matches. The remaining differences are register choices.
+// 99.62% of the sort routine matches. Registers still differ in the second pass and the partner lookup.
 void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
     Vec pos;
     int partnerId;
@@ -1080,9 +1080,9 @@ void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
 // .text:0x000F5F4C size:0x138 mapped:0x80734FE0
 void fn_3_F5F4C(MtxPtr mtx) {
     Vec pos;
-    u32 i;
     StaC5Draw* draw;
     StadiumSort1D58* sort;
+    u32 i;
 
     memcpy(&pos, &g_Ball.AtBat_Contact_BallPos, sizeof(Vec));
     PSMTXMultVec(mtx, &pos, &pos);
@@ -1210,9 +1210,6 @@ void fn_3_F56CC(void* arg) {
 }
 
 // .text:0x000F4FBC size:0x710 mapped:0x80734050
-// 99.60%: obj takes r29 where the target has r30, which it later reuses for g_d_GameSettings
-// in the sound helper. A second pointer copied from obj mid-case 1 and used for _C4 and _A0
-// (permuter) reaches 99.85%, so the original may have reached obj through two names.
 void fn_3_F4FBC(StaC5Ball* obj) {
     Vec dir;
     Vec unit;
@@ -1306,12 +1303,12 @@ void fn_3_F4DAC(void) {
     Vec vel;
     Vec dir;
     Vec forward = { 0.0f, 0.0f, 1.0f };
+    u8 roll;
     u8 step = 100 / lbl_3_bss_B220;
-    u8 n = 0;
     f32 speed;
     f32 angle;
     f32 t;
-    u8 roll;
+    u8 n = 0;
     StaC5Draw* draw;
 
     vel.x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;

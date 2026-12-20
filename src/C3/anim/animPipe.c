@@ -100,11 +100,10 @@ static inline f32 EaseT(f32 t, f32 a, f32 b) {
 }
 
 static inline f32 BezierF(f32 p0, f32 c0, f32 c1, f32 p1, f32 t) {
-    f32 tt = t * t;
-    f32 ttt = t * tt;
     f32 s = 1.0f - t;
+    f32 endTerm = (t * (t * t)) * p1;
 
-    return s * (3.0f * tt * (c1 + p1) + s * (s * p0 + 3.0f * t * (c0 + p0))) + ttt * p1;
+    return endTerm + s * (3.0f * (t * t) * (c1 + p1) + s * (s * p0 + 3.0f * t * (c0 + p0)));
 }
 
 static inline int getCompSize(u8 type) {
@@ -266,7 +265,7 @@ void DoQuatAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFrame
 }
 
 // .text:0x800B6E0C size:0x3B4
-// Differs: registers in the linear and Bezier cases.
+// Differs only in the registers used by the Bezier calculation.
 void DoEulerAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFrame *nextFrame) {
     f32 cur[3];
     f32 next[3];
@@ -314,13 +313,14 @@ void DoEulerAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFram
         out[2] = cur[2];
         break;
     case 1:
+        s = 1.0f - t;
         for (i = 0; i < 3; i++) {
             if (cur[i] - next[i] > 180.0f) {
                 cur[i] -= 360.0f;
             } else if (cur[i] - next[i] < -180.0f) {
                 next[i] -= 360.0f;
             }
-            out[i] = t * next[i] + (1.0f - t) * cur[i];
+            out[i] = t * next[i] + s * cur[i];
         }
         break;
     case 2:
@@ -439,8 +439,7 @@ void DoScaleAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFram
 }
 
 // .text:0x800B5DA8 size:0x634
-// Differs: the target extracts the interpolation modes with srawi/clrlwi (a signed
-// shift) where this has rlwinm; the Hermite case's scheduling; registers.
+// Differs only in the registers used by the Bezier calculation.
 void DoTranslationAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFrame *nextFrame) {
     f32 cur[3];
     f32 next[3];
@@ -449,8 +448,8 @@ void DoTranslationAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, K
     f32 nextTangent[3];
     f32 curEase;
     f32 nextEase;
-    u8 type;
     int stride;
+    u8 type;
     u32 offset;
     u32 mode;
     f32 scale;
@@ -460,8 +459,8 @@ void DoTranslationAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, K
     f32 s;
     f32 h00;
     f32 h01;
-    f32 h10;
     f32 h11;
+    f32 h10;
     char *p;
     int i;
 
@@ -486,7 +485,7 @@ void DoTranslationAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, K
     t = getFrameT(animPipe, currentFrame, nextFrame);
     offset = 0;
     if (animPipe->currentTrack->animType & 2) {
-        mode = (animPipe->currentTrack->interpolationType >> 2) & 3;
+        mode = (u8)(animPipe->currentTrack->interpolationType >> 2) & 3;
         if (mode == 2) {
             offset = stride * 2;
         }
@@ -495,7 +494,7 @@ void DoTranslationAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, K
         }
     }
     if (animPipe->currentTrack->animType & 8) {
-        mode = (animPipe->currentTrack->interpolationType >> 4) & 7;
+        mode = (u8)(animPipe->currentTrack->interpolationType >> 4) & 7;
         if (mode == 4) {
             offset += 0x10;
         }
@@ -503,13 +502,12 @@ void DoTranslationAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, K
             offset += 0x14;
         }
     } else if (animPipe->currentTrack->animType & 4) {
-        mode = (animPipe->currentTrack->interpolationType >> 4) & 7;
+        mode = (u8)(animPipe->currentTrack->interpolationType >> 4) & 7;
         if (mode == 2) {
             offset += stride * 2;
         }
         if (mode == 3) {
-            offset += stride * 2;
-            offset += 4;
+            offset += stride * 2 + 4;
         }
     }
     switch (animPipe->currentTrack->interpolationType & 3) {
@@ -541,9 +539,9 @@ void DoTranslationAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, K
         t = EaseT(t, curEase, nextEase);
         tt = t * t;
         ttt = tt * t;
-        h00 = 2.0f * ttt - 3.0f * tt;
-        h01 = -h00;
-        h00 = 1.0f + h00;
+        s = 2.0f * ttt - 3.0f * tt;
+        h01 = -s;
+        h00 = 1.0f + s;
         h10 = ttt + (t - 2.0f * tt);
         h11 = -tt + ttt;
         for (i = 0; i < 3; i++) {

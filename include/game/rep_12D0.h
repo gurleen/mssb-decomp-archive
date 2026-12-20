@@ -1,10 +1,7 @@
 #ifndef __GAME_rep_12D0_H_
 #define __GAME_rep_12D0_H_
 
-#include "game/stat_types.h"
-
-extern Unk12D0PitcherStats lbl_803535C8[2][9];
-extern Unk12D0PlayerStats lbl_803537E4[2][9];
+#include "game/scoreboard.h"
 
 void fn_3_759BC(void);
 void fn_3_76174(void);

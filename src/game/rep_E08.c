@@ -1,5 +1,6 @@
 #include "game/rep_E08.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
+#include "game/scoreboard.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/animation_state.h"
 #include "game/rep_1188.h"
@@ -170,12 +171,6 @@ extern struct {
 } lbl_8036E548;
 
 extern u8 lbl_803CBC3C[];
-
-extern struct {
-    /* 0x000 */ u8 _000[0x103];
-    /* 0x103 */ s8 _103;
-    /* 0x104 */ u8 _104;
-} lbl_80353A90;
 
 // .data outside this unit's range in splits.txt
 typedef struct UnkE08CharEntry {
@@ -773,7 +768,7 @@ void fn_3_657E4(void) {
             }
             if (!g_d_GameSettings.minigamesEnabled) {
                 flag = TRUE;
-                charID = lbl_80353A90._103;
+                charID = lbl_80353A90.mvpCharID;
             } else if (g_Minigame._19E8[i]._4 == 0 || g_Minigame._19E8[i]._4 == 2) {
                 flag = TRUE;
                 charID = g_Minigame.minigameControlStruct._4[i];

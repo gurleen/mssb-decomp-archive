@@ -1,5 +1,6 @@
 #include "game/rep_1770.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
+#include "game/scoreboard.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -78,19 +79,6 @@ extern struct {
 } g_Scores;
 
 extern struct {
-    /* 0x000 */ u8 _000[0xF8];
-    /* 0x0F8 */ s8 _0F8;
-    /* 0x0F9 */ s8 _0F9;
-    /* 0x0FA */ s8 _0FA;
-    /* 0x0FB */ s8 _0FB;
-    /* 0x0FC */ s8 _0FC;
-    /* 0x0FD */ s8 _0FD;
-    /* 0x0FE */ s8 _0FE;
-    /* 0x0FF */ s8 _0FF;
-    /* 0x100 */ u8 _100;
-} lbl_80353A90;
-
-extern struct {
     /* 0x000 */ u8 _000[0x1D2];
     /* 0x1D2 */ u8 _1D2;
     /* 0x1D3 */ u8 _1D3[0x1D5 - 0x1D3];
@@ -148,7 +136,7 @@ void fn_3_9C794(void) {
         lbl_3_common_bss_32A94._7D[1] = g_Scores._AD;
         lbl_3_common_bss_32A94._7D[11] = g_Scores._00;
         lbl_3_common_bss_32A94._7D[12] = g_Scores._AD;
-        lbl_80353A90._0F8 = g_Pitcher.rosterID;
+        lbl_80353A90._F8[0] = g_Pitcher.rosterID;
         set = TRUE;
     } else if (fielding == batting) {
         lbl_3_common_bss_32A94._7D[2] = g_Scores._00;
@@ -169,7 +157,7 @@ void fn_3_9C794(void) {
                 lbl_3_common_bss_32A94._7D[11] = g_Scores._00;
                 lbl_3_common_bss_32A94._7D[12] = g_Scores._AD;
             }
-            lbl_80353A90._0F8 = g_Pitcher.rosterID;
+            lbl_80353A90._F8[0] = g_Pitcher.rosterID;
             set = TRUE;
         } else if (runs < batting) {
             lbl_3_common_bss_32A94._7D[5] = g_Scores._00;
@@ -177,23 +165,23 @@ void fn_3_9C794(void) {
             lbl_3_common_bss_32A94._7D[7]++;
             lbl_3_common_bss_32A94._7D[11] = g_Scores._00;
             lbl_3_common_bss_32A94._7D[12] = g_Scores._AD;
-            lbl_80353A90._0F8 = g_Pitcher.rosterID;
+            lbl_80353A90._F8[0] = g_Pitcher.rosterID;
             set = TRUE;
         }
     }
     if (fielding > batting && g_Scores._00 >= g_Scores._AA && g_Scores._AD != 0) {
         lbl_3_common_bss_32A94._8A = g_Scores._00;
-        lbl_80353A90._0FA = g_Batter.rosterID;
+        lbl_80353A90._FA = g_Batter.rosterID;
         if (g_Ball.deadBallReason == 1) {
-            lbl_80353A90._0F9 = g_Batter.rosterID;
-            lbl_80353A90._0FB = g_Batter.rosterID;
+            lbl_80353A90._F8[1] = g_Batter.rosterID;
+            lbl_80353A90._FB = g_Batter.rosterID;
         } else {
             n = 0;
             for (i = 3; i >= 0; i--) {
                 if (g_Runners[i].runnerOnFieldOrOutOrScored == 3) {
                     n++;
                     if (runs + n > batting) {
-                        lbl_80353A90._0F9 = g_Runners[i].rosterID;
+                        lbl_80353A90._F8[1] = g_Runners[i].rosterID;
                         break;
                     }
                 }
@@ -203,15 +191,15 @@ void fn_3_9C794(void) {
     if (set) {
         if (g_Scores._AC >= 3) {
             if (lbl_3_common_bss_32A94._22 > 0) {
-                lbl_80353A90._0FC = g_GameLogic.teamBatting;
-                lbl_80353A90._0FD = g_Batter.rosterID;
+                lbl_80353A90._FC = g_GameLogic.teamBatting;
+                lbl_80353A90._FD = g_Batter.rosterID;
             } else {
-                lbl_80353A90._0FC = -1;
-                lbl_80353A90._0FD = -1;
+                lbl_80353A90._FC = -1;
+                lbl_80353A90._FD = -1;
             }
         }
-        lbl_80353A90._0FE = g_GameLogic.teamBatting;
-        lbl_80353A90._0FF = g_Batter.rosterID;
+        lbl_80353A90._FE = g_GameLogic.teamBatting;
+        lbl_80353A90._FF = g_Batter.rosterID;
         if (lbl_3_common_bss_32A94._22 > 0) {
             lbl_80353A90._100 = 1;
         } else {

@@ -1,4 +1,5 @@
 #include "game/rep_3BD8.h"
+#include "game/scoreboard.h"
 #include "static/lineup.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -34,47 +35,11 @@ typedef struct {
     /* 0x04 */ u8 _04[0x8 - 0x4];
 } UnkSpriteRef3BD8; // size: 0x8
 
-typedef struct {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ u8 _04;
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06[0x9 - 0x6];
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-    /* 0x10 */ u8 _10;
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13[0x23 - 0x13];
-    /* 0x23 */ u8 _23;
-    /* 0x24 */ u8 _24;
-    /* 0x25 */ u8 _25;
-} UnkBatStats3BD8; // size: 0x26
-
-typedef struct {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u16 _04;
-    /* 0x06 */ u8 _06[0xA - 0x6];
-    /* 0x0A */ u16 _0A;
-    /* 0x0C */ u8 _0C[0x1A - 0xC];
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _1C;
-    /* 0x1D */ u8 _1D;
-} UnkPitchStats3BD8; // size: 0x1E
-
-extern UnkPitchStats3BD8 lbl_803535C8[2][9];
-extern UnkBatStats3BD8 lbl_803537E4[2][9];
 // .data of rep_16B8
 extern u8 lbl_3_data_F430[12][2];
 
 extern UnkSpriteRef3BD8 lbl_80371C30[];
 extern void* lbl_803CC1B8;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x104];
-    /* 0x104 */ u8 _104;
-} lbl_80353A90;
 
 extern struct {
     /* 0x00 */ s32 _00;
@@ -660,8 +625,8 @@ void fn_3_15D1D8(UnkTask3BD8* task) {
     s32 total;
     s32 total2;
     s32 rate;
-    UnkBatStats3BD8* bat;
-    UnkPitchStats3BD8* pitch;
+    Unk12D0PlayerStats* bat;
+    Unk12D0PitcherStats* pitch;
     s32 team;
 
     team = task->_1C ^ g_GameLogic.homeTeamInd;

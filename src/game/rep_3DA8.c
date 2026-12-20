@@ -1,4 +1,5 @@
 #include "game/rep_3DA8.h"
+#include "game/scoreboard.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -105,39 +106,6 @@ extern struct {
     /* 0xAE */ u8 _AE[0xC6 - 0xAE];
     /* 0xC6 */ u8 _C6;
 } g_Scores;
-
-typedef struct {
-    /* 0x00 */ u8 _00[4];
-    /* 0x04 */ u8 _04;
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06[3];
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A[3];
-    /* 0x0D */ u8 _0D;
-    /* 0x0E */ u8 _0E[0x26 - 0xE];
-} UnkPlayerStats3DA8; // size: 0x26
-
-extern UnkPlayerStats3DA8 lbl_803537E4[2][9];
-
-typedef struct {
-    /* 0x00 */ u8 _00[0x18];
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19[0x1E - 0x19];
-} UnkPitcherStats3DA8; // size: 0x1E
-
-extern UnkPitcherStats3DA8 lbl_803535C8[2][9];
-
-typedef struct {
-    /* 0x00 */ s8 _00;
-    /* 0x01 */ u8 _01[0x14 - 0x1];
-} UnkTeamStats3DA8; // size: 0x14
-
-extern struct {
-    /* 0x000 */ u8 _000[0xBE];
-    /* 0x0BE */ UnkTeamStats3DA8 _0BE[2];
-    /* 0x0E6 */ u8 _0E6[0x103 - 0xE6];
-    /* 0x103 */ s8 _103;
-} lbl_80353A90;
 
 extern struct {
     /* 0x00 */ s16 _00;
@@ -983,7 +951,7 @@ void fn_3_162D54(void) {
 
     if (g_d_GameSettings.bJMatchInd != 1) {
         if (lbl_3_common_bss_32A94._4C[side] == 1) {
-            idx = lbl_80353A90._0BE[lbl_3_common_bss_37400._40]._00;
+            idx = lbl_80353A90.pitchers[lbl_3_common_bss_37400._40][0][0];
             id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][idx].stats.CharID]._1;
             m = lbl_80109AE8[lbl_800E8558[id]._2];
             for (k = 0; k < 10; k++) {
@@ -1027,8 +995,8 @@ void fn_3_162D54(void) {
             }
         }
         if (g_Scores._A4 == side) {
-            type = lbl_800E8558[lbl_80353A90._103]._2;
-            id = lbl_800E8558[lbl_80353A90._103]._1;
+            type = lbl_800E8558[lbl_80353A90.mvpCharID]._2;
+            id = lbl_800E8558[lbl_80353A90.mvpCharID]._1;
             m = lbl_80109AE8[type];
             for (k = 0; k < 10; k++) {
                 if (MISSION_STATUS(id, k) >= 0 && m[k].type == 1) {

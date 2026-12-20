@@ -1,4 +1,5 @@
 #include "game/rep_2940.h"
+#include "game/scoreboard.h"
 #include "game/rep_1038.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -107,10 +108,6 @@ typedef struct Unk2940Pos {
 extern Unk2940Pos lbl_3_data_2130C[];
 extern s16 lbl_3_data_2137C;
 extern struct {
-    /* 0x000 */ u8 _000[0x104];
-    /* 0x104 */ u8 _104;
-} lbl_80353A90;
-extern struct {
     /* 0x000 */ u8 _000[0x1D2];
     /* 0x1D2 */ u8 _1D2;
 } lbl_3_common_bss_34C90;
@@ -118,7 +115,6 @@ extern VecXZ lbl_3_data_217D8[4];
 
 extern Unk2940Actor* fn_800111FC(Unk2940Actor* actor, int arg1);
 extern int fn_8004ACC4(int arg0);
-
 
 // .text:0x000E19E8 size:0x278 mapped:0x80720A7C
 void fn_3_E19E8(void) {

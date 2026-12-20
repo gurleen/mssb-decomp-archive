@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "game/scoreboard.h"
 #include "static/text_state.h"
 #include "static/save_flags.h"
 #include "static/static_800ACF14.h"
@@ -256,54 +257,6 @@ extern struct {
     /* 0x0000 */ u8 _0000[0x307A];
     /* 0x307A */ u8 _307A;
 } *lbl_2_bss_340140;
-// Scoreboard: rows 0 and 1 hold each team's runs per inning, rows 2 and 3
-// another per-inning count; column 0 holds the totals
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08[4][19];
-    /* 0xA0 */ s8 _A0[0x50];
-    /* 0xF0 */ u8 _F0[2];
-    /* 0xF2 */ u8 _F2;
-    /* 0xF3 */ u8 _F3[0xF6 - 0xF3];
-    /* 0xF6 */ u8 _F6;
-} lbl_80353A90;
-
-typedef struct MenuPlay08E8 {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1a : 5;
-    /* 0x1 */ u8 _1b : 3;
-    /* 0x2 */ s8 _2;
-    /* 0x3 */ u8 _3;
-} MenuPlay08E8; // size: 0x4
-
-typedef struct MenuPitcherStats08E8 {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u8 _04[0xA - 0x4];
-    /* 0x0A */ u16 _0A;
-    /* 0x0C */ u8 _0C[0x1A - 0xC];
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _1C;
-    /* 0x1D */ u8 _1D;
-} MenuPitcherStats08E8; // size: 0x1E
-
-typedef struct MenuBatterStats08E8 {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ u8 _04;
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06[0x10 - 0x6];
-    /* 0x10 */ u8 _10;
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13[0x18 - 0x13];
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19[0x26 - 0x19];
-} MenuBatterStats08E8; // size: 0x26
-
-extern MenuPlay08E8 lbl_803532A8[2][100];
-extern MenuPitcherStats08E8 lbl_803535C8[2][9];
-extern MenuBatterStats08E8 lbl_803537E4[2][9];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBBC0;
 extern u32 lbl_803CBD0C;
@@ -836,7 +789,7 @@ void fn_2_4B2D0(void) {
 
     lbl_2_bss_1A824C->_197843 = 1;
     home = settings->home_AwaySetting;
-    side = lbl_80353A90._F2;
+    side = lbl_80353A90.winner;
     lbl_2_bss_1A8248->_4418 = settings->bJMatchRelated;
     if (home == 0 && side == 0) {
         result = 0;
@@ -1042,8 +995,8 @@ void fn_2_4AB1C(void) {
     s32 coins;
 
     fn_2_4B2D0();
-    stars = lbl_80353A90._08[0][0];
-    coins = lbl_80353A90._08[1][0];
+    stars = lbl_80353A90.rows[0][0];
+    coins = lbl_80353A90.rows[1][0];
     if (stars < 0) {
         stars = 0;
     }
@@ -1173,69 +1126,69 @@ void fn_2_4A340(void) {
     home = g_d_GameSettings.home_AwaySetting;
     away = home ^ 1;
     lbl_80353A90._F6 = 9;
-    lbl_80353A90._08[0][0] = 0;
-    lbl_80353A90._08[0][1] = 4;
-    lbl_80353A90._08[0][2] = 0;
-    lbl_80353A90._08[0][3] = 2;
-    lbl_80353A90._08[0][4] = 0;
-    lbl_80353A90._08[0][5] = 10;
-    lbl_80353A90._08[0][6] = 0;
-    lbl_80353A90._08[0][7] = 0;
-    lbl_80353A90._08[0][8] = 0;
-    lbl_80353A90._08[0][9] = 0;
-    lbl_80353A90._08[home][10] = 0;
-    lbl_80353A90._08[1][0] = 0;
-    lbl_80353A90._08[1][1] = 0;
-    lbl_80353A90._08[1][2] = 0;
-    lbl_80353A90._08[1][3] = 0;
-    lbl_80353A90._08[1][4] = 0;
-    lbl_80353A90._08[1][5] = 0;
-    lbl_80353A90._08[1][6] = 0;
-    lbl_80353A90._08[1][7] = 0;
-    lbl_80353A90._08[1][8] = 0;
-    lbl_80353A90._08[1][9] = 0;
-    lbl_80353A90._08[1][10] = 0;
-    lbl_80353A90._08[1][11] = 0;
-    lbl_80353A90._08[home + 2][0] = 0;
-    lbl_80353A90._08[away + 2][0] = 0;
-    lbl_80353A90._08[2][0] = 0;
-    lbl_80353A90._08[2][1] = 0;
-    lbl_80353A90._08[2][2] = 1;
-    lbl_80353A90._08[2][3] = 2;
-    lbl_80353A90._08[2][4] = 0;
-    lbl_80353A90._08[2][5] = 0;
-    lbl_80353A90._08[2][6] = 0;
-    lbl_80353A90._08[2][7] = 3;
-    lbl_80353A90._08[2][8] = 0;
-    lbl_80353A90._08[2][9] = 0;
-    lbl_80353A90._08[2][10] = 0;
-    lbl_80353A90._08[2][11] = 0;
-    lbl_80353A90._08[3][0] = 1;
-    lbl_80353A90._08[3][1] = 0;
-    lbl_80353A90._08[3][2] = 0;
-    lbl_80353A90._08[3][3] = 3;
-    lbl_80353A90._08[3][4] = 0;
-    lbl_80353A90._08[3][5] = 0;
-    lbl_80353A90._08[3][6] = 0;
-    lbl_80353A90._08[3][7] = 0;
-    lbl_80353A90._08[3][8] = 0;
-    lbl_80353A90._08[3][9] = 12;
-    lbl_80353A90._08[3][10] = 0;
-    lbl_80353A90._08[3][11] = 0;
+    lbl_80353A90.rows[0][0] = 0;
+    lbl_80353A90.rows[0][1] = 4;
+    lbl_80353A90.rows[0][2] = 0;
+    lbl_80353A90.rows[0][3] = 2;
+    lbl_80353A90.rows[0][4] = 0;
+    lbl_80353A90.rows[0][5] = 10;
+    lbl_80353A90.rows[0][6] = 0;
+    lbl_80353A90.rows[0][7] = 0;
+    lbl_80353A90.rows[0][8] = 0;
+    lbl_80353A90.rows[0][9] = 0;
+    lbl_80353A90.rows[home][10] = 0;
+    lbl_80353A90.rows[1][0] = 0;
+    lbl_80353A90.rows[1][1] = 0;
+    lbl_80353A90.rows[1][2] = 0;
+    lbl_80353A90.rows[1][3] = 0;
+    lbl_80353A90.rows[1][4] = 0;
+    lbl_80353A90.rows[1][5] = 0;
+    lbl_80353A90.rows[1][6] = 0;
+    lbl_80353A90.rows[1][7] = 0;
+    lbl_80353A90.rows[1][8] = 0;
+    lbl_80353A90.rows[1][9] = 0;
+    lbl_80353A90.rows[1][10] = 0;
+    lbl_80353A90.rows[1][11] = 0;
+    lbl_80353A90.rows[home + 2][0] = 0;
+    lbl_80353A90.rows[away + 2][0] = 0;
+    lbl_80353A90.rows[2][0] = 0;
+    lbl_80353A90.rows[2][1] = 0;
+    lbl_80353A90.rows[2][2] = 1;
+    lbl_80353A90.rows[2][3] = 2;
+    lbl_80353A90.rows[2][4] = 0;
+    lbl_80353A90.rows[2][5] = 0;
+    lbl_80353A90.rows[2][6] = 0;
+    lbl_80353A90.rows[2][7] = 3;
+    lbl_80353A90.rows[2][8] = 0;
+    lbl_80353A90.rows[2][9] = 0;
+    lbl_80353A90.rows[2][10] = 0;
+    lbl_80353A90.rows[2][11] = 0;
+    lbl_80353A90.rows[3][0] = 1;
+    lbl_80353A90.rows[3][1] = 0;
+    lbl_80353A90.rows[3][2] = 0;
+    lbl_80353A90.rows[3][3] = 3;
+    lbl_80353A90.rows[3][4] = 0;
+    lbl_80353A90.rows[3][5] = 0;
+    lbl_80353A90.rows[3][6] = 0;
+    lbl_80353A90.rows[3][7] = 0;
+    lbl_80353A90.rows[3][8] = 0;
+    lbl_80353A90.rows[3][9] = 12;
+    lbl_80353A90.rows[3][10] = 0;
+    lbl_80353A90.rows[3][11] = 0;
     lbl_80353A90._F0[home] = 1;
     lbl_80353A90._F0[away] = 1;
     for (i = 1; i <= lbl_80353A90._F6; i++) {
-        lbl_80353A90._08[0][0] += lbl_80353A90._08[0][i];
-        lbl_80353A90._08[1][0] += lbl_80353A90._08[1][i];
-        lbl_80353A90._08[2][0] += lbl_80353A90._08[2][i];
-        lbl_80353A90._08[3][0] += lbl_80353A90._08[3][i];
+        lbl_80353A90.rows[0][0] += lbl_80353A90.rows[0][i];
+        lbl_80353A90.rows[1][0] += lbl_80353A90.rows[1][i];
+        lbl_80353A90.rows[2][0] += lbl_80353A90.rows[2][i];
+        lbl_80353A90.rows[3][0] += lbl_80353A90.rows[3][i];
     }
-    if (lbl_80353A90._08[0][0] > lbl_80353A90._08[1][0]) {
-        lbl_80353A90._F2 = 0;
-    } else if (lbl_80353A90._08[0][0] < lbl_80353A90._08[1][0]) {
-        lbl_80353A90._F2 = 1;
+    if (lbl_80353A90.rows[0][0] > lbl_80353A90.rows[1][0]) {
+        lbl_80353A90.winner = 0;
+    } else if (lbl_80353A90.rows[0][0] < lbl_80353A90.rows[1][0]) {
+        lbl_80353A90.winner = 1;
     } else {
-        lbl_80353A90._F2 = 2;
+        lbl_80353A90.winner = 2;
     }
     for (i = 0; i < 30; i++) {
         lbl_80353A90._A0[i] = -1;

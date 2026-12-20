@@ -1,4 +1,5 @@
 #include "game/rep_1038.h"
+#include "game/scoreboard.h"
 #include "header_rep_data.h"
 #include "game/replay_scene.h"
 #include "game/UnknownHomes_Game.h"
@@ -58,11 +59,6 @@ extern struct {
     /* 0x46E8 */ u8 _46E8[0x4709 - 0x46E8];
     /* 0x4709 */ u8 _4709[2];
 } lbl_8034E9A0;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x103];
-    /* 0x103 */ s8 _103;
-} lbl_80353A90;
 
 extern struct {
     /* 0x00 */ u8 _00[6];
@@ -414,7 +410,7 @@ BOOL fn_3_6B5D8(void) {
         lbl_3_common_bss_32724._9A++;
         break;
     case 1:
-        if (fn_80016344(lbl_80353A90._103, 9, 0, 0)) {
+        if (fn_80016344(lbl_80353A90.mvpCharID, 9, 0, 0)) {
             return TRUE;
         }
         break;

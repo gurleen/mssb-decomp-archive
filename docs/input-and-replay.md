@@ -109,6 +109,16 @@ The [stadium object system](../src/game/rep_1D58.c) starts its own generator fro
 
 The [roster](../src/static/roster.c) holds nine character records per team at `0x80353BE0`. Each [lineup entry](../include/static/lineup.h) at `0x80354720` records a roster index, batting slot, field position and presence flag. [Team loading](../src/game/rep_0.c) initializes the slot and position to 10 and sets the flag when it finds the player in the order. [Game setup](../src/game/rep_1188.c) uses `team = i ^ g_GameLogic.homeTeamInd` and reserves row zero of `battingOrderAndPositionMapping` for the pitcher. Compare both the lineup and this mapping when replaying a substitution or switching home and away teams.
 
+The five [scoring tables](../src/static/player_stats.c) occupy consecutive addresses in the DOL. Only the two stat tables appear in the 19 replay copies above. The [scoring code](../src/game/rep_12D0.c) also updates three other tables.
+
+| DOL address | Bytes | Contents | When to check for divergence |
+| --- | --- | --- | --- |
+| `0x80353260` | `0x0048` | Nine lineup slots per team | Change a fielding position or make a substitution |
+| `0x803532A8` | `0x0320` | Up to 100 play records per team | Record a result, including the shift when a team reaches 100 entries |
+| `0x80353A90` | `0x0108` | Inning totals, pitcher and catcher lists, winning pitcher and MVP | Change pitchers or finish an inning |
+
+For a rollback test, restore before the event, replay the same inputs and compare these regions with an uninterrupted run. The [scoreboard](../include/game/scoreboard.h) also has overlapping fields. `fn_3_76C78` scans 50 batter slots starting at offset 0xA0. The final 20 bytes overlap the first team's pitcher list at 0xBE. Compare the underlying bytes once.
+
 The [live-ball task setup](../src/game/rep_1668.c) uses three bytes at offsets 0x97–0x99 in `lbl_3_common_bss_32724`. The first prevents another live-ball task from being queued. Toy Field uses a different callback. Outside Practice, a pending request at 0x99 can also queue `fn_3_93D5C` or set 0x98 to 2. This second check runs even when the ball is no longer live. Compare pending callbacks and their order when testing state restoration.
 
 The DOL and the three RELs share [`SceneGlobals`](../include/static/scene.h) at 0x80366158. Trace the byte at offset 0x28 when comparing frame order. For example, [particle delays and spawner timers](../src/game/rep_1FD8.c) count down only when this byte is zero. The rumble setting at 0x1F is read by the [controller code](../src/game/rep_10E8.c).

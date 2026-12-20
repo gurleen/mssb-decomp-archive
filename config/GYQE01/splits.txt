@@ -1447,7 +1447,7 @@ HVQM4/hvqm4dec.c:
 	.sbss       start:0x803CC3F8 end:0x803CC400
 
 static/player_stats.c:
-	.bss        start:0x803535C8 end:0x80353A90
+	.bss        start:0x80353260 end:0x80353B98
 
 static/roster.c:
 	.bss        start:0x80353B98 end:0x80354768

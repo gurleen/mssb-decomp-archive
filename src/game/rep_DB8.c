@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "game/scoreboard.h"
 #include "game/replay_scene.h"
 #include "static/scene.h"
 #include "game/play_state.h"
@@ -138,12 +139,6 @@ extern u8 lbl_800EFBA4[0x10];
 typedef struct {
     /* 0x0 */ u32 _0[4];
 } FileEntryDB8; // size 0x10
-
-extern struct {
-    /* 0x000 */ u8 _000[0x101];
-    /* 0x101 */ s8 _101;
-    /* 0x102 */ s8 _102;
-} lbl_80353A90;
 
 extern struct {
     /* 0x0 */ u8 _0[0x3];
@@ -1756,10 +1751,10 @@ void fn_3_5BD40(void) {
     case 5:
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy == 1) {
             fn_8004CC4C(7, 0, 0, 0, 139);
-            if (lbl_80353A90._101 >= 0) {
-                fn_8004CA48(inMemRoster[0][lbl_80353A90._101].stats.CharID, 0, 0, 0);
-            } else if (lbl_80353A90._102 >= 0) {
-                fn_8004CA48(inMemRoster[0][lbl_80353A90._102].stats.CharID, 0, 0, 0);
+            if (lbl_80353A90.mvpRosterID[0] >= 0) {
+                fn_8004CA48(inMemRoster[0][lbl_80353A90.mvpRosterID[0]].stats.CharID, 0, 0, 0);
+            } else if (lbl_80353A90.mvpRosterID[1] >= 0) {
+                fn_8004CA48(inMemRoster[0][lbl_80353A90.mvpRosterID[1]].stats.CharID, 0, 0, 0);
             }
         }
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy >= 20 && (input->newButtonInput & INPUT_BUTTON_A)) {

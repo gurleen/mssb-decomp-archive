@@ -1328,6 +1328,7 @@ Musyx/stream.c:
 
 Musyx/synthdata.c:
 	.text       start:0x800C9324 end:0x800CB030
+	.bss        start:0x80311370 end:0x8031BBA8
 	.sbss       start:0x803CC2A0 end:0x803CC2F0
 
 Musyx/synthmacros.c:
@@ -1356,6 +1357,7 @@ Musyx/synth_vsamples.c:
 
 Musyx/s_data.c:
 	.text       start:0x800D2E54 end:0x800D3A34
+	.bss        start:0x8031D6D8 end:0x8031DCF0
 	.sbss       start:0x803CC328 end:0x803CC338
 
 Musyx/hw_dspctrl.c:
@@ -1402,6 +1404,7 @@ Musyx/hardware.c:
 
 Musyx/hw_aramdma.c:
 	.text       start:0x800DD7A0 end:0x800DE2A0
+	.bss        start:0x80326430 end:0x80326D40
 	.sbss       start:0x803CC3A8 end:0x803CC3C8
 
 Musyx/hw_dolphin.c:

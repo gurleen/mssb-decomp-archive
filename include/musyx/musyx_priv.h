@@ -4,6 +4,13 @@
 #include "musyx/musyx.h"
 
 #include "musyx/assert.h"
+/* ARAM addresses are byte offsets. Each sound stack owns its write position. */
+typedef struct ARAMInfo {
+  u32 base;
+  u32 end;
+  u32 write;
+} ARAMInfo;
+
 #include "musyx/hardware.h"
 
 #ifdef __cplusplus
@@ -839,10 +846,11 @@ typedef struct FX_DATA {
 } FX_DATA;
 
 typedef struct FX_GROUP {
-  // total size: 0x8
+  // total size: 0xC
   u16 gid;       // offset 0x0, size 0x2
   u16 fxNum;     // offset 0x2, size 0x2
-  FX_TAB* fxTab; // offset 0x4, size 0x4
+  u16 refCount;  // offset 0x4, size 0x2
+  FX_TAB* fxTab; // offset 0x8, size 0x4
 } FX_GROUP;
 
 typedef struct PAGE {
@@ -906,8 +914,8 @@ u32 dataInsertCurve(u16 cid, void* curvedata);
 u32 dataRemoveCurve(u16 sid);
 s32 dataGetSample(u16 sid, SAMPLE_INFO* newsmp);
 void* dataGetCurve(u16 cid);
-u32 dataAddSampleReference(u16 sid);
-u32 dataRemoveSampleReference(u16 sid);
+u32 dataAddSampleReference(u16 sid, ARAMInfo* aram);
+u32 dataRemoveSampleReference(u16 sid, ARAMInfo* aram);
 u32 dataInsertKeymap(u16 cid, void* keymapdata);
 u32 dataRemoveKeymap(u16 sid);
 u32 dataInsertLayer(u16 cid, void* layerdata, u16 size);
@@ -1174,8 +1182,8 @@ typedef void* (*ARAMUploadCallback)(u32, u32);
 u32 aramGetStreamBufferAddress(u8 id, u32* len);
 void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(u32), u32 user);
 void aramFreeStreamBuffer(u8 id);
-void* aramStoreData(void* src, u32 len);
-void aramRemoveData(void *aram, u32 len, void *aramWrite);
+void* aramStoreData(void* src, u32 len, ARAMInfo* aram);
+void aramRemoveData(void* addr, u32 len, ARAMInfo* aram);
 u8 aramAllocateStreamBuffer(u32 len);
 u32 macStart(u16 macid, u8 priority, u8 maxVoices, u32 allocId, u8 key, u8 vol, u8 panning, u8 midi,
              u8 midiSet, u8 section, u16 step, u16 trackid, u8 new_vid, u8 vGroup, u8 studio,

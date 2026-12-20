@@ -560,17 +560,17 @@ static u32 convert_length(u32 len, u8 type)
   return len;
 }
 
-void hwSaveSample(void *header, void *data)
+void hwSaveSample(void* header, void* data, ARAMInfo* aram)
 {
   u32 len = ((u32 *)*((u32 *)header))[1] & 0xFFFFFF;
   u8 type = ((u32 *)*((u32 *)header))[1] >> 0x18;
   len = convert_length(len, type);
-  *((u32 *)data) = (u32)aramStoreData((void *)*((u32 *)data), len);
+  *((u32 *)data) = (u32)aramStoreData((void *)*((u32 *)data), len, aram);
 }
 
 void hwSetSaveSampleCallback(ARAMUploadCallback callback, unsigned long chunckSize) { aramSetUploadCallback(callback, chunckSize); }
 
-void hwRemoveSample(void *header, void *data, void *aramWrite)
+void hwRemoveSample(void *header, void *data, ARAMInfo *aram)
 {
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(1, 5, 3)
   u32 len = (((u32 *)header))[1] & 0xFFFFFF;
@@ -580,7 +580,7 @@ void hwRemoveSample(void *header, void *data, void *aramWrite)
   u8 type = (((u32 *)header))[1] >> 0x18;
   u32 len = convert_length((((u32 *)header))[1] & 0xFFFFFF, type);
 #endif
-  aramRemoveData(data, len, aramWrite);
+  aramRemoveData(data, len, aram);
 }
 
 void hwSyncSampleMem() { aramSyncTransferQueue(); }

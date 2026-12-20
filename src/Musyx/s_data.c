@@ -1,11 +1,31 @@
-
 #include "musyx/musyx_priv.h"
 #include "musyx/synth.h"
 
-static GSTACK gs[128];
-static s16 sp;
+typedef struct SOUND_STACK {
+  struct SOUND_STACK* next;
+  u32 id;
+  s16 sp;
+  GSTACK gs[128];
+  ARAMInfo aram;
+} SOUND_STACK;
 
-void dataInitStack() { sp = 0; }
+static SOUND_STACK defaultStack;
+static SOUND_STACK* stackRoot;
+static SOUND_STACK* currentStack;
+static u32 nextStackId;
+
+void dataInitStack(u32 aramBase, u32 aramSize) {
+  stackRoot = NULL;
+  defaultStack.id = 0xFFFFFFFE;
+  defaultStack.sp = 0;
+  defaultStack.aram.base = aramBase;
+  defaultStack.aram.write = aramBase;
+  defaultStack.aram.end = aramBase + aramSize;
+  defaultStack.next = stackRoot;
+  stackRoot = &defaultStack;
+  nextStackId = 0;
+  currentStack = &defaultStack;
+}
 
 static MEM_DATA* GetPoolAddr(u16 id, MEM_DATA* m) {
   while (m->nextOff != 0xFFFFFFFF) {
@@ -85,9 +105,9 @@ static void InsertData(u16 id, void* data, u8 dataType, u32 remove) {
     break;
   case 1:
     if (!remove) {
-      dataAddSampleReference(id);
+      dataAddSampleReference(id, &currentStack->aram);
     } else {
-      dataRemoveSampleReference(id);
+      dataRemoveSampleReference(id, &currentStack->aram);
     }
     break;
   }
@@ -183,14 +203,14 @@ void sndSetSampleDataUploadCallback(void* (*callback)(unsigned long, unsigned lo
 u32 sndPushGroup(void* prj_data, u16 gid, void* samples, void* sdir, void* pool) {
   GROUP_DATA* g; // r31
 
-  if (sndActive && sp < 128) {
+  if (sndActive && currentStack->sp < 128) {
     g = prj_data;
 
     while (g->nextOff != 0xFFFFFFFF) {
       if (g->id == gid) {
-        gs[sp].gAddr = g;
-        gs[sp].prjAddr = prj_data;
-        gs[sp].sdirAddr = sdir;
+        currentStack->gs[currentStack->sp].gAddr = g;
+        currentStack->gs[currentStack->sp].prjAddr = prj_data;
+        currentStack->gs[currentStack->sp].sdirAddr = sdir;
         InsertSamples((u16*)((u8*)prj_data + g->sampleOff), samples, sdir);
         InsertMacros((u16*)((u8*)prj_data + g->macroOff), pool);
         InsertCurves((u16*)((u8*)prj_data + g->curveOff), pool);
@@ -200,7 +220,7 @@ u32 sndPushGroup(void* prj_data, u16 gid, void* samples, void* sdir, void* pool)
           InsertFXTab(gid, (FX_DATA*)((u8*)prj_data + g->data.song.normpageOff));
         }
         hwSyncSampleMem();
-        ++sp;
+        ++currentStack->sp;
         return 1;
       }
 
@@ -212,27 +232,15 @@ u32 sndPushGroup(void* prj_data, u16 gid, void* samples, void* sdir, void* pool)
   return 0;
 }
 
-/*
-
-
-
-
-
-
-
-
-
-
-*/
-unsigned long sndPopGroup() {
+u32 sndPopGroup(void) {
   struct GROUP_DATA* g;
   struct SDIR_DATA* sdir;
   void* prj;
   struct FX_DATA* fd;
 
-  g = gs[--sp].gAddr;
-  prj = gs[sp].prjAddr;
-  sdir = gs[sp].sdirAddr;
+  g = currentStack->gs[--currentStack->sp].gAddr;
+  prj = currentStack->gs[currentStack->sp].prjAddr;
+  sdir = currentStack->gs[currentStack->sp].sdirAddr;
   hwDisableIrq();
 
   if (g->type == 1) {
@@ -243,6 +251,7 @@ unsigned long sndPopGroup() {
   }
 
   synthKillVoicesByMacroReferences((u16*)((u8*)prj + g->macroOff));
+  synthKillVoicesBySampleReferences((u16*)((u8*)prj + g->sampleOff));
   hwEnableIrq();
   RemoveSamples((u16*)((u8*)prj + g->sampleOff), sdir);
   RemoveMacros((u16*)((u8*)prj + g->macroOff));
@@ -255,21 +264,6 @@ unsigned long sndPopGroup() {
   return 1;
 }
 
-/*
-
-
-
-
-
-
-
-
-
-
-
-
-*/
-
 u32 seqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_call, u8 studio) {
   int i;
   GROUP_DATA* g;
@@ -278,42 +272,49 @@ u32 seqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_cal
   MIDISETUP* midiSetup;
   u32 seqId;
   void* prj;
+  SOUND_STACK* stack;
 
-  for (i = 0; i < sp; ++i) {
-    if (sgid != gs[i].gAddr->id) {
-      continue;
-    }
+  for (stack = stackRoot; stack != NULL; stack = stack->next) {
+    for (i = 0; i < stack->sp; ++i) {
+      if (stack->gs[i].gAddr->id == sgid) {
+        if (stack->gs[i].gAddr->type == 0) {
+          g = stack->gs[i].gAddr;
+          prj = stack->gs[i].prjAddr;
+          norm = (PAGE*)((u32)prj + g->data.song.normpageOff);
+          drum = (PAGE*)((u32)prj + g->data.song.drumpageOff);
+          midiSetup = (MIDISETUP*)((u32)prj + g->data.song.midiSetupOff);
+          while (midiSetup->songId != 0xFFFF) {
+            if (midiSetup->songId == sid) {
+              if (irq_call != 0) {
+                seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para, studio, sgid);
+              } else {
+                hwDisableIrq();
+                seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para, studio, sgid);
+                hwEnableIrq();
+              }
+              return seqId;
+            }
 
-    if (gs[i].gAddr->type == 0) {
-      g = gs[i].gAddr;
-      prj = gs[i].prjAddr;
-      norm = (PAGE*)((u32)prj + g->data.song.normpageOff);
-      drum = (PAGE*)((u32)prj + g->data.song.drumpageOff);
-      midiSetup = (MIDISETUP*)((u32)prj + g->data.song.midiSetupOff);
-      while (midiSetup->songId != 0xFFFF) {
-        if (midiSetup->songId == sid) {
-          if (irq_call != 0) {
-            seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para, studio, sgid);
-          } else {
-            hwDisableIrq();
-            seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para, studio, sgid);
-            hwEnableIrq();
+            ++midiSetup;
           }
-          return seqId;
+
+#ifdef _DEBUG
+          MUSY_DEBUG("Song ID=%d is not in group ID=%d.", sid, sgid);
+#endif
+          return 0xffffffff;
+        } else {
+#ifdef _DEBUG
+          MUSY_DEBUG("Group ID=%d is no songgroup.", sgid);
+#endif
+          return 0xffffffff;
         }
-
-        ++midiSetup;
       }
-
-      MUSY_DEBUG("Song ID=%d is not in group ID=%d.", sid, sgid);
-      return 0xffffffff;
-    } else {
-      MUSY_DEBUG("Group ID=%d is no songgroup.", sgid);
-      return 0xffffffff;
     }
   }
 
+#ifdef _DEBUG
   MUSY_DEBUG("Group ID=%d is not on soundstack.", sgid);
+#endif
   return 0xffffffff;
 }
 

@@ -4124,7 +4124,6 @@ void fn_2_348C(void) {
                 lbl_8034E9A0._4757[j] = locked;
             }
         }
-        lbl_803CB748[i] = lbl_803CB748[i];
     }
 }
 

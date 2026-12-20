@@ -15,6 +15,12 @@
 #include "static/spani_work.h"
 #include "static/static_8004C9FC.h"
 
+typedef struct MenuPad {
+    /* 0x0 */ u16 held;
+    /* 0x2 */ u16 pressed;
+    /* 0x4 */ u16 repeat;
+} MenuPad; // size: 0x6
+
 extern struct {
     /* 0x0000 */ u8 _0000[0x46F8];
     /* 0x46F8 */ s8 _46F8[4];
@@ -24,9 +30,9 @@ extern struct {
     /* 0x4711 */ u8 _4711;
     /* 0x4712 */ u8 _4712[0x472A - 0x4712];
     /* 0x472A */ u8 _472A;
-    /* 0x472B */ u8 _472B[0x472E - 0x472B];
-    /* 0x472E */ u16 _472E[6][3];
-    /* 0x4752 */ u8 _4752[0x48AF - 0x4752];
+    /* 0x472B */ u8 _472B;
+    /* 0x472C */ MenuPad pads[4];
+    /* 0x4744 */ u8 _4744[0x48AF - 0x4744];
     /* 0x48AF */ u8 _48AF;
     /* 0x48B0 */ u8 _48B0;
     /* 0x48B1 */ u8 _48B1;
@@ -302,7 +308,7 @@ void fn_2_11698(void) {
                 lbl_803CBBC4._0 = 0x5E;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
-            if (lbl_8034E9A0._472E[0][0] & 0x100) {
+            if (lbl_8034E9A0.pads[0].pressed & 0x100) {
                 if (lbl_2_bss_F410._44 < 6) {
                     if (lbl_80361B20._E3[lbl_8034E9A0._4711] == 0 && lbl_8034E9A0._4711 != 0) {
                         sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
@@ -313,7 +319,7 @@ void fn_2_11698(void) {
                         lbl_803CBBCC->substep = 7;
                     }
                 }
-            } else if (lbl_8034E9A0._472E[0][0] & 0x200) {
+            } else if (lbl_8034E9A0.pads[0].pressed & 0x200) {
                 fn_2_1C34(0x200);
                 lbl_803CBBC4._0 = 0x60;
                 lbl_8034E9A0._472A = 1;
@@ -338,7 +344,7 @@ void fn_2_11698(void) {
         lbl_803CBBCC->substep = 10;
         break;
     case 10:
-        switch (fn_8004CA6C(lbl_8034E9A0._472E[0][0])) {
+        switch (fn_8004CA6C(lbl_8034E9A0.pads[0].pressed)) {
         case 0:
             break;
         case 1:
@@ -415,7 +421,7 @@ void fn_2_11340(u8 port) {
     s32 prev;
     s32 i;
     u8 found;
-    u16 held;
+    u16 repeat;
     u16 pressed;
     s32 r;
     s32 next;
@@ -444,7 +450,6 @@ void fn_2_11340(u8 port) {
                 found = 1;
             }
         }
-        lbl_8034E9A0._46F8[port] = lbl_8034E9A0._46F8[port];
         if (!found) {
             return;
         }
@@ -452,9 +457,9 @@ void fn_2_11340(u8 port) {
         return;
     }
     next = 0;
-    pressed = lbl_8034E9A0._472E[port][0];
-    held = lbl_8034E9A0._472E[port][1];
-    if (held & 1) {
+    pressed = lbl_8034E9A0.pads[port].pressed;
+    repeat = lbl_8034E9A0.pads[port].repeat;
+    if (repeat & 1) {
         if (lbl_803C66B0._5D != 0x24) {
             r = lbl_2_bss_F410._44;
             if (--r < 0) {
@@ -464,7 +469,7 @@ void fn_2_11340(u8 port) {
             fn_800625A4(0, 0x28);
             fn_2_1C34(1);
         }
-    } else if (held & 2) {
+    } else if (repeat & 2) {
         if (lbl_803C66B0._5D != 0x24) {
             r = lbl_2_bss_F410._44;
             if (++r != 6) {
@@ -479,7 +484,7 @@ void fn_2_11340(u8 port) {
             lbl_803CBCD8.randomizing = 1;
             lbl_803CBCD8.countdown = 6;
         }
-    } else if (lbl_8034E9A0._472E[port][0] & 0x100) {
+    } else if (pressed & 0x100) {
         if (lbl_2_bss_F410._44 < 6) {
             if (lbl_80361B20._F5 == 0 && lbl_2_data_130C[lbl_2_bss_F410._44] == 1) {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
@@ -492,7 +497,7 @@ void fn_2_11340(u8 port) {
                 lbl_803CBBCC->substep = 4;
             }
         }
-    } else if (lbl_8034E9A0._472E[port][0] & 0x200) {
+    } else if (pressed & 0x200) {
         if (lbl_803CBCD8.randomizing == 0 && lbl_803C66B0._5D == 0) {
             fn_2_2DC();
             fn_2_1C34(0x200);

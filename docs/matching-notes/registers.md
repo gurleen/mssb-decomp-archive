@@ -2,6 +2,7 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **A counter needs r27 above three row pointers while the slot shares r23 with the team.** In `fn_80061B9C`, moving the nine-row loop to an inline helper moves both the counter and the slot above the pointers. Pass `&slot` from the caller to keep the slot in r23. The helper then uses r27 for its counter and r26 through r24 for the row pointers.
 - **The text cleanup loop counter and the menu pointer swap r29 and r28.** In `challengeCheckStarsMenuLoading`, put the three text removals and the final call to `fn_8000F8F4` in a shared inline helper with its own loop counter. GC/2.6 then keeps the counter in r29 and the menu pointer in r28. The other caller in `fn_8005A350` is unchanged.
 - **The star mission offset and tracker base appear in opposite order.** In `someChallengeStarFunction2`, cast `shownOnPauseMenu` to `s8` directly. Reading through an `s8*` changes register allocation. In `someChallengeStarFunction`, also hold the current mission index in an `s32` until `challengeStarRelatedInd`. Reload the index after that call.
 - **The repeated coefficient of a fused multiply-add loads before the coordinate.** In `fn_800528C0`, use local `f32 halfWidth = 320.0f` and `f32 halfHeight = 224.0f` in the scale and offset terms. With `v.x * halfWidth + halfWidth`, GC/2.6 loads x into f2 first. Declaring the locals `const` reproduces the literal form and reverses the loads.

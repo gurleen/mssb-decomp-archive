@@ -271,15 +271,39 @@ void SetMenuNumber(void) {
     }
 }
 
+// Keep the slot in the caller so GC/2.6 can reuse the team register for it.
+static inline void initChallengeOrderRows(SpaniTask* task, s32* slot) {
+    s32 i;
+    u8 flag;
+
+    for (i = 0; i < 9; i++) {
+        *slot = lbl_80354720[0][i]._2;
+        fn_800363D8(task, *slot + 0x10A, 1, 0x83, inMemRoster[0][i].stats.CharID);
+        getTeamObj(task, i, 0xE6)->_54 &= ~2;
+        if (g_d_GameSettings.GameModeSelected == 5) {
+            flag = starMissionCompletionTracker._43D6[inMemRoster[0][i].stats.CharID];
+        } else {
+            flag = lbl_8034E9A0._489B[0][i];
+        }
+        if (flag != 0) {
+            getTeamObj(task, *slot, 0x140)->_68 = 1;
+            getTeamObj(task, *slot, 0x152)->_54 |= 2;
+            getTeamObj(task, *slot, 0x152)->_5C = 0;
+            getTeamObj(task, *slot, 0x152)->_68 = 1;
+        } else {
+            getTeamObj(task, *slot, 0x152)->_54 &= ~2;
+        }
+        getTeamObj(task, i, 0x12E)->_54 &= ~2;
+        getTeamObj(task, i, 0xF8)->_64 = lbl_8034E9A0.ports[0] + 30;
+    }
+}
+
 // .text:0x80061B9C size:0x7D0
-// 99.78%: registers only; the target gives the order slot and team the same
-// register (r23) and the mode-5 loop's counter r27 above its row pointers.
 void fn_80061B9C(void) {
     SpaniTask* task = lbl_803CC1B8;
     s32 slot;
     s8 team;
     s32 i;
-    u8 flag;
     u8 left;
     BOOL cpu;
     s32 port;
@@ -288,7 +312,8 @@ void fn_80061B9C(void) {
     team = lbl_803297E0._CF3B;
     if (g_d_GameSettings._06 != 2) {
         fn_80034E20(task, lbl_801000A8);
-        getSpaniObj(task, 0x10)->_5C = lbl_8034E9A0.ports[0] << 16;
+        port = lbl_8034E9A0.ports[0];
+        getSpaniObj(task, 0x10)->_5C = port << 16;
         if (g_d_GameSettings._10 == 0) {
             getSpaniObj(task, 0x11)->_5C = ((s8)(lbl_8034E9A0.ports[0] == 0) + 4) << 16;
         } else {
@@ -312,26 +337,7 @@ void fn_80061B9C(void) {
         } else {
             getSpaniObj(task, 0x1D2)->_54 &= ~2;
             fn_8005BB5C(task);
-            for (i = 0; i < 9; i++) {
-                slot = lbl_80354720[0][i]._2;
-                fn_800363D8(task, slot + 0x10A, 1, 0x83, inMemRoster[0][i].stats.CharID);
-                getTeamObj(task, i, 0xE6)->_54 &= ~2;
-                if (g_d_GameSettings.GameModeSelected == 5) {
-                    flag = starMissionCompletionTracker._43D6[inMemRoster[0][i].stats.CharID];
-                } else {
-                    flag = lbl_8034E9A0._489B[0][i];
-                }
-                if (flag != 0) {
-                    getTeamObj(task, slot, 0x140)->_68 = 1;
-                    getTeamObj(task, slot, 0x152)->_54 |= 2;
-                    getTeamObj(task, slot, 0x152)->_5C = 0;
-                    getTeamObj(task, slot, 0x152)->_68 = 1;
-                } else {
-                    getTeamObj(task, slot, 0x152)->_54 &= ~2;
-                }
-                getTeamObj(task, i, 0x12E)->_54 &= ~2;
-                getTeamObj(task, i, 0xF8)->_64 = lbl_8034E9A0.ports[0] + 30;
-            }
+            initChallengeOrderRows(task, &slot);
         }
         if (g_d_GameSettings.GameModeSelected == 5) {
             getSpaniObj(task, 0x17)->_54 &= ~2;

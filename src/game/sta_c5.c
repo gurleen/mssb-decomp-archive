@@ -1001,18 +1001,18 @@ struct StadiumObjectCollision* fn_3_F6504(s32 idx, MtxPtr mtx) {
 }
 
 // .text:0x000F6084 size:0x480 mapped:0x80735118
-// 99.10%: the sort pointers for n and m and two loop counters use other saved
-// registers than the target.
+// 99.41% of the sort routine matches. The remaining differences are register choices.
 void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
     Vec pos;
+    int partnerId;
     StaC5Draw* obj;
     StaC5Draw* draw;
-    s32 m;
     s32 i;
     s32 n;
     StaC5Ball* ball;
     StadiumSort1D58 tmp;
     void* buf;
+    s32 m;
     u32 a;
     u32 b;
 
@@ -1031,6 +1031,8 @@ void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
         obj = &lbl_3_common_bss_350E4._00[lbl_3_common_bss_350E4._30 - 1];
         i = lbl_3_common_bss_350E4._30 - 1;
         m = lbl_3_common_bss_350E4._30 - 1;
+        // fn_3_F6FDC leaves the last slots inactive, so the first pass
+        // assigns draw before the type check can use it.
         do {
             if (obj->_90_7) {
                 if (draw->_9D == 4) {
@@ -1056,7 +1058,8 @@ void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
         for (i = 0; i < lbl_3_bss_B220; i++) {
             ball = (StaC5Ball*)&lbl_3_common_bss_350E4._00[lbl_3_bss_B21F + i];
             a = fn_3_F5E78(ball->_C5);
-            b = fn_3_F5E78(ball->_A0->_C5);
+            partnerId = ball->_A0->_C5;
+            b = fn_3_F5E78(partnerId);
             if (a > b) {
                 tmp = sort[a];
                 sort[a] = sort[b];
@@ -1080,7 +1083,6 @@ void fn_3_F5F4C(MtxPtr mtx) {
     u32 i;
     StaC5Draw* draw;
     StadiumSort1D58* sort;
-    f32 near;
 
     memcpy(&pos, &g_Ball.AtBat_Contact_BallPos, sizeof(Vec));
     PSMTXMultVec(mtx, &pos, &pos);
@@ -1090,12 +1092,12 @@ void fn_3_F5F4C(MtxPtr mtx) {
         if (draw->_90_7) {
             if (draw->_9D == 1) {
                 sort->depth = 1.0f;
-            } else if (sort->depth < (near = 2.0f + pos.z)) {
+            } else if (sort->depth < (2.0f + pos.z)) {
                 sort->depth = 1.0f;
             } else if (sort->depth > 10.0f + pos.z) {
                 sort->depth = 0.25f;
             } else {
-                sort->depth = 1.0 - 0.75f * ((sort->depth - near) / 8);
+                sort->depth = 1.0 - 0.75f * ((sort->depth - (2.0f + pos.z)) / 8);
             }
         }
     }

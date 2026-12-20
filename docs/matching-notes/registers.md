@@ -2,6 +2,7 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The repeated coefficient of a fused multiply-add loads before the coordinate.** In `fn_800528C0`, use local `f32 halfWidth = 320.0f` and `f32 halfHeight = 224.0f` in the scale and offset terms. With `v.x * halfWidth + halfWidth`, GC/2.6 loads x into f2 first. Declaring the locals `const` reproduces the literal form and reverses the loads.
 - **Two vector addresses trade saved registers between plane setup and projection.** In `fn_800BE498`, build the far corner in `origins[2]` from the dimensions and use that corner for both the edge direction and the reflected corner. Reading the same x and z values from `origins[1]` swaps r23 and r28 even though the floating-point code is identical.
 - **The only change at a callback is the base for the callback load.** In `fn_800BE09C`, `addi r4,r3,...` followed by `lwz r12,24(r4)` leaves the shadow state in r4 across the call. Passing that state as the second argument matches. The installed setup function ignores both arguments.
 - **Two array pointers take r8 and r9 while the target starts them in r3 and r4.** In `fn_3_10BE7C`, an inline lookup for the final `pool[n]` after the search rotates all seven volatile registers into place. Leave the two reads in the search explicit to preserve the `cmpw` operands. Initialize the player and pool indices together with `for (i = 0, k = 0; ...)` so the first zero goes to r5.

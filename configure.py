@@ -719,7 +719,7 @@ config.libs = [
         "cflags": cflags_base + ["-O4,p", "-sym on", "-cpp_exceptions on"],
         "host": False,
         "objects": [
-            Object(NonMatching, "C3/actor/act.c", extra_cflags=["-inline deferred"]),
+            Object(Matching, "C3/actor/act.c", extra_cflags=["-inline deferred"]),
             Object(Matching, "C3/actor/actorAnim.c", extra_cflags=["-inline deferred"]),
             Object(Matching, "C3/anim/animBank.c", extra_cflags=["-inline deferred"]),
             Object(NonMatching, "C3/anim/animPipe.c", extra_cflags=["-inline deferred"]),

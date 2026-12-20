@@ -27,7 +27,7 @@ typedef struct ActorDraw {
 extern UnkBF068 *fn_800BF068(void);
 extern void fn_800BEA04(Vec pos);
 
-static inline f32 getBoneWeight(u16 flags, f32 weight) {
+static inline f32 getBoneWeight(s16 flags, f32 weight) {
     switch (flags & 3) {
     case 0:
         return 1.0f;
@@ -83,9 +83,8 @@ void fn_800B49E4(ActorLayout *layout) {
 }
 
 // .text:0x800B4910 size:0xD4
-// Differs: the target copies the first bone's address from r0 into r4 (one extra mr).
 void LoadActorLayout(ActorLayout *layout) {
-    ActorBone *bone;
+    ActorBone *bones;
     u32 i;
 
     if (layout->userDataSize != 0 && layout->userData != NULL) {
@@ -97,24 +96,23 @@ void LoadActorLayout(ActorLayout *layout) {
     if (layout->geoPaletteName != NULL) {
         layout->geoPaletteName = (char *)((u32)layout->geoPaletteName + (u32)layout);
     }
-    bone = (ActorBone *)(layout + 1);
+    bones = (ActorBone *)((u32)layout + sizeof(ActorLayout));
     for (i = 0; i < layout->totalBones; i++) {
-        if (bone->orientationCtrl != NULL) {
-            bone->orientationCtrl = (Control *)((u32)layout + (u32)bone->orientationCtrl);
+        if (bones[i].orientationCtrl != NULL) {
+            bones[i].orientationCtrl = (Control *)((u32)layout + (u32)bones[i].orientationCtrl);
         }
-        if (bone->branch.Prev != NULL) {
-            bone->branch.Prev = (Ptr)((u32)layout + (u32)bone->branch.Prev);
+        if (bones[i].branch.Prev != NULL) {
+            bones[i].branch.Prev = (Ptr)((u32)layout + (u32)bones[i].branch.Prev);
         }
-        if (bone->branch.Next != NULL) {
-            bone->branch.Next = (Ptr)((u32)layout + (u32)bone->branch.Next);
+        if (bones[i].branch.Next != NULL) {
+            bones[i].branch.Next = (Ptr)((u32)layout + (u32)bones[i].branch.Next);
         }
-        if (bone->branch.Parent != NULL) {
-            bone->branch.Parent = (Ptr)((u32)layout + (u32)bone->branch.Parent);
+        if (bones[i].branch.Parent != NULL) {
+            bones[i].branch.Parent = (Ptr)((u32)layout + (u32)bones[i].branch.Parent);
         }
-        if (bone->branch.Children != NULL) {
-            bone->branch.Children = (Ptr)((u32)layout + (u32)bone->branch.Children);
+        if (bones[i].branch.Children != NULL) {
+            bones[i].branch.Children = (Ptr)((u32)layout + (u32)bones[i].branch.Children);
         }
-        bone++;
     }
 }
 
@@ -558,8 +556,6 @@ void f_BuildBoneSkinOrientationMatrix(sBone *bone, MtxPtr parent) {
 }
 
 // .text:0x800B34B4 size:0x2F0
-// Differs: prologue scheduling only (the target interleaves the parameter copies
-// with the first loads).
 void fn_800B34B4(Actor *actor, sBone *bone, MtxPtr parentMtx) {
     f32 weight;
     sBone *parent;
@@ -715,8 +711,7 @@ void fn_800B313C(Actor *actor) {
 }
 
 // .text:0x800B2DD0 size:0x36C
-// Differs: prologue scheduling only, as in fn_800B34B4. parentMtx is read uninitialized,
-// as in the target.
+// The target also reads parentMtx before initialization.
 void fn_800B2DD0(Actor *actor, sBone *bone) {
     f32 weight;
     u16 i;

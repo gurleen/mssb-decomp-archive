@@ -3,6 +3,7 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **Copies of pointer parameters precede the first loads in a bone update.** Check the flag parameter of the inlined weight calculation. The bone stores a `u16`, but declaring `getBoneWeight` with an `s16` parameter interleaves the copies with `lhz` and `lfs` in both `fn_800B34B4` and `fn_800B2DD0` (C3 `act.c`). The switch uses only the two low bits.
 - **A selector loads into r0 and sign-extends into a different register.** When the target uses the same register for `lbz` and `extsb`, check the declaration. The listener and emitter selectors in `fn_1_A95C` (Challenge `rep_02A8.c`) match as `s8` globals. With casts on `u8` globals MWCC uses r0 for the initial loads. Both selectors also wrap on a negative value after a decrement.
 - **Two signed coordinate conversions use each other's stack slots.** In `fn_80036134`, load the two `s16` coordinates into `s16` locals and let the assignments to the destination vector convert them. Using `f32` locals moves both conversions before the first store.
 - **A run of direct GX color stores differs only around one vertex.** In Challenge `fn_1_10E2C`, the three packed colors match as `unsigned int`. MWCC schedules the fifteenth vertex differently when the arguments use `u32`, which is `unsigned long` in this build. The caller `fn_1_10CEC` matches with the same change.

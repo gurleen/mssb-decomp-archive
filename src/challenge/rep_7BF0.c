@@ -1,6 +1,7 @@
 #include "challenge/rep_7BF0.h"
 #include "C3/frustum.h"
 #include "static/scene.h"
+#include "static/physics.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -12,28 +13,6 @@
 #include "static/static_800ACF14.h"
 
 // A rigid-body simulation viewer: a bat swung by the settings in its menus
-
-typedef struct Sim7BF0 {
-    /* 0x000 */ Vec _00;
-    /* 0x00C */ Vec _0C;
-    /* 0x018 */ u8 _18[0x28 - 0x18];
-    /* 0x028 */ f32 _28;
-    /* 0x02C */ u8 _2C[0x50 - 0x2C];
-    /* 0x050 */ f32 _50;
-    /* 0x054 */ u8 _54[0x58 - 0x54];
-    /* 0x058 */ Mtx _58;
-    /* 0x088 */ Mtx _88;
-    /* 0x0B8 */ Mtx _B8;
-    /* 0x0E8 */ Vec _E8;
-    /* 0x0F4 */ Quaternion _F4;
-    /* 0x104 */ Vec _104;
-    /* 0x110 */ u8 _110[0x11C - 0x110];
-    /* 0x11C */ Vec _11C;
-    /* 0x128 */ Vec _128;
-    /* 0x134 */ u8 _134[0x140 - 0x134];
-    /* 0x140 */ Vec _140;
-    /* 0x14C */ u8 _14C[0x154 - 0x14C];
-} Sim7BF0; // size: 0x154
 
 typedef struct Menu7BF0 {
     /* 0x00 */ char* _00;
@@ -79,18 +58,6 @@ typedef struct Settings7BF0 {
     /* 0x39 */ s8 _39;
 } Settings7BF0; // size: 0x3C
 
-typedef struct Env7BF0 {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ s32 _0C;
-    /* 0x10 */ s32 _10;
-    /* 0x14 */ s32 _14;
-    /* 0x18 */ s32 _18;
-    /* 0x1C */ s32 _1C;
-    /* 0x20 */ s32 _20;
-} Env7BF0; // size: 0x24
-
 typedef struct Task7BF0Parent {
     /* 0x00 */ u8 _00[0x10];
     /* 0x10 */ u16 _10;
@@ -111,15 +78,12 @@ extern void fn_800A97D0(s32 arg0, s32 arg1);
 extern void fn_800B0A14_removeQueue(void);
 extern void fn_80048820(Menu7BF0* menu, u16 held, u16 pressed, u16 repeat, u8 trigger);
 extern void fn_80048BEC(Menu7BF0* menu, s32 arg1, s32 arg2);
-extern void fn_80037768(Sim7BF0* sim, s32 arg1, s32 count, f32 length, f32 center, f32 radius, f32 mass);
-extern void fn_800383BC(Sim7BF0* sim);
-extern void fn_80037054(Sim7BF0* sim, Env7BF0* env);
 extern void gOz_GXSetTexture(s32, s32, s32);
 
 static Settings7BF0 lbl_1_data_11300 = {
     150000, 50000, 6250, 12500, 5000, 500000, 2000000, 0, 0, 0, 0, 0, 0, 19, 0, 0,
 };
-Env7BF0 lbl_1_data_1133C = { 100000000, 100, 100, 980665, 100, 100, 1000, 314000, 0 };
+PhysEnv lbl_1_data_1133C = { 100000000, 100, 100, 980665, 100, 100, 1000, 314000, 0 };
 static Vec lbl_1_data_11360[8] = {
     { -0.5f, -0.5f, -0.5f }, { 0.5f, -0.5f, -0.5f }, { 0.5f, 0.5f, -0.5f }, { -0.5f, 0.5f, -0.5f },
     { -0.5f, -0.5f, 0.5f },  { 0.5f, -0.5f, 0.5f },  { 0.5f, 0.5f, 0.5f },  { -0.5f, 0.5f, 0.5f },
@@ -159,27 +123,27 @@ static MenuItem7BF0 lbl_1_data_114B4[26] = {
     { 1, "OMEGA Y  ", -10000000, 10000000, 100, 1000, 10000, &lbl_1_data_11300._2C },
     { 1, "OMEGA Z  ", -10000000, 10000000, 100, 1000, 10000, &lbl_1_data_11300._30 },
     { 1, "AIR REG  ", -10000000, 10000000, 10, 100, 1000, &lbl_1_data_11300._10 },
-    { 1, "ENV K    ", -100000000, 100000000, 10000, 100000, 1000000, &lbl_1_data_1133C._00 },
-    { 1, "ENV D    ", -100000000, 100000000, 100, 1000, 10000, &lbl_1_data_1133C._04 },
+    { 1, "ENV K    ", -100000000, 100000000, 10000, 100000, 1000000, &lbl_1_data_1133C.stiffness },
+    { 1, "ENV D    ", -100000000, 100000000, 100, 1000, 10000, &lbl_1_data_1133C.damping },
     { 1, "ENV E    ", -100000000, 100000000, 10, 100, 1000, &lbl_1_data_1133C._08 },
-    { 1, "ENV MK   ", 0, 100000000, 1000, 10000, 100000, &lbl_1_data_1133C._20 },
-    { 1, "ENV R CAP", 0, 100000000, 1000, 10000, 100000, &lbl_1_data_1133C._0C },
-    { 1, "ENV R CUT", 0, 100000000, 10, 100, 1000, &lbl_1_data_1133C._10 },
-    { 1, "ENV M CUT", 0, 100000000, 1000, 10000, 100000, &lbl_1_data_1133C._14 },
-    { 1, "ENV S CAP", 0, 100000000, 100, 1000, 10000, &lbl_1_data_1133C._18 },
-    { 1, "ENV O CAP", 0, 100000000, 1000, 10000, 100000, &lbl_1_data_1133C._1C },
+    { 1, "ENV MK   ", 0, 100000000, 1000, 10000, 100000, &lbl_1_data_1133C.friction },
+    { 1, "ENV R CAP", 0, 100000000, 1000, 10000, 100000, &lbl_1_data_1133C.maxForce },
+    { 1, "ENV R CUT", 0, 100000000, 10, 100, 1000, &lbl_1_data_1133C.minForce },
+    { 1, "ENV M CUT", 0, 100000000, 1000, 10000, 100000, &lbl_1_data_1133C.restTorque },
+    { 1, "ENV S CAP", 0, 100000000, 100, 1000, 10000, &lbl_1_data_1133C.maxDepth },
+    { 1, "ENV O CAP", 0, 100000000, 1000, 10000, 100000, &lbl_1_data_1133C.maxSpin },
     { 0 },
 };
 static MenuItem7BF0* lbl_1_data_1192C[2] = { lbl_1_data_11430, lbl_1_data_114B4 };
 
+// Unreferenced between the menu strings and the camera constants. The type is tentative.
+static const Vec lbl_1_rodata_7DCC = { 0.0f, 0.0f, 0.0f };
+
 static Camera7978 lbl_1_bss_471D8;
 static Menu7BF0 lbl_1_bss_471BC;
-static Sim7BF0 lbl_1_bss_47068;
+static RigidBody lbl_1_bss_47068;
 
 // .text:0x1510 size:0x1C0
-// 92.01%: only registers differ in the inlined fn_1_2935C code (the pooled &lbl_1_data_11300
-// in r9 where the target has r5); no static inline copy, local, binding or GC 1.3.2-2.7 moves it.
-// A title local fixed fn_1_28C34's copy.
 void fn_1_29A9C(void) {
     char* title = NULL;
 
@@ -248,9 +212,9 @@ void fn_1_29414(Task7BF0* task) {
 }
 
 // .text:0xDD0 size:0xB8
-void fn_1_2935C(Sim7BF0* sim) {
-    fn_80037768(sim, 2, lbl_1_data_11300._34, lbl_1_data_11300._00 / 100000.0f, lbl_1_data_11300._04 / 100000.0f,
-                lbl_1_data_11300._08 / 100000.0f, lbl_1_data_11300._0C / 100000.0f);
+void fn_1_2935C(RigidBody* sim) {
+    fn_80037768(sim, 2, lbl_1_data_11300._00 / 100000.0f, lbl_1_data_11300._04 / 100000.0f,
+                lbl_1_data_11300._08 / 100000.0f, lbl_1_data_11300._0C / 100000.0f, lbl_1_data_11300._34);
 }
 
 // .text:0xAD0 size:0x300
@@ -260,18 +224,18 @@ void fn_1_2905C(void) {
     switch (lbl_1_data_11300._38) {
     case 0:
         fn_1_2935C(&lbl_1_bss_47068);
-        lbl_1_bss_47068._E8.x = 0.0f;
-        lbl_1_bss_47068._E8.y = lbl_1_data_11300._14 / 100000.0f;
-        lbl_1_bss_47068._E8.z = 0.0f;
-        lbl_1_bss_47068._11C.x = lbl_1_data_11300._1C / 100000.0f;
-        lbl_1_bss_47068._11C.y = lbl_1_data_11300._20 / 100000.0f;
-        lbl_1_bss_47068._11C.z = lbl_1_data_11300._24 / 100000.0f;
-        PSMTXMultVec(lbl_1_bss_47068._B8, &lbl_1_bss_47068._11C, &lbl_1_bss_47068._128);
-        lbl_1_bss_47068._140.x = lbl_1_data_11300._28 / 100000.0f;
-        lbl_1_bss_47068._140.y = lbl_1_data_11300._2C / 100000.0f;
-        lbl_1_bss_47068._140.z = lbl_1_data_11300._30 / 100000.0f;
+        lbl_1_bss_47068.pos.x = 0.0f;
+        lbl_1_bss_47068.pos.y = lbl_1_data_11300._14 / 100000.0f;
+        lbl_1_bss_47068.pos.z = 0.0f;
+        lbl_1_bss_47068.vel.x = lbl_1_data_11300._1C / 100000.0f;
+        lbl_1_bss_47068.vel.y = lbl_1_data_11300._20 / 100000.0f;
+        lbl_1_bss_47068.vel.z = lbl_1_data_11300._24 / 100000.0f;
+        PSMTXMultVec(lbl_1_bss_47068.invRot, &lbl_1_bss_47068.vel, &lbl_1_bss_47068.localVel);
+        lbl_1_bss_47068.angVel.x = lbl_1_data_11300._28 / 100000.0f;
+        lbl_1_bss_47068.angVel.y = lbl_1_data_11300._2C / 100000.0f;
+        lbl_1_bss_47068.angVel.z = lbl_1_data_11300._30 / 100000.0f;
         PSMTXRotRad(m, 'X', 0.017453292f * (lbl_1_data_11300._18 / 100000.0f));
-        C_QUATMtx(&lbl_1_bss_47068._F4, m);
+        C_QUATMtx(&lbl_1_bss_47068.quat, m);
         fn_800383BC(&lbl_1_bss_47068);
         break;
     case 1:
@@ -293,7 +257,7 @@ void fn_1_28CE8(Task7BF0* task) {
     f32 radius = lbl_1_data_11300._08 / 100000.0f;
 
     PSMTXScale(m, radius, radius, lbl_1_data_11300._00 / 100000.0f);
-    PSMTXConcat(lbl_1_bss_47068._58, m, m);
+    PSMTXConcat(lbl_1_bss_47068.world, m, m);
     PSMTXConcat(lbl_1_bss_471D8._00, m, m);
     GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
@@ -328,13 +292,13 @@ void fn_1_28CE8(Task7BF0* task) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetCullMode(GX_CULL_BACK);
     GXCallDisplayList(lbl_1_data_113E0, sizeof(lbl_1_data_113E0));
-    PSMTXMultVec(lbl_1_bss_47068._58, &lbl_1_bss_47068._00, &v);
-    PSMTXMultVec(lbl_1_bss_47068._58, &lbl_1_bss_47068._0C, &v);
-    PSVECCrossProduct(&lbl_1_bss_47068._00, &lbl_1_bss_47068._140, &v);
-    PSMTXMultVec(lbl_1_bss_47068._88, &v, &v);
-    PSVECCrossProduct(&lbl_1_bss_47068._0C, &lbl_1_bss_47068._140, &v);
-    PSMTXMultVec(lbl_1_bss_47068._88, &v, &v);
-    PSVECScale(&lbl_1_bss_47068._104, lbl_1_bss_47068._28, &v);
+    PSMTXMultVec(lbl_1_bss_47068.world, &lbl_1_bss_47068.tip, &v);
+    PSMTXMultVec(lbl_1_bss_47068.world, &lbl_1_bss_47068.pivot, &v);
+    PSVECCrossProduct(&lbl_1_bss_47068.tip, &lbl_1_bss_47068.angVel, &v);
+    PSMTXMultVec(lbl_1_bss_47068.rot, &v, &v);
+    PSVECCrossProduct(&lbl_1_bss_47068.pivot, &lbl_1_bss_47068.angVel, &v);
+    PSMTXMultVec(lbl_1_bss_47068.rot, &v, &v);
+    PSVECScale(&lbl_1_bss_47068.worldForce, lbl_1_bss_47068.invMass, &v);
 }
 
 // .text:0x6A8 size:0xB4

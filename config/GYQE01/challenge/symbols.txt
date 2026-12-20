@@ -2021,6 +2021,7 @@ lbl_1_rodata_7D9C = .rodata:0x00007D9C; // type:object size:0xA data:string
 lbl_1_rodata_7DA8 = .rodata:0x00007DA8; // type:object size:0xA data:string
 lbl_1_rodata_7DB4 = .rodata:0x00007DB4; // type:object size:0xA data:string
 lbl_1_rodata_7DC0 = .rodata:0x00007DC0; // type:object size:0xA data:string
+lbl_1_rodata_7DCC = .rodata:0x00007DCC; // type:object size:0xC data:4byte
 lbl_1_rodata_7DD8 = .rodata:0x00007DD8; // type:object size:0x4 align:4 data:float
 lbl_1_rodata_7DDC = .rodata:0x00007DDC; // type:object size:0x4 align:4 data:float
 lbl_1_rodata_7DE0 = .rodata:0x00007DE0; // type:object size:0x4 align:4 data:float

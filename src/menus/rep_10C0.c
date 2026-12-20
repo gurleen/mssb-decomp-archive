@@ -2,6 +2,7 @@
 #include "C3/frustum.h"
 #include "header_rep_data.h"
 #include "menus/rep_10C0.h"
+#include "menus/work.h"
 #include "menus/rep_08E8.h"
 #include "menus/rep_0B08.h"
 #include "static/UnknownHomes_Static.h"
@@ -24,40 +25,6 @@ typedef struct Camera10C0 {
     /* 0x4C */ Vec _4C;
     /* 0x58 */ s32 _58;
 } Camera10C0; // size: 0x5C
-
-typedef struct CameraBlend10C0 {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ f32 _04;
-    /* 0x08 */ f32 _08;
-    /* 0x0C */ f32 _0C;
-    /* 0x10 */ f32 _10;
-    /* 0x14 */ f32 _14;
-} CameraBlend10C0; // size: 0x18
-
-extern struct {
-    /* 0x000000 */ u8 _000000[0x197608];
-    /* 0x197608 */ Vec _197608;
-    /* 0x197614 */ Vec _197614;
-    /* 0x197620 */ Vec _197620;
-    /* 0x19762C */ Vec _19762C;
-    /* 0x197638 */ Vec _197638;
-    /* 0x197644 */ Vec _197644;
-    /* 0x197650 */ Vec _197650;
-    /* 0x19765C */ Vec _19765C;
-    /* 0x197668 */ CameraBlend10C0 _197668;
-    /* 0x197680 */ u8 _197680[0x19774A - 0x197680];
-    /* 0x19774A */ s16 _19774A;
-    /* 0x19774C */ u8 _19774C[0x197845 - 0x19774C];
-    /* 0x197845 */ u8 _197845;
-    /* 0x197846 */ u8 _197846[0x197848 - 0x197846];
-    /* 0x197848 */ u8 _197848;
-    /* 0x197849 */ u8 _197849;
-    /* 0x19784A */ u8 _19784A[0x197855 - 0x19784A];
-    /* 0x197855 */ u8 _197855;
-    /* 0x197856 */ u8 _197856;
-    /* 0x197857 */ u8 _197857[0x197863 - 0x197857];
-    /* 0x197863 */ s8 _197863;
-} *lbl_2_bss_1A824C;
 
 // A camera preset: position, target, angles and zoom
 typedef struct CameraPreset10C0 {

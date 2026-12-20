@@ -110,11 +110,11 @@ static inline u8 getBit(BitBuffer* buf) {
 }
 
 // .text:0x800DFDD4 size:0x6B4
-void fn_800DFDD4(void) {
+void fn_800DFDD4(u8* src, u8* dst, s32 channels, u32 type, u32 samples, HVQM4AudioChannel* state) {
 }
 
 // .text:0x800E0488 size:0x360
-void fn_800E0488(void* a, void* b) {
+void fn_800E0488(void) {
 }
 
 // .text:0x800E07E8 size:0x11C
@@ -705,8 +705,8 @@ void fn_800E46D4(void) {
 }
 
 // .text:0x800E4AC8 size:0x20
-void fn_800E4AC8(void* a, void* b) {
-    fn_800E0488(a, b);
+void fn_800E4AC8(void) {
+    fn_800E0488();
 }
 
 // .text:0x800E4AE8 size:0x34
@@ -789,14 +789,14 @@ void fn_800E4B90(VideoInfo* info, VideoState* state) {
 }
 
 // .text:0x800E4FF4 size:0x928
-void fn_800E4FF4(void) {
+void fn_800E4FF4(VideoInfo* info, u8* data, u8* dst) {
 }
 
 // .text:0x800E591C size:0x24
-void fn_800E591C(void* a, void* b, void* c, void* d) {
-    fn_800E5940(a, b, c, d, c);
+void fn_800E591C(VideoInfo* info, u8* data, u8* dst, u8* prev) {
+    fn_800E5940(info, data, dst, prev, dst);
 }
 
 // .text:0x800E5940 size:0x9F0
-void fn_800E5940(void* a, void* b, void* c, void* d, void* e) {
+void fn_800E5940(VideoInfo* info, u8* data, u8* dst, u8* prev, u8* next) {
 }

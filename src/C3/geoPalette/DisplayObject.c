@@ -918,135 +918,141 @@ void GetColorFromQuant(void* color, u32 quantizeInfo, u8* r, u8* g, u8* b, u8* a
     }
 }
 
+static inline void setRenderLights(struct DODisplayObj* dispObj, GXColorSrc matSrc, u8 numLights, va_list* list) {
+    Light* light;
+    u32 lightMask;
+    u32 lightId;
+    u32 i;
+    f32 ambient;
+    f32 diffuse;
+    GXColor amb;
+
+    lightMask = 0;
+    ambient = 0.01f * dispObj->lightingData->ambientPercentage;
+    if (fn_800BD2B0(&amb) == 0) {
+        amb.a = 0xFF;
+        amb.r = amb.g = amb.b = 255.0f * ambient;
+    }
+    GXSetChanAmbColor(GX_COLOR0A0, amb);
+    diffuse = 1.0f - ambient;
+    for (i = 0; i < numLights; i++) {
+        light = va_arg(*list, Light*);
+        amb.r = light->color.r * diffuse;
+        amb.g = light->color.g * diffuse;
+        amb.b = light->color.b * diffuse;
+        GXInitLightColor(&light->lt_obj, amb);
+        GXInitLightPos(&light->lt_obj, light->worldPosition.x, light->worldPosition.y, light->worldPosition.z);
+        GXInitLightDir(&light->lt_obj, light->worldDirection.x, light->worldDirection.y, light->worldDirection.z);
+        lightId = 1u << i;
+        GXLoadLightObjImm(&light->lt_obj, lightId);
+        lightMask |= lightId;
+    }
+    GXSetChanCtrl(GX_COLOR0A0, GX_TRUE, GX_SRC_REG, matSrc, lightMask, GX_DF_CLAMP, GX_AF_SPOT);
+}
+
 // .text:0x800BC0C4 size:0x724
-// 99.08%: the target tests visibility with bne/b, the GXColor temporaries sit 4 bytes apart
-// on the stack, and the parameters land in r30/r31/r25/r26.
 void DOVARender(struct DODisplayObj *dispObj, MtxPtr camera, u8 numLights, va_list *list) {
     Mtx mv;
     Mtx tmp;
     GXColor color;
     GXColorSrc matSrc = GX_SRC_VTX;
     DisplayStateList* stateList;
-    Light* light;
-    u32 i;
-    u32 lightMask;
-    u32 lightId;
-    f32 ambient;
-    f32 diffuse;
+    u32 texIndex;
+    u32 stateIndex;
     u32 stride;
     u8 compCount;
 
-    if (dispObj != NULL) {
-        if (!dispObj->visibility) {
-            return;
+    if (dispObj == NULL || !dispObj->visibility) {
+        return;
+    }
+
+    if (lbl_803CC204 == NULL) {
+        PSMTXConcat(camera, dispObj->worldMatrix, mv);
+        GXLoadPosMtxImm(mv, GX_PNMTX0);
+        GXSetCurrentMtx(GX_PNMTX0);
+    }
+    GXSetArray(GX_VA_POS, dispObj->positionData->positionArray, (u8)(dispObj->positionData->compCount * GetQuantizeSize(dispObj->positionData->quantizeInfo)));
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, dispObj->positionData->quantizeInfo >> 4, dispObj->positionData->quantizeInfo & 0xF);
+    if (dispObj->colorData != NULL) {
+        if (dispObj->colorData->numColors == 1) {
+            matSrc = GX_SRC_REG;
+            GetColorFromQuant(dispObj->colorData->colorArray, dispObj->colorData->quantizeInfo, &color.r, &color.g, &color.b, &color.a);
+            GXSetChanMatColor(GX_COLOR0A0, color);
+        } else {
+            switch ((u8)(dispObj->colorData->quantizeInfo >> 4)) {
+            case GX_RGB565:
+            case GX_RGBA4:
+                stride = 2;
+                break;
+            case GX_RGB8:
+            case GX_RGBA6:
+                stride = 3;
+                break;
+            case GX_RGBX8:
+            case GX_RGBA8:
+                stride = 4;
+                break;
+            default:
+                stride = 0;
+                break;
+            }
+            GXSetArray(GX_VA_CLR0, dispObj->colorData->colorArray, stride);
+            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, dispObj->colorData->compCount != 3, dispObj->colorData->quantizeInfo >> 4, 0);
+        }
+        GXSetNumChans(1);
+    } else {
+        color.r = 0xFF;
+        color.g = 0xFF;
+        color.b = 0xFF;
+        color.a = 0xFF;
+        GXSetChanMatColor(GX_COLOR0A0, color);
+        GXSetNumChans(1);
+        matSrc = GX_SRC_REG;
+    }
+    if (dispObj->textureData != NULL) {
+        for (texIndex = 0; texIndex < dispObj->numTextureChannels; texIndex++) {
+            GXSetArray(GX_VA_TEX0 + texIndex, dispObj->textureData[texIndex].textureCoordArray,
+                       (u8)(dispObj->textureData[texIndex].compCount * GetQuantizeSize(dispObj->textureData[texIndex].quantizeInfo)));
+            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0 + texIndex, GX_TEX_ST,
+                            dispObj->textureData[texIndex].quantizeInfo >> 4, dispObj->textureData[texIndex].quantizeInfo & 0xF);
+            GXSetTexCoordGen2(texIndex, GX_TG_MTX2X4, GX_TG_TEX0 + texIndex, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+        }
+    }
+    if (dispObj->lightingData != NULL) {
+        if (dispObj->lightingData->normalArray != NULL) {
+            compCount = dispObj->lightingData->compCount;
+            if (compCount == 3 || compCount == 6) {
+                GXSetArray(GX_VA_NRM, dispObj->lightingData->normalArray, (u8)(compCount * GetQuantizeSize(dispObj->lightingData->quantizeInfo)));
+                GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_XYZ, dispObj->lightingData->quantizeInfo >> 4, dispObj->lightingData->quantizeInfo & 0xF);
+            } else if (compCount == 2) {
+                GXSetArray(GX_VA_NBT, dispObj->lightingData->normalArray, (u8)(GetQuantizeSize(dispObj->lightingData->quantizeInfo) * 3));
+                GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NBT, GX_NRM_NBT3, dispObj->lightingData->quantizeInfo >> 4, dispObj->lightingData->quantizeInfo & 0xF);
+            } else {
+                OSReport("DOVARender: Invalid component count for normals %d\n", compCount);
+            }
+        } else {
+            GXSetArray(GX_VA_NRM, lbl_80111750, (u8)(GetQuantizeSize(lbl_803CBB60) * 3));
+            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_XYZ, lbl_803CBB60 >> 4, lbl_803CBB60 & 0xF);
         }
         if (lbl_803CC204 == NULL) {
-            PSMTXConcat(camera, dispObj->worldMatrix, mv);
-            GXLoadPosMtxImm(mv, GX_PNMTX0);
-            GXSetCurrentMtx(GX_PNMTX0);
+            PSMTXInverse(mv, tmp);
+            PSMTXTranspose(tmp, mv);
+            GXLoadNrmMtxImm(mv, GX_PNMTX0);
         }
-        GXSetArray(GX_VA_POS, dispObj->positionData->positionArray, (u8)(dispObj->positionData->compCount * GetQuantizeSize(dispObj->positionData->quantizeInfo)));
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, dispObj->positionData->quantizeInfo >> 4, dispObj->positionData->quantizeInfo & 0xF);
-        if (dispObj->colorData != NULL) {
-            if (dispObj->colorData->numColors == 1) {
-                matSrc = GX_SRC_REG;
-                GetColorFromQuant(dispObj->colorData->colorArray, dispObj->colorData->quantizeInfo, &color.r, &color.g, &color.b, &color.a);
-                GXSetChanMatColor(GX_COLOR0A0, color);
-            } else {
-                switch ((u8)(dispObj->colorData->quantizeInfo >> 4)) {
-                case GX_RGB565:
-                case GX_RGBA4:
-                    stride = 2;
-                    break;
-                case GX_RGB8:
-                case GX_RGBA6:
-                    stride = 3;
-                    break;
-                case GX_RGBX8:
-                case GX_RGBA8:
-                    stride = 4;
-                    break;
-                default:
-                    stride = 0;
-                    break;
-                }
-                GXSetArray(GX_VA_CLR0, dispObj->colorData->colorArray, stride);
-                GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, dispObj->colorData->compCount != 3, dispObj->colorData->quantizeInfo >> 4, 0);
-            }
-            GXSetNumChans(1);
-        } else {
-            color.r = 0xFF;
-            color.g = 0xFF;
-            color.b = 0xFF;
-            color.a = 0xFF;
-            GXSetChanMatColor(GX_COLOR0A0, color);
-            GXSetNumChans(1);
-            matSrc = GX_SRC_REG;
-        }
-        if (dispObj->textureData != NULL) {
-            for (i = 0; i < dispObj->numTextureChannels; i++) {
-                GXSetArray(GX_VA_TEX0 + i, dispObj->textureData[i].textureCoordArray, (u8)(dispObj->textureData[i].compCount * GetQuantizeSize(dispObj->textureData[i].quantizeInfo)));
-                GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0 + i, GX_TEX_ST, dispObj->textureData[i].quantizeInfo >> 4, dispObj->textureData[i].quantizeInfo & 0xF);
-                GXSetTexCoordGen2(i, GX_TG_MTX2X4, GX_TG_TEX0 + i, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
-            }
-        }
-        if (dispObj->lightingData != NULL) {
-            if (dispObj->lightingData->normalArray != NULL) {
-                compCount = dispObj->lightingData->compCount;
-                if (compCount == 3 || compCount == 6) {
-                    GXSetArray(GX_VA_NRM, dispObj->lightingData->normalArray, (u8)(compCount * GetQuantizeSize(dispObj->lightingData->quantizeInfo)));
-                    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_XYZ, dispObj->lightingData->quantizeInfo >> 4, dispObj->lightingData->quantizeInfo & 0xF);
-                } else if (compCount == 2) {
-                    GXSetArray(GX_VA_NBT, dispObj->lightingData->normalArray, (u8)(GetQuantizeSize(dispObj->lightingData->quantizeInfo) * 3));
-                    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NBT, GX_NRM_NBT3, dispObj->lightingData->quantizeInfo >> 4, dispObj->lightingData->quantizeInfo & 0xF);
-                } else {
-                    OSReport("DOVARender: Invalid component count for normals %d\n", compCount);
-                }
-            } else {
-                GXSetArray(GX_VA_NRM, lbl_80111750, (u8)(GetQuantizeSize(lbl_803CBB60) * 3));
-                GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_XYZ, lbl_803CBB60 >> 4, lbl_803CBB60 & 0xF);
-            }
-            if (lbl_803CC204 == NULL) {
-                PSMTXInverse(mv, tmp);
-                PSMTXTranspose(tmp, mv);
-                GXLoadNrmMtxImm(mv, GX_PNMTX0);
-            }
-        }
-        if (dispObj->lightingData != NULL && dispObj->colorData != NULL && numLights != 0) {
-            GXColor amb;
+    }
+    if (dispObj->lightingData != NULL && dispObj->colorData != NULL && numLights != 0) {
+        setRenderLights(dispObj, matSrc, numLights, list);
+    } else {
+        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, matSrc, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    }
 
-            lightMask = 0;
-            ambient = 0.01f * dispObj->lightingData->ambientPercentage;
-            if (fn_800BD2B0(&amb) == 0) {
-                amb.a = 0xFF;
-                amb.r = amb.g = amb.b = 255.0f * ambient;
-            }
-            GXSetChanAmbColor(GX_COLOR0A0, amb);
-            diffuse = 1.0f - ambient;
-            for (i = 0; i < numLights; i++) {
-                light = va_arg(*list, Light*);
-                amb.r = light->color.r * diffuse;
-                amb.g = light->color.g * diffuse;
-                amb.b = light->color.b * diffuse;
-                GXInitLightColor(&light->lt_obj, amb);
-                GXInitLightPos(&light->lt_obj, light->worldPosition.x, light->worldPosition.y, light->worldPosition.z);
-                GXInitLightDir(&light->lt_obj, light->worldDirection.x, light->worldDirection.y, light->worldDirection.z);
-                lightId = 1 << i;
-                GXLoadLightObjImm(&light->lt_obj, lightId);
-                lightMask |= lightId;
-            }
-            GXSetChanCtrl(GX_COLOR0A0, GX_TRUE, GX_SRC_REG, matSrc, lightMask, GX_DF_CLAMP, GX_AF_SPOT);
-        } else {
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, matSrc, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    stateList = dispObj->displayData->displayStateList;
+    for (stateIndex = 0; stateIndex < dispObj->displayData->numStateEntries; stateIndex++) {
+        SetState(stateList, dispObj, camera);
+        if (stateList->primitiveList != NULL) {
+            GXCallDisplayList(stateList->primitiveList, stateList->listSize);
         }
-        stateList = dispObj->displayData->displayStateList;
-        for (i = 0; i < dispObj->displayData->numStateEntries; i++) {
-            SetState(stateList, dispObj, camera);
-            if (stateList->primitiveList != NULL) {
-                GXCallDisplayList(stateList->primitiveList, stateList->listSize);
-            }
-            stateList++;
-        }
+        stateList++;
     }
 }
 

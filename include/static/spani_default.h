@@ -17,7 +17,7 @@ void fn_80034E20(struct SpaniTask* task, struct SpaniDesc* desc);
 struct SpaniObj* fn_80034F50(struct SpaniDesc* desc);
 void fn_80035168(void);
 
-void fn_80035750(struct SabFile* sab, void* tex, s16 id);
+void fn_80035750(struct SabFile* sab, void* tex, s32 id);
 void fn_800356B8(void);
 BOOL fn_80035838(void* entry, u8 id);
 void fn_80035A00(void);

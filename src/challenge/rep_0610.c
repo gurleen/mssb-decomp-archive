@@ -4249,8 +4249,7 @@ void fn_1_1125C(UnkCamera0610* arg0) {
 }
 
 // .text:0x00010E2C size:0x430
-// Only the scheduling around the fifteenth vertex's color store differs
-void fn_1_10E2C(Mtx arg0, Mtx arg1, u32 color0, u32 color1, u32 color2) {
+void fn_1_10E2C(Mtx arg0, Mtx arg1, unsigned int color0, unsigned int color1, unsigned int color2) {
     GXCullMode cullMode;
     Mtx m;
     GXGetCullMode(&cullMode);
@@ -4329,9 +4328,9 @@ void fn_1_10CEC(UnkCamera0610* arg0) {
     Mtx part;
     Mtx m;
     s32 i;
-    u32 color0;
-    u32 color1;
-    u32 color2;
+    unsigned int color0;
+    unsigned int color1;
+    unsigned int color2;
     if (lbl_1_data_ABA8 == 0) {
         PSMTXTrans(m, lbl_8036E548._0C04[lbl_1_bss_5F73]._034, lbl_8036E548._0C04[lbl_1_bss_5F73]._038,
                    lbl_8036E548._0C04[lbl_1_bss_5F73]._03C);

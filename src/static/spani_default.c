@@ -317,13 +317,12 @@ s32 fn_80036214(SpaniTask* task, s32 id, s32 arg2, s32 arg3) {
     return info._1C;
 }
 
-// Differs: the conversion temporaries of x and y sit in swapped stack slots.
 // .text:0x80036134 size:0xE0 mapped:0x80036134
 void fn_80036134(SpaniTask* task, s32 id, s32 arg2, s32 id2) {
     SabInfo info;
     SpaniObj* obj = lbl_80371C30[task->_14 + id].obj;
-    f32 x;
-    f32 y;
+    s16 x;
+    s16 y;
 
     fn_8000CEF0(lbl_803C4BE0[obj->_66]._38, obj->_64, arg2, obj->_5C >> 16, &info);
     x = info.x;
@@ -494,10 +493,8 @@ BOOL fn_80035838(void* entry, u8 id) {
     return done;
 }
 
-// Differs: only the order of `stw r29,48(r3)` against `slwi` and `addi lbl_8023D6C0@l`; every
-// order of the four stores was tried.
 // .text:0x80035750 size:0xE8 mapped:0x80035750
-void fn_80035750(SabFile* sab, void* tex, s16 id) {
+void fn_80035750(SabFile* sab, void* tex, s32 id) {
     s32 i = findFreeSab();
 
     if (i == -1) {
@@ -730,14 +727,13 @@ SpaniObj* fn_80034F50(SpaniDesc* desc) {
     return NULL;
 }
 
-// Differs: the target's desc loop is tested at the top with a `b` back, computes n + i before the
-// test, and has a frame 0x10 larger with r25 saved.
 // .text:0x80034E20 size:0x130 mapped:0x80034E20
 void fn_80034E20(SpaniTask* task, SpaniDesc* desc) {
+    SpaniSlot* base;
     s32 n = 0;
     s32 i;
+    SpaniDesc* current;
     s32 j;
-    SpaniSlot* base;
     SpaniObj* o;
 
     for (i = 0; i < 0x360; i++) {
@@ -748,13 +744,19 @@ void fn_80034E20(SpaniTask* task, SpaniDesc* desc) {
             break;
         }
     }
-    for (; desc->_00 != 3; desc++, n++) {
-        lbl_80371C30[n + i].obj = fn_80034F50(desc);
-        o = lbl_80371C30[n + i].obj;
-        if (desc->_12 == 0xFF || n == 0) {
+    current = desc;
+    for (;; current++, n++) {
+        s32 slot = n + i;
+
+        if (current->_00 == 3) {
+            break;
+        }
+        lbl_80371C30[slot].obj = fn_80034F50(current);
+        o = lbl_80371C30[slot].obj;
+        if (current->_12 == 0xFF || n == 0) {
             o->parent = NULL;
         } else {
-            o->parent = base[desc->_12].obj;
+            o->parent = base[current->_12].obj;
             o->next = o->parent->child;
             o->parent->child = o;
         }

@@ -3,6 +3,8 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **A heap allocation saves two words at -8 and -4 and the remaining differences are register choices.** Use a block header before the payload, `HeapBlock* hdr = (HeapBlock*)p - 1`, with a pointer to the previous heap boundary and the total allocation size. In `static_800ACF14.c` the high-end allocator computes the block size and remaining space before writing the header. The low-end allocator reuses the rounded size as the end address. This keeps the rounded size in r7 through `add r7,r7,r3`.
+
 - **In an unrolled sum after `memcpy`, the first two loads use r5 and r0 instead of r6 and r5.** Check the source pointer's qualifier. In `static/sprt_sizes.c`, the non-const pointer in the two callers' declarations gives the matching loads. A separate `s32` counter for the distribution loop also keeps its increment distinct from the amount per layer.
 
 - **A loop bound lands in r3 immediately before a call.** Check whether the callee takes that value. In menus `fn_2_8DCD8`, MWCC reuses the final signed count from `fn_2_8DB14` as the argument to `fn_80023B04`. Including `static/objinit.h` also restores the narrow slot and ID parameters of `fn_8002399C` in `fn_2_8D270`.

@@ -112,6 +112,10 @@ static/sub.c:
 	.sbss       start:0x803CBC60 end:0x803CBC68
 	.sdata2     start:0x803CC580 end:0x803CC5A8
 
+static/character.c:
+	.text       start:0x80024C04 end:0x80024D2C
+	.data       start:0x800F7720 end:0x800F7830
+
 static/anim.c:
 	extab       start:0x80005BA0 end:0x80005BC0
 	extabindex  start:0x800074D0 end:0x80007500

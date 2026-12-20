@@ -60,7 +60,7 @@ All main-DOL game code below 0x8006D024 is now in units under `src/static/` (hea
 - **`static_800531D0`** (7 of 11): `fn_80054910` 91.77% and `fn_800559EC` 98.07% share one symptom; `fn_80056120` 83.62% is a first draft. Its `.data` 0x800FEB30-0x801000A8 is not defined.
 - **`static_80056AE4`** (18 of 34, 27.8 KB left): every function attempted, 16 partials, most registers only: `fn_8005A350` 99.88%, `challengeCheckStarsMenuLoading` 99.83%, `someChallengeStarFunction` 99.81%, `fn_8005CCE4` 99.79%, `fn_80061B9C` 99.78%, `fn_8005C830` 99.49%, `someChallengeStarFunction2` 99.46%, `fn_80060184` (0x1A18) 99.25%. Its `.data` 0x801000A8-0x80108B18 is not defined.
 - **`mb_subfunc.c`** (22 of 28, 15.5 KB left): `unsure_FillRosterPositions` 99.82%; `fn_80068838` 98.33% and `characterSelectScreen` 96.52% differ only in their inlined copy of `fn_80066EAC` (94.72%): a row-pointer local in `fn_80066EAC` fixes both copies (98.84%, 96.74%) but drops it to 89.94%, so the next step is one form of `fn_80066EAC` that matches on its own and inlined.
-- **Unplaced:** `fn_80024C04` and `fn_80024C6C` (between `sub.c` and `anim.c`), the 4-byte `fn_80026130`, `fn_80036C88` (0x3CC, after `spani_default.c`), and `Set_803cb848`, `fn_8004ABE0`, `fn_8004ABE8` (0x8004ABD8-0x8004AC00), which read `static_8004AC00`'s `.sdata` and `.sbss`, so that object starts at 0x8004ABD8 or lower (nothing separates it from `static_8004A1BC`, whose `.data` adjoins).
+- **Main DOL code boundaries.** `static/character.c` groups the two character helpers between `sub.c` and `anim.c` with the jump tables for `fn_80024C6C`. `static/sprt_sizes.c` owns the sprite buffer calculation and its exception table entry. The empty `fn_80026130` precedes `fn_80026134` in `lookat.c`, following the call pair in challenge. These source file boundaries are inferred. `static_8004AC00.c` now starts at 0x8004ABD8 since all three preceding functions access its effect flags.
 - **Boundaries that rest on conventions:** `fn_80062F38` and `fn_80063010` match in `static_80062BE4` or `static_80063028` alike; 0x8005268C, 0x800531D0 and 0x80062578 have no evidence either way; `fn_80021188`/`211BC`/`21AA0`-`21AC4` and `fn_8001FDD4` were placed by convention; `fn_8006CEBC` and `fn_8006CF6C` use no data.
 
 ## Main-DOL system code and libraries
@@ -71,12 +71,9 @@ Batch 15 found about 160 KB of main-DOL code that no unit covered, above the SDK
 - **HVQM4 decoder** (`HVQM4/hvqm4dec.c`, 10 of 33, 23.5 KB left): 13 not attempted (`fn_800E5940` 0x9F0, `E4FF4` 0x928, `DFDD4` 0x6B4 ADPCM, `E3860`, `E1BB4`, `E33AC`, `E1708`, `E423C`, `E46D4`, `E11C8`, `E0D60` (repeats `fn_800E0CC8`'s Huffman decode inline), `E3E3C`, `E0488` (waits on `.bss`)); `fn_800E20A0` and `E2310` 99.99% (one stack slot), `E0904` 99.95% (frame 8 bytes larger).
 - **Stale files:** `src/Dolphin/gd/GDGeometry.c` and its `Makefile` are Pikmin 2 leftovers, not in this binary and not built.
 
-## Untouched units
+## Code coverage
 
-Batch 8 created the `challenge` and `menus` sources and gave both modules their ranges. Neither module has shared headers: each unit declares main-DOL functions, globals and other units' functions locally, and the merged units are the references (fully matched: `menus/rep_0B08.c`, `rep_1028.c`, `rep_10C0.c`, `rep_0DE0.c`, `rep_0F10.c`; `challenge/rep_0010.c`, `rep_00B0.c`, `rep_7A28.c`, `rep_7978.c`).
-- **game:** none left, in the RELs and in the main DOL (Main DOL). The main DOL's only code without a unit is `auto_00_800034AC_init` (8 KB of `.init`).
-- **menus:** none left; units with no code are listed below.
-- **challenge:** none left.
+Every range of regular `.text` in the DOL and three RELs has a source unit. Some units still have partial matches and link from the original binaries. The two remaining unassigned code ranges are in `.init` at 0x80003100 and 0x800034AC.
 
 ## Game code boundaries
 

@@ -1487,8 +1487,8 @@ void fn_2_3DAB8(void) {
 
     switch (task->_28) {
     case 0:
-        if (settings->_1A[lbl_2_data_3CC8[lbl_2_bss_1A8248->_441C]] == 0) {
-            settings->_1A[lbl_2_data_3CC8[lbl_2_bss_1A8248->_441C]] = 1;
+        if (settings->characterSetUnlocked[lbl_2_data_3CC8[lbl_2_bss_1A8248->_441C]] == 0) {
+            settings->characterSetUnlocked[lbl_2_data_3CC8[lbl_2_bss_1A8248->_441C]] = 1;
             lbl_2_bss_1A8234->_162604[1][3] = 1;
             task->_14 = 16;
             fn_80062890(56);

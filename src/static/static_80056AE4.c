@@ -1,5 +1,6 @@
 #include "static/static_80056AE4.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/character.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/spani_default.h"
 #include "static/static_80021188.h"
@@ -169,13 +170,6 @@ typedef struct MissionText {
     /* 0x8 */ s16 _8;
 } MissionText; // size: 0xA
 
-typedef struct CaptainInfo {
-    /* 0x0 */ u8 _0[2];
-    /* 0x2 */ u8 set;
-    /* 0x3 */ u8 _3[3];
-} CaptainInfo; // size: 0x6
-
-extern CaptainInfo lbl_800E8558[];
 extern MissionText lbl_8010A768[][10];
 
 extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
@@ -2150,7 +2144,7 @@ void starMissionRelated1(SpaniTask* task) {
     s32 text;
 
     if (lbl_803297E0._CF73 == 0) {
-        lbl_803297E0._CF9C = lbl_800E8558[lbl_803297E0._CF78]._0[1];
+        lbl_803297E0._CF9C = lbl_800E8558[lbl_803297E0._CF78]._1;
         variant = starMissionCompletionTracker.characters[lbl_803297E0._CF9C].variantClassification;
         set = lbl_800E8558[lbl_803297E0._CF78].set;
         level = lbl_8034E9A0.chars[lbl_803297E0._CF78 / 9][lbl_803297E0._CF78 % 9]._31;
@@ -2964,7 +2958,7 @@ void drawStarProgressionMenu(SpaniTask* task) {
     s32 i;
 
     charId = inMemRoster[0][lbl_803297E0._CF96].stats.CharID;
-    lbl_803297E0._CF9C = lbl_800E8558[charId]._0[1];
+    lbl_803297E0._CF9C = lbl_800E8558[charId]._1;
     set = lbl_800E8558[charId].set;
     variant = starMissionCompletionTracker.characters[lbl_803297E0._CF9C].variantClassification;
     level = lbl_8034E9A0.chars[charId / 9][charId % 9]._31;

@@ -654,6 +654,7 @@ config.libs = [
             Object(NonMatching, "static/objinit.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_80023B90.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/sub.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "static/character.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/anim.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/lookat.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/particle.c", extra_cflags=["-cpp_exceptions on"]),

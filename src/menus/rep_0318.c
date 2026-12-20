@@ -6,6 +6,7 @@
 #include "menus/rep_0568.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/character.h"
 #include "musyx/musyx.h"
 #include "string.h"
 #include "menus/rep_0C50.h"
@@ -221,7 +222,6 @@ extern struct {
 } lbl_2_bss_DCE8;
 extern u8 lbl_80109038[9];
 extern u8 lbl_80108DB8[0x24];
-extern u8 lbl_803CB748[6];
 extern u8 lbl_80108EC4[12];
 extern u8 lbl_800EFBA4[0x10];
 extern struct {
@@ -265,11 +265,6 @@ extern struct {
     /* 0x10 */ s16 _10;
 }* lbl_803CC1B8;
 extern u8 lbl_80361B20[0x130];
-extern struct {
-    /* 0x0 */ u8 _0[2];
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3[3];
-} lbl_800E8558[54];
 extern struct {
     /* 0x00 */ u8 _00[0x12];
     /* 0x12 */ u8 _12;
@@ -714,7 +709,7 @@ void fn_2_FCB4(u8 port) {
         fn_80067B40(port ^ 1, lbl_803C6724._02[port ^ 1][i], 1);
         fn_80067B40(port, lbl_803C6724._02[port][i], 1);
     }
-    if (g_d_GameSettings._1A[5] == 0) {
+    if (g_d_GameSettings.characterSetUnlocked[5] == 0) {
         lbl_8034E9A0._4757[53] = 1;
         lbl_8034E9A0._4757[52] = 1;
         lbl_8034E9A0._4757[27] = 1;
@@ -4123,9 +4118,9 @@ void fn_2_348C(void) {
     s32 locked;
 
     for (i = 0; i < 6; i++) {
-        locked = g_d_GameSettings._1A[i] == 0;
+        locked = g_d_GameSettings.characterSetUnlocked[i] == 0;
         for (j = 0; j < 54; j++) {
-            if (lbl_803CB748[i] == lbl_800E8558[j]._2) {
+            if (lbl_803CB748[i] == lbl_800E8558[j].set) {
                 lbl_8034E9A0._4757[j] = locked;
             }
         }

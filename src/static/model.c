@@ -1,6 +1,7 @@
 #include "static/model.h"
 #include "static/model_work.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/character.h"
 #include "string.h"
 #include "math.h"
 #include "Dolphin/os.h"
@@ -217,7 +218,6 @@ void fn_800BE09C(ModelTable* table, ShadowCamera* cam);
 void fn_800BF058(void (*draw)(void* model, MtxPtr view));
 void fn_800BDFE0(ModelTable* table);
 void fn_800BDEA0(void);
-s32 fn_80024C6C(ModelActor* actor, s32 part);
 void fn_800B2C88(u16 id, Mtx m);
 void fn_800BEA04(Vec pos);
 void fn_800BD8C4(ModelTable* table, MtxPtr view);

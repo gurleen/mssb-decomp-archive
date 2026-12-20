@@ -133,7 +133,7 @@ typedef struct SaveHeader {
     /* 0x148 */ u8 _148[0x454];
     /* 0x59C */ u8 _59C;
     /* 0x59D */ u8 _59D[6];
-    /* 0x5A3 */ u8 _5A3[6];
+    /* 0x5A3 */ u8 characterSetUnlocked[6];
     /* 0x5A9 */ u8 _5A9[3];
     /* 0x5AC */ int _5AC;
 } SaveHeader; // size: 0x5B0
@@ -767,7 +767,8 @@ void fn_80041150(u8 mask, u8 slot) {
         memcpy(lbl_803616CC, save->header._148, sizeof(save->header._148));
         g_d_GameSettings._12 = save->header._59C;
         memcpy(&g_d_GameSettings._13_arr[1], save->header._59D, sizeof(save->header._59D));
-        memcpy(g_d_GameSettings._1A, save->header._5A3, sizeof(save->header._5A3));
+        memcpy(g_d_GameSettings.characterSetUnlocked, save->header.characterSetUnlocked,
+               sizeof(save->header.characterSetUnlocked));
         g_d_GameSettings._00 = save->header._5AC;
         memcpy(lbl_80354768._CF18, src00, sizeof(lbl_80354768._CF18));
         memcpy(lbl_80354768._CF4E, src36, sizeof(lbl_80354768._CF4E));
@@ -1252,7 +1253,8 @@ static inline void PackSave(void) {
     memcpy(save->header._148, lbl_803616CC, sizeof(save->header._148));
     save->header._59C = g_d_GameSettings._12;
     memcpy(save->header._59D, &g_d_GameSettings._13_arr[1], sizeof(save->header._59D));
-    memcpy(save->header._5A3, g_d_GameSettings._1A, sizeof(save->header._5A3));
+    memcpy(save->header.characterSetUnlocked, g_d_GameSettings.characterSetUnlocked,
+           sizeof(save->header.characterSetUnlocked));
     save->header._5AC = g_d_GameSettings._00;
     lbl_802D4B00.headerSize = 4 + sizeof(SaveHeader);
     i = 2;
@@ -2179,7 +2181,8 @@ static inline void StoreSave(u8 mask, u8 slot) {
     memcpy(save->header._148, lbl_803616CC, sizeof(save->header._148));
     save->header._59C = g_d_GameSettings._12;
     memcpy(save->header._59D, &g_d_GameSettings._13_arr[1], sizeof(save->header._59D));
-    memcpy(save->header._5A3, g_d_GameSettings._1A, sizeof(save->header._5A3));
+    memcpy(save->header.characterSetUnlocked, g_d_GameSettings.characterSetUnlocked,
+           sizeof(save->header.characterSetUnlocked));
     save->header._5AC = g_d_GameSettings._00;
     memcpy(lbl_802D4B00.header._00, lbl_80354768._CF18, sizeof(lbl_80354768._CF18));
     memcpy(lbl_802D4B00.header._36, lbl_80354768._CF4E, sizeof(lbl_80354768._CF4E));

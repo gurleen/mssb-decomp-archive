@@ -965,9 +965,9 @@ void fn_2_1406C(Pad04B0* pad) {
             lbl_2_bss_100B8._4C = 0;
         }
     } else if (pad->_4 & 1) {
-        g_d_GameSettings._1A[lbl_2_bss_100B8._4C] ^= 1;
+        g_d_GameSettings.characterSetUnlocked[lbl_2_bss_100B8._4C] ^= 1;
     } else if (pad->_4 & 2) {
-        g_d_GameSettings._1A[lbl_2_bss_100B8._4C] ^= 1;
+        g_d_GameSettings.characterSetUnlocked[lbl_2_bss_100B8._4C] ^= 1;
     } else if (pad->_2 & 0x200) {
         lbl_2_bss_100B8._50 = 0;
     }

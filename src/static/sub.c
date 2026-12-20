@@ -2,6 +2,7 @@
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/character.h"
 #include "string.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/mtxext.h"
@@ -39,15 +40,6 @@ extern struct {
     /* 0x44EF */ s8 _44EF;
     /* 0x44F0 */ s8 _44F0;
 } starMissionCompletionTracker;
-
-typedef struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1;
-    /* 0x2 */ u8 _2; // index into lbl_80109AE8
-    /* 0x3 */ u8 _3[3];
-} UnkCharEntry; // size: 0x6
-
-extern UnkCharEntry lbl_800E8558[54];
 
 typedef struct {
     /* 0x0 */ s16 type;
@@ -136,7 +128,7 @@ int challengeStarRelatedInd(int character, int mission)
     u8 def;
     s16 flags;
 
-    def = lbl_800E8558[character]._2;
+    def = lbl_800E8558[character].set;
     status = starMissionCompletionTracker.characters[character].inGame[mission].status;
 
     if (status == -2) {

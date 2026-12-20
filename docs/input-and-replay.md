@@ -46,6 +46,8 @@ The [stadium object system](../src/game/rep_1D58.c) starts its own generator fro
 
 ## State shared across modules
 
+The [live-ball task setup](../src/game/rep_1668.c) uses three bytes at offsets 0x97–0x99 in `lbl_3_common_bss_32724`. The first prevents another live-ball task from being queued. Toy Field uses a different callback. Outside Practice, a pending request at 0x99 can also queue `fn_3_93D5C` or set 0x98 to 2. This second check runs even when the ball is no longer live. Compare pending callbacks and their order when testing state restoration.
+
 The DOL and the three RELs share [`SceneGlobals`](../include/static/scene.h) at 0x80366158. Trace the byte at offset 0x28 when comparing frame order. For example, [particle delays and spawner timers](../src/game/rep_1FD8.c) count down only when this byte is zero. The rumble setting at 0x1F is read by the [controller code](../src/game/rep_10E8.c).
 
 The first three words are heap boundaries. The [module loader](../src/static/static_800096DC.c) takes the initial pair from the graphics state and records the new low boundary after linking a module. For a portable replay test, compare allocation offsets relative to the arena base. Raw addresses can change across runs.

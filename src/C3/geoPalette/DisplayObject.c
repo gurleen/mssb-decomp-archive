@@ -764,12 +764,43 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
     }
 }
 
+static inline void setVertexDescriptors(DisplayStateList* state) {
+    u32 bits;
+    GXVtxDescList vcd[GX_VA_MAX_ATTR + 1];
+    s32 n;
+    s32 shift;
+    s32 attr;
+    u32 type;
+
+    bits = state->setting;
+    GXClearVtxDesc();
+    n = 0;
+    if (bits & 3) {
+        vcd[n].mAttr = GX_VA_PNMTXIDX;
+        vcd[n].mType = bits & 3;
+        n++;
+    }
+    for (shift = 2, attr = GX_VA_POS; attr <= GX_VA_TEX7; attr++, shift += 2) {
+        type = (bits >> shift) & 3;
+        if (type != 0) {
+            vcd[n].mAttr = attr;
+            vcd[n].mType = type;
+            n++;
+        }
+    }
+    type = (bits >> 26) & 3;
+    if (type != 0) {
+        vcd[n].mAttr = GX_VA_NBT;
+        vcd[n].mType = type;
+        n++;
+    }
+    vcd[n].mAttr = GX_VA_NULL;
+    GXSetVtxDescv(vcd);
+}
+
 // .text:0x800BBB2C size:0x430
-// 96.91%: registers only; the target gives map the camera's r28, and the VCD head's first
-// attr store reuses n's zero register.
 void SetState(DisplayStateList* state, struct DODisplayObj* dispObj, MtxPtr camera) {
     Mtx m;
-    GXVtxDescList vcd[GX_VA_MAX_ATTR + 1];
     DOTexHeader* tex;
     DOTexPalette* palette;
     GXTexWrapMode wrapS;
@@ -782,16 +813,12 @@ void SetState(DisplayStateList* state, struct DODisplayObj* dispObj, MtxPtr came
     u8 mipmap;
     u32 setting;
     u32 mtxId;
-    s32 n;
-    s32 attr;
-    s32 shift;
-    u32 type;
     GXTexMapID map;
 
     switch (state->id) {
     case 1:
         map = (state->setting >> 13) & 7;
-        palette = (DOTexPalette*)dispObj->textureData[(state->setting >> 13) & 7].texturePalette;
+        palette = (DOTexPalette*)dispObj->textureData[map].texturePalette;
         tex = &palette->entries[palette->entries[state->setting & 0x1FFF].index];
         lbl_803CC210[map] = state->pad16;
         setting = state->setting;
@@ -819,9 +846,9 @@ void SetState(DisplayStateList* state, struct DODisplayObj* dispObj, MtxPtr came
             wrapT = GX_MIRROR;
             break;
         }
+        mipmap = tex->minLOD != tex->maxLOD;
         minLOD = tex->minLOD;
         maxLOD = tex->maxLOD;
-        mipmap = tex->minLOD != tex->maxLOD;
         minFilter = tex->minFilter;
         magFilter = tex->magFilter;
         lodBias = tex->lodBias;
@@ -836,30 +863,7 @@ void SetState(DisplayStateList* state, struct DODisplayObj* dispObj, MtxPtr came
         GXLoadTexObj(&lbl_803CB5FC[map], map);
         break;
     case 2:
-        setting = state->setting;
-        GXClearVtxDesc();
-        n = 0;
-        if (setting & 3) {
-            vcd[n].mAttr = GX_VA_PNMTXIDX;
-            vcd[n].mType = setting & 3;
-            n++;
-        }
-        for (shift = 2, attr = GX_VA_POS; attr <= GX_VA_TEX7; attr++, shift += 2) {
-            type = (setting >> shift) & 3;
-            if (type != 0) {
-                vcd[n].mAttr = attr;
-                vcd[n].mType = type;
-                n++;
-            }
-        }
-        type = (setting >> 26) & 3;
-        if (type != 0) {
-            vcd[n].mAttr = GX_VA_NBT;
-            vcd[n].mType = type;
-            n++;
-        }
-        vcd[n].mAttr = GX_VA_NULL;
-        GXSetVtxDescv(vcd);
+        setVertexDescriptors(state);
         break;
     case 3:
         Custom_SetState(dispObj, (DOState*)state, camera);

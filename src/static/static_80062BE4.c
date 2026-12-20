@@ -3,7 +3,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "static/particle.h"
 #include "static/static_8004AC00.h"
-#include "C3/control.h"
+#include "C3/skinning.h"
 
 typedef struct StreakParams {
     /* 0x00 */ s32 _00;
@@ -21,30 +21,6 @@ typedef struct FxActor {
     /* 0x253 */ u8 _253;
     /* 0x254 */ s8 _254;
 } FxActor;
-
-typedef struct ModelBone {
-    /* 0x000 */ u16 id;
-    /* 0x002 */ u8 _002[0x137 - 0x2];
-    /* 0x137 */ u8 _137;
-} ModelBone;
-
-typedef struct ModelDesc {
-    /* 0x00 */ u8 _00[0x6];
-    /* 0x06 */ u16 count;
-    /* 0x08 */ u8 _08[0x18 - 0x8];
-    /* 0x18 */ ModelBone** bones;
-} ModelDesc;
-
-typedef struct FlipBone {
-    /* 0x00 */ u8 _00[0x60];
-    /* 0x60 */ Control ctrl;
-    /* 0xA4 */ Control blend;
-} FlipBone;
-
-typedef struct FlipOwner {
-    /* 0x00 */ u8 _00[0x94];
-    /* 0x94 */ s32 (*buildMtx)(u16* id, FlipBone* bone, MtxPtr m);
-} FlipOwner;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
@@ -84,48 +60,45 @@ s8 lbl_80108BF0[5][0x36] = {
     },
 };
 
-extern void fn_800B84AC(Control* a, Control* b, Control* out);
-extern void CTRLBuildMatrix_Flip(Control* ctrl, MtxPtr m, s32 flip);
-
 // .text:0x80063010 size:0x18
-s32 fn_80063010(void* arg0, FlipOwner** owner) {
-    (*owner)->buildMtx = fn_80062F38;
+s32 fn_80063010(void* arg0, Actor** owner) {
+    (*owner)->_94 = fn_80062F38;
     return 0;
 }
 
 // .text:0x80062F38 size:0xD8
-s32 fn_80062F38(u16* id, FlipBone* bone, MtxPtr m) {
-    switch (*id) {
+BOOL fn_80062F38(sBone* bone, sBone* other, MtxPtr m, f32 weight) {
+    switch (bone->boneID) {
     case 0x46:
-        fn_800B84AC(&bone->ctrl, &bone->blend, &bone->ctrl);
-        CTRLBuildMatrix_Flip(&bone->ctrl, m, 0);
+        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        CTRLBuildMatrix_Flip(&other->animationCtrl, m, 0);
         return 1;
     case 0x4A:
-        fn_800B84AC(&bone->ctrl, &bone->blend, &bone->ctrl);
-        CTRLBuildMatrix_Flip(&bone->ctrl, m, 0);
+        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        CTRLBuildMatrix_Flip(&other->animationCtrl, m, 0);
         return 1;
     case 0x4C:
-        fn_800B84AC(&bone->ctrl, &bone->blend, &bone->ctrl);
-        CTRLBuildMatrix_Flip(&bone->ctrl, m, 0);
+        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        CTRLBuildMatrix_Flip(&other->animationCtrl, m, 0);
         return 1;
     }
     return 0;
 }
 
 // .text:0x80062ED4 size:0x64
-s32 fn_80062ED4(void* arg0, ModelDesc** model) {
-    ModelDesc* desc = *model;
+s32 fn_80062ED4(void* arg0, Actor** model) {
+    Actor* desc = *model;
     s32 i;
 
-    for (i = 0; i < desc->count; i++) {
-        switch (desc->bones[i]->id) {
+    for (i = 0; i < desc->totalBones; i++) {
+        switch (desc->boneArray[i]->boneID) {
         case 0x41:
         case 0x43:
         case 0x45:
         case 0x47:
         case 0x49:
         case 0x4B:
-            desc->bones[i]->_137 = 2;
+            desc->boneArray[i]->_137 = 2;
             break;
         }
     }

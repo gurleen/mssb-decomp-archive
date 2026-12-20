@@ -4,7 +4,6 @@
 
 void GetData(u8 type, void *src, f32 *dst, u8 count, f32 scale);
 void Squad(Quaternion *p, Quaternion *a, Quaternion *b, Quaternion *q, Quaternion *d, f32 t);
-void CTRL_SetQuatUnk(Control *control, f32 x, f32 y, f32 z, f32 w);
 
 // Quaternion keys are s16 fractions of 1/16384, ease values likewise.
 f32 lbl_803CBB48 = 1.0f / 16384.0f;

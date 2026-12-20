@@ -26,10 +26,6 @@ typedef struct ActorDraw {
 
 extern UnkBF068 *fn_800BF068(void);
 extern void fn_800BEA04(Vec pos);
-extern s32 lbl_803CC1E8;
-extern void fn_800B84AC(Control *control, Control *r3, Control *r4, f32 weight);
-extern void CTRLBuildMatrix_FlipY(Control *control, Mtx m);
-extern void CTRLBuildMatrix_FlipX(Control *control, Mtx m);
 
 static inline f32 getBoneWeight(u16 flags, f32 weight) {
     switch (flags & 3) {
@@ -72,7 +68,6 @@ static inline void freeDisplayObj(struct DODisplayObj *dispObj) {
     }
     fn_800ACFB0(dispObj);
 }
-
 
 // .text:0x800B49E4 size:0x60
 void fn_800B49E4(ActorLayout *layout) {

@@ -4,7 +4,11 @@
 #include "types.h"
 
 #define ARRAY_COUNT(x) (sizeof(x) / (*(x)))
+#if defined(__clang__) || defined(__GNUC__)
+#define OFFSET_OF(structName, field) __builtin_offsetof(structName, field)
+#else
 #define OFFSET_OF(structName, field) (size_t)(&(((structName*)NULL)->field))
+#endif
 
 // used to pad structs when there are unused variables/still filling out the struct
 #define artificial_padding(lastOffset, currentOffset, typeOfLastMember) \

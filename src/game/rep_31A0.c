@@ -950,7 +950,6 @@ void fn_3_10F91C(void) {
 }
 
 // .text:0x0010F684 size:0x298 mapped:0x8074E718
-// 98.64%: the callee-saved registers r24-r30 hold the same values in another order
 void fn_3_10F684(void) {
     int pool[6];
     int slot;
@@ -975,6 +974,8 @@ void fn_3_10F684(void) {
             }
         }
     }
+    i = 0;
+    slot = 0;
     g_Minigame.miniGameNumberOfParticipants = lbl_3_data_18944[g_Minigame.GameMode_MiniGame] + 1;
     g_Minigame._1907 = 1;
     g_Minigame.multiPlayerInd = 1;
@@ -982,8 +983,7 @@ void fn_3_10F684(void) {
     for (k = 0; k < 6; k++) {
         pool[k] = lbl_3_data_1894C[g_Minigame.GameMode_MiniGame][k + 1];
     }
-    slot = 0;
-    for (i = 0; i < lbl_3_data_18944[g_Minigame.GameMode_MiniGame]; i++) {
+    for (; i < lbl_3_data_18944[g_Minigame.GameMode_MiniGame]; i++) {
         while (TRUE) {
             if (g_Minigame._19DA[slot] == 1) {
                 break;
@@ -1354,7 +1354,7 @@ void fn_3_10E60C(void) {
 }
 
 // .text:0x0010CC20 size:0x19EC mapped:0x8074BCB4
-// 99.92%: case 3's "_1 == 1" skip is a direct beq where the target branches
+// 99.93%: case 3's "_1 == 1" skip is a direct beq where the target branches
 // over a b, so this is one instruction short (see structure.md)
 void fn_3_10CC20(void) {
     s8 sel[4];
@@ -1584,7 +1584,10 @@ void fn_3_10CC20(void) {
     } else if (g_Minigame._19DE == 2 || g_Minigame._19DE == 6) {
         k = g_Minigame._19E6 - g_Minigame._19E7;
         for (i = 0; i < 4; i++) {
-            if (k != 0 && g_Minigame._19DA[i] == -1) {
+            if (k == 0) {
+                break;
+            }
+            if (g_Minigame._19DA[i] == -1) {
                 g_Minigame._19DA[i] = 1;
                 k--;
                 g_Minigame._19E8[i]._0 = -1;
@@ -2052,7 +2055,7 @@ void fn_3_10C450(int player, int charID) {
 }
 
 // .text:0x0010BE7C size:0x5D4 mapped:0x8074AF10
-// 95.93%: the 12-entry copy keeps a loop-entry test the target has, and registers differ
+// The final loop still uses different registers for the pool and player indices.
 void fn_3_10BE7C(void) {
     int pool[12];
     int taken[4];
@@ -2062,7 +2065,7 @@ void fn_3_10BE7C(void) {
     int row;
     int i;
     int j;
-    int k;
+    s32 k;
 
     for (i = 0; i < 4; i++) {
         if (g_Minigame.minigameControlStruct.cpuControlled[i] == 0 && g_Minigame._19DA[i] >= 0) {
@@ -2132,22 +2135,22 @@ void fn_3_10BE7C(void) {
         }
         fn_3_9E078(pool, count, 0);
     }
-    j = 0;
+    k = 0;
     for (i = 0; i < 4; i++) {
         if (g_Minigame._19DA[i] != 0 && g_Minigame._19E8[i]._1 == 0) {
-            for (n = j; n < 6; n++, j++) {
-                for (k = 0; k < 4; k++) {
-                    if (pool[n] == taken[k] && pool[n] >= 0) {
+            for (n = k; n < 6; k++, n++) {
+                for (j = 0; j < 4; j++) {
+                    if (pool[n] == taken[j] && pool[n] >= 0) {
                         break;
                     }
                 }
-                if (k >= 4) {
+                if (j >= 4) {
                     break;
                 }
             }
             chr = pool[n];
             g_Minigame._19E8[i]._0 = chr;
-            j++;
+            k++;
             g_Minigame._19D2[i] = 20;
             g_Minigame.battingHandedness[i] = lbl_8034E9A0[chr].stats.BattingStance + lbl_8034E9A0[chr].stats.FieldingArm * 2;
         }
@@ -2529,13 +2532,12 @@ void fn_3_10AD48(void) {
 }
 
 // .text:0x0010A0A0 size:0xCA8 mapped:0x80749134
-// 99.43%: registers differ, and the minigame level is incremented from the compared value instead of reloaded
 void fn_3_10A0A0(void) {
     struct UnkRecord3448 rec;
     int rank;
+    int levelIndex;
     int ok;
     int count;
-    u8* level;
 
     switch (g_GameLogic._125) {
     case 0:
@@ -2571,12 +2573,12 @@ void fn_3_10A0A0(void) {
             }
         } else if (g_Minigame._1A37 == 1 && g_d_GameSettings.exhibitionMatchInd != 0 && g_Minigame.GameMode_MiniGame >= 1 &&
                    g_Minigame.GameMode_MiniGame <= 6) {
-            level = &g_d_GameSettings._13_arr[g_Minigame.GameMode_MiniGame];
-            if (*level == g_Minigame.soloMinigameDifficulty) {
+            levelIndex = g_Minigame.GameMode_MiniGame - 1;
+            if (g_d_GameSettings.minigameLevels[levelIndex] == g_Minigame.soloMinigameDifficulty) {
                 g_Minigame._1A44 = 1;
-                (*level)++;
+                g_d_GameSettings.minigameLevels[levelIndex]++;
                 for (count = 0; count < 6; count++) {
-                    if (g_d_GameSettings._13_arr[count + 1] < 3) {
+                    if (g_d_GameSettings.minigameLevels[count] < 3) {
                         break;
                     }
                 }
@@ -2638,7 +2640,8 @@ void fn_3_10A0A0(void) {
         break;
     case 5:
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy == 1) {
-            count = g_d_GameSettings._13_arr[g_Minigame.GameMode_MiniGame];
+            levelIndex = g_Minigame.GameMode_MiniGame - 1;
+            count = g_d_GameSettings.minigameLevels[levelIndex];
             fn_8004CC4C(9, 0, count - 1, 0, count + 140);
             fn_800B0A5C_insertQueue(fn_8004D0F0, 2);
             g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;

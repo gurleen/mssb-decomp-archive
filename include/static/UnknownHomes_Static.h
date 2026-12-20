@@ -21,7 +21,10 @@ typedef struct _GameInitVariables {
     /*0x11*/ bool minigamesEnabled;
     /*0x12*/ u8 _12;
     union {
-        /*0x13*/ u8 _13;
+        struct {
+            /*0x13*/ u8 _13;
+            /*0x14*/ u8 minigameLevels[6]; // IDs 1 through 6
+        };
         /*0x13*/ u8 _13_arr[7]; // indexed by MINI_GAME_ID in fn_3_10F1D4
     };
     /*0x1A*/ u8 _1A[6];

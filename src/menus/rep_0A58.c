@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/text_state.h"
 #include "static/save_flags.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -68,19 +69,6 @@ extern struct {
     /* 0x0000 */ u8 _0000[0x307A];
     /* 0x307A */ u8 _307A;
 } lbl_8036E548;
-// One text window per entry
-typedef struct MenuTextWindow0A58 {
-    /* 0x00 */ u8 _00[0x2F];
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 _31[0x38 - 0x31];
-} MenuTextWindow0A58; // size: 0x38
-
-extern struct {
-    /* 0x000 */ MenuTextWindow0A58 _000[34];
-    /* 0x770 */ u8 _770[0x7A0 - 0x770];
-    /* 0x7A0 */ void* _7A0;
-} lbl_80366B18;
 extern struct {
     /* 0x000 */ u8 _000[0x715];
     /* 0x715 */ s8 _715;
@@ -126,7 +114,6 @@ extern void fn_8001F228(void);
 extern void fn_80021410(void);
 extern void fn_80035B50(s32);
 extern void* ARAMTransfer(AramEntry0A58* entry, int arg1, int arg2, u32 aram);
-extern void fn_800111B4(void* arg);
 extern int fn_80035838(AramEntry0A58* entry, int count);
 extern void fn_800216F8(u8 group, int (*callback)(void));
 extern int fn_800627C4(void);
@@ -794,7 +781,7 @@ void fn_2_56E8C(MenuTask0A58* task, MenuItem0A58* item) {
     case 4:
         break;
     }
-    lbl_80366B18._000[item->_14]._2F = 1;
+    lbl_80366B18.boxes[item->_14].alignX = 1;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -845,7 +832,7 @@ void fn_2_56C34(MenuTask0A58* task, MenuItem0A58* item) {
     case 4:
         break;
     }
-    lbl_80366B18._000[item->_14]._2F = 1;
+    lbl_80366B18.boxes[item->_14].alignX = 1;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -900,7 +887,7 @@ void fn_2_5699C(MenuTask0A58* task, MenuItem0A58* item) {
     case 4:
         break;
     }
-    lbl_80366B18._000[item->_14]._2F = 1;
+    lbl_80366B18.boxes[item->_14].alignX = 1;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -962,7 +949,7 @@ void fn_2_56688(MenuTask0A58* task, MenuItem0A58* item) {
         color = fn_80036214(task, 0x26, 0, 0);
     }
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFF) | (color & 0xFFFFFF00);
-    lbl_80366B18._000[item->_14]._2F = 0;
+    lbl_80366B18.boxes[item->_14].alignX = 0;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -1017,8 +1004,8 @@ void fn_2_563C0(MenuTask0A58* task, MenuItem0A58* item) {
     case 4:
         break;
     }
-    lbl_80366B18._000[item->_14]._2F = 0;
-    lbl_80366B18._000[item->_14]._30 = 1;
+    lbl_80366B18.boxes[item->_14].alignX = 0;
+    lbl_80366B18.boxes[item->_14].alignY = 1;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -1224,9 +1211,9 @@ void fn_2_55A40(void) {
     fn_80021410();
     fn_800ACFB0(lbl_800EF808._14);
     fn_80035B50(10);
-    if (lbl_80366B18._7A0 != NULL) {
-        fn_800ACFB0(lbl_80366B18._7A0);
-        lbl_80366B18._7A0 = NULL;
+    if (lbl_80366B18.fonts[2] != NULL) {
+        fn_800ACFB0(lbl_80366B18.fonts[2]);
+        lbl_80366B18.fonts[2] = NULL;
     }
     lbl_2_bss_1A823C->_34 = 0;
 }
@@ -1508,12 +1495,12 @@ void fn_2_549B4(void) {
 
     switch (task->_28) {
     case 0:
-        lbl_80366B18._7A0 = ARAMTransfer(lbl_2_data_1FF94, 0, 1, 0);
+        lbl_80366B18.fonts[2] = ARAMTransfer(lbl_2_data_1FF94, 0, 1, 0);
         task->_28 = 1;
         break;
     case 1:
         if (lbl_803C6CF8._715 == 1) {
-            fn_800111B4(lbl_80366B18._7A0);
+            fn_800111B4(lbl_80366B18.fonts[2]);
             task->_28 = 2;
         }
         break;

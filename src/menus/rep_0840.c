@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/text_state.h"
 #include "static/scene.h"
 #include "menus/rep_0840.h"
 #include "menus/rep_0730.h"
@@ -38,10 +39,6 @@ typedef struct AramEntry0840 {
 } AramEntry0840; // size: 0x10
 
 extern void* lbl_803CC1B8;
-extern struct {
-    /* 0x000 */ u8 _000[0x7A8];
-    /* 0x7A8 */ void* _7A8;
-} lbl_80366B18;
 extern struct {
     /* 0x00 */ u8 _00;
     /* 0x01 */ u8 _01[0x3 - 0x1];
@@ -228,7 +225,6 @@ extern void fn_8000FF04(s32, s32, s32, s32, s32, s32, s32);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
 extern void* ARAMTransfer(AramEntry0840* entry, int arg1, int arg2, u32 aram);
-extern void fn_800111B4(void* arg);
 extern s32 fn_80062890(s32 id);
 extern void fn_80053FE8(void);
 extern u8 fn_80068514(s32, s32);
@@ -254,7 +250,6 @@ extern void fn_8006877C(s32);
 
 AramEntry0840 lbl_2_data_12298 = { { 0x00000000, 0x000150CE, 0x08E98800, 0x000150D0 } };
 s16 lbl_2_data_122A8[4][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
-
 
 static inline void setScreen(u8 id) {
     lbl_8034E978._00 = id;
@@ -331,12 +326,12 @@ void fn_2_409CC(void) {
 
     switch (task->_28) {
     case 0:
-        lbl_80366B18._7A8 = ARAMTransfer(&lbl_2_data_12298, 0, 1, 0);
+        lbl_80366B18.fonts[4] = ARAMTransfer(&lbl_2_data_12298, 0, 1, 0);
         task->_28 = 1;
         break;
     case 1:
         if (lbl_803C6CF8._715 == 1) {
-            fn_800111B4(lbl_80366B18._7A8);
+            fn_800111B4(lbl_80366B18.fonts[4]);
             task->_28 = 2;
         }
         break;

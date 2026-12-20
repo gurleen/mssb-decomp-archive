@@ -1,4 +1,5 @@
 #include "static/static_8001FE00.h"
+#include "static/text_state.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "static/spani_default.h"
@@ -45,12 +46,6 @@ typedef struct SceneChoice {
 extern SceneChoice lbl_800E86BC[17];
 extern SceneSlot lbl_80371C30[];
 extern SceneTask* lbl_803CC1B8;
-extern struct {
-    /* 0x00 */ u8 _00[0x2F];
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 _31[0x38 - 0x31];
-} lbl_80366B18[];
 void fn_8000F8F4(SceneTask* task);
 u16 fn_8000F988(SceneTask* task, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void fn_8000FEE8(u16 id);
@@ -283,8 +278,8 @@ void fn_800206FC(void) {
             task->_1C = fn_8000F988(task, 4, 0, 0, 0x92, 0);
             lbl_80371C30[task->slot + 4].sprite->flags |= 2;
             lbl_80371C30[task->slot + 4].sprite->color &= 0xFFFFFF00;
-            lbl_80366B18[task->_1C]._2F = 1;
-            lbl_80366B18[task->_1C]._30 = 1;
+            lbl_80366B18.boxes[task->_1C].alignX = 1;
+            lbl_80366B18.boxes[task->_1C].alignY = 1;
         }
     }
     switch (lbl_8037169C.scene) {

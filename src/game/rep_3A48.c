@@ -1,4 +1,5 @@
 #include "game/rep_3A48.h"
+#include "static/text_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/m_sound.h"
@@ -87,17 +88,6 @@ extern struct {
     /* 0x398 */ u8 _398;
 } lbl_800EF808;
 
-// One text window per entry
-typedef struct {
-    /* 0x00 */ u8 _00[0x2F];
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 _31[0x34 - 0x31];
-    /* 0x34 */ u8 _34;
-    /* 0x35 */ u8 _35[0x38 - 0x35];
-} UnkTextWindow3A48; // size: 0x38
-
-extern UnkTextWindow3A48 lbl_80366B18[];
 extern u8 lbl_800E8558[][6];
 extern struct {
     /* 0x00 */ u8 _00[0x8];
@@ -684,12 +674,12 @@ void fn_3_158B64(void) {
         if (task->_1C == 0) {
             task->_1C++;
             g_Practice.laukituTextChannelIndex = fn_8000F988(task, 9, 0, 5, 0, 0);
-            lbl_80366B18[g_Practice.laukituTextChannelIndex]._2F = 0;
-            lbl_80366B18[g_Practice.laukituTextChannelIndex]._30 = 1;
+            lbl_80366B18.boxes[g_Practice.laukituTextChannelIndex].alignX = 0;
+            lbl_80366B18.boxes[g_Practice.laukituTextChannelIndex].alignY = 1;
             fn_8000FD9C(g_Practice.laukituTextChannelIndex, 2, 0);
             g_Practice.diagramTextChannelIndex = fn_8000F988(task, 10, 0, 5, 0, 0);
-            lbl_80366B18[g_Practice.diagramTextChannelIndex]._2F = 1;
-            lbl_80366B18[g_Practice.diagramTextChannelIndex]._30 = 1;
+            lbl_80366B18.boxes[g_Practice.diagramTextChannelIndex].alignX = 1;
+            lbl_80366B18.boxes[g_Practice.diagramTextChannelIndex].alignY = 1;
         }
         if (g_Practice.instructionComplete_readyToAdvance != 0 || g_Practice.allInstructionsComplete != 0) {
             lbl_80371C30[task->_14 + 7]._00->_54 |= 2;
@@ -740,7 +730,7 @@ void fn_3_158B64(void) {
             g_Practice.diagramTitleTextIndex = -1;
             fn_8000FE08(g_Practice.diagramTextChannelIndex, 5, text);
         }
-        g_Practice.currentMessageDoneTyping = lbl_80366B18[g_Practice.laukituTextChannelIndex]._34;
+        g_Practice.currentMessageDoneTyping = lbl_80366B18.boxes[g_Practice.laukituTextChannelIndex].doneTyping;
     } else {
         g_Practice.currentMessageDoneTyping = 1;
         if (g_Practice.laukituTextChannelIndex >= 0) {
@@ -829,8 +819,8 @@ void fn_3_1583AC(void) {
             for (i = 0; i < 4; i++) {
                 if (lbl_3_data_103B8[g_Practice.practiceType_2][g_Practice.practiceLevel][i]._00 != 0) {
                     task->_1C_arr[i] = fn_8000F988(task, i + 18, 0, 5, lbl_3_data_103B8[g_Practice.practiceType_2][g_Practice.practiceLevel][i]._02, 0);
-                    lbl_80366B18[task->_1C_arr[i]]._2F = 1;
-                    lbl_80366B18[task->_1C_arr[i]]._30 = 1;
+                    lbl_80366B18.boxes[task->_1C_arr[i]].alignX = 1;
+                    lbl_80366B18.boxes[task->_1C_arr[i]].alignY = 1;
                 }
             }
             task->_18++;
@@ -929,8 +919,8 @@ void fn_3_157E28(void) {
     }
     if (task->_1C == 0) {
         task->_1E = fn_8000F988(task, 4, 0, 5, 0, 0);
-        lbl_80366B18[task->_1E]._2F = 0;
-        lbl_80366B18[task->_1E]._30 = 1;
+        lbl_80366B18.boxes[task->_1E].alignX = 0;
+        lbl_80366B18.boxes[task->_1E].alignY = 1;
         fn_8000FD9C(task->_1E, 2, 0);
         task->_1C++;
     } else if (task->_1C == 1) {
@@ -959,7 +949,7 @@ void fn_3_157E28(void) {
     if (g_Practice._188 == 1) {
         fn_8000FE08(task->_1E, 5, lbl_3_data_104B8[g_Practice.practiceLevel_2][g_Practice._1D7][g_Practice._1D8]);
     }
-    g_Practice.currentMessageDoneTyping = lbl_80366B18[task->_1E]._34;
+    g_Practice.currentMessageDoneTyping = lbl_80366B18.boxes[task->_1E].doneTyping;
     return;
 
 remove:

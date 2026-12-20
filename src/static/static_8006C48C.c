@@ -1,4 +1,5 @@
 #include "static/static_8006C48C.h"
+#include "static/text_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 
@@ -60,12 +61,6 @@ typedef struct BigMenuState {
     /* 0x0CF6C */ u8 _CF6C[4];
 } BigMenuState;
 
-typedef struct SoundSlot {
-    /* 0x00 */ u8 _00[0x2F];
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30[0x38 - 0x30];
-} SoundSlot; // size: 0x38
-
 extern MissionTracker starMissionCompletionTracker;
 extern u8 lbl_803CB8F0[6];
 extern MissionInfo lbl_800E8558[];
@@ -74,7 +69,6 @@ extern StarReq lbl_8010A768[][10];
 extern f32 lbl_8010B4B4[][11];
 extern f32 lbl_8010B590[][7];
 extern BigMenuState lbl_803297E0;
-extern SoundSlot lbl_80366B18[];
 extern u8 lbl_801075A8[];
 extern void (**lbl_803CC1B8)(void);
 
@@ -95,7 +89,7 @@ void fn_8006CF6C(void) {
     fn_80034E20(task, lbl_801075A8);
     for (i = 0; i < 4; i++) {
         lbl_803297E0._CF6C[i] = fn_8000F988(task, i + 2, 0, 0, i + 0x1C1, 0);
-        lbl_80366B18[lbl_803297E0._CF6C[i]]._2F = 1;
+        lbl_80366B18.boxes[lbl_803297E0._CF6C[i]].alignX = 1;
     }
     *lbl_803CC1B8 = fn_8006CEBC;
 }

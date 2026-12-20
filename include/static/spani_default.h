@@ -6,12 +6,12 @@
 
 struct SpaniTask;
 struct SpaniDesc;
-struct SpaniHook;
+struct SpriteBuffer;
 struct SpaniObj;
 struct SabFile;
 struct SabInfo;
 
-s32 fn_80034BCC(struct SpaniHook* hook);
+s32 fn_80034BCC(struct SpriteBuffer* hook);
 void fn_80034CEC(struct SpaniTask* task);
 void fn_80034E20(struct SpaniTask* task, struct SpaniDesc* desc);
 struct SpaniObj* fn_80034F50(struct SpaniDesc* desc);

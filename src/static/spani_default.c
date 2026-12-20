@@ -2,7 +2,7 @@
 #include "static/sab_entry.h"
 #include "static/sprt.h"
 #include "static/static_8000A0AC.h"
-#include "static/static_8000BA3C.h"
+#include "static/sprite_buffer.h"
 #include "static/static_8000F150.h"
 #include "static/static_800ACF14.h"
 #include "Dolphin/os.h"
@@ -10,14 +10,6 @@
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 #include "static/dvdsys.h"
-
-// Passed to the callback fn_80034BCC
-typedef struct SpaniHook {
-    /* 0x00 */ u8 _00[0x64];
-    /* 0x64 */ MtxPtr mtx;
-    /* 0x68 */ u8 color[4];
-    /* 0x6C */ s16* ids;
-} SpaniHook;
 
 // Filled by fn_8000CEF0
 typedef struct SabInfo {
@@ -49,11 +41,6 @@ extern struct {
     /* 0x000 */ u8 _000[0x715];
     /* 0x715 */ s8 _715;
 } lbl_803C6CF8;
-extern struct {
-    /* 0x00 */ u8 _00[0x84];
-    /* 0x84 */ s32 _84;
-    /* 0x88 */ s32 _88;
-} lbl_80366188;
 extern f32 lbl_803CBBDC;
 extern f32 lbl_803CBBE0;
 extern u8 lbl_803CBBE4;
@@ -117,8 +104,8 @@ void fn_80036A3C(void) {
     lbl_803CBBE0 = 2.0f;
     lbl_803CBBDC = 1280.0f;
     memset(lbl_8039C3E0, 0, sizeof(lbl_8039C3E0));
-    lbl_80366188._84 = 0;
-    lbl_80366188._88 = 0;
+    lbl_80366188.callback = NULL;
+    lbl_80366188.nestCallback = NULL;
 }
 
 // .text:0x800369DC size:0x60 mapped:0x800369DC
@@ -539,7 +526,7 @@ void fn_80035168(void) {
             lbl_803CBC98++;
         }
     }
-    fn_8000A094((void*)fn_80034BCC);
+    fn_8000A094(fn_80034BCC);
     for (i = lbl_803CBC98, o = &lbl_8039C3E0[i]; i < lbl_803CB814; o++, i++) {
         if (o->_54 == 0) {
             continue;
@@ -775,16 +762,16 @@ void fn_80034CEC(SpaniTask* task) {
 }
 
 // .text:0x80034BCC size:0x120 mapped:0x80034BCC
-s32 fn_80034BCC(SpaniHook* hook) {
+s32 fn_80034BCC(SpriteBuffer* hook) {
     SpaniObj* o;
 
     for (o = lbl_803CBC9C->child; o != NULL; o = o->next) {
-        if (o->parent->_64 == hook->ids[0] && o->_72 == hook->ids[1]) {
+        if (o->parent->_64 == hook->nest->index && o->_72 == hook->nest->layer) {
             PSMTXCopy(hook->mtx, o->_78);
-            o->_74.r = hook->color[0] * o->color.r / 255;
-            o->_74.g = hook->color[1] * o->color.g / 255;
-            o->_74.b = hook->color[2] * o->color.b / 255;
-            o->_74.a = hook->color[3] * o->color.a / 255;
+            o->_74.r = hook->rgba[0] * o->color.r / 255;
+            o->_74.g = hook->rgba[1] * o->color.g / 255;
+            o->_74.b = hook->rgba[2] * o->color.b / 255;
+            o->_74.a = hook->rgba[3] * o->color.a / 255;
             o->_A8 = 1;
         }
     }

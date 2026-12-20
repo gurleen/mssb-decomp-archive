@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/text_state.h"
 #include "static/save_state.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -86,10 +87,6 @@ typedef struct Unk1A8248Entry {
 extern void* lbl_803CC1B8;
 extern MenuSpriteRef0AB0 lbl_80371C30[];
 // BEGIN STRUCTS
-extern struct {
-    /* 0x000 */ u8 _000[0x7A0 - 0x000];
-    /* 0x7A0 */ void* _7A0;
-} lbl_80366B18;
 
 extern struct {
     /* 0x000 */ u8 _000[0x715 - 0x000];
@@ -130,7 +127,6 @@ extern void fn_800363D8(MenuTask0AB0* task, s32, s32, s32, s32);
 extern void fn_8001F228(void);
 extern s32 fn_80035838(AramEntry0AB0* entry, s32 count);
 extern void fn_80035B50(s32);
-extern void fn_800111B4(void* arg);
 extern void* ARAMTransfer(AramEntry0AB0* entry, s32 arg1, s32 arg2, u32 aram);
 
 extern void fn_8000FE54(void);
@@ -4668,9 +4664,9 @@ void fn_2_5EE34(void) {
     lbl_2_bss_1A824C->selection._02 = 1;
     fn_8001F228();
     fn_80035B50(10);
-    if (lbl_80366B18._7A0 != NULL) {
-        fn_800ACFB0(lbl_80366B18._7A0);
-        lbl_80366B18._7A0 = NULL;
+    if (lbl_80366B18.fonts[2] != NULL) {
+        fn_800ACFB0(lbl_80366B18.fonts[2]);
+        lbl_80366B18.fonts[2] = NULL;
     }
     lbl_2_bss_1A823C->_34 = 0;
 }
@@ -4681,12 +4677,12 @@ void fn_2_5ED3C(void) {
 
     switch (task->_28) {
     case 0:
-        lbl_80366B18._7A0 = ARAMTransfer(&lbl_2_data_20C00, 0, 1, 0);
+        lbl_80366B18.fonts[2] = ARAMTransfer(&lbl_2_data_20C00, 0, 1, 0);
         task->_28 = 1;
         break;
     case 1:
         if (lbl_803C6CF8._715 == 1) {
-            fn_800111B4(lbl_80366B18._7A0);
+            fn_800111B4(lbl_80366B18.fonts[2]);
             task->_28 = 2;
         }
         break;

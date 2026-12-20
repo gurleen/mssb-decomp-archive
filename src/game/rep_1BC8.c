@@ -1,4 +1,5 @@
 #include "game/rep_1BC8.h"
+#include "static/text_state.h"
 #include "static/lineup.h"
 #include "static/scene.h"
 #include "game/rep_F80.h"
@@ -43,17 +44,11 @@ extern u8 lbl_3_data_FAA8[3][9];
 extern u8 lbl_3_data_10578[0x20];
 
 extern struct {
-    /* 0x000 */ u8 _000[0x7AC];
-    /* 0x7AC */ void* _7AC;
-} lbl_80366B18;
-
-extern struct {
     /* 0x000 */ u8 _000[0x715];
     /* 0x715 */ s8 _715;
 } lbl_803C6CF8;
 
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
-extern void fn_800111B4(void* arg);
 extern void fn_8000F4B8(int arg0, int arg1, int arg2, int arg3);
 
 extern u8 lbl_800E8558[];
@@ -156,12 +151,12 @@ void fn_3_B43E8(void) {
         g_GameLogic._125++;
         break;
     case 1:
-        lbl_80366B18._7AC = ARAMTransfer(lbl_3_data_10578, 0, 1, 0);
+        lbl_80366B18.fonts[5] = ARAMTransfer(lbl_3_data_10578, 0, 1, 0);
         g_GameLogic._125++;
         break;
     case 2:
         if (lbl_803C6CF8._715 == 1) {
-            fn_800111B4(lbl_80366B18._7AC);
+            fn_800111B4(lbl_80366B18.fonts[5]);
             lbl_3_common_bss_34C58._2C = 0;
             g_GameLogic._125++;
             fn_8000F4B8(g_Practice._192, -1, -1, -1);

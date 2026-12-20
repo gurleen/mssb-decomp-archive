@@ -1,4 +1,6 @@
 #include "static/mb_subfunc.h"
+#include "static/dvdsys.h"
+#include "static/text_state.h"
 #include "static/save_state.h"
 #include "static/lineup.h"
 #include "static/orderchange.h"
@@ -120,21 +122,13 @@ extern u8 lbl_800E87B4[][0x10];
 extern u8 lbl_8034E478[][0x50];
 extern u16 lbl_803CBD24;
 
-typedef struct MbLoader {
-    /* 0x000 */ u8 _000[0x79C];
-    /* 0x79C */ s32 _79C;
-} MbLoader;
-
 typedef struct MbAram {
     /* 0x000 */ u8 _000[0x715];
     /* 0x715 */ u8 _715;
 } MbAram;
 
-extern MbLoader lbl_80366B18;
 extern MbAram lbl_803C6CF8;
 
-extern s32 ARAMTransfer(void* src, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_800111B4(s32 handle);
 extern u32 fn_800A8864(void);
 extern void fn_800A8878(u8 left, u8 right);
 extern u8 lbl_803CBD18;
@@ -303,12 +297,12 @@ void fn_80069854(void) {
 s32 fn_800697B0(void) {
     switch (lbl_803CBD24) {
     case 0:
-        lbl_80366B18._79C = ARAMTransfer(lbl_80109044, 0, 1, 0);
+        lbl_80366B18.fonts[1] = ARAMTransfer((AssetLoadInstructions*)lbl_80109044, NULL, 1, 0);
         lbl_803CBD24++;
         break;
     case 1:
         if ((s32)lbl_803C6CF8._715 == 1) {
-            fn_800111B4(lbl_80366B18._79C);
+            fn_800111B4(lbl_80366B18.fonts[1]);
             lbl_803CBD24 = 0;
             return 0;
         }

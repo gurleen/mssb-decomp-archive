@@ -1,4 +1,5 @@
 #include "static/static_800096DC.h"
+#include "static/text_state.h"
 #include "static/graphic.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -58,14 +59,6 @@ extern char lbl_800E6568[];
 extern char lbl_800E6578[];
 
 extern s32 ConvertPathToEntryNum(FileEntry* entry);
-
-extern struct {
-    /* 0x000 */ u8 _000[0x780];
-    /* 0x780 */ void* _780;
-    /* 0x784 */ u8 _784[0x794 - 0x784];
-    /* 0x794 */ void* _794;
-    /* 0x798 */ void* _798;
-} lbl_80366B18;
 
 extern char lbl_800E6550[];
 extern char lbl_800E655C[];
@@ -187,20 +180,20 @@ void fn_800097A0(void) {
         break;
     case 1:
         if (lbl_803C6CF8._715 == 1) {
-            lbl_80366B18._794 = ARAMTransfer(&lbl_800E8AD8[2], 0, 1, 0);
+            lbl_80366B18.icons = ARAMTransfer(&lbl_800E8AD8[2], 0, 1, 0);
             task->_18 = 2;
         }
         break;
     case 2:
         if (lbl_803C6CF8._715 == 1) {
             fn_80011000();
-            lbl_80366B18._798 = ARAMTransfer(&lbl_800E8AD8[1], 0, 1, 0);
+            lbl_80366B18.fonts[0] = ARAMTransfer(&lbl_800E8AD8[1], 0, 1, 0);
             task->_18 = 3;
         }
         break;
     case 3:
         if (lbl_803C6CF8._715 == 1) {
-            fn_800111B4(lbl_80366B18._798);
+            fn_800111B4(lbl_80366B18.fonts[0]);
             fn_80010FA0();
             task->_18 = 4;
         }

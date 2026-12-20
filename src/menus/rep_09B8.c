@@ -1,4 +1,5 @@
 #include "menus/rep_09B8.h"
+#include "static/text_state.h"
 #include "static/static_800ACF14.h"
 #include "header_rep_data.h"
 #include "menus/rep_08E8.h"
@@ -94,19 +95,6 @@ extern struct {
     /* 0x162872 */ u8 _162872;
     /* 0x162873 */ u8 _162873;
 } *lbl_2_bss_1A8234;
-
-// One text window per entry
-typedef struct MenuTextWindow09B8 {
-    /* 0x00 */ u8 _00[0x34];
-    /* 0x34 */ u8 _34;
-    /* 0x35 */ u8 _35[0x38 - 0x35];
-} MenuTextWindow09B8; // size: 0x38
-
-extern struct {
-    /* 0x000 */ MenuTextWindow09B8 _000[0x798 / 0x38];
-    /* 0x770 */ u8 _770[0x798 - 0x770];
-    /* 0x798 */ u16** _798[1];
-} lbl_80366B18;
 
 typedef struct MenuTask09B8 {
     /* 0x00 */ u8 _00[0xC];
@@ -4600,9 +4588,9 @@ void fn_2_515DC(s32 index) {
 // .text:0x0005156C size:0x70
 u16* fn_2_5156C(s32 idx, u16 k) {
     if (k == 0) {
-        return lbl_80366B18._798[lbl_2_bss_1A824C->_1972B8][idx + 1];
+        return lbl_80366B18.fonts[lbl_2_bss_1A824C->_1972B8]->strings[idx];
     } else {
-        return lbl_80366B18._798[lbl_2_bss_1A824C->_1972B8][idx + 1];
+        return lbl_80366B18.fonts[lbl_2_bss_1A824C->_1972B8]->strings[idx];
     }
 }
 
@@ -4769,7 +4757,7 @@ void fn_2_50FC8(s32 idx) {
 
 // .text:0x00050F20 size:0xA8
 void fn_2_50F20(s32 idx, s32 sel, u16* p) {
-    u16** table = lbl_80366B18._798[lbl_2_bss_1A824C->_1972B8] + 1;
+    u16** table = lbl_80366B18.fonts[lbl_2_bss_1A824C->_1972B8]->strings;
     u16 c;
 
     if (lbl_2_bss_9604[idx] != 0) {
@@ -4798,7 +4786,7 @@ void fn_2_50E5C(s32 idx) {
 
 // .text:0x00050DB4 size:0xA8
 void fn_2_50DB4(s32 idx, s32 sel, u16* p) {
-    u16** table = lbl_80366B18._798[lbl_2_bss_1A824C->_1972B8] + 1;
+    u16** table = lbl_80366B18.fonts[lbl_2_bss_1A824C->_1972B8]->strings;
     u16* src;
     u16 c;
 
@@ -5008,7 +4996,7 @@ s16 fn_2_4EB9C(void) {
             lbl_2_bss_1A824C->_196F1C[0] = 0x1D;
             break;
         case 0xD:
-            if (lbl_80366B18._000[pads[lbl_2_bss_1A824C->_196FC0]]._34 == 1) {
+            if (lbl_80366B18.boxes[pads[lbl_2_bss_1A824C->_196FC0]].doneTyping == 1) {
                 lbl_2_bss_1A824C->_196F1C[0] = 0xC;
             } else if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x1000) && lbl_2_bss_1A824C->_197842 == 1) {
                 lbl_2_bss_1A824C->_197840 = 1;
@@ -5018,7 +5006,7 @@ s16 fn_2_4EB9C(void) {
             }
             break;
         case 0x26:
-            if (lbl_80366B18._000[pads[lbl_2_bss_1A824C->_196FC0]]._34 == 1) {
+            if (lbl_80366B18.boxes[pads[lbl_2_bss_1A824C->_196FC0]].doneTyping == 1) {
                 lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
                 lbl_2_bss_1A824C->_196F1C += 3;
             } else if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x1000) && lbl_2_bss_1A824C->_197842 == 1) {
@@ -5029,7 +5017,7 @@ s16 fn_2_4EB9C(void) {
             }
             break;
         case 0x1D:
-            if (lbl_80366B18._000[pads[lbl_2_bss_1A824C->_196FC0]]._34 == 1) {
+            if (lbl_80366B18.boxes[pads[lbl_2_bss_1A824C->_196FC0]].doneTyping == 1) {
                 lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
                 lbl_2_bss_1A824C->_196F1C += 2;
             } else if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x1000) && lbl_2_bss_1A824C->_197842 == 1) {

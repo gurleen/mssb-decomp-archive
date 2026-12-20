@@ -1,4 +1,5 @@
 #include "static/static_80056AE4.h"
+#include "static/text_state.h"
 #include "static/lineup.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/character.h"
@@ -178,13 +179,6 @@ extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
 extern MenuScreen lbl_800FEF70[];
 extern s16 lbl_8010B3E8[];
 
-typedef struct TextModel {
-    /* 0x00 */ u8 _00[0x2F];
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30[0x38 - 0x30];
-} TextModel; // size: 0x38
-
-extern TextModel lbl_80366B18[];
 extern SpaniSlot lbl_80371C30[];
 extern SpaniTask* lbl_803CC1B8;
 extern u8 lbl_800EFBA4[16];
@@ -2190,7 +2184,7 @@ void starMissionRelated1(SpaniTask* task) {
             text = 0x1C6;
         }
         lbl_803297E0.texts[2] = fn_8000F988((struct TextModelSet*)task, g_d_GameSettings._06 == 2 ? 0x19D : 0x207, 0, 0, text, 0);
-        lbl_80366B18[lbl_803297E0.texts[2]]._2F = 1;
+        lbl_80366B18.boxes[lbl_803297E0.texts[2]].alignX = 1;
         for (i = 0; i < count; i++) {
             if (challengeStarRelatedInd(lbl_803297E0._CF9C, i)) {
                 getTeamObj(task, i, 0x1F1)->_54 |= 2;
@@ -2991,7 +2985,7 @@ void drawStarProgressionMenu(SpaniTask* task) {
         lbl_803297E0.texts[0] = fn_8000F988((struct TextModelSet*)task, 0x4F, 0, 0, charId + 8, 0);
         lbl_803297E0.texts[1] = fn_8000F988((struct TextModelSet*)task, 0x50, 1, 0, lbl_8010B3E8[lbl_800E8558[charId].set] + challengeRelated(lbl_803297E0._CF9C), 0);
         lbl_803297E0.texts[2] = fn_8000F988((struct TextModelSet*)task, 0x51, 0, 0, text, 0);
-        lbl_80366B18[lbl_803297E0.texts[2]]._2F = 1;
+        lbl_80366B18.boxes[lbl_803297E0.texts[2]].alignX = 1;
     } else {
         fn_8000FE08(lbl_803297E0.texts[0], 0, charId + 8);
         fn_8000FE08(lbl_803297E0.texts[1], 0, lbl_8010B3E8[lbl_800E8558[charId].set] + challengeRelated(lbl_803297E0._CF9C));

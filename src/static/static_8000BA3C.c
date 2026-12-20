@@ -1,4 +1,4 @@
-#include "static/static_8000BA3C.h"
+#include "static/sprite_buffer.h"
 #include "static/static_8000A0AC.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/mtx.h"
@@ -12,50 +12,6 @@ typedef struct QuadPoint {
     /* 0xC */ f32 w;
 } QuadPoint;
 
-typedef struct SpriteVertex {
-    /* 0x00 */ f32 x;
-    /* 0x04 */ f32 y;
-    /* 0x08 */ f32 z;
-    /* 0x0C */ u32 color;
-    /* 0x10 */ s16 u;
-    /* 0x12 */ s16 v;
-} SpriteVertex; // size: 0x14
-
-typedef struct ShapeParams {
-    /* 0x00 */ Mtx mtx;
-    /* 0x30 */ u8 _30[0x40 - 0x30];
-    /* 0x40 */ f32 radius;
-    /* 0x44 */ f32 _44;
-    /* 0x48 */ u32 color0;
-    /* 0x4C */ u32 color1;
-    /* 0x50 */ s16 _50;
-    /* 0x52 */ s16 _52;
-    /* 0x54 */ u8 _54;
-    /* 0x55 */ u8 _55;
-} ShapeParams;
-
-typedef struct SpriteBuffer {
-    union {
-        /* 0x00 */ SpriteVertex v[4];
-        /* 0x00 */ ShapeParams shape;
-    };
-    /* 0x58 */ u8 _58[0x64 - 0x58];
-    /* 0x64 */ MtxPtr mtx;
-    /* 0x68 */ u32 color;
-    /* 0x6C */ SpriteNest* nest;
-    /* 0x70 */ struct TexFile* tex;
-    /* 0x74 */ u8 _74[0x78 - 0x74];
-    /* 0x78 */ struct SpriteDesc* sprite;
-    /* 0x7C */ u16 flag;
-    /* 0x7E */ u8 _7E;
-    /* 0x7F */ u8 _7F;
-    /* 0x80 */ u8 _80[0x84 - 0x80];
-    /* 0x84 */ u32 (*callback)(struct SpriteBuffer* buf);
-    /* 0x88 */ void (*_88)(struct SpriteBuffer* buf);
-    /* 0x8C */ u8 _8C[0x90 - 0x8C];
-} SpriteBuffer; // size: 0x90
-
-extern SpriteBuffer lbl_80366188;
 extern struct TexImage* lbl_803CBBD8;
 
 extern void fn_800B12DC(SpriteVertex* verts, s32 count);
@@ -1611,11 +1567,11 @@ s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                 case 5:
                 case 6:
                 case 7:
-                    if (nest != NULL && lbl_80366188._88 != NULL) {
+                    if (nest != NULL && lbl_80366188.nestCallback != NULL) {
                         lbl_80366188.nest = nest;
                         lbl_80366188.mtx = m;
                         lbl_80366188.color = verts.colors[0];
-                        lbl_80366188._88(&lbl_80366188);
+                        lbl_80366188.nestCallback(&lbl_80366188);
                     }
                     if (keys[0].type == 3) {
                         t = now - (frame << 16);

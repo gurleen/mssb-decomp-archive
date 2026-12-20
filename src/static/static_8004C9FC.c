@@ -1,4 +1,5 @@
 #include "static/static_8004C9FC.h"
+#include "static/text_state.h"
 #include "static/save_flags.h"
 #include "static/scene.h"
 #include "static/UnknownHomes_Static.h"
@@ -121,12 +122,6 @@ extern void fn_8000FD54(u16 id, s16 a, s16 b, s16 c, s16 d);
 extern void fn_8000FEE8(u16 id);
 extern void fn_8000F8F4(CrowdTask* task);
 extern void fn_80034CEC(CrowdTask* task);
-extern struct {
-    /* 0x00 */ u8 _00[0x2F];
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 _31[0x38 - 0x31];
-} lbl_80366B18[];
 extern void fn_80034E20(CrowdTask* task, CrowdDesc* desc);
 extern void fn_800363D8(CrowdTask* task, s32 id, u32 part, s32 kind, s32 value);
 extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
@@ -2063,8 +2058,8 @@ void fn_8004CCC0(void) {
         lbl_803C5F74._03 = 1;
         if (lbl_803C5F74._1A >= 0) {
             id = lbl_803C5F74._16 = fn_8000F988(task, 8, lbl_800FEAAC[lbl_803C5F74._01][2], lbl_803C5F74._1A, lbl_803C5F74._18, 0);
-            lbl_80366B18[id]._2F = 1;
-            lbl_80366B18[id]._30 = 1;
+            lbl_80366B18.boxes[id].alignX = 1;
+            lbl_80366B18.boxes[id].alignY = 1;
             if (lbl_803C5F74._1B != 0) {
                 fn_8000FD78(id, lbl_803C5F74._06, lbl_803C5F74._08, lbl_803C5F74._0A, lbl_803C5F74._0C);
             }

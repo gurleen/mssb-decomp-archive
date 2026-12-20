@@ -704,6 +704,7 @@ config.libs = [
             Object(Matching, "static/player_stats.c"),
             Object(Matching, "static/roster.c"),
             Object(Matching, "static/save_state.c"),
+            Object(Matching, "static/display_state.c"),
             Object(Matching, "static/model_work.c"),
             Object(Matching, "static/spani_work.c"),
             Object(Matching, "static/pad_state.c"),

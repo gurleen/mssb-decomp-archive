@@ -1,4 +1,5 @@
 #include "challenge/rep_0250.h"
+#include "static/text_state.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
@@ -93,7 +94,6 @@ extern void fn_80035EEC(s32 arg0, s32 id);
 extern SpriteSize0250* fn_80035F20(u8 id, s32 arg1, u16 arg2, s16 arg3);
 extern void fn_8003664C(u8 id, s32 arg1, u16 arg2, s32 arg3);
 extern u16 fn_80036824(u8 id, s32 arg1, s32 arg2);
-extern void fn_800111B4(void* arg0);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
 
@@ -194,7 +194,7 @@ void fn_1_9AB0(void) {
 
     switch (task->_10) {
     case 0:
-        fn_800111B4(lbl_1_data_EA8);
+        fn_800111B4((RelocTable*)lbl_1_data_EA8);
         lbl_1_bss_2FC8 = lbl_1_data_EA8 + 4;
         fn_1_8C9C();
         task->_1A = 0;

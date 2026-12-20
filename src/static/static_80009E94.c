@@ -1,14 +1,10 @@
 #include "static/static_80009E94.h"
-
-extern struct {
-    /* 0x00 */ u8 _00[0x88];
-    /* 0x88 */ void* _88;
-} lbl_80366188;
+#include "static/sprite_buffer.h"
 
 // .text:0x8000A094 size:0x18
-void* fn_8000A094(void* callback) {
-    void* old = lbl_80366188._88;
-    lbl_80366188._88 = callback;
+SpriteNestCallback fn_8000A094(SpriteNestCallback callback) {
+    SpriteNestCallback old = lbl_80366188.nestCallback;
+    lbl_80366188.nestCallback = callback;
     return old;
 }
 

@@ -1,4 +1,5 @@
 #include "game/rep_D18.h"
+#include "static/text_state.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -100,11 +101,6 @@ extern struct {
 } lbl_803C6CF8;
 
 extern struct {
-    /* 0x000 */ u8 _000[0x7B0];
-    /* 0x7B0 */ void* _7B0;
-} lbl_80366B18;
-
-extern struct {
     /* 0x000 */ u8 _000[0x3B0];
     /* 0x3B0 */ u8 _3B0;
 } lbl_3_common_bss_35154;
@@ -117,7 +113,6 @@ extern struct {
 extern void* lbl_3_common_bss_1323C;
 extern u8 lbl_3_common_bss_134C4[];
 
-extern void fn_800111B4(void* arg);
 extern void* ARAMTransfer(AramEntryD18* entry, int arg1, int arg2, u32 aram);
 extern void changeScene(u8, s16);
 extern void fn_8001A3FC(int arg);
@@ -805,12 +800,12 @@ void fn_3_59F40(void) {
         }
         break;
     case 12:
-        lbl_80366B18._7B0 = ARAMTransfer(&lbl_3_data_4160[2], 0, 1, 0);
+        lbl_80366B18.fonts[6] = ARAMTransfer(&lbl_3_data_4160[2], 0, 1, 0);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 13:
         if (lbl_803C6CF8._715 == 1) {
-            fn_800111B4(lbl_80366B18._7B0);
+            fn_800111B4(lbl_80366B18.fonts[6]);
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;

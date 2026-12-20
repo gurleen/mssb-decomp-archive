@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/text_state.h"
 #include "static/save_flags.h"
 #include "static/scene.h"
 #include "menus/rep_0788.h"
@@ -77,13 +78,6 @@ typedef struct MenuSpriteRef0788 {
     /* 0x4 */ u8 _04[0x8 - 0x4];
 } MenuSpriteRef0788; // size: 0x8
 
-// One text window per entry
-typedef struct MenuTextWindow0788 {
-    /* 0x00 */ u8 _00[0x2F];
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30[0x38 - 0x30];
-} MenuTextWindow0788; // size: 0x38
-
 typedef struct MenuMissionPair0788 {
     /* 0x0 */ s8 _0;
     /* 0x1 */ s8 _1;
@@ -160,7 +154,6 @@ extern struct {
     /* 0x24 */ s16 _24;
     /* 0x26 */ u8 _26[0xA0 - 0x26];
 } inMemRoster[18];
-extern MenuTextWindow0788 lbl_80366B18[];
 extern u8 lbl_800E869C[0x20];
 
 typedef struct MenuCharEntry0788 {
@@ -3287,7 +3280,7 @@ void fn_2_3523C(MenuTask0788* task, MenuItem0788* item) {
         break;
     case 2:
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
-        lbl_80366B18[item->_14]._2F = 1;
+        lbl_80366B18.boxes[item->_14].alignX = 1;
         item->_04 = 3;
         break;
     case 3:
@@ -3383,7 +3376,7 @@ void fn_2_34D70(MenuTask0788* task, MenuItem0788* item) {
     case 2:
         fn_8000FE08(item->_14, 4, lbl_2_bss_1A8248->_4415 + 0x305);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
-        lbl_80366B18[item->_14]._2F = 1;
+        lbl_80366B18.boxes[item->_14].alignX = 1;
         item->_04 = 3;
         break;
     case 3:
@@ -3397,7 +3390,7 @@ void fn_2_34D70(MenuTask0788* task, MenuItem0788* item) {
         item->_04 = 0x26;
         break;
     }
-    lbl_80366B18[item->_14]._2F = 1;
+    lbl_80366B18.boxes[item->_14].alignX = 1;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -4033,7 +4026,7 @@ void fn_2_32F08(MenuTask0788* task, MenuItem0788* item) {
             break;
         }
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
-        lbl_80366B18[item->_14]._2F = 1;
+        lbl_80366B18.boxes[item->_14].alignX = 1;
         item->_04 = 3;
         break;
     case 3:
@@ -4050,7 +4043,7 @@ void fn_2_32F08(MenuTask0788* task, MenuItem0788* item) {
     case 4:
         break;
     }
-    lbl_80366B18[item->_14]._2F = 1;
+    lbl_80366B18.boxes[item->_14].alignX = 1;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -4131,7 +4124,7 @@ void fn_2_32A78(MenuTask0788* task, MenuItem0788* item) {
     case 2:
         fn_8000FE08(item->_14, 4, 0x30A);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
-        lbl_80366B18[item->_14]._2F = 1;
+        lbl_80366B18.boxes[item->_14].alignX = 1;
         item->_04 = 3;
         break;
     case 3:
@@ -4145,7 +4138,7 @@ void fn_2_32A78(MenuTask0788* task, MenuItem0788* item) {
         item->_04 = 0x26;
         break;
     }
-    lbl_80366B18[item->_14]._2F = 1;
+    lbl_80366B18.boxes[item->_14].alignX = 1;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -4226,7 +4219,7 @@ void fn_2_325E8(MenuTask0788* task, MenuItem0788* item) {
     case 2:
         fn_8000FE08(item->_14, 4, 0x30B);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
-        lbl_80366B18[item->_14]._2F = 1;
+        lbl_80366B18.boxes[item->_14].alignX = 1;
         item->_04 = 3;
         break;
     case 3:
@@ -4240,7 +4233,7 @@ void fn_2_325E8(MenuTask0788* task, MenuItem0788* item) {
         item->_04 = 0x26;
         break;
     }
-    lbl_80366B18[item->_14]._2F = 1;
+    lbl_80366B18.boxes[item->_14].alignX = 1;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -4329,7 +4322,7 @@ void fn_2_320D8(MenuTask0788* task, MenuItem0788* item) {
     case 2:
         fn_8000FE08(item->_14, 4, lbl_2_bss_1A8248->_441C + 0x30C);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
-        lbl_80366B18[item->_14]._2F = 1;
+        lbl_80366B18.boxes[item->_14].alignX = 1;
         item->_04 = 3;
         break;
     case 3:
@@ -4343,7 +4336,7 @@ void fn_2_320D8(MenuTask0788* task, MenuItem0788* item) {
         item->_04 = 0x26;
         break;
     }
-    lbl_80366B18[item->_14]._2F = 1;
+    lbl_80366B18.boxes[item->_14].alignX = 1;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -4499,7 +4492,7 @@ void fn_2_31880(MenuTask0788* task, MenuItem0788* item) {
     case 2:
         fn_8000FE08(item->_14, 4, lbl_2_bss_1A824C->_197868[lbl_2_bss_1A824C->_197867] + 0x316);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
-        lbl_80366B18[item->_14]._2F = 1;
+        lbl_80366B18.boxes[item->_14].alignX = 1;
         item->_04 = 3;
         break;
     case 3:
@@ -4516,7 +4509,7 @@ void fn_2_31880(MenuTask0788* task, MenuItem0788* item) {
     case 4:
         break;
     }
-    lbl_80366B18[item->_14]._2F = 1;
+    lbl_80366B18.boxes[item->_14].alignX = 1;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -6773,7 +6766,7 @@ void fn_2_2AA8C(MenuTask0788* task, MenuItem0788* item) {
     case 4:
         break;
     }
-    lbl_80366B18[item->_14]._2F = 0;
+    lbl_80366B18.boxes[item->_14].alignX = 0;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -6836,7 +6829,7 @@ void fn_2_2A77C(MenuTask0788* task, MenuItem0788* item) {
     case 4:
         break;
     }
-    lbl_80366B18[item->_14]._2F = 0;
+    lbl_80366B18.boxes[item->_14].alignX = 0;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -6925,7 +6918,7 @@ void fn_2_2A338(MenuTask0788* task, MenuItem0788* item) {
         }
         break;
     }
-    lbl_80366B18[item->_14]._2F = 1;
+    lbl_80366B18.boxes[item->_14].alignX = 1;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -7634,7 +7627,7 @@ void fn_2_27B7C(MenuTask0788* task, MenuItem0788* item) {
     case 2:
         fn_8000FE08(item->_14, 4, lbl_2_bss_1A824C->_1978DB[lbl_2_bss_1A824C->_1978F0] + 0x35C);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
-        lbl_80366B18[item->_14]._2F = 1;
+        lbl_80366B18.boxes[item->_14].alignX = 1;
         item->_04 = 3;
         break;
     case 3:
@@ -7651,7 +7644,7 @@ void fn_2_27B7C(MenuTask0788* task, MenuItem0788* item) {
     case 4:
         break;
     }
-    lbl_80366B18[item->_14]._2F = 1;
+    lbl_80366B18.boxes[item->_14].alignX = 1;
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = item->_12 | (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFFFFFF00);
 }
 
@@ -8492,7 +8485,7 @@ void fn_2_25200(MenuTask0788* task, MenuItem0788* item) {
         break;
     case 2:
         fn_8000FE08(item->_14, 4, lbl_2_bss_1A824C->_19774C);
-        lbl_80366B18[item->_14]._2F = 1;
+        lbl_80366B18.boxes[item->_14].alignX = 1;
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         item->_04 = 3;
         break;
@@ -8525,7 +8518,7 @@ void fn_2_25050(MenuTask0788* task, MenuItem0788* item) {
         break;
     case 2:
         fn_8000FE08(item->_14, 4, lbl_2_bss_1A824C->_19774C);
-        lbl_80366B18[item->_14]._2F = 1;
+        lbl_80366B18.boxes[item->_14].alignX = 1;
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         item->_04 = 3;
         break;

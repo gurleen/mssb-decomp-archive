@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/text_state.h"
 #include "static/save_flags.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -93,11 +94,6 @@ extern struct {
     /* 0x9C */ void* _9C;
 } lbl_800EF808;
 
-extern struct {
-    /* 0x000 */ u8 _000[0x7A8];
-    /* 0x7A8 */ void* _7A8;
-} lbl_80366B18;
-
 extern void fn_2_37D98(void);
 
 // .data:0x00004B90 size:0x10
@@ -179,9 +175,9 @@ void fn_2_1BFD0(void) {
         fn_2_4E928();
     }
     fn_2_4E94C();
-    if (lbl_80366B18._7A8 != NULL) {
-        fn_800ACFB0(lbl_80366B18._7A8);
-        lbl_80366B18._7A8 = NULL;
+    if (lbl_80366B18.fonts[4] != NULL) {
+        fn_800ACFB0(lbl_80366B18.fonts[4]);
+        lbl_80366B18.fonts[4] = NULL;
     }
     lbl_2_bss_1A823C->_34 = 0;
 }

@@ -1,4 +1,5 @@
 #include "game/rep_1C0.h"
+#include "static/text_state.h"
 #include "C3/frustum.h"
 #include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
@@ -101,11 +102,6 @@ extern struct {
     /* 0x0008 */ u8 _0008[0x307E - 0x8];
     /* 0x307E */ u8 _307E;
 } lbl_8036E548;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x798];
-    /* 0x798 */ u16** _798;
-} lbl_80366B18;
 
 extern struct {
     /* 0x00 */ f32 _00;
@@ -601,7 +597,7 @@ void fn_3_53E0(u16* text, s16* u, s16* v, s16* w, s16* h, s16* page) {
 
 // .text:0x00004F90 size:0x450 mapped:0x80644024
 void fn_3_4F90(GXTexObj* obj, s16 x, s16 y, s16 value, u8 digits, GXColor c1, GXColor c2, u8 flag) {
-    u16** glyphs = lbl_80366B18._798 + 1;
+    u16** glyphs = lbl_80366B18.fonts[0]->strings;
     s16 count;
     s16 digit;
     s16 num;
@@ -954,7 +950,7 @@ void fn_3_3904(s16 x, s16 y, s32 id, GXColor c1, GXColor c2, u8 flag) {
     u16* text;
     s16 left;
 
-    text = lbl_80366B18._798[id + 1];
+    text = lbl_80366B18.fonts[0]->strings[id];
     left = x;
     while (TRUE) {
         code = *text++;

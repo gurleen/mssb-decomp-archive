@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/text_state.h"
 #include "static/save_flags.h"
 #include "static/static_800ACF14.h"
 #include "header_rep_data.h"
@@ -238,15 +239,6 @@ extern struct {
     /* 0x0000 */ u8 _0000[0x4380];
     /* 0x4380 */ u8 _4380[6][0x48];
 } lbl_8034E9A0;
-typedef struct MenuTextLayout08E8 {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04[15];
-} MenuTextLayout08E8;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x798];
-    /* 0x798 */ MenuTextLayout08E8* _798[16];
-} lbl_80366B18;
 extern MenuMissionDef08E8 lbl_80109AE8[32][10];
 extern MenuMissionDef08E8 lbl_8010A768[32][10];
 // The menus' camera
@@ -1633,7 +1625,7 @@ void fn_2_4906C(void) {
     s32 i;
 
     for (i = 0; i < 15; i++) {
-        const u8* entries = (const u8*)lbl_80366B18._798[lbl_2_bss_1A824C->_1972B8]->_04;
+        const u8* entries = (const u8*)lbl_80366B18.fonts[lbl_2_bss_1A824C->_1972B8]->strings;
         lbl_2_bss_1A824C->_19542C[i] = *(const s32*)(entries + i * (s32)sizeof(s32));
     }
 }

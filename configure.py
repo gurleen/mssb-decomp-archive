@@ -544,6 +544,15 @@ config.libs = [
         ],
         extra_cflags=["-common off", "-str noreadonly", "-fp_contract off"]
     ),
+    DolphinLib(
+        "charPipeline",
+        [
+            Object(Matching, "charPipeline/texPalette.c"),
+            Object(Matching, "charPipeline/structures/List.c"),
+            Object(Matching, "charPipeline/structures/dolphinString.c"),
+            Object(Matching, "charPipeline/structures/Tree.c"),
+        ],
+    ),
     TRKLib(
         "TRK",
         [

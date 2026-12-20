@@ -130,8 +130,8 @@ extern void SKN2Vecs16Norms16(Mtx34 m0, Mtx34 m1, u8 * wtBase, s16 * srcBase, s1
 extern void SKN2Vecs16Norms16NoTouch(Mtx34 m0, Mtx34 m1, u8 * wtBase, s16 * srcBase, s16 * dstBase, u32 count);
 extern void SKNAccVecs16Norms16Iu16(Mtx34 m, u16 count, s16 * srcBase, s16 * dstBase, u16 * indices, u8 * weights);
 
-static inline void SKNLCAccTouchData(u8 buffer, s16 *src, u16 *indices, u8 *weights, u32 count) {
-    LCLoadBlocks(lbl_803CB6FC[buffer].src, src, ((count * 3 * 2 * 2) + 0x1F) >> 5);
+static inline void SKNLCAccTouchData(u8 buffer, s16 *src, u16 *indices, u8 *weights, u32 count, u32 stride) {
+    LCLoadBlocks(lbl_803CB6FC[buffer].src, src, ((count * stride) + 0x1F) >> 5);
     LCLoadBlocks(lbl_803CB6FC[buffer].indices, indices, ((count * 2) + 0x1F) >> 5);
     LCLoadBlocks(lbl_803CB6FC[buffer].weights, weights, (count + 0x1F) >> 5);
 }
@@ -142,7 +142,7 @@ static inline void SKNLC2Vecs16Norms16(Mtx34 m0, Mtx34 m1, u8 buffer, s16 *desti
 }
 
 static inline u32 SKNLC2TouchData(u8 buffer, void *data, u32 size) {
-    size = (size + 0x1F >> 5);
+    size = (size + 0x1F) >> 5;
     LCLoadBlocks(lbl_803CB724[buffer], data, size);
     return size;
 }

@@ -99,12 +99,27 @@ static inline f32 EaseT(f32 t, f32 a, f32 b) {
     return 1.0f - k * (k * (speed / b));
 }
 
-static inline f32 BezierF(f32 p0, f32 c0, f32 c1, f32 p1, f32 t) {
-    f32 s = 1.0f - t;
-    f32 endTerm = (t * (t * t)) * p1;
-
-    return endTerm + s * (3.0f * (t * t) * (c1 + p1) + s * (s * p0 + 3.0f * t * (c0 + p0)));
-}
+// Keep the common coefficients outside the loop and the endpoint loads inside it.
+#define BEZIER3(dst, start, startTangent, endTangent, end, time)                                      \
+    do {                                                                                              \
+        int i_;                                                                                       \
+        f32 t_ = (time);                                                                              \
+        f32 tt_ = t_ * t_;                                                                            \
+        f32 s_ = 1.0f - t_;                                                                           \
+        f32 ttt_ = t_ * tt_;                                                                          \
+        f32 k1_ = 3.0f * t_;                                                                          \
+                                                                                                      \
+        for (i_ = 0; i_ < 3; i_++) {                                                                  \
+            f32 c0_ = (startTangent)[i_];                                                             \
+            f32 c1_ = (endTangent)[i_];                                                               \
+            f32 p0_ = (start)[i_];                                                                    \
+            f32 p1_ = (end)[i_];                                                                      \
+            f32 k2_ = 3.0f * tt_;                                                                     \
+            f32 endTerm_ = ttt_ * p1_;                                                                \
+                                                                                                      \
+            (dst)[i_] = s_ * (k2_ * (c1_ + p1_) + s_ * (s_ * p0_ + k1_ * (c0_ + p0_))) + endTerm_;    \
+        }                                                                                             \
+    } while (0)
 
 static inline int getCompSize(u8 type) {
     switch (type) {
@@ -265,7 +280,6 @@ void DoQuatAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFrame
 }
 
 // .text:0x800B6E0C size:0x3B4
-// Differs only in the registers used by the Bezier calculation.
 void DoEulerAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFrame *nextFrame) {
     f32 cur[3];
     f32 next[3];
@@ -326,9 +340,7 @@ void DoEulerAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFram
     case 2:
         GetData(type, currentFrame->interpolation + interpOffset + stride, curTangent, 3, scale);
         GetData(type, nextFrame->interpolation + interpOffset, nextTangent, 3, scale);
-        for (i = 0; i < 3; i++) {
-            out[i] = BezierF(cur[i], curTangent[i], nextTangent[i], next[i], t);
-        }
+        BEZIER3(out, cur, curTangent, nextTangent, next, t);
         break;
     case 3:
         OSPanic("animPipe.c", 301, "Hermite pInterpolation not yet supported for Euler angles(Hermite\225\342\212\324\202\315\203I\203C\203\211\201[\212p\220\247\214\344\202\305\202\315\203T\203|\201[\203g\202\263\202\352\202\304\202\242\202\334\202\271\202\361)");
@@ -402,9 +414,7 @@ void DoScaleAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFram
     case 2:
         GetData(type, currentFrame->interpolation + stride, curTangent, 3, scale);
         GetData(type, nextFrame->interpolation, nextTangent, 3, scale);
-        for (i = 0; i < 3; i++) {
-            out[i] = BezierF(cur[i], curTangent[i], nextTangent[i], next[i], t);
-        }
+        BEZIER3(out, cur, curTangent, nextTangent, next, t);
         if (animPipe->currentTrack->animType & 0x20) {
             QuatSlerp(&curQ, &nextQ, &outQ, t);
         }
@@ -439,7 +449,6 @@ void DoScaleAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFram
 }
 
 // .text:0x800B5DA8 size:0x634
-// Differs only in the registers used by the Bezier calculation.
 void DoTranslationAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFrame *nextFrame) {
     f32 cur[3];
     f32 next[3];
@@ -525,9 +534,7 @@ void DoTranslationAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, K
     case 2:
         GetData(type, currentFrame->interpolation + offset + stride, curTangent, 3, scale);
         GetData(type, nextFrame->interpolation + offset, nextTangent, 3, scale);
-        for (i = 0; i < 3; i++) {
-            out[i] = BezierF(cur[i], curTangent[i], nextTangent[i], next[i], t);
-        }
+        BEZIER3(out, cur, curTangent, nextTangent, next, t);
         break;
     case 3:
         p = currentFrame->interpolation + offset + stride;

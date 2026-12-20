@@ -149,17 +149,12 @@ static inline void AnimSub_Set11_3(AnimSub* sub, u8 value)
 }
 
 // .text:0x80025FFC size:0x134
-// 98.64%: the target tests state == NULL with bne over a separate blr where this
-// compiles to beqlr; the rest matches. Nested ifs, && chains and an inline helper all gave beqlr.
 void fn_80025FFC(void* file, AnimState* state)
 {
     AnimSub* sub;
     u32 i;
 
-    if (file == NULL) {
-        return;
-    }
-    if (state == NULL) {
+    if (file == NULL || state == NULL) {
         return;
     }
     if (state->hdr == NULL) {

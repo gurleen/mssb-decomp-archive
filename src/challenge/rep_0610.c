@@ -3913,13 +3913,13 @@ void fn_1_129D0(void) {
 }
 
 // .text:0x00012820 size:0x1B0
-// Only i and &arg0->_34[i] swap r30 and r31; declaration orders and the
-// permuter (only a dead `if (1)`) did not fix it
 void fn_1_12820(Unk0060* arg0, Mtx arg1) {
+    u16 i;
+    Unk0060Elem* model;
     GXColor color = { 0x64, 0x72, 0x6C, 0xFF };
     Mtx m;
-    u16 i;
     u8 alpha = 0xFF;
+
     fn_1_17954();
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetCullMode(GX_CULL_BACK);
@@ -3927,10 +3927,11 @@ void fn_1_12820(Unk0060* arg0, Mtx arg1) {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
     for (i = 0; i < arg0->_00; i++) {
         Unk8036E548Actor* actor = &lbl_8036E548._0C04[i];
-        if (arg0->_34[i]._00 == NULL) {
+        model = &arg0->_34[i];
+        if (model->_00 == NULL) {
             continue;
         }
-        arg0->_34[i]._00->_98 = 0xFF;
+        model->_00->_98 = 0xFF;
         if (arg0->_34[i]._6C == 0) {
             continue;
         }
@@ -3949,7 +3950,7 @@ void fn_1_12820(Unk0060* arg0, Mtx arg1) {
         }
         PSMTXTrans(m, lbl_8036E548._0C04[i]._034, lbl_8036E548._0C04[i]._038, lbl_8036E548._0C04[i]._03C);
         PSMTXConcat(arg1, m, m);
-        fn_800BDA94(&arg0->_34[i], m);
+        fn_800BDA94(model, m);
     }
 }
 

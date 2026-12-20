@@ -1619,9 +1619,6 @@ void fn_3_F2FFC(StaC5Draw* draw, f32 x, f32 z) {
 }
 
 // .text:0x000F2938 size:0x6C4 mapped:0x807319CC
-// 99.86%: in the inlined fn_3_F2724 the sine and cosine land in f29/f30 the other way
-// round. Its body written in place here (locals m01, m10, m00 first) fixes them at 99.94%
-// but swaps angle's f29/f30; declaration orders on both sides change nothing more.
 void fn_3_F2938(StaC5Draw* draw) {
     Vec pos;
     Vec dir;
@@ -1694,18 +1691,16 @@ void fn_3_F2724(StaC5Draw* draw, StaC5Draw* target) {
     f32 x;
     f32 z;
 
-    sn = sin(-(0.017453292f * draw->_B4));
-    cs = cos(-(0.017453292f * draw->_B4));
+    sn = sinf_kludge(-(0.017453292f * draw->_B4));
+    cs = cosf_kludge(-(0.017453292f * draw->_B4));
     PSVECSubtract(&target->_A0, &draw->_A0, &d);
     d.y = 0.0f;
-    m00 = cos(-(0.017453292f * draw->_B4));
-    m01 = sin(-(0.017453292f * draw->_B4));
-    m10 = sin(-(0.017453292f * draw->_B4));
-    m11 = cos(-(0.017453292f * draw->_B4));
-    x = d.x * m00 + d.z * m01;
-    z = d.x * -m10 + d.z * m11;
-    x = fabs_inline(x);
-    z = fabs_inline(z);
+    m00 = cosf_kludge(-(0.017453292f * draw->_B4));
+    m01 = sinf_kludge(-(0.017453292f * draw->_B4));
+    m10 = sinf_kludge(-(0.017453292f * draw->_B4));
+    m11 = cosf_kludge(-(0.017453292f * draw->_B4));
+    x = fabs_inline(d.x * m00 + d.z * m01);
+    z = fabs_inline(d.x * -m10 + d.z * m11);
     if (x <= 3.0 && z <= 1.75) {
         target->_C6 = 5;
         playStadiumSound(11);
@@ -2069,15 +2064,12 @@ static inline void turnTowardHome(StaC5Draw* draw) {
 }
 
 // .text:0x000F082C size:0x778 mapped:0x8072F8C0
-// 99.97%: the heading angle's negation goes to f30 before the multiply, where the
-// target negates into f1 and writes only the product to f30. K * -x, a local for _AC,
-// a degToRad helper and a helper taking the angle all give the constant's FPR swapped.
 void fn_3_F082C(StaC5Draw* draw) {
     Vec next;
     StaC5Fielder* fielder;
     u32 i;
-    f32 c;
-    f32 s;
+    f32 x;
+    f32 z;
     f32 angle;
 
     for (i = 0; i < 9; i++) {
@@ -2112,11 +2104,11 @@ void fn_3_F082C(StaC5Draw* draw) {
     case 1:
         if (draw->_C7 < 20) {
             draw->_C7++;
-            angle = -draw->_AC;
-            angle *= 0.017453292f;
-            c = cos(angle);
-            s = sin(angle);
-            offsetPos(&next, &draw->_A0, 0.08 * c, 0.0f, 0.08 * s);
+            x = -draw->_AC;
+            angle = 0.017453292f * x;
+            x = cos(angle);
+            z = sin(angle);
+            offsetPos(&next, &draw->_A0, 0.08 * x, 0.0f, 0.08 * z);
             if (fn_3_EF7B4(next, draw->_C5) != FALSE) {
                 turnTowardHome(draw);
                 draw->_C6 = 0;
@@ -2410,15 +2402,15 @@ BOOL fn_3_EF7B4(Vec pos, u8 block) {
 }
 
 // .text:0x000EF55C size:0x258 mapped:0x8072E5F0
-// 99.79%: in the first loop the sidesA walking pointer and sign are in r28/r27 where the
-// target has r27/r28; declaration orders and for-clause orders tried change nothing else.
 u8 fn_3_EF55C(Vec pos, u8 block) {
     Vec to;
     Vec edge;
     Vec cross;
     u8 sidesA[2][2] = { { 1, 3 }, { 0, 2 } };
     u8 sidesB[2][2] = { { 0, 1 }, { 2, 3 } };
-    f32(*corners)[2];
+    f32 (*corners)[2];
+    u8 (*side)[2];
+    u32 j;
     u32 i;
     s8 sign;
 
@@ -2426,12 +2418,13 @@ u8 fn_3_EF55C(Vec pos, u8 block) {
         return 1;
     }
     corners = lbl_3_data_1B824[block];
-    for (sign = -1, i = 0; i < 2; i++, sign += 2) {
-        to.x = pos.x - corners[sidesA[i][0]][0];
-        to.z = pos.z - corners[sidesA[i][0]][1];
-        edge.x = corners[sidesA[i][1]][0] - corners[sidesA[i][0]][0];
+    side = sidesA;
+    for (i = 0, sign = -1; i < 2; i++, sign += 2, side++) {
+        to.x = pos.x - corners[(*side)[0]][0];
+        to.z = pos.z - corners[(*side)[0]][1];
+        edge.x = corners[(*side)[1]][0] - corners[(*side)[0]][0];
         edge.y = 0.0f;
-        edge.z = corners[sidesA[i][1]][1] - corners[sidesA[i][0]][1];
+        edge.z = corners[(*side)[1]][1] - corners[(*side)[0]][1];
         to.y = 0.0f;
         PSVECNormalize(&to, &to);
         PSVECNormalize(&edge, &edge);
@@ -2440,12 +2433,13 @@ u8 fn_3_EF55C(Vec pos, u8 block) {
             return 1;
         }
     }
-    for (i = 0, sign = -1; i < 2; sign += 2, i++) {
-        to.x = pos.x - corners[sidesB[i][0]][0];
-        to.z = pos.z - corners[sidesB[i][0]][1];
-        edge.x = corners[sidesB[i][1]][0] - corners[sidesB[i][0]][0];
+    side = sidesB;
+    for (j = 0, sign = -1; j < 2; j++, sign += 2, side++) {
+        to.x = pos.x - corners[(*side)[0]][0];
+        to.z = pos.z - corners[(*side)[0]][1];
+        edge.x = corners[(*side)[1]][0] - corners[(*side)[0]][0];
         edge.y = 0.0f;
-        edge.z = corners[sidesB[i][1]][1] - corners[sidesB[i][0]][1];
+        edge.z = corners[(*side)[1]][1] - corners[(*side)[0]][1];
         to.y = 0.0f;
         PSVECNormalize(&to, &to);
         PSVECNormalize(&edge, &edge);

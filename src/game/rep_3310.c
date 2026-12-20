@@ -111,58 +111,6 @@ extern struct {
 } lbl_8036E548;
 
 typedef struct {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ u8 _0C[0x26 - 0xC];
-    /* 0x26 */ u8 active;
-    /* 0x27 */ u8 _27;
-} UnkPiranha3310; // size: 0x28
-
-typedef struct {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ u8 _0C[0x18 - 0xC];
-    /* 0x18 */ Vec rot; // degrees
-    /* 0x24 */ u8 _24[0x3D - 0x24];
-    /* 0x3D */ u8 active;
-    /* 0x3E */ u8 _3E[0x40 - 0x3E];
-} UnkMgMarker3310; // size: 0x40
-
-// g_Minigame's layout in the minigames this unit serves
-typedef struct UnkMgEntry3310 {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ Vec rot;
-    /* 0x18 */ u8 _18[0x1A - 0x18];
-    /* 0x1A */ s16 _1A;
-    /* 0x1C */ s16 _1C;
-    /* 0x1E */ s16 _1E;
-    /* 0x20 */ u8 _20[0x26 - 0x20];
-    /* 0x26 */ s16 _26;
-    /* 0x28 */ s16 _28;
-    /* 0x2A */ u8 _2A;
-    /* 0x2B */ u8 _2B;
-    /* 0x2C */ u8 _2C;
-    /* 0x2D */ u8 _2D;
-    /* 0x2E */ u8 _2E;
-    /* 0x2F */ u8 _2F[0x33 - 0x2F];
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ u8 _34[0x38 - 0x34];
-} UnkMgEntry3310; // size: 0x38
-
-typedef struct {
-    /* 0x0000 */ UnkMgEntry3310 _0000[3];
-    /* 0x00A8 */ UnkPiranha3310 _00A8[40];
-    /* 0x06E8 */ u8 _06E8[0xBB0 - 0x6E8];
-    /* 0x0BB0 */ UnkMgMarker3310 _0BB0[4];
-    /* 0x0CB0 */ u8 _0CB0[0xCCE - 0xCB0];
-    /* 0x0CCE */ u8 _0CCE;
-    /* 0x0CCF */ u8 _0CCF[0x1A2A - 0xCCF];
-    /* 0x1A2A */ u8 _1A2A;
-    /* 0x1A2B */ u8 _1A2B[0x1AFF - 0x1A2B];
-    /* 0x1AFF */ u8 _1AFF[4];
-} UnkMinigame3310;
-
-#define MG (*(UnkMinigame3310*)&g_Minigame)
-
-typedef struct {
     /* 0x00 */ f32 _00;
     /* 0x04 */ f32 _04;
     /* 0x08 */ u8 _08[0xC - 0x8];
@@ -1063,9 +1011,9 @@ void fn_3_1194FC(void) {
         shadow = &lbl_8036E548._2D94[i + 0x28];
         shadow->_26 = 0;
         shadow->_00 = NULL;
-        state = g_Minigame.wallBall_coinsVisibleInd[i];
+        state = g_Minigame.piranhaPanic._193A[i];
         if (state != 0 && state != 3 && state != 4) {
-            if (g_Minigame._1B84[i] == 5) {
+            if (g_Minigame.piranhaPanic._1B84[i] == 5) {
                 alt->_00 = NULL;
                 obj = alt;
                 base = 0xB7;
@@ -1077,7 +1025,7 @@ void fn_3_1194FC(void) {
             obj->_04.x = g_Minigame.wallBall_coinCoordinates[i].x;
             obj->_04.y = -g_Minigame.wallBall_coinCoordinates[i].y;
             obj->_04.z = g_Minigame.wallBall_coinCoordinates[i].z;
-            if (g_Minigame.wallBall_coinsVisibleInd[i] == 2) {
+            if (g_Minigame.piranhaPanic._193A[i] == 2) {
                 scale = lbl_3_data_22660[0] - (g_Minigame._1C4C[i] * (lbl_3_data_22660[0] - lbl_3_data_22668)) / lbl_3_data_2266C;
                 if (lbl_80366158._28 == 0) {
                     fn_8001D110(base + i, lbl_3_data_22660[0], scale, lbl_3_data_22660[0]);
@@ -1089,12 +1037,12 @@ void fn_3_1194FC(void) {
                 obj->_10.x = 0.0f;
                 obj->_10.y = 0.0f;
                 obj->_10.z = 0.0f;
-                if (g_Minigame._1B84[i] == 5) {
+                if (g_Minigame.piranhaPanic._1B84[i] == 5) {
                     obj->_04.y -= 0.5f;
                 }
             } else {
                 fn_8001D0D0(base + i, lbl_3_data_22660[0]);
-                if (g_Minigame.wallBall_coinsVisibleInd[i] != 6) {
+                if (g_Minigame.piranhaPanic._193A[i] != 6) {
                     dir.x = g_Minigame.wallBall_coinVelocity[i].x;
                     dir.y = 0.0f;
                     dir.z = g_Minigame.wallBall_coinVelocity[i].z;
@@ -1108,10 +1056,10 @@ void fn_3_1194FC(void) {
                         obj->_10.x += -0.17453292f;
                     }
                 }
-                if (g_Minigame._1B84[i] == 5 && g_Minigame.wallBall_coinsVisibleFrameCounter[i] == 1) {
+                if (g_Minigame.piranhaPanic._1B84[i] == 5 && g_Minigame.piranhaPanic._17C8[i] == 1) {
                     fn_3_15521C(i, &obj->_04, &obj->_10);
                 }
-                if (g_Minigame._1B84[i] == 5) {
+                if (g_Minigame.piranhaPanic._1B84[i] == 5) {
                     obj->_00 = fn_3_119468;
                 }
                 shadow->_26 = 1;
@@ -1130,7 +1078,7 @@ void fn_3_1194AC(s32 i) {
     UnkActor3310* actor = lbl_8036E548._0068->_34;
 
     actor += i;
-    actor->_00->_18[0]->_14->_08->_0C->_20 = lbl_3_data_2265C[MG._1AFF[i]];
+    actor->_00->_18[0]->_14->_08->_0C->_20 = lbl_3_data_2265C[g_Minigame.piranhaPanic._1B84[i - 0x85]];
 }
 
 // .text:0x00119468 size:0x44 mapped:0x807584FC
@@ -1154,29 +1102,31 @@ void fn_3_1192B8(void) {
     f32 scale;
 
     for (i = 0; i < 3; i++) {
+        Unk37A8Entry* entry = &g_Minigame.piranhaPanic._0000[i];
+
         id = i + 0x82;
         obj = &lbl_8036E548._2D94[id];
         obj->_26 = 0;
-        if (MG._0000[i]._2A != 0) {
+        if (entry->_2A != 0) {
             obj->_26 = 1;
-            obj->_04.x = MG._0000[i].pos.x;
-            obj->_04.y = -MG._0000[i].pos.y;
-            obj->_04.z = MG._0000[i].pos.z;
-            if (MG._0000[i]._2A != 3) {
-                fn_8001D0D0(id, lbl_3_data_22678[0][MG._0000[i]._2B]);
+            obj->_04.x = entry->pos.x;
+            obj->_04.y = -entry->pos.y;
+            obj->_04.z = entry->pos.z;
+            if (entry->_2A != 3) {
+                fn_8001D0D0(id, lbl_3_data_22678[0][entry->_2B]);
             } else {
-                t = (f32)MG._0000[i]._1A / (f32)lbl_3_data_21E68[6];
-                scale = lerp3310(lbl_3_data_22678[0][MG._0000[i]._2B], lbl_3_data_22678[1][MG._0000[i]._2B], t);
+                t = (f32)entry->_1A / (f32)lbl_3_data_21E68[6];
+                scale = lerp3310(lbl_3_data_22678[0][entry->_2B], lbl_3_data_22678[1][entry->_2B], t);
                 fn_8001D0D0(id, scale);
             }
-            if (MG._0000[i]._2B == 0) {
-                obj->_10.y = MG._0000[i].rot.y;
+            if (entry->_2B == 0) {
+                obj->_10.y = entry->rot.y;
                 obj->_10.x = 0.0f;
                 obj->_10.z = 0.0f;
             } else {
                 obj->_10.y = lbl_3_data_22688[i];
             }
-            if (MG._0000[i]._2A == 4 && MG._0000[i]._1C <= 0 && (MG._0000[i]._1A & 1)) {
+            if (entry->_2A == 4 && entry->_1C <= 0 && (entry->_1A & 1)) {
                 obj->_26 = 0;
             }
             obj->_00 = fn_3_11897C;
@@ -1189,7 +1139,7 @@ void fn_3_1192B8(void) {
 // The final rot stores go through piranhaPanic, not the entry: the target addresses the
 // entry again from i * 0x38 there, which a second spelling of the same address gives.
 void fn_3_118B18(s32 i) {
-    UnkMgEntry3310* entry = &MG._0000[i];
+    Unk37A8Entry* entry = &g_Minigame.piranhaPanic._0000[i];
     s32 frame;
 
     entry->_28++;
@@ -1239,7 +1189,7 @@ void fn_3_118B18(s32 i) {
 // .text:0x001189C8 size:0x150 mapped:0x80757A5C
 void fn_3_1189C8(s32 i, s32 anim, s32 frame, s32 duration, u8 loop) {
     void* data;
-    UnkMgEntry3310* entry = &MG._0000[i];
+    Unk37A8Entry* entry = &g_Minigame.piranhaPanic._0000[i];
     UnkActor3310* actor = &lbl_8036E548._0068->_34[i + 0x82];
     f32 rate = 0.0f;
 
@@ -1273,7 +1223,7 @@ void fn_3_11897C(s32 i) {
     UnkActor3310* actor = lbl_8036E548._0068->_34;
 
     actor += i;
-    actor->_00->_14->_08->_0C->_20 = lbl_3_data_22670[MG._0000[i - 0x82]._2C];
+    actor->_00->_14->_08->_0C->_20 = lbl_3_data_22670[g_Minigame.piranhaPanic._0000[i - 0x82]._2C];
 }
 
 // .text:0x0011887C size:0x100 mapped:0x80757910
@@ -1325,10 +1275,10 @@ void fn_3_11874C(void) {
     if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_STAR_DASH) {
         for (i = 0; i < 40; i++) {
             obj = &lbl_8036E548._2D94[i];
-            pos = &MG._00A8[i].pos;
+            pos = &g_Minigame.piranhaPanic._00A8[i].pos;
             obj->_26 = 0;
             obj->_00 = NULL;
-            if (MG._00A8[i].active) {
+            if (g_Minigame.piranhaPanic._00A8[i].active) {
                 obj->_26 = 1;
                 obj->_04.x = pos->x;
                 obj->_04.z = pos->z;
@@ -1362,13 +1312,13 @@ void fn_3_118508(void) {
         return;
     }
     for (i = 0; i < 40; i++) {
-        if (!MG._00A8[i].active) {
+        if (!g_Minigame.piranhaPanic._00A8[i].active) {
             lbl_80371C30[task->_14 + i]._00->_54 &= ~2;
         } else {
             lbl_80371C30[task->_14 + i]._00->_54 |= 2;
-            lbl_80371C30[task->_14 + i]._00->_48.x = MG._00A8[i].pos.x;
-            lbl_80371C30[task->_14 + i]._00->_48.y = -MG._00A8[i].pos.y;
-            lbl_80371C30[task->_14 + i]._00->_48.z = MG._00A8[i].pos.z;
+            lbl_80371C30[task->_14 + i]._00->_48.x = g_Minigame.piranhaPanic._00A8[i].pos.x;
+            lbl_80371C30[task->_14 + i]._00->_48.y = -g_Minigame.piranhaPanic._00A8[i].pos.y;
+            lbl_80371C30[task->_14 + i]._00->_48.z = g_Minigame.piranhaPanic._00A8[i].pos.z;
         }
     }
 }
@@ -1568,24 +1518,24 @@ void fn_3_117AE4(void) {
 // .text:0x001179EC size:0xF8 mapped:0x80756A80
 void fn_3_1179EC(void) {
     UnkObj3310* obj;
-    UnkMgMarker3310* marker;
+    Unk3520Obj* marker;
     s32 id;
     u32 i;
 
     for (i = 0; i < 4; i++) {
         id = i + 0xE9;
         obj = &lbl_8036E548._2D94[id];
-        marker = &MG._0BB0[i];
+        marker = &g_Minigame.starDash.objs[i];
         obj->_26 = 0;
         obj->_00 = NULL;
-        if (MG._0BB0[i].active) {
+        if (g_Minigame.starDash.objs[i]._3D) {
             obj->_26 = 1;
-            obj->_04.x = marker->pos.x;
-            obj->_04.y = -marker->pos.y;
-            obj->_04.z = marker->pos.z;
-            obj->_10.x = 0.017453292f * marker->rot.x;
-            obj->_10.y = 0.017453292f * marker->rot.y;
-            obj->_10.z = 0.017453292f * marker->rot.z;
+            obj->_04.x = marker->_0.x;
+            obj->_04.y = -marker->_0.y;
+            obj->_04.z = marker->_0.z;
+            obj->_10.x = 0.017453292f * marker->_18.x;
+            obj->_10.y = 0.017453292f * marker->_18.y;
+            obj->_10.z = 0.017453292f * marker->_18.z;
             fn_8001D0D0(id, 2.5f);
             obj->_00 = fn_3_117588;
         }
@@ -1598,7 +1548,7 @@ void fn_3_117588(s32 i) {
     f32 uv[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
     Vec quad[4];
     UnkObj3310* obj = &lbl_8036E548._2D94[i];
-    UnkMgMarker3310* marker = &MG._0BB0[i - 0xE9];
+    Unk3520Obj* marker = &g_Minigame.starDash.objs[i - 0xE9];
     f32 scale = 2.5f * (1.0f - (-obj->_04.y / 2.0f) / lbl_3_data_21A64[0]);
     f32 hx;
     f32 hz;
@@ -1647,7 +1597,7 @@ void fn_3_117588(s32 i) {
         GXTexCoord2f32(uv[j][0], uv[j][1]);
     }
     model = lbl_8036E548._0068->_34[i]._00;
-    state = marker->active;
+    state = marker->_3D;
     if (state == 1 || state == 5) {
         frame = 0;
     } else {
@@ -1684,7 +1634,7 @@ void fn_3_117494(void) {
 // .text:0x0011741C size:0x78 mapped:0x807564B0
 void fn_3_11741C(s32 i) {
     UnkModelSet3310* model = lbl_8036E548._0068->_34[i]._00;
-    s32 frame = MG._0CCE == 1 ? 0 : 2;
+    s32 frame = g_Minigame._CCE[0] == 1 ? 0 : 2;
     s32 j;
 
     for (j = 0; j < model->_06; j++) {
@@ -1729,7 +1679,7 @@ void fn_3_116B74(void) {
 void fn_3_116B38(void) {
     UnkObj3310* obj;
     s32 i = 2;
-    if (MG._1A2A == 3) {
+    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
         i = 31;
     }
     obj = &lbl_8036E548._2D94[i];
@@ -1757,19 +1707,21 @@ void fn_3_116840(void) {
     UnkObj3310* obj;
 
     for (i = 0; i < 3; i++) {
+        Unk37A8Entry* entry = &g_Minigame.piranhaPanic._0000[i];
+
         obj = &lbl_8036E548._2D94[i + 0x82];
         obj->_26 = 0;
-        if (MG._0000[i]._2A) {
+        if (entry->_2A) {
             obj->_26 = 1;
-            obj->_04.x = MG._0000[i].pos.x;
-            obj->_04.y = -MG._0000[i].pos.y;
-            obj->_04.z = MG._0000[i].pos.z;
-            fn_8001D0D0(i + 0x82, lbl_3_data_22678[0][MG._0000[i]._2B]);
+            obj->_04.x = entry->pos.x;
+            obj->_04.y = -entry->pos.y;
+            obj->_04.z = entry->pos.z;
+            fn_8001D0D0(i + 0x82, lbl_3_data_22678[0][entry->_2B]);
             obj->_10.y = lbl_3_data_22688[i];
             obj->_00 = fn_3_11897C;
-            if (MG._0000[i]._1C == 1) {
+            if (entry->_1C == 1) {
                 fn_3_1189C8(i, 0, 0, 6, 1);
-                MG._0000[i]._1C++;
+                entry->_1C++;
             }
         }
     }

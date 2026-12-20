@@ -26,31 +26,6 @@
 // g_Minigame as this minigame lays it out (UnknownHomes_Game.h)
 #define MG g_Minigame.piranhaPanic
 
-// rep_3310 passes its own entries' type to fn_3_143770, with the layout of Unk37A8Entry
-typedef struct UnkMgEntry3310 {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ Vec rot;
-    /* 0x18 */ s16 _18;
-    /* 0x1A */ s16 _1A;
-    /* 0x1C */ s16 _1C;
-    /* 0x1E */ s16 _1E;
-    /* 0x20 */ s16 _20;
-    /* 0x22 */ s16 _22;
-    /* 0x24 */ s16 _24;
-    /* 0x26 */ s16 _26;
-    /* 0x28 */ s16 _28;
-    /* 0x2A */ u8 _2A;
-    /* 0x2B */ u8 _2B;
-    /* 0x2C */ u8 _2C;
-    /* 0x2D */ u8 _2D;
-    /* 0x2E */ u8 _2E;
-    /* 0x2F */ s8 _2F[4];
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ s8 _34;
-    /* 0x35 */ s8 _35;
-    /* 0x36 */ u8 _36[0x38 - 0x36];
-} UnkMgEntry3310; // size: 0x38
-
 typedef struct Unk37A8Fielder {
     /* 0x000 */ Vec pos;
     /* 0x00C */ f32 _00C;
@@ -1111,7 +1086,7 @@ void fn_3_1439EC(s32 idx) {
 // .text:0x00143770 size:0x27C mapped:0x80782804
 // 98.54%: the target forms the list pointers before its first open[] store. Not fixed by the
 // order or form (loop, chained) of the setup stores, declaration orders, or a permuter session.
-s32 fn_3_143770(UnkMgEntry3310* entry) {
+s32 fn_3_143770(Unk37A8Entry* entry) {
     s32 open[4];
     s32 free[4];
     Vec dir;

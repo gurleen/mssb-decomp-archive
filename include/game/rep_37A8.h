@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/gx.h"
 
-struct UnkMgEntry3310;
+struct Unk37A8Entry;
 
 void fn_3_141C44(void);
 void fn_3_141C8C(void* arg0, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, u8* arg4, u8* arg5);
@@ -21,7 +21,7 @@ void fn_3_142DB4(int idx);
 void fn_3_1430D0(s32 arg0, int player);
 void fn_3_143358(int idx);
 void fn_3_143714(void);
-s32 fn_3_143770(struct UnkMgEntry3310* entry);
+s32 fn_3_143770(struct Unk37A8Entry* entry);
 void fn_3_1439EC(s32 idx);
 void fn_3_143FAC(int idx);
 void fn_3_14402C(int idx);

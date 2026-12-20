@@ -35,7 +35,7 @@ The unit's data and helpers are already in place, so these give the cheapest byt
 - **rep_1E08** (51 of 57, data defined). The remaining functions are `fn_3_BD1D8` 99.83%, `BD8FC` 99.70%, `C0134` 98.82%, `BD504` 98.49% (a dead `b` after the first switch's compare tree), `BD80C` 97.63%, `BCA20` 87.98% (float registers and scheduling). `.bss` 0x9D00 (0x20) is a guess.
 - **rep_3D50** (3 of 4) links again once `fn_3_161078` (95.90%, prologue register allocation; every declaration order and a permuter session in batch 12) matches.
 - **rep_3880** (123 of 124) has one partial, `fn_3_14737C` (97.29%). Computing the start index before the end index matches the fade-out branch. Only the initial growth branch still differs in the index registers and in how it loads the 100000.0f divisor.
-- **rep_3310** (55 of 58): three model lookups left, `fn_3_1194AC`, `11897C` and `119EE0` (99.57%). The helper `actorModel` matches `119E30` and `11881C`. Using it in the other three functions still puts the table address or the index in different registers. The file also has its own copies of the Piranha Panic layout (Open questions).
+- **rep_3310** (55 of 58): three model lookups left, `fn_3_1194AC`, `11897C` and `119EE0` (99.57%). The helper `actorModel` matches `119E30` and `11881C`. Using it in the other three functions still puts the table address or the index in different registers. The coin callback now indexes the 50-element Piranha Panic array by `i - 0x85`.
 
 ## Main DOL
 
@@ -140,7 +140,6 @@ The boundary at 0x1C33C separates rep_0730's scan of 70 rows of 864 entries from
 - **MWCC's auto-inline limit:** settled in batch 12. Rebuilding all 147 game, menus and challenge units with lower `inline_max_size` or `inline_max_total_size` pragmas made no new match and broke 4 to 34 matched functions; GC/2.5 and GC/2.7 build every unit as GC/2.6 does, and GC/2.0p1 and GC/3.0a3 break hundreds. So the original had statements that compiled to nothing, and the match-functions skill now allows dead statements in their place (Decisions).
 - **More of rep_31A0's tables are typed differently by their readers:** other game units declare `lbl_3_data_2137C` as `s16` (`s16[2]` in rep_31A0), `21438` as `f32` (`f32[4]`), `2130C` as `Unk2940Pos[]` (`f32[28]`), `213A4` as `u8[][5]` (`u8[48]`), and rep_2940 declares `217D8`. Batch 10 retyped `217BC`–`217D4` to the byte arrays their reader shows and declared them in `rep_31A0.h`; the same treatment fits these.
 - **rep_2BF8's and rep_3448's task types:** `UnkTask2BF8` and `UnkTask3448` are two views of one task object that name different fields, so rep_2BF8 declares rep_3448's functions locally; one shared type would let it include `rep_3448.h`.
-- **Minigame layouts:** batch 12 made rep_37A8's Piranha Panic layout a union member of `MiniGameStruct` (`g_Minigame.piranhaPanic`), which matched functions a cast of the global's address did not. rep_3310 still defines its own copies of that layout (`UnkMgEntry3310`, `UnkPiranha3310`), which keeps `fn_3_143770`'s prototype on rep_3310's type; rep_3520's overlay view of `g_Minigame` would probably gain the same way as a second union member.
 
 ## Tools
 

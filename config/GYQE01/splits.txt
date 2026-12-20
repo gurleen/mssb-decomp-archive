@@ -1446,6 +1446,9 @@ HVQM4/hvqm4dec.c:
 	.bss        start:0x80328DA0 end:0x803297E0
 	.sbss       start:0x803CC3F8 end:0x803CC400
 
+static/player_stats.c:
+	.bss        start:0x803535C8 end:0x80353A90
+
 static/pad_state.c:
 	.bss        start:0x803C77B8 end:0x803C7838
 

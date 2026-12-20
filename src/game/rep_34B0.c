@@ -1,6 +1,7 @@
 #include "game/rep_34B0.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/animation_state.h"
 #include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
@@ -30,8 +31,6 @@ extern struct {
     /* 0x04 */ u8 _04[0xAA - 0x4];
     /* 0xAA */ u8 _AA;
 } g_Scores;
-
-extern u8 lbl_3_common_bss_32234[0x8];
 
 extern struct {
     /* 0x00 */ u8 _00[0x40];
@@ -73,7 +72,6 @@ typedef struct UnkBarrelCell34B0 {
 } UnkBarrelCell34B0; // size: 0x2
 
 extern void fn_8004C108(VecXYZ* pos, int arg1);
-
 
 // .text:0x001324E8 size:0x9F4 mapped:0x8077157C
 void fn_3_1324E8(void) {

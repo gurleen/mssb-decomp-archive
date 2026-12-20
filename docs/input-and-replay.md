@@ -48,7 +48,20 @@ The eleven [live globals](../src/game/play_state.c) occupy 0x3D88 bytes beginnin
 
 The next live global, `g_UnkSimulation_31AC0`, contains the random seed and delay counters. The replay copy functions skip it. Capture those 12 bytes separately in a rollback test.
 
-The full snapshot is 0x45F0 bytes. The rest includes throwing and animation state and copies of two main-DOL buffers. The game also restores stadium objects separately. Testing rollback still requires verifying the frame order, random generators and controller state described here.
+The remaining eight copies complete the 0x45F0-byte snapshot. [The replay code](../src/game/rep_1330.c) uses the same 19 fields to save and restore both the start of a play (`fn_3_7CF88` and `fn_3_7C9D8`) and the live state preceding playback (`fn_3_7C7AC` and `fn_3_7C1FC`).
+
+| Live address or offset | Live variable | Replay offset | Snapshot member | Bytes |
+| --- | --- | --- | --- | --- |
+| Game `0x32234` | `lbl_3_common_bss_32234` | `0x3D88` | `animationFlags` | `0x0006` |
+| Game `0x32230` | `lbl_3_common_bss_32230` | `0x3D8E` | `animation32230` | `0x0004` |
+| Game `0x32220` | `lbl_3_common_bss_32220` | `0x3D92` | `animation32220` | `0x000E` |
+| Game `0x31ACC` | `g_UnkThrowing_31ACC[0]` | `0x3DA0` | `throwState` | `0x0014` |
+| Game `0x31EAC` | `g_UnkAnimation_31EAC` | `0x3DB4` | `fielderAnimations` | `0x02F4` |
+| Game `0x321A0` | `lbl_3_common_bss_321A0` | `0x40A8` | `runnerAnimations` | `0x0080` |
+| DOL `0x803537E4` | `lbl_803537E4` | `0x4128` | `playerStats` | `0x02AC` |
+| DOL `0x803535C8` | `lbl_803535C8` | `0x43D4` | `pitcherStats` | `0x021C` |
+
+Game offsets are relative to the game REL's `.bss`. DOL addresses are absolute. The [animation code](../src/game/rep_E08.c) clears the throw type in four records. Each replay path copies just the first 20-byte record, including the destination, fielder index, throw type and animation ID. Whether the other three affect a later frame still needs testing. The game restores stadium objects separately.
 
 ## Random state and frame order
 

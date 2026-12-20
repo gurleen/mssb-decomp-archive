@@ -1,6 +1,7 @@
 #include "game/rep_28A8.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/animation_state.h"
 #include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -125,14 +126,12 @@ extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 extern u8 lbl_3_data_88DC[2];
 extern u8 lbl_3_data_21270[8];
-extern u8 lbl_3_common_bss_32234[6];
 
 typedef struct {
     /* 0x0 */ f32 x;
     /* 0x4 */ f32 z;
     /* 0x8 */ f32 radius[2];
 } Unk28A8Spawn; // size: 0x10
-
 
 u8 lbl_3_data_188E8[0x14] = { 0, 1, 2, 3, 4, 5, 0, 2, 3, 4, 5, 0, 0, 2, 3, 5, 0, 0, 0, 0 };
 u8 lbl_3_data_188FC[0x10] = { 0, 2, 1, 3, 4, 5, 0, 1, 3, 4, 0, 1, 3, 4, 0, 0 };

@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "game/play_types.h"
+#include "game/stat_types.h"
 #include "game/controls.h"
 
 #define SQRT2_LINKAGE extern
@@ -69,10 +70,6 @@ dolsqrtf2(                 \
 typedef struct _VecXZ {
     f32 x, z;
 } VecXZ;
-
-typedef struct _VecXYZ {
-    f32 x, y, z;
-} VecXYZ;
 
 typedef struct _Orientationf {
     s16 yaw, pitch, roll;
@@ -2951,14 +2948,14 @@ typedef struct {
     /* 0x2270 */ InMemRunningLogic runningLogic;
     /* 0x2290 */ UnkAC8Fielder fielders[PLAYERS_PER_TEAM];
     /* 0x3838 */ InMemRunnerType runners[4];
-    /* 0x3D88 */ u8 _3D88[0x6];
-    /* 0x3D8E */ u8 _3D8E[0x4];
-    /* 0x3D92 */ u8 _3D92[0xE];
-    /* 0x3DA0 */ u8 _3DA0[0x14];
-    /* 0x3DB4 */ u8 _3DB4[0x2F4];
-    /* 0x40A8 */ u8 _40A8[0x80];
-    /* 0x4128 */ u8 _4128[0x2AC];
-    /* 0x43D4 */ u8 _43D4[0x21C];
+    /* 0x3D88 */ u8 animationFlags[6];
+    /* 0x3D8E */ AnimationState32230 animation32230;
+    /* 0x3D92 */ AnimationState32220 animation32220;
+    /* 0x3DA0 */ ThrowState throwState;
+    /* 0x3DB4 */ FielderAnimationState fielderAnimations[PLAYERS_PER_TEAM];
+    /* 0x40A8 */ RunnerAnimationState runnerAnimations[4];
+    /* 0x4128 */ Unk12D0PlayerStats playerStats[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+    /* 0x43D4 */ Unk12D0PitcherStats pitcherStats[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 } ReplayState; // size: 0x45F0
 
 typedef struct {

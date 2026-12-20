@@ -3,6 +3,7 @@
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
+#include "game/animation_state.h"
 #include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -60,11 +61,6 @@ extern struct {
     /* 0xB3 */ u8 _B3;
     /* 0xB4 */ u8 _B4;
 } lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x6];
-    /* 0x06 */ s16 _06;
-} lbl_3_common_bss_32220;
 
 extern struct {
     /* 0x00 */ u8 _00[0x42];
@@ -761,7 +757,7 @@ void fn_3_738A8(void) {
             changeScene(3, 6);
         }
     } else if (g_Pitcher.framesSinceAtBatEnded == endFrame - 31) {
-        if (lbl_3_common_bss_32220._06 > 29) {
+        if (lbl_3_common_bss_32220._6 > 29) {
             g_Pitcher.framesSinceAtBatEnded--;
         } else {
             fn_3_7BC20();

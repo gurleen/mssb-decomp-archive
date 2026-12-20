@@ -1,33 +1,10 @@
 #ifndef __GAME_rep_12D0_H_
 #define __GAME_rep_12D0_H_
 
-#include "mssbTypes.h"
-
-typedef struct Unk12D0PitcherStats {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u16 _04;
-    /* 0x06 */ u16 _06;
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u16 _0A;
-    /* 0x0C */ u16 _0C;
-    /* 0x0E */ u16 _0E;
-    /* 0x10 */ u16 _10;
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-    /* 0x16 */ u8 _16;
-    /* 0x17 */ u8 _17;
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19;
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _1C;
-    /* 0x1D */ u8 _1D;
-} Unk12D0PitcherStats; // size: 0x1E
+#include "game/stat_types.h"
 
 extern Unk12D0PitcherStats lbl_803535C8[2][9];
+extern Unk12D0PlayerStats lbl_803537E4[2][9];
 
 void fn_3_759BC(void);
 void fn_3_76174(void);

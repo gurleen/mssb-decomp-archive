@@ -2,6 +2,7 @@
 #include "game/rep_1038.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/animation_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_F80.h"
 #include "game/rep_FE0.h"
@@ -74,16 +75,7 @@ typedef struct {
     /* 0x264 */ u8 _264[0x268 - 0x264];
 } Unk2940Fielder; // size: 0x268
 
-typedef struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ f32 _28;
-    /* 0x2C */ u8 _2C[0x42 - 0x2C];
-    /* 0x42 */ u8 _42;
-    /* 0x43 */ u8 _43[0x54 - 0x43];
-} Unk2940Animation; // size: 0x54
-
 extern Unk2940Fielder g_Fielders[9];
-extern Unk2940Animation g_UnkAnimation_31EAC[9];
 f32 lbl_3_data_18D98[14] = {
     1.0f, 1.2f, 18.8f, 0.15f, 19.5f, 0.7f, 0.0f, 0.15f, 38.8f, 0.0f, -18.8f, 0.15f, 19.5f, -0.7f,
 };
@@ -183,7 +175,7 @@ void fn_3_E1478(void) {
     u8 status;
     Unk2940Actor* actor;
     Unk2940Actor* player;
-    Unk2940Animation* anim;
+    FielderAnimationState* anim;
     Unk2940Fielder* fielder;
     InMemRunnerType* runnerData;
     int f;
@@ -258,7 +250,7 @@ void fn_3_E1478(void) {
             actor->_044 = angle;
             actor->_040 = 0.0f;
             actor->_048 = 0.0f;
-            anim->_28 = angle;
+            anim->angle = angle;
             actor->_275 = fielder->_1E6;
             if (g_Fielders[i]._263 != 0) {
                 actor->_25D = 2;

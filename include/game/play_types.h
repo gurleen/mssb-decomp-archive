@@ -2,6 +2,11 @@
 #define __GAME_PLAY_TYPES_H_
 
 #include "mssbTypes.h"
+#include "Dolphin/vec.h"
+
+typedef struct _VecXYZ {
+    f32 x, y, z;
+} VecXYZ;
 
 // Shared by live play and the copies made by rep_1330.
 typedef struct InMemScores {
@@ -286,5 +291,77 @@ typedef struct UnkAC8Fielder {
     /* 0x265 */ u8 _265;
     /* 0x266 */ u8 _266[0x268 - 0x266];
 } UnkAC8Fielder; // size: 0x268
+
+typedef struct ThrowState {
+    /* 0x00 */ Vec destination;
+    /* 0x0C */ s16 fielderIndex;
+    /* 0x0E */ u8 throwType;
+    /* 0x0F */ u8 animationId;
+    /* 0x10 */ u8 _10;
+} ThrowState; // size: 0x14
+
+typedef struct FielderAnimationState {
+    /* 0x00 */ f32 _00;
+    /* 0x04 */ u8 _04[0x10 - 0x4];
+    /* 0x10 */ VecXYZ _10;
+    /* 0x1C */ VecXYZ _1C;
+    /* 0x28 */ f32 angle;
+    /* 0x2C */ VecXYZ _2C;
+    /* 0x38 */ s16 _38;
+    /* 0x3A */ s16 _3A;
+    /* 0x3C */ s16 _3C;
+    /* 0x3E */ s16 _3E;
+    /* 0x40 */ u8 _40;
+    /* 0x41 */ u8 _41;
+    /* 0x42 */ u8 _42;
+    /* 0x43 */ u8 _43;
+    /* 0x44 */ u8 _44;
+    /* 0x45 */ u8 _45;
+    /* 0x46 */ u8 _46;
+    /* 0x47 */ u8 _47;
+    /* 0x48 */ u8 _48;
+    /* 0x49 */ u8 _49;
+    /* 0x4A */ s16 _4A;
+    /* 0x4C */ u8 _4C;
+    /* 0x4D */ u8 _4D;
+    /* 0x4E */ u8 _4E;
+    /* 0x4F */ u8 _4F;
+    /* 0x50 */ u8 _50;
+    /* 0x51 */ u8 _51;
+    /* 0x52 */ u8 _52[0x54 - 0x52];
+} FielderAnimationState; // size: 0x54
+
+typedef struct RunnerAnimationState {
+    /* 0x00 */ f32 _00;
+    /* 0x04 */ u8 _04[0x10 - 0x4];
+    /* 0x10 */ s16 _10;
+    /* 0x12 */ u8 _12[0x16 - 0x12];
+    /* 0x16 */ s16 _16;
+    /* 0x18 */ u8 _18;
+    /* 0x19 */ u8 _19;
+    /* 0x1A */ u8 _1A;
+    /* 0x1B */ u8 _1B;
+    /* 0x1C */ u8 _1C;
+    /* 0x1D */ u8 _1D;
+    /* 0x1E */ u8 _1E[0x20 - 0x1E];
+} RunnerAnimationState; // size: 0x20
+
+typedef struct AnimationState32220 {
+    /* 0x0 */ s16 _0;
+    /* 0x2 */ s16 _2;
+    /* 0x4 */ s16 _4;
+    /* 0x6 */ s16 _6;
+    /* 0x8 */ u8 _8;
+    /* 0x9 */ u8 _9;
+    /* 0xA */ u8 _A;
+    /* 0xB */ u8 _B;
+    /* 0xC */ s8 _C;
+    /* 0xD */ u8 _D;
+} AnimationState32220; // size: 0xE
+
+typedef struct AnimationState32230 {
+    /* 0x0 */ s16 _0;
+    /* 0x2 */ u8 _2;
+} AnimationState32230; // size: 0x4
 
 #endif // !__GAME_PLAY_TYPES_H_

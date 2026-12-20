@@ -1,6 +1,7 @@
 #include "game/rep_3290.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/animation_state.h"
 #include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
@@ -74,7 +75,6 @@ extern void fn_8004C108(VecXYZ* pos, int arg1);
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void minigamesSetSomePointers2(void);
-extern u8 lbl_3_common_bss_32234[6];
 extern u8 lbl_3_data_2127C[8][5];
 extern u8 lbl_3_data_2166C[5];
 extern u8 lbl_3_data_21671;

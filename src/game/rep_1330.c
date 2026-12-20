@@ -2,6 +2,7 @@
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/play_state.h"
+#include "game/animation_state.h"
 #include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_720.h"
@@ -28,14 +29,6 @@ typedef struct {
 
 extern ReplayState g_ReplayCopies;
 extern ReplayInput g_ReplayLogic[][2];
-
-extern u8 lbl_803537E4[0x2AC];
-extern u8 lbl_3_common_bss_32234[0x6];
-extern u8 lbl_3_common_bss_32230[0x4];
-extern u8 lbl_3_common_bss_32220[0xE];
-extern u8 g_UnkThrowing_31ACC[];
-extern u8 g_UnkAnimation_31EAC[];
-extern u8 lbl_3_common_bss_321A0[0x80];
 
 extern struct {
     /* 0x00 */ u8 _00[0xC8];
@@ -178,14 +171,15 @@ void fn_3_7CF88(void) {
     memcpy(&g_Stats._44.runningLogic, &g_RunningLogic, sizeof(g_Stats._44.runningLogic));
     memcpy(g_Stats._44.fielders, g_Fielders, sizeof(g_Stats._44.fielders));
     memcpy(g_Stats._44.runners, g_Runners, sizeof(g_Stats._44.runners));
-    memcpy(g_Stats._44._4128, lbl_803537E4, sizeof(g_Stats._44._4128));
-    memcpy(g_Stats._44._43D4, lbl_803535C8, sizeof(g_Stats._44._43D4));
-    memcpy(g_Stats._44._3D88, lbl_3_common_bss_32234, sizeof(g_Stats._44._3D88));
-    memcpy(g_Stats._44._3D8E, lbl_3_common_bss_32230, sizeof(g_Stats._44._3D8E));
-    memcpy(g_Stats._44._3D92, lbl_3_common_bss_32220, sizeof(g_Stats._44._3D92));
-    memcpy(g_Stats._44._3DA0, g_UnkThrowing_31ACC, sizeof(g_Stats._44._3DA0));
-    memcpy(g_Stats._44._3DB4, g_UnkAnimation_31EAC, sizeof(g_Stats._44._3DB4));
-    memcpy(g_Stats._44._40A8, lbl_3_common_bss_321A0, sizeof(g_Stats._44._40A8));
+    memcpy(g_Stats._44.playerStats, lbl_803537E4, sizeof(g_Stats._44.playerStats));
+    memcpy(g_Stats._44.pitcherStats, lbl_803535C8, sizeof(g_Stats._44.pitcherStats));
+    memcpy(g_Stats._44.animationFlags, lbl_3_common_bss_32234, sizeof(g_Stats._44.animationFlags));
+    memcpy(&g_Stats._44.animation32230, &lbl_3_common_bss_32230, sizeof(g_Stats._44.animation32230));
+    memcpy(&g_Stats._44.animation32220, &lbl_3_common_bss_32220, sizeof(g_Stats._44.animation32220));
+    // Four throw slots are initialized, but the replay saves only the first.
+    memcpy(&g_Stats._44.throwState, &g_UnkThrowing_31ACC[0], sizeof(g_Stats._44.throwState));
+    memcpy(g_Stats._44.fielderAnimations, g_UnkAnimation_31EAC, sizeof(g_Stats._44.fielderAnimations));
+    memcpy(g_Stats._44.runnerAnimations, lbl_3_common_bss_321A0, sizeof(g_Stats._44.runnerAnimations));
     g_Stats.playFrameCounter = 0;
     g_Stats._37 = 1;
     g_Stats._39 = 0;
@@ -250,14 +244,14 @@ void fn_3_7C9D8(BOOL keepCopies) {
     memcpy(&g_RunningLogic, &g_Stats._44.runningLogic, sizeof(g_Stats._44.runningLogic));
     memcpy(g_Fielders, g_Stats._44.fielders, sizeof(g_Stats._44.fielders));
     memcpy(g_Runners, g_Stats._44.runners, sizeof(g_Stats._44.runners));
-    memcpy(lbl_803537E4, g_Stats._44._4128, sizeof(g_Stats._44._4128));
-    memcpy(lbl_803535C8, g_Stats._44._43D4, sizeof(g_Stats._44._43D4));
-    memcpy(lbl_3_common_bss_32234, g_Stats._44._3D88, sizeof(g_Stats._44._3D88));
-    memcpy(lbl_3_common_bss_32230, g_Stats._44._3D8E, sizeof(g_Stats._44._3D8E));
-    memcpy(lbl_3_common_bss_32220, g_Stats._44._3D92, sizeof(g_Stats._44._3D92));
-    memcpy(g_UnkThrowing_31ACC, g_Stats._44._3DA0, sizeof(g_Stats._44._3DA0));
-    memcpy(g_UnkAnimation_31EAC, g_Stats._44._3DB4, sizeof(g_Stats._44._3DB4));
-    memcpy(lbl_3_common_bss_321A0, g_Stats._44._40A8, sizeof(g_Stats._44._40A8));
+    memcpy(lbl_803537E4, g_Stats._44.playerStats, sizeof(g_Stats._44.playerStats));
+    memcpy(lbl_803535C8, g_Stats._44.pitcherStats, sizeof(g_Stats._44.pitcherStats));
+    memcpy(lbl_3_common_bss_32234, g_Stats._44.animationFlags, sizeof(g_Stats._44.animationFlags));
+    memcpy(&lbl_3_common_bss_32230, &g_Stats._44.animation32230, sizeof(g_Stats._44.animation32230));
+    memcpy(&lbl_3_common_bss_32220, &g_Stats._44.animation32220, sizeof(g_Stats._44.animation32220));
+    memcpy(&g_UnkThrowing_31ACC[0], &g_Stats._44.throwState, sizeof(g_Stats._44.throwState));
+    memcpy(g_UnkAnimation_31EAC, g_Stats._44.fielderAnimations, sizeof(g_Stats._44.fielderAnimations));
+    memcpy(lbl_3_common_bss_321A0, g_Stats._44.runnerAnimations, sizeof(g_Stats._44.runnerAnimations));
     g_Stats.replayInd = 1;
     g_Stats.playFrameCounter = 0;
     fn_3_7C4E4();
@@ -285,14 +279,14 @@ void fn_3_7C7AC(void) {
     memcpy(&g_ReplayCopies.runningLogic, &g_RunningLogic, sizeof(g_ReplayCopies.runningLogic));
     memcpy(g_ReplayCopies.fielders, g_Fielders, sizeof(g_ReplayCopies.fielders));
     memcpy(g_ReplayCopies.runners, g_Runners, sizeof(g_ReplayCopies.runners));
-    memcpy(g_ReplayCopies._4128, lbl_803537E4, sizeof(g_ReplayCopies._4128));
-    memcpy(g_ReplayCopies._43D4, lbl_803535C8, sizeof(g_ReplayCopies._43D4));
-    memcpy(g_ReplayCopies._3D88, lbl_3_common_bss_32234, sizeof(g_ReplayCopies._3D88));
-    memcpy(g_ReplayCopies._3D8E, lbl_3_common_bss_32230, sizeof(g_ReplayCopies._3D8E));
-    memcpy(g_ReplayCopies._3D92, lbl_3_common_bss_32220, sizeof(g_ReplayCopies._3D92));
-    memcpy(g_ReplayCopies._3DA0, g_UnkThrowing_31ACC, sizeof(g_ReplayCopies._3DA0));
-    memcpy(g_ReplayCopies._3DB4, g_UnkAnimation_31EAC, sizeof(g_ReplayCopies._3DB4));
-    memcpy(g_ReplayCopies._40A8, lbl_3_common_bss_321A0, sizeof(g_ReplayCopies._40A8));
+    memcpy(g_ReplayCopies.playerStats, lbl_803537E4, sizeof(g_ReplayCopies.playerStats));
+    memcpy(g_ReplayCopies.pitcherStats, lbl_803535C8, sizeof(g_ReplayCopies.pitcherStats));
+    memcpy(g_ReplayCopies.animationFlags, lbl_3_common_bss_32234, sizeof(g_ReplayCopies.animationFlags));
+    memcpy(&g_ReplayCopies.animation32230, &lbl_3_common_bss_32230, sizeof(g_ReplayCopies.animation32230));
+    memcpy(&g_ReplayCopies.animation32220, &lbl_3_common_bss_32220, sizeof(g_ReplayCopies.animation32220));
+    memcpy(&g_ReplayCopies.throwState, &g_UnkThrowing_31ACC[0], sizeof(g_ReplayCopies.throwState));
+    memcpy(g_ReplayCopies.fielderAnimations, g_UnkAnimation_31EAC, sizeof(g_ReplayCopies.fielderAnimations));
+    memcpy(g_ReplayCopies.runnerAnimations, lbl_3_common_bss_321A0, sizeof(g_ReplayCopies.runnerAnimations));
 }
 
 // .text:0x0007C4E4 size:0x2C8 mapped:0x806BB578
@@ -347,14 +341,14 @@ void fn_3_7C1FC(BOOL arg0) {
     memcpy(&g_RunningLogic, &g_ReplayCopies.runningLogic, sizeof(g_ReplayCopies.runningLogic));
     memcpy(g_Fielders, g_ReplayCopies.fielders, sizeof(g_ReplayCopies.fielders));
     memcpy(g_Runners, g_ReplayCopies.runners, sizeof(g_ReplayCopies.runners));
-    memcpy(lbl_803537E4, g_ReplayCopies._4128, sizeof(g_ReplayCopies._4128));
-    memcpy(lbl_803535C8, g_ReplayCopies._43D4, sizeof(g_ReplayCopies._43D4));
-    memcpy(lbl_3_common_bss_32234, g_ReplayCopies._3D88, sizeof(g_ReplayCopies._3D88));
-    memcpy(lbl_3_common_bss_32230, g_ReplayCopies._3D8E, sizeof(g_ReplayCopies._3D8E));
-    memcpy(lbl_3_common_bss_32220, g_ReplayCopies._3D92, sizeof(g_ReplayCopies._3D92));
-    memcpy(g_UnkThrowing_31ACC, g_ReplayCopies._3DA0, sizeof(g_ReplayCopies._3DA0));
-    memcpy(g_UnkAnimation_31EAC, g_ReplayCopies._3DB4, sizeof(g_ReplayCopies._3DB4));
-    memcpy(lbl_3_common_bss_321A0, g_ReplayCopies._40A8, sizeof(g_ReplayCopies._40A8));
+    memcpy(lbl_803537E4, g_ReplayCopies.playerStats, sizeof(g_ReplayCopies.playerStats));
+    memcpy(lbl_803535C8, g_ReplayCopies.pitcherStats, sizeof(g_ReplayCopies.pitcherStats));
+    memcpy(lbl_3_common_bss_32234, g_ReplayCopies.animationFlags, sizeof(g_ReplayCopies.animationFlags));
+    memcpy(&lbl_3_common_bss_32230, &g_ReplayCopies.animation32230, sizeof(g_ReplayCopies.animation32230));
+    memcpy(&lbl_3_common_bss_32220, &g_ReplayCopies.animation32220, sizeof(g_ReplayCopies.animation32220));
+    memcpy(&g_UnkThrowing_31ACC[0], &g_ReplayCopies.throwState, sizeof(g_ReplayCopies.throwState));
+    memcpy(g_UnkAnimation_31EAC, g_ReplayCopies.fielderAnimations, sizeof(g_ReplayCopies.fielderAnimations));
+    memcpy(lbl_3_common_bss_321A0, g_ReplayCopies.runnerAnimations, sizeof(g_ReplayCopies.runnerAnimations));
     // _3C is loaded twice, once from a fresh g_Stats address and once through stats
     if (g_Stats._3C != 2 && stats->_3C != 13) {
         fn_3_FBD70();

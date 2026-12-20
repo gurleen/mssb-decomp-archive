@@ -1,6 +1,7 @@
 #include "game/rep_E08.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/animation_state.h"
 #include "game/rep_1188.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -110,37 +111,6 @@ typedef struct UnkE08Fielder {
     /* 0x263 */ u8 _263[0x268 - 0x263];
 } UnkE08Fielder; // size: 0x268
 
-typedef struct UnkE08Anim {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ u8 _04[0x10 - 0x4];
-    /* 0x10 */ VecXYZ _10;
-    /* 0x1C */ VecXYZ _1C;
-    /* 0x28 */ u8 _28[0x2C - 0x28];
-    /* 0x2C */ VecXYZ _2C;
-    /* 0x38 */ s16 _38;
-    /* 0x3A */ s16 _3A;
-    /* 0x3C */ s16 _3C;
-    /* 0x3E */ s16 _3E;
-    /* 0x40 */ u8 _40;
-    /* 0x41 */ u8 _41;
-    /* 0x42 */ u8 _42;
-    /* 0x43 */ u8 _43;
-    /* 0x44 */ u8 _44;
-    /* 0x45 */ u8 _45;
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
-    /* 0x48 */ u8 _48;
-    /* 0x49 */ u8 _49;
-    /* 0x4A */ s16 _4A;
-    /* 0x4C */ u8 _4C;
-    /* 0x4D */ u8 _4D;
-    /* 0x4E */ u8 _4E;
-    /* 0x4F */ u8 _4F;
-    /* 0x50 */ u8 _50;
-    /* 0x51 */ u8 _51;
-    /* 0x52 */ u8 _52[0x54 - 0x52];
-} UnkE08Anim; // size: 0x54
-
 typedef struct UnkE08Actor {
     /* 0x00 */ u8 _00[0x30];
     /* 0x30 */ void* _30;
@@ -198,26 +168,6 @@ extern struct {
     /* 0x307D */ u8 _307D;
 } lbl_8036E548;
 
-extern struct {
-    /* 0x0 */ s16 _0;
-    /* 0x2 */ s16 _2;
-    /* 0x4 */ s16 _4;
-    /* 0x6 */ s16 _6;
-    /* 0x8 */ u8 _8;
-    /* 0x9 */ u8 _9;
-    /* 0xA */ u8 _A;
-    /* 0xB */ u8 _B;
-    /* 0xC */ s8 _C;
-    /* 0xD */ u8 _D;
-} lbl_3_common_bss_32220;
-
-extern struct {
-    /* 0x0 */ s16 _0;
-    /* 0x2 */ u8 _2;
-} lbl_3_common_bss_32230;
-
-extern u8 lbl_3_common_bss_32234[8];
-
 typedef struct UnkE08Replay {
     /* 0x000 */ u8 _000[0x25C];
     /* 0x25C */ u8 _25C;
@@ -234,33 +184,6 @@ extern struct {
     /* 0x103 */ s8 _103;
     /* 0x104 */ u8 _104;
 } lbl_80353A90;
-
-typedef struct UnkE08Throw {
-    /* 0x00 */ Vec _00;
-    /* 0x0C */ s16 _0C;
-    /* 0x0E */ u8 _0E;
-    /* 0x0F */ u8 _0F;
-    /* 0x10 */ u8 _10;
-} UnkE08Throw;
-
-extern UnkE08Throw g_UnkThrowing_31ACC[4];
-
-typedef struct UnkE08RunnerAnim {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ u8 _04[0x10 - 0x4];
-    /* 0x10 */ s16 _10;
-    /* 0x12 */ u8 _12[0x16 - 0x12];
-    /* 0x16 */ s16 _16;
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19;
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _1C;
-    /* 0x1D */ u8 _1D;
-    /* 0x1E */ u8 _1E[0x20 - 0x1E];
-} UnkE08RunnerAnim; // size: 0x20
-
-extern UnkE08RunnerAnim lbl_3_common_bss_321A0[4];
 
 // .data outside this unit's range in splits.txt
 typedef struct UnkE08CharEntry {
@@ -280,7 +203,6 @@ extern s16 lbl_3_data_7F10[54];
 extern f32 lbl_3_data_476C[5];
 
 extern UnkE08Fielder g_Fielders[9];
-extern UnkE08Anim g_UnkAnimation_31EAC[9];
 
 void fn_8001B4D8(int actor);
 s16 fn_8001B35C(int actor, int which);
@@ -357,7 +279,7 @@ void fn_3_674E0(void) {
 void fn_3_6714C(BOOL arg0) {
     s32 i;
     s32 slot;
-    UnkE08Anim* anim;
+    FielderAnimationState* anim;
     UnkE08Actor* actor;
 
     fn_8001C528();
@@ -368,7 +290,7 @@ void fn_3_6714C(BOOL arg0) {
     lbl_3_common_bss_32220._A = 0;
     lbl_3_common_bss_32220._D = 0;
     for (i = 0; i < 4; i++) {
-        g_UnkThrowing_31ACC[i]._0E = 0;
+        g_UnkThrowing_31ACC[i].throwType = 0;
     }
     for (i = 0; i < 9; i++) {
         anim = &g_UnkAnimation_31EAC[i];
@@ -439,7 +361,7 @@ void fn_3_668BC(void) {
     s32 slot;
     s32 player;
     UnkE08Fielder* fielder;
-    UnkE08Anim* anim;
+    FielderAnimationState* anim;
     s16 state;
 
     if (g_GameLogic.gameStatus == 3 || g_GameLogic.gameStatus == 5) {
@@ -1397,7 +1319,7 @@ end:
 void fn_3_63A38(void) {
     s32 i;
     InMemRunnerType* runner;
-    UnkE08RunnerAnim* state;
+    RunnerAnimationState* state;
 
     for (i = 0; i < 4; i++) {
         runner = &g_Runners[i];
@@ -1421,7 +1343,7 @@ void fn_3_63A38(void) {
 // .text:0x00063874 size:0x1C4 mapped:0x806A2908
 void fn_3_63874(s32 i) {
     InMemRunnerType* runner = &g_Runners[i];
-    UnkE08RunnerAnim* anim = &lbl_3_common_bss_321A0[i];
+    RunnerAnimationState* anim = &lbl_3_common_bss_321A0[i];
 
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT && g_Minigame._1B15[i] == 1) {
         anim->_1B = 0x11;
@@ -1470,7 +1392,7 @@ void fn_3_631AC(s32 i) {
     InMemRunnerType* runner = &g_Runners[i];
     BOOL slides;
     s32 player = i + 9;
-    UnkE08RunnerAnim* state = &lbl_3_common_bss_321A0[i];
+    RunnerAnimationState* state = &lbl_3_common_bss_321A0[i];
     s16 actorAnim;
     UnkE08Actor* actor = lbl_8036E548._2C50[player];
 
@@ -1591,9 +1513,9 @@ void fn_3_631AC(s32 i) {
 void fn_3_62E70(void) {
     s32 i;
 
-    g_UnkThrowing_31ACC[0]._0C = g_Ball.fielderWBallIndex;
-    if (g_UnkThrowing_31ACC[0]._0C >= 0 && g_Fielders[g_UnkThrowing_31ACC[0]._0C]._203 != 0) {
-        g_UnkThrowing_31ACC[0]._0C = -1;
+    g_UnkThrowing_31ACC[0].fielderIndex = g_Ball.fielderWBallIndex;
+    if (g_UnkThrowing_31ACC[0].fielderIndex >= 0 && g_Fielders[g_UnkThrowing_31ACC[0].fielderIndex]._203 != 0) {
+        g_UnkThrowing_31ACC[0].fielderIndex = -1;
     }
     if (g_Minigame.GameMode_MiniGame == 0) {
         fn_3_62B50();
@@ -1621,7 +1543,7 @@ void fn_3_62E70(void) {
             // fn_3_62CA8 written out: inlined, its own declaration order swaps r3 and r4
             u8 kind;
             UnkE08Actor* actor = lbl_8036E548._2C50[i];
-            UnkE08Anim* anim = &g_UnkAnimation_31EAC[i];
+            FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
 
             anim->_00 = fielder->_050;
             anim->_45 = 0;
@@ -1654,7 +1576,7 @@ void fn_3_62E28(void) {
 
 // .text:0x00062E04 size:0x24 mapped:0x806A1E98
 void fn_3_62E04(s32 i) {
-    UnkE08Anim* anim = &g_UnkAnimation_31EAC[i];
+    FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
 
     anim->_3A = anim->_38;
     anim->_38 = 0;
@@ -1663,7 +1585,7 @@ void fn_3_62E04(s32 i) {
 // .text:0x00062D44 size:0xC0 mapped:0x806A1DD8
 void fn_3_62D44(s32 i) {
     UnkE08Fielder* fielder = &g_Fielders[i];
-    UnkE08Anim* anim = &g_UnkAnimation_31EAC[i];
+    FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
 
     anim->_41 = 0;
     if (fielder->_1E5 == 2) {
@@ -1679,7 +1601,7 @@ void fn_3_62D44(s32 i) {
 
 // .text:0x00062CA8 size:0x9C mapped:0x806A1D3C
 void fn_3_62CA8(s32 i) {
-    UnkE08Anim* anim = &g_UnkAnimation_31EAC[i];
+    FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
     u8 kind;
     UnkE08Fielder* fielder = &g_Fielders[i];
     UnkE08Actor* actor = lbl_8036E548._2C50[i];
@@ -1706,37 +1628,37 @@ void fn_3_62B50(void) {
     s16 holder = g_Ball.fielderWBallIndex;
 
     if (holder < 0) {
-        g_UnkThrowing_31ACC[0]._0E = 0;
+        g_UnkThrowing_31ACC[0].throwType = 0;
         return;
     }
     if (g_FieldingLogic._0C4 < 0) {
-        g_UnkThrowing_31ACC[0]._0E = 0;
+        g_UnkThrowing_31ACC[0].throwType = 0;
         return;
     }
-    if (g_UnkThrowing_31ACC[0]._0E != 0) {
+    if (g_UnkThrowing_31ACC[0].throwType != 0) {
         return;
     }
     g_FieldingLogic._10A = 0;
-    g_UnkThrowing_31ACC[0]._00.x = g_Ball.throwDestination.x;
-    g_UnkThrowing_31ACC[0]._00.y = g_Ball.throwDestination.y;
-    g_UnkThrowing_31ACC[0]._00.z = g_Ball.throwDestination.z;
+    g_UnkThrowing_31ACC[0].destination.x = g_Ball.throwDestination.x;
+    g_UnkThrowing_31ACC[0].destination.y = g_Ball.throwDestination.y;
+    g_UnkThrowing_31ACC[0].destination.z = g_Ball.throwDestination.z;
     if (g_FieldingLogic._107 == 1 && holder == 0 && (g_FieldingLogic._0C4 == 1 || g_FieldingLogic._0C4 == 2 || g_FieldingLogic._0C4 == 3) &&
         g_Pitcher.pickOffLoc != 4 && g_Pitcher.pickOffLoc != -1) {
-        g_UnkThrowing_31ACC[0]._0E = 7;
+        g_UnkThrowing_31ACC[0].throwType = 7;
     } else if (g_FieldingLogic.throwSpeedType == 8) {
-        g_UnkThrowing_31ACC[0]._0E = 3;
+        g_UnkThrowing_31ACC[0].throwType = 3;
     } else if (g_FieldingLogic.throwSpeedType == 9) {
-        g_UnkThrowing_31ACC[0]._0E = 4;
+        g_UnkThrowing_31ACC[0].throwType = 4;
     } else if (g_FieldingLogic.throwSpeedType == 10) {
         if (holder == 3) {
-            g_UnkThrowing_31ACC[0]._0E = 5;
+            g_UnkThrowing_31ACC[0].throwType = 5;
         } else {
-            g_UnkThrowing_31ACC[0]._0E = 6;
+            g_UnkThrowing_31ACC[0].throwType = 6;
         }
     } else if (g_FieldingLogic._109 != 0) {
-        g_UnkThrowing_31ACC[0]._0E = 2;
+        g_UnkThrowing_31ACC[0].throwType = 2;
     } else {
-        g_UnkThrowing_31ACC[0]._0E = 1;
+        g_UnkThrowing_31ACC[0].throwType = 1;
     }
 }
 
@@ -1744,7 +1666,7 @@ void fn_3_62B50(void) {
 void fn_3_62904(void) {
     s32 i;
     s16 holder;
-    UnkE08Anim* anim;
+    FielderAnimationState* anim;
     UnkE08Fielder* fielder;
     u8 state;
     s16 runner;
@@ -1806,9 +1728,9 @@ void fn_3_62904(void) {
 // .text:0x00061B64 size:0xDA0 mapped:0x806A0BF8
 void fn_3_61B64(s32 i) {
     s32 player = i;
-    UnkE08Anim* anim = &g_UnkAnimation_31EAC[i];
+    FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
     UnkE08Actor* actor;
-    UnkE08Throw* throwInfo = &g_UnkThrowing_31ACC[0];
+    ThrowState* throwInfo = &g_UnkThrowing_31ACC[0];
     UnkE08Fielder* fielder = &g_Fielders[i];
     s16 actorAnim;
     s32 animId;
@@ -1826,7 +1748,7 @@ void fn_3_61B64(s32 i) {
         return;
     }
     actorAnim = actor->_62;
-    if (g_UnkThrowing_31ACC[0]._0C == i && g_Ball.fielderWBallIndex == i) {
+    if (g_UnkThrowing_31ACC[0].fielderIndex == i && g_Ball.fielderWBallIndex == i) {
         actor->_274 = 1;
     }
     if (g_Minigame.GameMode_MiniGame != 2) {
@@ -1894,7 +1816,7 @@ void fn_3_61B64(s32 i) {
             anim->_43 = 0;
             goto end;
         }
-        if (throwInfo->_0C == i) {
+        if (throwInfo->fielderIndex == i) {
             if (!fn_3_61228(i) && !fn_3_60E90(i)) {
                 if (fielder->_205 >= 3) {
                     AnimateCharacter(player, 0x27, 0, 1, 0, 0, anim->_40, -1);
@@ -2064,7 +1986,7 @@ BOOL fn_3_61544(s32 i) {
     UnkE08Fielder* fielder = &g_Fielders[i];
     UnkE08Actor* actor;
     s32 frames = 0;
-    UnkE08Anim* anim = &g_UnkAnimation_31EAC[i];
+    FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
     u8 kind;
     if (g_d_GameSettings.minigamesEnabled) {
         if (i == 0) {
@@ -2213,8 +2135,8 @@ BOOL fn_3_61228(s32 i) {
     s16 timer;
     s32 step;
     s32 player = i;
-    UnkE08Anim* anim = &g_UnkAnimation_31EAC[i];
-    UnkE08Throw* throwInfo = &g_UnkThrowing_31ACC[0];
+    FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
+    ThrowState* throwInfo = &g_UnkThrowing_31ACC[0];
     UnkE08Fielder* fielder = &g_Fielders[i];
     UnkE08Actor* actor;
     s32 animId = 0x1D;
@@ -2232,7 +2154,7 @@ BOOL fn_3_61228(s32 i) {
     if (actor == NULL) {
         return FALSE;
     }
-    if (throwInfo->_0C != i) {
+    if (throwInfo->fielderIndex != i) {
         return FALSE;
     }
     if (anim->_43 != 0) {
@@ -2256,8 +2178,8 @@ BOOL fn_3_61228(s32 i) {
     if (fielder->_215 != 0) {
         return FALSE;
     }
-    if (throwInfo->_0E != 0) {
-        switch (throwInfo->_0E) {
+    if (throwInfo->throwType != 0) {
+        switch (throwInfo->throwType) {
         case 2:
             animId = 0x1E;
             break;
@@ -2281,7 +2203,7 @@ BOOL fn_3_61228(s32 i) {
         if (turn) {
             int adjust;
             int facing = radToShortAngle(fielder->_048);
-            int target = fn_3_9FB8C(throwInfo->_00.x - fielder->_000.x, throwInfo->_00.z - fielder->_000.z);
+            int target = fn_3_9FB8C(throwInfo->destination.x - fielder->_000.x, throwInfo->destination.z - fielder->_000.z);
             int diff = fn_3_9FCA4(facing, target);
 
             adjust = -diff;
@@ -2300,7 +2222,7 @@ BOOL fn_3_61228(s32 i) {
             fielder->_048 = shortAngleToRad_Capped(facing + adjust);
         }
         AnimateCharacter(player, animId, 0, 1, 1, 0, anim->_40, -1);
-        throwInfo->_0F = animId;
+        throwInfo->animationId = animId;
         anim->_43 = 1;
         if (turn) {
             anim->_43 = 2;
@@ -2318,7 +2240,7 @@ BOOL fn_3_61228(s32 i) {
 
 // .text:0x00061148 size:0xE0 mapped:0x806A01DC
 BOOL fn_3_61148(s32 i) {
-    UnkE08Anim* anim = &g_UnkAnimation_31EAC[i];
+    FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
     s32 player = i;
     UnkE08Actor* actor;
 
@@ -2349,7 +2271,7 @@ BOOL fn_3_60E90(s32 i) {
     s32 player = i;
     u8 state;
     UnkE08Actor* actor;
-    UnkE08Anim* anim = &g_UnkAnimation_31EAC[i];
+    FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
     UnkE08Fielder* fielder = &g_Fielders[i];
     s16 actorAnim;
 
@@ -2412,7 +2334,7 @@ fail:
 BOOL fn_3_60D80(s32 i) {
     s16 state;
     s16 timer;
-    UnkE08Anim* anim = &g_UnkAnimation_31EAC[i];
+    FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
     s32 player;
 
     player = g_Minigame.minigameControlStruct._28[i - 2];
@@ -2437,7 +2359,7 @@ BOOL fn_3_60D80(s32 i) {
 
 // .text:0x00060A98 size:0x2E8 mapped:0x8069FB2C
 void fn_3_60A98(s32 i, UnkE08Actor* actor) {
-    UnkE08Anim* anim = &g_UnkAnimation_31EAC[i];
+    FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
     UnkE08Fielder* fielder = &g_Fielders[i];
     s32 player = i;
     s16 actorAnim = actor->_62;
@@ -2490,7 +2412,7 @@ void fn_3_60A98(s32 i, UnkE08Actor* actor) {
 
 // .text:0x00060804 size:0x294 mapped:0x8069F898
 void fn_3_60804(s32 i, BOOL mode) {
-    UnkE08Anim* anim = &g_UnkAnimation_31EAC[i];
+    FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
     UnkE08Fielder* fielder = &g_Fielders[i];
     UnkE08Actor* actor;
     VecXYZ pos;

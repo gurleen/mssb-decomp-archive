@@ -324,55 +324,49 @@ static inline s32 readDC(VideoState* state, BitBufferWithTree* stream) {
     return sum;
 }
 
-static inline void readPlaneDC(VideoState* state, int plane_idx, Plane* plane) {
-    s32 y;
-    BlockData* prev;
-    s32 width;
-    int value;
-    s32 rle;
-    s32 x;
-    BlockData* curr;
-    s32 stride;
-    s16 delta;
-    u8 sample;
-
-    width = plane->block_width;
-    curr = plane->first;
-    y = plane->block_height;
-    stride = plane->block_stride;
-    rle = 0;
-
-    for (; y > 0; y--) {
-        prev = curr - stride;
-        value = prev->value;
-
-        for (x = width; x > 0; x--) {
-            if (rle == 0) {
-                delta = readDC(state, &state->dc_values[plane_idx]);
-                if (delta == 0) {
-                    rle = fn_800E0CC8(&state->dc_rle[plane_idx]);
-                }
-            } else {
-                delta = 0;
-                rle--;
-            }
-            sample = (u8)(value + delta);
-            value = ((++prev)->value + (sample + 1)) >> 1;
-            curr->value = sample;
-            curr++;
-        }
-        curr += 2;
-    }
-}
-
 // .text:0x800E10B4 size:0x114
 void fn_800E10B4(VideoState* state) {
-    Plane* plane = state->planes;
+    BlockData* curr;
+    BlockData* prev;
+    s32 rle;
+    int value;
+    s32 width;
+    s32 x;
+    s32 y;
+    s16 delta;
+    s32 stride;
     s32 i;
+    int above;
+    u8 sample;
 
     for (i = 0; i < 3; i++) {
-        readPlaneDC(state, i, plane);
-        plane++;
+        Plane* plane = &state->planes[i];
+        width = plane->block_width;
+        curr = plane->first;
+        y = plane->block_height;
+        stride = plane->block_stride;
+        rle = 0;
+
+        for (; y > 0; y--) {
+            value = (prev = curr - stride)->value;
+
+            for (x = width; x > 0; x--, curr++) {
+                if (rle == 0) {
+                    delta = readDC(state, &state->dc_values[i]);
+                    if (delta == 0) {
+                        rle = fn_800E0CC8(&state->dc_rle[i]);
+                    }
+                } else {
+                    delta = 0;
+                    rle--;
+                }
+                // Predict the next block from this sample and the one above it.
+                above = (++prev)->value;
+                sample = curr->value = (u8)(value + delta);
+                value = (above + sample + 1) >> 1;
+            }
+            curr += 2;
+        }
     }
 }
 

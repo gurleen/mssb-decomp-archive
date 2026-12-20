@@ -93,8 +93,8 @@ void SetFogNone(void) {
 }
 
 // .text:0x800B99C4 size:0x6C
-// 69.63%: the target copies the float args to f7/f6/f5/f0, rounds them with frsp for GXSetFog
-// and stores the unrounded copies; f32 and f64 parameters and a pointer local all fold the frsp.
+// 77.41%: passing the saved settings restores all four frsp instructions. MWCC still
+// schedules the link-register save and the first frsp earlier in the prologue.
 void SetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor color) {
     lbl_80111700.type = type;
     lbl_80111700.startz = startz;
@@ -102,7 +102,7 @@ void SetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor c
     lbl_80111700.nearz = nearz;
     lbl_80111700.farz = farz;
     lbl_80111700.color = color;
-    GXSetFog(type, startz, endz, nearz, farz, color);
+    GXSetFog(lbl_80111700.type, lbl_80111700.startz, lbl_80111700.endz, lbl_80111700.nearz, lbl_80111700.farz, lbl_80111700.color);
 }
 
 // .text:0x800B9A30 size:0x6C
@@ -406,8 +406,6 @@ void DODefaultUserTevMode(s32 mode, struct DODisplayObj* dispObj, MtxPtr camera,
 }
 
 // .text:0x800BA848 size:0x12E4
-// 99.86%: numChans and bumpState take each other's registers (r26/r24) and case 8 swaps two
-// temporaries; every order of the six counter declarations was tried.
 void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera) {
     Mtx sp128;
     Mtx spF8;
@@ -419,21 +417,14 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
     GXTexCoordID coord = GX_TEXCOORD0;
     GXTexMapID map = GX_TEXMAP0;
     GXChannelID chan;
-    GXColor kcolor;
-    GXColor black;
-    GXTevColorArg colorArg;
-    GXTevAlphaArg alphaArg;
-    GXTevColorArg konst;
-    GXTexGenSrc src;
+    u32 tevModes;
+    s32 mode;
     u8 numChans = 0;
     u8 shift = 0;
     u8 bumpState = 0;
-    u32 tevModes;
-    s32 mode;
     u8 texIdx = 0;
     u8 numStages;
     u8 numTexGens;
-    f32 scale;
 
     tevModes = state->tevModes;
     numStages = 0;
@@ -601,9 +592,9 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
             bumpState = 2;
             break;
         case 8: {
+            f32 scale = state->scale / 1000.0f;
             GXColor shadowColor = { 0, 0, 0, 0x80 };
 
-            scale = state->scale / 1000.0f;
             GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ZERO, GX_LO_CLEAR);
             PSMTXConcat(camera, dispObj->worldMatrix, sp128);
             GXLoadPosMtxImm(sp128, GX_PNMTX0);
@@ -687,6 +678,12 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
         }
     }
     if (dispObj->envTexObj != NULL && dispObj->lightingData != NULL) {
+        GXTevColorArg colorArg;
+        GXTevAlphaArg alphaArg;
+        GXTevColorArg konst;
+        GXTexGenSrc src;
+        GXColor kcolor;
+
         colorArg = GX_CC_CPREV;
         alphaArg = GX_CA_APREV;
         src = GX_TG_NRM;
@@ -751,8 +748,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
         }
     }
     if (state->flags & 0x10) {
-        black.r = black.g = black.b = 0;
-        GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, black);
+        SetFogNone();
     } else {
         GXSetFog(lbl_80111700.type, lbl_80111700.startz, lbl_80111700.endz, lbl_80111700.nearz, lbl_80111700.farz, lbl_80111700.color);
     }

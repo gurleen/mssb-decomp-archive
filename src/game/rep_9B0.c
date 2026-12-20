@@ -1,5 +1,6 @@
 #include "game/rep_9B0.h"
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_720.h"
@@ -12,14 +13,6 @@ typedef struct {
 } Unk9B0Fielder; // size: 0x268
 
 extern Unk9B0Fielder g_Fielders[9];
-
-typedef struct {
-    /* 0x000 */ u8 _000[0x261];
-    /* 0x261 */ s8 _261[0x27E - 0x261];
-    /* 0x27E */ s8 _27E;
-} Unk9B0Replay;
-
-extern Unk9B0Replay* lbl_3_common_bss_1323C;
 
 typedef struct {
     /* 0x00 */ u8 _00[0x10];

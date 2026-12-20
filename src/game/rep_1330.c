@@ -2,7 +2,7 @@
 #include "static/scene.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
-#include "game/play_state.h"
+#include "game/replay_state.h"
 #include "game/animation_state.h"
 #include "game/rep_10E8.h"
 #include "header_rep_data.h"
@@ -19,17 +19,6 @@
 #include "game/rep_12D0.h"
 #include "static/static_8001FE00.h"
 #include "static/static_8005268C.h"
-
-typedef struct {
-    /* 0x0 */ s16 controlStickAngle;
-    /* 0x2 */ u16 buttonInput;
-    /* 0x4 */ u16 newButtonInput;
-    /* 0x6 */ s8 right_left;
-    /* 0x7 */ s8 up_down;
-} ReplayInput; // size: 0x8
-
-extern ReplayState g_ReplayCopies;
-extern ReplayInput g_ReplayLogic[][2];
 
 extern struct {
     /* 0x00 */ u8 _00[0xC8];
@@ -122,11 +111,11 @@ void fn_3_7D458(void) {
 void fn_3_7D39C(void) {
     int i;
 
-    if (g_Stats.playFrameCounter >= 1200) {
-        g_Stats._28 = 1199;
+    if (g_Stats.playFrameCounter >= REPLAY_FRAMES) {
+        g_Stats._28 = REPLAY_FRAMES - 1;
         return;
     }
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < TEAMS_PER_GAME; i++) {
         g_ReplayLogic[g_Stats.playFrameCounter][i].controlStickAngle = g_Controls[g_Stats._3F[i]].controlStickAngle;
         g_ReplayLogic[g_Stats.playFrameCounter][i].buttonInput = g_Controls[g_Stats._3F[i]].buttonInput & 0xEFFF;
         g_ReplayLogic[g_Stats.playFrameCounter][i].newButtonInput = g_Controls[g_Stats._3F[i]].newButtonInput & 0xEFFF;
@@ -140,11 +129,11 @@ void fn_3_7D39C(void) {
 void fn_3_7D2E0(void) {
     int i;
 
-    if (g_Stats.playFrameCounter >= 1200) {
-        g_Stats._28 = 1199;
+    if (g_Stats.playFrameCounter >= REPLAY_FRAMES) {
+        g_Stats._28 = REPLAY_FRAMES - 1;
         return;
     }
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < TEAMS_PER_GAME; i++) {
         g_ReplayLogic[g_Stats.playFrameCounter][i].controlStickAngle = g_Controls[g_Stats._3F[i]].controlStickAngle;
         g_ReplayLogic[g_Stats.playFrameCounter][i].buttonInput = g_Controls[g_Stats._3F[i]].buttonInput & 0xEFFF;
         g_ReplayLogic[g_Stats.playFrameCounter][i].newButtonInput = g_Controls[g_Stats._3F[i]].newButtonInput & 0xEFFF;
@@ -301,7 +290,7 @@ void fn_3_7C4E4(void) {
     if (stats->playFrameCounter + 7 == stats->_28 && stats->_3C != 2 && stats->_3C != 13) {
         changeScene(3, 6);
     }
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < TEAMS_PER_GAME; i++) {
         g_Controls[g_Stats._3F[i]].buttonInput = g_ReplayLogic[stats->playFrameCounter][i].buttonInput;
         g_Controls[g_Stats._3F[i]].newButtonInput = g_ReplayLogic[stats->playFrameCounter][i].newButtonInput;
         g_Controls[g_Stats._3F[i]].right_left = g_ReplayLogic[stats->playFrameCounter][i].right_left;

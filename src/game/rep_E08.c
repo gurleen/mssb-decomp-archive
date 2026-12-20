@@ -4,6 +4,7 @@
 #include "game/animation_state.h"
 #include "game/rep_1188.h"
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_1838.h"
 #include "game/m_sound.h"
@@ -167,15 +168,6 @@ extern struct {
     /* 0x2C84 */ u8 _2C84[0x307D - 0x2C84];
     /* 0x307D */ u8 _307D;
 } lbl_8036E548;
-
-typedef struct UnkE08Replay {
-    /* 0x000 */ u8 _000[0x25C];
-    /* 0x25C */ u8 _25C;
-} UnkE08Replay;
-
-extern struct {
-    /* 0x0 */ UnkE08Replay* _0;
-} lbl_3_common_bss_1323C;
 
 extern u8 lbl_803CBC3C[];
 
@@ -561,7 +553,7 @@ void fn_3_664FC(void) {
         if (g_GameLogic._125 > 2) {
             fn_3_657E4();
         }
-    } else if (lbl_3_common_bss_1323C._0->_25C != 0) {
+    } else if (lbl_3_common_bss_1323C->active != 0) {
         fn_3_22C10();
     } else if (lbl_3_common_bss_32234[1] != 0) {
         fn_3_6714C(FALSE);

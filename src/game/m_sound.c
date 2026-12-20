@@ -2,6 +2,7 @@
 #include "static/static_800ACF14.h"
 #include "game/m_sound.h"
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/seq.h"
 #include "game/rep_720.h"
@@ -125,10 +126,6 @@ extern struct {
     /* 0x00 */ u8 _00[0xB3];
     /* 0xB3 */ u8 _B3;
 } lbl_3_common_bss_32724;
-extern struct {
-    /* 0x000 */ u8 _000[0x25C];
-    /* 0x25C */ u8 _25C;
-} lbl_3_common_bss_134C4;
 extern camera_803c639c_s* fn_80052734(s32 idx);
 extern u32 fn_800A8864(void);
 extern void fn_800A8878(u8 a, u8 b);
@@ -1015,7 +1012,6 @@ stop_sounds:
     }
 }
 
-
 // .text:0x0008F1C8 size:0x54 mapped:0x806CE25C
 void fn_3_8F1C8(void) {
     lbl_3_common_bss_34C58._20 = -1;
@@ -1385,7 +1381,7 @@ game:
         song = 8;
         goto change;
     }
-    if (lbl_3_common_bss_134C4._25C != 0 && g_Ball.deadBallReason != 1 && lbl_3_common_bss_DE94._0000->_092C != 0) {
+    if (lbl_3_common_bss_134C4.active != 0 && g_Ball.deadBallReason != 1 && lbl_3_common_bss_DE94._0000->_092C != 0) {
         song = 4;
         goto change;
     }

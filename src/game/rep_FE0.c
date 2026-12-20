@@ -1,5 +1,6 @@
 #include "game/rep_FE0.h"
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/animation_state.h"
 #include "static/UnknownHomes_Static.h"
@@ -28,16 +29,8 @@ typedef struct {
     /* 0x264 */ u8 _264[0x268 - 0x264];
 } UnkFE0Fielder; // size: 0x268
 
-typedef struct {
-    /* 0x000 */ u8 _000[0x261];
-    /* 0x261 */ u8 _261[9];
-} UnkFE0Replay;
-
 extern UnkFE0Fielder g_Fielders[9];
 extern u8 lbl_3_data_69C0[16];
-extern struct {
-    /* 0x0 */ UnkFE0Replay* _0;
-} lbl_3_common_bss_1323C;
 
 // .text:0x0006B144 size:0x384 mapped:0x806AA1D8
 void fn_3_6B144(void) {
@@ -96,7 +89,7 @@ void fn_3_6B144(void) {
             actor->_25D = 2;
         }
         if (g_Stats.replayInd != 0) {
-            actor->_25D = lbl_3_common_bss_1323C._0->_261[i];
+            actor->_25D = lbl_3_common_bss_1323C->_261[i];
         } else if (i == 1) {
             if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||
                 g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY ||

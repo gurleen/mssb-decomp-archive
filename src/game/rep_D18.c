@@ -2,6 +2,7 @@
 #include "static/text_state.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
@@ -109,9 +110,6 @@ extern struct {
     /* 0x00 */ u8 _00[0x40];
     /* 0x40 */ s16 _40;
 } lbl_3_common_bss_37400;
-
-extern void* lbl_3_common_bss_1323C;
-extern u8 lbl_3_common_bss_134C4[];
 
 extern void* ARAMTransfer(AramEntryD18* entry, int arg1, int arg2, u32 aram);
 extern void changeScene(u8, s16);
@@ -448,7 +446,7 @@ void fn_3_5A87C(void) {
     g_GameLogic.playOverFadeOutStarted = -1;
     g_GameLogic.PauseSimulationFrameCount = 0;
     g_Practice.practiceLevel = 0;
-    lbl_3_common_bss_1323C = lbl_3_common_bss_134C4;
+    lbl_3_common_bss_1323C = &lbl_3_common_bss_134C4;
     g_GameLogic.secondaryGameMode = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         g_GameLogic.secondaryGameMode = 0x12;

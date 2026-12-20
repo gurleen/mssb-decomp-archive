@@ -16,7 +16,7 @@ The original game already records inputs during a play. These notes distinguish 
 
 [`rep_1330.c`](../src/game/rep_1330.c) saves the starting state of a play in `g_Stats._44` and records the two team-to-port mappings in `g_Stats._3F`. The playback path can keep a separate copy of live state in `g_ReplayCopies` to restore afterward.
 
-`g_ReplayLogic` occupies 0x4B00 bytes at game REL `.bss` offset 0x24C04. It holds 1,200 pairs of eight-byte inputs. Each player's record has the following layout.
+[`g_ReplayLogic`](../include/game/replay_state.h) occupies 0x4B00 bytes at game REL `.bss` offset 0x24C04. It holds 1,200 pairs of eight-byte inputs. Each player's record has the following layout.
 
 | Offset | Type | Meaning |
 | --- | --- | --- |
@@ -27,6 +27,24 @@ The original game already records inputs during a play. These notes distinguish 
 | 0x07 | s8 | Stick Y |
 
 Both recording functions mask buttons with `0xEFFF`. Playback in `fn_3_7C4E4` recomputes stick magnitude. The records omit analog trigger distances, repeat timing and controller connection changes. They cannot reproduce every input that reaches the menus or game.
+
+### Playback and camera state
+
+[The game module](../src/game/replay_state.c) allocates the following objects in its `.bss`. Offsets are relative to that section. The two copies of a play are separate from the camera and the scripted movement of actors.
+
+| Offset | Bytes | Contents |
+| --- | --- | --- |
+| `0x10988` | `0x4` | Active camera pointer |
+| `0x1098C` | `0x28AC` | Camera state |
+| `0x1323C` | `0x4` | Pointer to the current scripted scene |
+| `0x134C4` | `0x284` | [Scene with 13 actor records](../include/game/replay_scene.h) |
+| `0x13748` | `0x45F0` | Live state saved before playback |
+| `0x24C04` | `0x4B00` | Two controller records per frame |
+| `0x29704` | `0x4634` | Replay counters and flags, then the starting snapshot at `0x29748` |
+
+[Game setup](../src/game/rep_D18.c) sets the scene pointer to `0x134C4`. The [scene routines](../src/game/rep_A00.c) clear thirteen 0x2C-byte entries. The [camera script](../src/game/rep_3090.c) writes destination vectors and movement parameters into those same entries. Include the scene and its pointer when testing a restore during a camera script. The 19 snapshot fields below do not cover them.
+
+The original game REL has no direct relocation into the intervening ranges at `0x13238` (4 bytes), `0x13240` (0x284 bytes) or `0x17D38` (0xCECC bytes). They remain reserved separately. Their purpose and any indirect access are unknown.
 
 ### Live state and replay offsets
 

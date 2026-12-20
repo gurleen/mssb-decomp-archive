@@ -1,5 +1,6 @@
 #include "game/rep_1038.h"
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_EA0.h"
@@ -24,20 +25,7 @@ typedef struct {
     /* 0x17A */ u8 _17A[0x268 - 0x17A];
 } Unk1038Fielder; // size: 0x268
 
-typedef struct {
-    /* 0x000 */ u8 _000[0x240];
-    /* 0x240 */ s16 _240[13];
-    /* 0x25A */ u8 _25A[0x25C - 0x25A];
-    /* 0x25C */ u8 _25C;
-    /* 0x25D */ u8 _25D[0x261 - 0x25D];
-    /* 0x261 */ u8 _261[13];
-    /* 0x26E */ u8 _26E[13];
-} Unk1038Replay;
-
 extern Unk1038Fielder g_Fielders[9];
-extern struct {
-    /* 0x0 */ Unk1038Replay* _0;
-} lbl_3_common_bss_1323C;
 extern struct {
     /* 0x00 */ u8 _00[0x90];
     /* 0x90 */ s16 _90;
@@ -98,7 +86,7 @@ void fn_3_6C1D8(void) {
         g_Practice.practiceType_1 == 6) {
         fn_3_6C000();
     } else if (status != GAME_STATUS_GAME_START_MOVIE && lbl_8036E548._307A != 0) {
-        if (lbl_3_common_bss_1323C._0->_25C != 0) {
+        if (lbl_3_common_bss_1323C->active != 0) {
             fn_3_6BEA4();
         } else if ((status == GAME_STATUS_PAUSED || status == GAME_STATUS_0xC ||
                     g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU ||
@@ -202,16 +190,16 @@ void fn_3_6BEA4(void) {
     fn_3_6C454();
     g_UnkSound_32718._07 = 0;
     for (i = 0; i < 13; i++) {
-        if (lbl_3_common_bss_1323C._0->_240[i] < 0) {
+        if (lbl_3_common_bss_1323C->cues[i] < 0) {
             continue;
         }
         actor = lbl_8036E548.actors[i];
         if (actor == NULL) {
             continue;
         }
-        actor->_25D = lbl_3_common_bss_1323C._0->_261[i];
+        actor->_25D = lbl_3_common_bss_1323C->_261[i];
         if (i <= 8) {
-            lbl_3_common_bss_1323C._0->_26E[i] = 0;
+            lbl_3_common_bss_1323C->_26E[i] = 0;
             if (g_Fielders[i]._178 != -1) {
                 actor->pos.x = g_Fielders[i]._000;
                 actor->pos.y = g_Fielders[i]._004;
@@ -221,7 +209,7 @@ void fn_3_6BEA4(void) {
         } else if (i <= 12) {
             InMemRunnerType* runner = &g_Runners[i - 9];
 
-            lbl_3_common_bss_1323C._0->_26E[i] = 0;
+            lbl_3_common_bss_1323C->_26E[i] = 0;
             if (runner->rosterID != -1) {
                 actor->pos.x = runner->position.x;
                 actor->pos.y = runner->position.y;

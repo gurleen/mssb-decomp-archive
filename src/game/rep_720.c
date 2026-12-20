@@ -1,6 +1,7 @@
 #include "game/rep_720.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_3090.h"
 #include "game/rep_1838.h"
@@ -55,15 +56,6 @@ typedef struct {
 static u8 lbl_3_bss_48[0x50];
 static u32 lbl_3_bss_44;
 static u8 lbl_3_bss_40[4];
-
-typedef struct {
-    /* 0x000 */ u8 _000[0x25C];
-    /* 0x25C */ u8 _25C;
-} Unk720Replay;
-
-extern struct {
-    /* 0x0 */ Unk720Replay* _0;
-} lbl_3_common_bss_1323C;
 
 s16 lbl_3_data_A38[2] = { 1, 2 };
 u8 lbl_3_data_A3C[2] = { 25, 45 };
@@ -1278,7 +1270,7 @@ void fn_3_1850C(void) {
         g_GameLogic._106 = -1;
         g_GameLogic.bOD_framesInLiveBallScene = -1;
         g_pCamera->_28A0 = 0;
-    } else if (lbl_3_common_bss_1323C._0->_25C != 0) {
+    } else if (lbl_3_common_bss_1323C->active != 0) {
         fn_3_16014();
         g_GameLogic.sceneID = SCENE_ID_0;
         g_GameLogic._106 = -1;

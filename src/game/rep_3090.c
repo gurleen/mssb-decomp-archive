@@ -3,6 +3,7 @@
 #include "static/model_work.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "Dolphin/mtxext.h"
 #include "string.h"
 #include "Dolphin/gx.h"
@@ -152,34 +153,6 @@ typedef struct {
 extern Unk3090Task* lbl_803CC1B8;
 
 extern s32 lbl_3_data_3B4C[];
-
-typedef struct {
-    /* 0x00 */ Vec _00;
-    /* 0x0C */ u8 _0C[0x14 - 0xC];
-    /* 0x14 */ f32 _14;
-    /* 0x18 */ f32 _18;
-    /* 0x1C */ f32 _1C;
-    /* 0x20 */ f32 _20;
-    /* 0x24 */ u8 _24[0x28 - 0x24];
-    /* 0x28 */ u8 _28;
-    /* 0x29 */ u8 _29;
-} Unk3090Actor; // size: 0x2C
-
-typedef struct {
-    /* 0x000 */ Unk3090Actor _000[9];
-    /* 0x18C */ u8 _18C[0x23C - 0x18C];
-    /* 0x23C */ s16 _23C;
-    /* 0x23E */ s16 _23E;
-    /* 0x240 */ u8 _240[0x25A - 0x240];
-    /* 0x25A */ s16 _25A;
-    /* 0x25C */ u8 _25C;
-    /* 0x25D */ u8 _25D;
-    /* 0x25E */ u8 _25E[0x27F - 0x25E];
-    /* 0x27F */ u8 _27F;
-    /* 0x280 */ s8 _280;
-} Unk3090Scene;
-
-extern Unk3090Scene* lbl_3_common_bss_1323C;
 
 typedef struct {
     u8 _00[0xAD];
@@ -2834,10 +2807,10 @@ BOOL fn_3_FDB30(void) {
             lbl_3_common_bss_1323C->_27F = 1;
             point = &lbl_3_data_1F18C[cam->_0000[1]];
             idx = point->_10;
-            lbl_3_common_bss_1323C->_000[idx]._28 = 0;
-            lbl_3_common_bss_1323C->_000[idx]._29 = 1;
-            lbl_3_common_bss_1323C->_000[idx]._14 = point->_0C;
-            memcpy(&lbl_3_common_bss_1323C->_000[idx]._00, &point->_00, sizeof(Vec));
+            lbl_3_common_bss_1323C->actors[idx]._28 = 0;
+            lbl_3_common_bss_1323C->actors[idx]._29 = 1;
+            lbl_3_common_bss_1323C->actors[idx]._14 = point->_0C;
+            memcpy(&lbl_3_common_bss_1323C->actors[idx]._00, &point->_00, sizeof(Vec));
             cam->_0000 += 2;
             continue;
         case 0x63:
@@ -2845,10 +2818,10 @@ BOOL fn_3_FDB30(void) {
             point = &lbl_3_data_1F18C[cam->_0000[1]];
             idx = point->_10;
             model = lbl_8036E548.actors[idx];
-            lbl_3_common_bss_1323C->_000[idx]._28 = 0;
-            lbl_3_common_bss_1323C->_000[idx]._29 = 1;
-            lbl_3_common_bss_1323C->_000[idx]._14 = lbl_3_data_1F1F0[model->_252];
-            memcpy(&lbl_3_common_bss_1323C->_000[idx]._00, &point->_00, sizeof(Vec));
+            lbl_3_common_bss_1323C->actors[idx]._28 = 0;
+            lbl_3_common_bss_1323C->actors[idx]._29 = 1;
+            lbl_3_common_bss_1323C->actors[idx]._14 = lbl_3_data_1F1F0[model->_252];
+            memcpy(&lbl_3_common_bss_1323C->actors[idx]._00, &point->_00, sizeof(Vec));
             cam->_0000 += 2;
             continue;
         case 0x66:
@@ -2857,17 +2830,17 @@ BOOL fn_3_FDB30(void) {
             idx = point->_10;
             model = lbl_8036E548.actors[idx];
             if (model != NULL) {
-                lbl_3_common_bss_1323C->_000[idx]._28 = 0;
-                lbl_3_common_bss_1323C->_000[idx]._29 = 1;
-                memcpy(&lbl_3_common_bss_1323C->_000[idx]._00, &point->_00, sizeof(Vec));
-                lbl_3_common_bss_1323C->_000[idx]._18 = 0.3f + (f32)fabs(PSVECDistance(&lbl_3_common_bss_1323C->_000[idx]._00, &model->pos));
+                lbl_3_common_bss_1323C->actors[idx]._28 = 0;
+                lbl_3_common_bss_1323C->actors[idx]._29 = 1;
+                memcpy(&lbl_3_common_bss_1323C->actors[idx]._00, &point->_00, sizeof(Vec));
+                lbl_3_common_bss_1323C->actors[idx]._18 = 0.3f + (f32)fabs(PSVECDistance(&lbl_3_common_bss_1323C->actors[idx]._00, &model->pos));
                 frames = model->_68 / 2;
                 if (frames == 0.0f) {
                     frames = 1.0f;
                 }
-                lbl_3_common_bss_1323C->_000[idx]._14 = lbl_3_common_bss_1323C->_000[idx]._18 / frames;
-                lbl_3_common_bss_1323C->_000[idx]._20 = frames;
-                lbl_3_common_bss_1323C->_000[idx]._1C = lbl_3_data_1F2C8[model->_252];
+                lbl_3_common_bss_1323C->actors[idx]._14 = lbl_3_common_bss_1323C->actors[idx]._18 / frames;
+                lbl_3_common_bss_1323C->actors[idx]._20 = frames;
+                lbl_3_common_bss_1323C->actors[idx]._1C = lbl_3_data_1F2C8[model->_252];
             }
             cam->_0000 += 2;
             continue;
@@ -3072,7 +3045,7 @@ BOOL fn_3_FDB30(void) {
                 cam->_0000 += 2;
                 continue;
             }
-            if (lbl_3_common_bss_1323C->_000[arg]._28 == 1) {
+            if (lbl_3_common_bss_1323C->actors[arg]._28 == 1) {
                 lbl_3_common_bss_1323C->_27F = 0;
                 cam->_0000 += 2;
                 continue;

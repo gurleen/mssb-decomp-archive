@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "static/scene.h"
 #include "game/play_state.h"
 #include "game/rep_10E8.h"
@@ -114,12 +115,6 @@ extern struct {
     /* 0x3087 */ u8 _3087;
 } lbl_8036E548;
 
-extern struct {
-    /* 0x0 */ struct {
-        /* 0x000 */ u8 _000[0x25C];
-        /* 0x25C */ u8 _25C;
-    }* _0;
-} lbl_3_common_bss_1323C;
 extern int fn_80035838(void*, int);
 extern void fn_8004CC4C(int, int, int, int, int);
 extern void fn_8004CA48(s16, int, int, int);
@@ -143,7 +138,6 @@ extern u8 lbl_800EFBA4[0x10];
 typedef struct {
     /* 0x0 */ u32 _0[4];
 } FileEntryDB8; // size 0x10
-
 
 extern struct {
     /* 0x000 */ u8 _000[0x101];
@@ -523,7 +517,7 @@ void fn_3_5F930(void) {
         }
         break;
     case 10:
-        lbl_3_common_bss_1323C._0->_25C = 1;
+        lbl_3_common_bss_1323C->active = 1;
         fn_3_FBD70();
         fn_3_5A6D4(22);
         break;

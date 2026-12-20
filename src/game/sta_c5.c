@@ -1766,11 +1766,13 @@ void fn_3_F22FC(StaC5Draw* draw, s8 idx) {
     Vec dir;
     StaC5Draw* other;
     u32 i;
+    s32 angle;
 
     PSVECSubtract(&g_Fielders[idx].pos, &draw->_A0, &dir);
     dir.y = 0.0f;
     PSVECNormalize(&dir, &dir);
-    fn_3_253A4(idx, fn_3_9FB8C(dir.x, dir.z));
+    angle = fn_3_9FB8C(dir.x, dir.z);
+    fn_3_253A4(idx, angle);
     fn_800527C4(&draw->_A0);
     for (i = 0; i < lbl_3_bss_B21C; i++) {
         other = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21B + i];

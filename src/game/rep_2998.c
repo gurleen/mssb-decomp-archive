@@ -879,7 +879,8 @@ void fn_3_E2324(StadiumObject1D58* obj) {
             dir.z = d.z;
             PSVECNormalize(&dir, &dir);
             if (PSVECMag(&d) <= limit) {
-                fn_3_253A4(fielders[i], fn_3_9FB8C(dir.x, dir.z));
+                s32 angle = fn_3_9FB8C(dir.x, dir.z);
+                fn_3_253A4(fielders[i], angle);
                 if (obj->_CB != 8 && obj->_CA == 0) {
                     fn_3_E25D0(obj, 9);
                     obj->_C4 = 5;

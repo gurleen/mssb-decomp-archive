@@ -2021,11 +2021,13 @@ s8 fn_3_D255C(StaC2Draw* draw) {
 // .text:0x000D24E8 size:0x74 mapped:0x8071157C
 void fn_3_D24E8(StaC2Draw* draw, s8 fielder) {
     Vec dir;
+    s32 angle;
 
     PSVECSubtract(&g_Fielders[fielder].pos, &draw->_A0, &dir);
     dir.y = 0.0f;
     PSVECNormalize(&dir, &dir);
-    fn_3_253A4(fielder, fn_3_9FB8C(dir.x, dir.z));
+    angle = fn_3_9FB8C(dir.x, dir.z);
+    fn_3_253A4(fielder, angle);
 }
 
 // .text:0x000D249C size:0x4C mapped:0x80711530

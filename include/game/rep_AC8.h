@@ -6,7 +6,7 @@
 struct _VecXYZ;
 
 void fn_3_251E4(s32 fielder);
-BOOL fn_3_253A4(s32 fielder, s32 angle);
+BOOL fn_3_253A4(s32 fielder, s16 angle);
 void fn_3_25648(s32 fielder);
 void fn_3_25844(int fielder, int arg1);
 BOOL fn_3_258D8(s32 fielder);

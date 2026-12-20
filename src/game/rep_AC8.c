@@ -12637,8 +12637,7 @@ void fn_3_25648(s32 fielder) {
 }
 
 // .text:0x000253A4 size:0x2A4 mapped:0x80664438
-// 99.29%: one `li r0,0` is scheduled an instruction earlier than in the target.
-BOOL fn_3_253A4(s32 fielder, s32 angle) {
+BOOL fn_3_253A4(s32 fielder, s16 angle) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
     if (f->_207 != 0 || f->_205 != 0 || f->_25E != 0) {

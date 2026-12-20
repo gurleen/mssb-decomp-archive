@@ -1637,7 +1637,9 @@ void fn_3_A198(void) {
                 }
             }
             if (best < lbl_3_data_47BC[g_Fielders[bestIdx]._1C9]) {
-                fn_3_253A4(bestIdx, fn_3_9FB8C(g_Fielders[bestIdx].pos.x - g_Ball.warioStarHitCoords[2].x, g_Fielders[bestIdx].pos.z - g_Ball.warioStarHitCoords[2].z));
+                s32 angle = fn_3_9FB8C(g_Fielders[bestIdx].pos.x - g_Ball.warioStarHitCoords[2].x,
+                                       g_Fielders[bestIdx].pos.z - g_Ball.warioStarHitCoords[2].z);
+                fn_3_253A4(bestIdx, angle);
                 g_Ball.currentStarSwing = 0;
                 g_Ball.warioWaluGarlicIsActive = 0;
                 return;

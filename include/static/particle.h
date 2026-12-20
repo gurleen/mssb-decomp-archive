@@ -7,7 +7,6 @@
 
 struct Emitter;
 struct Particle;
-struct ZSortEntry;
 struct TexFile;
 struct EffectParams;
 struct SparkParticle;
@@ -138,7 +137,7 @@ BOOL fn_80031034(void* e);
 void fn_800317C4(struct Emitter* e, Vec* pos, struct EffectParams* params);
 void fn_80031CA4(Vec* pos, struct EffectParams* params);
 struct Particle* fn_80031F34(struct Particle* list, s32 n);
-s32 fn_80032038(struct ZSortEntry* a, struct ZSortEntry* b);
+s32 fn_80032038(const void* a, const void* b);
 void fn_80032064(Vec* pos, struct StreakParams* dir);
 void fn_80032284(Vec* pos);
 void fn_800324EC(u16 joint, s32 player, s32 other, struct StreakParams* dir);

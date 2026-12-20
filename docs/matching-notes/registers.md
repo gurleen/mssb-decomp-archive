@@ -2,6 +2,7 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **An inlined particle sort has the count in r27 instead of r22.** In `fn_80031034`, read the 12-bit count into a `u16` local before calling `fn_80031F34`. Declaring the particle and entry pointers before the loop index in the sort puts the index in r16 and the entry in r17. Returning the updated list also preserves the original pointer on the zero-count path.
 - **The second angle lookup uses r6 for both the shifted angle and its absolute value.** In `fn_800328E0` and `fn_80028F48`, use a separate index for `angle + 0x600`, negate it conditionally and mask it with `0x7FF`. In `fn_800332B8`, `pitch = -(u32)pitch` keeps the last negation in place. Its angle store at 20(r1) is the w component of the quaternion at 8(r1).
 - **Two halfword loads appear in reverse order but swapping the addends also reverses the operands of `add`.** In `fn_8002C56C`, save `p->dur[1]` and `p->dur[2]` in `u16` locals and reuse them in the total and both later `arcEase` calls. Saving all three durations changes the schedule again.
 - **Registers shift at a branch that compares how soon two fielders can reach the ball.** In `fn_3_3F760`, the shift begins at the hit-angle test and affects 63 instructions. Inlining `framesAheadOfPitcher` with the fielder’s frame in a local before the subtraction fixes both branches. Returning the subtraction directly from the same pointer helper restores the mismatch.

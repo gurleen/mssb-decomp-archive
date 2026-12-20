@@ -1,4 +1,5 @@
 #include "game/rep_1D58.h"
+#include "C3/sort.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
@@ -185,7 +186,6 @@ extern void fn_800BD190(void* geo, void* tex);
 extern void fn_800BD2CC(s32 arg0, GXColor color);
 extern void fn_800BDA94(StadiumModel1D58* model, Mtx mtx);
 extern UnkView1D58* fn_800BF068(void);
-extern void fn_800C07BC(void* base, void* tmp, s32 count, s32 size, s32 (*compare)(const void* a, const void* b));
 
 u8 lbl_3_data_11168[0x10] = { 0 };
 f32 lbl_3_data_11178[5] = { 18.0f, 90.0f, 162.0f, 234.0f, 306.0f };

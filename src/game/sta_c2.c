@@ -1,4 +1,5 @@
 #include "game/sta_c2.h"
+#include "C3/sort.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
@@ -501,7 +502,6 @@ extern void fn_80033620(StaC2Emitter* emitter);
 extern void* lbl_803CC1B8;
 extern void fn_80034CEC(StaC2Task* task);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_800C07BC(void* base, void* tmp, s32 count, s32 size, s32 (*compare)(const void* a, const void* b));
 extern StaC2Task* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_80034E20(StaC2Task* task, void* desc);
 extern u8 lbl_3_data_10D3C[0x160];

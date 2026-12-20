@@ -1,4 +1,5 @@
 #include "static/particle.h"
+#include "C3/sort.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "static/sub.h"
@@ -548,7 +549,6 @@ extern void fn_80023B90(LightData* data, void* light);
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
 extern void fn_8003A540(s32 value);
-extern void fn_800C07BC(void* base, void* work, s32 count, s32 size, s32 (*compare)(ZSortEntry*, ZSortEntry*));
 
 // .bss, from the highest address down
 static Emitter lbl_801F8040[16];
@@ -1375,8 +1375,11 @@ void fn_80032064(Vec* pos, StreakParams* dir)
 }
 
 // .text:0x80032038 size:0x2C
-s32 fn_80032038(ZSortEntry* a, ZSortEntry* b)
+s32 fn_80032038(const void* lhs, const void* rhs)
 {
+    const ZSortEntry* a = lhs;
+    const ZSortEntry* b = rhs;
+
     if (a->z > b->z) {
         return 1;
     }
@@ -1387,21 +1390,20 @@ s32 fn_80032038(ZSortEntry* a, ZSortEntry* b)
 }
 
 // .text:0x80031F34 size:0x104
-// 92.91%: the target keeps n and the countdown copy in separate registers from the start
-// (r25, r26) and has a 0x10-byte larger frame; loop and local variants did not reproduce it.
+// 95.38%: the target computes both offsets from n in r25 and uses r26 only for the countdown.
 Particle* fn_80031F34(Particle* list, s32 n)
 {
-    s32 i = 0;
-    s32 count = n;
-    ZSortEntry* entries;
-    ZSortEntry* ent;
     Particle* p;
-    Vec v;
-    Particle* head;
+    ZSortEntry* ent;
+    s32 i = 0;
+    ZSortEntry* entries;
+    int length = n;
+    s32 remaining = length;
     ZSortEntry* e2;
+    Vec v;
 
     if (n != 0) {
-        entries = _OSAllocFromHeap(32, n * (2 * sizeof(ZSortEntry)));
+        entries = _OSAllocFromHeap(32, length * (2 * sizeof(ZSortEntry)));
         ent = entries;
         for (p = list; p != NULL; p = p->next) {
             if (i >= n) {
@@ -1414,17 +1416,17 @@ Particle* fn_80031F34(Particle* list, s32 n)
             ent->z = v.z;
             ent++;
         }
-        fn_800C07BC(entries, entries + n, n, sizeof(ZSortEntry), fn_80032038);
-        head = entries[0].p;
+        fn_800C07BC(entries, entries + length, n, sizeof(ZSortEntry), fn_80032038);
+        list = entries[0].p;
         e2 = entries;
-        while (--count != 0) {
+        while (--remaining != 0) {
             e2->p->next = e2[1].p;
             e2++;
         }
         e2->p->next = NULL;
         fn_800ACFB0(entries);
     }
-    return head;
+    return list;
 }
 
 // .text:0x80031CA4 size:0x290
@@ -1513,11 +1515,10 @@ void fn_800317C4(Emitter* e, Vec* pos, EffectParams* params)
 }
 
 // .text:0x80031034 size:0x790
-// 99.65%: registers only, in the inlined fn_80031F34. With that helper returning `list`
-// (reassigned to the sorted head) this reaches 99.93%, leaving only n in r27 for the target's r22.
 BOOL fn_80031034(void* arg)
 {
     Emitter* e = arg;
+    u16 count;
     s32 alive = 0;
     s32 blend;
     Particle* prev;
@@ -1534,7 +1535,8 @@ BOOL fn_80031034(void* arg)
     GXLoadPosMtxImm(lbl_8017FFE0, GX_PNMTX0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, e->state);
     blend = -1;
-    p = (SwirlParticle*)fn_80031F34(e->particles, e->count);
+    count = e->count;
+    p = (SwirlParticle*)fn_80031F34(e->particles, count);
     e->particles = (Particle*)p;
     prev = (Particle*)&e->particles;
     tail = NULL;
@@ -2808,18 +2810,19 @@ void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
 }
 
 // .text:0x8002B014 size:0x3EC
-// 94.55%: registers differ through the inlined fn_80031F34, whose own copy keeps n and its
-// countdown in separate registers (see its comment); the control flow matches.
+// 96.75%: the two inlined depth sorts still allocate the count and cursor differently.
 BOOL fn_8002B014(Emitter* e)
 {
+    s32 count;
     s32 alive = 0;
     Particle* p;
     Particle* prev;
-    Particle* tail;
     Particle* dead;
+    Particle* tail;
 
     if (e->count != 0) {
-        p = e->particles = fn_80031F34(e->particles, e->count);
+        count = e->count;
+        p = e->particles = fn_80031F34(e->particles, count);
         prev = (Particle*)&e->particles;
         tail = NULL;
         dead = NULL;
@@ -2849,15 +2852,18 @@ BOOL fn_8002B014(Emitter* e)
             p = prev->next;
         } while (p != NULL);
         if (dead != NULL) {
-            for (p = dead; p != NULL; p = p->next) {
+            p = dead;
+            do {
                 p->_4C = 0;
                 p->_48 = 0;
-            }
+                p = p->next;
+            } while (p != NULL);
             fn_80033794(dead);
         }
     }
     if (e->glow.count != 0) {
-        p = e->glow.list = fn_80031F34(e->glow.list, e->glow.count);
+        count = e->glow.count;
+        p = e->glow.list = fn_80031F34(e->glow.list, count);
         prev = (Particle*)&e->glow.list;
         tail = NULL;
         dead = NULL;
@@ -2887,10 +2893,12 @@ BOOL fn_8002B014(Emitter* e)
             p = prev->next;
         } while (p != NULL);
         if (dead != NULL) {
-            for (p = dead; p != NULL; p = p->next) {
+            p = dead;
+            do {
                 p->_4C = 0;
                 p->_48 = 0;
-            }
+                p = p->next;
+            } while (p != NULL);
             fn_80033794(dead);
         }
     }
@@ -4034,19 +4042,20 @@ void fn_80026998(SmokeParams* params)
 }
 
 // .text:0x800263FC size:0x59C
-// 97.60%: registers differ through the inlined fn_80031F34 (see its comment): the target
-// keeps its list walk, the sorted head and p all in r28.
+// 99.68%: registers only, in the inline copy of fn_80031F34. The target keeps n in r21.
 BOOL fn_800263FC(void* arg)
 {
     Emitter* e = arg;
-    s32 alive = 0;
-    s32 alpha;
+    u16 count;
     SmokeParticle* p;
     Particle* prev;
-    Particle* tail;
     Particle* dead;
+    Particle* tail;
+    s32 alive = 0;
+    s32 alpha;
 
-    p = (SmokeParticle*)(e->particles = fn_80031F34(e->particles, e->count));
+    count = e->count;
+    p = (SmokeParticle*)(e->particles = fn_80031F34(e->particles, count));
     prev = (Particle*)&e->particles;
     tail = NULL;
     dead = NULL;
@@ -4058,7 +4067,8 @@ BOOL fn_800263FC(void* arg)
             fn_80033CC8((Particle*)p, (TexFile*)e->_10);
             p->w += p->grow;
             p->h = p->w;
-            alpha = p->color[3] + p->fade;
+            alpha = p->color[3];
+            alpha += p->fade;
             if (alpha > 255) {
                 alpha = 255;
             } else if (alpha < 0) {
@@ -4090,11 +4100,12 @@ BOOL fn_800263FC(void* arg)
         p = (SmokeParticle*)prev->next;
     } while (p != NULL);
     if (dead != NULL) {
-        Particle* q;
-        for (q = dead; q != NULL; q = q->next) {
+        Particle* q = dead;
+        do {
             q->_4C = 0;
             q->_48 = 0;
-        }
+            q = q->next;
+        } while (q != NULL);
         fn_80033794(dead);
     }
     return alive == 0;

@@ -252,6 +252,13 @@ typedef struct {
     /* 0x00 */ u32 _00[4];
 } UnkAramEntry3310; // size: 0x10
 
+static inline UnkModelSet3310* actorModel(s32 i) {
+    size_t offset = i * sizeof(UnkActor3310);
+    UnkActor3310* actors = lbl_8036E548._0068->_34;
+    actors = (UnkActor3310*)(offset + (size_t)actors);
+    return actors->_00;
+}
+
 static inline void setAnim(UnkActor3310* actor, void* anim, u16 frame) {
     actor->_04 = anim;
     actor->_0E = frame;
@@ -880,32 +887,27 @@ void fn_3_119F6C(void) {
 }
 
 // .text:0x00119EE0 size:0x8C mapped:0x80758F74
-// 87.63%: the target indexes barrels from &g_Minigame (2193(r4), then 0(r6) for the third
-// read) and swaps the actor array and index registers in the lwzx.
+// The actor index and the array base still use opposite registers at lwzx.
 void fn_3_119EE0(s32 i) {
+    u8* colour = &g_Minigame.barrels[i].barrelColour;
     UnkActor3310* actor = lbl_8036E548._0068->_34;
     UnkAnimCtrl3310* ctrl;
-    BB_barrelStruct* barrel = g_Minigame.barrels;
 
     actor += i;
-    barrel += i;
     ctrl = actor->_00->_18[0]->_14->_08;
-    ctrl->_0C->_20 = lbl_3_data_22638[barrel->barrelColour] * 3;
-    ctrl->_0C->_40 = lbl_3_data_22638[barrel->barrelColour] * 3 + 1;
-    ctrl->_0C->_60 = lbl_3_data_22638[barrel->barrelColour] * 3 + 2;
+    ctrl->_0C->_20 = lbl_3_data_22638[*colour] * 3;
+    ctrl->_0C->_40 = lbl_3_data_22638[*colour] * 3 + 1;
+    ctrl->_0C->_60 = lbl_3_data_22638[*colour] * 3 + 2;
 }
 
 // .text:0x00119E30 size:0xB0 mapped:0x80758EC4
-// 99.77%: the target puts i * 0x90 in r3 and the actor array in r0 for the lwzx; the base
-// swaps them.
 void fn_3_119E30(s32 i) {
-    UnkActor3310* actor;
+    UnkModelSet3310* model;
     UnkAnimCtrl3310* ctrl;
 
     if (g_Minigame.barrels[g_Minigame.bB_bombBarrelID].animationCounter % lbl_3_data_2263E == 0) {
-        actor = lbl_8036E548._0068->_34;
-        actor += i;
-        ctrl = actor->_00->_18[0]->_14->_08;
+        model = actorModel(i);
+        ctrl = model->_18[0]->_14->_08;
         ctrl->_0C->_20 = !lbl_3_data_2263C[ctrl->_0C->_20];
         ctrl->_0C->_40 = !lbl_3_data_2263C[ctrl->_0C->_40];
         ctrl->_0C->_60 = !lbl_3_data_2263C[ctrl->_0C->_60];
@@ -1304,19 +1306,16 @@ void fn_3_11887C(void) {
 }
 
 // .text:0x0011881C size:0x60 mapped:0x807578B0
-// 99.58%: the target puts i * 0x90 in r3 and the actor array in r0 for the lwzx; the base
-// swaps them.
 void fn_3_11881C(s32 i) {
-    UnkActor3310* actor;
+    UnkModelSet3310* model;
     u16 v;
     if (i - 0xE9 < 4) {
         v = lbl_3_data_226BC[i - 0xE9];
     } else {
         v = lbl_3_data_226BC[4];
     }
-    actor = lbl_8036E548._0068->_34;
-    actor += i;
-    actor->_00->_18[0]->_14->_08->_0C->_20 = v;
+    model = actorModel(i);
+    model->_18[0]->_14->_08->_0C->_20 = v;
 }
 
 // .text:0x0011874C size:0xD0 mapped:0x807577E0
@@ -1498,8 +1497,6 @@ void fn_3_117FC8(void) {
 }
 
 // .text:0x00117B78 size:0x450 mapped:0x80756C0C
-// 94.91%: the quad's corner sums and stores are scheduled in another order, and the uv
-// table and object pointer get other registers.
 void fn_3_117B78(s32 i) {
     UnkObj3310* obj = &lbl_8036E548._2D94[i];
     u32 j;
@@ -1537,18 +1534,11 @@ void fn_3_117B78(s32 i) {
         quad[j].x = tmp.x * cosf_kludge(-obj->_10.y) + tmp.z * -sinf_kludge(-obj->_10.y);
         quad[j].z = tmp.x * sinf_kludge(-obj->_10.y) + tmp.z * cosf_kludge(-obj->_10.y);
     }
-    quad[0].x += obj->_04.x;
-    quad[1].x += obj->_04.x;
-    quad[2].x += obj->_04.x;
-    quad[3].x += obj->_04.x;
-    quad[0].z += obj->_04.z;
-    quad[1].z += obj->_04.z;
-    quad[2].z += obj->_04.z;
-    quad[3].z += obj->_04.z;
-    quad[3].y = -0.060000002f;
-    quad[2].y = -0.060000002f;
-    quad[1].y = -0.060000002f;
-    quad[0].y = -0.060000002f;
+    for (j = 0; j < 4; j++) {
+        quad[j].x += obj->_04.x;
+        quad[j].z += obj->_04.z;
+    }
+    quad[0].y = quad[1].y = quad[2].y = quad[3].y = -0.060000002f;
     color.r = color.g = color.b = 0;
     color.a = 155;
     GXLoadPosMtxImm(fn_80052768_getCamera(fn_8005268C())->view, GX_PNMTX0);
@@ -1605,18 +1595,17 @@ void fn_3_1179EC(void) {
 }
 
 // .text:0x00117588 size:0x464 mapped:0x8075661C
-// 98.54%: FPRs of the quad corners and the half sizes differ, and the target counts the
-// last loop in r6 with its offset set by li where the base copies it with mr.
 void fn_3_117588(s32 i) {
     GXColor color;
     f32 uv[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
     Vec quad[4];
     UnkObj3310* obj = &lbl_8036E548._2D94[i];
     UnkMgMarker3310* marker = &MG._0BB0[i - 0xE9];
-    f32 scale = 2.5f * (1.0f - (-obj->_04.y * 0.5f) / lbl_3_data_21A64[0]);
+    f32 scale = 2.5f * (1.0f - (-obj->_04.y / 2.0f) / lbl_3_data_21A64[0]);
     f32 hx;
     f32 hz;
     UnkModelSet3310* model;
+    s32 index;
     s32 frame;
     s32 j;
     u8 state;
@@ -1640,12 +1629,12 @@ void fn_3_117588(s32 i) {
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
 
-    hz = 2.5f * scale * 0.5f;
-    hx = 2.8f * scale * 0.5f;
-    quad[2].z = quad[3].z = -hz + obj->_04.z;
-    quad[0].z = quad[1].z = hz + obj->_04.z;
+    hx = 2.8f * scale / 2.0f;
+    hz = 2.5f * scale / 2.0f;
     quad[0].x = quad[3].x = -hx + obj->_04.x;
+    quad[0].z = quad[1].z = hz + obj->_04.z;
     quad[1].x = quad[2].x = hx + obj->_04.x;
+    quad[2].z = quad[3].z = -hz + obj->_04.z;
     quad[0].y = quad[1].y = quad[2].y = quad[3].y = -0.060000002f;
     color.r = color.g = color.b = 0;
     color.a = 155;
@@ -1666,8 +1655,8 @@ void fn_3_117588(s32 i) {
     } else {
         frame = 1;
     }
-    for (j = 0; j < model->_06; j++) {
-        model->_18[j]->_14->_08->_0C->_20 = frame;
+    for (index = 0; index < model->_06; index++) {
+        model->_18[index]->_14->_08->_0C->_20 = frame;
     }
 }
 

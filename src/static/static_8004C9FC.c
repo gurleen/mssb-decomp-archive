@@ -568,11 +568,10 @@ void fn_80051D00(void) {
 }
 
 // .text:0x8005138C size:0x974
-// 99.87%: registers only, in the entry block: the target puts lbl_803C6028 in r4,
-// the zero in r5, task->_1C in r6 and task->_14 * 8 in r7 (here r5, r6, r7, r4).
 void fn_8005138C(void) {
     CrowdTask* task;
     CrowdObj* obj;
+    s32 slotBase;
     s32 frame;
     s32 i;
     s32 j;
@@ -582,8 +581,9 @@ void fn_8005138C(void) {
     s8 who;
 
     lbl_803C6028._92 = 0;
-    obj = getSlotObj(task = lbl_803CC1B8, 2);
-    frame = getSlotObj(task, 2)->_5C >> 16;
+    slotBase = (task = lbl_803CC1B8)->_14;
+    obj = lbl_80371C30[slotBase + 2].obj;
+    frame = obj->_5C >> 16;
     if (task->_1C == 0) {
         if (frame >= 20) {
             obj->_68 = 0;
@@ -610,7 +610,7 @@ void fn_8005138C(void) {
             goto finish;
         }
     } else if (task->_1C == 3) {
-        obj = lbl_80371C30[task->_14 + 1].obj;
+        obj = lbl_80371C30[slotBase + 1].obj;
         if ((obj->_5C >> 16) >= 50) {
             obj->_68 = 0;
         }

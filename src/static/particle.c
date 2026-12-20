@@ -3003,8 +3003,6 @@ u8 fn_8002A85C(Emitter* e, GlowParticle* p)
 }
 
 // .text:0x8002A1CC size:0x690
-// 95.07%: first draft; the head's parameter loads come in another order and the
-// emitter and particle sit one saved register off. Not yet tuned.
 void fn_8002A1CC(Vec* pos, StreakParams* params)
 {
     Emitter* e = fn_80033A24(fn_80029CC8, 0x80, 0, params->count, TRUE, 11);
@@ -3014,6 +3012,8 @@ void fn_8002A1CC(Vec* pos, StreakParams* params)
     f32 speed;
     f32 accel;
     f32 width;
+    f32 speedRange;
+    f32 accelRange;
     f32 widthRange;
     f32 widthEnd;
     f32 widthEndRange;
@@ -3022,8 +3022,6 @@ void fn_8002A1CC(Vec* pos, StreakParams* params)
     f32 lengthEnd;
     f32 lengthEndRange;
     f32 pitch;
-    f32 accelRange;
-    f32 speedRange;
     s32 n;
     s32 lifeRange;
 
@@ -3031,22 +3029,22 @@ void fn_8002A1CC(Vec* pos, StreakParams* params)
         e->_10 = params->_00;
         memcpy(&e->_18, pos, sizeof(Vec));
         speed = params->speed[0] / 100000.0f;
-        accel = params->accel[0] / 100000.0f;
-        width = params->width[0] / 100000.0f;
-        widthEnd = params->widthEnd[0] / 100000.0f;
-        length = params->length[0] / 100000.0f;
         speedRange = params->speed[1] / 100000.0f - speed;
+        accel = params->accel[0] / 100000.0f;
         accelRange = params->accel[1] / 100000.0f - accel;
+        width = params->width[0] / 100000.0f;
         widthRange = params->width[1] / 100000.0f - width;
+        widthEnd = params->widthEnd[0] / 100000.0f;
         widthEndRange = params->widthEnd[1] / 100000.0f - widthEnd;
+        length = params->length[0] / 100000.0f;
         lengthRange = params->length[1] / 100000.0f - length;
-        n = params->undelayed;
-        lifeRange = params->life[1] - params->life[0];
         lengthEnd = params->lengthEnd[0] / 100000.0f;
         lengthEndRange = params->lengthEnd[1] / 100000.0f - lengthEnd;
+        n = params->undelayed;
+        lifeRange = params->life[1] - params->life[0];
+        step = 360.0f / (s32)(f32)sqrt(params->undelayed);
         yaw = pitch = -180.0f;
         p = (StreakParticle*)e->particles;
-        step = 360.0f / (s32)(f32)sqrt(params->undelayed);
         do {
             p->tex = params->tex;
             if (n-- != 0) {
@@ -3079,22 +3077,19 @@ void fn_8002A1CC(Vec* pos, StreakParams* params)
 }
 
 // .text:0x80029CC8 size:0x504
-// 97.19%: stack layout and saved registers: the target puts side and dir between quad and
-// texObj and keeps &side and &quad[1..3] in four saved registers (this build: three).
 BOOL fn_80029CC8(void* arg)
 {
     Emitter* e = arg;
     Mtx m = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } };
-    s32 alive;
     Vec quad[4];
-    Vec side;
-    Vec dir;
+    Vec axes[2]; // Projected streak direction and its perpendicular
     GXTexObj texObj;
     Vec target;
     Vec v;
     GXTlutObj tlutObj;
     TexFile* file;
     StreakParticle* p;
+    s32 alive;
     s32 index;
     TextureDesc* tex;
     s32 t;
@@ -3132,22 +3127,22 @@ BOOL fn_80029CC8(void* arg)
             p->color[3] = p->alpha * p->remaining / p->life;
             if (target.z <= -1.0f) {
                 PSMTXMultVec(lbl_8017FFE0, &p->pos, &v);
-                dir.z = v.z;
-                dir.x = target.x * v.z / target.z;
-                dir.y = target.y * v.z / target.z;
-                PSVECSubtract(&v, &dir, &dir);
-                dir.z = 0.0f;
-                side.x = -dir.y;
-                side.y = dir.x;
-                side.z = 0.0f;
+                axes[0].z = v.z;
+                axes[0].x = target.x * v.z / target.z;
+                axes[0].y = target.y * v.z / target.z;
+                PSVECSubtract(&v, &axes[0], &axes[0]);
+                axes[1].x = -axes[0].y;
+                axes[1].y = axes[0].x;
+                axes[0].z = 0.0f;
+                axes[1].z = 0.0f;
                 t = p->life - p->remaining;
                 width = p->width + p->dwidth * t / p->life;
-                PSVECScale(&dir, p->length + p->dlength * t / p->life, &dir);
-                PSVECScale(&side, width / 2, &side);
-                PSVECAdd(&v, &side, &quad[0]);
-                PSVECSubtract(&v, &side, &quad[1]);
-                PSVECSubtract(&quad[1], &dir, &quad[2]);
-                PSVECSubtract(&quad[0], &dir, &quad[3]);
+                PSVECScale(&axes[0], p->length + p->dlength * t / p->life, &axes[0]);
+                PSVECScale(&axes[1], width / 2, &axes[1]);
+                PSVECAdd(&v, &axes[1], &quad[0]);
+                PSVECSubtract(&v, &axes[1], &quad[1]);
+                PSVECSubtract(&quad[1], &axes[0], &quad[2]);
+                PSVECSubtract(&quad[0], &axes[0], &quad[3]);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(quad[0].x, quad[0].y, quad[0].z);
                 GXColor1u32(p->rgba);

@@ -20,21 +20,21 @@ static inline f32 acosF(f32 x) {
 }
 
 static inline void QuatSlerp(Quaternion *p, Quaternion *q, Quaternion *r, f32 t) {
-    f32 cosom;
+    f32 angle;
     f32 omega;
-    f32 tomega;
     f32 sinom;
     f32 sclp;
     f32 sclq;
 
-    cosom = p->x * q->x + p->y * q->y + p->z * q->z + p->w * q->w;
-    if ((1.0f + cosom) > 0.000001f) {
-        if ((1.0f - cosom) > 0.000001f) {
-            omega = acosF(cosom);
-            tomega = t * omega;
+    // Start with the cosine of the angle between the two quaternions.
+    angle = p->x * q->x + p->y * q->y + p->z * q->z + p->w * q->w;
+    if ((1.0f + angle) > 0.000001f) {
+        if ((1.0f - angle) > 0.000001f) {
+            omega = acosF(angle);
+            angle = t * omega;
             sinom = 1.0f / sinF(omega);
-            sclp = sinom * sinF(omega - tomega);
-            sclq = sinom * sinF(tomega);
+            sclp = sinom * sinF(omega - angle);
+            sclq = sinom * sinF(angle);
         } else {
             sclp = 1.0f - t;
             sclq = t;
@@ -202,8 +202,7 @@ void ANIMTick(struct ANIMPipe *animPipe, u8 flag) {
 }
 
 // .text:0x800B71C0 size:0x558
-// Differs: registers only, in the inlined slerp (omega and t * omega swapped, as in
-// Squad's third slerp).
+// Differs only in the registers holding next.x, next.y and next.z in QuatSlerp.
 void DoQuatAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFrame *nextFrame) {
     u8 type;
     int stride;
@@ -254,7 +253,10 @@ void DoQuatAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFrame
         QuatSlerp(&cur, &next, &out, t);
         break;
     case 0:
-        out = cur;
+        out.x = cur.x;
+        out.y = cur.y;
+        out.z = cur.z;
+        out.w = cur.w;
         break;
     default:
         OSPanic("animPipe.c", 225, "Unknown pInterpolation pSetting!");
@@ -589,8 +591,6 @@ void GetData(u8 type, void *src, f32 *dst, u8 count, f32 scale) {
 }
 
 // .text:0x800B516C size:0x4A0
-// Differs: registers only, in the third slerp (omega and t * omega in f20/f22 where this
-// has f21/f20).
 void Squad(Quaternion *p, Quaternion *a, Quaternion *b, Quaternion *q, Quaternion *d, f32 t) {
     Quaternion pq;
     Quaternion ab;

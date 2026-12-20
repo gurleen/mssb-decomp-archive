@@ -2030,18 +2030,20 @@ void fn_3_1357A4(Vec* pos, Vec* dir) {
 }
 
 // .text:0x001356F8 size:0xAC mapped:0x8077478C
-// 99.0%: cpu and the aIStrength walker swap r26 and r27; fn_3_13BB30, which inlines
-// this, matches.
+// The cursor keeps the CPU pointer in r27 here and r25 in the inlined copy in fn_3_13BB30.
 void fn_3_1356F8(void) {
-    Unk3520Cpu* cpu = MG.ai.cpu;
+    struct {
+        Unk3520Cpu* cpu;
+    } cursor;
     u8 strength;
     u32 i;
 
+    cursor.cpu = MG.ai.cpu;
     memset(g_Minigame._1D7C, 0, 0x78);
-    for (i = 0; i < 4; cpu++, i++) {
+    for (i = 0; i < 4; cursor.cpu++, i++) {
         strength = g_Minigame.minigameControlStruct.aIStrength[i];
-        cpu->_4 = -1;
-        cpu->_0 = RandomInt_Game(100) < lbl_3_data_21B88[strength] ? 3.0f : 1.5f;
+        cursor.cpu->_4 = -1;
+        cursor.cpu->_0 = RandomInt_Game(100) < lbl_3_data_21B88[strength] ? 3.0f : 1.5f;
     }
 }
 

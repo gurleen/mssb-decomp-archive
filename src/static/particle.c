@@ -2752,6 +2752,8 @@ void fn_8002B7F8(Vec* pos, SparkParams* params, u8 glow)
     }
 }
 
+static f32 glowAngle(f32 angle, f32 arc, f32 count, f32 index);
+
 // .text:0x8002B400 size:0x3F8
 void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
 {
@@ -2795,9 +2797,9 @@ void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
         q->color[0] = 0xFF;
         q->color[3] = params->glowAlpha[0];
         q->_4C = 1;
-        q->pos.x = params->radius * (f32)cos(0.017453292f * params->angle + i * (0.017453292f * (params->arc / params->glowCount))) + pos->x;
+        q->pos.x = params->radius * (f32)cos(glowAngle(params->angle, params->arc, params->glowCount, i)) + pos->x;
         q->pos.y = -0.1 + (-pos->y - q->h / 2.0f);
-        q->pos.z = params->radius * (f32)sin(0.017453292f * params->angle + i * (0.017453292f * (params->arc / params->glowCount))) + pos->z;
+        q->pos.z = params->radius * (f32)sin(glowAngle(params->angle, params->arc, params->glowCount, i)) + pos->z;
         i++;
         q->switchAge = params->glowSwitch;
         q->life = params->glowLife;
@@ -2810,6 +2812,11 @@ void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
         q->delay = glowDelay;
         glowDelay += 2;
     }
+}
+
+static f32 glowAngle(f32 angle, f32 arc, f32 count, f32 index)
+{
+    return 0.017453292f * angle + index * (0.017453292f * (arc / count));
 }
 
 // .text:0x8002B014 size:0x3EC

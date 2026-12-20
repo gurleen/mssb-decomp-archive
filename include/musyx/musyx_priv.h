@@ -1164,6 +1164,10 @@ void vidRemoveVoiceReferences(SYNTH_VOICE* svoice);
 u32 vidMakeNew(SYNTH_VOICE* svoice, u32 isMaster);
 u32 vidMakeRoot(SYNTH_VOICE* svoice);
 
+u32 adsrConvertTimeCents(long tc);
+u32 adsrSetup(ADSR_VARS* adsr);
+u32 adsrStartRelease(ADSR_VARS* adsr, u32 rtime);
+u32 adsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta);
 u32 adsrHandleLowPrecision(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta);
 bool32 adsrRelease(ADSR_VARS* adsr);
 

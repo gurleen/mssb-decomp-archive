@@ -679,13 +679,14 @@ static inline void readPixelRow(BitBuffer* buf, u8* dst) {
 }
 
 static inline void readPixels(BitBuffer* buf, u8* dst, s32 stride) {
-    readPixelRow(buf, dst);
-    dst += stride;
-    readPixelRow(buf, dst);
-    dst += stride;
-    readPixelRow(buf, dst);
-    dst += stride;
-    readPixelRow(buf, dst);
+    s32 row;
+    s32 col;
+    for (row = 0; row < 4; row++) {
+        for (col = 0; col < 4; col++) {
+            dst[col] = *buf->ptr++;
+        }
+        dst += stride;
+    }
 }
 
 // .text:0x800E2580 size:0x318
@@ -1133,33 +1134,30 @@ void fn_800E3860(VideoState* state, u8* dst, u8* src, s32 stride, u8 count, u8* 
 }
 
 // .text:0x800E3E3C size:0x2A8
-void fn_800E3E3C(VideoState* state, MCPlane* input, s32 inX, s32 inY) {
+void fn_800E3E3C(VideoState* state, MCPlane* input, s32 x, s32 y) {
     Plane* plane;
-    s32 y;
     u8* nest;
     MCPlane* mc;
     s32 i;
-    s32 x;
 
-    x = inX;
-    y = inY;
-    mc = input;
-    plane = state->planes;
     // Basis coordinates in predicted blocks are relative to the luma
     // reference position, with a 32-column and 16-row bias.
-    nest = mc->ref + (x >> 1);
-    nest += ((y >> 1) - 16) * plane->width - 32;
+    nest = (x >> 1) - 32 + input->ref + ((y >> 1) - 16) * state->planes->width;
 
     for (i = 0; i < 3; i++) {
         s32 j;
         u8* src;
-        s32* poffs;
         u16* boffs;
-        int n;
+        s32* poffs;
+        s32 n;
+        s32 sy;
 
+        mc = input + i;
+        plane = state->planes + i;
         boffs = plane->blk_offs;
         poffs = plane->pix_offs;
-        src = &mc->ref[(y >> (plane->v_shift + 1)) * plane->width + (x >> (plane->h_shift + 1))];
+        sy = y >> (plane->v_shift + 1);
+        src = &mc->ref[sy * plane->width + (x >> (plane->h_shift + 1))];
         n = plane->block_count;
         for (j = 0; j < n; j++) {
             int off = *boffs++;
@@ -1178,8 +1176,6 @@ void fn_800E3E3C(VideoState* state, MCPlane* input, s32 inX, s32 inY) {
                 }
             }
         }
-        mc++;
-        plane++;
     }
 }
 

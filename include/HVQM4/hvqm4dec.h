@@ -49,15 +49,16 @@ void fn_800E2580(struct VideoState* state, u8* dst, s32 stride, u8 value, u8 typ
 void fn_800E2898(struct VideoState* state, u8* dst, s32 stride, struct StackState* stack);
 void fn_800E29DC(struct VideoState* state, u8* dst, s32 stride, struct StackState* stack, s32 count);
 void fn_800E2AB0(struct VideoState* state, s32 plane_idx, u8* dst);
-void fn_800E2B8C(struct Plane* plane, struct MCPlane* mc, s32 a, s32 b, s32 c);
+void fn_800E2B8C(struct Plane* plane, struct MCPlane* mc, u8* dst, u8* prev, u8* next);
 void fn_800E2C18(u8* dst, s32 dst_stride, u8* src, s32 src_stride, s32 hpel_x, s32 hpel_y);
 void fn_800E32E8(struct Plane* plane, struct MCPlane* mc, s32 x, s32 y);
-void fn_800E33AC(void);
-void fn_800E3860(void);
-void fn_800E3E3C(void);
+void fn_800E33AC(struct VideoState* state, struct MCPlane* mc, s32 skip, s32 type);
+void fn_800E3860(struct VideoState* state, u8* dst, u8* src, s32 stride, u8 count, u8* nest, u32 nest_stride,
+                 s32 plane_idx, s32 hpel_x, s32 hpel_y);
+void fn_800E3E3C(struct VideoState* state, struct MCPlane* mc, s32 x, s32 y);
 void fn_800E40E4(struct VideoState* state, struct MCPlane* mc);
-void fn_800E423C(void);
-void fn_800E46D4(void);
+void fn_800E423C(VideoInfo* info, struct MCPlane* mc);
+void fn_800E46D4(VideoInfo* info, u8* dst, u8* prev, u8* next);
 void fn_800E4AC8(void);
 void fn_800E4AE8(struct VideoInfo* info, u8* p);
 u32 fn_800E4B1C(struct VideoInfo* info);

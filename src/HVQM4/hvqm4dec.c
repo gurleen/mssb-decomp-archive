@@ -1,15 +1,15 @@
 #include "HVQM4/hvqm4dec.h"
 
 typedef struct HuffTree {
-    /* 0x000 */ s32 _00;
+    /* 0x000 */ s32 next_node;
     /* 0x004 */ s32 root;
     /* 0x008 */ s16 array[2][0x200];
 } HuffTree; // size: 0x808
 
 typedef struct BitBuffer {
     /* 0x00 */ u8* ptr;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ s32 _08;
+    /* 0x04 */ u8* start;
+    /* 0x08 */ u32 size;
     /* 0x0C */ u8 value;
     /* 0x0D */ u8 bit;
 } BitBuffer; // size: 0x10
@@ -21,6 +21,8 @@ typedef struct BitBufferWithTree {
 
 typedef struct BlockData {
     /* 0x0 */ u8 value;
+    // Low nibble selects the basis count or raw pixels (6). Bit 4 skips
+    // the correction. Bits 5 and 6 select intra, previous or next.
     /* 0x1 */ u8 type;
 } BlockData;
 
@@ -34,40 +36,43 @@ typedef struct StackState {
     /* 0x14 */ u8 value_prev;
 } StackState;
 
+// A macroblock covers 8 x 8 luma pixels. Each plane lists the offsets of
+// its 4 x 4 blocks in the padded descriptor grid and in the output image.
 typedef struct Plane {
-    /* 0x00 */ BlockData* _00;
-    /* 0x04 */ BlockData* _04;
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u16 _0A;
-    /* 0x0C */ u16 _0C;
-    /* 0x0E */ u16 _0E;
+    /* 0x00 */ BlockData* padded;
+    /* 0x04 */ BlockData* first;
+    /* 0x08 */ u16 block_width;
+    /* 0x0A */ u16 block_height;
+    /* 0x0C */ u16 block_stride;
+    /* 0x0E */ u16 padded_rows;
     /* 0x10 */ u16 blk_offs[4];
     /* 0x18 */ s32 pix_offs[4];
-    /* 0x28 */ u16 _28;
-    /* 0x2A */ u16 _2A;
-    /* 0x2C */ s32 _2C;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 _31;
-    /* 0x32 */ u8 _32;
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ u8 _34;
-    /* 0x35 */ u8 _35[3];
+    /* 0x28 */ u16 width;
+    /* 0x2A */ u16 height;
+    /* 0x2C */ s32 size;
+    /* 0x30 */ u8 h_shift;
+    /* 0x31 */ u8 v_shift;
+    /* 0x32 */ u8 blocks_x;
+    /* 0x33 */ u8 blocks_y;
+    /* 0x34 */ u8 block_count;
+    /* 0x35 */ u8 pad[3];
 } Plane; // size: 0x38
 
+// Per-plane cursors used by both passes over a predicted frame.
 typedef struct MCPlane {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ BlockData* _08;
-    /* 0x0C */ BlockData* _0C;
-    /* 0x10 */ s32 _10;
-    /* 0x14 */ u8* _14;
-    /* 0x18 */ u8* _18;
-    /* 0x1C */ s32 _1C;
-    /* 0x20 */ s32 _20;
-    /* 0x24 */ u16 _24;
-    /* 0x28 */ s32 _28;
-    /* 0x2C */ s32 _2C;
-    /* 0x30 */ s32 _30;
+    /* 0x00 */ s32 basis_run;
+    /* 0x04 */ s32 dc;
+    /* 0x08 */ BlockData* block;
+    /* 0x0C */ BlockData* block_row;
+    /* 0x10 */ u8* dst_row;
+    /* 0x14 */ u8* dst;
+    /* 0x18 */ u8* ref;
+    /* 0x1C */ u8* prev;
+    /* 0x20 */ u8* next;
+    /* 0x24 */ u16 x_step;
+    /* 0x28 */ s32 y_step;
+    /* 0x2C */ s32 block_step;
+    /* 0x30 */ s32 row_step;
 } MCPlane; // size: 0x34
 
 typedef struct VideoState {
@@ -75,7 +80,7 @@ typedef struct VideoState {
     /* 0x00A8 */ HuffTree trees[6];
     /* 0x30D8 */ BitBufferWithTree dc_values[3];
     /* 0x3114 */ BitBufferWithTree dc_rle[3];
-    /* 0x3150 */ BitBufferWithTree bufTree0[3];
+    /* 0x3150 */ BitBufferWithTree basis_scale[3];
     /* 0x318C */ BitBufferWithTree basis_num[2];
     /* 0x31B4 */ BitBufferWithTree basis_num_run[2];
     /* 0x31DC */ BitBuffer fixvl[3];
@@ -89,14 +94,16 @@ typedef struct VideoState {
     /* 0x3261 */ u8 nest_data[0x3CC6 - 0x3261];
     /* 0x3CC6 */ s16 dc_max;
     /* 0x3CC8 */ s16 dc_min;
-    /* 0x3CCA */ u8 _3CCA;
-    /* 0x3CCB */ u8 _3CCB[0x3CD0 - 0x3CCB];
+    /* 0x3CCA */ u8 basis_shift;
+    /* 0x3CCB */ u8 dc_shift;
+    /* 0x3CCC */ u8 mv_h_shift[2];
+    /* 0x3CCE */ u8 mv_v_shift[2];
 } VideoState; // size: 0x3CD0
 
-const s32 lbl_800E82D8[3][2] = {
-    { 1, 2 },
-    { 0, 2 },
-    { 0, 1 },
+// A change of prediction mode selects one of the other two modes.
+const s32 lbl_800E82D8[2][3] = {
+    { 1, 2, 0 },
+    { 2, 0, 1 },
 };
 
 static u8 lbl_80328DA0[0x200];
@@ -139,24 +146,24 @@ void fn_800E0488(void) {
 void fn_800E07E8(VideoInfo* info, s32 plane_idx, u8 h_samp, u8 v_samp) {
     Plane* plane = &info->state->planes[plane_idx];
 
-    plane->_30 = (h_samp == 2) ? 1 : 0;
-    plane->_28 = info->width >> plane->_30;
-    plane->_31 = (v_samp == 2) ? 1 : 0;
-    plane->_2A = info->height >> plane->_31;
-    plane->_2C = plane->_28 * plane->_2A;
-    plane->_32 = 2 >> plane->_30;
-    plane->_33 = 2 >> plane->_31;
-    plane->_34 = plane->_32 * plane->_33;
-    plane->_08 = info->width / (h_samp * 4);
-    plane->_0A = info->height / (v_samp * 4);
-    plane->_0C = plane->_08 + 2;
-    plane->_0E = plane->_0A + 2;
+    plane->h_shift = (h_samp == 2) ? 1 : 0;
+    plane->width = info->width >> plane->h_shift;
+    plane->v_shift = (v_samp == 2) ? 1 : 0;
+    plane->height = info->height >> plane->v_shift;
+    plane->size = plane->width * plane->height;
+    plane->blocks_x = 2 >> plane->h_shift;
+    plane->blocks_y = 2 >> plane->v_shift;
+    plane->block_count = plane->blocks_x * plane->blocks_y;
+    plane->block_width = info->width / (h_samp * 4);
+    plane->block_height = info->height / (v_samp * 4);
+    plane->block_stride = plane->block_width + 2;
+    plane->padded_rows = plane->block_height + 2;
     plane->blk_offs[0] = 0;
     plane->blk_offs[3] = 1;
-    plane->blk_offs[2] = (plane->blk_offs[1] = plane->_0C) + 1;
+    plane->blk_offs[2] = (plane->blk_offs[1] = plane->block_stride) + 1;
     plane->pix_offs[0] = 0;
     plane->pix_offs[3] = 4;
-    plane->pix_offs[2] = (plane->pix_offs[1] = plane->_28 * 4) + 4;
+    plane->pix_offs[2] = (plane->pix_offs[1] = plane->width * 4) + 4;
 }
 
 // .text:0x800E0904 size:0x3C4
@@ -164,7 +171,7 @@ s16 fn_800E0904(HuffTree* tree, BitBuffer* buf) {
     s16 scaled;
 
     if (getBit(buf)) {
-        s32 idx = tree->_00++;
+        s32 idx = tree->next_node++;
         tree->array[0][idx] = fn_800E0904(tree, buf);
         tree->array[1][idx] = fn_800E0904(tree, buf);
         return idx;
@@ -212,11 +219,9 @@ static inline s16 readHuffman(BitBufferWithTree* bt) {
     BitBuffer* buf = &bt->buf;
     HuffTree* tree = bt->tree;
     s16 node = tree->root;
-    u8 bit;
 
     while (node >= 0x100) {
-        bit = getBit(buf);
-        if (bit) {
+        if (getBit(buf)) {
             node = tree->array[1][node];
         } else {
             node = tree->array[0][node];
@@ -243,12 +248,16 @@ void fn_800E0D60(VideoState* state) {
     BlockData* u;
     BlockData* v;
     int chromaX;
+    int border = 2;
+    int mask = 0xF;
+    s16 chroma;
+    Plane* luma = &state->planes[0];
 
     values = &state->basis_num[0];
     runs = &state->basis_num_run[0];
-    y = state->planes[0]._04;
-    width = state->planes[0]._08;
-    rows = state->planes[0]._0A;
+    y = luma->first;
+    width = luma->block_width;
+    rows = luma->block_height;
     run = 0;
     for (; rows > 0; rows--) {
         for (x = width; x > 0; x--) {
@@ -265,26 +274,26 @@ void fn_800E0D60(VideoState* state) {
                 run--;
             }
         }
-        y += 2;
+        y += border;
     }
 
     chromaValues = &state->basis_num[1];
     chromaRuns = &state->basis_num_run[1];
-    u = state->planes[1]._04;
-    v = state->planes[2]._04;
-    chromaWidth = state->planes[1]._08;
-    chromaRows = state->planes[1]._0A;
+    u = state->planes[1].first;
+    v = state->planes[2].first;
+    chromaWidth = state->planes[1].block_width;
+    chromaRows = state->planes[1].block_height;
     chromaRun = 0;
     for (; chromaRows > 0; chromaRows--) {
         for (chromaX = chromaWidth; chromaX > 0; chromaX--) {
             if (chromaRun == 0) {
-                value = readHuffman(chromaValues);
-                if (value == 0) {
+                chroma = readHuffman(chromaValues);
+                if (chroma == 0) {
                     chromaRun = readHuffman(chromaRuns);
                 }
                 {
-                    s32 cb = value & 0xF;
-                    s32 cr = (value >> 4) & 0xF;
+                    s32 cb = chroma & mask;
+                    s32 cr = (chroma >> 4) & mask;
                     (u++)->type = cb;
                     (v++)->type = cr;
                 }
@@ -296,67 +305,83 @@ void fn_800E0D60(VideoState* state) {
                 v++;
             }
         }
-        u += 2;
-        v += 2;
+        u += border;
+        v += border;
+    }
+}
+
+// Endpoint symbols extend a DC difference with another signed value.
+static inline s32 readDC(VideoState* state, BitBufferWithTree* stream) {
+    s16 max = state->dc_max;
+    s16 min = state->dc_min;
+    s32 sum = 0;
+    s16 value;
+
+    do {
+        value = fn_800E0CC8(stream);
+        sum += value;
+    } while (min >= value || value >= max);
+    return sum;
+}
+
+static inline void readPlaneDC(VideoState* state, int plane_idx, Plane* plane) {
+    s32 y;
+    BlockData* prev;
+    s32 width;
+    int value;
+    s32 rle;
+    s32 x;
+    BlockData* curr;
+    s32 stride;
+    s16 delta;
+    u8 sample;
+
+    width = plane->block_width;
+    curr = plane->first;
+    y = plane->block_height;
+    stride = plane->block_stride;
+    rle = 0;
+
+    for (; y > 0; y--) {
+        prev = curr - stride;
+        value = prev->value;
+
+        for (x = width; x > 0; x--) {
+            if (rle == 0) {
+                delta = readDC(state, &state->dc_values[plane_idx]);
+                if (delta == 0) {
+                    rle = fn_800E0CC8(&state->dc_rle[plane_idx]);
+                }
+            } else {
+                delta = 0;
+                rle--;
+            }
+            sample = (u8)(value + delta);
+            value = ((++prev)->value + (sample + 1)) >> 1;
+            curr->value = sample;
+            curr++;
+        }
+        curr += 2;
     }
 }
 
 // .text:0x800E10B4 size:0x114
-// register allocation differs: the target keeps state + i * 0x14 from a mulli and the
-// width copy in r24
 void fn_800E10B4(VideoState* state) {
+    Plane* plane = state->planes;
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        Plane* plane = &state->planes[i];
-        BitBufferWithTree* dcval = &state->dc_values[i];
-        BitBufferWithTree* dcrun = &state->dc_rle[i];
-        s32 width = plane->_08;
-        BlockData* curr = plane->_04;
-        s32 y = plane->_0A;
-        s32 stride = plane->_0C;
-        s32 rle = 0;
-
-        for (; y > 0; y--) {
-            BlockData* prev = curr - stride;
-            u8 value = prev->value;
-            s32 x;
-
-            for (x = width; x > 0; x--) {
-                s16 delta;
-                if (rle == 0) {
-                    s16 max = state->dc_max;
-                    s32 sum = 0;
-                    s16 min = state->dc_min;
-                    s16 v;
-                    do {
-                        v = fn_800E0CC8(dcval);
-                        sum += v;
-                    } while (min >= v || v >= max);
-                    delta = sum;
-                    if (delta == 0) {
-                        rle = fn_800E0CC8(dcrun);
-                    }
-                } else {
-                    delta = 0;
-                    rle--;
-                }
-                value += delta;
-                curr->value = value;
-                value = (value + 1 + (++prev)->value) >> 1;
-                curr++;
-            }
-            curr += 2;
-        }
+        readPlaneDC(state, i, plane);
+        plane++;
     }
 }
 
 // .text:0x800E11C8 size:0x3A4
 void fn_800E11C8(VideoState* state, s32 x, s32 y) {
-    int stride = state->planes[0]._0C;
-    int width = state->planes[0]._08;
-    int height = state->planes[0]._0A;
-    BlockData* src = state->planes[0]._04 + (x + y * stride);
+    int stride = state->planes[0].block_stride;
+    int width = state->planes[0].block_width;
+    int height = state->planes[0].block_height;
+    BlockData* src = state->planes[0].first + (x + y * stride);
     int cols;
     int rows;
     int padCols;
@@ -422,20 +447,36 @@ void fn_800E11C8(VideoState* state, s32 x, s32 y) {
 
 // .text:0x800E156C size:0x19C
 void fn_800E156C(u8* dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 right) {
-    s32 v2 = value * 2;
-    s32 tmb = top - bottom;
-    s32 lmr = left - right;
-    s32 v8 = ((value + 0x80) << 3) + 4;
-    s32 tpl = top + left - v2;
-    s32 tpr = top + right - v2;
-    s32 vph = tmb + lmr;
-    s32 vmh = tmb - lmr;
-    s32 bpr = bottom + right - v2;
-    s32 tml = top - left;
-    s32 tmr = top - right;
-    s32 bpl = left + bottom - v2;
-    s32 bml = bottom - left;
-    s32 bmr = bottom - right;
+    s32 tmb;
+    s32 lmr;
+    s32 vph;
+    s32 vmh;
+    s32 v8;
+    s32 tpl;
+    s32 tpr;
+    s32 bpr;
+    s32 bpl;
+    s32 tml;
+    s32 tmr;
+    s32 v2;
+    s32 bml;
+    s32 bmr;
+
+    // The saturation table starts at -128. Add half a unit before rounding.
+    v8 = ((value + 0x80) << 3) + 4;
+    v2 = value * 2;
+    tmb = top - bottom;
+    lmr = left - right;
+    vph = tmb + lmr;
+    vmh = tmb - lmr;
+    tpl = top + left - v2;
+    tpr = top + right - v2;
+    bpl = left + bottom - v2;
+    bpr = bottom + right - v2;
+    tml = top - left;
+    tmr = top - right;
+    bml = bottom - left;
+    bmr = bottom - right;
 
     dst[0] = lbl_80328DA0[(tpl + (v8 + vph)) >> 3];
     dst[1] = lbl_80328DA0[(tml + (v8 + vph)) >> 3];
@@ -458,15 +499,109 @@ void fn_800E156C(u8* dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 r
     dst[3] = lbl_80328DA0[(bpr + (v8 - vph)) >> 3];
 }
 
+// The I-frame nest already stores nibbles. A prediction uses the high
+// nibble of each pixel in the reference image instead.
+#define NEST_VALUE(p) (*(p))
+#define PIXEL_VALUE(p) ((*(p) >> 4) & 0xF)
+#define SAMPLE_BASIS(i, value)                         \
+    do {                                               \
+        if ((basis[i] = (value)) > max) {              \
+            max = basis[i];                            \
+        }                                              \
+        if (basis[i] < min) {                          \
+            min = basis[i];                            \
+        }                                              \
+    } while (0)
+#define SAMPLE_ROW(i, read)                            \
+    do {                                               \
+        row += delta;                                  \
+        p = row;                                       \
+        SAMPLE_BASIS(i, read(p));                      \
+        SAMPLE_BASIS((i) + 1, read(p += step));        \
+        SAMPLE_BASIS((i) + 2, read(p += step));        \
+        SAMPLE_BASIS((i) + 3, read(p += step));        \
+    } while (0)
+
 // .text:0x800E1708 size:0x4AC
-s32 fn_800E1708(VideoState* state, u8* basis, s32* bits, u8* nest, u32 nest_stride, s32 plane_idx) {
-    return 0;
+s32 fn_800E1708(VideoState* state, u8* basis, s32* bits, u8* row, u32 nest_stride, s32 plane_idx) {
+    u8 hi = *state->fixvl[plane_idx].ptr++;
+    u16 code = (hi << 8) | *state->fixvl[plane_idx].ptr++;
+    u8* p;
+    u32 step;
+    u32 delta;
+    u8 min;
+    u8 max;
+
+    if (state->is_landscape) {
+        row += ((code >> 6) & 31) * nest_stride + (code & 63);
+        step = 1 << ((code >> 11) & 1);
+        delta = nest_stride << ((code >> 12) & 1);
+    } else {
+        row += (code & 63) * nest_stride + ((code >> 6) & 31);
+        step = 1 << ((code >> 12) & 1);
+        delta = nest_stride << ((code >> 11) & 1);
+    }
+
+    min = max = basis[0] = NEST_VALUE(row);
+    p = row;
+    SAMPLE_BASIS(1, NEST_VALUE(p += step));
+    SAMPLE_BASIS(2, NEST_VALUE(p += step));
+    SAMPLE_BASIS(3, NEST_VALUE(p += step));
+    SAMPLE_ROW(4, NEST_VALUE);
+    SAMPLE_ROW(8, NEST_VALUE);
+    SAMPLE_ROW(12, NEST_VALUE);
+
+    *bits += readHuffman(&state->basis_scale[plane_idx]);
+    if (code & 0x8000) {
+        return (*bits + ((code >> 13) & 3)) * -lbl_80328FA0[max - min];
+    }
+    return (*bits + ((code >> 13) & 3)) * lbl_80328FA0[max - min];
 }
 
+
+
 // .text:0x800E1BB4 size:0x4EC
-s32 fn_800E1BB4(VideoState* state, u8* basis, s32* bits, u8* nest, u32 nest_stride, s32 plane_idx) {
-    return 0;
+s32 fn_800E1BB4(VideoState* state, u8* basis, s32* bits, u8* row, u32 nest_stride, s32 plane_idx) {
+    u8 hi = *state->fixvl[plane_idx].ptr++;
+    u16 code = (hi << 8) | *state->fixvl[plane_idx].ptr++;
+    u8* p;
+    u32 step;
+    u32 delta;
+    u8 min;
+    u8 max;
+
+    if (state->is_landscape) {
+        row += ((code >> 6) & 31) * nest_stride + (code & 63);
+        step = 1 << ((code >> 11) & 1);
+        delta = nest_stride << ((code >> 12) & 1);
+    } else {
+        row += (code & 63) * nest_stride + ((code >> 6) & 31);
+        step = 1 << ((code >> 12) & 1);
+        delta = nest_stride << ((code >> 11) & 1);
+    }
+
+    min = max = basis[0] = PIXEL_VALUE(row);
+    p = row;
+    SAMPLE_BASIS(1, PIXEL_VALUE(p += step));
+    SAMPLE_BASIS(2, PIXEL_VALUE(p += step));
+    SAMPLE_BASIS(3, PIXEL_VALUE(p += step));
+    SAMPLE_ROW(4, PIXEL_VALUE);
+    SAMPLE_ROW(8, PIXEL_VALUE);
+    SAMPLE_ROW(12, PIXEL_VALUE);
+
+    *bits += readHuffman(&state->basis_scale[plane_idx]);
+    if (code & 0x8000) {
+        return (*bits + ((code >> 13) & 3)) * -lbl_80328FA0[max - min];
+    }
+    return (*bits + ((code >> 13) & 3)) * lbl_80328FA0[max - min];
 }
+
+
+
+#undef SAMPLE_ROW
+#undef SAMPLE_BASIS
+#undef PIXEL_VALUE
+#undef NEST_VALUE
 
 // .text:0x800E20A0 size:0x270
 s32 fn_800E20A0(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_stride, s32 plane_idx) {
@@ -536,6 +671,23 @@ s32 fn_800E2310(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_str
     return sum >> 4;
 }
 
+static inline void readPixelRow(BitBuffer* buf, u8* dst) {
+    dst[0] = *buf->ptr++;
+    dst[1] = *buf->ptr++;
+    dst[2] = *buf->ptr++;
+    dst[3] = *buf->ptr++;
+}
+
+static inline void readPixels(BitBuffer* buf, u8* dst, s32 stride) {
+    readPixelRow(buf, dst);
+    dst += stride;
+    readPixelRow(buf, dst);
+    dst += stride;
+    readPixelRow(buf, dst);
+    dst += stride;
+    readPixelRow(buf, dst);
+}
+
 // .text:0x800E2580 size:0x318
 void fn_800E2580(VideoState* state, u8* dst, s32 stride, u8 value, u8 type, s32 plane_idx) {
     s32 result[16];
@@ -544,29 +696,18 @@ void fn_800E2580(VideoState* state, u8* dst, s32 stride, u8 value, u8 type, s32 
 
     if (type == 6) {
         BitBuffer* buf = &state->fixvl[plane_idx];
-        dst[0] = *buf->ptr++;
-        dst[1] = *buf->ptr++;
-        dst[2] = *buf->ptr++;
-        dst[3] = *buf->ptr++;
+        readPixelRow(buf, dst);
         dst += stride;
-        dst[0] = *buf->ptr++;
-        dst[1] = *buf->ptr++;
-        dst[2] = *buf->ptr++;
-        dst[3] = *buf->ptr++;
+        readPixelRow(buf, dst);
         dst += stride;
-        dst[0] = *buf->ptr++;
-        dst[1] = *buf->ptr++;
-        dst[2] = *buf->ptr++;
-        dst[3] = *buf->ptr++;
+        readPixelRow(buf, dst);
         dst += stride;
-        dst[0] = *buf->ptr++;
-        dst[1] = *buf->ptr++;
-        dst[2] = *buf->ptr++;
-        dst[3] = *buf->ptr++;
+        readPixelRow(buf, dst);
         return;
     }
-    shift = state->_3CCA;
-    mean = ((value + 0x80) << shift) - fn_800E20A0(state, result, type, state->nest_data, state->nest_stride, plane_idx);
+    shift = state->basis_shift;
+    mean = ((value + 0x80) << shift) -
+           fn_800E20A0(state, result, type, state->nest_data, state->nest_stride, plane_idx);
     dst[0] = lbl_80328DA0[(result[0] + mean) >> shift];
     dst[1] = lbl_80328DA0[(result[1] + mean) >> shift];
     dst[2] = lbl_80328DA0[(result[2] + mean) >> shift];
@@ -634,23 +775,34 @@ void fn_800E29DC(VideoState* state, u8* dst, s32 stride, StackState* stack, s32 
 }
 
 // .text:0x800E2AB0 size:0xDC
-// target keeps &plane->_04 in a register and reloads it after the first call
 void fn_800E2AB0(VideoState* state, s32 plane_idx, u8* dst) {
-    Plane* plane = state->planes + plane_idx;
-    StackState stack;
+    Plane* plane;
+    BlockData** start;
     s32 i;
-    s32 stride = plane->_28;
-    s32 width = plane->_08;
-    s32 stride4 = stride * 4;
+    s32 stride4;
+    s32 stride;
+    s32 width;
+    BlockData* row;
+    s32 blocks;
+    StackState stack;
+    u16 pixelWidth;
 
-    stack.line_prev = plane->_04;
-    stack.line_curr = plane->_04;
-    stack.line_next = plane->_04 + plane->_0C;
+    plane = state->planes + plane_idx;
+    start = &plane->first;
+    width = plane->block_width;
+    blocks = plane->block_stride;
+    // MWCC keeps a copy of the pixel width across calls to the line decoder.
+    stride = pixelWidth = state->planes[plane_idx].width;
+    stride4 = 4 * plane->width;
     stack.plane_idx = plane_idx;
+    row = *start;
+    stack.line_prev = row;
+    stack.line_curr = row;
+    stack.line_next = row + blocks;
     fn_800E29DC(state, dst, stride, &stack, width);
     dst += stride4;
-    stack.line_prev = plane->_04;
-    for (i = plane->_0A - 2; i > 0; i--) {
+    stack.line_prev = *start;
+    for (i = plane->block_height - 2; i > 0; i--) {
         fn_800E29DC(state, dst, stride, &stack, width);
         dst += stride4;
     }
@@ -659,24 +811,24 @@ void fn_800E2AB0(VideoState* state, s32 plane_idx, u8* dst) {
 }
 
 // .text:0x800E2B8C size:0x8C
-void fn_800E2B8C(Plane* plane, MCPlane* mc, s32 a, s32 b, s32 c) {
+void fn_800E2B8C(Plane* plane, MCPlane* mc, u8* dst, u8* prev, u8* next) {
     int i;
 
     for (i = 0; i < 3; i++) {
-        mc->_00 = 0;
-        mc->_04 = 0x7F;
-        mc->_10 = a;
-        mc->_1C = b;
-        mc->_20 = c;
-        mc->_0C = mc->_08 = plane->_04;
-        mc->_24 = 8 >> plane->_30;
-        mc->_28 = (8 >> plane->_31) * plane->_28;
-        mc->_2C = plane->_32;
-        mc->_30 = plane->_0C * plane->_33;
+        mc->basis_run = 0;
+        mc->dc = 0x7F;
+        mc->dst_row = dst;
+        mc->prev = prev;
+        mc->next = next;
+        mc->block_row = mc->block = plane->first;
+        mc->x_step = 8 >> plane->h_shift;
+        mc->y_step = (8 >> plane->v_shift) * plane->width;
+        mc->block_step = plane->blocks_x;
+        mc->row_step = plane->block_stride * plane->blocks_y;
         mc++;
-        a += plane->_2C;
-        b += plane->_2C;
-        c += plane->_2C;
+        dst += plane->size;
+        prev += plane->size;
+        next += plane->size;
         plane++;
     }
 }
@@ -799,69 +951,274 @@ void fn_800E2C18(u8* dst, s32 dst_stride, u8* src, s32 src_stride, s32 hpel_x, s
 }
 
 // .text:0x800E32E8 size:0xC4
-// registers only: the target keeps plane and mc in r30/r31 and n in r24
-void fn_800E32E8(Plane* plane, MCPlane* mc, s32 x, s32 y) {
-    s32 i;
+void fn_800E32E8(Plane* planes, MCPlane* input, s32 x, s32 inY) {
+    Plane* plane;
+    int i;
+    int j;
+    s32 y;
+    s32* offs;
+    u8 n;
+    u8* src;
+    MCPlane* mc;
 
+    plane = planes;
+    y = inY;
+    mc = input;
     for (i = 0; i < 3; i++) {
-        s32* offs = plane->pix_offs;
-        s32 j = 0;
-        u8* src = &mc->_18[(y >> (plane->_31 + 1)) * plane->_28 + (x >> (plane->_30 + 1))];
-        u8 n = plane->_34;
+        src = &mc->ref[(x >> (plane->h_shift + 1)) + (y >> (plane->v_shift + 1)) * plane->width];
+        n = plane->block_count;
+        j = 0;
+        offs = plane->pix_offs;
         for (; j < n; j++) {
             s32 off = *offs++;
-            fn_800E2C18(mc->_14 + off, plane->_28, src + off, plane->_28, x & 1, y & 1);
+            u8* ref = src + off;
+            u8* target = mc->dst + off;
+            s32 stride = plane->width;
+            fn_800E2C18(target, stride, ref, stride, x & 1, y & 1);
+        }
+        plane++;
+        mc++;
+    }
+}
+
+// .text:0x800E33AC size:0x4B4
+void fn_800E33AC(VideoState* state, MCPlane* mc, s32 skip, s32 type) {
+    Plane* plane = state->planes;
+    int count;
+    BlockData* blocks;
+    u16* offs;
+    u8 flags = (type << 5) | (skip << 4);
+    int i;
+    BlockData* u;
+    int off;
+    BlockData* y;
+    int j;
+    BitBufferWithTree* values;
+    BitBufferWithTree* runs;
+    BlockData* v;
+    s16 value;
+
+    if (skip == 1) {
+        for (i = 0; i < 3; i++) {
+            count = plane->block_count;
+            blocks = mc->block;
+            offs = plane->blk_offs;
+            for (j = 0; j < count; j++) {
+                blocks[*offs++].type = flags;
+            }
+            mc++;
+            plane++;
+        }
+        return;
+    }
+
+    values = &state->basis_num[0];
+    runs = &state->basis_num_run[0];
+    count = plane->block_count;
+    y = mc[0].block;
+    offs = plane->blk_offs;
+    for (j = 0; j < count; j++) {
+        off = *offs++;
+        if (mc[0].basis_run == 0) {
+            value = readHuffman(values);
+            if (value == 0) {
+                y[off].type = flags;
+                mc[0].basis_run = readHuffman(runs);
+            } else {
+                y[off].type = flags | value;
+            }
+        } else {
+            y[off].type = flags;
+            mc[0].basis_run--;
+        }
+    }
+
+    plane = &state->planes[1];
+    values = &state->basis_num[1];
+    runs = &state->basis_num_run[1];
+    count = plane->block_count;
+    u = mc[1].block;
+    v = mc[2].block;
+    offs = plane->blk_offs;
+    for (j = 0; j < count; j++) {
+        off = *offs++;
+        if (mc[1].basis_run == 0) {
+            value = readHuffman(values);
+            if (value == 0) {
+                u[off].type = flags;
+                v[off].type = flags;
+                mc[1].basis_run = readHuffman(runs);
+            } else {
+                s32 cb = value & 0xF;
+                s32 cr = (value >> 4) & 0xF;
+                u[off].type = flags | cb;
+                v[off].type = flags | cr;
+            }
+        } else {
+            u[off].type = flags;
+            v[off].type = flags;
+            mc[1].basis_run--;
+        }
+    }
+}
+
+// .text:0x800E3860 size:0x5DC
+void fn_800E3860(VideoState* state, u8* dst, u8* src, s32 stride, u8 count, u8* nest, u32 nest_stride,
+                 s32 plane_idx, s32 hpel_x, s32 hpel_y) {
+    s32 result[16];
+    u8 prediction[16];
+    s32 residual[16];
+    s32 basisMean;
+    s32 max;
+    s32 min;
+    BitBufferWithTree* stream;
+    s32 bias;
+    s32 shift;
+    s32 mean;
+    s32 scale;
+    int i;
+    int j;
+
+    basisMean = fn_800E2310(state, result, count - 1, nest, nest_stride, plane_idx);
+    fn_800E2C18(prediction, 4, src, stride, hpel_x, hpel_y);
+    mean = (prediction[0] + prediction[1] + prediction[2] + prediction[3] + prediction[4] + prediction[5] +
+            prediction[6] + prediction[7] + prediction[8] + prediction[9] + prediction[10] + prediction[11] +
+            prediction[12] + prediction[13] + prediction[14] + prediction[15] + 8) >> 4;
+
+#define RESIDUAL(i)                                         \
+    do {                                                    \
+        if ((residual[i] = prediction[i] - mean) < min) {   \
+            min = residual[i];                              \
+        }                                                   \
+        if (residual[i] > max) {                            \
+            max = residual[i];                              \
+        }                                                   \
+    } while (0)
+
+    max = min = residual[0] = prediction[0] - mean;
+    RESIDUAL(1);
+    RESIDUAL(2);
+    RESIDUAL(3);
+    RESIDUAL(4);
+    RESIDUAL(5);
+    RESIDUAL(6);
+    RESIDUAL(7);
+    RESIDUAL(8);
+    RESIDUAL(9);
+    RESIDUAL(10);
+    RESIDUAL(11);
+    RESIDUAL(12);
+    RESIDUAL(13);
+    RESIDUAL(14);
+    RESIDUAL(15);
+#undef RESIDUAL
+
+    shift = state->basis_shift;
+    stream = &state->dc_values[plane_idx];
+    bias = (s32)((u32)(readDC(state, stream) >> state->dc_shift) << shift) - basisMean;
+    scale = lbl_80328FE0[max - min] * (readDC(state, stream) >> state->dc_shift);
+    for (i = 0; i < 16; i++) {
+        result[i] += scale * residual[i] + bias;
+    }
+    for (i = 0, j = 0; i < 4; i++) {
+        dst[0] = lbl_80328DA0[prediction[j] + (result[j] >> shift) + 128];
+        j++;
+        dst[1] = lbl_80328DA0[prediction[j] + (result[j] >> shift) + 128];
+        j++;
+        dst[2] = lbl_80328DA0[prediction[j] + (result[j] >> shift) + 128];
+        j++;
+        dst[3] = lbl_80328DA0[prediction[j] + (result[j] >> shift) + 128];
+        j++;
+        dst += stride;
+    }
+}
+
+// .text:0x800E3E3C size:0x2A8
+void fn_800E3E3C(VideoState* state, MCPlane* input, s32 inX, s32 inY) {
+    Plane* plane;
+    s32 y;
+    u8* nest;
+    MCPlane* mc;
+    s32 i;
+    s32 x;
+
+    x = inX;
+    y = inY;
+    mc = input;
+    plane = state->planes;
+    // Basis coordinates in predicted blocks are relative to the luma
+    // reference position, with a 32-column and 16-row bias.
+    nest = mc->ref + (x >> 1);
+    nest += ((y >> 1) - 16) * plane->width - 32;
+
+    for (i = 0; i < 3; i++) {
+        s32 j;
+        u8* src;
+        s32* poffs;
+        u16* boffs;
+        int n;
+
+        boffs = plane->blk_offs;
+        poffs = plane->pix_offs;
+        src = &mc->ref[(y >> (plane->v_shift + 1)) * plane->width + (x >> (plane->h_shift + 1))];
+        n = plane->block_count;
+        for (j = 0; j < n; j++) {
+            int off = *boffs++;
+            s32 pos = *poffs++;
+            u32 type = mc->block[off].type & 0xF;
+            u8* dst = mc->dst + pos;
+            if (type == 6) {
+                BitBuffer* buf = &state->fixvl[i];
+                readPixels(buf, dst, plane->width);
+            } else {
+                u8* ref = src + pos;
+                if (type == 0) {
+                    fn_800E2C18(dst, plane->width, ref, plane->width, x & 1, y & 1);
+                } else {
+                    fn_800E3860(state, dst, ref, plane->width, type, nest, state->planes[0].width, i, x & 1, y & 1);
+                }
+            }
         }
         mc++;
         plane++;
     }
 }
 
-// .text:0x800E33AC size:0x4B4
-void fn_800E33AC(void) {
-}
-
-// .text:0x800E3860 size:0x5DC
-void fn_800E3860(void) {
-}
-
-// .text:0x800E3E3C size:0x2A8
-void fn_800E3E3C(void) {
-}
-
 // .text:0x800E40E4 size:0x158
-// registers only: the target gives the parameters and plane the lowest registers
-void fn_800E40E4(VideoState* state, MCPlane* mc) {
+void fn_800E40E4(VideoState* inState, MCPlane* inMc) {
     s32 i;
     BlockData* blocks;
-    u16 stride;
-    u16 hsafe;
+    s32 stride;
+    s32 blockStride;
     u16* boffs;
     s32* poffs;
-    u8 n;
+    s32 n;
     s32 j;
+    VideoState* state = inState;
+    MCPlane* mc = inMc;
     Plane* plane = state->planes;
 
     for (i = 0; i < 3; i++) {
-        blocks = mc->_08;
+        blocks = mc->block;
         boffs = plane->blk_offs;
-        stride = plane->_28;
+        stride = plane->width;
         poffs = plane->pix_offs;
-        hsafe = plane->_0C;
-        n = plane->_34;
+        blockStride = plane->block_stride;
+        n = plane->block_count;
 
         for (j = 0; j < n; j++) {
             u16 off = *boffs++;
-            u8* dst = mc->_14 + *poffs++;
+            u8* dst = mc->dst + *poffs++;
             BlockData* b = &blocks[off];
-            u8 type = b->type & 0xF;
+            u8 flags = b->type;
+            u8 type = flags & 0xF;
             u8 value = b->value;
 
             if (type == 0) {
-                u8 top = (blocks[off - hsafe].type & 0x77) ? value : blocks[off - hsafe].value;
+                u8 top = (blocks[off - blockStride].type & 0x77) ? value : blocks[off - blockStride].value;
                 u8 left = (b[-1].type & 0x77) ? value : b[-1].value;
                 u8 right = (b[1].type & 0x77) ? value : b[1].value;
-                u8 bottom = (blocks[off + hsafe].type & 0x77) ? value : blocks[off + hsafe].value;
+                u8 bottom = (blocks[off + blockStride].type & 0x77) ? value : blocks[off + blockStride].value;
                 fn_800E156C(dst, stride, value, top, bottom, left, right);
             } else {
                 fn_800E2580(state, dst, stride, value, type, i);
@@ -872,12 +1229,180 @@ void fn_800E40E4(VideoState* state, MCPlane* mc) {
     }
 }
 
+static inline s32 readRun(BitBufferWithTree* stream) {
+    s32 run = 0;
+    s16 part;
+
+    do {
+        part = fn_800E0CC8(stream);
+        run += part;
+    } while (part >= 255);
+    return run;
+}
+
+static inline void beginMCRow(MCPlane* mc) {
+    mc->dst = mc->dst_row;
+}
+
+static inline void nextMCBlock(MCPlane* mc) {
+    mc->dst += mc->x_step;
+    mc->block += mc->block_step;
+}
+
+static inline void nextMCRow(MCPlane* mc) {
+    mc->dst_row += mc->y_step;
+    mc->block = mc->block_row += mc->row_step;
+}
+
 // .text:0x800E423C size:0x498
-void fn_800E423C(void) {
+void fn_800E423C(VideoInfo* info, MCPlane* mc) {
+    VideoState* state = info->state;
+    s32 skip;
+    s32 type;
+    s32 skipRun;
+    s32 typeRun;
+    s32 x;
+    s32 y;
+
+    // The original reader assumes a type stream and, for inter blocks,
+    // a skip stream. The movie player supplies both for P and B frames.
+    if (state->mcb_proc.buf.ptr) {
+        skip = getBit(&state->mcb_proc.buf) ? 1 : 0;
+        skipRun = readRun(&state->mcb_proc);
+    }
+    if (state->mcb_type.buf.ptr) {
+        type = getBit(&state->mcb_type.buf) ? 2 : 0;
+        type |= getBit(&state->mcb_type.buf) ? 1 : 0;
+        typeRun = readRun(&state->mcb_type);
+    }
+    for (y = 0; y < info->height; y += 8) {
+        beginMCRow(&mc[0]);
+        beginMCRow(&mc[1]);
+        beginMCRow(&mc[2]);
+        for (x = 0; x < info->width; x += 8) {
+            if (typeRun == 0) {
+                type = lbl_800E82D8[getBit(&state->mcb_type.buf) ? 1 : 0][type];
+                typeRun = readRun(&state->mcb_type);
+            }
+            typeRun--;
+            if (type == 0) {
+                MCPlane* p = mc;
+                Plane* plane = state->planes;
+                int i;
+                for (i = 0; i < 3; i++) {
+                    int count = plane->block_count;
+                    BitBufferWithTree* stream = &state->dc_values[i];
+                    u16* offs = plane->blk_offs;
+                    int j;
+                    for (j = 0; j < count; j++) {
+                        int off = *offs++;
+                        p->dc += readDC(state, stream);
+                        p->block[off].value = p->dc;
+                    }
+                    p++;
+                    plane++;
+                }
+                fn_800E33AC(state, mc, 0, type);
+            } else {
+                mc[0].dc = 127;
+                mc[1].dc = 127;
+                mc[2].dc = 127;
+                if (skipRun == 0) {
+                    skip ^= 1;
+                    skipRun = readRun(&state->mcb_proc);
+                }
+                skipRun--;
+                fn_800E33AC(state, mc, skip, type);
+            }
+            nextMCBlock(&mc[0]);
+            nextMCBlock(&mc[1]);
+            nextMCBlock(&mc[2]);
+        }
+        nextMCRow(&mc[0]);
+        nextMCRow(&mc[1]);
+        nextMCRow(&mc[2]);
+    }
+}
+
+static inline s32 readMotion(BitBufferWithTree* bt, s32 shift, s32 prev) {
+    s32 limit = 1 << (shift + 5);
+    s32 delta = (u32)fn_800E0CC8(bt) << shift;
+    int i;
+
+    for (i = shift - 1; i >= 0; --i) {
+        delta += (getBit(&bt->buf) ? 1 : 0) << i;
+    }
+    prev += delta;
+    if (prev >= limit) {
+        prev -= limit << 1;
+    } else if (prev < -limit) {
+        prev += limit << 1;
+    }
+    return prev;
 }
 
 // .text:0x800E46D4 size:0x3F4
-void fn_800E46D4(void) {
+void fn_800E46D4(VideoInfo* info, u8* dst, u8* prev, u8* next) {
+    MCPlane mc[3];
+    VideoState* state = info->state;
+    s32 ref;
+    s32 mvX;
+    s32 mvY;
+    s32 x;
+    s32 y;
+    int i;
+
+    fn_800E2B8C(state->planes, mc, dst, prev, next);
+    fn_800E423C(info, mc);
+    for (i = 0; i < 3; i++) {
+        mc[i].dst_row = dst;
+        mc[i].block_row = mc[i].block = state->planes[i].first;
+        dst += state->planes[i].size;
+    }
+
+    // Restart the vector predictor whenever the reference frame changes.
+    ref = -1;
+    for (y = 0; y < info->height; y += 8) {
+        beginMCRow(&mc[0]);
+        beginMCRow(&mc[1]);
+        beginMCRow(&mc[2]);
+        for (x = 0; x < info->width; x += 8) {
+            u8 flags = mc[0].block->type;
+            s32 type = (flags >> 5) & 3;
+            if (type == 0) {
+                fn_800E40E4(state, mc);
+            } else {
+                type--;
+                if (type != ref) {
+                    ref = type;
+                    if (ref == 0) {
+                        mc[0].ref = mc[0].prev;
+                        mc[1].ref = mc[1].prev;
+                        mc[2].ref = mc[2].prev;
+                    } else {
+                        mc[0].ref = mc[0].next;
+                        mc[1].ref = mc[1].next;
+                        mc[2].ref = mc[2].next;
+                    }
+                    mvY = 0;
+                    mvX = 0;
+                }
+                mvX = readMotion(&state->mv_h, state->mv_h_shift[ref], mvX);
+                mvY = readMotion(&state->mv_v, state->mv_v_shift[ref], mvY);
+                if (!((flags >> 4) & 1)) {
+                    fn_800E3E3C(state, mc, 2 * x + mvX, 2 * y + mvY);
+                } else {
+                    fn_800E32E8(state->planes, mc, 2 * x + mvX, 2 * y + mvY);
+                }
+            }
+            nextMCBlock(&mc[0]);
+            nextMCBlock(&mc[1]);
+            nextMCBlock(&mc[2]);
+        }
+        nextMCRow(&mc[0]);
+        nextMCRow(&mc[1]);
+        nextMCRow(&mc[2]);
+    }
 }
 
 // .text:0x800E4AC8 size:0x20
@@ -923,7 +1448,7 @@ void fn_800E4B90(VideoInfo* info, VideoState* state) {
     state->basis_num_run[0].tree = state->basis_num_run[1].tree = &state->trees[1];
     state->dc_values[0].tree = state->dc_values[1].tree = state->dc_values[2].tree = &state->trees[0];
     state->dc_rle[0].tree = state->dc_rle[1].tree = state->dc_rle[2].tree = &state->trees[1];
-    state->bufTree0[0].tree = state->bufTree0[1].tree = state->bufTree0[2].tree = &state->trees[2];
+    state->basis_scale[0].tree = state->basis_scale[1].tree = state->basis_scale[2].tree = &state->trees[2];
     state->mv_h.tree = state->mv_v.tree = &state->trees[4];
     state->mcb_proc.tree = state->mcb_type.tree = &state->trees[5];
 
@@ -933,39 +1458,107 @@ void fn_800E4B90(VideoInfo* info, VideoState* state) {
         BlockData* p;
         s32 j;
 
-        plane->_00 = buf;
-        plane->_04 = buf + plane->_0C + 1;
-        buf += plane->_0C * plane->_0E;
-        p = plane->_00;
-        for (j = plane->_0C; j > 0; j--) {
+        plane->padded = buf;
+        plane->first = buf + plane->block_stride + 1;
+        buf += plane->block_stride * plane->padded_rows;
+        p = plane->padded;
+        for (j = plane->block_stride; j > 0; j--) {
             p->value = 0x7F;
             p->type = 0xFF;
             p++;
         }
         p = buf;
-        for (j = plane->_0C; j > 0; j--) {
+        for (j = plane->block_stride; j > 0; j--) {
             p--;
             p->value = 0x7F;
             p->type = 0xFF;
         }
-        p = plane->_00 + plane->_0C;
-        for (j = plane->_0E - 2; j > 0; j--) {
+        p = plane->padded + plane->block_stride;
+        for (j = plane->padded_rows - 2; j > 0; j--) {
             p->value = 0x7F;
             p->type = 0xFF;
-            p += plane->_0C;
+            p += plane->block_stride;
         }
-        p = plane->_00 + plane->_0C * 2 - 1;
-        for (j = plane->_0E - 2; j > 0; j--) {
+        p = plane->padded + plane->block_stride * 2 - 1;
+        for (j = plane->padded_rows - 2; j > 0; j--) {
             p->value = 0x7F;
             p->type = 0xFF;
-            p += plane->_0C;
+            p += plane->block_stride;
         }
         plane++;
     }
 }
 
+#define READ_BE32(p) (((u32)(p)[0] << 24) | ((u32)(p)[1] << 16) | ((u32)(p)[2] << 8) | (p)[3])
+
+static inline void initBitBuffer(BitBuffer* buf, u8* data) {
+    buf->size = READ_BE32(data);
+    if (buf->size == 0) {
+        buf->ptr = buf->start = NULL;
+    } else {
+        buf->ptr = buf->start = data + 4;
+    }
+    buf->bit = 0;
+}
+
+static inline void initTree(BitBufferWithTree* bt, s32 isSigned, s32 shift) {
+    BitBuffer* buf = &bt->buf;
+    HuffTree* tree = bt->tree;
+
+    lbl_803CC3F8 = isSigned;
+    lbl_803CC3FC = shift;
+    tree->next_node = 0x100;
+    if (buf->size) {
+        tree->root = fn_800E0904(tree, buf);
+    } else {
+        tree->root = 0;
+    }
+}
+
+// The first 13 streams have the same layout in I, P and B frames.
+// Offsets are relative to the end of the frame header.
+static inline void initFrameStreams(VideoState* state, u8* data, u8* payload, u32 firstOffset) {
+    initBitBuffer(&state->basis_num[0].buf, payload + firstOffset);
+    initBitBuffer(&state->basis_num_run[0].buf, payload + READ_BE32(data + 0x0C));
+    initBitBuffer(&state->basis_num[1].buf, payload + READ_BE32(data + 0x10));
+    initBitBuffer(&state->basis_num_run[1].buf, payload + READ_BE32(data + 0x14));
+    initBitBuffer(&state->dc_values[0].buf, payload + READ_BE32(data + 0x18));
+    initBitBuffer(&state->basis_scale[0].buf, payload + READ_BE32(data + 0x1C));
+    initBitBuffer(&state->fixvl[0], payload + READ_BE32(data + 0x20));
+    initBitBuffer(&state->dc_values[1].buf, payload + READ_BE32(data + 0x24));
+    initBitBuffer(&state->basis_scale[1].buf, payload + READ_BE32(data + 0x28));
+    initBitBuffer(&state->fixvl[1], payload + READ_BE32(data + 0x2C));
+    initBitBuffer(&state->dc_values[2].buf, payload + READ_BE32(data + 0x30));
+    initBitBuffer(&state->basis_scale[2].buf, payload + READ_BE32(data + 0x34));
+    initBitBuffer(&state->fixvl[2], payload + READ_BE32(data + 0x38));
+}
+
 // .text:0x800E4FF4 size:0x928
 void fn_800E4FF4(VideoInfo* info, u8* data, u8* dst) {
+    VideoState* state = info->state;
+    u8* payload = data + 0x48;
+    int i;
+
+    state->basis_shift = data[1];
+    initFrameStreams(state, data, payload, READ_BE32(data + 0x08));
+    initBitBuffer(&state->dc_rle[0].buf, payload + READ_BE32(data + 0x3C));
+    initBitBuffer(&state->dc_rle[1].buf, payload + READ_BE32(data + 0x40));
+    initBitBuffer(&state->dc_rle[2].buf, payload + READ_BE32(data + 0x44));
+
+    initTree(&state->basis_num[0], 0, 0);
+    initTree(&state->basis_num_run[0], 0, 0);
+    initTree(&state->dc_values[0], 1, data[0]);
+    initTree(&state->basis_scale[0], 0, 2);
+    state->dc_max = 127 << data[0];
+    state->dc_min = (u32)-128 << data[0];
+
+    fn_800E0D60(state);
+    fn_800E10B4(state);
+    fn_800E11C8(state, (data[4] << 8) | data[5], (data[6] << 8) | data[7]);
+    for (i = 0; i < 3; i++) {
+        fn_800E2AB0(state, i, dst);
+        dst += state->planes[i].size;
+    }
 }
 
 // .text:0x800E591C size:0x24
@@ -975,4 +1568,31 @@ void fn_800E591C(VideoInfo* info, u8* data, u8* dst, u8* prev) {
 
 // .text:0x800E5940 size:0x9F0
 void fn_800E5940(VideoInfo* info, u8* data, u8* dst, u8* prev, u8* next) {
+    VideoState* state = info->state;
+    u8* payload = data + 0x4C;
+
+    state->basis_shift = data[1];
+    state->dc_shift = data[0];
+    state->mv_h_shift[0] = data[2];
+    state->mv_v_shift[0] = data[3];
+    state->mv_h_shift[1] = data[4];
+    state->mv_v_shift[1] = data[5];
+    initFrameStreams(state, data, payload, READ_BE32(data + 0x08));
+    initBitBuffer(&state->mv_h.buf, payload + READ_BE32(data + 0x3C));
+    initBitBuffer(&state->mv_v.buf, payload + READ_BE32(data + 0x40));
+    initBitBuffer(&state->mcb_type.buf, payload + READ_BE32(data + 0x44));
+    initBitBuffer(&state->mcb_proc.buf, payload + READ_BE32(data + 0x48));
+
+    initTree(&state->basis_num[0], 0, 0);
+    initTree(&state->basis_num_run[0], 0, 0);
+    initTree(&state->dc_values[0], 1, data[0]);
+    initTree(&state->basis_scale[0], 0, 2);
+    initTree(&state->mv_h, 1, 0);
+    initTree(&state->mcb_type, 0, 0);
+    state->dc_max = 127 << data[0];
+    state->dc_min = (u32)-128 << data[0];
+
+    fn_800E46D4(info, dst, prev, next);
 }
+
+#undef READ_BE32

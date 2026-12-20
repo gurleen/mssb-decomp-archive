@@ -13,6 +13,7 @@
 #include "musyx/musyx.h"
 #include "C3/anim.h"
 #include "game/rep_16B8.h"
+#include "game/rep_1720.h"
 #include "game/rep_1770.h"
 #include "game/rep_2BF8.h"
 #include "string.h"

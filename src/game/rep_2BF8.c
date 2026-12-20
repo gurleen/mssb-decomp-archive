@@ -6,6 +6,7 @@
 #include "musyx/musyx.h"
 #include "game/rep_1668.h"
 #include "game/rep_16B8.h"
+#include "game/rep_1720.h"
 #include "game/rep_1770.h"
 #include "game/rep_31A0.h"
 #include "game/m_sound.h"

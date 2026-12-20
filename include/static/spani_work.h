@@ -12,7 +12,10 @@ typedef struct SpaniObj {
     /* 0x3C */ Vec _3C;
     /* 0x48 */ Vec _48;
     /* 0x54 */ u32 _54;
-    /* 0x58 */ SpaniColor color;
+    union {
+        /* 0x58 */ SpaniColor color;
+        /* 0x58 */ u32 rgba;
+    };
     /* 0x5C */ u32 _5C;
     /* 0x60 */ s32 _60;
     /* 0x64 */ u16 _64;

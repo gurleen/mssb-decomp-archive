@@ -167,12 +167,12 @@ game/rep_1668.c:
 	.rodata     start:0x00001668 end:0x000016B8
 
 game/rep_16B8.c:
-	.text       start:0x00091520 end:0x00098EA8
+	.text       start:0x00091520 end:0x000978DC
 	.rodata     start:0x000016B8 end:0x00001720
 	.data       start:0x00008D88 end:0x0000F4A4
 
 game/rep_1720.c:
-	.text       start:0x00098EA8 end:0x000993A8
+	.text       start:0x000978DC end:0x000993A8
 	.rodata     start:0x00001720 end:0x00001770
 
 game/rep_1770.c:

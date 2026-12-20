@@ -479,16 +479,16 @@ void fn_80038B48(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
 }
 
 // .text:0x800387B0 size:0x398
-// Registers only: the spring loop swaps node and prev (r28/r29); declaration orders
-// and loop forms tried.
 void fn_800387B0(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
 {
+    struct {
+        RopeNode* spring;
+        RopeNode* drag;
+    } cursor;
     Vec rel;
     Vec dir;
     Vec drag;
-    RopeNode* node;
     RopeNode* prev;
-    RopeNode* cur;
     s32 i;
     s32 j;
     f32 len;
@@ -498,32 +498,32 @@ void fn_800387B0(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
     f32 horiz;
     f32 speed;
 
-    node = nodes;
+    cursor.spring = nodes;
     for (i = 0; i < count; i++) {
-        memset(&node->force, 0, sizeof(Vec));
-        if (node->fixed == 0) {
-            node->force.y = -9.80665f * node->mass;
+        memset(&cursor.spring->force, 0, sizeof(Vec));
+        if (cursor.spring->fixed == 0) {
+            cursor.spring->force.y = -9.80665f * cursor.spring->mass;
         }
         if (i == count - 1) {
-            PSVECAdd(&node->force, force, &node->force);
+            PSVECAdd(&cursor.spring->force, force, &cursor.spring->force);
         }
-        node++;
+        cursor.spring++;
     }
 
     j = count;
-    node = &nodes[count];
-    while (node--, --j != 0) {
+    cursor.spring = &nodes[count];
+    while (cursor.spring--, --j != 0) {
         prev = &nodes[j - 1];
-        PSVECSubtract(&node->pos, &prev->pos, &dir);
-        PSVECSubtract(&node->vel, &prev->vel, &rel);
+        PSVECSubtract(&cursor.spring->pos, &prev->pos, &dir);
+        PSVECSubtract(&cursor.spring->vel, &prev->vel, &rel);
         len = PSVECMag(&dir);
         if (len != 0.0f) {
             spring = params->_08 * (len - params->_00);
             damp = params->_0C * (PSVECDotProduct(&rel, &dir) / len);
             PSVECNormalize(&dir, &dir);
             PSVECScale(&dir, -(spring + damp), &dir);
-            if (node->fixed == 0) {
-                PSVECAdd(&node->force, &dir, &node->force);
+            if (cursor.spring->fixed == 0) {
+                PSVECAdd(&cursor.spring->force, &dir, &cursor.spring->force);
             }
             PSVECScale(&dir, -1.0f, &dir);
             if (prev->fixed == 0) {
@@ -532,12 +532,12 @@ void fn_800387B0(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
         }
     }
 
-    cur = nodes;
+    cursor.drag = nodes;
     for (i = 0; i < count; i++) {
-        if (cur->fixed == 0) {
-            memcpy(&rel, &cur->vel, sizeof(Vec));
-            memcpy(&dir, &cur->force, sizeof(Vec));
-            PSVECScale(&dir, cur->invMass, &dir);
+        if (cursor.drag->fixed == 0) {
+            memcpy(&rel, &cursor.drag->vel, sizeof(Vec));
+            memcpy(&dir, &cursor.drag->force, sizeof(Vec));
+            PSVECScale(&dir, cursor.drag->invMass, &dir);
             PSVECScale(&dir, params->dt, &dir);
             PSVECAdd(&rel, &dir, &rel);
             memset(&drag, 0, sizeof(Vec));
@@ -548,13 +548,13 @@ void fn_800387B0(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
                 PSVECScale(&dir, params->_14 * (speed * speed), &dir);
                 PSVECAdd(&drag, &dir, &drag);
             }
-            if (cur->pos.y <= cur->ground) {
-                if (cur->force.y < 0.0f) {
-                    friction = cur->force.y * params->_10;
+            if (cursor.drag->pos.y <= cursor.drag->ground) {
+                if (cursor.drag->force.y < 0.0f) {
+                    friction = cursor.drag->force.y * params->_10;
                     if (friction < 0.0f) {
                         friction = -friction;
                     }
-                    memcpy(&dir, &cur->force, sizeof(Vec));
+                    memcpy(&dir, &cursor.drag->force, sizeof(Vec));
                     dir.y = 0.0f;
                     horiz = PSVECMag(&dir);
                     rel.y = 0.0f;
@@ -568,14 +568,14 @@ void fn_800387B0(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
                         PSVECScale(&dir, -friction, &dir);
                         PSVECAdd(&drag, &dir, &drag);
                     } else {
-                        PSVECScale(&cur->force, -1.0f, &dir);
+                        PSVECScale(&cursor.drag->force, -1.0f, &dir);
                         PSVECAdd(&drag, &dir, &drag);
                     }
                 }
             }
-            PSVECAdd(&cur->force, &drag, &cur->force);
+            PSVECAdd(&cursor.drag->force, &drag, &cursor.drag->force);
         }
-        cur++;
+        cursor.drag++;
     }
 }
 

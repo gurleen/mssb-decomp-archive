@@ -461,8 +461,6 @@ void fn_3_FBBA0(StaC4Tex* tex) {
 }
 
 // .text:0x000FB3D8 size:0x7C8 mapped:0x8073A46C
-// 99.57%: only the bounds loop differs, minX/minY and maxX/maxY in swapped float registers.
-// Initializer forms, width/height order, struct or array bounds and declaration orders do nothing.
 void fn_3_FB3D8(StaC4View* view) {
     f32 center[21][2];
     Vec diff;
@@ -507,8 +505,8 @@ void fn_3_FB3D8(StaC4View* view) {
     mtx = view->_38;
     fn_800245EC(camera, mtx, lbl_3_data_1BF6C, center[0], 21, 1);
     fn_800245EC(fn_80052768_getCamera(0), mtx, pos, uv, 400, 1);
-    minX = minY = 16777215.0f;
-    maxX = maxY = -minX;
+    minY = minX = 16777215.0f;
+    maxY = maxX = -minX;
     for (i = 0; i < 800; i += 2) {
         x = uv[i];
         if (minX > x) {
@@ -525,8 +523,10 @@ void fn_3_FB3D8(StaC4View* view) {
             maxY = y;
         }
     }
-    width = 0.005f * (maxX - minX);
-    height = 0.005f * (maxY - minY);
+    maxX -= minX;
+    maxY -= minY;
+    width = 0.005f * maxX;
+    height = 0.005f * maxY;
     for (i = 0; i < 800; i += 2) {
         uv[i] += width * (rand() % 256) / 256.0f - 0.0025f;
         uv[i + 1] += height * (rand() % 256) / 256.0f - 0.0025f;

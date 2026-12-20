@@ -1,4 +1,5 @@
 #include "game/rep_1AD0.h"
+#include "game/rep_D68.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_1BC8.h"

@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "game/rep_D68.h"
 #include "game/scoreboard.h"
 #include "game/replay_scene.h"
 #include "static/scene.h"
@@ -150,35 +151,7 @@ extern struct {
     /* 0x10 */ s16 _10;
 }* lbl_803CC1B8;
 
-typedef struct {
-    /* 0x0 */ s16 _0;
-    /* 0x2 */ s16 _2;
-    /* 0x4 */ s16 _4;
-    /* 0x6 */ s16 _6;
-} ChallengeStartDB8; // size 0x8
-
-extern s16 lbl_3_data_607C[16];
 extern u8 lbl_8010B600[][3];
-extern u8 lbl_3_data_6104[8];
-
-ChallengeStartDB8 lbl_3_data_5FF4[2][4][2] = {
-    {
-        { { -2, 0, 0x000, 2 }, { -2, 1, 0x001, 3 } },
-        { { -2, 0, 0x001, 2 }, { -2, 1, 0x010, 3 } },
-        { { -1, 0, 0x000, 2 }, { -1, 1, 0x010, 3 } },
-        { { -1, 1, 0x011, 3 }, { -1, 2, 0x111, 4 } },
-    },
-    {
-        { { 0, 0, 0x010, 2 }, { 0, 0, 0x011, 2 } },
-        { { 0, 1, 0x010, 3 }, { 0, 0, 0x000, 2 } },
-        { { -1, 1, 0x010, 3 }, { -1, 0, 0x000, 2 } },
-        { { -1, 2, 0x010, 4 }, { -1, 1, 0x000, 3 } },
-    },
-};
-
-s16 lbl_3_data_6074[4] = { 3, 2, 1, 0 };
-
-u8 lbl_3_data_60F0 = 30;
 
 FileEntryDB8 lbl_3_data_6130[62] = {
     { { 0x0000040B, 0x4013764C, 0x1A635000, 0x0007DB48 } },
@@ -1923,18 +1896,18 @@ void fn_3_5B5A0(void) {
             g_GameLogic.teamFielding ^= 1;
             r = rand() % 2;
             g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam] =
-                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r]._6;
+                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r].batter;
             g_Strikes.outs = g_Strikes.storedOuts =
-                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r]._2;
+                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r].outs;
             battingTeam = g_GameLogic.homeTeamBattingInd_fieldingTeam;
             g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] =
-                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r]._0;
+                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r].scoreDifference;
             if (g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] < 0) {
                 g_Scores._04[g_GameLogic.awayTeamBattingInd_battingTeam][0] =
                     -g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0];
                 g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] = 0;
             }
-            bases = lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r]._4;
+            bases = lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r].occupiedBases;
             runners = g_Runners;
             for (i = 1; i < 4; i++) {
                 runners[i].rosterID = -1;

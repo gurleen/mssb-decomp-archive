@@ -1,4 +1,5 @@
 #include "game/rep_AC8.h"
+#include "game/rep_D68.h"
 #include "game/play_state.h"
 #include "game/rep_10E8.h"
 #include "header_rep_data.h"
@@ -40,73 +41,21 @@ extern struct {
     /* 0x00 */ u8 _00[0x40];
     /* 0x40 */ s16 _40;
 } lbl_3_common_bss_37400;
-extern u8 lbl_3_data_46F8[][9];
 
-typedef struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ f32 _08;
-    /* 0x0C */ f32 _0C;
-    /* 0x10 */ f32 _10;
-} UnkAC8Data47D0; // size: 0x14
-
-extern UnkAC8Data47D0 lbl_3_data_47D0[6];
-extern VecXZ lbl_3_data_4444[5];
-extern f32 lbl_3_data_4780[5];
-extern VecXZ lbl_3_data_4484[6];
-extern VecXZ lbl_3_data_44B4[11];
-extern VecXZ lbl_3_data_450C[9];
-extern VecXZ lbl_3_data_4554[4][3];
-extern VecXZ lbl_3_data_45B4[4];
-extern VecXZ lbl_3_data_45D4[4];
-extern VecXZ lbl_3_data_4290[7][2];
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 extern u8 fn_800639BC(s8 fielder, VecXYZ* pos, VecXYZ* prev);
 extern void fn_80063958(s8 fielder);
-extern f32 lbl_3_data_4618[8];
-extern s16 lbl_3_data_4638[4];
-extern f32 lbl_3_data_48C4;
-extern s16 lbl_3_data_48C8[2][12];
-extern f32 lbl_3_data_5CDC[11];
-extern f32 lbl_3_data_5D08[5];
 extern struct {
     /* 0x000 */ u8 _000[0x1D5];
     /* 0x1D5 */ u8 _1D5;
 } lbl_3_common_bss_34C90;
-extern VecXZ lbl_3_data_4300[9];
-extern f32 lbl_3_data_4348[7][2];
 
-typedef struct {
-    /* 0x0 */ f32 _0;
-    /* 0x4 */ f32 _4;
-    /* 0x8 */ f32 _8;
-    /* 0xC */ f32 _C;
-} UnkAC8Data4884; // size: 0x10
-
-extern UnkAC8Data4884 lbl_3_data_4884[2];
-extern u8 lbl_3_data_470C[2];
 extern f32 lbl_3_data_1C44[4];
 extern s16 lbl_3_data_1C54[2];
-extern f32 lbl_3_data_4848;
-extern s16 lbl_3_data_484C[10];
-extern f32 lbl_3_data_4930[43];
 extern f32 lbl_3_data_18984[6];
 extern s16 lbl_3_data_1C3C[2];
-extern u8 lbl_3_data_48F8[8];
-extern s16 lbl_3_data_49DC[44];
-extern f32 lbl_3_data_476C[5];
-extern f32 lbl_3_data_4794[10];
-extern s16 lbl_3_data_48A4[3][5];
-extern u8 lbl_3_data_4900[2][3];
-extern s16 lbl_3_data_4924[2][3];
-extern f32 lbl_3_data_490C[2][3];
-extern f32 lbl_3_data_4B98;
-extern s16 lbl_3_data_4B9C[6];
-extern u8 lbl_3_data_4714[2][4][6];
-extern f32 lbl_3_data_5FC4[12];
-extern f32 lbl_3_data_46F0;
-extern f32 lbl_3_data_46F4;
 extern f32 lbl_3_data_21A14[7];
 extern struct {
     /* 0x000 */ s16 sizes[54][8];
@@ -3333,9 +3282,9 @@ void fn_3_4DC14(s32 fielder) {
     f32 h;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-        h = lbl_3_data_4618[0];
+        h = lbl_3_data_4618.chemBobbleMults[0];
         if (g_Ball.ballZoneAwayFromHome >= 3) {
-            h = lbl_3_data_4618[1];
+            h = lbl_3_data_4618.chemBobbleMults[1];
         }
         for (i = 0; i < 9; i++) {
             if (i != fielder && fn_3_6D658(g_GameLogic.teamFielding, f->_17A, g_Fielders[i]._17A) >= lbl_3_data_4638[2]) {

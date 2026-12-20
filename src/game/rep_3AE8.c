@@ -1,4 +1,5 @@
 #include "game/rep_3AE8.h"
+#include "game/rep_D68.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "Dolphin/rand.h"
@@ -14,7 +15,6 @@ extern struct {
 } lbl_3_common_bss_35154;
 
 // .data outside this unit's split
-extern s16 lbl_3_data_5D6C[][7];
 static DriftParams lbl_3_data_26F78[2] = {
     { 0, 22, 128, 0, { 50000, 100000 }, 10, 32, 32, { -3000000, 6000000 }, { -4500000, 4500000 }, 128, { -100000, 0 }, { 0, 0 } },
     { 0, 40, 128, 0, { 70000, 90000 }, 10, 32, 32, { -3000000, 6000000 }, { -4500000, 4500000 }, 128, { -100000, 0 }, { -4500000, 4500000 } },

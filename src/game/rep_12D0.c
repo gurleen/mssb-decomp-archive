@@ -1,4 +1,5 @@
 #include "game/rep_12D0.h"
+#include "game/rep_D68.h"
 #include "static/lineup.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -26,8 +27,6 @@ typedef struct {
 } Unk12D0Fielder; // size: 0x268
 
 extern Unk12D0Fielder g_Fielders[9];
-
-extern f32 lbl_3_data_4444[10];
 
 extern struct {
     /* 0x00 */ s32 _00;
@@ -74,9 +73,6 @@ extern struct {
 
 extern s8 lbl_3_common_bss_32888[2][100];
 
-// rep_DB8's .data: MVP point weights
-extern u8 lbl_3_data_60F8[12];
-
 extern u8 lbl_800E8558[][6];
 
 extern struct {
@@ -84,8 +80,6 @@ extern struct {
     /* 0xCF18 */ u8 _CF18[1];
 } lbl_80354768;
 
-// rep_DB8's .data
-extern s16 lbl_3_data_5EDC[22];
 static inline int GetLineupPosition(int slot) {
     return g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][slot][1];
 }
@@ -1263,8 +1257,8 @@ void fn_3_78AC4(void) {
         lbl_3_common_bss_32A94._27 = 2;
         if ((g_Runners[0].forceOutCd != 0 || g_Runners[0].runnerOnFieldOrOutOrScored != 1) &&
             g_Ball.AtBat_ContactResult != 3 && g_Ball.ballZoneAwayFromHome < 2 &&
-            fn_3_A6810(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z, lbl_3_data_4444[2],
-                       lbl_3_data_4444[3]) + 75 < g_Runners[0].framesToNextBase) {
+            fn_3_A6810(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z, lbl_3_data_4444[1].x,
+                       lbl_3_data_4444[1].z) + 75 < g_Runners[0].framesToNextBase) {
             lbl_3_common_bss_32A94._27 = 1;
         }
     } else if (lbl_3_common_bss_32A94._27 == 0 && g_Ball.AtBat_ContactResult != 0 && g_Ball.ballState != 1 &&

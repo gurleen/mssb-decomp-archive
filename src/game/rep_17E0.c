@@ -1,10 +1,10 @@
 #include "game/rep_17E0.h"
+#include "game/rep_D68.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 
 // .data outside this unit's split
-extern u8 lbl_3_data_4380[8];
 
 extern struct {
     /* 0x00 */ s16 _00;

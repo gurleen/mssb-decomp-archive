@@ -1,4 +1,5 @@
 #include "game/rep_868.h"
+#include "game/rep_D68.h"
 #include "static/lineup.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -50,7 +51,6 @@ extern struct {
 
 // .data outside this unit's split
 extern u8 lbl_3_data_1C30[8];
-extern s16 lbl_3_data_5EDC[22];
 
 // .text:0x0001E328 size:0xC4 mapped:0x8065D3BC
 void fn_3_1E328(void) {

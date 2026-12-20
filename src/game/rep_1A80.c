@@ -1,4 +1,5 @@
 #include "game/rep_1A80.h"
+#include "game/rep_D68.h"
 #include "static/lineup.h"
 #include "static/scene.h"
 #include "game/rep_1038.h"
@@ -103,8 +104,6 @@ extern struct {
     /* 0xCF43 */ u8 _CF43[0xCFA2 - 0xCF43];
     /* 0xCFA2 */ u8 _CFA2[4];
 } lbl_803297E0;
-
-extern u8 lbl_3_data_6104[8];
 
 extern void fn_8004CC18(void);
 extern void fn_80035B50(int arg);

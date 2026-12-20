@@ -1,4 +1,5 @@
 #include "game/rep_18E8.h"
+#include "game/rep_D68.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -124,22 +125,9 @@ typedef struct {
 } Unk18E8Fielder; // size: 0x268
 
 extern Unk18E8Fielder g_Fielders[9];
-extern u8 lbl_3_data_4900[][3];
-extern VecXZ lbl_3_data_4444[5];
 extern u8 lbl_3_data_1C38[2];
 extern s16 lbl_3_data_1C40;
-extern s16 lbl_3_data_4638[2];
-extern u8 lbl_3_data_4744[24];
-extern s16 lbl_3_data_4860[4][3];
-extern f32 lbl_3_data_4760[3];
-extern f32 lbl_3_data_4780[5];
-extern f32 lbl_3_data_4878[2];
-extern s16 lbl_3_data_4880;
-extern u8 lbl_3_data_4908[2];
 extern u8 lbl_3_data_7E34[54][4];
-extern u8 lbl_3_data_475C;
-extern s16 lbl_3_data_49DC[44];
-extern u8 lbl_3_data_4710[2];
 
 extern struct {
     /* 0x00 */ s16 _00;
@@ -169,9 +157,6 @@ extern struct {
     /* 0xAB */ u8 _AB[0xAD - 0xAB];
     /* 0xAD */ u8 _AD;
 } g_Scores;
-
-
-
 
 // .bss statics, in reverse address order: MWCC lays them out last declared first
 static u8 lbl_3_bss_1868[0x98];

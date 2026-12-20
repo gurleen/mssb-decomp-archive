@@ -1,4 +1,5 @@
 #include "game/rep_3520.h"
+#include "game/rep_D68.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
@@ -110,9 +111,7 @@ extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_3_data_21278[2];
 extern u8 lbl_3_data_2127C[8][5];
 extern u8 lbl_3_data_21984[8];
-extern f32 lbl_3_data_4444[10];
 extern u8 lbl_3_data_88DC[2];
-extern f32 lbl_3_data_47BC[5];
 extern f32 lbl_3_data_2198C[4][2];
 extern Vec lbl_3_data_219AC;
 extern f32 lbl_3_data_219B8[19];
@@ -1786,8 +1785,8 @@ void fn_3_136220(void) {
         seg.dst.y = 1.0f;
         seg.dst.z = fielder->pos.z;
         if ((type = checkCollision(&seg, &col, 0, FALSE) & 0x7F) == 2 || type == 3 || type == 7 || type == 8 || type == 5) {
-            dx = lbl_3_data_4444[8] - fielder->pos.x;
-            dz = lbl_3_data_4444[8] - fielder->pos.z;
+            dx = lbl_3_data_4444[4].x - fielder->pos.x;
+            dz = lbl_3_data_4444[4].x - fielder->pos.z;
             dist = dolsqrtf2(dx * dx + dz * dz);
             if (0.0f == dist) {
                 fielder->pos.x = lbl_3_data_2198C[i][0];

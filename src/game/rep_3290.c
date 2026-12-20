@@ -1,4 +1,5 @@
 #include "game/rep_3290.h"
+#include "game/rep_D68.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
@@ -50,8 +51,6 @@ extern struct {
 
 extern u8 lbl_800EFBA4[0x10];
 
-extern s16 lbl_3_data_5F3C[4];
-extern f32 lbl_3_data_450C[18];
 extern VecXZ lbl_3_data_21500[4];
 extern VecXYZ lbl_3_data_21520[2][7];
 extern VecXYZ lbl_3_data_215C8[2];
@@ -525,8 +524,8 @@ void fn_3_114A88(BOOL instant) {
                     slot += g_Minigame.miniGameNumberOfParticipants;
                 }
                 if (slot == 0) {
-                    g_Minigame.wallBallWaitingLocations[g_Minigame.minigameControlStruct._14[i]].x = lbl_3_data_450C[0];
-                    g_Minigame.wallBallWaitingLocations[g_Minigame.minigameControlStruct._14[i]].z = lbl_3_data_450C[1];
+                    g_Minigame.wallBallWaitingLocations[g_Minigame.minigameControlStruct._14[i]].x = lbl_3_data_450C[0].x;
+                    g_Minigame.wallBallWaitingLocations[g_Minigame.minigameControlStruct._14[i]].z = lbl_3_data_450C[0].z;
                 } else {
                     g_Minigame.wallBallWaitingLocations[g_Minigame.minigameControlStruct._14[i]].x = lbl_3_data_21500[slot].x;
                     g_Minigame.wallBallWaitingLocations[g_Minigame.minigameControlStruct._14[i]].z = lbl_3_data_21500[slot].z;

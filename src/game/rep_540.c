@@ -1,4 +1,5 @@
 #include "game/rep_540.h"
+#include "game/rep_D68.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -22,8 +23,6 @@ extern struct {
     /* 0x02 */ u8 _02[0x13 - 0x2];
     /* 0x13 */ u8 _13;
 } g_RunningLogic;
-
-extern f32 lbl_3_data_450C[18];
 
 extern struct {
     /* 0x00 */ u32 _00;
@@ -49,29 +48,7 @@ typedef struct {
 extern Rep540Fielder g_Fielders[9];
 extern u8 lbl_800E8558[54][6];
 
-typedef struct {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ f32 _04;
-    /* 0x08 */ f32 _08;
-    /* 0x0C */ f32 _0C;
-    /* 0x10 */ f32 _10;
-} Rep540Friction; // size: 0x14
-
-extern Rep540Friction lbl_3_data_4388[7];
-extern Rep540Friction lbl_3_data_4414;
-extern f32 lbl_3_data_4428[7];
-extern VecXZ lbl_3_data_4444[5];
-extern f32 lbl_3_data_45F4[2];
-extern f32 lbl_3_data_45FC;
-extern u8 lbl_3_data_4600;
-extern f32 lbl_3_data_4604;
-extern f32 lbl_3_data_47BC[5];
-extern f32 lbl_3_data_4930[43];
-extern f32 lbl_3_data_5CDC[11];
 extern f32 lbl_3_data_21438;
-extern u8 lbl_3_data_4608;
-extern f32 lbl_3_data_610C[6];
-extern f32 lbl_3_data_6124[3];
 
 extern struct {
     /* 0x00 */ u8 _00[0xCA];
@@ -171,9 +148,9 @@ void fn_3_FF4C(void) {
 void fn_3_FBA8(void) {
     s32 i;
 
-    g_Ball.AtBat_Contact_BallPos.x = lbl_3_data_450C[0];
+    g_Ball.AtBat_Contact_BallPos.x = lbl_3_data_450C[0].x;
     g_Ball.AtBat_Contact_BallPos.y = 0.0f;
-    g_Ball.AtBat_Contact_BallPos.z = lbl_3_data_450C[1];
+    g_Ball.AtBat_Contact_BallPos.z = lbl_3_data_450C[0].z;
     if (g_Minigame.GameMode_MiniGame == 6) {
         g_Ball.AtBat_Contact_BallPos.x = 0.0f;
         g_Ball.AtBat_Contact_BallPos.z = 0.0f;
@@ -228,9 +205,9 @@ void fn_3_FBA8(void) {
 void fn_3_F9F8(void) {
     s32 i;
 
-    g_Ball.AtBat_Contact_BallPos.x = lbl_3_data_450C[0];
+    g_Ball.AtBat_Contact_BallPos.x = lbl_3_data_450C[0].x;
     g_Ball.AtBat_Contact_BallPos.y = 0.0f;
-    g_Ball.AtBat_Contact_BallPos.z = lbl_3_data_450C[1];
+    g_Ball.AtBat_Contact_BallPos.z = lbl_3_data_450C[0].z;
     if (g_Minigame.GameMode_MiniGame == 6) {
         g_Ball.AtBat_Contact_BallPos.x = 0.0f;
         g_Ball.AtBat_Contact_BallPos.z = 0.0f;

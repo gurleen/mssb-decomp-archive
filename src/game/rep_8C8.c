@@ -1,4 +1,5 @@
 #include "game/rep_8C8.h"
+#include "game/rep_D68.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata (fn_3_20AE0)
 #include "game/UnknownHomes_Game.h"
@@ -79,9 +80,6 @@ extern f32 lbl_3_data_1D10[6];
 
 // .data shared with other units
 extern u8 lbl_3_data_1924[4][4];
-extern f32 lbl_3_data_4474[4];
-extern s16 lbl_3_data_4B90[4];
-extern f32 lbl_3_data_5EB8[3];
 
 // .text:0x00020C34 size:0xB8 mapped:0x8065FCC8
 void fn_3_20C34(void) {

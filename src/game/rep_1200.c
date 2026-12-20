@@ -1,4 +1,5 @@
 #include "game/rep_1200.h"
+#include "game/rep_D68.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
@@ -84,34 +85,6 @@ extern u8 lbl_803CBC3C[];
 
 extern u8 lbl_800E8558[][6];
 
-typedef struct {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ f32 _04;
-    /* 0x08 */ f32 _08;
-    /* 0x0C */ f32 _0C;
-    /* 0x10 */ f32 _10;
-} Rep540Friction; // size: 0x14
-
-extern Rep540Friction lbl_3_data_4388[7];
-extern f32 lbl_3_data_446C[2];
-extern VecXZ lbl_3_data_450C[9];
-extern s16 lbl_3_data_5D6C[][7];
-extern f32 lbl_3_data_5E78[2];
-extern f32 lbl_3_data_4474[4];
-extern f32 lbl_3_data_5E98[6];
-extern f32 lbl_3_data_5EB0[2];
-extern f32 lbl_3_data_5EB8[3];
-extern f32 lbl_3_data_5EC4[3];
-extern f32 lbl_3_data_5ED0[3];
-extern s16 lbl_3_data_5EDC[22];
-extern f32 lbl_3_data_5F08[13];
-extern u8 lbl_3_data_5F44[12];
-extern u8 lbl_3_data_5F50[2][5];
-extern f32 lbl_3_data_5F5C[8];
-extern s16 lbl_3_data_5F7C[10];
-extern s16 lbl_3_data_5F3C[4];
-extern s16 lbl_3_data_5FC0[2];
-extern f32 lbl_3_data_5F90[12];
 extern f32 lbl_3_data_2138C[4];
 extern u8 lbl_3_data_76FC[][3];
 extern VecXYZ lbl_3_data_21380;

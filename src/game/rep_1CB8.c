@@ -1,10 +1,9 @@
 #include "game/rep_1CB8.h"
+#include "game/rep_D68.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "game/rep_D0.h"
-
-extern f32 lbl_3_data_4444[10];
 
 // .text:0x000B7F18 size:0x58 mapped:0x806F6FAC
 void fn_3_B7F18(Vec* out, Vec* a, Vec* b) {
@@ -49,10 +48,10 @@ BOOL fn_3_B7E10(f32 x, f32 z) {
 
 // .text:0x000B7DD8 size:0x38 mapped:0x806F6E6C
 BOOL fn_3_B7DD8(f32 x, f32 z) {
-    if (z > x + lbl_3_data_4444[5]) {
+    if (z > x + lbl_3_data_4444[2].z) {
         return TRUE;
     }
-    return z > -x + lbl_3_data_4444[5];
+    return z > -x + lbl_3_data_4444[2].z;
 }
 
 // .text:0x000B7D6C size:0x6C mapped:0x806F6E00

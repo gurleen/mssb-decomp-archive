@@ -90,11 +90,12 @@ game/rep_D18.c:
 
 game/rep_D68.c:
 	.rodata     start:0x00000D68 end:0x00000DB8
+	.data       start:0x00004290 end:0x00006130
 
 game/rep_DB8.c:
 	.text       start:0x0005B41C end:0x00060768
 	.rodata     start:0x00000DB8 end:0x00000E08
-	.data       start:0x00004290 end:0x000065F0
+	.data       start:0x00006130 end:0x000065F0
 
 game/rep_E08.c:
 	.text       start:0x00060768 end:0x0006750C

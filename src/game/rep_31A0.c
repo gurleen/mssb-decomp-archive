@@ -1,4 +1,5 @@
 #include "game/rep_31A0.h"
+#include "game/rep_D68.h"
 #include "static/static_8006C100.h"
 #include "static/save_state.h"
 #include "static/scene.h"
@@ -146,13 +147,10 @@ extern struct {
     /* 0x0 */ u8 _0[3];
     /* 0x3 */ u8 _3;
 } lbl_803C5F74;
-extern s16 lbl_3_data_607C[16];
 extern AramEntry31A0 lbl_3_data_20FDC;
 extern u8 lbl_3_data_188E8[3][6];
 extern u8 lbl_800E854C[12];
-extern u8 lbl_3_data_609C[12][6];
 extern s8 lbl_3_data_B060[8][3][5];
-extern u8 lbl_3_data_6104[8];
 extern u8 lbl_3_data_18918[8];
 extern u8 lbl_3_data_188FC[3][5];
 extern u8 lbl_3_data_18910[8];

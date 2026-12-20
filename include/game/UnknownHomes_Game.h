@@ -67,10 +67,6 @@ dolsqrtf2(                 \
     SQ((a)->x) +  \
     SQ((a)->z))
 
-typedef struct _VecXZ {
-    f32 x, z;
-} VecXZ;
-
 typedef struct _Orientationf {
     s16 yaw, pitch, roll;
 } Orientationf;
@@ -605,114 +601,7 @@ extern InMemBallType g_Ball;
 extern InMemRunnerType g_Runners[4];
 extern InMemBatterType g_Batter;
 
-extern VecXYZ maybeInitialBatPos;
 extern f32 charSizeMultipliers[NUM_CHOOSABLE_CHARACTERS][2];
-
-#define FRAME_COUNT_HIT_WINDOW 15
-
-// 0 is slap, 1 is charge
-extern s16 hittableFrameInd[2][FRAME_COUNT_HIT_WINDOW];
-/*
-= {
-    { // slap
-        false, false, true, true, // frames 0-3
-        true, true, true, true,   // frames 4-7
-        true, true, true, false,  // frames 8-11
-        false, false, false,      // frames 12-14
-    },
-    { // charge/star
-        false, false, false, true, // frames 0-3
-        true, true, true, true,    // frames 4-7
-        true, true, false, false,  // frames 8-11
-        false, false, false,       // frames 12-14
-    },
-};
-*/
-
-// indexed by trimmed bat
-typedef struct _BatNearFarReach {
-    f32 near, far;
-} BatNearFarReach;
-
-extern BatNearFarReach batContactRange[2];
-/*
-= {
-    // full-length bat
-    { -0.85f, 0.15f },
-    // trimmed bat
-    { -0.35f, 0.35f },
-}
-*/
-
-typedef struct _HitFloats {
-    /*0x00*/ f32 minStarHitVelo;
-    /*0x04*/ f32 DKStarAngleDelta;
-    /*0x08*/ f32 DKStarHangtimePercentStart;
-    /*0x0C*/ f32 DKStarHangtimePercentEnd;
-    /*0x10*/ f32 eggVeloMaintainedOnBounce;
-    /*0x14*/ f32 bulletStarEnergyMultiplier;
-    /*0x18*/ f32 garlicSpreadLower;
-    /*0x1C*/ f32 garlicSpreadUpper;
-    /*0x20*/ f32 overChargeLerpBtwnSlapAndChargePower;
-    /*0x24*/ f32 regularBoxSpeedMult;
-    /*0x28*/ f32 centeringBoxSpeedMult;
-    /*0x2C*/ f32 moonshotMult;
-} HitFloats;
-
-extern HitFloats g_hitFloats;
-/*
- = {
-    0.05f,  // minStarHitVelo
-    0.008f, // DKStarAngleDelta
-    0.25f,  // DKStarHangtimePercentStart
-    0.95f,  // DKStarHangtimePercentEnd
-    0.8f,   // eggVeloMaintainedOnBounce
-    4.f,    // bulletStarEnergyMultiplier
-    0.2f,   // garlicSpreadLower
-    0.3f,   // garlicSpreadUpper
-    0.5f,   // overChargeLerpBtwnSlapAndChargePower
-    1.f,    // regularBoxSpeedMult
-    3.f,    // centeringBoxSpeedMult
-    1.5f    // moonshotMult
-};
-*/
-
-typedef struct _HitShorts {
-    /*0x00*/ s16 frameChargeDownEnds;
-    /*0x02*/ s16 framesUntilChargeIsEnabled;
-    /*0x04*/ s16 _04;
-    /*0x06*/ s16 framesOnGroundBeforeCheckingMinStarVelo;
-    /*0x08*/ s16 fireballStunFrames;
-    /*0x0A*/ s16 unused_alternateFireballStunFrames;
-    /*0x0C*/ s16 NEggBounces;
-    /*0x0E*/ s16 _0C;
-    /*0x10*/ s16 framesBeforeGroundWhenGarlicSplits;
-    /*0x12*/ s16 invisibleBallStartFrame[2]; // star swings 11 and 12
-    /*0x16*/ s16 invisibleBallEndFrame[2];
-    /*0x1A*/ s16 regularHitGamePause;
-    /*0x1C*/ s16 captainStarHitGamePause;
-    /*0x1E*/ s16 moonshotGamePause;
-} HitShorts;
-
-extern HitShorts g_hitShorts;
-/*
-= {
-    180, // frameChargeDownEnds
-    12,  // framesUntilChargeIsEnabled
-    6,   // _04
-    3,   // framesOnGroundBeforeCheckingMinStarVelo
-    90,  // fireballStunFrames
-    60,  // unused_alternateFireballStunFrames
-    2,   // NEggBounces
-    30,  // _0C
-    120, // framesBeforeGroundWhenGarlicSplits
-    {1, 1},     // invisibleBallStartFrame
-    {160, 160}, // invisibleBallEndFrame
-    1,   // regularHitGamePause
-    50,  // captainStarHitGamePause
-    50   // moonshotGamePause
-};
-*/
 
 typedef struct _GameControlOptions {
     /*0x000*/ bool autoRunning;
@@ -982,21 +871,6 @@ typedef struct _PracticeStruct {
 extern PracticeStruct g_Practice;
 
 #define ACTIVE_TUTORIAL() (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.instructionNumber >= 0)
-
-extern u8 buntPower[5][2];
-
-extern VecXYZ s_ballCurveData[2];
-/*
- =
-{
-    {
-        0.5f, 0.001f, 0.003f
-    },
-    {
-        0.25f, 0.006f, 0.008f
-    }
-}
-*/
 
 extern const f32 contactQual; // = 100.f;
 
@@ -2322,8 +2196,6 @@ extern BatterReachStruct BatterHitbox[54];
 
 extern u32 minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(s8);
 
-extern u8 swingSoundFrame[2][4];
-
 extern struct {
     /* 0x00 */ u32 _00;
     /* 0x04 */ u32 _04;
@@ -2376,13 +2248,6 @@ typedef struct {
 } lbl_3_common_bss_32718_struct;
 
 extern lbl_3_common_bss_32718_struct g_UnkSound_32718;
-
-extern struct {
-    /* 0x0 */ u8 moonShotCost;
-    /* 0x1 */ u8 captainStarCost;
-    /* 0x2 */ u8 nonCaptain_CaptainStarCost;
-    /* 0x3 */ u8 regularStarCost;
-} starPowerCosts;
 
 typedef struct {
     /* 0x00 */ f32 aIDifficultyMultiplierArray[2];
@@ -2483,28 +2348,6 @@ typedef struct {
 } AIStruct; // size 0xBC
 
 extern AIStruct g_AiLogic;
-
-extern s16 CaptainStarSwingBattingVerticalAngleRanges[12][5][2];
-extern s16 NonCaptainStarSwingBattingVerticalAngleRanges[3][5][2];
-extern s16 HitVertTrajRanges[2][5][5][2];
-extern s16 bB_launchAngles[2][3];
-extern s16 lbl_3_data_54F8[2][2];
-typedef struct {
-    u8  bottom, low, mid, high, top;
-} trajZones;
-
-extern trajZones bODTrajProbabilities[5];
-extern trajZones ToyFieldBattingVerticalAngleRanges[3][2][2][5];
-extern trajZones BattingVerticalAngleRangeProbabilities[3][2][2][5];
-
-// Per hit type. _0[0..1] are power percentages and _0[2..3] are trajectory
-// flags; each pair is indexed [0] with easy batting and [1] without. The code
-// indexes _0 as one array (e.g. _0[3 - easyBatting]), and converts the power
-// values to float as signed ints.
-typedef struct {
-    /* 0x00 */ s32 _0[4];
-    /* 0x10 */ u32 _10;
-} trajOptions_s;
 
 typedef struct Unk3090Spline {
     /* 0x00 */ struct Unk3090CtrlPoint* _00;
@@ -3041,11 +2884,6 @@ typedef struct {
 } lbl_3_common_bss_DE94_s; // size: 0x2AF4
 
 extern lbl_3_common_bss_DE94_s lbl_3_common_bss_DE94;
-
-extern trajOptions_s hitTrajOptions[]; 
-extern s16 toyFieldHitVertTraj[2][5][5][2];
-extern s16 bODHitVertTraj[5][5][2];
-extern s16 HitVertTrajRanges[2][5][5][2];
 
 extern BOOL getAnimRelatedCoordinates(int, int, VecXYZ*);
 extern u32 playSoundEffect(int);

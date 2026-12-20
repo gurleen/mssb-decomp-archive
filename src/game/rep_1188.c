@@ -1,4 +1,5 @@
 #include "game/rep_1188.h"
+#include "game/rep_D68.h"
 #include "static/lineup.h"
 #include "game/rep_12D0.h"
 #include "game/UnknownHomes_Game.h"
@@ -47,7 +48,6 @@ typedef struct {
 } UnkFielder1188; // size: 0x268
 
 extern UnkFielder1188 g_Fielders[9];
-extern f32 lbl_3_data_4640[2][22];
 extern struct {
     /* 0x000 */ s16 sizes[54][8];
     /* 0x360 */ s16 mins[8];
@@ -60,14 +60,8 @@ extern struct {
     /* 0x4709 */ u8 _4709;
     /* 0x470A */ u8 _470A;
 } lbl_8034E9A0;
-extern f32 lbl_3_data_5FC4[12];
 
 extern u8 aILevel[4];
-extern s16 lbl_3_data_460C[6];
-extern u8 lbl_3_data_4744[24];
-extern f32 lbl_3_data_4BC4[10];
-extern f32 runnerVelocityLookup[22];
-extern s16 lbl_3_data_4C54[12];
 extern u8 lbl_3_data_775C;
 
 // .text:0x0006EF1C size:0x5CC mapped:0x806ADFB0

@@ -1,4 +1,5 @@
 #include "game/rep_13B8.h"
+#include "game/rep_D68.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_10E8.h"
@@ -58,9 +59,6 @@ extern struct {
     /* 0x2C74 */ struct UnkPlayer3E58* _2C74[4];
 } lbl_8036E548;
 
-extern u8 bodyCheckProbabiliities[][5];
-
-
 extern s16 lbl_3_data_1C58[5][4];
 extern s16 lbl_3_data_1C80[4];
 extern s16 lbl_3_data_1C88[4];
@@ -69,25 +67,7 @@ extern struct {
     /* 0x1D5 */ u8 _1D5;
 } lbl_3_common_bss_34C90;
 
-extern VecXZ lbl_3_data_4290[7][2];
-extern VecXZ lbl_3_data_4444[5];
-extern s16 lbl_3_data_4638[4];
-extern s16 lbl_3_data_49DC[44];
-extern VecXZ lbl_3_data_4A34[4];
-extern VecXZ lbl_3_data_4A54[2][13];
-extern s16 lbl_3_data_4B40[2];
-extern f32 lbl_3_data_4B44;
-extern f32 lbl_3_data_4B24;
-extern VecXZ lbl_3_data_4B28[3];
-extern s16 lbl_3_data_4B48[4];
-extern f32 lbl_3_data_4B50;
-extern s16 lbl_3_data_4B54;
-extern VecXYZ lbl_3_data_4B58[4];
-extern f32 lbl_3_data_4B88[2];
-extern s16 lbl_3_data_4B90[4];
-extern f32 lbl_3_data_4C44[4];
 extern u8 lbl_3_data_7760[54][5];
-extern s16 lbl_3_data_4C54[12];
 extern f32 lbl_3_data_218BC[18];
 extern s16 lbl_3_data_21904[12];
 extern f32 lbl_3_data_2191C[2];

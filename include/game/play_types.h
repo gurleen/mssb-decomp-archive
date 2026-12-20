@@ -8,6 +8,10 @@ typedef struct _VecXYZ {
     f32 x, y, z;
 } VecXYZ;
 
+typedef struct _VecXZ {
+    f32 x, z;
+} VecXZ;
+
 // Shared by live play and the copies made by rep_1330.
 typedef struct InMemScores {
     /* 0x00 */ int _00;

@@ -1,4 +1,5 @@
 #include "game/game_batter.h"
+#include "game/rep_D68.h"
 #include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_10E8.h"
@@ -13,43 +14,15 @@
 #include "game/rep_13B8.h"
 #include "musyx/musyx.h"
 
-// probably in data
-extern f32 lbl_3_data_4C88[3];
-
-extern sAng lbl_3_data_5A64[5][2][2];
-
-typedef struct {
-    s16 powerLower;
-    s16 powerUpper;
-    s16 addedGravity;
-} hitball_power_range;
-
-extern hitball_power_range lbl_3_data_5774[2][5];
-extern hitball_power_range lbl_3_data_57B0[4][5];
-extern hitball_power_range lbl_3_data_5828[4][5];
-extern hitball_power_range lbl_3_data_5864[4][5];
-extern hitball_power_range lbl_3_data_58A0[12][5];
-extern hitball_power_range lbl_3_data_5A08[3][5];
-extern struct {
-    /* 0x00 */ f32 chemBobbleMults[2];
-    /* 0x08 */ f32 chemMult[3];
-    /* 0x14 */ f32 chemBattingMult[3];
-} lbl_3_data_4618;
-extern f32 lbl_3_data_5E80[4][2];
-extern f32 lbl_3_data_5AF0[2];
 extern struct {
     f32 _00;
     f32 _04;
     f32 _08;
 } lbl_3_data_21438;
 extern s16 lbl_3_data_21410[5];
-extern s16 bODHitVertTraj[5][5][2];
 extern s16 lbl_3_data_2141C[6][2];
-extern f32 lbl_3_data_5AF8[3][5];
 
 extern u8 lbl_3_data_7690[NUM_CHOOSABLE_CHARACTERS][2];
-extern s16 lbl_3_data_5CD4[4];
-extern s16 buntVerticalAngles[5][2][2][2];
 // The only known use of this 12-byte object reads the first word as a voice ID.
 static struct {
     SND_VOICEID voice;
@@ -1059,8 +1032,6 @@ static void fn_3_124DC(void) {
     }
 }
 
-extern u8 ballContactArray[2][5][2][2][4];
-extern f32 ContactPerfectThresholds[3][3];
 
 // .text:0x00011ED0 size:0x60C mapped:0x80650f64
 void calculateContactAndHitType(void) {
@@ -1202,9 +1173,6 @@ void calculateContactAndHitType(void) {
     }
 }
 
-extern s16 BattingAngleRanges[3][2][15][2];
-extern s16 BarrelBatterBattingAngleRanges[3][2][15][2];
-extern s16 ToyFieldBattingAngleRanges[3][2][15][2];
 
 // .text:0x00011B9C size:0x334 mapped:0x80650c30
 void calculateBallHorizontalAngleHit(void) {

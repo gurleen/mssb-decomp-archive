@@ -1,4 +1,5 @@
 #include "game/rep_E08.h"
+#include "game/rep_D68.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/scoreboard.h"
 #include "game/UnknownHomes_Game.h"
@@ -187,7 +188,6 @@ extern u8 lbl_3_data_7D24[][5];
 extern u8 lbl_3_data_7F0C;
 extern u8 lbl_3_data_7E34[54][4];
 extern s16 lbl_3_data_7F10[54];
-extern f32 lbl_3_data_476C[5];
 
 extern UnkE08Fielder g_Fielders[9];
 
@@ -196,7 +196,6 @@ s16 fn_8001B35C(int actor, int which);
 void** fn_800111D8(UnkE08Actor* actor);
 f32 fn_800B4A44(void* model, u16 anim);
 void fn_8001C528(void);
-extern s16 lbl_3_data_5EDC[22];
 void fn_8001B5EC(int actor, int flag);
 void QueueCharacterAnimation(int actor, int anim, u8, u8, s16, u8, int);
 void AnimateCharacter(int actor, int anim, u8, u8, u8, s16, u8, int);

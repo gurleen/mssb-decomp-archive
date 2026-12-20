@@ -528,7 +528,7 @@ void fn_2_1A88(void) {
     lbl_8034E9A0._46F8[0] = 0;
     n = 1;
     for (i = 1; i < 4; i++) {
-        if (lbl_803C77B8[i]._08 != -1) {
+        if (lbl_803C77B8[i].err != -1) {
             lbl_8034E9A0._46F8[n++] = i;
         }
     }

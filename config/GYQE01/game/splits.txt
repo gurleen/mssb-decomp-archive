@@ -475,3 +475,6 @@ game/rep_4138.c:
 
 game/play_state.c:
 	.bss        start:0x0002DD38 end:0x00031ACC
+
+game/controls.c:
+	.bss        start:0x00032848 end:0x00032888

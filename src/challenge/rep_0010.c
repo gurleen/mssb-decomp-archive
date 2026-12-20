@@ -148,15 +148,15 @@ void fn_1_1948(void) {
 void fn_1_16A0(void) {
     Task0010* task = lbl_803CC1B8;
 
-    if (lbl_803C77B8[0]._04 == PAD_BUTTON_UP) {
+    if (lbl_803C77B8[0].repeat == PAD_BUTTON_UP) {
         if (--task->_16 < 0) {
             task->_16 = 9;
         }
-    } else if (lbl_803C77B8[0]._04 == PAD_BUTTON_DOWN) {
+    } else if (lbl_803C77B8[0].repeat == PAD_BUTTON_DOWN) {
         if (++task->_16 >= 10) {
             task->_16 = 0;
         }
-    } else if (lbl_803C77B8[0]._02 == PAD_BUTTON_A) {
+    } else if (lbl_803C77B8[0].pressed == PAD_BUTTON_A) {
         switch ((u8)task->_16) {
         case 0:
             fn_800B0A5C_insertQueue(fn_1_66C4, 10);
@@ -204,9 +204,9 @@ void fn_1_16A0(void) {
         case 13:
             break;
         }
-    } else if (lbl_803C77B8[0]._02 == PAD_BUTTON_START) {
+    } else if (lbl_803C77B8[0].pressed == PAD_BUTTON_START) {
         task->_0C->_10 = 1;
-    } else if ((lbl_803C77B8[0]._00 & (PAD_BUTTON_B | PAD_BUTTON_Y)) == (PAD_BUTTON_B | PAD_BUTTON_Y)) {
+    } else if ((lbl_803C77B8[0].held & (PAD_BUTTON_B | PAD_BUTTON_Y)) == (PAD_BUTTON_B | PAD_BUTTON_Y)) {
         task->_00 = fn_1_58C;
     }
 }
@@ -513,7 +513,7 @@ void fn_1_1E0(void) {
         }
         break;
     case 2:
-        if (lbl_803C77B8[0]._04 & PAD_BUTTON_A) {
+        if (lbl_803C77B8[0].repeat & PAD_BUTTON_A) {
             task->_14 = ARAMTransfer(lbl_800F1D78[task->_18], 0, 0, 0);
             ((Task0010*)lbl_803CC1B8)->_10++;
         }
@@ -548,7 +548,7 @@ void fn_1_1E0(void) {
                 break;
             }
             fn_800ACFB0(task->_14);
-            if (lbl_803C77B8[0]._00 & PAD_BUTTON_B) {
+            if (lbl_803C77B8[0].held & PAD_BUTTON_B) {
                 ((Task0010*)lbl_803CC1B8)->_10++;
             } else {
                 task->_14 = ARAMTransfer(lbl_800F1D78[++task->_18], 0, 0, 0);

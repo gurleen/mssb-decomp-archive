@@ -332,7 +332,7 @@ void fn_3_AF5A4(void) {
     } else {
         lbl_3_common_bss_34C90._004 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].buttonInput;
         lbl_3_common_bss_34C90._006 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].newButtonInput;
-        lbl_3_common_bss_34C90._008 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]]._08;
+        lbl_3_common_bss_34C90._008 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].repeatButtonInput;
     }
     switch (lbl_3_common_bss_34C90._1D1) {
     case 0:
@@ -1103,7 +1103,7 @@ void fn_3_AD3BC(void) {
             if (i == lbl_3_common_bss_34C90._000) {
                 lbl_803297E0._0000[i]._0 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].buttonInput;
                 lbl_803297E0._0000[i]._2 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].newButtonInput;
-                lbl_803297E0._0000[i]._4 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]]._08;
+                lbl_803297E0._0000[i]._4 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].repeatButtonInput;
             } else {
                 lbl_803297E0._0000[i]._0 = 0;
                 lbl_803297E0._0000[i]._2 = 0;
@@ -1220,7 +1220,7 @@ void fn_3_ACD38(void) {
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 lbl_3_common_bss_34C90._1D2 = 4;
             }
-        } else if (input->_08 & PAD_BUTTON_UP) {
+        } else if (input->repeatButtonInput & PAD_BUTTON_UP) {
             if (lbl_3_common_bss_34C90._23F[i] == 0) {
                 lbl_3_common_bss_34C90._23F[i] = 4;
             } else if (lbl_3_common_bss_34C90._23F[i] == 1) {
@@ -1233,7 +1233,7 @@ void fn_3_ACD38(void) {
                 lbl_3_common_bss_34C90._23F[i]--;
             }
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (input->_08 & PAD_BUTTON_DOWN) {
+        } else if (input->repeatButtonInput & PAD_BUTTON_DOWN) {
             if (lbl_3_common_bss_34C90._23F[i] == 4) {
                 if (i == lbl_3_common_bss_34C90._000) {
                     lbl_3_common_bss_34C90._23F[i] = 0;
@@ -1244,7 +1244,7 @@ void fn_3_ACD38(void) {
                 lbl_3_common_bss_34C90._23F[i]++;
             }
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (input->_08 & PAD_BUTTON_RIGHT) {
+        } else if (input->repeatButtonInput & PAD_BUTTON_RIGHT) {
             if (lbl_3_common_bss_34C90._23F[i] == 0) {
                 continue;
             }
@@ -1274,7 +1274,7 @@ void fn_3_ACD38(void) {
                 }
                 break;
             }
-        } else if (input->_08 & PAD_BUTTON_LEFT) {
+        } else if (input->repeatButtonInput & PAD_BUTTON_LEFT) {
             if (lbl_3_common_bss_34C90._23F[i] == 0) {
                 continue;
             }

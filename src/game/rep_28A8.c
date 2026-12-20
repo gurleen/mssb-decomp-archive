@@ -312,7 +312,7 @@ void fn_3_DFBAC(void) {
         }
         lbl_3_common_bss_34C90._004 = g_Controls[lbl_3_common_bss_34C90._000].buttonInput;
         lbl_3_common_bss_34C90._006 = g_Controls[lbl_3_common_bss_34C90._000].newButtonInput;
-        lbl_3_common_bss_34C90._008 = g_Controls[lbl_3_common_bss_34C90._000]._08;
+        lbl_3_common_bss_34C90._008 = g_Controls[lbl_3_common_bss_34C90._000].repeatButtonInput;
         fn_3_ACAF8();
         break;
     }
@@ -1271,7 +1271,7 @@ void fn_3_DCC80(void) {
     lbl_803CBC3C[0] = 1;
     lbl_3_common_bss_34C90._004 = g_Controls[lbl_3_common_bss_34C90._000].buttonInput;
     lbl_3_common_bss_34C90._006 = g_Controls[lbl_3_common_bss_34C90._000].newButtonInput;
-    lbl_3_common_bss_34C90._008 = g_Controls[lbl_3_common_bss_34C90._000]._08;
+    lbl_3_common_bss_34C90._008 = g_Controls[lbl_3_common_bss_34C90._000].repeatButtonInput;
     switch (lbl_3_common_bss_34C90._1D2) {
     case 0:
         lbl_3_common_bss_34C90._1DA = 0;

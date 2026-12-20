@@ -516,13 +516,13 @@ void fn_2_85AC0(Camera0DE0* camera) {
     f32 c;
     f32 s;
 
-    if (!(lbl_803C77B8[0]._00 & PAD_TRIGGER_Z)) {
-        camera->_30 -= lbl_803C77B8[0]._13;
-        camera->_32 += lbl_803C77B8[0]._12;
-        camera->_34 = lbl_803C77B8[0]._10 / -256.0f;
-        camera->_38 = lbl_803C77B8[0]._11 / 256.0f;
-        camera->pos.y += lbl_803C77B8[0]._15 / 1024.0f;
-        camera->pos.y -= lbl_803C77B8[0]._14 / 1024.0f;
+    if (!(lbl_803C77B8[0].held & PAD_TRIGGER_Z)) {
+        camera->_30 -= lbl_803C77B8[0].sticks.substickY;
+        camera->_32 += lbl_803C77B8[0].sticks.substickX;
+        camera->_34 = lbl_803C77B8[0].sticks.stickX / -256.0f;
+        camera->_38 = lbl_803C77B8[0].sticks.stickY / 256.0f;
+        camera->pos.y += lbl_803C77B8[0].analog.triggerRight / 1024.0f;
+        camera->pos.y -= lbl_803C77B8[0].analog.triggerLeft / 1024.0f;
     }
     angles.x = camera->_30;
     angles.y = camera->_32;
@@ -551,12 +551,12 @@ void fn_2_858A4(Camera0DE0* camera) {
     Mtx rotY;
     Mtx rot;
 
-    if (!(lbl_803C77B8[0]._00 & PAD_TRIGGER_Z)) {
-        camera->_30 -= lbl_803C77B8[0]._13;
-        camera->_32 += lbl_803C77B8[0]._12;
-        camera->_38 += lbl_803C77B8[0]._11 / 256.0f;
-        camera->target.y += lbl_803C77B8[0]._15 / 1024.0f;
-        camera->target.y -= lbl_803C77B8[0]._14 / 1024.0f;
+    if (!(lbl_803C77B8[0].held & PAD_TRIGGER_Z)) {
+        camera->_30 -= lbl_803C77B8[0].sticks.substickY;
+        camera->_32 += lbl_803C77B8[0].sticks.substickX;
+        camera->_38 += lbl_803C77B8[0].sticks.stickY / 256.0f;
+        camera->target.y += lbl_803C77B8[0].analog.triggerRight / 1024.0f;
+        camera->target.y -= lbl_803C77B8[0].analog.triggerLeft / 1024.0f;
     }
     angles.x = camera->_30;
     angles.y = camera->_32;

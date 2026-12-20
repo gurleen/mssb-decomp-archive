@@ -229,7 +229,7 @@ void fn_3_B5694(void) {
             fn_3_5B408();
             fn_3_B3C94(7);
             sndFXStartEx(441, lbl_800EFBA4[2], 63, 0);
-        } else if (input->_08 & 1) {
+        } else if (input->repeatButtonInput & 1) {
             if (g_Practice.practiceType != 0) {
                 g_Practice.practiceType--;
             } else {
@@ -237,7 +237,7 @@ void fn_3_B5694(void) {
             }
             lbl_3_common_bss_32724._BD = 1;
             sndFXStartEx(439, lbl_800EFBA4[0], 63, 0);
-        } else if (input->_08 & 2) {
+        } else if (input->repeatButtonInput & 2) {
             if (++g_Practice.practiceType >= 5) {
                 g_Practice.practiceType = 0;
             }
@@ -355,14 +355,14 @@ void fn_3_B5090(void) {
     } else if (input->newButtonInput & 0x200) {
         fn_3_B3C94(5);
         sndFXStartEx(441, lbl_800EFBA4[2], 63, 0);
-    } else if (input->_08 & 8) {
+    } else if (input->repeatButtonInput & 8) {
         if (g_Practice.subMenuCursor != 0) {
             g_Practice.subMenuCursor--;
         } else {
             g_Practice.subMenuCursor = count - 1;
         }
         sndFXStartEx(439, lbl_800EFBA4[0], 63, 0);
-    } else if (input->_08 & 4) {
+    } else if (input->repeatButtonInput & 4) {
         if (++g_Practice.subMenuCursor >= count) {
             g_Practice.subMenuCursor = 0;
         }
@@ -413,7 +413,7 @@ void fn_3_B4C40(void) {
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy == 1) {
             g_Minigame._19E8[g_Practice.homeAway]._0 =
                 fn_80050760(g_Practice.homeAway, g_Controls[g_Practice.homeAway].buttonInput,
-                            g_Controls[g_Practice.homeAway].newButtonInput, g_Controls[g_Practice.homeAway]._08, 0);
+                            g_Controls[g_Practice.homeAway].newButtonInput, g_Controls[g_Practice.homeAway].repeatButtonInput, 0);
             g_Minigame.battingHandedness[g_Practice.homeAway] =
                 lbl_8034E9A0._0000[g_Minigame._19E8[g_Practice.homeAway]._0].stats.BattingStance +
                 lbl_8034E9A0._0000[g_Minigame._19E8[g_Practice.homeAway]._0].stats.FieldingArm * 2;
@@ -497,7 +497,7 @@ void fn_3_B49D4(void) {
             return;
         } else {
             prev = g_Minigame._19E8[i]._0;
-            sel = fn_80050760(i, g_Controls[i].buttonInput, g_Controls[i].newButtonInput, g_Controls[i]._08, 0);
+            sel = fn_80050760(i, g_Controls[i].buttonInput, g_Controls[i].newButtonInput, g_Controls[i].repeatButtonInput, 0);
             if (sel >= 0) {
                 g_Minigame._19E8[i]._0 = sel;
                 if (prev != g_Minigame._19E8[i]._0) {

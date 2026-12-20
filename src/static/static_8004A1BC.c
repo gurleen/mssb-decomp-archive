@@ -190,7 +190,7 @@ MsgEntry lbl_800FB5C0[0x4E] = {
 void fn_8004A9E0(void) {
     MsgTask* task = lbl_803CC1B8;
     u8 port = task->window->port;
-    u16 pressed = lbl_803C77B8[port]._02;
+    u16 pressed = lbl_803C77B8[port].pressed;
 
     lbl_803CBBCC->consumed |= 1 << port;
     switch (task->state) {
@@ -244,7 +244,7 @@ void fn_8004A9E0(void) {
 void fn_8004A7D0(void) {
     MsgTask* task = lbl_803CC1B8;
     u8 port = task->window->port;
-    u16 pressed = lbl_803C77B8[port]._02;
+    u16 pressed = lbl_803C77B8[port].pressed;
 
     lbl_803CBBCC->consumed |= 1 << port;
     switch (task->state) {
@@ -311,7 +311,7 @@ void fn_8004A7D0(void) {
 void fn_8004A5B8(void) {
     MsgTask* task = lbl_803CC1B8;
     u8 port = task->window->port;
-    u32 pressed = lbl_803C77B8[port]._02 & 0x100;
+    u32 pressed = lbl_803C77B8[port].pressed & 0x100;
 
     lbl_803CBBCC->consumed |= 1 << port;
     switch (task->state) {

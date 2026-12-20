@@ -178,9 +178,9 @@ static inline void fn_1_7BF0_menuControl(Menu7BF0* menu, u16 held, u16 pressed, 
 
 // .text:0xF00 size:0x15C
 void fn_1_2948C(Task7BF0* task) {
-    u16 held = lbl_803C77B8[0]._00;
-    u16 pressed = lbl_803C77B8[0]._02;
-    u16 repeat = lbl_803C77B8[0]._04;
+    u16 held = lbl_803C77B8[0].held;
+    u16 pressed = lbl_803C77B8[0].pressed;
+    u16 repeat = lbl_803C77B8[0].repeat;
 
     if (pressed & PAD_BUTTON_START) {
         task->_14 ^= 1;
@@ -190,14 +190,14 @@ void fn_1_2948C(Task7BF0* task) {
             fn_800A97D0(0x10, 0x1E);
         }
     } else if (task->_14 != 0) {
-        fn_1_7BF0_menuControl(&lbl_1_bss_471BC, lbl_803C77B8[0]._00, lbl_803C77B8[0]._02, repeat);
+        fn_1_7BF0_menuControl(&lbl_1_bss_471BC, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, repeat);
         held &= ~(PAD_BUTTON_X | PAD_BUTTON_Y);
         pressed &= ~(PAD_BUTTON_X | PAD_BUTTON_Y);
         repeat &= ~(PAD_BUTTON_X | PAD_BUTTON_Y);
     } else if (pressed & PAD_BUTTON_B) {
         fn_1_29A48();
     }
-    fn_1_26D28(&lbl_1_bss_471D8, held, pressed, repeat, &lbl_803C77B8[0]._10);
+    fn_1_26D28(&lbl_1_bss_471D8, held, pressed, repeat, &lbl_803C77B8[0].sticks.stickX);
     fn_1_27330(&lbl_1_bss_471D8);
 }
 

@@ -465,8 +465,8 @@ void fn_1_C188(void) {
 
 // .text:0x0000BFB0 size:0x1D8
 void fn_1_BFB0(void) {
-    u16 trg = lbl_803C77B8[0]._02;
-    u16 rep = lbl_803C77B8[0]._04;
+    u16 trg = lbl_803C77B8[0].pressed;
+    u16 rep = lbl_803C77B8[0].repeat;
     s16 n;
 
     if (trg & 0x100) {
@@ -539,8 +539,8 @@ void fn_1_BDD8(void) {
 
 // .text:0x0000BC00 size:0x1D8
 void fn_1_BC00(void) {
-    u16 trg = lbl_803C77B8[0]._02;
-    u16 rep = lbl_803C77B8[0]._04;
+    u16 trg = lbl_803C77B8[0].pressed;
+    u16 rep = lbl_803C77B8[0].repeat;
     s16 n;
 
     if (trg & 0x100) {
@@ -619,8 +619,8 @@ void fn_1_BA64(void) {
 
 // .text:0x0000B5B8 size:0x4AC
 void fn_1_B5B8(void) {
-    u16 rep = lbl_803C77B8[0]._04;
-    u16 trg = lbl_803C77B8[0]._02;
+    u16 rep = lbl_803C77B8[0].repeat;
+    u16 trg = lbl_803C77B8[0].pressed;
     s16 n;
     s32 fx;
 
@@ -644,7 +644,7 @@ void fn_1_B5B8(void) {
             } else if (lbl_1_bss_2FE1 == 3) {
                 lbl_1_bss_3044 = fn_80062890(lbl_1_bss_2FE6);
             }
-        } else if (lbl_803C77B8[0]._02 & 0x1200) {
+        } else if (lbl_803C77B8[0].pressed & 0x1200) {
             fn_1_A718();
             fn_800ACFB0(lbl_800EF808.groups[0x29]);
             fn_800ACFB0(lbl_800EF808.groups[1]);
@@ -740,9 +740,9 @@ static inline void LoadGroup02A8(s32 group, s32 slot) {
 
 // .text:0x0000A95C size:0xB48
 void fn_1_A95C(void) {
-    u16 hold = lbl_803C77B8[0]._00;
-    u16 trg = lbl_803C77B8[0]._02;
-    u16 rep = lbl_803C77B8[0]._04;
+    u16 hold = lbl_803C77B8[0].held;
+    u16 trg = lbl_803C77B8[0].pressed;
+    u16 rep = lbl_803C77B8[0].repeat;
     u16 fx;
     s32 i;
 
@@ -1107,8 +1107,8 @@ void fn_1_A634(void) {
 
 // .text:0x0000A464 size:0x1D0
 void fn_1_A464(void) {
-    u16 trg = lbl_803C77B8[0]._02;
-    u16 rep = lbl_803C77B8[0]._04;
+    u16 trg = lbl_803C77B8[0].pressed;
+    u16 rep = lbl_803C77B8[0].repeat;
     s16 n;
 
     if (trg & 0x100) {
@@ -1141,8 +1141,8 @@ void fn_1_A464(void) {
 
 // .text:0x0000A348 size:0x11C
 void fn_1_A348(void) {
-    u16 rep = lbl_803C77B8[0]._04;
-    u16 trg = lbl_803C77B8[0]._02;
+    u16 rep = lbl_803C77B8[0].repeat;
+    u16 trg = lbl_803C77B8[0].pressed;
 
     if (rep & 8) {
         lbl_1_common_bss_49A78._00 = (lbl_1_common_bss_49A78._00 + 4) % 5;

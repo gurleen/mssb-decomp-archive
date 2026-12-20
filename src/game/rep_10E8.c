@@ -13,12 +13,12 @@ extern u8 lbl_3_data_60E4[][2];
 void fn_3_6D4A0(void) {
     int i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         g_Controls[i].controlStickAngle = 0;
         g_Controls[i].controlStickMagnitude = 0;
         g_Controls[i].buttonInput = 0;
         g_Controls[i].newButtonInput = 0;
-        g_Controls[i]._08 = 0;
+        g_Controls[i].repeatButtonInput = 0;
         g_Controls[i].right_left = 0;
         g_Controls[i].up_down = 0;
         g_Controls[i].rightTriggerDistance = 0;
@@ -32,16 +32,16 @@ void fn_3_6D304(void) {
     int i;
     u16 buttons;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         g_Controls[i]._0E = 0;
         buttons = g_Controls[i].buttonInput;
-        g_Controls[i].buttonInput = lbl_803C77B8[i]._00;
-        g_Controls[i].newButtonInput = lbl_803C77B8[i]._02;
-        g_Controls[i]._08 = lbl_803C77B8[i]._04;
-        g_Controls[i].right_left = lbl_803C77B8[i]._10;
-        g_Controls[i].up_down = lbl_803C77B8[i]._11;
-        g_Controls[i].leftTriggerDistance = lbl_803C77B8[i]._14;
-        g_Controls[i].rightTriggerDistance = lbl_803C77B8[i]._15;
+        g_Controls[i].buttonInput = lbl_803C77B8[i].held;
+        g_Controls[i].newButtonInput = lbl_803C77B8[i].pressed;
+        g_Controls[i].repeatButtonInput = lbl_803C77B8[i].repeat;
+        g_Controls[i].right_left = lbl_803C77B8[i].sticks.stickX;
+        g_Controls[i].up_down = lbl_803C77B8[i].sticks.stickY;
+        g_Controls[i].leftTriggerDistance = lbl_803C77B8[i].analog.triggerLeft;
+        g_Controls[i].rightTriggerDistance = lbl_803C77B8[i].analog.triggerRight;
         if ((g_Controls[i].newButtonInput & INPUT_TRIGGER_L) && (buttons & INPUT_TRIGGER_L)) {
             g_Controls[i].newButtonInput &= 0xFFBF;
         }
@@ -139,7 +139,7 @@ BOOL fn_3_6CC30(int port, int mode, int buttons) {
     int i;
 
     if (g_d_GameSettings.minigamesEnabled) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             if (!g_Minigame.minigameControlStruct.cpuControlled[i] &&
                 g_Minigame.minigameControlStruct.characterIndex[i] == port) {
                 goto checkButtons;
@@ -164,7 +164,7 @@ checkButtons:
         if (buttons & g_Controls[port].newButtonInput) {
             return TRUE;
         }
-    } else if (buttons & g_Controls[port]._08) {
+    } else if (buttons & g_Controls[port].repeatButtonInput) {
         return TRUE;
     }
     return FALSE;
@@ -179,7 +179,7 @@ int fn_3_6C938(int mode, int buttons) {
         return 0;
     }
     if (g_d_GameSettings.minigamesEnabled) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             if (fn_3_6CC30(i, mode, buttons)) {
                 return i + 1;
             }
@@ -205,7 +205,7 @@ void fn_3_6C854(int player, int effect) {
         return;
     }
     if (g_d_GameSettings.minigamesEnabled) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
             if (g_Minigame.minigameControlStruct.characterIndex[i] == player) {
                 if (g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.minigameControlStruct.characterIndex[i]]) {
                     return;

@@ -809,14 +809,14 @@ void fn_2_8FE9C(s32 index) {
     PSVECSubtract(&pos, &lbl_2_data_308F4, &diff);
     diff.x *= -1.0f;
     diff.z *= -1.0f;
-    pos.x += lbl_803C77B8[lbl_2_bss_1A824C->_197863]._10 / 768.0f;
-    pos.z += lbl_803C77B8[lbl_2_bss_1A824C->_197863]._11 / 768.0f;
+    pos.x += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickX / 768.0f;
+    pos.z += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickY / 768.0f;
     if (diff.x != 0.0f || diff.z != 0.0f) {
         lbl_2_bss_B640 = fn_2_4A1E8(diff.z, diff.x);
     }
-    if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04 & 0x40) {
+    if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & 0x40) {
         pos.y -= 0.05f;
-    } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04 & 0x20) {
+    } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & 0x20) {
         pos.y += 0.05f;
     }
     memcpy(&lbl_2_data_308F4, item, sizeof(Vec));

@@ -1155,12 +1155,12 @@ void fn_3_10EFAC(void) {
             fn_3_5B408();
             g_GameLogic._125 = 5;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-        } else if (input->_08 & 1) {
+        } else if (input->repeatButtonInput & 1) {
             if (g_Minigame._19E1 != 0) {
                 g_Minigame._19E1--;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
-        } else if (input->_08 & 2) {
+        } else if (input->repeatButtonInput & 2) {
             if (g_Minigame._19E1 < 6) {
                 g_Minigame._19E1++;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
@@ -1471,7 +1471,7 @@ void fn_3_10CC20(void) {
                 } else {
                 choose:
                     old = g_Minigame._19E8[i]._0;
-                    c = fn_80050760(i, g_Controls[i].buttonInput, g_Controls[i].newButtonInput, g_Controls[i]._08, 0);
+                    c = fn_80050760(i, g_Controls[i].buttonInput, g_Controls[i].newButtonInput, g_Controls[i].repeatButtonInput, 0);
                     if (c >= 0) {
                         g_Minigame._19E8[i]._0 = c;
                         if (old != g_Minigame._19E8[i]._0) {
@@ -1563,7 +1563,7 @@ void fn_3_10CC20(void) {
             g_Minigame._19DE = 0;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         } else {
-            held = input->_08;
+            held = input->repeatButtonInput;
             if (held & 8) {
                 if (g_Minigame._19E3 > g_Minigame._1A0D) {
                     g_Minigame._19E3--;
@@ -1666,7 +1666,7 @@ void fn_3_10CC20(void) {
                     }
                 } else {
                     old = g_Minigame._19E8[i]._0;
-                    c = fn_80050760(i, input->buttonInput, buttons, input->_08, 0);
+                    c = fn_80050760(i, input->buttonInput, buttons, input->repeatButtonInput, 0);
                     if (c >= 0) {
                         g_Minigame._19E8[i]._0 = c;
                         if (old != g_Minigame._19E8[i]._0) {
@@ -1785,7 +1785,7 @@ void fn_3_10CC20(void) {
                 g_Minigame._19DE = 3;
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             } else {
-                held = input->_08;
+                held = input->repeatButtonInput;
                 if (held & 8) {
                     if (g_Minigame.minigameControlStruct.aIStrength[g_Minigame._18A2[0]] != 0) {
                         g_Minigame.minigameControlStruct.aIStrength[g_Minigame._18A2[0]]--;
@@ -1823,7 +1823,7 @@ void fn_3_10CC20(void) {
                 g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             } else {
-                held = input->_08;
+                held = input->repeatButtonInput;
                 if (held & 1) {
                     if (g_Minigame._19E4 > 0) {
                         g_Minigame._19E4--;
@@ -3367,14 +3367,14 @@ void fn_3_108230(void) {
         } else {
             lbl_3_common_bss_34C90._1D2 = 4;
         }
-    } else if (input->_08 & 8) {
+    } else if (input->repeatButtonInput & 8) {
         if (lbl_3_common_bss_34C90._1DA == 0) {
             lbl_3_common_bss_34C90._1DA = count - 1;
         } else {
             lbl_3_common_bss_34C90._1DA--;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-    } else if (input->_08 & 4) {
+    } else if (input->repeatButtonInput & 4) {
         lbl_3_common_bss_34C90._1DA++;
         if (lbl_3_common_bss_34C90._1DA >= count) {
             lbl_3_common_bss_34C90._1DA = 0;
@@ -3437,7 +3437,7 @@ void fn_3_107E80(void) {
                 lbl_3_common_bss_34C90._1D4 = 5;
             } else if (lbl_3_common_bss_34C90._1D2 == 11 ||
                        (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.gameStatus == 0xB)) {
-                if (input->_08 & 2) {
+                if (input->repeatButtonInput & 2) {
                     if (g_Minigame.battingHandedness[7] == g_Minigame._1A21) {
                         g_Minigame.battingHandedness[7] = 1;
                     } else {
@@ -3446,7 +3446,7 @@ void fn_3_107E80(void) {
                     g_Minigame._1A22 = 0;
                     g_Minigame.battingHandedness[8] = 20;
                     sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-                } else if (input->_08 & 1) {
+                } else if (input->repeatButtonInput & 1) {
                     if (g_Minigame.battingHandedness[7] == 1) {
                         g_Minigame.battingHandedness[7] = g_Minigame._1A21;
                     } else {

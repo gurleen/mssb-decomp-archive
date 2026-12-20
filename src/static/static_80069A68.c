@@ -256,7 +256,7 @@ void fn_8006BB60(void) {
         } else if (task->state == 3 && --task->_39 == 0) {
             task->state = 2;
         }
-        if (--task->_36 == 0 || lbl_803C77B8[0]._00 != 0) {
+        if (--task->_36 == 0 || lbl_803C77B8[0].held != 0) {
             task->state = 4;
         }
         break;
@@ -429,9 +429,9 @@ void fn_8006B230(void) {
         }
         break;
     case 3:
-        if (lbl_803C77B8[0]._02 & 0x1100) {
+        if (lbl_803C77B8[0].pressed & 0x1100) {
             for (i = 0; i < 4; i++) {
-                if (lbl_803C77B8[i]._02 & 0x1100) {
+                if (lbl_803C77B8[i].pressed & 0x1100) {
                     lbl_80366158._27 = i;
                     break;
                 }
@@ -529,7 +529,7 @@ void fn_8006AF9C(void) {
         }
         break;
     case 3:
-        if (lbl_803C77B8[0]._04 & 0x1000) {
+        if (lbl_803C77B8[0].repeat & 0x1000) {
             task->state = 5;
             break;
         }

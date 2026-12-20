@@ -431,7 +431,7 @@ void fn_3_5F930(void) {
 
     if (g_d_GameSettings.GameModeSelected == 4) {
         if (g_UnkSimulation_31AC0._08 == 0) {
-            if (lbl_803C77B8[0]._02 & 0x1000) {
+            if (lbl_803C77B8[0].pressed & 0x1000) {
                 g_UnkSimulation_31AC0._08 = 1;
             }
         } else if (lbl_803C6CF8._715 == 1) {
@@ -1664,7 +1664,7 @@ void fn_3_5C418(void) {
         flag = 1;
     }
     if (g_UnkSimulation_31AC0._08 == 0) {
-        if (lbl_803C77B8[0]._02 & 0x1000) {
+        if (lbl_803C77B8[0].pressed & 0x1000) {
             g_UnkSimulation_31AC0._08 = 1;
         }
     } else {

@@ -292,17 +292,17 @@ void fn_2_92F2C(Camera10C0* camera) {
     f32 cosY;
     f32 sinY;
 
-    if (!(lbl_803C77B8[lbl_2_bss_1A824C->_197863]._00 & PAD_TRIGGER_Z)) {
-        camera->_30 -= lbl_803C77B8[lbl_2_bss_1A824C->_197863]._13;
-        camera->_32 += lbl_803C77B8[lbl_2_bss_1A824C->_197863]._12;
-        camera->_34 = lbl_803C77B8[lbl_2_bss_1A824C->_197863]._10 / -256.0f;
-        camera->_38 = lbl_803C77B8[lbl_2_bss_1A824C->_197863]._11 / 256.0f;
-        camera->_4C.y += lbl_803C77B8[lbl_2_bss_1A824C->_197863]._15 / 1024.0f;
-        camera->_4C.y -= lbl_803C77B8[lbl_2_bss_1A824C->_197863]._14 / 1024.0f;
+    if (!(lbl_803C77B8[lbl_2_bss_1A824C->_197863].held & PAD_TRIGGER_Z)) {
+        camera->_30 -= lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.substickY;
+        camera->_32 += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.substickX;
+        camera->_34 = lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickX / -256.0f;
+        camera->_38 = lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickY / 256.0f;
+        camera->_4C.y += lbl_803C77B8[lbl_2_bss_1A824C->_197863].analog.triggerRight / 1024.0f;
+        camera->_4C.y -= lbl_803C77B8[lbl_2_bss_1A824C->_197863].analog.triggerLeft / 1024.0f;
     }
-    if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04 & PAD_BUTTON_Y) {
+    if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & PAD_BUTTON_Y) {
         camera->_3C -= 0.01f;
-    } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04 & PAD_BUTTON_X) {
+    } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & PAD_BUTTON_X) {
         camera->_3C += 0.01f;
     }
     angles.x = camera->_30;

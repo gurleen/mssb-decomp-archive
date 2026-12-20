@@ -3,6 +3,7 @@
 
 #include "mssbtypes.h"
 #include "Dolphin/mtx.h"
+#include "static/pad_state.h"
 
 typedef struct _GameInitVariables {
     /*0x00*/ u32 _00; // bit per scene choice in calledWhenStartingMatch
@@ -70,25 +71,5 @@ extern void fn_800528AC(fn_800528AC_parameter);
 extern camera_803c639c_s* fn_80052768_getCamera(int);
 extern int fn_8001C67C_animation(int, int);
 extern f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax);
-
-// Pad state, one element per controller port
-typedef struct {
-    /* 0x00 */ u16 _00; // buttons held
-    /* 0x02 */ u16 _02; // buttons newly pressed
-    /* 0x04 */ u16 _04; // newly pressed, or held with key repeat
-    /* 0x06 */ u8 _06[0x08 - 0x06];
-    /* 0x08 */ s8 _08; // -1 when no controller is connected
-    /* 0x09 */ u8 _09[0x0C - 0x09];
-    /* 0x0C */ s8 _0C;
-    /* 0x0D */ u8 _0D[0x10 - 0x0D];
-    /* 0x10 */ s8 _10;
-    /* 0x11 */ s8 _11;
-    /* 0x12 */ s8 _12;
-    /* 0x13 */ s8 _13;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-    /* 0x16 */ u8 _16[0x20 - 0x16];
-} lbl_803C77B8_s; // size: 0x20
-extern lbl_803C77B8_s lbl_803C77B8[4];
 
 #endif // !__UNKNOWN_HOMES_STATIC_H_

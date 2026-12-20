@@ -239,7 +239,7 @@ void fn_800097A0(void) {
         } else {
             result = FALSE;
             if (OSGetProgressiveMode() == 1 ||
-                ((lbl_803C77B8[0]._00 | lbl_803C77B8[1]._00 | lbl_803C77B8[2]._00 | lbl_803C77B8[3]._00) & 0x200)) {
+                ((lbl_803C77B8[0].held | lbl_803C77B8[1].held | lbl_803C77B8[2].held | lbl_803C77B8[3].held) & 0x200)) {
                 result = TRUE;
             }
         }

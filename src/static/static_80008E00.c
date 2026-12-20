@@ -92,7 +92,7 @@ static inline void updateSave(BOOL active) {
 }
 
 static inline BOOL checkReset(u8 ready) {
-    u16 buttons = lbl_803C77B8[0]._00;
+    u16 buttons = lbl_803C77B8[0].held;
 
     if (lbl_803CBBAC != 0) {
         if ((buttons & 0x1600) != 0x1600) {

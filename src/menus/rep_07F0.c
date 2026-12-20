@@ -254,7 +254,7 @@ void fn_2_379D0(void) {
             lbl_2_bss_1A8234->_162837 = 1;
             task->_28 = 6;
         }
-        if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & PAD_BUTTON_START) && busy == 0) {
+        if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & PAD_BUTTON_START) && busy == 0) {
             lbl_2_bss_1A824C->_19783F = 1;
         }
         break;
@@ -317,7 +317,7 @@ void fn_2_37630(void) {
         }
         break;
     case 3:
-        if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & PAD_BUTTON_START) {
+        if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & PAD_BUTTON_START) {
             work->_00 = 1;
             fn_800AD830(work->_10);
             task->_28++;

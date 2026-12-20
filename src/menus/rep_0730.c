@@ -876,7 +876,7 @@ void fn_2_1A2AC(void) {
         }
         break;
     case 2:
-        if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & 0x100) {
+        if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x100) {
             changeScene(3, 6);
             task->_28 = 3;
         }

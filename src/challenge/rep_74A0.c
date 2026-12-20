@@ -540,12 +540,12 @@ void fn_1_1B7DC(void) {
     Task74A0* task = lbl_803CC1B8;
     GXColor black = { 0, 0, 0, 0 };
 
-    if (lbl_803C77B8[0]._02 & PAD_BUTTON_B) {
+    if (lbl_803C77B8[0].pressed & PAD_BUTTON_B) {
         fn_800AD038(lbl_80366158.moduleHeapLo);
         SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, black);
         ((Task74A0*)lbl_803CC1B8)->_0C->_10 = 1;
         minigamesSetSomePointers();
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_UP) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_UP) {
         if (task->_15 != 0) {
             task->_15--;
         } else if (lbl_1_bss_69F5) {
@@ -553,7 +553,7 @@ void fn_1_1B7DC(void) {
         } else {
             task->_15 = 6;
         }
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_DOWN) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_DOWN) {
         task->_15++;
         if (task->_15 > 6 && task->_15 < 11 && !lbl_1_bss_69F5) {
             task->_15 = 0;
@@ -561,7 +561,7 @@ void fn_1_1B7DC(void) {
         if (task->_15 == 11) {
             task->_15 = 0;
         }
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_LEFT) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_LEFT) {
         switch (task->_15) {
         case 0:
             if (task->_14 != 0) {
@@ -631,7 +631,7 @@ void fn_1_1B7DC(void) {
             }
             break;
         }
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_RIGHT) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_RIGHT) {
         switch (task->_15) {
         case 0:
             task->_14++;
@@ -725,13 +725,13 @@ void fn_1_1B424(void) {
     f32 c;
     f32 s;
 
-    if (!(lbl_803C77B8[0]._00 & PAD_TRIGGER_Z)) {
-        lbl_1_bss_6B7C._30 -= lbl_803C77B8[0]._13;
-        lbl_1_bss_6B7C._32 += lbl_803C77B8[0]._12;
-        lbl_1_bss_6B7C._34 = lbl_803C77B8[0]._10 / -256.0f;
-        lbl_1_bss_6B7C._38 = lbl_803C77B8[0]._11 / 256.0f;
-        lbl_1_bss_6B7C._48.y += lbl_803C77B8[0]._15 / 1024.0f;
-        lbl_1_bss_6B7C._48.y -= lbl_803C77B8[0]._14 / 1024.0f;
+    if (!(lbl_803C77B8[0].held & PAD_TRIGGER_Z)) {
+        lbl_1_bss_6B7C._30 -= lbl_803C77B8[0].sticks.substickY;
+        lbl_1_bss_6B7C._32 += lbl_803C77B8[0].sticks.substickX;
+        lbl_1_bss_6B7C._34 = lbl_803C77B8[0].sticks.stickX / -256.0f;
+        lbl_1_bss_6B7C._38 = lbl_803C77B8[0].sticks.stickY / 256.0f;
+        lbl_1_bss_6B7C._48.y += lbl_803C77B8[0].analog.triggerRight / 1024.0f;
+        lbl_1_bss_6B7C._48.y -= lbl_803C77B8[0].analog.triggerLeft / 1024.0f;
     }
     rot.x = lbl_1_bss_6B7C._30;
     rot.y = lbl_1_bss_6B7C._32;
@@ -760,12 +760,12 @@ void fn_1_1B2C8(void) {
     position.y = actor->_034.y;
     position.z = actor->_034.z;
 
-    position.x += lbl_803C77B8[0]._10 / 768.0f;
-    position.z += lbl_803C77B8[0]._11 / 768.0f;
-    position.y += lbl_803C77B8[0]._15 / 768.0f;
-    position.y -= lbl_803C77B8[0]._14 / 768.0f;
-    lbl_1_data_FB18.y -= lbl_803C77B8[0]._12 / 512.0f;
-    lbl_1_data_FB18.x -= lbl_803C77B8[0]._13 / 512.0f;
+    position.x += lbl_803C77B8[0].sticks.stickX / 768.0f;
+    position.z += lbl_803C77B8[0].sticks.stickY / 768.0f;
+    position.y += lbl_803C77B8[0].analog.triggerRight / 768.0f;
+    position.y -= lbl_803C77B8[0].analog.triggerLeft / 768.0f;
+    lbl_1_data_FB18.y -= lbl_803C77B8[0].sticks.substickX / 512.0f;
+    lbl_1_data_FB18.x -= lbl_803C77B8[0].sticks.substickY / 512.0f;
 
     actor->_034.x = position.x;
     actor->_034.y = position.y;

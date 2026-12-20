@@ -1721,8 +1721,8 @@ void fn_2_48A1C(void) {
     PSVECSubtract(&pos, &lbl_2_data_13310, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
-    pos.x += lbl_803C77B8[lbl_2_bss_1A824C->_197863]._10 / 768.0f;
-    pos.z += lbl_803C77B8[lbl_2_bss_1A824C->_197863]._11 / 768.0f;
+    pos.x += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickX / 768.0f;
+    pos.z += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickY / 768.0f;
     if (0.0f != delta.x || 0.0f != delta.z) {
         lbl_2_bss_55BC = fn_2_4A1E8(delta.z, delta.x);
     }
@@ -2122,7 +2122,7 @@ void fn_2_472C4(s16* cursor, s16* page, s16 count, s16 cols, s16 flags) {
     } else {
         last = count - cols;
     }
-    switch (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04) {
+    switch (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat) {
     case 0x20:
     case 0x4:
         if (!(flags & 8) && page != NULL && count > cols) {
@@ -2191,7 +2191,7 @@ void fn_2_46D94(s16* cursor, s16* page, s16 count, s16 cols, u32 flags) {
     } else {
         last = count - cols;
     }
-    switch (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04) {
+    switch (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat) {
     case 0x8:
         if (page != NULL) {
             if (--*cursor < 0) {

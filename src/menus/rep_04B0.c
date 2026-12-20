@@ -803,7 +803,7 @@ void fn_2_14790(void) {
         return;
     }
     for (i = 1; i < 4; i++) {
-        if (lbl_8034E9A0._46FC[i] != 0 && (lbl_803C77B8[i]._02 & 0x100)) {
+        if (lbl_8034E9A0._46FC[i] != 0 && (lbl_803C77B8[i].pressed & 0x100)) {
             port = i;
             break;
         }

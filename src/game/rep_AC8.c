@@ -6686,7 +6686,7 @@ void fn_3_3B9E4(void) {
     }
     g_FieldingLogic._148 = input->buttonInput;
     g_FieldingLogic._14A = input->newButtonInput;
-    g_FieldingLogic._14C = input->_08;
+    g_FieldingLogic._14C = input->repeatButtonInput;
     fn_3_3B99C();
     if (g_Ball.framesSinceHit <= 0) {
         return;
@@ -9438,7 +9438,7 @@ void fn_3_31594(void) {
     }
     g_FieldingLogic._148 = input->buttonInput;
     g_FieldingLogic._14A = input->newButtonInput;
-    g_FieldingLogic._14C = input->_08;
+    g_FieldingLogic._14C = input->repeatButtonInput;
     for (i = 0; i < 9; i++) {
         fn_3_55EEC(i);
     }
@@ -10056,7 +10056,7 @@ void fn_3_2EEC4(s32 player) {
     }
     g_FieldingLogic._148 = input->buttonInput;
     g_FieldingLogic._14A = input->newButtonInput;
-    g_FieldingLogic._14C = input->_08;
+    g_FieldingLogic._14C = input->repeatButtonInput;
     if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_PIRANHA_PANIC && (g_FieldingLogic._14A & 0x100)) {
         g_FieldingLogic._08C->_2 = 2;
         g_FieldingLogic._08C->_0 = lbl_3_bss_170[0];
@@ -10234,7 +10234,7 @@ void fn_3_2E41C(void) {
             }
             g_FieldingLogic._148 = input->buttonInput;
             g_FieldingLogic._14A = input->newButtonInput;
-            g_FieldingLogic._14C = input->_08;
+            g_FieldingLogic._14C = input->repeatButtonInput;
             g_FieldingLogic._070 = &g_FieldingLogic._000[i];
             g_FieldingLogic._08C = (FieldingLogic08C*)&g_FieldingLogic._074[i];
             g_FieldingLogic._08C->_2 = 0;

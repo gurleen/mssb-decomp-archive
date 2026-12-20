@@ -582,13 +582,13 @@ int fn_3_B3448(void) {
             }
             return sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         }
-    } else if (input->_08 & 4) {
+    } else if (input->repeatButtonInput & 4) {
         lbl_3_common_bss_34C90._1DA++;
         if (lbl_3_common_bss_34C90._1DA >= lbl_3_data_FAE8[menu][0]) {
             lbl_3_common_bss_34C90._1DA = 0;
         }
         return sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-    } else if (input->_08 & 8) {
+    } else if (input->repeatButtonInput & 8) {
         lbl_3_common_bss_34C90._1DA--;
         if (lbl_3_common_bss_34C90._1DA < 0) {
             lbl_3_common_bss_34C90._1DA = lbl_3_data_FAE8[menu][0] - 1;
@@ -871,13 +871,13 @@ void fn_3_B2AA0(void) {
             lbl_3_common_bss_34C90._1D2 = 4;
         }
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-    } else if (input->_08 & 4) {
+    } else if (input->repeatButtonInput & 4) {
         lbl_3_common_bss_34C90._1DA++;
         if (lbl_3_common_bss_34C90._1DA >= count) {
             lbl_3_common_bss_34C90._1DA = 0;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-    } else if (input->_08 & 8) {
+    } else if (input->repeatButtonInput & 8) {
         lbl_3_common_bss_34C90._1DA--;
         if (lbl_3_common_bss_34C90._1DA < 0) {
             lbl_3_common_bss_34C90._1DA = count - 1;
@@ -922,10 +922,10 @@ void fn_3_B28A8(void) {
         if (input->newButtonInput & 0x200) {
             lbl_3_common_bss_34C90._1D3 = 6;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-        } else if ((input->_08 & 1) && lbl_3_common_bss_34C90._221 != 0) {
+        } else if ((input->repeatButtonInput & 1) && lbl_3_common_bss_34C90._221 != 0) {
             lbl_3_common_bss_34C90._221--;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if ((input->_08 & 2) && lbl_3_common_bss_34C90._221 < lbl_3_common_bss_34C90._222 - 1) {
+        } else if ((input->repeatButtonInput & 2) && lbl_3_common_bss_34C90._221 < lbl_3_common_bss_34C90._222 - 1) {
             lbl_3_common_bss_34C90._221++;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
@@ -990,7 +990,7 @@ void fn_3_B274C(void) {
         g_Practice.inputs[i].controlStickMagnitude = 0;
         g_Practice.inputs[i].buttonInput = 0;
         g_Practice.inputs[i].newButtonInput = 0;
-        g_Practice.inputs[i]._08 = 0;
+        g_Practice.inputs[i].repeatButtonInput = 0;
         g_Practice.inputs[i].right_left = 0;
         g_Practice.inputs[i].up_down = 0;
         g_Practice.inputs[i].rightTriggerDistance = 0;

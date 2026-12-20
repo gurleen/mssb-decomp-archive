@@ -701,6 +701,7 @@ config.libs = [
             Object(Matching, "static/sound.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_800B0A14.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/sprt.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "static/pad_state.c"),
         ],
     },
     {
@@ -887,6 +888,7 @@ config.libs = [
             Object(Matching, "game/rep_4090.c"),
             Object(Matching, "game/rep_4138.c"),
             Object(Matching, "game/play_state.c"),
+            Object(Matching, "game/controls.c"),
         ]
     ),
     Rel(

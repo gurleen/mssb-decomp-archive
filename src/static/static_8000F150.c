@@ -1705,10 +1705,10 @@ void DrawText(s32 i) {
     s32 limit;
 
     if (box->_28 >= 3 &&
-        (((lbl_803C77B8[0]._02 & 0x1100) && (lbl_80366B18.mask & 1)) ||
-         ((lbl_803C77B8[1]._02 & 0x1100) && (lbl_80366B18.mask & 2)) ||
-         ((lbl_803C77B8[2]._02 & 0x1100) && (lbl_80366B18.mask & 4)) ||
-         ((lbl_803C77B8[3]._02 & 0x1100) && (lbl_80366B18.mask & 8)))) {
+        (((lbl_803C77B8[0].pressed & 0x1100) && (lbl_80366B18.mask & 1)) ||
+         ((lbl_803C77B8[1].pressed & 0x1100) && (lbl_80366B18.mask & 2)) ||
+         ((lbl_803C77B8[2].pressed & 0x1100) && (lbl_80366B18.mask & 4)) ||
+         ((lbl_803C77B8[3].pressed & 0x1100) && (lbl_80366B18.mask & 8)))) {
         box->_34 = 1;
         box->_28 = 10000;
     }

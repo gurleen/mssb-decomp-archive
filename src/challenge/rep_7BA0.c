@@ -73,12 +73,12 @@ void fn_1_2852C(void) {
 void fn_1_284A8(void) {
     Task7BA0* task = lbl_803CC1B8;
 
-    if (lbl_803C77B8[0]._04 & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+    if (lbl_803C77B8[0].repeat & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
         task->_15 ^= 1;
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_A) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_A) {
         task->_14 = 0;
         ((Task7BA0*)lbl_803CC1B8)->_00 = fn_1_282F4;
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_B) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_B) {
         ((Task7BA0*)lbl_803CC1B8)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
     }
@@ -112,7 +112,7 @@ void fn_1_282F4(void) {
         }
         break;
     case 3:
-        if (lbl_803C77B8[0]._02 & PAD_BUTTON_B) {
+        if (lbl_803C77B8[0].pressed & PAD_BUTTON_B) {
             fn_800AD830(work->_0C);
             task->_14++;
         }

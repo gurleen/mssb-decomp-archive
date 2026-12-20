@@ -176,9 +176,9 @@ void fn_2_664(void) {
             lbl_8034E9A0._472C[i]._2 = 0;
             lbl_8034E9A0._472C[i]._4 = 0;
         } else {
-            lbl_8034E9A0._472C[i]._0 = lbl_803C77B8[lbl_8034E9A0._46F8[i]]._00;
-            lbl_8034E9A0._472C[i]._2 = lbl_803C77B8[lbl_8034E9A0._46F8[i]]._02;
-            lbl_8034E9A0._472C[i]._4 = lbl_803C77B8[lbl_8034E9A0._46F8[i]]._04;
+            lbl_8034E9A0._472C[i]._0 = lbl_803C77B8[lbl_8034E9A0._46F8[i]].held;
+            lbl_8034E9A0._472C[i]._2 = lbl_803C77B8[lbl_8034E9A0._46F8[i]].pressed;
+            lbl_8034E9A0._472C[i]._4 = lbl_803C77B8[lbl_8034E9A0._46F8[i]].repeat;
         }
     }
 }
@@ -274,13 +274,13 @@ s32 fn_2_1A8(u8 port, u8 kind, u16 mask) {
 
     switch (kind) {
     case 0:
-        buttons = lbl_803C77B8[port]._00;
+        buttons = lbl_803C77B8[port].held;
         break;
     case 1:
         buttons = lbl_803CBBCC->buttons[port];
         break;
     case 2:
-        buttons = lbl_803C77B8[port]._04;
+        buttons = lbl_803C77B8[port].repeat;
         break;
     }
     buttons &= mask;
@@ -309,8 +309,8 @@ s32 fn_2_1A8(u8 port, u8 kind, u16 mask) {
 
 // .text:0x00000160 size:0x48
 void fn_2_160(void) {
-    lbl_803CBBCC->buttons[0] |= lbl_803C77B8[0]._02;
-    lbl_803CBBCC->buttons[1] |= lbl_803C77B8[1]._02;
+    lbl_803CBBCC->buttons[0] |= lbl_803C77B8[0].pressed;
+    lbl_803CBBCC->buttons[1] |= lbl_803C77B8[1].pressed;
     lbl_803CBBCC->consumed = 0;
 }
 

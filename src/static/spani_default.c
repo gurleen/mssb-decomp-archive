@@ -531,19 +531,19 @@ void fn_80035168(void) {
     AnimTrack* track;
     SabInfo* data;
 
-    if (lbl_803C77B8[0]._00 & 0x1000) {
-        if (lbl_803C77B8[3]._04 & 1) {
+    if (lbl_803C77B8[0].held & 0x1000) {
+        if (lbl_803C77B8[3].repeat & 1) {
             if (lbl_803CB814 > lbl_803CBC98) {
                 lbl_803CB814--;
             }
-        } else if ((lbl_803C77B8[3]._04 & 2) && lbl_803CB814 < 0x360) {
+        } else if ((lbl_803C77B8[3].repeat & 2) && lbl_803CB814 < 0x360) {
             lbl_803CB814++;
         }
-        if (lbl_803C77B8[3]._04 & 4) {
+        if (lbl_803C77B8[3].repeat & 4) {
             if (lbl_803CBC98 > 0) {
                 lbl_803CBC98--;
             }
-        } else if ((lbl_803C77B8[3]._04 & 8) && lbl_803CBC98 < lbl_803CB814) {
+        } else if ((lbl_803C77B8[3].repeat & 8) && lbl_803CBC98 < lbl_803CB814) {
             lbl_803CBC98++;
         }
     }

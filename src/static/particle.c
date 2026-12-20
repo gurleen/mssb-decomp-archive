@@ -1159,7 +1159,7 @@ BOOL fn_800328E0(void* arg)
     s32 i;
     s32 sineIndex;
     Quaternion q;
-    Vec up = { 0.0f, 1.0f, 0.0f };
+    Vec up = { 0.0f, -1.0f, 0.0f };
     Vec dir;
     Vec axis;
     Vec v;
@@ -1389,20 +1389,17 @@ s32 fn_80032038(const void* lhs, const void* rhs)
     return 0;
 }
 
-// .text:0x80031F34 size:0x104
-// The target computes both offsets from n in r25 and uses r26 only for the countdown.
-Particle* fn_80031F34(Particle* list, s32 n)
+static inline Particle* sortParticlesByDepth(Particle* list, s32 n)
 {
+    s32 remaining = n;
     ZSortEntry* entries;
-    Particle* p;
     ZSortEntry* ent;
+    Particle* p;
     s32 i = 0;
-    int length = n;
-    s32 remaining = length;
     Vec v;
 
     if (n != 0) {
-        entries = _OSAllocFromHeap(32, length * (2 * sizeof(ZSortEntry)));
+        entries = _OSAllocFromHeap(32, n * (2 * sizeof(ZSortEntry)));
         ent = entries;
         for (p = list; p != NULL; p = p->next) {
             if (i >= n) {
@@ -1415,7 +1412,7 @@ Particle* fn_80031F34(Particle* list, s32 n)
             ent->z = v.z;
             ent++;
         }
-        fn_800C07BC(entries, entries + length, n, sizeof(ZSortEntry), fn_80032038);
+        fn_800C07BC(entries, entries + n, remaining, sizeof(ZSortEntry), fn_80032038);
         list = entries[0].p;
         ent = entries;
         while (--remaining != 0) {
@@ -1426,6 +1423,12 @@ Particle* fn_80031F34(Particle* list, s32 n)
         fn_800ACFB0(entries);
     }
     return list;
+}
+
+// .text:0x80031F34 size:0x104
+Particle* fn_80031F34(Particle* list, s32 n)
+{
+    return sortParticlesByDepth(list, n);
 }
 
 // .text:0x80031CA4 size:0x290
@@ -1535,7 +1538,7 @@ BOOL fn_80031034(void* arg)
     GXSetZMode(GX_TRUE, GX_LEQUAL, e->state);
     blend = -1;
     count = e->count;
-    p = (SwirlParticle*)fn_80031F34(e->particles, count);
+    p = (SwirlParticle*)sortParticlesByDepth(e->particles, count);
     e->particles = (Particle*)p;
     prev = (Particle*)&e->particles;
     tail = NULL;
@@ -2810,7 +2813,6 @@ void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
 }
 
 // .text:0x8002B014 size:0x3EC
-// 96.75%: the two inlined depth sorts still allocate the count and cursor differently.
 BOOL fn_8002B014(Emitter* e)
 {
     s32 count;
@@ -2819,10 +2821,12 @@ BOOL fn_8002B014(Emitter* e)
     Particle* prev;
     Particle* dead;
     Particle* tail;
+    Particle* deadGlow;
+    Particle* prevGlow;
 
     if (e->count != 0) {
         count = e->count;
-        p = e->particles = fn_80031F34(e->particles, count);
+        p = e->particles = sortParticlesByDepth(e->particles, count);
         prev = (Particle*)&e->particles;
         tail = NULL;
         dead = NULL;
@@ -2863,43 +2867,43 @@ BOOL fn_8002B014(Emitter* e)
     }
     if (e->glow.count != 0) {
         count = e->glow.count;
-        p = e->glow.list = fn_80031F34(e->glow.list, count);
-        prev = (Particle*)&e->glow.list;
+        p = e->glow.list = sortParticlesByDepth(e->glow.list, count);
+        prevGlow = (Particle*)&e->glow.list;
         tail = NULL;
-        dead = NULL;
+        deadGlow = NULL;
         do {
             if (p->_4A != 0) {
                 if (p->_48 <= 0) {
                     if (fn_8002A85C(e, (GlowParticle*)p)) {
-                        prev->next = p->next;
+                        prevGlow->next = p->next;
                         if (tail != NULL) {
                             tail->next = p;
                         } else {
-                            dead = p;
+                            deadGlow = p;
                         }
                         tail = p;
                         p->next = NULL;
                         e->glow.count--;
                     } else {
-                        prev = p;
+                        prevGlow = p;
                         alive++;
                     }
                 } else {
-                    prev = p;
+                    prevGlow = p;
                     p->_48--;
                     alive++;
                 }
             }
-            p = prev->next;
+            p = prevGlow->next;
         } while (p != NULL);
-        if (dead != NULL) {
-            p = dead;
+        if (deadGlow != NULL) {
+            p = deadGlow;
             do {
                 p->_4C = 0;
                 p->_48 = 0;
                 p = p->next;
             } while (p != NULL);
-            fn_80033794(dead);
+            fn_80033794(deadGlow);
         }
     }
     return alive == 0;
@@ -3448,7 +3452,7 @@ static inline void pushRibbon(RibbonParticle* p, Vec* pos)
 void fn_80028628(Vec* start, Vec* end, RibbonParams* params, RibbonShape* shape, u32* colors, void* arg5, BOOL flash)
 {
     Mtx m;
-    Vec up = { 0.0f, 0.0f, 1.0f };
+    Vec up = { 0.0f, 0.0f, -1.0f };
     Vec flat;
     Vec axis;
     Vec dir;
@@ -3880,12 +3884,12 @@ void fn_80027300(Emitter* e, Vec* pos, Vec* dir, EffectParams* params, f32 scale
     step = 360.0f / (s32)(f32)sqrt(params->count);
     lifeRange = params->_0C[2] - params->_0C[1];
     fadeRange = params->_0C[4] - params->_0C[3];
+    yaw = pitch = -180.0f;
     speed = params->_0C[5] / 100000.0f;
     speedRange = params->_0C[6] / 100000.0f - speed;
     size = params->_0C[7] / 100000.0f;
     sizeRange = params->_0C[8] / 100000.0f - size;
     grow = params->_0C[0] / 100000.0f;
-    yaw = pitch = -180.0f;
     do {
         fn_800332B8(NULL, &p->pos, yaw, yaw + step, pitch, pitch + step);
         yaw += step;
@@ -4047,7 +4051,7 @@ BOOL fn_800263FC(void* arg)
     s32 alpha;
 
     count = e->count;
-    p = (SmokeParticle*)(e->particles = fn_80031F34(e->particles, count));
+    p = (SmokeParticle*)(e->particles = sortParticlesByDepth(e->particles, count));
     prev = (Particle*)&e->particles;
     tail = NULL;
     dead = NULL;

@@ -1227,8 +1227,6 @@ void characterSelectScreen(u8 team) {
 }
 
 // .text:0x80064A04 size:0x13E8
-// Registers only: in the sorted captains' placement the target swaps the table byte (r10) and the
-// slot counter (r9); declaration orders change nothing
 void unsure_FillRosterPositions(u8 team) {
     s8 order[9];
     s8 captains[9];
@@ -1244,7 +1242,6 @@ void unsure_FillRosterPositions(u8 team) {
     s32 ri;
     s32 rj;
     s32 id;
-    s8 tmp;
     u8 attr;
     u8 row;
     u8 col;
@@ -1349,16 +1346,17 @@ void unsure_FillRosterPositions(u8 team) {
                 col = captains[i] % 9;
                 attr = lbl_8034E9A0.chars[row][col].attribute;
                 for (k = 0; k < 5; k++) {
-                    bat = lbl_80109054[1][attr][k];
+                    u8 position = lbl_80109054[1][attr][k];
+
                     for (m = 0; m < 9; m++) {
-                        if (order[m] == bat) {
+                        if (order[m] == position) {
                             break;
                         }
                     }
                     if (m == 9) {
                         for (m = 0; m < 9; m++) {
                             if (captains[i] == lbl_803C6724._02[team][m] && order[m] == -1) {
-                                order[m] = bat;
+                                order[m] = position;
                                 goto next_captain;
                             }
                         }
@@ -1434,16 +1432,16 @@ void unsure_FillRosterPositions(u8 team) {
         }
         attr = lbl_8034E9A0.chars[others[i] / 9][others[i] % 9].attribute;
         for (k = 0; k < 5; k++) {
-                    bat = lbl_80109054[1][attr][k];
-            for (m = 0; m < 9; m++) {
-                if (order[m] == bat) {
+            bat = lbl_80109054[1][attr][k];
+            for (j = 0; j < 9; j++) {
+                if (order[j] == bat) {
                     break;
                 }
             }
-            if (m == 9) {
-                for (m = 0; m < 9; m++) {
-                    if (others[i] == lbl_803C6724._02[team][m] && order[m] == -1) {
-                        order[m] = bat;
+            if (j == 9) {
+                for (j = 0; j < 9; j++) {
+                    if (others[i] == lbl_803C6724._02[team][j] && order[j] == -1) {
+                        order[j] = bat;
                         goto next;
                     }
                 }
@@ -1455,16 +1453,16 @@ void unsure_FillRosterPositions(u8 team) {
         do {
             r = randRange_FUN_80042bf0(0, 8);
             ok = 1;
-            for (m = 0; m < 9; m++) {
-                if (order[m] == r) {
+            for (j = 0; j < 9; j++) {
+                if (order[j] == r) {
                     ok = 0;
                     break;
                 }
             }
         } while (ok == 0);
-        for (m = 0; m < 9; m++) {
-            if (others[i] == lbl_803C6724._02[team][m] && order[m] == -1) {
-                order[m] = r;
+        for (j = 0; j < 9; j++) {
+            if (others[i] == lbl_803C6724._02[team][j] && order[j] == -1) {
+                order[j] = r;
                 break;
             }
         }

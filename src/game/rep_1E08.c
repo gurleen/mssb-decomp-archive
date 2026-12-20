@@ -3005,8 +3005,6 @@ void fn_3_BD6AC(s32 arg0, f32 x, f32 y, f32 z) {
 }
 
 // .text:0x000BD504 size:0x1A8 mapped:0x806FC598
-// The target has a dead `b` to the end right after the first switch's compare
-// tree (an empty case 9/10 body); MWCC drops it here, so the bodies sit 4 bytes early.
 void fn_3_BD504(f32 x, f32 y, f32 z, BOOL arg3) {
     if (!lbl_80366158._28) {
         memcpy(&lbl_3_common_bss_35154._44C, &lbl_3_common_bss_35154._440, sizeof(Vec));
@@ -3017,8 +3015,8 @@ void fn_3_BD504(f32 x, f32 y, f32 z, BOOL arg3) {
     if (lbl_3_common_bss_35154._466) {
         if (arg3) {
             switch (g_Ball.currentStarSwing) {
-            case 9:
-            case 10:
+            case 11:
+            case 12:
                 break;
             case 1:
             case 2:

@@ -1241,37 +1241,57 @@ void fn_1_5AC0(u16* image, s32 width, s32 height, f32 scale) {
 }
 
 // .text:0xA8C size:0x19C
-// Registers differ in every case, and the target adds the tile offset as the
-// left operand last; no statement split or declaration order reproduced it.
+// The final tile additions still use different registers.
 s32 fn_1_5924(s32 width, s32 x, s32 y, s32 bpp, s32 arg4) {
-    s32 offset;
-    s32 row;
-    s32 col;
+    s32 offset = width; // Unsupported formats return the original value of r3.
+    s32 tileX;
+    s32 tileY;
 
     switch (bpp) {
     case 4:
-        row = (y / 8) * width * 8;
-        row += (y % 8) * 8;
-        row += x % 8;
-        offset = (x / 8) * 32 + row;
-        return offset;
+        tileY = y / 8;
+        tileX = x / 8;
+        x %= 8;
+        y %= 8;
+        tileY = tileY * width * 8;
+        offset = tileX * 32;
+        tileY += y * 8;
+        tileY += x;
+        offset += tileY;
+        break;
     case 8:
-        row = (y / 4) * width * 4;
-        row += (y % 4) * 8;
-        row += x % 8;
-        offset = (x / 8) * 32 + row;
-        return offset;
+        tileY = y / 4;
+        tileX = x / 8;
+        x %= 8;
+        y %= 4;
+        tileY = tileY * width * 4;
+        offset = tileX * 32;
+        tileY += y * 8;
+        tileY += x;
+        offset += tileY;
+        break;
     case 16:
-        row = (y / 4) * width * 4;
-        row += (y % 4) * 4;
-        row += x % 4;
-        offset = (x / 4) * 16 + row;
-        return offset;
+        tileY = y / 4;
+        tileX = x / 4;
+        x %= 4;
+        y %= 4;
+        tileY = tileY * width * 4;
+        offset = tileX * 16;
+        tileY += y * 4;
+        tileY += x;
+        offset += tileY;
+        break;
     case 32:
-        row = (y / 4) * width * 4;
-        row += (y % 4) * 8;
-        row += x % 4;
-        offset = (x / 8) * 16 + row;
+        // The original advances every eight pixels but uses x modulo four within each tile.
+        tileY = y / 4;
+        tileX = x / 8;
+        x %= 4;
+        y %= 4;
+        tileY = tileY * width * 4;
+        offset = tileX * 16;
+        tileY += y * 8;
+        tileY += x;
+        offset += tileY;
         if (arg4 != 0) {
             offset += 16;
         }

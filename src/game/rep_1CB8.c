@@ -19,21 +19,24 @@ f32 vecDotProduct(VecXYZ* a, VecXYZ* b) {
 }
 
 // .text:0x000B7E44 size:0xAC mapped:0x806F6ED8
-// The target loads 0.06 through `addi; lfd 0(rX)` before the int-to-float
-// conversion; this version loads it directly and schedules it later.
 int fn_3_B7E44(f32 dist, s16 angle) {
     int diff;
+    s16 angleOffset;
     f32 offset;
 
     if (angle < 0x1E0 || angle > 0x620) {
         return 0;
     }
     diff = angle - 0x400;
-    offset = 0.06 * (s16)(0x200 - ABS(diff));
+    angleOffset = 0x200 - __abs(diff);
+    offset = 0.06 * angleOffset;
     if (63.0f + offset < dist) {
         return 2;
     }
-    return 55.0f + offset < dist;
+    if (55.0f + offset < dist) {
+        return 1;
+    }
+    return 0;
 }
 
 // .text:0x000B7E10 size:0x34 mapped:0x806F6EA4

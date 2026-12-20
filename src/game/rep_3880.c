@@ -1153,6 +1153,8 @@ void fn_3_153E8C(Particle3880* p, Vec* pos, u8 arg2, u8 arg3, u8 arg4) {
     p->_44 = p->_45 = 0;
 }
 
+static const Vec lbl_3_rodata_38DC = { 0.0f, 0.0f, -1.0f };
+
 // .text:0x001536A8 size:0x7E4 mapped:0x8079273C
 // The cases repeat fn_3_1534C0, fn_3_1531A4 and fn_3_152794: calling them inlines the same code
 // with each one's stack locals in the opposite order
@@ -1162,7 +1164,7 @@ void fn_3_1536A8(Particle3880* p, u8 kind) {
         Mtx rot;
         camera_803c639c_s* camera = fn_80052734(fn_8005268C());
         f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-        Vec forward = { 0.0f, 0.0f, -1.0f };
+        Vec forward = lbl_3_rodata_38DC;
         Vec axis;
         Vec dir;
         Vec offset;
@@ -1196,7 +1198,7 @@ void fn_3_1536A8(Particle3880* p, u8 kind) {
         Mtx rot;
         camera_803c639c_s* camera = fn_80052734(fn_8005268C());
         f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-        Vec forward = { 0.0f, 0.0f, -1.0f };
+        Vec forward = lbl_3_rodata_38DC;
         Vec axis;
         Vec dir;
         Vec offset;
@@ -1233,7 +1235,7 @@ void fn_3_1536A8(Particle3880* p, u8 kind) {
         Mtx rot;
         camera_803c639c_s* camera = fn_80052734(fn_8005268C());
         f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-        Vec forward = { 0.0f, 0.0f, -1.0f };
+        Vec forward = lbl_3_rodata_38DC;
         Vec axis;
         Vec dir;
         Vec offset;
@@ -1274,7 +1276,7 @@ void fn_3_1534C0(Particle3880* p) {
     Mtx rot;
     camera_803c639c_s* camera = fn_80052734(fn_8005268C());
     f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-    Vec forward = { 0.0f, 0.0f, -1.0f };
+    Vec forward = lbl_3_rodata_38DC;
     Vec axis;
     Vec dir;
     Vec offset;
@@ -1309,7 +1311,7 @@ void fn_3_1531A4(Particle3880* p) {
     Mtx rot;
     camera_803c639c_s* camera = fn_80052734(fn_8005268C());
     f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-    Vec forward = { 0.0f, 0.0f, -1.0f };
+    Vec forward = lbl_3_rodata_38DC;
     Vec axis;
     Vec dir;
     Vec offset;
@@ -1423,7 +1425,7 @@ void fn_3_152794(Particle3880* p) {
     Mtx rot;
     camera_803c639c_s* camera = fn_80052734(fn_8005268C());
     f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-    Vec forward = { 0.0f, 0.0f, -1.0f };
+    Vec forward = lbl_3_rodata_38DC;
     Vec axis;
     Vec dir;
     Vec offset;
@@ -1464,7 +1466,7 @@ void fn_3_1524E8(Particle3880* p, u8 jitter) {
     Vec axis;
     camera_803c639c_s* camera = fn_80052734(fn_8005268C());
     f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-    Vec forward = { 0.0f, 0.0f, -1.0f };
+    Vec forward = lbl_3_rodata_38DC;
     f32 angle;
 
     offset.x = 0.0f;

@@ -1,4 +1,5 @@
 #include "challenge/rep_0610.h"
+#include "C3/frustum.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
@@ -327,7 +328,6 @@ extern void fn_800BD2CC(s32 arg0, GXColor color);
 extern void fn_800BD670(void* model, Mtx mtx);
 extern void fn_800BDA94(Unk0060Elem* model, Mtx mtx);
 extern void fn_800B2C88(UnkList0610* list, u16 index, Mtx out);
-extern void fn_800B806C(s32, f32, f32, f32, f32, f32, f32, f32);
 extern void fn_80031CA4(Vec* pos, UnkBurst0610* glow);
 extern void fn_80030D88(Vec* pos, Vec* dir, UnkBurst0610* burst, s32 n);
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);

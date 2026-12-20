@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "C3/frustum.h"
 #include "header_rep_data.h"
 #include "menus/rep_0DE0.h"
 #include "static/UnknownHomes_Static.h"
@@ -128,7 +129,6 @@ extern u8 lbl_803CBBC0;
 extern u8 lbl_2_bss_33FBF0[];
 
 extern void fn_2_190DC(ModelTable0DE0* table, Mtx view);
-extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern void LITXForm(LITObj* light, Mtx view);
 extern void LITAlloc(LITObj** light);
 extern void LITInitAttn(LITObj* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);

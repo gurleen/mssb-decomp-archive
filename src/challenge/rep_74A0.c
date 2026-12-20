@@ -1,4 +1,5 @@
 #include "challenge/rep_74A0.h"
+#include "C3/frustum.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
@@ -182,7 +183,6 @@ extern void* lbl_803CC1B8;
 
 extern void fn_800246D4(s32 (*compare)(Sort74A0*, Sort74A0*), Sort74A0* src, Sort74A0* dst, s32 size, s32 count);
 extern void fn_800B2C88(Node74A0* node, u16 index, Mtx out);
-extern void fn_800B806C(s32 arg0, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ, f32 arg7);
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 extern void fn_800BD670(ModelTable74A0* table, MtxPtr mtx);
 extern void fn_800BD8C4(ModelTable74A0* table, MtxPtr mtx);

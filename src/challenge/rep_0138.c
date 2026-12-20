@@ -1,4 +1,5 @@
 #include "challenge/rep_0138.h"
+#include "C3/frustum.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
@@ -17,7 +18,6 @@
 extern void LITXForm(void* light, Mtx view);
 extern void SetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GXColor color);
 extern void SetFogNoneAgain(void);
-extern void fn_800B806C(s32 arg0, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ, f32 arg7);
 extern void fn_800B49E4(void* layout);
 extern void fn_800BCE38(void* geo);
 extern void fn_800BD190(void* geo, void* tex);
@@ -33,7 +33,6 @@ extern void LITInitDir(void* light, f32 nx, f32 ny, f32 nz);
 extern void LITInitPos(void* light, f32 x, f32 y, f32 z);
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 extern void fn_800B9950(s32 arg0, f32 arg1, f32 arg2);
-extern s32 fn_800B7D3C(s32 arg0, Vec* corners, Mtx mtx);
 extern void DOVARender(struct DObj0138* obj, MtxPtr camera, u8 numLights, va_list* list);
 extern void fn_800B996C(void (*callback)(GXTevStageID, GXIndTexStageID, GXIndTexMtxID, GXTexCoordID, GXTexMapID));
 extern u8 lbl_803CBBC0;

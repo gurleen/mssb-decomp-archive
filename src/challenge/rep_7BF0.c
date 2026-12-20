@@ -1,4 +1,5 @@
 #include "challenge/rep_7BF0.h"
+#include "C3/frustum.h"
 #include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
@@ -108,7 +109,6 @@ extern void* lbl_803CC1B8;
 
 extern void fn_800A97D0(s32 arg0, s32 arg1);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern void fn_80048820(Menu7BF0* menu, u16 held, u16 pressed, u16 repeat, u8 trigger);
 extern void fn_80048BEC(Menu7BF0* menu, s32 arg1, s32 arg2);
 extern void fn_80037768(Sim7BF0* sim, s32 arg1, s32 count, f32 length, f32 center, f32 radius, f32 mass);

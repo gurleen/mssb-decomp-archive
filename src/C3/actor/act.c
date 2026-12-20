@@ -1,4 +1,5 @@
 #include "Dolphin/os.h"
+#include "C3/frustum.h"
 #include "C3/act.h"
 #include "static/static_80021188.h"
 
@@ -24,7 +25,6 @@ typedef struct ActorDraw {
 } ActorDraw;
 
 extern UnkBF068 *fn_800BF068(void);
-extern BOOL fn_800B7D3C(s32 arg, Vec *corners, Mtx mtx);
 extern void fn_800BEA04(Vec pos);
 extern s32 lbl_803CC1E8;
 extern void fn_800B84AC(Control *control, Control *r3, Control *r4, f32 weight);

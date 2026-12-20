@@ -333,8 +333,8 @@ void CTRLBuildMatrix_FlipX(Control *control, Mtx m) {
     PSMTXConcat(c,e,e);
     PSMTXConcat(a,e,e);
 
-    PSMTXConcat(e, flipY, e);
-    PSMTXConcat(flipY, e, e);
+    PSMTXConcat(e, flipX, e);
+    PSMTXConcat(flipX, e, e);
 
     PSMTXCopy(e, m);
 }
@@ -352,7 +352,7 @@ void CTRLBuildMatrix_Flip(Control *control, Mtx m, u32 r5) {
         return;
     }
 
-    PSMTX44Identity(f);
+    PSMTXIdentity(f);
 
     if (r5 & 1)
     {
@@ -461,7 +461,7 @@ void CTRLBuildInverseMatrix(Control *control, Mtx m) {
         q.y = -control->controlParams.srt.r.y;
         q.z = -control->controlParams.srt.r.z;
         q.w = -control->controlParams.srt.r.w;
-        MTXQuat(m, &q);
+        PSMTXQuat(m, &q);
     } else if (control->type & CTRL_ROT_EULER) {
         if (0.0f != control->controlParams.srt.r.z) {
             nRad = 0.0174532925f * -control->controlParams.srt.r.x;
@@ -567,19 +567,4 @@ void CTRL_GetQuatUnk(const Control *control, float *x, float *y, float *z, float
     *y = control->controlParams.q.y;
     *z = control->controlParams.q.z;
     *w = control->controlParams.q.w;
-}
-
-void fn_800B81C0()
-{
-
-}
-
-void fn_800B806C()
-{
-    
-}
-
-void fn_800B7D3C()
-{
-    
 }

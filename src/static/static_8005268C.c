@@ -1,4 +1,5 @@
 #include "static/static_8005268C.h"
+#include "C3/frustum.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
@@ -30,7 +31,6 @@ extern struct CamTask {
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 extern void fn_80011640(Mtx src, Mtx dst);
 extern void fn_800369DC(f32 zoom);
-extern void fn_800B806C(s32 arg0, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ, f32 arg7);
 extern fn_800528AC_parameter lbl_803CBD10;
 extern s32 lbl_803CBD14;
 

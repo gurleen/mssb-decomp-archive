@@ -723,6 +723,7 @@ config.libs = [
             Object(NonMatching, "C3/anim/animBank.c", extra_cflags=["-inline deferred"]),
             Object(NonMatching, "C3/anim/animPipe.c", extra_cflags=["-inline deferred"]),
             Object(Matching, "C3/actor/boneAnim.c", extra_cflags=["-inline deferred"]),
+            Object(Matching, "C3/frustum.c", extra_cflags=["-inline deferred"]),
             Object(NonMatching, "C3/control/control.c", extra_cflags=["-inline deferred"]),
             Object(NonMatching, "C3/geoPalette/DisplayObject.c"),
             Object(Matching, "C3/light/light.c"),

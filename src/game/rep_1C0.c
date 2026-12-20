@@ -1,4 +1,5 @@
 #include "game/rep_1C0.h"
+#include "C3/frustum.h"
 #include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
@@ -155,7 +156,6 @@ extern void fn_8003AE5C(u8 arg);
 extern void* ARAMTransfer(StadiumAramEntry* entry, int arg1, int arg2, u32 aram);
 extern void fn_800B2AC8(void* layout);
 extern void fn_800B49E4(void* layout);
-extern BOOL fn_800B7D3C(s32 arg, Vec* corners, Mtx mtx);
 extern void SetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GXColor color);
 extern void fn_800BCDBC(void* geo);
 extern void fn_800BCE38(void* geo);

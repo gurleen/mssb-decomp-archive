@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "C3/frustum.h"
 #include "header_rep_data.h"
 #include "menus/rep_04B0.h"
 #include "menus/scene.h"
@@ -168,7 +169,6 @@ extern s32 fn_8004D57C(u16 arg0, u16 arg1, u16 arg2);
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 extern void fn_80052D70(void* camera);
 extern void fn_80052968(void);
-extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern void fn_8001CB10(void* arg0, s32 arg1);
 extern void fn_8001CCC8(void);
 

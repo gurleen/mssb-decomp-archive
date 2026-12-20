@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "C3/frustum.h"
 #include "header_rep_data.h"
 #include "menus/rep_10C0.h"
 #include "menus/rep_08E8.h"
@@ -71,7 +72,6 @@ extern Camera10C0 lbl_2_bss_1A81D4;
 extern CameraPreset10C0 lbl_2_data_38E0[20];
 extern CameraBlend10C0 lbl_2_data_3BB0[3];
 
-extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 
 // .text:0x000021D8 size:0x18

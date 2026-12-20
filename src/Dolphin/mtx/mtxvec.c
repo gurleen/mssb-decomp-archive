@@ -55,7 +55,7 @@ void C_MTXMultVecArray(void)
  * @note Size: 0x8C
  */
 #ifdef __MWERKS__ // clang-format off
-ASM void PSMTXMultVecArray(const register Mtx mtx, const register Vec* in, const register Vec* out, register u32 count)
+ASM void PSMTXMultVecArray(const register Mtx mtx, const register Vec* in, register Vec* out, register u32 count)
 {
 		psq_l	f13, 0x0(mtx), 0, 0
 		psq_l	f12, 0x10(mtx), 0, 0

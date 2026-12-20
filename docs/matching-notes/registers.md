@@ -2,6 +2,7 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Two hoisted bit masks take r31 and r30 ahead of the two loop cursors.** In `fn_800E32E8` with GC/1.2.5, index both arrays with the same `i` at the top of the loop. The compiler generates both pointer increments and gives the cursors r31 and r30. This keeps `x & 1` and `y & 1` in r28 and r29 in the original instruction order.
 - **The plane pointer is copied from r3 instead of the saved decoder state in r23.** With GC/1.2.5 in `fn_800E40E4`, declare `VideoState* state;` before the motion-compensation pointer. Initialize the plane with `Plane* plane = (state = inState)->planes;`. Performing those two assignments separately lets the compiler copy the original argument into both registers.
 - **The offset and control point base are reversed in both `add` instructions.** In `fn_3_FCF24`, store `i * (s32)sizeof(*points)` in a signed offset before the inner loop. Then `(Unk3090CtrlPoint*)(offset + (size_t)cam->_001C)` gives `add r23,r7,r28`. Both `&cam->_001C[i]` and `i + cam->_001C` put r28 first. Unsigned multiplication changes the loop's strength reduction.
 - **Three float loads in order followed by three stores in the same order.** `fn_3_104B20` copies the last matrix row directly to a vector. The destination is `Vec* __restrict out`, which lets MWCC issue all three loads before any store. This requires the destination to be disjoint from the source. Check callers before using it.

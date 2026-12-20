@@ -951,33 +951,32 @@ void fn_800E2C18(u8* dst, s32 dst_stride, u8* src, s32 src_stride, s32 hpel_x, s
 }
 
 // .text:0x800E32E8 size:0xC4
-void fn_800E32E8(Plane* planes, MCPlane* input, s32 x, s32 inY) {
-    Plane* plane;
-    int i;
-    int j;
-    s32 y;
-    s32* offs;
-    u8 n;
-    u8* src;
+void fn_800E32E8(Plane* planes, MCPlane* input, s32 x, s32 y) {
     MCPlane* mc;
+    Plane* plane;
+    s32 i;
+    s32 j;
+    s32* offs;
+    s32 n;
+    s32 sx;
+    s32 sy;
+    u8* src;
 
-    plane = planes;
-    y = inY;
-    mc = input;
     for (i = 0; i < 3; i++) {
-        src = &mc->ref[(x >> (plane->h_shift + 1)) + (y >> (plane->v_shift + 1)) * plane->width];
+        mc = input + i;
+        plane = planes + i;
+        sx = x >> (plane->h_shift + 1);
+        sy = y >> (plane->v_shift + 1);
+        src = &mc->ref[sx + sy * plane->width];
         n = plane->block_count;
-        j = 0;
         offs = plane->pix_offs;
-        for (; j < n; j++) {
+        for (j = 0; j < n; j++) {
             s32 off = *offs++;
             u8* ref = src + off;
             u8* target = mc->dst + off;
             s32 stride = plane->width;
             fn_800E2C18(target, stride, ref, stride, x & 1, y & 1);
         }
-        plane++;
-        mc++;
     }
 }
 

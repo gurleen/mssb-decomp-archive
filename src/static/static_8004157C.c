@@ -2,6 +2,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "static/mb_subfunc.h"
 #include "string.h"
+#include "static/selection_state.h"
 
 typedef struct RosterEntry {
     /* 0x00 */ u8 _00;
@@ -83,11 +84,6 @@ extern struct {
     /* 0x4757 */ u8 _4757[0x36];
 } lbl_8034E9A0;
 
-extern struct {
-    /* 0x00 */ u8 _00[2];
-    /* 0x02 */ s8 _02[2][9];
-} lbl_803C6724;
-
 extern s16 lbl_80108EDC[9][5];
 extern s8 lbl_80108FF8[10][5];
 
@@ -139,7 +135,7 @@ static inline BOOL HasEmptySlot(void) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        if (lbl_803C6724._02[1][i] == 0x36) {
+        if (lbl_803C6724.character[1][i] == 0x36) {
             return TRUE;
         }
     }
@@ -261,26 +257,26 @@ void fn_800415A8(void) {
     u8 count = 0;
 
     for (i = 0; i < 9; i++) {
-        if (lbl_803C6724._02[1][i] == 0x36) {
+        if (lbl_803C6724.character[1][i] == 0x36) {
             found = 1;
         }
     }
     if (found) {
         for (i = 0; i < 9; i++) {
             for (j = 1; j < 5; j++) {
-                id = fn_80067AC8(lbl_803C6724._02[1][i], j);
+                id = fn_80067AC8(lbl_803C6724.character[1][i], j);
                 if (id == -1) {
                     break;
                 }
                 for (k = 0; k < 9; k++) {
-                    if (lbl_803C6724._02[1][k] == 0x36 && id != -1) {
+                    if (lbl_803C6724.character[1][k] == 0x36 && id != -1) {
                         for (m = 0; m < 9; m++) {
-                            if (lbl_803C6724._02[1][m] == id) {
+                            if (lbl_803C6724.character[1][m] == id) {
                                 count++;
                             }
                         }
                         if (count < 2) {
-                            lbl_803C6724._02[1][k] = id;
+                            lbl_803C6724.character[1][k] = id;
                             lbl_8034E9A0._4757[id] = 1;
                         }
                         count = 0;
@@ -298,7 +294,7 @@ void fn_800415A8(void) {
             if (starMissionCompletionTracker.chars[i].state == 2) {
                 id = fn_80067AC8(i, j);
                 for (k = 0; k < 9; k++) {
-                    if (id == lbl_803C6724._02[1][k]) {
+                    if (id == lbl_803C6724.character[1][k]) {
                         j++;
                         if (j > 5) {
                             j = 1;
@@ -325,8 +321,8 @@ void fn_800415A8(void) {
             start = 0;
         } else {
             for (k = 0; k < 9; k++) {
-                if (lbl_803C6724._02[1][k] == 0x36) {
-                    lbl_803C6724._02[1][k] = id;
+                if (lbl_803C6724.character[1][k] == 0x36) {
+                    lbl_803C6724.character[1][k] = id;
                     lbl_8034E9A0._4757[id] = 1;
                     goto loop2;
                 }
@@ -363,8 +359,8 @@ void fn_800415A8(void) {
         }
         if (i != 0x36) {
             for (k = 0; k < 9; k++) {
-                if (lbl_803C6724._02[1][k] == 0x36) {
-                    lbl_803C6724._02[1][k] = id;
+                if (lbl_803C6724.character[1][k] == 0x36) {
+                    lbl_803C6724.character[1][k] = id;
                     lbl_8034E9A0._4757[id] = 1;
                     goto loop3;
                 }
@@ -376,19 +372,19 @@ void fn_800415A8(void) {
         count = 0;
         for (i = count; i < 9; i++) {
             for (j = 1; j < 5; j++) {
-                id = fn_80067AC8(lbl_803C6724._02[1][i], j);
+                id = fn_80067AC8(lbl_803C6724.character[1][i], j);
                 if (id == -1) {
                     break;
                 }
                 for (k = 0; k < 9; k++) {
-                    if (lbl_803C6724._02[1][k] == 0x36 && id != -1) {
+                    if (lbl_803C6724.character[1][k] == 0x36 && id != -1) {
                         for (m = 0; m < 9; m++) {
-                            if (lbl_803C6724._02[1][m] == id) {
+                            if (lbl_803C6724.character[1][m] == id) {
                                 count++;
                             }
                         }
                         if (count < 4) {
-                            lbl_803C6724._02[1][k] = id;
+                            lbl_803C6724.character[1][k] = id;
                             lbl_8034E9A0._4757[id] = 1;
                         }
                         count = 0;
@@ -400,7 +396,7 @@ void fn_800415A8(void) {
     }
 copy:
     for (i = 0; i < 9; i++) {
-        id = lbl_803C6724._02[1][i];
+        id = lbl_803C6724.character[1][i];
         CopyCharEntry((CharEntry*)&inMemRoster[1][i], &lbl_8034E9A0.chars[id / 9][id % 9]);
     }
 }

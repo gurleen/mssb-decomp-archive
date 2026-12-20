@@ -17,6 +17,7 @@
 #include "static/mb_subfunc.h"
 #include "static/static_80062578.h"
 #include "static/sound_bank.h"
+#include "static/selection_state.h"
 
 extern u8 lbl_800EFBA4[0x10];
 // One character's stats, as in inMemRoster and at the start of lbl_8034E9A0
@@ -48,11 +49,6 @@ typedef struct CharEntry0A08 {
 } CharEntry0A08; // size: 0xA0
 
 extern CharEntry0A08 inMemRoster[2][9];
-extern struct {
-    /* 0x00 */ u8 _00[0x2];
-    /* 0x02 */ s8 _02[2][9];
-    /* 0x14 */ s8 _14[2][9];
-} lbl_803C6724;
 extern struct {
     /* 0x0000 */ u8 _0000[0x40B8];
     /* 0x40B8 */ struct {
@@ -951,8 +947,8 @@ void fn_2_5163C(void) {
 
     lbl_8034E9A0._46E0[0] = starMissionCompletionTracker._441D;
     for (i = 0; i < 9; i++) {
-        lbl_803C6724._02[0][i] = starMissionCompletionTracker._40B8[i]._0;
-        src = &lbl_8034E9A0._0000[lbl_803C6724._02[0][i] / 9][lbl_803C6724._02[0][i] % 9];
+        lbl_803C6724.character[0][i] = starMissionCompletionTracker._40B8[i]._0;
+        src = &lbl_8034E9A0._0000[lbl_803C6724.character[0][i] / 9][lbl_803C6724.character[0][i] % 9];
         dst = &inMemRoster[0][i];
         memcpy(dst->_00, src->_00, sizeof(dst->_00));
         dst->CharID = src->CharID;
@@ -997,7 +993,7 @@ void fn_2_5163C(void) {
         dst->_74[20] = src->_74[20];
         lbl_80354720[0][i].battingSlot = i;
         lbl_80354720[0][i].rosterIndex = i;
-        lbl_803C6724._14[0][i] = starMissionCompletionTracker._40B8[i]._3;
+        lbl_803C6724.position[0][i] = starMissionCompletionTracker._40B8[i]._3;
         lbl_80354720[0][i].position = starMissionCompletionTracker._40B8[i]._3;
     }
     fn_800678CC(0);

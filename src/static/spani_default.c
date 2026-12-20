@@ -10,6 +10,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 #include "static/dvdsys.h"
+#include "static/voice_state.h"
 
 // Filled by fn_8000CEF0
 typedef struct SabInfo {
@@ -36,7 +37,6 @@ typedef struct SabPart {
 
 extern void convertTextureHeader(void* tex);
 
-extern u8 lbl_803C5F74[0xB4];
 extern struct {
     /* 0x000 */ u8 _000[0x715];
     /* 0x715 */ s8 _715;
@@ -491,7 +491,7 @@ void fn_800356B8(void) {
         lbl_80371C30[i].task = NULL;
     }
     fn_80011140();
-    lbl_803C5F74[0] = 0;
+    lbl_803C5F74._00 = 0;
 }
 
 // Differs: Only the registers for the two table reads in the part update loop differ.

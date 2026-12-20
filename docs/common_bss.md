@@ -82,3 +82,15 @@ With MWCC GC 2.6 and MWLD GC 1.3.2, a test link with `-common on` and the normal
 The excess equals `sizeof(MenuWork) + 8 * sizeof(void*) + sizeof(MenuCamera)`. The second test reproduces the offsets of the camera, all eight pointers and the work buffer relative to the texture record. The original grouping remains an inference. The test does not establish whether the remaining 0x504 bytes belong to the texture record or to other globals.
 
 [work.c](../src/menus/work.c) uses the project's `-common off` setting and reserves the inferred excess only in the MWCC build. The 0x504 bytes remain separate. The progress report counts both ranges as matched zero-initialized storage.
+
+## Main executable selection state
+
+Three adjacent pairs in [selection_state.c](../src/static/selection_state.c) have the same pattern. To check a pair, omit the MWCC-only reservation, declare the second object before the first, reference both addresses from the entry point, then repeat the test link above. The common symbol sizes in the object and the allocated sizes in the linked file give the following results.
+
+| First object | Unlinked size | Second object | Unlinked size | Linked size of first |
+| --- | --- | --- | --- | --- |
+| `VoiceState` at 0x803C5F74 | 0x20 | `CrowdState` at 0x803C6028 | 0x94 | 0xB4 |
+| `CameraCtrl` at 0x803C60BC | 0x40 | `CameraSet` at 0x803C639C | 0x2A0 | 0x2E0 |
+| `PadLockCounts` at 0x803C663C | 0x10 | `PadLock` at 0x803C66B0 | 0x64 | 0x74 |
+
+All three linked sizes reproduce the observed distances. The original file boundaries remain uncertain. The combined range from 0x803C5EE0 through 0x803C677F keeps the eight-byte section alignment required by the current build. Splitting at 0x803C663C instead moves the counters forward by four bytes. [`fn_80049C80`](../src/static/static_80048EB8.c) clears 0x16 bytes at 0x803C5EE0. The next object starts on a four-byte boundary at 0x803C5EF8.

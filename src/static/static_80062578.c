@@ -166,10 +166,10 @@ void fn_80062764(void* arg) {
 
 // .text:0x80062744 size:0x20
 void fn_80062744(void) {
-    lbl_803C663C[3] = 0;
-    lbl_803C663C[2] = 0;
-    lbl_803C663C[1] = 0;
-    lbl_803C663C[0] = 0;
+    lbl_803C663C.depth[3] = 0;
+    lbl_803C663C.depth[2] = 0;
+    lbl_803C663C.depth[1] = 0;
+    lbl_803C663C.depth[0] = 0;
 }
 
 // .text:0x800626EC size:0x58
@@ -179,13 +179,13 @@ void fn_800626EC(s32 port) {
     } else {
         lbl_803C66B0.active[port] = 1;
     }
-    lbl_803C663C[port]++;
+    lbl_803C663C.depth[port]++;
 }
 
 // .text:0x80062674 size:0x78
 void fn_80062674(s32 port) {
-    lbl_803C663C[port]--;
-    if (lbl_803C663C[port] == 0) {
+    lbl_803C663C.depth[port]--;
+    if (lbl_803C663C.depth[port] == 0) {
         if (g_d_GameSettings._10 == 0) {
             lbl_803C66B0.active[0] = 0;
         } else {

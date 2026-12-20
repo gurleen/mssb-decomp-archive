@@ -9,6 +9,7 @@
 #include "game/rep_31A0.h"
 #include "static/static_8001FE00.h"
 #include "static/static_80062578.h"
+#include "static/voice_state.h"
 
 extern struct {
     /* 0x000 */ u8 _000[0x1D2];
@@ -40,11 +41,6 @@ extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_3_data_FAC4[8];
 extern u8 lbl_3_data_FACC[][5];
 extern u8 lbl_3_data_FC18[4];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x7F];
-    /* 0x7F */ s8 _7F[4];
-} lbl_803C6028;
 
 extern struct {
     /* 0x0000 */ CharacterStats _0000[1];

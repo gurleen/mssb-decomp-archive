@@ -8,26 +8,7 @@
 #include "musyx/musyx.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/static_80062578.h"
-
-extern struct {
-    /* 0x00 */ u8 _00[0x2C];
-    /* 0x2C */ u16 _2C;
-    /* 0x2E */ u8 _2E;
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u16 _30;
-    /* 0x32 */ u8 _32;
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ u8 _34;
-    /* 0x35 */ u8 _35;
-    /* 0x36 */ u8 _36;
-    /* 0x37 */ u8 dir[4];
-    /* 0x3B */ s8 option[5];
-    /* 0x40 */ s8 prevOption[5];
-    /* 0x45 */ s8 toggle[4][4];
-    /* 0x55 */ s8 prevToggle[4][4];
-    /* 0x65 */ s8 cursor[4];
-    /* 0x69 */ s8 prevCursor[4];
-} lbl_803C5F04;
+#include "static/selection_state.h"
 
 typedef struct PadButtons {
     /* 0x0 */ u16 held;
@@ -91,14 +72,6 @@ extern struct {
     /* 0x0000 */ u8 _0000[0xCF40];
     /* 0xCF40 */ u8 _CF40;
 } lbl_803297E0;
-
-extern u8 lbl_803C5EE0[0x16];
-
-extern struct {
-    /* 0x00 */ u8 _00[4];
-    /* 0x04 */ u8 _04[4];
-    /* 0x08 */ u8 _08[4];
-} lbl_803C5EF8;
 
 typedef struct ChallengeInnings {
     /* 0x0 */ u8 _0;
@@ -297,7 +270,7 @@ void fn_80049C80(void) {
     lbl_803C5EA4._37 = lbl_803C5EA4._38;
     lbl_803C5EA4._38 = 3;
     possiblyTransferDataBetweenDifferentRels();
-    memset(lbl_803C5EE0, 0, sizeof(lbl_803C5EE0));
+    memset(&lbl_803C5EE0, 0, sizeof(lbl_803C5EE0));
     fn_800569C8();
     fn_800625A4(0, 0x29);
 }
@@ -466,7 +439,7 @@ void fn_800494CC(u8 team) {
                 lbl_803C5F04._35 = 0;
             } else {
                 lbl_8034E9A0._48B0 = 1;
-                lbl_803C5EE0[0x15] = 1;
+                lbl_803C5EE0._15 = 1;
                 fn_80062A74();
                 fn_80021410();
                 lbl_803C5F04._35 = 1;
@@ -583,7 +556,7 @@ void startGameRelated(void) {
 
     switch (lbl_803C5F04._35) {
     case 0:
-        lbl_803C5EE0[0x15] = 1;
+        lbl_803C5EE0._15 = 1;
         lbl_8034E9A0._48AF = 1;
         lbl_8034E978._26 = 1;
         fn_80062A74();
@@ -653,7 +626,7 @@ void startGameRelated(void) {
             fn_80042D38(0xC);
         } else {
             lbl_803C5F04._32 = 0;
-            lbl_803C5EE0[0x15] = 1;
+            lbl_803C5EE0._15 = 1;
             fn_80042D38(0xB);
         }
         lbl_803C5F04._35 = 0;

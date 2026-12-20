@@ -33,6 +33,7 @@
 #include "game/rep_1B20.h"
 #include "game/rep_1330.h"
 #include "game/rep_17E0.h"
+#include "static/voice_state.h"
 
 extern struct {
     /* 0x00 */ u8 _00[0x96];
@@ -140,11 +141,6 @@ extern u8 lbl_800EFBA4[0x10];
 typedef struct {
     /* 0x0 */ u32 _0[4];
 } FileEntryDB8; // size 0x10
-
-extern struct {
-    /* 0x0 */ u8 _0[0x3];
-    /* 0x3 */ u8 _3;
-} lbl_803C5F74;
 
 extern struct {
     /* 0x00 */ u8 _00[0x10];
@@ -1737,7 +1733,7 @@ void fn_3_5BD40(void) {
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy >= 20 && (input->newButtonInput & INPUT_BUTTON_A)) {
             fn_8004CC2C();
         }
-        if (lbl_803C5F74._3 == 4) {
+        if (lbl_803C5F74._03 == 4) {
             g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
             g_GameLogic._125 = 6;
         }

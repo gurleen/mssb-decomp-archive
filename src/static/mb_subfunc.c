@@ -9,6 +9,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 #include "static/sound_bank.h"
+#include "static/selection_state.h"
 
 typedef struct MbRosterEntry {
     /* 0x00 */ u8 _00[0x1E];
@@ -66,14 +67,6 @@ typedef struct MbGameOptions {
     /* 0x04 */ u8 _04[0x28 - 0x04];
 } MbGameOptions; // size: 0x28
 
-typedef struct MbTeams {
-    /* 0x00 */ u8 _00[0x2];
-    /* 0x02 */ s8 _02[2][9];
-    /* 0x14 */ u8 _14[2][9];
-    /* 0x26 */ u8 _26[2][9];
-    /* 0x38 */ u8 _38[0x5C - 0x38];
-} MbTeams; // size: 0x5C
-
 extern s32 lbl_800E88C4[6][5][3];
 extern s32 lbl_800E8A2C[5][3];
 extern s32 lbl_800E8A68[5][3];
@@ -107,7 +100,6 @@ typedef struct MbMissions {
 
 extern MbMissions starMissionCompletionTracker;
 extern MbState lbl_8034E9A0;
-extern MbTeams lbl_803C6724;
 extern MbRosterEntry inMemRoster[2][9];
 extern MbGameOptions gameInitOptions;
 extern u8 lbl_802E4CE8[][0x50];
@@ -397,7 +389,7 @@ void fn_80068838(void) {
                 dst->_74[18] = src->_74[18];
                 dst->_74[19] = src->_74[19];
                 dst->_74[20] = src->_74[20];
-                lbl_803C6724._02[team][i] = id;
+                lbl_803C6724.character[team][i] = id;
             }
         }
         fn_80067C48(0);
@@ -486,7 +478,7 @@ void fn_80068838(void) {
                     inMemRoster[team][i]._26 = starMissionCompletionTracker.slots[i]._4 / 2;
                     inMemRoster[team][i]._27 = starMissionCompletionTracker.slots[i]._4 % 2;
                 }
-                lbl_803C6724._02[team][i] = id;
+                lbl_803C6724.character[team][i] = id;
             }
             if (team != 0) {
                 unsure_FillRosterPositions(1);
@@ -607,7 +599,7 @@ void fn_80067F70(u8 team) {
     s16 v;
 
     cap = lbl_8034E9A0._46E0[team];
-    lbl_803C6724._02[team][0] = cap;
+    lbl_803C6724.character[team][0] = cap;
     fn_80067C48(team);
     memset(pool, -1, sizeof(pool));
     for (i = 0; i < 54; i++) {
@@ -652,8 +644,8 @@ void fn_80067F70(u8 team) {
             }
         }
     found:
-        lbl_803C6724._02[team][n] = pick;
-        lbl_803C6724._26[team][n] = lbl_8034E9A0.chars[pick / 9][pick % 9].chemistry[cap];
+        lbl_803C6724.character[team][n] = pick;
+        lbl_803C6724.chemistry[team][n] = lbl_8034E9A0.chars[pick / 9][pick % 9].chemistry[cap];
     }
     for (i = 0; i < 9; i++) {
         lbl_80354720[team][i].position = i;
@@ -819,7 +811,7 @@ u8 fn_800675C4(s32 team, s32 captain) {
     for (n = 0; n < 2; n++) {
         for (k = 0; k < 4; k++) {
             for (i = 0; i < 9; i++) {
-                if (lbl_803C6724._02[team][i] == lbl_80108F38[captainIndex * 2 + n][k]) {
+                if (lbl_803C6724.character[team][i] == lbl_80108F38[captainIndex * 2 + n][k]) {
                     found[k] = 1;
                     count++;
                 }
@@ -834,7 +826,7 @@ u8 fn_800675C4(s32 team, s32 captain) {
                 if (row != -1) {
                     for (c = 1; c < 5; c++) {
                         for (i = 0; i < 9; i++) {
-                            if (lbl_803C6724._02[team][i] == lbl_80108EDC[row][c]) {
+                            if (lbl_803C6724.character[team][i] == lbl_80108EDC[row][c]) {
                                 count++;
                                 found[k] = 1;
                                 if (count == 4) {
@@ -871,8 +863,8 @@ u8 fn_80067264(s32 team, s32 captain) {
     }
     for (j = 0; j < 9; j++) {
         attr[team][j] = 0;
-        row = lbl_803C6724._02[team][j] / 9;
-        col = lbl_803C6724._02[team][j] % 9;
+        row = lbl_803C6724.character[team][j] / 9;
+        col = lbl_803C6724.character[team][j] % 9;
         attr[team][j] = lbl_8034E9A0.chars[row][col].attribute;
     }
     for (j = 0; j < 12; j++) {
@@ -920,8 +912,8 @@ void fn_800670A0(u8 team) {
     s8 rank = 0;
 
     for (i = 0; i < 9; i++) {
-        if (lbl_803C6724._26[team][i] != 0 && lbl_803C6724._02[team][i] != lbl_8034E9A0._46E0[team]) {
-            sum += lbl_803C6724._26[team][i];
+        if (lbl_803C6724.chemistry[team][i] != 0 && lbl_803C6724.character[team][i] != lbl_8034E9A0._46E0[team]) {
+            sum += lbl_803C6724.chemistry[team][i];
             count++;
         }
     }
@@ -1027,7 +1019,7 @@ void characterSelectScreen(u8 team) {
         captains[i] = -1;
         fielders[i] = -1;
         ids[i] = inMemRoster[team][i].charId;
-        oldPos[i] = lbl_803C6724._14[team][i];
+        oldPos[i] = lbl_803C6724.position[team][i];
     }
     fielders[lbl_80109054[0][inMemRoster[team][0].attribute][0]] = inMemRoster[team][0].charId;
     n = 0;
@@ -1225,15 +1217,15 @@ void unsure_FillRosterPositions(u8 team) {
     }
     cap = lbl_8034E9A0._46E0[team];
     for (i = 0; i < 9; i++) {
-        if (lbl_803C6724._02[team][i] == cap) {
+        if (lbl_803C6724.character[team][i] == cap) {
             order[i] = 0;
         }
     }
     n = 0;
     for (i = 0; i < 9; i++) {
         for (k = 0; k < 12; k++) {
-            if (lbl_803C6724._02[team][i] == lbl_80108EC4[k] && cap != lbl_803C6724._02[team][i]) {
-                captains[n++] = lbl_803C6724._02[team][i];
+            if (lbl_803C6724.character[team][i] == lbl_80108EC4[k] && cap != lbl_803C6724.character[team][i]) {
+                captains[n++] = lbl_803C6724.character[team][i];
             }
         }
     }
@@ -1251,7 +1243,7 @@ void unsure_FillRosterPositions(u8 team) {
                 }
                 if (m == 9) {
                     for (m = 0; m < 9; m++) {
-                        if (captains[0] == lbl_803C6724._02[team][m] && order[m] == -1) {
+                        if (captains[0] == lbl_803C6724.character[team][m] && order[m] == -1) {
                             order[m] = bat;
                             goto next_captain;
                         }
@@ -1272,7 +1264,7 @@ void unsure_FillRosterPositions(u8 team) {
                     }
                 } while (ok == 0);
                 for (m = 0; m < 9; m++) {
-                    if (captains[0] == lbl_803C6724._02[team][m]) {
+                    if (captains[0] == lbl_803C6724.character[team][m]) {
                         order[m] = r;
                         goto next_captain;
                     }
@@ -1283,7 +1275,7 @@ void unsure_FillRosterPositions(u8 team) {
                 if (captains[i] == -1) {
                     break;
                 }
-                id = lbl_803C6724._02[team][i];
+                id = lbl_803C6724.character[team][i];
                 for (k = 0; k < 54; k++) {
                     if (lbl_8034E9A0._478D[team][k] == id) {
                         ri = k;
@@ -1324,7 +1316,7 @@ void unsure_FillRosterPositions(u8 team) {
                     }
                     if (m == 9) {
                         for (m = 0; m < 9; m++) {
-                            if (captains[i] == lbl_803C6724._02[team][m] && order[m] == -1) {
+                            if (captains[i] == lbl_803C6724.character[team][m] && order[m] == -1) {
                                 order[m] = position;
                                 goto next_captain;
                             }
@@ -1345,7 +1337,7 @@ void unsure_FillRosterPositions(u8 team) {
                         }
                     } while (ok == 0);
                     for (m = 0; m < 9; m++) {
-                        if (captains[i] == lbl_803C6724._02[team][m]) {
+                        if (captains[i] == lbl_803C6724.character[team][m]) {
                             order[m] = r;
                             break;
                         }
@@ -1359,12 +1351,12 @@ void unsure_FillRosterPositions(u8 team) {
     for (i = 0; i < 9; i++) {
         isCaptain = 0;
         for (k = 0; k < 12; k++) {
-            if (lbl_803C6724._02[team][i] == lbl_80108EC4[k]) {
+            if (lbl_803C6724.character[team][i] == lbl_80108EC4[k]) {
                 isCaptain = 1;
             }
         }
         if (isCaptain == 0) {
-            others[n2++] = lbl_803C6724._02[team][i];
+            others[n2++] = lbl_803C6724.character[team][i];
         }
     }
     for (i = 0; i < 8; i++) {
@@ -1409,7 +1401,7 @@ void unsure_FillRosterPositions(u8 team) {
             }
             if (j == 9) {
                 for (j = 0; j < 9; j++) {
-                    if (others[i] == lbl_803C6724._02[team][j] && order[j] == -1) {
+                    if (others[i] == lbl_803C6724.character[team][j] && order[j] == -1) {
                         order[j] = bat;
                         goto next;
                     }
@@ -1430,7 +1422,7 @@ void unsure_FillRosterPositions(u8 team) {
             }
         } while (ok == 0);
         for (j = 0; j < 9; j++) {
-            if (others[i] == lbl_803C6724._02[team][j] && order[j] == -1) {
+            if (others[i] == lbl_803C6724.character[team][j] && order[j] == -1) {
                 order[j] = r;
                 break;
             }
@@ -1438,7 +1430,7 @@ void unsure_FillRosterPositions(u8 team) {
     next:;
     }
     for (i = 0; i < 9; i++) {
-        lbl_803C6724._14[team][i] = order[i];
+        lbl_803C6724.position[team][i] = order[i];
     }
 }
 

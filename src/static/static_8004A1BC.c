@@ -6,6 +6,8 @@
 #include "musyx/musyx.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/static_80062578.h"
+#include "static/selection_state.h"
+#include "static/voice_state.h"
 
 // The message window at lbl_803C50E8
 typedef struct MsgWindow {
@@ -58,33 +60,12 @@ typedef struct MsgTask {
 
 extern MsgTask* lbl_803CC1B8;
 extern MsgWindow lbl_803C50E8;
-extern u8 lbl_803C5F74[0xB4];
 extern u8 lbl_800EFBA4[16];
 
 typedef struct Card {
     /* 0x00 */ u8 _00[0x3E];
     /* 0x3E */ u8 _3E;
 } Card;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x2C];
-    /* 0x2C */ u16 _2C;
-    /* 0x2E */ u8 _2E;
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u16 _30;
-    /* 0x32 */ u8 _32;
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ u8 _34;
-    /* 0x35 */ u8 _35;
-    /* 0x36 */ u8 _36;
-    /* 0x37 */ u8 dir[4];
-    /* 0x3B */ s8 option[5];
-    /* 0x40 */ s8 prevOption[5];
-    /* 0x45 */ s8 toggle[4][4];
-    /* 0x55 */ s8 prevToggle[4][4];
-    /* 0x65 */ s8 cursor[4];
-    /* 0x69 */ s8 prevCursor[4];
-} lbl_803C5F04;
 
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0A14_removeQueue(void);
@@ -189,7 +170,7 @@ void fn_8004A9E0(void) {
     case 1:
         fn_8004CC4C(lbl_803C50E8._4C, 1, lbl_803C50E8._4E, lbl_803C50E8._4D, lbl_803C50E8._50);
         if (lbl_803C50E8._4F != 0) {
-            lbl_803C5F74[0x1E] = 1;
+            lbl_803C5F74._1E = 1;
         }
         fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
         task->state++;
@@ -245,7 +226,7 @@ void fn_8004A7D0(void) {
     case 1:
         fn_8004CC4C(lbl_803C50E8._4C, 1, lbl_803C50E8._4E, lbl_803C50E8._4D, lbl_803C50E8._50);
         if (lbl_803C50E8._4F != 0) {
-            lbl_803C5F74[0x1E] = 1;
+            lbl_803C5F74._1E = 1;
         }
         fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
         task->state++;
@@ -312,7 +293,7 @@ void fn_8004A5B8(void) {
     case 1:
         fn_8004CC4C(lbl_803C50E8._4C, 1, lbl_803C50E8._4E, lbl_803C50E8._4D, lbl_803C50E8._50);
         if (lbl_803C50E8._4F != 0) {
-            lbl_803C5F74[0x1E] = 1;
+            lbl_803C5F74._1E = 1;
         }
         fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
         task->state = 3;
@@ -384,7 +365,7 @@ s32 fn_8004A34C(MsgWindow* window, u8 arg1, u8 msg, u8 arg3, u8 arg4) {
         } else {
             fn_8004CC4C(lbl_800FB5C0[msg]._03, 1, lbl_800FB5C0[msg]._04, arg4, lbl_800FB5C0[msg].id);
             if (lbl_800FB5C0[msg]._05 != 0) {
-                lbl_803C5F74[0x1E] = 1;
+                lbl_803C5F74._1E = 1;
             }
             fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
             lbl_803C50E8._48 = 0;

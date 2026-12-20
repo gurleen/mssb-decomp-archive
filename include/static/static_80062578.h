@@ -30,7 +30,16 @@ typedef struct LoopSounds {
     /* 0x0D */ u8 stop2;
 } LoopSounds; // size: 0x10
 
-extern s32 lbl_803C663C[4];
+typedef struct PadLockCounts {
+    s32 depth[4];
+#ifdef __MWERKS__
+    // MWLD reserves the size of the following common symbol here as well.
+    // See docs/common_bss.md for the original layout.
+    u8 reserved[sizeof(PadLock)];
+#endif
+} PadLockCounts;
+
+extern PadLockCounts lbl_803C663C;
 extern PadLock lbl_803C66B0;
 extern LoopSounds lbl_803C6714;
 

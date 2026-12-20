@@ -16,6 +16,7 @@
 #include "static/mb_subfunc.h"
 #include "static/static_80062578.h"
 #include "static/sound_bank.h"
+#include "static/selection_state.h"
 
 extern struct {
     /* 0x00 */ u8 _00;
@@ -75,12 +76,6 @@ extern struct {
     /* 0x00 */ u8 _00[0xF4];
     /* 0xF4 */ u8 _F4;
 } lbl_80361B20;
-
-extern struct {
-    /* 0x00 */ u8 _00[2];
-    /* 0x02 */ s8 _02[2][9];
-    /* 0x14 */ u8 _14[2][9];
-} lbl_803C6724;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x40BB];
@@ -367,9 +362,9 @@ void fn_2_12F88(void) {
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 9; j++) {
                     if (j == 0) {
-                        lbl_803C6724._02[i][j] = lbl_8034E9A0._46E0[i];
+                        lbl_803C6724.character[i][j] = lbl_8034E9A0._46E0[i];
                     } else {
-                        lbl_803C6724._02[i][j] = -1;
+                        lbl_803C6724.character[i][j] = -1;
                     }
                 }
             }
@@ -706,9 +701,9 @@ void fn_2_12238(void) {
         OSPanic("teamselect.c", 1113, " Captain Not Found ");
     }
     for (i = 0; i < 9; i++) {
-        lbl_803C6724._02[0][i] = lbl_8034E9A0._4380[captain][0][i];
+        lbl_803C6724.character[0][i] = lbl_8034E9A0._4380[captain][0][i];
         starMissionCompletionTracker._40BB[i][0] = i;
-        lbl_803C6724._14[0][i] = i;
+        lbl_803C6724.position[0][i] = i;
     }
     fn_800678CC(0);
 }
@@ -754,7 +749,7 @@ void fn_2_11EA8(void) {
     s8 id;
 
     for (i = 0; i < 9; i++) {
-        id = lbl_803C6724._02[0][i];
+        id = lbl_803C6724.character[0][i];
         copyChar0438(&inMemRoster[0][i], &((CharEntry0438(*)[9])&lbl_8034E9A0)[id / 9][id % 9]);
         lbl_80354720[0][i].position = i;
         lbl_80354720[0][i].battingSlot = i;

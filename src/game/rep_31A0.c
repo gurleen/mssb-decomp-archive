@@ -36,6 +36,7 @@
 #include "static/sub.h"
 #include "static/objinit.h"
 #include "static/static_80062578.h"
+#include "static/voice_state.h"
 
 typedef struct {
     /* 0x00 */ u32 _00[4];
@@ -124,25 +125,12 @@ extern struct {
 extern u8 lbl_800EFBA4[0x10];
 
 extern struct {
-    /* 0x00 */ u8 _00[0x74];
-    /* 0x74 */ u8 _74[4];
-    /* 0x78 */ u8 _78[0x7F - 0x78];
-    /* 0x7F */ s8 _7F[4];
-    /* 0x83 */ u8 _83[0x92 - 0x83];
-    /* 0x92 */ u8 _92;
-} lbl_803C6028;
-
-extern struct {
     /* 0x0 */ u8 _0[2];
     /* 0x2 */ u8 _2;
     /* 0x3 */ u8 _3[3];
 } lbl_800E8558[];
 extern s16 lbl_80109410[8];
 
-extern struct {
-    /* 0x0 */ u8 _0[3];
-    /* 0x3 */ u8 _3;
-} lbl_803C5F74;
 extern AramEntry31A0 lbl_3_data_20FDC;
 extern u8 lbl_3_data_188E8[3][6];
 extern u8 lbl_800E854C[12];
@@ -2621,7 +2609,7 @@ void fn_3_10A0A0(void) {
             if (fn_3_6C938(1, 0x1100)) {
                 fn_8004CC2C();
                 g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 1;
-            } else if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right != 0 && lbl_803C5F74._3 == 4) {
+            } else if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right != 0 && lbl_803C5F74._03 == 4) {
                 if (g_Minigame._1A45 != 0) {
                     g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
                     g_GameLogic._125 = 6;
@@ -2640,7 +2628,7 @@ void fn_3_10A0A0(void) {
             if (fn_3_6C938(1, 0x1100)) {
                 fn_8004CC2C();
                 g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 1;
-            } else if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right != 0 && lbl_803C5F74._3 == 4) {
+            } else if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right != 0 && lbl_803C5F74._03 == 4) {
                 g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
                 g_GameLogic._125 = 3;
             }

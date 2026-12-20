@@ -17,6 +17,8 @@
 #include "musyx/musyx.h"
 #include "menus/rep_0438.h"
 #include "static/static_80062578.h"
+#include "static/selection_state.h"
+#include "static/voice_state.h"
 
 typedef struct Pad04B0 {
     /* 0x0 */ u16 _0;
@@ -27,13 +29,6 @@ typedef struct Pad04B0 {
 extern u8 lbl_80108EC4[];
 extern u8 lbl_800FE5D4[];
 extern u8 lbl_800FE930[2][6];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x74];
-    /* 0x74 */ u8 _74[4];
-    /* 0x78 */ u8 _78[0x7F - 0x78];
-    /* 0x7F */ s8 _7F[4];
-} lbl_803C6028;
 
 extern struct {
     /* 0x00 */ u8 _00[0x45];
@@ -55,10 +50,6 @@ extern struct {
     /* 0x0 */ u8 _0[0x5];
     /* 0x5 */ u8 _5;
 } lbl_803C5EA4;
-
-extern struct {
-    /* 0x0 */ u8 _0[2];
-} lbl_803C6724;
 
 extern struct {
     /* 0x0 */ u8 _0;
@@ -367,7 +358,7 @@ void fn_2_15E80(u8 port) {
     }
 
     if (lbl_2_bss_100B8._10[idx] == 0 || pad._0 != 0 || pad._2 != 0 || pad._2 != 0) {
-        lbl_803C6724._0[port] = lbl_2_bss_F410._10[idx];
+        lbl_803C6724._00[port] = lbl_2_bss_F410._10[idx];
         first = lbl_2_bss_F410.words[slot];
         do {
             prev = lbl_2_bss_F410.words[slot];
@@ -540,7 +531,7 @@ void fn_2_1560C(u8 port) {
                 fn_8004E504(0, -1, -1, -1, lbl_2_bss_F410._10[1]);
                 break;
             }
-            lbl_803C6724._0[1] = lbl_2_bss_F410._10[1];
+            lbl_803C6724._00[1] = lbl_2_bss_F410._10[1];
             fn_2_15104(lbl_2_bss_F410._10[1], -1, 1, 1);
         }
     }
@@ -766,9 +757,9 @@ void fn_2_14790(void) {
         lbl_803C66B0.teamForPort[0] = 0;
         lbl_803C66B0.teamForPort[1] = 1;
         if (lbl_8034E9A0._4757[0] != 0 || lbl_2_bss_F410._10[0] == 0) {
-            lbl_803C6724._0[1] = 1;
+            lbl_803C6724._00[1] = 1;
         } else {
-            lbl_803C6724._0[1] = 0;
+            lbl_803C6724._00[1] = 0;
         }
         lbl_803C6028._74[lbl_8034E9A0._46F8[1]] = 0;
         fn_800625A4(1, 1);

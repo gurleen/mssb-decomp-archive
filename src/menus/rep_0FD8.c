@@ -9,6 +9,7 @@
 #include "static/static_8001FE00.h"
 #include "static/static_80021188.h"
 #include "static/static_80062578.h"
+#include "static/selection_state.h"
 
 extern void fn_8004A0FC(void);
 extern void fn_8003F23C(void);
@@ -31,10 +32,6 @@ extern State0FD8 lbl_2_bss_340234;
 extern struct {
     /* 0x0 */ u8 inningSetting;
 } gameInitOptions;
-extern struct {
-    /* 0x00 */ u8 _00[0x3E];
-    /* 0x3E */ u8 _3E;
-} lbl_803C5F04;
 extern struct {
     /* 0x00 */ u8 _00;
 } lbl_803C50E8;
@@ -122,7 +119,7 @@ void fn_2_8ED4C(void) {
     g_d_GameSettings.home_AwaySetting = 0;
     fn_2_2FC0(9, 0, 1);
     fn_8004A0FC();
-    lbl_803C5F04._3E = 0;
+    lbl_803C5F04.option[3] = 0;
     fn_8004A0FC();
     gameInitOptions.inningSetting = 3;
     g_d_GameSettings.GameModeSelected = 4;

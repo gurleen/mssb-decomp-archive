@@ -63,6 +63,12 @@ Batch 15 found about 160 KB of main-DOL code that no unit covered, above the SDK
 
 Every range of `.text` and `.init` in the DOL and three RELs has a source unit. Some units still have partial matches and link from the original binaries.
 
+Seven functions in the DOL already link from source but need care when interpreting progress. At `d7f38035` all seven had matching instruction bytes and linked addresses in `build/GYQE01/main.elf`.
+
+- The four MetroTRK file operations appear as missing in objdiff. [The compiler emits four entry labels](../src/Dolphin/TRK_MINNOW_DOLPHIN/targsupp.c) within `targsupp` at `0x80095CB0`. Each eight-byte range matches its target.
+- The stricter check flags [`GetR2`](../src/Dolphin/Runtime/__init_cpp_exceptions.cpp) because MWCC names the C++ function `GetR2__Fv`. Its eight bytes match at `0x8009804C`.
+- Two strict comparisons flag different names for the same addresses. In [`OSExceptionInit`](../src/Dolphin/os/OS.c), `__OSDBINTEND` and `__OSDBJUMPSTART` both resolve to `0x8006DA48`. In [`OSLoadContext`](../src/Dolphin/os/OSContext.c), the begin and end labels resolve to `OSDisableInterrupts` and `OSDisableInterrupts + 0xC` at `0x80070B00` and `0x80070B0C`.
+
 All 225 functions in [the fielding unit](../src/game/rep_AC8.c) match and link from source. See the [two-candidate search](matching-notes/structure.md) and its [empty slot behavior](input-and-replay.md#fielding-during-a-throw).
 
 Startup and the MetroTRK interrupt vectors include hardware-specific PowerPC assembly. A native port will need its own platform startup. The global label `gTRKInterruptVectorTable` marks the base of the table. The local symbol `__TRK_interrupt_vectors` gives DTK the extent of the executable range (formerly `pad_00_800034AC_init`) so it can recover the 49 relocations in the handlers.

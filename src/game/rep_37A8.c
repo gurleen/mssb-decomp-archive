@@ -103,6 +103,9 @@ extern struct {
     /* 0x2C50 */ struct UnkPlayer3880* _2C50[13];
 } lbl_8036E548;
 
+// No code references this table between repHeaderData and the three forward vectors.
+static const s32 lbl_3_rodata_37F8[4] = { 0, 1, 2, 3 };
+
 f32 lbl_3_data_26698[3] = { 0.5f, 0.0f, -0.5f };
 s8 lbl_3_data_266A4 = -1;
 
@@ -1337,27 +1340,29 @@ void fn_3_142C18(void) {
 }
 
 // .text:0x001428F0 size:0x328 mapped:0x80781984
-// 98.42%: the target reads _0 and _3 off g_Minigame + player * 4 and only then turns that
-// register into cpu (addi in place); every valid placement of cpu tried keeps a separate base.
 u8 fn_3_1428F0(s8 player, u8 force) {
+    s32 idx;
+    s8 coin;
     Unk37A8Cpu* cpu;
     s8 port;
     u8 strength;
     s8 ready;
-    s8 coin;
-    s8 target;
     s8 i;
+    Unk37A8Cpu* cpus;
+    s8 target;
     u8 found;
     s8 count;
     u8 kind;
 
-    cpu = &MG._1DCC[player];
+    idx = player;
+    cpus = MG._1DCC;
     ready = -1;
     found = FALSE;
     count = 0;
+    cpu = &cpus[idx];
     target = cpu->_3;
-    port = g_Minigame.minigameControlStruct.characterIndex[player];
-    strength = g_Minigame.minigameControlStruct.aIStrength[player];
+    port = g_Minigame.minigameControlStruct.characterIndex[idx];
+    strength = g_Minigame.minigameControlStruct.aIStrength[idx];
     if (MG._1DCC[player]._0 >= 0) {
         cpu->_0--;
     }

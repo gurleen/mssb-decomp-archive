@@ -896,22 +896,23 @@ u8 fn_800675C4(s32 team, s32 captain) {
 }
 
 // .text:0x80067264 size:0x360
-// The first loop interleaves its three lookups in the target and shares one zero register
-// with the counts; this loads all three bytes first
 u8 fn_80067264(s32 team, s32 captain) {
     s32 counts[4];
     s32 attr[2][9];
     s32 i;
     int j;
     s32 color;
+    s32 row;
+    s32 col;
 
-    counts[0] = 0;
-    counts[1] = 0;
-    counts[2] = 0;
-    counts[3] = 0;
+    for (i = 0; i < 4; i++) {
+        counts[i] = 0;
+    }
     for (j = 0; j < 9; j++) {
         attr[team][j] = 0;
-        attr[team][j] = lbl_8034E9A0.chars[lbl_803C6724._02[team][j] / 9][lbl_803C6724._02[team][j] % 9].attribute;
+        row = lbl_803C6724._02[team][j] / 9;
+        col = lbl_803C6724._02[team][j] % 9;
+        attr[team][j] = lbl_8034E9A0.chars[row][col].attribute;
     }
     for (j = 0; j < 12; j++) {
         if (captain == lbl_80108ED0[j]) {

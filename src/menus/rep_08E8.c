@@ -5,6 +5,8 @@
 #include "static/static_800ACF14.h"
 #include "header_rep_data.h"
 #include "menus/rep_08E8.h"
+#include "menus/rep_10C0.h"
+#include "menus/camera.h"
 #include "menus/scene.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/rep_0F60.h"
@@ -242,17 +244,6 @@ extern struct {
 } lbl_8034E9A0;
 extern MenuMissionDef08E8 lbl_80109AE8[32][10];
 extern MenuMissionDef08E8 lbl_8010A768[32][10];
-// The menus' camera
-typedef struct MenuCamera08E8 {
-    /* 0x00 */ Mtx _00;
-    /* 0x30 */ u8 _30[0x3C - 0x30];
-    /* 0x3C */ f32 _3C;
-    /* 0x40 */ Vec _40;
-    /* 0x4C */ Vec _4C;
-    /* 0x58 */ u8 _58[0x5C - 0x58];
-} MenuCamera08E8; // size: 0x5C
-
-extern MenuCamera08E8 lbl_2_bss_1A81D4;
 extern struct {
     /* 0x0000 */ u8 _0000[0x307A];
     /* 0x307A */ u8 _307A;
@@ -300,7 +291,6 @@ extern void fn_800BDA24(ModelSlot* ref);
 extern u8 fn_800B3C04(s32 arg0, ModelNode* actor, Mtx mtx);
 
 // rep_10C0
-extern void fn_2_93BF8(MenuCamera08E8* camera);
 extern void fn_2_93C64(void);
 
 Vec lbl_2_data_12EA8 = { 0.8f, 0.8f, 0.8f };
@@ -1766,20 +1756,20 @@ void fn_2_47FF8(void) {
                 fn_2_6A87C();
             } else {
                 fn_2_6A87C();
-                fn_2_93BF8(&lbl_2_bss_1A81D4);
+                fn_2_93BF8(&lbl_2_bss_1A81D4.withZoom);
             }
         } else if (lbl_2_bss_1A824C->_197846 == 2) {
             fn_2_9007C();
         } else {
-            fn_2_93BF8(&lbl_2_bss_1A81D4);
+            fn_2_93BF8(&lbl_2_bss_1A81D4.withZoom);
         }
     } else {
-        fn_2_93BF8(&lbl_2_bss_1A81D4);
+        fn_2_93BF8(&lbl_2_bss_1A81D4.withZoom);
     }
-    memcpy(&fn_80052768_getCamera(0)->eye, &lbl_2_bss_1A81D4._4C, sizeof(Vec));
-    memcpy(&fn_80052768_getCamera(0)->target, &lbl_2_bss_1A81D4._40, sizeof(Vec));
-    fn_80052768_getCamera(0)->zoom = lbl_2_bss_1A81D4._3C;
-    PSMTXCopy(lbl_2_bss_1A81D4._00, fn_80052768_getCamera(0)->view);
+    memcpy(&fn_80052768_getCamera(0)->eye, &lbl_2_bss_1A81D4.withZoom.pos, sizeof(Vec));
+    memcpy(&fn_80052768_getCamera(0)->target, &lbl_2_bss_1A81D4.withZoom.target, sizeof(Vec));
+    fn_80052768_getCamera(0)->zoom = lbl_2_bss_1A81D4.withZoom.zoom;
+    PSMTXCopy(lbl_2_bss_1A81D4.withZoom.mtx, fn_80052768_getCamera(0)->view);
     fn_80052968();
 }
 

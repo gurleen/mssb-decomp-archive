@@ -175,10 +175,6 @@ extern struct {
     /* 0x441E */ u8 _441E;
     /* 0x441F */ s8 _441F;
 } starMissionCompletionTracker;
-extern struct {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ u8 _10;
-} lbl_2_bss_100B8;
 
 extern struct {
     /* 0x00 */ u8 _00;
@@ -899,7 +895,7 @@ void fn_2_80F5C(UnkTask0C50* task, s32 index) {
         lbl_80371C30[0x12 + task->_14 + index]._00->_54 &= ~2;
         lbl_80371C30[0xC + task->_14 + index]._00->_54 &= ~2;
         lbl_80371C30[0x99 + task->_14 + index]._00->_64 = 121;
-        if (index != 0 && lbl_2_bss_100B8._10 == 0 && g_d_GameSettings._10 == 0) {
+        if (index != 0 && lbl_2_bss_100B8._10[0] == 0 && g_d_GameSettings._10 == 0) {
             lbl_80371C30[0x80 + task->_14 + index]._00->_54 &= ~2;
             lbl_80371C30[0x7A + task->_14 + index]._00->_68 = 0;
             lbl_80371C30[0x97 + task->_14 + index]._00->_54 &= ~2;
@@ -965,7 +961,7 @@ void fn_2_80E0C(UnkTask0C50* task, s32 index) {
         n = isAnimDone(task, index, 20);
         expected += 2;
         n += isAnimDone(task, index + 2, 20);
-        if (index == 0 || lbl_2_bss_100B8._10 != 0 || g_d_GameSettings._10 != 0) {
+        if (index == 0 || lbl_2_bss_100B8._10[0] != 0 || g_d_GameSettings._10 != 0) {
             n += isAnimDone(task, index + 0x85, 10);
             n += isAnimDone(task, index + 0x87, 10);
             n += isAnimDone(task, index + 0x89, 5);
@@ -1101,7 +1097,7 @@ void fn_2_805DC(UnkTask0C50* task, s32 index) {
 
         n += isAnimDone(task, 0x8A, 0);
         if (n == 2) {
-            if (g_d_GameSettings._10 == 1 && lbl_2_bss_100B8._10 == 0) {
+            if (g_d_GameSettings._10 == 1 && lbl_2_bss_100B8._10[0] == 0) {
                 fn_2_16A74(1, 0);
             }
             fn_80062674(index);

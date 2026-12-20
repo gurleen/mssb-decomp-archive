@@ -67,3 +67,18 @@ In this example, `mPadList__10JUTGamePad` is the first common symbol in the TU, 
 This can be useful to determine if symbols are in the same TU without a map: if a `.bss` symbol is much larger than expected, it could be the first common symbol in a TU. One can subtract the sizes of following symbols to find the true size of the symbol, along with the end of the TU's common symbols.
 
 To reproduce this behavior, the `.comment` section must be present in the object. See [`.comment` section](comment_section.md) for more details.
+
+## Menu work area
+
+The menu REL places a texture record at 0x1034C and a camera at 0x1A81D4. The distance is 0x197E88 bytes. The loader in [rep_0730](../src/menus/rep_0730.c) uses only the pointers at offsets 4 and 8 of that record. No menu relocation targets the space between 0x10358 and the camera.
+
+With MWCC GC 2.6 and MWLD GC 1.3.2, a test link with `-common on` and the normal REL linker flags reproduced the extra allocation. Declare the [work buffer](../include/menus/work.h), eight pointers, the [camera union](../include/menus/camera.h) and a leading record in that order. MWCC emits the symbols in reverse declaration order. Inspect the result of the `-r1` link with `powerpc-eabi-objdump -t`.
+
+| Leading record size | Linked size of first symbol | Extra space |
+| --- | --- | --- |
+| 0xC | 0x197984 | 0x197978 |
+| 0x510 | 0x197E88 | 0x197978 |
+
+The excess equals `sizeof(MenuWork) + 8 * sizeof(void*) + sizeof(MenuCamera)`. The second test reproduces the offsets of the camera, all eight pointers and the work buffer relative to the texture record. The original grouping remains an inference. The test does not establish whether the remaining 0x504 bytes belong to the texture record or to other globals.
+
+[work.c](../src/menus/work.c) uses the project's `-common off` setting and reserves the inferred excess only in the MWCC build. The 0x504 bytes remain separate. The progress report counts both ranges as matched zero-initialized storage.

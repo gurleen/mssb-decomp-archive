@@ -206,7 +206,7 @@ menus/rep_1028.c:
 	.bss        start:0x0000B640 end:0x0000B644
 
 menus/work.c:
-	.bss        start:0x001A8230 end:0x0033FB4C
+	.bss        start:0x000100B8 end:0x0033FB4C
 
 menus/rep_10C0.c:
 	.text       start:0x0009267C end:0x0009486C

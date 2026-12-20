@@ -30,12 +30,6 @@ typedef struct MenuTask0730 {
     /* 0x28 */ s8 _28;
 } MenuTask0730;
 
-typedef struct TexFile0730 {
-    /* 0x0 */ void* _0;
-    /* 0x4 */ void* _4;
-    /* 0x8 */ u32* _8;
-} TexFile0730;
-
 extern void* lbl_803CC1B8;
 
 extern struct {
@@ -75,8 +69,6 @@ extern u8 starMissionCompletionTracker[0x4508];
 extern u8 lbl_8036E548[];
 extern u8 lbl_803CB8F0[8];
 
-extern u8 lbl_2_bss_1034C[];
-
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_8001F228(void);
 extern void fn_800216F8(u8 group, int (*callback)(void));
@@ -103,7 +95,7 @@ u32 lbl_2_data_4B90[4] = { 0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 };
 struct {
     TexFile0730* _0;
     u32 _4;
-} lbl_2_data_4BA0 = { (TexFile0730*)lbl_2_bss_1034C, 0x11775500 };
+} lbl_2_data_4BA0 = { &lbl_2_bss_1034C, 0x11775500 };
 
 // .data:0x00004BA8 size:0xC
 struct {
@@ -579,8 +571,8 @@ void fn_2_1B1BC(void) {
 
     switch (task->_28) {
     case 0:
-        lbl_2_data_4BA0._0 = (TexFile0730*)lbl_2_bss_1034C;
-        lbl_2_data_4BA0._0->_8 = ARAMTransfer(lbl_2_data_4B90, 0, 0, 0);
+        lbl_2_data_4BA0._0 = &lbl_2_bss_1034C;
+        lbl_2_data_4BA0._0->file = ARAMTransfer(lbl_2_data_4B90, 0, 0, 0);
         task->_28 = 1;
         break;
     case 1:
@@ -589,15 +581,15 @@ void fn_2_1B1BC(void) {
         }
         break;
     case 2:
-        file = lbl_2_data_4BA0._0->_8;
+        file = lbl_2_data_4BA0._0->file;
         i = 0;
         tex = (u8*)file + file[i++];
         while (i-- != 0) {
             file[i] += (u32)file;
         }
         convertTextureHeader(tex);
-        lbl_2_data_4BA0._0->_4 = (void*)lbl_2_data_4BA0._0->_8[0];
-        fn_8004B1B8((s32)lbl_2_data_4BA0._0->_4);
+        lbl_2_data_4BA0._0->texture = (void*)lbl_2_data_4BA0._0->file[0];
+        fn_8004B1B8((s32)lbl_2_data_4BA0._0->texture);
         task->_28 = 3;
         break;
     case 3:

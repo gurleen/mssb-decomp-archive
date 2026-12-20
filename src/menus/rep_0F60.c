@@ -3,6 +3,7 @@
 #include "header_rep_data.h"
 #include "menus/model.h"
 #include "menus/rep_0F60.h"
+#include "menus/camera.h"
 #include "menus/rep_10C0.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/objinit.h"
@@ -278,7 +279,6 @@ extern u8 lbl_800F5D98[];
 extern u8 lbl_800F71D8[];
 extern u8 lbl_803CBC3C;
 extern Save0F60* lbl_2_bss_1A824C;
-extern Mtx lbl_2_bss_1A81D4;
 
 extern void fn_800BDC88(ModelTable0F60* table, u16 first, u16 last, void* model, void* anim, s32 arg5);
 extern void fn_800BD548(Model0F60* model, s32 count, ...);
@@ -1283,7 +1283,7 @@ void fn_2_8AEE0(void) {
     camera_803c639c_s* cam;
 
     fn_2_8ACE0();
-    PSMTXCopy(lbl_2_bss_1A81D4, fn_80052768_getCamera(0)->view);
+    PSMTXCopy(lbl_2_bss_1A81D4.mtx, fn_80052768_getCamera(0)->view);
     cam = fn_80052768_getCamera(0);
     fn_2_190DC(lbl_2_bss_340140->_0068, cam->view);
 }

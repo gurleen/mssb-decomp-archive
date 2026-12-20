@@ -81,30 +81,6 @@ extern struct {
 } lbl_803C5EA4;
 
 extern struct {
-    /* 0x00 */ u8 _00[0xC];
-    /* 0x0C */ s32 _0C;
-    /* 0x10 */ u8 _10[4];
-    /* 0x14 */ u8 _14[4];
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19;
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _1C[4];
-    /* 0x20 */ u8 _20;
-    /* 0x21 */ s8 _21;
-    /* 0x22 */ s8 _22;
-    /* 0x23 */ u8 _23[2];
-    /* 0x25 */ u8 _25[0x2D - 0x25];
-    /* 0x2D */ u8 _2D;
-    /* 0x2E */ u8 _2E[0x40 - 0x2E];
-    /* 0x40 */ u8 _40;
-    /* 0x41 */ u8 _41;
-    /* 0x42 */ u8 _42[0x4A - 0x42];
-    /* 0x4A */ u8 _4A;
-    /* 0x4B */ u8 _4B[0x54 - 0x4B];
-} lbl_2_bss_100B8; // size: 0x54
-
-extern struct {
     /* 0x00 */ u8 _00[0xF4];
     /* 0xF4 */ u8 _F4;
 } lbl_80361B20;
@@ -332,13 +308,13 @@ void fn_2_12F88(void) {
         break;
     case 4:
         if (g_d_GameSettings.GameModeSelected != 5) {
-            if (!lbl_2_bss_100B8._40 || !lbl_2_bss_100B8._41 || lbl_803C66B0._55 != 0 || lbl_803C66B0._56 != 0) {
+            if (!lbl_2_bss_100B8._40[0] || !lbl_2_bss_100B8._40[1] || lbl_803C66B0._55 != 0 || lbl_803C66B0._56 != 0) {
                 break;
             }
             fn_800625A4(0, 7);
             fn_800625A4(1, 7);
         } else {
-            if (!lbl_2_bss_100B8._40) {
+            if (!lbl_2_bss_100B8._40[0]) {
                 break;
             }
             lbl_2_bss_100B4._0 = 1;
@@ -449,8 +425,8 @@ void fn_2_12F88(void) {
         if (lbl_2_bss_100B4._1 != 0) {
             break;
         }
-        lbl_2_bss_100B8._40 = 1;
-        lbl_2_bss_100B8._41 = 1;
+        lbl_2_bss_100B8._40[0] = 1;
+        lbl_2_bss_100B8._40[1] = 1;
         if (lbl_803C66B0._55 != 0 || lbl_803C66B0._56 != 0) {
             break;
         }
@@ -492,14 +468,14 @@ void fn_2_12F88(void) {
             break;
         case 3:
             fn_8006496C();
-            lbl_2_bss_100B8._40 = 1;
-            lbl_2_bss_100B8._41 = 1;
+            lbl_2_bss_100B8._40[0] = 1;
+            lbl_2_bss_100B8._40[1] = 1;
             fn_800625A4(0, 7);
             fn_800625A4(1, 7);
             lbl_2_bss_100B4._0 = 1;
             lbl_803CBD24._4 = 0;
-            lbl_2_bss_100B8._41 = 1;
-            lbl_2_bss_100B8._40 = 1;
+            lbl_2_bss_100B8._40[1] = 1;
+            lbl_2_bss_100B8._40[0] = 1;
             changeScene(15, 6);
             lbl_803CBBCC->substep = 5;
             break;

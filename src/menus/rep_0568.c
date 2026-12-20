@@ -4,6 +4,8 @@
 #include "menus/model.h"
 #include "menus/cursors.h"
 #include "menus/rep_0568.h"
+#include "menus/camera.h"
+#include "menus/selection.h"
 #include "menus/scene.h"
 #include "menus/rep_0200.h"
 #include "menus/rep_04B0.h"
@@ -171,29 +173,6 @@ extern struct {
     /* 0x307C */ u8 _307C;
 } lbl_8036E548;
 
-extern struct {
-    /* 0x00 */ s8 _00;
-    /* 0x01 */ s8 _01;
-    /* 0x02 */ s8 _02[10];
-    /* 0x0C */ s32 _0C;
-    /* 0x10 */ u8 _10[4];
-    /* 0x14 */ u8 _14[4];
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19;
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _1C[0x27 - 0x1C];
-    /* 0x27 */ s8 _27[4];
-    /* 0x2B */ u8 _2B[0x2D - 0x2B];
-    /* 0x2D */ u8 _2D;
-    /* 0x2E */ u8 _2E[0x32 - 0x2E];
-    /* 0x32 */ u8 _32;
-    /* 0x33 */ u8 _33[0x40 - 0x33];
-    /* 0x40 */ u8 _40[2];
-    /* 0x42 */ u8 _42[4];
-    /* 0x46 */ u8 _46[2];
-} lbl_2_bss_100B8;
-
 typedef struct Pad0568 {
     /* 0x0 */ u16 _0;
     /* 0x2 */ u16 _2;
@@ -237,22 +216,6 @@ extern struct {
     /* 0x398 */ u8 _398;
 } lbl_800EF808;
 
-extern struct {
-    /* 0x0 */ u16 _0;
-    /* 0x2 */ s16 _2;
-    /* 0x4 */ s16 _4;
-    /* 0x6 */ s8 _6;
-    /* 0x7 */ s8 _7;
-    /* 0x8 */ s8 _8;
-    /* 0x9 */ u8 _9;
-    /* 0xA */ u8 _A;
-    /* 0xB */ u8 _B;
-    /* 0xC */ u8 _C;
-    /* 0xD */ u8 _D;
-    /* 0xE */ u8 _E;
-    /* 0xF */ u8 _F;
-} lbl_2_bss_1033C;
-
 typedef struct Task0568 {
     /* 0x00 */ u8 _00[0x10];
     /* 0x10 */ s16 _10;
@@ -284,16 +247,6 @@ extern struct {
 extern u8 lbl_800FE930[][6];
 extern u8 lbl_800FE5D4[];
 extern u8 lbl_2_bss_100B4[2];
-
-typedef struct Slot0568 {
-    /* 0x00 */ u8* _00;
-    /* 0x04 */ u8 _04[0x60 - 0x4];
-    /* 0x60 */ s8 _60;
-    /* 0x61 */ s8 _61;
-    /* 0x62 */ u8 _62[0x64 - 0x62];
-} Slot0568; // size: 0x64
-
-extern Slot0568 lbl_2_bss_101AC[4];
 
 typedef struct AramEntry0568 {
     /* 0x0 */ u32 _0[4];
@@ -465,8 +418,6 @@ static inline ActorRef0568* getRef(u8 index) {
 
 #define GET_MODEL_ID(index) \
     (lbl_8036E548._2C50[index] != NULL ? lbl_8036E548._2C50[index]->_162[4] : 0xFFFF)
-
-extern Mtx lbl_2_bss_1010C;
 
 typedef struct Obj0568 {
     /* 0x00 */ u8 _00[0x70];
@@ -1579,6 +1530,6 @@ void fn_2_16870(void) {
     lbl_8036E548._307A = 5;
     lbl_8036E548._307C = 1;
     fn_2_16460();
-    PSMTXCopy(lbl_2_bss_1010C, fn_80052768_getCamera(0)->view);
+    PSMTXCopy(lbl_2_bss_1010C.mtx, fn_80052768_getCamera(0)->view);
     fn_2_16CE0();
 }

@@ -2,6 +2,7 @@
 #include "C3/frustum.h"
 #include "header_rep_data.h"
 #include "menus/rep_0DE0.h"
+#include "menus/camera.h"
 #include "static/UnknownHomes_Static.h"
 #include "C3/control.h"
 #include "Dolphin/gx.h"
@@ -100,18 +101,6 @@ extern struct {
     /* 0x68 */ void* _68;
 } lbl_2_bss_34009C;
 
-typedef struct Camera0DE0 {
-    /* 0x00 */ Mtx mtx;
-    /* 0x30 */ u16 _30;
-    /* 0x32 */ u16 _32;
-    /* 0x34 */ f32 _34;
-    /* 0x38 */ f32 _38;
-    /* 0x3C */ Vec target;
-    /* 0x48 */ Vec pos;
-    /* 0x54 */ s32 _54;
-    /* 0x58 */ u8 _58[0x5C - 0x58];
-} Camera0DE0; // size: 0x5C
-
 typedef struct CameraPose0DE0 {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec target;
@@ -122,7 +111,6 @@ typedef struct StateEntry0DE0 {
     /* 0x4 */ void (*_4)(void);
 } StateEntry0DE0; // size: 0x8
 
-extern Camera0DE0 lbl_2_bss_1A81D4;
 extern s8 lbl_2_bss_33FBF5;
 extern u8 lbl_803CBBC0;
 
@@ -208,7 +196,6 @@ u8 lbl_2_bss_B2A4;
 f32 lbl_2_bss_B2A0;
 f32 lbl_2_bss_B29C;
 u8 lbl_2_bss_B298[4];
-
 
 static inline void placeInGrid(s32 i, Vec* pos, s32 columns, f32 dx, f32 dz) {
     f32 x = i % columns;
@@ -325,8 +312,8 @@ void fn_2_86FEC(void) {
     GXSetProjection(proj, GX_PERSPECTIVE);
     fn_2_48D54();
     fn_2_86470();
-    fn_2_85D6C(&lbl_2_bss_1A81D4);
-    PSMTXCopy(lbl_2_bss_1A81D4.mtx, fn_80052768_getCamera(0)->view);
+    fn_2_85D6C(&lbl_2_bss_1A81D4.compact);
+    PSMTXCopy(lbl_2_bss_1A81D4.compact.mtx, fn_80052768_getCamera(0)->view);
     fn_800A7D4C(0, &lbl_2_data_2E9B4[lbl_803CBBC0]);
     fn_2_190DC(lbl_2_bss_340140->_0068, fn_80052768_getCamera(0)->view);
 }
@@ -355,19 +342,19 @@ void fn_2_86DCC(void) {
 
     lbl_2_bss_B2A5 = 0;
     lbl_2_bss_B2A4 = 0;
-    lbl_2_bss_1A81D4.pos.x = lbl_2_data_2E944[lbl_2_bss_33FBF5].pos.x;
-    lbl_2_bss_1A81D4.pos.y = lbl_2_data_2E944[lbl_2_bss_33FBF5].pos.y;
-    lbl_2_bss_1A81D4.pos.z = lbl_2_data_2E944[lbl_2_bss_33FBF5].pos.z;
-    lbl_2_bss_1A81D4.target.x = lbl_2_data_2E944[lbl_2_bss_33FBF5].target.x;
-    lbl_2_bss_1A81D4.target.y = lbl_2_data_2E944[lbl_2_bss_33FBF5].target.y;
-    lbl_2_bss_1A81D4.target.z = lbl_2_data_2E944[lbl_2_bss_33FBF5].target.z;
+    lbl_2_bss_1A81D4.compact.pos.x = lbl_2_data_2E944[lbl_2_bss_33FBF5].pos.x;
+    lbl_2_bss_1A81D4.compact.pos.y = lbl_2_data_2E944[lbl_2_bss_33FBF5].pos.y;
+    lbl_2_bss_1A81D4.compact.pos.z = lbl_2_data_2E944[lbl_2_bss_33FBF5].pos.z;
+    lbl_2_bss_1A81D4.compact.target.x = lbl_2_data_2E944[lbl_2_bss_33FBF5].target.x;
+    lbl_2_bss_1A81D4.compact.target.y = lbl_2_data_2E944[lbl_2_bss_33FBF5].target.y;
+    lbl_2_bss_1A81D4.compact.target.z = lbl_2_data_2E944[lbl_2_bss_33FBF5].target.z;
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
-    lbl_2_bss_1A81D4._54 = 0;
-    lbl_2_bss_1A81D4._38 = 0.0f;
-    lbl_2_bss_1A81D4._30 = 0xC19F;
-    lbl_2_bss_1A81D4._32 = 0;
+    lbl_2_bss_1A81D4.compact._54 = 0;
+    lbl_2_bss_1A81D4.compact._38 = 0.0f;
+    lbl_2_bss_1A81D4.compact._30 = 0xC19F;
+    lbl_2_bss_1A81D4.compact._32 = 0;
 }
 
 // .text:0x00086A80 size:0x34C
@@ -490,7 +477,7 @@ void fn_2_86470(void) {
 }
 
 // .text:0x00085D6C size:0x704
-void fn_2_85D6C(Camera0DE0* camera) {
+void fn_2_85D6C(MenuView* camera) {
     switch (lbl_2_bss_B2A5) {
     case 0:
         fn_2_8563C(camera);
@@ -506,7 +493,7 @@ void fn_2_85D6C(Camera0DE0* camera) {
 }
 
 // .text:0x00085AC0 size:0x2AC
-void fn_2_85AC0(Camera0DE0* camera) {
+void fn_2_85AC0(MenuView* camera) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec angles;
     Vec dir = { 0.0f, 0.0f, 1.0f };
@@ -543,7 +530,7 @@ void fn_2_85AC0(Camera0DE0* camera) {
 }
 
 // .text:0x000858A4 size:0x21C
-void fn_2_858A4(Camera0DE0* camera) {
+void fn_2_858A4(MenuView* camera) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec angles;
     Vec dir = { 0.0f, 0.0f, 1.0f };
@@ -573,7 +560,7 @@ void fn_2_858A4(Camera0DE0* camera) {
 }
 
 // .text:0x0008563C size:0x268
-void fn_2_8563C(Camera0DE0* camera) {
+void fn_2_8563C(MenuView* camera) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec angles;
     Vec dir = { 0.0f, 0.0f, 1.0f };

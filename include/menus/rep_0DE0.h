@@ -3,12 +3,12 @@
 
 #include "mssbTypes.h"
 
-struct Camera0DE0;
+struct MenuView;
 
-void fn_2_8563C(struct Camera0DE0* camera);
-void fn_2_858A4(struct Camera0DE0* camera);
-void fn_2_85AC0(struct Camera0DE0* camera);
-void fn_2_85D6C(struct Camera0DE0* camera);
+void fn_2_8563C(struct MenuView* camera);
+void fn_2_858A4(struct MenuView* camera);
+void fn_2_85AC0(struct MenuView* camera);
+void fn_2_85D6C(struct MenuView* camera);
 void fn_2_86470(void);
 void fn_2_868C8(void);
 void fn_2_869B4(void);

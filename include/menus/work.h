@@ -279,6 +279,13 @@ typedef struct MenuWork {
     /* 0x1978FB */ s8 _1978FB;
 } MenuWork; // size: 0x1978FC
 
+typedef struct TexFile0730 {
+    /* 0x0 */ void* _0;
+    /* 0x4 */ void* texture;
+    /* 0x8 */ u32* file;
+} TexFile0730;
+
+extern TexFile0730 lbl_2_bss_1034C;
 extern MenuSubTable* lbl_2_bss_1A8230;
 extern MenuMainTable* lbl_2_bss_1A8234;
 extern MenuWork* lbl_2_bss_1A824C;

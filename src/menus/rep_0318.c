@@ -1,4 +1,5 @@
 #include "menus/rep_0318.h"
+#include "menus/selection.h"
 #include "static/save_flags.h"
 #include "static/lineup.h"
 #include "static/scene.h"
@@ -155,13 +156,6 @@ typedef struct Menu0318 {
 
 extern Menu0318 lbl_2_bss_F468;
 extern u8 lbl_2_bss_100B4;
-extern struct {
-    /* 0x00 */ u8 _00[0x2D];
-    /* 0x2D */ u8 _2D;
-    /* 0x2E */ u8 _2E[2];
-    /* 0x30 */ u8 _30[2];
-    /* 0x32 */ u8 _32[0x54 - 0x32];
-} lbl_2_bss_100B8;
 extern u8 lbl_2_data_3CE0[8];
 
 extern struct {

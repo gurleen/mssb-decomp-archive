@@ -1,5 +1,7 @@
 #include "menus/work.h"
 #include "menus/scene.h"
+#include "menus/camera.h"
+#include "menus/selection.h"
 
 // MWCC emits these uninitialized globals in reverse declaration order.
 MenuWork lbl_2_bss_1A8250;
@@ -11,3 +13,21 @@ MenuSceneState* lbl_2_bss_1A823C;
 void* lbl_2_bss_1A8238; // starMissionCompletionTracker + 0x1610
 MenuMainTable* lbl_2_bss_1A8234;
 MenuSubTable* lbl_2_bss_1A8230;
+MenuCamera lbl_2_bss_1A81D4;
+
+#ifdef __MWERKS__
+// With -common on, MWLD counts the whole group in the first symbol.
+// Our -common off build must reserve that space explicitly. No menu
+// relocation points here. See docs/common_bss.md.
+u8 lbl_2_bss_1085C[sizeof(MenuCamera) + 8 * sizeof(void*) + sizeof(MenuWork)];
+#endif
+
+// The loader accesses 0x4 and 0x8 in the texture record. The following
+// 0x504 bytes have no identified use.
+u8 lbl_2_bss_10358[0x504];
+TexFile0730 lbl_2_bss_1034C;
+MenuChoice lbl_2_bss_1033C;
+Slot0568 lbl_2_bss_101AC[4];
+Light04B0 lbl_2_bss_10164;
+MenuView lbl_2_bss_1010C;
+MenuPortState lbl_2_bss_100B8;

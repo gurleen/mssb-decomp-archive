@@ -3,6 +3,7 @@
 #include "C3/frustum.h"
 #include "header_rep_data.h"
 #include "menus/rep_04B0.h"
+#include "menus/camera.h"
 #include "menus/scene.h"
 #include "menus/selection.h"
 #include "menus/cursors.h"
@@ -22,35 +23,6 @@ typedef struct Pad04B0 {
     /* 0x4 */ u16 _4;
 } Pad04B0;
 
-typedef struct State04B0 {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ u8 _10[2];
-    /* 0x12 */ u8 _12[2];
-    /* 0x14 */ u8 _14[4];
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19;
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _1C[8];
-    /* 0x24 */ u8 _24[0x2D - 0x24];
-    /* 0x2D */ u8 _2D;
-    /* 0x2E */ u8 _2E[0x40 - 0x2E];
-    /* 0x40 */ u8 _40[2];
-    /* 0x42 */ u8 _42[2];
-    /* 0x44 */ u8 _44[2];
-    /* 0x46 */ u8 _46[4];
-    /* 0x4A */ u8 _4A;
-    /* 0x4B */ u8 _4B;
-    /* 0x4C */ s8 _4C;
-    /* 0x4D */ s8 _4D;
-    /* 0x4E */ s8 _4E;
-    /* 0x4F */ s8 _4F;
-    /* 0x50 */ s8 _50;
-    /* 0x51 */ s8 _51;
-    /* 0x52 */ u8 _52[2];
-} State04B0; // size: 0x54
-
-extern State04B0 lbl_2_bss_100B8;
 extern u8 lbl_80108EC4[];
 extern u8 lbl_800FE5D4[];
 extern u8 lbl_800FE930[2][6];
@@ -107,27 +79,7 @@ typedef struct LITObj {
     /* 0x00 */ u8 _00[0xC0];
 } LITObj; // size: 0xC0
 
-typedef struct Camera04B0 {
-    /* 0x00 */ Mtx mtx;
-    /* 0x30 */ u16 _30;
-    /* 0x32 */ u16 _32;
-    /* 0x34 */ f32 _34;
-    /* 0x38 */ f32 _38;
-    /* 0x3C */ Vec _3C;
-    /* 0x48 */ Vec _48;
-    /* 0x54 */ s32 _54;
-} Camera04B0; // size: 0x58
-
-extern Camera04B0 lbl_2_bss_1010C;
 extern Vec lbl_2_data_20F8[];
-
-typedef struct Light04B0 {
-    /* 0x00 */ u8 _00[0x14];
-    /* 0x14 */ Mtx _14;
-    /* 0x44 */ u8 _44[0x48 - 0x44];
-} Light04B0; // size: 0x48
-
-extern Light04B0 lbl_2_bss_10164;
 
 typedef struct Team04B0 {
     /* 0x000 */ u8 _000[0x25D];
@@ -249,12 +201,12 @@ void fn_2_16724(void) {
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF }; // unused; its initializer is lbl_2_rodata_500
     Mtx44 proj;
 
-    lbl_2_bss_1010C._48.x = lbl_2_data_20EC.x;
-    lbl_2_bss_1010C._48.y = lbl_2_data_20EC.y;
-    lbl_2_bss_1010C._48.z = lbl_2_data_20EC.z;
-    lbl_2_bss_1010C._3C.x = 0.0f;
-    lbl_2_bss_1010C._3C.y = 0.0f;
-    lbl_2_bss_1010C._3C.z = 10.0f;
+    lbl_2_bss_1010C.pos.x = lbl_2_data_20EC.x;
+    lbl_2_bss_1010C.pos.y = lbl_2_data_20EC.y;
+    lbl_2_bss_1010C.pos.z = lbl_2_data_20EC.z;
+    lbl_2_bss_1010C.target.x = 0.0f;
+    lbl_2_bss_1010C.target.y = 0.0f;
+    lbl_2_bss_1010C.target.z = 10.0f;
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
@@ -303,12 +255,12 @@ void fn_2_16460(void) {
     sinY = rotY[0][2];
     cosY = rotY[0][0];
     PSMTXConcat(rotY, rotX, rot);
-    PSMTXMultVec(rot, &offset, &lbl_2_bss_1010C._3C);
-    lbl_2_bss_1010C._48.x += lbl_2_bss_1010C._38 * sinY - lbl_2_bss_1010C._34 * cosY;
-    lbl_2_bss_1010C._48.z += lbl_2_bss_1010C._38 * cosY + lbl_2_bss_1010C._34 * sinY;
-    lbl_2_bss_1010C._3C.x += lbl_2_bss_1010C._48.x;
-    lbl_2_bss_1010C._3C.y += lbl_2_bss_1010C._48.y;
-    lbl_2_bss_1010C._3C.z += lbl_2_bss_1010C._48.z;
+    PSMTXMultVec(rot, &offset, &lbl_2_bss_1010C.target);
+    lbl_2_bss_1010C.pos.x += lbl_2_bss_1010C._38 * sinY - lbl_2_bss_1010C._34 * cosY;
+    lbl_2_bss_1010C.pos.z += lbl_2_bss_1010C._38 * cosY + lbl_2_bss_1010C._34 * sinY;
+    lbl_2_bss_1010C.target.x += lbl_2_bss_1010C.pos.x;
+    lbl_2_bss_1010C.target.y += lbl_2_bss_1010C.pos.y;
+    lbl_2_bss_1010C.target.z += lbl_2_bss_1010C.pos.z;
     fn_80052D70(&lbl_2_bss_1010C);
     camera = fn_80052768_getCamera(0);
     camera->eye.x = lbl_2_data_1E00.x;
@@ -318,7 +270,7 @@ void fn_2_16460(void) {
     camera->target.y = lbl_2_data_1E0C.y;
     camera->target.z = lbl_2_data_1E0C.z;
     fn_80052968();
-    makeLookAtMatrix(lbl_2_bss_1010C.mtx, &lbl_2_bss_1010C._48, &lbl_2_data_1E18, &lbl_2_bss_1010C._3C);
+    makeLookAtMatrix(lbl_2_bss_1010C.mtx, &lbl_2_bss_1010C.pos, &lbl_2_data_1E18, &lbl_2_bss_1010C.target);
 }
 
 // .text:0x0001641C size:0x44
@@ -872,19 +824,19 @@ void fn_2_14574(Pad04B0* pad) {
 
     if (pad->_4 & 8) {
         if (pad->_0 & 0x200) {
-            lbl_2_bss_1010C._48.x += 0.1f;
+            lbl_2_bss_1010C.pos.x += 0.1f;
         } else if (pad->_0 & 0x100) {
-            lbl_2_bss_1010C._48.y += 1.0f;
+            lbl_2_bss_1010C.pos.y += 1.0f;
         } else if (pad->_0 & 0x400) {
-            lbl_2_bss_1010C._48.z += 0.1f;
+            lbl_2_bss_1010C.pos.z += 0.1f;
         }
     } else if (pad->_4 & 4) {
         if (pad->_0 & 0x200) {
-            lbl_2_bss_1010C._48.x -= 0.1f;
+            lbl_2_bss_1010C.pos.x -= 0.1f;
         } else if (pad->_0 & 0x100) {
-            lbl_2_bss_1010C._48.y -= 0.1f;
+            lbl_2_bss_1010C.pos.y -= 0.1f;
         } else if (pad->_0 & 0x400) {
-            lbl_2_bss_1010C._48.z -= 0.1f;
+            lbl_2_bss_1010C.pos.z -= 0.1f;
         }
     } else if (pad->_4 & 1) {
         if (pad->_0 & 0x200) {

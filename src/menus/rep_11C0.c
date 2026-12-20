@@ -1,4 +1,5 @@
 #include "menus/rep_11C0.h"
+#include "menus/selection.h"
 #include "header_rep_data.h"
 #include "static/static_8001FE00.h"
 
@@ -43,20 +44,6 @@ extern struct {
     /* 0x000 */ u8 _000[0x5B8];
     /* 0x5B8 */ u16 _5B8;
 } lbl_800FEF70;
-extern struct {
-    /* 0x0 */ u8 _0[0x2];
-    /* 0x2 */ s16 _2;
-    /* 0x4 */ s16 _4;
-    /* 0x6 */ s8 _6;
-    /* 0x7 */ s8 _7;
-    /* 0x8 */ s8 _8;
-    /* 0x9 */ s8 _9;
-    /* 0xA */ u8 _A;
-    /* 0xB */ u8 _B;
-    /* 0xC */ u8 _C[0xE - 0xC];
-    /* 0xE */ u8 _E;
-    /* 0xF */ u8 _F;
-} lbl_2_bss_1033C;
 
 // Outside this unit's ranges: lbl_2_data_30900 to 0x312A4 has no unit yet.
 extern u8 lbl_2_data_30D04[];

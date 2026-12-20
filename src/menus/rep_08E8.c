@@ -1630,13 +1630,12 @@ u16* fn_2_4917C(u16* text, s32 value, s32 flags, s32 width, s32 arg4) {
 }
 
 // .text:0x0004906C size:0x110
-// The target reads the source as add+lwz 4(rX); this form builds i*4+4 for
-// lwzx and needs three saved registers.
 void fn_2_4906C(void) {
     s32 i;
 
     for (i = 0; i < 15; i++) {
-        lbl_2_bss_1A824C->_19542C[i] = lbl_80366B18._798[lbl_2_bss_1A824C->_1972B8]->_04[i];
+        const u8* entries = (const u8*)lbl_80366B18._798[lbl_2_bss_1A824C->_1972B8]->_04;
+        lbl_2_bss_1A824C->_19542C[i] = *(const s32*)(entries + i * (s32)sizeof(s32));
     }
 }
 
@@ -2030,17 +2029,19 @@ void fn_2_4777C(void) {
 }
 
 // .text:0x00047540 size:0x23C
-// Registers only: max2 and i take each other's registers in the loop (r5
-// and r8 in the target), and the rounded values' registers follow from that.
 void fn_2_47540(void) {
-    u32 max1 = 0;
+    u32 max1;
+    u32 max2;
+    u32 max3;
+    u32 max0;
     s32 i;
-    u32 max0 = 0;
-    u32 max3 = 0;
-    u32 max2 = 0;
     u32 size;
     u8* buf;
 
+    max1 = 0;
+    max0 = 0;
+    max3 = 0;
+    max2 = 0;
     for (i = 0; i < 4; i++) {
         size = lbl_2_data_12EC0[i * 19 + 4]._0[1] & 0x0FFFFFFF;
         if (max2 < size) {
@@ -2059,15 +2060,15 @@ void fn_2_47540(void) {
             max0 = size;
         }
     }
-    max3 = (max3 + 0x1F) & ~0x1F;
-    max0 = (max0 + 0x1F) & ~0x1F;
-    max1 = (max1 + 0x1F) & ~0x1F;
     max2 = (max2 + 0x1F) & ~0x1F;
     lbl_8036E548._2C98 = max2;
+    max1 = (max1 + 0x1F) & ~0x1F;
+    max3 = (max3 + 0x1F) & ~0x1F;
+    max0 = (max0 + 0x1F) & ~0x1F;
     lbl_8036E548._2C94 = max1;
     lbl_8036E548._2C9C = max3;
     lbl_8036E548._2C90 = max0;
-    buf = _OSAllocFromHeap(0x20, (max2 + (max1 + max3 + max0)) * 4);
+    buf = _OSAllocFromHeap(0x20, (max0 + (max2 + max1 + max3)) * 4);
     lbl_8036E548._2C88 = buf;
     for (i = 0; i < 4; i++) {
         lbl_8036E548.rows[i]._00 = buf;
@@ -2099,8 +2100,6 @@ void fn_2_474F8(void) {
 }
 
 // .text:0x000472C4 size:0x234
-// Registers only: the target keeps cols in r8 and last in r0 from the
-// first divide on.
 void fn_2_472C4(s16* cursor, s16* page, s16 count, s16 cols, s16 flags) {
     s16 last;
     s16 rem;
@@ -2113,13 +2112,15 @@ void fn_2_472C4(s16* cursor, s16* page, s16 count, s16 cols, s16 flags) {
     if ((cols == 0) | (count < cols)) {
         cols = count;
     }
-    rem = cols;
     if (count % cols != 0) {
         rem = count % cols;
+    } else {
+        rem = cols;
     }
-    last = count - cols;
     if (flags & 4) {
         last = count - rem;
+    } else {
+        last = count - cols;
     }
     switch (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04) {
     case 0x20:
@@ -2127,7 +2128,7 @@ void fn_2_472C4(s16* cursor, s16* page, s16 count, s16 cols, s16 flags) {
         if (!(flags & 8) && page != NULL && count > cols) {
             pos = *page;
             step = cols - pos % cols;
-            if (last == pos) {
+            if (pos == last) {
                 if (flags & 2) {
                     *page = 0;
                 } else {
@@ -2135,8 +2136,7 @@ void fn_2_472C4(s16* cursor, s16* page, s16 count, s16 cols, s16 flags) {
                     return;
                 }
             } else {
-                pos += step;
-                *page = pos;
+                pos = *page = pos + step;
                 if (pos > last) {
                     *page = last;
                 }

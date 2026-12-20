@@ -1217,29 +1217,43 @@ void fn_800E40E4(VideoState* inState, MCPlane* inMc) {
     }
 }
 
-static inline s32 readRun(BitBufferWithTree* stream) {
-    s32 run = 0;
+static inline void readRun(BitBufferWithTree* stream, s32* out) {
     s16 part;
 
+    *out = 0;
     do {
         part = fn_800E0CC8(stream);
-        run += part;
+        *out += part;
     } while (part >= 255);
-    return run;
 }
 
 static inline void beginMCRow(MCPlane* mc) {
-    mc->dst = mc->dst_row;
+    s32 n;
+
+    for (n = 0; n < 3; n++) {
+        MCPlane* scan = &mc[n];
+        scan->dst = scan->dst_row;
+    }
 }
 
 static inline void nextMCBlock(MCPlane* mc) {
-    mc->dst += mc->x_step;
-    mc->block += mc->block_step;
+    s32 n;
+
+    for (n = 0; n < 3; n++) {
+        MCPlane* scan = &mc[n];
+        scan->dst += scan->x_step;
+        scan->block += scan->block_step;
+    }
 }
 
 static inline void nextMCRow(MCPlane* mc) {
-    mc->dst_row += mc->y_step;
-    mc->block = mc->block_row += mc->row_step;
+    s32 n;
+
+    for (n = 0; n < 3; n++) {
+        MCPlane* scan = &mc[n];
+        scan->dst_row += scan->y_step;
+        scan->block = scan->block_row += scan->row_step;
+    }
 }
 
 // .text:0x800E423C size:0x498
@@ -1255,22 +1269,24 @@ void fn_800E423C(VideoInfo* info, MCPlane* mc) {
     // The original reader assumes a type stream and, for inter blocks,
     // a skip stream. The movie player supplies both for P and B frames.
     if (state->mcb_proc.buf.ptr) {
-        skip = getBit(&state->mcb_proc.buf) ? 1 : 0;
-        skipRun = readRun(&state->mcb_proc);
+        if (getBit(&state->mcb_proc.buf)) {
+            skip = 1;
+        } else {
+            skip = 0;
+        }
+        readRun(&state->mcb_proc, &skipRun);
     }
     if (state->mcb_type.buf.ptr) {
         type = getBit(&state->mcb_type.buf) ? 2 : 0;
         type |= getBit(&state->mcb_type.buf) ? 1 : 0;
-        typeRun = readRun(&state->mcb_type);
+        readRun(&state->mcb_type, &typeRun);
     }
     for (y = 0; y < info->height; y += 8) {
-        beginMCRow(&mc[0]);
-        beginMCRow(&mc[1]);
-        beginMCRow(&mc[2]);
+        beginMCRow(mc);
         for (x = 0; x < info->width; x += 8) {
             if (typeRun == 0) {
                 type = lbl_800E82D8[getBit(&state->mcb_type.buf) ? 1 : 0][type];
-                typeRun = readRun(&state->mcb_type);
+                readRun(&state->mcb_type, &typeRun);
             }
             typeRun--;
             if (type == 0) {
@@ -1284,8 +1300,7 @@ void fn_800E423C(VideoInfo* info, MCPlane* mc) {
                     int j;
                     for (j = 0; j < count; j++) {
                         int off = *offs++;
-                        p->dc += readDC(state, stream);
-                        p->block[off].value = p->dc;
+                        p->block[off].value = (p->dc += readDC(state, stream));
                     }
                     p++;
                     plane++;
@@ -1297,99 +1312,96 @@ void fn_800E423C(VideoInfo* info, MCPlane* mc) {
                 mc[2].dc = 127;
                 if (skipRun == 0) {
                     skip ^= 1;
-                    skipRun = readRun(&state->mcb_proc);
+                    readRun(&state->mcb_proc, &skipRun);
                 }
                 skipRun--;
                 fn_800E33AC(state, mc, skip, type);
             }
-            nextMCBlock(&mc[0]);
-            nextMCBlock(&mc[1]);
-            nextMCBlock(&mc[2]);
+            nextMCBlock(mc);
         }
-        nextMCRow(&mc[0]);
-        nextMCRow(&mc[1]);
-        nextMCRow(&mc[2]);
+        nextMCRow(mc);
     }
 }
 
-static inline s32 readMotion(BitBufferWithTree* bt, s32 shift, s32 prev) {
+static inline void readMotion(BitBufferWithTree* bt, s32 shift, s32* mv) {
     s32 limit = 1 << (shift + 5);
     s32 delta = (u32)fn_800E0CC8(bt) << shift;
     int i;
 
     for (i = shift - 1; i >= 0; --i) {
-        delta += (getBit(&bt->buf) ? 1 : 0) << i;
+        delta += (!getBit(&bt->buf) ? 0 : 1) << i;
     }
-    prev += delta;
-    if (prev >= limit) {
-        prev -= limit << 1;
-    } else if (prev < -limit) {
-        prev += limit << 1;
+    *mv += delta;
+    if (*mv >= limit) {
+        *mv -= limit << 1;
+    } else if (*mv < -limit) {
+        *mv += limit << 1;
     }
-    return prev;
 }
 
 // .text:0x800E46D4 size:0x3F4
 void fn_800E46D4(VideoInfo* info, u8* dst, u8* prev, u8* next) {
-    MCPlane mc[3];
     VideoState* state = info->state;
-    s32 ref;
     s32 mvX;
     s32 mvY;
+    s32 ref;
     s32 x;
     s32 y;
     int i;
+    s32 shift;
+    u8* frame;
+    MCPlane mc[3];
 
     fn_800E2B8C(state->planes, mc, dst, prev, next);
     fn_800E423C(info, mc);
+
+    frame = dst;
     for (i = 0; i < 3; i++) {
-        mc[i].dst_row = dst;
+        mc[i].dst_row = frame;
         mc[i].block_row = mc[i].block = state->planes[i].first;
-        dst += state->planes[i].size;
+        frame += state->planes[i].size;
     }
 
     // Restart the vector predictor whenever the reference frame changes.
     ref = -1;
     for (y = 0; y < info->height; y += 8) {
-        beginMCRow(&mc[0]);
-        beginMCRow(&mc[1]);
-        beginMCRow(&mc[2]);
+        beginMCRow(mc);
         for (x = 0; x < info->width; x += 8) {
             u8 flags = mc[0].block->type;
             s32 type = (flags >> 5) & 3;
             if (type == 0) {
                 fn_800E40E4(state, mc);
             } else {
-                type--;
-                if (type != ref) {
-                    ref = type;
-                    if (ref == 0) {
-                        mc[0].ref = mc[0].prev;
-                        mc[1].ref = mc[1].prev;
-                        mc[2].ref = mc[2].prev;
+                s32 nextRef = type - 1;
+                if (nextRef != ref) {
+                    ref = nextRef;
+                    if (nextRef == 0) {
+                        for (i = 0; i < 3; i++) {
+                            mc[i].ref = mc[i].prev;
+                        }
                     } else {
-                        mc[0].ref = mc[0].next;
-                        mc[1].ref = mc[1].next;
-                        mc[2].ref = mc[2].next;
+                        for (i = 0; i < 3; i++) {
+                            mc[i].ref = mc[i].next;
+                        }
                     }
                     mvY = 0;
                     mvX = 0;
                 }
-                mvX = readMotion(&state->mv_h, state->mv_h_shift[ref], mvX);
-                mvY = readMotion(&state->mv_v, state->mv_v_shift[ref], mvY);
+
+                shift = state->mv_h_shift[ref];
+                readMotion(&state->mv_h, shift, &mvX);
+                shift = state->mv_v_shift[ref];
+                readMotion(&state->mv_v, shift, &mvY);
+
                 if (!((flags >> 4) & 1)) {
-                    fn_800E3E3C(state, mc, 2 * x + mvX, 2 * y + mvY);
+                    fn_800E3E3C(state, mc, (x << 1) + mvX, (y << 1) + mvY);
                 } else {
-                    fn_800E32E8(state->planes, mc, 2 * x + mvX, 2 * y + mvY);
+                    fn_800E32E8(state->planes, mc, (x << 1) + mvX, (y << 1) + mvY);
                 }
             }
-            nextMCBlock(&mc[0]);
-            nextMCBlock(&mc[1]);
-            nextMCBlock(&mc[2]);
+            nextMCBlock(mc);
         }
-        nextMCRow(&mc[0]);
-        nextMCRow(&mc[1]);
-        nextMCRow(&mc[2]);
+        nextMCRow(mc);
     }
 }
 

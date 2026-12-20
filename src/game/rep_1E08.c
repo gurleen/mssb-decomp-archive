@@ -2857,14 +2857,15 @@ void fn_3_BDCA4(void) {
 }
 
 // .text:0x000BD8FC size:0x3A8 mapped:0x806FC990
-// The first branch loads -1 twice where the target copies color0 into color1 (mr r30,r31).
 void fn_3_BD8FC(UnkSpark1E08* spark) {
     Mtx m;
     Vec dir;
     Vec perp;
     f32 screen[2];
-    u32 color0;
-    u32 color1;
+    struct {
+        u32 base;
+        u32 tip;
+    } colors;
     s32 n;
     f32 cx;
     f32 cy;
@@ -2874,19 +2875,19 @@ void fn_3_BD8FC(UnkSpark1E08* spark) {
     s32 i;
 
     if (lbl_3_bss_9960) {
-        color0 = 0xFFFFFFFF;
-        color1 = color0;
+        colors.base = 0xFFFFFFFF;
+        colors.tip = colors.base;
     } else {
         n = lbl_3_data_A3C[1];
         if (spark->_044 < n - 18) {
-            color1 = (spark->_044 * 255 / (n - 18)) | 0xFFFFFF00;
-            color0 = color1;
+            colors.tip = (spark->_044 * 255 / (n - 18)) | 0xFFFFFF00;
+            colors.base = colors.tip;
         } else if (spark->_044 < n - 10) {
-            color0 = 0xFFFFFFFF;
-            color1 = ((spark->_044 - (n - 18)) * 0x7F8 / 8) | 0xFFFFFF00;
+            colors.base = 0xFFFFFFFF;
+            colors.tip = ((spark->_044 - (n - 18)) * 0x7F8 / 8) | 0xFFFFFF00;
         } else {
             u32 alpha = (n - 2 - spark->_044) * 255 / 8;
-            color0 = alpha | (color1 = 0xFFFFFF00);
+            colors.base = alpha | (colors.tip = 0xFFFFFF00);
         }
     }
     scale = 0.00078125f * spark->_048;
@@ -2924,11 +2925,11 @@ void fn_3_BD8FC(UnkSpark1E08* spark) {
         PSVECNormalize(&perp, &perp);
         PSVECScale(&perp, 0.003125f, &perp);
         GXPosition3f32(px - perp.x, py - perp.y, -1.0f);
-        GXColor1u32(color0);
+        GXColor1u32(colors.base);
         GXPosition3f32(px + perp.x, py + perp.y, -1.0f);
-        GXColor1u32(color0);
+        GXColor1u32(colors.base);
         GXPosition3f32(px + dir.x, py + dir.y, -1.0f);
-        GXColor1u32(color1);
+        GXColor1u32(colors.tip);
     }
 }
 

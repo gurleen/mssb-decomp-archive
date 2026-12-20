@@ -3439,23 +3439,23 @@ void fn_3_FD408(u32 idx, Vec* pos, f32* angles) {
     }
 }
 
-// 93.12%: the target loads the int-to-float constant with `addi r5; lfd f1,0(r5)` at entry,
-// which renumbers most integer registers; in the Catmull-Rom branch this build loads -1.0f
-// through `addi` and the target 4.0f directly. The B-spline branch matches.
+static inline lbl_3_common_bss_DE94_s2* getCameraPath(void) {
+    return lbl_3_common_bss_DE94._0000;
+}
+
+// The caller ignores the result. GYQE01 leaves the updated path in r3.
 // .text:0x000FCF24 size:0x4E4 mapped:0x8073BFB8
-void fn_3_FCF24(void) {
-    lbl_3_common_bss_DE94_s2* cam = lbl_3_common_bss_DE94._0000;
-    s32 total = 0;
-    s32 i;
+lbl_3_common_bss_DE94_s2* fn_3_FCF24(void) {
+    lbl_3_common_bss_DE94_s2* cam = getCameraPath();
     s32 j;
     s32 k;
-    f32 t;
-    f32 t2;
-    f32 t3;
-    f32 b0;
-    f32 b1;
-    f32 b2;
-    f32 b3;
+    s32 i;
+    s32 total = 0;
+    Unk3090CtrlPoint* points;
+    s32 pointOffset;
+    f32 c1, c0, c2, c3;
+    f32 t, t2, t3;
+    f32 b1, b0, b2, b3;
 
     for (i = 0; i < cam->_0020 - 3; i++) {
         for (j = 0; j < 4; j++) {
@@ -3472,17 +3472,21 @@ void fn_3_FCF24(void) {
             lbl_3_common_bss_DE94._0000->_0128[i] = 0;
             cam->_0038 = 0;
         }
+
+        pointOffset = i * (s32)sizeof(*points);
         for (k = 0; k < cam->_0038; k++) {
             t = (f32)k / (f32)cam->_0038;
             t2 = t * t;
             t3 = t2 * t;
             if (cam->_0044 == 0) {
+                // Uniform cubic B-spline.
+                points = (Unk3090CtrlPoint*)(pointOffset + (size_t)cam->_001C);
                 b2 = 1.0f + (3.0f * t + (-3.0f * t3 + 3.0f * t2));
                 b0 = 1.0f + ((-1.0f * t3 + 3.0f * t2) - 3.0f * t);
                 b1 = 4.0f + (3.0f * t3 - 6.0f * t2);
                 b3 = t3;
-                cam->_0034[total]._00.x = (b0 * cam->_001C[i]._00.x + b1 * cam->_001C[i + 1]._00.x + b2 * cam->_001C[i + 2]._00.x +
-                                          b3 * cam->_001C[i + 3]._00.x) / 6.0f;
+                cam->_0034[total]._00.x = (b0 * points[0]._00.x + b1 * points[1]._00.x + b2 * points[2]._00.x +
+                                          b3 * points[3]._00.x) / 6.0f;
                 cam->_0034[total]._00.y = (b0 * cam->_001C[i]._00.y + b1 * cam->_001C[i + 1]._00.y + b2 * cam->_001C[i + 2]._00.y +
                                           b3 * cam->_001C[i + 3]._00.y) / 6.0f;
                 cam->_0034[total]._00.z = (b0 * cam->_001C[i]._00.z + b1 * cam->_001C[i + 1]._00.z + b2 * cam->_001C[i + 2]._00.z +
@@ -3492,31 +3496,28 @@ void fn_3_FCF24(void) {
                 cam->_0034[total]._10 = (b0 * cam->_001C[i]._10 + b1 * cam->_001C[i + 1]._10 + b2 * cam->_001C[i + 2]._10 +
                                           b3 * cam->_001C[i + 3]._10) / 6.0f;
             } else {
-                b0 = (-1.0f * t3 + 2.0f * t2) - t;
-                b2 = t + (4.0f * t2 + -3.0f * t3);
-                b1 = 2.0f + (3.0f * t3 - 5.0f * t2);
-                b3 = t3 - t2;
-                cam->_0034[total]._00.x = (b0 * cam->_001C[i]._00.x + b1 * cam->_001C[i + 1]._00.x + b2 * cam->_001C[i + 2]._00.x +
-                                          b3 * cam->_001C[i + 3]._00.x) * 0.5f;
-                cam->_0034[total]._00.y = (b0 * cam->_001C[i]._00.y + b1 * cam->_001C[i + 1]._00.y + b2 * cam->_001C[i + 2]._00.y +
-                                          b3 * cam->_001C[i + 3]._00.y) * 0.5f;
-                cam->_0034[total]._00.z = (b0 * cam->_001C[i]._00.z + b1 * cam->_001C[i + 1]._00.z + b2 * cam->_001C[i + 2]._00.z +
-                                          b3 * cam->_001C[i + 3]._00.z) * 0.5f;
-                cam->_0034[total]._0C = (b0 * cam->_001C[i]._0C + b1 * cam->_001C[i + 1]._0C + b2 * cam->_001C[i + 2]._0C +
-                                          b3 * cam->_001C[i + 3]._0C) * 0.5f;
-                cam->_0034[total]._10 = (b0 * cam->_001C[i]._10 + b1 * cam->_001C[i + 1]._10 + b2 * cam->_001C[i + 2]._10 +
-                                          b3 * cam->_001C[i + 3]._10) * 0.5f;
+                // Catmull-Rom spline.
+                points = (Unk3090CtrlPoint*)(pointOffset + (size_t)cam->_001C);
+                c2 = t + (-3.0f * t3 + 4.0f * t2);
+                c0 = (-1.0f * t3 + 2.0f * t2) - t;
+                c1 = 2.0f + (3.0f * t3 - 5.0f * t2);
+                c3 = t3 - t2;
+                cam->_0034[total]._00.x = (c0 * points[0]._00.x + c1 * points[1]._00.x + c2 * points[2]._00.x +
+                                          c3 * points[3]._00.x) / 2.0f;
+                cam->_0034[total]._00.y = (c0 * cam->_001C[i]._00.y + c1 * cam->_001C[i + 1]._00.y + c2 * cam->_001C[i + 2]._00.y +
+                                          c3 * cam->_001C[i + 3]._00.y) / 2.0f;
+                cam->_0034[total]._00.z = (c0 * cam->_001C[i]._00.z + c1 * cam->_001C[i + 1]._00.z + c2 * cam->_001C[i + 2]._00.z +
+                                          c3 * cam->_001C[i + 3]._00.z) / 2.0f;
+                cam->_0034[total]._0C = (c0 * cam->_001C[i]._0C + c1 * cam->_001C[i + 1]._0C + c2 * cam->_001C[i + 2]._0C +
+                                          c3 * cam->_001C[i + 3]._0C) / 2.0f;
+                cam->_0034[total]._10 = (c0 * cam->_001C[i]._10 + c1 * cam->_001C[i + 1]._10 + c2 * cam->_001C[i + 2]._10 +
+                                          c3 * cam->_001C[i + 3]._10) / 2.0f;
             }
             total++;
         }
     }
     cam->_003C = total;
-}
-
-// fn_3_FCEB0 matches only with the camera taken through an inlined call (found by the
-// permuter as an identity function); fn_3_FCE38 does not change with it.
-static inline lbl_3_common_bss_DE94_s2* getCameraPath(void) {
-    return lbl_3_common_bss_DE94._0000;
+    return cam;
 }
 
 // .text:0x000FCEB0 size:0x74 mapped:0x8073BF44

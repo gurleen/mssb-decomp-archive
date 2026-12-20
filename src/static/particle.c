@@ -2749,17 +2749,16 @@ void fn_8002B7F8(Vec* pos, SparkParams* params, u8 glow)
 }
 
 // .text:0x8002B400 size:0x3F8
-// 98.46%: registers only, in the spark loop's scratch registers (an extra li for the 2
-// stored to _4C shifts them by one); declaration orders and forms of the zero tried.
 void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
 {
     SparkParticle* p = (SparkParticle*)e->particles;
-    s16 delay;
+    s16 glowDelay;
+    s16 sparkDelay;
     GlowParticle* q;
     s32 i = 0;
 
     do {
-        p->texCoord = delay = 0;
+        p->texCoord = sparkDelay = glowDelay = 0;
         p->remaining = params->sparkLife;
         p->tex = params->sparkTex;
         p->w = p->h = params->size[0];
@@ -2777,7 +2776,7 @@ void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
         p->fadeA = (params->alpha[1] - params->alpha[0]) / p->switchAge;
         p->growB = (params->size[2] - params->size[1]) / (p->life - p->switchAge);
         p->fadeB = (params->alpha[2] - params->alpha[1]) / (p->life - p->switchAge);
-        p->delay = delay;
+        p->delay = sparkDelay;
         p = (SparkParticle*)p->next;
     } while (p != NULL);
 
@@ -2793,7 +2792,7 @@ void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
         q->color[3] = params->glowAlpha[0];
         q->_4C = 1;
         q->pos.x = params->radius * (f32)cos(0.017453292f * params->angle + i * (0.017453292f * (params->arc / params->glowCount))) + pos->x;
-        q->pos.y = -0.1 + (-pos->y - q->h * 0.5f);
+        q->pos.y = -0.1 + (-pos->y - q->h / 2.0f);
         q->pos.z = params->radius * (f32)sin(0.017453292f * params->angle + i * (0.017453292f * (params->arc / params->glowCount))) + pos->z;
         i++;
         q->switchAge = params->glowSwitch;
@@ -2804,8 +2803,8 @@ void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
         q->growHB = (params->glowH[2] - params->glowH[1]) / (q->life - q->switchAge);
         q->growWB = (params->glowW[2] - params->glowW[1]) / (q->life - q->switchAge);
         q->fadeB = (params->glowAlpha[2] - params->glowAlpha[1]) / (q->life - q->switchAge);
-        q->delay = delay;
-        delay += 2;
+        q->delay = glowDelay;
+        glowDelay += 2;
     }
 }
 
@@ -3643,8 +3642,6 @@ void fn_8002852C(void)
 }
 
 // .text:0x80027968 size:0xBC4
-// 99.58%: registers only: the target keeps spawn in r30 and alive in r21, which shifts the
-// identity matrix copy; declaration orders found so far reach r30 for neither.
 BOOL fn_80027968(void* arg)
 {
     RibbonEmitter* e = arg;
@@ -3654,14 +3651,14 @@ BOOL fn_80027968(void* arg)
     RibbonParticle* p;
     Vec v;
     s32 alive;
-    BOOL spawn;
+    BOOL vertical;
     RibbonLink* l;
     Vec* pt;
     s32 c;
     u32* col;
     s32 i;
+    BOOL spawn;
     f32* wid;
-    BOOL vertical;
     s32 k;
     f32 w;
     Emitter* em;
@@ -3674,7 +3671,7 @@ BOOL fn_80027968(void* arg)
     alive = 0;
     i = 0;
     spawn = FALSE;
-    p = (RibbonParticle*)((Emitter*)e)->particles;
+    p = (RibbonParticle*)((Emitter*)arg)->particles;
     if (e->_48 != NULL) {
         if (e->_4D-- == 0) {
             spawn = TRUE;
@@ -3703,12 +3700,12 @@ BOOL fn_80027968(void* arg)
             v.y -= lbl_8017FFE0[1][3];
             v.z -= lbl_8017FFE0[2][3];
             vertical = fabs(v.x) < fabs(v.y);
+            n = p->filled;
             pt = lbl_8017EC90;
             col = lbl_8017EC48;
             wid = lbl_8017EC00;
+            w = p->_52 / 100.0f / 2.0f * e->_54 / 100.0f;
             color.rgba = p->rgba;
-            n = p->filled;
-            w = p->_52 / 100.0f * 0.5f * e->_54 / 100.0f;
             while (n-- != 0) {
                 if (n < p->filled && n >= 0) {
                     if (n < 4) {
@@ -3772,7 +3769,7 @@ BOOL fn_80027968(void* arg)
                 GXColor1u32(p->rgba);
                 GXTexCoord2f32(1.0f, 0.5f);
             }
-            half = p->_52 / 100.0f * 0.5f;
+            half = p->_52 / 100.0f / 2.0f;
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3f32(v.x - half, v.y - half, v.z);
             GXColor1u32(p->rgba);

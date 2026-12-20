@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Two pitcher searches exchange their loop indices with a pointer and a stat value.** In `fn_3_76174`, index the team table directly, keep the starter and closer stat pointer in one local struct, and declare the second loop counter before the first. Declare `other` before the best index and out count. Reading `g_Scores._B3[w]` directly in the early result store lets MWCC keep the byte in r30 and the signed comparison value in r8.
+
 - **A pointer to one runner changes all the temporary registers in the throw check.** In `fn_3_78574`, index `g_Runners[base]` directly for every field read, including the final time comparison. MWCC still computes the address once.
 
 - **Two loops load the same constant twice and a later loop reloads its array base.** In `fn_3_7B308`, reuse one `int i` across the inner loops and use `9L`, `19L`, `10L` and `30L` where the original has entry checks. A separate `s32` counter gives the entry checks but loses the register reuse. Write both pitcher flags before copying the two batting order entries.

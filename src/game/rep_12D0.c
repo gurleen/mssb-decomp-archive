@@ -1799,12 +1799,10 @@ positions:
 }
 
 // .text:0x00076D08 size:0xC0C mapped:0x806B5D9C
-// 98.64%: register numbers, plus two conversions: the target masks `fielder` with clrlwi 24
-// before the `_1` insert and stores currentBatterPerTeam into `_0b` without the base's
-// clrlwi 16; the bitfields' declared types do not change either.
 void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
-    int atBat = 0;
     int runs;
+    int atBat = 0;
+    int runnerIndex;
     int pitcher = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0];
     Unk12D0PlayerStats* playerStats = &lbl_803537E4[g_GameLogic.teamBatting][rosterID];
     Unk12D0PitcherStats* pitcherStats = &lbl_803535C8[g_GameLogic.teamFielding][pitcher];
@@ -1819,13 +1817,13 @@ void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
     }
     if ((idx = fn_3_7AEA8()) >= 100) {
         for (i = 0; i < 99; i++) {
-            lbl_3_common_bss_32888[g_GameLogic.teamBatting][i] = lbl_3_common_bss_32888[g_GameLogic.teamBatting][i + 1];
             lbl_803532A8[g_GameLogic.teamBatting][i]._0 = lbl_803532A8[g_GameLogic.teamBatting][i + 1]._0;
             lbl_803532A8[g_GameLogic.teamBatting][i]._0b = lbl_803532A8[g_GameLogic.teamBatting][i + 1]._0b;
             lbl_803532A8[g_GameLogic.teamBatting][i]._2 = lbl_803532A8[g_GameLogic.teamBatting][i + 1]._2;
             lbl_803532A8[g_GameLogic.teamBatting][i]._3 = lbl_803532A8[g_GameLogic.teamBatting][i + 1]._3;
             lbl_803532A8[g_GameLogic.teamBatting][i]._1 = lbl_803532A8[g_GameLogic.teamBatting][i + 1]._1;
             lbl_803532A8[g_GameLogic.teamBatting][i]._1b = lbl_803532A8[g_GameLogic.teamBatting][i + 1]._1b;
+            lbl_3_common_bss_32888[g_GameLogic.teamBatting][i] = lbl_3_common_bss_32888[g_GameLogic.teamBatting][i + 1];
         }
         idx = 99;
     }
@@ -1833,9 +1831,9 @@ void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
     lbl_803532A8[g_GameLogic.teamBatting][idx]._0b = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
     lbl_803532A8[g_GameLogic.teamBatting][idx]._2 = rosterID;
     lbl_803532A8[g_GameLogic.teamBatting][idx]._3 = result;
-    lbl_3_common_bss_32888[g_GameLogic.teamBatting][idx] = lbl_3_common_bss_32A94._0;
     lbl_803532A8[g_GameLogic.teamBatting][idx]._1 = fielder;
     lbl_803532A8[g_GameLogic.teamBatting][idx]._1b = streak;
+    lbl_3_common_bss_32888[g_GameLogic.teamBatting][idx] = lbl_3_common_bss_32A94._0;
     if (result == 10) {
         angle = fn_3_9FB8C(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
         if (angle < 0x380) {
@@ -1987,19 +1985,19 @@ void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
         }
     }
     runs = g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] - g_Scores._A0;
-    for (i = 3; i >= 0; i--) {
+    for (runnerIndex = 3; runnerIndex >= 0; runnerIndex--) {
         if (runs <= 0) {
             break;
         }
-        if (g_Runners[i].runnerOnFieldOrOutOrScored == 3) {
-            if (lbl_803537E4[g_GameLogic.teamBatting][g_Runners[i].rosterID]._11 < 0xFE) {
-                lbl_803537E4[g_GameLogic.teamBatting][g_Runners[i].rosterID]._11++;
+        if (g_Runners[runnerIndex].runnerOnFieldOrOutOrScored == 3) {
+            if (lbl_803537E4[g_GameLogic.teamBatting][g_Runners[runnerIndex].rosterID]._11 < 0xFE) {
+                lbl_803537E4[g_GameLogic.teamBatting][g_Runners[runnerIndex].rosterID]._11++;
             } else {
-                lbl_803537E4[g_GameLogic.teamBatting][g_Runners[i].rosterID]._11 = 0xFF;
+                lbl_803537E4[g_GameLogic.teamBatting][g_Runners[runnerIndex].rosterID]._11 = 0xFF;
             }
             runs--;
             if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.teamBatting == lbl_3_common_bss_37400._40) {
-                fn_3_161588(11, g_Runners[i].rosterID);
+                fn_3_161588(11, g_Runners[runnerIndex].rosterID);
             }
         }
     }
@@ -2267,20 +2265,20 @@ void fn_3_76558(void) {
 }
 
 // .text:0x00076174 size:0x3E4 mapped:0x806B5208
-// 97.95%: register numbers only (w, team and the stats pointers are allocated differently);
-// declaration orders were searched.
 void fn_3_76174(void) {
-    int i;
+    struct {
+        s8 starter;
+        Unk12D0PitcherStats* closerStats;
+    } pitchers;
+    Unk12D0PitcherStats* other;
     int best;
     int bestOuts;
-    Unk12D0PitcherStats* stats;
     Unk12D0PitcherStats* cur;
-    Unk12D0PitcherStats* other;
-    Unk12D0PitcherStats* closerStats;
     int w;
     int team;
     s8* pStarter;
-    s8 starter;
+    int j;
+    int i;
     int closer;
 
     w = g_Scores._A4;
@@ -2298,22 +2296,21 @@ void fn_3_76174(void) {
         return;
     }
     closer = g_Scores._B3[w];
-    stats = lbl_803535C8[team];
-    closerStats = &stats[closer];
+    pitchers.closerStats = &lbl_803535C8[team][closer];
     if (g_Scores._B9[w] == 1) {
         if (g_Scores._00 == 5) {
-            if (closerStats->_1A >= 12) {
+            if (pitchers.closerStats->_1A >= 12) {
                 lbl_80353A90.winningPitcher = g_Scores._AF[w];
                 return;
             }
-        } else if (closerStats->_1A >= 15) {
+        } else if (pitchers.closerStats->_1A >= 15) {
             lbl_80353A90.winningPitcher = g_Scores._AF[w];
             return;
         }
         bestOuts = 0;
         best = -1;
         for (i = 0; i < 9; i++) {
-            cur = &stats[i];
+            cur = &lbl_803535C8[team][i];
             if (cur->_00 != 0 && closer != i) {
                 if (best == -1) {
                     bestOuts = cur->_1A;
@@ -2322,7 +2319,7 @@ void fn_3_76174(void) {
                     bestOuts = cur->_1A;
                     best = i;
                 } else if (cur->_1A - bestOuts > -3) {
-                    other = &stats[best];
+                    other = &lbl_803535C8[team][best];
                     if (cur->_04 < other->_04) {
                         best = i;
                     } else if (cur->_04 == other->_04) {
@@ -2348,36 +2345,37 @@ void fn_3_76174(void) {
     bestOuts = 0;
     best = -1;
     if (g_Scores._BB[w] == 2) {
-        lbl_80353A90.winningPitcher = closer;
+        lbl_80353A90.winningPitcher = g_Scores._B3[w];
         return;
     }
     if (closer == -1 || closer == g_Scores._AF[w]) {
         pStarter = &g_Scores._AF[w];
-        starter = *pStarter;
-        for (i = 0; i < 9; i++) {
-            if (starter != i && closer != i) {
+        pitchers.starter = *pStarter;
+        for (j = 0; j < 9; j++) {
+            if (pitchers.starter != j && closer != j) {
                 if (best == -1) {
-                    if (lbl_3_common_bss_32A38[w][i]._0 != 0 && bestOuts == 0) {
-                        best = i;
-                        bestOuts = lbl_3_common_bss_32A38[w][i]._0;
+                    if (lbl_3_common_bss_32A38[w][j]._0 != 0 && bestOuts == 0) {
+                        best = j;
+                        bestOuts = lbl_3_common_bss_32A38[w][j]._0;
                     }
-                } else if (lbl_3_common_bss_32A38[w][i]._0 > bestOuts) {
-                    best = i;
-                    bestOuts = lbl_3_common_bss_32A38[w][i]._0;
-                } else if (bestOuts == lbl_3_common_bss_32A38[w][i]._0) {
-                    if (stats[i]._04 < stats[best]._04) {
-                        best = i;
-                    } else if (stats[i]._04 == stats[best]._04) {
-                        if (stats[i]._00 < stats[best]._00) {
-                            best = i;
-                        } else if (stats[i]._00 == stats[best]._00 && stats[i]._0E < stats[best]._0E) {
-                            best = i;
+                } else if (lbl_3_common_bss_32A38[w][j]._0 > bestOuts) {
+                    best = j;
+                    bestOuts = lbl_3_common_bss_32A38[w][j]._0;
+                } else if (bestOuts == lbl_3_common_bss_32A38[w][j]._0) {
+                    if (lbl_803535C8[team][j]._04 < lbl_803535C8[team][best]._04) {
+                        best = j;
+                    } else if (lbl_803535C8[team][j]._04 == lbl_803535C8[team][best]._04) {
+                        if (lbl_803535C8[team][j]._00 < lbl_803535C8[team][best]._00) {
+                            best = j;
+                        } else if (lbl_803535C8[team][j]._00 == lbl_803535C8[team][best]._00 &&
+                                   lbl_803535C8[team][j]._0E < lbl_803535C8[team][best]._0E) {
+                            best = j;
                         }
                     }
                 }
             }
         }
-        *pStarter = starter;
+        *pStarter = pitchers.starter;
     }
     if (best == -1) {
         lbl_80353A90.winningPitcher = g_Scores._B3[w];
@@ -2390,19 +2388,16 @@ void fn_3_76174(void) {
 }
 
 // .text:0x000759BC size:0x7B8 mapped:0x806B4A50
-// 87.88%: the scoring loop indexes the stats tables by base + offset in the target (pointer
-// increments in the base), so `winner` and lbl_3_data_60F8[0] spill to the stack there
-// and the base keeps them in registers.
 void fn_3_759BC(void) {
     int winner = -1;
     int team = -1;
     int mvpTeam;
-    int t;
-    int best;
-    int bestScore;
+    int side;
     int i;
+    int t;
+    int bestScore;
+    int best;
     s32 score[9];
-    Unk12D0PlayerStats* player;
 
     lbl_80353A90.mvpCharID = -1;
     if (g_Scores._A4 == 0 || g_Scores._A4 == 1) {
@@ -2450,9 +2445,11 @@ void fn_3_759BC(void) {
             goto found;
         }
         for (t = 0; t < 2; t++) {
+            i = 0;
             bestScore = 0;
             best = -1;
-            for (i = 0; i < 9; i++) {
+            for (; i < 9; i++) {
+                side = t ^ g_GameLogic.homeTeamInd;
                 score[i] = 0;
                 if (winner == t) {
                     if (i == lbl_80353A90.winningPitcher) {
@@ -2466,14 +2463,14 @@ void fn_3_759BC(void) {
                         }
                     }
                 }
-                player = &lbl_803537E4[t ^ g_GameLogic.homeTeamInd][i];
-                score[i] += lbl_3_data_60F8[2] * player->_09;
-                score[i] += lbl_3_data_60F8[3] * player->_22;
-                score[i] += lbl_3_data_60F8[5] * player->_23;
-                score[i] += lbl_3_data_60F8[6] * lbl_803535C8[t ^ g_GameLogic.homeTeamInd][i]._1C;
-                score[i] += lbl_3_data_60F8[7] * player->_10;
-                score[i] += lbl_3_data_60F8[8] * (player->_05 + (player->_0E + player->_0F));
-                score[i] += lbl_3_data_60F8[9] * player->_12;
+                score[i] += lbl_3_data_60F8[2] * lbl_803537E4[side][i]._09;
+                score[i] += lbl_3_data_60F8[3] * lbl_803537E4[side][i]._22;
+                score[i] += lbl_3_data_60F8[5] * lbl_803537E4[side][i]._23;
+                score[i] += lbl_3_data_60F8[6] * lbl_803535C8[side][i]._1C;
+                score[i] += lbl_3_data_60F8[7] * lbl_803537E4[side][i]._10;
+                score[i] += lbl_3_data_60F8[8] *
+                            (lbl_803537E4[side][i]._05 + lbl_803537E4[side][i]._0E + lbl_803537E4[side][i]._0F);
+                score[i] += lbl_3_data_60F8[9] * lbl_803537E4[side][i]._12;
                 if (score[i] > bestScore) {
                     bestScore = score[i];
                     best = i;
@@ -2495,16 +2492,21 @@ void fn_3_759BC(void) {
             lbl_80353A90.mvpRosterID[mvpTeam] = g_GameLogic.Team_CaptainRosterLoc[mvpTeam];
             lbl_80353A90._104 = 3;
         }
-    } else if (team >= 0) {
+        goto done;
+    }
+    if (team >= 0) {
         mvpTeam = team;
         lbl_80353A90.mvpRosterID[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
-    found:
-        lbl_80353A90._104 = 1;
-    } else {
-        lbl_80353A90.mvpRosterID[0] = g_GameLogic.Team_CaptainRosterLoc[0];
-        mvpTeam = 0;
-        lbl_80353A90._104 = 3;
+        goto found;
     }
+    lbl_80353A90.mvpRosterID[0] = g_GameLogic.Team_CaptainRosterLoc[0];
+    mvpTeam = 0;
+    lbl_80353A90._104 = 3;
+    goto done;
+
+found:
+    lbl_80353A90._104 = 1;
+done:
     lbl_80353A90.mvpCharID = inMemRoster[mvpTeam][lbl_80353A90.mvpRosterID[mvpTeam]].stats.CharID;
     if ((g_d_GameSettings._10 == 0 || g_d_GameSettings._10 == 3) &&
         ((g_d_GameSettings._10 == 0 && mvpTeam == 0) || (g_d_GameSettings._10 == 3 && mvpTeam == 1)) &&

@@ -787,6 +787,7 @@ config.libs = [
     DebuggerLib(
         "hvqm4",
         [
+            Object(Matching, "HVQM4/hvqm4audio.c", extra_cflags=["-inline noauto"]),
             Object(NonMatching, "HVQM4/hvqm4dec.c", extra_cflags=["-inline noauto"]),
         ],
     ),

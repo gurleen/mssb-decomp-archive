@@ -1411,10 +1411,14 @@ Musyx/chorus_fx.c:
 	.data       start:0x801177E0 end:0x80117FE0
 	.sdata2     start:0x803CD2E0 end:0x803CD2E8
 
-HVQM4/hvqm4dec.c:
-	.text       start:0x800DFDD4 end:0x800E6330
-	.rodata     start:0x800E82D8 end:0x800E82F0
+HVQM4/hvqm4audio.c:
+	.text       start:0x800DFDD4 end:0x800E0488
 	.data       start:0x80117FE0 end:0x80118184
+
+HVQM4/hvqm4dec.c:
+	.text       start:0x800E0488 end:0x800E6330
+	.rodata     start:0x800E82D8 end:0x800E82F0
+	.bss        start:0x80328DA0 end:0x803297E0
 	.sbss       start:0x803CC3F8 end:0x803CC400
 
 Dolphin/Runtime/__mem.c:

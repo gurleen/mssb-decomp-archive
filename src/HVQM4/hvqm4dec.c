@@ -93,7 +93,15 @@ typedef struct VideoState {
     /* 0x3CCB */ u8 _3CCB[0x3CD0 - 0x3CCB];
 } VideoState; // size: 0x3CD0
 
-extern u8 lbl_80328DA0[0x200];
+const s32 lbl_800E82D8[3][2] = {
+    { 1, 2 },
+    { 0, 2 },
+    { 0, 1 },
+};
+
+static u8 lbl_80328DA0[0x200];
+static s32 lbl_80328FA0[16];
+static s32 lbl_80328FE0[512];
 
 s32 lbl_803CC3FC;
 s32 lbl_803CC3F8;
@@ -109,12 +117,22 @@ static inline u8 getBit(BitBuffer* buf) {
     return bit;
 }
 
-// .text:0x800DFDD4 size:0x6B4
-void fn_800DFDD4(u8* src, u8* dst, s32 channels, u32 type, u32 samples, HVQM4AudioChannel* state) {
-}
-
 // .text:0x800E0488 size:0x360
 void fn_800E0488(void) {
+    int i;
+    int n;
+
+    for (i = 0, n = -128; i < 512; i++, n++) {
+        lbl_80328DA0[i] = n < 0 ? 0 : n > 255 ? 255 : n;
+    }
+    lbl_80328FA0[0] = 0;
+    for (i = 1; i < 16; i++) {
+        lbl_80328FA0[i] = (4096 / (i << 4)) << 4;
+    }
+    lbl_80328FE0[0] = 0;
+    for (i = 1; i < 512; i++) {
+        lbl_80328FE0[i] = 4096 / i;
+    }
 }
 
 // .text:0x800E07E8 size:0x11C
@@ -142,9 +160,9 @@ void fn_800E07E8(VideoInfo* info, s32 plane_idx, u8 h_samp, u8 v_samp) {
 }
 
 // .text:0x800E0904 size:0x3C4
-// the target's frame is 8 bytes larger (0x30): one more stack slot, likely from the
-// inlined getBit
 s16 fn_800E0904(HuffTree* tree, BitBuffer* buf) {
+    s16 scaled;
+
     if (getBit(buf)) {
         s32 idx = tree->_00++;
         tree->array[0][idx] = fn_800E0904(tree, buf);
@@ -164,7 +182,8 @@ s16 fn_800E0904(HuffTree* tree, BitBuffer* buf) {
         if (lbl_803CC3F8 && value > 0x7F) {
             v -= 0x100;
         }
-        tree->array[0][value] = v << lbl_803CC3FC;
+        scaled = (u32)v << lbl_803CC3FC;
+        tree->array[0][value] = scaled;
         return value;
     }
 }
@@ -177,12 +196,26 @@ s16 fn_800E0CC8(BitBufferWithTree* bt) {
     u8 bit;
 
     while (node >= 0x100) {
-        if (buf->bit == 0) {
-            buf->value = *buf->ptr++;
-            buf->bit = 0x80;
+        bit = getBit(buf);
+        if (bit) {
+            node = tree->array[1][node];
+        } else {
+            node = tree->array[0][node];
         }
-        bit = buf->value & buf->bit;
-        buf->bit >>= 1;
+    }
+    return tree->array[0][node];
+}
+
+// The block reader and basis routines inline this traversal. Other paths
+// call the standalone decoder above. Sharing a wrapper changes its registers.
+static inline s16 readHuffman(BitBufferWithTree* bt) {
+    BitBuffer* buf = &bt->buf;
+    HuffTree* tree = bt->tree;
+    s16 node = tree->root;
+    u8 bit;
+
+    while (node >= 0x100) {
+        bit = getBit(buf);
         if (bit) {
             node = tree->array[1][node];
         } else {
@@ -193,7 +226,79 @@ s16 fn_800E0CC8(BitBufferWithTree* bt) {
 }
 
 // .text:0x800E0D60 size:0x354
-void fn_800E0D60(void) {
+void fn_800E0D60(VideoState* state) {
+    int run;
+    BlockData* y;
+    int rows;
+    int width;
+    BitBufferWithTree* values;
+    BitBufferWithTree* runs;
+    int x;
+    s16 value;
+    int chromaWidth;
+    BitBufferWithTree* chromaValues;
+    BitBufferWithTree* chromaRuns;
+    int chromaRun;
+    int chromaRows;
+    BlockData* u;
+    BlockData* v;
+    int chromaX;
+
+    values = &state->basis_num[0];
+    runs = &state->basis_num_run[0];
+    y = state->planes[0]._04;
+    width = state->planes[0]._08;
+    rows = state->planes[0]._0A;
+    run = 0;
+    for (; rows > 0; rows--) {
+        for (x = width; x > 0; x--) {
+            if (run == 0) {
+                value = readHuffman(values);
+                if (value == 0) {
+                    run = readHuffman(runs);
+                }
+                y->type = value;
+                y++;
+            } else {
+                y->type = 0;
+                y++;
+                run--;
+            }
+        }
+        y += 2;
+    }
+
+    chromaValues = &state->basis_num[1];
+    chromaRuns = &state->basis_num_run[1];
+    u = state->planes[1]._04;
+    v = state->planes[2]._04;
+    chromaWidth = state->planes[1]._08;
+    chromaRows = state->planes[1]._0A;
+    chromaRun = 0;
+    for (; chromaRows > 0; chromaRows--) {
+        for (chromaX = chromaWidth; chromaX > 0; chromaX--) {
+            if (chromaRun == 0) {
+                value = readHuffman(chromaValues);
+                if (value == 0) {
+                    chromaRun = readHuffman(chromaRuns);
+                }
+                {
+                    s32 cb = value & 0xF;
+                    s32 cr = (value >> 4) & 0xF;
+                    (u++)->type = cb;
+                    (v++)->type = cr;
+                }
+            } else {
+                u->type = 0;
+                v->type = 0;
+                chromaRun--;
+                u++;
+                v++;
+            }
+        }
+        u += 2;
+        v += 2;
+    }
 }
 
 // .text:0x800E10B4 size:0x114
@@ -247,7 +352,72 @@ void fn_800E10B4(VideoState* state) {
 }
 
 // .text:0x800E11C8 size:0x3A4
-void fn_800E11C8(void) {
+void fn_800E11C8(VideoState* state, s32 x, s32 y) {
+    int stride = state->planes[0]._0C;
+    int width = state->planes[0]._08;
+    int height = state->planes[0]._0A;
+    BlockData* src = state->planes[0]._04 + (x + y * stride);
+    int cols;
+    int rows;
+    int padCols;
+    u8* row;
+    int mirrorCols;
+    u8* dst;
+    int mirrorRows;
+    int padRows;
+    int j;
+    s32 i;
+
+    // Reflect a short plane at most once, then zero-fill the rest of the nest.
+    if (width < state->nest_stride) {
+        cols = width;
+        if ((mirrorCols = state->nest_stride - width) > width) {
+            mirrorCols = width;
+        }
+        padCols = state->nest_stride - (cols + mirrorCols);
+    } else {
+        cols = state->nest_stride;
+        padCols = 0;
+        mirrorCols = 0;
+    }
+    if (height < state->nest_height) {
+        rows = height;
+        if ((mirrorRows = state->nest_height - height) > height) {
+            mirrorRows = height;
+        }
+        padRows = state->nest_height - (rows + mirrorRows);
+    } else {
+        rows = state->nest_height;
+        padRows = 0;
+        mirrorRows = 0;
+    }
+    dst = &state->nest_data[0];
+    for (i = rows; i > 0; i--) {
+        BlockData* ptr = src;
+        for (j = cols; j > 0; --j) {
+            *dst++ = ((ptr++)->value >> 4) & 0xF;
+        }
+        for (j = mirrorCols; j > 0; j--) {
+            *dst++ = ((--ptr)->value >> 4) & 0xF;
+        }
+        for (j = padCols; j > 0; j--) {
+            *dst++ = 0;
+        }
+        src += stride;
+    }
+    row = dst - state->nest_stride;
+    for (i = mirrorRows; i > 0; i--) {
+        u8* ptr = row;
+        for (j = state->nest_stride; j > 0; j--) {
+            *dst++ = *ptr++;
+        }
+        row -= state->nest_stride;
+    }
+    for (i = padRows; i > 0; i--) {
+        for (j = state->nest_stride; j > 0; j--) {
+            *dst++ = 0;
+        }
+    }
 }
 
 // .text:0x800E156C size:0x19C
@@ -299,10 +469,12 @@ s32 fn_800E1BB4(VideoState* state, u8* basis, s32* bits, u8* nest, u32 nest_stri
 }
 
 // .text:0x800E20A0 size:0x270
-// the target puts bits at sp+0x34 above basis (sp+0x24); this build puts it at sp+0x20
 s32 fn_800E20A0(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_stride, s32 plane_idx) {
+    s32 bits;
     u8 basis[16];
-    s32 bits = 0;
+    s32 sum;
+
+    bits = 0;
 
     result[0] = result[1] = result[2] = result[3] = result[4] = result[5] = result[6] = result[7] = result[8] =
         result[9] = result[10] = result[11] = result[12] = result[13] = result[14] = result[15] = 0;
@@ -325,15 +497,18 @@ s32 fn_800E20A0(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_str
         result[14] += factor * basis[14];
         result[15] += factor * basis[15];
     }
-    return (result[0] + result[1] + result[2] + result[3] + result[4] + result[5] + result[6] + result[7] + result[8] +
-            result[9] + result[10] + result[11] + result[12] + result[13] + result[14] + result[15]) >> 4;
+    sum = result[0] + result[1] + result[2] + result[3] + result[4] + result[5] + result[6] + result[7] + result[8] +
+          result[9] + result[10] + result[11] + result[12] + result[13] + result[14] + result[15];
+    return sum >> 4;
 }
 
 // .text:0x800E2310 size:0x270
-// the target puts bits at sp+0x34 above basis (sp+0x24); this build puts it at sp+0x20
 s32 fn_800E2310(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_stride, s32 plane_idx) {
+    s32 bits;
     u8 basis[16];
-    s32 bits = 0;
+    s32 sum;
+
+    bits = 0;
 
     result[0] = result[1] = result[2] = result[3] = result[4] = result[5] = result[6] = result[7] = result[8] =
         result[9] = result[10] = result[11] = result[12] = result[13] = result[14] = result[15] = 0;
@@ -356,8 +531,9 @@ s32 fn_800E2310(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_str
         result[14] += factor * basis[14];
         result[15] += factor * basis[15];
     }
-    return (result[0] + result[1] + result[2] + result[3] + result[4] + result[5] + result[6] + result[7] + result[8] +
-            result[9] + result[10] + result[11] + result[12] + result[13] + result[14] + result[15]) >> 4;
+    sum = result[0] + result[1] + result[2] + result[3] + result[4] + result[5] + result[6] + result[7] + result[8] +
+          result[9] + result[10] + result[11] + result[12] + result[13] + result[14] + result[15];
+    return sum >> 4;
 }
 
 // .text:0x800E2580 size:0x318

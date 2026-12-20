@@ -16,6 +16,16 @@ typedef union AnimKey {
         u32 frame : 12;
         u32 value : 16;
     } f;
+    // Blend tracks split the value into an easing percentage and a clip index.
+    struct {
+        u32 useEase : 1;
+        u32 last : 1;
+        u32 useOverride : 1;
+        u32 _3 : 1;
+        u32 frame : 12;
+        u8 ease;
+        u8 clip;
+    } blend;
 } AnimKey;
 
 typedef struct AnimClip {

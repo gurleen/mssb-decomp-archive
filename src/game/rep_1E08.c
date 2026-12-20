@@ -1949,8 +1949,6 @@ extern void fn_800BD8C4(UnkActor1E08* actor, s32 arg1);
 extern void fn_800BD548(void* model, s32 count, ...);
 extern void fn_8006C43C(void (*callback)(struct UnkPlayer3F60*, u16, s32, f32));
 extern void fn_8006C3F0(void (*callback)(struct UnkPlayer3F60*, u16, s32, f32));
-extern s32 fn_8004ABE8(s32 arg0);
-extern s32 fn_8004ABE0(void);
 extern void pitchingMachinePitching(u8 id);
 extern void minigamesSetSomePointers(void);
 extern void fn_800A7D4C(s32, void*);

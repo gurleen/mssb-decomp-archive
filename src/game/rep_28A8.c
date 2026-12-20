@@ -4,6 +4,7 @@
 #include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/static_8004AC00.h"
 #include "game/rep_1838.h"
 #include "game/rep_540.h"
 #include "game/rep_1C0.h"
@@ -205,7 +206,6 @@ static s16 lbl_3_data_18BB8[24][3] = {
 s16 lbl_3_data_18C48[10] = { 100, 180, 600, 279, 3, 1, 60, 70, 2, 0 };
 extern u8 lbl_803CBC3C[];
 
-extern void Set_803cb848(int);
 extern void changeScene(u8, s16);
 extern void fn_8004CC18(void);
 extern void fn_800203E0(int, int);

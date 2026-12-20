@@ -121,7 +121,7 @@ static/anim.c:
 static/lookat.c:
 	extab       start:0x80005BC0 end:0x80005BC8
 	extabindex  start:0x80007500 end:0x8000750C
-	.text       start:0x80026134 end:0x800263FC
+	.text       start:0x80026130 end:0x800263FC
 	.rodata     start:0x800E6768 end:0x800E6778
 	.sdata2     start:0x803CC5D8 end:0x803CC5F0
 
@@ -213,7 +213,7 @@ static/static_8004A1BC.c:
 static/static_8004AC00.c:
 	extab       start:0x800060C0 end:0x800060F0
 	extabindex  start:0x80007C80 end:0x80007CC8
-	.text       start:0x8004AC00 end:0x8004B284
+	.text       start:0x8004ABD8 end:0x8004B284
 	.data       start:0x800FB798 end:0x800FBF10
 	.sdata      start:0x803CB848 end:0x803CB860
 	.sbss       start:0x803CBCF8 end:0x803CBD10

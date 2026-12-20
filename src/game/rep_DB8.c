@@ -2,6 +2,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_10E8.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/static_8004AC00.h"
 #include "game/rep_DB8.h"
 #include "musyx/musyx.h"
 #include "Dolphin/rand.h"
@@ -134,7 +135,6 @@ extern struct {
 
 extern void possiblyTransitionBlackScreen(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
-extern void Set_803cb848(int);
 extern void starMissionRelated2(void);
 extern void changeScene(u8, s16);
 extern void fn_800A7568(void);

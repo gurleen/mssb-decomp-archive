@@ -7,6 +7,7 @@
 #include "game/rep_3880.h"
 #include "game/m_sound.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/static_8004AC00.h"
 #include "Dolphin/rand.h"
 #include "string.h"
 #include "game/rep_D18.h"
@@ -70,7 +71,6 @@ extern s8 lbl_3_data_216B8[4];
 extern f32 lbl_3_data_219B8[19];
 
 extern void fn_8004C108(VecXYZ* pos, int arg1);
-extern void Set_803cb848(int);
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void minigamesSetSomePointers2(void);

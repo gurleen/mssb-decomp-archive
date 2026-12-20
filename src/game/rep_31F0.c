@@ -19,6 +19,7 @@
 #include "game/rep_D18.h"
 #include "game/rep_3090.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/static_8004AC00.h"
 #include "musyx/musyx.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/rand.h"
@@ -85,7 +86,6 @@ extern void fn_8003A540(int);
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void minigamesSetSomePointers2(void);
-extern void Set_803cb848(int);
 extern camera_803c639c_s* fn_80052734(int);
 
 static const Vec lbl_3_rodata_3240 = { 0.0f, -45.0f, 160.0f };

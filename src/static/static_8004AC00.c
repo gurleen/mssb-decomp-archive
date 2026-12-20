@@ -337,3 +337,23 @@ void fn_8004AC00(void* actor, s32 a, s32 b, f32 t) {
         }
     }
 }
+
+// .text:0x8004ABE8 size:0x18
+s32 fn_8004ABE8(s32 clear) {
+    s32 v = lbl_803CBD00;
+
+    if (clear) {
+        lbl_803CBD00 = 0;
+    }
+    return v;
+}
+
+// .text:0x8004ABE0 size:0x8
+s32 fn_8004ABE0(void) {
+    return lbl_803CBCFC;
+}
+
+// .text:0x8004ABD8 size:0x8
+void Set_803cb848(int enabled) {
+    lbl_803CB848 = enabled;
+}

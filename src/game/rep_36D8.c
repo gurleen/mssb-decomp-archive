@@ -733,14 +733,13 @@ void fn_3_13F484(void) {
 }
 
 // .text:0x0013EC44 size:0x840 mapped:0x8077DCD8
-// 99.56%: at the top of the retry loop the target loads 0 twice (li r3 for i, li r9 for the
-// stores and the free[] offset); here r9 copies i's 0, so the state-4 zero stores use r3.
 void fn_3_13EC44(int slot) {
     int occupied[4];
     int free[4];
     int chomped[4];
     int i;
     int j;
+    int numFree;
     int count;
     int pick;
     int base;
@@ -773,7 +772,7 @@ void fn_3_13EC44(int slot) {
     }
 
     for (;;) {
-        i = 0;
+        numFree = 0;
         if (g_Minigame._1B1A[slot] == 4) {
             for (j = 0; j < 4; j++) {
                 occupied[j] = 0;
@@ -827,28 +826,28 @@ void fn_3_13EC44(int slot) {
                 } else {
                     occupied[j] = 1;
                     if (g_Minigame._1B1A[slot] != 3) {
-                        free[i] = j;
-                        i++;
+                        free[numFree] = j;
+                        numFree++;
                     }
                 }
             } else {
-                free[i] = j;
-                i++;
+                free[numFree] = j;
+                numFree++;
             }
         }
         if (g_Minigame._1B1A[slot] == 3) {
-            if (i == 0) {
+            if (numFree == 0) {
                 count = lbl_3_data_21884[0][0];
                 g_Minigame._1B1A[slot] = 2;
                 continue;
             }
-            pick = free[random_fn_3_9EE24(i)];
+            pick = free[random_fn_3_9EE24(numFree)];
             base = random_fn_3_9EE24(6);
             base += pick * 10;
             base += 2;
             break;
         }
-        pick = free[random_fn_3_9EE24(i)];
+        pick = free[random_fn_3_9EE24(numFree)];
         if (occupied[pick] == 0) {
             base = random_fn_3_9EE24(8);
             base += pick * 10;

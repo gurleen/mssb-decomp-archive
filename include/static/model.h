@@ -7,6 +7,7 @@
 struct ModelActor;
 struct ModelSlot;
 struct ModelTable;
+struct ShadowState;
 struct ModelNode;
 struct LightDesc;
 struct ModelHandle;
@@ -71,7 +72,7 @@ void fn_8001A25C(void* arg);
 void fn_8001A3FC(int mode);
 void challengeMapRelated(void);
 void fn_8001AAA4(void);
-void fn_8001AAF0(struct ModelTable** table);
+void fn_8001AAF0(struct ModelTable** table, struct ShadowState* state);
 void fn_8001AB10(void* model, MtxPtr view);
 void fn_8001AF98(void);
 void fn_8001B200(void);

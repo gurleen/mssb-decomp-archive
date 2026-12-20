@@ -4,6 +4,7 @@
 #include "Dolphin/mtx.h"
 
 struct ModelTable;
+struct ShadowState;
 
 typedef struct ShadowCamera {
     /* 0x00 */ Vec eye;
@@ -16,7 +17,7 @@ typedef struct ShadowCamera {
 
 // The draw callback accepts both character slots and stadium models.
 typedef void (*ShadowCallback)(void* model, MtxPtr view);
-typedef void (*ShadowSetupCallback)(struct ModelTable** table);
+typedef void (*ShadowSetupCallback)(struct ModelTable** table, struct ShadowState* state);
 
 void fn_800BDEA0(void);
 void fn_800BDF70(void* model);

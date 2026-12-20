@@ -63,7 +63,7 @@ void fn_800BE09C(struct ModelTable* table, ShadowCamera* camera) {
         GXSetScissor(2, 2, 636, 476);
         GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
         if (lbl_803009F8.setup != NULL) {
-            lbl_803009F8.setup(&table);
+            lbl_803009F8.setup(&table, &lbl_803009F8);
         }
         fn_800BE498(camera->view, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
         fn_800BE158(lbl_803009F8.entries, camera);
@@ -174,16 +174,16 @@ void fn_800BE498(Mtx view, f32 width, f32 height, f32 nearZ, f32 farZ, f32 focal
     points[1].y = height * farZ / focal / 2.0f;
     points[1].z = 0.0f;
 
-    origins[2].x = origins[1].x;
+    origins[2].x = width * farZ / focal / 2.0f;
     origins[2].y = height * farZ / focal / 2.0f;
     origins[2].z = -farZ;
-    points[2].x = origins[0].x - origins[1].x;
-    points[2].y = points[0].y - points[1].y;
-    points[2].z = -nearZ - origins[1].z;
+    points[2].x = origins[0].x - origins[2].x;
+    points[2].y = points[0].y - origins[2].y;
+    points[2].z = -nearZ - origins[2].z;
 
-    origins[3].x = origins[1].x;
+    origins[3].x = origins[2].x;
     origins[3].y = -origins[2].y;
-    origins[3].z = origins[1].z;
+    origins[3].z = origins[2].z;
     points[3].x = points[2].x;
     points[3].y = -points[2].y;
     points[3].z = points[2].z;
@@ -325,7 +325,6 @@ void fn_800BEC00(s32 arg0) {
 }
 
 // .text:0x800BEC30 size:0x3D8
-// The loop initializes its offsets from a single zero in the target.
 void fn_800BEC30(u8 count) {
     Vec dirs[4] = {
         { 1.3f, 1.0f, 1.3f },
@@ -333,9 +332,8 @@ void fn_800BEC30(u8 count) {
         { -1.3f, 1.0f, 1.3f },
         { -1.3f, 1.0f, -1.3f },
     };
+    u32 i; // Holds the texture buffer address until the entry loop.
     u32 hi;
-    int i;
-    u32 tex;
     u32 cur;
     u32 size;
     u32 end;
@@ -343,9 +341,9 @@ void fn_800BEC30(u8 count) {
 
     hi = (u32)lbl_803C7898.hi;
     lbl_803009F8.copyBuf = (void**)ALIGN32(lbl_803C7898.lo);
-    tex = ALIGN32((u32)lbl_803009F8.copyBuf + count * sizeof(void*));
+    i = ALIGN32((u32)lbl_803009F8.copyBuf + count * sizeof(void*));
     size = GXGetTexBufferSize(640, 480, GX_TF_I4, GX_FALSE, 0);
-    lbl_803009F8.copyBuf[0] = (void*)ALIGN32(tex);
+    lbl_803009F8.copyBuf[0] = (void*)ALIGN32(i);
     cur = ALIGN32(size + (u32)lbl_803009F8.copyBuf[0]);
     lbl_803009F8.texObj = (GXTexObj*)ALIGN32(cur);
     cur = ALIGN32((u32)lbl_803009F8.texObj + count * sizeof(GXTexObj));
@@ -365,7 +363,7 @@ void fn_800BEC30(u8 count) {
     lbl_803C7420.heapHi = (void*)hi;
     lbl_803C7420.heapSize = ALIGN32(hi - end);
     OSSetArenaLo((void*)hi);
-    for (i = 0; i < count; i++) {
+    for (i = 0; (s32)i < count; i++) {
         GXInitTexObjCI(&lbl_803009F8.texObj[i], lbl_803009F8.copyBuf[i], 640, 480, GX_TF_C4, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT15);
         GXInitTlutObj(lbl_803009F8.tlut, lbl_803009F8.tlutData, GX_TL_IA8, 16);
         GXInitTexObjLOD(&lbl_803009F8.texObj[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);

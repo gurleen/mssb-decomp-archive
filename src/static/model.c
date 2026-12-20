@@ -2125,7 +2125,7 @@ void fn_8001AB10(void* model, MtxPtr view) {
 }
 
 // .text:0x8001AAF0 size:0x20
-void fn_8001AAF0(struct ModelTable** table) {
+void fn_8001AAF0(struct ModelTable** table, struct ShadowState* state) {
     fn_8003AC90();
 }
 

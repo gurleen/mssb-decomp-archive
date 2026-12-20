@@ -6,11 +6,13 @@
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "challenge/rep_0010.h"
+#include "challenge/rep_7920.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "C3/control.h"
 #include "string.h"
 #include "static/lookat.h"
+#include "static/model_pose.h"
 
 typedef struct LITObj {
     /* 0x00 */ u8 _00[0x40];
@@ -105,43 +107,6 @@ typedef struct UnkAnimRef0610 {
     /* 0xA */ u16 _A;
 } UnkAnimRef0610;
 
-typedef struct UnkPoseBlock0610 {
-    /* 0x00 */ u32 _00;
-    /* 0x04 */ u8 _04[0xC - 0x4];
-    /* 0x0C */ u8 _0C[0x5C - 0xC];
-} UnkPoseBlock0610; // size: 0x5C
-
-typedef struct UnkPose0610 {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ UnkPoseBlock0610 _04;
-    /* 0x60 */ u8 _60;
-    /* 0x61 */ u8 _61[0x68 - 0x61];
-    /* 0x68 */ UnkPoseBlock0610 _68;
-    /* 0xC4 */ u8 _C4;
-    /* 0xC5 */ u8 _C5[0xCD - 0xC5];
-    /* 0xCD */ u8 _CD;
-    /* 0xCE */ u8 _CE;
-    /* 0xCF */ u8 _CF;
-    /* 0xD0 */ u8 _D0;
-    /* 0xD1 */ u8 _D1[0xD4 - 0xD1];
-} UnkPose0610; // size: 0xD4
-
-typedef struct UnkTimer0610 {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ f32 _04;
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0xC - 0xA];
-    /* 0x0C */ u16 _0C;
-    /* 0x0E */ u8 _0E[0x11 - 0xE];
-    /* 0x11 */ u8 _11_0 : 3;
-    /* 0x11 */ u8 _11_3 : 2;
-    /* 0x11 */ u8 _11_5 : 3;
-    /* 0x12 */ u8 _12[0x18 - 0x12];
-    /* 0x18 */ u16 _18;
-    /* 0x1A */ u16 _1A;
-    /* 0x1C */ u32* _1C;
-} UnkTimer0610; // size: 0x20
-
 typedef struct Unk8036E548Actor {
     /* 0x000 */ UnkList0610* _000;
     /* 0x004 */ UnkList0610* _004;
@@ -156,9 +121,9 @@ typedef struct Unk8036E548Actor {
     /* 0x010 */ UnkAnimRef0610* _010[7];
     /* 0x02C */ struct {
         /* 0x00 */ u8 _00[0x10];
-        /* 0x10 */ UnkTimer0610 _10;
+        /* 0x10 */ AnimSub _10;
     }* _02C;
-    /* 0x030 */ struct UnkPose0610* _030;
+    /* 0x030 */ ModelPose* _030;
     /* 0x034 */ f32 _034;
     /* 0x038 */ f32 _038;
     /* 0x03C */ f32 _03C;
@@ -190,7 +155,7 @@ typedef struct Unk8036E548 {
     /* 0x0064 */ u8 _0064[0xAC - 0x64];
     /* 0x00AC */ LITObj* _00AC[4];
     /* 0x00BC */ u8 _00BC[0x140 - 0xBC];
-    /* 0x0140 */ UnkPose0610 _0140[13];
+    /* 0x0140 */ ModelPose _0140[13];
     /* 0x0C04 */ Unk8036E548Actor _0C04[13];
     /* 0x2C50 */ Unk8036E548Actor* _2C50[13];
     /* 0x2C84 */ u32* _2C84;
@@ -208,7 +173,7 @@ typedef struct UnkTask0610 {
     /* 0x0C */ struct UnkTask0610* _0C;
     /* 0x10 */ s16 _10;
     /* 0x12 */ u16 _12;
-    /* 0x14 */ struct UnkTimer0610* _14;
+    /* 0x14 */ AnimSub* _14;
     /* 0x18 */ u16 _18;
     /* 0x1A */ u8 _1A[0x1C - 0x1A];
     /* 0x1C */ s32 _1C;
@@ -248,14 +213,13 @@ typedef struct UnkTaskState0610 {
 extern u8 lbl_803CBBC0;
 
 extern void fn_8003A2C0(void);
-extern void fn_1_26B7C(UnkTimer0610* timer);
-extern s32 fn_80024DB0(UnkTimer0610* timer);
-extern void fn_80024FA4(Unk0060Elem* model, void* anim, UnkTimer0610* timer, s32 arg3);
+extern s32 fn_80024DB0(AnimSub* timer);
+extern void fn_80024FA4(Unk0060Elem* model, void* anim, AnimSub* timer, s32 arg3);
 extern void fn_8003414C(Mtx m);
 extern void fn_80038EC4(Unk8036E548Actor* actor, Unk0060Elem* model, s32 arg2);
 extern void fn_800BD8C4(Unk0060* model, Mtx m);
 extern void fn_800330CC(s32 arg0, u32 arg1, Vec* arg2, Vec* arg3, f32 arg4, s32 arg5, s32 arg6, f32 arg7);
-extern u32 fn_80024D2C(UnkTimer0610* timer);
+extern u32 fn_80024D2C(AnimSub* timer);
 
 extern struct {
     /* 0x00 */ f32 _00;
@@ -298,7 +262,7 @@ extern void fn_800A7D4C(s32, void*);
 extern void fn_800324EC(u16, s32, s32, UnkBurst0610*);
 extern void fn_8002955C(Vec* pos, s32 arg1, UnkBurst0610* burst);
 extern void fn_800385F0(struct Unk30C0*, f32, f32, f32, f32);
-extern void fn_80037AA0(struct Unk30C0*, s32, void (*)(s32), u16, UnkTimer0610*);
+extern void fn_80037AA0(struct Unk30C0*, s32, void (*)(s32), u16, AnimSub*);
 extern void fn_800B0A14_removeQueue(void);
 extern void fn_80011640(Mtx src, Mtx dst);
 extern void fn_80052968(void);
@@ -2341,9 +2305,9 @@ static struct Unk67E0 {
     /* 0x118 */ u8 _118;
 } lbl_1_bss_67E0;
 static void* lbl_1_bss_67CC[5];
-static UnkTimer0610* lbl_1_bss_67B8[5];
+static AnimSub* lbl_1_bss_67B8[5];
 static u8 lbl_1_bss_6764[0x54];
-static UnkPoseBlock0610 lbl_1_bss_60EC[18];
+static AnimState lbl_1_bss_60EC[18];
 static UnkTask0610* lbl_1_bss_60E8;
 static UnkTexFile0610* lbl_1_bss_60E4;
 static Unk0060* lbl_1_bss_60E0;
@@ -2368,8 +2332,8 @@ static s8 lbl_1_bss_5F62;
 static u16 lbl_1_bss_5F60;
 static s32 lbl_1_bss_5F5C;
 static s32 lbl_1_bss_5F58;
-static u32 lbl_1_bss_3758[8][5][0x40];
-static UnkTimer0610 lbl_1_bss_3258[8][5];
+static AnimKey lbl_1_bss_3758[8][5][0x40];
+static AnimSub lbl_1_bss_3258[8][5];
 static UnkSlotState0610 lbl_1_bss_3218[8];
 static u8 lbl_1_bss_3216;
 static u8 lbl_1_bss_3215;
@@ -3637,21 +3601,21 @@ void fn_1_135C0(void) {
                 fn_80025DDC(lbl_1_bss_67CC[i + 1]);
                 fn_80025C58(lbl_1_bss_67CC[i + 1], &lbl_1_bss_5F7C[0]->_34[i]);
                 if (i + 1 == 4) {
-                    lbl_1_bss_60EC[i + 1]._00 = lbl_1_bss_60A0[0][15];
+                    lbl_1_bss_60EC[i + 1].hdr = (AnimHdr*)lbl_1_bss_60A0[0][15];
                 } else {
-                    lbl_1_bss_60EC[i + 1]._00 = lbl_1_bss_60A0[0][i + 13];
+                    lbl_1_bss_60EC[i + 1].hdr = (AnimHdr*)lbl_1_bss_60A0[0][i + 13];
                     fn_80025FFC(lbl_1_bss_67CC[i + 1], &lbl_1_bss_60EC[i + 1], lbl_1_bss_60A0[0]);
                     fn_80025EEC(&lbl_1_bss_60EC[i + 1], 0, 0);
                 }
-                lbl_1_bss_67B8[i + 1] = (UnkTimer0610*)lbl_1_bss_60EC[i + 1]._0C;
+                lbl_1_bss_67B8[i + 1] = &lbl_1_bss_60EC[i + 1].sub;
             }
             fn_1_D300(actor);
         }
         if (lbl_1_bss_3070 != 0) {
-            lbl_1_bss_60EC[0]._00 = lbl_1_bss_60A0[0][12];
+            lbl_1_bss_60EC[0].hdr = (AnimHdr*)lbl_1_bss_60A0[0][12];
             fn_80025FFC(lbl_1_bss_67CC[0], &lbl_1_bss_60EC[0], lbl_1_bss_60A0[0]);
             fn_80025EEC(&lbl_1_bss_60EC[0], 0, 0);
-            lbl_1_bss_67B8[0] = (UnkTimer0610*)lbl_1_bss_60EC[0]._0C;
+            lbl_1_bss_67B8[0] = &lbl_1_bss_60EC[0].sub;
         }
     } else {
         lbl_1_bss_67B8[0] = NULL;
@@ -3890,13 +3854,13 @@ void fn_1_129D0(void) {
         speed = model->_34[0]._54 = lbl_1_data_ABA4;
         model->_34[0]._5A = 1;
         if (lbl_1_bss_67B8[0] != NULL) {
-            lbl_1_bss_67B8[0]->_04 = speed;
+            lbl_1_bss_67B8[0]->speed = speed;
         }
     } else {
         speed = model->_34[0]._54 = lbl_1_bss_5F64;
         model->_34[0]._5A = 1;
         if (lbl_1_bss_67B8[0] != NULL) {
-            lbl_1_bss_67B8[0]->_04 = speed;
+            lbl_1_bss_67B8[0]->speed = speed;
         }
     }
     if (speed != 0.0f) {
@@ -3910,7 +3874,7 @@ void fn_1_129D0(void) {
     if (lbl_1_bss_5F5C == 0) {
         for (i = 0; i < 4; i++) {
             if (lbl_1_bss_67CC[i] != NULL && lbl_1_bss_67B8[i] != NULL) {
-                lbl_1_bss_67B8[i]->_04 = speed;
+                lbl_1_bss_67B8[i]->speed = speed;
                 if (fn_80024DB0(lbl_1_bss_67B8[i]) != 0 && lbl_1_bss_67B8[i] != NULL) {
                     lbl_1_bss_67B8[i]->_11_3 = 3;
                 }
@@ -3931,7 +3895,7 @@ void fn_1_129D0(void) {
             }
         }
         if (lbl_1_bss_67B8[0] != NULL) {
-            memcpy(&lbl_8036E548._0C04[lbl_1_bss_5F73]._02C->_10, lbl_1_bss_67B8[0], 0x20);
+            memcpy(&lbl_8036E548._0C04[lbl_1_bss_5F73]._02C->_10, lbl_1_bss_67B8[0], sizeof(AnimSub));
         }
     }
     PSMTXCopy(lbl_1_bss_68FC._10, lbl_1_data_AC9C[lbl_803CBBC0]._08);
@@ -4401,7 +4365,7 @@ void fn_1_10AA4(Unk10AA4* arg0, f32 arg1) {
     arg0->_54 = arg1;
     arg0->_5A = 1;
     if (lbl_1_bss_67B8[0] != NULL) {
-        lbl_1_bss_67B8[0]->_04 = arg1;
+        lbl_1_bss_67B8[0]->speed = arg1;
     }
 }
 
@@ -5046,15 +5010,14 @@ void fn_1_F040(void) {
 }
 
 // .text:0x0000ECF8 size:0x348
-// Inlines fn_1_D300. The calls' _0060->_34[idx]._00 loads as add+lwz 52, the
-// target's addi+lwzx; *(UnkList0610**)&...->_34[idx] (or a no-op Unk0060* cast)
-// plus idA/idB below `second` matches, so the original's element type differs
 void fn_1_ECF8(s32 idx, s32 slot, s32 flag) {
-    u16 idA;
-    u16 idB;
+    Unk0060Elem* model;
     s32 first;
     s32 second;
+    u16 idA;
+    u16 idB;
     s32 i;
+
     if (lbl_1_bss_60A4[lbl_1_bss_68FC._40[idx]] == 0) {
         return;
     }
@@ -5080,13 +5043,15 @@ void fn_1_ECF8(s32 idx, s32 slot, s32 flag) {
     }
     for (i = 0; i < lbl_1_bss_5F7C[0]->_34[first - 1]._00->_06; i++) {
         if (lbl_1_bss_5F7C[0]->_34[first - 1]._00->_18[i]->_14 != NULL) {
-            fn_800B2BA8(lbl_8036E548._0060->_34[idx]._00, idA, lbl_1_bss_5F7C[0]->_34[first - 1]._00, i);
+            model = &lbl_8036E548._0060->_34[idx];
+            fn_800B2BA8(model->_00, idA, lbl_1_bss_5F7C[0]->_34[first - 1]._00, i);
             break;
         }
     }
     for (i = 0; i < lbl_1_bss_5F7C[0]->_34[second - 1]._00->_06; i++) {
         if (lbl_1_bss_5F7C[0]->_34[second - 1]._00->_18[i]->_14 != NULL) {
-            fn_800B2BA8(lbl_8036E548._0060->_34[idx]._00, idB, lbl_1_bss_5F7C[0]->_34[second - 1]._00, i);
+            model = &lbl_8036E548._0060->_34[idx];
+            fn_800B2BA8(model->_00, idB, lbl_1_bss_5F7C[0]->_34[second - 1]._00, i);
             break;
         }
     }
@@ -5228,7 +5193,7 @@ void fn_1_E098(void) {
                 while (k--) {
                     if (lbl_1_bss_3258[task->_15][k]._08 != 0) {
                         lbl_1_bss_67B8[k] = &lbl_1_bss_3258[task->_15][i];
-                        lbl_1_bss_67B8[k]->_00 = 0.0f;
+                        lbl_1_bss_67B8[k]->frame = 0.0f;
                     } else {
                         lbl_1_bss_67B8[k] = NULL;
                     }
@@ -5368,11 +5333,12 @@ void fn_1_DF14(void) {
             i = 5;
             while (i--) {
                 if (lbl_1_bss_67B8[i] != NULL) {
-                    memcpy(&lbl_1_bss_3258[slot][i], lbl_1_bss_67B8[i], 0x20);
-                    lbl_1_bss_3258[slot][i]._1C = lbl_1_bss_3758[slot][i];
-                    memcpy(lbl_1_bss_3758[slot][i], lbl_1_bss_67B8[i]->_1C, lbl_1_bss_67B8[i]->_1A * 4);
+                    memcpy(&lbl_1_bss_3258[slot][i], lbl_1_bss_67B8[i], sizeof(AnimSub));
+                    lbl_1_bss_3258[slot][i].clips[0].keys = lbl_1_bss_3758[slot][i];
+                    memcpy(lbl_1_bss_3758[slot][i], lbl_1_bss_67B8[i]->clips[0].keys,
+                           lbl_1_bss_67B8[i]->clips[0].keyCount * sizeof(AnimKey));
                 } else {
-                    memset(&lbl_1_bss_3258[slot][i], 0, 0x20);
+                    memset(&lbl_1_bss_3258[slot][i], 0, sizeof(AnimSub));
                 }
             }
             lbl_803CC1B8->_0C->_10 = 1;
@@ -5441,19 +5407,19 @@ void fn_1_D9B8(void) {
         lbl_1_bss_6940[lbl_1_bss_5F73]._44 = id;
         lbl_1_bss_6940[lbl_1_bss_5F73]._45 = lbl_1_bss_3218[task->_15]._2;
         setElemAnim(&lbl_8036E548._0060->_34[lbl_1_bss_5F73], lbl_8036E548._0C04[lbl_1_bss_5F73]._010[lbl_1_bss_6940[lbl_1_bss_5F73]._44], lbl_1_bss_6940[lbl_1_bss_5F73]._45);
-        start = lbl_1_bss_67B8[0]->_00;
+        start = lbl_1_bss_67B8[0]->frame;
         i = 5;
         while (i--) {
-            UnkTimer0610* timer = &lbl_1_bss_3258[task->_15][i];
+            AnimSub* timer = &lbl_1_bss_3258[task->_15][i];
             if (timer->_08 != 0) {
-                u16 time = lbl_1_bss_67B8[0]->_0C;
+                u16 time = lbl_1_bss_67B8[0]->key;
                 lbl_1_bss_67B8[i] = timer;
-                if (lbl_1_bss_3218[task->_15]._6 != 0 && lbl_1_bss_67B8[i]->_18 < start) {
-                    lbl_1_bss_67B8[i]->_00 = start;
-                    lbl_1_bss_67B8[i]->_0C = time;
+                if (lbl_1_bss_3218[task->_15]._6 != 0 && lbl_1_bss_67B8[i]->clips[0].length < start) {
+                    lbl_1_bss_67B8[i]->frame = start;
+                    lbl_1_bss_67B8[i]->key = time;
                 } else {
-                    lbl_1_bss_67B8[i]->_00 = 0.0f;
-                    lbl_1_bss_67B8[i]->_0C = 0;
+                    lbl_1_bss_67B8[i]->frame = 0.0f;
+                    lbl_1_bss_67B8[i]->key = 0;
                 }
             } else {
                 lbl_1_bss_67B8[i] = NULL;
@@ -5614,9 +5580,6 @@ void fn_1_D4BC(void) {
 }
 
 // .text:0x0000D300 size:0x1BC
-// Only the epilogue differs: the target restores r0 before r28-r31. The permuter
-// matched it with a no-op `& 0xFFFFFFFFFFFFFFFFu` on the _C4 line's index (same
-// body); store orders do not
 void fn_1_D300(Unk8036E548Actor* arg0) {
     s32 first;
     s32 second;
@@ -5640,10 +5603,10 @@ void fn_1_D300(Unk8036E548Actor* arg0) {
         break;
     }
     lbl_8036E548._2C50[lbl_1_bss_5F73]->_030 = &lbl_8036E548._0140[lbl_1_bss_5F73];
-    memcpy(&lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->_04, &lbl_1_bss_60EC[first], sizeof(UnkPoseBlock0610));
-    memcpy(&lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->_68, &lbl_1_bss_60EC[second], sizeof(UnkPoseBlock0610));
-    lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->_60 = lbl_1_bss_5F73;
-    lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->_C4 = lbl_1_bss_5F73;
+    memcpy(&lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->parts[0].state, &lbl_1_bss_60EC[first], sizeof(AnimState));
+    memcpy(&lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->parts[1].state, &lbl_1_bss_60EC[second], sizeof(AnimState));
+    lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->parts[0]._60 = lbl_1_bss_5F73;
+    lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->parts[1]._60 = lbl_1_bss_5F73;
     lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->_CD = arg0->_25A;
     lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->_CE = arg0->_25B;
     lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->_CF = lbl_1_bss_5F73;
@@ -5694,7 +5657,7 @@ void fn_1_D13C(void) {
 // is scheduled differently
 void fn_1_CDC8(void) {
     UnkList0610** lists[2];
-    UnkTimer0610* timers[2];
+    AnimSub* timers[2];
     u16 ids[2];
     Unk8036E548Actor* actor;
     UnkList0610* list;
@@ -5784,7 +5747,7 @@ void fn_1_CDC8(void) {
 // .text:0x0000CCC8 size:0x100
 void fn_1_CCC8(void) {
     UnkTask0610* task = lbl_803CC1B8;
-    if (task->_14 != NULL && task->_14->_00 < task->_14->_04) {
+    if (task->_14 != NULL && task->_14->frame < task->_14->speed) {
         if (lbl_1_bss_5F69 != 0) {
             fn_800385F0(&lbl_1_bss_30C0, 1.0f, 0.5f, 0.1f, 1.0f);
         } else {

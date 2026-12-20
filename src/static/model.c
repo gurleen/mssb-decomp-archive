@@ -3623,7 +3623,7 @@ static inline u8 loadFaceAnim(u8 charId, int idx, int slot) {
     if ((s32)lbl_803C6CF8._715 == 1) {
         lbl_80118220[slot]._60 = charId;
         lbl_80118220[slot]._61 = idx;
-        lbl_80118220[slot].state.hdr = lbl_80118220[slot].files;
+        lbl_80118220[slot].state.hdr = (AnimHdr*)lbl_80118220[slot].files;
         fn_80025FFC(((void**)lbl_8036E548.actorData[idx]._08)[4], &lbl_80118220[slot].state);
         lbl_8036E548.actorData[idx]._2C = &lbl_80118220[slot];
         lbl_803CBBFA = 0;
@@ -3736,7 +3736,7 @@ static inline u8 loadFaceAnimAt(ModelActor* actor, u8 charId, int idx, s32 n) {
         sub = &lbl_80118220[n];
         sub->_60 = charId;
         sub->_61 = idx;
-        sub->state.hdr = sub->files;
+        sub->state.hdr = (AnimHdr*)sub->files;
         fn_80025FFC(((void**)actor->_08)[4], &sub->state);
         actor->_2C = sub;
         lbl_803CBBFA = 0;

@@ -2,6 +2,7 @@
 #define __STATIC_MODEL_WORK_H_
 
 #include "static/model.h"
+#include "static/model_pose.h"
 #include "C3/control.h"
 #include "C3/anim.h"
 
@@ -51,48 +52,6 @@ typedef struct ModelNode {
     /* 0x0136 */ u8 _136;
     /* 0x0137 */ u8 _0137[0x138 - 0x137];
 } ModelNode; // size: 0x138
-
-typedef struct AnimSub {
-    /* 0x00 */ f32 frame;
-    /* 0x04 */ f32 speed;
-    /* 0x08 */ u8 _08[0x10 - 0x8];
-    /* 0x10 */ u8 _10;
-    /* 0x11 */ u8 active : 1;
-    /* 0x11 */ u8 _11_1 : 7;
-    /* 0x12 */ u8 _12[0x20 - 0x12];
-} AnimSub; // size: 0x20
-
-typedef struct AnimState {
-    /* 0x0000 */ void* hdr;
-    /* 0x0004 */ void* clips;
-    /* 0x0008 */ void* sets;
-    /* 0x000C */ AnimSub sub;
-    /* 0x002C */ void* file;
-    /* 0x0030 */ u8 setPtrs[0x58 - 0x30];
-    /* 0x0058 */ s8 current;
-    /* 0x0059 */ u8 _59;
-    /* 0x005A */ u8 _005A[0x5C - 0x5A];
-} AnimState; // size: 0x5C
-
-typedef struct ModelSub2C {
-    /* 0x0000 */ void** files;
-    /* 0x0004 */ AnimState state;
-    /* 0x0060 */ u8 _60;
-    /* 0x0061 */ s8 _61;
-    /* 0x0062 */ u8 _0062[0x64 - 0x62];
-} ModelSub2C; // size: 0x64
-
-typedef struct ModelPose {
-    /* 0x0000 */ ModelSub2C parts[2];
-    /* 0x00C8 */ void* tex;
-    /* 0x00CC */ u8 _CC;
-    /* 0x00CD */ u8 _CD;
-    /* 0x00CE */ u8 _CE;
-    /* 0x00CF */ s8 _CF;
-    /* 0x00D0 */ s8 _D0;
-    /* 0x00D1 */ s8 _D1;
-    /* 0x00D2 */ u8 _00D2[0xD4 - 0xD2];
-} ModelPose; // size: 0xD4
 
 typedef struct ModelActor {
     /* 0x0000 */ ModelNode* models[1];

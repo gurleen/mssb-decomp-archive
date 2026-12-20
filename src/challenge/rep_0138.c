@@ -558,16 +558,14 @@ void fn_1_7EF8(void) {
 // .text:0x2F6C size:0xF4
 void fn_1_7E04(f32 zoom) {
     Mtx44 proj;
-    f32 scale = 1.0f / zoom;
 
-    C_MTXFrustum(proj, -0.175f * scale, 0.175f * scale, 0.25f * scale, -0.25f * scale, 1.0f, 512.0f);
+    zoom = 1.0f / zoom;
+    C_MTXFrustum(proj, -0.175f * zoom, 0.175f * zoom, 0.25f * zoom, -0.25f * zoom, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_800B806C(0, -240.0f * scale, 240.0f * scale, -320.0f * scale, 320.0f * scale, -512.0f, -1.0f, 1280.0f);
+    fn_800B806C(0, -240.0f * zoom, 240.0f * zoom, -320.0f * zoom, 320.0f * zoom, -512.0f, -1.0f, 1280.0f);
 }
 
 // .text:0x2AC8 size:0x4A4
-// Only the inlined fn_1_7E04 differs: the common block and 1.0f's addresses
-// come in r4 and r3 in the target, swapped here.
 void fn_1_7960(void) {
     Vec rot;
     Vec target = { 0.0f, 0.0f, 100.0f };
@@ -1136,10 +1134,8 @@ void fn_1_6050(u16* image, s32 width, s32 height, f32 scale) {
 }
 
 // .text:0xC28 size:0x590
-// Float registers differ (scale and the angle take other saved registers);
-// otherwise the same code as fn_1_6050, which differs in operand order only.
 void fn_1_5AC0(u16* image, s32 width, s32 height, f32 scale) {
-    f32 tx;
+    f32 a;
     s32 y;
     f32 b;
     u8 inside;
@@ -1149,7 +1145,7 @@ void fn_1_5AC0(u16* image, s32 width, s32 height, f32 scale) {
     u8 hi;
     s32 x;
     f32 ny;
-    f32 a;
+    f32 tx;
     u8 lo;
     f32 ty;
     f32 z2;

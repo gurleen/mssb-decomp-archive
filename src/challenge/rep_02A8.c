@@ -401,8 +401,8 @@ static s32 lbl_1_bss_3044;
 static f32 lbl_1_bss_300C[14];
 static f32 lbl_1_bss_2FF0[7];
 static u8 lbl_1_bss_2FEE;
-static u8 lbl_1_bss_2FED;
-static u8 lbl_1_bss_2FEC;
+static s8 lbl_1_bss_2FED;
+static s8 lbl_1_bss_2FEC;
 static s16 lbl_1_bss_2FEA;
 static u8 lbl_1_bss_2FE8;
 static s16 lbl_1_bss_2FE6;
@@ -739,9 +739,6 @@ static inline void LoadGroup02A8(s32 group, s32 slot) {
 }
 
 // .text:0x0000A95C size:0xB48
-// The listener setup schedules its constants' addresses in another order (the
-// target forms 1.0f's second), and the copy loops read the selectors into r0
-// where the target uses r4/r5.
 void fn_1_A95C(void) {
     u16 hold = lbl_803C77B8[0]._00;
     u16 trg = lbl_803C77B8[0]._02;
@@ -786,7 +783,7 @@ void fn_1_A95C(void) {
         ((Task02A8*)lbl_803CC1B8)->_00 = fn_1_A348;
     } else if (hold & 0x800) {
         if (rep & 1) {
-            switch ((s8)lbl_1_bss_2FEC) {
+            switch (lbl_1_bss_2FEC) {
             case 0:
                 lbl_1_common_bss_49994.listener.pos.x -= 0.1;
                 break;
@@ -828,7 +825,7 @@ void fn_1_A95C(void) {
                 break;
             }
         } else if (rep & 2) {
-            switch ((s8)lbl_1_bss_2FEC) {
+            switch (lbl_1_bss_2FEC) {
             case 0:
                 lbl_1_common_bss_49994.listener.pos.x += 0.1;
                 break;
@@ -871,18 +868,18 @@ void fn_1_A95C(void) {
             }
         } else if (rep & 8) {
             lbl_1_bss_2FEC--;
-            if ((s8)lbl_1_bss_2FEC < 0) {
+            if (lbl_1_bss_2FEC < 0) {
                 lbl_1_bss_2FEC = 12;
             }
         } else if (rep & 4) {
             lbl_1_bss_2FEC++;
-            if ((s8)lbl_1_bss_2FEC == 13) {
+            if (lbl_1_bss_2FEC == 13) {
                 lbl_1_bss_2FEC = 0;
             }
         }
     } else if (hold & 0x400) {
         if (rep & 1) {
-            switch ((s8)lbl_1_bss_2FED) {
+            switch (lbl_1_bss_2FED) {
             case 0:
                 lbl_1_common_bss_49994.emitter.pos.x -= 0.1;
                 break;
@@ -906,7 +903,7 @@ void fn_1_A95C(void) {
                 break;
             }
         } else if (rep & 2) {
-            switch ((s8)lbl_1_bss_2FED) {
+            switch (lbl_1_bss_2FED) {
             case 0:
                 lbl_1_common_bss_49994.emitter.pos.x += 0.1;
                 break;
@@ -931,12 +928,12 @@ void fn_1_A95C(void) {
             }
         } else if (rep & 8) {
             lbl_1_bss_2FED--;
-            if ((s8)lbl_1_bss_2FED < 0) {
+            if (lbl_1_bss_2FED < 0) {
                 lbl_1_bss_2FED = 6;
             }
         } else if (rep & 4) {
             lbl_1_bss_2FED++;
-            if ((s8)lbl_1_bss_2FED == 7) {
+            if (lbl_1_bss_2FED == 7) {
                 lbl_1_bss_2FED = 0;
             }
         }
@@ -957,7 +954,7 @@ void fn_1_A95C(void) {
                          &lbl_1_common_bss_49994.emitter.dir, 0x80, NULL);
     }
     for (i = 0; i < 13; i++) {
-        switch ((s8)lbl_1_bss_2FEC) {
+        switch (lbl_1_bss_2FEC) {
         case 0:
             lbl_1_bss_300C[0] = lbl_1_common_bss_49994.listener.pos.x;
             break;
@@ -1000,7 +997,7 @@ void fn_1_A95C(void) {
         }
     }
     for (i = 0; i < 7; i++) {
-        switch ((s8)lbl_1_bss_2FED) {
+        switch (lbl_1_bss_2FED) {
         case 0:
             lbl_1_bss_2FF0[0] = lbl_1_common_bss_49994.emitter.pos.x;
             break;

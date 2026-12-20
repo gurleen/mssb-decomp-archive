@@ -41,7 +41,7 @@ void fn_3_1048E0(struct Unk3090Track* track, u32 time, s16 channel, u8 depth, st
 void fn_3_104A3C(Vec dir, Mtx44 mtx);
 void fn_3_104A88(Vec dir, Mtx44 mtx);
 void fn_3_104AD4(Vec* out, Mtx44 mtx);
-void fn_3_104B20(Vec* out, Mtx44 mtx);
+void fn_3_104B20(Vec* __restrict out, Mtx44 mtx);
 void fn_3_104B3C(struct Unk3090Track* track, u32 time, s16 channel, u8 depth, struct Unk3090View* view);
 void fn_3_1054CC(void);
 void fn_3_1054D0(struct Unk3090Track* track, u32 time, s16 channel);

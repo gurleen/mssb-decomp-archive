@@ -1344,27 +1344,23 @@ void fn_3_105C84(struct Unk3090Track* track) {
     lbl_3_common_bss_DE94._0000->_011C = track->_04 << 16;
 }
 
-// 97.83%: registers only (the target keeps the key pointer in r7, the time's seconds in r5,
-// the fraction in r3 and the current key in r8); every declaration order was tried, and this
-// one matches fn_3_FD670, which inlines it.
 // .text:0x00105C28 size:0x5C mapped:0x80744CBC
 u32 fn_3_105C28(struct Unk3090Track* track, u32 time) {
     u32 value;
-    u16* cur;
-    u16 frac;
     u16 count;
     u16* key;
-    u32 sec;
+    u16* cur;
+    u16 sec;
 
     sec = time >> 16;
     key = (u16*)track->_08[0];
-    frac = time;
+    time = (u16)time;
     value = 0;
-    count = *key;
-    key += 2;
+    count = *key++;
+    key++; // Skip the second halfword of the track header.
     do {
         cur = key;
-        if (key[0] == sec && frac == 0) {
+        if (key[0] == sec && time == 0) {
             value = key[1];
         }
         key += 2;
@@ -1760,18 +1756,11 @@ void fn_3_104B3C(struct Unk3090Track* track, u32 time, s16 channel, u8 depth, st
     PSMTX44Concat(view->_00, scale, view->_00);
 }
 
-// 98.29%: the target loads x, y and z in order into f2, f1 and f0; this build loads z into
-// f2 first. No order of declarations, loads and stores (216 tried) gives the target's.
 // .text:0x00104B20 size:0x1C mapped:0x80743BB4
-void fn_3_104B20(Vec* out, Mtx44 mtx) {
-    f32 x, y, z;
-
-    z = mtx[3][2];
-    y = mtx[3][1];
-    x = mtx[3][0];
-    out->x = x;
-    out->y = y;
-    out->z = z;
+void fn_3_104B20(Vec* __restrict out, Mtx44 mtx) {
+    out->x = mtx[3][0];
+    out->y = mtx[3][1];
+    out->z = mtx[3][2];
 }
 
 // .text:0x00104AD4 size:0x4C mapped:0x80743B68

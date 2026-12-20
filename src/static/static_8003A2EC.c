@@ -1,4 +1,5 @@
 #include "static/static_8003A2EC.h"
+#include "static/mcard.h"
 #include "static/scene.h"
 #include "static/uitexture.h"
 #include "static/static_8004157C.h"
@@ -157,14 +158,12 @@ typedef struct SaveData {
     /* 0xCF5E */ u8 _CF5E[3];
 } SaveData;
 
-// The time of the save file each memory card holds
-typedef s64 MenuSlot;
+// Serial number of the memory card in each slot
+typedef u64 MenuSlot;
 
 extern u8 GetDrawShadows(void);
 extern void fn_800BD1E8(void (*callback)(MtxPtr, GXTevStageID*, GXTexCoordID*, GXTexMapID*, u8*, u8*));
 extern void fn_800BEB3C(void);
-extern u16 fn_800ABB14(void* data, s32 size);
-extern s32 fn_800ACC6C(s32 arg0, s32 size, s32 align);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 
 // A texture file entry: its header word, then the texture
@@ -617,44 +616,10 @@ static u32 lbl_800FAD60[0x10] = {
 
 extern MenuTask* lbl_803CC1B8;
 
-typedef struct CardRequest {
-    /* 0x00 */ const char* name;
-    /* 0x04 */ void* buf;
-    /* 0x08 */ s32 size;
-    /* 0x0C */ u8 chan;
-    /* 0x0D */ u8 _0D;
-    /* 0x0E */ s8 _0E;
-    /* 0x10 */ s32 (*verify)();
-    /* 0x14 */ s32 mask;
-    /* 0x18 */ s32 _18;
-} CardRequest;
-
-typedef struct CardChannel {
-    /* 0x00 */ s64 time;
-    /* 0x08 */ s32 result;
-    /* 0x0C */ u8 _0C[0x28 - 0x0C];
-} CardChannel; // size: 0x28
-
-extern struct {
-    /* 0x00 */ CardChannel chan[2];
-    /* 0x50 */ u8 _50[4];
-    /* 0x54 */ u8 status;
-} lbl_803C7838;
-
 extern void fn_8000FE54(MenuTask* task);
-extern void fn_800ACCE8(void);
-extern void fn_800AB474(u8 chan, u8 arg1, s16 size, const char* name, s64 time, s32 arg6);
-extern void fn_800AC508(const char* name, void* icon, s32 iconSize, void* banner, s32 bannerSize, s32 arg5, s32 arg6,
-                        void* comment, void* comment2, s32 size);
-extern void fn_800AAEE4(CardRequest* req, MenuSlot* slot, s64 time);
-extern void fn_800AA34C(u8 chan, u8 arg1, const char* name, MenuSlot* slot, s64 time, u8 arg6);
-extern void fn_800ACCD4(void);
 extern s32 fn_8004A34C(void* window, u8 arg1, u8 msg, u8 arg3, u8 arg4);
-extern void fn_800A9E34(u8 chan, u8 arg1, s64 time);
-extern void fn_800AA930(CardRequest* req, MenuSlot* slot, s64 time);
 extern void fn_800B0A14_removeQueue(void);
 extern s32 fn_8004A328(void* card);
-extern void fn_800A9864(u8 chan, u8 arg1, s64 time);
 extern s32 lbl_803CBC48;
 extern s32 lbl_803CBC4C;
 extern s32 lbl_803CBC50;
@@ -785,7 +750,8 @@ void fn_80041150(u8 mask, u8 slot) {
 }
 
 // .text:0x80041074 size:0xDC
-s32 fn_80041074(SaveFile* save, s32 arg1, s32 mask) {
+s32 fn_80041074(void* buf, u32 size, s32 mask) {
+    SaveFile* save = buf;
     SaveHeader* header = &save->header;
     u32 bit;
     SaveBlock* block;
@@ -818,7 +784,8 @@ s32 fn_80041074(SaveFile* save, s32 arg1, s32 mask) {
 }
 
 // .text:0x80040FE0 size:0x94
-s32 fn_80040FE0(SaveFile* save) {
+s32 fn_80040FE0(void* buf, u32 size, s32 mask) {
+    SaveFile* save = buf;
     SaveHeader* header = &save->header;
     SaveBlock* block;
     s32 i;
@@ -889,11 +856,11 @@ static inline u32 BadSizeMask(SaveFile* save, s32 mask) {
 // size at a byte offset, which keeps the target's li/mulli per unrolled copy
 void fn_80040C14(void) {
     MenuTask* task = lbl_803CC1B8;
-    CardRequest req;
+    McardRequest req;
     MenuSlot* slot;
     MenuTask* parent;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 0:
     case 4:
         task->_1D = 1;
@@ -903,16 +870,16 @@ void fn_80040C14(void) {
     case 0:
         task->_1D = 0;
         req.chan = task->_17;
-        req._0D = task->_18;
+        req.async = task->_18;
         req.buf = &lbl_802D4B00;
         req.size = sizeof(lbl_802D4B00);
         req.name = lbl_800E6910;
-        req._0E = 0;
-        req.verify = fn_80041074;
+        req.retries = 0;
+        req.callback = fn_80041074;
         req.mask = SaveBlockMask(task->_1B, task->_20);
         req._18 = 1;
         slot = &lbl_802D4AE0[task->_17];
-        fn_800AA930(&req, slot, *slot);
+        fn_800AA930(&req, *slot);
         task->_14++;
         return;
     case 1:
@@ -920,7 +887,7 @@ void fn_80040C14(void) {
             if (task->_1D) {
                 task->_1C = 9;
             } else {
-                switch (lbl_803C7838.status) {
+                switch (lbl_803C7838.error) {
                 case 17:
                     if (BadSizeMask(&lbl_802D4B00, SaveBlockMask(task->_1B, task->_20)) == 0) {
                         task->_1C = 1;
@@ -958,7 +925,6 @@ void fn_80040C14(void) {
 }
 
 // .text:0x8004053C size:0x6D8
-// 99.05%: case 5 schedules the file name's addi after the slot's address and the channel load
 void fn_8004053C(void) {
     u8 msg = 0;
     MenuTask* task = lbl_803CC1B8;
@@ -971,7 +937,7 @@ void fn_8004053C(void) {
     u8 a18;
     u8 a1A;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -1016,8 +982,7 @@ void fn_8004053C(void) {
         return;
     case 5:
         task->_1D = 0;
-        fn_800AA34C(task->_17, task->_18, lbl_800E6910, &lbl_802D4AE0[task->_17], lbl_802D4AE0[task->_17],
-                    task->_1A ? FALSE : TRUE);
+        fn_800AA34C(task->_17, task->_18, lbl_800E6910, lbl_802D4AE0[task->_17], task->_1A ? FALSE : TRUE);
         task->_14++;
         return;
     case 6:
@@ -1026,7 +991,7 @@ void fn_8004053C(void) {
                 task->_14 = 3;
                 return;
             }
-            switch (lbl_803C7838.status) {
+            switch (lbl_803C7838.error) {
             case 0:
                 task->_14 = 3;
                 return;
@@ -1064,7 +1029,7 @@ void fn_8004053C(void) {
         }
         break;
     case 7:
-        switch (lbl_803C7838.status) {
+        switch (lbl_803C7838.error) {
         case 1:
             msg = task->_1A == 0 ? 6 : 21;
             break;
@@ -1223,10 +1188,10 @@ void fn_8004053C(void) {
 }
 
 static inline void KeepSlot(u8 chan) {
-    CardChannel* card = &lbl_803C7838.chan[chan];
+    McardSlot* card = &lbl_803C7838.slots[chan];
     MenuSlot* slot = &lbl_802D4AE0[chan];
 
-    *slot = card->time;
+    *slot = card->serial;
 }
 
 static inline void ClearSlot(u8 chan) {
@@ -1336,7 +1301,7 @@ void fn_8003F2B8(void) {
     MenuTask* parent;
     MenuSlot* slot;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -1445,14 +1410,14 @@ void fn_8003F2B8(void) {
         break;
     case 7:
         if (fn_8004157C() == 0) {
-            fn_800AB474(task->_17, task->_18, lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->_17], lbl_803CBC48);
+            fn_800AB474(task->_17, task->_18, lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->_17]);
             task->_14++;
             return;
         }
         break;
     case 8:
         if (lbl_803CC1B8->_10 != 0) {
-            switch (lbl_803C7838.status) {
+            switch (lbl_803C7838.error) {
             case 0:
             case 8:
             case 16:
@@ -1859,9 +1824,9 @@ void fn_8003E8D8(void) {
     MenuTask* child;
     MenuTask* parent;
     MenuSlot* slot;
-    CardChannel* chan;
+    McardSlot* chan;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -1908,16 +1873,16 @@ void fn_8003E8D8(void) {
             task->_1D = 0;
             switch (lbl_803CC1B8->_10) {
             case 1:
-                chan = &lbl_803C7838.chan[task->_17];
+                chan = &lbl_803C7838.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
-                *slot = chan->time;
+                *slot = chan->serial;
                 fn_8004A34C(&lbl_803C50E8, task->_15, 30, 0, 0);
                 task->_14 = 12;
                 return;
             case 6:
-                chan = &lbl_803C7838.chan[task->_17];
+                chan = &lbl_803C7838.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
-                *slot = chan->time;
+                *slot = chan->serial;
                 task->_14 = 8;
                 return;
             case 10:
@@ -1930,9 +1895,9 @@ void fn_8003E8D8(void) {
             case 7:
                 task->_14 = 18;
                 task->_1C = 12;
-                chan = &lbl_803C7838.chan[task->_17];
+                chan = &lbl_803C7838.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
-                *slot = chan->time;
+                *slot = chan->serial;
                 return;
             case 8:
                 task->_14 = 18;
@@ -2014,9 +1979,9 @@ void fn_8003E8D8(void) {
             return;
         case 8:
             fn_8004A34C(&lbl_803C50E8, task->_15, 19, 0, 0);
-            chan = &lbl_803C7838.chan[task->_17];
+            chan = &lbl_803C7838.slots[task->_17];
             slot = &lbl_802D4AE0[task->_17];
-            *slot = chan->time;
+            *slot = chan->serial;
             task->_14 = 12;
             return;
         case 2:
@@ -2200,14 +2165,14 @@ static inline void RetryOrQuit(MenuTask* task) {
 // .text:0x8003C00C size:0x28CC
 void fn_8003C00C(void) {
     MenuTask* task = lbl_803CC1B8;
-    CardRequest req;
+    McardRequest req;
     OSCalendarTime time;
     MenuTask* child;
     MenuTask* parent;
     MenuSlot* slot;
     s32 msg;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -2407,12 +2372,12 @@ void fn_8003C00C(void) {
         }
         break;
     case 10:
-        fn_800AB474(task->_17, task->_18, lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->_17], lbl_803CBC48);
+        fn_800AB474(task->_17, task->_18, lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->_17]);
         task->_14++;
         return;
     case 11:
         if (lbl_803CC1B8->_10 != 0) {
-            switch (lbl_803C7838.status) {
+            switch (lbl_803C7838.error) {
             case 0:
                 ClearSlot(task->_17);
                 task->_14 = 12;
@@ -2602,7 +2567,7 @@ void fn_8003C00C(void) {
         if (lbl_803CC1B8->_10 == 0) {
             break;
         }
-        if (lbl_803C7838.status == 17) {
+        if (lbl_803C7838.error == 17) {
             task->_14 = 24;
         } else {
             task->_14 = 23;
@@ -2618,7 +2583,7 @@ void fn_8003C00C(void) {
         if (lbl_803CBCB8 != 0) {
             break;
         }
-        if (lbl_803C7838.status != 17) {
+        if (lbl_803C7838.error != 17) {
             fn_80041150(7, 3);
         }
         if (lbl_803CBCBC != 0) {
@@ -2818,19 +2783,19 @@ void fn_8003C00C(void) {
                 ClearBlock(task->_20);
             }
             OSTicksToCalendarTime(OSGetTime(), &time);
-            fn_800AC508(lbl_800E6910, lbl_800F9EC0, lbl_803CBC4C, lbl_800F7B40, lbl_803CBC50, 3, 0, &lbl_800FAD60[8],
-                        &lbl_800FAD20[8], lbl_803CBC48);
+            fn_800AC508(lbl_800E6910, lbl_800F9EC0, lbl_803CBC4C, lbl_800F7B40, lbl_803CBC50, 3, 0,
+                        (const char*)&lbl_800FAD60[8], (const char*)&lbl_800FAD20[8], lbl_803CBC48);
             req.name = NULL;
             req.buf = &lbl_802D4B00;
             req.size = sizeof(lbl_802D4B00);
             req.chan = task->_17;
-            req._0D = task->_18;
-            req._0E = 4;
-            req.verify = fn_80040FE0;
+            req.async = task->_18;
+            req.retries = 4;
+            req.callback = fn_80040FE0;
             req.mask = SaveBlockMask(task->_1B, task->_20);
             req._18 = 1;
             slot = &lbl_802D4AE0[task->_17];
-            fn_800AAEE4(&req, slot, *slot);
+            fn_800AAEE4(&req, *slot);
             task->_14++;
             return;
         }
@@ -2839,7 +2804,7 @@ void fn_8003C00C(void) {
         if (lbl_803CC1B8->_10 == 0) {
             break;
         }
-        if (lbl_803C7838.status == 17) {
+        if (lbl_803C7838.error == 17) {
             task->_14 = 36;
         } else {
             task->_14 = 35;
@@ -2855,7 +2820,7 @@ void fn_8003C00C(void) {
         if (lbl_803CBCB8 != 0) {
             break;
         }
-        if (lbl_803C7838.status != 17) {
+        if (lbl_803C7838.error != 17) {
             fn_80041150(7, 3);
         }
         if (lbl_803CBCBC != 0) {
@@ -2867,7 +2832,7 @@ void fn_8003C00C(void) {
 
             StoreSave(save, 7, 3);
         }
-        switch (lbl_803C7838.status) {
+        switch (lbl_803C7838.error) {
         case 17:
             task->_1C = 1;
             task->_14 = 43;
@@ -3011,7 +2976,7 @@ void fn_8003BB90(void) {
     MenuSlot* slot;
     MenuTask* parent;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -3043,7 +3008,7 @@ void fn_8003BB90(void) {
         break;
     case 2:
         if (lbl_803CC1B8->_10 != 0) {
-            if (lbl_803C7838.status == 17) {
+            if (lbl_803C7838.error == 17) {
                 parent = lbl_803CC1B8->parent;
                 parent->_10 = 1;
                 fn_8000FE54(parent);
@@ -3053,7 +3018,7 @@ void fn_8003BB90(void) {
                 if (task->_1D) {
                     task->_1C = 9;
                 } else {
-                    switch (lbl_803C7838.status) {
+                    switch (lbl_803C7838.error) {
                     case 13:
                         task->_1C = 5;
                         task->_14 = 4;
@@ -3138,12 +3103,12 @@ void fn_8003BB90(void) {
 // .text:0x8003B5B0 size:0x5E0
 void fn_8003B5B0(void) {
     MenuTask* task = lbl_803CC1B8;
-    CardRequest req;
+    McardRequest req;
     OSCalendarTime time;
     MenuSlot* slot;
     MenuTask* parent;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -3158,7 +3123,7 @@ void fn_8003B5B0(void) {
         task->_1D = 0;
         task->_14 = 1;
     case 1:
-        fn_800AB474(task->_17, task->_18, lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->_17], lbl_803CBC48);
+        fn_800AB474(task->_17, task->_18, lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->_17]);
         task->_14++;
         return;
     case 2:
@@ -3167,7 +3132,7 @@ void fn_8003B5B0(void) {
                 task->_14 = 10;
                 return;
             }
-            switch (lbl_803C7838.status) {
+            switch (lbl_803C7838.error) {
             case 5:
                 fn_8004A34C(&lbl_803C50E8, task->_15, 14, 0, 0);
                 task->_14++;
@@ -3226,26 +3191,26 @@ void fn_8003B5B0(void) {
     case 6:
         if (fn_8004157C() == 0) {
             OSTicksToCalendarTime(OSGetTime(), &time);
-            fn_800AC508(lbl_800E6910, lbl_800F9EC0, lbl_803CBC4C, lbl_800F7B40, lbl_803CBC50, 3, 0, &lbl_800FAD60[8],
-                        &lbl_800FAD20[8], lbl_803CBC48);
+            fn_800AC508(lbl_800E6910, lbl_800F9EC0, lbl_803CBC4C, lbl_800F7B40, lbl_803CBC50, 3, 0,
+                        (const char*)&lbl_800FAD60[8], (const char*)&lbl_800FAD20[8], lbl_803CBC48);
             req.name = NULL;
             req.buf = &lbl_802D4B00;
             req.size = sizeof(lbl_802D4B00);
             req.chan = task->_17;
-            req._0D = task->_18;
-            req._0E = 4;
-            req.verify = fn_80040FE0;
+            req.async = task->_18;
+            req.retries = 4;
+            req.callback = fn_80040FE0;
             req.mask = SaveBlockMask(task->_1B, task->_20);
             req._18 = 1;
             slot = &lbl_802D4AE0[task->_17];
-            fn_800AAEE4(&req, slot, *slot);
+            fn_800AAEE4(&req, *slot);
             task->_14++;
             return;
         }
         break;
     case 7:
         if (lbl_803CC1B8->_10 != 0) {
-            switch (lbl_803C7838.status) {
+            switch (lbl_803C7838.error) {
             case 17:
                 if (task->_1A == 0) {
                     task->_14 = 16;
@@ -3324,9 +3289,9 @@ void fn_8003AECC(void) {
     MenuTask* child;
     MenuTask* parent;
     MenuSlot* slot;
-    CardChannel* chan;
+    McardSlot* chan;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -3350,16 +3315,16 @@ void fn_8003AECC(void) {
             task->_1D = 0;
             switch (lbl_803CC1B8->_10) {
             case 1:
-                chan = &lbl_803C7838.chan[task->_17];
+                chan = &lbl_803C7838.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
-                *slot = chan->time;
+                *slot = chan->serial;
                 fn_8004A34C(&lbl_803C50E8, task->_15, 30, 0, 0);
                 task->_14 = 8;
                 return;
             case 6:
-                chan = &lbl_803C7838.chan[task->_17];
+                chan = &lbl_803C7838.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
-                *slot = chan->time;
+                *slot = chan->serial;
                 task->_14 = 5;
                 return;
             case 10:
@@ -3371,9 +3336,9 @@ void fn_8003AECC(void) {
             case 7:
                 task->_14 = 13;
                 task->_1C = 12;
-                chan = &lbl_803C7838.chan[task->_17];
+                chan = &lbl_803C7838.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
-                *slot = chan->time;
+                *slot = chan->serial;
                 return;
             case 9:
                 slot = &lbl_802D4AE0[task->_17];

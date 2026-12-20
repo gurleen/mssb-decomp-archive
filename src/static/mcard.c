@@ -23,7 +23,7 @@ typedef struct McardTask {
     /* 0x20 */ u8 status;
     /* 0x21 */ u8 _21[7];
     /* 0x28 */ s32 state2;
-    /* 0x2C */ s32 buf;
+    /* 0x2C */ void* buf;
     /* 0x30 */ u32 size;
     /* 0x34 */ char* name;
     /* 0x38 */ u8 _38;
@@ -64,45 +64,6 @@ typedef struct McardWriteTask {
     /* 0x3A */ u8 attr;
 } McardWriteTask;
 
-typedef struct McardSlot {
-    /* 0x00 */ u64 serial;
-    /* 0x08 */ s32 probe;
-    /* 0x0C */ s32 memSize;
-    /* 0x10 */ s32 sectorSize;
-    /* 0x14 */ s32 freeBlocks;
-    /* 0x18 */ s32 bytesFree;
-    /* 0x1C */ s32 filesFree;
-    /* 0x20 */ s32 totalBlocks;
-    /* 0x24 */ u8 _24[0x28 - 0x24];
-} McardSlot;
-
-typedef struct McardState {
-    /* 0x00 */ McardSlot slots[2];
-    /* 0x50 */ s32 lastResult;
-    /* 0x54 */ u8 error;
-    /* 0x55 */ u8 op;
-    /* 0x56 */ u8 bannerSet;
-    /* 0x57 */ u8 iconCount;
-    /* 0x58 */ s32 xferred;
-    /* 0x5C */ u8 percent;
-    /* 0x5D */ u8 _5D[3];
-} McardState;
-
-typedef u32 (*McardCallback)(s32 buf, u32 size, s32 arg);
-
-typedef struct McardRequest {
-    /* 0x00 */ char* name;
-    /* 0x04 */ s32 buf;
-    /* 0x08 */ s32 size;
-    /* 0x0C */ u8 chan;
-    /* 0x0D */ u8 async;
-    /* 0x0E */ u8 retries;
-    /* 0x0F */ u8 _0F;
-    /* 0x10 */ McardCallback callback;
-    /* 0x14 */ s32 _14;
-    /* 0x18 */ s32 _18;
-} McardRequest;
-
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0A14_removeQueue(void);
 extern s32 CARDDeleteAsync(s32 chan, char* fileName, CARDCallback callback);
@@ -114,7 +75,6 @@ extern s32 CARDGetXferredBytes(s32 chan);
 extern s32 CARDSetAttributesAsync(s32 chan, s32 fileNo, u8 attr, CARDCallback callback);
 extern s32 CARDSetAttributes(s32 chan, s32 fileNo, u8 attr);
 extern McardTask* lbl_803CC1B8;
-extern McardState lbl_803C7838;
 extern u64 lbl_802EF2C0[2];
 extern char lbl_802EF2D0[0x20];
 extern CARDStat lbl_802EF330;
@@ -286,7 +246,7 @@ static inline s32 SetAttributes(s32 chan, s32 fileNo, u8 attr, s32 async) {
     return 0;
 }
 
-static inline u16 CalcCrc(s32 len, u8* data) {
+static inline u16 CalcCrc(s32 len, const u8* data) {
     u16 crc = 0xFFFF;
 
     while (--len >= 0) {
@@ -404,7 +364,7 @@ s32 fn_800ACC6C(s32 banner, s32 size, s32 dataSize) {
 // .text:0x800AC508 size:0x764
 // The target pools openingPath and the palette-version string ahead of fn_800ABF44's, so four
 // string offsets differ; the masked iconSpeed and the CARDStat base also swap r23/r24.
-void fn_800AC508(char* fileName, void* banner, s32 bannerSize, void* icon, u32 iconSize, s32 iconSpeed, s32 iconAnim, char* comment, char* comment2, s32 blocks) {
+void fn_800AC508(const char* fileName, void* banner, s32 bannerSize, void* icon, u32 iconSize, s32 iconSpeed, s32 iconAnim, const char* comment, const char* comment2, s32 blocks) {
     TEXDescriptorPtr desc;
     u8* opening = NULL;
     u8* dst;
@@ -861,7 +821,7 @@ void fn_800ABB60(void) {
 }
 
 // .text:0x800ABB14 size:0x4C
-u16 fn_800ABB14(u8* data, s32 len) {
+u16 fn_800ABB14(const void* data, s32 len) {
     return CalcCrc(len, data);
 }
 
@@ -1018,7 +978,7 @@ void fn_800AB534(void) {
 }
 
 // .text:0x800AB474 size:0xC0
-void fn_800AB474(u8 chan, u8 async, s16 fileNo, char* fileName, u64 serial) {
+void fn_800AB474(u8 chan, u8 async, s16 fileNo, const char* fileName, u64 serial) {
     McardTask* task;
 
     lbl_803C7838.op = 3;
@@ -1182,7 +1142,7 @@ void fn_800AAEE4(struct McardRequest* req, u64 serial) {
     task->_3A = retries;
     lbl_802EF2C0[task->_38] = serial;
     lbl_803CC15C = req->callback;
-    lbl_803CC158 = req->_14;
+    lbl_803CC158 = req->mask;
     lbl_803CC160 = req->_18;
     lbl_803CC1B8->result = 0;
 }
@@ -1336,7 +1296,7 @@ void fn_800AA930(struct McardRequest* req, u64 serial) {
     memcpy(task->name, req->name, 0x20);
     lbl_802EF2C0[req->chan] = serial;
     lbl_803CC15C = req->callback;
-    lbl_803CC158 = req->_14;
+    lbl_803CC158 = req->mask;
     lbl_803CC160 = req->_18;
     lbl_803CC1B8->result = 0;
 }
@@ -1459,7 +1419,7 @@ void fn_800AA44C(void) {
 }
 
 // .text:0x800AA34C size:0x100
-void fn_800AA34C(u8 chan, u8 async, char* fileName, u64 serial, u8 checkSerial) {
+void fn_800AA34C(u8 chan, u8 async, const char* fileName, u64 serial, u8 checkSerial) {
     char name[0x21];
     McardTask* task;
 

@@ -1444,14 +1444,13 @@ void fn_8005DE14(SpaniTask* task, s32 team) {
 }
 
 // .text:0x8005CCE4 size:0x1130
-// 99.79%: registers only in the CF52 == 0 loop; the target masks the cur
-// roster's FieldingArm * 2 to 0x1FE (rlwinm) and keeps the stance in r16.
 void fn_8005CCE4(SpaniTask* task, s32 team) {
+    u8 stance;
+    u8 arm;
     u8 last;
     s32 cur;
     s8 curSlot;
     s8 lastSlot;
-    s8 slot;
     s32 i;
     u8 flag;
 
@@ -1470,8 +1469,12 @@ void fn_8005CCE4(SpaniTask* task, s32 team) {
             fn_800363D8(task, 0x40 + last + team * 9, 1, 0x83, inMemRoster[team][last].stats.CharID);
             lbl_80371C30[task->_14 + 0xD0 + cur + team * 9].obj->_5C = inMemRoster[team][cur].stats.CharacterClass << 16;
             lbl_80371C30[task->_14 + 0xD0 + last + team * 9].obj->_5C = inMemRoster[team][last].stats.CharacterClass << 16;
-            lbl_80371C30[task->_14 + 0xAC + cur + team * 9].obj->_5C = (inMemRoster[team][cur].stats.BattingStance + inMemRoster[team][cur].stats.FieldingArm * 2) << 16;
-            lbl_80371C30[task->_14 + 0xAC + last + team * 9].obj->_5C = (inMemRoster[team][last].stats.BattingStance + inMemRoster[team][last].stats.FieldingArm * 2) << 16;
+            stance = inMemRoster[team][cur].stats.BattingStance;
+            arm = inMemRoster[team][cur].stats.FieldingArm;
+            lbl_80371C30[task->_14 + 0xAC + cur + team * 9].obj->_5C = (stance + arm * 2) << 16;
+            stance = inMemRoster[team][last].stats.BattingStance;
+            arm = inMemRoster[team][last].stats.FieldingArm;
+            lbl_80371C30[task->_14 + 0xAC + last + team * 9].obj->_5C = (stance + arm * 2) << 16;
             for (i = 0; i < 9; i++) {
                 if (g_d_GameSettings.GameModeSelected == 5) {
                     flag = starMissionCompletionTracker._43D6[inMemRoster[team][i].stats.CharID];
@@ -1513,8 +1516,12 @@ void fn_8005CCE4(SpaniTask* task, s32 team) {
                 lbl_80371C30[task->_14 + 0x10A + lastSlot + team * 9].obj->_68 = 1;
                 lbl_80371C30[task->_14 + 0xF8 + lastSlot + team * 9].obj->_68 = 1;
                 for (i = 0; i < 9; i++) {
+                    u8 mode;
+                    s8 slot;
+
+                    mode = g_d_GameSettings.GameModeSelected;
                     slot = lbl_80354720[team][i]._2;
-                    if (g_d_GameSettings.GameModeSelected == 5) {
+                    if (mode == 5) {
                         flag = starMissionCompletionTracker._43D6[inMemRoster[team][i].stats.CharID];
                     } else {
                         flag = lbl_8034E9A0._489B[team][i];
@@ -1525,7 +1532,7 @@ void fn_8005CCE4(SpaniTask* task, s32 team) {
                         getTeamObj(task, slot, g_d_GameSettings._06 != 2 ? team * 9 + 0x152 : 0x47)->_54 |= 2;
                         getTeamObj(task, slot, g_d_GameSettings._06 != 2 ? team * 9 + 0x152 : 0x47)->_5C = 15 << 16;
                         getTeamObj(task, slot, g_d_GameSettings._06 != 2 ? team * 9 + 0x152 : 0x47)->_68 = 1;
-                    } else if (lbl_80361B20._00[0][inMemRoster[team][i].stats.CharID] != 0 && g_d_GameSettings.GameModeSelected != 5) {
+                    } else if (lbl_80361B20._00[0][inMemRoster[team][i].stats.CharID] != 0 && mode != 5) {
                         getTeamObj(task, slot, g_d_GameSettings._06 != 2 ? team * 9 + 0x140 : 0x3E)->_54 |= 2;
                         getTeamObj(task, slot, g_d_GameSettings._06 != 2 ? team * 9 + 0x140 : 0x3E)->_68 = 1;
                         getTeamObj(task, slot, g_d_GameSettings._06 != 2 ? team * 9 + 0x152 : 0x47)->_54 |= 2;
@@ -1548,6 +1555,8 @@ void fn_8005CCE4(SpaniTask* task, s32 team) {
                 lbl_80371C30[task->_14 + 0x23 + lastSlot].obj->_68 = 1;
                 lbl_80371C30[task->_14 + 0x1A + lastSlot].obj->_68 = 1;
                 for (i = 0; i < 9; i++) {
+                    s8 slot;
+
                     slot = lbl_80354720[team][i]._2;
                     if (g_d_GameSettings.GameModeSelected == 5) {
                         flag = starMissionCompletionTracker._43D6[inMemRoster[team][i].stats.CharID];

@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The out count stays in a register through a check that should reload it.** In `fn_3_5C74C`, save `&g_Strikes` before the first out check, test both three-out limits directly and read `strikes->outs` only when adding the forced runners. MWCC then keeps the address in r4 and the first out count in r6.
+
 - **The MVP loop advances two stat pointers where the original increments byte offsets.** In `fn_3_759BC`, assign `side = t ^ g_GameLogic.homeTeamInd` inside the inner loop and index both tables by `[side][i]`. Initialize `i` before the best score. At the end, branch to a shared selection label after the fallback so the winning team and the five early selections use one result store.
 
 - **A play record update masks the batter index and omits the fielder mask.** In `fn_3_76D08`, finish all six fields of the play before updating the parallel byte array `lbl_3_common_bss_32888`. Apply the same order when shifting old entries. This gives the original `clrlwi r9,r5,24` and removes the extra `clrlwi r10,r9,16`. Give the runner countdown its own index declared after the run count.

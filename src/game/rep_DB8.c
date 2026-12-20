@@ -646,16 +646,15 @@ void fn_3_5F3FC(void) {
 }
 
 // .text:0x0005F154 size:0x2A8 mapped:0x8069E1E8
-// 99.18%: registers only: the target gives g_Scores r7 and 999 r8, here r8 and r5.
 void fn_3_5F154(void) {
     int diff;
 
     fn_3_5F720();
-    g_Scores._9C = 0;
-    g_Scores._9E = g_Scores._04[g_Scores._AD][g_Scores._00];
     g_GameLogic._12F = 0;
     g_GameLogic._123 = 0;
     g_GameLogic.CountdownUntilFade = 999;
+    g_Scores._9C = 0;
+    g_Scores._9E = g_Scores._04[g_Scores._AD][g_Scores._00];
     g_Scores._A2 = g_Scores._A0;
     g_GameLogic.PauseSimulationFrameCount = 0;
     g_GameLogic.playOver = 0;
@@ -1099,11 +1098,13 @@ void fn_3_5DF54(void) {
 }
 
 // .text:0x0005DD30 size:0x224 mapped:0x8069CDC4
-// 99.31%: registers only, in the deadBallReason 4 loop: the target allocates runs
-// (r8) ahead of _AA, _00 and _AD, where this gives it r11.
+// The loop for deadBallReason 4 still forms the runner and score addresses in the opposite order.
 void fn_3_5DD30(void) {
     int count = 0;
     int runs;
+    int lastInning;
+    int inning;
+    u8 battingSide;
     int i;
 
     if (g_Ball.deadBallRBIsAddedInd == 0) {
@@ -1129,13 +1130,16 @@ void fn_3_5DD30(void) {
             }
         } else if (g_Ball.deadBallReason == 4) {
             runs = g_Scores._04[1][0];
+            lastInning = g_Scores._AA;
+            inning = g_Scores._00;
+            battingSide = g_Scores._AD;
             for (i = 3; i >= 0; i--) {
                 if (g_Runners[i].runnerOnFieldOrOutOrScored == 1 && (i >= 2 || g_Runners[i].baseReachedAtTimeOfThrow >= 2)) {
                     g_Runners[i].scoredOnGRD = 1;
                     runs++;
                     count++;
                 }
-                if (g_Scores._00 >= g_Scores._AA && g_Scores._AD != 0 && g_Scores._04[0][0] < runs) {
+                if (inning >= lastInning && battingSide != 0 && g_Scores._04[0][0] < runs) {
                     break;
                 }
             }
@@ -1482,12 +1486,11 @@ void fn_3_5CD24(void) {
 }
 
 // .text:0x0005C74C size:0x5D8 mapped:0x8069B7E0
-// 98.07%: the target reloads g_Strikes.outs for outs + forced through a kept &g_Strikes
-// and saves r28 too; every register from r4 up is one higher than here.
 void fn_3_5C74C(int arg) {
     int forced = 0;
     u64 total = 0;
     s32 i;
+    const inMemStrikes* strikes;
     int diff;
     s16 fielding;
     int limit;
@@ -1501,6 +1504,7 @@ void fn_3_5C74C(int arg) {
     if (g_Scores._9C <= 0) {
         return;
     }
+    strikes = &g_Strikes;
     if (g_Strikes.outs >= 3 && arg != 1) {
         return;
     }
@@ -1534,7 +1538,7 @@ void fn_3_5C74C(int arg) {
             if (g_Strikes.storedOuts == 2 && g_Ball.AtBat_ContactResult == 3) {
                 return;
             }
-        } else if (g_Strikes.outs + forced >= 3) {
+        } else if (strikes->outs + forced >= 3) {
             return;
         }
     }
@@ -1890,9 +1894,10 @@ void fn_3_5BA2C(void) {
 }
 
 // .text:0x0005B5A0 size:0x48C mapped:0x8069A634
-// 95.33%: the target forms g_Runners' and g_GameLogic's addresses again in each of the
-// three runner blocks, where this keeps them in registers; allocation differs from 0x1AC on.
+// The base reset still swaps r7 and r9 for the challenge record and batting order index.
 void fn_3_5B5A0(void) {
+    InMemRunnerType* runners;
+    int battingTeam;
     int r;
     s16 bases;
     int batter;
@@ -1921,6 +1926,7 @@ void fn_3_5B5A0(void) {
                 lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r]._6;
             g_Strikes.outs = g_Strikes.storedOuts =
                 lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r]._2;
+            battingTeam = g_GameLogic.homeTeamBattingInd_fieldingTeam;
             g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] =
                 lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r]._0;
             if (g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] < 0) {
@@ -1929,30 +1935,31 @@ void fn_3_5B5A0(void) {
                 g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] = 0;
             }
             bases = lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r]._4;
-            g_Runners[1].rosterID = -1;
-            g_Runners[2].rosterID = -1;
-            g_Runners[3].rosterID = -1;
-            batter = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+            runners = g_Runners;
+            for (i = 1; i < 4; i++) {
+                runners[i].rosterID = -1;
+            }
+            batter = g_GameLogic.currentBatterPerTeam[battingTeam];
             if (bases & 0x1) {
                 if (--batter < 1) {
                     batter = 9;
                 }
                 g_Runners[1].rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
+                    g_GameLogic.battingOrderAndPositionMapping[battingTeam][batter][0];
             }
             if (bases & 0x10) {
                 if (--batter < 1) {
                     batter = 9;
                 }
                 g_Runners[2].rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
+                    g_GameLogic.battingOrderAndPositionMapping[battingTeam][batter][0];
             }
             if (bases & 0x100) {
                 if (--batter < 1) {
                     batter = 9;
                 }
                 g_Runners[3].rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
+                    g_GameLogic.battingOrderAndPositionMapping[battingTeam][batter][0];
             }
             setBatterContactConstants();
             fn_3_8A1D8();

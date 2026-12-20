@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The countdown constant gets a lower register than the score pointer at the start of a play.** In `fn_3_5F154`, clear the two game flags and set the countdown before writing the score fields. This puts 999 in r8 and the score base in r7. Later stores still interleave.
+
 - **Two pitcher searches exchange their loop indices with a pointer and a stat value.** In `fn_3_76174`, index the team table directly, keep the starter and closer stat pointer in one local struct, and declare the second loop counter before the first. Declare `other` before the best index and out count. Reading `g_Scores._B3[w]` directly in the early result store lets MWCC keep the byte in r30 and the signed comparison value in r8.
 
 - **A pointer to one runner changes all the temporary registers in the throw check.** In `fn_3_78574`, index `g_Runners[base]` directly for every field read, including the final time comparison. MWCC still computes the address once.

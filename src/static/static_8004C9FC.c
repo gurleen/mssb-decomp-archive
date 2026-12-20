@@ -1245,11 +1245,10 @@ void fn_8004F964(void) {
 }
 
 // .text:0x8004F10C size:0x858
-// 99.86%: registers only, in the entry block: the target puts task->_1C in r3,
-// the slot base + 16 and then frame in r4 (here r4, r3 and r9).
 void fn_8004F10C(void) {
     CrowdTask* task;
     CrowdObj* obj;
+    s32 slotBase;
     s32 frame;
     s32 done;
     s32 i;
@@ -1260,8 +1259,9 @@ void fn_8004F10C(void) {
     s8 who;
 
     lbl_803C6028._92 = 0;
-    obj = getSlotObj(task = lbl_803CC1B8, 2);
-    frame = getSlotObj(task, 2)->_5C >> 16;
+    slotBase = (task = lbl_803CC1B8)->_14;
+    obj = lbl_80371C30[slotBase + 2].obj;
+    frame = lbl_80371C30[slotBase + 2].obj->_5C >> 16;
     if (task->_1C == 0) {
         done = 0;
         if (frame == 15) {
@@ -1300,7 +1300,7 @@ void fn_8004F10C(void) {
             goto finish;
         }
         done = 0;
-        if ((u32)frame >= 55) {
+        if ((getSlotObj(task, 2)->_5C >> 16) >= 55) {
             obj->_68 = 0;
             done = 1;
         }

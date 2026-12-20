@@ -1,4 +1,5 @@
 #include "game/rep_868.h"
+#include "static/lineup.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -47,8 +48,6 @@ extern struct {
     /* 0x21C */ u8 _21C[2];
 } lbl_3_common_bss_34C90;
 
-extern s8 lbl_80354720[2][9][4];
-
 // .data outside this unit's split
 extern u8 lbl_3_data_1C30[8];
 extern s16 lbl_3_data_5EDC[22];
@@ -86,7 +85,7 @@ void fn_3_1E178(void) {
     }
     for (t = 0; t < 2; t++) {
         for (j = 0; j < 9; j++) {
-            lbl_3_common_bss_34C90._20A[t][j] = lbl_80354720[t][j][3];
+            lbl_3_common_bss_34C90._20A[t][j] = lbl_80354720[t][j].present;
         }
     }
 }

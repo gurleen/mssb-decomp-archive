@@ -1,4 +1,5 @@
 #include "game/rep_1A80.h"
+#include "static/lineup.h"
 #include "static/scene.h"
 #include "game/rep_1038.h"
 #include "header_rep_data.h"
@@ -109,7 +110,6 @@ extern void fn_8004CC18(void);
 extern void fn_80035B50(int arg);
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBC3C[];
-extern s8 lbl_80354720[2][9][4];
 extern int fn_80035838(AramEntry1A80* entry, int count);
 extern int fn_8001C588(s16);
 
@@ -382,7 +382,7 @@ void fn_3_AF428(void) {
             lbl_3_common_bss_34C90._258 = lbl_3_common_bss_34C90._254;
             lbl_3_common_bss_32724._9C = 0;
             g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0] =
-                lbl_80354720[lbl_3_common_bss_34C90._000][lbl_3_common_bss_34C90._254][0];
+                lbl_80354720[lbl_3_common_bss_34C90._000][lbl_3_common_bss_34C90._254].rosterIndex;
             fn_3_750DC();
         } else if (fn_3_750DC() != 0) {
             lbl_3_common_bss_34C90._25C = lbl_3_common_bss_34C90._258;
@@ -397,7 +397,7 @@ void fn_3_AF428(void) {
             lbl_3_common_bss_34C90._25A = lbl_3_common_bss_34C90._256;
             lbl_803CBC3C[3] = 0;
         } else if (fn_8001C588(inMemRoster[lbl_3_common_bss_34C90._000]
-                                          [lbl_80354720[lbl_3_common_bss_34C90._000][lbl_3_common_bss_34C90._256][0]]
+                                          [lbl_80354720[lbl_3_common_bss_34C90._000][lbl_3_common_bss_34C90._256].rosterIndex]
                                               .stats.CharID) != 0)
         {
             lbl_3_common_bss_34C90._25E = lbl_3_common_bss_34C90._25A;
@@ -468,10 +468,10 @@ void fn_3_AEFF8(void) {
     lbl_3_common_bss_34C90._256 = -1;
     lbl_3_common_bss_34C90._25A = -1;
     for (i = 0; i < 9; i++) {
-        if (lbl_80354720[lbl_3_common_bss_34C90._000][i][2] == 0) {
+        if (lbl_80354720[lbl_3_common_bss_34C90._000][i].position == 0) {
             lbl_3_common_bss_34C90._25C = i;
         }
-        if (lbl_80354720[lbl_3_common_bss_34C90._000][i][2] == 1) {
+        if (lbl_80354720[lbl_3_common_bss_34C90._000][i].position == 1) {
             lbl_3_common_bss_34C90._25E = i;
         }
     }
@@ -707,7 +707,7 @@ void fn_3_AE334(void) {
     switch (lbl_3_common_bss_34C90._1D2) {
     case 0:
         for (i = 0; i < 9; i++) {
-            lbl_3_common_bss_34C90._242[i] = lbl_80354720[lbl_3_common_bss_34C90._000][i][2];
+            lbl_3_common_bss_34C90._242[i] = lbl_80354720[lbl_3_common_bss_34C90._000][i].position;
         }
         lbl_3_common_bss_34C90._012 = 0;
         lbl_3_common_bss_34C90._1D2 = 1;
@@ -1114,13 +1114,13 @@ void fn_3_AD3BC(void) {
             lbl_3_common_bss_34C90._1D2 = 5;
             if (lbl_3_common_bss_34C90._1D1 == 4) {
                 for (i = 0; i < 9; i++) {
-                    if (lbl_3_common_bss_34C90._242[i] != lbl_80354720[lbl_3_common_bss_34C90._000][i][2]) {
-                        if (lbl_80354720[lbl_3_common_bss_34C90._000][i][2] == 0) {
+                    if (lbl_3_common_bss_34C90._242[i] != lbl_80354720[lbl_3_common_bss_34C90._000][i].position) {
+                        if (lbl_80354720[lbl_3_common_bss_34C90._000][i].position == 0) {
                             lbl_3_common_bss_34C90._254 = i;
-                        } else if (lbl_80354720[lbl_3_common_bss_34C90._000][i][2] == 1) {
+                        } else if (lbl_80354720[lbl_3_common_bss_34C90._000][i].position == 1) {
                             lbl_3_common_bss_34C90._256 = i;
                         }
-                        lbl_3_common_bss_34C90._242[i] = lbl_80354720[lbl_3_common_bss_34C90._000][i][2];
+                        lbl_3_common_bss_34C90._242[i] = lbl_80354720[lbl_3_common_bss_34C90._000][i].position;
                     }
                 }
             }

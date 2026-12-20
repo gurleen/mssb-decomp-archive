@@ -1,4 +1,5 @@
 #include "game/rep_3BD8.h"
+#include "static/lineup.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -62,17 +63,8 @@ typedef struct {
     /* 0x1D */ u8 _1D;
 } UnkPitchStats3BD8; // size: 0x1E
 
-typedef struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ s8 _1;
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3;
-} UnkSlot3BD8; // size: 0x4
-
 extern UnkPitchStats3BD8 lbl_803535C8[2][9];
 extern UnkBatStats3BD8 lbl_803537E4[2][9];
-extern UnkSlot3BD8 lbl_80354720[2][9];
-
 // .data of rep_16B8
 extern u8 lbl_3_data_F430[12][2];
 
@@ -675,7 +667,7 @@ void fn_3_15D1D8(UnkTask3BD8* task) {
     team = task->_1C ^ g_GameLogic.homeTeamInd;
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 9; j++) {
-            if (i + task->_20 == lbl_80354720[team][j]._1) {
+            if (i + task->_20 == lbl_80354720[team][j].battingSlot) {
                 order[i] = j;
                 fn_800363D8(task, i + 2, 1, 13, inMemRoster[team][j].stats.CharID);
                 break;

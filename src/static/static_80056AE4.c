@@ -1,4 +1,5 @@
 #include "static/static_80056AE4.h"
+#include "static/lineup.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/character.h"
 #include "game/UnknownHomes_Game.h"
@@ -174,15 +175,6 @@ extern MissionText lbl_8010A768[][10];
 
 extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
 
-typedef struct OrderSlot {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1;
-    /* 0x2 */ s8 _2;
-    /* 0x3 */ u8 _3;
-} OrderSlot; // size: 0x4
-
-extern OrderSlot lbl_80354720[2][9];
-
 extern MenuScreen lbl_800FEF70[];
 extern s16 lbl_8010B3E8[];
 
@@ -282,7 +274,7 @@ static inline void initChallengeOrderRows(SpaniTask* task, s32* slot) {
     u8 flag;
 
     for (i = 0; i < 9; i++) {
-        *slot = lbl_80354720[0][i]._2;
+        *slot = lbl_80354720[0][i].position;
         fn_800363D8(task, *slot + 0x10A, 1, 0x83, inMemRoster[0][i].stats.CharID);
         getTeamObj(task, i, 0xE6)->_54 &= ~2;
         if (g_d_GameSettings.GameModeSelected == 5) {
@@ -702,8 +694,8 @@ static inline void orderStep44(SpaniTask* task, s32 port) {
                 lbl_80371C30[task->_14 + 0x40 + last + port * 9].obj->_68 = 4;
             }
         } else {
-            curSlot = lbl_80354720[port][cur]._2;
-            lastSlot = lbl_80354720[port][last]._2;
+            curSlot = lbl_80354720[port][cur].position;
+            lastSlot = lbl_80354720[port][last].position;
             if (g_d_GameSettings._06 != 2) {
                 if (last != -1 && lastSlot != curSlot) {
                     lbl_80371C30[task->_14 + 0x10A + lastSlot + port * 9].obj->_68 = 4;
@@ -769,7 +761,7 @@ static inline void orderStep3E_0(SpaniTask* task, s32 port) {
     if (isLockState(lbl_803C66B0.rows[9].port[port], 0)) {
         if (lbl_803297E0._CF46[port] == 0) {
             prev = lbl_803297E0._CF48[port] - 1;
-            slot = lbl_80354720[port][prev]._2;
+            slot = lbl_80354720[port][prev].position;
             switch (lbl_803297E0._CF52[port]) {
             case 0:
                 lbl_80371C30[task->_14 + 0x40 + prev + port * 9].obj->_68 = 4;
@@ -818,7 +810,7 @@ static inline void orderStep3E_1(SpaniTask* task, s32 port) {
             }
             break;
         case 1:
-            slot = lbl_80354720[port][lbl_803297E0._CF48[port] - 1]._2;
+            slot = lbl_80354720[port][lbl_803297E0._CF48[port] - 1].position;
             lbl_80371C30[task->_14 + 0x23 + slot].obj->_68 = 4;
             lbl_80371C30[task->_14 + 0x1A + slot].obj->_68 = 4;
             lbl_80371C30[task->_14 + 0x11 + slot].obj->_54 &= ~2;
@@ -1179,10 +1171,10 @@ void fn_8005F068(SpaniTask* task, s32 team) {
 
     if (isLockState(lbl_803C66B0.rows[9].port[team], 0)) {
         cur = lbl_803297E0._CF46[team] - 1;
-        slot = lbl_80354720[team][cur]._2;
+        slot = lbl_80354720[team][cur].position;
         if (lbl_803297E0._CF3E[team] != 0xFF) {
             prev = lbl_803297E0._CF3E[team];
-            prevSlot = lbl_80354720[team][prev]._2;
+            prevSlot = lbl_80354720[team][prev].position;
         }
         switch (lbl_803297E0._CF52[team]) {
         case 0:
@@ -1266,7 +1258,7 @@ void fn_8005EC88(SpaniTask* task, s32 team) {
     if (isLockState(lbl_803C66B0.rows[9].port[team], 0)) {
         if (lbl_803297E0._CF46[team] != 0) {
             cur = lbl_803297E0._CF46[team] - 1;
-            slot = lbl_80354720[team][cur]._2;
+            slot = lbl_80354720[team][cur].position;
             for (i = 0; i < 9; i++) {
                 lbl_80371C30[task->_14 + 0x64 + i + team * 9].obj->_54 &= ~2;
                 lbl_80371C30[task->_14 + 0x12E + i + team * 9].obj->_54 &= ~2;
@@ -1314,7 +1306,7 @@ void fn_8005E9D8(SpaniTask* task, s32 team) {
     } else if (lbl_803297E0._CF3C[team] != 0) {
         if (isLockState(lbl_803C66B0.rows[9].port[team], 0)) {
             cur = lbl_803297E0._CF3E[team];
-            slot = lbl_80354720[team][lbl_803297E0._CF3E[team]]._2;
+            slot = lbl_80354720[team][lbl_803297E0._CF3E[team]].position;
             if (lbl_803297E0._CF52[team] == 0) {
                 lbl_80371C30[task->_14 + 0x1C + cur + team * 9].obj->_5C = 0xA0000;
                 lbl_80371C30[task->_14 + 0x1C + cur + team * 9].obj->_68 = 0;
@@ -1378,7 +1370,7 @@ void fn_8005DE14(SpaniTask* task, s32 team) {
                     getGridObj(task, last, team * 9, 0x40)->_68 = 1;
                 }
             } else {
-                slot = lbl_80354720[team][cur]._2;
+                slot = lbl_80354720[team][cur].position;
                 for (i = 0; i < 9; i++) {
                     lbl_80371C30[task->_14 + 0x75 + i].obj->_54 &= ~2;
                     lbl_80371C30[task->_14 + 0x35 + i].obj->_54 &= ~2;
@@ -1407,9 +1399,9 @@ void fn_8005DE14(SpaniTask* task, s32 team) {
                 }
             }
         } else {
-            slot = lbl_80354720[team][cur]._2;
-            prevSlot = lbl_80354720[team][prev]._2;
-            lastSlot = lbl_80354720[team][last]._2;
+            slot = lbl_80354720[team][cur].position;
+            prevSlot = lbl_80354720[team][prev].position;
+            lastSlot = lbl_80354720[team][last].position;
             if (g_d_GameSettings._06 != 2) {
                 getGridObj(task, slot, team * 9, 0x10A)->_68 = 1;
                 getGridObj(task, slot, team * 9, 0xF8)->_68 = 1;
@@ -1474,8 +1466,8 @@ void fn_8005CCE4(SpaniTask* task, s32 team) {
     if (isLockState(lbl_803C66B0.rows[9].port[team], 0)) {
         last = lbl_803297E0._CF3E[team];
         cur = lbl_803297E0._CF46[team] - 1;
-        curSlot = lbl_80354720[team][cur]._2;
-        lastSlot = lbl_80354720[team][last]._2;
+        curSlot = lbl_80354720[team][cur].position;
+        lastSlot = lbl_80354720[team][last].position;
         if (lbl_803297E0._CF52[team] == 0) {
             if (cur != last) {
                 lbl_80371C30[task->_14 + 0x1C + last + team * 9].obj->_5C = 10 << 16;
@@ -1537,7 +1529,7 @@ void fn_8005CCE4(SpaniTask* task, s32 team) {
                     s8 slot;
 
                     mode = g_d_GameSettings.GameModeSelected;
-                    slot = lbl_80354720[team][i]._2;
+                    slot = lbl_80354720[team][i].position;
                     if (mode == 5) {
                         flag = starMissionCompletionTracker._43D6[inMemRoster[team][i].stats.CharID];
                     } else {
@@ -1574,7 +1566,7 @@ void fn_8005CCE4(SpaniTask* task, s32 team) {
                 for (i = 0; i < 9; i++) {
                     s8 slot;
 
-                    slot = lbl_80354720[team][i]._2;
+                    slot = lbl_80354720[team][i].position;
                     if (g_d_GameSettings.GameModeSelected == 5) {
                         flag = starMissionCompletionTracker._43D6[inMemRoster[team][i].stats.CharID];
                     } else {
@@ -1619,7 +1611,7 @@ void fn_8005CCE4(SpaniTask* task, s32 team) {
                 lbl_80371C30[task->_14 + 0x35 + lastSlot].obj->_68 = 1;
             }
             fn_8005C830(task, team, last);
-            lbl_803297E0._CF46[team] = fn_80042598(team, lbl_80354720[team][last]._2);
+            lbl_803297E0._CF46[team] = fn_80042598(team, lbl_80354720[team][last].position);
         }
         lbl_803297E0._CF3E[team] = -1;
         lbl_803C66B0.step[team] = 0;
@@ -1647,10 +1639,10 @@ void fn_8005C830(SpaniTask* task, s32 team, s32 row) {
                         lbl_80371C30[task->_14 + 0x64 + i + team * 9].obj->_64 = 0x2B;
                         lbl_80371C30[task->_14 + 0x64 + i + team * 9].obj->_68 = 1;
                     } else {
-                        lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i]._2].obj->_54 |= 2;
-                        lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i]._2].obj->_64 = 0x2B;
-                        lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i]._2].obj->_5C = 0;
-                        lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i]._2].obj->_68 = 1;
+                        lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i].position].obj->_54 |= 2;
+                        lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i].position].obj->_64 = 0x2B;
+                        lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i].position].obj->_5C = 0;
+                        lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i].position].obj->_68 = 1;
                         lbl_80371C30[task->_14 + 0x6C + i].obj->_54 |= 2;
                         lbl_80371C30[task->_14 + 0x6C + i].obj->_5C = 0;
                         lbl_80371C30[task->_14 + 0x6C + i].obj->_68 = 1;
@@ -1659,15 +1651,15 @@ void fn_8005C830(SpaniTask* task, s32 team, s32 row) {
                         lbl_80371C30[task->_14 + 0x75 + i].obj->_68 = 1;
                     }
                 } else if (g_d_GameSettings._06 != 2) {
-                    lbl_80371C30[task->_14 + 0x12E + lbl_80354720[team][i]._2 + team * 9].obj->_54 |= 2;
-                    lbl_80371C30[task->_14 + 0x12E + lbl_80354720[team][i]._2 + team * 9].obj->_64 = 0x2B;
-                    lbl_80371C30[task->_14 + 0x12E + lbl_80354720[team][i]._2 + team * 9].obj->_5C = 0;
-                    lbl_80371C30[task->_14 + 0x12E + lbl_80354720[team][i]._2 + team * 9].obj->_68 = 1;
+                    lbl_80371C30[task->_14 + 0x12E + lbl_80354720[team][i].position + team * 9].obj->_54 |= 2;
+                    lbl_80371C30[task->_14 + 0x12E + lbl_80354720[team][i].position + team * 9].obj->_64 = 0x2B;
+                    lbl_80371C30[task->_14 + 0x12E + lbl_80354720[team][i].position + team * 9].obj->_5C = 0;
+                    lbl_80371C30[task->_14 + 0x12E + lbl_80354720[team][i].position + team * 9].obj->_68 = 1;
                 } else {
-                    lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i]._2].obj->_54 |= 2;
-                    lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i]._2].obj->_64 = 0x2B;
-                    lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i]._2].obj->_5C = 0;
-                    lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i]._2].obj->_68 = 1;
+                    lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i].position].obj->_54 |= 2;
+                    lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i].position].obj->_64 = 0x2B;
+                    lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i].position].obj->_5C = 0;
+                    lbl_80371C30[task->_14 + 0x35 + lbl_80354720[team][i].position].obj->_68 = 1;
                     lbl_80371C30[task->_14 + 0x6C + i].obj->_54 |= 2;
                     lbl_80371C30[task->_14 + 0x6C + i].obj->_5C = 0;
                     lbl_80371C30[task->_14 + 0x6C + i].obj->_68 = 1;
@@ -1762,7 +1754,7 @@ void fn_8005BF40(SpaniTask* task) {
 
     for (team = 0; team < 2; team++) {
         for (i = 0; i < 9; i++) {
-            fn_800363D8(task, lbl_80354720[team][i]._2 + 0x10A + team * 9, 1, 0x83, inMemRoster[team][i].stats.CharID);
+            fn_800363D8(task, lbl_80354720[team][i].position + 0x10A + team * 9, 1, 0x83, inMemRoster[team][i].stats.CharID);
             lbl_80371C30[task->_14 + 0xE6 + i + team * 9].obj->_54 &= ~2;
             if (g_d_GameSettings.GameModeSelected == 5) {
                 flag = starMissionCompletionTracker._43D6[inMemRoster[team][i].stats.CharID];
@@ -1770,17 +1762,17 @@ void fn_8005BF40(SpaniTask* task) {
                 flag = lbl_8034E9A0._489B[team][i];
             }
             if (flag != 0) {
-                lbl_80371C30[task->_14 + 0x140 + lbl_80354720[team][i]._2 + team * 9].obj->_68 = 1;
-                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i]._2 + team * 9].obj->_54 |= 2;
-                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i]._2 + team * 9].obj->_5C = 0;
-                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i]._2 + team * 9].obj->_68 = 1;
+                lbl_80371C30[task->_14 + 0x140 + lbl_80354720[team][i].position + team * 9].obj->_68 = 1;
+                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i].position + team * 9].obj->_54 |= 2;
+                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i].position + team * 9].obj->_5C = 0;
+                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i].position + team * 9].obj->_68 = 1;
             } else if (lbl_80361B20._00[0][inMemRoster[team][i].stats.CharID] != 0) {
-                lbl_80371C30[task->_14 + 0x140 + lbl_80354720[team][i]._2 + team * 9].obj->_68 = 1;
-                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i]._2 + team * 9].obj->_54 |= 2;
-                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i]._2 + team * 9].obj->_5C = 0;
-                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i]._2 + team * 9].obj->_68 = 0;
+                lbl_80371C30[task->_14 + 0x140 + lbl_80354720[team][i].position + team * 9].obj->_68 = 1;
+                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i].position + team * 9].obj->_54 |= 2;
+                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i].position + team * 9].obj->_5C = 0;
+                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i].position + team * 9].obj->_68 = 0;
             } else {
-                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i]._2 + team * 9].obj->_54 &= ~2;
+                lbl_80371C30[task->_14 + 0x152 + lbl_80354720[team][i].position + team * 9].obj->_54 &= ~2;
             }
             lbl_80371C30[task->_14 + 0x12E + i + team * 9].obj->_54 &= ~2;
             if (g_d_GameSettings._10 == 0 && team != 0) {
@@ -1851,7 +1843,7 @@ void fn_8005B760(SpaniTask* task, s32 team) {
     if (isLockState(lbl_803C66B0.rows[9].port[team], 0)) {
         if (lbl_803297E0._CF46[team] != 0) {
             cur = lbl_803297E0._CF46[team] - 1;
-            slot = lbl_80354720[team][cur]._2;
+            slot = lbl_80354720[team][cur].position;
             for (i = 0; i < 9; i++) {
                 lbl_80371C30[task->_14 + 0x75 + i].obj->_54 &= ~2;
                 lbl_80371C30[task->_14 + 0x35 + i].obj->_54 &= ~2;
@@ -1960,7 +1952,7 @@ void fn_8005AF68(SpaniTask* task) {
 
     for (i = 0; i < 9; i++) {
         if (lbl_803297E0._CFA2[team] != 2) {
-            slot = lbl_80354720[team][i]._2;
+            slot = lbl_80354720[team][i].position;
             fn_800363D8(task, slot + 0x23, 1, 0x83, inMemRoster[team][i].stats.CharID);
             getTeamObj(task, i, 0x11)->_54 &= ~2;
             if (g_d_GameSettings.GameModeSelected == 5) {
@@ -2046,7 +2038,7 @@ void fn_8005A350(SpaniTask* task, s32 team) {
             }
             if (lbl_803297E0._CF46[team] != 0 && g_d_GameSettings.GameModeSelected != 5) {
                 cur = lbl_803297E0._CF46[team] - 1;
-                slot = lbl_80354720[team][cur]._2;
+                slot = lbl_80354720[team][cur].position;
                 if (lbl_8034E9A0._489B[team][cur] != 0) {
                     lbl_80371C30[task->_14 + 0x76 + cur + team * 9].obj->_54 |= 2;
                     lbl_80371C30[task->_14 + 0x76 + cur + team * 9].obj->_68 = 1;

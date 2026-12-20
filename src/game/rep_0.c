@@ -1,4 +1,5 @@
 #include "game/rep_0.h"
+#include "static/lineup.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -11,13 +12,6 @@
 typedef struct {
     /* 0x00 */ u32 _00[4];
 } UnkAramEntry0; // size: 0x10
-
-typedef struct {
-    /* 0x0 */ u8 index;
-    /* 0x1 */ u8 slot;
-    /* 0x2 */ u8 value;
-    /* 0x3 */ u8 found;
-} UnkSlot0; // size: 0x4
 
 typedef struct {
     /* 0x0 */ u8 loadState;
@@ -35,8 +29,6 @@ extern struct {
     /* 0x000 */ u8 _000[0x715];
     /* 0x715 */ s8 _715;
 } lbl_803C6CF8;
-
-extern UnkSlot0 lbl_80354720[2][9];
 
 extern void* ARAMTransfer(UnkAramEntry0* entry, int arg1, int arg2, u32 aram);
 extern void fn_8004B270(void);
@@ -153,19 +145,19 @@ void maybeProcessTeamData(void) {
         for (t = 0; t < 2; t++) {
             order = (u8*)lbl_3_bss_4 + 0x4380 + teams[t] * 0x48;
             for (i = 0; i < 9; i++) {
-                lbl_80354720[t][i].index = i;
-                lbl_80354720[t][i].slot = 10;
-                lbl_80354720[t][i].value = 10;
-                lbl_80354720[t][i].found = 0;
+                lbl_80354720[t][i].rosterIndex = i;
+                lbl_80354720[t][i].battingSlot = 10;
+                lbl_80354720[t][i].position = 10;
+                lbl_80354720[t][i].present = 0;
                 for (j = 0; j < 9; j++) {
                     if (i == order[j]) {
                         break;
                     }
                 }
                 if (j < 9) {
-                    lbl_80354720[t][i].slot = j;
-                    lbl_80354720[t][i].value = order[j + 9];
-                    lbl_80354720[t][i].found = 1;
+                    lbl_80354720[t][i].battingSlot = j;
+                    lbl_80354720[t][i].position = order[j + 9];
+                    lbl_80354720[t][i].present = 1;
                 }
             }
         }

@@ -1,17 +1,11 @@
 #include "game/rep_1188.h"
+#include "static/lineup.h"
 #include "game/rep_12D0.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 
 #include "static/UnknownHomes_Static.h"
 #include "static/sub.h"
-
-typedef struct {
-    /* 0x0 */ s8 index;
-    /* 0x1 */ s8 slot;
-    /* 0x2 */ s8 value;
-    /* 0x3 */ s8 _3;
-} UnkSlot1188; // size: 0x4
 
 typedef struct {
     /* 0x000 */ u8 _000[0x58];
@@ -60,7 +54,6 @@ extern struct {
 } lbl_3_data_79B4;
 extern s16 lbl_3_data_7F10[54];
 
-extern UnkSlot1188 lbl_80354720[2][9];
 extern struct {
     /* 0x0000 */ CharacterStats characters[54];
     /* 0x21C0 */ u8 _21C0[0x4709 - 0x21C0];
@@ -88,14 +81,14 @@ void fn_3_6EF1C(void) {
         team = i ^ g_GameLogic.homeTeamInd;
         g_GameLogic.battingOrderAndPositionMapping[team][0][1] = 0;
         for (j = 0; j < 9; j++) {
-            slot = lbl_80354720[i][j].slot;
+            slot = lbl_80354720[i][j].battingSlot;
             if (slot == 9) {
-                g_GameLogic.battingOrderAndPositionMapping[team][0][0] = lbl_80354720[i][j].index;
+                g_GameLogic.battingOrderAndPositionMapping[team][0][0] = lbl_80354720[i][j].rosterIndex;
             } else {
-                g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][0] = lbl_80354720[i][j].index;
-                g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][1] = lbl_80354720[i][j].value;
-                if (lbl_80354720[i][j].value == 0) {
-                    g_GameLogic.battingOrderAndPositionMapping[team][0][0] = lbl_80354720[i][j].index;
+                g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][0] = lbl_80354720[i][j].rosterIndex;
+                g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][1] = lbl_80354720[i][j].position;
+                if (lbl_80354720[i][j].position == 0) {
+                    g_GameLogic.battingOrderAndPositionMapping[team][0][0] = lbl_80354720[i][j].rosterIndex;
                 }
             }
         }

@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/lineup.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "menus/rep_0A08.h"
@@ -67,15 +68,7 @@ typedef struct CharEntry0A08 {
     /* 0x9E */ u8 _9E[2];
 } CharEntry0A08; // size: 0xA0
 
-typedef struct Slot0A08 {
-    /* 0x0 */ s8 _0;
-    /* 0x1 */ s8 _1;
-    /* 0x2 */ s8 _2;
-    /* 0x3 */ s8 _3;
-} Slot0A08;
-
 extern CharEntry0A08 inMemRoster[2][9];
-extern Slot0A08 lbl_80354720[2][9];
 extern struct {
     /* 0x00 */ u8 _00[0x2];
     /* 0x02 */ s8 _02[2][9];
@@ -1028,10 +1021,10 @@ void fn_2_5163C(void) {
         dst->_74[18] = src->_74[18];
         dst->_74[19] = src->_74[19];
         dst->_74[20] = src->_74[20];
-        lbl_80354720[0][i]._1 = i;
-        lbl_80354720[0][i]._0 = i;
+        lbl_80354720[0][i].battingSlot = i;
+        lbl_80354720[0][i].rosterIndex = i;
         lbl_803C6724._14[0][i] = starMissionCompletionTracker._40B8[i]._3;
-        lbl_80354720[0][i]._2 = starMissionCompletionTracker._40B8[i]._3;
+        lbl_80354720[0][i].position = starMissionCompletionTracker._40B8[i]._3;
     }
     fn_800678CC(0);
 }

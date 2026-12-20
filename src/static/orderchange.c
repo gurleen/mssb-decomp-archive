@@ -1,4 +1,5 @@
 #include "static/orderchange.h"
+#include "static/lineup.h"
 #include "menus/random.h"
 #include "menus/scene.h"
 #include "menus/selection.h"
@@ -84,15 +85,6 @@ extern RosterEntry inMemRoster[2][9];
 extern RosterEntry lbl_803C5144[2];
 extern u8 lbl_80361B20[];
 extern s8 lbl_800E86F0[12];
-
-typedef struct OrderSlot {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01;
-    /* 0x02 */ s8 charId;
-    /* 0x03 */ u8 _03;
-} OrderSlot; // size: 0x4
-
-extern OrderSlot lbl_80354720[][9];
 
 // The pause menu's state, inside lbl_803297E0
 typedef struct PauseMenu {
@@ -257,7 +249,7 @@ extern void changeScene(s32 arg0, s32 arg1);
 
 u8 lbl_803CBCE0;
 MenuSelectionState lbl_803CBCD8;
-OrderSlot lbl_803CBCD0[2];
+LineupEntry lbl_803CBCD0[2];
 u8 lbl_803CBCCC[4];
 u8 lbl_803CBCC9;
 u8 lbl_803CBCC8;
@@ -565,8 +557,8 @@ void pauseMenuSelection(void) {
                 if (kind != 2 && kind != 3) {
                     for (i = 0; i < 9; i++) {
                         starMissionCompletionTracker.s.order[i].charId = inMemRoster[0][i].charId;
-                        starMissionCompletionTracker.s.order[i]._2 = lbl_80354720[0][i]._01;
-                        starMissionCompletionTracker.s.order[i]._3 = lbl_80354720[0][i].charId;
+                        starMissionCompletionTracker.s.order[i]._2 = lbl_80354720[0][i].battingSlot;
+                        starMissionCompletionTracker.s.order[i]._3 = lbl_80354720[0][i].position;
                         starMissionCompletionTracker.s.order[i]._4 = inMemRoster[0][i]._27 + inMemRoster[0][i]._26 * 2;
                     }
                     lbl_803297E0.s.pause._69 = 0;
@@ -752,7 +744,7 @@ u8 fn_800471F4(u8 mode, u8 player) {
             if (i == lbl_803297E0.s.pause.slot[player] - 1) {
                 lbl_803CBCCC[player] = i;
                 CopyRoster(&lbl_803C5144[player], &inMemRoster[player][lbl_803CBCCC[player]]);
-                lbl_803CBCD0[player].charId = lbl_80354720[player][lbl_803CBCCC[player]].charId;
+                lbl_803CBCD0[player].position = lbl_80354720[player][lbl_803CBCCC[player]].position;
                 memcpy(lbl_802E4B14[player], lbl_8034E9A0.s._47F9[player][lbl_803CBCCC[player]], 9);
                 memcpy(lbl_802E4B00[player], lbl_8034E9A0.s._489B[player], 9);
             }
@@ -762,10 +754,10 @@ u8 fn_800471F4(u8 mode, u8 player) {
             if (i == lbl_803297E0.s.pause.slot[player] - 1) {
                 if (lbl_803297E0.s.pause._1A[player] == 0) {
                     CopyRoster(&inMemRoster[player][lbl_803CBCCC[player]], &inMemRoster[player][i]);
-                    lbl_80354720[player][lbl_803CBCCC[player]].charId = lbl_80354720[player][i].charId;
+                    lbl_80354720[player][lbl_803CBCCC[player]].position = lbl_80354720[player][i].position;
                     memcpy(lbl_8034E9A0.s._47F9[player][lbl_803CBCCC[player]], lbl_8034E9A0.s._47F9[player][i], 9);
                     CopyRoster(&inMemRoster[player][i], &lbl_803C5144[player]);
-                    lbl_80354720[player][i].charId = lbl_803CBCD0[player].charId;
+                    lbl_80354720[player][i].position = lbl_803CBCD0[player].position;
                     tmp = lbl_802E4B14[player][i];
                     lbl_802E4B14[player][i] = lbl_802E4B14[player][lbl_803CBCCC[player]];
                     lbl_802E4B14[player][lbl_803CBCCC[player]] = tmp;
@@ -778,9 +770,9 @@ u8 fn_800471F4(u8 mode, u8 player) {
                     lbl_803297E0.t.swap[player][1] = i;
                 } else {
                     lbl_803297E0.t.swap[player][0] = lbl_803CBCCC[player];
-                    lbl_80354720[player][lbl_803CBCCC[player]].charId = lbl_80354720[player][i].charId;
+                    lbl_80354720[player][lbl_803CBCCC[player]].position = lbl_80354720[player][i].position;
                     lbl_803297E0.t.swap[player][1] = i;
-                    lbl_80354720[player][i].charId = lbl_803CBCD0[player].charId;
+                    lbl_80354720[player][i].position = lbl_803CBCD0[player].position;
                 }
             }
         }
@@ -1112,7 +1104,7 @@ static inline s8 FindEmptySlot(u8 team) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        if (lbl_80354720[team][i].charId == 0) {
+        if (lbl_80354720[team][i].position == 0) {
             return i + 1;
         }
     }
@@ -1148,7 +1140,7 @@ void fn_80044C98(u8 dir, u8 player) {
             fn_800625A4(player, 0x3D);
             return;
         }
-        switch (lbl_80354720[player][lbl_803297E0.s.pause.slot[player] - 1].charId) {
+        switch (lbl_80354720[player][lbl_803297E0.s.pause.slot[player] - 1].position) {
             case 0:
                 lbl_803297E0.s.pause.slot[player] = fn_80042598(player, 5);
                 break;
@@ -1223,7 +1215,7 @@ void fn_80044C98(u8 dir, u8 player) {
             fn_800625A4(player, 0x3D);
             return;
         }
-        switch (lbl_80354720[player][lbl_803297E0.s.pause.slot[player] - 1].charId) {
+        switch (lbl_80354720[player][lbl_803297E0.s.pause.slot[player] - 1].position) {
             case 0:
                 lbl_803297E0.s.pause.slot[player] = fn_80042598(player, 1);
                 break;
@@ -1272,7 +1264,7 @@ void fn_80043880(u8 dir, u8 player) {
         if (dir == 0) {
             if (lbl_803297E0.s.pause.slot[player] != 0 && lbl_803297E0.s.pause._1A[player] == 1) {
                 lbl_803297E0.s.pause.prevSlot[player] = lbl_803297E0.s.pause.slot[player];
-                switch (lbl_80354720[player][lbl_803297E0.s.pause.slot[player] - 1].charId) {
+                switch (lbl_80354720[player][lbl_803297E0.s.pause.slot[player] - 1].position) {
                 case 0:
                     lbl_803297E0.s.pause.slot[player] = fn_80042598(player, 4);
                     break;
@@ -1326,7 +1318,7 @@ void fn_80043880(u8 dir, u8 player) {
             }
         } else if (lbl_803297E0.s.pause.slot[player] != 0 && lbl_803297E0.s.pause._1A[player] == 1) {
             lbl_803297E0.s.pause.prevSlot[player] = lbl_803297E0.s.pause.slot[player];
-            switch (lbl_80354720[player][lbl_803297E0.s.pause.slot[player] - 1].charId) {
+            switch (lbl_80354720[player][lbl_803297E0.s.pause.slot[player] - 1].position) {
             case 0:
                 lbl_803297E0.s.pause.slot[player] = fn_80042598(player, 2);
                 break;
@@ -1729,7 +1721,7 @@ s32 fn_80042598(u8 team, s32 charId) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        if (charId == lbl_80354720[team][i].charId) {
+        if (charId == lbl_80354720[team][i].position) {
             return i + 1;
         }
     }

@@ -1,4 +1,5 @@
 #include "game/rep_1BC8.h"
+#include "static/lineup.h"
 #include "static/scene.h"
 #include "game/rep_F80.h"
 #include "header_rep_data.h"
@@ -30,8 +31,6 @@ extern struct {
 extern struct {
     /* 0x0000 */ CharacterStats _0000[1];
 } lbl_8034E9A0;
-
-extern u8 lbl_80354720[2][9][4];
 
 extern struct {
     /* 0x0000 */ u8 _0000[0xCF4E];
@@ -205,9 +204,9 @@ void fn_3_B42A8(void) {
         for (i = 0; i < 9; i++) {
             g_GameLogic.battingOrderAndPositionMapping[team][i + 1][0] = lbl_3_data_FAA8[1][i];
             g_GameLogic.battingOrderAndPositionMapping[team][i + 1][1] = lbl_3_data_FAA8[1][i];
-            lbl_80354720[team][i][0] = i;
-            lbl_80354720[team][i][1] = i;
-            lbl_80354720[team][i][2] = i;
+            lbl_80354720[team][i].rosterIndex = i;
+            lbl_80354720[team][i].battingSlot = i;
+            lbl_80354720[team][i].position = i;
         }
     }
     for (team = 0; team < 2; team++) {
@@ -225,9 +224,9 @@ void fn_3_B4124(int team, int slot, int charID, int handedness) {
     }
     g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][0] = slot;
     g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][1] = slot;
-    lbl_80354720[team][slot][0] = slot;
-    lbl_80354720[team][slot][1] = slot;
-    lbl_80354720[team][slot][2] = slot;
+    lbl_80354720[team][slot].rosterIndex = slot;
+    lbl_80354720[team][slot].battingSlot = slot;
+    lbl_80354720[team][slot].position = slot;
     if (slot >= 0 && slot <= 8) {
         fn_80011BE4(slot);
     }

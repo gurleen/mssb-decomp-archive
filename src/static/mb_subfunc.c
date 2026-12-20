@@ -1,4 +1,5 @@
 #include "static/mb_subfunc.h"
+#include "static/lineup.h"
 #include "static/orderchange.h"
 #include "static/static_8006C100.h"
 #include "Dolphin/os.h"
@@ -99,15 +100,6 @@ extern s32 lbl_800E8A2C[5][3];
 extern s32 lbl_800E8A68[5][3];
 extern u8 lbl_800E869C[32];
 
-typedef struct MbSlot {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1;
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3;
-} MbSlot; // size: 0x4
-
-extern MbSlot lbl_80354720[2][9];
-
 typedef struct MbMissionChar {
     /* 0x00 */ u8 _00[0x31];
     /* 0x31 */ u8 state;
@@ -116,8 +108,8 @@ typedef struct MbMissionChar {
 
 typedef struct MbMissionSlot {
     /* 0x0 */ s16 charId;
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3;
+    /* 0x2 */ s8 battingSlot;
+    /* 0x3 */ s8 position;
     /* 0x4 */ u8 _4;
     /* 0x5 */ u8 _5;
 } MbMissionSlot; // size: 0x6
@@ -445,8 +437,8 @@ void fn_80068838(void) {
         characterSelectScreen(1);
         for (i = 0; i < 9; i++) {
             starMissionCompletionTracker.slots[i].charId = inMemRoster[0][i].charId;
-            starMissionCompletionTracker.slots[i]._2 = lbl_80354720[0][i]._1;
-            starMissionCompletionTracker.slots[i]._3 = lbl_80354720[0][i]._2;
+            starMissionCompletionTracker.slots[i].battingSlot = lbl_80354720[0][i].battingSlot;
+            starMissionCompletionTracker.slots[i].position = lbl_80354720[0][i].position;
             starMissionCompletionTracker.slots[i]._4 = inMemRoster[0][i]._27 + inMemRoster[0][i]._26 * 2;
         }
     } else {
@@ -519,9 +511,9 @@ void fn_80068838(void) {
                 dst->_74[19] = src->_74[19];
                 dst->_74[20] = src->_74[20];
                 if (team == 0) {
-                    lbl_80354720[team][i]._0 = i;
-                    lbl_80354720[team][i]._1 = starMissionCompletionTracker.slots[i]._2;
-                    lbl_80354720[team][i]._2 = starMissionCompletionTracker.slots[i]._3;
+                    lbl_80354720[team][i].rosterIndex = i;
+                    lbl_80354720[team][i].battingSlot = starMissionCompletionTracker.slots[i].battingSlot;
+                    lbl_80354720[team][i].position = starMissionCompletionTracker.slots[i].position;
                     inMemRoster[team][i]._26 = starMissionCompletionTracker.slots[i]._4 / 2;
                     inMemRoster[team][i]._27 = starMissionCompletionTracker.slots[i]._4 % 2;
                 }
@@ -695,9 +687,9 @@ void fn_80067F70(u8 team) {
         lbl_803C6724._26[team][n] = lbl_8034E9A0.chars[pick / 9][pick % 9].chemistry[cap];
     }
     for (i = 0; i < 9; i++) {
-        lbl_80354720[team][i]._2 = i;
-        lbl_80354720[team][i]._1 = i;
-        lbl_80354720[team][i]._0 = i;
+        lbl_80354720[team][i].position = i;
+        lbl_80354720[team][i].battingSlot = i;
+        lbl_80354720[team][i].rosterIndex = i;
     }
     fn_800670A0(team);
 }
@@ -1222,15 +1214,15 @@ void characterSelectScreen(u8 team) {
         dst->_74[19] = src->_74[19];
         dst->_74[20] = src->_74[20];
         fn_80066EAC(team);
-        lbl_80354720[team][i]._0 = i;
-        lbl_80354720[team][i]._1 = i;
+        lbl_80354720[team][i].rosterIndex = i;
+        lbl_80354720[team][i].battingSlot = i;
         for (k = 0; k < 9; k++) {
             if (fielders[i] == ids[k] && ids[k] != -1) {
                 ids[k] = -1;
                 break;
             }
         }
-        lbl_80354720[team][i]._2 = oldPos[k];
+        lbl_80354720[team][i].position = oldPos[k];
     }
 }
 

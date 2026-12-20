@@ -1,4 +1,5 @@
 #include "game/rep_12D0.h"
+#include "static/lineup.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_10E8.h"
@@ -143,8 +144,6 @@ extern Unk12D0Play lbl_803532A8[2][100];
 
 // rep_DB8's .data
 extern s16 lbl_3_data_5EDC[22];
-extern s8 lbl_80354720[2][9][4];
-
 static inline int GetLineupPosition(int slot) {
     return g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][slot][1];
 }
@@ -509,7 +508,7 @@ void fn_3_7B308(void) {
     }
     for (t = 0; t < 2; t++) {
         for (i = 0; i < 9; i++) {
-            if (lbl_80354720[0][i][3] == 1) {
+            if (lbl_80354720[0][i].present == 1) {
                 lbl_803537E4[0][i]._02 = 1;
             }
         }
@@ -553,7 +552,7 @@ void fn_3_7B130(void) {
 
     for (team = 0; team < 2; team++) {
         for (i = 0; i < 9; i++) {
-            if (lbl_80354720[team][i][3] == 1) {
+            if (lbl_80354720[team][i].present == 1) {
                 lbl_80353260[team][i].inning = g_Scores._00;
             }
         }

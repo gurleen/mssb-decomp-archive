@@ -89,6 +89,8 @@ The [stadium object system](../src/game/rep_1D58.c) starts its own generator fro
 
 ## State shared across modules
 
+The [roster](../src/static/roster.c) holds nine character records per team at `0x80353BE0`. Each [lineup entry](../include/static/lineup.h) at `0x80354720` records a roster index, batting slot, field position and presence flag. [Team loading](../src/game/rep_0.c) initializes the slot and position to 10 and sets the flag when it finds the player in the order. [Game setup](../src/game/rep_1188.c) uses `team = i ^ g_GameLogic.homeTeamInd` and reserves row zero of `battingOrderAndPositionMapping` for the pitcher. Compare both the lineup and this mapping when replaying a substitution or switching home and away teams.
+
 The [live-ball task setup](../src/game/rep_1668.c) uses three bytes at offsets 0x97–0x99 in `lbl_3_common_bss_32724`. The first prevents another live-ball task from being queued. Toy Field uses a different callback. Outside Practice, a pending request at 0x99 can also queue `fn_3_93D5C` or set 0x98 to 2. This second check runs even when the ball is no longer live. Compare pending callbacks and their order when testing state restoration.
 
 The DOL and the three RELs share [`SceneGlobals`](../include/static/scene.h) at 0x80366158. Trace the byte at offset 0x28 when comparing frame order. For example, [particle delays and spawner timers](../src/game/rep_1FD8.c) count down only when this byte is zero. The rumble setting at 0x1F is read by the [controller code](../src/game/rep_10E8.c).

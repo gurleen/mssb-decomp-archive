@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/lineup.h"
 #include "static/static_800ACF14.h"
 #include "menus/rep_0438.h"
 #include "menus/scene.h"
@@ -235,14 +236,6 @@ typedef struct CharEntry0438 {
     /* 0x9E */ u8 _9E[2];
 } CharEntry0438; // size: 0xA0
 
-typedef struct {
-    /* 0x0 */ s8 _0;
-    /* 0x1 */ s8 _1;
-    /* 0x2 */ s8 _2;
-    /* 0x3 */ s8 _3;
-} Slot0438;
-
-extern Slot0438 lbl_80354720[2][9];
 extern CharEntry0438 inMemRoster[2][9];
 
 static inline void copyChar0438(CharEntry0438* dst, CharEntry0438* src) {
@@ -805,8 +798,8 @@ void fn_2_11EA8(void) {
     for (i = 0; i < 9; i++) {
         id = lbl_803C6724._02[0][i];
         copyChar0438(&inMemRoster[0][i], &((CharEntry0438(*)[9])&lbl_8034E9A0)[id / 9][id % 9]);
-        lbl_80354720[0][i]._2 = i;
-        lbl_80354720[0][i]._1 = i;
-        lbl_80354720[0][i]._0 = i;
+        lbl_80354720[0][i].position = i;
+        lbl_80354720[0][i].battingSlot = i;
+        lbl_80354720[0][i].rosterIndex = i;
     }
 }

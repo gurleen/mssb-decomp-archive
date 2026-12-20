@@ -1,4 +1,5 @@
 #include "static/model.h"
+#include "static/lineup.h"
 #include "static/scene.h"
 #include "static/model_work.h"
 #include "static/UnknownHomes_Static.h"
@@ -126,7 +127,6 @@ extern f32 charSizeMultipliers[54][2];
 extern RosterEntry inMemRoster[2][9];
 extern u8 lbl_803CBBC0;
 void fn_800B9AA8(void*);
-extern s8 lbl_80354720[2][9][4];
 extern ModelLoadReq* lbl_803CC1B8;
 extern LightPos lbl_80367318[4];
 extern LightSet lbl_800F7478[];
@@ -3892,7 +3892,7 @@ BOOL fn_8001594C(int team) {
     for (i = 0; i < 9; i++) {
         if (lbl_8036E548.actors[i] != NULL) {
             for (j = 0; j < 9; j++) {
-                if (lbl_8036E548.actors[i]->_252 == inMemRoster[team][lbl_80354720[team][j][0]]._24) {
+                if (lbl_8036E548.actors[i]->_252 == inMemRoster[team][lbl_80354720[team][j].rosterIndex]._24) {
                     break;
                 }
             }
@@ -3902,7 +3902,7 @@ BOOL fn_8001594C(int team) {
         }
     }
     for (i = 0; i < 9; i++) {
-        if ((s8)lbl_8036E548._2D7B == lbl_80354720[team][i][2]) {
+        if ((s8)lbl_8036E548._2D7B == lbl_80354720[team][i].position) {
             break;
         }
     }

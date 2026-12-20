@@ -905,7 +905,7 @@ config.libs = [
             Object(NonMatching, "menus/rep_03E8.c"),
             Object(Matching, "menus/rep_0438.c"),
             Object(NonMatching, "menus/rep_04B0.c"),
-            Object(NonMatching, "menus/rep_0568.c"),
+            Object(Matching, "menus/rep_0568.c"),
             Object(Matching, "menus/rep_05F0.c"),
             Object(NonMatching, "menus/rep_0640.c"),
             Object(NonMatching, "menus/rep_0690.c"),

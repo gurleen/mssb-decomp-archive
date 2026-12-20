@@ -1500,13 +1500,12 @@ void fn_2_16CE0(void) {
 }
 
 // .text:0x00016A98 size:0x248
-// 98.63%: the target computes &pose->_68 before moving value into r5 for the
-// second fn_80025EEC call; only that pair of instructions is swapped.
 void fn_2_16A98(s32 index, s32 anim, u8 loop, s8 arg3, s16 frame, s32 arg5, u8 frames) {
     f32 speed = 0.0f;
     Player0568* player = lbl_8036E548._2C50[index];
     ActorRef0568* ref;
     AnimBank0568* bank;
+    void* pose;
     s32 slot;
     s32 seq;
     u8 value;
@@ -1531,8 +1530,10 @@ void fn_2_16A98(s32 index, s32 anim, u8 loop, s8 arg3, s16 frame, s32 arg5, u8 f
     if (player->_02C != NULL) {
         fn_80025EEC(player->_02C + 4, 5, value);
     }
-    if (player->_030 != NULL && player->_030->_CC != 0) {
-        fn_80025EEC(&player->_030->_68, 5, value);
+    pose = player->_030;
+    if (pose != NULL && ((Pose0568*)pose)->_CC != 0) {
+        pose = &((Pose0568*)pose)->_68;
+        fn_80025EEC(pose, 5, value);
         fn_80025EEC(&player->_030->_04, 5, value);
     }
     if (index < lbl_2_bss_100B8._2D && (bank = player->_010[slot]) != NULL) {

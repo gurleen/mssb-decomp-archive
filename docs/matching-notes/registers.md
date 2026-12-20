@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Two vector addresses trade saved registers between plane setup and projection.** In `fn_800BE498`, build the far corner in `origins[2]` from the dimensions and use that corner for both the edge direction and the reflected corner. Reading the same x and z values from `origins[1]` swaps r23 and r28 even though the floating-point code is identical.
+- **The only change at a callback is the base for the callback load.** In `fn_800BE09C`, `addi r4,r3,...` followed by `lwz r12,24(r4)` leaves the shadow state in r4 across the call. Passing that state as the second argument matches. The installed setup function ignores both arguments.
 - **Two array pointers take r8 and r9 while the target starts them in r3 and r4.** In `fn_3_10BE7C`, an inline lookup for the final `pool[n]` after the search rotates all seven volatile registers into place. Leave the two reads in the search explicit to preserve the `cmpw` operands. Initialize the player and pool indices together with `for (i = 0, k = 0; ...)` so the first zero goes to r5.
 
 - **Two hoisted bit masks take r31 and r30 ahead of the two loop cursors.** In `fn_800E32E8` with GC/1.2.5, index both arrays with the same `i` at the top of the loop. The compiler generates both pointer increments and gives the cursors r31 and r30. This keeps `x & 1` and `y & 1` in r28 and r29 in the original instruction order.

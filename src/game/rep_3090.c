@@ -1382,27 +1382,37 @@ void fn_3_105BD8(struct Unk3090View* view) {
     view->_40 = 1.0f;
 }
 
-// 75.57%: the target keeps 2x and 2z in f31/f30 and schedules the products differently;
-// a search over the order of the nine products reached 78.3% with no natural order.
 // .text:0x00105ACC size:0x10C mapped:0x80744B60
 void fn_3_105ACC(Quaternion* q, Mtx out) {
+    // GYQE01 initializes four rows in a three-row local. The last two
+    // stores overlap saved f30 at sp+0x40. Reserve all four rows elsewhere.
+#ifdef __MWERKS__
+    Mtx m;
+#else
     Mtx44 m;
-    f32 x = q->x;
-    f32 y = q->y;
-    f32 z = q->z;
-    f32 w = q->w;
-    f32 x2 = x + x;
-    f32 y2 = y + y;
-    f32 z2 = z + z;
-    f32 wz = w * z2;
-    f32 wy = w * y2;
-    f32 wx = w * x2;
-    f32 xx = x * x2;
-    f32 xy = x * y2;
-    f32 xz = x * z2;
-    f32 yy = y * y2;
-    f32 yz = y * z2;
-    f32 zz = z * z2;
+#endif
+    f32 x, y, z, w;
+    f32 wx, wy, wz;
+    f32 xx, xy, yy, xz, yz, zz;
+    f32 x2, y2, z2;
+
+    x = q->x;
+    y = q->y;
+    z = q->z;
+    w = q->w;
+    x2 = x + x;
+    y2 = y + y;
+    z2 = z + z;
+
+    xx = x * x2;
+    yy = y * y2;
+    zz = z * z2;
+    xy = x * y2;
+    xz = x * z2;
+    wz = w * z2;
+    wy = w * y2;
+    yz = y * z2;
+    wx = w * x2;
 
     m[0][0] = 1.0f - (yy + zz);
     m[1][0] = xy - wz;
@@ -1437,17 +1447,14 @@ void fn_3_105A10(Vec* out, Vec* from, Vec* to, f32 t) {
     memcpy(out, result, sizeof(Vec));
 }
 
-// 99.88%: registers only; the target keeps frac in r7 and the key count and next->_00 in r8
-// (swapped here). Every order and type of frac, sec and found gives this; a permuter
-// session found nothing more.
 // .text:0x001054D0 size:0x540 mapped:0x80744564
 void fn_3_1054D0(struct Unk3090Track* track, u32 time, s16 channel) {
-    u16 frac = time;
+    u16 frac = time & 0xFFFF;
     u32 sec = time >> 16;
     u8 found = FALSE;
     Unk3090Channel* ch = (Unk3090Channel*)track->_08[channel + 1];
     u8* keys = ch->_0C;
-    s32 stride = lbl_3_data_20FC4[ch->_06];
+    int stride = lbl_3_data_20FC4[ch->_06];
     Unk3090TrackKey* key = (Unk3090TrackKey*)(keys + (ch->_04 - 1) * lbl_3_data_20FC4[ch->_06]);
     Unk3090TrackKey* next;
 

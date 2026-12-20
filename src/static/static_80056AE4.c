@@ -415,34 +415,29 @@ static inline void orderStep38(SpaniTask* task, s32 port) {
     s32 done;
     s32 count;
 
-    if (g_d_GameSettings._06 != 2) {
-        fn_8005FCA0(task, port);
-        fn_8005F9D0(task, port);
-    } else {
-        if (isLockState(lbl_803C66B0.rows[9].port[port], 0)) {
-            getSpaniObj(task, 0)->_5C = 0;
-            getSpaniObj(task, 0)->_68 = 1;
-            if (lbl_803297E0._CFA2[port] != 1) {
-                getSpaniObj(task, 1)->_5C = 0;
-                getSpaniObj(task, 1)->_68 = 1;
-            }
-            getSpaniObj(task, 3)->_68 = 1;
-            getSpaniObj(task, 0xE)->_5C = 0;
-            getSpaniObj(task, 0xE)->_68 = 1;
-            fn_800626EC(port);
-            lbl_803C66B0.rows[9].port[port] = 1;
+    if (isLockState(lbl_803C66B0.rows[9].port[port], 0)) {
+        getSpaniObj(task, 0)->_5C = 0;
+        getSpaniObj(task, 0)->_68 = 1;
+        if (lbl_803297E0._CFA2[port] != 1) {
+            getSpaniObj(task, 1)->_5C = 0;
+            getSpaniObj(task, 1)->_68 = 1;
         }
-        if (lbl_803C66B0.rows[9].port[port] == 1) {
-            done = 0;
-            count = 0;
-            done += countAnimDone(task, 0, 20, &count);
-            if (lbl_803297E0._CFA2[port] != 1) {
-                done += countAnimDone(task, 1, 20, &count);
-            }
-            if (done == count) {
-                fn_80062674(port);
-                lbl_803C66B0.rows[9].port[port] = 2;
-            }
+        getSpaniObj(task, 3)->_68 = 1;
+        getSpaniObj(task, 0xE)->_5C = 0;
+        getSpaniObj(task, 0xE)->_68 = 1;
+        fn_800626EC(port);
+        lbl_803C66B0.rows[9].port[port] = 1;
+    }
+    if (lbl_803C66B0.rows[9].port[port] == 1) {
+        done = 0;
+        count = 0;
+        done += countAnimDone(task, 0, 20, &count);
+        if (lbl_803297E0._CFA2[port] != 1) {
+            done += countAnimDone(task, 1, 20, &count);
+        }
+        if (done == count) {
+            fn_80062674(port);
+            lbl_803C66B0.rows[9].port[port] = 2;
         }
     }
 }
@@ -658,7 +653,7 @@ static inline void orderStep43(SpaniTask* task, s32 port) {
         count = 0;
         if (g_d_GameSettings._06 != 2) {
             if (g_d_GameSettings.GameModeSelected == 5) {
-                done = isAnimDone(task, 0, 0);
+                done += countAnimDone(task, 0, 0, &count);
                 done += countAnimDone(task, 1, 0, &count);
             } else if (g_d_GameSettings._10 == 0) {
                 if (port != 0) {
@@ -680,14 +675,14 @@ static inline void orderStep43(SpaniTask* task, s32 port) {
 }
 
 static inline void orderStep44(SpaniTask* task, s32 port) {
-    s8 last;
     s8 cur;
+    s8 last;
     s8 curSlot;
     s8 lastSlot;
 
     if (isLockState(lbl_803C66B0.rows[9].port[port], 0)) {
-        last = lbl_803297E0._CF3E[port];
         cur = lbl_803297E0._CF46[port] - 1;
+        last = lbl_803297E0._CF3E[port];
         if (lbl_803297E0._CF52[port] == 0) {
             if (last != -1 && last != cur) {
                 lbl_80371C30[task->_14 + 0x1C + last + port * 9].obj->_5C = 10 << 16;
@@ -719,8 +714,8 @@ static inline void orderStep44(SpaniTask* task, s32 port) {
 }
 
 static inline void orderStep45(SpaniTask* task, s32 port) {
-    s32 j;
     s32 k;
+    s32 j;
     s8 flags;
     u8 played;
 
@@ -934,30 +929,24 @@ static inline void orderStep39(SpaniTask* task, s32 port) {
 }
 
 // .text:0x80060184 size:0x1A18
-// 99.25%: registers only; the done counters take other saved registers, and
-// case 0x39 (not a helper: too large to inline whole) lacks the port copy.
+// The port and animation counters still use different saved registers.
 void fn_80060184(void) {
     SpaniTask* task = lbl_803CC1B8;
     s32 i;
-    s32 j;
-    s32 k;
     u8 port;
-    s32 done;
-    s32 count;
-    s8 prev;
-    s8 slot;
-    s8 last;
-    s8 cur;
-    s8 curSlot;
-    s8 lastSlot;
-    s8 flags;
-    u8 played;
 
     for (i = 0; i < 2; i++) {
         port = lbl_803C66B0.active[i + 4];
         switch (lbl_803C66B0.step[i]) {
         case 0x38:
-            orderStep38(task, port);
+            if (g_d_GameSettings._06 != 2) {
+                fn_8005FCA0(task, port);
+                fn_8005F9D0(task, port);
+            } else {
+                s32 team = port;
+
+                orderStep38(task, team);
+            }
             break;
         case 0x39:
             if (g_d_GameSettings._06 != 2) {

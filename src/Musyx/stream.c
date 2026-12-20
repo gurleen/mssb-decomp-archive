@@ -5,9 +5,13 @@
 #endif
 
 static STREAM_INFO streamInfo[64];
-static u32 nextPublicID = 0;
-static u8 streamCallDelay = 0;
-static u8 streamCallCnt = 0;
+static u8 streamCallCnt;
+static u8 streamCallDelay;
+static struct {
+  u8 enabled;
+  u32 value;
+} streamState;
+static u32 nextPublicID;
 
 void streamInit() {
   s32 i;
@@ -17,6 +21,8 @@ void streamInit() {
     streamInfo[i].state = 0;
   }
   nextPublicID = 0;
+  streamState.enabled = 0;
+  streamState.value = 0;
 }
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(1, 5, 4)
@@ -26,14 +32,62 @@ void SetHWMix(const STREAM_INFO* si) {
 }
 #endif
 
+// The callback fills a single span, the tail up to the end of the ring,
+// or two spans across the wrap. Its return value counts samples. DMA transfers use bytes.
+typedef enum { STREAM_LINEAR, STREAM_TAIL, STREAM_WRAP } STREAM_RANGE;
+
+static inline void FlushStreamBytes(STREAM_INFO* si, u32 offset, u32 bytes) {
+  hwFlushStream(si->buffer, offset, bytes, si->hwStreamHandle, NULL, 0);
+}
+
+static inline void FlushPCM(STREAM_INFO* si, u32 len, u32 next, STREAM_RANGE range) {
+  if (!(si->flags & 0x20000)) {
+    if (range == STREAM_LINEAR) {
+      if (next != 0) {
+        FlushStreamBytes(si, si->last * 2, (next - si->last) * 2);
+      } else {
+        FlushStreamBytes(si, si->last * 2, (si->size - si->last) * 2);
+      }
+    } else if (range == STREAM_WRAP && len > si->size - si->last) {
+      FlushStreamBytes(si, si->last * 2, si->bytes - si->last * 2);
+      FlushStreamBytes(si, 0, next * 2);
+    } else if (next == 0) {
+      FlushStreamBytes(si, si->last * 2, si->bytes - si->last * 2);
+    } else {
+      FlushStreamBytes(si, si->last * 2, (next - si->last) * 2);
+    }
+  }
+  si->last = next;
+}
+
+// ADPCM uses 8 bytes per 14 samples. The second span transfers whole frames.
+static inline void FlushADPCM(STREAM_INFO* si, u32 off, u32 len, u32 next, STREAM_RANGE range) {
+  if (!(si->flags & 0x20000)) {
+    if (range == STREAM_LINEAR) {
+      if (next != 0) {
+        FlushStreamBytes(si, off, ((next + 13) / 14) * 8 - off);
+      } else {
+        FlushStreamBytes(si, off, si->bytes - off);
+      }
+    } else if (range == STREAM_WRAP && len > si->size - si->last) {
+      FlushStreamBytes(si, off, si->bytes - off);
+      FlushStreamBytes(si, 0, (next / 14) * 8);
+    } else if (next == 0) {
+      FlushStreamBytes(si, off, si->bytes - off);
+    } else {
+      FlushStreamBytes(si, off, ((next + 13) / 14) * 8 - off);
+    }
+  }
+  si->last = next;
+}
+
 void streamHandle() {
-  u32 i;              // r25
-  u32 cpos;           // r30
-  u32 len;            // r29
-  SAMPLE_INFO newsmp; // r1+0x8
-  STREAM_INFO* si;    // r31
-  float f;            // r63
-  // TODO: Match this
+  u32 cpos;
+  SAMPLE_INFO newsmp;
+  u32 len;
+  u32 i;
+  STREAM_INFO* si;
+  u32 next;
 
   if (streamCallCnt != 0) {
     --streamCallCnt;
@@ -41,7 +95,7 @@ void streamHandle() {
   }
   streamCallCnt = streamCallDelay;
   si = streamInfo;
-  for (i = 0; i < synthInfo.voiceNum; ++i) {
+  for (i = 0; i < synthInfo.voiceNum; ++i, ++si) {
     switch (si->state) {
     case 1:
       newsmp.info = si->frq | 0x40000000;
@@ -66,12 +120,17 @@ void streamHandle() {
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 0)
         hwSetStreamLoopPS(si->voice, si->lastPSFromBuffer);
-        si->adpcmInfo.initialPS = si->adpcmInfo.loopPS = si->lastPSFromBuffer;
+        si->adpcmInfo.loopPS = si->adpcmInfo.initialPS = si->lastPSFromBuffer;
 #endif
         break;
       }
 
       hwInitSamplePlayback(si->voice, -1, &newsmp, 1, -1, synthVoice[si->voice].id, 1, 1);
+      if (!si->filterEnabled) {
+        hwSetFilter(si->voice, 0, 0, 0);
+      } else {
+        hwSetFilter(si->voice, 1, si->filterCoefA, si->filterCoefB);
+      }
       hwSetPitch(si->voice, ((float)si->frq / (float)synthInfo.mixFrq) * 4096.f);
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(1, 5, 3)
       hwSetVolume(si->voice, 0, si->vol * (1 / 127.f), (si->pan << 16), (si->span << 16),
@@ -97,35 +156,99 @@ void streamHandle() {
         if (si->last < cpos) {
           switch (si->type) {
           case 0:
-            if ((len = si->updateFunction(si->buffer + si->last, cpos - si->last, NULL, 0,
-                                          &si->user)) != 0 &&
-                si->state == 2) {
+            len = si->updateFunction(si->buffer + si->last, cpos - si->last,
+                                     NULL, 0, (void*)si->user);
+            if (len && si->state == 2) {
+              next = (si->last + len) % si->size;
+              FlushPCM(si, len, next, STREAM_LINEAR);
+            }
+            break;
+          case 1:
+            {
+              u32 off = (si->last / 14) * 8;
+              len = si->updateFunction((u8*)si->buffer + off, cpos - si->last,
+                                       NULL, 0, (void*)si->user);
+              if (len && si->state == 2) {
+                next = (si->last + len) % si->size;
+                FlushADPCM(si, off, len, next, STREAM_LINEAR);
+              }
+            }
+            break;
+          }
+        } else if (cpos == 0) {
+          switch (si->type) {
+          case 0:
+            len = si->updateFunction(si->buffer + si->last, si->size - si->last,
+                                     NULL, 0, (void*)si->user);
+            if (len && si->state == 2) {
+              next = (si->last + len) % si->size;
+              FlushPCM(si, len, next, STREAM_TAIL);
+            }
+            break;
+          case 1:
+            {
+              u32 off = (si->last / 14) * 8;
+              len = si->updateFunction((u8*)si->buffer + off, si->size - si->last,
+                                       NULL, 0, (void*)si->user);
+              if (len && si->state == 2) {
+                next = (si->last + len) % si->size;
+                FlushADPCM(si, off, len, next, STREAM_TAIL);
+              }
+            }
+            break;
+          }
+        } else {
+          switch (si->type) {
+          case 0:
+            len = si->updateFunction(si->buffer + si->last, si->size - si->last,
+                                     si->buffer, cpos, (void*)si->user);
+            if (len && si->state == 2) {
+              next = (si->last + len) % si->size;
+              FlushPCM(si, len, next, STREAM_WRAP);
+            }
+            break;
+          case 1:
+            {
+              u32 off = (si->last / 14) * 8;
+              len = si->updateFunction((u8*)si->buffer + off, si->size - si->last,
+                                       si->buffer, cpos, (void*)si->user);
+              if (len && si->state == 2) {
+                next = (si->last + len) % si->size;
+                FlushADPCM(si, off, len, next, STREAM_WRAP);
+              }
             }
             break;
           }
         }
+
+        if (si->state == 2 && !(si->flags & 0x20000) && si->type == 1) {
+          hwSetStreamLoopPS(si->voice,
+                            si->lastPSFromBuffer = *(u32*)OSCachedToUncached(si->buffer) >> 24);
+        }
       }
       break;
     }
-    ++si;
   }
 }
+
+
 
 void streamCorrectLoops() {}
 
 void streamKill(u32 voice) {
-  STREAM_INFO* si = &streamInfo[voice];
-  switch (si->state) {
-  case 1:
-  case 2:
-    if (si->state == 2) {
-      voiceUnblock(si->voice);
+  STREAM_INFO* si;
+  u32 i;
+
+  for (i = 0; i < 64; ++i) {
+    si = &streamInfo[i];
+    if ((si->state == 1 || si->state == 2) && si->voice == voice) {
+      if (si->state == 2) {
+        voiceUnblock(si->voice);
+      }
+      si->state = 3;
+      si->updateFunction(NULL, 0, NULL, 0, (void*)si->user);
+      return;
     }
-    si->state = 3;
-    si->updateFunction(NULL, 0, NULL, 0, (void*)si->user);
-    break;
-  default:
-    break;
   }
 }
 

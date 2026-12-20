@@ -458,10 +458,13 @@ typedef struct CTRL_DEST {
 } CTRL_DEST;
 
 typedef struct SND_VIRTUALSAMPLE_INFO {
-  // total size: 0x14
-  u16 smpID;  // offset 0x0, size 0x2
-  u16 instID; // offset 0x2, size 0x2
+  // total size: 0x1C
+  u16 smpID;            // offset 0x0, size 0x2
+  u16 instID;           // offset 0x2, size 0x2
+  SND_VOICEID voiceID;  // offset 0x4, size 0x4
+  s32 seqID;            // offset 0x8, size 0x4
   union vsData {
+    void* extraData;
     struct vsUpdate {
       // total size: 0x10
       u32 off1; // offset 0x0, size 0x4
@@ -473,7 +476,7 @@ typedef struct SND_VIRTUALSAMPLE_INFO {
 } SND_VIRTUALSAMPLE_INFO;
 
 typedef struct VS_BUFFER {
-  // total size: 0x24
+  // total size: 0x2C
   u8 state;                    // offset 0x0, size 0x1
   u8 hwId;                     // offset 0x1, size 0x1
   u8 smpType;                  // offset 0x2, size 0x1
@@ -481,21 +484,19 @@ typedef struct VS_BUFFER {
   u32 last;                    // offset 0x4, size 0x4
   u32 finalGoodSamples;        // offset 0x8, size 0x4
   u32 finalLast;               // offset 0xC, size 0x4
-  SND_VIRTUALSAMPLE_INFO info; // offset 0x10, size 0x14
+  SND_VIRTUALSAMPLE_INFO info; // offset 0x10, size 0x1C
 } VS_BUFFER;
 
 typedef struct _VS {
-  // total size: 0x950
+  // total size: 0xB50
   u8 numBuffers;              // offset 0x0, size 0x1
   u32 bufferLength;           // offset 0x4, size 0x4
-  VS_BUFFER streamBuffer[64]; // offset 0x8, size 0x900
-  u8 voices[64];              // offset 0x908, size 0x40
-  u16 nextInstID;             // offset 0x948, size 0x2
+  VS_BUFFER streamBuffer[64]; // offset 0x8, size 0xB00
+  u8 voices[64];              // offset 0xB08, size 0x40
+  u16 nextInstID;             // offset 0xB48, size 0x2
   u32 (*callback)(u8,
-                  SND_VIRTUALSAMPLE_INFO*); // offset 0x94C, size 0x4
+                  SND_VIRTUALSAMPLE_INFO*); // offset 0xB4C, size 0x4
 } VS;
-
-extern VS vs;
 
 #pragma push
 #pragma pack(4)
@@ -938,10 +939,11 @@ void seqInit(); /* extern */
 u32 seqStartPlay(PAGE* norm, PAGE* drum, MIDISETUP* midiSetup, u32* song, SND_PLAYPARA* para,
                  u8 studio, u16 sgid);
 u32 seqGetPrivateId(u32 seqId);
+s32 seqGetInstancesForVoice(u32 id);
 void streamInit(); /* extern */
 
 void vsInit(); /* extern */
-u32 vsSampleStartNotify(u32 voice);
+u32 vsSampleStartNotify(u32 voiceID);
 void vsSampleEndNotify(u32 pubID);
 
 void hwExit();
@@ -1092,7 +1094,7 @@ typedef struct STREAM_INFO {
   u32 bytes;
   u32 last;
   SNDADPCMinfo adpcmInfo;
-  volatile SND_VOICEID voice;
+  SND_VOICEID voice;
   u32 user;
   u32 frq;
   u8 prio;
@@ -1113,6 +1115,9 @@ typedef struct STREAM_INFO {
   u8 hwStreamHandle;
   u32 nextStreamHandle;
 #endif
+  u8 filterEnabled;
+  u16 filterCoefA;
+  u16 filterCoefB;
 } STREAM_INFO;
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(1, 5, 4)

@@ -8702,15 +8702,13 @@ s32 fn_3_361D8(f32 x, f32 z) {
 }
 
 // .text:0x00035E1C size:0x3BC mapped:0x80674EB0
-// 84.44%: the target keeps first, second and i as full ints (no extsh) yet unrolls the
-// search three times; with s32 locals MWCC unrolls it fully instead.
 void fn_3_35E1C(void) {
-    s16 first = -1;
+    s32 candidates[2];
     s32 mode = 0;
-    s16 second = first;
     s32 i;
     f32 dist;
 
+    candidates[0] = candidates[1] = -1;
     if (g_Ball.ballZoneAwayFromHome >= 3 && g_FieldingLogic._0C4 == 0) {
         mode = 1;
     } else if (g_Ball.ballZoneAwayFromHome <= 1) {
@@ -8718,48 +8716,49 @@ void fn_3_35E1C(void) {
     }
     for (i = 0; i < 6; i++) {
         if (g_FieldingLogic._0F8[i] != 2 && i != g_Ball.throwingFielder) {
-            if (first == -1) {
-                first = i;
+            if (candidates[0] == -1) {
+                candidates[0] = i;
             } else {
-                second = i;
+                candidates[1] = i;
                 break;
             }
         }
     }
-    if (mode != 0 && first >= 0 && second >= 0) {
-        if (!(g_Fielders[first]._0B8 < g_Fielders[second]._0B8)) {
-            first = second;
+    if (mode != 0 && candidates[0] >= 0 && candidates[1] >= 0) {
+        if (!(g_Fielders[candidates[0]]._0B8 < g_Fielders[candidates[1]]._0B8)) {
+            candidates[0] = candidates[1];
         }
     } else {
         dist = dolsqrtf2(SQ(g_Ball.throwTarget.x - g_Ball.AtBat_Contact_BallPos.x) +
                          SQ(g_Ball.throwTarget.z - g_Ball.AtBat_Contact_BallPos.z));
-        if (dist < g_Fielders[first]._074) {
-            first = -1;
+        // The original reads both slots even if the second is -1. A native
+        // port must skip empty slots before indexing the fielders array.
+        for (i = 0; i < 2; i++) {
+            if (dist < g_Fielders[candidates[i]]._074) {
+                candidates[i] = -1;
+            }
         }
-        if (dist < g_Fielders[second]._074) {
-            second = -1;
+        if (candidates[0] < 0) {
+            candidates[0] = candidates[1];
+            candidates[1] = -1;
         }
-        if (first < 0) {
-            first = second;
-            second = -1;
-        }
-        if (first < 0) {
+        if (candidates[0] < 0) {
             return;
         }
-        if (second >= 0 && g_Fielders[first]._07C > g_Fielders[second]._07C) {
-            first = second;
+        if (candidates[1] >= 0 && g_Fielders[candidates[0]]._07C > g_Fielders[candidates[1]]._07C) {
+            candidates[0] = candidates[1];
         }
     }
-    if (first >= 0) {
+    if (candidates[0] >= 0) {
         if (mode == 2) {
-            if (g_Fielders[first]._07C > 2.0f) {
+            if (g_Fielders[candidates[0]]._07C > 2.0f) {
                 return;
             }
-        } else if (mode == 0 && g_Fielders[first]._07C > 4.0f) {
+        } else if (mode == 0 && g_Fielders[candidates[0]]._07C > 4.0f) {
             return;
         }
-        fn_3_5985C(first, 25);
-        g_FieldingLogic._0C2 = first;
+        fn_3_5985C(candidates[0], 25);
+        g_FieldingLogic._0C2 = candidates[0];
     }
 }
 

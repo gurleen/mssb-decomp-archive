@@ -3,6 +3,8 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **A six-element search unrolls three times in the target and six times in the build.** In `game/rep_AC8.c`, `fn_3_35E1C` keeps the first two eligible players in an `s32 candidates[2]` array. The later distance check loops over those same two slots. That loop gives a shared load of -1 and the original three-way unroll in the earlier search. Two independent integer variables lost both patterns. Short indices added sign extensions.
+
 - **Every function matches, but the conversion double follows the viewport literals in `.sdata2` and the link hash fails.** In `static/graphic.c`, declare `SetupCopy` as a static function and define it last. With deferred inlining MWCC emits its conversion before it sees the draw thread’s 0.0f and 1.0f, inlines the helper into both callers and leaves the linker to discard the standalone copy. Check both the section and the final binary. Explicit `inline` changes the pool order.
 
 - **The caller copies a one with `mr` while an identical decision tree uses `li`.** In `rep_868.c`, `fn_3_1DEB8` inlines `fn_3_1DD68` after setting the AI difficulty multipliers. Keeping the score reads directly in the comparisons and using early returns matches both the standalone function and the inlined copy.

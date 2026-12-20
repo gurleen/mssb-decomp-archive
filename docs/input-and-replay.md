@@ -54,6 +54,12 @@ The DOL and the three RELs share [`SceneGlobals`](../include/static/scene.h) at 
 
 The first three words are heap boundaries. The [module loader](../src/static/static_800096DC.c) takes the initial pair from the graphics state and records the new low boundary after linking a module. For a portable replay test, compare allocation offsets relative to the arena base. Raw addresses can change across runs.
 
+## Fielding during a throw
+
+In [the fielding update](../src/game/rep_AC8.c), `fn_3_39EB0` can call `fn_3_35E1C` when `framesSinceThrowStarted` reaches 2. The search takes the first two players in slots 0 through 5 who are neither the thrower nor covering a base (state 2). When the game assigns action 25, compare the chosen player in `g_FieldingLogic._0C2`, that player's action and the state in `_0F8`. Preserve the throw timer and the base assignments when restoring a play.
+
+**Native port hazard.** The original distance filter reads both entries even when the second index is -1. In the GYQE01 memory layout, that read at `fn_3_35E1C + 0x290` lands on `g_Runners[2]` at offset 0xB4. It can only set the missing index to -1 again. Skip negative indices before the array access in a native build. To reproduce this in the game module, let `fn_3_4C9C8` assign four bases from an empty fielding state with horizontal angle 0x300. On a throw from slot 0 to slot 2, the only remaining candidate is slot 3. The same setup with angle 0x500 leaves slot 5.
+
 ## First determinism check
 
 A future replay test should start two runs from the same state, feed identical controller samples before edge detection, and compare gameplay fields after every simulation step. Include the team mappings, pad history, queue order, score, players, ball and random state. [Ball logic](../src/game/rep_540.c) uses both `g_Ball.StaticRandomInt1/2` and the separate [C library random generator](../src/Dolphin/MSL_C/MSL_Common/rand.c). Compare fields explicitly so pointer addresses and padding do not look like gameplay changes.

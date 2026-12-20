@@ -9,21 +9,11 @@
 #include "game/rep_540.h"
 #include "game/rep_AC8.h"
 #include "game/rep_1BC8.h"
-#include "static/model.h"
+#include "static/model_work.h"
 
 // .data of rep_1B20
 extern s16 lbl_3_data_FC1C[2];
 extern u8 lbl_3_data_FAA8[3][9];
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x2D77];
-    /* 0x2D77 */ u8 _2D77;
-    /* 0x2D78 */ u8 _2D78[0x2D7B - 0x2D78];
-    /* 0x2D7B */ u8 _2D7B;
-    /* 0x2D7C */ u8 _2D7C;
-    /* 0x2D7D */ u8 _2D7D[0x307D - 0x2D7D];
-    /* 0x307D */ u8 _307D;
-} lbl_8036E548;
 
 extern struct {
     /* 0x00 */ u8 _00[0x9C];
@@ -45,12 +35,18 @@ void fn_3_15B610(void) {
     }
 }
 
-// 95.47%: registers and the scheduling of case 3's roster index math differ.
+static inline int currentBattingOrder(int team) {
+    return g_GameLogic.currentBatterPerTeam[team];
+}
+
+static inline int currentBatterRosterIndex(void) {
+    int order = currentBattingOrder(g_GameLogic.homeTeamBattingInd_fieldingTeam);
+
+    return g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][order][0];
+}
+
 // .text:0x0015B494 size:0x17C mapped:0x8079A528
 void fn_3_15B494(void) {
-    CharacterStats* roster;
-    int team;
-
     switch (g_Practice.practiceState) {
     case 0:
         lbl_8036E548._2D77 = 0;
@@ -76,10 +72,7 @@ void fn_3_15B494(void) {
         }
         break;
     case 3:
-        roster = inMemRoster[g_GameLogic.teamBatting];
-        team = g_GameLogic.homeTeamBattingInd_fieldingTeam;
-        if (fn_80014D4C(roster[g_GameLogic.battingOrderAndPositionMapping[team][g_GameLogic.currentBatterPerTeam[team]][0]]
-                            .stats.CharID)) {
+        if (fn_80014D4C(inMemRoster[g_GameLogic.teamBatting][currentBatterRosterIndex()].stats.CharID)) {
             fn_3_B3C94(4);
         }
         break;

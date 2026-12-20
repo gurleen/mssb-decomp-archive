@@ -2,6 +2,9 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The captain index uses `lwzx` from a base and an offset hoisted separately out of a loop.** A local pointer to `g_GameLogic` keeps that address separate from the captain offset. In `fn_3_219CC`, another pointer to `g_d_GameSettings` and reading the model before taking the fielder pointer also put the loop setup in order.
+- **The multiply for a lineup row precedes the load of the current batter in the build.** In `fn_3_15B494` the inline `currentBattingOrder(team)` does the first lookup. The second lookup reads the team field again. Saving the team in a single local changes the order even when the compiler only loads it once.
+
 - **The result and both table bases rotate through three registers.** In `fn_800A6354` the previous high address is read before incrementing the block count. Keeping the new address with `address = heap->high[heap->highCount].address = previous - size;` allocates r5 to the result and r6/r7 to the bases. Computing `address` first, or reversing the chain, gives a different allocation.
 
 - **The current task pointer gains an `addi` before the load.** In menus `rep_0CA0.c`, declaring `lbl_803CC1B8` as a pointer to the local task layout changed `fn_2_834F0` and `fn_2_84FA8`. Keeping the existing `void*` and casting at the state and priority accesses matched those callers and the two new callbacks.

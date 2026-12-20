@@ -157,7 +157,8 @@ typedef struct ModelActor {
     /* 0x0276 */ u8 _0276[0x277 - 0x276];
     /* 0x0277 */ u8 _277;
     /* 0x0278 */ u8 _278;
-    /* 0x0279 */ u8 _0279[0x27C - 0x279];
+    /* 0x0279 */ u8 _279;
+    /* 0x027A */ u8 _027A[0x27C - 0x27A];
 } ModelActor; // size: 0x27C
 
 typedef struct ModelSlot {

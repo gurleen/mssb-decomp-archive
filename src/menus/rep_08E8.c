@@ -2175,8 +2175,6 @@ void fn_2_472C4(s16* cursor, s16* page, s16 count, s16 cols, s16 flags) {
 }
 
 // .text:0x00046D94 size:0x530
-// Registers only: in case 0x20 the target loads pos into r5 and extends last
-// into r6, the reverse of this build.
 void fn_2_46D94(s16* cursor, s16* page, s16 count, s16 cols, u32 flags) {
     s16 last;
     s16 rem;
@@ -2290,7 +2288,7 @@ void fn_2_46D94(s16* cursor, s16* page, s16 count, s16 cols, u32 flags) {
         if (!(flags & 8) && page != NULL && count > cols) {
             pos = *page;
             step = cols - pos % cols;
-            if (last == pos) {
+            if (pos == last) {
                 if (flags & 2) {
                     *page = 0;
                 } else {
@@ -2298,8 +2296,7 @@ void fn_2_46D94(s16* cursor, s16* page, s16 count, s16 cols, u32 flags) {
                     return;
                 }
             } else {
-                pos += step;
-                *page = pos;
+                pos = *page = pos + step;
                 if (pos > last) {
                     *page = last;
                 }

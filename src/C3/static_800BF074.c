@@ -919,29 +919,27 @@ void convertTextureHeader(void* tex) {
 }
 
 // .text:0x800C07BC size:0x2D0
-// 89.50%: registers only; the target gives the outer level's halfSize, base2, tmp2 and half r31-r28
-// and the parameters r27-r23. 200 declaration orders and a permuter session were tried.
 void fn_800C07BC(void* base, void* tmp, u32 count, u32 size, s32 (*compare)(const void* a, const void* b)) {
     u32 i;
     u32 j;
     void* src;
     u32 k;
-    u32 half;
     u32 halfSize;
-    void* base2;
+    u8* base2;
     void* tmp2;
+    u32 half;
 
     if (count > 1) {
         half = count >> 1;
+        base2 = (u8*)base;
+        base2 += half * size;
         halfSize = half * size;
-        base2 = (u8*)base + halfSize;
         tmp2 = (u8*)tmp + halfSize;
         fn_800C07BC(base, tmp, half, size, compare);
         fn_800C07BC(base2, tmp2, count - half, size, compare);
         memcpy(tmp, base, halfSize);
-        i = 0;
+        i = k = 0;
         j = half;
-        k = 0;
         while (i < half && j < count) {
             if (compare((u8*)tmp + i * size, (u8*)base + j * size) <= 0) {
                 src = (u8*)tmp + i++ * size;

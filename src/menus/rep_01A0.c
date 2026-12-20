@@ -32,7 +32,7 @@ extern void* lbl_803CC1B8;
 extern bool32 sndSeqGetValid(s32 seqID);
 
 // .text:0x000010FC size:0x34
-int fn_2_10FC(void) {
+BOOL fn_2_10FC(u8* arg) {
     fn_80021518(0x1F, lbl_800EF808.groups[2]);
     return 0;
 }

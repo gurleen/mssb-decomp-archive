@@ -6,17 +6,6 @@
 #include "musyx/musyx.h"
 #include "Dolphin/os.h"
 
-typedef struct LoopSounds {
-    /* 0x00 */ SND_VOICEID voice;
-    /* 0x04 */ u8 playing;
-    /* 0x05 */ u8 stop;
-    /* 0x06 */ u8 fadeLen;
-    /* 0x07 */ u8 fadeCount;
-    /* 0x08 */ SND_VOICEID voice2;
-    /* 0x0C */ u8 playing2;
-    /* 0x0D */ u8 stop2;
-} LoopSounds; // size: 0x10
-
 extern struct {
     /* 0x0000 */ u8 _0000[0x48AE];
     /* 0x48AE */ u8 _48AE;
@@ -24,8 +13,6 @@ extern struct {
     /* 0x48B3 */ u8 _48B3;
 } lbl_8034E9A0;
 
-extern s32 lbl_803C663C[4];
-extern LoopSounds lbl_803C6714;
 extern u16 lbl_80108DF4[];
 extern u16 lbl_80108E38[];
 u8 lbl_80108B18[0x24] = {
@@ -48,7 +35,6 @@ u8 lbl_803CB888 = 0x69;
 u8 lbl_803CB889 = 0x7D;
 
 // .text:0x80062A94 size:0x150
-// 98.87%: registers only in the fade step (the state pointer in r6, not r5).
 void fn_80062A94(void) {
     if (lbl_800EF808._398 != 0) {
         if (lbl_803C6714.playing == 0) {
@@ -59,7 +45,8 @@ void fn_80062A94(void) {
             lbl_803C6714.fadeCount = 0;
         }
         if (lbl_803C6714.fadeLen != 0) {
-            if (++lbl_803C6714.fadeCount >= lbl_803C6714.fadeLen) {
+            lbl_803C6714.fadeCount++;
+            if (lbl_803C6714.fadeCount >= lbl_803C6714.fadeLen) {
                 lbl_803C6714.stop = 1;
             } else {
                 sndFXCtrl(lbl_803C6714.voice, 7, lbl_803CB888 - lbl_803CB888 * lbl_803C6714.fadeCount / lbl_803C6714.fadeLen);
@@ -144,7 +131,7 @@ s32 fn_80062890(s32 id) {
 }
 
 // .text:0x8006285C size:0x34
-s32 fn_8006285C(void) {
+BOOL fn_8006285C(u8* arg) {
     fn_80021518(0x20, lbl_800EF808.groups[0x25]);
     return 0;
 }
@@ -155,19 +142,19 @@ void fn_8006282C(SoundBankLoad* load, SoundGroupData* data) {
 }
 
 // .text:0x800627F8 size:0x34
-s32 fn_800627F8(void) {
+BOOL fn_800627F8(u8* arg) {
     fn_80021518(0x31, lbl_800EF808.groups[0x26]);
     return 0;
 }
 
 // .text:0x800627C4 size:0x34
-s32 fn_800627C4(void) {
+BOOL fn_800627C4(u8* arg) {
     fn_80021518(0, lbl_800EF808.groups[4]);
     return 0;
 }
 
 // .text:0x80062794 size:0x30
-BOOL fn_80062794(SND_VOICEID voice) {
+u8 fn_80062794(SND_VOICEID voice) {
     return sndFXCheck(voice) != -1;
 }
 
@@ -209,18 +196,17 @@ void fn_80062674(s32 port) {
 }
 
 // .text:0x800625A4 size:0xD0
-// 96.15%: the target clears the rows with the register that holds the loop
-// counter's 0 and allocates the pad index one register higher.
 void fn_800625A4(s32 port, s32 step) {
     s32 i;
+    s32 state;
     s32 idx = g_d_GameSettings._10 == 0 ? 0 : port;
 
     if (lbl_803C66B0.active[idx]) {
-        OSReport("パッド処理拒否中にムービー再生要求あり(%d) Step No %d \n", lbl_803C66B0.step[idx]);
+        OSReport("パッド処理拒否中にムービー再生要求あり(%d) Step No %d \n", idx, lbl_803C66B0.step[idx]);
     }
     lbl_803C66B0.step[port] = step;
-    for (i = 0; i < 14; i++) {
-        lbl_803C66B0.rows[i].port[port] = 0;
+    for (state = i = 0; i < 14; i++) {
+        lbl_803C66B0.rows[i].port[port] = state;
     }
 }
 

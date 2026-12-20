@@ -8,6 +8,7 @@
 #include "Dolphin/os.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
+#include "static/sound_bank.h"
 
 typedef struct MbRosterEntry {
     /* 0x00 */ u8 _00[0x1E];
@@ -65,11 +66,6 @@ typedef struct MbGameOptions {
     /* 0x04 */ u8 _04[0x28 - 0x04];
 } MbGameOptions; // size: 0x28
 
-typedef struct MbSound {
-    /* 0x000 */ u8 _000[0x398];
-    /* 0x398 */ u8 _398;
-} MbSound;
-
 typedef struct MbTeams {
     /* 0x00 */ u8 _00[0x2];
     /* 0x02 */ s8 _02[2][9];
@@ -114,7 +110,6 @@ extern MbState lbl_8034E9A0;
 extern MbTeams lbl_803C6724;
 extern MbRosterEntry inMemRoster[2][9];
 extern MbGameOptions gameInitOptions;
-extern MbSound lbl_800EF808;
 extern u8 lbl_802E4CE8[][0x50];
 
 extern u8 lbl_800E88A4[][2];

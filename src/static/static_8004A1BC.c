@@ -5,6 +5,7 @@
 #include "static/static_8004C9FC.h"
 #include "musyx/musyx.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/static_80062578.h"
 
 // The message window at lbl_803C50E8
 typedef struct MsgWindow {
@@ -65,7 +66,6 @@ typedef struct Card {
     /* 0x3E */ u8 _3E;
 } Card;
 
-
 extern struct {
     /* 0x00 */ u8 _00[0x2C];
     /* 0x2C */ u16 _2C;
@@ -86,22 +86,10 @@ extern struct {
     /* 0x69 */ s8 prevCursor[4];
 } lbl_803C5F04;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x55];
-    /* 0x55 */ u8 _55;
-    /* 0x56 */ u8 _56;
-    /* 0x57 */ u8 _57[0x5D - 0x57];
-    /* 0x5D */ u8 _5D;
-    /* 0x5E */ u8 _5E;
-} lbl_803C66B0;
-
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0A14_removeQueue(void);
 extern void changeScene(s32 arg0, s32 arg1);
 extern void fn_800569C8(void);
-extern void fn_800625A4(s32 arg0, s32 arg1);
-extern void fn_80062A74(void);
-extern void fn_80062674(s32 arg0);
 extern void fn_80021410(void);
 
 u32 lbl_800FB5B0[4] = { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 };
@@ -473,7 +461,7 @@ void fn_8004A1BC(void) {
         fn_80049C80();
         break;
     case 1:
-        if (lbl_803C66B0._5D == 0) {
+        if (lbl_803C66B0.step[0] == 0) {
             lbl_803C5F04._30++;
         }
         break;

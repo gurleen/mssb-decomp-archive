@@ -10,6 +10,7 @@
 #include "Dolphin/vec.h"
 #include "stl/math.h"
 #include "string.h"
+#include "static/static_80062578.h"
 
 typedef void (*Item1028Fn)(struct Item1028* item);
 typedef void (*Item1028IndexFn)(s32 index);
@@ -167,7 +168,6 @@ extern s32 lbl_2_data_38BC[];
 
 extern void fn_800BD2CC(s32 arg0, GXColor color);
 extern f32 fn_800B4A94(void* actor);
-extern s32 fn_80062890(s32 id);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
 

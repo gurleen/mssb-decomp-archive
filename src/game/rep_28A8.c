@@ -34,6 +34,7 @@
 #include "musyx/musyx.h"
 #include "Dolphin/rand.h"
 #include "game/rep_3D50.h"
+#include "static/sound_bank.h"
 
 extern struct {
     /* 0x000 */ s32 _000;
@@ -111,11 +112,6 @@ extern struct {
 } lbl_8036E548;
 
 extern u8 lbl_800EFBA4[0x10];
-extern struct {
-    /* 0x000 */ u8 _000[0x398];
-    /* 0x398 */ u8 _398;
-} lbl_800EF808;
-
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];

@@ -18,6 +18,7 @@
 #include "menus/rep_08E8.h"
 #include "menus/rep_0898.h"
 #include "static/static_8001FE00.h"
+#include "static/static_80062578.h"
 
 typedef struct MenuTask0840 {
     /* 0x00 */ u8 _00[0xC];
@@ -225,7 +226,6 @@ extern void fn_8000FF04(s32, s32, s32, s32, s32, s32, s32);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
 extern void* ARAMTransfer(AramEntry0840* entry, int arg1, int arg2, u32 aram);
-extern s32 fn_80062890(s32 id);
 extern void fn_80053FE8(void);
 extern u8 fn_80068514(s32, s32);
 extern u8 fn_8006862C(s32, s32);

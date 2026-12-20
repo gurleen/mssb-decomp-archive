@@ -15,8 +15,9 @@
 #include "musyx/musyx.h"
 #include "string.h"
 #include "menus/rep_0C50.h"
+#include "static/static_80062578.h"
+#include "static/sound_bank.h"
 
-extern void fn_800625A4(s32 port, s32 arg1);
 extern void fn_800506E8(s32 port, s32 charID, s32 arg2);
 extern u8 fn_80067B40(u8 team, u8 charID, s32 arg2);
 extern s16 fn_80067AC8(s16 id, s32 arg1);
@@ -35,9 +36,7 @@ extern void fn_800684A4(void);
 extern void fn_800671FC(void);
 extern void fn_800649BC(void);
 extern void fn_80069854(void);
-extern s32 fn_80062578(void);
 extern s32 fn_80050F78(s32 arg0);
-extern void fn_80062A74(void);
 extern void fn_80021410(void);
 extern void fn_80035CA4(s32 id);
 extern void fn_80021AC0(s32 team, s32 slot);
@@ -46,14 +45,9 @@ extern s32 fn_80050760(s32 team, u16 held, u16 trg, u16 rep, s32 arg4);
 extern void fn_800203E0(int, s8);
 extern void sndFXRelated(s32 arg0);
 extern s32 randRange_FUN_80042bf0(s32 min, s32 max);
-extern int fn_8006285C(void);
-extern void fn_800216F8(u8 group, int (*callback)(void));
-extern void initializeUnknown(void);
-extern void fn_80062A94(void);
 extern s32 fn_800697B0(void);
 extern void fn_8006496C(void);
 extern void fn_80050FE8(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5);
-extern void fn_800628D4(int charID);
 
 // One character's stats, as in inMemRoster and at the start of lbl_8034E9A0
 typedef struct CharEntry0318 {
@@ -221,17 +215,6 @@ extern struct {
 extern s16 lbl_80108EDC[28][5];
 extern u8 lbl_800FDE84[];
 extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[6];
-    /* 0x07 */ u8 _07[0x55 - 0x7];
-    /* 0x55 */ u8 _55[2];
-    /* 0x57 */ u8 _57[0x59 - 0x57];
-    /* 0x59 */ u8 _59[2];
-    /* 0x5B */ u8 _5B[0x5D - 0x5B];
-    /* 0x5D */ u8 _5D[2];
-    /* 0x5F */ u8 _5F[0x64 - 0x5F];
-} lbl_803C66B0;
-extern struct {
     /* 0x00 */ u8 _00[0x8];
     /* 0x08 */ u8 _08[2];
     /* 0x0A */ u8 _0A[2];
@@ -360,7 +343,7 @@ void fn_2_110B0(void) {
         }
         break;
     case 3:
-        if (lbl_2_bss_F468._36 < 0 && lbl_803C66B0._5D[0] == 0 && lbl_803C66B0._5D[1] == 0) {
+        if (lbl_2_bss_F468._36 < 0 && lbl_803C66B0.step[0] == 0 && lbl_803C66B0.step[1] == 0) {
             fn_2_72630();
             lbl_2_bss_F468._33 = 0;
             lbl_803CBBCC->substep = 4;
@@ -394,7 +377,7 @@ void fn_2_110B0(void) {
 void fn_2_104FC(u16 port) {
     u16 pad[3];
     s8 count = 0;
-    s32 team = lbl_803C66B0._59[port];
+    s32 team = lbl_803C66B0.teamForPort[port];
     s8 slot;
     s32 i;
     s32 cursor;
@@ -402,7 +385,7 @@ void fn_2_104FC(u16 port) {
     s32 j;
     s8 id;
 
-    if (lbl_803C66B0._5D[team] != 0) {
+    if (lbl_803C66B0.step[team] != 0) {
         pad[0] = pad[1] = pad[2] = 0;
     } else if (g_d_GameSettings._10 == 1 && lbl_2_bss_100B8._2E[team] != 0) {
         pad[0] = lbl_8034E9A0._472C[port][0] & 0x200;
@@ -1064,7 +1047,7 @@ void fn_2_DFAC(s32 port) {
 
     cursor = lbl_2_bss_F468._00[port];
     cap = fn_2_60D4(port);
-    if (lbl_803C66B0._5D[0] == 11) {
+    if (lbl_803C66B0.step[0] == 11) {
         return;
     }
     for (i = 0; i < 9; i++) {
@@ -1268,14 +1251,14 @@ void fn_2_CE44(s32 port) {
                 lbl_2_bss_100B8._2E[1] = 0;
                 lbl_2_bss_100B8._2E[0] = 0;
                 lbl_803C5EA4._0E = 0;
-                lbl_803C66B0._59[1] = 0;
-                lbl_803C66B0._59[0] = 0;
+                lbl_803C66B0.teamForPort[1] = 0;
+                lbl_803C66B0.teamForPort[0] = 0;
                 lbl_2_bss_F468._00[1] = 9;
                 lbl_2_bss_F468._00[0] = 9;
                 fn_800625A4(0, 18);
             } else if (used == 0 && lbl_803C5EA4._0E == 0) {
                 for (t = 0; t < 2; t++) {
-                    if (lbl_803C66B0._55[t] != 0) {
+                    if (lbl_803C66B0.active[t] != 0) {
                         return;
                     }
                 }
@@ -1299,14 +1282,14 @@ void fn_2_CE44(s32 port) {
             lbl_2_bss_100B8._2E[1] = 0;
             lbl_2_bss_100B8._2E[0] = 0;
             lbl_803C5EA4._0E = 0;
-            lbl_803C66B0._59[1] = 0;
-            lbl_803C66B0._59[0] = 0;
+            lbl_803C66B0.teamForPort[1] = 0;
+            lbl_803C66B0.teamForPort[0] = 0;
             lbl_2_bss_F468._00[1] = 9;
             lbl_2_bss_F468._00[0] = 9;
             fn_800625A4(0, 18);
         } else if (used == 0) {
             for (t = 0; t < 2; t++) {
-                if (lbl_803C66B0._55[t] != 0) {
+                if (lbl_803C66B0.active[t] != 0) {
                     return;
                 }
             }
@@ -1321,7 +1304,7 @@ void fn_2_CE44(s32 port) {
         if (lbl_2_bss_F468._00[port] != 9 && lbl_2_bss_F468._00[port] != 10) {
             if (used == 0) {
                 for (t = 0; t < 2; t++) {
-                    if (lbl_803C66B0._55[t] != 0) {
+                    if (lbl_803C66B0.active[t] != 0) {
                         return;
                     }
                 }
@@ -1391,7 +1374,7 @@ void fn_2_CE44(s32 port) {
                 return;
             } else {
                 for (t = 0; t < 2; t++) {
-                    if (lbl_803C66B0._55[t] != 0) {
+                    if (lbl_803C66B0.active[t] != 0) {
                         return;
                     }
                 }
@@ -2583,7 +2566,7 @@ void fn_2_893C(void) {}
 void fn_2_87A8(void) {
     s32 prev = lbl_2_bss_F410._4C;
 
-    if (lbl_803C66B0._55[0] != 0 || lbl_803C66B0._55[1] != 0) {
+    if (lbl_803C66B0.active[0] != 0 || lbl_803C66B0.active[1] != 0) {
         return;
     }
     {
@@ -2665,18 +2648,18 @@ void fn_2_7DDC(void) {
         memset(lbl_8034E9A0._4757, 0, sizeof(lbl_8034E9A0._4757));
     }
     lbl_8034E9A0._48AD = 0;
-    lbl_803C66B0._00 = 2;
+    lbl_803C66B0.mode = 2;
     memset(ports, 0xFF, sizeof(ports));
     if (lbl_803CBBCC->previousStep == 9) {
-        lbl_803C66B0._59[0] = 0;
-        lbl_803C66B0._59[1] = 1;
+        lbl_803C66B0.teamForPort[0] = 0;
+        lbl_803C66B0.teamForPort[1] = 1;
     } else {
         if (g_d_GameSettings._10 == 0 && g_d_GameSettings.GameModeSelected != 5) {
-            lbl_803C66B0._59[0] = 1;
+            lbl_803C66B0.teamForPort[0] = 1;
         } else {
-            lbl_803C66B0._59[0] = 0;
+            lbl_803C66B0.teamForPort[0] = 0;
         }
-        lbl_803C66B0._59[1] = 1;
+        lbl_803C66B0.teamForPort[1] = 1;
     }
     memset(ports, 0, sizeof(ports));
     if (g_d_GameSettings._10 == 0) {
@@ -2803,7 +2786,7 @@ void fn_2_7DDC(void) {
         fn_800625A4(0, 9);
         fn_800625A4(1, 9);
     }
-    lbl_803C66B0._00 = 2;
+    lbl_803C66B0.mode = 2;
 }
 
 // .text:0x00007D44 size:0x98
@@ -3091,7 +3074,7 @@ void fn_2_6608(void) {
         lbl_2_bss_100B8._30[0] = 0;
         if (g_d_GameSettings._10 == 0) {
             lbl_2_bss_F468._00[0] = 9;
-            lbl_803C66B0._59[0] = 0;
+            lbl_803C66B0.teamForPort[0] = 0;
         }
         for (i = 0; i < 2; i++) {
             if (lbl_2_bss_F468._59[i] != 0) {
@@ -3108,7 +3091,7 @@ void fn_2_6608(void) {
 void fn_2_6484(void) {
     switch (lbl_2_bss_F468._33) {
     case 0:
-        if (lbl_803C66B0._5D[0] != 0 && lbl_803C66B0._5D[1] != 0) {
+        if (lbl_803C66B0.step[0] != 0 && lbl_803C66B0.step[1] != 0) {
             break;
         }
         if (lbl_2_bss_F468._34 == 0) {
@@ -3118,13 +3101,13 @@ void fn_2_6484(void) {
         lbl_2_bss_F468._33 = 1;
         break;
     case 1:
-        if (lbl_803C66B0._5D[0] != 0 && lbl_803C66B0._5D[1] != 0) {
+        if (lbl_803C66B0.step[0] != 0 && lbl_803C66B0.step[1] != 0) {
             break;
         }
         fn_2_87A8();
         break;
     case 2:
-        if (lbl_803C66B0._5D[0] != 0 && lbl_803C66B0._5D[1] != 0) {
+        if (lbl_803C66B0.step[0] != 0 && lbl_803C66B0.step[1] != 0) {
             break;
         }
         lbl_8034E9A0._472A = 1;
@@ -3155,14 +3138,14 @@ void fn_2_61A0(void) {
     }
     if (lbl_2_bss_F468._2E == 0) {
         if (fn_80050F78(0) == 0) {
-            lbl_803C66B0._55[1] = 1;
-            lbl_803C66B0._55[0] = 1;
+            lbl_803C66B0.active[1] = 1;
+            lbl_803C66B0.active[0] = 1;
             return;
         }
     } else {
         if (fn_80050F78(2) == 0) {
-            lbl_803C66B0._55[1] = 1;
-            lbl_803C66B0._55[0] = 1;
+            lbl_803C66B0.active[1] = 1;
+            lbl_803C66B0.active[0] = 1;
             return;
         }
     }
@@ -3170,14 +3153,14 @@ void fn_2_61A0(void) {
         lbl_2_bss_F468._36--;
         return;
     }
-    lbl_803C66B0._55[1] = 0;
-    lbl_803C66B0._55[0] = 0;
+    lbl_803C66B0.active[1] = 0;
+    lbl_803C66B0.active[0] = 0;
     if (lbl_2_bss_F468._2E == 0) {
         if (lbl_803297E0._CF5F != 0) {
             fn_2_19F2C();
             lbl_8034E9A0._48AD = 1;
-            lbl_803C66B0._00 = 0;
-            memset(lbl_803C66B0._01, 0, sizeof(lbl_803C66B0._01));
+            lbl_803C66B0.mode = 0;
+            memset(lbl_803C66B0.rows[0].port, 0, sizeof(lbl_803C66B0.rows[0].port));
             lbl_8034E9A0._4755 = 3;
             fn_80062A74();
             fn_80021410();
@@ -3196,8 +3179,8 @@ void fn_2_61A0(void) {
             }
             fn_2_8940();
             fn_2_AEE8();
-            lbl_803C66B0._00 = 0;
-            memset(lbl_803C66B0._01, 0, sizeof(lbl_803C66B0._01));
+            lbl_803C66B0.mode = 0;
+            memset(lbl_803C66B0.rows[0].port, 0, sizeof(lbl_803C66B0.rows[0].port));
             lbl_8034E9A0._48B1 = 1;
             fn_2_11A0(11);
             for (i = 1; i < 9; i++) {
@@ -3551,8 +3534,8 @@ void fn_2_52CC(void) {
     s32 i;
 
     lbl_2_bss_100B8._2E[0] = 1;
-    lbl_803C66B0._59[0] = 1;
-    lbl_2_bss_F468._00[lbl_803C66B0._59[0]] = 10;
+    lbl_803C66B0.teamForPort[0] = 1;
+    lbl_2_bss_F468._00[lbl_803C66B0.teamForPort[0]] = 10;
     lbl_803C5EA4._0E = 1;
     if (lbl_8034E9A0._4757[lbl_2_bss_F410._20[1]] != 0) {
         for (i = 0; i < 32; i++) {
@@ -3718,7 +3701,7 @@ void fn_2_4970(u8 port, s32 id) {
 // .text:0x00003624 size:0x134C
 void fn_2_3624(u8 port) {
     u16 pad[3];
-    s32 team = lbl_803C66B0._59[port];
+    s32 team = lbl_803C66B0.teamForPort[port];
     s32 curSlot;
     s32 cur;
     s32 prevSlot;
@@ -3730,7 +3713,7 @@ void fn_2_3624(u8 port) {
     s8 cursor;
 
     memset(pad, 0, sizeof(pad));
-    if (lbl_803C66B0._5D[team] != 0) {
+    if (lbl_803C66B0.step[team] != 0) {
         return;
     }
     pad[0] = lbl_8034E9A0._472C[port][0];

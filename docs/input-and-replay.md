@@ -12,6 +12,12 @@ The original game already records inputs during a play. These notes distinguish 
 
 [Minigames](../src/game/rep_31A0.c) select generated input by role and port. The four arrays in [`MiniGameStruct`](../include/game/UnknownHomes_Game.h) at 0x1DBC, 0x1DC0, 0x1DC4 and 0x1DC8 are the batting, running, pitching and fielding flags. [Chain Chomp Sprint](../src/game/rep_36D8.c) clears all four running flags in `fn_3_13C790`. [Wall Ball](../src/game/rep_3290.c) clears the pitching flags in `fn_3_113398`. Capture those flags and the generated input records at 0x1D7C when comparing a replay with CPU players.
 
+### Menu and lineup input
+
+Menu animations can temporarily block input even when the pad readings agree. [The menu entry point](../src/menus/rep_0010.c) clears four lock counters at `0x803C663C`. [The lock handlers](../src/static/static_80062578.c) increment the counter on acquisition and clear the active flag and step when the last lock is released. With `g_d_GameSettings._10 == 0`, all ports share active flag zero while keeping separate counters and steps.
+
+For a trace that crosses team selection, capture the counters and [`PadLock`](../include/static/static_80062578.h) at `0x803C66B0`. The port-to-team mapping starts at offset 0x59. Starting a step clears one column of 14 animation states. [Menu initialization](../src/menus/rep_0278.c) clears all 84 states in `fn_2_1BAC`, while `fn_2_1F30` also has a path that clears just the first six. These are useful checkpoints for comparing two runs.
+
 ## What the built-in replay preserves
 
 [`rep_1330.c`](../src/game/rep_1330.c) saves the starting state of a play in `g_Stats._44` and records the two team-to-port mappings in `g_Stats._3F`. The playback path can keep a separate copy of live state in `g_ReplayCopies` to restore afterward.

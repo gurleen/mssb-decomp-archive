@@ -20,6 +20,7 @@
 #include "menus/rep_0840.h"
 #include "menus/rep_0730.h"
 #include "menus/rep_0F60.h"
+#include "static/static_80062578.h"
 
 typedef struct MenuEntry0788 {
     /* 0x0 */ void (*fn)(struct MenuTask0788* task, struct MenuItem0788* item);
@@ -491,7 +492,6 @@ extern void fn_8000FE08(s32 id, s32, s32);
 extern void fn_80036134(MenuTask0788* task, s32, s32, s32);
 extern void fn_80036270(MenuTask0788* task, s32, s32, s32, s16*, s16*);
 extern void fn_800363D8(MenuTask0788* task, s32, s32, s32, s32);
-extern s32 fn_80062890(s32 id);
 extern BOOL fn_8006C79C(s32 index);
 extern s32 fn_8006CDC0(s32 index);
 extern BOOL determineIfMissionDescriptionIsShown(s32 index);
@@ -504,7 +504,6 @@ extern void changeScene(u8, s16);
 extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void fn_8006877C(s32);
 extern void fn_80068838(void);
-extern u8 fn_80062794(s32);
 extern void fn_2_54474(void);
 typedef struct MenuOptions0788 {
     /* 0x00 */ u8 _00[0x47];

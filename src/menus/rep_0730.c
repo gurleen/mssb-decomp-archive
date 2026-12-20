@@ -20,6 +20,8 @@
 #include "static/static_8001FE00.h"
 #include "static/static_8000F150.h"
 #include "static/static_8004AC00.h"
+#include "static/static_80062578.h"
+#include "static/sound_bank.h"
 
 typedef struct MenuTask0730 {
     /* 0x00 */ void (*_00)(void);
@@ -71,8 +73,6 @@ extern u8 lbl_803CB8F0[8];
 
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_8001F228(void);
-extern void fn_800216F8(u8 group, int (*callback)(void));
-extern int fn_800627F8(void);
 extern void fn_8006877C(s32);
 extern void fn_8006C488(void);
 extern void fn_800B0A14_removeQueue(void);
@@ -80,11 +80,6 @@ extern void* ARAMTransfer(void* entry, s32 arg1, s32 arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
 extern void fn_80068720(s32);
 extern void fn_80021410(void);
-
-extern struct {
-    /* 0x00 */ u8 _00[0x9C];
-    /* 0x9C */ void* _9C;
-} lbl_800EF808;
 
 extern void fn_2_37D98(void);
 
@@ -158,7 +153,7 @@ void fn_2_1BFD0(void) {
     }
     fn_8001F228();
     fn_80021410();
-    fn_800ACFB0(lbl_800EF808._9C);
+    fn_800ACFB0(lbl_800EF808.groups[0x26]);
     if (lbl_2_bss_1A8248->_44F4 != 0) {
         fn_2_4E8BC();
         fn_2_4E904();

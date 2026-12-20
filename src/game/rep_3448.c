@@ -17,6 +17,7 @@
 #include "game/rep_1770.h"
 #include "game/rep_2BF8.h"
 #include "string.h"
+#include "static/sound_bank.h"
 
 typedef struct UnkTask3448 {
     /* 0x00 */ void (*_00)(void);
@@ -161,11 +162,6 @@ extern struct {
     /* 0x0A */ u8 _0A[0x26 - 0xA];
     /* 0x26 */ u8 _26;
 } lbl_8034E978;
-extern struct {
-    /* 0x000 */ u8 _000[0x398];
-    /* 0x398 */ u8 _398;
-} lbl_800EF808;
-
 typedef struct {
     /* 0x000 */ VecXYZ position;
     /* 0x00C */ u8 _00C[0x268 - 0xC];

@@ -29,8 +29,14 @@ typedef struct SoundBankLoad {
 
 typedef struct SoundBank {
     /* 0x000 */ s32 _000;
-    /* 0x004 */ SoundGroupData* groups[0x30];
-    /* 0x0C4 */ SND_AUX_REVERBHI reverb;
+    union {
+        struct {
+            /* 0x004 */ SoundGroupData* groups[0x30];
+            /* 0x0C4 */ SND_AUX_REVERBHI reverb;
+        };
+        // Challenge has 50 files. Its last two slots overlap the start of reverb.
+        /* 0x004 */ SoundGroupData* challengeGroups[50];
+    };
     /* 0x2A4 */ SND_AUX_CHORUS chorus;
     /* 0x340 */ u8 groupIds[0x50];
     /* 0x390 */ u8 groupCount;
@@ -46,5 +52,12 @@ typedef struct SoundBank {
 } SoundBank; // size: 0x39C
 
 extern SoundBank lbl_800EF808;
+
+// Each frame the loader calls back with its state byte until the callback returns zero.
+typedef BOOL (*SoundGroupCallback)(u8* arg);
+
+BOOL fn_80021518(u16 group, SoundGroupData* data);
+BOOL fn_8002158C(u8* arg);
+void fn_800216F8(u8 group, SoundGroupCallback callback);
 
 #endif // !__STATIC_SOUND_BANK_H_

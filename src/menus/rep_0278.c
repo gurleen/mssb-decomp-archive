@@ -16,6 +16,8 @@
 #include "menus/rep_0C50.h"
 #include "static/static_8001FE00.h"
 #include "static/mb_subfunc.h"
+#include "static/static_80062578.h"
+#include "static/sound_bank.h"
 
 typedef struct {
     /* 0x0 */ u16 _0;
@@ -60,21 +62,9 @@ extern struct {
 } lbl_8034E9A0;
 
 extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x54];
-    /* 0x55 */ u8 _55;
-    /* 0x56 */ u8 _56;
-} lbl_803C66B0;
-
-extern struct {
     /* 0x00 */ u8 _00[0x10];
     /* 0x10 */ s16 _10;
 }* lbl_803CC1B8;
-
-extern struct {
-    /* 0x0 */ u8 _0[0x4];
-    /* 0x4 */ u8 _4;
-} lbl_803C6714;
 
 extern struct {
     /* 0x00 */ u8 _00[0xDE];
@@ -86,22 +76,12 @@ extern struct {
     /* 0x47 */ u8 _47;
 } lbl_803C50E8;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x98];
-    /* 0x98 */ void* _98;
-} lbl_800EF808;
-
 extern u8 lbl_803C5EA4[0x3A];
 extern u8 lbl_800EFBA4[0x10];
 
-extern void fn_800625A4(s32 index, s32 value);
-extern void initializeUnknown(void);
-extern void fn_80062764(void* task);
 extern s32 fn_80022B68(void);
 extern void fn_8003F23C(void);
-extern void fn_80062A94(void);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
-extern void fn_80062A74(void);
 extern void fn_80035B50(int arg);
 extern void fn_80021410(void);
 extern void fn_80021AC8(void);
@@ -265,7 +245,7 @@ void fn_2_27E0(void) {
         }
         break;
     case 11:
-        if (lbl_803CBBCC->previousStep != 6 && lbl_803C6714._4 == 0) {
+        if (lbl_803CBBCC->previousStep != 6 && lbl_803C6714.playing == 0) {
             fn_800B0A5C_insertQueue(fn_80062A94, 0x1000);
         }
         lbl_803CBBCC->substep = 0;
@@ -289,8 +269,8 @@ void fn_2_1F30(void) {
         lbl_2_bss_F410._00 = lbl_8034E9A0._4712;
         lbl_2_bss_F410._04 = lbl_8034E9A0._4713;
         g_d_GameSettings._10 = 0;
-        lbl_803C66B0._00 = 0;
-        memset(lbl_803C66B0._01, 0, 6);
+        lbl_803C66B0.mode = 0;
+        memset(lbl_803C66B0.rows[0].port, 0, sizeof(lbl_803C66B0.rows[0].port));
         lbl_8034E9A0._472A = 0xFF;
         fn_2_74D8C();
         fn_800625A4(0, 0x54);
@@ -303,7 +283,7 @@ void fn_2_1F30(void) {
         fn_2_1578();
         break;
     case 5:
-        if (lbl_803C66B0._55 == 0) {
+        if (lbl_803C66B0.active[0] == 0) {
             lbl_8034E9A0._4712 = lbl_2_bss_F410._00;
             lbl_8034E9A0._4713 = lbl_2_bss_F410._04;
             switch (lbl_8034E9A0._4708) {
@@ -380,7 +360,7 @@ void fn_2_1F30(void) {
             fn_80035B50(6);
             fn_800AD054(lbl_8034E9A0._46F0, lbl_8034E9A0._46F4);
             fn_80021410();
-            fn_800ACFB0(lbl_800EF808._98);
+            fn_800ACFB0(lbl_800EF808.groups[0x25]);
             fn_2_11A0(4);
         }
         lbl_2_bss_20 = 0;
@@ -402,7 +382,7 @@ void fn_2_1F30(void) {
         fn_80035B50(6);
         fn_800AD054(lbl_8034E9A0._46F0, lbl_8034E9A0._46F4);
         fn_80021410();
-        fn_800ACFB0(lbl_800EF808._98);
+        fn_800ACFB0(lbl_800EF808.groups[0x25]);
         fn_2_11A0(7);
         lbl_2_bss_20 = 0;
         break;
@@ -512,9 +492,9 @@ void fn_2_1C34(u16 buttons) {
 
 // .text:0x00001BAC size:0x88
 void fn_2_1BAC(void) {
-    memset(lbl_803C66B0._01, 0, sizeof(lbl_803C66B0._01));
-    lbl_803C66B0._56 = 0;
-    lbl_803C66B0._55 = 0;
+    memset(lbl_803C66B0.rows, 0, sizeof(lbl_803C66B0.rows));
+    lbl_803C66B0.active[1] = 0;
+    lbl_803C66B0.active[0] = 0;
     memset(lbl_803C5EA4, 0, sizeof(lbl_803C5EA4));
     memset(lbl_8034E9A0._489B, 0, sizeof(lbl_8034E9A0._489B));
     memset(&lbl_8034E978, 0, sizeof(lbl_8034E978));
@@ -545,7 +525,7 @@ void fn_2_1800(void) {
     pad._0 = lbl_8034E9A0._472C[0]._0;
     pad._2 = lbl_8034E9A0._472C[0]._2;
     pad._4 = lbl_8034E9A0._472C[0]._4;
-    if (lbl_803C66B0._55 != 0) {
+    if (lbl_803C66B0.active[0] != 0) {
         return;
     }
     if (pad._2 & PAD_BUTTON_A) {
@@ -573,7 +553,7 @@ void fn_2_1578(void) {
     pad._0 = lbl_8034E9A0._472C[0]._0;
     pad._2 = lbl_8034E9A0._472C[0]._2;
     pad._4 = lbl_8034E9A0._472C[0]._4;
-    if (lbl_803C66B0._55 != 0) {
+    if (lbl_803C66B0.active[0] != 0) {
         return;
     }
     if (pad._2 & PAD_BUTTON_A) {

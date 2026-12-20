@@ -2,6 +2,7 @@
 #include "menus/selection.h"
 #include "header_rep_data.h"
 #include "static/static_8001FE00.h"
+#include "static/static_80062578.h"
 
 typedef struct MenuTask11C0 {
     /* 0x00 */ void (*fn)(void);
@@ -27,13 +28,6 @@ typedef struct MenuSpriteRef11C0 {
 extern void* lbl_803CC1B8;
 extern MenuSpriteRef11C0 lbl_80371C30[];
 extern struct {
-    /* 0x00 */ u8 _00[0x4F];
-    /* 0x4F */ u8 _4F;
-    /* 0x50 */ u8 _50[0x5D - 0x50];
-    /* 0x5D */ u8 _5D;
-    /* 0x5E */ u8 _5E[0x64 - 0x5E];
-} lbl_803C66B0;
-extern struct {
     /* 0x00 */ u8 _00;
     /* 0x01 */ u8 _01[0x8 - 0x1];
     /* 0x08 */ u8 _08;
@@ -56,11 +50,9 @@ extern void fn_80034CEC(MenuTask11C0* task);
 extern void fn_80034E20(MenuTask11C0* task, void* desc);
 extern void fn_800363D8(MenuTask11C0* task, s32, s32, s32, s32);
 extern s32 fn_80042DA8(MenuTask11C0* task, s32, s32);
-extern void fn_80062674(s32);
-extern void fn_800626EC(s32);
 
 static inline BOOL fn_2_isState(u8 state) {
-    return lbl_803C66B0._4F == state ? TRUE : FALSE;
+    return lbl_803C66B0.rows[13].port[0] == state ? TRUE : FALSE;
 }
 
 // .text:0x00096D20 size:0x74
@@ -115,7 +107,7 @@ void fn_2_96AD4(void) {
 void fn_2_96698(void) {
     MenuTask11C0* task = lbl_803CC1B8;
 
-    switch (lbl_803C66B0._5D) {
+    switch (lbl_803C66B0.step[0]) {
     case 0x59:
         fn_2_96118(task);
         fn_2_95FE0(task);
@@ -225,7 +217,7 @@ void fn_2_96118(MenuTask11C0* task) {
             lbl_80371C30[task->_14 + 21 + i]._00->_68 = 0;
         }
         fn_800626EC(0);
-        lbl_803C66B0._4F = 1;
+        lbl_803C66B0.rows[13].port[0] = 1;
     }
 }
 
@@ -252,7 +244,7 @@ void fn_2_95FE0(MenuTask11C0* task) {
                 lbl_80371C30[task->_14 + i]._00->_58 = (lbl_80371C30[task->_14 + i]._00->_58 & ~0xFF) | 0xFF;
             }
             fn_80062674(0);
-            lbl_803C66B0._4F = 2;
+            lbl_803C66B0.rows[13].port[0] = 2;
         }
     }
 }
@@ -265,7 +257,7 @@ void fn_2_95F3C(MenuTask11C0* task) {
         lbl_80371C30[task->_14 + 3]._00->_68 = 4;
         lbl_80371C30[task->_14 + 4]._00->_68 = 4;
         fn_800626EC(0);
-        lbl_803C66B0._4F = 1;
+        lbl_803C66B0.rows[13].port[0] = 1;
     }
 }
 
@@ -285,7 +277,7 @@ void fn_2_95E80(MenuTask11C0* task) {
         if (done == count) {
             lbl_2_bss_1033C._E = 1;
             fn_80062674(0);
-            lbl_803C66B0._4F = 2;
+            lbl_803C66B0.rows[13].port[0] = 2;
         }
     }
 }
@@ -324,7 +316,7 @@ void fn_2_95B78(MenuTask11C0* task) {
         fn_800363D8(task, 4, 1, 3, lbl_2_bss_1033C._2);
         lbl_80371C30[task->_14 + 4]._00->_68 = 1;
         fn_800626EC(0);
-        lbl_803C66B0._4F = 1;
+        lbl_803C66B0.rows[13].port[0] = 1;
     }
 }
 
@@ -332,7 +324,7 @@ void fn_2_95B78(MenuTask11C0* task) {
 void fn_2_95B28(void) {
     if (fn_2_isState(1)) {
         fn_80062674(0);
-        lbl_803C66B0._4F = 2;
+        lbl_803C66B0.rows[13].port[0] = 2;
     }
 }
 
@@ -405,7 +397,7 @@ void fn_2_95654(MenuTask11C0* task) {
             break;
         }
         fn_800626EC(0);
-        lbl_803C66B0._4F = 1;
+        lbl_803C66B0.rows[13].port[0] = 1;
     }
 }
 
@@ -413,7 +405,7 @@ void fn_2_95654(MenuTask11C0* task) {
 void fn_2_95604(void) {
     if (fn_2_isState(1)) {
         fn_80062674(0);
-        lbl_803C66B0._4F = 2;
+        lbl_803C66B0.rows[13].port[0] = 2;
     }
 }
 
@@ -572,7 +564,7 @@ void fn_2_94A8C(MenuTask11C0* task) {
             lbl_80371C30[task->_14 + 21 + lbl_2_bss_1033C._2]._00->_68 = 4;
         }
         fn_800626EC(0);
-        lbl_803C66B0._4F = 1;
+        lbl_803C66B0.rows[13].port[0] = 1;
     }
 }
 
@@ -596,7 +588,7 @@ void fn_2_9493C(MenuTask11C0* task) {
                 lbl_80371C30[task->_14 + 22]._00->_64 = 0x10;
             }
             fn_80062674(0);
-            lbl_803C66B0._4F = 2;
+            lbl_803C66B0.rows[13].port[0] = 2;
         }
     }
 }

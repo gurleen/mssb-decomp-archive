@@ -29,6 +29,7 @@
 #include "game/rep_2940.h"
 #include "static/mb_subfunc.h"
 #include "static/model.h"
+#include "static/sound_bank.h"
 
 typedef struct AramEntryD18 {
     /* 0x0 */ u32 _0[4];
@@ -115,7 +116,6 @@ extern void* ARAMTransfer(AramEntryD18* entry, int arg1, int arg2, u32 aram);
 extern void changeScene(u8, s16);
 extern void fn_8001A3FC(int arg);
 extern void fn_8001CE74(void);
-extern void fn_800216F8(u8 group, int (*callback)(void));
 extern int fn_80035838(AramEntryD18* entry, int count);
 extern void fn_8001E474(void);
 extern void fn_8001F228(void);
@@ -127,11 +127,6 @@ extern u8 calledWhenStartingMatch(void);
 extern int fn_80020218(void);
 extern int fn_80020278(u8 arg);
 extern int fn_80069B68(void);
-
-extern struct {
-    /* 0x000 */ u8 _000[0x39A];
-    /* 0x39A */ u8 _39A;
-} lbl_800EF808;
 
 static AramEntryD18 lbl_3_data_3D60 = { { 0x0000040B, 0x400098A0, 0x0773D800, 0x00003C88 } };
 static AramEntryD18 lbl_3_data_3D70 = { { 0x0000040B, 0x40000970, 0x07741800, 0x00000368 } };

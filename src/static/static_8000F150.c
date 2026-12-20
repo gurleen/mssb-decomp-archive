@@ -7,6 +7,7 @@
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
 #include "static/graphic.h"
+#include "static/static_80062578.h"
 
 typedef struct TextModel {
     /* 0x00 */ u32 _00;
@@ -48,7 +49,6 @@ typedef struct TextDisplayList {
 
 extern u8 lbl_803CB760[8];
 extern u8 lbl_803CBBC0;
-extern s32 fn_80062890(s32 id);
 extern f32 lbl_803CBBDC;
 extern f32 lbl_803CBBE0;
 extern void fn_800B2160(s32 mode);

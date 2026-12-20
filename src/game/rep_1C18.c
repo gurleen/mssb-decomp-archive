@@ -8,6 +8,7 @@
 #include "game/rep_D18.h"
 #include "game/rep_31A0.h"
 #include "static/static_8001FE00.h"
+#include "static/static_80062578.h"
 
 extern struct {
     /* 0x000 */ u8 _000[0x1D2];
@@ -56,9 +57,6 @@ extern void fn_80050138(int, int, int, int, int, int);
 extern void fn_80050FE8(int, int, int, int, int, int);
 extern void fn_800506E8(int, int, int);
 extern int fn_80050760(int, u16, u16, u16, int);
-extern void fn_800628D4(int);
-extern void fn_80062A74(void);
-extern void fn_80062A94(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 
 // .text:0x000B5D78 size:0x104 mapped:0x806F4E0C

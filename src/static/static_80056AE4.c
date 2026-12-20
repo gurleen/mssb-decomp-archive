@@ -939,7 +939,7 @@ void fn_80060184(void) {
     u8 port;
 
     for (i = 0; i < 2; i++) {
-        port = lbl_803C66B0.active[i + 4];
+        port = lbl_803C66B0.teamForPort[i];
         switch (lbl_803C66B0.step[i]) {
         case 0x38:
             if (g_d_GameSettings._06 != 2) {

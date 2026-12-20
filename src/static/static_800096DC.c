@@ -13,6 +13,7 @@
 #include "Dolphin/OS/OSModule.h"
 #include "Dolphin/OS/OSCache.h"
 #include "musyx/musyx.h"
+#include "static/sound_bank.h"
 
 extern struct {
     /* 0x000 */ u8 _000[0x715];
@@ -69,8 +70,6 @@ extern void fn_80021308(void);
 extern void* ARAMTransfer(AramEntry* entry, s32 arg1, s32 arg2, u32 aram);
 extern void fn_800B0C80(void (*func)(void));
 extern void fn_80021064(void);
-extern void fn_800216F8(u8 group, void (*callback)(void));
-extern void fn_8002158C(void);
 extern void fn_80022D58(void);
 extern void fn_800227E4(void);
 extern void fn_80021410(void);

@@ -13,6 +13,8 @@
 #include "Dolphin/pad.h"
 #include "Dolphin/os.h"
 #include "musyx/musyx.h"
+#include "static/static_80062578.h"
+#include "static/sound_bank.h"
 
 // A ring buffer of 32 commands
 typedef struct UnkQueue0010 {
@@ -48,11 +50,6 @@ extern struct {
 } lbl_8034E9A0;
 
 extern struct {
-    /* 0x00 */ u8 _00[0x55];
-    /* 0x55 */ u8 _55[4];
-} lbl_803C66B0;
-
-extern struct {
     /* 0x000 */ u8 _000[0x715];
     /* 0x715 */ s8 _715;
 } lbl_803C6CF8;
@@ -75,13 +72,11 @@ u32 lbl_2_bss_0;
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0A14_removeQueue(void);
 extern void fn_800A7D4C(s32 arg0, void* arg1);
-extern void fn_80062744(void);
 extern void fn_8001E474(void);
 extern void fn_8001F228(void);
 extern void fn_8004153C(void);
 extern void fn_800A97D0(s32 arg0, s32 arg1);
 extern void* ARAMTransfer(void* entry, void* dst, s32 arg2, u32 aram);
-extern void fn_800216F8(u8 group, int (*callback)(void));
 extern BOOL fn_80022A24(u8 stadium, u8 arg1);
 extern void fn_800229CC(void);
 
@@ -171,7 +166,7 @@ void fn_2_664(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (lbl_803C66B0._55[i] == 1 || lbl_8034E9A0._46F8[i] == -1) {
+        if (lbl_803C66B0.active[i] == 1 || lbl_8034E9A0._46F8[i] == -1) {
             lbl_8034E9A0._472C[i]._0 = 0;
             lbl_8034E9A0._472C[i]._2 = 0;
             lbl_8034E9A0._472C[i]._4 = 0;

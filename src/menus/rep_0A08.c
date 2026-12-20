@@ -15,6 +15,8 @@
 #include "static/static_8001FE00.h"
 #include "static/static_8004C9FC.h"
 #include "static/mb_subfunc.h"
+#include "static/static_80062578.h"
+#include "static/sound_bank.h"
 
 extern u8 lbl_800EFBA4[0x10];
 // One character's stats, as in inMemRoster and at the start of lbl_8034E9A0
@@ -137,7 +139,6 @@ typedef struct MenuTask0A08 {
 
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_80041150(s32 arg0, u8 arg1);
-extern void fn_80062A74(void);
 extern void fn_80021410(void);
 extern struct {
     /* 0x00 */ u8 _00[0x36];
@@ -146,10 +147,6 @@ extern struct {
     /* 0x38 */ u8 _38;
     /* 0x39 */ u8 _39;
 } lbl_803C5EA4;
-extern struct {
-    /* 0x00 */ u8 _00[0x98];
-    /* 0x98 */ void* _98;
-} lbl_800EF808;
 extern s32 fn_8004A34C(void* window, u8 arg1, u8 msg, u8 arg3, u8 arg4);
 extern void fn_8004CC2C(void);
 extern void fn_8003BF54(int, int, int, int, int, int, int, u8, int);
@@ -499,7 +496,7 @@ void fn_2_52690(void) {
                 fn_80035B50(6);
                 fn_800AD054(lbl_8034E9A0._46F0, lbl_8034E9A0._46F4);
                 fn_80021410();
-                fn_800ACFB0(lbl_800EF808._98);
+                fn_800ACFB0(lbl_800EF808.groups[0x25]);
                 fn_80042D38(16);
                 break;
             case 2:

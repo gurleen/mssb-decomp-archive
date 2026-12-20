@@ -7,18 +7,32 @@
 struct SoundBankLoad;
 struct SoundGroupData;
 
-// Per-port pad locks: rows[i].port[p] is the state of lock i for port p
+// Menu and lineup animations take locks while they consume pad input.
 typedef struct PadLock {
-    /* 0x00 */ struct {
-        u8 _0;
-        u8 port[5];
+    /* 0x00 */ u8 mode;
+    /* 0x01 */ struct {
+        u8 port[6];
     } rows[14];
-    /* 0x54 */ u8 _54;
-    /* 0x55 */ u8 active[8];
-    /* 0x5D */ u8 step[7];
+    /* 0x55 */ u8 active[4];
+    /* 0x59 */ u8 teamForPort[4];
+    /* 0x5D */ u8 step[4];
+    /* 0x61 */ u8 _61[3];
 } PadLock; // size: 0x64
 
+typedef struct LoopSounds {
+    /* 0x00 */ SND_VOICEID voice;
+    /* 0x04 */ u8 playing;
+    /* 0x05 */ u8 stop;
+    /* 0x06 */ u8 fadeLen;
+    /* 0x07 */ u8 fadeCount;
+    /* 0x08 */ SND_VOICEID voice2;
+    /* 0x0C */ u8 playing2;
+    /* 0x0D */ u8 stop2;
+} LoopSounds; // size: 0x10
+
+extern s32 lbl_803C663C[4];
 extern PadLock lbl_803C66B0;
+extern LoopSounds lbl_803C6714;
 
 BOOL fn_80062578(void);
 void fn_800625A4(s32 port, s32 step);
@@ -26,11 +40,11 @@ void fn_80062674(s32 port);
 void fn_800626EC(s32 port);
 void fn_80062744(void);
 void fn_80062764(void* arg);
-BOOL fn_80062794(SND_VOICEID voice);
-s32 fn_800627C4(void);
-s32 fn_800627F8(void);
+u8 fn_80062794(SND_VOICEID voice);
+BOOL fn_800627C4(u8* arg);
+BOOL fn_800627F8(u8* arg);
 void fn_8006282C(struct SoundBankLoad* load, struct SoundGroupData* data);
-s32 fn_8006285C(void);
+BOOL fn_8006285C(u8* arg);
 s32 fn_80062890(s32 id);
 s32 fn_800628D4(s32 charID);
 void fn_80062948(void);

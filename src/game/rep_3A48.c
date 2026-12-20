@@ -8,6 +8,7 @@
 #include "game/rep_1720.h"
 #include "game/rep_1770.h"
 #include "game/rep_3448.h"
+#include "static/sound_bank.h"
 
 typedef struct UnkTask3A48 {
     /* 0x00 */ void (*_00)(void);
@@ -83,11 +84,6 @@ extern struct {
     /* 0x1D4 */ u8 _1D4;
     /* 0x1D5 */ u8 _1D5;
 } lbl_3_common_bss_34C90;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x398];
-    /* 0x398 */ u8 _398;
-} lbl_800EF808;
 
 extern u8 lbl_800E8558[][6];
 extern struct {

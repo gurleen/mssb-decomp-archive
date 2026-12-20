@@ -7,6 +7,7 @@
 #include "string.h"
 #include "musyx/musyx.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/static_80062578.h"
 
 extern struct {
     /* 0x00 */ u8 _00[0x2C];
@@ -27,15 +28,6 @@ extern struct {
     /* 0x65 */ s8 cursor[4];
     /* 0x69 */ s8 prevCursor[4];
 } lbl_803C5F04;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x55];
-    /* 0x55 */ u8 _55;
-    /* 0x56 */ u8 _56;
-    /* 0x57 */ u8 _57[0x5D - 0x57];
-    /* 0x5D */ u8 _5D;
-    /* 0x5E */ u8 _5E;
-} lbl_803C66B0;
 
 typedef struct PadButtons {
     /* 0x0 */ u16 held;
@@ -100,7 +92,6 @@ extern struct {
     /* 0xCF40 */ u8 _CF40;
 } lbl_803297E0;
 
-
 extern u8 lbl_803C5EE0[0x16];
 
 extern struct {
@@ -132,9 +123,6 @@ extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0A14_removeQueue(void);
 extern void changeScene(s32 arg0, s32 arg1);
 extern void fn_800569C8(void);
-extern void fn_800625A4(s32 arg0, s32 arg1);
-extern void fn_80062A74(void);
-extern void fn_80062674(s32 arg0);
 extern void fn_80021410(void);
 
 s32 lbl_803CBCF0;
@@ -299,7 +287,7 @@ void fn_80049D3C(void) {
 
 // .text:0x80049C80 size:0xBC
 void fn_80049C80(void) {
-    if (lbl_803C66B0._55 != 0 || lbl_803C66B0._56 != 0) {
+    if (lbl_803C66B0.active[0] != 0 || lbl_803C66B0.active[1] != 0) {
         return;
     }
     if (g_d_GameSettings.GameModeSelected == 5 && lbl_8037169C._12 == 0) {
@@ -403,7 +391,7 @@ void fn_800494CC(u8 team) {
     s32 row;
     s32 count;
 
-    if (lbl_803C66B0._5D != 0 || lbl_803C66B0._5E != 0) {
+    if (lbl_803C66B0.step[0] != 0 || lbl_803C66B0.step[1] != 0) {
         return;
     }
     portp = &lbl_8034E9A0.port[team];
@@ -533,7 +521,7 @@ void fn_80049220(u8 team) {
     if (!found) {
         return;
     }
-    if (lbl_803C66B0._5D != 0 || lbl_803C66B0._5E != 0) {
+    if (lbl_803C66B0.step[0] != 0 || lbl_803C66B0.step[1] != 0) {
         return;
     }
     pad = GetPad(port);
@@ -603,8 +591,8 @@ void startGameRelated(void) {
         lbl_803C5F04._35++;
         break;
     case 1:
-        if (lbl_803C66B0._55 != 0 || lbl_803C66B0._56 != 0) {
-            if (lbl_803C66B0._5D == 0x31 && lbl_803C66B0._5E != 0) {
+        if (lbl_803C66B0.active[0] != 0 || lbl_803C66B0.active[1] != 0) {
+            if (lbl_803C66B0.step[0] == 0x31 && lbl_803C66B0.step[1] != 0) {
                 fn_80062674(1);
             }
             break;

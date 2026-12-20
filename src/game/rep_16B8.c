@@ -11,6 +11,7 @@
 #include "game/rep_3BD8.h"
 #include "game/rep_2BF8.h"
 #include "game/rep_1770.h"
+#include "static/sound_bank.h"
 
 extern struct {
     /* 0x00 */ u8 _00[0x12];
@@ -27,11 +28,6 @@ extern struct {
     /* 0x46 */ u8 _46;
     /* 0x47 */ u8 _47;
 } lbl_3_common_bss_37400;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x398];
-    /* 0x398 */ u8 _398;
-} lbl_800EF808;
 
 extern struct {
     /* 0x00 */ u8 _00[0x12];

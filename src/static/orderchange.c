@@ -10,6 +10,7 @@
 #include "string.h"
 #include "static/static_8004157C.h"
 #include "static/spani_default.h"
+#include "static/static_80062578.h"
 
 typedef struct Sprite {
     /* 0x00 */ u8 _00[0x5C];
@@ -163,19 +164,6 @@ extern union {
     } s;
 } lbl_803297E0;
 
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[6];
-    /* 0x07 */ u8 _07[0x55 - 0x07];
-    /* 0x55 */ u8 _55;
-    /* 0x56 */ u8 _56;
-    /* 0x57 */ u8 _57[2];
-    /* 0x59 */ u8 _59;
-    /* 0x5A */ u8 _5A;
-    /* 0x5B */ u8 _5B[2];
-    /* 0x5D */ u8 _5D;
-} lbl_803C66B0;
-
 extern union {
     RosterEntry roster[2][9];
     struct {
@@ -243,7 +231,6 @@ extern s32 fn_8004CA6C(u16 buttons);
 extern void fn_8004D0F0(void);
 extern void fn_800671FC(void);
 extern void fn_80069854(void);
-extern void fn_80062A74(void);
 extern void fn_80021410(void);
 extern void changeScene(s32 arg0, s32 arg1);
 
@@ -265,7 +252,6 @@ extern struct {
     /* 0x25 */ u8 _25;
     /* 0x26 */ u8 _26;
 } lbl_8034E978;
-extern void fn_800625A4(s32 arg0, s32 arg1);
 
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 
@@ -434,7 +420,7 @@ s32 fn_80048820(DebugMenu* menu, u16 held, u16 pressed, u16 repeat, u8 trigger) 
 void fn_80048764(void) {
     switch (lbl_803CBBCC->substep) {
     case 0:
-        if (lbl_803C66B0._55 == 0 && lbl_803C66B0._56 == 0) {
+        if (lbl_803C66B0.active[0] == 0 && lbl_803C66B0.active[1] == 0) {
             fn_800486E0(0x1000, -1, 0);
             lbl_803CBBCC->substep++;
         }
@@ -482,7 +468,7 @@ void pauseMenuSelection(void) {
         break;
     case 4:
         memset(&pad, 0, sizeof(pad));
-        if (lbl_803C66B0._5D == 0) {
+        if (lbl_803C66B0.step[0] == 0) {
             pad.held = lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].held;
             pad.pressed = lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].pressed;
             pad.repeat = lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].repeat;
@@ -535,8 +521,8 @@ void pauseMenuSelection(void) {
     case 10:
         if (lbl_803297E0.s.pause._27 != 0) {
             lbl_8034E9A0.s._48AD = 1;
-            lbl_803C66B0._00 = 0;
-            memset(lbl_803C66B0._01, 0, sizeof(lbl_803C66B0._01));
+            lbl_803C66B0.mode = 0;
+            memset(lbl_803C66B0.rows[0].port, 0, sizeof(lbl_803C66B0.rows[0].port));
             lbl_803297E0.s.pause._16[0] = lbl_803297E0.s.pause._16[1] = lbl_803297E0.s.pause._18[0] = lbl_803297E0.s.pause._18[1] = 0;
             fn_80062A74();
             fn_80021410();
@@ -577,7 +563,7 @@ void pauseMenuSelection(void) {
             } else if (g_d_GameSettings._06 == 2) {
                 if (lbl_803297E0.s.pause._6A[lbl_803297E0.s.pause.player] == 2 ||
                     lbl_803297E0.s.pause._6A[lbl_803297E0.s.pause.player] == 3 ||
-                    (lbl_803C66B0._55 == 0 && lbl_803C66B0._56 == 0)) {
+                    (lbl_803C66B0.active[0] == 0 && lbl_803C66B0.active[1] == 0)) {
                     lbl_803297E0.s.pause._0A = 1;
                     lbl_803297E0.s.pause._08[0] = 0;
                 } else {
@@ -595,7 +581,7 @@ void pauseMenuSelection(void) {
         fn_800B0A14_removeQueue();
         break;
     case 12:
-        if (lbl_803C66B0._55 == 0 && lbl_803C66B0._56 == 0) {
+        if (lbl_803C66B0.active[0] == 0 && lbl_803C66B0.active[1] == 0) {
             memset(lbl_8034E9A0.s._489B, 0, sizeof(lbl_8034E9A0.s._489B));
             lbl_803297E0.s.pause._16[0] = lbl_803297E0.s.pause._16[1] = 0;
             lbl_803297E0.s.pause._0C[1] = 1;
@@ -613,7 +599,7 @@ void pauseMenuSelection(void) {
         fn_800B0A14_removeQueue();
         break;
     case 14:
-        if (lbl_803C66B0._55 == 0 && lbl_803C66B0._56 == 0) {
+        if (lbl_803C66B0.active[0] == 0 && lbl_803C66B0.active[1] == 0) {
             lbl_803297E0.s.pause.state = 10;
         }
         break;
@@ -641,8 +627,8 @@ void fn_80047CE0(void) {
     lbl_803297E0.s.pause._1E[0] = lbl_803297E0.s.pause._1E[1] = 0;
     lbl_803297E0.s.pause._20[0] = lbl_803297E0.s.pause._20[1] = 0;
     lbl_8034E9A0.s._4705 = 1;
-    lbl_803C66B0._59 = 0;
-    lbl_803C66B0._5A = 1;
+    lbl_803C66B0.teamForPort[0] = 0;
+    lbl_803C66B0.teamForPort[1] = 1;
     if (g_d_GameSettings._06 != 2) {
         if (g_d_GameSettings.GameModeSelected != 5 && lbl_803CBBCC->previousStep == 10) {
             characterSelectScreen(0);
@@ -788,7 +774,7 @@ void fn_8004617C(s32 team) {
     u8 locked;
     s8 slot;
 
-    if (lbl_803C66B0._55 != 0 || lbl_803C66B0._56 != 0) {
+    if (lbl_803C66B0.active[0] != 0 || lbl_803C66B0.active[1] != 0) {
         return;
     }
     if (g_d_GameSettings._06 != 2) {
@@ -946,7 +932,7 @@ void fn_8004617C(s32 team) {
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             return;
         }
-        if (locked != 0 || lbl_803C66B0._55 != 0 || lbl_803C66B0._56 != 0) {
+        if (locked != 0 || lbl_803C66B0.active[0] != 0 || lbl_803C66B0.active[1] != 0) {
             return;
         }
         if (g_d_GameSettings._06 == 2 && lbl_803297E0.s.pause.slot[player] != 0 && lbl_803297E0.s.pause._6A[player] == 1) {

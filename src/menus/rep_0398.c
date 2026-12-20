@@ -14,6 +14,7 @@
 #include "static/static_8001FE00.h"
 #include "static/spani_work.h"
 #include "static/static_8004C9FC.h"
+#include "static/static_80062578.h"
 
 typedef struct MenuPad {
     /* 0x0 */ u16 held;
@@ -85,15 +86,6 @@ extern struct {
 extern u8 lbl_2_bss_100B4;
 
 extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x55 - 0x1];
-    /* 0x55 */ u8 _55;
-    /* 0x56 */ u8 _56;
-    /* 0x57 */ u8 _57[0x5D - 0x57];
-    /* 0x5D */ u8 _5D;
-} lbl_803C66B0;
-
-extern struct {
     /* 0x00 */ u8 _00[0x57];
     /* 0x57 */ u8 _57;
     /* 0x58 */ u8 _58;
@@ -107,11 +99,9 @@ extern struct {
 
 extern u8 lbl_800EFBA4[0x10];
 
-extern void fn_800625A4(s32 port, s32 arg1);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_8004CC2C(void);
 extern void fn_8004D0F0(void);
-extern void fn_80062A74(void);
 
 // .data:0x00001000 size:0x30C
 u32 lbl_2_data_1000[0x30C / 4] = {
@@ -243,14 +233,14 @@ void fn_2_11698(void) {
             lbl_803CBBCC->substep = 5;
         } else {
             fn_2_85108();
-            if (lbl_803C66B0._55 == 0 && lbl_803C66B0._56 == 0) {
+            if (lbl_803C66B0.active[0] == 0 && lbl_803C66B0.active[1] == 0) {
                 lbl_8034E978._00 = 5;
                 lbl_8034E978._09 = lbl_8034E978._08;
                 lbl_8034E978._08 = lbl_800FEF70[5]._08;
                 lbl_803C5EA4._36 = 1;
                 lbl_803C5EA4._37 = lbl_803C5EA4._38;
                 lbl_803C5EA4._38 = 2;
-                lbl_803C66B0._00 = 4;
+                lbl_803C66B0.mode = 4;
                 if (lbl_8034E9A0._4703 == 0) {
                     lbl_2_bss_F410._44 = 0;
                     lbl_2_bss_F410._44 = 0;
@@ -262,7 +252,7 @@ void fn_2_11698(void) {
         }
         break;
     case 1:
-        if (lbl_803C66B0._55 == 0 && lbl_803C66B0._56 == 0) {
+        if (lbl_803C66B0.active[0] == 0 && lbl_803C66B0.active[1] == 0) {
             lbl_803CBBCC->substep = 2;
         }
         break;
@@ -272,19 +262,19 @@ void fn_2_11698(void) {
         }
         break;
     case 3:
-        if (lbl_803CBCD8._4 == 0 && lbl_803C66B0._5D == 0) {
-            lbl_803C66B0._00 = 3;
+        if (lbl_803CBCD8._4 == 0 && lbl_803C66B0.step[0] == 0) {
+            lbl_803C66B0.mode = 3;
             lbl_803CBBCC->substep = 11;
         }
         break;
     case 4:
-        if (lbl_803C66B0._5D == 0) {
+        if (lbl_803C66B0.step[0] == 0) {
             lbl_2_bss_100B4 = 1;
             lbl_803CBBCC->substep = 12;
         }
         break;
     case 5:
-        if (lbl_803C66B0._55 == 0) {
+        if (lbl_803C66B0.active[0] == 0) {
             lbl_803CBBC4._0 = 0;
             lbl_803CBBC4._2 = 0;
             lbl_803CBBC4._3 = 0;
@@ -300,7 +290,7 @@ void fn_2_11698(void) {
         }
         break;
     case 6:
-        if (lbl_803C66B0._55 == 0) {
+        if (lbl_803C66B0.active[0] == 0) {
             lbl_803CBBC4._1 = lbl_2_bss_F410._44;
             fn_2_15A90(&lbl_2_bss_F410._44, 0, lbl_2_bss_F468._57);
             lbl_8034E9A0._4711 = lbl_2_bss_F410._44;
@@ -375,7 +365,7 @@ void fn_2_11698(void) {
         break;
     case 11:
         if (g_d_GameSettings.GameModeSelected != 5) {
-            if (lbl_803CBCD8._4 != 0 || lbl_803C66B0._5D != 0) {
+            if (lbl_803CBCD8._4 != 0 || lbl_803C66B0.step[0] != 0) {
                 break;
             }
             lbl_803CBCD8.countdown = 0;
@@ -441,7 +431,7 @@ void fn_2_11340(u8 port) {
         fn_800625A4(0, 0x28);
         return;
     }
-    if (lbl_803C66B0._55 != 0) {
+    if (lbl_803C66B0.active[0] != 0) {
         return;
     }
     if (g_d_GameSettings.GameModeSelected != 5) {
@@ -460,7 +450,7 @@ void fn_2_11340(u8 port) {
     pressed = lbl_8034E9A0.pads[port].pressed;
     repeat = lbl_8034E9A0.pads[port].repeat;
     if (repeat & 1) {
-        if (lbl_803C66B0._5D != 0x24) {
+        if (lbl_803C66B0.step[0] != 0x24) {
             r = lbl_2_bss_F410._44;
             if (--r < 0) {
                 r = 5;
@@ -470,7 +460,7 @@ void fn_2_11340(u8 port) {
             fn_2_1C34(1);
         }
     } else if (repeat & 2) {
-        if (lbl_803C66B0._5D != 0x24) {
+        if (lbl_803C66B0.step[0] != 0x24) {
             r = lbl_2_bss_F410._44;
             if (++r != 6) {
                 next = r;
@@ -488,7 +478,7 @@ void fn_2_11340(u8 port) {
         if (lbl_2_bss_F410._44 < 6) {
             if (lbl_80361B20._F5 == 0 && lbl_2_data_130C[lbl_2_bss_F410._44] == 1) {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
-            } else if (lbl_803C66B0._5D == 0) {
+            } else if (lbl_803C66B0.step[0] == 0) {
                 g_d_GameSettings.StadiumID = lbl_2_data_130C[lbl_2_bss_F410._44];
                 lbl_2_bss_F468._58 = 1;
                 fn_2_328();
@@ -498,7 +488,7 @@ void fn_2_11340(u8 port) {
             }
         }
     } else if (pressed & 0x200) {
-        if (lbl_803CBCD8.randomizing == 0 && lbl_803C66B0._5D == 0) {
+        if (lbl_803CBCD8.randomizing == 0 && lbl_803C66B0.step[0] == 0) {
             fn_2_2DC();
             fn_2_1C34(0x200);
             lbl_803CBBCC->previousStep = 12;

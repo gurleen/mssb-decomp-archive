@@ -12,7 +12,7 @@ typedef struct SoundTask {
     /* 0x0C */ SoundTaskState* owner;
     /* 0x10 */ s16 state;
     /* 0x12 */ u8 _12[2];
-    /* 0x14 */ BOOL (*callback)(u8* arg);
+    /* 0x14 */ SoundGroupCallback callback;
     /* 0x18 */ u8 step;
     /* 0x19 */ u8 group;
     /* 0x1A */ u8 arg;
@@ -83,8 +83,7 @@ SoundFile lbl_800EF508[0x30] = {
 
 SoundBank lbl_800EF808 = {
     0,
-    { NULL }, // groups
-    { 0 },    // reverb
+    { 0 },    // groups and reverb
     { 0 },    // chorus
     { 0 },    // groupIds
     0,        // groupCount
@@ -190,7 +189,7 @@ void fn_80021758(void) {
 }
 
 // .text:0x800216F8 size:0x60
-void fn_800216F8(u8 group, void* callback) {
+void fn_800216F8(u8 group, SoundGroupCallback callback) {
     SoundTask* task = fn_800B0A5C_insertQueue(fn_80021758, 1);
 
     task->step = 0;
@@ -220,7 +219,7 @@ void fn_800215F8(SoundBankLoad* task) {
 }
 
 // .text:0x8002158C size:0x6C
-s32 fn_8002158C(void) {
+BOOL fn_8002158C(u8* arg) {
     fn_80021518(0x1E, lbl_800EF808.groups[0]);
     return 0;
 }

@@ -4,6 +4,9 @@
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
+#include "static/static_80062578.h"
+#include "static/static_80021188.h"
+#include "static/static_80021AC8.h"
 
 typedef struct Task02A8 {
     /* 0x00 */ void (*_00)(void);
@@ -30,20 +33,7 @@ typedef struct List02A8 {
     /* 0x10 */ s32 _10;
 } List02A8;
 
-typedef struct AramEntry02A8 {
-    /* 0x0 */ u32 _0[4];
-} AramEntry02A8; // size: 0x10
-
 extern void* lbl_803CC1B8;
-
-// The sound bank table: group data pointers, indexed by sound group
-extern struct {
-    /* 0x000 */ s32 _00;
-    /* 0x004 */ void* groups[0xE3];
-    /* 0x390 */ u8 _390;
-    /* 0x391 */ u8 _391[0x396 - 0x391];
-    /* 0x396 */ u8 _396;
-} lbl_800EF808;
 
 extern struct {
     /* 0x000 */ u8 _000[0x715];
@@ -80,16 +70,6 @@ extern struct {
     /* 0x08 */ f32 speed;
     /* 0x0C */ u8 vol;
 } lbl_1_common_bss_49970;
-
-extern void* ARAMTransfer(AramEntry02A8* entry, s32 arg1, s32 arg2, u32 aram);
-extern u8 fn_800211F0(void);
-extern BOOL fn_800214D0(void);
-extern BOOL fn_80021518(s32 group, void* data);
-extern void fn_80021954(void** group);
-extern void fn_80021980(void* group);
-extern s32 fn_80062890(s16 arg0);
-extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
-extern void fn_800B0A14_removeQueue(void);
 
 static u16 lbl_1_data_FC0[0x3CC] = {
     0x1B1A, 0x1918, 0x1716, 0x1514, 0x1312, 0x1110, 0x0F0E, 0x0D0C,
@@ -328,7 +308,7 @@ static char* lbl_1_data_191C[20] = {
     "VOL",
 };
 
-static AramEntry02A8 lbl_1_data_196C[50] = {
+static SoundFile lbl_1_data_196C[50] = {
     { 0x00000000, 0x0002B060, 0x07742000, 0x0002B060 },
     { 0x00000000, 0x00415EA0, 0x0776D800, 0x00415EA0 },
     { 0x00000000, 0x00103340, 0x07B83800, 0x00103340 },
@@ -646,8 +626,8 @@ void fn_1_B5B8(void) {
             }
         } else if (lbl_803C77B8[0].pressed & 0x1200) {
             fn_1_A718();
-            fn_800ACFB0(lbl_800EF808.groups[0x29]);
-            fn_800ACFB0(lbl_800EF808.groups[1]);
+            fn_800ACFB0(lbl_800EF808.challengeGroups[0x29]);
+            fn_800ACFB0(lbl_800EF808.challengeGroups[1]);
             ((Task02A8*)lbl_803CC1B8)->_00 = fn_1_A348;
         } else if (rep & 1) {
             if (lbl_1_bss_2FE1 == 0) {
@@ -719,7 +699,7 @@ void fn_1_B4A4(void) {
         break;
     case 1:
         if (task->_10 != 0) {
-            lbl_800EF808._396 = 2;
+            lbl_800EF808.outputMode = 2;
             sndOutputMode(2);
             task->_10 = 0;
             lbl_1_bss_2FE8++;
@@ -734,8 +714,8 @@ void fn_1_B4A4(void) {
 }
 
 // Loads a sound group into its slot of the bank table; the slot is computed by the caller
-static inline void LoadGroup02A8(s32 group, s32 slot) {
-    fn_80021518(group, lbl_800EF808.groups[slot]);
+static inline void LoadGroup02A8(u16 group, s32 slot) {
+    fn_80021518(group, lbl_800EF808.challengeGroups[slot]);
 }
 
 // .text:0x0000A95C size:0xB48
@@ -1037,14 +1017,14 @@ s32 fn_1_A8B4(u8* arg0) {
 
 // .text:0x0000A880 size:0x34
 s32 fn_1_A880(u8* arg0) {
-    fn_80021518(0x1C, lbl_800EF808.groups[1]);
+    fn_80021518(0x1C, lbl_800EF808.challengeGroups[1]);
     return 0;
 }
 
 // .text:0x0000A838 size:0x48
 s32 fn_1_A838(u8* arg0) {
-    fn_80021518(0x1C, lbl_800EF808.groups[3]);
-    fn_80021518(0x36, lbl_800EF808.groups[3]);
+    fn_80021518(0x1C, lbl_800EF808.challengeGroups[3]);
+    fn_80021518(0x36, lbl_800EF808.challengeGroups[3]);
     return 0;
 }
 
@@ -1056,13 +1036,13 @@ s32 fn_1_A7E4(u8* arg0) {
 
 // .text:0x0000A7B0 size:0x34
 s32 fn_1_A7B0(u8* arg0) {
-    fn_80021518(0x33, lbl_800EF808.groups[49]);
+    fn_80021518(0x33, lbl_800EF808.challengeGroups[49]);
     return 0;
 }
 
 // .text:0x0000A77C size:0x34
 s32 fn_1_A77C(u8* arg0) {
-    fn_80021518(0x31, lbl_800EF808.groups[41]);
+    fn_80021518(0x31, lbl_800EF808.challengeGroups[41]);
     return 0;
 }
 
@@ -1070,7 +1050,7 @@ s32 fn_1_A77C(u8* arg0) {
 BOOL fn_1_A718(void) {
     s8 i;
 
-    for (i = (s8)lbl_800EF808._390 - 1; i > 0; i--) {
+    for (i = (s8)lbl_800EF808.groupCount - 1; i > 0; i--) {
         if (!fn_800214D0()) {
             return FALSE;
         }
@@ -1116,7 +1096,7 @@ void fn_1_A464(void) {
         lbl_1_data_1CA8 = fn_1_BF34(lbl_1_data_1CA4);
     } else if (trg & 0x1200) {
         fn_1_A718();
-        fn_800ACFB0(lbl_800EF808.groups[3]);
+        fn_800ACFB0(lbl_800EF808.challengeGroups[3]);
         ((Task02A8*)lbl_803CC1B8)->_00 = fn_1_A348;
     } else if (rep & 1) {
         if (rep & 0x800) {
@@ -1291,19 +1271,19 @@ void fn_1_9F04(void) {
 
     switch (task->_18) {
     case 0:
-        lbl_800EF808.groups[task->_19] = ARAMTransfer(&lbl_1_data_196C[task->_19], 0, 1, 0);
+        lbl_800EF808.challengeGroups[task->_19] = ARAMTransfer(&lbl_1_data_196C[task->_19], NULL, 1, 0);
         task->_18 = 1;
         break;
     case 1:
         if (lbl_803C6CF8._715 != 1) {
             break;
         }
-        fn_80021980(lbl_800EF808.groups[task->_19]);
+        fn_80021980(lbl_800EF808.challengeGroups[task->_19]);
         task->_18 = 2;
         task->_1A = 0;
     case 2:
         if (task->_14(&task->_1A) == 0) {
-            fn_80021954(&lbl_800EF808.groups[task->_19]);
+            fn_80021954(&lbl_800EF808.challengeGroups[task->_19]);
             task->_0C->_10 = 1;
             fn_800B0A14_removeQueue();
         }

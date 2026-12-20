@@ -18,6 +18,8 @@
 #include "menus/rep_08E8.h"
 #include "menus/rep_0F60.h"
 #include "static/static_8001FE00.h"
+#include "static/static_80062578.h"
+#include "static/sound_bank.h"
 
 typedef struct MenuTask0A58 {
     /* 0x00 */ u8 _00[0xC];
@@ -74,10 +76,6 @@ extern struct {
     /* 0x715 */ s8 _715;
 } lbl_803C6CF8;
 extern struct {
-    /* 0x00 */ u8 _00[0x14];
-    /* 0x14 */ void* _14;
-} lbl_800EF808;
-extern struct {
     /* 0x00 */ u8 _00[0x8];
     /* 0x08 */ u16 _08;
     /* 0x0A */ u8 _0A[0x10 - 0xA];
@@ -115,13 +113,9 @@ extern void fn_80021410(void);
 extern void fn_80035B50(s32);
 extern void* ARAMTransfer(AramEntry0A58* entry, int arg1, int arg2, u32 aram);
 extern int fn_80035838(AramEntry0A58* entry, int count);
-extern void fn_800216F8(u8 group, int (*callback)(void));
-extern int fn_800627C4(void);
 extern void fn_80036134(MenuTask0A58* task, s32, s32, s32);
 extern void fn_8000FE54(void);
 extern void fn_8000F4B8(s32, s32, s32, s32);
-extern void fn_80062948(void);
-extern void fn_8006295C(void);
 extern u16 fn_8000F988(MenuTask0A58* task, s32, u16, s32, s32, s32);
 extern void fn_8000FE08(s32 id, s32, s32);
 extern void fn_800363D8(MenuTask0A58* task, s32, s32, s32, s32);
@@ -1209,7 +1203,7 @@ void fn_2_55A40(void) {
     fn_2_4E7EC();
     fn_8001F228();
     fn_80021410();
-    fn_800ACFB0(lbl_800EF808._14);
+    fn_800ACFB0(lbl_800EF808.groups[4]);
     fn_80035B50(10);
     if (lbl_80366B18.fonts[2] != NULL) {
         fn_800ACFB0(lbl_80366B18.fonts[2]);

@@ -3,10 +3,7 @@
 
 #include "mssbTypes.h"
 #include "static/static_800ACF14.h"
-#include "musyx/musyx.h"
-
-struct SoundGroupData;
-struct SoundBankLoad;
+#include "static/sound_bank.h"
 
 s32 fn_80021188(void);
 s32 fn_800211BC(void);
@@ -20,11 +17,8 @@ void* fn_800213F8(u32 len);
 BOOL fn_80021410(void);
 void fn_8002149C(s32 group);
 BOOL fn_800214D0(void);
-BOOL fn_80021518(u16 group, struct SoundGroupData* data);
-s32 fn_8002158C(void);
 void fn_800215F8(struct SoundBankLoad* task);
 void fn_80021650(void* file, void* dst, void* user);
-void fn_800216F8(u8 group, void* callback);
 void fn_80021758(void);
 void fn_80021954(struct SoundGroupData** group);
 void fn_80021980(struct SoundGroupData* data);

@@ -9,21 +9,8 @@
 #include "Dolphin/os.h"
 #include "game/rep_1CB8.h"
 #include "static/mb_subfunc.h"
-
-// The sound bank table: group data pointers, indexed by sound group
-extern struct {
-    /* 0x000 */ s32 _00;
-    /* 0x004 */ void* groups[0xE3];
-    /* 0x390 */ u8 _390;
-    /* 0x391 */ u8 _391;
-    /* 0x392 */ u8 _392[4];
-    /* 0x396 */ u8 _396;
-    /* 0x397 */ u8 _397;
-    /* 0x398 */ u8 _398;
-    /* 0x399 */ u8 _399;
-    /* 0x39A */ u8 _39A;
-    /* 0x39B */ u8 _39B;
-} lbl_800EF808;
+#include "static/static_80062578.h"
+#include "static/sound_bank.h"
 
 extern struct {
     /* 0x0000 */ SND_LISTENER listener;
@@ -75,13 +62,10 @@ typedef struct SeqEntry {
 } SeqEntry;
 
 extern BOOL fn_800214D0(void);
-extern BOOL fn_80021518(s32 group, void* data);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
 
 extern bool32 sndSeqGetValid(s32 seqID);
 extern bool32 sndSeqLoop(s32 seqID, bool32 on);
-extern void fn_800216F8(u8 group, int (*callback)(void));
-extern int fn_8006285C(void);
 extern void fn_800A86B4(s32 arg0);
 extern void fn_800A8B78(void);
 extern SoundLoadTask* lbl_803CC1B8;
@@ -369,21 +353,21 @@ static u8 lbl_3_bss_1760;
     } while (0)
 
 // .text:0x000910AC size:0x48 mapped:0x806D0140
-int fn_3_910AC(void) {
+BOOL fn_3_910AC(u8* arg) {
     fn_80021518(0x1C, lbl_800EF808.groups[1]);
     fn_80021518(0x1D, lbl_800EF808.groups[1]);
     return 0;
 }
 
 // .text:0x00091064 size:0x48 mapped:0x806D00F8
-int fn_3_91064(void) {
+BOOL fn_3_91064(u8* arg) {
     fn_80021518(0x1C, lbl_800EF808.groups[3]);
     fn_80021518(0x36, lbl_800EF808.groups[3]);
     return 0;
 }
 
 // .text:0x00090F48 size:0x11C mapped:0x806CFFDC
-int fn_3_90F48(void) {
+BOOL fn_3_90F48(u8* arg) {
     int charID;
     int idx;
     int group;
@@ -610,7 +594,7 @@ void fn_3_9081C(void) {
 }
 
 // .text:0x00090798 size:0x84 mapped:0x806CF82C
-int fn_3_90798(void) {
+BOOL fn_3_90798(u8* arg) {
     int idx = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? STADIUM_ID_TOY_FIELD : g_d_GameSettings.StadiumID) + 0x27;
 
     fn_80021518(lbl_3_data_81D4[g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? STADIUM_ID_TOY_FIELD : g_d_GameSettings.StadiumID],
@@ -619,7 +603,7 @@ int fn_3_90798(void) {
 }
 
 // .text:0x00090764 size:0x34 mapped:0x806CF7F8
-int fn_3_90764(void) {
+BOOL fn_3_90764(u8* arg) {
     fn_80021518(0x33, lbl_800EF808.groups[0x2E]);
     return 0;
 }
@@ -663,7 +647,7 @@ BOOL fn_3_9056C(s32 song) {
         return FALSE;
     }
     lbl_3_common_bss_34C58._08 = sndSeqPlayEx(entry->group, entry->song, (void*)lbl_3_bss_1774[song], NULL, 0);
-    sndSeqVolume(lbl_800EF808._391 = lbl_3_data_830C[song][0], 0, lbl_3_common_bss_34C58._08, 0);
+    sndSeqVolume(lbl_800EF808.musicVolume = lbl_3_data_830C[song][0], 0, lbl_3_common_bss_34C58._08, 0);
     return TRUE;
 }
 
@@ -773,7 +757,7 @@ SND_VOICEID fn_3_8FF5C(s32 sound, f32 x, f32 y, f32 z) {
     int pan = 0x3F;
     SND_VOICEID vid;
 
-    if (lbl_800EF808._396 == 1) {
+    if (lbl_800EF808.outputMode == 1) {
         fn_3_1650C(&sx, &sy, TRUE, x, -y, z);
         if (sx < 0) {
             pan = 0;

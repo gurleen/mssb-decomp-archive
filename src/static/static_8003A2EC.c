@@ -11,6 +11,7 @@
 #include "string.h"
 #include "Dolphin/ar.h"
 #include "Unknown/File_0x800a6304.h"
+#include "static/sound_bank.h"
 
 // A ring of decals (shadows) laid on the ground, drawn with one of 13 textures
 typedef struct Decal {
@@ -620,12 +621,6 @@ extern s32 lbl_803CBC50;
 extern u8 lbl_8023DD80[];
 extern ScreenEffect lbl_803C5090;
 
-extern struct {
-    /* 0x000 */ u8 _000[0x397];
-    /* 0x397 */ u8 _397;
-    /* 0x398 */ u8 _398;
-} lbl_800EF808;
-
 extern union {
     u8 raw[0x4508];
     StarSave s;
@@ -1188,7 +1183,7 @@ static inline void ClearSlot(u8 chan) {
 }
 
 static inline void WriteSaveHeader(SaveFile* const save) {
-    save->header._4C = lbl_800EF808._397;
+    save->header._4C = lbl_800EF808.channelMode;
     save->header._4D = lbl_800EF808._398;
     save->header._4E = lbl_80366158.rumble;
     memcpy(save->header._4F, lbl_80361B20, sizeof(save->header._4F));

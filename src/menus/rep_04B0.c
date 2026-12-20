@@ -16,6 +16,7 @@
 #include "Dolphin/vec.h"
 #include "musyx/musyx.h"
 #include "menus/rep_0438.h"
+#include "static/static_80062578.h"
 
 typedef struct Pad04B0 {
     /* 0x0 */ u16 _0;
@@ -42,15 +43,6 @@ extern struct {
     /* 0x49 */ u8 _49[2];
     /* 0x4B */ u8 _4B[2];
 } lbl_2_bss_F468;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xE];
-    /* 0x0E */ u8 _0E;
-    /* 0x0F */ u8 _0F[0x55 - 0xF];
-    /* 0x55 */ u8 _55[2];
-    /* 0x57 */ u8 _57[0x59 - 0x57];
-    /* 0x59 */ u8 _59[2];
-} lbl_803C66B0;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0xCF5D];
@@ -112,7 +104,6 @@ extern struct {
 extern void AnimateCharacter(int actor, int anim, u8, u8, u8, s16, u8, int);
 extern void QueueCharacterAnimation(int actor, int anim, u8, u8, s16, u8, int);
 extern void LITXForm(LITObj* light, Mtx view);
-extern void fn_800625A4(s32 port, s32 arg1);
 extern void fn_8004E504(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern void fn_8004E5B4(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_8004D4F0(s32 arg0, s32 arg1, s32 arg2);
@@ -293,9 +284,9 @@ void fn_2_15E80(u8 port) {
     s32 cur;
     s32 i;
     s32 slot = lbl_8034E9A0._46F8[port] + 4;
-    s32 idx = lbl_803C66B0._59[port];
+    s32 idx = lbl_803C66B0.teamForPort[port];
 
-    if (lbl_2_bss_100B8._19 == 0 || lbl_2_bss_100B8._1A != 0 || lbl_803C66B0._55[port] != 0 ||
+    if (lbl_2_bss_100B8._19 == 0 || lbl_2_bss_100B8._1A != 0 || lbl_803C66B0.active[port] != 0 ||
         lbl_803297E0._CF5D[idx] != 0) {
         pad._0 = pad._2 = pad._4 = 0;
     } else if (g_d_GameSettings.GameModeSelected == 5 && lbl_803CBBC4._3 == 1) {
@@ -412,23 +403,23 @@ void fn_2_15AFC(s32 port, u16 hold, u16 trg, u16 rep) {
     s32 i;
 
     if (lbl_8034E9A0._46F8[port] != -1) {
-        if (lbl_803297E0._CF5D[lbl_803C66B0._59[port]] != 0) {
-            if (g_d_GameSettings._10 == 0 && lbl_803C66B0._59[0] == 1) {
-                players[lbl_803C66B0._59[port]] = lbl_803C66B0._59[0];
+        if (lbl_803297E0._CF5D[lbl_803C66B0.teamForPort[port]] != 0) {
+            if (g_d_GameSettings._10 == 0 && lbl_803C66B0.teamForPort[0] == 1) {
+                players[lbl_803C66B0.teamForPort[port]] = lbl_803C66B0.teamForPort[0];
             } else {
-                players[lbl_803C66B0._59[port]] = lbl_8034E9A0._46F8[lbl_803C66B0._59[port]];
+                players[lbl_803C66B0.teamForPort[port]] = lbl_8034E9A0._46F8[lbl_803C66B0.teamForPort[port]];
             }
-            if (lbl_803C6028._7F[players[lbl_803C66B0._59[port]]] < 0 ? TRUE : FALSE) {
+            if (lbl_803C6028._7F[players[lbl_803C66B0.teamForPort[port]]] < 0 ? TRUE : FALSE) {
                 if (g_d_GameSettings.GameModeSelected != 5) {
-                    id = fn_8004E62C(players[lbl_803C66B0._59[port]], hold, trg, rep);
+                    id = fn_8004E62C(players[lbl_803C66B0.teamForPort[port]], hold, trg, rep);
                     for (i = 0; i < 12; i++) {
                         if (lbl_800FE5D4[i] == id) {
                             id = i;
                             break;
                         }
                     }
-                    lbl_2_bss_F410._10[lbl_803C66B0._59[port]] = id;
-                    fn_800625A4(lbl_803C66B0._59[port], 3);
+                    lbl_2_bss_F410._10[lbl_803C66B0.teamForPort[port]] = id;
+                    fn_800625A4(lbl_803C66B0.teamForPort[port], 3);
                 } else {
                     id = fn_8004D57C(hold, trg, rep);
                     for (i = 0; i < 6; i++) {
@@ -441,27 +432,27 @@ void fn_2_15AFC(s32 port, u16 hold, u16 trg, u16 rep) {
                     fn_2_12238();
                     lbl_803CBBC4._0 = 3;
                 }
-                lbl_803297E0._CF5D[lbl_803C66B0._59[port]] = 0;
+                lbl_803297E0._CF5D[lbl_803C66B0.teamForPort[port]] = 0;
             }
-        } else if (lbl_803297E0._CF5D[lbl_803C66B0._59[port]] == 0) {
+        } else if (lbl_803297E0._CF5D[lbl_803C66B0.teamForPort[port]] == 0) {
             if (trg & 0x100) {
-                if (fn_2_35D0(lbl_803C66B0._59[port]) == 0) {
-                    fn_2_1560C(lbl_803C66B0._59[port]);
+                if (fn_2_35D0(lbl_803C66B0.teamForPort[port]) == 0) {
+                    fn_2_1560C(lbl_803C66B0.teamForPort[port]);
                 }
             } else if (trg & 0x200) {
-                if (fn_2_35D0(lbl_803C66B0._59[port]) == 0) {
-                    fn_2_151BC(lbl_803C66B0._59[port]);
+                if (fn_2_35D0(lbl_803C66B0.teamForPort[port]) == 0) {
+                    fn_2_151BC(lbl_803C66B0.teamForPort[port]);
                 }
             } else if (trg & 0x20) {
-                if (fn_2_35D0(lbl_803C66B0._59[port]) == 0 && g_d_GameSettings.GameModeSelected != 5) {
-                    lbl_803297E0._CF5D[lbl_803C66B0._59[port]] = 1;
+                if (fn_2_35D0(lbl_803C66B0.teamForPort[port]) == 0 && g_d_GameSettings.GameModeSelected != 5) {
+                    lbl_803297E0._CF5D[lbl_803C66B0.teamForPort[port]] = 1;
                 }
             } else if (trg & 0x10) {
-                if (fn_2_35D0(lbl_803C66B0._59[port]) == 0) {
-                                if (lbl_2_bss_100B8._10[lbl_803C66B0._59[port]] == 0) {
-                        lbl_2_bss_F468._45[lbl_803C66B0._59[port]] = 1;
-                        lbl_2_bss_F468._4B[lbl_803C66B0._59[port]] = 1;
-                        lbl_2_bss_F468._47[lbl_803C66B0._59[port]] = 0;
+                if (fn_2_35D0(lbl_803C66B0.teamForPort[port]) == 0) {
+                                if (lbl_2_bss_100B8._10[lbl_803C66B0.teamForPort[port]] == 0) {
+                        lbl_2_bss_F468._45[lbl_803C66B0.teamForPort[port]] = 1;
+                        lbl_2_bss_F468._4B[lbl_803C66B0.teamForPort[port]] = 1;
+                        lbl_2_bss_F468._47[lbl_803C66B0.teamForPort[port]] = 0;
                         sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                     }
                 }
@@ -527,7 +518,7 @@ void fn_2_1560C(u8 port) {
         lbl_8034E9A0._4757[lbl_800FE5D4[lbl_2_bss_F410._10[(u8)port]]] = 1;
         if (port == 0 && g_d_GameSettings._10 == 0 && g_d_GameSettings.GameModeSelected != 5) {
             fn_800625A4(1, 6);
-            lbl_803C66B0._59[port] = 1;
+            lbl_803C66B0.teamForPort[port] = 1;
             player = lbl_8034E9A0._46F8[0] == 0;
             lbl_803C6028._74[player] = 1;
             if (lbl_2_bss_F410._10[0] == 0) {
@@ -570,10 +561,10 @@ void fn_2_151BC(u8 port) {
         }
         if (g_d_GameSettings._10 == 0) {
             fn_2_16A74(port, 0);
-            lbl_803C6028._7F[lbl_8034E9A0._46F8[lbl_803C66B0._59[0]]] = -1;
+            lbl_803C6028._7F[lbl_8034E9A0._46F8[lbl_803C66B0.teamForPort[0]]] = -1;
             lbl_2_bss_100B8._10[0] = 0;
             lbl_2_bss_100B8._12[0] = 0;
-            lbl_803C66B0._59[0] = 0;
+            lbl_803C66B0.teamForPort[0] = 0;
             lbl_8034E9A0._4757[lbl_8034E9A0._46E0[0]] = 0;
             fn_8004E5B4(0, lbl_8034E9A0._46E0[0], 0);
             lbl_8034E9A0._46E0[0] = -1;
@@ -583,14 +574,14 @@ void fn_2_151BC(u8 port) {
         } else {
             lbl_8034E9A0._46FC[lbl_8034E9A0._46F8[1]] = 1;
             if (lbl_2_bss_100B8._10[0] != 0) {
-                lbl_803C66B0._59[1] = 1;
-                lbl_803C66B0._59[0] = 1;
+                lbl_803C66B0.teamForPort[1] = 1;
+                lbl_803C66B0.teamForPort[0] = 1;
             } else {
-                lbl_803C66B0._59[1] = 0;
-                lbl_803C66B0._59[0] = 0;
+                lbl_803C66B0.teamForPort[1] = 0;
+                lbl_803C66B0.teamForPort[0] = 0;
             }
             lbl_803C5EA4._5 = 0;
-            lbl_803C6028._7F[lbl_8034E9A0._46F8[lbl_803C66B0._59[port]]] = -1;
+            lbl_803C6028._7F[lbl_8034E9A0._46F8[lbl_803C66B0.teamForPort[port]]] = -1;
             if (lbl_803CBBCC->previousStep == 10 && lbl_2_bss_100B8._10[0] == 0) {
                 lbl_8034E9A0._4757[lbl_8034E9A0._46E0[0]] = 0;
                 fn_8004E5B4(0, lbl_8034E9A0._46E0[0], 0);
@@ -599,7 +590,7 @@ void fn_2_151BC(u8 port) {
             }
             lbl_2_bss_100B8._10[port] = 0;
             lbl_2_bss_100B8._12[port] = 0;
-            lbl_803C66B0._59[port] = 0;
+            lbl_803C66B0.teamForPort[port] = 0;
             if (lbl_2_bss_100B8._10[0] != 0) {
                 fn_800625A4(port, 5);
             } else {
@@ -751,7 +742,7 @@ void fn_2_14790(void) {
     if (lbl_2_bss_100B8._19 == 0 || lbl_2_bss_100B8._1A != 0 || g_d_GameSettings.GameModeSelected == 5) {
         return;
     }
-    if (lbl_803C66B0._0E == 1) {
+    if (lbl_803C66B0.rows[2].port[1] == 1) {
         return;
     }
     for (i = 1; i < 4; i++) {
@@ -772,8 +763,8 @@ void fn_2_14790(void) {
         lbl_803C5EA4._5 = 1;
         lbl_8034E9A0._46F8[port] = lbl_8034E9A0._46F8[1];
         lbl_8034E9A0._46F8[1] = port;
-        lbl_803C66B0._59[0] = 0;
-        lbl_803C66B0._59[1] = 1;
+        lbl_803C66B0.teamForPort[0] = 0;
+        lbl_803C66B0.teamForPort[1] = 1;
         if (lbl_8034E9A0._4757[0] != 0 || lbl_2_bss_F410._10[0] == 0) {
             lbl_803C6724._0[1] = 1;
         } else {

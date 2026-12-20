@@ -35,6 +35,7 @@
 #include "game/rep_3DA8.h"
 #include "static/sub.h"
 #include "static/objinit.h"
+#include "static/static_80062578.h"
 
 typedef struct {
     /* 0x00 */ u32 _00[4];
@@ -139,11 +140,6 @@ extern struct {
 extern s16 lbl_80109410[8];
 
 extern struct {
-    /* 0x0 */ u8 _0[6];
-    /* 0x6 */ u8 _6;
-} lbl_803C6714;
-
-extern struct {
     /* 0x0 */ u8 _0[3];
     /* 0x3 */ u8 _3;
 } lbl_803C5F74;
@@ -165,8 +161,6 @@ extern void fn_3_1471C4(void);
 extern void fn_3_1471C0(void);
 extern void changeScene(u8, s16);
 extern void fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
-extern void fn_80062A74(void);
-extern void fn_80062A94(void);
 extern int fn_80035838(AramEntry31A0* entry, int arg1);
 extern void possiblyTransitionBlackScreen(void);
 extern void fn_8004CC18(void);
@@ -176,7 +170,6 @@ extern void fn_800506E8(int port, int charID, int arg2);
 extern int fn_80050760(int player, int arg1, int arg2, int arg3, int arg4);
 extern s8 fn_8004FD64(int player);
 extern int fn_8004FDE8(int player, int other);
-extern void fn_800628D4(int charID);
 extern void fn_80050FE8(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5);
 extern void fn_8004CC2C(void);
 extern void fn_8004CC4C(int arg0, int arg1, int arg2, int arg3, int arg4);
@@ -1298,7 +1291,7 @@ void fn_3_10E60C(void) {
             if (i >= 4) {
                 changeScene(3, 6);
                 if (g_Minigame._1A3C == 0) {
-                    lbl_803C6714._6 = 6;
+                    lbl_803C6714.fadeLen = 6;
                     g_Minigame.battingHandedness[5] = 0;
                 }
             }

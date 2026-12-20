@@ -18,6 +18,8 @@
 #include "Dolphin/mtx.h"
 #include "string.h"
 #include "static/static_8001FE00.h"
+#include "static/static_80062578.h"
+#include "static/sound_bank.h"
 
 typedef struct Node0568 {
     /* 0x000 */ u16 _000;
@@ -201,20 +203,6 @@ extern struct {
     /* 0x00 */ u8 _00[0x26];
     /* 0x26 */ u8 _26;
 } lbl_8034E978;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x55];
-    /* 0x55 */ u8 _55[4];
-    /* 0x59 */ u8 _59[4];
-    /* 0x5D */ u8 _5D[4];
-} lbl_803C66B0;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x396];
-    /* 0x396 */ u8 _396;
-    /* 0x397 */ u8 _397;
-    /* 0x398 */ u8 _398;
-} lbl_800EF808;
 
 typedef struct Task0568 {
     /* 0x00 */ u8 _00[0x10];
@@ -449,7 +437,6 @@ extern void* ARAMTransfer(AramEntry0568* entry, void* dst, s32 arg2, u32 aram);
 extern ActorRef0568* fn_800111D8(Player0568* player);
 extern void fn_800B2B54(void* actor, u16 id, s32 mode);
 extern void fn_80025EEC(void* state, s32, s32);
-extern void fn_800625A4(s32 index, s32 value);
 extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void fn_800B9AA8(void* arg0);
 extern void ACTSetAnimation(Actor0568* actor, void* animBank, char* sequenceName, u16 seqNum, f32 time, f32 speed);
@@ -461,16 +448,13 @@ extern void fn_800BDA24(ActorRef0568* ref);
 extern void fn_800BDA94(ActorRef0568* ref, Mtx view);
 extern void fn_80021204(void);
 extern void fn_80021228(u8 arg0);
-extern void initializeUnknown(void);
-extern void fn_80062A74(void);
-extern void fn_80062A94(void);
 extern void fn_800A97EC(s32 arg0, s32 arg1, s32 arg2);
 extern s32 fn_8003AE70(s32 index);
 
 static inline s32 settingsChanged(void) {
     s32 changed = 0;
 
-    if (lbl_800EF808._398 != fn_8003AE70(0) || lbl_800EF808._397 != fn_8003AE70(1) ||
+    if (lbl_800EF808._398 != fn_8003AE70(0) || lbl_800EF808.channelMode != fn_8003AE70(1) ||
         lbl_80366158.rumble != fn_8003AE70(2)) {
         changed = 1;
     }
@@ -542,7 +526,7 @@ void fn_2_19D04(void) {
         lbl_2_bss_1033C._0 = 2;
         break;
     case 2:
-        if (lbl_803C66B0._5D[0] == 0) {
+        if (lbl_803C66B0.step[0] == 0) {
             lbl_2_bss_1033C._0 = 3;
         }
         break;
@@ -571,7 +555,7 @@ void fn_2_19D04(void) {
         }
         break;
     case 4:
-        if (lbl_803C66B0._55[0] == 0) {
+        if (lbl_803C66B0.active[0] == 0) {
             lbl_2_bss_1033C._F = 1;
             lbl_2_bss_1033C._0 = 0;
             lbl_8034E978._26 = 1;
@@ -723,7 +707,7 @@ void fn_2_197AC(u8 index) {
 void fn_2_19778(void) {
     s8 a = lbl_800EF808._398;
     s8 b = lbl_80366158.rumble;
-    s8 c = lbl_800EF808._396;
+    s8 c = lbl_800EF808.outputMode;
 
     lbl_2_bss_1033C._6 = a;
     lbl_2_bss_1033C._8 = b;
@@ -744,18 +728,18 @@ void fn_2_195DC(void) {
         lbl_2_bss_1033C._D = lbl_2_bss_1033C._6;
         break;
     case 1:
-        if (lbl_2_bss_1033C._7 != lbl_800EF808._396) {
+        if (lbl_2_bss_1033C._7 != lbl_800EF808.outputMode) {
             fn_80062A74();
             if (lbl_2_bss_1033C._7 == 1) {
-                lbl_800EF808._396 = 1;
+                lbl_800EF808.outputMode = 1;
             } else if (lbl_2_bss_1033C._7 == 0) {
-                lbl_800EF808._396 = 0;
+                lbl_800EF808.outputMode = 0;
             } else {
-                lbl_800EF808._396 = 2;
+                lbl_800EF808.outputMode = 2;
             }
-            fn_80021228(lbl_800EF808._396);
+            fn_80021228(lbl_800EF808.outputMode);
             fn_800B0A5C_insertQueue(fn_80062A94, 0x1000);
-            lbl_800EF808._396 = lbl_2_bss_1033C._7;
+            lbl_800EF808.outputMode = lbl_2_bss_1033C._7;
         }
         break;
     case 2:
@@ -783,7 +767,7 @@ s8 fn_2_19554(void) {
 void fn_2_19520(void) {
     s8 a = lbl_800EF808._398;
     s8 b = lbl_80366158.rumble;
-    s8 c = lbl_800EF808._396;
+    s8 c = lbl_800EF808.outputMode;
 
     lbl_2_bss_1033C._6 = a;
     lbl_2_bss_1033C._8 = b;
@@ -1138,7 +1122,7 @@ void fn_2_18148(Task0568* task) {
     case 2:
         if (lbl_803C6CF8._715 == 1) {
             fn_2_16F78(task->_1E);
-            if (g_d_GameSettings._10 == 0 && lbl_803C66B0._59[0] == 0 && task->_1E == 1) {
+            if (g_d_GameSettings._10 == 0 && lbl_803C66B0.teamForPort[0] == 0 && task->_1E == 1) {
                 lbl_8036E548._0C04[task->_1E]._25D = 0;
             } else {
                 lbl_8036E548._0C04[task->_1E]._25D = task->_20 != 0;

@@ -1014,7 +1014,11 @@ static Vec lbl_3_data_20FEC = { 0.0f, 1.0f, 0.0f };
 static Vec lbl_3_data_20FF8 = { 0.0f, 0.0f, 1.0f };
 static Vec lbl_3_data_21004 = { 0.0f, 0.0f, -1.0f };
 
+// Only the s16 point count at 0xB67A is referenced. The next unit starts
+// at 0xB698. The use of the surrounding space is unknown.
+static u8 lbl_3_bss_B67C[0x1C];
 static s16 lbl_3_bss_B67A;
+static u8 pad_05_0000B678_bss[2];
 
 // .text:0x00106BA0 size:0x25C mapped:0x80745C34
 void fn_3_106BA0(void) {
@@ -3505,17 +3509,15 @@ int fn_3_FCEB0(f32 time) {
     return i;
 }
 
-// 98.00%: registers only; the target keeps the camera in r5, the key offset in r6 and the
-// key count in r7. A permuter session found nothing.
 // .text:0x000FCE38 size:0x78 mapped:0x8073BECC
 int fn_3_FCE38(int i, f32 time) {
-    lbl_3_common_bss_DE94_s2* cam = lbl_3_common_bss_DE94._0000;
-    int count = cam->_003C;
+    lbl_3_common_bss_DE94_s2* cam = getCameraPath();
+    Unk3090Spline* path = &cam->_001C_s;
 
-    while (i < count && time > cam->_0034[i]._3C) {
+    while (i < path->_20 && time > path->_18[i]._3C) {
         i++;
     }
-    while (i > 0 && time <= cam->_0034[i - 1]._3C) {
+    while (i > 0 && time <= path->_18[i - 1]._3C) {
         i--;
     }
     return i;

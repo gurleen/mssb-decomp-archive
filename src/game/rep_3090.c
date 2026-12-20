@@ -2428,33 +2428,22 @@ BOOL fn_3_100018(void) {
     return lbl_3_common_bss_DE94._0000->_09B6 == 1;
 }
 
-// The captain searches compile to the target's register copies only as inlined calls.
-static inline s32 findCaptainIndex(GameControlsStruct* logic, GameInitVariables* settings) {
+// Keep the actor array offset in the load while advancing one pointer per slot.
+static inline s32 findCaptain(const GameControlsStruct* logic, const GameInitVariables* settings, BOOL returnKind) {
+    const ModelActor* actor;
+    s32 result = 0;
     s32 i;
-    s32 found = 0;
+    const u8* scan = (const u8*)&lbl_8036E548;
 
-    for (i = 0; i < 9; i++) {
-        if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == lbl_8036E548.actors[i]->_257) {
-            found = i;
+    for (i = 0; i < 9; scan += sizeof(lbl_8036E548.actors[0]), i++) {
+        actor = *(ModelActor* const*)(scan + OFFSET_OF(ModelWork, actors));
+        if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == actor->_257) {
+            result = returnKind ? actor->_252 : i;
         }
     }
-    return found;
+    return result;
 }
 
-static inline s32 findCaptainKind(GameControlsStruct* logic, GameInitVariables* settings) {
-    s32 i;
-    s32 kind = 0;
-
-    for (i = 0; i < 9; i++) {
-        if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == lbl_8036E548.actors[i]->_257) {
-            kind = lbl_8036E548.actors[i]->_252;
-        }
-    }
-    return kind;
-}
-
-// 99.82%: registers in the inlined captain searches (0x49, 0x55, 0x58, 0x59): the target gives
-// the walking pointer the lower register and the index the higher one.
 // .text:0x000FDB30 size:0x24E8 mapped:0x8073CBC4
 BOOL fn_3_FDB30(void) {
     Unk3090Task* task = lbl_803CC1B8;
@@ -3108,7 +3097,7 @@ BOOL fn_3_FDB30(void) {
             }
             continue;
         case 0x49:
-            found = findCaptainIndex(logic, settings);
+            found = findCaptain(logic, settings, FALSE);
             lbl_3_common_bss_DE94._0000->_09AA = 0;
             lbl_3_common_bss_DE94._0000->_09B5 = 0;
             lbl_3_common_bss_DE94._0000->_0946 = found;
@@ -3161,7 +3150,7 @@ BOOL fn_3_FDB30(void) {
             continue;
         case 0x55:
         case 0x56:
-            kind = findCaptainKind(logic, settings);
+            kind = findCaptain(logic, settings, TRUE);
             switch (kind) {
             case 0:
                 arg = 0;
@@ -3195,12 +3184,12 @@ BOOL fn_3_FDB30(void) {
             cam->_0000 += 1;
             continue;
         case 0x58:
-            found = findCaptainIndex(logic, settings);
+            found = findCaptain(logic, settings, FALSE);
             fn_80011358(found, level);
             cam->_0000 += 1;
             continue;
         case 0x59:
-            found = findCaptainIndex(logic, settings);
+            found = findCaptain(logic, settings, FALSE);
             fn_80011358(found, 4);
             cam->_0000 += 1;
             continue;

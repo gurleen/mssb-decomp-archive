@@ -645,8 +645,8 @@ config.libs = [
         "objects": [
             Object(Matching, "static/static_80008E00.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_800096DC.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "static/static_80009E94.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "static/static_8000A0AC.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "static/static_80009E94.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "static/static_8000A0AC.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/static_8000BA3C.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/static_8000F150.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "static/model.c", extra_cflags=["-cpp_exceptions on"]),

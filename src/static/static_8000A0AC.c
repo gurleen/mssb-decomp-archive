@@ -175,16 +175,17 @@ s32 fn_8000AF1C(Mtx out, SpriteVerts* verts, SpriteDesc* key, SpriteDesc* next, 
     return !!angle;
 }
 
-// Differs: the colour loop walks key, next and c with pointers where the target indexes them
-// (lbzx/stbx off one counter); local copies and index forms did not change it.
 // .text:0x8000A3EC size:0xB30
 s32 fn_8000A3EC(Mtx out, SpriteVerts* verts, SpriteKey* key, SpriteKey* next, InterpPoint* pt, f32 t, f32 z) {
     Mtx trans;
     Mtx scale;
     Mtx rot;
-    u8 c[4];
-    u8* ka;
-    u8* kb;
+    u32 color;
+    u8* dst;
+    const u8* startColor;
+    const u8* endColor;
+    const u8* keyBytes;
+    const u8* nextBytes;
     s16* kr;
     s16* nr;
     s32 i;
@@ -196,9 +197,9 @@ s32 fn_8000A3EC(Mtx out, SpriteVerts* verts, SpriteKey* key, SpriteKey* next, In
     f32 py;
     f32 a;
 
+    it = 1.0f - t;
     px = 0.0f;
     py = 0.0f;
-    it = 1.0f - t;
     if (key->type == 2) {
         verts->_30 = key->shape._1C != next->shape._28 ? key->shape._28 * it + next->shape._28 * t : key->shape._28;
         verts->_34 = LERP(key->shape._1E, next->shape._1E);
@@ -230,23 +231,30 @@ s32 fn_8000A3EC(Mtx out, SpriteVerts* verts, SpriteKey* key, SpriteKey* next, In
         verts->offsets[5] = key->offsets[5] * it + next->offsets[5] * t;
         verts->offsets[6] = key->offsets[6] * it + next->offsets[6] * t;
         verts->offsets[7] = key->offsets[7] * it + next->offsets[7] * t;
-        stride = (key->_08_b2 | next->_08_b2) * 4;
-        ka = (u8*)key;
-        kb = (u8*)next;
+        dst = (u8*)&color;
+        // A single color repeats for all vertices unless either key uses four colors.
+        stride = (key->_08_b2 | next->_08_b2) * sizeof(key->colors[0]);
+        keyBytes = (const u8*)key;
+        nextBytes = (const u8*)next;
         for (i = 0; i < 4; i++) {
+            // SpriteKey.colors starts at 0x1C. Blend alpha before the RGB components.
+            startColor = keyBytes + 0x1C;
+            endColor = nextBytes + 0x1C;
             for (j = 3; j >= 0; j--) {
-                if (((SpriteKey*)ka)->colors[0][j] != ((SpriteKey*)kb)->colors[0][j]) {
-                    c[j] = it * ((SpriteKey*)ka)->colors[0][j] + t * ((SpriteKey*)kb)->colors[0][j];
+                u32 channel = j;
+
+                if (startColor[channel] != endColor[channel]) {
+                    dst[channel] = it * startColor[channel] + t * endColor[channel];
                 } else {
-                    c[j] = ((SpriteKey*)ka)->colors[0][j];
+                    dst[channel] = startColor[channel];
                 }
                 if (key->blend == 2 && j <= 2) {
-                    c[j] = c[3] * c[j] / 255;
+                    dst[channel] = dst[3] * dst[channel] / 255;
                 }
             }
-            verts->colors[i] = *(u32*)c;
-            ka += stride;
-            kb += stride;
+            verts->colors[i] = color;
+            keyBytes += stride;
+            nextBytes += stride;
         }
         kr = key->rot;
         nr = next->rot;
@@ -268,8 +276,8 @@ s32 fn_8000A3EC(Mtx out, SpriteVerts* verts, SpriteKey* key, SpriteKey* next, In
     i = 3;
     while (i-- != 0) {
         a = it * (kr[i] / 4096.0f) + t * (nr[i] / 4096.0f);
-        ret |= a != 0.0f;
-        if (a != 0.0f) {
+        ret |= !!a;
+        if (a) {
             a *= 6.2831855f;
             switch (i) {
             case 0:

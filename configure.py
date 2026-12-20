@@ -861,7 +861,7 @@ config.libs = [
             Object(NonMatching, "game/sta_c4.c"),
             Object(Matching, "game/rep_3090.c"),
             Object(NonMatching, "game/rep_31A0.c"),
-            Object(NonMatching, "game/rep_31F0.c"),
+            Object(Matching, "game/rep_31F0.c"),
             Object(Matching, "game/rep_3290.c"),
             Object(NonMatching, "game/rep_3310.c"),
             Object(Matching, "game/rep_3448.c"),

@@ -5439,6 +5439,7 @@ lbl_3_bss_B67A = .bss:0x0000B67A; // type:object size:0x2 scope:local data:2byte
 lbl_3_bss_B67C = .bss:0x0000B67C; // type:object size:0x1C scope:local
 lbl_3_bss_B698 = .bss:0x0000B698; // type:object size:0x1 scope:local data:byte
 lbl_3_bss_B699 = .bss:0x0000B699; // type:object size:0x1 scope:local data:byte
+lbl_3_bss_B69C = .bss:0x0000B69C; // type:object size:0x1C scope:local
 lbl_3_bss_B6BC = .bss:0x0000B6BC; // type:object size:0x4 scope:local align:4 data:float
 lbl_3_bss_B6C0 = .bss:0x0000B6C0; // type:object size:0x40 scope:local
 lbl_3_bss_B700 = .bss:0x0000B700; // type:object size:0x1 scope:local data:byte

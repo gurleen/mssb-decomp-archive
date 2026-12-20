@@ -1,8 +1,10 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
+#include "menus/model.h"
 #include "menus/rep_0F60.h"
 #include "menus/rep_10C0.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/objinit.h"
 #include "C3/control.h"
 #include "C3/anim.h"
 #include "Dolphin/vec.h"
@@ -114,7 +116,7 @@ typedef struct Player0F60 {
     };
     /* 0x252 */ s8 _252;
     /* 0x253 */ u8 _253;
-    /* 0x254 */ u8 _254;
+    /* 0x254 */ s8 _254;
     /* 0x255 */ s8 _255;
     /* 0x256 */ u8 _256;
     /* 0x257 */ s8 _257;
@@ -281,7 +283,6 @@ extern struct {
 extern Save0F60* lbl_2_bss_1A824C;
 extern Mtx lbl_2_bss_1A81D4;
 
-extern ModelTable0F60* ActorObjectInitTable(u16 count);
 extern void fn_800BDC88(ModelTable0F60* table, u16 first, u16 last, void* model, void* anim, s32 arg5);
 extern void fn_800BD548(Model0F60* model, s32 count, ...);
 extern void LoadActorLayout(void* layout);
@@ -293,9 +294,7 @@ extern void fn_800B9AA8(void* arg0);
 extern void fn_2_190DC(ModelTable0F60* table, MtxPtr view);
 extern void* ARAMTransfer(AramEntry0F60* entry, s32 arg1, s32 arg2, u32 aram);
 extern void fn_80052D70(void);
-extern void fn_80023B04(void);
 extern void fn_80014204(s16 count);
-extern void* fn_80023AA4(void);
 extern ActorRef0F60* fn_800111D8(Player0F60* player);
 extern f32 fn_800B4A44(ActorObj0F60* actor, u16 anim);
 extern void fn_800B2B54(ActorObj0F60* actor, u16 anim, s32 arg2);
@@ -303,7 +302,6 @@ extern void fn_800B2B4C(ActorObj0F60* actor, f32 arg1);
 extern void fn_80025EEC(void* state, s32 arg1, s32 arg2);
 extern void fn_8001B5EC(s32 idx, u8 arg1);
 extern void fn_8001B308(s32 idx, u8 arg1);
-extern void fn_8002399C(ActorRef0F60* ref, s32 arg1, s32 idx, void* layout, ANIMBank* anims, void* skn);
 extern void fn_800B2B74(ActorObj0F60* actor, u16 id);
 extern void fn_800B2BA8(ActorObj0F60* actor, u16 id, void* src, u16 index);
 extern void fn_800126EC(AnimPart0F60* part, void* tex, u8* ids);
@@ -413,8 +411,6 @@ Vec lbl_2_data_2FEE0 = { 0.0f, 0.0f, 0.0f };
 f32 lbl_2_bss_B2B8;
 
 // .text:0x0008EA80 size:0x2CC
-// 98.83%: in the inlined fn_2_8D9DC the target loads lbl_2_bss_340140 into r3, so the clrlwi
-// of fn_2_8D270's argument comes after the stwx; here it lands in r4 and the clrlwi moves up.
 void fn_2_8EA80(void) {
     MenuTask0F60* task = lbl_803CC1B8;
 
@@ -476,9 +472,6 @@ void fn_2_8EA80(void) {
 }
 
 // .text:0x0008E8A4 size:0x1DC
-// 96.76%: in the inlined fn_2_8D9DC the target loads lbl_2_bss_340140 into r3, so the clrlwi
-// of fn_2_8D270's argument comes after the stwx; here it lands in r4 and the clrlwi moves up;
-// the loop's 0x1C is also not hoisted into r25.
 void fn_2_8E8A4(void) {
     MenuTask0F60* task = lbl_803CC1B8;
 
@@ -517,8 +510,6 @@ void fn_2_8E8A4(void) {
 }
 
 // .text:0x0008E6A4 size:0x200
-// 98.36%: in the inlined fn_2_8D9DC the target loads lbl_2_bss_340140 into r3, so the clrlwi
-// of fn_2_8D270's argument comes after the stwx; here it lands in r4 and the clrlwi moves up.
 void fn_2_8E6A4(void) {
     MenuTask0F60* task = lbl_803CC1B8;
 
@@ -648,12 +639,10 @@ void fn_2_8DFB0(void) {
 }
 
 // .text:0x0008DCD8 size:0x2D8
-// 99.95%: the copy of fn_2_8DB14's last loop tests its bound in r3 instead of r0.
 void fn_2_8DCD8(void) {
     u32 max;
     s32 i;
     s32 size;
-    u32 size2;
     s32 j;
 
     max = 0;
@@ -668,20 +657,9 @@ void fn_2_8DCD8(void) {
         lbl_2_bss_340140->_0C04[i]._008 = (u32*)(lbl_2_bss_340140->_2C8C + i * size);
     }
 
-    max = 0;
-    for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
-        if (max < (lbl_2_data_2F990[i]._4 & 0x0FFFFFFF)) {
-            max = lbl_2_data_2F990[i]._4 & 0x0FFFFFFF;
-        }
-    }
-    size2 = (max + 0x1F) & ~0x1F;
-    lbl_2_bss_340140->_2C90 = size2;
-    lbl_2_bss_340140->_2C88 = _OSAllocFromHeap(0x20, size2 * lbl_2_bss_1A824C->_197746);
-    for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
-        lbl_2_bss_340140->_0C04[i]._010 = NULL;
-    }
+    fn_2_8DB14();
 
-    fn_80023B04();
+    fn_80023B04(lbl_2_bss_1A824C->_197746);
     fn_80014204(lbl_2_bss_1A824C->_197746);
     lbl_2_bss_340140->_013C = fn_80023AA4();
     for (j = 0; j < lbl_2_bss_1A824C->_197746; j++) {
@@ -743,8 +721,7 @@ void fn_2_8D9DC(s32 mode) {
 
     for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
         lbl_2_bss_340140->_2C50[i] = &lbl_8036E548._0C04[i];
-        lbl_2_bss_340140->_2C50[i]->_255 = i;
-        lbl_2_bss_340140->_2C50[i]->_254 = i;
+        lbl_2_bss_340140->_2C50[i]->_254 = lbl_2_bss_340140->_2C50[i]->_255 = i;
         switch (mode) {
         case 0:
             lbl_2_bss_340140->_2C50[i]->_252 = lbl_2_data_3CD0[i];
@@ -760,30 +737,18 @@ void fn_2_8D9DC(s32 mode) {
     }
 }
 
-static inline BOOL fn_2_8D270_isSpecial(s8 kind) {
-    BOOL special = FALSE;
-
-    if (kind == 0x12 || kind == 0x26 || kind == 0x28 || kind == 0x29) {
-        special = TRUE;
-    }
-    return special;
-}
-
 // .text:0x0008D270 size:0x76C
-// 95.58%: the target keeps the raw idx in r25 and p in r30, re-zero-extends idx for each call,
-// tests the special kinds through neg/or/srwi. (as `return special != 0;` tested with `& 1`,
-// 96.13%, like rep_0568's hasAltAnims), and copies the bone loop's zero with mr.
 void fn_2_8D270(u8 idx) {
     Player0F60* p = &lbl_2_bss_340140->_0C04[idx];
-    ActorRef0F60* ref = fn_800111D8(p);
     void* tex;
-    void* layout;
+    ActorRef0F60* ref = fn_800111D8(p);
+    void* rawLayout;
+    struct ObjLayout* layout;
     void* geo;
     void* skn;
     Model0F60* model;
     AnimState0F60* anim;
     u16 count;
-    int j;
     int i;
     s32 id;
     s32 a;
@@ -801,8 +766,9 @@ void fn_2_8D270(u8 idx) {
     }
     tex = (void*)p->_008[0];
     convertTextureHeader(tex);
-    layout = (void*)p->_008[1];
-    if (layout != NULL) {
+    rawLayout = (void*)p->_008[1];
+    if (rawLayout != NULL) {
+        layout = rawLayout;
         geo = (void*)p->_008[2];
         skn = (void*)p->_008[3];
         LoadActorLayout(layout);
@@ -814,22 +780,25 @@ void fn_2_8D270(u8 idx) {
     }
     p->_010 = (AnimSet0F60*)p->_008[4];
     ANIMGet((ANIMBank*)p->_010);
-    fn_8002399C(ref, p->_255, idx, layout, (ANIMBank*)p->_010, skn);
+    fn_8002399C((struct ObjInst*)ref, p->_255, idx, layout, (ANIMBank*)p->_010, skn);
     model = &lbl_2_bss_340140->_0060->models[idx];
     if (p == NULL && lbl_2_bss_340140->_0060 == NULL && model == NULL) {
         return;
     }
     count = model->_00->_06;
     memset(p->_162, 0xFF, sizeof(p->_162));
-    for (j = 0; j < count; j++) {
-        bone = model->_00->_18[j]->_000;
+    for (i = 0; i < count; i++) {
+        bone = model->_00->_18[i]->_000;
         if (bone != 0xFFFF) {
-            p->_162[bone] = j;
+            p->_162[bone] = i;
         }
     }
-    fn_800B2B74(ref->_00, p->_162[19]);
-    fn_800B2B74(ref->_00, p->_162[25]);
-    fn_800B2B74(ref->_00, p->_162[36]);
+    id = p->_162[19];
+    fn_800B2B74(ref->_00, id);
+    id = p->_162[25];
+    fn_800B2B74(ref->_00, id);
+    id = p->_162[36];
+    fn_800B2B74(ref->_00, id);
     p->_000 = ref->_00;
     id = p->_162[3];
     if (id != 0xFFFF) {
@@ -874,26 +843,7 @@ void fn_2_8D270(u8 idx) {
         anim->_64._00 = p->_008;
         fn_800126EC(&anim->_64, tex, &lbl_2_data_2FE7C[4]);
     }
-    if (fn_2_8D270_isSpecial(p->_252)) {
-        switch (p->_252) {
-        case 0x12:
-            a = 4;
-            b = 5;
-            break;
-        case 0x26:
-            a = 2;
-            b = 3;
-            break;
-        case 0x28:
-        case 0x29:
-            a = 6;
-            b = 7;
-            break;
-        }
-    } else {
-        a = 1;
-        b = 0;
-    }
+    GetMenuModelParts(&p->_252, &a, &b);
     fn_8001D180(idx, a, 1);
     fn_8001D180(idx, b, 1);
     p->_02C = NULL;
@@ -1164,12 +1114,10 @@ s32 fn_2_8CC88(s32 idx) {
 }
 
 // .text:0x0008C910 size:0x378
-// 88.85%: the target swaps hdr and i (r31/r30), steps i before the other loop counters, and
-// indexes the last seven banks as (i + k) * 4 where MWCC folds k into the displacement here.
 void fn_2_8C910(void) {
+    s32* hdr;
     int i;
     s32 k;
-    s32* hdr;
     void* layout;
     void* geo;
     void* tex;
@@ -1179,27 +1127,34 @@ void fn_2_8C910(void) {
     for (i = 0; i < 57; i++) {
         lbl_2_bss_340140->_2DA0w[i] = (u8*)hdr + hdr[i];
     }
-    for (k = 0; k < 7; k++, i++) {
+    for (k = 0; k < 7; i++, k++) {
         lbl_2_bss_3401BC->_10[k] = (ANIMBank*)((u8*)hdr + hdr[i]);
         ANIMGet(lbl_2_bss_3401BC->_10[k]);
     }
-    for (k = 0; k < 2; k++, i++) {
+    for (k = 0; k < 2; i++, k++) {
         lbl_2_bss_3401BC->_2C[k] = (ANIMBank*)((u8*)hdr + hdr[i]);
         ANIMGet(lbl_2_bss_3401BC->_2C[k]);
     }
     lbl_2_bss_3401BC->_34[0] = (ANIMBank*)((u8*)hdr + hdr[i]);
+    i++;
     ANIMGet(lbl_2_bss_3401BC->_34[0]);
-    lbl_2_bss_3401BC->_34[1] = (ANIMBank*)((u8*)hdr + hdr[i + 1]);
+    lbl_2_bss_3401BC->_34[1] = (ANIMBank*)((u8*)hdr + hdr[i]);
+    i++;
     ANIMGet(lbl_2_bss_3401BC->_34[1]);
-    lbl_2_bss_3401BC->_34[2] = (ANIMBank*)((u8*)hdr + hdr[i + 2]);
+    lbl_2_bss_3401BC->_34[2] = (ANIMBank*)((u8*)hdr + hdr[i]);
+    i++;
     ANIMGet(lbl_2_bss_3401BC->_34[2]);
-    lbl_2_bss_3401BC->_34[3] = (ANIMBank*)((u8*)hdr + hdr[i + 3]);
+    lbl_2_bss_3401BC->_34[3] = (ANIMBank*)((u8*)hdr + hdr[i]);
+    i++;
     ANIMGet(lbl_2_bss_3401BC->_34[3]);
-    lbl_2_bss_3401BC->_34[4] = (ANIMBank*)((u8*)hdr + hdr[i + 4]);
+    lbl_2_bss_3401BC->_34[4] = (ANIMBank*)((u8*)hdr + hdr[i]);
+    i++;
     ANIMGet(lbl_2_bss_3401BC->_34[4]);
-    lbl_2_bss_3401BC->_34[5] = (ANIMBank*)((u8*)hdr + hdr[i + 5]);
+    lbl_2_bss_3401BC->_34[5] = (ANIMBank*)((u8*)hdr + hdr[i]);
+    i++;
     ANIMGet(lbl_2_bss_3401BC->_34[5]);
-    lbl_2_bss_3401BC->_34[6] = (ANIMBank*)((u8*)hdr + hdr[i + 6]);
+    lbl_2_bss_3401BC->_34[6] = (ANIMBank*)((u8*)hdr + hdr[i]);
+    i++;
     ANIMGet(lbl_2_bss_3401BC->_34[6]);
     for (i = 0; i < 19; i++) {
         layout = lbl_2_bss_340140->_2DA0[i].layout;

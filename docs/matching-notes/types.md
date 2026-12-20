@@ -3,6 +3,10 @@
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
 
+- **A loop bound lands in r3 immediately before a call.** Check whether the callee takes that value. In menus `fn_2_8DCD8`, MWCC reuses the final signed count from `fn_2_8DB14` as the argument to `fn_80023B04`. Including `static/objinit.h` also restores the narrow slot and ID parameters of `fn_8002399C` in `fn_2_8D270`.
+
+- **A byte argument is extended ahead of an indexed store and a constant stays inside the loop.** In menus `fn_2_8D9DC`, both slot fields are signed bytes as in `ModelActor`. Writing `player->_254 = player->_255 = i` through the indexed pointer table matches the standalone loop and its three inlined versions, including the one that keeps 0x1C in r25.
+
 - **MWCC reloads a global address between a four-byte clear and the next loop.** In `rep_36D8.c`, splitting `_1DBC[i + 4]` into the four-byte `runningCpuInput[i]` array at 0x1DC0 let the compiler keep the base address across loops in both `fn_3_13C7BC` and `fn_3_140CE0`. The port checks and the separate four-byte resets identify the boundary.
 
 - **A halfword animation ID loads before four byte arguments in the target and after them in the build.** The animation flags in `ModelActor` are `u8`, like the parameters that consume them. Declaring them as `s8` changed the order even though both versions used `lbz` with no visible sign extension. This fixed both `fn_800111FC` and `fn_8001B224` in `static/model.c`.

@@ -1,7 +1,7 @@
 #ifndef __UNKNOWN_HOMES_STATIC_H_
 #define __UNKNOWN_HOMES_STATIC_H_
 
-#include "mssbtypes.h"
+#include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "static/pad_state.h"
 

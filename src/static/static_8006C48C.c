@@ -1,15 +1,11 @@
 #include "static/static_8006C48C.h"
 #include "static/mission_tables.h"
 #include "static/text_state.h"
-#include "static/UnknownHomes_Static.h"
-#include "string.h"
-
-typedef struct MissionInfo {
-    /* 0x0 */ u8 _0[0x2];
-    /* 0x2 */ u8 table;
-    /* 0x3 */ u8 _3;
-    /* 0x4 */ u8 _4[0x6 - 0x4];
-} MissionInfo; // size: 0x6
+#include "static/character.h"
+#include "static/static_8000F150.h"
+#include "static/static_800B0A14.h"
+#include "static/spani_default.h"
+#include "static/spani_desc.h"
 
 typedef struct BigMenuState {
     /* 0x00000 */ u8 _00000[0xCF69];
@@ -19,18 +15,8 @@ typedef struct BigMenuState {
     /* 0x0CF6C */ u8 _CF6C[4];
 } BigMenuState;
 
-extern MissionInfo lbl_800E8558[];
 extern BigMenuState lbl_803297E0;
-extern u8 lbl_801075A8[];
-extern void (**lbl_803CC1B8)(void);
-
-extern s32 challengeStarRelatedInd(s32 mission, s32 star);
-extern void fn_8000F8F4(void* task);
-extern u8 fn_8000F988(void* task, s32 arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5);
-extern void fn_8000FEE8(u8 id);
-extern void fn_80034CEC(void* task);
-extern void fn_80034E20(void* task, void* desc);
-extern void fn_800B0A14_removeQueue(void);
+extern SpaniDesc lbl_801075A8[7];
 
 u8 lbl_803CB8F0[8] = { CHAR_ID_MARIO, CHAR_ID_PEACH, CHAR_ID_WARIO, CHAR_ID_DK, CHAR_ID_YOSHI, CHAR_ID_BOWSER };
 
@@ -45,11 +31,11 @@ void fn_8006CF6C(void) {
         lbl_803297E0._CF6C[i] = fn_8000F988(task, i + 2, 0, 0, i + 0x1C1, 0);
         lbl_80366B18.boxes[lbl_803297E0._CF6C[i]].alignX = 1;
     }
-    *lbl_803CC1B8 = fn_8006CEBC;
+    lbl_803CC1B8->func = fn_8006CEBC;
 }
 
 // .text:0x8006CEBC size:0xB0
-void fn_8006CEBC(void) {
+void fn_8006CEBC(void* frameArgs) {
     void* task = lbl_803CC1B8;
     s32 i;
 
@@ -107,9 +93,9 @@ s32 determineIfMissionDescriptionIsShown(s32 index) {
     return lbl_8010B444[ch->variantClassification][count];
 }
 
-static inline s32 countEarnedStars(s32 index) {
-    s32 i;
-    s32 count;
+static inline int countEarnedStars(int index) {
+    int i;
+    int count;
 
     if (lbl_800E8558[index]._3 == 0) {
         count = 0;
@@ -125,7 +111,7 @@ static inline s32 countEarnedStars(s32 index) {
 }
 
 // .text:0x8006CBE4 size:0xC0
-s32 challengeRelated(s32 index) {
+s32 challengeRelated(int index) {
     ChallengeTrackingStruct* ch = &starMissionCompletionTracker.characters[index];
 
     return lbl_8010B444[ch->variantClassification][countEarnedStars(index)];
@@ -155,20 +141,23 @@ f32 fn_8006CA9C(void) {
     return lbl_8010B590[starMissionCompletionTracker._4415][starMissionCompletionTracker._4422];
 }
 
-// .text:0x8006C9D8 size:0xC4
-// Registers only: the target keeps tr in r6, i in r10 and level in r8
-void fn_8006C9D8(void) {
-    s32 i;
-    StarMissionCompletionTracker* tr = &starMissionCompletionTracker;
-    ChallengeTrackingStruct* ch = tr->characters;
-    s32 level = tr->_4415 * 6 + tr->_441C;
-    s8 star;
+static inline s8 requiredScoutFlags(const ChallengeTrackingStruct* ch, u32 index) {
+    return ch->scoutFlagPointer->flags.flat[index];
+}
 
-    for (i = 0; i < 54; ch++, i++) {
+// .text:0x8006C9D8 size:0xC4
+void fn_8006C9D8(void) {
+    StarMissionCompletionTracker* tr = &starMissionCompletionTracker;
+    s32 i;
+    s32 row = tr->_4415 * 6;
+    s32 index = row + tr->_441C;
+
+    for (i = 0; i < 54; i++) {
+        ChallengeTrackingStruct* ch = &tr->characters[i];
+
         if (ch->recruitmentStatus != 1) {
-            star = ch->scoutFlagPointer->flags.flat[level];
-            if (ch->scoutFlagsAchieved == star && star != 0) {
-                if ((s32)tr->opponentCaptain == 19) {
+            if (ch->scoutFlagsAchieved == requiredScoutFlags(ch, index) && requiredScoutFlags(ch, index) != 0) {
+                if ((s32)tr->opponentCaptain == CHAR_ID_BOWSERJR) {
                     if (ch->recruitmentStatus == 2) {
                         ch->recruitmentStatus = 1;
                         tr->_444D[i] = 1;
@@ -250,21 +239,21 @@ BOOL fn_8006C5CC(void) {
 }
 
 // .text:0x8006C48C size:0x140
-// The remaining register differences are in r18-r22.
+// The current and required difficulty occupy r21 and r22 in the opposite order.
 void challengeDrawStarsOnMissionMenu(void) {
-    s32 i;
-    s32 k;
-    s32 type;
-    s32 minLevel;
-    s32 need;
-    s32 level = starMissionCompletionTracker._4415;
+    int i;
+    int k;
+    int type;
+    int minLevel;
+    int need;
+    int level = starMissionCompletionTracker._4415;
 
     for (i = 0; i < 54; i++) {
         if (lbl_800E8558[i]._3 == 1 && starMissionCompletionTracker.characters[i].recruitmentStatus == 1) {
             for (k = 0; k < 10; k++) {
-                type = lbl_8010A768[lbl_800E8558[i].table][k].type;
-                need = lbl_8010A768[lbl_800E8558[i].table][k].count;
-                minLevel = lbl_8010A768[lbl_800E8558[i].table][k].level;
+                type = lbl_8010A768[lbl_800E8558[i].set][k].type;
+                need = lbl_8010A768[lbl_800E8558[i].set][k].count;
+                minLevel = (s16)lbl_8010A768[lbl_800E8558[i].set][k].level;
                 if (type == 0) {
                     starMissionCompletionTracker.characters[i].inGameMissionTracker[k].shownOnPauseMenu = 1;
                 }

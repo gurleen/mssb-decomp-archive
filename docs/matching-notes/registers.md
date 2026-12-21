@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **A character loop reads a signed byte twice, with the row and column in opposite registers.** In [`fn_8006C9D8`](../../src/static/static_8006C48C.c), compute the row offset as difficulty times six and then add the captain index. Pass that signed index to the unsigned parameter of `requiredScoutFlags` in both comparisons. MWCC emits a single indexed load and two sign extensions. Keeping the result in an explicit byte variable changes the loop registers.
+
 - **The countdown constant gets a lower register than the score pointer at the start of a play.** In `fn_3_5F154`, clear the two game flags and set the countdown before writing the score fields. This puts 999 in r8 and the score base in r7. Later stores still interleave.
 
 - **Two pitcher searches exchange their loop indices with a pointer and a stat value.** In `fn_3_76174`, index the team table directly, keep the starter and closer stat pointer in one local struct, and declare the second loop counter before the first. Declare `other` before the best index and out count. Reading `g_Scores._B3[w]` directly in the early result store lets MWCC keep the byte in r30 and the signed comparison value in r8.

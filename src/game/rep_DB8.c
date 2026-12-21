@@ -1,5 +1,6 @@
 #include "header_rep_data.h"
 #include "static/mission_tables.h"
+#include "static/static_8006C48C.h"
 #include "game/rep_D68.h"
 #include "game/scoreboard.h"
 #include "game/replay_scene.h"
@@ -90,10 +91,8 @@ extern struct {
 
 extern void possiblyTransitionBlackScreen(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
-extern void starMissionRelated2(void);
 extern void changeScene(u8, s16);
 extern void fn_800A7568(void);
-extern void fn_8006C9D8(void);
 extern void initializeUnknown(void);
 extern void fn_800203E0(int, s8);
 extern BOOL fn_80014F40(s16 id);

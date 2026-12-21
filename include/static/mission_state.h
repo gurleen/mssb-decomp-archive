@@ -127,4 +127,6 @@ typedef struct _StarMissionCompletionTracker {
 
 extern StarMissionCompletionTracker starMissionCompletionTracker;
 
+int challengeStarRelatedInd(int character, int mission);
+
 #endif // !__STATIC_MISSION_STATE_H_

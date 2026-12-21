@@ -177,7 +177,6 @@ extern struct SpaniDesc lbl_801041C8[];
 extern struct SpaniDesc lbl_80107688[];
 extern struct SpaniDesc lbl_80108048[];
 
-extern void fn_8006CF6C(void);
 
 static inline BOOL isAnimDone(void* task, s32 id, s32 frame) {
     return fn_80042DA8(task, id, frame) != 0;

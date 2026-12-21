@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The sprite index and animation key use each other's registers.** In case 3 of [fn_1_25F98](../../src/challenge/rep_7730.c), save the selected frame in an `AnimFrame7730*` before writing the key. Use `opt_propagation off` for this function to keep the lookup separate.
+
 - **The plane index moves out of r15 across the two DC reads.** In [fn_800E10B4](../../src/HVQM4/hvqm4dec.c), pair the `int` plane index with the `s32` stride in a local structure. Scope `opt_dead_assignments off` to this function and keep the discarded width test inside the branch that reads a new delta.
 - **Light setup and rotation use the wrong saved registers.** In [fn_1_129D0](../../src/challenge/rep_0610.c), group the light index with the model pointer and keep the scene in a separate structure. CodeWarrior needs the discarded light count test after the loop and the phase test before the animation call.
 

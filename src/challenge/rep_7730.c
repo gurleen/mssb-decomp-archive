@@ -737,8 +737,11 @@ void fn_1_267BC(void) {
 }
 
 // .text:0x00025F98 size:0x824
-// 99.85%: in case 3 the target keeps the sprite index's shift in r6 and the key in r0;
-// the base swaps them.
+// Keep the frame lookup separate from the key write in case 3.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_propagation off
+#endif
 void fn_1_25F98(void) {
     LoadTask7730* task = lbl_803CC1B8;
     AnimKey7730 key;
@@ -808,12 +811,15 @@ void fn_1_25F98(void) {
             break;
         case 3:
             if (i == task->_22) {
+                AnimFrame7730* frame;
+
                 if (lbl_803C77B8[0].repeat & 2) {
                     key._06++;
                 } else if (lbl_803C77B8[0].repeat & 1) {
                     key._06--;
                 }
-                lbl_803C4BE0[lbl_80371C30[task->_14->_14]._00->_66]._38->_08->_08[task->_21]->_0C->_0A = key._06;
+                frame = lbl_803C4BE0[lbl_80371C30[task->_14->_14]._00->_66]._38->_08->_08[task->_21];
+                frame->_0C->_0A = key._06;
             }
             break;
         case 4:
@@ -899,6 +905,9 @@ void fn_1_25F98(void) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // Use one scale constant for the chain simulation and friction calculation.
 static const f32 lbl_1_rodata_78C4 = 1.0f / 64.0f;

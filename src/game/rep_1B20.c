@@ -545,11 +545,9 @@ void fn_3_B3620(void) {
 }
 
 // .text:0x000B3448 size:0x1D8 mapped:0x806F24DC
-// The target tests the inputs in r3 where this uses r4; it returns the sound's
-// voice on some paths only, like the target's use of r3.
-int fn_3_B3448(void) {
-    int menu = 0;
+void fn_3_B3448(void) {
     InputStruct* input = &g_Controls[g_Practice.homeAway];
+    int menu = 0;
 
     if (g_Practice.practiceLevel == 3) {
         menu = 1;
@@ -573,20 +571,20 @@ int fn_3_B3448(void) {
             default:
                 break;
             }
-            return sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         }
     } else if (input->repeatButtonInput & 4) {
         lbl_3_common_bss_34C90._1DA++;
         if (lbl_3_common_bss_34C90._1DA >= lbl_3_data_FAE8[menu][0]) {
             lbl_3_common_bss_34C90._1DA = 0;
         }
-        return sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     } else if (input->repeatButtonInput & 8) {
         lbl_3_common_bss_34C90._1DA--;
         if (lbl_3_common_bss_34C90._1DA < 0) {
             lbl_3_common_bss_34C90._1DA = lbl_3_data_FAE8[menu][0] - 1;
         }
-        return sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
 }
 

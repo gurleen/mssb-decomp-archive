@@ -398,7 +398,6 @@ static u8 lbl_3_bss_9D81;
 static u8 lbl_3_bss_9D80;
 
 // .text:0x000C8650 size:0xD2C mapped:0x807076E4
-// The third prop loop still differs in register allocation.
 #ifdef __MWERKS__
 #pragma push
 #pragma opt_dead_assignments off
@@ -407,6 +406,8 @@ void fn_3_C8650(void** files) {
     struct {
         Rep1FD8Prop2* second;
         Rep1FD8Prop* first;
+        Rep1FD8Prop* third;
+        Rep1FD8Draw* selected;
     } props;
     s32 clearIndex;
     Rep1FD8Draw* slot;
@@ -603,8 +604,8 @@ void fn_3_C8650(void** files) {
         end = FALSE;
         lbl_3_bss_9DE1 = 0;
         lbl_3_bss_9DE0 = drawCount;
-        for (i = 0, props.first = lbl_3_data_17704; i < 10; i++, props.first++) {
-            if (props.first->type == 7) {
+        for (i = 0, props.third = lbl_3_data_17704; i < 10; i++, props.third++) {
+            if (props.third->type == 7) {
                 end = TRUE;
             }
             if (end) {
@@ -613,8 +614,9 @@ void fn_3_C8650(void** files) {
                 }
                 break;
             }
-            draw->_A8 = i;
-            draw->_A9 = props.first->type;
+            props.selected = (Rep1FD8Draw*)&draw->control;
+            props.selected->_A8 = i;
+            props.selected->_A9 = props.third->type;
 #ifdef __MWERKS__
             // Keep the model index live so MWCC spills the settings pointer.
             {
@@ -623,19 +625,19 @@ void fn_3_C8650(void** files) {
             }
 #endif
             if (draw->_A9 == 4) {
-                draw->_74 = &lbl_8036E548._6C->models[modelIndex];
-                draw->_78 = files[indices[8]];
+                props.selected->_74 = &lbl_8036E548._6C->models[modelIndex];
+                props.selected->_78 = files[indices[8]];
             } else {
-                draw->_74 = &lbl_8036E548._6C->models[nextModel];
-                draw->_78 = files[indices[9]];
+                props.selected->_74 = &lbl_8036E548._6C->models[nextModel];
+                props.selected->_78 = files[indices[9]];
             }
-            draw->_7C = NULL;
-            draw->_80 = fn_3_C414C;
-            draw->_90_7 = props.first->_11;
-            draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
-            draw->control.type = 0;
-            CTRLSetTranslation(&draw->control, props.first->pos.x, props.first->pos.y, props.first->pos.z);
-            CTRLSetRotation(&draw->control, 0.0f, props.first->rotY, 0.0f);
+            props.selected->_7C = NULL;
+            props.selected->_80 = fn_3_C414C;
+            props.selected->_90_7 = props.third->_11;
+            props.selected->_90_6 = props.selected->_90_7 && props.selected->_78 != NULL;
+            props.selected->control.type = 0;
+            CTRLSetTranslation(&props.selected->control, props.third->pos.x, props.third->pos.y, props.third->pos.z);
+            CTRLSetRotation(&props.selected->control, 0.0f, props.third->rotY, 0.0f);
             draw->_90_5 = 1;
             draw->_92 = 0xFF;
             drawCount++;

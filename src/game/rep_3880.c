@@ -3428,7 +3428,7 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                 scale = p->_4C == 1 ? p->vel.x : 1.0f;
                 if (grow > life - p->_4A) {
                     const s32* startParams;
-                    s32 endSize;
+                    f32 endSize;
                     s32 startSize;
                     s32 endBase;
                     s32 base = 10;
@@ -3437,7 +3437,7 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                         base = 0;
                     }
                     endBase = fn_3_ParamBase(p->_4C);
-                    endSize = lbl_3_data_26E9C[endBase + 5];
+                    endSize = ((const volatile s32*)lbl_3_data_26E9C)[endBase + 5];
                     startParams = lbl_3_data_26E9C + base;
                     startSize = startParams[4];
                     size = scale * ((endSize / 100000.0f - startSize / 100000.0f) / grow);

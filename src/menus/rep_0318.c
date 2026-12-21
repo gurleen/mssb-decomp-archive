@@ -148,7 +148,7 @@ s16 lbl_2_data_E88[2][9] = {
 static u8 lbl_2_bss_408[0x350];
 static s16 lbl_2_bss_3E4[2][9];
 static s8 lbl_2_bss_3E0[4];
-static u8 lbl_2_bss_3A8[56];
+static u8 lbl_2_bss_3A8[56] ATTRIBUTE_ALIGN(8);
 static u8 lbl_2_bss_3A0;
 
 // .text:0x000110B0 size:0x244

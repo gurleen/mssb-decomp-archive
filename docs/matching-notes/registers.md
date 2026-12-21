@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The partner lookup in the second sorting pass shuffles three saved registers.** In [fn_3_F6084](../../src/game/sta_c5.c), keep a discarded local pointer to the sort table between the two inlined lookups under `opt_dead_assignments off`.
+
 - **The sprite index and animation key use each other's registers.** In case 3 of [fn_1_25F98](../../src/challenge/rep_7730.c), save the selected frame in an `AnimFrame7730*` before writing the key. Use `opt_propagation off` for this function to keep the lookup separate.
 
 - **The plane index moves out of r15 across the two DC reads.** In [fn_800E10B4](../../src/HVQM4/hvqm4dec.c), pair the `int` plane index with the `s32` stride in a local structure. Scope `opt_dead_assignments off` to this function and keep the discarded width test inside the branch that reads a new delta.

@@ -1001,7 +1001,10 @@ struct StadiumObjectCollision* fn_3_F6504(s32 idx, MtxPtr mtx) {
 }
 
 // .text:0x000F6084 size:0x480 mapped:0x80735118
-// 99.62% of the sort routine matches. Registers still differ in the second pass and the partner lookup.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
     Vec pos;
     int partnerId;
@@ -1058,6 +1061,13 @@ void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
         for (i = 0; i < lbl_3_bss_B220; i++) {
             ball = (StaC5Ball*)&lbl_3_common_bss_350E4._00[lbl_3_bss_B21F + i];
             a = fn_3_F5E78(ball->_C5);
+#ifdef __MWERKS__
+            // Keep the sort table in a separate register for the inlined partner lookup.
+            {
+                StadiumSort1D58* list = lbl_3_common_bss_350E4._14;
+                (void)list;
+            }
+#endif
             partnerId = ball->_A0->_C5;
             b = fn_3_F5E78(partnerId);
             if (a > b) {
@@ -1076,6 +1086,9 @@ void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x000F5F4C size:0x138 mapped:0x80734FE0
 void fn_3_F5F4C(MtxPtr mtx) {

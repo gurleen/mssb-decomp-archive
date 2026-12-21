@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **An allocation size is two registers away from matching at the end of a long sum.** In [`fn_80018DEC`](../../src/static/model.c), write the 16 buffer sizes as one left-to-right sum starting with `max3`, then add the extra block with `total += max3`. MWCC starts the sum with the scaled terms and moves the accumulator to r24 when adding `max7`. The allocation loop counts down from 16 and writes `bufs[i - 1]`. Check the final pointer against the allocation size when a store and a loop bound differ by one element.
+
 - **A character loop reads a signed byte twice, with the row and column in opposite registers.** In [`fn_8006C9D8`](../../src/static/static_8006C48C.c), compute the row offset as difficulty times six and then add the captain index. Pass that signed index to the unsigned parameter of `requiredScoutFlags` in both comparisons. MWCC emits a single indexed load and two sign extensions. Keeping the result in an explicit byte variable changes the loop registers.
 
 - **The countdown constant gets a lower register than the score pointer at the start of a play.** In `fn_3_5F154`, clear the two game flags and set the countdown before writing the score fields. This puts 999 in r8 and the score base in r7. Later stores still interleave.

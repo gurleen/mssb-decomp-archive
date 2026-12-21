@@ -2025,20 +2025,19 @@ void fn_8001AF98(void) {
 }
 
 // .text:0x8001AB10 size:0x488
-// 94.91%: the target forms the actor address before testing the game mode, and leaves the
-// _277 == 0 case with bne/b to the epilogue where this build has one beq.
 void fn_8001AB10(void* model, MtxPtr view) {
-    ModelSlot* slot = model;
-    ModelActor* actor = &lbl_8036E548.actorData[slot->actorIdx];
-    BOOL alt = g_d_GameSettings.GameModeSelected == 6;
+    ModelNode* node;
+    ModelActor* actor;
+    BOOL alt;
     Mtx mv;
     Mtx trans;
     GXColor color;
-    ModelNode* node;
     f32 y;
     f32 t;
     u8 c;
 
+    alt = g_d_GameSettings.GameModeSelected == 6;
+    actor = &lbl_8036E548.actorData[((ModelSlot*)model)->actorIdx];
     if (actor->_25D == 3) {
         y = actor->pos.y;
         if (y < 0.0f) {
@@ -2050,18 +2049,13 @@ void fn_8001AB10(void* model, MtxPtr view) {
         } else if (t < 0.0f) {
             t = 0.0f;
         }
-        c = fn_8003AE54();
+        color.r = color.g = color.b = t * fn_8003AE54();
         color.a = 0xFF;
-        color.r = color.g = color.b = t * c;
-    } else if (actor->_25D == 1) {
-        if (actor->_277 != 0) {
-            color.r = color.g = color.b = fn_8003AE54();
-            color.a = actor->_277;
-        } else {
-            return;
-        }
-    } else {
+    } else if (actor->_25D != 1 || actor->_277 == 0) {
         return;
+    } else {
+        color.r = color.g = color.b = fn_8003AE54();
+        color.a = actor->_277;
     }
     GXSetChanMatColor(GX_COLOR0A0, color);
     if (alt) {
@@ -2070,6 +2064,8 @@ void fn_8001AB10(void* model, MtxPtr view) {
         PSMTXTrans(trans, actor->pos.x, actor->pos.y, actor->pos.z);
     }
     if (!alt) {
+        ModelSlot* slot = model;
+
         PSMTXConcat(view, trans, mv);
         for (node = slot->node->child; node != NULL; node = node->next) {
             if (node->dispObj != NULL) {
@@ -2095,7 +2091,7 @@ void fn_8001AB10(void* model, MtxPtr view) {
     color.a = lbl_803CB7C0;
     fn_800BD2CC(1, color);
     PSMTXConcat(view, trans, mv);
-    fn_8001DEA4(slot, 0, mv);
+    fn_8001DEA4(model, 0, mv);
 }
 
 // .text:0x8001AAF0 size:0x20
@@ -2509,8 +2505,6 @@ void fn_800196D8(void) {
 }
 
 // .text:0x80018DEC size:0x8EC
-// 98.89%: the bufs[] loops form the first loop's index offset (slwi r4,r3,2) one
-// instruction later in the target; the rest is register numbering in the scans.
 void fn_80018DEC(int mode) {
     u32 max3 = 0;
     u32 max4 = 0;
@@ -2521,14 +2515,13 @@ void fn_80018DEC(int mode) {
     u32 size;
     u32 total;
     AramEntry* e;
-    u8* p;
     s32 i;
-    int t;
-    int k;
+    s32 k;
+    u8* p;
 
     if (mode == 2) {
-        for (k = 0; k < 54; k++) {
-            e = &lbl_803CB790[k * 19];
+        for (i = 0; i < 54; i++) {
+            e = &lbl_803CB790[i * 19];
             size = e[10].size & 0x0FFFFFFF;
             if (max3 < size) {
                 max3 = size;
@@ -2558,9 +2551,9 @@ void fn_80018DEC(int mode) {
             }
         }
     } else if (mode == 0) {
-        for (t = 0; t < 2; t++) {
+        for (i = 0; i < 2; i++) {
             for (k = 0; k < 9; k++) {
-                e = &lbl_803CB790[inMemRoster[t][k].stats.CharID * 19];
+                e = &lbl_803CB790[inMemRoster[i][k].stats.CharID * 19];
                 size = e[2].size & 0x0FFFFFFF;
                 if (max3 < size) {
                     max3 = size;
@@ -2609,52 +2602,54 @@ void fn_80018DEC(int mode) {
         }
     }
     max3 = (max3 + 31) & ~31;
-    max4 = (max4 + 31) & ~31;
-    max6 = (max6 + 31) & ~31;
-    max7 = (max7 + 31) & ~31;
-    max5 = (max5 + 31) & ~31;
     lbl_8036E548._2C90 = max3;
-    max8 = (max8 + 31) & ~31;
+    max4 = (max4 + 31) & ~31;
     lbl_8036E548._2C94 = max4;
+    max6 = (max6 + 31) & ~31;
     lbl_8036E548._2C9C = max6;
+    max7 = (max7 + 31) & ~31;
     lbl_8036E548._2CA0 = max7;
+    max5 = (max5 + 31) & ~31;
     lbl_8036E548._2C98 = max5;
+    max8 = (max8 + 31) & ~31;
     if (mode == 2) {
-        total = max3 + (max4 * 4 + max5 * 8 + max8 + max6 + max7) + max3;
+        total = max3 + max4 * 4 + max5 * 8 + max8 + max6 + max7;
+        total += max3;
         lbl_8036E548._2C88 = _OSAllocFromHeap(32, total);
     } else {
-        total = max3 + (max4 * 4 + max5 * 9 + max6 + max7) + max3;
+        total = max3 + max4 * 4 + max5 * 9 + max6 + max7;
+        total += max3;
         lbl_8036E548._2C88 = _OSAllocFromHeap(32, total);
     }
     lbl_8036E548._2D60 = total;
     p = lbl_8036E548._2C88;
-    for (i = 15; i > 14; i--) {
-        lbl_8036E548.bufs[i] = p;
+    for (i = 16; i > 15; i--) {
+        lbl_8036E548.bufs[i - 1] = p;
         p += max7;
     }
-    for (; i > 13; i--) {
-        lbl_8036E548.bufs[i] = p;
+    for (; i > 14; i--) {
+        lbl_8036E548.bufs[i - 1] = p;
         p += max6;
     }
     if (mode == 2) {
-        for (; i > 5; i--) {
-            lbl_8036E548.bufs[i] = p;
+        for (; i > 6; i--) {
+            lbl_8036E548.bufs[i - 1] = p;
             p += max5;
         }
-        lbl_8036E548.bufs[i--] = p;
+        lbl_8036E548.bufs[--i] = p;
         p += max8;
     } else {
-        for (; i > 4; i--) {
-            lbl_8036E548.bufs[i] = p;
+        for (; i > 5; i--) {
+            lbl_8036E548.bufs[i - 1] = p;
             p += max5;
         }
     }
     for (; i > 1; i--) {
-        lbl_8036E548.bufs[i] = p;
+        lbl_8036E548.bufs[i - 1] = p;
         p += max4;
     }
     for (; i > 0; i--) {
-        lbl_8036E548.bufs[i] = p;
+        lbl_8036E548.bufs[i - 1] = p;
         p += max3;
     }
     lbl_8036E548._2D48 = p;
@@ -2841,17 +2836,13 @@ void fn_800188C0(void) {
 }
 
 // .text:0x80018270 size:0x650
-// 98.40%: the roster and all-characters scans start their counters as copies of the
-// maximum's zero (mr r9,r31; mr r5,r31), and mode 2 stores _2D64 before actorData[9]._08.
 void fn_80018270(int mode) {
-    u32 maxB = 0;
     u32 maxA = 0;
-    u32 size;
-    u32 total;
+    u32 maxB = 0;
     u8* p;
     s32 i;
-    int t;
-    int k;
+    s32 size;
+    s32 k;
     u32 entry;
 
     if (mode == 2) {
@@ -2868,14 +2859,14 @@ void fn_80018270(int mode) {
             }
         }
         maxA = (maxA + 31) & ~31;
-        total = maxA * 4 + 0x13E80;
-        p = _OSAllocFromHeap(32, total);
+        size = maxA * 4 + 0x13E80;
+        p = _OSAllocFromHeap(32, size);
+        lbl_8036E548._2D64 = size;
         lbl_8036E548.actorData[9]._08 = p;
         for (k = 10; k < 13; k++) {
             p += maxA;
             lbl_8036E548.actorData[k]._08 = p;
         }
-        lbl_8036E548._2D64 = total;
         p += maxA;
         lbl_8036E548._2D3C = p;
         lbl_8036E548._2D40 = 0x13E80;
@@ -2883,17 +2874,17 @@ void fn_80018270(int mode) {
         lbl_8036E548._2D46 = 0;
     } else {
         if (mode == 0) {
-            for (t = 0; t < 2; t++) {
+            for (i = 0; i < 2; i++) {
                 for (k = 0; k < 9; k++) {
-                    size = lbl_803CB790[inMemRoster[t][k].stats.CharID * 19].size & 0x0FFFFFFF;
+                    size = lbl_803CB790[inMemRoster[i][k].stats.CharID * 19].size & 0x0FFFFFFF;
                     if (maxA < size) {
                         maxA = size;
                     }
                 }
             }
-            for (t = 0; t < 2; t++) {
+            for (i = 0; i < 2; i++) {
                 for (k = 0; k < 9; k++) {
-                    entry = inMemRoster[t][k].stats.CharID * 19 + 1;
+                    entry = inMemRoster[i][k].stats.CharID * 19 + 1;
                     size = lbl_803CB790[entry].size & 0x0FFFFFFF;
                     if (maxB < size) {
                         maxB = size;
@@ -2917,10 +2908,13 @@ void fn_80018270(int mode) {
         }
         maxA = (maxA + 31) & ~31;
         maxB = (maxB + 31) & ~31;
-        total = maxB * 9 + maxA * 4 + (maxA + maxB);
-        p = _OSAllocFromHeap(32, total);
+        size = maxB * 9;
+        size += maxA * 4;
+        size += maxA;
+        size += maxB;
+        p = _OSAllocFromHeap(32, size);
         lbl_8036E548._2C8C = p;
-        lbl_8036E548._2D64 = total;
+        lbl_8036E548._2D64 = size;
         for (i = 0; i < 9; i++) {
             lbl_8036E548.actorData[i]._08 = p;
             p += maxB;
@@ -2933,7 +2927,8 @@ void fn_80018270(int mode) {
         lbl_8036E548._2D58 = maxA;
         lbl_8036E548._2D5C = -1;
         lbl_8036E548._2D5E = 0;
-        lbl_8036E548._2D3C = p + maxA;
+        p += maxA;
+        lbl_8036E548._2D3C = p;
         lbl_8036E548._2D40 = maxB;
         lbl_8036E548._2D44 = -1;
         lbl_8036E548._2D46 = 0;

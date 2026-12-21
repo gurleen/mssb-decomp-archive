@@ -253,7 +253,7 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
     if (lbl_80366158._28 != 0) {
         return;
     }
-    actor = lbl_8036E548._2C50[idx];
+    actor = lbl_8036E548._2C50[(int)idx];
     if (actor == NULL) {
         return;
     }

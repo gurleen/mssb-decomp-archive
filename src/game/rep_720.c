@@ -860,13 +860,23 @@ void fn_3_19FA4(void) {
         g_pCamera->_2874 = fn_3_9FDD8(out.x);
 
         {
+            const u8* base;
+            const u8* cursor;
+            s32 offset;
+            s16 current;
+            s16 next;
             const lbl_3_data_A40_s* start;
             const lbl_3_data_A40_s* end;
-            u8 step;
 
-            step = g_pCamera->_0013;
-            start = &lbl_3_data_A40[g_pCamera->_0004[step]];
-            end = &lbl_3_data_A40[g_pCamera->_0004[step + 1]];
+            // MWCC folds the two pre-increments into adjacent camera key loads.
+            // Start the byte cursor inside the camera, one s16 before the current key.
+            base = (const u8*)g_pCamera;
+            offset = (const u8*)g_pCamera->_0004 + (u8)g_pCamera->_0013 * sizeof(s16) - base;
+            cursor = base + offset - sizeof(s16);
+            current = *(const s16*)(cursor += sizeof(s16));
+            next = *(const s16*)(cursor += sizeof(s16));
+            start = &lbl_3_data_A40[current];
+            end = &lbl_3_data_A40[next];
             elapsed = g_pCamera->_000E;
             duration = segmentFrames;
             t = elapsed * (end->_0C - start->_0C) / duration;

@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/pause_menu.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "static/mission_state.h"
@@ -43,11 +44,6 @@ extern struct {
     /* 0x0 */ u8 _0[0x4];
     /* 0x4 */ u8 _4;
 } lbl_803CBD24;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0xCF5F];
-    /* 0xCF5F */ u8 _CF5F;
-} lbl_803297E0;
 
 extern struct {
     /* 0x000 */ u8 _000[0xE56];
@@ -231,7 +227,7 @@ void fn_2_12F88(void) {
         if (lbl_2_bss_100B4._1 != 0) {
             break;
         }
-        if (lbl_803297E0._CF5F) {
+        if (lbl_803297E0.pause._27) {
             if (g_d_GameSettings.GameModeSelected == 5) {
                 ok = fn_8004D93C(0);
             } else {
@@ -258,7 +254,7 @@ void fn_2_12F88(void) {
         if (lbl_803C66B0.active[0] != 0 || lbl_803C66B0.active[1] != 0) {
             break;
         }
-        if (lbl_803297E0._CF5F) {
+        if (lbl_803297E0.pause._27) {
             fn_2_19F2C();
             lbl_8034E9A0._48AD = 1;
             lbl_803C66B0.mode = 0;
@@ -273,7 +269,7 @@ void fn_2_12F88(void) {
             lbl_8034E9A0._48AF = 1;
             lbl_8034E9A0._48B1 = 1;
             lbl_8034E978._26 = 1;
-            lbl_803297E0._CF5F = 0;
+            lbl_803297E0.pause._27 = 0;
             fn_2_11A0(4);
             break;
         }
@@ -388,7 +384,7 @@ void fn_2_12F88(void) {
         case 4:
             lbl_803CBD24._4 = 0;
             lbl_803CBBCC->substep = 2;
-            lbl_803297E0._CF5F = 0;
+            lbl_803297E0.pause._27 = 0;
             break;
         }
         break;

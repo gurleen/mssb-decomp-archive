@@ -1,4 +1,5 @@
 #include "menus/rep_0318.h"
+#include "static/pause_menu.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "static/game_options.h"
@@ -136,15 +137,6 @@ extern struct {
     /* 0x00 */ u8 _00[0x10];
     /* 0x10 */ s16 _10;
 }* lbl_803CC1B8;
-extern struct {
-    /* 0x0000 */ u8 _0000[0xCF5F];
-    /* 0xCF5F */ u8 _CF5F;
-    /* 0xCF60 */ u8 _CF60[0xCF70 - 0xCF60];
-    /* 0xCF70 */ u8 _CF70;
-    /* 0xCF71 */ u8 _CF71[0xCFA1 - 0xCF71];
-    /* 0xCFA1 */ u8 _CFA1;
-} lbl_803297E0;
-
 typedef struct AramEntry0318 {
     /* 0x0 */ u32 _0[4];
 } AramEntry0318; // size: 0x10
@@ -230,7 +222,7 @@ void fn_2_110B0(void) {
         if (g_d_GameSettings.GameModeSelected == 5 || lbl_803CBBCC->previousStep != 9) {
             lbl_803CBBCC->substep = 5;
         } else {
-            lbl_803297E0._CFA1 = 0;
+            lbl_803297E0.pause._69 = 0;
             lbl_803CBBCC->substep = 1;
         }
         break;
@@ -2743,7 +2735,7 @@ void fn_2_7504(void) {
                 }
                 for (j = 0; j < 9; j++) {
                     id = lbl_803C6724.character[t][j];
-                    if (t == 0 && lbl_803297E0._CFA1 == 0) {
+                    if (t == 0 && lbl_803297E0.pause._69 == 0) {
                         lbl_803C6724.position[t][j] = starMissionCompletionTracker.slots[j].position;
                     } else if (t == 0 && keep) {
                         lbl_803C6724.position[t][j] = starMissionCompletionTracker.slots[j].position;
@@ -2756,7 +2748,7 @@ void fn_2_7504(void) {
             for (i = 0; i < 54; i++) {
                 lbl_2_bss_3A8[i] = lbl_8034E9A0.chars[i / 9][i % 9]._27 + lbl_8034E9A0.chars[i / 9][i % 9]._26 * 2;
             }
-            if (lbl_803CBBCC->previousStep != 11 && lbl_803297E0._CFA1 == 0) {
+            if (lbl_803CBBCC->previousStep != 11 && lbl_803297E0.pause._69 == 0) {
                 for (i = 0; i < 9; i++) {
                     lbl_2_bss_3A8[starMissionCompletionTracker.slots[i].charId] = starMissionCompletionTracker.slots[i]._4;
                 }
@@ -2835,11 +2827,11 @@ void fn_2_6D3C(void) {
     }
     if (g_d_GameSettings.GameModeSelected == 5 && starMissionCompletionTracker._4445 != 0) {
         starMissionCompletionTracker._4445 = 0;
-        lbl_803297E0._CFA1 = 1;
+        lbl_803297E0.pause._69 = 1;
         if (lbl_80361B20[228] != 0) {
-            lbl_803297E0._CF70 = 0;
+            lbl_803297E0.pause._38 = 0;
         } else {
-            lbl_803297E0._CF70 = 1;
+            lbl_803297E0.pause._38 = 1;
         }
         fn_2_BF90();
         unsure_FillRosterPositions(1);
@@ -2850,7 +2842,7 @@ void fn_2_6D3C(void) {
             fn_2_6AF4();
         }
         fn_2_6884();
-        lbl_803297E0._CFA1 = 0;
+        lbl_803297E0.pause._69 = 0;
     }
     if (g_d_GameSettings.GameModeSelected == 5) {
         fn_8006496C();
@@ -3056,7 +3048,7 @@ void fn_2_61A0(void) {
     lbl_803C66B0.active[1] = 0;
     lbl_803C66B0.active[0] = 0;
     if (lbl_2_bss_F468._2E == 0) {
-        if (lbl_803297E0._CF5F != 0) {
+        if (lbl_803297E0.pause._27 != 0) {
             fn_2_19F2C();
             lbl_8034E9A0._48AD = 1;
             lbl_803C66B0.mode = 0;
@@ -3071,7 +3063,7 @@ void fn_2_61A0(void) {
             lbl_8034E9A0._48AF = 1;
             lbl_8034E9A0._48B1 = 1;
             lbl_8034E978._26 = 1;
-            lbl_803297E0._CF5F = 0;
+            lbl_803297E0.pause._27 = 0;
             fn_2_11A0(4);
         } else {
             for (i = 0; i < 5; i++) {
@@ -4043,7 +4035,7 @@ void fn_2_323C(void) {
         case 4:
             lbl_2_bss_3A0 = 0;
             lbl_803CBD24._4 = 0;
-            lbl_803297E0._CF5F = 0;
+            lbl_803297E0.pause._27 = 0;
             lbl_803CBBCC->substep = 2;
             { int d; d = 1; }
             { int d; d = 1; }
@@ -4056,7 +4048,7 @@ void fn_2_323C(void) {
 
 // .text:0x00003204 size:0x38
 void fn_2_3204(void) {
-    fn_2_2FC0(lbl_803297E0._CF5F, 1, 1);
+    fn_2_2FC0(lbl_803297E0.pause._27, 1, 1);
 }
 
 // .text:0x00002FC0 size:0x244

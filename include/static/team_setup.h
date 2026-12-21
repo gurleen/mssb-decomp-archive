@@ -2,6 +2,7 @@
 #define __STATIC_TEAM_SETUP_H_
 
 #include "mssbTypes.h"
+#include "static/pad_buttons.h"
 
 typedef struct MbRosterEntry {
     /* 0x00 */ u8 _00[0x1E];
@@ -29,12 +30,6 @@ typedef struct MbRosterEntry {
     /* 0x74 */ u16 _74[21];
     /* 0x9E */ u8 _9E[2];
 } MbRosterEntry; // size: 0xA0
-
-typedef struct PadButtons {
-    /* 0x0 */ u16 held;
-    /* 0x2 */ u16 pressed;
-    /* 0x4 */ u16 repeat;
-} PadButtons; // size: 0x6
 
 typedef struct TeamSetup {
     /* 0x0000 */ MbRosterEntry chars[12][9];

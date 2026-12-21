@@ -22,6 +22,12 @@ The [team setup](../include/static/team_setup.h) at `0x8034E9A0` keeps four sign
 
 For a trace that crosses team selection, capture the counters and [`PadLock`](../include/static/static_80062578.h) at `0x803C66B0`. The port-to-team mapping starts at offset 0x59. Starting a step clears one column of 14 animation states. [Menu initialization](../src/menus/rep_0278.c) clears all 84 states in `fn_2_1BAC`, while `fn_2_1F30` also has a path that clears just the first six. These are useful checkpoints for comparing two runs.
 
+### Pause input
+
+[PauseState](../include/static/pause_menu.h) at `0x803297E0` starts with four six-byte button records. Two lineup swap pairs follow at `+0x18`. [`fn_3_AD8CC`](../src/game/rep_1A80.c) selects a player mode at `+0xCFA2` on entry and calls `fn_3_AD3BC` in phase 4. That function clears the three inactive records. It leaves the swap pairs intact.
+
+For live input, the destination is the active team’s slot. The source is `g_Controls[g_GameLogic.teams[team]]`. Held, newly pressed and repeated buttons can all differ. When `lbl_3_common_bss_34C90._201` is set, the script puts the same generated button mask into all three fields. Record the active team, port mapping, phase and script counters at `+0x206` through `+0x208` when replaying through this menu. A pad trace alone cannot reproduce a scripted selection.
+
 ## What the built-in replay preserves
 
 [`rep_1330.c`](../src/game/rep_1330.c) saves the starting state of a play in `g_Stats._44` and records the two team-to-port mappings in `g_Stats._3F`. The playback path can keep a separate copy of live state in `g_ReplayCopies` to restore afterward.

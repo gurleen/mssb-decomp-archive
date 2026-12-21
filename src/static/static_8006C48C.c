@@ -1,4 +1,5 @@
 #include "static/static_8006C48C.h"
+#include "static/pause_menu.h"
 #include "static/mission_tables.h"
 #include "static/text_state.h"
 #include "static/character.h"
@@ -7,15 +8,6 @@
 #include "static/spani_default.h"
 #include "static/spani_desc.h"
 
-typedef struct BigMenuState {
-    /* 0x00000 */ u8 _00000[0xCF69];
-    /* 0x0CF69 */ u8 _CF69;
-    /* 0x0CF6A */ u8 _CF6A;
-    /* 0x0CF6B */ u8 _CF6B;
-    /* 0x0CF6C */ u8 _CF6C[4];
-} BigMenuState;
-
-extern BigMenuState lbl_803297E0;
 extern SpaniDesc lbl_801075A8[7];
 
 u8 lbl_803CB8F0[8] = { CHAR_ID_MARIO, CHAR_ID_PEACH, CHAR_ID_WARIO, CHAR_ID_DK, CHAR_ID_YOSHI, CHAR_ID_BOWSER };
@@ -25,11 +17,11 @@ void fn_8006CF6C(void) {
     void* task = lbl_803CC1B8;
     s32 i;
 
-    lbl_803297E0._CF6B = 0;
+    lbl_803297E0.pause._33 = 0;
     fn_80034E20(task, lbl_801075A8);
     for (i = 0; i < 4; i++) {
-        lbl_803297E0._CF6C[i] = fn_8000F988(task, i + 2, 0, 0, i + 0x1C1, 0);
-        lbl_80366B18.boxes[lbl_803297E0._CF6C[i]].alignX = 1;
+        lbl_803297E0.pause.overlayTexts[i] = fn_8000F988(task, i + 2, 0, 0, i + 0x1C1, 0);
+        lbl_80366B18.boxes[lbl_803297E0.pause.overlayTexts[i]].alignX = 1;
     }
     lbl_803CC1B8->func = fn_8006CEBC;
 }
@@ -39,18 +31,18 @@ void fn_8006CEBC(void* frameArgs) {
     void* task = lbl_803CC1B8;
     s32 i;
 
-    if (lbl_803297E0._CF6B != 0) {
-        lbl_803297E0._CF6B = 0;
+    if (lbl_803297E0.pause._33 != 0) {
+        lbl_803297E0.pause._33 = 0;
         for (i = 0; i < 4; i++) {
-            fn_8000FEE8(lbl_803297E0._CF6C[i]);
+            fn_8000FEE8(lbl_803297E0.pause.overlayTexts[i]);
         }
         fn_8000F8F4(task);
         fn_80034CEC(task);
         fn_800B0A14_removeQueue();
     }
-    if (lbl_803297E0._CF69 == 0) {
-        lbl_803297E0._CF69 = 1;
-        lbl_803297E0._CF6A = 1;
+    if (lbl_803297E0.pause._31 == 0) {
+        lbl_803297E0.pause._31 = 1;
+        lbl_803297E0.pause._32 = 1;
     }
 }
 

@@ -1,4 +1,5 @@
 #include "static/static_80048EB8.h"
+#include "static/pause_menu.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "static/game_options.h"
@@ -26,11 +27,6 @@ extern struct {
     /* 0x37 */ u8 _37;
     /* 0x38 */ u8 _38;
 } lbl_803C5EA4;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0xCF40];
-    /* 0xCF40 */ u8 _CF40;
-} lbl_803297E0;
 
 extern u8 lbl_800EFBA4[16];
 
@@ -550,7 +546,7 @@ void startGameRelated(void) {
                 fn_80035CA4(9);
                 fn_80035CA4(6);
                 fn_80021410();
-                lbl_803297E0._CF40 = 0;
+                lbl_803297E0.pause._08[0] = 0;
                 lbl_803C5EA4._0F = 0;
                 changeScene(0xF, 6);
                 lbl_803C5EA4._11 = 0;

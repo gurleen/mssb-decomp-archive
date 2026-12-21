@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/pause_menu.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "menus/cursors.h"
@@ -35,11 +36,6 @@ extern struct {
     /* 0x00 */ u8 _00[0x47];
     /* 0x47 */ u8 _47;
 } lbl_803C50E8;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0xCF5F];
-    /* 0xCF5F */ u8 _CF5F;
-} lbl_803297E0;
 
 // Main-DOL .sbss object that symbols.txt lumps into lbl_803CBBC2 (+0x2)
 extern struct {
@@ -326,7 +322,7 @@ void fn_2_11698(void) {
             fn_8004CC2C();
             break;
         case 4:
-            lbl_803297E0._CF5F = 0;
+            lbl_803297E0.pause._27 = 0;
             lbl_803CBBCC->substep = 2;
             break;
         }

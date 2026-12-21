@@ -1,4 +1,5 @@
 #include "game/rep_1720.h"
+#include "static/pause_menu.h"
 #include "static/team_setup.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -7,11 +8,6 @@
 #include "static/static_80021188.h"
 #include "static/static_8004C9FC.h"
 #include "string.h"
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0xCFA2];
-    /* 0xCFA2 */ u8 _CFA2[4];
-} lbl_803297E0;
 
 extern struct {
     /* 0x00 */ u8 _00[0x8];
@@ -58,7 +54,7 @@ void fn_3_98EA8(void) {
     if (lbl_3_common_bss_34C90._1D2 == 2) {
         fn_800B0A5C_insertQueue(fn_80053FE8, 2);
         memset(&lbl_8034E978, 0, sizeof(lbl_8034E978));
-        switch (lbl_803297E0._CFA2[lbl_3_common_bss_34C90._000]) {
+        switch (lbl_803297E0.pause.playerMode[lbl_3_common_bss_34C90._000]) {
         case 0:
             SET_SCREEN(g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? 28 : 8);
             break;

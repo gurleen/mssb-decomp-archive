@@ -1,4 +1,5 @@
 #include "game/rep_1A80.h"
+#include "static/pause_menu.h"
 #include "game/rep_D68.h"
 #include "static/lineup.h"
 #include "static/scene.h"
@@ -92,18 +93,6 @@ extern struct {
     /* 0x2D5F */ u8 _2D5F[0x307E - 0x2D5F];
     /* 0x307E */ u8 _307E;
 } lbl_8036E548;
-
-extern struct {
-    /* 0x0000 */ struct {
-        /* 0x0 */ u16 _0;
-        /* 0x2 */ u16 _2;
-        /* 0x4 */ u16 _4;
-    } _0000[4];
-    /* 0x0018 */ u8 _0018[0xCF42 - 0x18];
-    /* 0xCF42 */ u8 _CF42;
-    /* 0xCF43 */ u8 _CF43[0xCFA2 - 0xCF43];
-    /* 0xCFA2 */ u8 _CFA2[4];
-} lbl_803297E0;
 
 extern void fn_8004CC18(void);
 extern void fn_80035B50(int arg);
@@ -957,11 +946,11 @@ void fn_3_AD8CC(void) {
     switch (lbl_3_common_bss_34C90._1D2) {
     case 0:
         lbl_3_common_bss_34C90._012 = 0;
-        lbl_803297E0._CFA2[lbl_3_common_bss_34C90._000] = lbl_3_common_bss_34C90._1D1 != 4;
+        lbl_803297E0.pause.playerMode[lbl_3_common_bss_34C90._000] = lbl_3_common_bss_34C90._1D1 != 4;
         if (lbl_3_common_bss_34C90._1D1 == 14 || lbl_3_common_bss_34C90._1D1 == 7) {
-            lbl_803297E0._CFA2[lbl_3_common_bss_34C90._000] = 2;
+            lbl_803297E0.pause.playerMode[lbl_3_common_bss_34C90._000] = 2;
         } else if (lbl_3_common_bss_34C90._1D1 == 15 || lbl_3_common_bss_34C90._1D1 == 8) {
-            lbl_803297E0._CFA2[lbl_3_common_bss_34C90._000] = 3;
+            lbl_803297E0.pause.playerMode[lbl_3_common_bss_34C90._000] = 3;
         }
         lbl_3_common_bss_34C90._1D2 = 2;
         break;
@@ -1084,32 +1073,32 @@ void fn_3_AD3BC(void) {
         }
         for (i = 0; i < 4; i++) {
             if (i == lbl_3_common_bss_34C90._000) {
-                lbl_803297E0._0000[i]._0 = buttons;
-                lbl_803297E0._0000[i]._2 = buttons;
-                lbl_803297E0._0000[i]._4 = buttons;
+                lbl_803297E0.pads[i].held = buttons;
+                lbl_803297E0.pads[i].pressed = buttons;
+                lbl_803297E0.pads[i].repeat = buttons;
             } else {
-                lbl_803297E0._0000[i]._0 = 0;
-                lbl_803297E0._0000[i]._2 = 0;
-                lbl_803297E0._0000[i]._4 = 0;
+                lbl_803297E0.pads[i].held = 0;
+                lbl_803297E0.pads[i].pressed = 0;
+                lbl_803297E0.pads[i].repeat = 0;
             }
         }
     } else {
         for (i = 0; i < 4; i++) {
             if (i == lbl_3_common_bss_34C90._000) {
-                lbl_803297E0._0000[i]._0 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].buttonInput;
-                lbl_803297E0._0000[i]._2 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].newButtonInput;
-                lbl_803297E0._0000[i]._4 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].repeatButtonInput;
+                lbl_803297E0.pads[i].held = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].buttonInput;
+                lbl_803297E0.pads[i].pressed = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].newButtonInput;
+                lbl_803297E0.pads[i].repeat = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].repeatButtonInput;
             } else {
-                lbl_803297E0._0000[i]._0 = 0;
-                lbl_803297E0._0000[i]._2 = 0;
-                lbl_803297E0._0000[i]._4 = 0;
+                lbl_803297E0.pads[i].held = 0;
+                lbl_803297E0.pads[i].pressed = 0;
+                lbl_803297E0.pads[i].repeat = 0;
             }
         }
     }
     if (lbl_3_common_bss_34C90._1D1 == 4 || lbl_3_common_bss_34C90._1D1 == 11 || lbl_3_common_bss_34C90._1D1 == 14 ||
         lbl_3_common_bss_34C90._1D1 == 7 || lbl_3_common_bss_34C90._1D1 == 8 || lbl_3_common_bss_34C90._1D1 == 15)
     {
-        if (lbl_803297E0._CF42 != 0) {
+        if (lbl_803297E0.pause._0A != 0) {
             lbl_3_common_bss_34C90._1D2 = 5;
             if (lbl_3_common_bss_34C90._1D1 == 4) {
                 for (i = 0; i < 9; i++) {

@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Two floating-point multiplies trade places in the scale animation loop.** In [DoScaleAnimation](../../src/C3/anim/animPipe.c), compute the square of time and its complement before the Bézier loop, load the tangents into locals and leave the other products in the axis expression. Compute the two Hermite endpoint weights inside the loop. With deferred inlining, place the Euler wrap, tangent weight and easing helpers between `GetData` and `Squad` to order the floating-point literals before the conversion doubles.
+
 - **Two score clamps disappear after inlining.** In [fn_2_4AB1C](../../src/menus/rep_08E8.c), the original reads the two run totals and clamps them even though neither result reaches memory. Disable dead assignment elimination only for this function and compare the clamped totals. The comparison itself disappears. Its purpose in the original source is unknown.
 
 - **Disc reads inline only at certain call sites.** In [`__OSBootDolSimple`](../../src/Dolphin/os/OSExec.c), grouping both initial reads and cache invalidation in `LoadApploader` keeps those calls to `ReadDisc` intact. `LoadSection` wraps the read inside the callback loop. GC/1.2.5n gives the section, disc header and trailer reads separate command blocks at stack offsets 44, 92 and 140. The three callback pointers occupy offsets 192 to 200. Removing the file's inlining pragma lets the compiler reproduce all of these calls.

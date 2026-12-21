@@ -890,12 +890,15 @@ void fn_2_EC34(void) {
 }
 
 // .text:0x0000EAE0 size:0x154
-// The original branches unconditionally back to the input call. The extra saved
-// registers r27 and r31 do not appear in the loop.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_2_EAE0(void) {
+    GameInitVariables* settings = &g_d_GameSettings;
     s32 i;
 
-    for (i = 0; i < (g_d_GameSettings._10 == 1) + 1; i++) {
+    for (i = 0; i < (settings->_10 == 1) + 1; i++) {
         if (lbl_803C5EA4._08[i] != 0) {
             if (lbl_8034E9A0._4757[lbl_800FDE84[lbl_2_bss_F410._20[i]]] != 0) {
                 do {
@@ -907,14 +910,25 @@ void fn_2_EAE0(void) {
                     } while (lbl_8034E9A0._4757[lbl_800FDE84[lbl_2_bss_F410._20[i]]] != 0);
                 } while (lbl_2_bss_F410._20[0] == lbl_2_bss_F410._20[1]);
             }
+            // The original loops unconditionally after the first active slot.
             while (1) {
                 fn_2_1D54(&lbl_2_bss_F410.words[i + 8],
                           lbl_8034E9A0._46FC[lbl_8034E9A0.ports[i]] == 0 ? lbl_8034E9A0.ports[i] : lbl_8034E9A0.ports[0] == 0,
                           54);
+#ifdef __MWERKS__
+                // The unused lock check preserves the original register saves.
+                {
+                    BOOL locked = lbl_8034E9A0._4757[lbl_800FDE84[lbl_2_bss_F410._20[i]]] != 0;
+                    (void)locked;
+                }
+#endif
             }
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x0000DFAC size:0xB34
 void fn_2_DFAC(s32 port) {
@@ -1355,42 +1369,58 @@ void fn_2_CA60(u8 idx, u8 team) {
     fn_2_C698(idx, team);
 }
 
+// The two discarded tests preserve the lineup store order and the register
+// used to scan the two rosters. Neither test changes the selection.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
+static inline void setRosterEntry(u8 idx, u8 team, s32 id) {
+#ifdef __MWERKS__
+    BOOL secondTeam = team > 0;
+    (void)secondTeam;
+#endif
+    inMemRoster[team][idx].stats.CharID = id;
+    lbl_80353B98[team][idx].battingSlot = lbl_80354720[team][idx].battingSlot = idx;
+    lbl_80353B98[team][idx].rosterIndex = lbl_80354720[team][idx].rosterIndex = idx;
+    lbl_80353B98[team][idx].position = lbl_80354720[team][idx].position = idx;
+}
+
 // .text:0x0000C7DC size:0x284
-// 92%: the slot stores are scheduled differently (each branch's store order
-// moves them; every order of either set was tried), and the retry loop
-// compares its operands in the other order.
 void fn_2_C7DC(u8 idx, u8 team) {
     s32 i;
+    s32 existing;
     s32 id;
 
 retry:
     if (idx == 0) {
-        inMemRoster[team][idx].stats.CharID = lbl_8034E9A0.captains[team];
-        lbl_80354720[team][idx].battingSlot = idx;
-        lbl_80354720[team][idx].rosterIndex = idx;
-        lbl_80354720[team][idx].position = idx;
-        lbl_80353B98[team][idx].battingSlot = idx;
-        lbl_80353B98[team][idx].rosterIndex = idx;
-        lbl_80353B98[team][idx].position = idx;
+        setRosterEntry(idx, team, lbl_8034E9A0.captains[team]);
     } else {
         do {
             id = fn_2_14F8(0, 0x35);
         } while (lbl_8034E9A0._4757[lbl_800FDE84[id]] != 0);
         for (i = 0; i < idx; i++) {
-            if (inMemRoster[0][i].stats.CharID == id || inMemRoster[1][i].stats.CharID == id) {
+            existing = inMemRoster[0][i].stats.CharID;
+            if (existing == id) {
+                goto retry;
+            }
+#ifdef __MWERKS__
+            {
+                BOOL mapped = lbl_800FDE84[id] != 0xFF;
+                (void)mapped;
+            }
+#endif
+            if (inMemRoster[1][i].stats.CharID == id) {
                 goto retry;
             }
         }
-        inMemRoster[team][idx].stats.CharID = id;
-        lbl_80353B98[team][idx].battingSlot = idx;
-        lbl_80353B98[team][idx].rosterIndex = idx;
-        lbl_80353B98[team][idx].position = idx;
-        lbl_80354720[team][idx].rosterIndex = idx;
-        lbl_80354720[team][idx].battingSlot = idx;
-        lbl_80354720[team][idx].position = idx;
+        setRosterEntry(idx, team, id);
         fn_2_C698(idx, team);
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x0000C698 size:0x144
 void fn_2_C698(u8 idx, u8 team) {

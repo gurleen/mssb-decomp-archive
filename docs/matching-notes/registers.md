@@ -2,6 +2,9 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **An actor update saves the wrong registers across its control and node loops.** In [fn_8001D2D4](../../src/static/model.c), separate control updates, node changes and per-actor animation into inline helpers. The bone matrix lookup needs the actor as its first argument even when the bone index is already in a local.
+- **The six stores for two lineup copies are interleaved differently in the two branches.** In [fn_2_C7DC](../../src/menus/rep_0318.c), pair the writes by field in one inline helper, with the second lineup on the right of each assignment. Keep the discarded team and retry tests local to CodeWarrior.
+
 - **Three Challenge menu loops save the wrong variables across calls.** In [rep_08E8](../../src/menus/rep_08E8.c), scope `opt_dead_assignments off` to each function. Keep a Boolean loop bound in `fn_2_45204`, use typed roster and player pointers in `fn_2_44504`, and group the character and mission goal in a local structure in `fn_2_430F4`. The fourth white light initializer in `fn_2_48DB4` supplies the unreferenced word at 0x944 in the menu module.
 - **A saved index trades registers with a pointer or offset.** A discarded comparison under `opt_dead_assignments off` can extend the index lifetime without adding instructions. [fn_800494CC](../../src/static/static_80048EB8.c) compares the team with its default port. [fn_3_C0854](../../src/game/rep_1F58.c) compares the two slot indices. Keep these checks local to CodeWarrior.
 

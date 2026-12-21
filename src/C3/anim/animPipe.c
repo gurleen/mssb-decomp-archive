@@ -26,17 +26,8 @@ static inline void QuatBlend(Quaternion *p, Quaternion *q, Quaternion *r, f32 sc
     r->w = sclp * p->w + sclq * q->w;
 }
 
-static inline void QuatHalfTurn(Quaternion *p, Quaternion *r, f32 t) {
-    f32 sclp;
-    f32 sclq;
-
-    sclp = sinF(1.5707964f - 1.5707964f * t);
-    sclq = sinF(1.5707964f * t);
-    QuatBlend(p, r, r, sclp, sclq);
-}
-
-// Only the direct animation needs a volatile store to x when the keys
-// are opposite. Applying it in Squad spills its intermediate quaternions.
+// Direct interpolation uses a volatile store to x for opposite keys.
+// Applying the same store in Squad spills its intermediate quaternions.
 #define DEFINE_QUAT_SLERP(name, output)                                                             \
 static inline void name(Quaternion *p, Quaternion *q, Quaternion *r, f32 t) {                       \
     f32 angle;                                                                                      \
@@ -63,7 +54,10 @@ static inline void name(Quaternion *p, Quaternion *q, Quaternion *r, f32 t) {   
         r->y = q->x;                                                                                \
         r->z = -q->w;                                                                               \
         r->w = q->z;                                                                                \
-        QuatHalfTurn(p, r, t);                                                                      \
+        angle = 1.5707964f * t;                                                                     \
+        sclp = sinF(1.5707964f - angle);                                                            \
+        sclq = sinF(angle);                                                                         \
+        QuatBlend(p, r, r, sclp, sclq);                                                             \
     }                                                                                               \
 }
 
@@ -87,31 +81,11 @@ static inline f32 getFrameT(struct ANIMPipe *animPipe, KeyFrame *currentFrame, K
     return dt / (animPipe->currentTrack->animTime - currentFrame->time);
 }
 
-static inline f32 EaseT(f32 t, f32 a, f32 b) {
-    f32 sum = a + b;
-    f32 k;
-    f32 speed;
-
-    if (t == 0.0f || t == 1.0f || sum == 0.0f) {
-        return t;
-    }
-    if (sum > 1.0f) {
-        k = 1.0f / sum;
-        a *= k;
-        b *= k;
-        speed = 0.5f - k;
-    } else {
-        speed = 0.5f - 1.0f / sum;
-    }
-    if (t < a) {
-        return t * (t * (speed / a));
-    }
-    if (t < 1.0f - b) {
-        return speed * (2.0f * t - a);
-    }
-    k = 1.0f - t;
-    return 1.0f - k * (k * (speed / b));
-}
+// With deferred inlining these three definitions set the order of the
+// interpolation constants before the conversion doubles in GetData.
+static void WrapEulerKeys(f32 *cur, f32 *next);
+static f32 CubicTangentWeight(f32 tSquared);
+static f32 EaseT(f32 t, f32 a, f32 b);
 
 // Keep the common coefficients outside the loop and the endpoint loads inside it.
 #define BEZIER3(dst, start, startTangent, endTangent, end, time)                                      \
@@ -128,7 +102,7 @@ static inline f32 EaseT(f32 t, f32 a, f32 b) {
             f32 c1_ = (endTangent)[i_];                                                               \
             f32 p0_ = (start)[i_];                                                                    \
             f32 p1_ = (end)[i_];                                                                      \
-            f32 k2_ = 3.0f * tt_;                                                                     \
+            f32 k2_ = CubicTangentWeight(tt_);                                                        \
             f32 endTerm_ = ttt_ * p1_;                                                                \
                                                                                                       \
             (dst)[i_] = s_ * (k2_ * (c1_ + p1_) + s_ * (s_ * p0_ + k1_ * (c0_ + p0_))) + endTerm_;    \
@@ -342,11 +316,7 @@ void DoEulerAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFram
     case 1:
         s = 1.0f - t;
         for (i = 0; i < 3; i++) {
-            if (cur[i] - next[i] > 180.0f) {
-                cur[i] -= 360.0f;
-            } else if (cur[i] - next[i] < -180.0f) {
-                next[i] -= 360.0f;
-            }
+            WrapEulerKeys(&cur[i], &next[i]);
             out[i] = t * next[i] + s * cur[i];
         }
         break;
@@ -366,8 +336,6 @@ void DoEulerAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFram
 }
 
 // .text:0x800B63DC size:0xA30
-// Differs: registers and the Hermite case's scheduling; its three identity quaternions
-// are the .rodata at the start of the unit's range.
 void DoScaleAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFrame *nextFrame, u8 flag) {
     f32 cur[3];
     f32 next[3];
@@ -416,20 +384,27 @@ void DoScaleAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFram
         }
         break;
     case 1:
-        s = 1.0f - t;
-        out[0] = t * next[0] + s * cur[0];
-        out[1] = t * next[1] + s * cur[1];
-        out[2] = t * next[2] + s * cur[2];
+        for (i = 0; i < 3; i++) {
+            out[i] = t * next[i] + (1.0f - t) * cur[i];
+        }
         if (animPipe->currentTrack->animType & 0x20) {
-            QuatSlerp(&curQ, &nextQ, &outQ, t);
+            QuatSlerpDirect(&curQ, &nextQ, &outQ, t);
         }
         break;
     case 2:
         GetData(type, currentFrame->interpolation + stride, curTangent, 3, scale);
         GetData(type, nextFrame->interpolation, nextTangent, 3, scale);
-        BEZIER3(out, cur, curTangent, nextTangent, next, t);
+        // Scale needs the cubic terms in the loop alongside the tangent loads.
+        tt = t * t;
+        s = 1.0f - t;
+        for (i = 0; i < 3; i++) {
+            f32 c0 = curTangent[i];
+            f32 c1 = nextTangent[i];
+            out[i] = s * (3.0f * tt * (c1 + next[i]) + s * (s * cur[i] + 3.0f * t * (c0 + cur[i])))
+                     + t * tt * next[i];
+        }
         if (animPipe->currentTrack->animType & 0x20) {
-            QuatSlerp(&curQ, &nextQ, &outQ, t);
+            QuatSlerpDirect(&curQ, &nextQ, &outQ, t);
         }
         break;
     case 3:
@@ -441,16 +416,16 @@ void DoScaleAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFram
         t = EaseT(t, curEase, nextEase);
         tt = t * t;
         ttt = tt * t;
-        h00 = 2.0f * ttt - 3.0f * tt;
-        h01 = -h00;
-        h00 = 1.0f + h00;
         h10 = ttt + (t - 2.0f * tt);
         h11 = -tt + ttt;
         for (i = 0; i < 3; i++) {
+            h00 = 2.0f * ttt - 3.0f * tt;
+            h01 = -h00;
+            h00 = 1.0f + h00;
             out[i] = h11 * nextTangent[i] + (h10 * curTangent[i] + (h00 * cur[i] + h01 * next[i]));
         }
         if (animPipe->currentTrack->animType & 0x20) {
-            QuatSlerp(&curQ, &nextQ, &outQ, t);
+            QuatSlerpDirect(&curQ, &nextQ, &outQ, t);
         }
         break;
     default:
@@ -606,6 +581,44 @@ void GetData(u8 type, void *src, f32 *dst, u8 count, f32 scale) {
         }
         break;
     }
+}
+
+static void WrapEulerKeys(f32 *cur, f32 *next) {
+    if (*cur - *next > 180.0f) {
+        *cur -= 360.0f;
+    } else if (*cur - *next < -180.0f) {
+        *next -= 360.0f;
+    }
+}
+
+static f32 CubicTangentWeight(f32 tSquared) {
+    return 3.0f * tSquared;
+}
+
+static f32 EaseT(f32 t, f32 a, f32 b) {
+    f32 sum = a + b;
+    f32 k;
+    f32 speed;
+
+    if (t == 0.0f || t == 1.0f || sum == 0.0f) {
+        return t;
+    }
+    if (sum > 1.0f) {
+        k = 1.0f / sum;
+        a *= k;
+        b *= k;
+        speed = 0.5f - k;
+    } else {
+        speed = 0.5f - 1.0f / sum;
+    }
+    if (t < a) {
+        return t * (t * (speed / a));
+    }
+    if (t < 1.0f - b) {
+        return speed * (2.0f * t - a);
+    }
+    k = 1.0f - t;
+    return 1.0f - k * (k * (speed / b));
 }
 
 // .text:0x800B516C size:0x4A0

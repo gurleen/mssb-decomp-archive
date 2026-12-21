@@ -954,143 +954,196 @@ void fn_8001DB74(ModelTable* table) {
     }
 }
 
-// .text:0x8001D2D4 size:0x8A0
-// 98.10%: the slot-clearing loop sets its zero with li r4/li r6/mr r3 (here li r6/mr r4)
-// and the target sets sub1 with mr r26,r27 from sub0's NULL; the rest is renumbering.
-void fn_8001D2D4(void) {
-    u32 done;
-    Mtx m;
-    Vec v;
-    ModelActor* actor;
+static inline void updateActorControl(ModelActor* actor) {
+    f32 scale;
+    AnimSub* sub1;
+    AnimSub* sub0;
+    AnimSub* sub;
     ModelSlot* slot;
+
+    slot = &lbl_8036E548._0060->slots[actor->_255];
+    if (actor->_2C != NULL) {
+        sub = &actor->_2C->state.sub;
+    } else {
+        sub = NULL;
+    }
+    if (actor->_30 != NULL) {
+        sub0 = &actor->_30->parts[0].state.sub;
+        sub1 = &actor->_30->parts[1].state.sub;
+    } else {
+        sub0 = NULL;
+        sub1 = NULL;
+    }
+    slot->_6C = actor->_25D;
+    CTRLSetRotation(&slot->ctrl, 57.295776f * actor->_40.x, 57.295776f * actor->_40.y, 57.295776f * actor->_40.z);
+    scale = charSizeMultipliers[actor->_252][lbl_8036E548._307A == 5];
+    CTRLSetScale(&slot->ctrl, scale, scale, scale);
+    if (lbl_803CBC3C[0] != 0) {
+        slot->speed = 0.0f;
+        slot->_5A = 1;
+        if (sub != NULL) {
+            sub->active = 0;
+        }
+        if (sub0 != NULL) {
+            sub0->active = 0;
+        }
+        if (sub1 != NULL) {
+            sub1->active = 0;
+        }
+    } else if (actor->_26F != 0) {
+        slot->speed = 0.0f;
+        slot->_5A = 1;
+        actor->_26F = 0;
+        if (sub != NULL) {
+            sub->active = 0;
+        }
+        if (sub0 != NULL) {
+            sub0->active = 0;
+        }
+        if (sub1 != NULL) {
+            sub1->active = 0;
+        }
+    } else {
+        slot->speed = actor->_4C;
+        slot->_5A = 1;
+        if (sub != NULL) {
+            sub->speed = actor->_4C;
+        }
+        if (sub0 != NULL) {
+            sub0->speed = actor->_4C;
+        }
+        if (sub1 != NULL) {
+            sub1->speed = actor->_4C;
+        }
+        if (sub != NULL) {
+            sub->active = 1;
+        }
+        if (sub0 != NULL) {
+            sub0->active = 1;
+        }
+        if (sub1 != NULL) {
+            sub1->active = 1;
+        }
+    }
+}
+
+static inline void updateActorNodes(void) {
+    ModelSlot* slot;
+    int i;
+    ModelActor* actor;
+
+    for (i = 0; i < 13; i++) {
+        actor = lbl_8036E548.actors[i];
+        if (actor == NULL) {
+            continue;
+        }
+        slot = &lbl_8036E548._0060->slots[actor->_255];
+        switch (actor->_252) {
+        case 19:
+            fn_8004B6EC(actor, slot);
+            break;
+        case 40:
+        case 41:
+            fn_8004B7F4(actor);
+            break;
+        case 38:
+            slot->node->_99 = 1;
+            /* fall through */
+        case 18:
+            fn_8004BAEC(actor, slot);
+            break;
+        case 14:
+        case 37:
+            fn_8005240C(actor, slot);
+            break;
+        case 6:
+        case 10:
+        case 12:
+        case 24:
+        case 25:
+        case 26:
+        case 42:
+            slot->node->_99 = 1;
+            break;
+        case 20:
+        case 43:
+            if (actor->_62 == 64) {
+                slot->node->_99 = 0;
+            } else {
+                slot->node->_99 = 1;
+            }
+            break;
+        }
+    }
+}
+
+static inline void applyActorAnimations(Vec* v, ModelActor* actor) {
+    Mtx m;
+    ModelSlot* slot;
+    ModelSlot* partSlot;
     ModelPose* pose;
     ModelPose* pose2;
-    AnimSub* sub;
-    AnimSub* sub0;
-    AnimSub* sub1;
+
+    slot = &lbl_8036E548._0060->slots[actor->_255];
+    if (!(slot->node->flags & 9)) {
+        return;
+    }
+    if (slot->node != NULL) {
+        Actor* node = (Actor*)slot->node;
+
+        v->x = v->y = v->z = 0.0f;
+        fn_800B2C88(node, node->_84, m);
+        PSMTXTransApply(m, m, actor->pos.x, actor->pos.y, actor->pos.z);
+        PSMTXMultVec(m, v, v);
+        fn_800BEA04(*v);
+    }
+    if (actor->_2C != NULL) {
+        fn_80024FA4((struct Model*)slot, actor->_2C->state.file, (struct AnimSub*)&actor->_2C->state.sub, -1);
+    }
+    pose = actor->_30;
+    if (pose != NULL && pose->parts[0].state.hdr != NULL && pose->parts[1].state.hdr != NULL && pose->_CC != 0) {
+        if (actor->_62 >= 58 && actor->_62 <= 60 && actor->_25B == 0) {
+            slot = &lbl_8036E548._013C->slots[pose->parts[0].modelSlot];
+            fn_80024FA4((struct Model*)slot, pose->parts[0].state.file, (struct AnimSub*)&pose->parts[1].state.sub, fn_80024C6C(actor, 0));
+            pose2 = actor->_30;
+            partSlot = &lbl_8036E548._013C->slots[pose2->parts[1].modelSlot];
+            fn_80024FA4((struct Model*)partSlot, pose->parts[1].state.file, (struct AnimSub*)&pose2->parts[0].state.sub, fn_80024C6C(actor, 1));
+        } else {
+            slot = &lbl_8036E548._013C->slots[pose->parts[0].modelSlot];
+            fn_80024FA4((struct Model*)slot, pose->parts[0].state.file, (struct AnimSub*)&pose->parts[0].state.sub, fn_80024C6C(actor, 1));
+            pose2 = actor->_30;
+            partSlot = &lbl_8036E548._013C->slots[pose2->parts[1].modelSlot];
+            fn_80024FA4((struct Model*)partSlot, pose2->parts[1].state.file, (struct AnimSub*)&pose2->parts[1].state.sub, fn_80024C6C(actor, 0));
+        }
+    }
+}
+
+// .text:0x8001D2D4 size:0x8A0
+void fn_8001D2D4(void) {
+    u32 done;
+    Vec v;
     ModelEntry28* e;
-    f32 scale;
     int i;
+    ModelActor* model;
+    ModelActor* actor;
+    ModelPose* pose;
+    int j;
 
     if (lbl_8036E548._307A != 0 && lbl_8036E548._307C != 0) {
         if (lbl_80366158._28 != 0) {
             lbl_803CBC3C[0] = 1;
         }
         fn_8001C234(&done);
-        for (i = 0; i < 13; i++) {
-            actor = lbl_8036E548.actors[i];
-            if (actor == NULL) {
-                continue;
-            }
-            slot = &lbl_8036E548._0060->slots[actor->_255];
-            switch (actor->_252) {
-            case 19:
-                fn_8004B6EC(actor, slot);
-                break;
-            case 40:
-            case 41:
-                fn_8004B7F4(actor);
-                break;
-            case 38:
-                slot->node->_99 = 1;
-            case 18:
-                fn_8004BAEC(actor, slot);
-                break;
-            case 14:
-            case 37:
-                fn_8005240C(actor, slot);
-                break;
-            case 6:
-            case 10:
-            case 12:
-            case 24:
-            case 25:
-            case 26:
-            case 42:
-                slot->node->_99 = 1;
-                break;
-            case 20:
-            case 43:
-                if (actor->_62 == 64) {
-                    slot->node->_99 = 0;
-                } else {
-                    slot->node->_99 = 1;
-                }
-                break;
-            }
-        }
-        for (i = 0; i < lbl_8036E548._0060->count; i++) {
-            lbl_8036E548._0060->slots[i]._6C = 0;
+        updateActorNodes();
+        for (j = 0; j < lbl_8036E548._0060->count; j++) {
+            lbl_8036E548._0060->slots[j]._6C = 0;
         }
         for (i = 0; i < 13; i++) {
             actor = lbl_8036E548.actors[i];
             if (actor == NULL) {
                 continue;
             }
-            slot = &lbl_8036E548._0060->slots[actor->_255];
-            if (actor->_2C != NULL) {
-                sub = &actor->_2C->state.sub;
-            } else {
-                sub = NULL;
-            }
-            if (actor->_30 != NULL) {
-                sub0 = &actor->_30->parts[0].state.sub;
-                sub1 = &actor->_30->parts[1].state.sub;
-            } else {
-                sub0 = NULL;
-                sub1 = NULL;
-            }
-            slot->_6C = actor->_25D;
-            CTRLSetRotation(&slot->ctrl, 57.295776f * actor->_40.x, 57.295776f * actor->_40.y, 57.295776f * actor->_40.z);
-            scale = charSizeMultipliers[actor->_252][lbl_8036E548._307A == 5];
-            CTRLSetScale(&slot->ctrl, scale, scale, scale);
-            if (lbl_803CBC3C[0] != 0) {
-                slot->speed = 0.0f;
-                slot->_5A = 1;
-                if (sub != NULL) {
-                    sub->active = 0;
-                }
-                if (sub0 != NULL) {
-                    sub0->active = 0;
-                }
-                if (sub1 != NULL) {
-                    sub1->active = 0;
-                }
-            } else if (actor->_26F != 0) {
-                slot->speed = 0.0f;
-                slot->_5A = 1;
-                actor->_26F = 0;
-                if (sub != NULL) {
-                    sub->active = 0;
-                }
-                if (sub0 != NULL) {
-                    sub0->active = 0;
-                }
-                if (sub1 != NULL) {
-                    sub1->active = 0;
-                }
-            } else {
-                slot->speed = actor->_4C;
-                slot->_5A = 1;
-                if (sub != NULL) {
-                    sub->speed = actor->_4C;
-                }
-                if (sub0 != NULL) {
-                    sub0->speed = actor->_4C;
-                }
-                if (sub1 != NULL) {
-                    sub1->speed = actor->_4C;
-                }
-                if (sub != NULL) {
-                    sub->active = 1;
-                }
-                if (sub0 != NULL) {
-                    sub0->active = 1;
-                }
-                if (sub1 != NULL) {
-                    sub1->active = 1;
-                }
-            }
+            updateActorControl(actor);
             if (actor->_68 != 0) {
                 if (actor->_2C != NULL) {
                     fn_80024DB0((struct AnimSub*)&actor->_2C->state.sub);
@@ -1104,42 +1157,11 @@ void fn_8001D2D4(void) {
         }
         fn_8001DB74(lbl_8036E548._0060);
         for (i = 0; i < 13; i++) {
-            actor = lbl_8036E548.actors[i];
-            if (actor == NULL || actor->_25D == 0) {
+            model = lbl_8036E548.actors[i];
+            if (model == NULL || model->_25D == 0) {
                 continue;
             }
-            slot = &lbl_8036E548._0060->slots[actor->_255];
-            if (!(slot->node->flags & 9)) {
-                continue;
-            }
-            if (slot->node != NULL) {
-                Actor* node = (Actor*)slot->node;
-
-                v.x = v.y = v.z = 0.0f;
-                fn_800B2C88(node, node->_84, m);
-                PSMTXTransApply(m, m, actor->pos.x, actor->pos.y, actor->pos.z);
-                PSMTXMultVec(m, &v, &v);
-                fn_800BEA04(v);
-            }
-            if (actor->_2C != NULL) {
-                fn_80024FA4((struct Model*)slot, actor->_2C->state.file, (struct AnimSub*)&actor->_2C->state.sub, -1);
-            }
-            pose = actor->_30;
-            if (pose != NULL && pose->parts[0].state.hdr != NULL && pose->parts[1].state.hdr != NULL && pose->_CC != 0) {
-                if (actor->_62 >= 58 && actor->_62 <= 60 && actor->_25B == 0) {
-                    slot = &lbl_8036E548._013C->slots[pose->parts[0].modelSlot];
-                    fn_80024FA4((struct Model*)slot, pose->parts[0].state.file, (struct AnimSub*)&pose->parts[1].state.sub, fn_80024C6C(actor, 0));
-                    pose2 = actor->_30;
-                    slot = &lbl_8036E548._013C->slots[pose2->parts[1].modelSlot];
-                    fn_80024FA4((struct Model*)slot, pose->parts[1].state.file, (struct AnimSub*)&pose2->parts[0].state.sub, fn_80024C6C(actor, 1));
-                } else {
-                    slot = &lbl_8036E548._013C->slots[pose->parts[0].modelSlot];
-                    fn_80024FA4((struct Model*)slot, pose->parts[0].state.file, (struct AnimSub*)&pose->parts[0].state.sub, fn_80024C6C(actor, 1));
-                    pose2 = actor->_30;
-                    slot = &lbl_8036E548._013C->slots[pose2->parts[1].modelSlot];
-                    fn_80024FA4((struct Model*)slot, pose2->parts[1].state.file, (struct AnimSub*)&pose2->parts[1].state.sub, fn_80024C6C(actor, 0));
-                }
-            }
+            applyActorAnimations(&v, model);
         }
         if (lbl_8036E548._307A == 2) {
             lbl_803CBC3C[0] = 0;

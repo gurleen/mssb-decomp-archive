@@ -240,20 +240,35 @@ static inline void writeSlotTexture(s32 idx, u8 r, u8 g, u8 b, u8 a, int* offset
     DCStoreRange(lbl_3_bss_9D40, sizeof(lbl_3_bss_9D40));
 }
 
-// .text:0x000C1344 size:0x42C mapped:0x807003D8
-// The texture offset, blue channel and texture pointer still use different registers.
+static inline u8 readSlotBlue(s32 i, BOOL full, u32* value) {
 #ifdef __MWERKS__
+    BOOL nullPosition = *value == 0;
+    BOOL charged = full == TRUE;
+    (void)nullPosition;
+    (void)charged;
+#endif
+    *value = lbl_3_data_17258[i][2];
+    return (u8)*value;
+}
+
+// .text:0x000C1344 size:0x42C mapped:0x807003D8
+#ifdef __MWERKS__
+// The position and blue channel share r27. The discarded checks keep the
+// flag and slot offset live through the two inlined texture updates.
 #pragma push
 #pragma opt_lifetimes off
 #pragma opt_dead_assignments off
 #endif
 void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
-    u8 alpha;
+    u32 positionOrBlue;
     u8 blue;
+#ifdef __MWERKS__
+    u32 slotOffset;
+#endif
+    u8 alpha;
     int offset;
     UnkActor1F58* actor;
     UnkSlot* slot;
-    VecXYZ* pos;
     s32 i;
     s32 ch;
 
@@ -269,15 +284,26 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
         return;
     }
     slot = &lbl_3_data_17260[i];
-    pos = &slot->_04;
-    getAnimRelatedCoordinates(idx, 4, pos);
+#ifdef __MWERKS__
+    slotOffset = i * sizeof(UnkSlot);
+    {
+        BOOL charged = full == TRUE;
+        (void)charged;
+    }
+    positionOrBlue = (u32)&slot->_04;
+#endif
+    getAnimRelatedCoordinates(idx, 4, &slot->_04);
     if (chargeUp > 0.0f && chargeUp < lbl_3_data_1749C) {
         if (lbl_3_data_17260[i].timer-- == 0) {
             lbl_3_data_17260[i].timer = lbl_3_data_172AC._1C;
             {
                 VecXYZ* to = &slot->_10;
                 UnkSlotParams* params = &lbl_3_data_172AC;
-                const VecXYZ* from = pos;
+#ifdef __MWERKS__
+                const VecXYZ* from = (VecXYZ*)positionOrBlue;
+#else
+                const VecXYZ* from = &slot->_04;
+#endif
                 f32 scale = lbl_3_data_172A0 / 100000.0f;
 
                 ch = 0x18;
@@ -292,12 +318,12 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
     sin(chargeUp * lbl_3_data_1724C[i] / 100.0f);
     if (chargeUp < 100.0f) {
         alpha = lbl_3_data_17248[i] * (0.5 * sin(chargeUp * lbl_3_data_1724C[i] / 100.0f) + 0.5);
-        blue = lbl_3_data_17258[i][2];
+        blue = readSlotBlue(i, full, &positionOrBlue);
         writeSlotTexture(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], blue, alpha, &offset);
         lbl_3_data_17260[i]._1C = chargeUp;
     } else {
         alpha = lbl_3_data_17248[i] * (0.5 * sin(chargeDown * lbl_3_data_1724C[i] / 100.0f) + 0.5);
-        blue = lbl_3_data_17258[i][2];
+        blue = readSlotBlue(i, full, &positionOrBlue);
         writeSlotTexture(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], blue, alpha, &offset);
         lbl_3_data_17260[i]._1C = chargeDown;
     }
@@ -306,9 +332,12 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
         fn_3_C0C4C(i);
     }
 #ifdef __MWERKS__
-    // Keep the full-charge flag live through the final callback.
     {
-        int pending = (full == 0);
+        BOOL noBlue = positionOrBlue == 0;
+        BOOL firstSlot = slotOffset == 0;
+        BOOL pending = full == 0;
+        (void)noBlue;
+        (void)firstSlot;
         (void)pending;
     }
 #endif

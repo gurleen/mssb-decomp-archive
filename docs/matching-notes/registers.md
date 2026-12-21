@@ -2,6 +2,9 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The plane index moves out of r15 across the two DC reads.** In [fn_800E10B4](../../src/HVQM4/hvqm4dec.c), pair the `int` plane index with the `s32` stride in a local structure. Scope `opt_dead_assignments off` to this function and keep the discarded width test inside the branch that reads a new delta.
+- **Light setup and rotation use the wrong saved registers.** In [fn_1_129D0](../../src/challenge/rep_0610.c), group the light index with the model pointer and keep the scene in a separate structure. CodeWarrior needs the discarded light count test after the loop and the phase test before the animation call.
+
 - **The slot number falls out of r31 during stadium sound setup.** In [fn_3_F9E78](../../src/game/sta_c4.c), form the draw pointer from a byte offset. Keeping a discarded comparison with the slot after the animation calls under `opt_dead_assignments off` leaves the incoming index in r31.
 
 - **Single-row prediction uses r8 for the destination, while two-row prediction uses r9.** Scope `opt_lifetimes off` to [fn_800E2C18](../../src/HVQM4/hvqm4dec.c) to keep r9 in all four branches. The [prediction test](../../tests/wasm/video_blocks.py) checks the decoder with separate source and destination strides.

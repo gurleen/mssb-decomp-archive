@@ -3867,42 +3867,69 @@ void fn_1_12F18(UnkCamera0610* arg0) {
 }
 
 // .text:0x000129D0 size:0x548
-// The target keeps 0.0f and 57.295776f in f31/f30 across the CTRL calls (0.0f
-// until the speed test) and saved registers differ by two (r26 against r24)
+// The local structs and discarded comparisons keep the light index, model
+// and floating-point constants in their original registers across calls.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_1_129D0(void) {
+    struct {
+        int light;
+        Unk0060* model;
+    } anim;
     Unk8036E548Actor* actor;
-    Unk0060* model;
     Unk0060Elem* elem;
+    struct {
+        Unk8036E548* scene;
+    } work;
     f32 speed;
     s32 i;
+
+    work.scene = &lbl_8036E548;
     fn_1_D4BC();
-    for (i = 0; i < 3; i++) {
-        LITXForm(lbl_8036E548._00AC[i], lbl_1_bss_68FC._10);
+    for (anim.light = 0; anim.light < 3; anim.light++) {
+        LITXForm(work.scene->_00AC[anim.light], lbl_1_bss_68FC._10);
     }
-    actor = &lbl_8036E548._0C04[0];
-    model = lbl_8036E548._0060;
-    CTRLSetTranslation(&model->_34[0]._10, 0.0f, 0.0f, 0.0f);
-    CTRLSetRotation(&model->_34[0]._10, 57.295776f * actor->_040, 57.295776f * actor->_044, 57.295776f * actor->_048);
-    if (lbl_1_bss_5F68 == 0) {
-        speed = model->_34[0]._54 = lbl_1_data_ABA4;
-        model->_34[0]._5A = 1;
-        if (lbl_1_bss_67B8[0] != NULL) {
-            lbl_1_bss_67B8[0]->speed = speed;
+#ifdef __MWERKS__
+    {
+        BOOL lightsDone = anim.light == 3;
+        (void)lightsDone;
+    }
+#endif
+
+    for (i = 0; i < ARRAY_SIZE(lbl_1_bss_6940); i++) {
+        actor = &work.scene->_0C04[i];
+        anim.model = lbl_8036E548._0060;
+        CTRLSetTranslation(&anim.model->_34[0]._10, 0.0f, 0.0f, 0.0f);
+        CTRLSetRotation(&anim.model->_34[0]._10, 57.295776f * actor->_040, 57.295776f * actor->_044, 57.295776f * actor->_048);
+        if (lbl_1_bss_5F68 == 0) {
+            speed = anim.model->_34[0]._54 = lbl_1_data_ABA4;
+            anim.model->_34[0]._5A = 1;
+            if (lbl_1_bss_67B8[0] != NULL) {
+                lbl_1_bss_67B8[0]->speed = speed;
+            }
+        } else {
+            speed = anim.model->_34[0]._54 = lbl_1_bss_5F64;
+            anim.model->_34[0]._5A = 1;
+            if (lbl_1_bss_67B8[0] != NULL) {
+                lbl_1_bss_67B8[0]->speed = speed;
+            }
         }
-    } else {
-        speed = model->_34[0]._54 = lbl_1_bss_5F64;
-        model->_34[0]._5A = 1;
-        if (lbl_1_bss_67B8[0] != NULL) {
-            lbl_1_bss_67B8[0]->speed = speed;
+        if (speed) {
+            BOOL on = fn_1_D660();
+            if (on) {
+                f32 phase = fn_1_D71C(0);
+#ifdef __MWERKS__
+                BOOL negativePhase = 0.0f > phase;
+                (void)negativePhase;
+#endif
+                fn_1_D590((s32)actor,
+                          lbl_1_data_A938[lbl_1_bss_6940[lbl_1_bss_5F73]._44] + lbl_1_bss_6940[lbl_1_bss_5F73]._45, phase);
+            }
         }
     }
-    if (speed != 0.0f) {
-        BOOL on = fn_1_D660();
-        if (on) {
-            fn_1_D590((s32)actor, lbl_1_data_A938[lbl_1_bss_6940[lbl_1_bss_5F73]._44] + lbl_1_bss_6940[lbl_1_bss_5F73]._45,
-                      fn_1_D71C(0));
-        }
-    }
+
     lbl_1_bss_5F64 = 0.0f;
     if (lbl_1_bss_5F5C == 0) {
         for (i = 0; i < 4; i++) {
@@ -3944,6 +3971,9 @@ void fn_1_129D0(void) {
     }
     fn_8003414C(lbl_1_bss_67E0._000);
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x00012820 size:0x1B0
 void fn_1_12820(Unk0060* arg0, Mtx arg1) {

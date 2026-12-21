@@ -325,7 +325,15 @@ static inline s32 readDC(VideoState* state, BitBufferWithTree* stream) {
 }
 
 // .text:0x800E10B4 size:0x114
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_800E10B4(VideoState* state) {
+    struct {
+        int planeIndex;
+        s32 stride;
+    } scan;
     BlockData* curr;
     BlockData* prev;
     s32 rle;
@@ -334,27 +342,29 @@ void fn_800E10B4(VideoState* state) {
     s32 x;
     s32 y;
     s16 delta;
-    s32 stride;
-    s32 i;
     int above;
     u8 sample;
 
-    for (i = 0; i < 3; i++) {
-        Plane* plane = &state->planes[i];
+    for (scan.planeIndex = 0; scan.planeIndex < 3; scan.planeIndex++) {
+        Plane* plane = &state->planes[scan.planeIndex];
         width = plane->block_width;
         curr = plane->first;
         y = plane->block_height;
-        stride = plane->block_stride;
+        scan.stride = plane->block_stride;
         rle = 0;
 
         for (; y > 0; y--) {
-            value = (prev = curr - stride)->value;
+            value = (prev = curr - scan.stride)->value;
 
             for (x = width; x > 0; x--, curr++) {
                 if (rle == 0) {
-                    delta = readDC(state, &state->dc_values[i]);
+#ifdef __MWERKS__
+                    // This discarded test keeps the plane index in r15 across both reads.
+                    (void)(width > 0);
+#endif
+                    delta = readDC(state, &state->dc_values[scan.planeIndex]);
                     if (delta == 0) {
-                        rle = fn_800E0CC8(&state->dc_rle[i]);
+                        rle = fn_800E0CC8(&state->dc_rle[scan.planeIndex]);
                     }
                 } else {
                     delta = 0;
@@ -369,6 +379,9 @@ void fn_800E10B4(VideoState* state) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x800E11C8 size:0x3A4
 void fn_800E11C8(VideoState* state, s32 x, s32 y) {

@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The movie converter loops are about 80 bytes short.** In [movie.c](../../src/static/movie.c), advance both chroma pointers once for each pair of columns. Write the second pair explicitly. For RGB565, narrow the first color to `u16` before the unsigned high-half shift. Scope the five optimizer settings to these two functions to keep the original pointer steps, repeated loads and register assignments.
+
 - **The movie buffer terms are scheduled in a different order.** In [fn_800AD6BC](../../src/static/movie.c), calculate the texture size before reading the video buffer size. Inline the chroma area calculation and keep the aligned audio size expression at both uses. With `opt_dead_assignments off` this reproduces the order of all 49 instructions.
 
 - **The frame lookup in a nested table uses the wrong index register.** In [the two sprite part setters and the animation loop](../../src/static/spani_default.c), use `getTrackFrame` after fetching the track. Multiply the part index by the signed pointer stride and include the two header words in the byte offset. Scope `opt_dead_assignments off` to the helper, setters and update routine. An unsigned stride matches the setters but changes the register allocation in the loop.

@@ -965,145 +965,224 @@ void fn_800AE5B8(void) {
     }
 }
 
-static inline u32 packRGB565(s32 y, s32 red, s32 green, s32 blue) {
-    return ((lbl_801102C0.clamp[y + red] & 0xF8) << 8) |
-           ((lbl_801102C0.clamp[y + green] & 0xFC) << 3) |
-           ((lbl_801102C0.clamp[y + blue] & 0xF8) >> 3);
-}
+// Four luma samples share a chroma pair. Each pass fills two rows of a
+// 4x4 GX tile. RGBA8 stores alpha/red and green/blue in separate halves.
+// WebAssembly reads the tiles from linear memory without the GX cache flushes.
+#define PACK_MOVIE_RGB565(table, y, red, green, blue)                    \
+    ((((table)->clamp[(y) + (red)] & 0xF8) << 8) |                     \
+     (((table)->clamp[(y) + (green)] & 0xFC) << 3) |                   \
+     (((table)->clamp[(y) + (blue)] & 0xF8) >> 3))
+#define PACK_MOVIE_AR(table, y0, y1, red)                                \
+    (((table)->clamp[(y0) + (red)] << 16) | 0xFF00FF00 |               \
+     (table)->clamp[(y1) + (red)])
+#define PACK_MOVIE_GB(table, y0, y1, green, blue)                        \
+    (((u32)(table)->clamp[(y0) + (green)] << 24) |                      \
+     ((table)->clamp[(y0) + (blue)] << 16) |                            \
+     ((table)->clamp[(y1) + (green)] << 8) | (table)->clamp[(y1) + (blue)])
 
-static inline void convertRow(u32* dst, u8* y, s32 red, s32 green, s32 blue, BOOL rgba) {
-    s32 y0 = lbl_801102C0.y[y[0]];
-    s32 y1 = lbl_801102C0.y[y[1]];
+// Preserve the original addressing and register assignments in the conversion loops.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_lifetimes off
+#pragma opt_loop_invariants off
+#pragma opt_strength_reduction off
+#pragma opt_common_subs off
+#pragma opt_propagation off
+#endif
 
-    if (rgba) {
-        dst[0] = 0xFF00FF00 | (lbl_801102C0.clamp[y0 + red] << 16) | lbl_801102C0.clamp[y1 + red];
-        dst[8] = ((u32)lbl_801102C0.clamp[y0 + green] << 24) | (lbl_801102C0.clamp[y0 + blue] << 16) |
-                 (lbl_801102C0.clamp[y1 + green] << 8) | lbl_801102C0.clamp[y1 + blue];
-    } else {
-        dst[0] = (packRGB565(y0, red, green, blue) << 16) | packRGB565(y1, red, green, blue);
-    }
-}
-
-// Four luma samples share one chroma pair. Write the top and bottom halves
-// of each 4x4 GX texture tile in separate passes across a row of tiles.
 // .text:0x800AE298 size:0x320
 void YUV2RGB_(u8* src, u32* dst, s32 width, s32 height) {
+    MovieColorTable* table = &lbl_801102C0;
+    void* nil = NULL;
+    u32* row;
     u8* bottom;
     u8* u;
     u8* v;
+    s32 lumaSize;
+    s32 chromaSize;
     s32 left;
-    u32* row;
     u8 offset;
+    u8 sampleU;
+    u8 sampleV;
     s32 red;
     s32 green;
     s32 blue;
+    s32 y0;
+    s32 y1;
+    u16 color0;
 
-    if (src == NULL) {
+    if (src == nil) {
         OSReport(lbl_800E7B50);
         for (;;) {
         }
     }
-    if (dst == NULL) {
+    if (dst == nil) {
         OSReport(lbl_800E7B74);
         for (;;) {
         }
     }
+
     bottom = src + width;
-    u = src + width * height;
-    v = u + (width >> 1) * (height >> 1);
+    chromaSize = (width >> 1) * (height >> 1);
+    lumaSize = width * height;
+    u = src + lumaSize;
+    v = u + chromaSize;
     left = width;
+
     do {
-        row = dst;
         offset = 0;
+        row = dst;
         do {
             dst = row;
             do {
-                red = lbl_801102C0.redV[v[0]];
-                green = lbl_801102C0.greenV[v[0]] + lbl_801102C0.greenU[u[0]];
-                blue = lbl_801102C0.blueU[u[0]];
-                convertRow(dst + offset, src, red, green, blue, FALSE);
-                convertRow(dst + offset + 2, bottom, red, green, blue, FALSE);
-                red = lbl_801102C0.redV[v[1]];
-                green = lbl_801102C0.greenV[v[1]] + lbl_801102C0.greenU[u[1]];
-                blue = lbl_801102C0.blueU[u[1]];
-                convertRow(dst + offset + 1, src + 2, red, green, blue, FALSE);
-                convertRow(dst + offset + 3, bottom + 2, red, green, blue, FALSE);
+                sampleU = *u++;
+                sampleV = *v++;
+                red = table->redV[sampleV];
+                green = table->greenV[sampleV] + table->greenU[sampleU];
+                blue = table->blueU[sampleU];
+                y0 = table->y[src[0]];
+                y1 = table->y[src[1]];
+                color0 = PACK_MOVIE_RGB565(table, y0, red, green, blue);
+                dst[offset] = ((u32)color0 << 16) | PACK_MOVIE_RGB565(table, y1, red, green, blue);
+
+                y0 = table->y[bottom[0]];
+                y1 = table->y[bottom[1]];
+                color0 = PACK_MOVIE_RGB565(table, y0, red, green, blue);
+                dst[offset + 2] = ((u32)color0 << 16) | PACK_MOVIE_RGB565(table, y1, red, green, blue);
+
+                sampleU = *u++;
+                sampleV = *v++;
+                red = table->redV[sampleV];
+                green = table->greenV[sampleV] + table->greenU[sampleU];
+                blue = table->blueU[sampleU];
+                y0 = table->y[src[2]];
+                y1 = table->y[src[3]];
+                color0 = PACK_MOVIE_RGB565(table, y0, red, green, blue);
+                dst[offset + 1] = ((u32)color0 << 16) | PACK_MOVIE_RGB565(table, y1, red, green, blue);
+
+                y0 = table->y[bottom[2]];
+                y1 = table->y[bottom[3]];
+                color0 = PACK_MOVIE_RGB565(table, y0, red, green, blue);
+                dst[offset + 3] = ((u32)color0 << 16) | PACK_MOVIE_RGB565(table, y1, red, green, blue);
+                src += 4;
+                bottom += 4;
+
+#ifndef __wasm__
                 if (offset == 4) {
                     __dcbf(dst, 0);
                 }
+#endif
                 dst += 8;
-                src += 4;
-                bottom += 4;
-                u += 2;
-                v += 2;
             } while ((left -= 4) > 0);
             src = bottom;
             bottom += width;
             left = width;
         } while ((offset += 4) <= 4);
     } while ((height -= 4) > 0);
+#ifndef __wasm__
     PPCSync();
+#endif
 }
 
 // .text:0x800ADF60 size:0x338
 void YUV2RGB(u8* src, u32* dst, s32 width, s32 height) {
+    MovieColorTable* table = &lbl_801102C0;
+    void* nil = NULL;
+    u32* row;
     u8* bottom;
     u8* u;
     u8* v;
     s32 left;
-    u32* row;
     u8 offset;
+    u8 sampleU;
+    u8 sampleV;
     s32 red;
     s32 green;
     s32 blue;
+    s32 y0;
+    s32 y1;
 
-    if (src == NULL) {
+    if (src == nil) {
         OSReport(lbl_800E7B50);
         for (;;) {
         }
     }
-    if (dst == NULL) {
+    if (dst == nil) {
         OSReport(lbl_800E7B74);
         for (;;) {
         }
     }
+
     bottom = src + width;
     u = src + width * height;
     v = u + (width >> 1) * (height >> 1);
     left = width;
+
     do {
-        row = dst;
         offset = 0;
+        row = dst;
         do {
             dst = row;
             do {
-                red = lbl_801102C0.redV[v[0]];
-                green = lbl_801102C0.greenV[v[0]] + lbl_801102C0.greenU[u[0]];
-                blue = lbl_801102C0.blueU[u[0]];
-                convertRow(dst + offset, src, red, green, blue, TRUE);
-                convertRow(dst + offset + 2, bottom, red, green, blue, TRUE);
-                red = lbl_801102C0.redV[v[1]];
-                green = lbl_801102C0.greenV[v[1]] + lbl_801102C0.greenU[u[1]];
-                blue = lbl_801102C0.blueU[u[1]];
-                convertRow(dst + offset + 1, src + 2, red, green, blue, TRUE);
-                convertRow(dst + offset + 3, bottom + 2, red, green, blue, TRUE);
+                sampleU = *u++;
+                sampleV = *v++;
+                red = table->redV[sampleV];
+                green = table->greenV[sampleV] + table->greenU[sampleU];
+                blue = table->blueU[sampleU];
+                y0 = table->y[src[0]];
+                y1 = table->y[src[1]];
+                src += 2;
+                dst[offset] = PACK_MOVIE_AR(table, y0, y1, red);
+                dst[offset + 8] = PACK_MOVIE_GB(table, y0, y1, green, blue);
+
+                y0 = table->y[bottom[0]];
+                y1 = table->y[bottom[1]];
+                bottom += 2;
+                dst[offset + 2] = PACK_MOVIE_AR(table, y0, y1, red);
+                dst[offset + 10] = PACK_MOVIE_GB(table, y0, y1, green, blue);
+
+                sampleU = *u++;
+                sampleV = *v++;
+                red = table->redV[sampleV];
+                green = table->greenV[sampleV] + table->greenU[sampleU];
+                blue = table->blueU[sampleU];
+                y0 = table->y[src[0]];
+                y1 = table->y[src[1]];
+                src += 2;
+                dst[offset + 1] = PACK_MOVIE_AR(table, y0, y1, red);
+                dst[offset + 9] = PACK_MOVIE_GB(table, y0, y1, green, blue);
+
+                y0 = table->y[bottom[0]];
+                y1 = table->y[bottom[1]];
+                bottom += 2;
+                dst[offset + 3] = PACK_MOVIE_AR(table, y0, y1, red);
+                dst[offset + 11] = PACK_MOVIE_GB(table, y0, y1, green, blue);
+
+#ifndef __wasm__
                 if (offset == 4) {
                     __dcbf(dst, 0);
                     __dcbf(dst + 8, 0);
                 }
+#endif
                 dst += 16;
-                src += 4;
-                bottom += 4;
-                u += 2;
-                v += 2;
             } while ((left -= 4) > 0);
             src = bottom;
             bottom += width;
             left = width;
         } while ((offset += 4) <= 4);
     } while ((height -= 4) > 0);
+#ifndef __wasm__
     PPCSync();
+#endif
 }
+
+#ifdef __MWERKS__
+#pragma pop
+#endif
+
+#undef PACK_MOVIE_RGB565
+#undef PACK_MOVIE_AR
+#undef PACK_MOVIE_GB
 
 // .text:0x800ADD70 size:0x1F0
 void fn_800ADD70(void) {

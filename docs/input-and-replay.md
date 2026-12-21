@@ -165,11 +165,16 @@ python3 tests/wasm/practice_replay.py
 python3 tests/wasm/player_parameters.py
 python3 tests/wasm/pitch_replay.py
 python3 tests/wasm/video_blocks.py
+python3 tests/wasm/movie_tiles.py
 ```
 
-### Video prediction
+### Video prediction and texture conversion
 
-The [video test](../tests/wasm/video_blocks.py) checks the [HVQM4 decoder](../src/HVQM4/hvqm4dec.c) on 1,024 sample grids. Each produces a 4×4 block using direct, horizontal, vertical and diagonal sampling. The test compares the original PowerPC result to a rounded average and then compares WebAssembly to PowerPC. It also checks that the input, row padding and guard bytes stay unchanged. This covers prediction in isolation. Full movie playback needs the rest of the decoder and the display path.
+The [video test](../tests/wasm/video_blocks.py) checks the [HVQM4 decoder](../src/HVQM4/hvqm4dec.c) on 1,024 sample grids. Each produces a 4×4 block using direct, horizontal, vertical and diagonal sampling. The test compares the original PowerPC result to a rounded average and then compares WebAssembly to PowerPC. It also checks that the input, row padding and guard bytes stay unchanged.
+
+The [texture test](../tests/wasm/movie_tiles.py) converts 512 planar YUV frames to RGB565 and RGBA8 using both [movie converters](../src/static/movie.c). The frame dimensions cover 64 combinations from 4×4 to 48×48. The test limits chroma and luma combinations to valid indices in the 1,536-byte clipping table, and checks both output boundaries and the input buffer.
+
+The GameCube writes packed words in big-endian order. WebAssembly writes the same words in little-endian order. Swap the four bytes in each word before interpreting the result as GX tile bytes. RGB565 packs two pixels per word. RGBA8 separates the alpha/red and green/blue halves of each tile. The test acknowledges the PowerPC synchronization call and omits GX cache flushes in WebAssembly. Full playback still needs the rest of the decoder and the display path.
 
 ### Pitch decisions after a restore
 

@@ -689,7 +689,7 @@ config.libs = [
             Object(Matching, "static/mb_subfunc.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_80069A68.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_8006C100.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "static/static_8006C48C.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "static/static_8006C48C.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/mission_tables.c"),
             Object(Matching, "static/dvdsys.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_800A7AD8.c", extra_cflags=["-cpp_exceptions on"]),

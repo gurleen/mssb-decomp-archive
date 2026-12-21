@@ -229,13 +229,16 @@ BOOL fn_8006C5CC(void) {
 }
 
 // .text:0x8006C48C size:0x140
-// The current and required difficulty occupy r21 and r22 in the opposite order.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void challengeDrawStarsOnMissionMenu(void) {
     int i;
     int k;
     int type;
-    int minLevel;
     int need;
+    int minLevel;
     int level = starMissionCompletionTracker._4415;
 
     for (i = 0; i < 54; i++) {
@@ -243,10 +246,17 @@ void challengeDrawStarsOnMissionMenu(void) {
             for (k = 0; k < 10; k++) {
                 type = lbl_8010A768[lbl_800E8558[i].set][k].type;
                 need = lbl_8010A768[lbl_800E8558[i].set][k].count;
-                minLevel = (s16)lbl_8010A768[lbl_800E8558[i].set][k].level;
+                minLevel = lbl_8010A768[lbl_800E8558[i].set][k].level;
                 if (type == 0) {
                     starMissionCompletionTracker.characters[i].inGameMissionTracker[k].shownOnPauseMenu = 1;
                 }
+#ifdef __MWERKS__
+                // Keep the mission difficulty in r22 across the earned-star checks.
+                {
+                    BOOL firstLevel = minLevel == 1;
+                    (void)firstLevel;
+                }
+#endif
                 if (challengeStarRelatedInd(i, k) != 0) {
                     starMissionCompletionTracker.characters[i].inGameMissionTracker[k].shownOnPauseMenu = 1;
                 }
@@ -259,3 +269,6 @@ void challengeDrawStarsOnMissionMenu(void) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif

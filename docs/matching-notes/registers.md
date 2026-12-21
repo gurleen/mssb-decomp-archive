@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The current and required difficulty swap r21 and r22.** In [challengeDrawStarsOnMissionMenu](../../src/static/static_8006C48C.c), declare `need` before `minLevel` and read the signed halfword directly. With `opt_dead_assignments off`, a discarded first-level comparison after the type-zero path keeps `minLevel` in r22. The comparison only guides MWCC register allocation and emits no instructions.
+
 - **Texture row offsets and the blue component address swap r29 and r30.** In [fn_3_C1004](../../src/game/rep_1F58.c), pass the row offset by address to `writeSlotTexture`. Use an `int` for this local and keep a pointer to byte 1 for the second row. The standalone writer and both inlined charge paths share the same helper.
 
 - **The sprite update flag moves from r30 to r6 after the diagnostic scans.** Scope `opt_lifetimes off` to [DrawSprite](../../src/static/sprt.c). Use separate lengths for the existing command, the appended vertices and a new command. The standalone `ProjectionTypeValue` definition after this function places the signed conversion double at 0x803CCF38 before the filename.

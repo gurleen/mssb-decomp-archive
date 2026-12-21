@@ -641,12 +641,9 @@ s32 fn_8000D838(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
 
 static inline void tintSpriteVertices(SpriteVerts* verts, u32 color) {
     u32 srcR[4];
-#ifdef __MWERKS__
-    // Keep the original intermediate channel loads and stores in the tint loop.
-    volatile u32 srcG[4], srcB[4], srcA[4];
-#else
-    u32 srcG[4], srcB[4], srcA[4];
-#endif
+    u32 srcG[4];
+    u32 srcB[4];
+    u32 srcA[4];
     u32 dstR[4];
     u32 dstG[4];
     u32 dstB[4];
@@ -656,14 +653,14 @@ static inline void tintSpriteVertices(SpriteVerts* verts, u32 color) {
 
     for (i = 0; i < 4; i++) {
         c = verts->colors[i];
-        srcR[i] = c >> 24;
-        srcG[i] = (c >> 16) & 0xFF;
-        srcB[i] = (c >> 8) & 0xFF;
-        srcA[i] = c & 0xFF;
-        dstR[i] = color >> 24;
-        dstG[i] = (color >> 16) & 0xFF;
-        dstB[i] = (color >> 8) & 0xFF;
-        dstA[i] = color & 0xFF;
+        srcR[i] = (c & 0xFF000000) >> 24;
+        srcG[i] = (c & 0x00FF0000) >> 16;
+        srcB[i] = (c & 0x0000FF00) >> 8;
+        srcA[i] = c & 0x000000FF;
+        dstR[i] = (color & 0xFF000000) >> 24;
+        dstG[i] = (color & 0x00FF0000) >> 16;
+        dstB[i] = (color & 0x0000FF00) >> 8;
+        dstA[i] = color & 0x000000FF;
         dstR[i] = dstR[i] * srcR[i] / 255;
         dstG[i] = dstG[i] * srcG[i] / 255;
         dstB[i] = dstB[i] * srcB[i] / 255;
@@ -672,7 +669,6 @@ static inline void tintSpriteVertices(SpriteVerts* verts, u32 color) {
     }
 }
 
-// Differs: register allocation and instruction order inside tintSpriteVertices.
 // .text:0x8000D164 size:0x6D4
 s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
     SpriteVerts verts;
@@ -1063,7 +1059,6 @@ void fn_8000CC4C(SabFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
     }
 }
 
-// Differs: register allocation and instruction order inside tintSpriteVertices.
 // .text:0x8000C194 size:0xAB8
 s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
     SpriteKey keys[2];
@@ -1359,7 +1354,6 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
     return ret;
 }
 
-// Differs: register allocation and instruction order inside tintSpriteVertices.
 // .text:0x8000BA3C size:0x758
 s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, SpriteNest* nest) {
     SpriteKey keys[2];

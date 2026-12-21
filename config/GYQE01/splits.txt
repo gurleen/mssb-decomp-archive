@@ -17,11 +17,15 @@ Sections:
 static/game_defaults.c:
 	.rodata     start:0x800E63A0 end:0x800E6550
 	.data       start:0x800E8300 end:0x800E8AA8
+	.sdata      start:0x803CB740 end:0x803CB754
 
 static/static_80008E00.c:
 	extab       start:0x80005600 end:0x80005630
 	extabindex  start:0x80006C60 end:0x80006CA8
 	.text       start:0x80008E00 end:0x800096DC
+	.bss        start:0x801181A0 end:0x80118220
+	.sbss       start:0x803CBBA0 end:0x803CBBC0
+	.sbss2      start:0x803CD300 end:0x803CD304
 
 static/static_800096DC.c:
 	extab       start:0x80005630 end:0x80005640
@@ -29,6 +33,7 @@ static/static_800096DC.c:
 	.text       start:0x800096DC end:0x80009E94
 	.rodata     start:0x800E6550 end:0x800E65D0
 	.data       start:0x800E8AA8 end:0x800E8F44
+	.sbss       start:0x803CBBC0 end:0x803CBBEC
 
 static/static_80009E94.c:
 	.text       start:0x80009E94 end:0x8000A0AC
@@ -128,7 +133,7 @@ static/anim.c:
 	extabindex  start:0x800074D0 end:0x80007500
 	.text       start:0x80024D2C end:0x80026130
 	.sdata      start:0x803CB7E8 end:0x803CB7F8
-	.sbss       start:0x803CBC68 end:0x803CBC70
+	.sbss       start:0x803CBC68 end:0x803CBC6C
 	.sdata2     start:0x803CC5A8 end:0x803CC5D8
 
 static/lookat.c:
@@ -146,7 +151,7 @@ static/particle.c:
 	.data       start:0x800F7840 end:0x800F78E0
 	.bss        start:0x8017EC00 end:0x801F8640
 	.sdata      start:0x803CB7F8 end:0x803CB810
-	.sbss       start:0x803CBC70 end:0x803CBC90
+	.sbss       start:0x803CBC70 end:0x803CBC8C
 	.sdata2     start:0x803CC5F0 end:0x803CC6E8
 
 static/spani_default.c:

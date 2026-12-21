@@ -1,4 +1,5 @@
 #include "static/static_800096DC.h"
+#include "menus/scene.h"
 #include "static/text_state.h"
 #include "static/graphic.h"
 #include "static/scene.h"
@@ -42,8 +43,19 @@ extern struct {
 } lbl_80110080;
 
 extern MainTask* lbl_803CC1B8;
-extern s32 lbl_803CBBD0;
-extern s32 lbl_803CBBD4;
+// Frame, menu and sprite state shared across module changes.
+struct TexFile* lbl_803CBBE8;
+u8 lbl_803CBBE4;
+f32 lbl_803CBBE0;
+f32 lbl_803CBBDC;
+struct TexImage* lbl_803CBBD8;
+s32 lbl_803CBBD4;
+s32 lbl_803CBBD0;
+MenuSceneState* lbl_803CBBCC;
+MenuSceneTransition lbl_803CBBC4 ATTRIBUTE_ALIGN(4);
+u8 lbl_803CBBC2;
+u8 lbl_803CBBC1;
+u8 lbl_803CBBC0;
 extern void fn_80021308(void);
 extern void* ARAMTransfer(AramEntry* entry, s32 arg1, s32 arg2, u32 aram);
 extern void fn_800B0C80(void (*func)(void));

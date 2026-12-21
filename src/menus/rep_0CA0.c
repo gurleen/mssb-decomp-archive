@@ -57,16 +57,6 @@ extern struct {
     /* 0xF5 */ u8 _F5;
 } lbl_80361B20;
 
-// Main-DOL .sbss object that symbols.txt lumps into lbl_803CBBC2 (+0x2)
-extern struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1;
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3;
-    /* 0x4 */ u8 _4;
-    /* 0x5 */ u8 _5;
-} lbl_803CBBC4;
-
 static u8 lbl_2_bss_ABC4[0x6D4];
 static u8 lbl_2_bss_ABC0;
 
@@ -649,10 +639,10 @@ void fn_2_834F0(void) {
 void fn_2_82EC0(void) {
     UnkTask0CA0* task = lbl_803CC1B8;
     s32 sel = lbl_2_bss_F410._44;
-    u8 prev = lbl_803CBBC4._1;
+    u8 prev = lbl_803CBBC4.selection;
     s32 i;
 
-    switch (lbl_803CBBC4._0) {
+    switch (lbl_803CBBC4.step) {
     case 0x5D:
         if (isZero(lbl_803CBBC4._2)) {
             lbl_80371C30[task->_14]._00->_68 = 1;
@@ -663,10 +653,10 @@ void fn_2_82EC0(void) {
             lbl_803CBBC4._3 = 1;
         }
         if (lbl_803CBBC4._3 == 1 ? TRUE : FALSE) {
-            lbl_803CBBC4._0 = 0;
+            lbl_803CBBC4.step = 0;
             lbl_803CBBC4._3 = 0;
             lbl_803CBBC4._2 = 0;
-            lbl_803CBBC4._0 = 0x5F;
+            lbl_803CBBC4.step = 0x5F;
         }
         break;
     case 0x5F:
@@ -706,10 +696,10 @@ void fn_2_82EC0(void) {
             lbl_803CBBC4._3 = 1;
         }
         if (lbl_803CBBC4._3 == 1 ? TRUE : FALSE) {
-            lbl_803CBBC4._0 = 0;
+            lbl_803CBBC4.step = 0;
             lbl_803CBBC4._3 = 0;
             lbl_803CBBC4._2 = 0;
-            lbl_803CBBC4._0 = 0x5F;
+            lbl_803CBBC4.step = 0x5F;
         }
         break;
     case 0x60:
@@ -728,10 +718,10 @@ void fn_2_82EC0(void) {
         }
         if (lbl_803CBBC4._3 == 1 ? TRUE : FALSE) {
             if ((fn_80042DA8(task, sel + 3, 70) ? TRUE : FALSE) == TRUE) {
-                lbl_803CBBC4._0 = 0;
+                lbl_803CBBC4.step = 0;
                 lbl_803CBBC4._3 = 0;
                 lbl_803CBBC4._2 = 0;
-                lbl_803CBBC4._0 = 0x61;
+                lbl_803CBBC4.step = 0x61;
             }
         }
         break;
@@ -747,7 +737,7 @@ void fn_2_82EC0(void) {
         }
         if (lbl_803CBBC4._3 == 1 ? TRUE : FALSE) {
             if ((fn_80042DA8(task, 2, 0) ? TRUE : FALSE) == TRUE) {
-                lbl_803CBBC4._0 = 0;
+                lbl_803CBBC4.step = 0;
                 lbl_803CBBC4._3 = 0;
                 lbl_803CBBC4._2 = 0;
                 lbl_803CBBC4._4 = 1;

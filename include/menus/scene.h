@@ -19,6 +19,17 @@ typedef struct MenuSceneState {
     /* 0x35 */ u8 _35[3];
 } MenuSceneState; // size: 0x38
 
+// State passed between menu selection and transition callbacks.
+typedef struct MenuSceneTransition {
+    /* 0x0 */ u8 step;
+    /* 0x1 */ u8 selection;
+    /* 0x2 */ u8 _2;
+    /* 0x3 */ u8 _3;
+    /* 0x4 */ u8 _4;
+    /* 0x5 */ u8 _5;
+} MenuSceneTransition;
+
+extern MenuSceneTransition lbl_803CBBC4;
 extern MenuSceneState* lbl_803CBBCC;
 extern MenuSceneState lbl_800E877C;
 extern MenuSceneState* lbl_2_bss_1A823C;

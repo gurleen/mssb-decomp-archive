@@ -33,10 +33,6 @@ extern struct {
 } lbl_80361B20;
 
 extern struct {
-    /* 0x0 */ u8 _0;
-} lbl_803CBBC4;
-
-extern struct {
     /* 0x000 */ u8 _000[0xE56];
     /* 0xE56 */ s8 _E56;
 } lbl_8036E548;
@@ -492,7 +488,7 @@ void fn_2_123CC(void) {
             fn_2_82E58();
             fn_800B0A5C_insertQueue(fn_2_73758, 0x3000);
             fn_800625A4(0, 1);
-            lbl_803CBBC4._0 = 1;
+            lbl_803CBBC4.step = 1;
         }
         lbl_803C66B0.teamForPort[0] = 0;
         lbl_803C66B0.teamForPort[1] = 1;

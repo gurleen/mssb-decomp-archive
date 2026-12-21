@@ -5,6 +5,11 @@
 #include "static/static_800A8518.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/scene.h"
+#include "menus/random.h"
+
+f32 lbl_803CB740[2] = { 0.4f, 1.0f };
+u8 lbl_803CB748[6] = { 18, 15, 27, 8, 28, 23 };
+u32 lbl_803CB750 = 1;
 
 f32 charSizeMultipliers[54][2] = {
     { 1.18f, 1.1f }, { 1.18f, 1.1f }, { 1.11f, 1.0f },

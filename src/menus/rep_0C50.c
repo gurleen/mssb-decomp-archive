@@ -45,15 +45,6 @@ typedef struct {
 extern UnkSpriteRef0C50 lbl_80371C30[];
 extern void* lbl_803CC1B8;
 
-// Main-DOL .sbss object that symbols.txt lumps into lbl_803CBBC2 (+0x2)
-extern struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1;
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3;
-    /* 0x4 */ u8 _4;
-} lbl_803CBBC4;
-
 extern struct {
     /* 0x00 */ u8 _00[6][9];
     /* 0x36 */ u8 _36[0xF4 - 0x36];
@@ -3817,7 +3808,7 @@ void fn_2_73758(void) {
 void fn_2_7308C(void) {
     UnkTask0C50* task = lbl_803CC1B8;
 
-    switch (lbl_803CBBC4._0) {
+    switch (lbl_803CBBC4.step) {
     case 1:
         fn_2_72E54(task);
         fn_2_72DDC(task);
@@ -3891,7 +3882,7 @@ void fn_2_72DDC(UnkTask0C50* task) {
         if ((fn_80042DA8(task, 0, 25) ? TRUE : FALSE) == TRUE) {
             lbl_803CBBC4._3 = 0;
             lbl_803CBBC4._2 = 0;
-            lbl_803CBBC4._0 = 0;
+            lbl_803CBBC4.step = 0;
         }
     }
 }
@@ -3917,7 +3908,7 @@ void fn_2_72CB4(UnkTask0C50* task) {
         if (n == 2) {
             lbl_803CBBC4._3 = 0;
             lbl_803CBBC4._2 = 0;
-            lbl_803CBBC4._0 = 0;
+            lbl_803CBBC4.step = 0;
             lbl_803CBBC4._4 = 1;
         }
     }
@@ -3950,7 +3941,7 @@ void fn_2_72A58(void) {
     if (lbl_803CBBC4._3 == 1 ? TRUE : FALSE) {
         lbl_803CBBC4._3 = 0;
         lbl_803CBBC4._2 = 0;
-        lbl_803CBBC4._0 = 0;
+        lbl_803CBBC4.step = 0;
     }
 }
 
@@ -3975,7 +3966,7 @@ void fn_2_7293C(UnkTask0C50* task) {
         if (n == 2) {
             lbl_803CBBC4._3 = 0;
             lbl_803CBBC4._2 = 0;
-            lbl_803CBBC4._0 = 0;
+            lbl_803CBBC4.step = 0;
         }
     }
 }
@@ -4001,7 +3992,7 @@ void fn_2_72814(UnkTask0C50* task) {
         if (n == 2) {
             lbl_803CBBC4._3 = 0;
             lbl_803CBBC4._2 = 0;
-            lbl_803CBBC4._0 = 0;
+            lbl_803CBBC4.step = 0;
             lbl_803CBBC4._4 = 1;
         }
     }

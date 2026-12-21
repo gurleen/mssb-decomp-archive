@@ -22,16 +22,6 @@
 #include "static/static_8004C9FC.h"
 #include "static/static_80062578.h"
 
-// Main-DOL .sbss object that symbols.txt lumps into lbl_803CBBC2 (+0x2)
-extern struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1;
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3;
-    /* 0x4 */ u8 _4;
-    /* 0x5 */ u8 _5;
-} lbl_803CBBC4;
-
 extern struct {
     /* 0x00 */ u8 _00[0xE3];
     /* 0xE3 */ u8 _E3[0xF5 - 0xE3];
@@ -216,7 +206,7 @@ void fn_2_11698(void) {
         break;
     case 5:
         if (lbl_803C66B0.active[0] == 0) {
-            lbl_803CBBC4._0 = 0;
+            lbl_803CBBC4.step = 0;
             lbl_803CBBC4._2 = 0;
             lbl_803CBBC4._3 = 0;
             lbl_803CBBC4._4 = 0;
@@ -225,18 +215,18 @@ void fn_2_11698(void) {
             lbl_803C5EA4._36 = 1;
             lbl_803C5EA4._37 = lbl_803C5EA4._38;
             lbl_803C5EA4._38 = 4;
-            lbl_803CBBC4._0 = 0x5D;
+            lbl_803CBBC4.step = 0x5D;
             lbl_803CBBC4._5 = 0;
             lbl_803CBBCC->substep = 6;
         }
         break;
     case 6:
         if (lbl_803C66B0.active[0] == 0) {
-            lbl_803CBBC4._1 = lbl_2_bss_F410._44;
+            lbl_803CBBC4.selection = lbl_2_bss_F410._44;
             fn_2_15A90(&lbl_2_bss_F410._44, 0, lbl_2_bss_F468._57);
             lbl_8034E9A0._4711 = lbl_2_bss_F410._44;
-            if (lbl_803CBBC4._1 != lbl_8034E9A0._4711) {
-                lbl_803CBBC4._0 = 0x5E;
+            if (lbl_803CBBC4.selection != lbl_8034E9A0._4711) {
+                lbl_803CBBC4.step = 0x5E;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
             if (lbl_8034E9A0.pads[0].pressed & 0x100) {
@@ -244,7 +234,7 @@ void fn_2_11698(void) {
                     if (lbl_80361B20._E3[lbl_8034E9A0._4711] == 0 && lbl_8034E9A0._4711 != 0) {
                         sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                     } else {
-                        lbl_803CBBC4._0 = 0x60;
+                        lbl_803CBBC4.step = 0x60;
                         lbl_8034E9A0._472A = 1;
                         fn_2_1C34(0x100);
                         lbl_803CBBCC->substep = 7;
@@ -252,7 +242,7 @@ void fn_2_11698(void) {
                 }
             } else if (lbl_8034E9A0.pads[0].pressed & 0x200) {
                 fn_2_1C34(0x200);
-                lbl_803CBBC4._0 = 0x60;
+                lbl_803CBBC4.step = 0x60;
                 lbl_8034E9A0._472A = 1;
                 lbl_803CBBCC->substep = 8;
             }

@@ -3285,27 +3285,32 @@ void fn_3_CD958(void) {
 }
 
 // .text:0x000CCC24 size:0xD34 mapped:0x8070BCB8
-// 98.70%: the target keeps the place pointer in r28 from the first instruction (one more
-// saved register, 112-byte frame); here it is rebuilt before its loop. Scanning with place[n]
-// and dropping the reload gives the frame but a copy into r26 (97.95% at best).
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_CCC24(void** files, s32* indices) {
+    struct {
+        StaC2Place20* place;
+        StaC2Draw* head;
+    } info;
     StaC2Draw* draw;
     StaC2Draw* first;
-    StaC2Place20* place;
-    u32 total;
-    u32 n;
     u32 i;
+    u32 n;
     u32 j;
-    StaC2Draw* head;
+    u32 total;
     u32 placeModel;
     u32 count;
     u8 end = FALSE;
     u32 springModel;
+    StaC2Draw* active;
+    s16 initialValue;
     u32 k;
 
-    place = lbl_3_data_185D0;
-    for (n = 0; n < 10; n++, place++) {
-        if (place->type == 13) {
+    info.place = lbl_3_data_185D0;
+    for (n = 0; n < 10; n++) {
+        if (info.place[n].type == 13) {
             break;
         }
     }
@@ -3323,7 +3328,7 @@ void fn_3_CCC24(void** files, s32* indices) {
     fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[4]], NULL, 0);
     j++;
     placeModel = j;
-    for (i = 0; i < n; i++, j++) {
+    for (i = 0; i < n; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[8]], NULL, 0);
         fn_3_B97DC(&lbl_8036E548._6C->models[j], files[indices[8] + 2]);
     }
@@ -3347,6 +3352,7 @@ void fn_3_CCC24(void** files, s32* indices) {
     lbl_3_common_bss_350E4._00 = _OSAllocFromHeap(32, 67 * sizeof(StaC2Draw));
     lbl_3_common_bss_350E4._04 = _OSAllocFromHeap(32, 67 * sizeof(StaC2Draw));
     memset(first = lbl_3_common_bss_350E4._00, 0, 10452);
+    draw = (StaC2Draw*)&first->control;
     lbl_3_bss_A02C = 0;
     first->springs = lbl_3_bss_A8D0;
     first->_74 = &lbl_8036E548._6C->models[0];
@@ -3362,7 +3368,7 @@ void fn_3_CCC24(void** files, s32* indices) {
     first->_94 = 0;
     first->_96 = -1;
     first->_98 = 1;
-    fn_3_CC5C4(first);
+    fn_3_CC5C4(draw);
     first->control.type = 0;
     first->_CA = 0xFF;
     lbl_3_bss_A02D++;
@@ -3370,7 +3376,8 @@ void fn_3_CCC24(void** files, s32* indices) {
     count = 1;
 
     for (i = 0; i < 3; i++) {
-        head = lbl_3_common_bss_350E4._00;
+        first = lbl_3_common_bss_350E4._00;
+        active = (StaC2Draw*)&draw->control;
         draw->type = 1;
         draw->_74 = &lbl_8036E548._6C->models[i + 1];
         draw->_78 = NULL;
@@ -3380,15 +3387,16 @@ void fn_3_CCC24(void** files, s32* indices) {
         draw->_90_6 = 0;
         draw->speed = draw->_74->_54;
         draw->_90_5 = 0;
-        draw->control.type = 0;
-        CTRLSetScale(&draw->control, 0.75f, 0.75f, 0.75f);
+        active->control.type = 0;
+        info.head = first;
+        CTRLSetScale(&active->control, 0.75f, 0.75f, 0.75f);
         draw->_92 = 0xFF;
         draw->_84 = fn_3_D173C;
         draw->_8C = NULL;
         draw->_94 = 0;
         draw->_96 = -1;
         draw->_98 = 1;
-        draw->trigger = &head->_CA;
+        draw->trigger = &info.head->_CA;
         draw->_9C = i;
         draw->wait = i % 3 * 30;
         draw->_AD = 0;
@@ -3413,16 +3421,15 @@ void fn_3_CCC24(void** files, s32* indices) {
         draw->_84 = fn_3_D127C;
         draw->_8C = NULL;
         draw->_94 = 0;
-        draw->_96 = -1;
-        draw->_98 = 1;
+        draw->_96 = initialValue = -1;
+        draw->_98 = -initialValue;
         draw->_9C = i;
         draw++;
         count++;
     }
 
-    place = lbl_3_data_185D0;
-    for (i = 0; i < 10; i++, place++) {
-        if (place->type == 13) {
+    for (i = 0; i < 10; info.place++, draw++) {
+        if (info.place->type == 13) {
             end = TRUE;
         }
         if (end) {
@@ -3431,7 +3438,8 @@ void fn_3_CCC24(void** files, s32* indices) {
             }
             break;
         }
-        draw->type = place->type;
+        active = (StaC2Draw*)&draw->control;
+        draw->type = info.place->type;
         draw->phase = i * 30;
         draw->_74 = &lbl_8036E548._6C->models[placeModel + i];
         draw->_78 = NULL;
@@ -3439,10 +3447,10 @@ void fn_3_CCC24(void** files, s32* indices) {
         draw->_80 = NULL;
         draw->_90_7 = 1;
         draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
-        draw->control.type = 0;
-        CTRLSetScale(&draw->control, place->scale.x, place->scale.y, place->scale.z);
-        CTRLSetTranslation(&draw->control, place->pos.x, place->pos.y, place->pos.z);
-        CTRLSetRotation(&draw->control, 0.0f, -place->rotY, 0.0f);
+        active->control.type = 0;
+        CTRLSetScale(&active->control, info.place->scale.x, info.place->scale.y, info.place->scale.z);
+        CTRLSetTranslation(&active->control, info.place->pos.x, info.place->pos.y, info.place->pos.z);
+        CTRLSetRotation(&active->control, 0.0f, -info.place->rotY, 0.0f);
         draw->_90_5 = 0;
         draw->_92 = 0xFF;
         draw->_8C = NULL;
@@ -3450,33 +3458,43 @@ void fn_3_CCC24(void** files, s32* indices) {
         draw->_94 = 0;
         draw->_96 = -1;
         draw->_98 = 1;
-        end = FALSE;
-        draw++;
+        i++;
         count++;
+        end = FALSE;
     }
 
-    if (lbl_3_common_bss_350E4._30 > count) {
-    for (i = count; i < lbl_3_common_bss_350E4._30; i++, draw++) {
-        draw->type = 0xFF;
-        draw->_74 = NULL;
-        draw->_78 = NULL;
-        draw->_7C = NULL;
-        draw->_80 = NULL;
-        draw->_90_7 = 0;
-        draw->_90_6 = 0;
-        draw->_90_5 = 0;
-        draw->control.type = 0;
-        CTRLSetTranslation(&draw->control, 0.0f, 0.0f, 0.0f);
-        CTRLSetRotation(&draw->control, 0.0f, 0.0f, 0.0f);
-        draw->_92 = 0;
-        draw->_8C = NULL;
-        draw->_94 = 0;
-        draw->_96 = -1;
+#ifdef __MWERKS__
+    // Retain the starting index to match MWCC's register allocation in the spring and placement loops.
+    {
+        u8 firstIndex = lbl_3_bss_A02C;
+        (void)firstIndex;
     }
+#endif
+    if (lbl_3_common_bss_350E4._30 > count) {
+        for (i = count; i < lbl_3_common_bss_350E4._30; i++, draw++) {
+            draw->type = 0xFF;
+            draw->_74 = NULL;
+            draw->_78 = NULL;
+            draw->_7C = NULL;
+            draw->_80 = NULL;
+            draw->_90_7 = 0;
+            draw->_90_6 = 0;
+            draw->_90_5 = 0;
+            draw->control.type = 0;
+            CTRLSetTranslation(&draw->control, 0.0f, 0.0f, 0.0f);
+            CTRLSetRotation(&draw->control, 0.0f, 0.0f, 0.0f);
+            draw->_92 = 0;
+            draw->_8C = NULL;
+            draw->_94 = 0;
+            draw->_96 = -1;
+        }
     }
     lbl_3_common_bss_350E4._48 = NULL;
     fn_3_B97C8(fn_3_CD958);
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x000CC81C size:0x408 mapped:0x8070B8B0
 void fn_3_CC81C(void) {

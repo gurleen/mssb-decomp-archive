@@ -29,12 +29,6 @@ extern u8 lbl_800FE930[2][6];
 
 extern u8 lbl_800EFBA4[0x10];
 
-extern struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1[2];
-    /* 0x3 */ u8 _3;
-} lbl_803CBBC4;
-
 typedef struct LITObj {
     /* 0x00 */ u8 _00[0xC0];
 } LITObj; // size: 0xC0
@@ -347,7 +341,7 @@ void fn_2_15E80(u8 port) {
             if (pad.repeat & 3) {
                 fn_2_12238();
                 fn_800625A4(0, 3);
-                lbl_803CBBC4._0 = 3;
+                lbl_803CBBC4.step = 3;
             }
         } else if (!(pad.pressed & 0x1000) && (pad.repeat & 0xF) != 0) {
             fn_800625A4(idx, 3);
@@ -394,7 +388,7 @@ void fn_2_15AFC(s32 port, u16 hold, u16 trg, u16 rep) {
                     }
                     lbl_2_bss_F410._10[0] = id;
                     fn_2_12238();
-                    lbl_803CBBC4._0 = 3;
+                    lbl_803CBBC4.step = 3;
                 }
                 lbl_803297E0.pause._25[lbl_803C66B0.teamForPort[port]] = 0;
             }
@@ -573,7 +567,7 @@ void fn_2_151BC(u8 port) {
             fn_2_16A74(i, 0);
         }
         if (g_d_GameSettings.GameModeSelected == 5) {
-            lbl_803CBBC4._0 = 2;
+            lbl_803CBBC4.step = 2;
         } else {
             if (g_d_GameSettings._10 == 0) {
                 fn_800625A4(0, 2);

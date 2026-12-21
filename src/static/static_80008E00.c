@@ -18,13 +18,7 @@
 #include "Dolphin/rand.h"
 #include "static/dvd_work.h"
 
-extern s32 lbl_803CBBA0;
-extern u8 lbl_803CBBA4;
-extern s32 lbl_803CBBAC;
-extern u32 lbl_803CBBB0;
-extern u8 lbl_803CBBB4;
-extern void (*lbl_803CBBB8)(s32);
-extern struct MainSave* lbl_803CBBBC;
+extern u8 lbl_803CBBC0;
 extern u8 lbl_803CBBC1;
 extern u8 lbl_803CBBC2;
 
@@ -36,10 +30,17 @@ typedef struct MainSave {
     /* 0x1B9 */ u8 _1B9;
 } MainSave;
 
-extern u32 lbl_801181A0[2][16];
-extern u8 lbl_803CBBC0;
-extern s32 lbl_803CBBA8;
-extern GXColor lbl_803CD300;
+u32 lbl_801181A0[2][16] ATTRIBUTE_ALIGN(32);
+
+// MWCC emits the small uninitialized globals in reverse declaration order.
+MainSave* lbl_803CBBBC;
+void (*lbl_803CBBB8)(s32);
+u8 lbl_803CBBB4;
+u32 lbl_803CBBB0;
+s32 lbl_803CBBAC;
+s32 lbl_803CBBA8;
+u8 lbl_803CBBA4;
+s32 lbl_803CBBA0;
 
 extern void fn_800BEC30(s32 arg0);
 extern void fn_800A7AD8(void);
@@ -119,7 +120,6 @@ void main(void) {
     u16 token;
     BOOL reset;
     BOOL menu;
-    GXColor clear;
 
     initRenderMode(NULL, 0x40000, 0x10);
     fn_800BEC30(1);
@@ -194,7 +194,7 @@ void main(void) {
         GXSetCurrentGXThread();
         GXFlush();
         if (GetDrawShadows()) {
-            clear = lbl_803CD300;
+            GXColor clear = { 0, 0, 0, 0 };
             GXSetCopyClear(clear, 0xFFFFFF);
         }
         fn_800A7DB0();

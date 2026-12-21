@@ -1,6 +1,7 @@
 #include "challenge/rep_0610.h"
 #include "C3/frustum.h"
 #include "static/scene.h"
+#include "static/anim.h"
 #include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
@@ -215,13 +216,10 @@ typedef struct UnkTaskState0610 {
 extern u8 lbl_803CBBC0;
 
 extern void fn_8003A2C0(void);
-extern s32 fn_80024DB0(AnimSub* timer);
-extern void fn_80024FA4(Unk0060Elem* model, void* anim, AnimSub* timer, s32 arg3);
 extern void fn_8003414C(Mtx m);
 extern void fn_80038EC4(Unk8036E548Actor* actor, Unk0060Elem* model, s32 arg2);
 extern void fn_800BD8C4(Unk0060* model, Mtx m);
 extern void fn_800330CC(s32 arg0, u32 arg1, Vec* arg2, Vec* arg3, f32 arg4, s32 arg5, s32 arg6, f32 arg7);
-extern u32 fn_80024D2C(AnimSub* timer);
 
 extern struct {
     /* 0x00 */ f32 _00;
@@ -303,10 +301,6 @@ extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
 extern void fn_800BD190(void* geo, void* tex);
 extern void fn_80023B04(s32 count);
 extern void fn_8002399C(Unk0060Elem* elem, s32 arg1, s32 arg2, void* layout, void* anim, void* skn);
-extern void fn_80025C58(void* anim, Unk0060Elem* elem);
-extern void fn_80025DDC(void* anim);
-extern void fn_80025EEC(void* pose, s32 arg1, s32 arg2);
-extern void fn_80025FFC(void* anim, void* pose, void* file);
 extern s32 fn_8004B7B4(Unk8036E548Actor* actor, Unk0060Elem* elem);
 extern UnkTask0610* fn_80052634(Unk8036E548Actor* actor, Unk0060Elem* elem, Unk0060* model);
 extern UnkTask0610* fn_80062ED4(Unk8036E548Actor* actor, Unk0060Elem* elem, Unk0060* model);
@@ -3539,17 +3533,20 @@ void fn_1_14710(Unk8036E548Actor* arg0) {
 // r31); the 16-entry relocation loop reuses i's 0 as its offset in the target,
 // and the four-entry pose loop is scheduled differently
 void fn_1_135C0(void) {
-    s32 i;
+    Unk8036E548* work;
+    const u8* slots;
     s32 j;
+    UnkAnimRef0610* anim;
+    void* layout;
     Unk8036E548Actor* actor;
+    void* skn;
+    Unk0060* model;
+    s32 i;
     struct UnkActorFiles0610* file;
     s32 count;
     s32 id;
     void* tex;
-    void* layout;
     void* geo;
-    void* skn;
-    UnkAnimRef0610* anim;
     Unk0060Elem* elem;
 
     fn_80023B04(13);
@@ -3558,7 +3555,9 @@ void fn_1_135C0(void) {
     lbl_1_bss_5F7C[0] = ActorObjectInitTable(5);
     j = 0;
     memset(lbl_1_bss_5F88, 0, sizeof(lbl_1_bss_5F88));
+    work = &lbl_8036E548;
     lbl_8036E548._0C04[0]._252 = lbl_1_bss_68FC._40[j];
+    slots = lbl_1_bss_68FC._40;
     actor = lbl_8036E548._0C04;
     if (j < 1) {
         file = lbl_8036E548._0C04[0]._008;
@@ -3577,9 +3576,17 @@ void fn_1_135C0(void) {
         if (file->_10 != NULL) {
             lbl_8036E548._0C04[0]._008->_10 = (u8*)file + (u32)file->_10;
         }
-        if (lbl_1_data_A978[lbl_1_bss_68FC._40[j]] >= 0) {
-            for (i = 0; i < 16; i++) {
-                lbl_1_bss_60A0[j][i] += (u32)lbl_1_bss_60A0[j];
+        if (lbl_1_data_A978[slots[j]] >= 0) {
+            /* MWCC checks the initial zero before relocating two groups of eight entries. */
+            s32 offset = 0;
+            if (offset < 16) {
+                for (i = 0; i < 16; i += 8, offset += 8 * sizeof(u32)) {
+                    s32 k;
+                    for (k = 0; k < 8; k++) {
+                        u32* entries = lbl_1_bss_60A0[j];
+                        ((u32*)((u8*)entries + offset))[k] += (u32)entries;
+                    }
+                }
             }
         }
         tex = lbl_8036E548._0C04[0]._008->_00;
@@ -3591,7 +3598,7 @@ void fn_1_135C0(void) {
         convertGeometryAndSknHeader(geo, skn);
         haveActLayoutPointToGeoHeader(layout, geo);
         fn_800BD190(geo, tex);
-        if (lbl_1_data_A978[lbl_1_bss_68FC._40[j]] >= 0) {
+        if (lbl_1_data_A978[slots[j]] >= 0) {
             for (i = 0; i <= 7; i += 2) {
                 void* l = (void*)lbl_1_bss_60A0[j][i];
                 void* g = (void*)lbl_1_bss_60A0[j][i + 1];
@@ -3627,17 +3634,17 @@ void fn_1_135C0(void) {
     lbl_1_bss_67CC[0] = lbl_8036E548._0C04[0]._008->_10;
     if (lbl_1_bss_67CC[0] != NULL && lbl_1_bss_6940[lbl_1_bss_5F73]._46 == 0) {
         fn_80025DDC(lbl_1_bss_67CC[0]);
-        fn_80025C58(lbl_1_bss_67CC[0], lbl_8036E548._0060->_34);
-        if (lbl_1_data_A978[lbl_1_bss_68FC._40[j]] >= 0) {
+        fn_80025C58(lbl_1_bss_67CC[0], (struct Model*)lbl_8036E548._0060->_34);
+        if (lbl_1_data_A978[slots[j]] >= 0) {
             for (i = 0; i < 4; i++) {
                 lbl_1_bss_67CC[i + 1] = (void*)lbl_1_bss_60A0[0][i + 8];
                 fn_80025DDC(lbl_1_bss_67CC[i + 1]);
-                fn_80025C58(lbl_1_bss_67CC[i + 1], &lbl_1_bss_5F7C[0]->_34[i]);
+                fn_80025C58(lbl_1_bss_67CC[i + 1], (struct Model*)&lbl_1_bss_5F7C[0]->_34[i]);
                 if (i + 1 == 4) {
                     lbl_1_bss_60EC[i + 1].hdr = (AnimHdr*)lbl_1_bss_60A0[0][15];
                 } else {
                     lbl_1_bss_60EC[i + 1].hdr = (AnimHdr*)lbl_1_bss_60A0[0][i + 13];
-                    fn_80025FFC(lbl_1_bss_67CC[i + 1], &lbl_1_bss_60EC[i + 1], lbl_1_bss_60A0[0]);
+                    fn_80025FFC(lbl_1_bss_67CC[i + 1], &lbl_1_bss_60EC[i + 1]);
                     fn_80025EEC(&lbl_1_bss_60EC[i + 1], 0, 0);
                 }
                 lbl_1_bss_67B8[i + 1] = &lbl_1_bss_60EC[i + 1].sub;
@@ -3646,7 +3653,7 @@ void fn_1_135C0(void) {
         }
         if (lbl_1_bss_3070 != 0) {
             lbl_1_bss_60EC[0].hdr = (AnimHdr*)lbl_1_bss_60A0[0][12];
-            fn_80025FFC(lbl_1_bss_67CC[0], &lbl_1_bss_60EC[0], lbl_1_bss_60A0[0]);
+            fn_80025FFC(lbl_1_bss_67CC[0], &lbl_1_bss_60EC[0]);
             fn_80025EEC(&lbl_1_bss_60EC[0], 0, 0);
             lbl_1_bss_67B8[0] = &lbl_1_bss_60EC[0].sub;
         }
@@ -3654,7 +3661,7 @@ void fn_1_135C0(void) {
         lbl_1_bss_67B8[0] = NULL;
     }
     count = lbl_8036E548._0060->_34[0]._00->_06;
-    memset(actor->_162, 0xFF, sizeof(actor->_162));
+    memset(work->_0C04[0]._162, 0xFF, sizeof(actor->_162));
     for (i = 0; i < count; i++) {
         if (lbl_8036E548._0060->_34[0]._00->_18[i]->_00 != 0xFFFF) {
             lbl_8036E548._0C04[0]._162[lbl_8036E548._0060->_34[0]._00->_18[i]->_00] = i;
@@ -3662,16 +3669,17 @@ void fn_1_135C0(void) {
     }
     fn_800BD548(lbl_8036E548._0060->_34, 3, lbl_8036E548._00AC[0], lbl_8036E548._00AC[1], lbl_8036E548._00AC[2],
                 lbl_8036E548._00AC[3]);
-    lbl_8036E548._0C04[0]._03C = lbl_8036E548._0C04[0]._038 = lbl_8036E548._0C04[0]._034 = 0.0f;
-    lbl_8036E548._0C04[0]._048 = lbl_8036E548._0C04[0]._044 = lbl_8036E548._0C04[0]._040 = 0.0f;
+    lbl_8036E548._0C04[0]._034 = lbl_8036E548._0C04[0]._038 = lbl_8036E548._0C04[0]._03C = 0.0f;
+    lbl_8036E548._0C04[0]._040 = lbl_8036E548._0C04[0]._044 = lbl_8036E548._0C04[0]._048 = 0.0f;
     CTRLSetTranslation(&lbl_8036E548._0060->_34[0]._10, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation(&lbl_8036E548._0060->_34[0]._10, 0.0f, 0.0f, 0.0f);
-    lbl_8036E548._0060->_34[0]._54 = 0.5f;
-    lbl_8036E548._0060->_34[0]._5A = 1;
+    model = lbl_8036E548._0060;
+    model->_34[0]._54 = 0.5f;
+    model->_34[0]._5A = 1;
     elem = lbl_8036E548._0060->_34;
     id = actor->_162[3];
     if (id != 0xFFFF) {
-        fn_800B2BA8(lbl_8036E548._0060->_34[0]._00, id, NULL, 0);
+        fn_800B2BA8(elem->_00, id, NULL, 0);
         elem->_00->_18[(u16)id]->_136 = 1;
     }
     id = actor->_162[2];
@@ -3694,18 +3702,18 @@ void fn_1_135C0(void) {
         elem->_00->_18[(u16)id]->_136 = 1;
     }
     fn_800B2C08(lbl_8036E548._0060->_34[0]._00, 4);
-    fn_8001FC4C(lbl_8036E548._2C50[0]);
-    lbl_8036E548._0C04[0]._004 = lbl_8036E548._0060->_34[0]._00;
-    lbl_8036E548._0C04[0]._034 = 0.0f;
-    lbl_8036E548._0C04[0]._038 = 0.0f;
-    lbl_8036E548._0C04[0]._03C = 10.0f;
-    lbl_8036E548._0C04[0]._04C = 0.5f;
-    lbl_8036E548._0C04[0]._25C[1] = 1;
-    lbl_8036E548._0C04[0]._252 = lbl_1_bss_68FC._40[j];
-    lbl_8036E548._0C04[0]._25C[0] = 1;
-    lbl_8036E548._0C04[0]._277 = 0xFF;
+    fn_8001FC4C(((volatile Unk8036E548*)&lbl_8036E548)->_2C50[0]);
+    actor->_004 = lbl_8036E548._0060->_34[0]._00;
+    actor->_034 = 0.0f;
+    actor->_038 = 0.0f;
+    actor->_03C = 10.0f;
+    actor->_04C = 0.5f;
+    actor->_25C[1] = 1;
+    actor->_252 = slots[j];
+    actor->_25C[0] = 1;
+    actor->_277 = 0xFF;
     lbl_8036E548._0060->_34[0]._08 = fn_1_14888;
-    if (lbl_1_bss_60A4[lbl_1_bss_68FC._40[j]] != 0) {
+    if (lbl_1_bss_60A4[slots[j]] != 0) {
         fn_800B2B74(lbl_8036E548._0060->_34[0]._00, actor->_162[19]);
         fn_800B2B74(lbl_8036E548._0060->_34[0]._00, actor->_162[25]);
         fn_1_ECF8(lbl_1_bss_5F73, 0, 0);
@@ -3946,11 +3954,11 @@ void fn_1_129D0(void) {
                     elem = &lbl_1_bss_5F7C[0]->_34[i - 1];
                 }
                 if (i == 0 || lbl_1_bss_5F69 == 0) {
-                    fn_80024FA4(elem, lbl_1_bss_67CC[i], lbl_1_bss_67B8[i], -1);
+                    fn_80024FA4((struct Model*)elem, lbl_1_bss_67CC[i], lbl_1_bss_67B8[i], -1);
                 } else if (i == 2) {
-                    fn_80024FA4(elem, lbl_1_bss_67CC[i - 1], lbl_1_bss_67B8[i], -1);
+                    fn_80024FA4((struct Model*)elem, lbl_1_bss_67CC[i - 1], lbl_1_bss_67B8[i], -1);
                 } else {
-                    fn_80024FA4(elem, lbl_1_bss_67CC[i + 1], lbl_1_bss_67B8[i], -1);
+                    fn_80024FA4((struct Model*)elem, lbl_1_bss_67CC[i + 1], lbl_1_bss_67B8[i], -1);
                 }
             }
         }

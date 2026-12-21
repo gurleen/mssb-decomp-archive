@@ -292,27 +292,29 @@ void possiblyTransferDataBetweenDifferentRels(void) {
 }
 
 // .text:0x800494CC size:0x3AC
-// Registers only: the target keeps team, the port pointer and the port one register higher
+// The team index and port pointer are still in opposite registers (r6 and r7).
 void fn_800494CC(u8 team) {
+    struct {
+        s8 port;
+        s32 row;
+        s32 count;
+    } menu;
     s32 i;
     s8* portp;
-    s8 port;
     u8 found = FALSE;
     u16 pressed;
-    s32 row;
-    s32 count;
 
     if (lbl_803C66B0.step[0] != 0 || lbl_803C66B0.step[1] != 0) {
         return;
     }
     portp = &lbl_8034E9A0.ports[team];
-    port = *portp;
+    menu.port = *portp;
     for (i = 0; i < 2; i++) {
-        if (g_d_GameSettings.PlayerPorts[i] == port) {
+        if (g_d_GameSettings.PlayerPorts[i] == menu.port) {
             found = TRUE;
         }
     }
-    *portp = port;
+    *portp = menu.port;
     if (!found) {
         return;
     }
@@ -322,32 +324,32 @@ void fn_800494CC(u8 team) {
             return;
         }
         lbl_803C5F04.prevCursor[0] = lbl_803C5F04.cursor[0];
-        row = lbl_803C5F04.cursor[0];
+        menu.row = lbl_803C5F04.cursor[0];
         if (lbl_803C5F04._36 == 0) {
-            count = 5;
+            menu.count = 5;
         } else if (g_d_GameSettings.GameModeSelected != 6) {
-            count = 4;
+            menu.count = 4;
         } else {
-            count = 2;
+            menu.count = 2;
         }
         if (lbl_8034E9A0.pads[team].repeat & 8) {
-            if (--row < 0) {
+            if (--menu.row < 0) {
                 if (lbl_803C5F04._36 == 0) {
-                    row = 4;
+                    menu.row = 4;
                 } else {
-                    row = 3;
+                    menu.row = 3;
                 }
             }
             fn_800625A4(0, 0x30);
             sndFXRelated(8);
         } else if (lbl_8034E9A0.pads[team].repeat & 4) {
-            if (++row == count) {
-                row = 0;
+            if (++menu.row == menu.count) {
+                menu.row = 0;
             }
             fn_800625A4(0, 0x30);
             sndFXRelated(4);
         }
-        lbl_803C5F04.cursor[0] = row;
+        lbl_803C5F04.cursor[0] = menu.row;
     } else if (lbl_8034E9A0.pads[team].repeat & 1) {
         fn_80049D8C(0, 0);
     } else if (lbl_8034E9A0.pads[team].repeat & 2) {
@@ -404,26 +406,15 @@ void fn_800494CC(u8 team) {
 }
 
 // .text:0x80049220 size:0x2AC
-// fn_80049220 fills its stack copy of the buttons in place; returning it from GetPad adds a
-// copy of the temporary (lwz/stw at 16(r1)) and shifts the registers
-static inline PadButtons GetPad(s32 port) {
-    PadButtons pad;
-
-    pad.held = 0;
-    pad.pressed = 0;
-    pad.repeat = 0;
-    pad.held = lbl_8034E9A0.pads[port].held;
-    pad.pressed = lbl_8034E9A0.pads[port].pressed;
-    pad.repeat = lbl_8034E9A0.pads[port].repeat;
-    return pad;
-}
-
 void fn_80049220(u8 team) {
+    struct {
+        s32 row;
+        s32 count;
+    } menu;
     PadButtons pad;
+    s32 i;
     s8 port;
     u8 found = FALSE;
-    s32 row;
-    s32 count;
 
     if (g_d_GameSettings.PlayerPorts[team] == lbl_8034E9A0.ports[team]) {
         port = team;
@@ -435,34 +426,39 @@ void fn_80049220(u8 team) {
     if (lbl_803C66B0.step[0] != 0 || lbl_803C66B0.step[1] != 0) {
         return;
     }
-    pad = GetPad(port);
+    for (i = 0; i < 3; i++) {
+        pad.fields[i] = 0;
+    }
+    pad.held = lbl_8034E9A0.pads[port].held;
+    pad.pressed = lbl_8034E9A0.pads[port].pressed;
+    pad.repeat = lbl_8034E9A0.pads[port].repeat;
     if (pad.repeat & 8 || pad.repeat & 4) {
-        row = lbl_803C5F04.prevCursor[(u8)port] = lbl_803C5F04.cursor[(u8)port];
+        menu.row = lbl_803C5F04.prevCursor[(u8)port] = lbl_803C5F04.cursor[(u8)port];
         if (lbl_803C5F04._36 == 0) {
-            count = 5;
+            menu.count = 5;
         } else if (g_d_GameSettings.GameModeSelected != 6) {
-            count = 4;
+            menu.count = 4;
         } else {
-            count = 2;
+            menu.count = 2;
         }
         if (pad.repeat & 8) {
-            if (--row < 0) {
+            if (--menu.row < 0) {
                 if (lbl_803C5F04._36 == 0) {
-                    row = 4;
+                    menu.row = 4;
                 } else {
-                    row = 3;
+                    menu.row = 3;
                 }
             }
             fn_800625A4((u8)port, 0x30);
             sndFXRelated(8);
         } else if (pad.repeat & 4) {
-            if (++row == count) {
-                row = 0;
+            if (++menu.row == menu.count) {
+                menu.row = 0;
             }
             fn_800625A4((u8)port, 0x30);
             sndFXRelated(4);
         }
-        lbl_803C5F04.cursor[(u8)port] = row;
+        lbl_803C5F04.cursor[(u8)port] = menu.row;
     } else if (pad.repeat & 1) {
         fn_80049D8C(0, port);
     } else if (pad.repeat & 2) {

@@ -22,6 +22,8 @@ The [team setup](../include/static/team_setup.h) at `0x8034E9A0` keeps four sign
 
 For a trace that crosses team selection, capture the counters and [`PadLock`](../include/static/static_80062578.h) at `0x803C66B0`. The port-to-team mapping starts at offset 0x59. Starting a step clears one column of 14 animation states. [Menu initialization](../src/menus/rep_0278.c) clears all 84 states in `fn_2_1BAC`, while `fn_2_1F30` also has a path that clears just the first six. These are useful checkpoints for comparing two runs.
 
+The [game options menu](../src/static/static_8004A1BC.c) polls both teams in order. In step 2, [`fn_800494CC`](../src/static/static_80048EB8.c) accepts a port assigned to either player and moves the shared cursor. In step 3, `fn_80049220` checks the same team's assignment and moves that team's cursor. Both handlers return while either animation step is pending. A vertical move starts animation 0x30, so the second handler call in the same frame can observe a new lock. Preserve the call order when replaying simultaneous input.
+
 ### Pause input
 
 [PauseState](../include/static/pause_menu.h) at `0x803297E0` starts with four six-byte button records. Two lineup swap pairs follow at `+0x18`. [`fn_3_AD8CC`](../src/game/rep_1A80.c) selects a player mode at `+0xCFA2` on entry and calls `fn_3_AD3BC` in phase 4. That function clears the three inactive records. It leaves the swap pairs intact.

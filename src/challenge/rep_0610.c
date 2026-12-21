@@ -5775,13 +5775,13 @@ void fn_1_CDC8(void) {
     s32 j;
     int current;
     u8* modes;
+    u8 hand;
+    Unk8036E548* world;
+    u16 side;
+    u8 mode;
     struct {
-        u8 hand;
         int firstId;
-        Unk8036E548* world;
         int firstHand;
-        u16 side;
-        u8 mode;
         int nextId;
     } setup;
 
@@ -5812,22 +5812,23 @@ void fn_1_CDC8(void) {
     }
     current = *(const volatile u8*)&lbl_1_bss_5F73;
     modes = (u8*)&lbl_1_bss_6940 + OFFSET_OF(Unk6940, _44);
-    setup.hand = lbl_1_bss_5F69;
+    hand = lbl_1_bss_5F69;
+    timers[hand] = *(AnimSub* volatile*)&lbl_1_bss_67B8[2];
     i = 0;
     setup.firstId = lbl_1_data_F4E8[pair]._0;
-    setup.world = &lbl_8036E548;
-    setup.firstHand = setup.hand == 0;
-    setup.side = (modes[lbl_1_bss_5F73 * sizeof(Unk6940)] < 2) == setup.firstHand;
-    actor->_25A = setup.side;
-    timers[setup.hand] = lbl_1_bss_67B8[2];
-    setup.mode = modes[current * sizeof(Unk6940)];
+    world = &lbl_8036E548;
+    setup.firstHand = hand == 0;
+    side = (modes[lbl_1_bss_5F73 * sizeof(Unk6940)] < 2) == setup.firstHand;
+    actor->_25A = side;
     setup.nextId = lbl_1_data_F4E8[pair]._2;
-    ids[0] = setup.world->_0C04[current]._162[setup.nextId];
-    ids[1] = setup.world->_0C04[current]._162[setup.firstId];
-    timers[!setup.hand] = lbl_1_bss_67B8[1];
+    id = world->_0C04[current]._162[setup.nextId];
+    ids[0] = id;
+    ids[1] = world->_0C04[current]._162[setup.firstId];
+    timers[!hand] = lbl_1_bss_67B8[1];
     lists[0] = &lbl_1_bss_5F7C[0]->_34[1]._00;
     lists[1] = &lbl_1_bss_5F7C[0]->_34[0]._00;
-    switch (setup.mode) {
+    mode = modes[current * sizeof(Unk6940)];
+    switch (mode) {
     case 0:
     case 1:
     case 5:

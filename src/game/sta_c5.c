@@ -162,7 +162,7 @@ typedef struct StaC5Ball {
 typedef struct {
     /* 0x00 */ u16 count;
     /* 0x04 */ Mtx _04;
-    /* 0x34 */ StaC5Model models[1];
+    /* 0x34 */ StaC5Model models[];
 } StaC5ModelTable;
 
 typedef struct {
@@ -493,6 +493,10 @@ static inline void linkBallToPitcher(StaC5Ball* ball, s32 i) {
 
 // .text:0x000F6FDC size:0x1468 mapped:0x80736070
 // The model table and loop counters still use different registers.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_F6FDC(void** files) {
     s32 fieldIndex;
     s32 n1;
@@ -551,6 +555,13 @@ void fn_3_F6FDC(void** files) {
     lbl_3_common_bss_350E4._6D = numModels + 4;
     j = 0;
     lbl_3_bss_B219 = i = 0;
+#ifdef __MWERKS__
+    // Keep the first index live across the table setup.
+    {
+        BOOL first = i == 0;
+        (void)first;
+    }
+#endif
     for (; i < (u8)n1; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[1]], NULL, 0);
         fn_3_B97DC(&lbl_8036E548._6C->models[j], files[indices[1] + 2]);
@@ -559,7 +570,12 @@ void fn_3_F6FDC(void** files) {
     pitcherModel = j;
     fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[2]], NULL, 0);
     fn_3_B97DC(&lbl_8036E548._6C->models[j], files[indices[2] + 2]);
+#ifdef __MWERKS__
+    ((StaC5Model*)((u8*)lbl_8036E548._6C + (u32)j * sizeof(StaC5Model) +
+                   OFFSET_OF(StaC5ModelTable, models)))->_5B = 2;
+#else
     getModel(j)->_5B = 2;
+#endif
     fn_800B4AFC(lbl_8036E548._6C->models[j]._00, lbl_8036E548._6C->models[j]._5B & 1);
     ballModel = j + 1;
     fn_800BDC88(lbl_8036E548._6C, (u8)(j + 1), (u8)(j + 1), files[indices[3]], NULL, 0);
@@ -820,6 +836,9 @@ void fn_3_F6FDC(void** files) {
     }
     memset(lbl_3_bss_AF18, 1, sizeof(lbl_3_bss_AF18));
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x000F6FCC size:0x10 mapped:0x80736060
 void fn_3_F6FCC(void) {
@@ -1541,9 +1560,16 @@ void fn_3_F3BB0(StaC5Draw* draw) {
 
 // .text:0x000F3AE0 size:0xD0 mapped:0x80732B74
 void fn_3_F3AE0(StaC5Draw* draw) {
+    f32 angle;
+    f32 x;
+    f64 z;
+
     draw->_AC = lbl_3_data_1B884[draw->_9C].pos.x;
     draw->_B0 = lbl_3_data_1B884[draw->_9C].pos.z;
-    fn_3_F3A5C(draw, draw->_AC, 10.0f, draw->_B0, -lbl_3_data_1B884[draw->_9C].rotY);
+    z = draw->_B0;
+    x = draw->_AC;
+    angle = lbl_3_data_1B884[draw->_9C].rotY;
+    fn_3_F3A5C(draw, x, 10.0f, z, -angle);
 }
 
 // .text:0x000F3A5C size:0x84 mapped:0x80732AF0

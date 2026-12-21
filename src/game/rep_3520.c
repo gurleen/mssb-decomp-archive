@@ -149,6 +149,7 @@ extern s16 lbl_3_data_21B8C[4];
 s8 lbl_3_data_26580 = -1;
 
 // .bss statics, declared in reverse address order (MWCC lays them out last to first)
+static u8 unusedStarDashStorage[0xC]; // Unreferenced space before rep_36D8 at 0xB790.
 static u8 lbl_3_bss_B781;
 static u8 lbl_3_bss_B780;
 static u8 lbl_3_bss_B740[0x40] ATTRIBUTE_ALIGN(32);
@@ -1571,6 +1572,7 @@ void fn_3_136EA4(void) {
 // .text:0x00136CF4 size:0x1B0 mapped:0x80775D88
 void fn_3_136CF4(Unk3520Box* box) {
     s8 chance;
+    f32 degrees;
     f32 angle;
 
     if (g_Minigame.playerIDWithPowerup[0] != -1) {
@@ -1593,7 +1595,8 @@ void fn_3_136CF4(Unk3520Box* box) {
             box->pos.y = lbl_3_data_219AC.y;
             box->pos.z = lbl_3_data_219AC.z;
             box->vel.y = lbl_3_data_21AF8[0];
-            angle = 0.017453292f * (360.0f * (rand() / 32767.0f));
+            degrees = 360.0f * (rand() / 32767.0f);
+            angle = 0.017453292f * degrees;
             box->vel.x = lbl_3_data_21AF8[1] * cosf_kludge(angle);
             box->vel.z = lbl_3_data_21AF8[1] * sinf_kludge(angle);
             box->_1C = lbl_3_data_21B10[1];
@@ -2284,7 +2287,6 @@ u32 fn_3_134C80(u32 player, u32 quadrant, u32 target, f32 x, f32 z) {
 }
 
 // .text:0x0013493C size:0x344 mapped:0x807739D0
-// 99.8%: only the inlined fn_3_135600 swaps its two base registers.
 int fn_3_13493C(u32 player, f32* x, f32* z, u32 depth) {
     f32 angle;
     f32 x1;
@@ -2420,25 +2422,30 @@ BOOL fn_3_1344BC(u32 a, u32 b) {
 
 // The angle around the center from player i's fielder, turned by offset
 static inline s16 Unk3520_CircleAngle(s32 i, int offset) {
-    return fn_3_9FE6C_normalizeAngle(
-        radToShortAngle(atan2(-(g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.x - lbl_3_data_21A48.x),
-                              g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - lbl_3_data_21A48.z)) + offset);
+    s16 tangent = radToShortAngle(
+        atan2(-(g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.x - lbl_3_data_21A48.x),
+              g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - lbl_3_data_21A48.z));
+
+    return fn_3_9FE6C_normalizeAngle(tangent + offset);
 }
 
 // .text:0x0013334C size:0x1170 mapped:0x807723E0
-// 98.92%: &_1D7C[character] is computed once for the memset and input, where the target
-// computes it again after the memset; the coin loop's two walkers swap r6 and r7.
 void fn_3_13334C(void) {
     Unk3520Ai* ai = &MG.ai;
     Unk3520Coin* coins;
     Unk3520Coin* coin;
     Unk3520Fielder* fielder;
     InputStruct* input;
+    sAng* angle;
     u32 count;
     int starQuadrant;
     int bagQuadrant;
     int boxQuadrant;
     int quadrant;
+    f32 cosAngle;
+    f32 sinAngle;
+    VecXZ star;
+    Unk3520Ai* rotation;
     f32 tx;
     f32 tz;
     u32 target;
@@ -2457,12 +2464,24 @@ void fn_3_13334C(void) {
     s8 j;
 
     coins = _OSAllocFromHeap(4, 50 * sizeof(Unk3520Coin));
-    fn_3_133320();
+    i = 0;
+    do {
+        g_Minigame.fieldingCpuInput[i] = 0;
+    } while (++i < 4);
+
+    rotation = &MG.ai;
     ai->sin = sin(-fn_3_9FDD8(g_Minigame._1D64[0]));
-    ai->cos = cos(-fn_3_9FDD8(g_Minigame._1D64[0]));
+    cosAngle = cos(-fn_3_9FDD8(g_Minigame._1D64[0]));
+    ai->cos = cosAngle;
     if (g_Minigame._72A != 0) {
-        fn_3_135600(&x, &z, g_Minigame._6E8, g_Minigame._6F0);
-        starQuadrant = fn_3_13564C(x, z);
+        star.x = g_Minigame._6E8;
+        star.z = g_Minigame._6F0;
+        star.x -= lbl_3_data_21A48.x;
+        star.z -= lbl_3_data_21A48.z;
+        sinAngle = rotation->sin;
+        x = star.x * cosAngle - star.z * sinAngle;
+        star.z = star.x * sinAngle + star.z * cosAngle;
+        starQuadrant = fn_3_13564C(x, star.z);
     } else {
         starQuadrant = 4;
     }
@@ -2478,18 +2497,19 @@ void fn_3_13334C(void) {
     } else {
         boxQuadrant = 4;
     }
+
     count = 0;
-    coin = coins;
     i = 0;
     do {
         if (g_Minigame.wallBall_coinsVisibleInd[i] == 1) {
-            coin->coin = i;
-            fn_3_135600(&coin->x, &coin->z, g_Minigame.wallBall_coinCoordinates[i].x, g_Minigame.wallBall_coinCoordinates[i].z);
-            coin->quadrant = fn_3_13564C(coin->x, coin->z);
-            coin++;
+            coins[count].coin = i;
+            fn_3_135600(&coins[count].x, &coins[count].z, g_Minigame.wallBall_coinCoordinates[i].x,
+                        g_Minigame.wallBall_coinCoordinates[i].z);
+            coins[count].quadrant = fn_3_13564C(coins[count].x, coins[count].z);
             count++;
         }
     } while (++i < 100);
+
     i = 0;
     do {
         character = g_Minigame.minigameControlStruct.characterIndex[i];
@@ -2497,9 +2517,13 @@ void fn_3_13334C(void) {
             continue;
         }
         g_Minigame.fieldingCpuInput[character] = 1;
-        memset(&g_Minigame._1D7C[character], 0, sizeof(InputStruct));
-        g_Minigame._1D7C[character].controlStickAngle = -1;
+        // Addressing the input from its button field keeps the stick-angle
+        // pointer separate from the temporary passed to memset on MWCC.
+        memset((u8*)&g_Minigame._1D7C[character].buttonInput - OFFSET_OF(InputStruct, buttonInput),
+               0, sizeof(InputStruct));
         input = &g_Minigame._1D7C[character];
+        input->controlStickAngle = -1;
+        angle = &g_Minigame._1D7C[character].controlStickAngle;
         strength = g_Minigame.minigameControlStruct.aIStrength[i];
         fielder = &g_Fielders[g_Minigame.minigameFielderIndex[i]];
         fn_3_135600(&px, &pz, fielder->pos.x, fielder->pos.z);
@@ -2565,7 +2589,7 @@ void fn_3_13334C(void) {
                 if (fn_3_134C80(i, quadrant, target, tx, tz)) {
                     target = fn_3_13493C(i, &tx, &tz, 2);
                 }
-                input->controlStickAngle = fn_3_1345AC(ai->cpu[i]._4,
+                *angle = fn_3_1345AC(ai->cpu[i]._4,
                     radToShortAngle(atan2(tz - g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z,
                                           tx - g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.x)),
                     strength);
@@ -2577,7 +2601,7 @@ void fn_3_13334C(void) {
                     offset = fn_3_1344BC(g_Minigame._1D6D, i) ? 0 : 0x800;
                     away = radToShortAngle(atan2(dz, dx));
                     tangent = Unk3520_CircleAngle(i, offset);
-                    input->controlStickAngle = fn_3_9FE6C_normalizeAngle(radToShortAngle(atan2(dz, dx)) + fn_3_9FCA4(tangent, away) / 2);
+                    *angle = fn_3_9FE6C_normalizeAngle(radToShortAngle(atan2(dz, dx)) + fn_3_9FCA4(tangent, away) / 2);
                 }
             }
             if (i != g_Minigame._1D6D) {
@@ -2588,8 +2612,8 @@ void fn_3_13334C(void) {
                         dz = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - g_Minigame.starDashObjs[j]._0.z;
                         if (dx * dx + dz * dz <= lbl_3_data_21B48[strength] * lbl_3_data_21B48[strength]) {
                             away = radToShortAngle(atan2(dz, dx));
-                            input->controlStickAngle = fn_3_1345AC(input->controlStickAngle,
-                                fn_3_9FE6C_normalizeAngle(input->controlStickAngle + fn_3_9FCA4(away, input->controlStickAngle) / 2),
+                            *angle = fn_3_1345AC(*angle,
+                                fn_3_9FE6C_normalizeAngle(*angle + fn_3_9FCA4(away, *angle) / 2),
                                 strength);
                         }
                     }
@@ -2600,15 +2624,15 @@ void fn_3_13334C(void) {
                 dz = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - MG.box.pos.z;
                 if (dx * dx + dz * dz <= lbl_3_data_21B58[strength] * lbl_3_data_21B58[strength]) {
                     away = radToShortAngle(atan2(dz, dx));
-                    input->controlStickAngle = fn_3_1345AC(input->controlStickAngle,
-                        fn_3_9FE6C_normalizeAngle(input->controlStickAngle + fn_3_9FCA4(away, input->controlStickAngle) / 2),
-                        strength);
+                    *angle = fn_3_1345AC(*angle,
+                        fn_3_9FE6C_normalizeAngle(*angle + fn_3_9FCA4(away, *angle) / 2),
+                        (u32)strength);
                 }
             }
             if (g_Minigame._1D72 != 0 && i != g_Minigame._1D6D) {
                 if (fn_3_135520(px, pz, 0.20943952f * dolsqrtf2(px * px + pz * pz) + ai->cpu[i]._0) == 1) {
                     ai->cpu[i]._0 = RandomInt_Game(100) < lbl_3_data_21B88[strength] ? 3.0f : 1.5f;
-                    input->controlStickAngle = Unk3520_CircleAngle(i, 0);
+                    *angle = Unk3520_CircleAngle(i, 0);
                     ai->cpu[i]._6 = 1;
                 }
             }
@@ -2617,7 +2641,7 @@ void fn_3_13334C(void) {
             ai->cpu[i]._7 = 1;
             ai->cpu[i]._6 = 2;
         case 2:
-            input->controlStickAngle = Unk3520_CircleAngle(i, 0);
+            *angle = Unk3520_CircleAngle(i, 0);
             if (ai->cpu[i]._7-- <= 0) {
                 g_Minigame._1D7C[character].buttonInput |= 0x100;
                 g_Minigame._1D7C[character].newButtonInput |= 0x100;
@@ -2630,7 +2654,7 @@ void fn_3_13334C(void) {
             }
             break;
         }
-        ai->cpu[i]._4 = input->controlStickAngle;
+        ai->cpu[i]._4 = *angle;
     } while (++i < 4);
     fn_800ACFB0(coins);
 }

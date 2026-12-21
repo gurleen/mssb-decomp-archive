@@ -22,8 +22,10 @@ typedef struct FogSettings {
 
 FogSettings lbl_80111700 = { 0 };
 
+static const GXColor sShadowColor = { 0, 0, 0, 0x80 };
+
 u32 lbl_803CBB58 = 1;
-u8 lbl_803CBB60 = 0x40;
+u8 lbl_803CBB60 ATTRIBUTE_ALIGN(8) = 0x40;
 
 // .sbss, declared from the highest address down
 GXColor lbl_803CC224;
@@ -89,8 +91,6 @@ void SetFogNone(void) {
 }
 
 // .text:0x800B99C4 size:0x6C
-// 77.41%: passing the saved settings restores all four frsp instructions. MWCC still
-// schedules the link-register save and the first frsp earlier in the prologue.
 void SetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor color) {
     lbl_80111700.type = type;
     lbl_80111700.startz = startz;
@@ -589,7 +589,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
             break;
         case 8: {
             f32 scale = state->scale / 1000.0f;
-            GXColor shadowColor = { 0, 0, 0, 0x80 };
+            GXColor shadowColor = sShadowColor;
 
             GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ZERO, GX_LO_CLEAR);
             PSMTXConcat(camera, dispObj->worldMatrix, sp128);
@@ -918,6 +918,8 @@ void GetColorFromQuant(void* color, u32 quantizeInfo, u8* r, u8* g, u8* b, u8* a
     }
 }
 
+static const f32 sFullIntensity = 255.0f;
+
 static inline void setRenderLights(struct DODisplayObj* dispObj, GXColorSrc matSrc, u8 numLights, va_list* list) {
     Light* light;
     u32 lightMask;
@@ -931,7 +933,7 @@ static inline void setRenderLights(struct DODisplayObj* dispObj, GXColorSrc matS
     ambient = 0.01f * dispObj->lightingData->ambientPercentage;
     if (fn_800BD2B0(&amb) == 0) {
         amb.a = 0xFF;
-        amb.r = amb.g = amb.b = 255.0f * ambient;
+        amb.r = amb.g = amb.b = *(const f32*)&sFullIntensity * ambient;
     }
     GXSetChanAmbColor(GX_COLOR0A0, amb);
     diffuse = 1.0f - ambient;

@@ -309,8 +309,6 @@ void DrawShadows(u8 enable) {
 }
 
 // .text:0x800BEBCC size:0x34
-// 79.23%: the target loads the Vec's three words before the entry address and stores them
-// after; a Vec pointer, a state pointer and a local copy compile the same as this.
 void fn_800BEBCC(u8 index, const Vec* pos) {
     lbl_803009F8.entries[index].pos = *pos;
 }

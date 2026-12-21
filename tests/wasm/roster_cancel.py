@@ -1,4 +1,4 @@
-"""Compare the final two lineup cursors and the two-port reset with the menus REL."""
+"""Compare individual roster cancellations and two-port resets with the menus REL."""
 
 from itertools import product
 import json
@@ -34,6 +34,17 @@ CALLS = {"fn_800625A4": 2, "sndFXStartEx": 4, "fn_800506E8": 3,
          "fn_80067B40": 3, "fn_2_1C34": 1}
 
 
+def scenarios():
+    for args in product(range(2), (9, 10), (1, 5), range(4), range(4), range(4), range(2)):
+        yield (*args, 0)
+    # Rotate the position map so that each cursor can point at each roster slot.
+    for port, cursor, mode, rotation in product(range(2), range(9), (1, 5), range(9)):
+        slot = (cursor - rotation) % 9
+        choices = (None,) if slot == 0 else (255, 54, 0, 53)
+        for character in choices:
+            yield port, cursor, mode, 0, 0, character, 0, rotation
+
+
 def cases(game):
     cpu, symbols = game.cpu, game.address
     symbols["scene"] = 0x81600000
@@ -57,14 +68,17 @@ def cases(game):
     # -1 and 54 are empty slots. Exercise the two bytes adjacent to the
     # availability array as well as real characters on the other team.
     resets = [0, 0]
-    for port, cursor, mode, active, ready, roster, locked in product(
-            range(2), (9, 10), (1, 5), range(4), range(4), range(4), range(2)):
+    single_removals = [0, 0]
+    for port, cursor, mode, active, ready, roster, locked, rotation in scenarios():
         captains = (3, 17)
         teams = [[cap, *range(22 + 8 * i, 30 + 8 * i)] for i, cap in enumerate(captains)]
-        teams[port][1:] = ([255] * 8, [54] * 8, [54, 255] * 4, [1, 255] * 4)[roster]
+        if cursor >= 9:
+            teams[port][1:] = ([255] * 8, [54] * 8, [54, 255] * 4, [1, 255] * 4)[roster]
+        elif roster is not None:
+            teams[port][(cursor - rotation) % 9] = roster
         selection = bytearray(0x5C)
         selection[2:0x14] = bytes(teams[0] + teams[1])
-        selection[0x14:0x26] = bytes(range(9)) * 2
+        selection[0x14:0x26] = bytes((i + rotation) % 9 for i in range(9)) * 2
         selection[0x26:0x38] = bytes(range(1, 19))
         selection[0x4A:] = bytes(range(19, 37))
         lineup = bytearray(0x68)
@@ -86,13 +100,20 @@ def cases(game):
         initial = snapshot()
         events.clear()
         game.call("fn_2_CE44", port)
-        if any(event[0] == "fn_800506E8" for event in events):
+        changed = any(event[0] == "fn_800506E8" for event in events)
+        if cursor < 9:
+            assert changed == (roster not in (None, 255))
+            single_removals[port] += changed
+            if roster == 54:
+                assert cpu.mem_read(symbols["lbl_8034E9A0"] + 0x478D, 1)[0] == 0
+        elif changed:
             resets[port] += 1
             start = symbols["lbl_8034E9A0"] + 0x4756
             assert cpu.mem_read(start, 1)[0] == (0 if roster in (0, 2) else 0xA5)
             assert cpu.mem_read(start + 55, 1)[0] == (0 if roster in (1, 2) else 0x5A)
         yield port, initial, snapshot(), events.copy()
     assert resets == [18, 18]
+    assert single_removals == [432, 432]
 
 
 def main():

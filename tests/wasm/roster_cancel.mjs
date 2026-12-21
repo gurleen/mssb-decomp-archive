@@ -35,5 +35,5 @@ for (const [i, [port, initial, expected, calls]] of samples.entries()) {
         assert.deepEqual(block, native(expected[j], regions[j][3]), label + " " + regions[j][0]);
     });
 }
-assert.equal(samples.length, 1024);
+assert.equal(samples.length, 2212);
 console.log(samples.length + " roster cancellations and port checks matched PowerPC");

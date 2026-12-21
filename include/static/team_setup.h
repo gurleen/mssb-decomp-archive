@@ -43,6 +43,8 @@ typedef struct TeamSetup {
     /* 0x4754 */ u8 _4754;
     /* 0x4755 */ u8 _4755;
     union {
+        // IDs -1 and 54 select the bytes on either side of the 54 character flags.
+        /* 0x4756 */ u8 availabilityWithSentinels[56];
         struct {
             /* 0x4756 */ u8 _4756;
             /* 0x4757 */ u8 _4757[54];

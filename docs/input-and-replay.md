@@ -178,9 +178,9 @@ python3 tests/wasm/roster_cancel.py
 
 ### Cancelling a team selection
 
-The [roster test](../tests/wasm/roster_cancel.py) compares 1,024 calls to [`fn_2_CE44`](../src/menus/rep_0318.c) with the original menus REL. It varies the input port, cursors 9 and 10, controller locks, team readiness, game mode and roster contents. It compares the lineup, availability flags, menu state, and requests for audio, controller feedback and character updates. Those requests are recorded without running their handlers.
+The [roster test](../tests/wasm/roster_cancel.py) compares 2,212 calls to [`fn_2_CE44`](../src/menus/rep_0318.c) with the original menus REL. It varies the input port, all 11 cursor values, controller locks, team readiness, game mode and roster contents. It compares the lineup, availability flags, menu state, and requests for audio, controller feedback and character updates. Those requests are recorded without running their handlers.
 
-The 36 full resets include the empty slot values −1 and 54. The PowerPC code clears the byte before or after the 54 character flags for these values. Accessing the bytes through the surrounding `TeamSetup` object preserves both writes without indexing past the array.
+Rotating the position map makes each of the nine player cursors point to every roster slot. The test checks 432 individual removals and 18 full resets per port. During a full reset the PowerPC code clears the byte before the 54 availability flags for ID −1 and the byte after them for ID 54. Removing an individual entry skips ID −1 but still clears the byte for ID 54. The `availabilityWithSentinels` view in [`TeamSetup`](../include/static/team_setup.h) covers all 56 bytes.
 
 ### Challenge animation slots
 

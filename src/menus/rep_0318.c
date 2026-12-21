@@ -1203,7 +1203,7 @@ void fn_2_CE44(s32 port) {
                 fn_2_C698(slot, port);
                 fn_800506E8(port, lbl_803C6724.character[port][slot], 0);
                 fn_80067B40(port, lbl_803C6724.character[port][slot], 0);
-                lbl_8034E9A0._4757[lbl_803C6724.character[port][slot]] = 0;
+                (lbl_8034E9A0.availabilityWithSentinels + 1)[lbl_803C6724.character[port][slot]] = 0;
                 lbl_803C6724.chemistry[port][slot] = 0;
                 lbl_803C6724.character[port][slot] = -1;
                 lbl_2_bss_F468._3D[0] = 0;
@@ -1246,9 +1246,7 @@ void fn_2_CE44(s32 port) {
                 lbl_2_bss_F468._5F[0] = 0;
                 for (t = 0; t < 2; t++) {
                     for (k = 1; k < 9; k++) {
-                        // Empty slots (-1 and 54) clear the adjacent bytes in TeamSetup.
-                        u8* availability = (u8*)&lbl_8034E9A0 + OFFSET_OF(TeamSetup, _4757);
-                        availability[lbl_803C6724.character[t][k]] = 0;
+                        lbl_8034E9A0.availabilityWithSentinels[lbl_803C6724.character[t][k] + 1] = 0;
                         fn_800506E8(lbl_8034E9A0.ports[t], lbl_803C6724.character[t][k], 0);
                         fn_80067B40(t, lbl_803C6724.character[t][k], 0);
                         lbl_803C6724.character[t][k] = -1;
@@ -1388,7 +1386,7 @@ void fn_2_C698(u8 idx, u8 team) {
 
     if (g_d_GameSettings.GameModeSelected != 5) {
         id = lbl_803C6724.character[team][idx];
-        lbl_8034E9A0._4757[id] = 1;
+        (lbl_8034E9A0.availabilityWithSentinels + 1)[id] = 1;
         if (g_d_GameSettings._10 == 0 && team != 0) {
             if (lbl_8034E9A0.ports[0] == 0) {
                 fn_800506E8(1, id, 1);
@@ -1402,7 +1400,7 @@ void fn_2_C698(u8 idx, u8 team) {
     } else {
         id = lbl_803C6724.character[0][idx];
         fn_800506E8(0, id, 1);
-        lbl_8034E9A0._4757[id] = 1;
+        (lbl_8034E9A0.availabilityWithSentinels + 1)[id] = 1;
         fn_80067B40(team, id, 1);
     }
 }

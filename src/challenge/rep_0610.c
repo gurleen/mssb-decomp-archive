@@ -5756,6 +5756,10 @@ void fn_1_D13C(void) {
     }
 }
 
+static inline u16 fn_1_CDC8SecondId(s32 offset) {
+    return ((UnkPair0610*)((u8*)&lbl_1_data_F4E8 + offset))->_2;
+}
+
 // .text:0x0000CDC8 size:0x374
 // The setup of the two animation slots still has a different instruction order.
 #ifdef __MWERKS__
@@ -5773,17 +5777,16 @@ void fn_1_CDC8(void) {
     s32 pair;
     s32 both;
     s32 j;
-    int current;
-    u8* modes;
-    u8 hand;
+    u8* sideFlag;
+    u16 nextId;
     Unk8036E548* world;
     u16 side;
+    u8 hand;
+    int firstId;
+    AnimSub* second;
+    AnimSub* first;
+    Unk0060* models;
     u8 mode;
-    struct {
-        int firstId;
-        int firstHand;
-        int nextId;
-    } setup;
 
     if (lbl_1_bss_30B8 != 0) {
         lbl_1_bss_30B8 = 0;
@@ -5810,24 +5813,28 @@ void fn_1_CDC8(void) {
         pair = 2;
         break;
     }
-    current = *(const volatile u8*)&lbl_1_bss_5F73;
-    modes = (u8*)&lbl_1_bss_6940 + OFFSET_OF(Unk6940, _44);
-    hand = lbl_1_bss_5F69;
-    timers[hand] = *(AnimSub* volatile*)&lbl_1_bss_67B8[2];
-    i = 0;
-    setup.firstId = lbl_1_data_F4E8[pair]._0;
     world = &lbl_8036E548;
-    setup.firstHand = hand == 0;
-    side = (modes[lbl_1_bss_5F73 * sizeof(Unk6940)] < 2) == setup.firstHand;
-    actor->_25A = side;
-    setup.nextId = lbl_1_data_F4E8[pair]._2;
-    id = world->_0C04[current]._162[setup.nextId];
+    side = (u8)((lbl_1_bss_6940[lbl_1_bss_5F73]._44 < 2) == (lbl_1_bss_5F69 == 0));
+    hand = lbl_1_bss_5F69;
+    i = 0;
+    firstId = (u16)lbl_1_data_F4E8[pair]._0;
+    second = *(AnimSub* volatile*)&lbl_1_bss_67B8[2];
+    timers[hand] = second;
+    sideFlag = (u8*)actor + OFFSET_OF(Unk8036E548Actor, _25A);
+    *sideFlag = side;
+    mode = lbl_1_bss_6940[lbl_1_bss_5F73]._44;
+    models = lbl_1_bss_5F7C[0];
+    lists[0] = &models->_34[1]._00;
+    nextId = (u16)fn_1_CDC8SecondId(pair * (s32)sizeof(UnkPair0610));
+    id = world->_0C04[lbl_1_bss_5F73]._162[nextId];
     ids[0] = id;
-    ids[1] = world->_0C04[current]._162[setup.firstId];
-    timers[!hand] = lbl_1_bss_67B8[1];
-    lists[0] = &lbl_1_bss_5F7C[0]->_34[1]._00;
-    lists[1] = &lbl_1_bss_5F7C[0]->_34[0]._00;
-    mode = modes[current * sizeof(Unk6940)];
+    first = lbl_1_bss_67B8[1];
+    ids[1] = world->_0C04[lbl_1_bss_5F73]._162[firstId];
+    timers[!hand] = first;
+    lists[1] = &models->_34[0]._00;
+#ifdef __MWERKS__
+    (void)fn_1_CDC8SecondId(pair * (s32)sizeof(UnkPair0610));
+#endif
     switch (mode) {
     case 0:
     case 1:

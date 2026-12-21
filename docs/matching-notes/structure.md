@@ -2,6 +2,9 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Three identical matrices occupy 96 extra bytes.** In [model.c](../../src/static/model.c), move the local scale initialization, concatenation and inverse into a shared inline helper. The three callers keep their original instructions and share one 48-byte initializer. Define the static `scaledIntensity` helper just above it so deferred inlining puts the conversion double before the filename in `.sdata2`.
+- **An animation patch loop keeps the span and word indices in different registers.** In [fn_8000CC4C](../../src/static/static_8000BA3C.c), give the two cases separate counters, bases and limits. In the partial span case, compute the copy length before subtracting the base in place.
+
 - **Two floating-point multiplies trade places in the scale animation loop.** In [DoScaleAnimation](../../src/C3/anim/animPipe.c), compute the square of time and its complement before the Bézier loop, load the tangents into locals and leave the other products in the axis expression. Compute the two Hermite endpoint weights inside the loop. With deferred inlining, place the Euler wrap, tangent weight and easing helpers between `GetData` and `Squad` to order the floating-point literals before the conversion doubles.
 
 - **Two score clamps disappear after inlining.** In [fn_2_4AB1C](../../src/menus/rep_08E8.c), the original reads the two run totals and clamps them even though neither result reaches memory. Disable dead assignment elimination only for this function and compare the clamped totals. The comparison itself disappears. Its purpose in the original source is unknown.

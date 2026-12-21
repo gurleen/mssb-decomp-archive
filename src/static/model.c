@@ -2048,6 +2048,8 @@ void fn_8001AF98(void) {
     GXInvalidateTexAll();
 }
 
+static u8 scaledIntensity(f32 factor, u8 intensity);
+
 // .text:0x8001AB10 size:0x488
 void fn_8001AB10(void* model, MtxPtr view) {
     ModelNode* node;
@@ -2073,7 +2075,7 @@ void fn_8001AB10(void* model, MtxPtr view) {
         } else if (t < 0.0f) {
             t = 0.0f;
         }
-        color.r = color.g = color.b = t * fn_8003AE54();
+        color.r = color.g = color.b = scaledIntensity(t, fn_8003AE54());
         color.a = 0xFF;
     } else if (actor->_25D != 1 || actor->_277 == 0) {
         return;
@@ -4879,8 +4881,12 @@ void fn_8001196C(void) {
     }
 }
 
-// .text:0x800118AC size:0xC0
-MtxPtr fn_800118AC(Mtx src, Mtx dst) {
+// Deferred inlining places the unsigned conversion constant before the load errors.
+static u8 scaledIntensity(f32 factor, u8 intensity) {
+    return factor * intensity;
+}
+
+static inline void inverseScaledMatrix(Mtx src, Mtx dst) {
     Mtx scale = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0714285f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } };
 
     PSMTXConcat(scale, src, dst);
@@ -4888,19 +4894,19 @@ MtxPtr fn_800118AC(Mtx src, Mtx dst) {
     dst[1][3] = 0.0f;
     dst[2][3] = 0.0f;
     PSMTXInverse(dst, dst);
+}
+
+// .text:0x800118AC size:0xC0
+MtxPtr fn_800118AC(Mtx src, Mtx dst) {
+    inverseScaledMatrix(src, dst);
     return dst;
 }
 
 // .text:0x800117CC size:0xE0
 void fn_800117CC(Mtx pos, Mtx src, Mtx dst) {
     Mtx m;
-    Mtx scale = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0714285f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } };
 
-    PSMTXConcat(scale, src, m);
-    m[0][3] = 0.0f;
-    m[1][3] = 0.0f;
-    m[2][3] = 0.0f;
-    PSMTXInverse(m, m);
+    inverseScaledMatrix(src, m);
     m[0][3] = pos[0][3];
     m[1][3] = pos[1][3];
     m[2][3] = pos[2][3];
@@ -4910,14 +4916,9 @@ void fn_800117CC(Mtx pos, Mtx src, Mtx dst) {
 // .text:0x800116DC size:0xF0
 void fn_800116DC(ModelHandle* model, Mtx src, u16 joint) {
     Mtx m;
-    Mtx scale = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0714285f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } };
     MtxPtr dst;
 
-    PSMTXConcat(scale, src, m);
-    m[0][3] = 0.0f;
-    m[1][3] = 0.0f;
-    m[2][3] = 0.0f;
-    PSMTXInverse(m, m);
+    inverseScaledMatrix(src, m);
     dst = model->data->joints[joint]->mtx;
     m[0][3] = dst[0][3];
     m[1][3] = dst[1][3];

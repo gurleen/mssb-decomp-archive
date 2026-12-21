@@ -940,61 +940,65 @@ u32 fn_8000CEF0(SabFile* file, s32 idx, u32 frame, s32 skip, u32* dst) {
     return TRUE;
 }
 
-// Differs: saved-register numbers only (p and end swapped, and case 3's pointers);
-// declaration orders tried.
 // .text:0x8000CC4C size:0x2A4
 void fn_8000CC4C(SabFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
-    u32* p = (u32*)(f + 1);
-    u8* srcEnd = src + 4 + size;
-    u32 end = offset + size;
-    s32 i;
-    u32 lim;
-    u32 d;
-    u32* vals;
     u16* ids;
-    s32 j;
-    u32 base;
-    u32 o;
-    u16* ent;
+    u16 spanSize;
+    u32* vals;
+    u32 spanLimit;
+    u32 wordLimit;
+    u32 end;
+    u8* srcEnd;
+    u32* p = (u32*)(f + 1);
+    s32 i;
+    u16* span;
+    s32 wordIndex;
+    s32 spanIndex;
+    u32 wordBase;
     u8* dst;
-    u16 eo;
-    u16 elen;
+    u32 spanBase;
+    u32 d;
+    u32 o;
+    u32 spanOffset;
     u32* next;
     u32 words;
     u32 stride;
 
+    end = offset + size;
+    srcEnd = src + 4 + size;
     for (i = 0; i < f->count; i++) {
         switch (((u16*)p)[0] & 0x7FFF) {
         case 0:
             if (f->size < end && f->size - offset == 0) {
                 break;
             }
+            /* fall through */
         case 1:
             memcpy((u8*)p + offset, src, size);
             break;
         case 2:
-            base = offset - 4;
+            wordBase = offset - 4;
             ids = (u16*)p;
-            lim = base + size;
+            wordLimit = wordBase + size;
             vals = (u32*)((u8*)p + (((((u16*)p)[2] + 1) * 2) & ~3) + 8);
-            for (j = 0; j < ((u16*)p)[2]; j++) {
+            for (wordIndex = 0; wordIndex < ((u16*)p)[2]; wordIndex++) {
                 o = ids[4] * 4;
-                if (o >= lim) {
+                if (o >= wordLimit) {
                     break;
                 }
-                if (o + 4 > base) {
-                    d = o + 4 - base;
+                if (o + 4 > wordBase) {
+                    d = o + 4 - wordBase;
                     if (d < 4) {
                         if (d > size) {
                             d = size;
                         }
                         memcpy((u8*)vals + 4 - d, src, d);
                     } else {
-                        d = lim - o;
+                        d = wordLimit - o;
                         if (d < 4) {
                             memcpy(vals, srcEnd - d, d);
                         } else {
-                            memcpy(vals, src + o - base, 4);
+                            memcpy(vals, src + o - wordBase, 4);
                         }
                     }
                 }
@@ -1003,32 +1007,35 @@ void fn_8000CC4C(SabFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
             }
             break;
         case 3:
-            base = offset - 4;
-            ent = (u16*)p;
-            lim = base + size;
+            spanBase = offset - 4;
+            span = (u16*)p;
+            spanLimit = spanBase + size;
             dst = (u8*)p + ((u16*)p)[2] * 4 + 8;
-            for (j = 0; j < ((u16*)p)[2]; j++) {
-                eo = ent[4];
-                elen = ent[5];
-                if (eo >= lim) {
+            for (spanIndex = 0; spanIndex < ((u16*)p)[2]; spanIndex++) {
+                spanOffset = span[4];
+                spanSize = span[5];
+                if (spanOffset >= spanLimit) {
                     break;
                 }
-                if (eo + elen > base) {
-                    d = base - eo;
-                    if (d < elen) {
-                        o = elen - d;
+                if (spanOffset + spanSize > spanBase) {
+                    d = spanBase - spanOffset;
+                    if (d < spanSize) {
+                        o = spanSize - d;
                         if (o > size) {
                             o = size;
                         }
                         memcpy(dst + d, src, o);
-                    } else if (lim < eo + elen) {
-                        memcpy(dst, src + (eo - base), lim - eo);
+                    } else if (spanLimit < spanOffset + spanSize) {
+                        d = spanLimit - spanOffset;
+                        spanOffset -= spanBase;
+                        memcpy(dst, src + spanOffset, d);
                     } else {
-                        memcpy(dst, src + (eo - base), elen);
+                        spanOffset -= spanBase;
+                        memcpy(dst, src + spanOffset, spanSize);
                     }
                 }
-                dst += elen;
-                ent += 2;
+                dst += spanSize;
+                span += 2;
             }
             break;
         }

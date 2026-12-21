@@ -79,31 +79,55 @@ void *ReadDataFromDisk(void *unused)
 
 /*================================================================================*/
 
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#pragma opt_lifetimes off
+#pragma opt_common_subs off
+#endif
 void DecompressDiskData(void)
 {
-    register u32 repetition;
+    register DataVars *v;
     u32 lookBack;
     u8 *dst;
-    DataVars *v = &gDataDecompressorValues;
+    u32 value;
+    size_t word;
+    register u32 repetition;
+    u8 *top;
 
+#ifdef __MWERKS__
+    // The original forms both halves of the address in the saved register.
+    asm {
+        lis v, gDataDecompressorValues@ha
+        addi v, v, gDataDecompressorValues@l
+    }
+#else
+    v = &gDataDecompressorValues;
+#endif
     while (TRUE)
     {
         if (ReadBits(LZSS_FLAG_SIZE))
         {
-            *v->DataWriteTop++ = ReadBits(LZSS_BYTE_SIZE);
+            value = ReadBits(LZSS_BYTE_SIZE);
+            word = (size_t)v->DataWriteTop;
+            v->DataWriteTop = (u8*)word + 1;
+            *(u8*)word = value;
             v->BytesToRead--;
         }
         else
         {
             lookBack = ReadBits(v->LookBackSize) + 1;
             repetition = ReadBits(v->RepetitionSize) + LZSS_MINIMUM_REPETITION_SIZE;
-            v->BytesToRead -= repetition;
 
-            // Check the distance before forming a pointer into the output.
+            // r5 holds the byte count here and the source address in the copy loop.
+            word = v->BytesToRead;
+            v->BytesToRead = (int)word - repetition;
+            top = v->DataWriteTop;
+            dst = v->DataWriteBottom;
 #ifdef __MWERKS__
-            if ((v->BytesToRead < 0) | ((u32)v->DataWriteTop - lookBack < (u32)v->DataWriteBottom))
+            if ((v->BytesToRead < 0) | ((u32)top - lookBack < (u32)dst))
 #else
-            if (v->BytesToRead < 0 || lookBack > (u32)(v->DataWriteTop - v->DataWriteBottom))
+            if (v->BytesToRead < 0 || lookBack > (u32)(top - dst))
 #endif
                 break;
 
@@ -117,9 +141,11 @@ void DecompressDiskData(void)
             do
             {
 #endif
-                *dst = *(dst - lookBack);
+                word = (size_t)(dst - lookBack);
+                *dst = *(u8*)word;
                 dst++;
 #ifdef __MWERKS__
+            // MWCC drops the three dead writes but saves r27 through r31.
             asm {
                 bdnz loop
                 li r30, 0
@@ -138,6 +164,9 @@ void DecompressDiskData(void)
 
     v->error = 1;
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 /*================================================================================*/
 

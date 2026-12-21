@@ -745,7 +745,7 @@ config.libs = [
         "host": False,
         "objects": [
             Object(Matching, "Unknown/File_0x800a6304.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "Unknown/File_0x800a64e0.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "Unknown/File_0x800a64e0.c", extra_cflags=["-cpp_exceptions on"]),
         ],
     },
     {
@@ -904,7 +904,7 @@ config.libs = [
             Object(Matching, "game/rep_31A0.c"),
             Object(Matching, "game/rep_31F0.c"),
             Object(Matching, "game/rep_3290.c"),
-            Object(NonMatching, "game/rep_3310.c"),
+            Object(Matching, "game/rep_3310.c"),
             Object(Matching, "game/rep_3448.c"),
             Object(Matching, "game/rep_34B0.c"),
             Object(Matching, "game/rep_3520.c"),

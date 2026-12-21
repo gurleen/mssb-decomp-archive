@@ -175,11 +175,17 @@ typedef struct {
     /* 0x00 */ u32 _00[4];
 } UnkAramEntry3310; // size: 0x10
 
+// Apply the actor stride before the table header to keep MWCC's indexed load order.
+#ifdef __MWERKS__
+#define ACTOR_MODEL_AT_OFFSET(table, offset) (((UnkActorTable3310*)((offset) + (size_t)(table)))->_34[0]._00)
+#else
+#define ACTOR_MODEL_AT_OFFSET(table, offset) ((table)->_34[(offset) / sizeof(UnkActor3310)]._00)
+#endif
+
 static inline UnkModelSet3310* actorModel(s32 i) {
     size_t offset = i * sizeof(UnkActor3310);
-    UnkActor3310* actors = lbl_8036E548._0068->_34;
-    actors = (UnkActor3310*)(offset + (size_t)actors);
-    return actors->_00;
+    UnkActorTable3310* table = lbl_8036E548._0068;
+    return ACTOR_MODEL_AT_OFFSET(table, offset);
 }
 
 static inline void setAnim(UnkActor3310* actor, void* anim, u16 frame) {
@@ -231,6 +237,7 @@ f32 lbl_3_data_226DC = 4.0f;
 // .bss, declared in reverse address order: MWCC lays statics out last to first
 static u8 lbl_3_bss_B6C0[0x40]; // unreferenced
 static f32 lbl_3_bss_B6BC;
+static u8 lbl_3_bss_B6B8[4]; // Unreferenced storage before the Bob-omb Derby Z velocity.
 
 static inline void showPipes(void) {
     fn_3_11678C();
@@ -808,18 +815,22 @@ void fn_3_119F6C(void) {
 }
 
 // .text:0x00119EE0 size:0x8C mapped:0x80758F74
-// The actor index and the array base still use opposite registers at lwzx.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_119EE0(s32 i) {
     u8* colour = &g_Minigame.barrels[i].barrelColour;
-    UnkActor3310* actor = lbl_8036E548._0068->_34;
     UnkAnimCtrl3310* ctrl;
 
-    actor += i;
-    ctrl = actor->_00->_18[0]->_14->_08;
+    ctrl = actorModel(i)->_18[0]->_14->_08;
     ctrl->_0C->_20 = lbl_3_data_22638[*colour] * 3;
     ctrl->_0C->_40 = lbl_3_data_22638[*colour] * 3 + 1;
     ctrl->_0C->_60 = lbl_3_data_22638[*colour] * 3 + 2;
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x00119E30 size:0xB0 mapped:0x80758EC4
 void fn_3_119E30(s32 i) {
@@ -1048,17 +1059,16 @@ void fn_3_1194FC(void) {
 }
 
 // .text:0x001194AC size:0x50 mapped:0x80758540
-// The actor lookup still exchanges the array base and byte offset registers.
 #ifdef __MWERKS__
 #pragma push
 #pragma opt_dead_assignments off
 #endif
 void fn_3_1194AC(s32 i) {
     u8 frame = lbl_3_data_2265C[g_Minigame.piranhaPanic._1B84[i - 0x85]];
-    UnkActor3310* actor = lbl_8036E548._0068->_34;
+    size_t offset = i * sizeof(UnkActor3310);
+    UnkActorTable3310* table = lbl_8036E548._0068;
 
-    actor += i;
-    actor->_00->_18[0]->_14->_08->_0C->_20 = frame;
+    ACTOR_MODEL_AT_OFFSET(table, offset)->_18[0]->_14->_08->_0C->_20 = frame;
 }
 #ifdef __MWERKS__
 #pragma pop
@@ -1201,17 +1211,14 @@ void fn_3_1189C8(s32 i, s32 anim, s32 frame, s32 duration, u8 loop) {
 }
 
 // .text:0x0011897C size:0x4C mapped:0x80757A10
-// The actor lookup still exchanges the array base and byte offset registers.
 #ifdef __MWERKS__
 #pragma push
 #pragma opt_dead_assignments off
 #endif
 void fn_3_11897C(s32 i) {
     u8 frame = lbl_3_data_22670[g_Minigame.piranhaPanic._0000[i - 0x82]._2C];
-    UnkActor3310* actor = lbl_8036E548._0068->_34;
 
-    actor += i;
-    actor->_00->_14->_08->_0C->_20 = frame;
+    actorModel(i)->_14->_08->_0C->_20 = frame;
 }
 #ifdef __MWERKS__
 #pragma pop

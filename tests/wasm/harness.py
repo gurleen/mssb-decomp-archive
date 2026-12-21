@@ -114,6 +114,8 @@ class GameCube:
                     position = offsets[section]
                     continue
                 position += delta
+                if kind == 201:  # R_DOLPHIN_NOP extends the next patch's distance.
+                    continue
                 address = addend if owner == 0 else starts[section] + addend
                 if kind == 1:  # R_PPC_ADDR32
                     struct.pack_into(">I", rel, position, address)

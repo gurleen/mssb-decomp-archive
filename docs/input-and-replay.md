@@ -173,7 +173,14 @@ python3 tests/wasm/stadium_visibility.py
 python3 tests/wasm/charge_texture.py
 python3 tests/wasm/particle_emitter.py
 python3 tests/wasm/challenge_slots.py
+python3 tests/wasm/roster_cancel.py
 ```
+
+### Cancelling a team selection
+
+The [roster test](../tests/wasm/roster_cancel.py) compares 1,024 calls to [`fn_2_CE44`](../src/menus/rep_0318.c) with the original menus REL. It varies the input port, cursors 9 and 10, controller locks, team readiness, game mode and roster contents. It compares the lineup, availability flags, menu state, and requests for audio, controller feedback and character updates. Those requests are recorded without running their handlers.
+
+The 36 full resets include the empty slot values −1 and 54. The PowerPC code clears the byte before or after the 54 character flags for these values. Accessing the bytes through the surrounding `TeamSetup` object preserves both writes without indexing past the array.
 
 ### Challenge animation slots
 

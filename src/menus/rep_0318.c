@@ -1246,7 +1246,9 @@ void fn_2_CE44(s32 port) {
                 lbl_2_bss_F468._5F[0] = 0;
                 for (t = 0; t < 2; t++) {
                     for (k = 1; k < 9; k++) {
-                        lbl_8034E9A0._4757[lbl_803C6724.character[t][k]] = 0;
+                        // Empty slots (-1 and 54) clear the adjacent bytes in TeamSetup.
+                        u8* availability = (u8*)&lbl_8034E9A0 + OFFSET_OF(TeamSetup, _4757);
+                        availability[lbl_803C6724.character[t][k]] = 0;
                         fn_800506E8(lbl_8034E9A0.ports[t], lbl_803C6724.character[t][k], 0);
                         fn_80067B40(t, lbl_803C6724.character[t][k], 0);
                         lbl_803C6724.character[t][k] = -1;

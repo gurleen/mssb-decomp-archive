@@ -494,6 +494,7 @@ static inline void linkBallToPitcher(StaC5Ball* ball, s32 i) {
 // .text:0x000F6FDC size:0x1468 mapped:0x80736070
 // The model table and loop counters still use different registers.
 void fn_3_F6FDC(void** files) {
+    s32 fieldIndex;
     s32 n1;
     StaC5Prop2* prop2;
     s32 i;
@@ -674,8 +675,9 @@ void fn_3_F6FDC(void** files) {
 
     end = FALSE;
     if (g_d_GameSettings.GameModeSelected != 7) {
+        fieldIndex = fieldModel;
         lbl_3_bss_B21B = count;
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < 5; i++, fieldIndex++) {
             if (prop2->type == 6) {
                 end = TRUE;
             }
@@ -687,7 +689,7 @@ void fn_3_F6FDC(void** files) {
                 break;
             }
             entry->_9D = 2;
-            draw->_74 = &lbl_8036E548._6C->models[fieldModel + i];
+            draw->_74 = &lbl_8036E548._6C->models[fieldIndex];
             draw->_78 = files[indices[11]];
             draw->_7C = fn_3_F0FA4;
             draw->_80 = fn_3_EEFD4;

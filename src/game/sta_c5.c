@@ -510,7 +510,7 @@ void fn_3_F6FDC(void** files) {
     s32 y;
     s32 off;
     u8 end;
-    u8 idx;
+    s32 idx;
     u8 numModels;
     s32 n2;
     s32 total;
@@ -603,23 +603,23 @@ void fn_3_F6FDC(void** files) {
 
     if (g_d_GameSettings.GameModeSelected != 7) {
         lbl_3_bss_B21D = 0;
-        idx = 0;
-        for (i = 0; i < 5; count++, idx++, prop++, i++) {
+        i = 0;
+        for (idx = 0; idx < 5; count++, i++, prop++, idx++) {
             // Keep the model ID in a register across the draw setup.
             u8 savedPitcherModel;
 
-            if (lbl_3_data_1B884[i].type == 6 || prop->type != 0) {
+            if (lbl_3_data_1B884[idx].type == 6 || prop->type != 0) {
                 break;
             }
             entry->_9D = 0;
-            draw->_74 = &lbl_8036E548._6C->models[i];
-            entry->_C2 = idx;
+            draw->_74 = &lbl_8036E548._6C->models[idx];
+            entry->_C2 = i;
             savedPitcherModel = entry->_C3u = pitcherModel;
             draw->_78 = files[indices[9]];
             draw->_7C = NULL;
             draw->_80 = fn_3_F1674;
             draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
-            entry->_9C = i;
+            entry->_9C = idx;
             entry->_C5 = count;
             fn_3_F3BB0(entry);
             draw->_90_5 = 1;

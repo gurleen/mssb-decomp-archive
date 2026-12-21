@@ -274,6 +274,7 @@ extern struct {
     /* 0x1A */ u8 _1A[0x1D - 0x1A];
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
+struct Rep1FD8Anim;
 extern void fn_800528B4(void);
 extern Rep1FD8ModelTable* ActorObjectInitTable(u16 count);
 extern void fn_800BDC88(Rep1FD8ModelTable* table, u16 first, u16 last, void* model, void* anim, s32 arg5);

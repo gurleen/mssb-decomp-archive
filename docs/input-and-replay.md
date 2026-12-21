@@ -169,7 +169,14 @@ python3 tests/wasm/movie_tiles.py
 python3 tests/wasm/disc_stream.py
 python3 tests/wasm/sprite_fans.py
 python3 tests/wasm/minigame_frames.py
+python3 tests/wasm/stadium_visibility.py
 ```
+
+### Stadium visibility
+
+The [visibility test](../tests/wasm/stadium_visibility.py) runs 1,024 cases each for `fn_3_CD968` and `fn_3_C2AA0`. Both versions receive the same scripted view and projection outputs. The test compares the transformed position, every corner passed to the projection routine by its exact float bits, and the visibility result. The camera callbacks replace the matrix math. Unicorn skips only the redundant paired-single saves and restores, leaving the scalar floating-point saves and restores in place.
+
+The original routines accept both depth boundaries at -1 and -512. They also report visible when all four corners project outside the same edge at a valid depth. The accumulated clip mask starts at zero and stays zero under bitwise AND. Preserve this behavior for replay comparisons.
 
 ### Minigame animation frames
 

@@ -1961,6 +1961,10 @@ void fn_3_D278C(StaC2Draw* draw) {
     fn_3_D2220(draw);
 }
 
+// The vectors at 2538, 2574, 2598, 25EC and 2610 have no surviving references.
+// Keep them between the corresponding groups of local initializers.
+static const Vec lbl_3_rodata_2538 = { 1.0f, 0.0f, 0.0f };
+
 // .text:0x000D2684 size:0x108 mapped:0x80711718
 Vec* fn_3_D2684(StaC2Draw* draw) {
     Vec diff;
@@ -2036,6 +2040,8 @@ BOOL fn_3_D249C(StaC2Draw* draw) {
     return PSVECMag(&diff) > 14.250000447034836;
 }
 
+static const Vec lbl_3_rodata_2574 = { 1.0f, 0.0f, 0.0f };
+
 // .text:0x000D233C size:0x160 mapped:0x807113D0
 InMemBallType* fn_3_D233C(StaC2Draw* draw) {
     Mtx m;
@@ -2061,6 +2067,8 @@ InMemBallType* fn_3_D233C(StaC2Draw* draw) {
     }
     return NULL;
 }
+
+static const Vec lbl_3_rodata_2598[2] = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
 
 // .text:0x000D2220 size:0x11C mapped:0x807112B4
 void fn_3_D2220(StaC2Draw* draw) {
@@ -2434,6 +2442,8 @@ void fn_3_D1110(StaC2Draw* draw) {
     draw->_C4 = 0.0f;
     draw->_D1 = 0;
 }
+
+static const Vec lbl_3_rodata_25EC = { 1.0f, 0.0f, 0.0f };
 
 // .text:0x000D1004 size:0x10C mapped:0x80710098
 void fn_3_D1004(StaC2Draw* draw, f32 x, f32 y, f32 z, f32 rotY, f32 tilt) {
@@ -3656,6 +3666,10 @@ void fn_3_CBC18(StaC2Draw* draw) {
         fn_3_CBF80(draw);
     }
 }
+
+static const Vec lbl_3_rodata_2610[4] = {
+    { 0.0f, 0.0f, 1.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
+};
 
 // .text:0x000CBAFC size:0x11C mapped:0x8070AB90
 void fn_3_CBAFC(StaC2Draw* draw) {

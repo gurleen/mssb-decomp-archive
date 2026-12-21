@@ -297,7 +297,6 @@ static const Vec lbl_3_rodata_202C[6] = {
     { -36.5f, -17.9f, -22.8f },
     { 36.5f, -17.9f, -22.8f },
 };
-static const Vec lbl_3_rodata_2080 = { 0.0f, 0.0f, 0.0f };
 
 typedef struct Rep1FD8Prop {
     /* 0x00 */ Vec pos;
@@ -1152,6 +1151,9 @@ void fn_3_C5DDC(void) {
         }
     }
 }
+
+// The zero vector follows the up vector from fn_3_C63D0 in .rodata.
+static const Vec lbl_3_rodata_2080 = { 0.0f, 0.0f, 0.0f };
 
 // .text:0x000C5CE0 size:0xFC mapped:0x80704D74
 u8 fn_3_C5CE0(Rep1FD8Draw* draw) {

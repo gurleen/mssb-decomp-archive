@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Unrolled loops in two branches clear the same fields with two separate zero loads.** In [`fn_80018024`](../../src/static/model.c), reuse the table scan counter and reset it before reading the game mode. Load the mode into a `u32` local there and compare it to `6U`. MWCC then uses r4 for the mode, r5 for the buffer and a single `li r0,0` for both loops. A separate loop counter duplicates the zero load. Comparing the field directly or using `6` or `6UL` puts the mode in r0.
+
 - **Three counters start with one `li` and two `mr` instructions.** In [`fn_3_161078`](../../src/game/rep_3D50.c), the mode check and the player scan use the same locals. Reuse the two flags for the player index and win count, and the point threshold for the number of opponents. MWCC then copies one zero into the other two registers. Chaining the assignments alone still emitted three `li` instructions.
 
 - **An animation decoder saves a fifth register for its byte stream.** In [`fn_8000CEF0`](../../src/static/static_8000BA3C.c), add the span table length in bytes to the record address, then advance past the eight-byte header. Index the spans with a separate counter while counting down the remaining records. This keeps the stream in r30, the table in r29 and the count in r31. The word patches in the preceding case use their own inline helper.

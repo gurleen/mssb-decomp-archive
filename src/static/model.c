@@ -2940,7 +2940,6 @@ void fn_80018270(int mode) {
 }
 
 // .text:0x80018024 size:0x24C
-// The compiler emits a separate zero in each branch instead of one before the mode check.
 void fn_80018024(void) {
     u32 maxA = 0;
     s32 i;
@@ -2948,8 +2947,8 @@ void fn_80018024(void) {
     u32 size;
     u32 sizeA;
     u32 sizeB;
+    u32 mode;
     u8* p;
-    s32 j;
     u32 entry;
 
     for (i = 0; i < 54; i++) {
@@ -2974,24 +2973,25 @@ void fn_80018024(void) {
     }
 
     p = lbl_8036E548._2C8C;
-    j = 0;
-    if (g_d_GameSettings.GameModeSelected == 6) {
-        for (; j < 4; j++) {
-            lbl_8036E548.actorData[j]._08 = p;
+    i = 0;
+    mode = g_d_GameSettings.GameModeSelected;
+    if (mode == 6U) {
+        for (; i < 4; i++) {
+            lbl_8036E548.actorData[i]._08 = p;
             p += sizeA;
-            lbl_8036E548.actorData[j]._2C = NULL;
-            lbl_8036E548.actorData[j]._30 = NULL;
-            lbl_8036E548.actorData[j]._0C = p;
+            lbl_8036E548.actorData[i]._2C = NULL;
+            lbl_8036E548.actorData[i]._30 = NULL;
+            lbl_8036E548.actorData[i]._0C = p;
             p += sizeB;
-            lbl_8036E548.actorData[j + 4]._2C = NULL;
-            lbl_8036E548.actorData[j + 4]._30 = NULL;
+            lbl_8036E548.actorData[i + 4]._2C = NULL;
+            lbl_8036E548.actorData[i + 4]._30 = NULL;
         }
     } else {
-        for (; j < 4; j++) {
-            lbl_8036E548.actorData[j]._08 = p;
+        for (; i < 4; i++) {
+            lbl_8036E548.actorData[i]._08 = p;
             p += sizeA;
-            lbl_8036E548.actorData[j]._2C = NULL;
-            lbl_8036E548.actorData[j]._30 = NULL;
+            lbl_8036E548.actorData[i]._2C = NULL;
+            lbl_8036E548.actorData[i]._30 = NULL;
         }
     }
 }

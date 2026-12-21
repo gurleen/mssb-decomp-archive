@@ -398,27 +398,27 @@ static u8 lbl_3_bss_9D81;
 static u8 lbl_3_bss_9D80;
 
 // .text:0x000C8650 size:0xD2C mapped:0x807076E4
-// The prop loops still differ in register allocation.
+// The third prop loop still differs in register allocation.
 #ifdef __MWERKS__
 #pragma push
 #pragma opt_dead_assignments off
 #endif
 void fn_3_C8650(void** files) {
     struct {
-        s32 drawCount;
-        u32 nextModel;
-    } setup;
+        Rep1FD8Prop2* second;
+        Rep1FD8Prop* first;
+    } props;
     s32 clearIndex;
     Rep1FD8Draw* slot;
     Rep1FD8Draw* draw;
     s32* indices;
-    Rep1FD8Prop* prop;
-    Rep1FD8Prop2* prop2;
     u32 n;
     u32 modelCount;
     s32 i;
-    u32 modelIndex;
+    s32 drawCount;
     s32 m;
+    u32 modelIndex;
+    u32 nextModel;
     u8 end;
 
     lbl_3_common_bss_350E4._18 = fn_3_B939C;
@@ -440,8 +440,8 @@ void fn_3_C8650(void** files) {
         fn_800BDC88(lbl_8036E548._6C, modelIndex, modelIndex, files[indices[4]], NULL, 0);
     }
     fn_800BDC88(lbl_8036E548._6C, modelIndex, modelIndex, files[indices[5]], NULL, 0);
-    setup.nextModel = modelIndex + 1;
-    fn_800BDC88(lbl_8036E548._6C, setup.nextModel, setup.nextModel, files[indices[6]], NULL, 0);
+    nextModel = modelIndex + 1;
+    fn_800BDC88(lbl_8036E548._6C, nextModel, nextModel, files[indices[6]], NULL, 0);
     for (i = 0; (u32)i < modelCount; i++) {
         fn_800BD548(&lbl_8036E548._6C->models[i], 4, lbl_3_common_bss_350E4._20, lbl_3_common_bss_350E4._24,
                     lbl_3_common_bss_350E4._28, lbl_3_common_bss_350E4._2C);
@@ -467,6 +467,7 @@ void fn_3_C8650(void** files) {
     lbl_3_common_bss_350E4._04 = _OSAllocFromHeap(32, 32 * sizeof(Rep1FD8Draw));
     memset(lbl_3_common_bss_350E4._04, 0, 32 * sizeof(Rep1FD8Draw));
 
+    drawCount = 0;
     draw = lbl_3_common_bss_350E4.draws;
     draw->_A9 = 0;
     draw->_74 = &lbl_8036E548._6C->models[0];
@@ -485,6 +486,7 @@ void fn_3_C8650(void** files) {
     draw->_94 = 0;
     draw->_96 = -1;
     draw->_98 = 0;
+    drawCount++;
     draw++;
     end = FALSE;
     draw->_A9 = 1;
@@ -505,13 +507,13 @@ void fn_3_C8650(void** files) {
     draw->_96 = -1;
     draw->_98 = 1;
     draw++;
-    setup.drawCount = 2;
+    drawCount++;
 
     if (g_d_GameSettings.GameModeSelected != 7) {
         lbl_3_bss_9DE5 = 0;
-        lbl_3_bss_9DE4 = setup.drawCount;
-        for (i = 0, prop = lbl_3_data_17514; i < 10; i++, prop++) {
-            if (prop->type == 7) {
+        lbl_3_bss_9DE4 = drawCount;
+        for (i = 0, props.first = lbl_3_data_17514; i < 10; i++, props.first++) {
+            if (props.first->type == 7) {
                 end = TRUE;
             }
             if (end) {
@@ -521,20 +523,20 @@ void fn_3_C8650(void** files) {
                 break;
             }
             draw->_A8 = i;
-            draw->_A9 = prop->type;
+            draw->_A9 = props.first->type;
             draw->_74 = &lbl_8036E548._6C->models[2];
             draw->_78 = files[indices[7]];
             draw->_7C = fn_3_C7A0C;
             draw->_80 = (void (*)(s32))fn_3_C749C;
-            draw->_90_7 = prop->_11;
+            draw->_90_7 = props.first->_11;
             draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
             draw->control.type = 0;
-            CTRLSetTranslation(&draw->control, prop->pos.x, prop->pos.y, prop->pos.z);
-            CTRLSetRotation(&draw->control, 0.0f, prop->rotY, 0.0f);
-            draw->_9C.x = prop->pos.x;
-            setup.drawCount++;
-            draw->_9C.y = prop->pos.y;
-            draw->_9C.z = prop->pos.z;
+            CTRLSetTranslation(&draw->control, props.first->pos.x, props.first->pos.y, props.first->pos.z);
+            CTRLSetRotation(&draw->control, 0.0f, props.first->rotY, 0.0f);
+            draw->_9C.x = props.first->pos.x;
+            drawCount++;
+            draw->_9C.y = props.first->pos.y;
+            draw->_9C.z = props.first->pos.z;
             draw->_AC = 0.0f;
             draw->_B0 = 0;
             draw->_B1 = 0;
@@ -552,9 +554,9 @@ void fn_3_C8650(void** files) {
         }
         end = FALSE;
         lbl_3_bss_9DE3 = 0;
-        lbl_3_bss_9DE2 = setup.drawCount;
-        for (i = 0, prop2 = lbl_3_data_175FC; i < 10; i++, prop2++) {
-            if (prop2->type == 7) {
+        lbl_3_bss_9DE2 = drawCount;
+        for (i = 0, props.second = lbl_3_data_175FC; i < 10; i++, props.second++) {
+            if (props.second->type == 7) {
                 end = TRUE;
             }
             if (end) {
@@ -565,25 +567,25 @@ void fn_3_C8650(void** files) {
             }
             slot = (Rep1FD8Draw*)&draw->control;
             slot->_A8 = i;
-            slot->_A9 = prop2->type;
+            slot->_A9 = props.second->type;
             slot->_74 = &lbl_8036E548._6C->models[i + 3];
             slot->_78 = NULL;
             slot->_7C = fn_3_C63D0;
             slot->_80 = NULL;
-            slot->_90_7 = prop2->_11;
+            slot->_90_7 = props.second->_11;
             slot->_90_6 = slot->_90_7 && slot->_78 != NULL;
             slot->_BC = fn_3_B7F70(240) + 1;
             slot->_BD = 0;
             slot->vel.x = slot->vel.y = slot->vel.z = 0.0f;
-            slot->_B8 = prop2->_14;
-            slot->_BA = prop2->_16;
+            slot->_B8 = props.second->_14;
+            slot->_BA = props.second->_16;
             slot->control.type = 0;
-            CTRLSetTranslation(&slot->control, prop2->pos.x, prop2->pos.y, prop2->pos.z);
-            CTRLSetRotation(&slot->control, 0.0f, prop2->rotY, 0.0f);
-            slot->_9C.x = prop2->pos.x;
-            setup.drawCount++;
-            slot->_9C.y = prop2->pos.y;
-            slot->_9C.z = prop2->pos.z;
+            CTRLSetTranslation(&slot->control, props.second->pos.x, props.second->pos.y, props.second->pos.z);
+            CTRLSetRotation(&slot->control, 0.0f, props.second->rotY, 0.0f);
+            slot->_9C.x = props.second->pos.x;
+            drawCount++;
+            slot->_9C.y = props.second->pos.y;
+            slot->_9C.z = props.second->pos.z;
             slot->_90_5 = 1;
             slot->_92 = 0xFF;
             slot->_8C = &lbl_3_bss_9EB0;
@@ -600,9 +602,9 @@ void fn_3_C8650(void** files) {
         fn_800B0A5C_insertQueue(fn_3_C5DDC, 0x6001);
         end = FALSE;
         lbl_3_bss_9DE1 = 0;
-        lbl_3_bss_9DE0 = setup.drawCount;
-        for (i = 0, prop = lbl_3_data_17704; i < 10; i++, prop++) {
-            if (prop->type == 7) {
+        lbl_3_bss_9DE0 = drawCount;
+        for (i = 0, props.first = lbl_3_data_17704; i < 10; i++, props.first++) {
+            if (props.first->type == 7) {
                 end = TRUE;
             }
             if (end) {
@@ -612,7 +614,7 @@ void fn_3_C8650(void** files) {
                 break;
             }
             draw->_A8 = i;
-            draw->_A9 = prop->type;
+            draw->_A9 = props.first->type;
 #ifdef __MWERKS__
             // Keep the model index live so MWCC spills the settings pointer.
             {
@@ -624,19 +626,19 @@ void fn_3_C8650(void** files) {
                 draw->_74 = &lbl_8036E548._6C->models[modelIndex];
                 draw->_78 = files[indices[8]];
             } else {
-                draw->_74 = &lbl_8036E548._6C->models[setup.nextModel];
+                draw->_74 = &lbl_8036E548._6C->models[nextModel];
                 draw->_78 = files[indices[9]];
             }
             draw->_7C = NULL;
             draw->_80 = fn_3_C414C;
-            draw->_90_7 = prop->_11;
+            draw->_90_7 = props.first->_11;
             draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
             draw->control.type = 0;
-            CTRLSetTranslation(&draw->control, prop->pos.x, prop->pos.y, prop->pos.z);
-            CTRLSetRotation(&draw->control, 0.0f, prop->rotY, 0.0f);
+            CTRLSetTranslation(&draw->control, props.first->pos.x, props.first->pos.y, props.first->pos.z);
+            CTRLSetRotation(&draw->control, 0.0f, props.first->rotY, 0.0f);
             draw->_90_5 = 1;
             draw->_92 = 0xFF;
-            setup.drawCount++;
+            drawCount++;
             draw->_8C = NULL;
             draw->_84 = fn_3_C40EC;
             draw->_94 = 0;
@@ -646,8 +648,8 @@ void fn_3_C8650(void** files) {
             lbl_3_bss_9DE1++;
         }
     }
-    if (lbl_3_common_bss_350E4._30 > setup.drawCount) {
-        for (clearIndex = setup.drawCount; clearIndex < lbl_3_common_bss_350E4._30; clearIndex++, draw++) {
+    if (lbl_3_common_bss_350E4._30 > drawCount) {
+        for (clearIndex = drawCount; clearIndex < lbl_3_common_bss_350E4._30; clearIndex++, draw++) {
             draw->_A9 = 0;
             draw->_74 = NULL;
             draw->_78 = NULL;

@@ -794,8 +794,8 @@ void fn_1_7280(void) {
 // .text:0x22E4 size:0x104
 void fn_1_717C(File0138* file) {
     void* geo;
-    Layout0138* layout;
     u8* tex;
+    Layout0138* layout;
 
     layout = (Layout0138*)((u8*)file + file->_00);
     geo = (u8*)file + file->_0C;
@@ -897,11 +897,11 @@ void fn_1_6E14(void) {
 }
 
 // .text:0x19B0 size:0x5CC
-// Registers differ: the task and the inlined fn_1_6578's width swap r26/r27.
 void fn_1_6848(void) {
-    Task0138* task = lbl_803CC1B8;
+    Task0138* task;
+    const u32* entry;
 
-    switch (task->_10) {
+    switch ((task = lbl_803CC1B8)->_10) {
     case 0:
         fn_800B9AA8(NULL);
         fn_1_6578(&lbl_1_bss_4E4, lbl_1_bss_520, lbl_1_data_854, lbl_1_data_854);
@@ -960,7 +960,8 @@ void fn_1_6848(void) {
     case 3:
         if (lbl_803C6CF8.transfer.idle == 1) {
             fn_1_717C(task->_14);
-            DCFlushRangeNoSync(task->_14, lbl_1_data_8D0[task->_18 * 4 + 1] & 0x0FFFFFFF);
+            entry = &lbl_1_data_8D0[task->_18 * 4];
+            DCFlushRangeNoSync(task->_14, entry[1] & 0x0FFFFFFF);
             lbl_803CC1B8->_00 = fn_1_6E14;
         }
         break;
@@ -1012,11 +1013,10 @@ void fn_1_6578(GXTexObj* obj, u16* image, s32 width, s32 height) {
     } else {
         scale = lbl_1_data_A24;
         for (i = 0; i <= lbl_1_data_A20; i++) {
-            fn_1_6050(image + offset, w, h, *scale);
+            fn_1_6050(image + offset, w, h, scale[i]);
             offset += w * h;
             w /= 2;
             h /= 2;
-            scale++;
         }
         filter = lbl_1_data_A38;
     }

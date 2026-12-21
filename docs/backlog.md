@@ -15,7 +15,7 @@ The unit's data and helpers are already in place, so these give the cheapest byt
 - **menus rep_0398** (2 of 3): `fn_2_11340` 99.84%: the copy of the wraparound 0 runs the other way (`bne; mr r4,r6` in the target) and the button words' address is formed in r5. Placing `next = 0` at the end of both mode paths gives the target's copy direction but two `li`.
 - **challenge rep_7730** (67 of 71, 6,668 bytes left). Both adjustment screens now match along with their shared helper `fn_1_1DD48`. Four functions remain. `fn_1_24A8C` (92.90%) forms the BSS addresses before loading 0.015625f in the target. Its callers use `fn_1_24A8C_copy`. `fn_1_23098` (93.07%) subtracts `frsp(-far)` in the target. `fn_1_23B54` is at 99.50% and `fn_1_25F98` is at 99.85%.
 - **challenge rep_0610** (90 of 97, 12,360 bytes left, all data defined). `fn_1_E098` 98.96%, `15760` 98.15%, `1496C` 97.89% (a dead entry read of `_46`), `135C0` 96.42%, `129D0` 94.55%, `17B5C` 88.43% and `CDC8` 86.74%. The animation states, pose and clip initializer now use the main model code's shared types.
-- **challenge rep_0138** (22 of 25, 2,972 bytes left). `fn_1_73B8` (99.09%) differs in register allocation. In `fn_1_6848` (98.88%) the task and the width in the inlined `fn_1_6578` swap r26 and r27. The third partial is `fn_1_5924` (97.67%). The unit defines its `.bss`.
+- **challenge rep_0138** (23 of 25, 1,488 bytes left). The texture loader `fn_1_6848` and both inlined helpers match. The two remaining functions are `fn_1_73B8` (99.09%) and `fn_1_5924` (97.67%). The unit defines its `.bss`.
 - **rep_1FD8** (47 of 49). `fn_3_C2AA0` (94.20%) shares its visibility test with sta_c2's `fn_3_CD968`. Computing the half-height before the half-width fixes the incoming FPRs but still reverses the two multiplies. In `fn_3_C8650` (95.27%) the target keeps `j + 1` in r14 until the third prop loop and spills `&g_d_GameSettings`. A separate saved model index spills instead, even with a local settings pointer.
 - **rep_1200** (40 of 42, 6,752 bytes left). `fn_3_71248` (98.18%) differs in registers across inlined code. In `fn_3_72768` (94.18%) the setup before the frame loop still differs after testing 5,040 statement orders.
 - **Piranha Panic (`rep_37A8`)** now links from source. All 37 functions match, including the CPU input routine `fn_3_1428F0` and the main update `fn_3_146408`. The read-only table at 0x37F8 contains four consecutive integers, 0 through 3, before the three forward vectors.
@@ -125,14 +125,14 @@ The shared [menu state](../src/menus/work.c) links at `.bss` offsets 0x100B8–0
 
 The data report includes [0x197978 bytes of inferred linker space](common_bss.md#menu-work-area) at 0x1085C. The additional 0x504 bytes after the texture record have no identified use. No menu relocation targets either range.
 
-- **menus** Units with no code: rep_0060, 00B0, 0100, 0150, 02C8, 03E8, 0640, 0690, 06E0, 0D40, 0D90.
+- **Menu headers** in rep_0060, 00B0, 0100, 0150, 02C8, 03E8, 0640, 0690, 06E0, 0D40 and 0D90 link from [the shared 20-float table](../include/header_rep_data.h). Each unit contributes 80 bytes of `.rodata` and has no known code.
 - **menus `.data`:** 0x2E40–0x4B90 (globals many units read by name, with no boundary visible; rep_0788 alone reads 0x2E40, 2E44, 2E6C, 3714, 38C0, 3EE0, 3EEC, 3EF0, 3F60 and 3F98); 0x30918 to the end: rep_1028's `.data` ends at 0x30918, where an object begins with a copy of the debug-menu tables (as rep_1028's, rep_0F10's and rep_04B0's do) and runs past 0x30D04, which rep_11C0 reads with `311E4`; so rep_11C0's `.data` is probably 0x30918–0x312A4. rep_0840 alone reads `lbl_2_data_3CC8` and `3CE8`, and rep_07F0 alone `lbl_2_data_34E0`, inside the shared block at 0x2E40–0x4B90. `.bss` from 0xB644 holds commons.
 
 ## Open questions
 
 - **Challenge sound tables** in `rep_02A8` link as a single unreferenced `u16` array at `lbl_1_data_FC0`. The first 32 bytes look like byte indices. The boundaries inside the 0x798 bytes remain open.
 
-- **rep_A78** has no known code. Its data ownership remains open.
+- **rep_A78** links the same 80-byte header as the menu units. Its original source boundary remains uncertain.
 - **Load addresses of `menus` and `challenge`:** `tools/cvt_rel_addr_to_mapped_addr.py` knows only the game module, so `menus` and `challenge` sources have no `mapped:` values.
 - **Character toggles in menus `fn_2_587F8`.** The 54 six-byte [character entries](../include/static/character.h) map to 32 groups. In the original data every `baseId` equals `lbl_800E869C[set]` and `isBase` equals the test for the character being its own base. The table at `0x800E869C` has only 32 bytes. Case 7 of the [menu loop](../src/menus/rep_0AB0.c) reads 54 anyway. At +0xD8C the original sets up six groups of eight loads, then +0xED4 computes the remainder to 54. The next 22 bytes belong to `lbl_800E86BC` and include 100 and 255. Using those as IDs can write outside the character flags. Preserve the matching instruction sequence here. Before porting this menu, check reachability and handle the excess reads and writes explicitly. A different compiler may reorder the globals.
 

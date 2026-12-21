@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **A texture loader trades the task register with the width inside the mipmap loop.** In [`fn_1_6848`](../../src/challenge/rep_0138.c), assign the task in the switch expression and take a pointer to the four-word file record before reading its size. In `fn_1_6578` index `scale[i]` directly. The helper still matches on its own.
+
 - **The animation counters for one lineup step change the registers used by other steps.** In [`fn_80060184`](../../src/static/static_80056AE4.c) split setup and completion of step 0x38 into two inline functions. In step 0x39 count the first test with `count = 1` and increment before each subsequent call to `fn_80042DA8`. This preserves the original registers in all the other steps.
 - **A Challenge clip scan has a separate copy of its animation reference.** In [`fn_1_EA20`](../../src/challenge/rep_0610.c) form the element address after resetting the float. Use `readAnimSlot` for the loop bound and read through the slot inside the loop. The final frame comparison uses an unsigned constant.
 

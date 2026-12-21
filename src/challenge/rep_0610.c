@@ -89,7 +89,7 @@ typedef struct Unk0060Elem {
 typedef struct Unk0060 {
     /* 0x00 */ u16 _00;
     /* 0x02 */ u8 _02[0x34 - 0x2];
-    /* 0x34 */ Unk0060Elem _34[1];
+    /* 0x34 */ Unk0060Elem _34[];
 } Unk0060;
 
 typedef struct UnkKey0610 {
@@ -257,6 +257,7 @@ extern void LITXForm(LITObj* light, Mtx view);
 extern void fn_800A7D4C(s32, void*);
 extern void fn_800324EC(u16, s32, s32, UnkBurst0610*);
 extern void fn_8002955C(Vec* pos, s32 arg1, UnkBurst0610* burst);
+struct Unk30C0;
 extern void fn_800385F0(struct Unk30C0*, f32, f32, f32, f32);
 extern void fn_80037AA0(struct Unk30C0*, s32, void (*)(s32), u16, AnimSub*);
 extern void fn_800B0A14_removeQueue(void);

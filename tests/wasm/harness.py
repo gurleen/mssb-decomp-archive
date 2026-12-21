@@ -86,22 +86,24 @@ class GameCube:
 
     def load_game(self):
         """Map the original game REL at its in-game address without running startup code."""
-        base = 0x8063EFC0
-        bss = 0x808610E0
-        rel = bytearray(original("files/game.rel"))
+        self.load_rel("game", 0x8063EFC0, 0x808610E0)
+
+    def load_rel(self, name, base, bss):
+        """Load a single GYQE01 module that imports only the DOL and itself."""
+        rel = bytearray(original(f"files/{name}.rel"))
         module, _, _, count, table = struct.unpack_from(">5I", rel)
         imports, size = struct.unpack_from(">II", rel, 0x28)
         offsets = [struct.unpack_from(">I", rel, table + 8 * i)[0] & ~3 for i in range(count)]
         starts = [base + offset for offset in offsets]
         starts[6] = bss
         names = ("", ".text", ".ctors", ".dtors", ".rodata", ".data", ".bss")
-        symbols = (CONFIG / "game/symbols.txt").read_text()
-        for name, section, offset in re.findall(r"^(\w+) = (\.\w+):(0x[\da-fA-F]+);", symbols, re.M):
-            self.address[name] = starts[names.index(section)] + int(offset, 16)
+        symbols = (CONFIG / name / "symbols.txt").read_text()
+        for symbol, section, offset in re.findall(r"^(\w+) = (\.\w+):(0x[\da-fA-F]+);", symbols, re.M):
+            self.address[symbol] = starts[names.index(section)] + int(offset, 16)
 
         for owner, cursor in struct.iter_unpack(">II", rel[imports:imports + size]):
             if owner not in (0, module):
-                raise ValueError(f"Unexpected game import {owner}")
+                raise ValueError(f"Unexpected {name} import {owner}")
             position = 0
             while True:
                 delta, kind, section, addend = struct.unpack_from(">HBBI", rel, cursor)
@@ -124,7 +126,7 @@ class GameCube:
                     displacement = (address - base - position) & 0x03FFFFFC
                     struct.pack_into(">I", rel, position, opcode | displacement)
                 else:
-                    raise ValueError(f"Unsupported game relocation type {kind}")
+                    raise ValueError(f"Unsupported {name} relocation type {kind}")
         self.cpu.mem_write(base, bytes(rel[:imports]))
 
     def call(self, name, *args, floating=False):

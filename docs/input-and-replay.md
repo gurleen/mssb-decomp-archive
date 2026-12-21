@@ -155,7 +155,7 @@ In [the fielding update](../src/game/rep_AC8.c), `fn_3_39EB0` can call `fn_3_35E
 
 ## Checking WebAssembly against the original game
 
-Run the tests from the repository root with the original GYQE01 `main.dol`, Python with `unicorn==2.1.4`, Node, Clang with wasm32 support and `wasm-ld`. Set `CLANG` or `WASM_LD` to select an executable. With Zig installed, use `WASM_LD=zig` to use its linker.
+Run the tests from the repository root with the original GYQE01 `main.dol`, extracted RELs and `aaaa.dat`, Python with `unicorn==2.1.4`, Node, Clang with wasm32 support and `wasm-ld`. Set `CLANG` or `WASM_LD` to select an executable. With Zig installed, use `WASM_LD=zig` to use its linker.
 
 ```sh
 python3 tests/wasm/mission_replay.py
@@ -172,7 +172,12 @@ python3 tests/wasm/minigame_frames.py
 python3 tests/wasm/stadium_visibility.py
 python3 tests/wasm/charge_texture.py
 python3 tests/wasm/particle_emitter.py
+python3 tests/wasm/challenge_slots.py
 ```
+
+### Challenge animation slots
+
+The [slot test](../tests/wasm/challenge_slots.py) compares [`fn_1_CDC8`](../src/challenge/rep_0610.c) with the original Challenge REL. It covers the four character IDs queued by the caller, both hands, seven modes, nine pairs of timer states and four patterns of available model nodes. A separate case checks removal of a cancelled callback. These 2,017 calls compare the selected side, timer order, animation IDs, source lists, node indices and cancellation flag. Timer queries return scripted values and the test records binding requests before the models are drawn.
 
 ### Particle growth and removal
 

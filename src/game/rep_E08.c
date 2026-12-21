@@ -175,12 +175,6 @@ extern u8 lbl_803CBC3C[];
 
 // .data outside this unit's range in splits.txt
 
-extern u8 lbl_3_data_7760[][5];
-extern s16 lbl_3_data_7870[][3];
-extern u8 lbl_3_data_7D24[][5];
-extern u8 lbl_3_data_7F0C;
-extern u8 lbl_3_data_7E34[54][4];
-extern s16 lbl_3_data_7F10[54];
 
 extern UnkE08Fielder g_Fielders[9];
 

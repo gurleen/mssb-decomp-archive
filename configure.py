@@ -835,6 +835,7 @@ config.libs = [
             Object(Matching, "game/rep_1038.c"),
             Object(Matching, "game/rep_1090.c"),
             Object(Matching, "game/rep_10E8.c"),
+            Object(Matching, "game/player_parameters.c"),
             Object(Matching, "game/rep_1188.c"),
             Object(Matching, "game/rep_1200.c"),
             Object(Matching, "game/rep_12D0.c"),
@@ -905,7 +906,7 @@ config.libs = [
             Object(Matching, "game/play_state.c"),
             Object(Matching, "game/animation_state.c"),
             Object(Matching, "game/controls.c"),
-            Object(Matching, "game/practice_state.c"),
+            Object(Matching, "game/mode_state.c"),
         ]
     ),
     Rel(

@@ -200,7 +200,6 @@ extern s16 lbl_3_data_21788[4];
 extern s16 lbl_3_data_21790[4];
 extern u8 lbl_3_data_21798[12];
 extern u8 lbl_3_data_21884[4][2];
-extern s16 lbl_3_data_7F10[54];
 
 // The functions reach the static tables below from one pool base, so they are statics.
 static s16 lbl_3_data_226E0[4][4] = {

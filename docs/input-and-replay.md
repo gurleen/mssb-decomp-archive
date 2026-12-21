@@ -158,6 +158,7 @@ python3 tests/wasm/mission_replay.py
 python3 tests/wasm/options_replay.py
 python3 tests/wasm/runner_distances.py
 python3 tests/wasm/practice_replay.py
+python3 tests/wasm/player_parameters.py
 python3 tests/wasm/video_blocks.py
 ```
 
@@ -165,11 +166,17 @@ python3 tests/wasm/video_blocks.py
 
 The [video test](../tests/wasm/video_blocks.py) checks the [HVQM4 decoder](../src/HVQM4/hvqm4dec.c) on 1,024 sample grids. Each produces a 4×4 block using direct, horizontal, vertical and diagonal sampling. The test compares the original PowerPC result to a rounded average and then compares WebAssembly to PowerPC. It also checks that the input, row padding and guard bytes stay unchanged. This covers prediction in isolation. Full movie playback needs the rest of the decoder and the display path.
 
+### Hit-by-pitch bounds
+
+The [player parameter test](../tests/wasm/player_parameters.py) compares the twelve [player tables](../src/game/player_parameters.c) from the game REL and the character mapping from the DOL with their WebAssembly values. It then runs [the hit-by-pitch check](../src/game/rep_1200.c) in both engines for all 54 characters batting left and right. The 2,160 cases include fractional centimeters on either side of each boundary and conditions that disable the check.
+
 ### Practice controller scripts
 
 The [practice test](../tests/wasm/practice_replay.py) uses the original `orig/GYQE01/files/game.rel`. It runs [the command interpreter](../src/game/rep_1B20.c) for seven frames with both batting assignments and every pair of directional masks. Each script holds one team's input for two frames and the other team's for four. After the message finishes, the test predicts a neutral frame, restores the practice state and scene flag, and applies the actual A press. It compares all 512 sequences against PowerPC, accounting for byte order and the address of the command list.
 
-The [pause state](../include/game/pause_state.h) at game REL `.bss` offset 0x34C90 includes both teams' position changes. [Practice state](../src/game/practice_state.c) follows it at 0x34EF4. The test covers the interpreter and its scene flag in isolation. A complete match needs additional state and timing checks.
+The [pause state](../include/game/pause_state.h) at game REL `.bss` offset 0x34C90 includes both teams' position changes. [Practice state](../src/game/mode_state.c) follows it at 0x34EF4. The test covers the interpreter and its scene flag in isolation. A complete match needs additional state and timing checks.
+
+[Stadium state](../include/game/stadium_state.h) starts at 0x350E4. The live random seed is at offset 0x66 within this record and the saved seed is at 0x68. [Effects state](../include/game/effects_state.h) occupies 0x35154–0x355D3. Minigame state starts at 0x355D4, with the mode byte at offset 0x1A2A.
 
 ### Runner distance comparisons
 

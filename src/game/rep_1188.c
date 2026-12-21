@@ -49,14 +49,8 @@ typedef struct {
 } UnkFielder1188; // size: 0x268
 
 extern UnkFielder1188 g_Fielders[9];
-extern struct {
-    /* 0x000 */ s16 sizes[54][8];
-    /* 0x360 */ s16 mins[8];
-} lbl_3_data_79B4;
-extern s16 lbl_3_data_7F10[54];
 
 extern u8 aILevel[4];
-extern u8 lbl_3_data_775C;
 
 // .text:0x0006EF1C size:0x5CC mapped:0x806ADFB0
 void fn_3_6EF1C(void) {

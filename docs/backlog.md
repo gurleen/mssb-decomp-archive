@@ -77,6 +77,10 @@ The [minigame score scales and limits](../src/static/static_8006C100.c) at 0x801
 
 ## Game code boundaries
 
+The [player parameters](../src/game/player_parameters.c) occupy game REL `.data` from 0x6EF8 up to 0x8080. The hitbox table has 54 entries. The hit-by-pitch bounds and batter animation timings use the 32 groups selected by the character mapping. The last four bytes are inferred padding.
+
+[Mode state](../src/game/mode_state.c) groups pause, practice, stadium, effects and minigame records at game REL `.bss` offsets 0x34C90 through 0x373FF. These file boundaries are inferred. Putting `g_Minigame` in a separate object aligned it to eight bytes, moved it by four bytes and enlarged the REL by eight bytes.
+
 The [gameplay tables](../src/game/rep_D68.c) link from C at game REL `.data` offsets 0x4290–0x6130. The [shared declarations](../include/game/rep_D68.h) cover the field positions, batter and pitcher parameters, runner timing, challenge settings and scoring weights. The two power tables at 0x5828 and 0x5864 each hold two rows of five six-byte records. `hitTrajOptions` holds 19 records of 20 bytes, followed by three unreferenced floats at 0x5CB0.
 
 The split at 0x6130 is inferred. The gameplay parameters read by rep_540 run through 0x612F. An 8-byte-aligned table of 62 file records used by rep_DB8 starts at 0x6130, followed by its compiler-generated jump tables. rep_DB8 also reads challenge settings at 0x5FF4 and above by symbol, just as rep_31A0 reads the shared rewards at 0x607C. Those references allow the settings to live in rep_D68. A byte-identical link verifies the layout but cannot prove the original object boundary.

@@ -3,7 +3,7 @@
 #include "static/scene.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
-#include "game/UnknownHomes_Game.h"
+#include "game/play_state.h"
 #include "game/animation_state.h"
 #include "game/rep_10E8.h"
 #include "header_rep_data.h"
@@ -33,25 +33,6 @@
 #include "static/sub.h"
 #include "static/static_8001FE00.h"
 #include "static/model.h"
-
-extern struct {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s16 _04[2][19];
-    /* 0x50 */ u8 _50[0xAA - 0x50];
-    /* 0xAA */ u8 _AA;
-    /* 0xAB */ u8 _AB;
-    /* 0xAC */ u8 _AC;
-    /* 0xAD */ u8 _AD;
-    /* 0xAE */ u8 _AE[0xC7 - 0xAE];
-    /* 0xC7 */ u8 _C7;
-} g_Scores;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ u8 _10;
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u8 _12;
-} g_RunningLogic;
 
 extern struct {
     /* 0x00 */ u8 _00[0x9C];
@@ -84,7 +65,6 @@ extern struct {
 extern u8 lbl_803CBC3C[];
 
 extern f32 lbl_3_data_2138C[4];
-extern u8 lbl_3_data_76FC[][3];
 extern VecXYZ lbl_3_data_21380;
 
 // .data 0x8080-0x8088: only this unit uses it, but splits.txt does not assign it here yet

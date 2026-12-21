@@ -61,7 +61,6 @@ extern Unk37A8Fielder g_Fielders[9];
 extern void fn_800B993C(void);
 extern void fn_800B9948(void* callback);
 extern u8 lbl_800EFBA4[0x10];
-extern s16 lbl_3_data_7F10[54];
 extern Vec lbl_3_data_21B94[4];
 extern Vec lbl_3_data_21BC4[3][4];
 

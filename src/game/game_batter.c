@@ -22,7 +22,6 @@ extern struct {
 extern s16 lbl_3_data_21410[5];
 extern s16 lbl_3_data_2141C[6][2];
 
-extern u8 lbl_3_data_7690[NUM_CHOOSABLE_CHARACTERS][2];
 // The only known use of this 12-byte object reads the first word as a voice ID.
 static struct {
     SND_VOICEID voice;

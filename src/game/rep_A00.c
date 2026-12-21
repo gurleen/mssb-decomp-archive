@@ -152,7 +152,6 @@ typedef struct {
 
 extern UnkA00Bss37400 lbl_3_common_bss_37400;
 
-extern s16 lbl_3_data_7F7C[][4];
 
 void fn_8001D074(s32, BOOL);
 void fn_800B0A14_removeQueue(void);
@@ -708,7 +707,7 @@ void fn_3_240F8(void) {
     }
     actor = lbl_8036E548._2C50[9];
     if (actor->_062 == 0x3A &&
-        actor->_06A == lbl_3_data_7F7C[lbl_800E8558[g_Batter.charID].set][2]) {
+        actor->_06A == lbl_3_data_7F7C.bySet[lbl_800E8558[g_Batter.charID].set][2]) {
         fn_3_90220(g_Batter.charID, 0);
     }
 }
@@ -774,7 +773,7 @@ void fn_3_23CEC(void) {
     }
     actor = lbl_8036E548._2C50[9];
     if (actor->_062 == 0x3C &&
-        actor->_06A == lbl_3_data_7F7C[lbl_800E8558[g_Batter.charID].set][0]) {
+        actor->_06A == lbl_3_data_7F7C.bySet[lbl_800E8558[g_Batter.charID].set][0]) {
         fn_3_90220(g_Batter.charID, 0);
     }
 }
@@ -1059,7 +1058,7 @@ void fn_3_22C20(void) {
     }
     team = lbl_3_common_bss_37400._40;
     charID = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[team]].stats.CharID;
-    if (lbl_3_common_bss_1323C->_23C == lbl_3_data_7F7C[lbl_800E8558[charID].set][3]) {
+    if (lbl_3_common_bss_1323C->_23C == lbl_3_data_7F7C.bySet[lbl_800E8558[charID].set][3]) {
         fn_3_90220(charID, 7);
     }
 }

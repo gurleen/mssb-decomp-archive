@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "game/play_types.h"
+#include "game/player_parameters.h"
 #include "game/stat_types.h"
 #include "game/controls.h"
 #include "static/mission_state.h"
@@ -1894,20 +1895,6 @@ typedef struct _MiniGameStruct {
 } MiniGameStruct; // size: 0x1E2C
 
 extern MiniGameStruct g_Minigame;
-
-typedef struct _BatterReachStruct {
-    /*0x000*/ f32 HorizontalRangeNear;
-    /*0x004*/ f32 HorizontalRangeFar;
-    /*0x008*/ f32 VerticalRangeFront;
-    /*0x00C*/ f32 VerticalRangeBack;
-    /*0x010*/ f32 batOffsetFromBatterX;
-    /*0x014*/ f32 batOffsetFromBatterZ;
-    /*0x018*/ f32 BoxMoveSpeed;
-    /*0x01C*/ f32 PitchingHeight;
-    /*0x020*/ f32 TrimmedBat;
-} BatterReachStruct; // size: 0x24
-
-extern BatterReachStruct BatterHitbox[54];
 
 extern u32 minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(s8);
 

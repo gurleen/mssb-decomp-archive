@@ -63,7 +63,6 @@ extern struct {
 extern s16 lbl_3_data_1C58[5][4];
 extern s16 lbl_3_data_1C80[4];
 extern s16 lbl_3_data_1C88[4];
-extern u8 lbl_3_data_7760[54][5];
 extern f32 lbl_3_data_218BC[18];
 extern s16 lbl_3_data_21904[12];
 extern f32 lbl_3_data_2191C[2];

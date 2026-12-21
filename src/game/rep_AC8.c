@@ -1,4 +1,5 @@
 #include "game/rep_AC8.h"
+#include "game/player_parameters.h"
 #include "game/pause_state.h"
 #include "static/character.h"
 #include "game/rep_D68.h"
@@ -53,11 +54,6 @@ extern s16 lbl_3_data_1C54[2];
 extern f32 lbl_3_data_18984[6];
 extern s16 lbl_3_data_1C3C[2];
 extern f32 lbl_3_data_21A14[7];
-extern struct {
-    /* 0x000 */ s16 sizes[54][8];
-    /* 0x360 */ s16 mins[8];
-} lbl_3_data_79B4;
-extern s16 lbl_3_data_7F10[54];
 
 // Per-action fielder handlers, indexed by the fielder's action (_1D3)
 typedef struct {

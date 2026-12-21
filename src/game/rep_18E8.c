@@ -127,7 +127,6 @@ typedef struct {
 extern Unk18E8Fielder g_Fielders[9];
 extern u8 lbl_3_data_1C38[2];
 extern s16 lbl_3_data_1C40;
-extern u8 lbl_3_data_7E34[54][4];
 
 extern struct {
     /* 0x00 */ s16 _00;

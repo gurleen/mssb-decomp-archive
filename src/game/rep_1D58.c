@@ -1,4 +1,5 @@
 #include "game/rep_1D58.h"
+#include "game/stadium_state.h"
 #include "C3/sort.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -95,34 +96,6 @@ typedef struct {
     /* 0x00 */ u8 _00[0x14];
     /* 0x14 */ UnkCamera1D58* _14;
 } UnkView1D58;
-
-extern struct {
-    /* 0x00 */ StadiumObject1D58* _00;
-    /* 0x04 */ StadiumObject1D58* _04;
-    /* 0x08 */ void* _08;
-    /* 0x0C */ void* _0C;
-    /* 0x10 */ u8 _10[0x14 - 0x10];
-    /* 0x14 */ StadiumSort1D58* _14;
-    /* 0x18 */ void (*_18)(void);
-    /* 0x1C */ void (*_1C)(void);
-    /* 0x20 */ LITObj* _20[4];
-    /* 0x30 */ s32 _30;
-    /* 0x34 */ s32* _34;
-    /* 0x38 */ void* _38;
-    /* 0x3C */ u32* _3C;
-    /* 0x40 */ u16* _40;
-    /* 0x44 */ s32* _44;
-    /* 0x48 */ Vec* _48;
-    /* 0x4C */ Vec _4C;
-    /* 0x58 */ u8 _58[0x64 - 0x58];
-    /* 0x64 */ s16 numAreas;
-    /* 0x66 */ s16 randomSeed;
-    /* 0x68 */ s16 savedRandomSeed;
-    /* 0x6A */ u8 _6A;
-    /* 0x6B */ u8 _6B;
-    /* 0x6C */ u8 _6C;
-    /* 0x6D */ u8 _6D;
-} lbl_3_common_bss_350E4; // size: 0x70
 
 extern StadiumLights1D58 lbl_800F7478[14];
 extern Light1D58 lbl_80367318[4];

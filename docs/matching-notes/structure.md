@@ -2,6 +2,10 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The projection column is calculated before a loop where the original calculates it for each layer.** In `fn_800B2854`, `type == GX_ORTHOGRAPHIC ? 3 : 2` keeps the selection in the loop. The arithmetic expression `(type == GX_ORTHOGRAPHIC) + 2` moved it out. Halve `size` in place after saving half the original size in the global. The two divisions by two then both survive.
+
+- **The amount moved and the source pointer swap registers between two buffer shifts.** In `AllocateSprite`, give the left and right shifts separate counters, source pointers and amounts. Round the parameter in place before copying it to `need`. This restores the move from r0 to r26 after the rounding branches rejoin.
+
 - **The out count stays in a register through a check that should reload it.** In `fn_3_5C74C`, save `&g_Strikes` before the first out check, test both three-out limits directly and read `strikes->outs` only when adding the forced runners. MWCC then keeps the address in r4 and the first out count in r6.
 
 - **The MVP loop advances two stat pointers where the original increments byte offsets.** In `fn_3_759BC`, assign `side = t ^ g_GameLogic.homeTeamInd` inside the inner loop and index both tables by `[side][i]`. Initialize `i` before the best score. At the end, branch to a shared selection label after the fallback so the winning team and the five early selections use one result store.

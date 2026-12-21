@@ -51,15 +51,19 @@ typedef struct SprtLayer {
     /* 0x08 */ GDCurrentDL* dl;
 } SprtLayer; // size: 0xC
 
-extern u32 lbl_802FE8B8[24];
-extern SprtProj lbl_802FE918[];
-extern SprtState lbl_802FEBF8[];
-extern SprtState lbl_802FF978[];
-extern GDCurrentDL lbl_803006F8[2][24];
+// Each bank has 23 layers and one extra slot. The reset walks back from
+// the end slot of each bank, advancing both state pointers together.
+enum { SPRT_BANK_SIZE = SPRT_LAYER_COUNT + 1 };
+
+static GDCurrentDL lbl_803006F8[2 * SPRT_BANK_SIZE];
+static SprtState lbl_802FEBF8[2 * SPRT_BANK_SIZE];
+static u8 lbl_802FEBB8[0x40]; // gap between the projections and the state banks
+static SprtProj lbl_802FE918[SPRT_BANK_SIZE];
+static u32 lbl_802FE8B8[SPRT_BANK_SIZE];
 
 extern void fn_800A7D4C(s32 slot, void* node);
 
-SprtLayer lbl_80111340[2][24] = {
+SprtLayer lbl_80111340[2][SPRT_BANK_SIZE] = {
     { { 0, fn_800B2240, NULL } },
     { { 0, fn_800B2240, NULL } },
 };
@@ -84,7 +88,7 @@ s32 lbl_803CBB28 = 640;
 s32 lbl_803CBB2C = 480;
 s32 lbl_803CBB30 = 1;
 SprtState* lbl_803CBB34 = lbl_802FEBF8;
-SprtState* lbl_803CBB38 = lbl_802FF978;
+SprtState* lbl_803CBB38 = &lbl_802FEBF8[SPRT_BANK_SIZE];
 s32 lbl_803CBB3C = 0x400;
 SprtProj* lbl_803CBB40 = lbl_802FE918;
 
@@ -99,7 +103,7 @@ s32 lbl_803CC1C4;
 GDCurrentDL* lbl_803CC1C0;
 
 static inline void SetProjection(SprtProj* proj, Mtx44 m, s32 type) {
-    s32 col = (type == GX_ORTHOGRAPHIC) + 2;
+    s32 col = type == GX_ORTHOGRAPHIC ? 3 : 2;
 
     proj->type = type;
     proj->p[0] = m[0][0];
@@ -235,46 +239,40 @@ static inline s32 UpdateZMode(void) {
     return 0;
 }
 
+static inline void SetLayerPointers(s32 index) {
+    SprtState* state = &lbl_802FEBF8[index];
+
+    lbl_803CBB34 = state;
+    lbl_803CBB38 = state + SPRT_BANK_SIZE;
+    lbl_803CBB40 = &lbl_802FE918[index];
+    lbl_803CC1C0 = &lbl_803CC1E4[index];
+}
+
 // .text:0x800B2854 size:0x274
-// 44.75%: pooled .bss as in fn_800B251C (49.48% with statics); the projection setup is
-// hoisted out of the loop here but not in the target.
 void fn_800B2854(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32* handles, u32* sizes) {
-    s32 half;
+    s32 i;
     u8* front;
     u8* back;
-    GDCurrentDL* dl;
-    s32 i;
-    u32 n;
-    SprtProj* p;
-    s32 col;
+    s32 n;
 
     lbl_803CBB30 = count;
     lbl_803CC1E0 = size / 2;
     memcpy(lbl_802FE8B8, handles, count * sizeof(u32));
-    half = size / 2;
+    size /= 2;
     front = buf;
-    back = buf + half;
-    dl = lbl_803006F8[0];
-    half = half / count;
+    back = buf + size;
+    size /= count;
     for (i = 0; i < count; i++) {
-        if (sizes != NULL) {
-            n = sizes[i];
-        } else {
-            n = half;
-        }
-        GDInitGDLObj(dl, front, n);
-        GDInitGDLObj(dl + 24, back, n);
+        n = sizes != NULL ? (s32)sizes[i] : size;
+        GDInitGDLObj(&lbl_803006F8[i], front, n);
+        GDInitGDLObj(&lbl_803006F8[i] + SPRT_BANK_SIZE, back, n);
         SetProjection(&lbl_803CBB40[i], proj, projType);
         front += n;
         back += n;
-        dl++;
     }
     lbl_803CC1D4 = lbl_803CBB30;
-    lbl_803CBB34 = &lbl_802FEBF8[lbl_803CBB30];
-    lbl_803CBB38 = lbl_803CBB34 + 24;
-    lbl_803CC1E4 = lbl_803006F8[lbl_803CC1C4];
-    lbl_803CC1C0 = &lbl_803CC1E4[lbl_803CBB30];
-    lbl_803CBB40 = &lbl_802FE918[lbl_803CBB30];
+    lbl_803CC1E4 = &lbl_803006F8[SPRT_BANK_SIZE * lbl_803CC1C4];
+    SetLayerPointers(lbl_803CC1D4);
     lbl_803CC1C0->end = lbl_803CC1E4[0].begin + lbl_803CC1E0;
     while (lbl_803CC1D4 != 0) {
         lbl_803CC1D4--;
@@ -313,17 +311,11 @@ void fn_800B27A4(s32 shift) {
 }
 
 // .text:0x800B251C size:0x288
-// 85.85%: the target reaches lbl_802FE918, lbl_802FEBF8 and lbl_803006F8 from the pool base
-// lbl_802FE8B8, so they are statics of this unit's .bss, which a link-order cycle keeps out of
-// splits.txt; with them static this scores 99.06%, registers only.
 void fn_800B251C(void) {
-    u32* handle;
     s32 i;
     u32 len;
-    SprtLayer* layer;
 
     if (lbl_803CC1C0 != NULL) {
-        handle = lbl_802FE8B8;
         lbl_803CC1C0 = lbl_803CC1E4;
         for (i = 0; i < lbl_803CBB30; i++) {
             len = lbl_803CC1C0->pDisplayListData - lbl_803CC1C0->begin;
@@ -334,21 +326,16 @@ void fn_800B251C(void) {
                     lbl_803CC1C0->pDisplayListData++;
                 }
                 DCStoreRangeNoSync(lbl_803CC1C0->begin, len);
-                layer = &lbl_80111340[lbl_803CC1C4][i];
-                layer->dl = lbl_803CC1C0;
-                layer->draw = fn_800B2240;
-                fn_800A7D4C(*handle, layer);
+                lbl_80111340[lbl_803CC1C4][i].dl = lbl_803CC1C0;
+                lbl_80111340[lbl_803CC1C4][i].draw = fn_800B2240;
+                fn_800A7D4C(lbl_802FE8B8[i], &lbl_80111340[lbl_803CC1C4][i]);
             }
-            handle++;
             lbl_803CC1C0++;
         }
         lbl_803CC1D4 = lbl_803CBB30;
         lbl_803CC1C4 ^= 1;
-        lbl_803CC1E4 = lbl_803006F8[lbl_803CC1C4];
-        lbl_803CBB34 = &lbl_802FEBF8[lbl_803CBB30];
-        lbl_803CBB38 = lbl_803CBB34 + 24;
-        lbl_803CBB40 = &lbl_802FE918[lbl_803CBB30];
-        lbl_803CC1C0 = &lbl_803CC1E4[lbl_803CBB30];
+        lbl_803CC1E4 = &lbl_803006F8[SPRT_BANK_SIZE * lbl_803CC1C4];
+        SetLayerPointers(lbl_803CC1D4);
         lbl_803CC1C0->end = lbl_803CC1E4[0].begin + lbl_803CC1E0;
         while (lbl_803CC1D4 != 0) {
             lbl_803CC1D4--;
@@ -377,13 +364,8 @@ void fn_800B251C(void) {
 
 // .text:0x800B24D4 size:0x48
 void fn_800B24D4(s32 index) {
-    SprtState* state = &lbl_802FEBF8[index];
-
     lbl_803CC1D4 = index;
-    lbl_803CBB34 = state;
-    lbl_803CBB38 = state + 24;
-    lbl_803CBB40 = &lbl_802FE918[index];
-    lbl_803CC1C0 = &lbl_803CC1E4[index];
+    SetLayerPointers(index);
 }
 
 // .text:0x800B2240 size:0x294
@@ -464,10 +446,10 @@ void fn_800B2160(u8 value) {
 }
 
 // .text:0x800B1EBC size:0x2A4
-// 99.62%: id gets r28 where the target has r30; declaration orders and the permuter found nothing.
 s32 fn_800B1EBC(SprtTex* tex, s32 id, u32 width, u32 height) {
     u16 v;
-    u32 map = id + 1;
+    GXTexMapID map = id + 1;
+    GXTexCoordID coord = id;
     u32 tmem;
     s32 dirty;
     u32 n;
@@ -523,7 +505,7 @@ s32 fn_800B1EBC(SprtTex* tex, s32 id, u32 width, u32 height) {
         lbl_803CBB34->width = width;
         lbl_803CBB34->height = height;
         ReserveSprite(15);
-        GDSetTexCoordScale2(id, width, 0, 0, height, 0, 0);
+        GDSetTexCoordScale2(coord, width, 0, 0, height, 0, 0);
         dirty = 1;
     }
     return dirty;
@@ -675,93 +657,98 @@ void fn_800B117C(u8 value) {
 }
 
 // .text:0x800B0D68 size:0x414
-// 97.13%: saved registers rotated (index r25, need r26 in the target); declaration orders
-// and the permuter found nothing better.
 s32 AllocateSprite(s32 index, s32 size) {
-    u8* flushEnd;
-    s32 need;
-    u8* src;
-    s32 amount;
+    s32 leftIndex;
+    u8* leftSrc;
+    s32 leftAmount;
+    s32 rightIndex;
+    u8* rightSrc;
+    s32 rightAmount;
     s32 lo;
     s32 hi;
-    u8* flushStart;
     s32 last;
+    u8* flushStart;
+    u8* flushEnd;
+    s32 need;
     s32 avail;
     s32 moved;
-    s32 i;
     u8* dst;
 
     if (size <= 0) {
         return 0;
     }
     if (size < lbl_803CBB3C) {
-        need = lbl_803CBB3C * ((lbl_803CBB3C - 1 + size) / lbl_803CBB3C);
+        size = lbl_803CBB3C * ((lbl_803CBB3C - 1 + size) / lbl_803CBB3C);
     } else {
-        need = (size + 31) / 32 * 32;
+        size = (size + 31) / 32 * 32;
     }
+    need = size;
     lo = index;
     last = lbl_803CBB30 - 1;
     hi = index;
     flushEnd = lbl_803CC1E4[0].begin;
     flushStart = lbl_803CC1E4[last].end;
     do {
+        // Take unused space from the nearest earlier layer.
         lo -= lo > 0;
         avail = lbl_803CC1E4[lo].length - ((lbl_803CC1E4[lo].pDisplayListData - lbl_803CC1E4[lo].begin + 31) & ~31);
-        amount = (lo != index) * (need <= avail ? need : avail);
-        if (amount != 0) {
-            lbl_803CC1E4[lo].length -= amount;
-            lbl_803CC1E4[lo].end -= amount;
-            src = lbl_803CC1E4[lo + 1].begin;
+        leftAmount = (lo != index) * (need <= avail ? need : avail);
+        if (leftAmount != 0) {
+            lbl_803CC1E4[lo].length -= leftAmount;
+            lbl_803CC1E4[lo].end -= leftAmount;
+            leftSrc = lbl_803CC1E4[lo + 1].begin;
             moved = 0;
-            i = lo;
+            leftIndex = lo;
             do {
-                i++;
-                moved += lbl_803CC1E4[i].length;
-                lbl_803CC1E4[i].begin -= amount;
-                lbl_803CC1E4[i].end -= amount;
-                lbl_803CC1E4[i].pDisplayListData -= amount;
-            } while (i < index);
+                leftIndex++;
+                moved += lbl_803CC1E4[leftIndex].length;
+                lbl_803CC1E4[leftIndex].begin -= leftAmount;
+                lbl_803CC1E4[leftIndex].end -= leftAmount;
+                lbl_803CC1E4[leftIndex].pDisplayListData -= leftAmount;
+            } while (leftIndex < index);
             if (moved != 0) {
-                dst = src - amount;
-                memmove(dst, src, moved);
+                dst = leftSrc - leftAmount;
+                memmove(dst, leftSrc, moved);
                 if (flushStart > dst) {
                     flushStart = dst;
                 }
-                if (flushEnd < src) {
-                    flushEnd = src;
+                if (flushEnd < leftSrc) {
+                    flushEnd = leftSrc;
                 }
             }
-            need -= amount;
-            lbl_803CC1E4[index].length += amount;
-            lbl_803CC1E4[index].end += amount;
+            need -= leftAmount;
+            lbl_803CC1E4[index].length += leftAmount;
+            lbl_803CC1E4[index].end += leftAmount;
         }
+
+        // Moving the later layers in the other direction leaves the current data in place.
         hi += hi < last;
         avail = lbl_803CC1E4[hi].length - ((lbl_803CC1E4[hi].pDisplayListData - lbl_803CC1E4[hi].begin + 31) & ~31);
-        amount = (hi != index) * (need <= avail ? need : avail);
-        if (amount != 0) {
-            lbl_803CC1E4[hi].length -= amount;
-            lbl_803CC1E4[hi].end -= amount;
-            src = lbl_803CC1E4[index + 1].begin;
+        rightAmount = (hi != index) * (need <= avail ? need : avail);
+        if (rightAmount != 0) {
+            lbl_803CC1E4[hi].length -= rightAmount;
+            lbl_803CC1E4[hi].end -= rightAmount;
+            rightSrc = lbl_803CC1E4[index + 1].begin;
             moved = 0;
-            for (i = index + 1; i <= hi; i++) {
-                moved += lbl_803CC1E4[i].length;
-                lbl_803CC1E4[i].begin += amount;
-                lbl_803CC1E4[i].end += amount;
-                lbl_803CC1E4[i].pDisplayListData += amount;
+            for (rightIndex = index + 1; rightIndex <= hi; rightIndex++) {
+                moved += lbl_803CC1E4[rightIndex].length;
+                lbl_803CC1E4[rightIndex].begin += rightAmount;
+                lbl_803CC1E4[rightIndex].end += rightAmount;
+                lbl_803CC1E4[rightIndex].pDisplayListData += rightAmount;
             }
             if (moved != 0) {
-                dst = src + amount;
-                memmove(dst, src, moved);
+                dst = rightSrc + rightAmount;
+                memmove(dst, rightSrc, moved);
                 if (flushEnd < dst) {
                     flushEnd = dst;
                 }
-                if (flushStart > src) {
-                    flushStart = src;
+                if (flushStart > rightSrc) {
+                    flushStart = rightSrc;
                 }
             }
-            need -= amount;
-            lbl_803CC1E4[index].length += amount;
-            lbl_803CC1E4[index].end += amount;
+            need -= rightAmount;
+            lbl_803CC1E4[index].length += rightAmount;
+            lbl_803CC1E4[index].end += rightAmount;
         }
     } while (need > 0 && (lo != 0 || last - hi != 0));
     if (flushStart < flushEnd) {

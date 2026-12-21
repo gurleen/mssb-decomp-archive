@@ -9,9 +9,10 @@ typedef struct SoundHeap {
     /* 0x00 */ s32 free;
     /* 0x04 */ u8* cur;
     /* 0x08 */ u8* end;
-} SoundHeap;
+    /* 0x0C */ u8 _0C[0x18 - 0x0C];
+} SoundHeap; // size: 0x18
 
-extern SoundHeap lbl_802FE8A0;
+static SoundHeap lbl_802FE8A0;
 
 SoundConfig lbl_801112F0 = { 64, 48, 16, 1, 0, 0x800000 };
 

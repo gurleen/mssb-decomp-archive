@@ -1208,6 +1208,7 @@ static/sound.c:
 	.text       start:0x800B07FC end:0x800B0A14
 	.rodata     start:0x800E7CB0 end:0x800E7D10
 	.data       start:0x801112F0 end:0x80111300
+	.bss        start:0x802FE8A0 end:0x802FE8B8
 	.sdata      start:0x803CBB10 end:0x803CBB18
 	.sdata2     start:0x803CCF18 end:0x803CCF30
 
@@ -1224,6 +1225,7 @@ static/sprt.c:
 	.text       start:0x800B0D28 end:0x800B2AC8
 	.rodata     start:0x800E7D10 end:0x800E7D28
 	.data       start:0x80111340 end:0x80111640
+	.bss        start:0x802FE8B8 end:0x803009F8
 	.sdata      start:0x803CBB18 end:0x803CBB48
 	.sbss       start:0x803CC1C0 end:0x803CC1E8
 	.sdata2     start:0x803CCF30 end:0x803CCF58

@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The ring vertex loop grows a second copy of its stores.** In [fn_8000DC9C and fn_8000D8A4](../../src/static/static_8000BA3C.c), turn off `ppc_unroll_speculative` for the two builders. Use one index for both radii, another for the two output vertices, and a separate counter inside the transform loop. Repeating the segment count read in the nonzero branch keeps the count in a single register.
+
 - **Three identical matrices occupy 96 extra bytes.** In [model.c](../../src/static/model.c), move the local scale initialization, concatenation and inverse into a shared inline helper. The three callers keep their original instructions and share one 48-byte initializer. Define the static `scaledIntensity` helper just above it so deferred inlining puts the conversion double before the filename in `.sdata2`.
 - **An animation patch loop keeps the span and word indices in different registers.** In [fn_8000CC4C](../../src/static/static_8000BA3C.c), give the two cases separate counters, bases and limits. In the partial span case, compute the copy length before subtracting the base in place.
 

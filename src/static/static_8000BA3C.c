@@ -384,8 +384,13 @@ void fn_8000E030(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     fn_800B12DC(verts, count);
 }
 
-// Differs: saved-register numbers, a copy of the segment count (mr) the target loads in
-// place, and the vertex loop, which compares a u16 counter where the target uses ctr.
+// Both ring builders emit one vertex pair per iteration. MWCC otherwise unrolls that loop.
+// The repeated _36 expression keeps the segment count in one register across the branch.
+#ifdef __MWERKS__
+#pragma push
+#pragma ppc_unroll_speculative off
+#endif
+
 // .text:0x8000DC9C size:0x394
 void fn_8000DC9C(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec out;
@@ -397,16 +402,14 @@ void fn_8000DC9C(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Mtx m;
     u32 colorB;
     u32 colorA;
-    s32 step;
-    s32 n;
+    u32 n;
     s16 angle;
-    Vec* pb;
+    s32 step;
     s32 i;
-    Vec* pa;
-    SpriteVertex* v;
-    u16 j;
-    s32 k;
+    u32 j;
+    s32 inner;
     u32 count;
+    s32 k;
     f32 s;
     f32 c;
     f32 a;
@@ -441,45 +444,44 @@ void fn_8000DC9C(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
             ringB[0].z = out.z;
         }
     }
-    if (style->_36 != 0) {
+    n = style->_36;
+    if (n != 0u) {
         n = style->_36;
     } else {
         n = style->_34 - 1;
     }
     step = 0x10000 / style->_34;
     angle = 0;
-    pa = &ringA[1];
-    pb = &ringB[1];
+    k = 1;
     do {
         angle -= step;
         a = 0.0000958738f * angle;
         s = sin(a);
         c = cos(a);
-        for (i = 0; i < 2; i++) {
-            pt.x = c * radius[i] + 128.0f;
-            pt.y = s * radius[i] + 128.0f;
+        for (inner = 0; inner < 2; inner++) {
+            pt.x = c * radius[inner] + 128.0f;
+            pt.y = s * radius[inner] + 128.0f;
             pt.z = 0.0f;
             PSMTXMultVec(m, &pt, &out);
-            if (i != 0) {
-                pa->x = out.x;
-                pa->y = out.y;
-                pa->z = out.z;
+            if (inner != 0) {
+                ringA[k].x = out.x;
+                ringA[k].y = out.y;
+                ringA[k].z = out.z;
             } else {
-                pb->x = out.x;
-                pb->y = out.y;
-                pb->z = out.z;
+                ringB[k].x = out.x;
+                ringB[k].y = out.y;
+                ringB[k].z = out.z;
             }
         }
-        pa++;
-        pb++;
+        k++;
     } while (--n != 0);
     if (!shape->_25_b7) {
         k = style->_34;
         ringA[k].x = ringA[0].x;
-        ringB[k].x = ringB[0].x;
         ringA[k].y = ringA[0].y;
-        ringB[k].y = ringB[0].y;
         ringA[k].z = ringA[0].z;
+        ringB[k].x = ringB[0].x;
+        ringB[k].y = ringB[0].y;
         ringB[k].z = ringB[0].z;
     }
     if (shape->_25_b7) {
@@ -487,27 +489,21 @@ void fn_8000DC9C(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     } else {
         count = (style->_34 + 1) * 2;
     }
-    pa = ringA;
-    pb = ringB;
-    v = verts;
+    k = 0;
     for (j = 0; j < count; j += 2) {
-        v[0].x = pb->x;
-        v[1].x = pa->x;
-        v[0].y = pb->y;
-        v[1].y = pa->y;
-        v[0].z = pb->z;
-        v[1].z = pa->z;
-        v[0].color = colorA;
-        v[1].color = colorB;
-        pa++;
-        pb++;
-        v += 2;
+        verts[j].x = ringB[k].x;
+        verts[j + 1].x = ringA[k].x;
+        verts[j].y = ringB[k].y;
+        verts[j + 1].y = ringA[k].y;
+        verts[j].z = ringB[k].z;
+        verts[j + 1].z = ringA[k].z;
+        verts[j].color = colorA;
+        verts[j + 1].color = colorB;
+        k++;
     }
     DrawNullSprite(verts, count);
 }
 
-// Differs like fn_8000DC9C, from which it was written: saved-register numbers, the
-// segment count's copy and the u16 vertex loop counter where the target uses ctr.
 // .text:0x8000D8A4 size:0x3F8
 void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec out;
@@ -518,16 +514,15 @@ void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec ringA[257];
     u32 colorB;
     u32 colorA;
-    s32 step;
-    s32 n;
+    u32 n;
     s16 angle;
-    Vec* pb;
+    s32 step;
     s32 i;
-    Vec* pa;
-    SpriteVertex* v;
-    u16 j;
-    s32 k;
+    u32 j;
+    s32 inner;
+    const f32* radii;
     u32 count;
+    s32 k;
     f32 s;
     f32 c;
     f32 a;
@@ -548,8 +543,9 @@ void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
         radius[1] = style->_30;
         colorB = style->_20;
     }
+    radii = radius;
     for (i = 0; i < 2; i++) {
-        pt.x = 128.0f + radius[i];
+        pt.x = 128.0f + radii[i];
         pt.y = 128.0f;
         pt.z = shape->_18 + z;
         PSMTXMultVec(mtx, &pt, &out);
@@ -563,45 +559,44 @@ void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
             ringB[0].z = out.z;
         }
     }
-    if (style->_36 != 0) {
+    n = style->_36;
+    if (n != 0u) {
         n = style->_36;
     } else {
         n = style->_34 - 1;
     }
     step = 0x10000 / style->_34;
     angle = 0;
-    pa = &ringA[1];
-    pb = &ringB[1];
+    k = 1;
     do {
         angle -= step;
         a = 0.0000958738f * angle;
         s = sin(a);
         c = cos(a);
-        for (i = 0; i < 2; i++) {
-            pt.x = c * radius[i] + 128.0f;
-            pt.y = s * radius[i] + 128.0f;
+        for (inner = 0; inner < 2; inner++) {
+            pt.x = c * radii[inner] + 128.0f;
+            pt.y = s * radii[inner] + 128.0f;
             pt.z = shape->_18 + z;
             PSMTXMultVec(mtx, &pt, &out);
-            if (i != 0) {
-                pa->x = out.x;
-                pa->y = out.y;
-                pa->z = out.z;
+            if (inner != 0) {
+                ringA[k].x = out.x;
+                ringA[k].y = out.y;
+                ringA[k].z = out.z;
             } else {
-                pb->x = out.x;
-                pb->y = out.y;
-                pb->z = out.z;
+                ringB[k].x = out.x;
+                ringB[k].y = out.y;
+                ringB[k].z = out.z;
             }
         }
-        pa++;
-        pb++;
+        k++;
     } while (--n != 0);
     if (!shape->_29_b7) {
         k = style->_34;
         ringA[k].x = ringA[0].x;
-        ringB[k].x = ringB[0].x;
         ringA[k].y = ringA[0].y;
-        ringB[k].y = ringB[0].y;
         ringA[k].z = ringA[0].z;
+        ringB[k].x = ringB[0].x;
+        ringB[k].y = ringB[0].y;
         ringB[k].z = ringB[0].z;
     }
     if (shape->_29_b7) {
@@ -610,24 +605,24 @@ void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
         count = (style->_34 + 1) * 2;
     }
     memset(verts, 0, sizeof(verts));
-    pa = ringA;
-    pb = ringB;
-    v = verts;
+    k = 0;
     for (j = 0; j < count; j += 2) {
-        v[0].x = pb->x;
-        v[1].x = pa->x;
-        v[0].y = pb->y;
-        v[1].y = pa->y;
-        v[0].z = pb->z;
-        v[1].z = pa->z;
-        v[0].color = colorA;
-        v[1].color = colorB;
-        pa++;
-        pb++;
-        v += 2;
+        verts[j].x = ringB[k].x;
+        verts[j + 1].x = ringA[k].x;
+        verts[j].y = ringB[k].y;
+        verts[j + 1].y = ringA[k].y;
+        verts[j].z = ringB[k].z;
+        verts[j + 1].z = ringA[k].z;
+        verts[j].color = colorA;
+        verts[j + 1].color = colorB;
+        k++;
     }
     DrawNullSprite(verts, count);
 }
+
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x8000D838 size:0x6C
 s32 fn_8000D838(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {

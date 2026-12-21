@@ -513,10 +513,10 @@ s32 fn_800B1EBC(SprtTex* tex, s32 id, u32 width, u32 height) {
 
 
 // .text:0x800B1500 size:0x9BC
-// 94.62%: the target keeps a dead vertex test (verts[0].color, the x/y of verts 0-2, verts[3].x)
-// after dirty |= changed; every plausible empty form compiles away (docs/matching-notes/structure.md).
+// The update flag still uses r6 in place of r30 at +0x704, +0x7FC and +0x828.
 void DrawSprite(s32 prim, SprtVtx* verts, s32 count, SprtTex* tex, u32 width, u32 height) {
     s32 dirty;
+    s32 update;
     s32 changed;
     u8* cmd;
     u8* hdr;
@@ -536,12 +536,33 @@ void DrawSprite(s32 prim, SprtVtx* verts, s32 count, SprtTex* tex, u32 width, u3
     if (changed == 0) {
         changed = UpdateZMode();
     }
-    dirty |= changed;
-    if (verts[0].color != 0 && (verts[0].pos.x != 0.0f || verts[0].pos.y != 0.0f) &&
-        (verts[1].pos.x != 0.0f || verts[1].pos.y != 0.0f) && (verts[2].pos.x != 0.0f || verts[2].pos.y != 0.0f) &&
-        verts[3].pos.x != 0.0f) {
+    update = dirty | changed;
+
+    // Only the outer tests survive in the DOL. The scans model stripped
+    // diagnostics. Neither result changes the display list.
+    if (verts[0].color == 0) {
+        s32 i;
+        s32 zeroColors = 1;
+        for (i = 1; i < 4; i++) {
+            if (i < count && verts[i].color == 0) {
+                zeroColors++;
+            }
+        }
     }
-    if ((lbl_803CBB34->_8B == 1) == (tex == NULL)) {
+    dirty = update;
+    if ((0.0f == verts[0].pos.x && 0.0f == verts[0].pos.y) ||
+        (0.0f == verts[1].pos.x && 0.0f == verts[1].pos.y) ||
+        (0.0f == verts[2].pos.x && 0.0f == verts[2].pos.y) || 0.0f == verts[3].pos.x) {
+        s32 i;
+        s32 origins = 0;
+        for (i = 0; i < 4; i++) {
+            if (i < count && verts[i].pos.x == 0.0f && verts[i].pos.y == 0.0f) {
+                origins++;
+            }
+        }
+    }
+
+    if ((lbl_803CBB34->_8B == 1) == !tex) {
         cmd = lbl_803CBB20;
         if (tex == NULL) {
             cmd = lbl_803CBB18;
@@ -558,12 +579,14 @@ void DrawSprite(s32 prim, SprtVtx* verts, s32 count, SprtTex* tex, u32 width, u3
         size = n * sizeof(SprtVtx) + 3;
         if (hdr[0] == GX_QUADS && prim == GX_QUADS && lbl_803CC1C0->pDisplayListData == hdr + size &&
             n < 0xFFFF - count) {
+            u8* command;
+
             size = count * sizeof(SprtVtx);
             ReserveSprite(size);
-            hdr = lbl_803CC1C0->begin + lbl_803CBB34->_80;
+            command = lbl_803CC1C0->begin + lbl_803CBB34->_80;
             memcpy(lbl_803CC1C0->pDisplayListData, verts, size);
             lbl_803CC1C0->pDisplayListData += size;
-            *(u16*)(hdr + 1) += count;
+            *(u16*)(command + 1) += count;
             return;
         }
     }

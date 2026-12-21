@@ -32,6 +32,8 @@ void DrawSprite_TexObj(struct SprtVtx* verts, struct SprtTex* tex);
 void fn_800B1388(struct SprtVtx* verts);
 void fn_800B13C0(Vec* pos, u32* colors, s32 count);
 void fn_800B1468(Vec* pos, u32 color, struct SprtTex* tex);
+// Supply at least four readable positions even for a three-vertex fan.
+// The drawing code probes verts[3].pos.x independently of count.
 void DrawSprite(s32 prim, struct SprtVtx* verts, s32 count, struct SprtTex* tex, u32 width, u32 height);
 s32 fn_800B1EBC(struct SprtTex* tex, s32 id, u32 width, u32 height);
 void fn_800B2160(u8 value);

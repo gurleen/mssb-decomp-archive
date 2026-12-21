@@ -5054,26 +5054,29 @@ void fn_1_ECF8(s32 idx, s32 slot, s32 flag) {
     fn_1_D300(&lbl_8036E548._0C04[lbl_1_bss_5F73]);
 }
 
+static inline UnkAnimRef0610* readAnimSlot(UnkAnimRef0610** slot) {
+    return *slot;
+}
+
 // .text:0x0000EA20 size:0x2D8
-// Registers only in case 0 (the loop's index and offsets), and the target forms
-// 0.0f's address with addi before loading it
 void fn_1_EA20(void) {
     switch (lbl_1_bss_30B0) {
     case 0: {
-        Unk0060Elem* elem = &lbl_8036E548._0060->_34[lbl_1_bss_5F73];
+        Unk0060Elem* elem;
         s32 i;
-        UnkAnimRef0610** slot;
         UnkAnimRef0610* ref;
+        UnkAnimRef0610** slot;
         s32 anim;
         lbl_1_bss_5F68 = 1;
         lbl_1_bss_5F64 = 0.0f;
+        elem = &lbl_8036E548._0060->_34[lbl_1_bss_5F73];
         elem->_5C = 0.0f;
         elem->_59 = 1;
         lbl_1_bss_30B0 = 1;
         lbl_1_bss_5F58 = 0;
-        slot = &lbl_8036E548._0C04[lbl_1_bss_5F73]._010[lbl_1_bss_6940[lbl_1_bss_5F73]._44];
-        ref = *slot;
         anim = lbl_1_bss_6940[lbl_1_bss_5F73]._45;
+        slot = &lbl_8036E548._0C04[lbl_1_bss_5F73]._010[lbl_1_bss_6940[lbl_1_bss_5F73]._44];
+        ref = readAnimSlot(slot);
         for (i = 0; i < ref->_4[anim]._8; i++) {
             if (lbl_1_bss_5F58 < (*slot)->_4[anim]._4[i]._0) {
                 lbl_1_bss_5F58 = (*slot)->_4[anim]._4[i]._0;
@@ -5097,12 +5100,12 @@ void fn_1_EA20(void) {
             lbl_1_bss_5F68 = 0;
             fn_80039A4C();
             lbl_8036E548._3084 = lbl_1_bss_5F73;
-            lbl_1_bss_30B0 = 2;
             lbl_8036E548._2C50[lbl_1_bss_5F73] = &lbl_8036E548._0C04[lbl_1_bss_5F73];
+            lbl_1_bss_30B0 = 2;
         }
         break;
     default:
-        if (lbl_1_bss_30B0 - 2 == lbl_1_bss_30B4 * 2) {
+        if (lbl_1_bss_30B0 - 2U == lbl_1_bss_30B4 * 2) {
             lbl_8036E548._3083 = 1;
         }
         lbl_1_bss_30B0++;
@@ -5115,8 +5118,8 @@ void fn_1_EA20(void) {
             elem->_59 = 1;
             fn_80039A4C();
             lbl_8036E548._3084 = lbl_1_bss_5F73;
-            lbl_1_bss_30B0 = 2;
             lbl_8036E548._2C50[lbl_1_bss_5F73] = &lbl_8036E548._0C04[lbl_1_bss_5F73];
+            lbl_1_bss_30B0 = 2;
         }
         break;
     }

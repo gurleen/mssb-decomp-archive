@@ -609,12 +609,11 @@ static inline s32 findFamily(s32 id) {
 }
 
 // .text:0x800675C4 size:0x308
-// The captain index and loop counter still trade registers in the first search.
 u8 fn_800675C4(s32 team, s32 captain) {
     s32 found[4];
-    s32 captainIndex;
-    s32 count;
     s32 n;
+    s32 count;
+    s32 captainIndex;
     s32 k;
     s32 i;
     s32 row;

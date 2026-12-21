@@ -294,10 +294,7 @@ static inline s32 countAnimDone(void* task, s32 id, s32 frame, s32* count) {
     return fn_80042DA8(task, id, frame) != 0;
 }
 
-static inline void orderStep38(SpaniTask* task, s32 port) {
-    s32 done;
-    s32 count;
-
+static inline void startOrderStep38(SpaniTask* task, s32 port) {
     if (isLockState(lbl_803C66B0.rows[9].port[port], 0)) {
         getSpaniObj(task, 0)->_5C = 0;
         getSpaniObj(task, 0)->_68 = 1;
@@ -311,6 +308,12 @@ static inline void orderStep38(SpaniTask* task, s32 port) {
         fn_800626EC(port);
         lbl_803C66B0.rows[9].port[port] = 1;
     }
+}
+
+static inline void checkOrderStep38(SpaniTask* task, s32 port) {
+    s32 done;
+    s32 count;
+
     if (lbl_803C66B0.rows[9].port[port] == 1) {
         done = 0;
         count = 0;
@@ -781,23 +784,28 @@ static inline void finishStarMenuAnimations(SpaniTask* task) {
     }
 }
 
-static inline void orderStep39(SpaniTask* task, s32 port) {
+static inline void orderStep39(void* task, s32 port) {
     s32 done;
     s32 count;
 
     if (isLockState(lbl_803C66B0.rows[9].port[port], 1)) {
-        done = 0;
-        count = 0;
-        done += countAnimDone(task, port + 0x14, 10, &count);
+        count = 1;
+        done = (fn_80042DA8(task, port + 0x14, 10) != 0);
         if (g_d_GameSettings._10 == 0 && port == 0) {
-            done += countAnimDone(task, port, 30, &count);
-            done += countAnimDone(task, port + 0x12, 20, &count);
+            count++;
+            done += (fn_80042DA8(task, port, 30) != 0);
+            count++;
+            done += (fn_80042DA8(task, port + 0x12, 20) != 0);
         } else {
-            done += countAnimDone(task, port, 20, &count);
-            done += countAnimDone(task, port + 0x12, 10, &count);
+            count++;
+            done += (fn_80042DA8(task, port, 20) != 0);
+            count++;
+            done += (fn_80042DA8(task, port + 0x12, 10) != 0);
         }
-        done += countAnimDone(task, port + 4, 20, &count);
-        done += countAnimDone(task, port + 10, 10, &count);
+        count++;
+        done += (fn_80042DA8(task, port + 4, 20) != 0);
+        count++;
+        done += (fn_80042DA8(task, port + 10, 10) != 0);
         if (done == count) {
             if (g_d_GameSettings._10 == 0) {
                 lbl_803297E0.pause._23[port] = 1;
@@ -818,7 +826,6 @@ static inline void orderStep39(SpaniTask* task, s32 port) {
 }
 
 // .text:0x80060184 size:0x1A18
-// The port and animation counters still use different saved registers.
 void fn_80060184(void) {
     SpaniTask* task = lbl_803CC1B8;
     s32 i;
@@ -832,9 +839,8 @@ void fn_80060184(void) {
                 fn_8005FCA0(task, port);
                 fn_8005F9D0(task, port);
             } else {
-                s32 team = port;
-
-                orderStep38(task, team);
+                startOrderStep38(task, port);
+                checkOrderStep38(task, port);
             }
             break;
         case 0x39:

@@ -681,7 +681,7 @@ config.libs = [
             Object(Matching, "static/menu_screens.c"),
             Object(Matching, "static/static_800531D0.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/pause_sprites.c"),
-            Object(NonMatching, "static/static_80056AE4.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "static/static_80056AE4.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_80062578.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_80062BE4.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_80063028.c", extra_cflags=["-cpp_exceptions on"]),

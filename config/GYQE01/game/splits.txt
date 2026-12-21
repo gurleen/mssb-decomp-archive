@@ -444,6 +444,7 @@ game/rep_3DA8.c:
 game/rep_3E00.c:
 	.text       start:0x00166448 end:0x001666B0
 	.rodata     start:0x00003E00 end:0x00003E58
+	.data       start:0x000284E8 end:0x00028508
 
 game/rep_3E58.c:
 	.text       start:0x001666B0 end:0x00168414

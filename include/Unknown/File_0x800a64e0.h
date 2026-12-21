@@ -6,11 +6,9 @@
 
 typedef struct AssetLoadInstructions {
     u32 compressionConstants;
-    struct {
-        u8 compressionFlag : 2;
-        u8 unused : 2;
-        u32 originalDiskSize : 28;
-    };
+    u8 compressionFlag : 2;
+    u8 unused : 2;
+    u32 originalDiskSize : 28;
     u32 diskLocation;
     u32 compressedSize;
 } AssetLoadInstructions;

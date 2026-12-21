@@ -101,7 +101,7 @@ The vector math at 0xB7EF0–0xB7F70 is grouped with the collision helpers in re
 
 The four-port resets at 0x113398 and 0x13C790 open rep_3290 and rep_36D8. Both are also inlined into their minigames' step functions.
 
-rep_12D0's `fn_3_7C194` is inlined into rep_1330's `fn_3_7D458` (written there as a `static inline`), but the empty `fn_3_7C190` before it is called with `bl` from the same function. `.data` 0x284E8–0x28508, which rep_3E00's `fn_3_1665E4` reads, is unassigned.
+rep_12D0's `fn_3_7C194` is inlined into rep_1330's `fn_3_7D458` (written there as a `static inline`), but the empty `fn_3_7C190` before it is called with `bl` from the same function. The two disc records at `.data` offsets 0x284E8–0x28508 link with [rep_3E00](../src/game/rep_3E00.c). The split is inferred from `fn_3_1665E4`, which loads the second record for the model and animation setup.
 
 ## Challenge and menu code boundaries
 

@@ -5,6 +5,7 @@
 #include "string.h"
 #include "static/static_80021188.h"
 #include "static/dvd_work.h"
+#include "static/dvdsys.h"
 
 typedef struct {
     /* 0x00 */ void* _00;
@@ -39,14 +40,12 @@ extern struct {
     /* 0xD8 */ u8 _D8;
 } lbl_3_common_bss_32724;
 
-typedef struct {
-    /* 0x00 */ u32 _00[4];
-} UnkAramEntry3E00; // size: 0x10
+// The model loader selects the second of these two disc entries.
+AssetLoadInstructions lbl_3_data_284E8[2] = {
+    { 0, 0, 0, 0x3C98, 0x08F21000, 0x3C98 },
+    { 0x40B, 1, 0, 0xEBBC, 0x08F25000, 0x9570 },
+};
 
-// .data outside this unit's split
-extern UnkAramEntry3E00 lbl_3_data_284E8[2];
-
-extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void*);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
@@ -62,7 +61,7 @@ extern void fn_80025EEC(UnkAnimState3E00* state, s32, s32);
 BOOL fn_3_1665E4(void) {
     switch (lbl_3_common_bss_32724._D8) {
         case 0:
-            lbl_8036E548._2D9C = ARAMTransfer(&lbl_3_data_284E8[1], 0, 0, 0);
+            lbl_8036E548._2D9C = ARAMTransfer(&lbl_3_data_284E8[1], NULL, 0, 0);
             lbl_3_common_bss_32724._D8++;
             break;
         case 1:

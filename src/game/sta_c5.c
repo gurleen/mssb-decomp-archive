@@ -621,9 +621,7 @@ void fn_3_F6FDC(void** files) {
             lbl_3_bss_B21E++;
         }
         end = FALSE;
-        for (x = 0; x < 7; x++) {
-            lbl_3_bss_B244[x] = fn_3_F37BC(6, x);
-        }
+        fn_3_F38D4();
     }
 
     lbl_3_bss_B21F = count;

@@ -3390,7 +3390,6 @@ static inline s32 fn_3_ParamBase(u8 kind) {
 }
 
 // .text:0x0014737C size:0x3FC mapped:0x80786410
-// Only register assignments in the growth branch still differ.
 #ifdef __MWERKS__
 #pragma push
 #pragma opt_dead_assignments off
@@ -3416,6 +3415,9 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
     do {
         if (p->_4A != 0) {
             if (p->_48 <= 0) {
+                s32 field;
+                s32 alphaBase;
+
                 grow = p->_4C == 1 ? lbl_3_data_26E9C[3] : lbl_3_data_26E9C[13];
                 life = p->_4C == 1 ? lbl_3_data_26E9C[1] : lbl_3_data_26E9C[11];
                 if (p->_4C == 1) {
@@ -3429,7 +3431,6 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                 scale = p->_4C == 1 ? p->vel.x : 1.0f;
                 if (grow > life - p->_4A) {
                     s32 base;
-                    s32 field;
                     f32 endSize;
 
                     base = fn_3_ParamBase(p->_4C);
@@ -3446,15 +3447,26 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                     field = lbl_3_data_26E9C[base + 4];
 #endif
                     size = scale * ((endSize / 100000.0f - field / 100000.0f) / grow);
-                    field = 10;
+                    alphaBase = 10;
                     if (p->_4C == 1) {
-                        field = 0;
+                        alphaBase = 0;
+#ifdef __MWERKS__
+                        {
+                            BOOL firstRow = alphaBase < 1;
+                            (void)firstRow;
+                        }
+#endif
                     }
-                    startAlpha = lbl_3_data_26E9C[field + 7];
+#ifdef __MWERKS__
+                    alphaBase *= sizeof(s32);
+                    startAlpha = ((const s32*)((const u8*)lbl_3_data_26E9C + alphaBase))[7];
+#else
+                    startAlpha = lbl_3_data_26E9C[alphaBase + 7];
+#endif
                     step = (lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8] - startAlpha) / grow;
 #ifdef __MWERKS__
                     {
-                        BOOL secondRow = field != 0;
+                        BOOL secondRow = alphaBase != 0;
                         (void)secondRow;
                     }
 #endif
@@ -3469,6 +3481,11 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                     startAlpha = lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8];
                     step = (lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 9] - startAlpha) / (life - grow);
                 }
+#ifdef __MWERKS__
+                /* Keep the two index registers distinct through particle removal. */
+                field = 0;
+                alphaBase = 0;
+#endif
                 alpha += step;
                 if (alpha < 0) {
                     alpha = 0;
@@ -3480,6 +3497,14 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                 p->pos.y -= p->_4C == 1 ? 0.0f : 0.05f;
                 p->_4A--;
                 if (p->_4A == 0) {
+#ifdef __MWERKS__
+                    {
+                        BOOL hasField = field != 0;
+                        BOOL hasAlpha = alphaBase != 0;
+                        (void)hasField;
+                        (void)hasAlpha;
+                    }
+#endif
                     *link = p->next;
                     if (last != NULL) {
                         last->next = p;

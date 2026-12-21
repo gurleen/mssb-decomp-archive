@@ -498,7 +498,7 @@ static inline void linkBallToPitcher(StaC5Ball* ball, s32 i) {
 #pragma opt_dead_assignments off
 #endif
 void fn_3_F6FDC(void** files) {
-    s32 fieldIndex;
+    s32 nextSlot;
     s32 n1;
     StaC5Prop2* prop2;
     s32 i;
@@ -693,9 +693,9 @@ void fn_3_F6FDC(void** files) {
 
     end = FALSE;
     if (g_d_GameSettings.GameModeSelected != 7) {
-        fieldIndex = fieldModel;
+        nextSlot = count;
         lbl_3_bss_B21B = count;
-        for (i = 0; i < 5; i++, fieldIndex++) {
+        for (i = 0; i < 5; i++) {
             if (prop2->type == 6) {
                 end = TRUE;
             }
@@ -707,22 +707,14 @@ void fn_3_F6FDC(void** files) {
                 break;
             }
             entry->_9D = 2;
-            draw->_74 = &lbl_8036E548._6C->models[fieldIndex];
+            draw->_74 = &lbl_8036E548._6C->models[i + fieldModel];
             draw->_78 = files[indices[11]];
             draw->_7C = fn_3_F0FA4;
             draw->_80 = fn_3_EEFD4;
             draw->_90_7 = 1;
             draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
-#ifdef __MWERKS__
-            // Keep the zero constant live through the field placement calls.
-            {
-                BOOL onGround = prop2->pos.y == 0.0f;
-                (void)onGround;
-            }
-#endif
             entry->_9C = i;
             fn_3_F1518(entry);
-            count++;
             draw->_90_5 = 1;
             draw->_92 = 0xFF;
             draw->_8C = NULL;
@@ -733,6 +725,7 @@ void fn_3_F6FDC(void** files) {
             entry = ++draw;
             lbl_3_bss_B21C++;
             prop2++;
+            count = ++nextSlot;
         }
         fn_800B0A5C_insertQueue(fn_3_F0184, 0x6001);
     }

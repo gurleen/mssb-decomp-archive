@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **A row offset moves to r6 after the integer to float conversion.** In [fn_3_14737C](../../src/game/rep_3880.c) keep the size and alpha indices in separate locals through the removal branch with lifetime splitting disabled. Checking the zero index in its own branch and scaling the alpha index in place lets the shifted offset stay in r5. The portable build uses the same row with ordinary element indexing.
+
 - **The port flags and roster pointers exchange r18 and r19.** In [fn_2_CE44](../../src/menus/rep_0318.c), use `cap = savedCap = lbl_8034E9A0.captains[port]` and reserve `savedCap` for the last comparison with slot eight. Read and clear the port flag through the same local pointer. The chained assignment also restores the order of the initial lookup with dead assignment elimination enabled.
 
 - **The rear pan fractions compete with the front pan fields for saved floating-point registers.** In [salCalcVolume](../../src/Musyx/hw_volconv.c), group the two rear fractions in a local struct, keep the mirrored pan separate and initialize the four front fractions first under MWCC. With `opt_lifetimes off` the early assignments disappear and `auxa` stays in f31.

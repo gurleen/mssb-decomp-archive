@@ -1,4 +1,5 @@
 #include "menus/rep_0318.h"
+#include "menus/map_data.h"
 #include "menus/lineup_backup.h"
 #include "menus/lineup_state.h"
 #include "static/menu_flags.h"
@@ -60,8 +61,6 @@ extern s32 randRange_FUN_80042bf0(s32 min, s32 max);
 extern s32 fn_800697B0(void);
 extern void fn_8006496C(void);
 extern void fn_80050FE8(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5);
-
-extern u8 lbl_2_data_3CE0[8];
 
 extern u8 lbl_80109038[9];
 extern u8 lbl_80108DB8[0x24];

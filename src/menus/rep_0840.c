@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "menus/map_data.h"
 #include "static/menu_screen.h"
 #include "static/character.h"
 #include "static/mission_tables.h"
@@ -214,17 +215,8 @@ extern u8 fn_8006862C(s32, s32);
 extern void fn_8006C6C4(void);
 extern BOOL fn_8006C79C(s32 index);
 
-extern struct {
-    /* 0x00 */ Vec _00;
-    /* 0x0C */ u8 _0C[0x14 - 0xC];
-} lbl_2_data_3198[42];
 extern u8 lbl_800EFBA4[0x10];
-extern s32 lbl_2_data_3C40[7];
-extern u8 lbl_2_data_3CC8[8];
 extern s16 lbl_2_data_1056C[4][6];
-extern s16 lbl_2_data_3CE8[6][6];
-extern s16 lbl_2_data_373C[20];
-extern s16 lbl_2_data_3764[20][4];
 extern s16 lbl_2_data_296B8[36];
 extern s16 lbl_2_data_29700[36];
 

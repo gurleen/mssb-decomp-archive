@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "menus/map_data.h"
 #include "menus/scene_storage.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
@@ -139,7 +140,6 @@ extern u8 fn_8006C100(s16);
 extern s32 fn_8006C268(s16* totals);
 extern void fn_8006C2B4(s16* totals, Unk1A8240Entry* stats);
 
-
 extern u8 lbl_800EFBA4[0x10];
 
 extern struct {
@@ -151,7 +151,6 @@ extern struct {
 
 extern void fn_2_54474(void);
 extern void fn_8000F4B8(s32, s32, s32, s32);
-extern s32 lbl_2_data_35A0[];
 
 // rep_0A58
 extern s16 fn_2_53BC8(MenuItem0AB0* item);

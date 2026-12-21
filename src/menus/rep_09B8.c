@@ -1,4 +1,5 @@
 #include "menus/rep_09B8.h"
+#include "menus/map_data.h"
 #include "static/text_state.h"
 #include "static/static_800ACF14.h"
 #include "header_rep_data.h"
@@ -16,7 +17,6 @@ extern void fn_2_38824(void);
 extern void fn_2_38A40(void);
 extern void fn_2_39408(void);
 extern u8 lbl_800EFBA4[0x10];
-extern s16 lbl_2_data_38CC[];
 
 extern struct {
     /* 0x000000 */ u8 _000000[0x19542C];

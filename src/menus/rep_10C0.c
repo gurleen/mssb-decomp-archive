@@ -15,16 +15,6 @@
 #include "static/model.h"
 
 // A camera preset: position, target, angles and zoom
-typedef struct CameraPreset10C0 {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ Vec target;
-    /* 0x18 */ f32 _18;
-    /* 0x1C */ f32 _1C;
-    /* 0x20 */ f32 _20;
-} CameraPreset10C0; // size: 0x24
-
-extern CameraPreset10C0 lbl_2_data_38E0[20];
-extern CameraBlend10C0 lbl_2_data_3BB0[3];
 
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 

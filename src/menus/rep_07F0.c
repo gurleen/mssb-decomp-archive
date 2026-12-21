@@ -1,4 +1,5 @@
 #include "menus/rep_07F0.h"
+#include "menus/map_data.h"
 #include "static/static_800A8518.h"
 #include "static/scene.h"
 #include "menus/rep_09B8.h"
@@ -39,15 +40,6 @@ typedef struct {
 } UnkWork07F0; // size: 0x18
 
 UnkWork07F0 lbl_2_bss_15A0;
-
-// One movie's cue: frames _00 to _04 show caption _08; -1 ends the list.
-typedef struct {
-    /* 0x0 */ s32 _00;
-    /* 0x4 */ s32 _04;
-    /* 0x8 */ s32 _08;
-} UnkCue07F0; // size: 0xC
-
-extern UnkCue07F0 lbl_2_data_34E0[2][8];
 
 extern struct {
     /* 0x000000 */ u8 _000000[0x16264E];

@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "menus/map_data.h"
 #include "menus/scene_storage.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
@@ -261,7 +262,6 @@ extern Game0F60* lbl_2_bss_340140;
 extern Game0F60 lbl_8036E548;
 extern Tracker0F60* lbl_2_bss_1A8248;
 extern void* lbl_803CC1B8;
-extern u8 lbl_2_data_3CD0[];
 extern u8 lbl_800F5D98[];
 extern u8 lbl_800F71D8[];
 extern u8 lbl_803CBC3C;

@@ -934,6 +934,7 @@ config.libs = [
             Object(Matching, "menus/rep_04B0.c"),
             Object(Matching, "menus/rep_0568.c"),
             Object(Matching, "menus/rep_05F0.c"),
+            Object(Matching, "menus/map_data.c"),
             Object(Matching, "menus/rep_0640.c"),
             Object(Matching, "menus/rep_0690.c"),
             Object(Matching, "menus/rep_06E0.c"),

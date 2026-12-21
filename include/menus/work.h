@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
+#include "menus/camera.h"
 
 struct MenuTask0A58;
 
@@ -59,15 +60,6 @@ typedef struct MenuWorkSelection {
     /* 0x02 */ u8 _02;
     /* 0x03 */ u8 _03;
 } MenuWorkSelection; // size: 0x4
-
-typedef struct CameraBlend10C0 {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ f32 _04;
-    /* 0x08 */ f32 _08;
-    /* 0x0C */ f32 _0C;
-    /* 0x10 */ f32 _10;
-    /* 0x14 */ f32 _14;
-} CameraBlend10C0; // size: 0x18
 
 typedef struct MenuWork {
     /* 0x000000 */ MenuMainTable main;

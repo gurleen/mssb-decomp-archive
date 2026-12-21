@@ -4,6 +4,26 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 
+typedef struct CameraPreset10C0 {
+    /* 0x00 */ Vec pos;
+    /* 0x0C */ Vec target;
+    /* 0x18 */ f32 _18;
+    /* 0x1C */ f32 _1C;
+    /* 0x20 */ f32 _20;
+} CameraPreset10C0; // size: 0x24
+
+typedef struct CameraBlend10C0 {
+    /* 0x00 */ f32 _00;
+    /* 0x04 */ f32 _04;
+    /* 0x08 */ f32 _08;
+    /* 0x0C */ f32 _0C;
+    /* 0x10 */ f32 _10;
+    /* 0x14 */ f32 _14;
+} CameraBlend10C0; // size: 0x18
+
+extern CameraPreset10C0 lbl_2_data_38E0[20];
+extern CameraBlend10C0 lbl_2_data_3BB0[3];
+
 typedef struct Light04B0 {
     /* 0x00 */ u8 _00[0x14];
     /* 0x14 */ Mtx _14;

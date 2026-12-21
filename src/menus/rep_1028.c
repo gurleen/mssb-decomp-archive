@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "menus/map_data.h"
 #include "menus/scene_storage.h"
 #include "static/static_80023B90.h"
 #include "header_rep_data.h"
@@ -114,12 +115,6 @@ typedef struct Shadow1028 {
     /* 0x27 */ u8 _27;
 } Shadow1028; // size: 0x28
 
-typedef struct {
-    /* 0x00 */ Vec _00;
-    /* 0x0C */ f32 _0C;
-    /* 0x10 */ u8 _10[0x14 - 0x10];
-} Spot1028; // size: 0x14
-
 extern struct {
     /* 0x0000 */ u8 _0000[0x68];
     /* 0x0068 */ ModelSet1028* _68;
@@ -150,10 +145,6 @@ typedef struct {
 } MenuTask1028;
 
 extern MenuTask1028* lbl_803CC1B8;
-
-extern Spot1028 lbl_2_data_3198[];
-extern Spot1028 lbl_2_data_369C[];
-extern s32 lbl_2_data_38BC[];
 
 extern void fn_800BD2CC(s32 arg0, GXColor color);
 extern f32 fn_800B4A94(void* actor);

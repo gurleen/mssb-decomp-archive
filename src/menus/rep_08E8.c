@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "menus/map_data.h"
 #include "static/team_setup.h"
 #include "static/mission_tables.h"
 #include "game/scoreboard.h"
@@ -223,15 +224,6 @@ extern u8 lbl_803CBBC0;
 extern u32 lbl_803CBD0C;
 extern u8 lbl_800F5D98[];
 extern u8 lbl_800F71D8[];
-extern u8 lbl_2_data_2E64[];
-extern s16 lbl_2_data_373C[20];
-extern f32 lbl_2_data_3804[][3];
-extern s32 lbl_2_data_3840[][3];
-extern s32 lbl_2_data_387C[][3];
-extern s32 lbl_2_data_38B8;
-extern u8 lbl_2_data_3CC0[];
-extern s16 lbl_2_data_3EC8[6];
-extern s16 lbl_2_data_3ED4[6];
 
 extern void fn_80034CEC(void* task);
 extern void fn_80034E20(void* task, u32* layout);

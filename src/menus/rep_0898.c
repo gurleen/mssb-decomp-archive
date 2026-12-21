@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "menus/map_data.h"
 #include "menus/rep_0898.h"
 #include "menus/scene.h"
 #include "menus/rep_0840.h"
@@ -92,8 +93,6 @@ extern struct {
     /* 0x162871 */ u8 _162871;
     /* 0x162872 */ u8 _162872;
 } *lbl_2_bss_1A8234;
-
-extern s16 lbl_2_data_36EC[20];
 
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);

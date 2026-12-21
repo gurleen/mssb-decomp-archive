@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "menus/map_data.h"
 #include "static/static_8004A1BC.h"
 #include "static/team_setup.h"
 #include "static/character.h"
@@ -114,17 +115,6 @@ typedef struct MenuRosterEntry0788 {
     /* 0x0 */ s16 _0;
     /* 0x2 */ u8 _2[0x6 - 0x2];
 } MenuRosterEntry0788; // size: 0x6
-
-typedef struct MenuSlot0788 {
-    /* 0x0 */ u8 _0[0x2];
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3;
-    /* 0x4 */ u8 _4;
-    /* 0x5 */ u8 _5[0x7 - 0x5];
-    /* 0x7 */ u8 _7;
-    /* 0x8 */ u8 _8;
-    /* 0x9 */ u8 _9;
-} MenuSlot0788; // size: 0xA
 
 extern void* lbl_803CC1B8;
 
@@ -246,22 +236,6 @@ extern struct MenuWork0788 {
     /* 0x4504 */ u8 _4504;
     /* 0x4505 */ u8 _4505;
 } *lbl_2_bss_1A8248;
-
-extern s16 lbl_2_data_3D30[][4];
-extern u8 lbl_2_data_2E40[4];
-extern s16 lbl_2_data_2E44[4][4];
-extern Vec lbl_2_data_2EA4[57];
-extern s16 lbl_2_data_3714[20];
-extern s16 lbl_2_data_373C[20];
-extern s16 lbl_2_data_3764[20][4];
-extern s16 lbl_2_data_38C0[6];
-extern s16 lbl_2_data_3EC8[6];
-extern s16 lbl_2_data_3ED4[6];
-extern s16 lbl_2_data_3EE0[6];
-extern s16 lbl_2_data_3EEC[2];
-extern s16 lbl_2_data_3EF0[2];
-extern u8 lbl_2_data_3F60[][9];
-extern u8 lbl_2_data_3F98[][0x1FE];
 
 extern struct {
     /* 0x00000 */ u8 _00000[0x32A55];
@@ -468,9 +442,6 @@ extern void fn_8006877C(s32);
 extern void fn_80068838(void);
 extern void fn_2_54474(void);
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_2_data_3CE0[8];
-extern s16 lbl_2_data_38CC[10];
-extern s16 lbl_2_data_2E6C[10];
 
 // rep_0A58
 extern s16 fn_2_53AA4(MenuItem0788* item);

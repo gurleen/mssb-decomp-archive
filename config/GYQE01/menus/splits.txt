@@ -82,6 +82,9 @@ menus/rep_05F0.c:
 	.data       start:0x00002B78 end:0x00002E40
 	.bss        start:0x00001598 end:0x000015A0
 
+menus/map_data.c:
+	.data       start:0x00002E40 end:0x00004B8C
+
 menus/rep_0640.c:
 	.rodata     start:0x00000640 end:0x00000690
 

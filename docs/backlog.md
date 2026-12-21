@@ -139,7 +139,7 @@ All menu `.bss` now links from source. The startup tick at 0xB644 precedes the [
 The data report includes [0x197978 bytes of inferred linker space](common_bss.md#menu-work-area) at 0x1085C. The additional 0x504 bytes after the texture record have no identified use. No menu relocation targets either range.
 
 - **Menu headers** in rep_0060, 00B0, 0100, 0150, 02C8, 03E8, 0640, 0690, 06E0, 0D40 and 0D90 link from [the shared 20-float table](../include/header_rep_data.h). Each unit contributes 80 bytes of `.rodata` and has no known code.
-- **menus `.data`:** 0x2E40–0x4B90 (globals many units read by name, with no boundary visible; rep_0788 alone reads 0x2E40, 2E44, 2E6C, 3714, 38C0, 3EE0, 3EEC, 3EF0, 3F60 and 3F98). rep_0840 alone reads `lbl_2_data_3CC8` and `3CE8`, and rep_07F0 alone `lbl_2_data_34E0`, inside the shared block at 0x2E40–0x4B90.
+- [The shared menu tables](../src/menus/map_data.c) cover 0x2E40–0x4B8C. The next file begins at 0x4B90 after four bytes of alignment. The original file boundaries within the tables are unknown. The [camera presets](../include/menus/camera.h), movie cues, map positions and captain layouts are typed from their users. The two list tables have seven pointer relocations. `fn_2_207FC` selects one of six 51-slot layouts using `fn_2_20CB0`. Only slots 40 and 41 change for the sixth captain.
 
 ## Open questions
 

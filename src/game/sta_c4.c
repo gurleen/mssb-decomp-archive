@@ -576,16 +576,16 @@ void fn_3_FB3D8(StaC4View* view) {
 }
 
 // .text:0x000FA58C size:0xE4C mapped:0x80739620
-// The first model loop uses r18 and r17 for the index and offset instead of r17 and r19.
 void fn_3_FA58C(void** files) {
     struct {
         u8* slot;
-        StaC4Prop* prop;
         StaC4Prop* walker;
+        u32 modelOffset;
     } info;
     StaC4Draw* last;
     StaC4Swaps* swaps;
     StaC4Tiles* tiles;
+    StaC4Prop* prop;
     s32 j;
     StaC4Draw* draw;
     StaC4Draw* entry;
@@ -597,7 +597,11 @@ void fn_3_FA58C(void** files) {
     s32 count;
     BOOL end;
 
-    info.walker = lbl_3_data_1BA98;
+#ifdef __MWERKS__
+    // These initializations keep MWCC's model and tile loop registers aligned.
+    info.modelOffset = 0;
+    info.walker = NULL;
+#endif
     count = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         draw3D = NULL;
@@ -619,10 +623,10 @@ void fn_3_FA58C(void** files) {
     fn_800BDC88(lbl_8036E548._6C, 2, 2, files[indices[4]], NULL, 0);
     fn_800BDC88(lbl_8036E548._6C, 3, 3, files[indices[5]], NULL, 0);
     fn_800BDC88(lbl_8036E548._6C, 4, 4, files[indices[6]], NULL, 0);
-    for (i = 0; i < 9; i++) {
+    for (i = 0, info.modelOffset = 0; i < 9; i++, info.modelOffset += sizeof(StaC4Model)) {
         fn_800BDC88(lbl_8036E548._6C, i + 5, i + 5, files[indices[2]], files[indices[2] + 2], 0);
         fn_3_B97DC(&lbl_8036E548._6C->_34[i + 5], files[indices[2] + 2]);
-        lbl_8036E548._6C->_34[i + 5]._58 = 0;
+        ((StaC4Model*)((u8*)lbl_8036E548._6C + info.modelOffset + OFFSET_OF(StaC4ActorTable, _34)))[5]._58 = 0;
     }
     fn_800BDC88(lbl_8036E548._6C, 14, 14, files[indices[7]], NULL, 0);
     fn_800BDC88(lbl_8036E548._6C, 15, 15, files[indices[8]], NULL, 0);
@@ -665,9 +669,9 @@ void fn_3_FA58C(void** files) {
         lbl_3_bss_B62C = 0xFFFF;
         for (j = 0; j < 52; j++) {
             entry->_A0 = j;
-            info.prop = &lbl_3_data_1BA98[j];
-            if (info.prop->type == 5) {
-                entry->_A1 = info.prop->type;
+            prop = &lbl_3_data_1BA98[j];
+            if (prop->type == 5) {
+                entry->_A1 = prop->type;
                 if (lbl_3_bss_B62C == 0xFFFF) {
                     lbl_3_bss_B62C = j;
                 }
@@ -694,7 +698,7 @@ void fn_3_FA58C(void** files) {
                 CTRLSetTranslation(&draw->obj.control, 0.0f, 0.0f, 0.0f);
                 CTRLSetRotation(&draw->obj.control, 0.0f, 0.0f, 0.0f);
             } else {
-                end = info.prop->type == 4;
+                end = prop->type == 4;
                 if (end) {
                     info.walker = lbl_3_data_1BA98;
                     for (k = 0; k < lbl_3_bss_B62C; info.walker++, k++) {
@@ -723,8 +727,8 @@ void fn_3_FA58C(void** files) {
                     j--;
                     draw--;
                 } else {
-                    entry->_A1 = info.prop->type;
-                    entry->_A2 = info.prop->_13;
+                    entry->_A1 = prop->type;
+                    entry->_A2 = prop->_13;
                     if (entry->_A1 == 3) {
                         if (entry->_A2 == 8) {
                             entry->_A2 = rand() % 3;
@@ -738,11 +742,11 @@ void fn_3_FA58C(void** files) {
                     draw->obj._78 = files[indices[entry->_A2 + 9]];
                     draw->obj._7C = NULL;
                     draw->obj._80 = lbl_3_data_1BA88[entry->_A1];
-                    draw->obj._90_7 = info.prop->visible;
+                    draw->obj._90_7 = prop->visible;
                     draw->obj._90_6 = draw->obj._90_7 && draw->obj._78 != NULL;
                     draw->obj.control.type = 0;
-                    CTRLSetTranslation(&draw->obj.control, info.prop->pos.x, info.prop->pos.y, info.prop->pos.z);
-                    CTRLSetRotation(&draw->obj.control, 0.0f, info.prop->rotY, 0.0f);
+                    CTRLSetTranslation(&draw->obj.control, prop->pos.x, prop->pos.y, prop->pos.z);
+                    CTRLSetRotation(&draw->obj.control, 0.0f, prop->rotY, 0.0f);
                     draw->obj._90_5 = 1;
                 }
             }

@@ -1,4 +1,5 @@
 #include "game/rep_1FD8.h"
+#include "static/static_80023B90.h"
 #include "game/stadium_tables.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -242,28 +243,11 @@ extern void fn_800B0A14_removeQueue(void);
 extern void fn_80034CEC(Rep1FD8Task* task);
 extern void fn_8003A8A0(struct DODisplayObj* obj, MtxPtr view, s32 arg2);
 
-typedef struct Rep1FD8LightData {
-    /* 0x00 */ s16 pos[3];
-    /* 0x06 */ GXColor color;
-} Rep1FD8LightData; // size: 0xA
-
-typedef struct Rep1FD8Light {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ GXColor color;
-} Rep1FD8Light; // size: 0x10
-
-typedef struct Rep1FD8StadiumLights {
-    /* 0x00 */ Rep1FD8LightData lights[4];
-    /* 0x28 */ GXColor ambient;
-} Rep1FD8StadiumLights; // size: 0x2C
-
 typedef struct Rep1FD8StadiumFile {
     /* 0x00 */ u8 _00[0x14];
     /* 0x14 */ u32 tex;
 } Rep1FD8StadiumFile;
 
-extern Rep1FD8StadiumLights lbl_800F7478[14];
-extern Rep1FD8Light lbl_80367318[4];
 typedef struct Rep1FD8Fielder {
     /* 0x00 */ u8 _00[0x34];
     /* 0x34 */ f32 _34;
@@ -290,7 +274,6 @@ extern struct {
     /* 0x1A */ u8 _1A[0x1D - 0x1A];
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
-extern void fn_80023B90(Rep1FD8LightData* data, Rep1FD8Light* light);
 extern void fn_800528B4(void);
 extern Rep1FD8ModelTable* ActorObjectInitTable(u16 count);
 extern void fn_800BDC88(Rep1FD8ModelTable* table, u16 first, u16 last, void* model, void* anim, s32 arg5);
@@ -371,7 +354,7 @@ static Rep1FD8Prop lbl_3_data_17704[11] = {
 static u8 lbl_3_data_177E0[16] = { 1, 2, 2, 2, 2, 2, 2, 6, 6, 6, 8, 9, 8, 9, 0, 0 };
 u16 lbl_3_data_177F0 = 4;
 s32 lbl_3_data_177F4 = 2;
-Rep1FD8LightData lbl_3_data_177F8 = { { 200, 1426, 2152 }, { 0xFF, 0xFF, 0xFF, 0x00 } };
+LightDesc lbl_3_data_177F8 = { 200, 1426, 2152, 0xFF, 0xFF, 0xFF };
 Rep1FD8CameraSlot lbl_3_data_17804[2] = {
     { 0, fn_3_C1C18 },
     { 0, fn_3_C1C18 },

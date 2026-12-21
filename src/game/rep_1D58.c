@@ -1,4 +1,5 @@
 #include "game/rep_1D58.h"
+#include "static/static_80023B90.h"
 #include "game/stadium_tables.h"
 #include "game/stadium_state.h"
 #include "C3/sort.h"
@@ -36,20 +37,6 @@ typedef struct LITObj {
     /* 0x58 */ Vec _58;
     /* 0x64 */ u8 _64[0xC0 - 0x64];
 } LITObj; // size: 0xC0
-
-typedef struct {
-    /* 0x00 */ u8 _00[0xA];
-} LightData1D58; // size: 0xA
-
-typedef struct {
-    /* 0x00 */ LightData1D58 lights[4];
-    /* 0x28 */ GXColor ambient;
-} StadiumLights1D58; // size: 0x2C
-
-typedef struct {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ GXColor color;
-} Light1D58; // size: 0x10
 
 typedef struct BoneData1D58 {
     /* 0x00 */ f32 _00;
@@ -95,9 +82,6 @@ typedef struct {
     /* 0x14 */ UnkCamera1D58* _14;
 } UnkView1D58;
 
-extern StadiumLights1D58 lbl_800F7478[14];
-extern Light1D58 lbl_80367318[4];
-
 extern struct {
     /* 0x0000 */ u8 _0000[0x8];
     /* 0x0008 */ void* _0008;
@@ -128,7 +112,6 @@ extern void fn_8001B200(void);
 extern void fn_8001B214(void (*callback)(void));
 extern void fn_8001E460(void (*draw)(MtxPtr view, s32, u32));
 extern void fn_8001E474(void);
-extern void fn_80023B90(LightData1D58* data, Light1D58* light);
 extern int fn_80024DB0(void* anim);
 extern void fn_80024FA4(StadiumModel1D58* model, u32 arg1, void* anim, s32 arg3);
 extern void fn_8003A548(void (*callback)(void));
@@ -168,7 +151,7 @@ static u8 lbl_3_bss_1900;
 
 // .text:0x000B9FB8 size:0x198 mapped:0x806F904C
 void fn_3_B9FB8(s32 stadium, void** files) {
-    Light1D58 data;
+    LightPos data;
     LITObj* light;
     s32 i;
 
@@ -660,7 +643,7 @@ void fn_3_B8828(MtxPtr view, s32 arg1, u32 arg2) {
     GXColor ambient;
     GXColor ambient2;
     StadiumObject1D58* obj;
-    Light1D58* lights;
+    LightPos* lights;
     s32 i;
     s32 j;
 

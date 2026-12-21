@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/static_80023B90.h"
 #include "header_rep_data.h"
 #include "menus/rep_0B08.h"
 #include "menus/rep_0F60.h"
@@ -118,13 +119,6 @@ typedef struct Tracker0B08 {
     /* 0x44F2 */ u8 _44F2;
     /* 0x44F3 */ u8 _44F3;
 } Tracker0B08;
-
-typedef struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ GXColor ambient;
-} StadiumLights0B08; // size: 0x2C
-
-extern StadiumLights0B08 lbl_800F7478[14];
 
 typedef struct {
     /* 0x0 */ s16 _0;

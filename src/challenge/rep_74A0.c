@@ -1,4 +1,5 @@
 #include "challenge/rep_74A0.h"
+#include "static/static_80023B90.h"
 #include "C3/frustum.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -148,11 +149,6 @@ typedef struct LITObj {
     /* 0x00 */ u8 _00[0xC0];
 } LITObj; // size: 0xC0
 
-typedef struct Light74A0 {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ GXColor color;
-} Light74A0; // size: 0x10
-
 typedef struct Actor74A0 {
     /* 0x000 */ u8 _000[0x4];
     /* 0x004 */ Node74A0* _004;
@@ -178,7 +174,6 @@ typedef struct Unk8036E548 {
 } Unk8036E548;
 
 extern Unk8036E548 lbl_8036E548;
-extern Light74A0 lbl_80367318[4];
 
 extern void* lbl_803CC1B8;
 

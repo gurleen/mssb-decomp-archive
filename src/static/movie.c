@@ -1272,28 +1272,34 @@ s32 fn_800AD780(MoviePlayer* player) {
     return 0;
 }
 
+static inline u32 movieChromaArea(const VideoInfo* info) {
+    return (u32)info->h_samp * info->v_samp;
+}
+
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 // .text:0x800AD6BC size:0xC4
-// 83.88%: scheduling and registers of the size terms differ; locals, orders and += chains tried.
 u32 fn_800AD6BC(MoviePlayer* player) {
-    u32 audio;
-    u32 sample;
-    u32 pixels;
-    u32 blocks;
     u32 size;
+    u32 textureSize;
+    u32 videoSize;
 
-    sample = player->video.h_samp * player->video.v_samp;
-    pixels = player->video.width * player->video.height;
-    audio = ALIGN32(player->audioBufferSize);
-    blocks = lbl_803CBAE4 * ((audio + lbl_803CBAE4 - 1) / lbl_803CBAE4);
-
-    size = ALIGN32(player->videoBufferSize);
-    size += ALIGN32(pixels << (player->format + 1)) * 2;
-    size += audio;
-    size += blocks * 0x1C;
-    size += ALIGN32(pixels * (sample + 2) / sample) * 6;
+    textureSize = ALIGN32(((u32)player->video.width * player->video.height) << (player->format + 1));
+    videoSize = player->videoBufferSize;
+    size = ALIGN32(videoSize);
+    size += textureSize * 2;
+    size += ALIGN32(player->audioBufferSize);
+    size += lbl_803CBAE4 * ((ALIGN32(player->audioBufferSize) + lbl_803CBAE4 - 1) / lbl_803CBAE4) * 0x1C;
+    size += ALIGN32(((u32)player->video.width * player->video.height) *
+                    (movieChromaArea(&player->video) + 2) / movieChromaArea(&player->video)) * 6;
     size += ALIGN32(fn_800E4B1C(&player->video));
     return size;
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x800AD500 size:0x1BC
 void fn_800AD500(MoviePlayer* player, u8* buf) {

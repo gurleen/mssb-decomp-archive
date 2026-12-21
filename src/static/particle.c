@@ -1,4 +1,5 @@
 #include "static/particle.h"
+#include "static/static_80023B90.h"
 #include "C3/sort.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -483,22 +484,10 @@ extern s32 lbl_803CBC7C;
 extern Emitter* lbl_803CBC80;
 extern EmitterList lbl_803CBC84;
 extern void fn_800118AC(Mtx src, Mtx dst);
-typedef struct LightData {
-    /* 0x0 */ u8 _00[6];
-    /* 0x6 */ u8 r;
-    /* 0x7 */ u8 g;
-    /* 0x8 */ u8 b;
-    /* 0x9 */ u8 _09;
-} LightData; // size: 0xA
-
-typedef struct StadiumLights {
-    /* 0x00 */ LightData lights[4];
-    /* 0x28 */ GXColor ambient;
-} StadiumLights; // size: 0x2C
 
 typedef struct LightFlashTask {
     /* 0x00 */ u8 _00[0x14];
-    /* 0x14 */ LightData light;
+    /* 0x14 */ LightDesc light;
     /* 0x1E */ u8 r;
     /* 0x1F */ u8 g;
     /* 0x20 */ u8 b;
@@ -524,8 +513,6 @@ extern struct {
 
 extern LightFlashTask* lbl_803CBC70;
 extern LightFlashTask* lbl_803CC1B8;
-extern StadiumLights lbl_800F7478[14];
-extern u8 lbl_80367318[];
 extern s32 lbl_803CB800;
 extern f32 lbl_803CB804;
 extern f32 lbl_803CB80C;
@@ -545,7 +532,6 @@ extern struct {
 extern BOOL getAnimRelatedCoordinates(int player, int joint, Vec* out);
 extern FlareParams lbl_800F787C;
 extern f32 lbl_800F78C0[4][2];
-extern void fn_80023B90(LightData* data, void* light);
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
 extern void fn_8003A540(s32 value);
@@ -3522,9 +3508,9 @@ void fn_80028628(Vec* start, Vec* end, RibbonParams* params, RibbonShape* shape,
         } else {
             task = fn_800B0A5C_insertQueue(fn_8002852C, 5);
             lbl_803CBC70 = task;
-            *(s16*)&task->light._00[0] = 200;
-            *(s16*)&task->light._00[2] = 2152;
-            *(s16*)&task->light._00[4] = 1426;
+            task->light.height = 200;
+            task->light.pitch = 2152;
+            task->light.yaw = 1426;
             ((u8*)task)[0x25] = 1;
         }
         if (colors != NULL) {

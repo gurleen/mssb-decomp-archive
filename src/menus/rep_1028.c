@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/static_80023B90.h"
 #include "header_rep_data.h"
 #include "menus/rep_1028.h"
 #include "menus/rep_0F60.h"
@@ -117,13 +118,6 @@ typedef struct {
     /* 0x0C */ f32 _0C;
     /* 0x10 */ u8 _10[0x14 - 0x10];
 } Spot1028; // size: 0x14
-
-typedef struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ GXColor ambient;
-} StadiumLights1028; // size: 0x2C
-
-extern StadiumLights1028 lbl_800F7478[14];
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x68];

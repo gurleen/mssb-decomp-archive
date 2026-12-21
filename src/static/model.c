@@ -23,20 +23,6 @@
 #include "static/static_80023B90.h"
 #include "static/dvd_work.h"
 
-typedef struct LightDesc {
-    /* 0x0 */ u16 height;
-    /* 0x2 */ u16 pitch;
-    /* 0x4 */ u16 yaw;
-    /* 0x6 */ u8 r;
-    /* 0x7 */ u8 g;
-    /* 0x8 */ u8 b;
-} LightDesc;
-
-typedef struct LightPos {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ GXColor color;
-} LightPos;
-
 typedef struct _VecXYZ {
     f32 x, y, z;
 } VecXYZ;
@@ -61,11 +47,6 @@ typedef struct JointPair {
     /* 0x0000 */ u16 a;
     /* 0x0002 */ u16 b;
 } JointPair; // size: 0x4
-
-typedef struct LightSet {
-    /* 0x0000 */ LightDesc lights[4];
-    /* 0x0028 */ GXColor ambient;
-} LightSet; // size: 0x2C
 
 typedef struct ModelJoint {
     /* 0x0000 */ u8 _0000[0xEC - 0x0];
@@ -120,8 +101,6 @@ typedef struct ModelLoadReq {
 extern u8 lbl_803CBBC0;
 void fn_800B9AA8(void*);
 extern ModelLoadReq* lbl_803CC1B8;
-extern LightPos lbl_80367318[4];
-extern LightSet lbl_800F7478[];
 void fn_800B2D5C(ModelNode* node);
 void LITAlloc(LITObj** light);
 void LITInitAttn(LITObj* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);

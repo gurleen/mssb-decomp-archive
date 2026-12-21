@@ -3,6 +3,18 @@
 
 #include "C3/charPipeline.h"
 
+extern GXTexObj lbl_803CB5FC[GX_MAX_TEXMAP];
+
+typedef struct DOTlutTable {
+    GXTlutObj tables[GX_MAX_TEXMAP];
+#ifdef __MWERKS__
+    // Extra common storage in the original link. See docs/common_bss.md.
+    u8 reserved[sizeof(lbl_803CB5FC)];
+#endif
+} DOTlutTable;
+
+extern DOTlutTable lbl_803CB49C;
+
 typedef void (*DOEnvCallback)(GXTevStageID stage, s32 arg1, s32 arg2, GXTexCoordID coord, GXTexMapID map);
 
 // An entry of this game's texture palettes

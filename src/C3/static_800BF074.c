@@ -99,12 +99,12 @@ void SKNInit(void) {
     lbl_803CB724[1] = (void*)(0xE0000000 + 0x1000);
     lbl_803CB724[2] = (void*)(0xE0000000 + 0x2000);
     lbl_803CB724[3] = (void*)(0xE0000000 + 0x3000);
-    lbl_803CB6FC[0].src = (s16*)0xE0000000;
-    lbl_803CB6FC[0].indices = (u16*)(0xE0000000 + 0x1000);
-    lbl_803CB6FC[0].weights = (u8*)(0xE0000000 + 0x1800);
-    lbl_803CB6FC[1].src = (s16*)(0xE0000000 + 0x2000);
-    lbl_803CB6FC[1].indices = (u16*)(0xE0000000 + 0x3000);
-    lbl_803CB6FC[1].weights = (u8*)(0xE0000000 + 0x3800);
+    lbl_803CB6FC.buffers[0].src = (s16*)0xE0000000;
+    lbl_803CB6FC.buffers[0].indices = (u16*)(0xE0000000 + 0x1000);
+    lbl_803CB6FC.buffers[0].weights = (u8*)(0xE0000000 + 0x1800);
+    lbl_803CB6FC.buffers[1].src = (s16*)(0xE0000000 + 0x2000);
+    lbl_803CB6FC.buffers[1].indices = (u16*)(0xE0000000 + 0x3000);
+    lbl_803CB6FC.buffers[1].weights = (u8*)(0xE0000000 + 0x3800);
     GQRSetup5(8, 4, 8, 4);
 }
 
@@ -199,15 +199,15 @@ void fn_800BF2A8(sBone** bones, sHdr* hdr, char* positionArray) {
                               hdr->skAccListArray[i + 1].count, 0xC);
             skAcc = &hdr->skAccListArray[i];
             PSMTXReorder(bones[skAcc->boneIndex]->skinMtx, (f32(*)[3])skAcc->m);
-            SKNAccVecs16Norms16Iu162(skAcc->m, skAcc->count, lbl_803CB6FC[i & 1].src,
+            SKNAccVecs16Norms16Iu162(skAcc->m, skAcc->count, lbl_803CB6FC.buffers[i & 1].src,
                                      (s16*)((u32)skAcc->vertDst + (u32)positionArray),
-                                     lbl_803CB6FC[i & 1].indices, lbl_803CB6FC[i & 1].weights);
+                                     lbl_803CB6FC.buffers[i & 1].indices, lbl_803CB6FC.buffers[i & 1].weights);
         }
         skAcc = &hdr->skAccListArray[i];
         PSMTXReorder(bones[skAcc->boneIndex]->skinMtx, (f32(*)[3])skAcc->m);
-        SKNAccVecs16Norms16Iu162(skAcc->m, skAcc->count, lbl_803CB6FC[i & 1].src,
+        SKNAccVecs16Norms16Iu162(skAcc->m, skAcc->count, lbl_803CB6FC.buffers[i & 1].src,
                                  (s16*)((u32)skAcc->vertDst + (u32)positionArray),
-                                 lbl_803CB6FC[i & 1].indices, lbl_803CB6FC[i & 1].weights);
+                                 lbl_803CB6FC.buffers[i & 1].indices, lbl_803CB6FC.buffers[i & 1].weights);
         DCStoreRange((char*)((u32)hdr->skBzeroBase + (u32)positionArray), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
         if (hdr->flushCount) {
             SKNFlushByIndex2(hdr->flushIndices, hdr->flushCount, (char*)((u32)hdr->skAccListArray->vertDst + (u32)positionArray));
@@ -282,15 +282,15 @@ void SKNIt(sBone** bones, sHdr* hdr, char* positionArray) {
                               hdr->skAccListArray[i + 1].count, 0x18);
             skAcc = &hdr->skAccListArray[i];
             PSMTXReorder(bones[skAcc->boneIndex]->skinMtx, (f32(*)[3])skAcc->m);
-            SKNAccVecs16Norms16Iu161(skAcc->m, skAcc->count, lbl_803CB6FC[i & 1].src,
+            SKNAccVecs16Norms16Iu161(skAcc->m, skAcc->count, lbl_803CB6FC.buffers[i & 1].src,
                                      (s16*)((u32)skAcc->vertDst + (u32)positionArray),
-                                     lbl_803CB6FC[i & 1].indices, lbl_803CB6FC[i & 1].weights);
+                                     lbl_803CB6FC.buffers[i & 1].indices, lbl_803CB6FC.buffers[i & 1].weights);
         }
         skAcc = &hdr->skAccListArray[i];
         PSMTXReorder(bones[skAcc->boneIndex]->skinMtx, (f32(*)[3])skAcc->m);
-        SKNAccVecs16Norms16Iu161(skAcc->m, skAcc->count, lbl_803CB6FC[i & 1].src,
+        SKNAccVecs16Norms16Iu161(skAcc->m, skAcc->count, lbl_803CB6FC.buffers[i & 1].src,
                                  (s16*)((u32)skAcc->vertDst + (u32)positionArray),
-                                 lbl_803CB6FC[i & 1].indices, lbl_803CB6FC[i & 1].weights);
+                                 lbl_803CB6FC.buffers[i & 1].indices, lbl_803CB6FC.buffers[i & 1].weights);
         DCStoreRange((char*)((u32)hdr->skBzeroBase + (u32)positionArray), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
         if (hdr->flushCount) {
             SKNFlushByIndex1(hdr->flushIndices, hdr->flushCount, (char*)((u32)hdr->skAccListArray->vertDst + (u32)positionArray));

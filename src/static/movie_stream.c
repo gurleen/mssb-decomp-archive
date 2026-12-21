@@ -10,9 +10,6 @@
 
 #define ALIGN32(x) (((x) + 31) & ~31)
 
-extern ARQRequest lbl_803C78C4[2];
-extern ARQRequest lbl_803C7994[2];
-
 u32 lbl_803CC1AC;
 u8 lbl_803CC1A8;
 
@@ -146,7 +143,7 @@ void fn_800B0230(u8* dest, u32 size) {
         ring->readSize = size;
         ring->transfer = 2;
         DCInvalidateRange(dest, first);
-        ARQPostRequest(&lbl_803C78C4[0], 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, ring->readPos, (u32)dest, first,
+        ARQPostRequest(&lbl_803C78C4.requests[0], 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, ring->readPos, (u32)dest, first,
                        fn_800B0390);
         DCInvalidateRange(dest, first);
         if (second != 0) {
@@ -154,7 +151,7 @@ void fn_800B0230(u8* dest, u32 size) {
             }
             ring->transfer = 2;
             DCInvalidateRange(dest + first, second);
-            ARQPostRequest(&lbl_803C78C4[1], 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, ring->start, (u32)dest + first,
+            ARQPostRequest(&lbl_803C78C4.requests[1], 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, ring->start, (u32)dest + first,
                            second, fn_800B0390);
             DCInvalidateRange(dest + first, second);
         }

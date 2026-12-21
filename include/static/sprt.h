@@ -5,7 +5,15 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/GX/GXEnum.h"
 
-struct SprtVtx;
+typedef struct SprtVtx {
+    /* 0x00 */ Vec pos;
+    /* 0x0C */ u32 color;
+    /* 0x10 */ s16 st[2];
+} SprtVtx; // size: 0x14
+
+// 0x27D8 bytes before the frusta, enough for 510 vertices.
+extern SprtVtx lbl_803C8A24[510];
+
 struct SprtTex;
 struct SprtLayer;
 

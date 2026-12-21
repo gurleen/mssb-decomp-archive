@@ -2,6 +2,7 @@
 #define __STATIC_MOVIE_STREAM_H_
 
 #include "types.h"
+#include "Dolphin/ar.h"
 
 // The DVD stream fills a ring in ARAM. The decoder reads from a smaller
 // circular buffer in main memory, refilled in cache-line multiples.
@@ -32,6 +33,17 @@ typedef struct MovieBuffer {
     /* 0x20 */ u32 consumed;
 } MovieBuffer; // size: 0x24
 
+extern ARQRequest lbl_803C7994[2];
+
+typedef struct MovieReadQueue {
+    ARQRequest requests[2];
+#ifdef __MWERKS__
+    // Extra common storage in the original link. See docs/common_bss.md.
+    u8 reserved[sizeof(lbl_803C7994) + sizeof(MovieRing) + sizeof(MovieBuffer)];
+#endif
+} MovieReadQueue;
+
+extern MovieReadQueue lbl_803C78C4;
 extern MovieRing lbl_803C79D4;
 extern MovieBuffer lbl_803C7A00;
 extern u32 lbl_803CC1AC;

@@ -94,3 +94,17 @@ Three adjacent pairs in [selection_state.c](../src/static/selection_state.c) hav
 | `PadLockCounts` at 0x803C663C | 0x10 | `PadLock` at 0x803C66B0 | 0x64 | 0x74 |
 
 All three linked sizes reproduce the observed distances. The original file boundaries remain uncertain. The combined range from 0x803C5EE0 through 0x803C677F keeps the eight-byte section alignment required by the current build. Splitting at 0x803C663C instead moves the counters forward by four bytes. [`fn_80049C80`](../src/static/static_80048EB8.c) clears 0x16 bytes at 0x803C5EE0. The next object starts on a four-byte boundary at 0x803C5EF8.
+
+## Runtime buffers
+
+[The last block of main executable BSS](../src/static/runtime_work.c) has three more common groups. Test them by declaring the arrays and records in reverse address order with `-common on` and referencing each from the entry point. The declarations below describe the active storage before the linker increases the size of the first symbol.
+
+| Group in address order | Compiler | Size of first symbol before link | Size after link |
+| --- | --- | --- | --- |
+| Two read requests, two write requests, `MovieRing`, `MovieBuffer` | GC 2.6 | 0x40 | 0xD0 |
+| Eight `GXTlutObj`, eight `GXTexObj` | GC 1.3.2 | 0x60 | 0x160 |
+| Two `sAccBuffers`, four buffer pointers | GC 1.3.2 | 0x18 | 0x28 |
+
+MWLD GC 1.3.2 reproduced all three distances. The [display code](../src/C3/geoPalette/DisplayObject.c) takes a three-bit texture map index for both arrays. The [movie transfers](../src/static/movie_stream.c) use indices 0 and 1 in each direction, and [skinning](../src/C3/static_800BF074.c) alternates two sets of accumulation pointers. Keeping the additional storage inside the first object preserves the offsets under `-common off`. Separate unreferenced reservations were stripped in the main executable link.
+
+The 0x27D8 bytes between the task queue and the frusta hold 510 [sprite vertices](../include/static/sprt.h) of 0x14 bytes each. This capacity is inferred from the available space. The draw routine takes a variable count.

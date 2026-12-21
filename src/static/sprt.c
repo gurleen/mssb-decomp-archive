@@ -4,12 +4,6 @@
 #include "Dolphin/os.h"
 #include "string.h"
 
-typedef struct SprtVtx {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ u32 color;
-    /* 0x10 */ s16 st[2];
-} SprtVtx; // size: 0x14
-
 typedef struct SprtTex {
     /* 0x00 */ void* image;
     /* 0x04 */ void* tlut;
@@ -62,7 +56,6 @@ extern SprtProj lbl_802FE918[];
 extern SprtState lbl_802FEBF8[];
 extern SprtState lbl_802FF978[];
 extern GDCurrentDL lbl_803006F8[2][24];
-extern SprtVtx lbl_803C8A24[];
 
 extern void fn_800A7D4C(s32 slot, void* node);
 

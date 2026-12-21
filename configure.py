@@ -710,6 +710,7 @@ config.libs = [
             Object(Matching, "static/selection_state.c"),
             Object(Matching, "static/io_work.c"),
             Object(Matching, "static/pad_state.c"),
+            Object(Matching, "static/runtime_work.c"),
         ],
     },
     {

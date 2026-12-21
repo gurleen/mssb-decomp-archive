@@ -1473,5 +1473,8 @@ static/io_work.c:
 static/pad_state.c:
 	.bss        start:0x803C77B8 end:0x803C7838
 
+static/runtime_work.c:
+	.bss        start:0x803C7838 end:0x803CB734
+
 Dolphin/Runtime/__mem.c:
 	.init       start:0x8000540C end:0x80005544

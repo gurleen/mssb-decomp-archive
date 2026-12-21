@@ -25,10 +25,6 @@ FogSettings lbl_80111700 = { 0 };
 u32 lbl_803CBB58 = 1;
 u8 lbl_803CBB60 = 0x40;
 
-// .bss, declared from the highest address down
-GXTexObj lbl_803CB5FC[8];
-GXTlutObj lbl_803CB49C[29];
-
 // .sbss, declared from the highest address down
 GXColor lbl_803CC224;
 u8 lbl_803CC220;
@@ -854,8 +850,8 @@ void SetState(DisplayStateList* state, struct DODisplayObj* dispObj, MtxPtr came
         lodBias = tex->lodBias;
         if (tex->tlut != NULL) {
             GXInitTexObjCI(&lbl_803CB5FC[map], tex->image, tex->width, tex->height, tex->format, wrapS, wrapT, mipmap, map);
-            GXInitTlutObj(&lbl_803CB49C[map], tex->tlut, tex->tlutFormat, tex->tlutEntries);
-            GXLoadTlut(&lbl_803CB49C[map], map);
+            GXInitTlutObj(&lbl_803CB49C.tables[map], tex->tlut, tex->tlutFormat, tex->tlutEntries);
+            GXLoadTlut(&lbl_803CB49C.tables[map], map);
         } else {
             GXInitTexObj(&lbl_803CB5FC[map], tex->image, tex->width, tex->height, tex->format, wrapS, wrapT, mipmap);
         }

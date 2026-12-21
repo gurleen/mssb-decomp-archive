@@ -1,6 +1,5 @@
 #include "static/static_800B0A14.h"
 
-extern QueueTask lbl_803C7A24[64];
 extern void PrepFilesToBeLoaded(void* arg);
 
 QueueTask lbl_80111300 = { PrepFilesToBeLoaded };

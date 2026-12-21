@@ -107,9 +107,18 @@ void GQRSetup6(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType);
 void GQRSetup7(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType);
 
 // SKNControl.c
-// SKAccBuffers and SKBuffers: .bss that splits.txt cannot give C3/static_800BF074.c yet
-extern sAccBuffers lbl_803CB6FC[2];
-extern void * lbl_803CB724[4];
+// SKAccBuffers and SKBuffers are in static/runtime_work.c.
+extern void* lbl_803CB724[4];
+
+typedef struct SKAccBufferSet {
+    sAccBuffers buffers[2];
+#ifdef __MWERKS__
+    // Extra common storage in the original link. See docs/common_bss.md.
+    u8 reserved[sizeof(lbl_803CB724)];
+#endif
+} SKAccBufferSet;
+
+extern SKAccBufferSet lbl_803CB6FC;
 
 void SKNIt(sBone **bones, sHdr *hdr, char *positionArray);
 void SKNInit(void);
@@ -131,9 +140,9 @@ extern void SKN2Vecs16Norms16NoTouch(Mtx34 m0, Mtx34 m1, u8 * wtBase, s16 * srcB
 extern void SKNAccVecs16Norms16Iu16(Mtx34 m, u16 count, s16 * srcBase, s16 * dstBase, u16 * indices, u8 * weights);
 
 static inline void SKNLCAccTouchData(u8 buffer, s16 *src, u16 *indices, u8 *weights, u32 count, u32 stride) {
-    LCLoadBlocks(lbl_803CB6FC[buffer].src, src, ((count * stride) + 0x1F) >> 5);
-    LCLoadBlocks(lbl_803CB6FC[buffer].indices, indices, ((count * 2) + 0x1F) >> 5);
-    LCLoadBlocks(lbl_803CB6FC[buffer].weights, weights, (count + 0x1F) >> 5);
+    LCLoadBlocks(lbl_803CB6FC.buffers[buffer].src, src, ((count * stride) + 0x1F) >> 5);
+    LCLoadBlocks(lbl_803CB6FC.buffers[buffer].indices, indices, ((count * 2) + 0x1F) >> 5);
+    LCLoadBlocks(lbl_803CB6FC.buffers[buffer].weights, weights, (count + 0x1F) >> 5);
 }
 
 static inline void SKNLC2Vecs16Norms16(Mtx34 m0, Mtx34 m1, u8 buffer, s16 *destination, u32 count, u8 offset, u32 size) {

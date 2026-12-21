@@ -84,10 +84,12 @@ s32 lbl_803CC1C8;
 s32 lbl_803CC1C4;
 GDCurrentDL* lbl_803CC1C0;
 
+static f32 ProjectionTypeValue(s32 type);
+
 static inline void SetProjection(SprtProj* proj, Mtx44 m, s32 type) {
     s32 col = type == GX_ORTHOGRAPHIC ? 3 : 2;
 
-    proj->type = type;
+    proj->type = ProjectionTypeValue(type);
     proj->p[0] = m[0][0];
     proj->p[1] = m[0][col];
     proj->p[2] = m[1][1];
@@ -495,7 +497,11 @@ s32 fn_800B1EBC(TextureDesc* tex, s32 id, u32 width, u32 height) {
 
 
 // .text:0x800B1500 size:0x9BC
-// The update flag still uses r6 in place of r30 at +0x704, +0x7FC and +0x828.
+// Keep the update flag in r30. Each display list length has its own lifetime.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_lifetimes off
+#endif
 void DrawSprite(s32 prim, SprtVtx* verts, s32 count, TextureDesc* tex, u32 width, u32 height) {
     s32 dirty;
     s32 update;
@@ -556,18 +562,21 @@ void DrawSprite(s32 prim, SprtVtx* verts, s32 count, TextureDesc* tex, u32 width
         lbl_803CBB34->_8B = tex != NULL;
     }
     if (lbl_803CBB34->_80 >= 0 && dirty == 0) {
+        s32 existingSize;
+
         hdr = lbl_803CC1C0->begin + lbl_803CBB34->_80;
         n = *(u16*)(hdr + 1);
-        size = n * sizeof(SprtVtx) + 3;
-        if (hdr[0] == GX_QUADS && prim == GX_QUADS && lbl_803CC1C0->pDisplayListData == hdr + size &&
+        existingSize = n * sizeof(SprtVtx) + 3;
+        if (hdr[0] == GX_QUADS && prim == GX_QUADS && lbl_803CC1C0->pDisplayListData == hdr + existingSize &&
             n < 0xFFFF - count) {
+            s32 appendSize;
             u8* command;
 
-            size = count * sizeof(SprtVtx);
-            ReserveSprite(size);
+            appendSize = count * sizeof(SprtVtx);
+            ReserveSprite(appendSize);
             command = lbl_803CC1C0->begin + lbl_803CBB34->_80;
-            memcpy(lbl_803CC1C0->pDisplayListData, verts, size);
-            lbl_803CC1C0->pDisplayListData += size;
+            memcpy(lbl_803CC1C0->pDisplayListData, verts, appendSize);
+            lbl_803CC1C0->pDisplayListData += appendSize;
             *(u16*)(command + 1) += count;
             return;
         }
@@ -580,6 +589,14 @@ void DrawSprite(s32 prim, SprtVtx* verts, s32 count, TextureDesc* tex, u32 width
     lbl_803CC1C0->pDisplayListData += 3;
     memcpy(lbl_803CC1C0->pDisplayListData, verts, size);
     lbl_803CC1C0->pDisplayListData += size;
+}
+#ifdef __MWERKS__
+#pragma pop
+#endif
+
+// Keep the signed conversion constant before the sprite diagnostics in .sdata2.
+static f32 ProjectionTypeValue(s32 type) {
+    return type;
 }
 
 // .text:0x800B1468 size:0x98

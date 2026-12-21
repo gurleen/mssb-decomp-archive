@@ -2,6 +2,9 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The sprite update flag moves from r30 to r6 after the diagnostic scans.** Scope `opt_lifetimes off` to [DrawSprite](../../src/static/sprt.c). Use separate lengths for the existing command, the appended vertices and a new command. The standalone `ProjectionTypeValue` definition after this function places the signed conversion double at 0x803CCF38 before the filename.
+- **Two face animation loads swap the saved actor offset and pointer.** In [fn_80016710](../../src/static/model.c), pass the offset by address for the slot-zero case. The indexed case uses a wrapper-local offset. Both paths save the offset on the file check and reuse it at the final assignment.
+
 - **The scoreboard clears the home row offset one instruction early.** In [fn_3_4A38](../../src/game/rep_1C0.c), put the first inning and the flag for drawing an X in a local structure. Start each row with the same loop counter copied from `row.firstInning`. CodeWarrior then finishes loading the address of `g_Scores` before clearing r27.
 
 - **Two inlined bench loaders allocate different registers for the same cache search.** In [fn_8001594C](../../src/static/model.c), let the first call write the selected slot through a pointer. In the second call, write the active actor through a pointer and pass the slot by value. The two paths share the lookup and loader definitions.

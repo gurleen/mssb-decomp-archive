@@ -3634,10 +3634,12 @@ static inline BOOL loadPlayerAnim(int idx) {
     return FALSE;
 }
 
-static inline u8 loadFaceAnim(u8 charId, int idx, int slot) {
+// Slot zero uses an offset local to the caller. The indexed slot uses one local to loadFaceAnim.
+static inline u8 loadFaceAnimWithOffset(u8 charId, int idx, int slot, u32* actorOffset) {
     s16 id = lbl_800EEB18[charId];
 
-    if (id == -1 || ((void**)lbl_8036E548.actorData[idx]._08)[4] == NULL) {
+    if (id == -1 || (*actorOffset = idx * sizeof(ModelActor),
+                     ((void**)lbl_8036E548.actorData[idx]._08)[4] == NULL)) {
         lbl_8036E548.actorData[idx]._2C = NULL;
         return TRUE;
     }
@@ -3650,16 +3652,23 @@ static inline u8 loadFaceAnim(u8 charId, int idx, int slot) {
         lbl_80118220[slot]._61 = idx;
         lbl_80118220[slot].state.hdr = (AnimHdr*)lbl_80118220[slot].files;
         fn_80025FFC(((void**)lbl_8036E548.actorData[idx]._08)[4], &lbl_80118220[slot].state);
-        lbl_8036E548.actorData[idx]._2C = &lbl_80118220[slot];
+        ((ModelActor*)((u8*)&lbl_8036E548.actorData + *actorOffset))->_2C = &lbl_80118220[slot];
         lbl_803CBBFA = 0;
         return TRUE;
     }
     return FALSE;
 }
 
+static inline u8 loadFaceAnim(u8 charId, int idx) {
+    u32 offset;
+
+    return loadFaceAnimWithOffset(charId, idx, idx, &offset);
+}
+
 // .text:0x80016710 size:0x450
-// The actor offset and file pointer are in opposite registers in each copy of loadFaceAnim.
 BOOL fn_80016710(int charId, int idx) {
+    u32 actorOffset;
+
     if (lbl_8036E548._2D77 == 6) {
         return TRUE;
     }
@@ -3679,10 +3688,10 @@ BOOL fn_80016710(int charId, int idx) {
     }
     if (lbl_8036E548._2D77 == 4) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            if (!loadFaceAnim(charId, idx, 0)) {
+            if (!loadFaceAnimWithOffset(charId, idx, 0, &actorOffset)) {
                 return FALSE;
             }
-        } else if (!loadFaceAnim(charId, idx, idx)) {
+        } else if (!loadFaceAnim(charId, idx)) {
             return FALSE;
         }
         lbl_8036E548._2D77 = 5;
@@ -3703,6 +3712,8 @@ BOOL fn_80016710(int charId, int idx) {
 
 // .text:0x80016344 size:0x3CC
 BOOL fn_80016344(int charId, int idx, u8 flag, int player) {
+    u32 actorOffset;
+
     if (lbl_8036E548._2D77 == 6) {
         return TRUE;
     }
@@ -3727,7 +3738,7 @@ BOOL fn_80016344(int charId, int idx, u8 flag, int player) {
         lbl_8036E548._2D77 = 4;
     }
     if (lbl_8036E548._2D77 == 4) {
-        if (!loadFaceAnim(charId, idx, 0)) {
+        if (!loadFaceAnimWithOffset(charId, idx, 0, &actorOffset)) {
             return FALSE;
         }
         lbl_8036E548._2D77 = 5;

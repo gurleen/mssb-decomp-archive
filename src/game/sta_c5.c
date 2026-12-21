@@ -697,8 +697,8 @@ void fn_3_F6FDC(void** files) {
             draw->_96 = -1;
             draw->_98 = 1;
             entry = ++draw;
-            prop2++;
             lbl_3_bss_B21C++;
+            prop2++;
         }
         fn_800B0A5C_insertQueue(fn_3_F0184, 0x6001);
     }

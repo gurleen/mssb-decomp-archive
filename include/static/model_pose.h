@@ -6,7 +6,10 @@
 typedef struct ModelSub2C {
     /* 0x0000 */ void** files;
     /* 0x0004 */ AnimState state;
-    /* 0x0060 */ u8 _60;
+    union {
+        /* 0x0060 */ u8 modelSlot;
+        /* 0x0060 */ s8 charId; // -1 when no face animation is loaded
+    };
     /* 0x0061 */ s8 _61;
     /* 0x0062 */ u8 _0062[0x64 - 0x62];
 } ModelSub2C; // size: 0x64

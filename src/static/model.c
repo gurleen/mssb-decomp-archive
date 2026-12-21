@@ -477,32 +477,37 @@ void fn_8001F8A4(void) {
 }
 
 // .text:0x8001F5E8 size:0x2BC
-// 64.90%: the target reloads _2DA0[0..2] after storing them and keeps 30 in r31 for
-// ActorObjectInitTable and the allocation; this build forwards the stored values.
 void fn_8001F5E8(void) {
     void* layout;
     void* geo;
     void* tex;
-    s32 count = 30;
-    u16 i;
+    s32 count;
+    int i;
+    void** files;
     s32 j;
 
     lbl_8036E548._3078 = 30;
-    for (i = 0; i < 3; i++) {
-        lbl_8036E548._2DA0[i] = (u8*)lbl_8036E548._2D9C + lbl_8036E548._2D9C[i];
+    count = lbl_8036E548._3078;
+    files = lbl_8036E548._2DA0;
+    for (i = 0; i < ARRAY_SIZE(lbl_8036E548._2DA0); i++) {
+        files[i] = (u8*)lbl_8036E548._2D9C + lbl_8036E548._2D9C[i];
     }
-    layout = lbl_8036E548._2DA0[0];
-    geo = lbl_8036E548._2DA0[1];
-    tex = lbl_8036E548._2DA0[2];
-    LoadActorLayout(layout);
-    convertGeometryAndSknHeader(geo, NULL);
-    haveActLayoutPointToGeoHeader(layout, geo);
-    convertTextureHeader(tex);
-    fn_800BD190(geo, tex);
-    lbl_8036E548._0068 = ActorObjectInitTable(count);
+    // Each model uses one layout, geometry and texture triplet.
+    for (i = 0; i < ARRAY_SIZE(lbl_8036E548._2DA0) / 3; i++) {
+        layout = files[i * 3 + 0];
+        geo = files[i * 3 + 1];
+        tex = files[i * 3 + 2];
+        LoadActorLayout(layout);
+        convertGeometryAndSknHeader(geo, NULL);
+        haveActLayoutPointToGeoHeader(layout, geo);
+        convertTextureHeader(tex);
+        fn_800BD190(geo, tex);
+    }
+    lbl_8036E548._0068 = ActorObjectInitTable(30);
     for (i = 0; i < 30; i++) {
-        fn_800BDC88(lbl_8036E548._0068, i, i, lbl_8036E548._2DA0[0], 0, 0);
-        fn_800BD548(&lbl_8036E548._0068->slots[i], 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1], lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
+        fn_800BDC88(lbl_8036E548._0068, i, i, files[0], 0, 0);
+        fn_800BD548(&lbl_8036E548._0068->slots[i], 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1],
+                    lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
         CTRLSetTranslation(&lbl_8036E548._0068->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
         CTRLSetRotation(&lbl_8036E548._0068->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
     }
@@ -1117,16 +1122,16 @@ void fn_8001D2D4(void) {
             pose = actor->_30;
             if (pose != NULL && pose->parts[0].state.hdr != NULL && pose->parts[1].state.hdr != NULL && pose->_CC != 0) {
                 if (actor->_62 >= 58 && actor->_62 <= 60 && actor->_25B == 0) {
-                    slot = &lbl_8036E548._013C->slots[pose->parts[0]._60];
+                    slot = &lbl_8036E548._013C->slots[pose->parts[0].modelSlot];
                     fn_80024FA4((struct Model*)slot, pose->parts[0].state.file, (struct AnimSub*)&pose->parts[1].state.sub, fn_80024C6C(actor, 0));
                     pose2 = actor->_30;
-                    slot = &lbl_8036E548._013C->slots[pose2->parts[1]._60];
+                    slot = &lbl_8036E548._013C->slots[pose2->parts[1].modelSlot];
                     fn_80024FA4((struct Model*)slot, pose->parts[1].state.file, (struct AnimSub*)&pose2->parts[0].state.sub, fn_80024C6C(actor, 1));
                 } else {
-                    slot = &lbl_8036E548._013C->slots[pose->parts[0]._60];
+                    slot = &lbl_8036E548._013C->slots[pose->parts[0].modelSlot];
                     fn_80024FA4((struct Model*)slot, pose->parts[0].state.file, (struct AnimSub*)&pose->parts[0].state.sub, fn_80024C6C(actor, 1));
                     pose2 = actor->_30;
-                    slot = &lbl_8036E548._013C->slots[pose2->parts[1]._60];
+                    slot = &lbl_8036E548._013C->slots[pose2->parts[1].modelSlot];
                     fn_80024FA4((struct Model*)slot, pose2->parts[1].state.file, (struct AnimSub*)&pose2->parts[1].state.sub, fn_80024C6C(actor, 0));
                 }
             }
@@ -1179,9 +1184,9 @@ void fn_8001D2D4(void) {
 
 static inline ModelNode* partModel(ModelPose* pose, int part) {
     if (part & 1) {
-        return lbl_8036E548._013C->slots[pose->parts[1]._60].node;
+        return lbl_8036E548._013C->slots[pose->parts[1].modelSlot].node;
     } else {
-        return lbl_8036E548._013C->slots[pose->parts[0]._60].node;
+        return lbl_8036E548._013C->slots[pose->parts[0].modelSlot].node;
     }
 }
 
@@ -2220,32 +2225,36 @@ void challengeMapRelated(void) {
     }
 }
 
-// .text:0x8001A3FC size:0x2B4
-// 65.66%: first draft. The target keeps the buffer count (1) in r4 and tests it
-// (cmpwi r4,0) without holding it across the allocation; the actor loop's stores are
-// scheduled differently. Not yet tuned.
-void fn_8001A3FC(int mode) {
+static inline void initModelActorSlot(s32 slot) {
+    lbl_8036E548.actorData[slot]._255 = slot;
+    lbl_8036E548.actors[slot] = NULL;
+    lbl_8036E548._2D6A[slot] = -1;
+    lbl_8036E548.actorData[slot]._257 = -1;
+}
+
+// Only the fifth flag is set here. The count for other flag combinations is inferred.
+static inline void initFaceAnimBuffers(s32 a, s32 b, s32 c, s32 d, s32 e) {
+    s32 count;
     u32 max;
     u32 size;
     int idx;
     void** p;
-    int i;
     s32 j;
-    s32 count = 1;
 
-    fn_80018270(mode);
-    lbl_803CBC34[0] = 0;
-    lbl_803CBC34[1] = 0;
-    lbl_803CBC34[2] = 0;
-    lbl_803CBC34[3] = 0;
-    lbl_803CBC34[4] = 1;
+    lbl_803CBC34[0] = a;
+    lbl_803CBC34[1] = b;
+    lbl_803CBC34[2] = c;
+    lbl_803CBC34[3] = d;
+    lbl_803CBC34[4] = e;
+
+    count = a + b + c + d + e;
     for (j = count; j < 13; j++) {
         lbl_80118220[j]._61 = -2;
     }
     if (count != 0) {
         max = 0;
-        for (i = 0; i < 54; i++) {
-            idx = lbl_800EEB18[i];
+        for (j = 0; j < 54; j++) {
+            idx = lbl_800EEB18[j];
             if (idx >= 0) {
                 size = lbl_803CB794[idx].size & 0x0FFFFFFF;
                 if (max < size) {
@@ -2258,21 +2267,33 @@ void fn_8001A3FC(int mode) {
         lbl_803CBC30 = p;
         for (j = 0; j < count; j++) {
             lbl_80118220[j].files = (void**)((u8*)p + size * j);
-            lbl_80118220[j]._60 = lbl_80118220[j]._61 = -1;
+            lbl_80118220[j].charId = lbl_80118220[j]._61 = -1;
         }
     }
+}
+
+// .text:0x8001A3FC size:0x2B4
+void fn_8001A3FC(int mode) {
+    int i;
+    s32 k;
+
+    fn_80018270(mode);
+    initFaceAnimBuffers(0, 0, 0, 0, 1);
     fn_800145F8(mode);
     lbl_8036E548._013C = fn_80023AA4();
     fn_80018DEC(mode);
     fn_80023B04(13);
-    for (i = 0; i < 13; i++) {
-        lbl_8036E548.actorData[i]._255 = i;
-        lbl_8036E548.actors[i] = NULL;
-        lbl_8036E548._2D6A[i] = -1;
-        lbl_8036E548.actorData[i]._257 = -1;
+
+    k = 0;
+    for (i = 0; i < 9; i++, k++) {
+        initModelActorSlot(k);
     }
-    for (j = 0; j < 9; j++) {
-        lbl_8036E548._2D7F[j] = -1;
+    for (i = 0; i < 4; i++, k++) {
+        initModelActorSlot(k);
+    }
+
+    for (k = 0; k < 9; k++) {
+        lbl_8036E548._2D7F[k] = -1;
     }
     for (i = 0; i < 4; i++) {
         lbl_8036E548._2D89[i] = -1;
@@ -2308,60 +2329,61 @@ void fn_8001A25C(void* arg) {
     }
 }
 
+static inline void initPlayerModels(int count) {
+    s32 i;
+    u32 max;
+    u32 size;
+    int idx;
+    void** p;
+    int j;
+
+    for (j = count; j < 13; j++) {
+        lbl_80118220[j]._61 = -1;
+    }
+    max = 0;
+    for (j = 0; j < 54; j++) {
+        idx = lbl_800EEB18[j];
+        if (idx >= 0) {
+            size = lbl_803CB794[idx].size & 0x0FFFFFFF;
+            if (max < size) {
+                max = size;
+            }
+        }
+    }
+    size = (max + 31) & ~31;
+    p = _OSAllocFromHeap(32, size * count);
+    lbl_803CBC30 = p;
+    for (j = 0; j < count; j++) {
+        lbl_80118220[j].files = (void**)((u8*)p + size * j);
+        lbl_80118220[j]._61 = -1;
+        lbl_80118220[j].charId = -1;
+    }
+    fn_80014204(count);
+    lbl_8036E548._013C = fn_80023AA4();
+    for (j = 0; j < count; j++) {
+        initModelActorSlot(j);
+    }
+    for (i = 0; i < 9; i++) {
+        lbl_8036E548._2D7F[i] = -1;
+    }
+    for (j = 0; j < count; j++) {
+        lbl_8036E548._2D89[j] = -1;
+    }
+}
+
 // .text:0x80019C00 size:0x65C
-// 98.64%: the size scan starts its maximum as a copy of the counter's zero (mr r8,r6) and
-// loads lbl_803CB794 later; the rest is register numbering in that scan.
 void fn_80019C00(void) {
     ModelLoadReq* req = lbl_803CC1B8;
     ModelLoadReq* task;
     Vec light;
     Vec dir;
     f32 len;
-    u32 max;
-    u32 size;
-    int idx;
-    void** p;
-    int i;
-    s32 j;
 
     switch (req->_14) {
     case 0:
         fn_80018024();
         fn_80023B04(((g_d_GameSettings.GameModeSelected == 6) + 1) * 4);
-        for (i = 4; i < 13; i++) {
-            lbl_80118220[i]._61 = -1;
-        }
-        for (max = j = 0; j < 54; j++) {
-            idx = lbl_800EEB18[j];
-            if (idx >= 0) {
-                size = lbl_803CB794[idx].size & 0x0FFFFFFF;
-                if (max < size) {
-                    max = size;
-                }
-            }
-        }
-        size = (max + 31) & ~31;
-        p = _OSAllocFromHeap(32, size * 4);
-        lbl_803CBC30 = p;
-        for (j = 0; j < 4; j++) {
-            lbl_80118220[j].files = (void**)((u8*)p + size * j);
-            lbl_80118220[j]._61 = -1;
-            lbl_80118220[j]._60 = -1;
-        }
-        fn_80014204(4);
-        lbl_8036E548._013C = fn_80023AA4();
-        for (j = 0; j < 4; j++) {
-            lbl_8036E548.actorData[j]._255 = j;
-            lbl_8036E548.actors[j] = NULL;
-            lbl_8036E548._2D6A[j] = -1;
-            lbl_8036E548.actorData[j]._257 = -1;
-        }
-        for (j = 0; j < 9; j++) {
-            lbl_8036E548._2D7F[j] = -1;
-        }
-        for (j = 0; j < 4; j++) {
-            lbl_8036E548._2D89[j] = -1;
-        }
+        initPlayerModels(4);
         lbl_8036E548._2D77 = 0;
         lbl_8036E548._2D7B = 0;
         lbl_8036E548._2D7C = 0;
@@ -2947,23 +2969,26 @@ void fn_80018270(int mode) {
 }
 
 // .text:0x80018024 size:0x24C
-// 71.27%: the target keeps both a byte offset (i * 0x130) and an entry index (i * 19 + 1)
-// for the size scan and reloads lbl_803CB790 each pass; the allocation tail is untested.
+// The compiler emits a separate zero in each branch instead of one before the mode check.
 void fn_80018024(void) {
     u32 maxA = 0;
+    s32 i;
     u32 maxB = 0;
     u32 size;
     u32 sizeA;
     u32 sizeB;
     u8* p;
-    s32 i;
+    s32 j;
+    u32 entry;
 
     for (i = 0; i < 54; i++) {
-        size = lbl_803CB790[i * 19].size & 0x0FFFFFFF;
+        entry = i * 19;
+        size = lbl_803CB790[entry].size & 0x0FFFFFFF;
         if (maxA < size) {
             maxA = size;
         }
-        size = lbl_803CB790[i * 19 + 1].size & 0x0FFFFFFF;
+        entry++;
+        size = lbl_803CB790[entry].size & 0x0FFFFFFF;
         if (maxB < size) {
             maxB = size;
         }
@@ -2976,25 +3001,26 @@ void fn_80018024(void) {
     } else {
         lbl_8036E548._2C8C = _OSAllocFromHeap(32, sizeA * 4);
     }
+
+    p = lbl_8036E548._2C8C;
+    j = 0;
     if (g_d_GameSettings.GameModeSelected == 6) {
-        p = lbl_8036E548._2C8C;
-        for (i = 0; i < 4; i++) {
-            lbl_8036E548.actorData[i]._08 = p;
+        for (; j < 4; j++) {
+            lbl_8036E548.actorData[j]._08 = p;
             p += sizeA;
-            lbl_8036E548.actorData[i]._2C = NULL;
-            lbl_8036E548.actorData[i]._30 = NULL;
-            lbl_8036E548.actorData[i]._0C = p;
+            lbl_8036E548.actorData[j]._2C = NULL;
+            lbl_8036E548.actorData[j]._30 = NULL;
+            lbl_8036E548.actorData[j]._0C = p;
             p += sizeB;
-            lbl_8036E548.actorData[i + 4]._2C = NULL;
-            lbl_8036E548.actorData[i + 4]._30 = NULL;
+            lbl_8036E548.actorData[j + 4]._2C = NULL;
+            lbl_8036E548.actorData[j + 4]._30 = NULL;
         }
     } else {
-        p = lbl_8036E548._2C8C;
-        for (i = 0; i < 4; i++) {
-            lbl_8036E548.actorData[i]._08 = p;
+        for (; j < 4; j++) {
+            lbl_8036E548.actorData[j]._08 = p;
             p += sizeA;
-            lbl_8036E548.actorData[i]._2C = NULL;
-            lbl_8036E548.actorData[i]._30 = NULL;
+            lbl_8036E548.actorData[j]._2C = NULL;
+            lbl_8036E548.actorData[j]._30 = NULL;
         }
     }
 }
@@ -3620,7 +3646,7 @@ static inline u8 loadFaceAnim(u8 charId, int idx, int slot) {
         lbl_803CBBFA = 1;
     }
     if (lbl_803C6CF8.transfer.idle == 1) {
-        lbl_80118220[slot]._60 = charId;
+        lbl_80118220[slot].charId = charId;
         lbl_80118220[slot]._61 = idx;
         lbl_80118220[slot].state.hdr = (AnimHdr*)lbl_80118220[slot].files;
         fn_80025FFC(((void**)lbl_8036E548.actorData[idx]._08)[4], &lbl_80118220[slot].state);
@@ -3632,7 +3658,7 @@ static inline u8 loadFaceAnim(u8 charId, int idx, int slot) {
 }
 
 // .text:0x80016710 size:0x450
-// 98.46%: register allocation and load order in the two copies of loadFaceAnim.
+// The actor offset and file pointer are in opposite registers in each copy of loadFaceAnim.
 BOOL fn_80016710(int charId, int idx) {
     if (lbl_8036E548._2D77 == 6) {
         return TRUE;
@@ -3733,7 +3759,7 @@ static inline u8 loadFaceAnimAt(ModelActor* actor, u8 charId, int idx, s32 n) {
     }
     if (lbl_803C6CF8.transfer.idle == 1) {
         sub = &lbl_80118220[n];
-        sub->_60 = charId;
+        sub->charId = charId;
         sub->_61 = idx;
         sub->state.hdr = (AnimHdr*)sub->files;
         fn_80025FFC(((void**)actor->_08)[4], &sub->state);
@@ -3752,10 +3778,10 @@ static inline u8 findFaceAnim(ModelActor* actor, u8 idx) {
 
     if (lbl_803CBBF9 == 0) {
         for (i = 0; lbl_80118220[i]._61 != -2; i++) {
-            if (charId == (s8)lbl_80118220[i]._60 && lbl_80118220[i]._61 == -1) {
+            if (charId == lbl_80118220[i].charId && lbl_80118220[i]._61 == -1) {
                 sub = &lbl_80118220[i];
                 actor->_2C = sub;
-                sub->_60 = charId;
+                sub->charId = charId;
                 sub->_61 = idx;
                 sub->state.file = ((void**)actor->_08)[4];
                 ready = TRUE;
@@ -4185,7 +4211,7 @@ void fn_80014990(s32 idx, void* file, void* hdr) {
     }
     sub = &lbl_80118220[idx];
     actor->_2C = sub;
-    sub->_60 = actor->_252;
+    sub->charId = actor->_252;
     sub->_61 = actor->_254;
     sub->state.hdr = hdr;
     sub->state.file = file;
@@ -4243,8 +4269,8 @@ void fn_800145F8(BOOL all) {
         lbl_8036E548.poses[i]._CE = 0xFF;
         lbl_8036E548.poses[i].tex = NULL;
         lbl_8036E548.poses[i]._CC = 0;
-        lbl_8036E548.poses[i].parts[0]._60 = i * 2;
-        lbl_8036E548.poses[i].parts[1]._60 = i * 2 + 1;
+        lbl_8036E548.poses[i].parts[0].modelSlot = i * 2;
+        lbl_8036E548.poses[i].parts[1].modelSlot = i * 2 + 1;
     }
 }
 
@@ -4281,8 +4307,8 @@ void fn_80014204(s32 count) {
         lbl_8036E548.poses[i]._CD = 0xFF;
         lbl_8036E548.poses[i].tex = NULL;
         lbl_8036E548.poses[i]._CC = 0;
-        lbl_8036E548.poses[i].parts[0]._60 = i * 2;
-        lbl_8036E548.poses[i].parts[1]._60 = i * 2 + 1;
+        lbl_8036E548.poses[i].parts[0].modelSlot = i * 2;
+        lbl_8036E548.poses[i].parts[1].modelSlot = i * 2 + 1;
     }
 }
 
@@ -4353,14 +4379,15 @@ static inline void relocateFiles(ModelSub2C* sub) {
         void* geo;                                                          \
         ModelSlot* slot;                                                    \
                                                                             \
-        slot = &lbl_8036E548._013C->slots[(sub)->_60];                      \
+        slot = &lbl_8036E548._013C->slots[(sub)->modelSlot];                \
         layout = (sub)->files[(layoutIdx)];                                 \
         geo = (sub)->files[(idx)[1]];                                       \
         LoadActorLayout(layout);                                            \
         convertGeometryAndSknHeader(geo, NULL);                             \
         haveActLayoutPointToGeoHeader(layout, geo);                         \
         fn_800BD190(geo, (tex));                                            \
-        fn_800238E0(lbl_8036E548._013C, (sub)->_60, (sub)->_60, layout);    \
+        fn_800238E0(lbl_8036E548._013C, (sub)->modelSlot,                   \
+                    (sub)->modelSlot, layout);                              \
         if ((sub)->files[2] != NULL) {                                      \
             fn_80025DDC((sub)->files[(idx)[2]]);                            \
             fn_80025C58((sub)->files[(idx)[2]], (struct Model*)slot);       \
@@ -4553,8 +4580,8 @@ u8 fn_80012B90(ModelActor* actor) {
         group = lbl_803CBC04 / 3;
         slot = group + slot;
         lbl_803CBC04++;
-        pose->parts[0]._60 = slot * 2;
-        pose->parts[1]._60 = slot * 2 + 1;
+        pose->parts[0].modelSlot = slot * 2;
+        pose->parts[1].modelSlot = slot * 2 + 1;
         break;
     case 1:
     case 2:
@@ -4639,7 +4666,7 @@ void fn_800126EC(ModelSub2C* sub, void* tex, u8* idx) {
 
 static inline void copyPart(ModelSub2C* dst, ModelSub2C* src) {
     dst->files = src->files;
-    dst->_60 = src->_60;
+    dst->modelSlot = src->modelSlot;
     dst->state.hdr = src->state.hdr;
     dst->state.clips = src->state.clips;
     dst->state.sets = src->state.sets;
@@ -4650,7 +4677,7 @@ static inline void copyPart(ModelSub2C* dst, ModelSub2C* src) {
 }
 
 static inline void stashPart(ModelSub2C* tmp, ModelSub2C* src) {
-    copyPart(&tmp[src->_60 % 6], src);
+    copyPart(&tmp[src->modelSlot % 6], src);
 }
 
 // .text:0x80011CA8 size:0xA44

@@ -5601,8 +5601,8 @@ void fn_1_D300(Unk8036E548Actor* arg0) {
     lbl_8036E548._2C50[lbl_1_bss_5F73]->_030 = &lbl_8036E548._0140[lbl_1_bss_5F73];
     memcpy(&lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->parts[0].state, &lbl_1_bss_60EC[first], sizeof(AnimState));
     memcpy(&lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->parts[1].state, &lbl_1_bss_60EC[second], sizeof(AnimState));
-    lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->parts[0]._60 = lbl_1_bss_5F73;
-    lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->parts[1]._60 = lbl_1_bss_5F73;
+    lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->parts[0].modelSlot = lbl_1_bss_5F73;
+    lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->parts[1].modelSlot = lbl_1_bss_5F73;
     lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->_CD = arg0->_25A;
     lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->_CE = arg0->_25B;
     lbl_8036E548._2C50[lbl_1_bss_5F73]->_030->_CF = lbl_1_bss_5F73;

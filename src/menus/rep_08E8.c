@@ -1804,8 +1804,9 @@ void fn_2_47CFC(void) {
         if (pose != NULL) {
             block = &pose->parts[0].state;
             if (block->hdr != NULL && pose->parts[1].state.hdr != NULL && pose->_CC != 0) {
-                fn_2_47CFC_startPose(block, &lbl_8036E548._013C->slots[pose->parts[0]._60]);
-                fn_2_47CFC_startPose(&player->_30->parts[1].state, &lbl_8036E548._013C->slots[player->_30->parts[1]._60]);
+                fn_2_47CFC_startPose(block, &lbl_8036E548._013C->slots[pose->parts[0].modelSlot]);
+                fn_2_47CFC_startPose(&player->_30->parts[1].state,
+                                     &lbl_8036E548._013C->slots[player->_30->parts[1].modelSlot]);
             }
         }
     }

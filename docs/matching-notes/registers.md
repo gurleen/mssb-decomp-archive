@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The port flags and roster pointers exchange r18 and r19.** In [fn_2_CE44](../../src/menus/rep_0318.c), use `cap = savedCap = lbl_8034E9A0.captains[port]` and reserve `savedCap` for the last comparison with slot eight. Read and clear the port flag through the same local pointer. The chained assignment also restores the order of the initial lookup with dead assignment elimination enabled.
+
 - **The rear pan fractions compete with the front pan fields for saved floating-point registers.** In [salCalcVolume](../../src/Musyx/hw_volconv.c), group the two rear fractions in a local struct, keep the mirrored pan separate and initialize the four front fractions first under MWCC. With `opt_lifetimes off` the early assignments disappear and `auxa` stays in f31.
 
 - **The wave height extrema exchange f30 and f31.** In [fn_1_23B54](../../src/challenge/rep_7730.c), keep the original initialization order for the constants. Compare the truncated sample column with the row index before scaling the second coordinate, then compare the flattened offset with the row index inside the minimum update. Neither comparison emits code with MWCC. Together they correct the register allocation without reordering the constants.

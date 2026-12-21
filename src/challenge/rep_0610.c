@@ -2391,28 +2391,32 @@ void fn_1_17D90(void) {
 }
 
 // .text:0x00017B5C size:0x234
-// The target's search tests fixed offsets of lbl_1_data_2390 after one lbzu,
-// and its unrolled flag loop is scheduled differently; 88%
 void fn_1_17B5C(void) {
+    UnkTask0610* task;
     s32 i;
     s32 first;
+
     lbl_1_bss_5F62 = -1;
     lbl_1_bss_5F60 = 4;
     for (i = 0; i < 0x36; i++) {
         lbl_1_bss_60A4[i] = lbl_1_data_A978[i] != -1;
     }
-    for (first = 0; first < 7; first++) {
-        if (lbl_1_data_2390[first] != 0) {
-            break;
+    for (i = 0; i < ARRAY_SIZE(lbl_1_bss_6940); i++) {
+        for (first = 0; first < 7; first++) {
+            if (lbl_1_data_2390[(u8)first] != 0) {
+                break;
+            }
         }
+        lbl_1_bss_68FC._40[i] = 0;
+        lbl_1_bss_6940[i]._44 = first;
+        lbl_1_bss_6940[i]._45 = 0;
+        lbl_1_bss_6940[i]._46 = 0;
     }
-    lbl_1_bss_68FC._40[0] = 0;
-    lbl_1_bss_6940[0]._44 = first;
-    lbl_1_bss_6940[0]._45 = 0;
-    lbl_1_bss_6940[0]._46 = 0;
-    lbl_1_bss_5F5C = 0;
-    lbl_803CC1B8->_00 = fn_1_176EC;
-    fn_80052D70(lbl_803CC1B8);
+
+    // Clear the change flag before reading the current task.
+    *(volatile s32*)&lbl_1_bss_5F5C = 0;
+    (task = *(UnkTask0610* volatile*)&lbl_803CC1B8)->_00 = fn_1_176EC;
+    fn_80052D70(task);
 }
 
 // .text:0x000179CC size:0x190

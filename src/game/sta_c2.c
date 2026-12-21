@@ -2146,15 +2146,17 @@ void fn_3_D1F2C(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec*
 }
 
 // .text:0x000D1B24 size:0x408 mapped:0x80710BB8
-// 98.99%: registers only: the target gives springs r31, s r30, count - 1 r27 and force r26.
 void fn_3_D1B24(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec* force) {
     Vec v;
     Vec d;
     Vec acc;
+    StaC2Spring* current = springs;
     StaC2Spring* s;
     StaC2Spring* a;
     StaC2Spring* b;
     s32 i;
+    s32 j;
+    s32 idx;
     f32 len;
     f32 f;
     f32 damp;
@@ -2164,8 +2166,8 @@ void fn_3_D1B24(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec*
     f32 fmag;
     f32 vmag;
 
-    s = springs;
-    for (i = 0; i < count; s++, i++) {
+    for (i = 0; i < count; i++) {
+        s = &springs[i];
         memset(&s->_30, 0, sizeof(Vec));
         if (!s->_3C && i != count - 1) {
             s->_30.y = -9.80665f * s->_00;
@@ -2174,10 +2176,10 @@ void fn_3_D1B24(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec*
             PSVECAdd(&s->_30, force, &s->_30);
         }
     }
-    i = count;
-    while (--i != 0) {
-        a = &springs[i];
-        b = &springs[i - 1];
+    j = count;
+    while (--j != 0) {
+        a = &springs[j];
+        b = &springs[j - 1];
         PSVECSubtract(&a->_0C[0], &b->_0C[0], &d);
         PSVECSubtract(&a->_24, &b->_24, &v);
         len = PSVECMag(&d);
@@ -2198,11 +2200,11 @@ void fn_3_D1B24(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec*
             PSVECAdd(&b->_30, &d, &b->_30);
         }
     }
-    for (i = 0; i < count; springs++, i++) {
-        if (!springs->_3C) {
-            memcpy(&v, &springs->_24, sizeof(Vec));
-            memcpy(&d, &springs->_30, sizeof(Vec));
-            PSVECScale(&d, springs->_04, &d);
+    for (idx = 0; idx < count; current++, idx++) {
+        if (!current->_3C) {
+            memcpy(&v, &current->_24, sizeof(Vec));
+            memcpy(&d, &current->_30, sizeof(Vec));
+            PSVECScale(&d, current->_04, &d);
             PSVECScale(&d, params->dt, &d);
             PSVECAdd(&v, &d, &v);
             memset(&acc, 0, sizeof(Vec));
@@ -2213,12 +2215,12 @@ void fn_3_D1B24(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec*
                 PSVECScale(&d, params->_14 * (speed * speed), &d);
                 PSVECAdd(&acc, &d, &acc);
             }
-            if (springs->_0C[0].y <= springs->_08 && springs->_30.y < 0.0f) {
-                friction = springs->_30.y * params->_10;
+            if (current->_0C[0].y <= current->_08 && current->_30.y < 0.0f) {
+                friction = current->_30.y * params->_10;
                 if (friction < 0.0f) {
                     friction = -friction;
                 }
-                memcpy(&d, &springs->_30, sizeof(Vec));
+                memcpy(&d, &current->_30, sizeof(Vec));
                 d.y = 0.0f;
                 fmag = PSVECMag(&d);
                 v.y = 0.0f;
@@ -2232,11 +2234,11 @@ void fn_3_D1B24(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec*
                     PSVECScale(&d, -friction, &d);
                     PSVECAdd(&acc, &d, &acc);
                 } else {
-                    PSVECScale(&springs->_30, -1.0f, &d);
+                    PSVECScale(&current->_30, -1.0f, &d);
                     PSVECAdd(&acc, &d, &acc);
                 }
             }
-            PSVECAdd(&springs->_30, &acc, &springs->_30);
+            PSVECAdd(&current->_30, &acc, &current->_30);
         }
     }
 }
@@ -3479,15 +3481,15 @@ void fn_3_CCC24(void** files, s32* indices) {
 }
 
 // .text:0x000CC81C size:0x408 mapped:0x8070B8B0
-// 99.19%: the target copies the draw pointer to r29 before the type test and passes the
-// copy to the inlined fn_3_CC5C4's fn_3_CBF80 call; here one register serves both.
 void fn_3_CC81C(void) {
     StaC2Draw* draw = lbl_3_common_bss_350E4._00;
+    StaC2Draw* active;
     u32 i;
 
     for (i = 0; i < lbl_3_common_bss_350E4._30; i++, draw++) {
+        active = (StaC2Draw*)&draw->control;
         if (draw->type == 0) {
-            fn_3_CC5C4(draw);
+            fn_3_CC5C4(active);
             break;
         }
     }
@@ -3624,7 +3626,6 @@ void fn_3_CBF80(StaC2Draw* draw) {
 }
 
 // .text:0x000CBC18 size:0x368 mapped:0x8070ACAC
-// 99.33%: r30 and r31 swap between &g_Minigame and the springs of the inlined fn_3_CBAFC.
 void fn_3_CBC18(StaC2Draw* draw) {
     draw->_A0.x = g_Minigame._1AE0;
     draw->_A0.y = g_Minigame._1AE4;
@@ -3642,7 +3643,7 @@ void fn_3_CBC18(StaC2Draw* draw) {
 
 // .text:0x000CBAFC size:0x11C mapped:0x8070AB90
 void fn_3_CBAFC(StaC2Draw* draw) {
-    StaC2Spring* springs = draw->springs;
+    StaC2Spring* spring = &draw->springs[3];
     Mtx m;
     Vec axis = { 0.0f, 1.0f, 0.0f };
     Vec force = { 0.0f, 0.0f, 0.0f };
@@ -3652,8 +3653,8 @@ void fn_3_CBAFC(StaC2Draw* draw) {
     PSMTXMultVec(m, &lbl_3_rodata_24E8, &pos);
     PSVECAdd(&pos, &draw->_A0, &pos);
     pos.y += 4.5;
-    springs[3]._0C[0] = pos;
-    springs[3]._0C[1] = springs[3]._0C[0];
+    spring->_0C[0] = pos;
+    spring->_0C[1] = spring->_0C[0];
     fn_3_D1F2C(&lbl_3_bss_A8A8, draw->springs, 4, &force, draw);
 }
 

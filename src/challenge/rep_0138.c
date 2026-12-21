@@ -1237,7 +1237,6 @@ void fn_1_5AC0(u16* image, s32 width, s32 height, f32 scale) {
 }
 
 // .text:0xA8C size:0x19C
-// The final tile additions still use different registers.
 s32 fn_1_5924(s32 width, s32 x, s32 y, s32 bpp, s32 arg4) {
     s32 offset = width; // Unsupported formats return the original value of r3.
     s32 tileX;
@@ -1249,33 +1248,21 @@ s32 fn_1_5924(s32 width, s32 x, s32 y, s32 bpp, s32 arg4) {
         tileX = x / 8;
         x %= 8;
         y %= 8;
-        tileY = tileY * width * 8;
-        offset = tileX * 32;
-        tileY += y * 8;
-        tileY += x;
-        offset += tileY;
+        offset = tileY * width * 8 + tileX * 32 + y * 8 + x;
         break;
     case 8:
         tileY = y / 4;
         tileX = x / 8;
         x %= 8;
         y %= 4;
-        tileY = tileY * width * 4;
-        offset = tileX * 32;
-        tileY += y * 8;
-        tileY += x;
-        offset += tileY;
+        offset = tileY * width * 4 + tileX * 32 + y * 8 + x;
         break;
     case 16:
         tileY = y / 4;
         tileX = x / 4;
         x %= 4;
         y %= 4;
-        tileY = tileY * width * 4;
-        offset = tileX * 16;
-        tileY += y * 4;
-        tileY += x;
-        offset += tileY;
+        offset = tileY * width * 4 + tileX * 16 + y * 4 + x;
         break;
     case 32:
         // The original advances every eight pixels but uses x modulo four within each tile.
@@ -1283,11 +1270,7 @@ s32 fn_1_5924(s32 width, s32 x, s32 y, s32 bpp, s32 arg4) {
         tileX = x / 8;
         x %= 4;
         y %= 4;
-        tileY = tileY * width * 4;
-        offset = tileX * 16;
-        tileY += y * 8;
-        tileY += x;
-        offset += tileY;
+        offset = tileY * width * 4 + tileX * 16 + y * 8 + x;
         if (arg4 != 0) {
             offset += 16;
         }

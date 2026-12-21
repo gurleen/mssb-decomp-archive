@@ -2,6 +2,10 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **A spring update advances two pointers in different loops.** In [`fn_3_D1B24`](../../src/game/sta_c2.c), use a new pointer for the second pass. In `fn_3_CBC18`, select spring 3 at the start of the inlined helper `fn_3_CBAFC`. Casting the address of the first control field back to the drawing record in `fn_3_CC81C` preserves the separate pointer used by the renderer.
+- **The first enabled slot is a byte index inside a per-player loop.** In [`fn_1_17B5C`](../../src/challenge/rep_0610.c), cast the index before reading the seven flags. Clear the change flag before reading the task pointer and reuse that pointer for the callback.
+- **Several tile address additions use the wrong accumulator.** In [`fn_1_5924`](../../src/challenge/rep_0138.c), write a single expression in tile row, tile column, pixel row, pixel column order. The 32-bit case uses `x / 8` for the tile column and `x % 4` within a tile.
+
 - **A byte left in r3 after a branch is the next call's argument.** In [`fn_3_BCA20`](../../src/game/rep_1E08.c), the key's depth mode goes into `fn_800B21A8`. `DrawSprite_TexObj` takes only the vertices and texture. Importing [the sprite header](../../include/static/sprt.h) fixes both calls. Read the camera zoom before computing the reciprocal and save both sine and cosine before writing the quaternion.
 - **The fade and position calculations compete for the first two loop registers.** In `fn_3_C0134` in the same file, multiply the index by the starting alpha before sending the first position to GX. Divide by the number of intervals after the position, then calculate the texture coordinate. For `fn_3_BD80C`, read the degrees conversion factor before reloading the actor.
 - **One physics constant has two ways of reaching the last argument.** In [`fn_1_24A8C`](../../src/challenge/rep_7730.c), share the parameter setup and the 1/64 constant. Only the standalone function needs a volatile read before the final call.

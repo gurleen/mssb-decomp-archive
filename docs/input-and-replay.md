@@ -149,15 +149,18 @@ In [the fielding update](../src/game/rep_AC8.c), `fn_3_39EB0` can call `fn_3_35E
 
 **Native port hazard.** The original distance filter reads both entries even when the second index is -1. In the GYQE01 memory layout, that read at `fn_3_35E1C + 0x290` lands on `g_Runners[2]` at offset 0xB4. It can only set the missing index to -1 again. Skip negative indices before the array access in a native build. To reproduce this in the game module, let `fn_3_4C9C8` assign four bases from an empty fielding state with horizontal angle 0x300. On a throw from slot 0 to slot 2, the only remaining candidate is slot 3. The same setup with angle 0x500 leaves slot 5.
 
-## Replaying Challenge Mode mission updates
+## Checking replay against the original game
 
-Run [the mission test](../tests/wasm/mission_replay.py) from the repository root with the original GYQE01 `main.dol`, Python with `unicorn==2.1.4`, Node, Clang with wasm32 support and `wasm-ld`. Set `CLANG` or `WASM_LD` to select an executable. With Zig installed, use `WASM_LD=zig` to use its linker.
+Run the [mission](../tests/wasm/mission_replay.py) and [team options](../tests/wasm/options_replay.py) tests from the repository root with the original GYQE01 `main.dol`, Python with `unicorn==2.1.4`, Node, Clang with wasm32 support and `wasm-ld`. Set `CLANG` or `WASM_LD` to select an executable. With Zig installed, use `WASM_LD=zig` to use its linker.
 
 ```sh
 python3 tests/wasm/mission_replay.py
+python3 tests/wasm/options_replay.py
 ```
 
-The test runs 12 functions from the original DOL in a PowerPC emulator and the same C functions in [two WebAssembly instances](../tests/wasm/mission_replay.mjs). For each of four difficulty levels and six teams, it generates 16 rosters with different recruitment and mission flags. It compares the 0x4508-byte mission state and the results of nine query functions. Only the 54 scout table pointers need translation in these synthetic saves. The original pointers are big-endian addresses and the WebAssembly pointers are little-endian offsets.
+### Challenge Mode missions
+
+The mission test runs 12 functions from the original DOL in a PowerPC emulator and the same C functions in [two WebAssembly instances](../tests/wasm/mission_replay.mjs). For each of four difficulty levels and six teams, it generates 16 rosters with different recruitment and mission flags. It compares the 0x4508-byte mission state and the results of nine query functions. Only the 54 scout table pointers need translation in these synthetic saves. The original pointers are big-endian addresses and the WebAssembly pointers are little-endian offsets.
 
 The test then restores WebAssembly memory in each instance and repeats the three updates. Both use the same compiled module and memory layout. This covers mission logic in isolation. A running game also has controller history, random state, graphics and audio side effects.
 
@@ -166,3 +169,9 @@ The test then restores WebAssembly memory in each instance and repeats the three
 A future replay test should start two runs from the same state, feed identical controller samples before edge detection, and compare gameplay fields after every simulation step. Include the team mappings, pad history, queue order, score, players, ball and random state. [Ball logic](../src/game/rep_540.c) uses both `g_Ball.StaticRandomInt1/2` and the separate [C library random generator](../src/Dolphin/MSL_C/MSL_Common/rand.c). Compare fields explicitly so pointer addresses and padding do not look like gameplay changes.
 
 Once straight replays agree, restore an earlier snapshot and repeat the same inputs through the original end frame. The first differing field and frame identify missing state. These tests remain to be run. The matching build has no network or rollback hooks.
+
+### Team options
+
+The original PowerPC dispatcher `fn_8004A1BC` chooses one handler for the frame, then calls it for team 0 and team 1 in that order. The [WebAssembly test](../tests/wasm/options_replay.mjs) runs the compiled C handlers in the same order. It exercises both menu phases, three game modes, six controller mappings and 12 input patterns per team. The 5,184 cases include disabled ports, pending animations, simultaneous directions and screen changes.
+
+One instance runs with both inputs known. A second instance predicts neutral input for team 1, restores pre-frame memory and replays with the actual input. In 1,074 cases this changes the menu state. Both final states must match the original dispatcher across the ten memory regions in `REGIONS`. The test compares sound and scene requests in order and discards the predicted requests. It does not play sounds, switch scenes or simulate network timing. Each case covers one frame in isolation.

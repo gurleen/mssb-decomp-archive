@@ -398,22 +398,26 @@ static u8 lbl_3_bss_9D81;
 static u8 lbl_3_bss_9D80;
 
 // .text:0x000C8650 size:0xD2C mapped:0x807076E4
-// 95.27%: registers differ throughout; the target keeps j + 1 in r14 up to the third loop and
-// spills &g_d_GameSettings to 8(r1), while a local k = j + 1 here gets spilled instead. The
-// permuter's 96.23% kept n live into the third loop: the target has one more long-lived value.
+// The prop loops still differ in register allocation and counter setup.
 void fn_3_C8650(void** files) {
+    struct {
+        s32 drawCount;
+        u32 modelCount;
+        u32 modelIndex;
+        u32 nextModel;
+    } setup;
+    s32 l;
+    // The original saves the settings pointer on the stack across the prop loops.
+    GameInitVariables* volatile settings;
     Rep1FD8Draw* draw;
+    s32* indices;
     Rep1FD8Prop* prop;
     Rep1FD8Prop2* prop2;
-    s32* indices;
     u32 n;
-    u32 total;
     u32 i;
-    u32 j;
-    s32 l;
     s32 m;
-    s32 count;
     u8 end;
+    s32 clearIndex;
 
     lbl_3_common_bss_350E4._18 = fn_3_B939C;
     indices = lbl_3_common_bss_350E4._34 = _OSAllocFromHeap(4, 16 * sizeof(s32));
@@ -424,18 +428,19 @@ void fn_3_C8650(void** files) {
             break;
         }
     }
-    total = n + 5;
-    lbl_3_common_bss_350E4._6D = total;
-    lbl_8036E548._6C = ActorObjectInitTable(total);
+    setup.modelCount = n + 5;
+    lbl_3_common_bss_350E4._6D = setup.modelCount;
+    lbl_8036E548._6C = ActorObjectInitTable(setup.modelCount);
     fn_800BDC88(lbl_8036E548._6C, 0, 0, files[indices[1]], NULL, 0);
     fn_800BDC88(lbl_8036E548._6C, 1, 1, files[indices[2]], NULL, 0);
     fn_800BDC88(lbl_8036E548._6C, 2, 2, files[indices[3]], NULL, 0);
-    for (j = 3, i = 0; i < n; j++, i++) {
-        fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[4]], NULL, 0);
+    for (setup.modelIndex = 3, i = 0; i < n; setup.modelIndex++, i++) {
+        fn_800BDC88(lbl_8036E548._6C, setup.modelIndex, setup.modelIndex, files[indices[4]], NULL, 0);
     }
-    fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[5]], NULL, 0);
-    fn_800BDC88(lbl_8036E548._6C, j + 1, j + 1, files[indices[6]], NULL, 0);
-    for (i = 0; i < total; i++) {
+    fn_800BDC88(lbl_8036E548._6C, setup.modelIndex, setup.modelIndex, files[indices[5]], NULL, 0);
+    setup.nextModel = setup.modelIndex + 1;
+    fn_800BDC88(lbl_8036E548._6C, setup.nextModel, setup.nextModel, files[indices[6]], NULL, 0);
+    for (i = 0; i < setup.modelCount; i++) {
         fn_800BD548(&lbl_8036E548._6C->models[i], 4, lbl_3_common_bss_350E4._20, lbl_3_common_bss_350E4._24,
                     lbl_3_common_bss_350E4._28, lbl_3_common_bss_350E4._2C);
     }
@@ -498,12 +503,13 @@ void fn_3_C8650(void** files) {
     draw->_96 = -1;
     draw->_98 = 1;
     draw++;
-    count = 2;
+    setup.drawCount = 2;
 
-    if (g_d_GameSettings.GameModeSelected != 7) {
+    l = 0;
+    if ((settings = &g_d_GameSettings)->GameModeSelected != 7) {
         lbl_3_bss_9DE5 = 0;
-        lbl_3_bss_9DE4 = count;
-        for (l = 0, prop = lbl_3_data_17514; l < 10; l++, prop++) {
+        lbl_3_bss_9DE4 = setup.drawCount;
+        for (prop = lbl_3_data_17514; l < 10; l++, prop++) {
             if (prop->type == 7) {
                 end = TRUE;
             }
@@ -525,7 +531,7 @@ void fn_3_C8650(void** files) {
             CTRLSetTranslation(&draw->control, prop->pos.x, prop->pos.y, prop->pos.z);
             CTRLSetRotation(&draw->control, 0.0f, prop->rotY, 0.0f);
             draw->_9C.x = prop->pos.x;
-            count++;
+            setup.drawCount++;
             draw->_9C.y = prop->pos.y;
             draw->_9C.z = prop->pos.z;
             draw->_AC = 0.0f;
@@ -545,7 +551,7 @@ void fn_3_C8650(void** files) {
         }
         end = FALSE;
         lbl_3_bss_9DE3 = 0;
-        lbl_3_bss_9DE2 = count;
+        lbl_3_bss_9DE2 = setup.drawCount;
         for (l = 0, prop2 = lbl_3_data_175FC; l < 10; l++, prop2++) {
             if (prop2->type == 7) {
                 end = TRUE;
@@ -573,7 +579,7 @@ void fn_3_C8650(void** files) {
             CTRLSetTranslation(&draw->control, prop2->pos.x, prop2->pos.y, prop2->pos.z);
             CTRLSetRotation(&draw->control, 0.0f, prop2->rotY, 0.0f);
             draw->_9C.x = prop2->pos.x;
-            count++;
+            setup.drawCount++;
             draw->_9C.y = prop2->pos.y;
             draw->_9C.z = prop2->pos.z;
             draw->_90_5 = 1;
@@ -592,7 +598,7 @@ void fn_3_C8650(void** files) {
         fn_800B0A5C_insertQueue(fn_3_C5DDC, 0x6001);
         end = FALSE;
         lbl_3_bss_9DE1 = 0;
-        lbl_3_bss_9DE0 = count;
+        lbl_3_bss_9DE0 = setup.drawCount;
         for (l = 0, prop = lbl_3_data_17704; l < 10; l++, prop++) {
             if (prop->type == 7) {
                 end = TRUE;
@@ -606,10 +612,10 @@ void fn_3_C8650(void** files) {
             draw->_A8 = l;
             draw->_A9 = prop->type;
             if (draw->_A9 == 4) {
-                draw->_74 = &lbl_8036E548._6C->models[j];
+                draw->_74 = &lbl_8036E548._6C->models[setup.modelIndex];
                 draw->_78 = files[indices[8]];
             } else {
-                draw->_74 = &lbl_8036E548._6C->models[j + 1];
+                draw->_74 = &lbl_8036E548._6C->models[setup.nextModel];
                 draw->_78 = files[indices[9]];
             }
             draw->_7C = NULL;
@@ -621,7 +627,7 @@ void fn_3_C8650(void** files) {
             CTRLSetRotation(&draw->control, 0.0f, prop->rotY, 0.0f);
             draw->_90_5 = 1;
             draw->_92 = 0xFF;
-            count++;
+            setup.drawCount++;
             draw->_8C = NULL;
             draw->_84 = fn_3_C40EC;
             draw->_94 = 0;
@@ -631,8 +637,8 @@ void fn_3_C8650(void** files) {
             lbl_3_bss_9DE1++;
         }
     }
-    if (lbl_3_common_bss_350E4._30 > count) {
-        for (l = count; l < lbl_3_common_bss_350E4._30; l++, draw++) {
+    if (lbl_3_common_bss_350E4._30 > setup.drawCount) {
+        for (clearIndex = setup.drawCount; clearIndex < lbl_3_common_bss_350E4._30; clearIndex++, draw++) {
             draw->_A9 = 0;
             draw->_74 = NULL;
             draw->_78 = NULL;
@@ -651,7 +657,7 @@ void fn_3_C8650(void** files) {
         }
     }
     lbl_3_common_bss_350E4._48 = NULL;
-    if (g_d_GameSettings.GameModeSelected != 7) {
+    if (settings->GameModeSelected != 7) {
         fn_3_C82B4();
     }
     fn_800528AC(fn_3_C3A38);

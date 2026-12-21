@@ -263,14 +263,24 @@ The mission test runs 12 functions from the original DOL in a PowerPC emulator a
 
 The test then restores WebAssembly memory in each instance and repeats the three updates. Both use the same compiled module and memory layout. This covers mission logic in isolation. A running game also has controller history, random state, graphics and audio side effects.
 
-## First gameplay determinism check
-
-A future replay test should start two runs from the same state, feed identical controller samples before edge detection, and compare gameplay fields after every simulation step. Include the team mappings, pad history, queue order, score, players, ball and random state. [Ball logic](../src/game/rep_540.c) uses both `g_Ball.StaticRandomInt1/2` and the separate [C library random generator](../src/Dolphin/MSL_C/MSL_Common/rand.c). Compare fields explicitly so pointer addresses and padding do not look like gameplay changes.
-
-Once straight replays agree, restore an earlier snapshot and repeat the same inputs through the original end frame. The first differing field and frame identify missing state. These tests remain to be run. The matching build has no network or rollback hooks.
-
 ### Team options
 
 The original PowerPC dispatcher `fn_8004A1BC` chooses one handler for the frame, then calls it for team 0 and team 1 in that order. The [WebAssembly test](../tests/wasm/options_replay.mjs) runs the compiled C handlers in the same order. It exercises both menu phases, three game modes, six controller mappings and 12 input patterns per team. The 5,184 cases include disabled ports, pending animations, simultaneous directions and screen changes.
 
 One instance runs with both inputs known. A second instance predicts neutral input for team 1, restores pre-frame memory and replays with the actual input. In 1,074 cases this changes the menu state. Both final states must match the original dispatcher across the ten memory regions in `REGIONS`. The test compares sound and scene requests in order and discards the predicted requests. It does not play sounds, switch scenes or simulate network timing. Each case covers one frame in isolation.
+
+## First gameplay determinism check
+
+The [browser controls tests](../tests/browser/controls.mjs) verify keyboard and standard gamepad input for one virtual controller. The team options test covers a single menu frame. Two-player gameplay, full-match rollback and network timing remain untested.
+
+### Browser runtime limits
+
+[play.py](../play.py) pins [gamecube-webgpu at 833644c](https://github.com/alishobeiri/gamecube-webgpu/tree/833644c0581bdfa31dde738074c3b977d511468f). Its `src/shared.h` reserves 32 floats for one pad. Video fields start at byte 128, so a second 22-value pad would overwrite them. Add a separate input buffer, register two devices in `src/WebInput.cpp`, enable both emulated controller ports and bind each in `src/main.cpp`. Rebuild the runtime and update the pin.
+
+The runtime's `lockstep` waits for displayed pictures. Its host loop also calls `Pad::GetStatus(0)` every 250 ms for diagnostics. Neither event should consume replay input. The exact hook for sampling both ports together on the emulated serial interface still needs verification.
+
+### Two-player verification plan
+
+1. Start two local instances from the same Exhibition snapshot with identical CPU settings and `dualcore 0`. Feed both ports by emulated poll number. Immediately after [PADRead](../src/Dolphin/pad/Pad.c), compare the fields of all four [`PADStatus`](../include/dolphin/pad.h) records and the motor mask. Include simultaneous inputs, pause, disconnect and raw trigger values 149 and 150, which [clamp](../src/Dolphin/pad/Padclamp.c) to 119 and 120.
+2. Track poll number and simulation step separately. After each step compare team assignments, pad history, task order, score, players, ball and random state, including both [ball seeds](../src/game/rep_540.c) and the [C library generator](../src/Dolphin/MSL_C/MSL_Common/rand.c). Record the first differing step and field, ignoring pointers and padding.
+3. Withhold player two's swing input from one instance for three polls. Predict neutral input, restore the snapshot from before the first wrong prediction and replay the corrected inputs. Require the same fields at each replayed step and no duplicate sounds, rumble or card writes. Use a bounded set of in-memory snapshots for rollback. The runtime's toolbar snapshots use asynchronous disk storage.

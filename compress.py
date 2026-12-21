@@ -3,6 +3,7 @@
 
 from collections import deque
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from decompress import KNOWN_AAAA_FILES, US_INPUT_FILE
 
@@ -147,9 +148,20 @@ def pack_rels(build: Path, template: bytes) -> bytes:
     return bytes(packed)
 
 
-if __name__ == "__main__":
+def main():
     directory = Path("build/GYQE01")
-    archive = pack_rels(directory, Path(US_INPUT_FILE).read_bytes())
+    source = Path(US_INPUT_FILE)
     output = directory / "aaaa.dat"
-    output.write_bytes(archive)
+    if output.exists() and output.samefile(source):
+        raise ValueError(f"{output} refers to your original archive. Use a separate build directory.")
+    archive = pack_rels(directory, source.read_bytes())
+    # Replace the directory entry, never write through a symlink or hard link.
+    with TemporaryDirectory(dir=directory) as tmp:
+        staged = Path(tmp) / output.name
+        staged.write_bytes(archive)
+        staged.replace(output)
     print(f"{output} matches {US_INPUT_FILE}")
+
+
+if __name__ == "__main__":
+    main()

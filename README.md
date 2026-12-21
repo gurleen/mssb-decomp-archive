@@ -6,6 +6,20 @@ For the US release `GYQE01` Rev 0, all **6,472 PowerPC functions** match and lin
 
 After [setup](CONTRIBUTING.md), run `ninja progress` for local counts and `python3 tools/source_diff.py --functions` to check an independent link against the four expected hashes. The badges below track the upstream project. See the [matching notes](docs/backlog.md) for the remaining data work and the [contribution guide](CONTRIBUTING.md) for the limits of CI.
 
+## Play in your browser
+
+Install Git, Python 3, Ninja and the [build prerequisites](#dependencies). Put your full USA Rev 0 disc image (`.rvz`, `.iso` or `.gcm`) in `orig/GYQE01/`, then run this from the repository root.
+
+```sh
+python3 play.py
+```
+
+On macOS you can also double-click [Play.command](Play.command) in Finder. The launcher rebuilds the game, checks the four binaries and the complete disc, then opens a private local page. Use the printed link in Chrome or Edge with WebGPU enabled.
+
+Choose **Play ball**. Press **Enter** for Start, **X** to confirm, pitch or swing, and **Z** to go back. Use the arrow keys to aim. Click **Stop** before closing the tab to finish saving.
+
+The player runs the rebuilt PowerPC game through Dolphin WebGPU and supports one local player. See [browser setup and controls](docs/browser.md) for gamepad mappings and troubleshooting. The [input and replay notes](docs/input-and-replay.md#first-gameplay-determinism-check) cover the work still needed for rollback multiplayer.
+
 ---
 
 Mario Superstar Baseball
@@ -43,8 +57,6 @@ Replace with your Discord server's ID and invite URL.
 [Discord Badge]: https://img.shields.io/discord/727908905392275526?color=%237289DA&logo=discord&logoColor=%23FFFFFF
 [discord]: https://discord.gg/hKx3FJJgrV
 -->
-
-A work-in-progress decompilation of Mario Superstar Baseball.
 
 This repository contains source code, including platform-specific PowerPC assembly. You need your own copy of the game to supply the original binaries and assets.
 
@@ -87,13 +99,9 @@ Linux:
 Building
 ========
 
-- Clone the repository:
-  ```
-  git clone https://github.com/roeming/mssb-dtk.git
-  ```
-- Using [Dolphin Emulator](https://dolphin-emu.org/), extract your game to `orig/GYQE01`.
+- For a code-only build, use [Dolphin Emulator](https://dolphin-emu.org/) to extract your game to `orig/GYQE01`. The [browser launcher](#play-in-your-browser) handles extraction automatically.
 ![](assets/dolphin-extract.png)
-  - To save space, the only necessary files are the following. Any others can be deleted.
+  - A code-only build needs these two files. Keep the full image for browser play.
     - `sys/main.dol`
     - `files/aaaa.dat`
 - Decompress:

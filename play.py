@@ -2,6 +2,7 @@
 """Build GYQE01, put it on a private copy of the disc and run it locally."""
 
 import argparse
+import errno
 import hashlib
 import os
 import secrets
@@ -66,8 +67,8 @@ def unpack_disc(source, target):
 
 def ensure_original(path, data):
     """Only create missing build inputs. Never replace existing user files."""
-    if path.exists():
-        if path.read_bytes() != data:
+    if path.exists() or path.is_symlink():
+        if not path.is_file() or path.read_bytes() != data:
             raise ValueError(f"{path} differs from your disc. Check your extracted files.")
         return
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -87,7 +88,7 @@ def build_game(disc):
         archive = read_extent(f, ARCHIVE)
         ensure_original(Path(US_INPUT_FILE), archive)
     for entry in KNOWN_AAAA_FILES:
-        if entry["Input"] == US_INPUT_FILE and not Path(entry["Output"]).exists():
+        if entry["Input"] == US_INPUT_FILE:
             ensure_original(Path(entry["Output"]), decompress(entry))
 
     if not Path("build.ninja").exists():
@@ -102,8 +103,11 @@ def build_game(disc):
 
 
 def stage(source, output):
-    if output.is_symlink() or source.resolve() == output.resolve():
+    cached = output.lstat() if output.exists() else None
+    if output.is_symlink() or source.resolve() == output.resolve() or (cached and output.samefile(source)):
         raise ValueError("The build output must be separate from your original disc.")
+    if cached and (not output.is_file() or sha1(output) != DISC_SHA1):
+        raise ValueError(f"Refusing to replace {output}. Move it aside before trying again.")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         disc = Path(tmp) / "game.iso"
@@ -117,7 +121,16 @@ def stage(source, output):
                 f.write(payload)
         if sha1(disc) != DISC_SHA1:
             raise ValueError("Final disc verification failed.")
-        disc.replace(output)
+        if cached:
+            # A verified copy is already identical. Leave its inode and any links alone.
+            current = output.lstat()
+            if (not os.path.samestat(current, cached) or current.st_size != cached.st_size
+                    or current.st_mtime_ns != cached.st_mtime_ns):
+                raise ValueError(f"{output} changed while preparing the game. Please retry.")
+        else:
+            # Publish the completed file without overwriting a late arrival.
+            disc.chmod(0o600)
+            os.link(disc, output)
     print(f"Verified {output} (USA Rev 0)", flush=True)
 
 
@@ -152,11 +165,12 @@ class PlayerHandler(BaseHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
-        if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
+        if self.headers.get_all("Host") != [f"127.0.0.1:{self.server.server_port}"]:
             self.send_error(403)
             return
         if self.path == "/disc":
-            if self.headers.get("X-Player-Key") != self.server.key:
+            keys = self.headers.get_all("X-Player-Key", [])
+            if len(keys) != 1 or not keys[0].isascii() or not secrets.compare_digest(keys[0], self.server.key):
                 self.send_error(403)
                 return
             with self.server.image.open("rb") as disc:
@@ -198,10 +212,12 @@ def make_server(port, assets, image):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--disc", type=Path, help="full USA Rev 0 disc (default: look in orig/GYQE01)")
-    parser.add_argument("--port", type=int, default=8787, help="local port (default: 8787)")
+    parser.add_argument("--port", type=int, default=18787, help="local port (default: %(default)s)")
     parser.add_argument("--no-open", action="store_true", help="print the URL without opening a tab")
     parser.add_argument("--prepare-only", action="store_true", help="build and verify without starting a server")
     args = parser.parse_args()
+    if not 0 <= args.port <= 65535:
+        parser.error("--port must be between 0 and 65535")
     source = args.disc.resolve() if args.disc else None
     os.chdir(Path(__file__).resolve().parent)
     try:
@@ -216,6 +232,9 @@ def main():
                 webbrowser.open(url)
             server.serve_forever()
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        if isinstance(error, OSError) and error.errno == errno.EADDRINUSE:
+            sys.exit(f"Port {args.port} is busy. Stop the previous launcher or select another "
+                     "port with --port. Each port has separate saves.")
         sys.exit(f"Could not launch GYQE01. {error}")
     except KeyboardInterrupt:
         pass

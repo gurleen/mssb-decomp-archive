@@ -10,7 +10,8 @@ const stop = byId('stop');
 const status = byId('status');
 const panel = byId('player');
 const key = location.hash.slice(1);
-let muted = sessionStorage.getItem('muted') === 'true';
+let muted = false;
+try { muted = sessionStorage.getItem('muted') === 'true'; } catch { /* Storage is optional. */ }
 
 function sound() {
   setMuted(muted);
@@ -21,7 +22,7 @@ function sound() {
 sound();
 byId('sound').onclick = event => {
   muted = !muted;
-  sessionStorage.setItem('muted', muted);
+  try { sessionStorage.setItem('muted', muted); } catch { /* Storage is optional. */ }
   sound();
   if (!muted) unlockAudio(event);
   if (play.hidden) canvas.focus({ preventScroll: true });
@@ -29,8 +30,13 @@ byId('sound').onclick = event => {
 
 byId('fullscreen').hidden = !document.fullscreenEnabled;
 byId('fullscreen').onclick = async () => {
-  if (document.fullscreenElement) await document.exitFullscreen();
-  else await panel.requestFullscreen();
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await panel.requestFullscreen();
+  } catch {
+    byId('fullscreen').hidden = true;
+    if (play.hidden) canvas.focus({ preventScroll: true });
+  }
 };
 document.addEventListener('fullscreenchange', () => {
   const label = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
@@ -54,7 +60,8 @@ function alertUser(text) {
 }
 
 async function localDisc() {
-  const response = await fetch('/disc', { headers: { 'X-Player-Key': key } });
+  const signal = AbortSignal.timeout(120_000);
+  const response = await fetch('/disc', { headers: { 'X-Player-Key': key }, signal });
   if (!response.ok) throw new Error('Open the new link printed by python3 play.py.');
   const file = await response.blob();
   if (file.size !== 1459978240) throw new Error('Incomplete local disc. Restart play.py.');
@@ -64,17 +71,93 @@ async function localDisc() {
 function run(gpu, disc) {
   return new Promise((resolve, reject) => {
     const worker = new Worker('./web/host-worker.js', { type: 'module' });
-    let memory, renderer, ready = false, stopping = false;
-    let timeout = setTimeout(() => fail('No video received. Check that hardware acceleration is enabled.'), 45000);
-    function fail(reason) {
+    let memory, renderer, updatePad, animation, cardError, stopReason;
+    let ready = false, started = false, stopping = false, ended = false;
+    let timeout = setTimeout(() => closeGame('No video received. Check that hardware acceleration is enabled.'), 45_000);
+
+    function guardClose(event) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+
+    function finish(reason) {
+      if (ended) return;
+      ended = true;
       clearTimeout(timeout);
+      cancelAnimationFrame(animation);
+      window.removeEventListener('beforeunload', guardClose);
+      document.removeEventListener('visibilitychange', resetStats);
+      stop.onclick = null;
+      updatePad?.dispose();
       worker.terminate();
       if (memory) detachAudio(memory.buffer);
       renderer?.destroy();
-      reject(new Error(reason));
+      byId('fps').textContent = '';
+      const failure = [stopReason, reason, cardError].filter(Boolean).join(' ');
+      if (failure) reject(new Error(failure));
+      else resolve();
     }
-    worker.onerror = event => fail(event.message || 'The emulator worker stopped.');
-    gpu.device.lost.then(() => fail('The graphics device disconnected. Reload the page to play again.'));
+    worker.onerror = event => finish(event.message || 'The emulator worker stopped.');
+    gpu.device.lost.then(() => closeGame('The graphics device disconnected. Reload to play again.'));
+
+    function closeGame(reason) {
+      if (stopping || ended) return;
+      if (!started) return finish(reason);
+      stopping = true;
+      stopReason = reason;
+      clearTimeout(timeout);
+      cancelAnimationFrame(animation);
+      stop.disabled = true;
+      status.textContent = 'Closing memory card…';
+      updatePad.dispose();
+      updatePad = null;
+      // A renderer failure can leave the emulator waiting for a frame.
+      // Unblock both video paths so the worker can still flush the card.
+      const words = new Int32Array(memory.buffer);
+      const index = offset => (memory.shared + offset) / 4;
+      Atomics.store(words, index(shared.ABORT_WAIT), 1);
+      Atomics.notify(words, index(shared.SW_ACK));
+      Atomics.notify(words, index(shared.FRAMES_DONE));
+      timeout = setTimeout(() => finish('Memory card did not finish saving. Reload to restart.'), 12_000);
+      worker.postMessage({ t: 'stop-and-flush', id: 1 });
+    }
+
+    // Count actual game frames presented by the renderer. Browser refresh
+    // rates vary, and the host's FPS field can stay zero during gameplay.
+    let sampleTime, sampleFrames, lastVideo, lastHost, heartbeat;
+    function resetStats() {
+      sampleTime = undefined;
+      byId('fps').textContent = '';
+    }
+
+    function trackVideo(time, host) {
+      const frames = renderer.stats.frames;
+      if (!frames || document.hidden) return;
+      if (!byId('poster').hidden) {
+        clearTimeout(timeout);
+        byId('poster').hidden = true;
+        status.textContent = 'Playing';
+        stop.hidden = false;
+      }
+      if (sampleTime === undefined) {
+        sampleFrames = frames;
+        sampleTime = lastVideo = lastHost = time;
+      }
+      if (host !== heartbeat) {
+        heartbeat = host;
+        lastHost = time;
+      }
+      if (time - sampleTime >= 1000) {
+        if (frames !== sampleFrames) lastVideo = time;
+        const fps = 1000 * (frames - sampleFrames) / (time - sampleTime);
+        byId('fps').textContent = Math.round(fps) + ' FPS';
+        sampleTime = time;
+        sampleFrames = frames;
+      }
+      if (time - Math.min(lastHost, lastVideo) > 30_000) {
+        closeGame('Game stopped responding. Reload to try again.');
+      }
+    }
 
     function boot() {
       const { buffer, shared: base, audio } = memory;
@@ -82,67 +165,53 @@ function run(gpu, disc) {
       words[(base + shared.GPU_CAPS) / 4] = gpu.dualSrc ? 1 : 0;
       renderer = new GpuRenderer(gpu, canvas, buffer, base, console.debug);
       const pad = new Float32Array(buffer, base + shared.PAD, shared.PAD_INPUTS.length);
-      const updatePad = connectInput(canvas, pad);
+      updatePad = connectInput(canvas, pad);
       attachAudio(buffer, audio);
 
-      const fps = new Float32Array(buffer, base + shared.FPS, 1);
-      let nextStats = 0;
       function frame(time) {
-        if (stopping) return;
+        if (stopping || ended) return;
         try {
           updatePad();
           renderer.frame();
-          if (renderer.stats.frames && time >= nextStats) {
-            if (!byId('poster').hidden) {
-              clearTimeout(timeout);
-              byId('poster').hidden = true;
-              status.textContent = 'Playing';
-              stop.hidden = false;
-            }
-            if (fps[0] > 0) byId('fps').textContent = Math.round(fps[0]) + ' FPS';
-            nextStats = time + 1000;
-          }
-          requestAnimationFrame(frame);
+          trackVideo(time, Atomics.load(words, (base + shared.HOST_ALIVE) / 4));
+          if (!stopping) animation = requestAnimationFrame(frame);
         } catch (error) {
-          fail(error.message);
+          closeGame(error.message);
         }
       }
-      requestAnimationFrame(frame);
+      animation = requestAnimationFrame(frame);
 
       for (const text of ['set backend WebGPU', 'set cpu 6', 'set dualcore 1', 'set ir 1', 'set speed 1']) {
         worker.postMessage({ t: 'cmd', text });
       }
       worker.postMessage({ t: 'file', name: 'GYQE01.iso', file: disc });
-      stop.onclick = () => {
-        stopping = true;
-        stop.disabled = true;
-        status.textContent = 'Closing memory card…';
-        // Release any GPU waits before asking the core to flush the card.
-        Atomics.store(words, (base + shared.ABORT_WAIT) / 4, 1);
-        Atomics.notify(words, (base + shared.SW_ACK) / 4);
-        Atomics.notify(words, (base + shared.FRAMES_DONE) / 4);
-        worker.postMessage({ t: 'stop-and-flush', id: 1 });
-        timeout = setTimeout(() => fail('Memory card did not finish saving. Reload to restart.'), 12000);
-      };
+      started = true;
+      window.addEventListener('beforeunload', guardClose);
+      document.addEventListener('visibilitychange', resetStats);
+      stop.onclick = () => closeGame();
     }
 
     worker.onmessage = ({ data }) => {
+      if (ended) return;
       if (data.t === 'memory') memory = data;
       if (data.t === 'notify' && data.kind === 'ready') ready = true;
-      if (data.t === 'fatal' || (data.t === 'log' && data.s.startsWith('ABORT '))) return fail(data.s);
-      if (data.t === 'notify' && data.kind === 'error') return fail(data.text);
-      if (data.t === 'card-error') alertUser('Memory card unavailable. ' + data.s);
-      if (data.t === 'card-saved') byId('card').textContent = 'Memory card saved';
+      if (data.t === 'fatal' || (data.t === 'log' && data.s.startsWith('ABORT '))) {
+        return finish(data.s.split('\n')[0] || 'The emulator worker stopped.');
+      }
+      if (data.t === 'notify' && data.kind === 'error') return closeGame(data.text);
+      if (data.t === 'notify' && data.kind === 'alert' && !cardError) alertUser(data.text);
+      if (data.t === 'card-error') {
+        // A failed write may have already left the pending set by Stop.
+        cardError = 'Memory card unavailable. ' + data.s;
+        byId('card').textContent = 'Save failed';
+        alertUser(cardError);
+      }
+      if (data.t === 'card-saved' && !cardError) byId('card').textContent = 'Memory card saved';
       if (data.t === 'fsdata' && data.id === 1 && stopping) {
-        if (data.data) return fail('Memory card could not close. ' + data.data);
-        clearTimeout(timeout);
-        detachAudio(memory.buffer);
-        renderer.destroy();
-        worker.terminate();
-        resolve();
+        return finish(data.data ? 'Memory card could not close. ' + data.data : null);
       }
       if (memory && ready && !renderer) {
-        try { boot(); } catch (error) { fail(error.message); }
+        try { boot(); } catch (error) { finish(error.message); }
       }
     };
   });
@@ -152,22 +221,27 @@ async function start(event) {
   play.disabled = true;
   unlockAudio(event);
   try {
-    if (!crossOriginIsolated) throw new Error('Use the local server started by python3 play.py.');
+    if (!crossOriginIsolated || !key) throw new Error('Open the full link printed by python3 play.py.');
     if (!navigator.gpu) throw new Error('Use Chrome or Edge with WebGPU and hardware acceleration enabled.');
     await navigator.locks.request('mssb-memory-card', { ifAvailable: true }, async lock => {
       if (!lock) throw new Error('Stop the game in the other tab first.');
       status.textContent = 'Opening local disc…';
       play.querySelector('span').textContent = 'Loading…';
       const gpu = await initGPU();
-      const disc = await localDisc();
-      status.textContent = 'Starting game…';
-      play.hidden = true;
-      await run(gpu, disc);
-      // A fresh page releases the full WebAssembly heap and WebGPU device.
+      try {
+        const disc = await localDisc();
+        status.textContent = 'Starting game…';
+        play.hidden = true;
+        await run(gpu, disc);
+      } finally {
+        gpu.device.destroy();
+      }
+      // A fresh page releases the full WebAssembly heap.
       location.reload();
     });
   } catch (error) {
-    alertUser(error.message);
+    alertUser(error.name === 'TimeoutError' ? 'Local disc timed out. Restart play.py and reload.' : error.message);
+    panel.dataset.state = 'error';
     status.textContent = 'Stopped';
     play.hidden = stop.hidden = true;
     byId('reload').hidden = false;

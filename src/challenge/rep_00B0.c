@@ -1,6 +1,7 @@
 #include "challenge/rep_00B0.h"
 #include "challenge/scene.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_1_B0
 #include "header_rep_data.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/gd.h"

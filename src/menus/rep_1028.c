@@ -2,6 +2,7 @@
 #include "menus/map_data.h"
 #include "menus/scene_storage.h"
 #include "static/static_80023B90.h"
+#define REP_HEADER_DATA repHeaderData_2_1028
 #include "header_rep_data.h"
 #include "menus/rep_1028.h"
 #include "menus/rep_0F60.h"

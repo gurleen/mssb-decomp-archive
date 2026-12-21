@@ -797,6 +797,7 @@ config.libs = [
             Object(Matching, "Musyx/hw_dolphin.c"),
             Object(Matching, "Musyx/hw_memory.c"),
             Object(Matching, "Musyx/reverb_fx.c"),
+            Object(Matching, "Musyx/dsp_slave.s"),
             Object(Matching, "Musyx/reverb.c"),
             Object(Matching, "Musyx/chorus_fx.c"),
         ],

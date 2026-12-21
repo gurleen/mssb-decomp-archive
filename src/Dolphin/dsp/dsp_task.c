@@ -6,8 +6,8 @@ DSPTaskInfo* __DSP_curr_task;
 DSPTaskInfo* __DSP_first_task;
 DSPTaskInfo* __DSP_last_task;
 DSPTaskInfo* __DSP_tmp_task;
-DSPTaskInfo* lbl_803cc014;
-int lbl_803cc010;
+DSPTaskInfo* lbl_803CC014;
+int lbl_803CC010;
 
 void __DSPHandler(__OSInterrupt interrupt, OSContext* context)
 {
@@ -48,15 +48,15 @@ case 0xdcd10001:
 	break;
 
 case 0xdcd10002:
-	if (lbl_803cc010)
+	if (lbl_803CC010)
 	{
-		if (__DSP_curr_task == lbl_803cc014)
+		if (__DSP_curr_task == lbl_803CC014)
 		{
 			DSPSendMailToDSP(0xcdd10003);
 			while (DSPCheckMailToDSP())
 				;
-			lbl_803cc014 = 0;
-			lbl_803cc010 = 0;
+			lbl_803CC014 = 0;
+			lbl_803CC010 = 0;
 			if (__DSP_curr_task->res_cb)
 			{
 				__DSP_curr_task->res_cb(__DSP_curr_task);
@@ -67,11 +67,11 @@ case 0xdcd10002:
 			DSPSendMailToDSP(0xcdd10001);
 			while (DSPCheckMailToDSP())
 				;
-			__DSP_exec_task(__DSP_curr_task, lbl_803cc014);
+			__DSP_exec_task(__DSP_curr_task, lbl_803CC014);
 			__DSP_curr_task->state = 2;
-			__DSP_curr_task = lbl_803cc014;
-			lbl_803cc010 = 0;
-			lbl_803cc014 = 0;
+			__DSP_curr_task = lbl_803CC014;
+			lbl_803CC010 = 0;
+			lbl_803CC014 = 0;
 		}
 	}
 	else 
@@ -111,7 +111,7 @@ case 0xdcd10002:
 	break;
 
 case 0xdcd10003:
-	if (lbl_803cc010)
+	if (lbl_803CC010)
 	{
 		if (__DSP_curr_task->done_cb)
 		{
@@ -120,11 +120,11 @@ case 0xdcd10003:
 		DSPSendMailToDSP(0xcdd10001);
 		while (DSPCheckMailToDSP())
 			;
-		__DSP_exec_task(0, lbl_803cc014);
+		__DSP_exec_task(0, lbl_803CC014);
 		__DSP_remove_task(__DSP_curr_task);
-		__DSP_curr_task = lbl_803cc014;
-		lbl_803cc010 = 0;
-		lbl_803cc014 = 0;
+		__DSP_curr_task = lbl_803CC014;
+		lbl_803CC010 = 0;
+		lbl_803CC014 = 0;
 	}
 	else
 	{

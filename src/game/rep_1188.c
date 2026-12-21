@@ -4,6 +4,7 @@
 #include "static/lineup.h"
 #include "game/rep_12D0.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_3_1188
 #include "header_rep_data.h"
 
 #include "static/UnknownHomes_Static.h"

@@ -4,10 +4,10 @@
 #include "game/pause_state.h"
 #include "game/rep_D68.h"
 #include "static/scene.h"
-// Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
 #include "game/animation_state.h"
 #include "game/rep_10E8.h"
+#define REP_HEADER_DATA repHeaderData_3_28A8
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/static_8004AC00.h"

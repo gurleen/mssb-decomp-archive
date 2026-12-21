@@ -6,6 +6,7 @@
 #include "static/static_800A8518.h"
 #include "static/static_800ACF14.h"
 #include "game/m_sound.h"
+#define REP_HEADER_DATA repHeaderData_3_1508
 #include "header_rep_data.h"
 #include "game/replay_scene.h"
 #include "static/UnknownHomes_Static.h"

@@ -1,6 +1,3 @@
-// Keep dolsqrtf2 local so this data-only object has no weak math constants.
-#include "math.h"
-#undef SQRT2_LINKAGE
 #include "game/replay_state.h"
 #include "game/replay_scene.h"
 #include "game/rep_D0.h"

@@ -1,6 +1,3 @@
-// Keep the inline math constants local to this data-only object.
-#include "math.h"
-#undef SQRT2_LINKAGE
 #include "game/UnknownHomes_Game.h"
 #include "game/pause_state.h"
 #include "game/stadium_state.h"

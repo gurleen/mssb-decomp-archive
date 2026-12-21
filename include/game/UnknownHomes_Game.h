@@ -11,7 +11,6 @@
 #include "static/character.h"
 #include "static/character_stats.h"
 
-#define SQRT2_LINKAGE extern
 #include "math.h"
 #include "Dolphin/mtx.h"
 

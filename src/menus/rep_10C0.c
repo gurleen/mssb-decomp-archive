@@ -1,5 +1,6 @@
 #include "game/UnknownHomes_Game.h"
 #include "C3/frustum.h"
+#define REP_HEADER_DATA repHeaderData_2_10C0
 #include "header_rep_data.h"
 #include "menus/rep_10C0.h"
 #include "menus/camera.h"

@@ -1,6 +1,3 @@
-// Keep dolsqrtf2 local to this data-only object.
-#include "math.h"
-#undef SQRT2_LINKAGE
 #include "game/UnknownHomes_Game.h"
 #include "game/animation_state.h"
 #include "game/hud_state.h"

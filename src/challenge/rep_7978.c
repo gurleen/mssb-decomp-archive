@@ -1,5 +1,6 @@
 #include "challenge/rep_7978.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_1_7978
 #include "header_rep_data.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"

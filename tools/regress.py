@@ -3,6 +3,7 @@
 ###
 # Compares this checkout with a base commit and fails if anything got worse:
 #   - the build must pass its hash check (config/<version>/build.sha1);
+#   - matched and source-linked data coverage must be preserved;
 #   - no function's objdiff score may drop;
 #   - no function may lose a strict match (tools/match.py's "match", which
 #     also checks relocation targets).
@@ -140,6 +141,25 @@ def file_hash(path: str) -> Optional[str]:
         return hashlib.sha1(f.read()).hexdigest()
 
 
+def data_counts(units: Dict[str, Any]) -> Tuple[int, int, int]:
+    """Count bytes across the whole target so renaming or splitting a unit is harmless."""
+    def total(field: str) -> int:
+        # objdiff serializes 64-bit counts as strings and omits zero values.
+        return sum(int(unit["measures"].get(field, 0)) for unit in units.values())
+
+    return total("matched_data"), total("complete_data"), total("total_data")
+
+
+def data_regressed(before: Dict[str, Any], after: Dict[str, Any]) -> bool:
+    old_matched, old_linked, old_size = data_counts(before)
+    matched, linked, size = data_counts(after)
+    print(f"data: {old_matched}/{old_size} -> {matched}/{size} bytes matched, "
+          f"{old_linked} -> {linked} bytes linked from source")
+    # A new unmatched range is a regression even if the matched byte count holds.
+    return (matched < old_matched or linked < old_linked or
+            size - matched > old_size - old_matched or size - linked > old_size - old_linked)
+
+
 def strict_statuses(project_dir: str, unit: Dict[str, Any], report_unit: Dict[str, Any]) -> Dict[str, str]:
     target = os.path.join(project_dir, unit["target_path"])
     base = os.path.join(project_dir, unit["base_path"])
@@ -168,7 +188,7 @@ def load_units(project_dir: str) -> Dict[str, Dict[str, Any]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Fail if this checkout regresses any function against a base commit.")
+    parser = argparse.ArgumentParser(description="Check for function and data regressions against a base commit.")
     parser.add_argument("--base", help="ref to compare against (default: merge-base with the tracked local branch, else origin/main)")
     args = parser.parse_args()
 
@@ -192,6 +212,7 @@ def main() -> int:
 
     base_dir = ensure_base_build(base_sha)
     before, after = report(base_dir), report(root_dir)
+    lost_data = data_regressed(before, after)
 
     # Functions are keyed by name (by unit and name for names several units
     # share), so a function that moved to another unit is compared with itself
@@ -264,7 +285,7 @@ def main() -> int:
     for unit, fn, status in gained:
         print(f"  gained   {fn} ({unit}): was {status}")
 
-    if dropped or lost:
+    if dropped or lost or lost_data:
         print("regress: FAILED")
         return EXIT_REGRESSION
     print("regress: OK")

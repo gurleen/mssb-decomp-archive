@@ -3,9 +3,9 @@
 #include "game/pause_state.h"
 #include "static/team_setup.h"
 #include "game/rep_D68.h"
-// Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/scoreboard.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_3_1770
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_16B8.h"

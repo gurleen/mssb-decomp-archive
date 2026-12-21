@@ -5,6 +5,7 @@
 #include "static/scene.h"
 #include "static/physics.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_1_7BF0
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "challenge/rep_0010.h"

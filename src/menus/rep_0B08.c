@@ -1,6 +1,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "menus/map_data.h"
 #include "static/static_80023B90.h"
+#define REP_HEADER_DATA repHeaderData_2_B08
 #include "header_rep_data.h"
 #include "menus/rep_0B08.h"
 #include "menus/rep_0F60.h"

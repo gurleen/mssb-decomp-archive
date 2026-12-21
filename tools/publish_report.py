@@ -63,6 +63,7 @@ def build_report() -> str:
     if len(report["units"]) != units or not int(measures.get("total_code", 0)):
         raise RuntimeError(f"report covers {len(report['units'])} of {units} units")
     print(f"report: {measures['matched_code_percent']:.2f}% code matched, "
+          f"{measures.get('matched_data', 0)}/{measures['total_data']} data bytes matched, "
           f"{measures['matched_functions']}/{measures['total_functions']} functions, {units} units")
     return os.path.join(root_dir, report_path)
 

@@ -1,7 +1,7 @@
 #include "game/rep_1CB8.h"
 #include "game/rep_D68.h"
-// Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_3_1CB8
 #include "header_rep_data.h"
 #include "game/rep_D0.h"
 

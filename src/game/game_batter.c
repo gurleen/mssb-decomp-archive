@@ -3,6 +3,7 @@
 #include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_10E8.h"
+#define REP_HEADER_DATA repHeaderData_3_680
 #include "header_rep_data.h"
 
 #include "static/UnknownHomes_static.h"

@@ -2,10 +2,9 @@
 #include "game/ai_parameters.h"
 #include "game/roster_state.h"
 #include "game/rep_D68.h"
-// Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
-// in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
 #include "game/play_state.h"
+#define REP_HEADER_DATA repHeaderData_3_940
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_1200.h"

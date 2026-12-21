@@ -1,5 +1,6 @@
 #include "game/rep_720.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_3_720
 #include "header_rep_data.h"
 #include "game/replay_scene.h"
 #include "static/UnknownHomes_Static.h"

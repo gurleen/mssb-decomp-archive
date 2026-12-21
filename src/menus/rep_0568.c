@@ -4,6 +4,7 @@
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "static/scene.h"
+#define REP_HEADER_DATA repHeaderData_2_568
 #include "header_rep_data.h"
 #include "menus/model.h"
 #include "menus/cursors.h"

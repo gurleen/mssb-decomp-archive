@@ -1,4 +1,5 @@
 #include "game/rep_140.h"
+#define REP_HEADER_DATA repHeaderData_3_140
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/sub.h"

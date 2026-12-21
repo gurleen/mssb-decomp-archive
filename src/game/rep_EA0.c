@@ -2,9 +2,8 @@
 #include "game/hud_state.h"
 #include "game/pause_state.h"
 #include "static/scene.h"
-// Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
-// in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_3_EA0
 #include "header_rep_data.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"

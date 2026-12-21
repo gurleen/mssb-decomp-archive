@@ -4,6 +4,7 @@
 #include "static/menu_screen.h"
 #include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_3_2BF8
 #include "header_rep_data.h"
 #include "game/rep_720.h"
 #include "musyx/musyx.h"

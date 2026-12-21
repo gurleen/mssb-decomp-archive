@@ -34,7 +34,7 @@ Start with one unmatched function in objdiff, preferably a small game-code funct
 2. Inspect its target assembly and existing types. Use related matched functions as references.
 3. Write or refine C, then run `python3 tools/match.py <unit> <function>` to rebuild the object and diff it against the target, or inspect it in objdiff. For remaining register-allocation differences, `python3 tools/permute.py <unit> <function>` sets up decomp-permuter. In REL units (`game`, `menus`, `challenge`), list functions from the highest address down, because they build with `-inline deferred` and MWCC generates functions last to first; `python3 tools/reverse_functions.py <file>` converts a file.
 4. Require an exact match including relocations before marking it matching. `tools/match.py` reports this as `match`. The 100% in objdiff's progress report is not enough on its own, because the report ignores relocation targets.
-5. Run `python3 tools/regress.py`. It builds, checks the hashes, and compares every function with the base commit; it fails if any objdiff score drops or any strict match is lost.
+5. Run `python3 tools/regress.py`. It builds, checks the hashes and compares every function with the base commit. It flags a lower function score, a lost strict match or a loss of matched or source-linked data coverage.
 6. Review names, comments, types and undefined-behavior risks. A matching function does not prove that every guessed name or explanation is correct.
 
 To work on several units at once, give each its own worktree: `python3 tools/worktree.py <branch>` creates and builds one. Claude Code agents follow `.claude/skills/match-functions/SKILL.md`, the same procedure with a time box per function. `/run-batch` (`.claude/skills/run-batch/SKILL.md`) runs several such agents in parallel; `tools/integrate.py` merges each one's branch, and `tools/link_trial.py` links the units that match.
@@ -43,7 +43,7 @@ Keep matching work separate from gameplay changes, ports and experiments. Those 
 
 ### Check the combined source build
 
-After configuring the default GYQE01 build, run `python3 tools/source_diff.py` to check every available source object together, including unfinished units. The tool verifies the normal build, then runs the same linker commands against the compiled objects in a separate directory. Extracted data without source, including the DSP program, stays in the link. The trial files and linker diagnostics are in `build/GYQE01/source-link/`. This leaves `configure.py`, the normal outputs and the progress calculation unchanged.
+After configuring the default GYQE01 build, run `python3 tools/source_diff.py` to check every available source object together. The tool verifies the normal build, then runs the same linker commands against the compiled objects in a separate directory. All 462 units now have source, including the [DSP program](src/Musyx/dsp_slave.s). The trial files and linker diagnostics are in `build/GYQE01/source-link/`. This leaves `configure.py`, the normal outputs and the progress calculation unchanged.
 
 The tool compares bytes at the same file offsets, including relocation tables. A size change can shift thousands of later bytes. Check the size first, then use `tools/match.py` to investigate individual functions. The exit status is 0 for identical outputs, 1 for differences and 2 for a build or verification failure.
 

@@ -2,6 +2,7 @@
 #include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
+#define REP_HEADER_DATA repHeaderData_3_3FD8
 #include "header_rep_data.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXFifo.h"

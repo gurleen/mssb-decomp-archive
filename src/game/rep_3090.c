@@ -3,6 +3,7 @@
 #include "static/scene.h"
 #include "static/model_work.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_3_3090
 #include "header_rep_data.h"
 #include "game/replay_scene.h"
 #include "Dolphin/mtxext.h"

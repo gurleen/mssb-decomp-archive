@@ -1450,6 +1450,9 @@ Musyx/snd_service.c:
 	.sdata      start:0x803CBB70 end:0x803CBB78
 	.sdata2     start:0x803CD268 end:0x803CD270
 
+Musyx/dsp_slave.s:
+	.data       start:0x80115900 end:0x801177C0
+
 Musyx/hardware.c:
 	.text       start:0x800DC720 end:0x800DD7A0
 	.rodata     start:0x800E81D8 end:0x800E82D8

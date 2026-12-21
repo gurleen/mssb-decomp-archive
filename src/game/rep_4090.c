@@ -1,5 +1,6 @@
 #include "game/rep_4090.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_3_4090
 #include "header_rep_data.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"

@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Disc reads inline only at certain call sites.** In [`__OSBootDolSimple`](../../src/Dolphin/os/OSExec.c), grouping both initial reads and cache invalidation in `LoadApploader` keeps those calls to `ReadDisc` intact. `LoadSection` wraps the read inside the callback loop. GC/1.2.5n gives the section, disc header and trailer reads separate command blocks at stack offsets 44, 92 and 140. The three callback pointers occupy offsets 192 to 200. Removing the file's inlining pragma lets the compiler reproduce all of these calls.
+
 - **A loop over 13 actors unrolls into nine iterations and four more stores per field.** In `fn_8001A3FC`, keep a single slot index across a nine-iteration loop and a separate four-iteration loop. Reuse the slot index to clear the nine entries at 0x2D7F. The inline buffer setup takes five `s32` arguments. Their sum preserves both the comparison against 13 and the check for zero. Only the call with (0, 0, 0, 0, 1) is known.
 
 - **A file relocation loop forwards three pointers where the target reloads them.** In `fn_8001F5E8`, store through a local pointer to the table and load the layout, geometry and texture in a loop over triplets. The table has one triplet. Reading the count back from the halfword at 0x3078 keeps the multiply by 40 and the remainder loop for the final allocation.

@@ -218,11 +218,32 @@ void fn_3_C1770(s32 idx) {
     }
 }
 
+// The first row stores alpha and red. The second stores green and blue.
+// Keeping the row offset in the caller preserves the registers across memcpy.
+static inline void writeSlotTexture(s32 idx, u8 r, u8 g, u8 b, u8 a, int* offset) {
+    s32 row2;
+    u8* secondByte = &lbl_3_bss_9D40[1];
+
+    *offset = idx * 16;
+
+    lbl_3_bss_9D40[*offset] = a;
+    lbl_3_bss_9D40[*offset + 1] = r;
+    *(u16*)&lbl_3_bss_9D40[*offset + 2] = *(u16*)&lbl_3_bss_9D40[*offset];
+    *(u32*)&lbl_3_bss_9D40[*offset + 4] = *(u32*)&lbl_3_bss_9D40[*offset];
+    memcpy(&lbl_3_bss_9D40[*offset + 8], &lbl_3_bss_9D40[*offset], 8);
+    row2 = *offset + 0x20;
+    lbl_3_bss_9D40[row2] = g;
+    secondByte[row2] = b;
+    *(u16*)&lbl_3_bss_9D40[*offset + 0x22] = *(u16*)&lbl_3_bss_9D40[row2];
+    *(u32*)&lbl_3_bss_9D40[*offset + 0x24] = *(u32*)&lbl_3_bss_9D40[row2];
+    memcpy(&lbl_3_bss_9D40[*offset + 0x28], &lbl_3_bss_9D40[row2], 8);
+    DCStoreRange(lbl_3_bss_9D40, sizeof(lbl_3_bss_9D40));
+}
+
 // .text:0x000C1344 size:0x42C mapped:0x807003D8
-// Registers only: the target gives the slot pointer r31, full r30 and the .data pool base r29,
-// this the pool base r31 and the i * 0x20 offset r30; the first inlined fn_3_C0D10 also swaps
-// its row offset and bss + 1
+// The slot address and related saved registers still differ.
 void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
+    int offset;
     UnkActor1F58* actor;
     UnkSlot* slot;
     VecXYZ* pos;
@@ -263,12 +284,12 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
     }
     sin(chargeUp * lbl_3_data_1724C[i] / 100.0f);
     if (chargeUp < 100.0f) {
-        fn_3_C0D10(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], lbl_3_data_17258[i][2],
-                   lbl_3_data_17248[i] * (0.5 * sin(chargeUp * lbl_3_data_1724C[i] / 100.0f) + 0.5));
+        writeSlotTexture(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], lbl_3_data_17258[i][2],
+                         lbl_3_data_17248[i] * (0.5 * sin(chargeUp * lbl_3_data_1724C[i] / 100.0f) + 0.5), &offset);
         lbl_3_data_17260[i]._1C = chargeUp;
     } else {
-        fn_3_C0D10(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], lbl_3_data_17258[i][2],
-                   lbl_3_data_17248[i] * (0.5 * sin(chargeDown * lbl_3_data_1724C[i] / 100.0f) + 0.5));
+        writeSlotTexture(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], lbl_3_data_17258[i][2],
+                         lbl_3_data_17248[i] * (0.5 * sin(chargeDown * lbl_3_data_1724C[i] / 100.0f) + 0.5), &offset);
         lbl_3_data_17260[i]._1C = chargeDown;
     }
     if (full && lbl_3_common_bss_35154._477[i] == 0) {
@@ -307,8 +328,8 @@ void fn_3_C11CC(s32 idx, BOOL remove) {
 }
 
 // .text:0x000C1004 size:0x1C8 mapped:0x80700098
-// Registers only: the inlined fn_3_C0D10's row offset and bss + 1 swap r29 and r30
 void fn_3_C1004(void) {
+    int offset;
     UnkFadeTask* task = lbl_803CC1B8;
     UnkActor1F58* actor = lbl_8036E548._2C50[task->_14];
     s32 i = fn_3_C1930(task->_14);
@@ -322,8 +343,8 @@ void fn_3_C1004(void) {
             lbl_3_data_17260[i].id = -1;
             fn_800B0A14_removeQueue();
         }
-        fn_3_C0D10(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], lbl_3_data_17258[i][2],
-                   task->_15 * task->_16 / 10);
+        writeSlotTexture(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], lbl_3_data_17258[i][2],
+                         task->_15 * task->_16 / 10, &offset);
         ch = 0x18;
         if (i != 0) {
             ch = 0x17;
@@ -364,22 +385,9 @@ void fn_3_C0DD8(void* arg0, s32* tevStage, s32* texCoord, s32* texMap, u8* arg4,
 
 // .text:0x000C0D10 size:0xC8 mapped:0x806FFDA4
 void fn_3_C0D10(s32 idx, u8 r, u8 g, u8 b, u8 a) {
-    s32 row2;
+    int offset;
 
-    idx *= 16;
-
-    lbl_3_bss_9D40[idx] = a;
-    lbl_3_bss_9D40[idx + 1] = r;
-    *(u16*)&lbl_3_bss_9D40[idx + 2] = *(u16*)&lbl_3_bss_9D40[idx];
-    *(u32*)&lbl_3_bss_9D40[idx + 4] = *(u32*)&lbl_3_bss_9D40[idx];
-    memcpy(&lbl_3_bss_9D40[idx + 8], &lbl_3_bss_9D40[idx], 8);
-    row2 = idx + 0x20;
-    lbl_3_bss_9D40[row2] = g;
-    lbl_3_bss_9D40[row2 + 1] = b;
-    *(u16*)&lbl_3_bss_9D40[idx + 0x22] = *(u16*)&lbl_3_bss_9D40[row2];
-    *(u32*)&lbl_3_bss_9D40[idx + 0x24] = *(u32*)&lbl_3_bss_9D40[row2];
-    memcpy(&lbl_3_bss_9D40[idx + 0x28], &lbl_3_bss_9D40[row2], 8);
-    DCStoreRange(lbl_3_bss_9D40, sizeof(lbl_3_bss_9D40));
+    writeSlotTexture(idx, r, g, b, a, &offset);
 }
 
 // .text:0x000C0CE8 size:0x28 mapped:0x806FFD7C

@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Texture row offsets and the blue component address swap r29 and r30.** In [fn_3_C1004](../../src/game/rep_1F58.c), pass the row offset by address to `writeSlotTexture`. Use an `int` for this local and keep a pointer to byte 1 for the second row. The standalone writer and both inlined charge paths share the same helper.
+
 - **The sprite update flag moves from r30 to r6 after the diagnostic scans.** Scope `opt_lifetimes off` to [DrawSprite](../../src/static/sprt.c). Use separate lengths for the existing command, the appended vertices and a new command. The standalone `ProjectionTypeValue` definition after this function places the signed conversion double at 0x803CCF38 before the filename.
 - **Two face animation loads swap the saved actor offset and pointer.** In [fn_80016710](../../src/static/model.c), pass the offset by address for the slot-zero case. The indexed case uses a wrapper-local offset. Both paths save the offset on the file check and reuse it at the final assignment.
 

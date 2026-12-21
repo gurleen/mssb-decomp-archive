@@ -5757,6 +5757,10 @@ void fn_1_D13C(void) {
 
 // .text:0x0000CDC8 size:0x374
 // The setup of the two animation slots still has a different instruction order.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_1_CDC8(void) {
     UnkList0610** lists[2];
     AnimSub* timers[2];
@@ -5768,6 +5772,16 @@ void fn_1_CDC8(void) {
     s32 pair;
     s32 both;
     s32 j;
+    struct {
+        u8 hand;
+        int firstId;
+        Unk8036E548* world;
+        int firstHand;
+        u16 side;
+        u8 mode;
+        int nextId;
+    } setup;
+
     if (lbl_1_bss_30B8 != 0) {
         lbl_1_bss_30B8 = 0;
         fn_800B0A14_removeQueue();
@@ -5793,15 +5807,22 @@ void fn_1_CDC8(void) {
         pair = 2;
         break;
     }
-    actor->_25A = (lbl_1_bss_6940[lbl_1_bss_5F73]._44 < 2) == (lbl_1_bss_5F69 == 0);
-    ids[1] = lbl_8036E548._0C04[lbl_1_bss_5F73]._162[lbl_1_data_F4E8[pair]._0];
-    ids[0] = lbl_8036E548._0C04[lbl_1_bss_5F73]._162[lbl_1_data_F4E8[pair]._2];
-    timers[lbl_1_bss_5F69] = lbl_1_bss_67B8[2];
-    timers[!lbl_1_bss_5F69] = lbl_1_bss_67B8[1];
+    setup.hand = lbl_1_bss_5F69;
+    i = 0;
+    setup.firstId = lbl_1_data_F4E8[pair]._0;
+    setup.world = &lbl_8036E548;
+    setup.firstHand = setup.hand == 0;
+    setup.side = (lbl_1_bss_6940[lbl_1_bss_5F73]._44 < 2) == setup.firstHand;
+    actor->_25A = setup.side;
+    timers[setup.hand] = lbl_1_bss_67B8[2];
+    setup.mode = lbl_1_bss_6940[lbl_1_bss_5F73]._44;
+    setup.nextId = lbl_1_data_F4E8[pair]._2;
+    ids[0] = setup.world->_0C04[lbl_1_bss_5F73]._162[setup.nextId];
+    ids[1] = setup.world->_0C04[lbl_1_bss_5F73]._162[setup.firstId];
+    timers[!setup.hand] = lbl_1_bss_67B8[1];
     lists[0] = &lbl_1_bss_5F7C[0]->_34[1]._00;
     lists[1] = &lbl_1_bss_5F7C[0]->_34[0]._00;
-    i = 0;
-    switch (lbl_1_bss_6940[lbl_1_bss_5F73]._44) {
+    switch (setup.mode) {
     case 0:
     case 1:
     case 5:
@@ -5845,6 +5866,9 @@ void fn_1_CDC8(void) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x0000CCC8 size:0x100
 void fn_1_CCC8(void) {

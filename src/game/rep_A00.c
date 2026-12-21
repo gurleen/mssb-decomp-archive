@@ -1,4 +1,5 @@
 #include "game/rep_A00.h"
+#include "static/mission_tables.h"
 #include "static/scene.h"
 #include "game/rep_1038.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
@@ -150,14 +151,6 @@ typedef struct {
 } UnkA00Bss37400;
 
 extern UnkA00Bss37400 lbl_3_common_bss_37400;
-
-typedef struct {
-    /* 0x0 */ u8 _0[0xD];
-    /* 0xD */ s8 _D;
-    /* 0xE */ u8 _E;
-} UnkA00ChallengeTeam; // size: 0xF
-
-extern UnkA00ChallengeTeam lbl_80109420[];
 
 typedef struct {
     /* 0x0 */ u8 _0[2];

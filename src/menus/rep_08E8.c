@@ -1,5 +1,5 @@
 #include "game/UnknownHomes_Game.h"
-#include "static/mission_state.h"
+#include "static/mission_tables.h"
 #include "game/scoreboard.h"
 #include "static/text_state.h"
 #include "static/save_flags.h"
@@ -221,22 +221,11 @@ typedef struct MenuCharEntry08E8 {
     /* 0x4 */ u8 _4[0x6 - 0x4];
 } MenuCharEntry08E8; // size: 0x6
 
-typedef struct MenuMissionDef08E8 {
-    /* 0x0 */ s16 _0;
-    /* 0x2 */ s16 _2;
-    /* 0x4 */ s16 _4;
-    /* 0x6 */ s16 _6;
-    /* 0x8 */ s16 _8;
-} MenuMissionDef08E8; // size: 0xA
-
 extern MenuCharEntry08E8 lbl_800E8558[54];
-extern ScoutFlagTable lbl_801094E4[54];
 extern struct {
     /* 0x0000 */ u8 _0000[0x4380];
     /* 0x4380 */ u8 _4380[6][0x48];
 } lbl_8034E9A0;
-extern MenuMissionDef08E8 lbl_80109AE8[32][10];
-extern MenuMissionDef08E8 lbl_8010A768[32][10];
 extern struct {
     /* 0x0000 */ u8 _0000[0x307A];
     /* 0x307A */ u8 _307A;
@@ -244,7 +233,6 @@ extern struct {
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBBC0;
 extern u32 lbl_803CBD0C;
-extern u8 lbl_803CB8F0[8];
 extern u8 lbl_800F5D98[];
 extern u8 lbl_800F71D8[];
 extern u8 lbl_2_data_2E64[];
@@ -2369,10 +2357,10 @@ void fn_2_466AC(void) {
     for (i = 0; i < 0x36; i++) {
         c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
         for (j = 0; j < 10; j++) {
-            goal = lbl_80109AE8[lbl_800E8558[i]._2][j]._0;
-            kind = lbl_8010A768[lbl_800E8558[i]._2][j]._2;
-            need = lbl_8010A768[lbl_800E8558[i]._2][j]._4;
-            level = lbl_8010A768[lbl_800E8558[i]._2][j]._6;
+            goal = lbl_80109AE8[lbl_800E8558[i]._2][j].type;
+            kind = lbl_8010A768[lbl_800E8558[i]._2][j].type;
+            need = lbl_8010A768[lbl_800E8558[i]._2][j].count;
+            level = lbl_8010A768[lbl_800E8558[i]._2][j].level;
             if (kind == 0) {
                 c->_09[j]._1 = 1;
             }
@@ -2563,7 +2551,7 @@ void fn_2_454E8(void) {
             mission = lbl_800E8558[i]._2;
             total = 0;
             for (j = 0; j < 10; j++) {
-                if (lbl_80109AE8[mission][j]._0 != -1) {
+                if (lbl_80109AE8[mission][j].type != -1) {
                     total++;
                 }
             }
@@ -2615,7 +2603,7 @@ void fn_2_45204(void) {
             mission = lbl_800E8558[i]._2;
             total = 0;
             for (j = 0; j < 10; j++) {
-                if (lbl_80109AE8[mission][j]._0 != -1) {
+                if (lbl_80109AE8[mission][j].type != -1) {
                     total++;
                 }
             }
@@ -2680,7 +2668,7 @@ s32 fn_2_44E2C(s32 id) {
         mission = *p;
         count = 0;
         for (i = 0; i < 10; i++) {
-            if (lbl_80109AE8[mission][i]._0 != -1) {
+            if (lbl_80109AE8[mission][i].type != -1) {
                 count++;
             }
         }
@@ -2868,9 +2856,9 @@ void fn_2_44014(void) {
             c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
             if (c->_31 == 1) {
                 for (j = 0; j < 10; j++) {
-                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j]._0;
-                    kind = lbl_80109AE8[lbl_800E8558[i]._2][j]._2;
-                    level = lbl_80109AE8[lbl_800E8558[i]._2][j]._6;
+                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j].type;
+                    kind = lbl_80109AE8[lbl_800E8558[i]._2][j].target;
+                    level = lbl_80109AE8[lbl_800E8558[i]._2][j].level;
                     if (goal != -1 && c->_09[j]._0 == 0 && goal == 58 && lbl_2_bss_1A8248->_43C2[kind] == 1 &&
                         lbl_2_bss_1A8248->_4415 >= level) {
                         c->_09[j]._0 = -2;
@@ -2894,8 +2882,8 @@ void fn_2_43E8C(void) {
             c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
             if (c->_31 == 1) {
                 for (j = 0; j < 10; j++) {
-                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j]._0;
-                    level = lbl_80109AE8[lbl_800E8558[i]._2][j]._6;
+                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j].type;
+                    level = lbl_80109AE8[lbl_800E8558[i]._2][j].level;
                     if (goal != -1 && c->_09[j]._0 == 0 && goal == 59 && lbl_2_bss_1A824C->_1978F4 == 1 &&
                         lbl_2_bss_1A8248->_4415 >= level) {
                         c->_09[j]._0 = -2;
@@ -2922,10 +2910,10 @@ void fn_2_439D0(void) {
             c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
             if (c->_31 == 1) {
                 for (j = 0; j < 10; j++) {
-                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j]._0;
-                    team = lbl_80109AE8[lbl_800E8558[i]._2][j]._2;
-                    cup = lbl_80109AE8[lbl_800E8558[i]._2][j]._4;
-                    level = lbl_80109AE8[lbl_800E8558[i]._2][j]._6;
+                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j].type;
+                    team = lbl_80109AE8[lbl_800E8558[i]._2][j].target;
+                    cup = lbl_80109AE8[lbl_800E8558[i]._2][j].flags;
+                    level = lbl_80109AE8[lbl_800E8558[i]._2][j].level;
                     if (goal == -1 || c->_09[j]._0 != 0) {
                         continue;
                     }
@@ -3001,9 +2989,9 @@ void fn_2_4358C(void) {
             c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
             if (c->_31 == 1) {
                 for (j = 0; j < 10; j++) {
-                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j]._0;
-                    team = lbl_80109AE8[lbl_800E8558[i]._2][j]._2;
-                    level = lbl_80109AE8[lbl_800E8558[i]._2][j]._6;
+                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j].type;
+                    team = lbl_80109AE8[lbl_800E8558[i]._2][j].target;
+                    level = lbl_80109AE8[lbl_800E8558[i]._2][j].level;
                     if (goal == -1 || c->_09[j]._0 != 0) {
                         continue;
                     }
@@ -3085,9 +3073,9 @@ void fn_2_43404(void) {
             c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
             if (c->_31 == 1) {
                 for (j = 0; j < 10; j++) {
-                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j]._0;
-                    team = lbl_80109AE8[lbl_800E8558[i]._2][j]._2;
-                    level = lbl_80109AE8[lbl_800E8558[i]._2][j]._6;
+                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j].type;
+                    team = lbl_80109AE8[lbl_800E8558[i]._2][j].target;
+                    level = lbl_80109AE8[lbl_800E8558[i]._2][j].level;
                     coins = lbl_80109AE8[lbl_800E8558[i]._2][j]._8;
                     if (goal != -1 && c->_09[j]._0 == 0 && goal == 70 && lbl_2_bss_1A8248->_441C == team &&
                         lbl_2_bss_1A8248->_43BC >= coins * 100 && lbl_2_bss_1A8248->_4415 >= level) {
@@ -3114,10 +3102,10 @@ void fn_2_432EC(void) {
             c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
             if (c->_31 == 1) {
                 for (j = 0; j < 10; j++) {
-                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j]._0;
-                    kind = lbl_8010A768[lbl_800E8558[i]._2][j]._2;
-                    need = lbl_8010A768[lbl_800E8558[i]._2][j]._4;
-                    level = lbl_8010A768[lbl_800E8558[i]._2][j]._6;
+                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j].type;
+                    kind = lbl_8010A768[lbl_800E8558[i]._2][j].type;
+                    need = lbl_8010A768[lbl_800E8558[i]._2][j].count;
+                    level = lbl_8010A768[lbl_800E8558[i]._2][j].level;
                     if (goal != -1 && c->_09[j]._0 < 0) {
                         c->_09[j]._1 = 1;
                     }
@@ -3147,10 +3135,10 @@ void fn_2_430F4(void) {
             c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
             if (c->_31 == 1) {
                 for (j = 0; j < 10; j++) {
-                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j]._0;
-                    need = lbl_8010A768[lbl_800E8558[i]._2][j]._4;
-                    level = lbl_8010A768[lbl_800E8558[i]._2][j]._6;
-                    kind = lbl_8010A768[lbl_800E8558[i]._2][j]._2;
+                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j].type;
+                    need = lbl_8010A768[lbl_800E8558[i]._2][j].count;
+                    level = lbl_8010A768[lbl_800E8558[i]._2][j].level;
+                    kind = lbl_8010A768[lbl_800E8558[i]._2][j].type;
                     if (kind != -1 && c->_09[j]._1 == 0) {
                         switch (kind) {
                         case 2:
@@ -3189,10 +3177,10 @@ void fn_2_42FC8(void) {
             c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
             if (c->_31 == 1) {
                 for (j = 0; j < 10; j++) {
-                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j]._0;
-                    kind = lbl_8010A768[lbl_800E8558[i]._2][j]._2;
-                    need = lbl_8010A768[lbl_800E8558[i]._2][j]._4;
-                    level = lbl_8010A768[lbl_800E8558[i]._2][j]._6;
+                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j].type;
+                    kind = lbl_8010A768[lbl_800E8558[i]._2][j].type;
+                    need = lbl_8010A768[lbl_800E8558[i]._2][j].count;
+                    level = lbl_8010A768[lbl_800E8558[i]._2][j].level;
                     if (kind != -1 && c->_09[j]._1 == 0 && kind == 1 && fn_8006CDC0(i) >= need && lbl_2_bss_1A8248->_4415 >= level) {
                         c->_09[j]._1 = 1;
                     }
@@ -3219,9 +3207,9 @@ void fn_2_42EB0(void) {
             c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
             if (c->_31 == 1) {
                 for (j = 0; j < 10; j++) {
-                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j]._0;
-                    kind = lbl_8010A768[lbl_800E8558[i]._2][j]._2;
-                    need = lbl_8010A768[lbl_800E8558[i]._2][j]._4;
+                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j].type;
+                    kind = lbl_8010A768[lbl_800E8558[i]._2][j].type;
+                    need = lbl_8010A768[lbl_800E8558[i]._2][j].count;
                     if (kind != -1 && c->_09[j]._1 == 0 && kind == 18 && lbl_2_bss_1A8248->_4415 >= need && lbl_2_bss_1A8248->_442A == 1) {
                         c->_09[j]._1 = 1;
                     }
@@ -3250,10 +3238,10 @@ void fn_2_42BE8(void) {
             c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
             if (c->_31 == 1) {
                 for (j = 0; j < 10; j++) {
-                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j]._0;
-                    kind = lbl_8010A768[lbl_800E8558[i]._2][j]._2;
-                    need = lbl_8010A768[lbl_800E8558[i]._2][j]._4;
-                    level = lbl_8010A768[lbl_800E8558[i]._2][j]._6;
+                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j].type;
+                    kind = lbl_8010A768[lbl_800E8558[i]._2][j].type;
+                    need = lbl_8010A768[lbl_800E8558[i]._2][j].count;
+                    level = lbl_8010A768[lbl_800E8558[i]._2][j].level;
                     extra = lbl_8010A768[lbl_800E8558[i]._2][j]._8;
                     if (kind != -1 && c->_09[j]._1 == 0) {
                         switch (kind) {
@@ -3311,10 +3299,10 @@ void fn_2_42708(void) {
             c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
             if (c->_31 == 1) {
                 for (j = 0; j < 10; j++) {
-                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j]._0;
-                    kind = lbl_8010A768[lbl_800E8558[i]._2][j]._2;
-                    need = lbl_8010A768[lbl_800E8558[i]._2][j]._4;
-                    level = lbl_8010A768[lbl_800E8558[i]._2][j]._6;
+                    goal = lbl_80109AE8[lbl_800E8558[i]._2][j].type;
+                    kind = lbl_8010A768[lbl_800E8558[i]._2][j].type;
+                    need = lbl_8010A768[lbl_800E8558[i]._2][j].count;
+                    level = lbl_8010A768[lbl_800E8558[i]._2][j].level;
                     extra = lbl_8010A768[lbl_800E8558[i]._2][j]._8;
                     if (kind != -1 && c->_09[j]._1 == 0) {
                         switch (kind) {

@@ -76,6 +76,8 @@ Startup and the MetroTRK interrupt vectors include hardware-specific PowerPC ass
 
 The [model and scene state](../src/static/model_work.c) and the [864 sprite objects and 20 animation files](../src/static/spani_work.c) link from source. Each sprite slot at `lbl_80371C30` is eight bytes. The 864 slots used in `spani_default.c` account for only 0x1B00 of the 0x2A7B0 bytes before the sprite objects. The rest still needs identification.
 
+The [minigame score scales and limits](../src/static/static_8006C100.c) at 0x801093E8–0x80109420 and [Challenge Mode tables](../src/static/mission_tables.c) at 0x80109420–0x8010B610 link from C. The split is inferred from the readers. The 13 team records have a 15-byte stride. The next table has 55 scouting records with a 28-byte stride, although the menu initializes only 54 characters. The two mission tables each have 32 sets of ten records. The [shared definitions](../include/static/mission_tables.h) distinguish the gameplay goal from the conditions for showing its text. The linker aligns the next object to eight bytes after the four three-byte inning rules, so the last four zeros appear only at link time. The captain list in `static_8006C48C.c` matches its eight small-data bytes.
+
 ## Game code boundaries
 
 The [gameplay tables](../src/game/rep_D68.c) link from C at game REL `.data` offsets 0x4290–0x6130. The [shared declarations](../include/game/rep_D68.h) cover the field positions, batter and pitcher parameters, runner timing, challenge settings and scoring weights. The two power tables at 0x5828 and 0x5864 each hold two rows of five six-byte records. `hitTrajOptions` holds 19 records of 20 bytes, followed by three unreferenced floats at 0x5CB0.

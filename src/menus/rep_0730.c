@@ -1,5 +1,5 @@
 #include "header_rep_data.h"
-#include "static/mission_state.h"
+#include "static/mission_tables.h"
 #include "static/text_state.h"
 #include "static/save_flags.h"
 #include "static/scene.h"
@@ -49,7 +49,6 @@ extern struct Unk8034E9A0 {
 } lbl_8034E9A0;
 
 extern u8 lbl_8036E548[];
-extern u8 lbl_803CB8F0[8];
 
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_8001F228(void);

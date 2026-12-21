@@ -1,16 +1,8 @@
 #include "static/static_8006C48C.h"
-#include "static/mission_state.h"
+#include "static/mission_tables.h"
 #include "static/text_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
-
-typedef struct StarReq {
-    /* 0x0 */ s16 _0;
-    /* 0x2 */ s16 type;
-    /* 0x4 */ s16 count;
-    /* 0x6 */ s16 level;
-    /* 0x8 */ s16 _8;
-} StarReq; // size: 0xA
 
 typedef struct MissionInfo {
     /* 0x0 */ u8 _0[0x2];
@@ -27,12 +19,7 @@ typedef struct BigMenuState {
     /* 0x0CF6C */ u8 _CF6C[4];
 } BigMenuState;
 
-extern u8 lbl_803CB8F0[8];
 extern MissionInfo lbl_800E8558[];
-extern s16 lbl_8010B444[][11];
-extern StarReq lbl_8010A768[][10];
-extern f32 lbl_8010B4B4[][11];
-extern f32 lbl_8010B590[][7];
 extern BigMenuState lbl_803297E0;
 extern u8 lbl_801075A8[];
 extern void (**lbl_803CC1B8)(void);
@@ -44,6 +31,8 @@ extern void fn_8000FEE8(u8 id);
 extern void fn_80034CEC(void* task);
 extern void fn_80034E20(void* task, void* desc);
 extern void fn_800B0A14_removeQueue(void);
+
+u8 lbl_803CB8F0[8] = { CHAR_ID_MARIO, CHAR_ID_PEACH, CHAR_ID_WARIO, CHAR_ID_DK, CHAR_ID_YOSHI, CHAR_ID_BOWSER };
 
 // .text:0x8006CF6C size:0xB8
 void fn_8006CF6C(void) {
@@ -177,7 +166,7 @@ void fn_8006C9D8(void) {
 
     for (i = 0; i < 54; ch++, i++) {
         if (ch->recruitmentStatus != 1) {
-            star = ch->scoutFlagPointer->required[level];
+            star = ch->scoutFlagPointer->flags.flat[level];
             if (ch->scoutFlagsAchieved == star && star != 0) {
                 if ((s32)tr->opponentCaptain == 19) {
                     if (ch->recruitmentStatus == 2) {

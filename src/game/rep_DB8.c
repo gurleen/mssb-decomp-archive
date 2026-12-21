@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/mission_tables.h"
 #include "game/rep_D68.h"
 #include "game/scoreboard.h"
 #include "game/replay_scene.h"
@@ -142,8 +143,6 @@ extern struct {
     /* 0x00 */ u8 _00[0x10];
     /* 0x10 */ s16 _10;
 }* lbl_803CC1B8;
-
-extern u8 lbl_8010B600[][3];
 
 FileEntryDB8 lbl_3_data_6130[62] = {
     { { 0x0000040B, 0x4013764C, 0x1A635000, 0x0007DB48 } },
@@ -1931,13 +1930,13 @@ void fn_3_5B5A0(void) {
             g_d_GameSettings.home_AwaySetting ^= 1;
         } else {
             if (lbl_8034E9A0._46E4 == 9 || starMissionCompletionTracker._16C2 == 42) {
-                g_Scores._AA = lbl_8010B600[g_d_GameSettings.challengeDifficulty][1];
+                g_Scores._AA = lbl_8010B600[g_d_GameSettings.challengeDifficulty].bowser;
             } else {
-                g_Scores._AA = lbl_8010B600[g_d_GameSettings.challengeDifficulty][0];
+                g_Scores._AA = lbl_8010B600[g_d_GameSettings.challengeDifficulty].regular;
             }
             g_Scores._AB = g_Scores._AA + 3;
         }
-        g_Scores._C7 = lbl_8010B600[g_d_GameSettings.challengeDifficulty][2];
+        g_Scores._C7 = lbl_8010B600[g_d_GameSettings.challengeDifficulty]._2;
     }
     for (i = 0; i < 54; i++) {
         for (j = 0; j < 10; j++) {

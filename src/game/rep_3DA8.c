@@ -1,4 +1,5 @@
 #include "game/rep_3DA8.h"
+#include "static/mission_tables.h"
 #include "game/scoreboard.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -49,14 +50,6 @@ extern struct {
 extern UnkBss37400 lbl_3_common_bss_37400;
 
 typedef struct {
-    /* 0x0 */ u8 _0[9];
-    /* 0x9 */ s8 _9[3];
-    /* 0xC */ u8 _C[0xF - 0xC];
-} UnkChallengeTeam; // size: 0xF
-
-extern UnkChallengeTeam lbl_80109420[];
-
-typedef struct {
     /* 0x0 */ u8 _0;
     /* 0x1 */ u8 _1; // index into starMissionCompletionTracker.characters
     /* 0x2 */ u8 _2; // index into lbl_80109AE8
@@ -67,15 +60,6 @@ extern UnkCharEntry lbl_800E8558[54];
 
 // The status of the character's mission i in the current game: counts up, -1 once completed
 #define MISSION_STATUS(id, i) starMissionCompletionTracker.characters[id].inGameMissionTracker[i].starMissionStatus
-
-typedef struct {
-    /* 0x0 */ s16 type;
-    /* 0x2 */ s16 target;
-    /* 0x4 */ s16 flags;
-    /* 0x6 */ u8 _6[4];
-} UnkMissionDef; // size: 0xA
-
-extern UnkMissionDef lbl_80109AE8[32][10];
 
 typedef struct {
     /* 0x000 */ u8 _000[0x17A];
@@ -238,8 +222,8 @@ BOOL fn_3_165D24(void) {
             id = pitcher->scoutFlagRelated;
             if (id != -1) {
                 c = &tracker->characters[id];
-                if (c->scoutFlagPointer->flags[level][mission] != 0 &&
-                    c->scoutFlagsAchieved < c->scoutFlagPointer->flags[level][mission] && fn_3_1659A0(2)) {
+                if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0 &&
+                    c->scoutFlagsAchieved < c->scoutFlagPointer->flags.byCaptain[level][mission] && fn_3_1659A0(2)) {
                     bss->_46 = 2;
                 }
             }
@@ -265,8 +249,8 @@ BOOL fn_3_165D24(void) {
             id = batter->charIDForScoutFlagMission;
             if (id != -1) {
                 c = &tracker->characters[id];
-                if (c->scoutFlagPointer->flags[level][mission] != 0 &&
-                    c->scoutFlagsAchieved < c->scoutFlagPointer->flags[level][mission] && fn_3_1659A0(1)) {
+                if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0 &&
+                    c->scoutFlagsAchieved < c->scoutFlagPointer->flags.byCaptain[level][mission] && fn_3_1659A0(1)) {
                     bss->_46 = 1;
                 }
             }
@@ -331,9 +315,9 @@ BOOL fn_3_1659A0(s32 type) {
     } else {
         r = rand() % 100;
         if (bss->_4A == 0) {
-            chance = (s8)lbl_80109420[type]._0[level];
+            chance = (s8)lbl_80109420[type].chance[level];
         } else {
-            chance = (s8)lbl_80109420[type]._0[level + 4];
+            chance = (s8)lbl_80109420[type].chance[level + 4];
         }
         if (r <= chance) {
             return TRUE;
@@ -386,7 +370,7 @@ void fn_3_164A74(void) {
     ChallengeTrackingStruct* c;
 
     bss->_47 = 1;
-    bonus = lbl_80109420[bss->_46]._9[0];
+    bonus = lbl_80109420[bss->_46].bonus[0];
     bss->_49 = bonus;
     switch (bss->_46) {
         case 1:
@@ -656,15 +640,15 @@ void fn_3_164A74(void) {
     if (bss->_47 == 2) {
         if (bss->_46 == 2 || bss->_46 == 1) {
             c = &tracker->characters[tracker->_43C0];
-            bonus = lbl_80109420[bss->_46]._9[bonusIdx];
+            bonus = lbl_80109420[bss->_46].bonus[bonusIdx];
             for (i = 0; i < 9; i++) {
                 if (bss->_12[i]._3 == 1) {
                     bss->_12[i]._2 = bonus;
                 }
             }
             c->scoutFlagsAchieved += bonus;
-            if (c->scoutFlagsAchieved > c->scoutFlagPointer->flags[level][mission]) {
-                c->scoutFlagsAchieved = c->scoutFlagPointer->flags[level][mission];
+            if (c->scoutFlagsAchieved > c->scoutFlagPointer->flags.byCaptain[level][mission]) {
+                c->scoutFlagsAchieved = c->scoutFlagPointer->flags.byCaptain[level][mission];
             }
         } else {
             fn_3_164554();
@@ -677,7 +661,7 @@ void fn_3_164664(void) {
     s32 n;
     StarMissionCompletionTracker* tracker = &starMissionCompletionTracker;
     UnkBss37400* bss = &lbl_3_common_bss_37400;
-    s32 bonus = lbl_80109420[bss->_46]._9[0];
+    s32 bonus = lbl_80109420[bss->_46].bonus[0];
     u8 mission = tracker->_441C;
     u8 level = tracker->_4415;
     s16 ids[9];
@@ -694,8 +678,8 @@ void fn_3_164664(void) {
         while (bonus > 0) {
             if (ids[n] != -1) {
                 c = &tracker->characters[ids[n]];
-                if (c->scoutFlagPointer->flags[level][mission] != 0 &&
-                    c->scoutFlagsAchieved < c->scoutFlagPointer->flags[level][mission]) {
+                if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0 &&
+                    c->scoutFlagsAchieved < c->scoutFlagPointer->flags.byCaptain[level][mission]) {
                     bonus--;
                     c->scoutFlagsAchieved++;
                 }
@@ -724,10 +708,10 @@ void fn_3_164554(void) {
     for (i = 0; i < 9; i++) {
         if (ids[i] != -1 && bss->_12[i]._3 == 1) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->flags[level][mission] != 0) {
+            if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0) {
                 c->scoutFlagsAchieved += bss->_12[i]._2;
-                if (c->scoutFlagsAchieved > c->scoutFlagPointer->flags[level][mission]) {
-                    c->scoutFlagsAchieved = c->scoutFlagPointer->flags[level][mission];
+                if (c->scoutFlagsAchieved > c->scoutFlagPointer->flags.byCaptain[level][mission]) {
+                    c->scoutFlagsAchieved = c->scoutFlagPointer->flags.byCaptain[level][mission];
                 }
             }
         }
@@ -742,7 +726,7 @@ void fn_3_16440C(void) {
     u8 level = tracker->_4415;
     InMemBatterType* batter = &g_Batter;
     InMemPitcherType* pitcher = &g_Pitcher;
-    s32 bonus = lbl_80109420[bss->_46]._9[0];
+    s32 bonus = lbl_80109420[bss->_46].bonus[0];
     s16 ids[9];
     s32 i;
     s32 charID;
@@ -759,8 +743,8 @@ void fn_3_16440C(void) {
     for (i = 0; i < 9; i++) {
         if (charID == ids[i]) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->flags[level][mission] != 0) {
-                bss->_12[i]._1 = c->scoutFlagPointer->flags[level][mission];
+            if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0) {
+                bss->_12[i]._1 = c->scoutFlagPointer->flags.byCaptain[level][mission];
                 bss->_12[i]._0 = c->scoutFlagsAchieved;
                 bss->_12[i]._2 = bonus;
                 bonus = 0;
@@ -777,7 +761,7 @@ void fn_3_163E94(void) {
     UnkBss37400* bss = &lbl_3_common_bss_37400;
     u8 mission = tracker->_441C;
     u8 level = tracker->_4415;
-    s32 bonus = lbl_80109420[bss->_46]._9[0];
+    s32 bonus = lbl_80109420[bss->_46].bonus[0];
     s16 ids[9];
     s32 i;
     s32 n;
@@ -796,7 +780,7 @@ void fn_3_163E94(void) {
                 c = &tracker->characters[ids[n]];
                 if (bss->_00[n]._1 != 0 && bss->_00[n]._0 < bss->_00[n]._1) {
                     bonus--;
-                    bss->_12[n]._1 = c->scoutFlagPointer->flags[level][mission];
+                    bss->_12[n]._1 = c->scoutFlagPointer->flags.byCaptain[level][mission];
                     bss->_12[n]._0 = c->scoutFlagsAchieved;
                     bss->_12[n]._2++;
                     bss->_12[n]._3 = 1;
@@ -828,9 +812,9 @@ void fn_3_163D34(void) {
     for (i = 0; i < 9; i++) {
         if (ids[i] != -1) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->flags[level][mission] != 0) {
+            if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0) {
                 bss->_00[i]._0 = c->scoutFlagsAchieved;
-                bss->_00[i]._1 = c->scoutFlagPointer->flags[level][mission];
+                bss->_00[i]._1 = c->scoutFlagPointer->flags.byCaptain[level][mission];
             }
         }
     }
@@ -853,8 +837,8 @@ BOOL fn_3_163BD4(void) {
     for (i = 0; i < 9; i++) {
         if (ids[i] != -1) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->flags[level][mission] != 0 &&
-                c->scoutFlagsAchieved < c->scoutFlagPointer->flags[level][mission]) {
+            if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0 &&
+                c->scoutFlagsAchieved < c->scoutFlagPointer->flags.byCaptain[level][mission]) {
                 ret = TRUE;
             }
         }
@@ -884,7 +868,7 @@ BOOL fn_3_163A7C(void) {
         charID = batter->charID;
     }
     for (i = 0; i < 9; i++) {
-        if (charID == ids[i] && tracker->characters[ids[i]].scoutFlagPointer->flags[level][mission] != 0) {
+        if (charID == ids[i] && tracker->characters[ids[i]].scoutFlagPointer->flags.byCaptain[level][mission] != 0) {
             ret = TRUE;
         }
     }
@@ -925,9 +909,9 @@ void fn_3_1637EC(void) {
     for (i = 0; i < 9; i++) {
         if (ids[i] != -1) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->flags[level][mission] != 0 &&
-                c->scoutFlagsAchieved < c->scoutFlagPointer->flags[level][mission]) {
-                c->scoutFlagsAchieved = c->scoutFlagPointer->flags[level][mission];
+            if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0 &&
+                c->scoutFlagsAchieved < c->scoutFlagPointer->flags.byCaptain[level][mission]) {
+                c->scoutFlagsAchieved = c->scoutFlagPointer->flags.byCaptain[level][mission];
             }
         }
     }
@@ -942,7 +926,7 @@ void fn_3_162D54(void) {
     s32 idx;
     s32 type;
     s16 flags;
-    UnkMissionDef* m;
+    MissionGoal* m;
 
     if (g_d_GameSettings.bJMatchInd != 1) {
         if (lbl_3_common_bss_32A94._4C[side] == 1) {
@@ -1073,8 +1057,8 @@ void fn_3_16230C(s32 result, s32 streak) {
     s32 flags;
     s32 n;
     s32 team;
-    UnkMissionDef* def;
-    UnkMissionDef* m;
+    MissionGoal* def;
+    MissionGoal* m;
     BOOL done;
 
     if (bss->_40 == g_GameLogic.teamFielding) {
@@ -1323,8 +1307,8 @@ void fn_3_162080(void) {
     s32 i;
     s32 j;
     s32 id;
-    UnkMissionDef* def;
-    UnkMissionDef* m;
+    MissionGoal* def;
+    MissionGoal* m;
     BOOL done;
 
     if (bss->_40 == g_GameLogic.teamFielding) {

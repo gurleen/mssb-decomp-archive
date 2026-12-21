@@ -3,9 +3,10 @@
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 
-extern f32 lbl_801093E8[6];
-extern s16 lbl_80109400[8];
-extern s16 lbl_80109410[8];
+f32 lbl_801093E8[6] = { 0.29f, 3.3f, 0.3f, 20.0f, 9.1f, 8.3f };
+s16 lbl_80109400[8] = { 7000, 6500, 6000, 5500, 5000, 4000, 0, 0 };
+s16 lbl_80109410[8] = { 999, 9999, 9999, 9999, 99, 999, 999, 0 };
+
 s16 lbl_803CB8E0[4] = { 999, 600, 200, 0 };
 s16 lbl_803CB8E8 = 15;
 typedef void (*StatCallback)(void* arg0, void* arg1, void* arg2);

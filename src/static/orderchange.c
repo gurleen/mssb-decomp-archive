@@ -1,5 +1,5 @@
 #include "static/orderchange.h"
-#include "static/mission_state.h"
+#include "static/mission_tables.h"
 #include "static/save_flags.h"
 #include "static/lineup.h"
 #include "menus/random.h"
@@ -193,8 +193,6 @@ extern struct {
     /* 0x37 */ u8 _37;
     /* 0x38 */ u8 _38;
 } lbl_803C5EA4;
-
-extern s16 lbl_8010B42C[];
 
 u8 lbl_802E4B14[2][9];
 u8 lbl_802E4B00[2][9];

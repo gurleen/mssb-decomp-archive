@@ -344,9 +344,13 @@ static/static_8006C100.c:
 	extab       start:0x80006588 end:0x800065B0
 	extabindex  start:0x800083AC end:0x800083E8
 	.text       start:0x8006C100 end:0x8006C48C
+	.data       start:0x801093E8 end:0x80109420
 	.sdata      start:0x803CB8E0 end:0x803CB8F0
 	.sbss       start:0x803CBD38 end:0x803CBD40
 	.sdata2     start:0x803CC938 end:0x803CC940
+
+static/mission_tables.c:
+	.data       start:0x80109420 end:0x8010B610
 
 static/static_8006C48C.c:
 	extab       start:0x800065B0 end:0x800065D8

@@ -40,9 +40,9 @@ typedef struct ScoutFlagTable {
     /* 0x02 */ s8 _02;
     /* 0x03 */ s8 _03;
     /* 0x04 */ union {
-        s8 flags[4][6]; // difficulty, captain
-        s8 required[4 * 6];
-    };
+        s8 byCaptain[4][6]; // difficulty, captain
+        s8 flat[4 * 6];
+    } flags;
 } ScoutFlagTable; // size: 0x1C
 
 typedef struct _starMissionTrackingPair {

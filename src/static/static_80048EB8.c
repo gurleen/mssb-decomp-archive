@@ -1,5 +1,5 @@
 #include "static/static_80048EB8.h"
-#include "static/mission_state.h"
+#include "static/mission_tables.h"
 #include "static/scene.h"
 #include "static/orderchange.h"
 #include "static/spani_default.h"
@@ -73,14 +73,6 @@ extern struct {
     /* 0x0000 */ u8 _0000[0xCF40];
     /* 0xCF40 */ u8 _CF40;
 } lbl_803297E0;
-
-typedef struct ChallengeInnings {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1;
-    /* 0x2 */ u8 _2;
-} ChallengeInnings; // size: 0x3
-
-extern ChallengeInnings lbl_8010B600[];
 
 extern u8 lbl_800EFBA4[16];
 
@@ -320,14 +312,14 @@ void possiblyTransferDataBetweenDifferentRels(void) {
             s32 kind = starMissionCompletionTracker.opponentCaptain;
 
             if (kind == 9) {
-                lbl_803C5F04.option[3] = lbl_8010B600[g_d_GameSettings.challengeDifficulty]._1 / 2u;
+                lbl_803C5F04.option[3] = lbl_8010B600[g_d_GameSettings.challengeDifficulty].bowser / 2u;
             } else if (kind != 9 && starMissionCompletionTracker._441D != 9) {
-                lbl_803C5F04.option[3] = lbl_8010B600[g_d_GameSettings.challengeDifficulty]._0 / 2u;
+                lbl_803C5F04.option[3] = lbl_8010B600[g_d_GameSettings.challengeDifficulty].regular / 2u;
             }
         } else if (starMissionCompletionTracker._16C2 == 0x2A) {
-            lbl_803C5F04.option[3] = lbl_8010B600[g_d_GameSettings.challengeDifficulty]._1 / 2u;
+            lbl_803C5F04.option[3] = lbl_8010B600[g_d_GameSettings.challengeDifficulty].bowser / 2u;
         } else {
-            lbl_803C5F04.option[3] = lbl_8010B600[g_d_GameSettings.challengeDifficulty]._0 / 2u;
+            lbl_803C5F04.option[3] = lbl_8010B600[g_d_GameSettings.challengeDifficulty].regular / 2u;
         }
     }
     if (g_d_GameSettings._06 == 2) {

@@ -1,5 +1,5 @@
 #include "static/sub.h"
-#include "static/mission_state.h"
+#include "static/mission_tables.h"
 #include "static/static_800ACF14.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
@@ -23,15 +23,6 @@ u16 lbl_800F76E0[16] ATTRIBUTE_ALIGN(32) = {
 TextureDesc lbl_800F7700 = {
     lbl_800F76E0, NULL, 4, 4, GX_CLAMP, GX_CLAMP, GX_LINEAR, GX_LINEAR, 0.0f, 0, 0, 0, GX_TF_RGB5A3,
 };
-
-typedef struct {
-    /* 0x0 */ s16 type;
-    /* 0x2 */ s16 target;
-    /* 0x4 */ s16 flags;
-    /* 0x6 */ u8 _6[4];
-} UnkMissionDef; // size: 0xA
-
-extern UnkMissionDef lbl_80109AE8[32][10];
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x46E4];

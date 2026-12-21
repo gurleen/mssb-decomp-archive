@@ -1,4 +1,5 @@
 #include "game/rep_3D50.h"
+#include "static/mission_tables.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -43,15 +44,6 @@ typedef struct {
 } UnkCharEntry3D50; // size: 0x6
 
 extern UnkCharEntry3D50 lbl_800E8558[54];
-
-typedef struct {
-    /* 0x0 */ s16 type;
-    /* 0x2 */ s16 target;
-    /* 0x4 */ s16 flags;
-    /* 0x6 */ u8 _6[4];
-} UnkMissionDef3D50; // size: 0xA
-
-extern UnkMissionDef3D50 lbl_80109AE8[32][10];
 
 // The status of the character's mission i in the current game: counts up, -1 once completed
 #define MISSION_STATUS(id, i) starMissionCompletionTracker.characters[id].inGameMissionTracker[i].starMissionStatus
@@ -102,7 +94,7 @@ void fn_3_161078(void) {
     s32 anyMode;
     s32 inMode;
     s32 target;
-    UnkMissionDef3D50* def;
+    MissionGoal* def;
 
     for (i = 0; i < 10; i++) {
         def = &lbl_80109AE8[set][i];

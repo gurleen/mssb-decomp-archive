@@ -47,7 +47,7 @@ After configuring the default GYQE01 build, run `python3 tools/source_diff.py` t
 
 The tool compares bytes at the same file offsets, including relocation tables. A size change can shift thousands of later bytes. Check the size first, then use `tools/match.py` to investigate individual functions. The exit status is 0 for identical outputs, 1 for differences and 2 for a build or verification failure.
 
-Use `python3 tools/source_diff.py --functions` to group differences by function in the verified build and see each function's starting file offset. The report counts REL relocation bytes separately. Any bytes outside those ranges appear on their own line. When a function moves, the report still uses its original layout.
+Use `python3 tools/source_diff.py --functions` to group differences by function in the verified build and see each function's starting file offset. The report counts REL relocation bytes separately. When the section and import layouts agree, it also shows the first 12 changed relocations per module. A changed site means the instruction or data word receiving the patch moved. A changed target means it points to a different address. The tool accumulates the encoded distances, so a single moved site can account for multiple changed bytes. All offsets use the original layout to identify functions. Any bytes outside those ranges appear on their own line.
 
 ## Pull requests
 

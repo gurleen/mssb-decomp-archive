@@ -55,11 +55,57 @@ def reference_ranges(path, data, units):
                 raise ValueError(f"Address outside {path} text for {fn['name']}")
 
 
+def relocation_changes(reference, candidate):
+    """Compare the decoded patch locations and targets when REL layouts agree."""
+    # Match entries by file offset only if the sections and import streams line up.
+    start, = struct.unpack_from(">I", reference, 0x24)
+    if (len(reference) != len(candidate) or reference[:0x40] != candidate[:0x40]
+            or reference[start:] == candidate[start:]):
+        return
+    count, table = struct.unpack_from(">II", reference, 0x0C)
+    imports, size = struct.unpack_from(">II", reference, 0x28)
+    for offset, length in ((table, count * 8), (imports, size)):
+        if reference[offset:offset + length] != candidate[offset:offset + length]:
+            return
+    # A section change, skipped distance or end marker must pair with the same
+    # marker on the other side. Do this before reporting any changed entries.
+    for offset in range(start, len(reference) - 7, 8):
+        a, b = reference[offset + 2], candidate[offset + 2]
+        if a != b and max(a, b) >= 201:
+            return
+    for owner, cursor in struct.iter_unpack(">II", reference[imports:imports + size]):
+        site = trial_site = 0
+        while True:
+            delta, kind, section, value = struct.unpack_from(">HBBI", reference, cursor)
+            step, op, dest, target = struct.unpack_from(">HBBI", candidate, cursor)
+            cursor += 8
+            if kind == 203:  # R_DOLPHIN_END
+                break
+            if kind == 202:  # R_DOLPHIN_SECTION
+                site = struct.unpack_from(">I", reference, table + 8 * section)[0] & ~1
+                trial_site = struct.unpack_from(">I", candidate, table + 8 * dest)[0] & ~1
+                continue
+            site += delta
+            trial_site += step
+            if kind == 201:  # R_DOLPHIN_NOP extends the delta to the next patch.
+                continue
+            changes = []
+            if site != trial_site:
+                changes.append(f"site 0x{site:X} -> 0x{trial_site:X}")
+            if kind != op:
+                changes.append(f"type {kind} -> {op}")
+            if (section, value) != (dest, target):
+                changes.append(f"module {owner} target {section}+0x{value:X} -> {dest}+0x{target:X}")
+            if changes:
+                yield site, ", ".join(changes)
+
+
 def print_breakdown(path, reference, candidate, units, total):
     # Use the verified layout even if the trial moved a function or changed file size.
     remaining = total
     last = 0
-    for start, end, name in sorted(reference_ranges(path, reference, units)):
+    ranges = sorted(reference_ranges(path, reference, units))
+    for start, end, name in ranges:
         if start < last or end > len(reference):
             raise ValueError(f"Invalid reference range for {name} in {path}")
         last = end
@@ -69,6 +115,14 @@ def print_breakdown(path, reference, candidate, units, total):
             remaining -= count
     if remaining:
         print(f"  {remaining:>8,}  outside reported ranges")
+    if path.suffix == ".rel":
+        for i, (site, change) in enumerate(relocation_changes(reference, candidate)):
+            if i == 12:
+                print("            ... additional changed relocations omitted")
+                break
+            label = next((f"{name}+0x{site - start:X}" for start, end, name in ranges
+                          if start <= site < end), f"offset 0x{site:X}")
+            print(f"            {label}  {change}")
 
 
 def source_commands(units, commands):

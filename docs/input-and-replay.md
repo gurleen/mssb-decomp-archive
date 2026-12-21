@@ -170,6 +170,7 @@ python3 tests/wasm/disc_stream.py
 python3 tests/wasm/sprite_fans.py
 python3 tests/wasm/minigame_frames.py
 python3 tests/wasm/stadium_visibility.py
+python3 tests/wasm/stadium_models.py
 python3 tests/wasm/charge_texture.py
 python3 tests/wasm/particle_emitter.py
 python3 tests/wasm/challenge_slots.py
@@ -197,6 +198,10 @@ The sort callback alternates between keeping and reversing the list, which exerc
 The [charge test](../tests/wasm/charge_texture.py) compares [`fn_3_C1344`](../src/game/rep_1F58.c) from the original game REL with WebAssembly for 2,048 inputs. It checks both slots, all 64 texture bytes, the timer, charge level, effect flag, callback order and queued trail fields. Cases include missing actors, inactive slots and values around 95 and 100.
 
 The PowerPC side runs the original sine routine and the WebAssembly side uses `Math.sin`. The test stubs the animation, particle, cache and queue calls on both sides. Unicorn skips the redundant paired-single register saves and restores. The test stops before the renderer draws the trail.
+
+### Stadium models and draw slots
+
+The [stadium loader test](../tests/wasm/stadium_models.py) compares [`fn_3_F6FDC`](../src/game/sta_c5.c) with the original game REL in 336 configurations. It varies the number of pitchers, balls and obstacles, the file order and the mode. Mode 7 skips the pitcher and obstacle draws. The test checks model loads, animation bindings, all 25 draw slots, the links between balls and pitchers, and the 16 by 16 texture. The model and graphics calls use stubs. Both builds receive the same 512 scripted random values and a linear texture layout.
 
 ### Stadium visibility
 

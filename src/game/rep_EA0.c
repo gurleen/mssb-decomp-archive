@@ -1030,15 +1030,17 @@ void fn_3_678B8(void) {
 #endif
 
 // .text:0x00067620 size:0x298 mapped:0x806A66B4
-// 98.78%, registers only: the target holds i (and the header's 1), p, 2i and 2i+1 in r5 to r8;
-// this build puts 2i, 2i+1, p and i there. `p[6] = i = 1` is what shares the 1 with i.
 void fn_3_67620(s32 type, u16 frames) {
-    u8* p;
+    struct {
+        u8* ptr;
+        int pair;
+        int firstRightUV;
+    } strip;
     u8* start;
     u8* dst;
     u8* src;
-    int i;
     int j;
+    int rightVertex;
 
     lbl_3_bss_16A0 = type;
     if (type == 10) {
@@ -1064,28 +1066,31 @@ void fn_3_67620(s32 type, u16 frames) {
     lbl_3_bss_204 = (UnkTexEA0*)lbl_3_data_6880[type]._00;
     fn_80023EEC(&lbl_3_bss_1630, lbl_3_bss_1360, lbl_3_data_6880[type]._0C);
 
-    p = lbl_3_bss_11E0;
-    p[0] = GX_TRIANGLESTRIP | GX_VTXFMT0;
-    start = p;
-    p[1] = 0;
-    p[2] = 120;
-    p[3] = 0;
-    p[4] = 0;
-    p[5] = 2;
-    p[6] = i = 1;
-    p[7] = 0;
-    p[8] = 3;
-    p += 9;
+    strip.pair = 1;
+    strip.ptr = lbl_3_bss_11E0;
+    strip.firstRightUV = rightVertex = 3;
+    strip.ptr[0] = GX_TRIANGLESTRIP | GX_VTXFMT0;
+    start = strip.ptr;
+    strip.ptr[1] = 0;
+    strip.ptr[2] = 120;
+    strip.ptr[3] = 0;
+    strip.ptr[4] = 0;
+    strip.ptr[5] = 2;
+    strip.ptr[6] = strip.pair;
+    strip.ptr[7] = 0;
+    strip.ptr[8] = strip.firstRightUV;
+    strip.ptr += 9;
     do {
-        p[0] = i * 2;
-        p[1] = i;
-        p[2] = 6 - (i & 1) * 2;
-        p[3] = i * 2 + 1;
-        p[4] = i;
-        p[5] = 7 - (i & 1) * 2;
-        p += 6;
-    } while (++i < 60);
-    DCStoreRangeNoSync(start, p - start);
+        strip.ptr[0] = strip.pair * 2;
+        strip.ptr[1] = strip.pair;
+        strip.ptr[2] = 6 - (strip.pair & 1) * 2;
+        strip.ptr[3] = rightVertex;
+        rightVertex += 2;
+        strip.ptr[4] = strip.pair;
+        strip.ptr[5] = 7 - (strip.pair & 1) * 2;
+        strip.ptr += 6;
+    } while (++strip.pair < 60);
+    DCStoreRangeNoSync(start, strip.ptr - start);
 
     src = lbl_3_bss_11E0;
     memcpy(lbl_3_bss_1060, src, 3);

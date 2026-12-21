@@ -56,24 +56,30 @@ static inline void setVertexPos(SpriteVertex* v, f32* p) {
     v->z = p[2];
 }
 
-// Differs: quad stays in r31 in the target and the eight offset loads are scheduled first;
-// pts as an array, four Vec locals and loops all keep quad in r28.
 // .text:0x8000EF1C size:0x234
 void AddVec2iToQuad(f32* quad, Mtx mtx, s32* offset) {
     Mtx m;
     QuadPoint pts[4];
+    s32 x0 = offset[0];
+    s32 y0 = offset[1];
+    s32 x1 = offset[2];
+    s32 y1 = offset[3];
+    s32 x2 = offset[4];
+    s32 y2 = offset[5];
+    s32 x3 = offset[6];
+    s32 y3 = offset[7];
 
-    pts[0].x = quad[0] + offset[0];
-    pts[0].y = quad[1] + offset[1];
+    pts[0].x = quad[0] + x0;
+    pts[0].y = quad[1] + y0;
     pts[0].z = 0.0f;
-    pts[1].x = quad[2] + offset[2];
-    pts[1].y = quad[3] + offset[3];
+    pts[1].x = quad[2] + x1;
+    pts[1].y = quad[3] + y1;
     pts[1].z = 0.0f;
-    pts[2].x = quad[4] + offset[4];
-    pts[2].y = quad[5] + offset[5];
+    pts[2].x = quad[4] + x2;
+    pts[2].y = quad[5] + y2;
     pts[2].z = 0.0f;
-    pts[3].x = quad[6] + offset[6];
-    pts[3].y = quad[7] + offset[7];
+    pts[3].x = quad[6] + x3;
+    pts[3].y = quad[7] + y3;
     pts[3].z = 0.0f;
     PSMTXCopy(mtx, m);
     PSMTXMultVec(m, (Vec*)&pts[0], (Vec*)&pts[0]);
@@ -92,12 +98,6 @@ void AddVec2iToQuad(f32* quad, Mtx mtx, s32* offset) {
     quad[6] = pts[1].z;
     quad[10] = pts[2].z;
     quad[14] = pts[3].z;
-    // Stands in for code the original compiled to nothing: without one more statement MWCC
-    // inlines this function into its callers, which call it with bl.
-    {
-        s32 unused;
-        unused = 0;
-    }
 }
 
 // .text:0x8000EC0C size:0x310
@@ -842,23 +842,37 @@ s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
     return ret;
 }
 
-// Differs: four saved registers in the target (stw r28-r31, not stmw r27): case 3 computes its
-// source pointer into p's register there, into a fifth one here.
+typedef struct AnimSpan {
+    u16 offset;
+    u16 size;
+} AnimSpan;
+
+static inline void applyAnimWords(u32* body, u32* p) {
+    s32 count;
+    u32* vals;
+    u16* ids;
+
+    count = ((u16*)p)[2];
+    vals = p + ((u16*)p)[3] - count;
+    ids = (u16*)p;
+    while (count-- != 0) {
+        body[ids[count + 4]] = vals[count];
+    }
+}
+
 // .text:0x8000CEF0 size:0x274
 u32 fn_8000CEF0(SabFile* file, s32 idx, u32 frame, s32 skip, u32* dst) {
     AnimTrack* track = ((AnimTrack**)file->tracks)[idx + 2];
     AnimFrame* f;
     u32* p;
     u32* next;
+    u32 stride;
     s32 n;
     u32* body;
-    s32 count;
-    u32* vals;
-    u16* ids;
-    u16* ent;
+    s32 i;
+    AnimSpan* spans;
     u8* src;
     u32 words;
-    u32 stride;
     u32 size;
 
     if (frame >= (track->count & 0x7FFFFFFF) - 1) {
@@ -905,25 +919,21 @@ u32 fn_8000CEF0(SabFile* file, s32 idx, u32 frame, s32 skip, u32* dst) {
         body = dst + 1;
         memcpy(body, (u8*)f + 8, f->size - 4);
         memcpy(dst, p, 4);
-        count = ((u16*)p)[2];
-        vals = p + ((u16*)p)[3] - count;
-        ids = (u16*)p;
-        while (count-- != 0) {
-            body[ids[count + 4]] = vals[count];
-        }
+        applyAnimWords(body, p);
         break;
     case 3:
         memset(dst, 0, size);
         body = dst + 1;
         memcpy(body, (u8*)f + 8, f->size - 4);
         memcpy(dst, p, 4);
-        count = ((u16*)p)[2];
-        ent = (u16*)(p + 2);
-        src = (u8*)(p + count + 2);
-        while (count-- != 0) {
-            memcpy((u8*)body + ent[0], src, ent[1]);
-            src += ent[1];
-            ent += 2;
+        n = ((u16*)p)[2];
+        spans = (AnimSpan*)(p + 2);
+        // The payload follows the eight-byte header and one four-byte span per patch.
+        src = (u8*)((n << 2) + (size_t)p);
+        src += 8;
+        for (i = 0; n-- != 0; i++) {
+            memcpy((u8*)body + spans[i].offset, src, spans[i].size);
+            src += spans[i].size;
         }
         break;
     }

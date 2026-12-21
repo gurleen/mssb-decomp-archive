@@ -1,62 +1,58 @@
 #include "static/sound.h"
+#include "static/static_800ACF14.h"
 #include "Dolphin/ai.h"
 #include "Dolphin/ar.h"
 #include "Dolphin/os.h"
 #include "musyx/musyx.h"
 
-typedef struct SoundConfig {
-    /* 0x00 */ u8 voices;
-    /* 0x01 */ u8 music;
-    /* 0x02 */ u8 sfx;
-    /* 0x03 */ u8 studios;
-    /* 0x04 */ u32 flags;
-    /* 0x08 */ u32 aramSize;
-} SoundConfig; // size: 0xC
-
 typedef struct SoundHeap {
     /* 0x00 */ s32 free;
     /* 0x04 */ u8* cur;
     /* 0x08 */ u8* end;
-} SoundHeap;
+    /* 0x0C */ u8 _0C[0x18 - 0x0C];
+} SoundHeap; // size: 0x18
 
-extern SoundHeap lbl_802FE8A0;
+static SoundHeap lbl_802FE8A0;
 
 SoundConfig lbl_801112F0 = { 64, 48, 16, 1, 0, 0x800000 };
 
 SoundHeap* lbl_803CBB10 = &lbl_802FE8A0;
 
 // .text:0x800B099C size:0x78
-// 99.17%: total and the aligned size swap r4/r6 against the target's r6/r7.
 void* SndAlloc(u32 size) {
     u8* cur;
     u8* p;
+    HeapBlock* hdr;
     u32 total;
-    u8* next;
+    u32 next;
     s32 remain;
 
-    size = (size + 3) & ~3;
+    next = ALIGN_NEXT(size, 4);
     cur = lbl_803CBB10->cur;
-    p = (u8*)(((u32)cur + 8 + 31) & ~31);
-    total = (p - cur) + size;
-    next = cur + total;
-    remain = lbl_803CBB10->end - next;
+    p = (u8*)ALIGN_NEXT((u32)cur + sizeof(HeapBlock), 32);
+    hdr = (HeapBlock*)p - 1;
+    total = p - cur;
+    total += next;
+    next += (u32)p;
+    remain = lbl_803CBB10->end - (u8*)next;
     if (remain < 0) {
         OSReport("sNp_SndAlloc:: no enough space:%d\n", remain);
         while (TRUE) {
         }
     }
-    ((u8**)p)[-2] = cur;
-    ((u32*)p)[-1] = total;
+    hdr->prev = cur;
+    hdr->size = total;
     lbl_803CBB10->free = remain;
-    lbl_803CBB10->cur = next;
+    lbl_803CBB10->cur = (u8*)next;
     return p;
 }
 
 // .text:0x800B0938 size:0x64
 void SndFree(void* addr) {
-    u8* base = ((u8**)addr)[-2];
+    HeapBlock* hdr = (HeapBlock*)addr - 1;
+    u8* base = hdr->prev;
 
-    if (base + ((u32*)addr)[-1] != lbl_803CBB10->cur) {
+    if (base + hdr->size != lbl_803CBB10->cur) {
         OSReport("sNp_SndFree err\n");
         while (TRUE) {
         }
@@ -70,7 +66,7 @@ void fn_800B0934(void* addr) {
 }
 
 // .text:0x800B0834 size:0x100
-void initSound(SoundConfig* config, u8* aiStack, u8* heap, u32 heapSize, u8 arg4, u8 arg5, void* arg6) {
+void initSound(SoundConfig* config, u8* aiStack, u8* heap, u32 heapSize) {
     SND_HOOKS hooks = { SndAlloc, SndFree };
     u8* end;
 

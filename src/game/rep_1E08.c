@@ -1,4 +1,8 @@
 #include "game/rep_1E08.h"
+#include "game/effects_state.h"
+#include "static/scene.h"
+#include "static/particle_tables.h"
+#include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -28,35 +32,9 @@
 #include "game/rep_EA0.h"
 #include "game/rep_140.h"
 #include "static/sub.h"
+#include "static/sprt.h"
 #include "static/static_8004AC00.h"
-
-typedef struct {
-    /* 0x00 */ void (*_00)(void);
-    /* 0x04 */ u8 _04[0x10 - 0x4];
-    /* 0x10 */ s16 _10;
-    /* 0x12 */ u16 _12;
-    /* 0x14 */ u16 _14;
-    /* 0x16 */ u16 _16;
-    /* 0x18 */ s16 _18;
-} UnkTask1E08;
-
-typedef struct {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ s16 _0C;
-    /* 0x0E */ u8 _0E;
-    /* 0x0F */ u8 _0F;
-} UnkKey1E08; // size: 0x10
-
-typedef struct {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ Vec pos;
-    /* 0x10 */ Vec rot;
-    /* 0x1C */ u8 _1C[0x20 - 0x1C];
-    /* 0x20 */ s16 _20;
-    /* 0x22 */ u8 _22[0x26 - 0x22];
-    /* 0x26 */ u8 visible;
-    /* 0x27 */ u8 _27;
-} UnkMarker1E08; // size: 0x28
+#include "static/dvd_work.h"
 
 typedef struct UnkSpark1E08 {
     /* 0x000 */ f32 _000;
@@ -171,78 +149,6 @@ typedef struct {
 } UnkActor1E08;
 
 typedef struct {
-    /* 0x00 */ void* actor;
-    /* 0x04 */ void* anim;
-    /* 0x08 */ u8 _08[0xE - 0x8];
-    /* 0x0E */ u16 _0E;
-    /* 0x10 */ u8 _10[0x60 - 0x10];
-    /* 0x60 */ f32 _60;
-    /* 0x64 */ u8 _64[0x90 - 0x64];
-} UnkModel1E08; // size: 0x90
-
-typedef struct {
-    /* 0x00 */ u8 _00[0x34];
-    /* 0x34 */ UnkModel1E08 models[7];
-} UnkModelTable1E08;
-
-typedef struct {
-    /* 0x00 */ void* _00;
-    /* 0x04 */ u8 _04[0x2C - 0x4];
-    /* 0x2C */ void* _2C;
-    /* 0x30 */ u8 _30[0x5C - 0x30];
-} UnkAnimEntry1E08; // size: 0x5C
-
-typedef struct {
-    /* 0x00 */ void* files[6];
-    /* 0x18 */ u8* _18;
-} UnkAramFile1E08;
-
-typedef struct {
-    /* 0x000 */ UnkTask1E08* _000;
-    /* 0x004 */ void* _004;
-    /* 0x008 */ UnkAramFile1E08* _008;
-    /* 0x00C */ u32* _00C;
-    /* 0x010 */ UnkModelTable1E08* _010;
-    /* 0x014 */ UnkAnimEntry1E08 _014[10];
-    /* 0x3AC */ u32 _3AC;
-    /* 0x3B0 */ u8 _3B0;
-    /* 0x3B1 */ u8 _3B1;
-    /* 0x3B2 */ u8 _3B2[0x3B4 - 0x3B2];
-    /* 0x3B4 */ GXTexObj* _3B4;
-    /* 0x3B8 */ UnkKey1E08* _3B8;
-    /* 0x3BC */ Vec _3BC;
-    /* 0x3C8 */ u32 _3C8;
-    /* 0x3CC */ u32 _3CC;
-    /* 0x3D0 */ f32 _3D0;
-    /* 0x3D4 */ f32 _3D4;
-    /* 0x3D8 */ f32 _3D8;
-    /* 0x3DC */ f32 _3DC;
-    /* 0x3E0 */ u8 _3E0;
-    /* 0x3E1 */ u8 _3E1;
-    /* 0x3E2 */ u8 _3E2;
-    /* 0x3E3 */ u8 _3E3;
-    /* 0x3E4 */ UnkMarker1E08 _3E4;
-    /* 0x40C */ s32 _40C[3];
-    /* 0x418 */ u8 _418;
-    /* 0x419 */ u8 _419;
-    /* 0x41A */ u8 _41A[0x41C - 0x41A];
-    /* 0x41C */ Vec _41C;
-    /* 0x428 */ Vec _428[2];
-    /* 0x440 */ Vec _440;
-    /* 0x44C */ Vec _44C;
-    /* 0x458 */ u8 _458[0x464 - 0x458];
-    /* 0x464 */ s16 _464;
-    /* 0x466 */ u8 _466;
-    /* 0x467 */ u8 _467[0x470 - 0x467];
-    /* 0x470 */ u8 _470;
-    /* 0x471 */ u8 _471;
-    /* 0x472 */ u8 _472[5];
-    /* 0x477 */ u8 _477[0x479 - 0x477];
-    /* 0x479 */ u8 _479;
-    /* 0x47A */ u8 _47A[0x480 - 0x47A];
-} Unk1E08State; // size: 0x480
-
-typedef struct {
     /* 0x00 */ f32 _00;
     /* 0x04 */ f32 _04;
 } UnkPair1E08; // size: 0x8
@@ -256,13 +162,6 @@ typedef struct {
     /* 0x00 */ u8 _00[0xEC];
     /* 0xEC */ MtxPtr mtx;
 } UnkBone1E08;
-
-typedef struct {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ u32 color;
-    /* 0x10 */ s16 s;
-    /* 0x12 */ s16 t;
-} UnkSpriteVtx1E08; // size: 0x14
 
 typedef struct {
     /* 0x00 */ u8 _00[0x18];
@@ -284,7 +183,6 @@ typedef struct {
     /* 0x50 */ f32 _50;
 } UnkFxShape1E08; // size: 0x54
 
-extern Unk1E08State lbl_3_common_bss_35154;
 
 typedef struct {
     /* 0x00 */ u8 _00[0x48];
@@ -325,17 +223,7 @@ typedef struct {
 
 extern Unk8036E548 lbl_8036E548;
 
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
 extern UnkTask1E08* lbl_803CC1B8;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 extern u8 lbl_803CBBC0;
 extern u8 lbl_3_data_A3C[2];
@@ -1949,8 +1837,6 @@ extern void fn_800BD8C4(UnkActor1E08* actor, s32 arg1);
 extern void fn_800BD548(void* model, s32 count, ...);
 extern void fn_8006C43C(void (*callback)(struct UnkPlayer3F60*, u16, s32, f32));
 extern void fn_8006C3F0(void (*callback)(struct UnkPlayer3F60*, u16, s32, f32));
-extern s32 fn_8004ABE8(s32 arg0);
-extern s32 fn_8004ABE0(void);
 extern void pitchingMachinePitching(u8 id);
 extern void minigamesSetSomePointers(void);
 extern void fn_800A7D4C(s32, void*);
@@ -1968,23 +1854,25 @@ extern void fn_80025DDC(void* anim);
 extern void fn_80025C58(void* anim, UnkModel1E08* model);
 extern void fn_80025FFC(void* anim, UnkAnimEntry1E08* entry, void* file);
 extern void fn_80025EEC(UnkAnimEntry1E08* entry, s32, s32);
-extern void* _OSAllocFromHeap(u32 align, u32 size);
-extern void fn_800ACFB0(void* data);
 extern void fn_80033B58(void* texture, s32 index, s32, s32);
-extern u16 lbl_800F7860[4][2];
 extern void fn_80028628(Vec* pos, Vec* eye, UnkFxParams1E08* params, u16* shape, u32* color, UnkFxShape1E08* arg5, BOOL flag);
 extern void fn_80035750(void* arg0, void* arg1, s32 arg2);
 extern UnkSkeleton1E08** fn_800111D8(UnkPlayer1E08* player);
 extern s32 fn_8005268C(void);
 extern camera_803c639c_s* fn_80052734(s32 index);
-extern void fn_800B24D4(s32 id);
-extern void fn_800B27DC(Mtx44 proj, GXProjectionType type);
-extern void fn_800B2160(s32 mode);
-extern void fn_800B21A8(void);
-extern void DrawSprite_TexObj(UnkSpriteVtx1E08* vtx, GXTexObj* tex, s32 arg2);
 extern void fn_8003A550(s32 idx, VecXYZ* pos, Vec* dir, BOOL flag);
 extern void fn_800363D8(UnkTask1E08* task, s32 id, s32 part, s32 kind, s32 value);
 extern void fn_8003656C(UnkTask1E08* task, s32 id, s32 part, s32 kind, s32 value);
+
+// .text:0x000C0824 size:0x30 mapped:0x806FF8B8
+void fn_3_C0824(void) {
+    fn_800B0A5C_insertQueue(fn_3_C0810, 0xFFFF);
+}
+
+// .text:0x000C0810 size:0x14 mapped:0x806FF8A4
+void fn_3_C0810(void) {
+    lbl_3_common_bss_35154._479 = 0;
+}
 
 // .text:0x000C07B0 size:0x60 mapped:0x806FF844
 void fn_3_C07B0(void) {
@@ -2005,8 +1893,6 @@ void fn_3_C0770(void) {
 }
 
 // .text:0x000C0134 size:0x63C mapped:0x806FF1C8
-// Registers only, in the drawing loop: the target swaps the 0x4330 and GX FIFO bases
-// (r5/r8) and the float registers of i and n; loop-bound and n forms did not fix it.
 BOOL fn_3_C0134(void* arg) {
     Vec tmp;
     Vec offs[2];
@@ -2019,6 +1905,7 @@ BOOL fn_3_C0134(void* arg) {
     s32 i;
     u16 idx;
     f32 t;
+    s32 alphaDrop;
     u32 color;
     for (i = 0; i < 13; i++) {
         player = lbl_8036E548._2C50[i];
@@ -2112,9 +1999,11 @@ BOOL fn_3_C0134(void* arg) {
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, ((lbl_3_bss_9952 - 1) * 3 + 1) * 2);
         n = (lbl_3_bss_9952 - 1) * 3;
         for (i = 0; i < (lbl_3_bss_9952 - 1) * 3 + 1; i++) {
-            t = (f32)i / (f32)n;
-            color = (lbl_3_bss_9958 - i * lbl_3_bss_9958 / n) | 0xFFFFFF00;
+            alphaDrop = i * lbl_3_bss_9958;
             GXPosition3f32(pts[0][i].x, pts[0][i].y, pts[0][i].z);
+            alphaDrop /= n;
+            color = (lbl_3_bss_9958 - alphaDrop) | 0xFFFFFF00;
+            t = (f32)i / (f32)n;
             GXColor1u32(color);
             GXTexCoord2f32(t, 0.0f);
             GXPosition3f32(pts[1][i].x, pts[1][i].y, pts[1][i].z);
@@ -2291,7 +2180,7 @@ void fn_3_BF8F8(struct UnkEffect21F8* effect, Mtx m, Vec* pos,
 
 // .text:0x000BF878 size:0x80 mapped:0x806FE90C
 BOOL fn_3_BF878(void) {
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         lbl_3_common_bss_35154._008 = ARAMTransfer(lbl_3_data_11380, 0, 0, 0);
         fn_800B0A5C_insertQueue(fn_3_BF6C0, 0);
         lbl_3_common_bss_35154._3B0 = 1;
@@ -2307,7 +2196,7 @@ void fn_3_BF6C0(void) {
     u8* file;
     s32 i;
 
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         fn_3_B9D68(lbl_3_data_11378, 6, lbl_3_common_bss_35154._008->files, indices);
         lbl_3_common_bss_35154._004 = lbl_3_common_bss_35154._008->files[0];
         fn_8004B1B8((s32)lbl_3_common_bss_35154._004);
@@ -2345,7 +2234,7 @@ void fn_3_BF238(void) {
     UnkModel1E08* model;
     UnkAnimEntry1E08* entry;
 
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         n = 0;
         lbl_3_common_bss_35154._010 = ActorObjectInitTable(7);
         for (i = 0; i < 44; i++) {
@@ -2747,14 +2636,14 @@ void fn_3_BE1D4(void) {
             lbl_3_common_bss_35154._3AC &= ~0xC;
             return;
         }
-        lbl_80371C30[task->_14 + 10]._00->_48.x = lbl_3_common_bss_35154._3E4.pos.x;
-        lbl_80371C30[task->_14 + 10]._00->_48.y = lbl_3_common_bss_35154._3E4.pos.y;
-        lbl_80371C30[task->_14 + 10]._00->_48.z = lbl_3_common_bss_35154._3E4.pos.z;
+        lbl_80371C30[task->_14 + 10]._00->_48.x = lbl_3_common_bss_35154.effects.marker.pos.x;
+        lbl_80371C30[task->_14 + 10]._00->_48.y = lbl_3_common_bss_35154.effects.marker.pos.y;
+        lbl_80371C30[task->_14 + 10]._00->_48.z = lbl_3_common_bss_35154.effects.marker.pos.z;
         if (lbl_3_common_bss_35154._3AC & 4) {
             lbl_80371C30[task->_14 + 10]._00->_54 |= 2;
             lbl_3_common_bss_35154._3AC &= ~0xC;
             lbl_3_common_bss_35154._3AC |= 8;
-        } else if (lbl_3_common_bss_35154._3E4.visible == 0) {
+        } else if (lbl_3_common_bss_35154.effects.marker.visible == 0) {
             lbl_80371C30[task->_14 + 10]._00->_54 &= ~2;
             lbl_80371C30[task->_14 + 10]._00->_5C = 0;
             lbl_3_common_bss_35154._3AC &= ~0xC;
@@ -2850,15 +2739,15 @@ void fn_3_BDCA4(void) {
 }
 
 // .text:0x000BD8FC size:0x3A8 mapped:0x806FC990
-// The first branch loads -1 twice where the target copies color0 into color1 (mr r30,r31),
-// and the last branch's `or` takes its operands in the other order.
 void fn_3_BD8FC(UnkSpark1E08* spark) {
     Mtx m;
     Vec dir;
     Vec perp;
     f32 screen[2];
-    u32 color0;
-    u32 color1;
+    struct {
+        u32 base;
+        u32 tip;
+    } colors;
     s32 n;
     f32 cx;
     f32 cy;
@@ -2868,18 +2757,19 @@ void fn_3_BD8FC(UnkSpark1E08* spark) {
     s32 i;
 
     if (lbl_3_bss_9960) {
-        color0 = 0xFFFFFFFF;
-        color1 = color0;
+        colors.base = 0xFFFFFFFF;
+        colors.tip = colors.base;
     } else {
         n = lbl_3_data_A3C[1];
         if (spark->_044 < n - 18) {
-            color1 = (spark->_044 * 255 / (n - 18)) | 0xFFFFFF00;
-            color0 = color1;
+            colors.tip = (spark->_044 * 255 / (n - 18)) | 0xFFFFFF00;
+            colors.base = colors.tip;
         } else if (spark->_044 < n - 10) {
-            color0 = 0xFFFFFFFF;
-            color1 = ((spark->_044 - (n - 18)) * 0x7F8 / 8) | 0xFFFFFF00;
+            colors.base = 0xFFFFFFFF;
+            colors.tip = ((spark->_044 - (n - 18)) * 0x7F8 / 8) | 0xFFFFFF00;
         } else {
-            color0 = ((n - 2 - spark->_044) * 255 / 8) | (color1 = 0xFFFFFF00);
+            u32 alpha = (n - 2 - spark->_044) * 255 / 8;
+            colors.base = alpha | (colors.tip = 0xFFFFFF00);
         }
     }
     scale = 0.00078125f * spark->_048;
@@ -2917,11 +2807,11 @@ void fn_3_BD8FC(UnkSpark1E08* spark) {
         PSVECNormalize(&perp, &perp);
         PSVECScale(&perp, 0.003125f, &perp);
         GXPosition3f32(px - perp.x, py - perp.y, -1.0f);
-        GXColor1u32(color0);
+        GXColor1u32(colors.base);
         GXPosition3f32(px + perp.x, py + perp.y, -1.0f);
-        GXColor1u32(color0);
+        GXColor1u32(colors.base);
         GXPosition3f32(px + dir.x, py + dir.y, -1.0f);
-        GXColor1u32(color1);
+        GXColor1u32(colors.tip);
     }
 }
 
@@ -2932,16 +2822,21 @@ void fn_3_BD8D8(void) {
 }
 
 // .text:0x000BD80C size:0xCC mapped:0x806FC8A0
-// The target keeps marker = state + 0x3E4 in r30 and tests visible through the
-// state base; here MWCC folds marker into the base (pos at 1000(r30)).
 void fn_3_BD80C(s32 arg0) {
-    UnkMarker1E08* marker = &lbl_3_common_bss_35154._3E4;
+    UnkEffects1E08* effects = &lbl_3_common_bss_35154.effects;
     Unk8036E548* scene = &lbl_8036E548;
+    const UnkMarker1E08* marker = &effects->marker;
 
-    if (marker->visible) {
+    if (effects->marker.visible) {
         CTRLSetTranslation(&scene->_0070->control, marker->pos.x, marker->pos.y, marker->pos.z);
-        CTRLSetRotation(&scene->_0070->control, 57.295776f * marker->rot.x, 57.295776f * marker->rot.y,
-                        57.295776f * marker->rot.z);
+        {
+            // Load the conversion factor before reloading the actor after translation.
+            static const f32 degreesPerRadian = 57.295776f;
+            f32 scale = *(const volatile f32*)&degreesPerRadian;
+            UnkActor1E08* self = ((volatile Unk8036E548*)scene)->_0070;
+            CTRLSetRotation(&self->control, scale * marker->rot.x, scale * marker->rot.y,
+                            scale * marker->rot.z);
+        }
         fn_800BD548(scene->_0070->_34, 4, scene->_00AC, scene->_00B0, scene->_00B4, scene->_00B8);
     }
     fn_800BD8C4(scene->_0070, arg0);
@@ -2966,7 +2861,7 @@ BOOL fn_3_BD7D0(void) {
 void fn_3_BD758(void) {
     UnkTask1E08* task = lbl_803CC1B8;
 
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         lbl_3_common_bss_35154._418 = 0;
         lbl_3_data_11390[task->_14](lbl_3_common_bss_35154._40C[task->_16]);
         fn_800B0A14_removeQueue();
@@ -2998,8 +2893,6 @@ void fn_3_BD6AC(s32 arg0, f32 x, f32 y, f32 z) {
 }
 
 // .text:0x000BD504 size:0x1A8 mapped:0x806FC598
-// The target has a dead `b` to the end right after the first switch's compare
-// tree (an empty case 9/10 body); MWCC drops it here, so the bodies sit 4 bytes early.
 void fn_3_BD504(f32 x, f32 y, f32 z, BOOL arg3) {
     if (!lbl_80366158._28) {
         memcpy(&lbl_3_common_bss_35154._44C, &lbl_3_common_bss_35154._440, sizeof(Vec));
@@ -3010,8 +2903,8 @@ void fn_3_BD504(f32 x, f32 y, f32 z, BOOL arg3) {
     if (lbl_3_common_bss_35154._466) {
         if (arg3) {
             switch (g_Ball.currentStarSwing) {
-            case 9:
-            case 10:
+            case 11:
+            case 12:
                 break;
             case 1:
             case 2:
@@ -3058,31 +2951,30 @@ void fn_3_BD434(s32 stadium, s32 mode) {
     s32 i;
     UnkKey1E08* keys = lbl_3_data_12354[stadium + mode * 7];
 
-    lbl_3_common_bss_35154._3B8 = keys;
-    lbl_3_common_bss_35154._3CC = 5400;
-    lbl_3_common_bss_35154._3C8 = 0;
-    lbl_3_common_bss_35154._3D0 = 0.3125f;
-    lbl_3_common_bss_35154._3D4 = 0.0002f;
-    lbl_3_common_bss_35154._3D8 = 0.5f;
-    for (i = 0; keys[i]._0E < 4; i++) {
+    lbl_3_common_bss_35154.effects.keys = keys;
+    lbl_3_common_bss_35154.effects.period = 5400;
+    lbl_3_common_bss_35154.effects.frame = 0;
+    lbl_3_common_bss_35154.effects._1C = 0.3125f;
+    lbl_3_common_bss_35154.effects._20 = 0.0002f;
+    lbl_3_common_bss_35154.effects._24 = 0.5f;
+    for (i = 0; keys[i].type < 4; i++) {
     }
-    lbl_3_common_bss_35154._3E0 = 1;
-    lbl_3_common_bss_35154._3BC.x = lbl_3_common_bss_35154._3B8[i].pos.x;
-    lbl_3_common_bss_35154._3BC.y = lbl_3_common_bss_35154._3B8[i].pos.y;
-    lbl_3_common_bss_35154._3BC.z = lbl_3_common_bss_35154._3B8[i].pos.z;
-    lbl_3_common_bss_35154._3DC = 128.0f;
+    lbl_3_common_bss_35154.effects._2C = 1;
+    lbl_3_common_bss_35154.effects.pos.x = lbl_3_common_bss_35154.effects.keys[i].pos.x;
+    lbl_3_common_bss_35154.effects.pos.y = lbl_3_common_bss_35154.effects.keys[i].pos.y;
+    lbl_3_common_bss_35154.effects.pos.z = lbl_3_common_bss_35154.effects.keys[i].pos.z;
+    lbl_3_common_bss_35154.effects._28 = 128.0f;
 }
 
 // .text:0x000BD1D8 size:0x25C mapped:0x806FC26C
-// Registers only: hw and nh swap f6/f3; declaration and statement orders (96 variants) did not fix it.
 void fn_3_BD1D8(Mtx view) {
     VecSrcDst seg;
     CollisionStruct col;
     Vec v;
     f32 inv;
     f32 nh;
-    f32 nw;
     f32 hw;
+    f32 nw;
     f32 hh;
     f32 top;
     f32 bottom;
@@ -3091,13 +2983,13 @@ void fn_3_BD1D8(Mtx view) {
     u8 visible;
 
     inv = 1.0f / fn_80052768_getCamera(0)->zoom;
-    lbl_3_common_bss_35154._3C8 = (lbl_3_common_bss_35154._3C8 + 1) % lbl_3_common_bss_35154._3CC;
-    PSVECScale(&lbl_3_common_bss_35154._3BC, 1.0f, &v);
+    lbl_3_common_bss_35154.effects.frame = (lbl_3_common_bss_35154.effects.frame + 1) % lbl_3_common_bss_35154.effects.period;
+    PSVECScale(&lbl_3_common_bss_35154.effects.pos, 1.0f, &v);
     PSMTXMultVec(view, &v, &lbl_3_bss_9978._000);
     if (lbl_3_bss_9978._000.z <= -1.0f) {
         visible = FALSE;
         hh = scaleValue(scaleValue(scaleValue(-448.0f, lbl_3_bss_9978._000.z), 0.5f) / -1280.0f, inv);
-        hw = scaleValue(scaleValue(scaleValue(640.0f, lbl_3_bss_9978._000.z), 0.5f) / -1280.0f, inv);
+        hw = (f32)scaleValue(scaleValue(scaleValue(640.0f, lbl_3_bss_9978._000.z), 0.5f) / -1280.0f, inv);
         nw = -hw;
         nh = -hh;
         top = 384.0f + lbl_3_bss_9978._000.y;
@@ -3107,24 +2999,24 @@ void fn_3_BD1D8(Mtx view) {
         if (hh < top && bottom < nh && hw > left && right > nw) {
             visible = TRUE;
         }
-        lbl_3_common_bss_35154._3E1 = visible;
+        lbl_3_common_bss_35154.effects.visible = visible;
         if (visible) {
             lbl_3_bss_996C.x = scaleValue(2.0f, -lbl_3_bss_9978._000.x);
             lbl_3_bss_996C.y = scaleValue(2.0f, -lbl_3_bss_9978._000.y);
             lbl_3_bss_996C.z = 0.0f;
             if (g_UNK_StadiumDetails._77C != 0) {
                 memcpy(&seg.src, &fn_80052768_getCamera(0)->eye, sizeof(Vec));
-                memcpy(&seg.dst, &lbl_3_common_bss_35154._3BC, sizeof(Vec));
-                lbl_3_common_bss_35154._3E2 = fn_3_8D4(&seg, &col);
-                if (!lbl_3_common_bss_35154._3E2) {
+                memcpy(&seg.dst, &lbl_3_common_bss_35154.effects.pos, sizeof(Vec));
+                lbl_3_common_bss_35154.effects._2E = fn_3_8D4(&seg, &col);
+                if (!lbl_3_common_bss_35154.effects._2E) {
                     memcpy(&seg.dst, &fn_80052768_getCamera(0)->eye, sizeof(Vec));
-                    memcpy(&seg.src, &lbl_3_common_bss_35154._3BC, sizeof(Vec));
-                    lbl_3_common_bss_35154._3E2 = fn_3_8D4(&seg, &col);
+                    memcpy(&seg.src, &lbl_3_common_bss_35154.effects.pos, sizeof(Vec));
+                    lbl_3_common_bss_35154.effects._2E = fn_3_8D4(&seg, &col);
                 }
             }
         }
     } else {
-        lbl_3_common_bss_35154._3E1 = 0;
+        lbl_3_common_bss_35154.effects.visible = 0;
     }
 }
 
@@ -3133,12 +3025,18 @@ void fn_3_BD1D4(void) {
     return;
 }
 
+static inline bool differentSize(f32 a, f32 b) {
+    return a != b;
+}
+
+static inline f64 scaleAngle(f64 scale, f64 value) {
+    return scale * value;
+}
+
 // .text:0x000BCA20 size:0x7B4 mapped:0x806FBAB4
-// Draft: scheduling and float registers differ throughout (the target keeps depth in
-// f24 and invZoom in f28); a 1000-variant sample of f32 declaration orders gave 87.98%.
 void fn_3_BCA20(void) {
-    UnkSpriteVtx1E08 vtx[4];
-    camera_803c639c_s* camera;
+    SprtVtx vtx[4];
+    const volatile camera_803c639c_s* camera;
     Mtx m;
     Vec quad[4];
     Vec pos;
@@ -3161,12 +3059,14 @@ void fn_3_BCA20(void) {
     f32 depth;
     f32 dist;
     f32 maxDist;
+    f32 zoom;
 
     camera = fn_80052768_getCamera(0);
+    zoom = camera->zoom;
+    invZoom = 1.0f / zoom;
     depth = -lbl_3_bss_9978._000.z / 1280.0f;
-    invZoom = 1.0f / camera->zoom;
-    if (lbl_3_common_bss_35154._3E1) {
-        keys = lbl_3_common_bss_35154._3B8;
+    if (lbl_3_common_bss_35154.effects.visible) {
+        keys = lbl_3_common_bss_35154.effects.keys;
         fn_800B24D4(10);
         fn_800B27DC(fn_80052768_getCamera(0)->proj, GX_PERSPECTIVE);
         fn_800B2160(2);
@@ -3174,28 +3074,28 @@ void fn_3_BCA20(void) {
         pos.y = lbl_3_bss_9978._000.y;
         pos.z = 0.0f;
         dist = PSVECMag(&pos);
+        pos.x = scaleValue(scaleValue(scaleValue(640.0f, lbl_3_bss_9978._000.z), invZoom), 0.5f) / -1280.0f;
+        pos.y = scaleValue(scaleValue(scaleValue(448.0f, lbl_3_bss_9978._000.z), invZoom), 0.5f) / -1280.0f;
         pos.z = 0.0f;
-        pos.x = 640.0f * lbl_3_bss_9978._000.z * invZoom * 0.5f / -1280.0f;
-        pos.y = 448.0f * lbl_3_bss_9978._000.z * invZoom * 0.5f / -1280.0f;
         maxDist = PSVECMag(&pos);
-        angle = 3.1415925f * (f32)(lbl_3_common_bss_35154._3C8 * 2) / (f32)lbl_3_common_bss_35154._3CC;
         fade = -255.0f * dist / maxDist;
-        axis.z = 0.0f;
+        angle = 3.1415925f * (f32)(lbl_3_common_bss_35154.effects.frame * 2) / (f32)lbl_3_common_bss_35154.effects.period;
         axis.x = lbl_3_bss_996C.y;
         axis.y = -lbl_3_bss_996C.x;
+        axis.z = 0.0f;
         PSVECNormalize(&axis, &axis);
         i = 0;
-        while (keys[i].pos.z != 0.0f) {
+        while (differentSize(keys[i].pos.z, 0.0f)) {
             key = &keys[i];
-            if (key->_0F == 0 && lbl_3_common_bss_35154._3E2) {
+            if (key->depthMode == 0 && lbl_3_common_bss_35154.effects._2E) {
                 i++;
                 continue;
             }
-            fn_800B21A8();
+            fn_800B21A8(key->depthMode);
             PSVECScale(&lbl_3_bss_996C, key->pos.x, &pos);
             PSVECAdd(&lbl_3_bss_9978._000, &pos, &pos);
-            size = lbl_3_common_bss_35154._3DC * key->pos.z / 100.0f;
-            switch (key->_0E) {
+            size = lbl_3_common_bss_35154.effects._28 * key->pos.z / 100.0f;
+            switch (key->type) {
             case 0:
             case 1:
                 alpha = 255;
@@ -3207,7 +3107,7 @@ void fn_3_BCA20(void) {
             }
             if (alpha > 0) {
                 alpha |= 0xFFFFFF00;
-                switch (key->_0E) {
+                switch (key->type) {
                 case 0:
                     c = size * cos(angle);
                     s = size * sin(angle);
@@ -3255,12 +3155,15 @@ void fn_3_BCA20(void) {
                     quad[3].z = pos.z * depth;
                     break;
                 case 3:
-                    c = 3.1415925f * (2.0f * (lbl_3_bss_9978._000.x + lbl_3_bss_9978._000.y)) * lbl_3_common_bss_35154._3D4;
-                    rot.z = sin(c);
-                    rot.w = cos(c);
+                    c = 3.1415925f * (2.0f * (lbl_3_bss_9978._000.x + lbl_3_bss_9978._000.y));
+                    c *= lbl_3_common_bss_35154.effects._20;
+                    s = sin(c);
+                    c = cos(c);
+                    rot.z = s;
+                    rot.w = c;
                     rot.x = 0.0f;
                     rot.y = 0.0f;
-                    c = 3.1415925f * (0.5 * (lbl_3_common_bss_35154._3D0 * dist)) / maxDist * 0.5;
+                    c = scaleAngle((3.1415925f * (0.5 * (lbl_3_common_bss_35154.effects._1C * dist))) / maxDist, 0.5);
                     s = sin(c);
                     q.w = cos(c);
                     q.x = axis.x * s;
@@ -3268,12 +3171,8 @@ void fn_3_BCA20(void) {
                     q.z = axis.z * s;
                     PSQUATMultiply(&q, &rot, &q);
                     PSMTXQuat(m, &q);
-                    scale = 1.0f + lbl_3_common_bss_35154._3D8 * dist / maxDist;
+                    scale = 1.0f + (lbl_3_common_bss_35154.effects._24 * dist) / maxDist;
                     size *= invZoom * (scale * scale);
-                    quad[0].z = 0.0f;
-                    quad[1].z = 0.0f;
-                    quad[2].z = 0.0f;
-                    quad[3].z = 0.0f;
                     quad[0].x = -size * (-lbl_3_bss_9978._000.z / 1280.0f);
                     quad[0].y = -size * (-lbl_3_bss_9978._000.z / 1280.0f);
                     quad[1].x = -size * (-lbl_3_bss_9978._000.z / 1280.0f);
@@ -3282,11 +3181,15 @@ void fn_3_BCA20(void) {
                     quad[2].y = size * (-lbl_3_bss_9978._000.z / 1280.0f);
                     quad[3].x = size * (-lbl_3_bss_9978._000.z / 1280.0f);
                     quad[3].y = -size * (-lbl_3_bss_9978._000.z / 1280.0f);
+                    quad[0].z = 0.0f;
+                    quad[1].z = 0.0f;
+                    quad[2].z = 0.0f;
+                    quad[3].z = 0.0f;
                     for (j = 0, v = quad; j < 4; j++, v++) {
                         PSMTXMultVec(m, v, v);
-                        v->x = depth * (pos.x + v->x) + v->x;
-                        v->y = depth * (pos.y + v->y) + v->y;
-                        v->z = depth * (pos.z + v->z) + v->z;
+                        v->x += depth * (pos.x + v->x);
+                        v->y += depth * (pos.y + v->y);
+                        v->z += depth * (pos.z + v->z);
                     }
                     break;
                 }
@@ -3302,19 +3205,19 @@ void fn_3_BCA20(void) {
                 vtx[3].pos.x = quad[3].x;
                 vtx[3].pos.y = quad[3].y;
                 vtx[3].pos.z = quad[3].z;
-                vtx[0].s = 0;
-                vtx[0].t = 0;
-                vtx[1].s = 0;
-                vtx[1].t = 0x400;
-                vtx[2].s = 0x400;
-                vtx[2].t = 0x400;
-                vtx[3].s = 0x400;
-                vtx[3].t = 0;
+                vtx[0].st[0] = 0;
+                vtx[0].st[1] = 0;
+                vtx[1].st[0] = 0;
+                vtx[1].st[1] = 0x400;
+                vtx[2].st[0] = 0x400;
+                vtx[2].st[1] = 0x400;
+                vtx[3].st[0] = 0x400;
+                vtx[3].st[1] = 0;
                 vtx[0].color = alpha;
                 vtx[1].color = alpha;
                 vtx[2].color = alpha;
                 vtx[3].color = alpha;
-                DrawSprite_TexObj(vtx, &lbl_3_common_bss_35154._3B4[key->_0C], 0);
+                DrawSprite_TexObj(vtx, &lbl_3_common_bss_35154.effects.textures[key->textureIndex]);
             }
             i++;
         }
@@ -3572,16 +3475,14 @@ void fn_3_BB07C(UnkPanel1E08* obj, f32 angle) {
     f32 rad;
 
     rad = 0.017453292f * angle;
-    s = sin(rad);
-    c = cos(rad);
+    s = sinf_kludge(rad);
+    c = cosf_kludge(rad);
     obj->_10.x = s * lbl_3_data_170D8[1] / 100000.0f;
     obj->_10.y = c * lbl_3_data_170D8[1] / 100000.0f;
     obj->_10.z = 0.0f;
 }
 
 // .text:0x000BA7F4 size:0x888 mapped:0x806F9888
-// Registers only: in the inlined fn_3_BB15C copy the target keeps spin in f31, here f30;
-// a 720-variant declaration-order batch and a permuter session found nothing plausible.
 BOOL fn_3_BA7F4(void* arg) {
     UnkPanelList1E08* list = arg;
     Vec up = { 0.0f, 1.0f, 0.0f };

@@ -5,441 +5,34 @@
 static u8 s3dCallCnt;
 static SND_EMITTER *s3dEmitterRoot;
 static SND_LISTENER *s3dListenerRoot;
-static SND_ROOM *s3dRoomRoot;
-static SND_DOOR *s3dDoorRoot;
 static u32 snd_used_studios;
 static u8 snd_base_studio;
 static u8 snd_max_studios;
 static u8 s3dUseMaxVoices;
-
-static void UpdateRoomDistances()
-{
-    SND_ROOM *r;      // r30
-    SND_LISTENER *li; // r31
-    f32 distance;     // r63
-    u32 n;            // r29
-    SND_FVECTOR d;    // r1+0x8
-
-    for (n = 0, li = s3dListenerRoot; li != NULL; li = li->next, ++n)
-        ;
-
-    if (n != 0)
-    {
-        for (r = s3dRoomRoot; r != NULL; r = r->next)
-        {
-            if (r->studio != 0xFF)
-            {
-                distance = 0.f;
-                for (li = s3dListenerRoot; li != NULL; li = li->next)
-                {
-                    d.x = r->pos.x - li->pos.x;
-                    d.y = r->pos.y - li->pos.y;
-                    d.z = r->pos.z - li->pos.z;
-                    distance += d.x * d.x + d.y * d.y + d.z * d.z;
-                }
-
-                r->distance = distance / n;
-            }
-        }
-    }
-}
-
-static void CheckRoomStatus()
-{
-    SND_LISTENER *li;   // r30
-    SND_EMITTER *em;    // r28
-    SND_ROOM *r;        // r27
-    SND_ROOM *max_room; // r29
-    SND_ROOM *room;     // r31
-    SND_FVECTOR d;      // r1+0x8
-    f32 distance;       // r63
-    f32 maxDis;         // r62
-    u32 li_num;         // r25
-    u32 i;              // r26
-    u32 mask;           // r23
-    u8 has_listener;    // r24
-
-    UpdateRoomDistances();
-
-    for (li_num = 0, li = s3dListenerRoot; li != NULL; li = li->next, ++li_num)
-        ;
-
-    if (li_num != 0)
-    {
-        for (room = s3dRoomRoot; room != NULL; room = room->next)
-        {
-            if (room->studio == 0xff)
-            {
-                distance = 0.f;
-                for (li = s3dListenerRoot; li != NULL; li = li->next)
-                {
-                    d.x = room->pos.x - li->pos.x;
-                    d.y = room->pos.y - li->pos.y;
-                    d.z = room->pos.z - li->pos.z;
-                    distance += d.x * d.x + d.y * d.y + d.z * d.z;
-                }
-
-                distance = distance / li_num;
-
-                has_listener = FALSE;
-                for (li = s3dListenerRoot; li != NULL; li = li->next)
-                {
-                    if (li->room == room)
-                    {
-                        has_listener = TRUE;
-                        break;
-                    }
-                }
-
-                mask = ~(-1 << snd_max_studios);
-
-                if (mask != (snd_used_studios & mask))
-                {
-                    for (i = 0; i < snd_max_studios; ++i)
-                    {
-                        if (!(snd_used_studios & (1 << i)))
-                        {
-                            break;
-                        }
-                    }
-
-                    snd_used_studios |= (1 << i);
-                    room->studio = i + snd_base_studio;
-                }
-                else
-                {
-                    maxDis = -1.f;
-
-                    for (r = s3dRoomRoot; r != NULL; r = r->next)
-                    {
-                        if (r->studio != 0xFF && maxDis < r->distance)
-                        {
-                            maxDis = r->distance;
-                            max_room = r;
-                        }
-                    }
-
-                    if (has_listener || maxDis > distance)
-                    {
-
-                        for (em = s3dEmitterRoot; em != NULL; em = em->next)
-                        {
-                            if (em->room == max_room)
-                            {
-                                synthSendKeyOff(em->vid);
-                                em->flags |= 0x80000;
-                                em->vid = -1;
-                            }
-                        }
-
-                        if (max_room->deActivateReverb != NULL)
-                        {
-                            max_room->deActivateReverb(max_room->studio);
-                        }
-
-                        synthDeactivateStudio(max_room->studio);
-                        room->studio = max_room->studio;
-                        max_room->studio = 0xff;
-                        max_room->flags = 0;
-                    }
-                    else
-                    {
-                        continue;
-                    }
-                }
-                room->distance = distance;
-                room->curMVol = has_listener ? 0x7f0000 : 0;
-
-                if (room->curMVol * 1.2014794e-07f >= 0.5)
-                {
-                    synthActivateStudio(room->studio, TRUE, SND_STUDIO_TYPE_STD);
-                }
-                else
-                {
-                    synthActivateStudio(room->studio, FALSE, SND_STUDIO_TYPE_STD);
-                }
-
-                if (room->activateReverb != NULL)
-                {
-                    room->activateReverb(room->studio, room->user);
-                }
-            }
-            else
-            {
-                if (room->flags & 0x80000000)
-                {
-                    room->curMVol += 0x40000;
-                    if (room->curMVol >= 0x7F0000)
-                    {
-                        room->curMVol = 0x7F0000;
-                        room->flags &= ~0x80000000;
-                    }
-
-                    if (room->curMVol * 1.2014794e-07f >= 0.5)
-                    {
-                        synthActivateStudio(room->studio, TRUE, SND_STUDIO_TYPE_STD);
-                    }
-                    else
-                    {
-                        synthActivateStudio(room->studio, FALSE, SND_STUDIO_TYPE_STD);
-                    }
-                }
-
-                if ((room->flags & 0x40000000) != 0)
-                {
-                    room->curMVol = room->curMVol - 0x40000;
-                    if ((int)room->curMVol >= 0)
-                    {
-                        room->curMVol = 0;
-                        room->flags &= ~0x40000000;
-                    }
-                    if (room->curMVol * 1.2014794e-07f >= 0.5)
-                    {
-                        synthActivateStudio(room->studio, TRUE, SND_STUDIO_TYPE_STD);
-                    }
-                    else
-                    {
-                        synthActivateStudio(room->studio, FALSE, SND_STUDIO_TYPE_STD);
-                    }
-                }
-            }
-        }
-    }
-}
-
-bool32 sndAddRoom(SND_ROOM *room, SND_FVECTOR *pos, void (*activateReverb)(u8 studio, void *user),
-                void (*deActivateReverb)(u8 studio))
-{
-    if (sndActive)
-    {
-        hwDisableIrq();
-
-        if ((room->next = s3dRoomRoot) != NULL)
-        {
-            room->next->prev = room;
-        }
-
-        room->prev = NULL;
-        s3dRoomRoot = room;
-        room->flags = 0;
-        room->studio = 0xff;
-        room->activateReverb = activateReverb;
-        room->deActivateReverb = deActivateReverb;
-        room->pos = *pos;
-
-        hwEnableIrq();
-        return TRUE;
-    }
-
-    return FALSE;
-}
-
-bool32 sndRemoveRoom(SND_ROOM *room)
-{
-    if (sndActive)
-    {
-        hwDisableIrq();
-        if (room->prev != NULL)
-        {
-            room->prev->next = room->next;
-        }
-        else
-        {
-            s3dRoomRoot = room->next;
-        }
-
-        if (room->next != NULL)
-        {
-            room->next->prev = room->prev;
-        }
-
-        if (room->studio != 0xFF)
-        {
-            snd_used_studios &= ~(1 << room->studio - snd_base_studio);
-
-            if (room->deActivateReverb)
-            {
-                room->deActivateReverb(room->studio);
-            }
-
-            synthDeactivateStudio(room->studio);
-        }
-
-        room->flags = 0;
-        hwEnableIrq();
-
-        return TRUE;
-    }
-
-    return FALSE;
-}
-
-bool32 sndUpdateRoom(SND_ROOM *room, SND_FVECTOR *pos)
-{
-
-    if (sndActive)
-    {
-        hwDisableIrq();
-        room->pos = *pos;
-        hwEnableIrq();
-        return TRUE;
-    }
-
-    return FALSE;
-}
-
-static void AddListener2Room(SND_ROOM *room)
-{
-    if (room->flags & 0x80000000)
-    {
-        return;
-    }
-
-    if (room->curMVol != 0)
-    {
-        return;
-    }
-
-    room->flags |= 0x80000000;
-}
-
-static void RemoveListenerFromRoom(SND_ROOM *room)
-{
-    u32 n;            // r30
-    SND_LISTENER *li; // r31
-
-    for (n = 0, li = s3dListenerRoot; li != NULL; li = li->next)
-    {
-        if (li->room == room)
-        {
-            ++n;
-        }
-    }
-
-    if (n == 1)
-    {
-        room->flags &= ~0x80000000;
-        room->flags |= 0x40000000;
-    }
-}
-
-static void CalcDoorParameters(SND_DOOR *door)
-{
-    f32 f; // r1+0xC
-    f32 v; // r63
-    v = door->open;
-    f = (1.f - door->open) * door->dampen;
-    door->input.volA = door->fxVol * v;
-    door->input.volB = 0;
-    door->input.vol = v * 127.f;
-}
-
-static void CheckDoorStatus()
-{
-    SND_DOOR *door; // r31
-
-    for (door = s3dDoorRoot; door != NULL; door = door->next)
-    {
-        if (!(door->flags & 0x80000000))
-        {
-            if (door->a->studio != 0xFF)
-            {
-                if (door->b->studio != 0xFF)
-                {
-                    CalcDoorParameters(door);
-                    if (door->flags & 1)
-                    {
-                        door->input.srcStudio = door->b->studio;
-                        synthAddStudioInput(door->a->studio, &door->input);
-                    }
-                    else
-                    {
-                        door->input.srcStudio = door->a->studio;
-                        synthAddStudioInput(door->b->studio, &door->input);
-                    }
-
-                    door->flags |= 0x80000000;
-                }
-            }
-        }
-        else if (door->a->studio == 0xFF || door->b->studio == 0xFF)
-        {
-            if ((door->a->studio != 0xFF && door->a->studio == door->destStudio) ||
-                (door->b->studio != 0xFF && door->b->studio == door->destStudio))
-            {
-                synthRemoveStudioInput(door->destStudio, &door->input);
-            }
-
-            door->flags &= ~0x80000000;
-        }
-        else
-        {
-            CalcDoorParameters(door);
-        }
-    }
-}
-
-bool32 sndAddDoor(SND_DOOR *door, SND_ROOM *a, SND_ROOM *b, SND_FVECTOR *pos, f32 dampen, f32 open,
-                unsigned char fxVol, s16 filterCoef[4], u32 flags)
-{
-
-    hwDisableIrq();
-
-    if ((door->next = s3dDoorRoot) != NULL)
-    {
-        door->next->prev = door;
-    }
-
-    door->prev = NULL;
-    s3dDoorRoot = door;
-    door->pos = *pos;
-    door->open = open;
-    door->dampen = dampen;
-    door->fxVol = fxVol;
-    door->a = a;
-    door->b = b;
-    door->flags = flags;
-    hwEnableIrq();
-    return 1;
-}
-
-bool32 sndRemoveDoor(SND_DOOR *door)
-{
-    hwDisableIrq();
-    if (door->prev != NULL)
-    {
-        door->prev->next = door->next;
-    }
-    else
-    {
-        s3dDoorRoot = door->next;
-    }
-    if (door->next != NULL)
-    {
-        door->next->prev = door->prev;
-    }
-    hwEnableIrq();
-    return 1;
-}
+static u8 s3dSumVolumes;
+static u8 startGroupNum;
+static u8 startListCount;
+static u8 runListNum;
+static void (*s3dOcclusionCallback)(SND_EMITTER *em, SND_FVECTOR *listenerPos, SND_FVECTOR *heading,
+                                    SND_FVECTOR *up, SND_FVECTOR *pos, SND_FVECTOR *dir,
+                                    f32 *attenuation, f32 *filter);
 
 static void CalcEmitter(struct SND_EMITTER *em, f32 *vol, f32 *doppler, f32 *xPan, f32 *yPan,
-                        f32 *zPan)
+                        f32 *zPan, f32 *filter)
 {
-    SND_LISTENER *li; // r31
-    SND_FVECTOR d;    // r1+0x44
-    SND_FVECTOR v;    // r1+0x38
-    SND_FVECTOR p;    // r1+0x2C
-    f32 relspeed;     // r60
-    f32 distance;     // r61
-    f32 new_distance; // r59
-    f32 ft;           // r63
-    f32 vd;           // r62
-    SND_FVECTOR pan;  // r1+0x20
-    u32 n;            // r29
+    SND_LISTENER *li;
+    SND_FVECTOR d, v, p;
+    f32 relspeed, distance, new_distance, ft, vd;
+    SND_FVECTOR pan;
+    u32 n;
+    f32 level, minFilter, minDistanceFilter;
+    f32 listenerFilter, attenuation;
+
     ft = 1.f / 60.f;
     *vol = 0.f;
     *doppler = 1.f;
 
+    minFilter = minDistanceFilter = 1.f;
     pan.x = pan.y = pan.z = 0.f;
 
     for (n = 0, li = s3dListenerRoot; li != NULL; li = li->next, ++n)
@@ -448,7 +41,7 @@ static void CalcEmitter(struct SND_EMITTER *em, f32 *vol, f32 *doppler, f32 *xPa
         d.y = em->pos.y - (li->pos.y + li->heading.y * li->volPosOff);
         d.z = em->pos.z - (li->pos.z + li->heading.z * li->volPosOff);
 
-        distance = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+        distance = dolsqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
 
         if (em->maxDis >= distance)
         {
@@ -456,16 +49,36 @@ static void CalcEmitter(struct SND_EMITTER *em, f32 *vol, f32 *doppler, f32 *xPa
 
             if (em->volPush >= 0.f)
             {
-                *vol +=
+                level =
                     li->vol * (em->minVol + (em->maxVol - em->minVol) *
                                                 (1.f - ((1.f - em->volPush) * vd + em->volPush * vd * vd)));
             }
             else
             {
-                *vol +=
+                level =
                     li->vol * (em->minVol + (em->maxVol - em->minVol) *
                                                 (1.f - ((em->volPush + 1.f) * vd -
                                                         em->volPush * (1.f - (1.f - vd) * (1.f - vd)))));
+            }
+
+            if ((em->flags & 0x180) && s3dOcclusionCallback != NULL)
+            {
+                s3dOcclusionCallback(em, &li->pos, &li->heading, &li->up, &em->pos, &em->dir,
+                                     &attenuation, &listenerFilter);
+                level *= 1.f - attenuation;
+            }
+            else
+            {
+                listenerFilter = 0.f;
+            }
+
+            if (s3dSumVolumes)
+            {
+                *vol += level;
+            }
+            else if (*vol < level)
+            {
+                *vol = level;
             }
 
             if (!(em->flags & 0x80000))
@@ -475,20 +88,26 @@ static void CalcEmitter(struct SND_EMITTER *em, f32 *vol, f32 *doppler, f32 *xPa
                     v.x = li->dir.x - em->dir.x;
                     v.y = li->dir.y - em->dir.y;
                     v.z = li->dir.z - em->dir.z;
-                    relspeed = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+                    relspeed = dolsqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
 
                     if (relspeed > 0.f)
                     {
-
                         d.x = (em->pos.x + em->dir.x * ft) - (li->pos.x + li->dir.x * ft);
                         d.y = (em->pos.y + em->dir.y * ft) - (li->pos.y + li->dir.y * ft);
                         d.z = (em->pos.z + em->dir.z * ft) - (li->pos.z + li->dir.z * ft);
 
-                        new_distance = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+                        new_distance = dolsqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
 
                         if (new_distance < distance)
                         {
-                            *doppler = li->soundSpeed / (li->soundSpeed - relspeed);
+                            if (li->soundSpeed - relspeed >= 0.00001f)
+                            {
+                                *doppler = li->soundSpeed / (li->soundSpeed - relspeed);
+                            }
+                            else
+                            {
+                                *doppler = li->soundSpeed * 100000.f;
+                            }
                         }
                         else
                         {
@@ -517,6 +136,19 @@ static void CalcEmitter(struct SND_EMITTER *em, f32 *vol, f32 *doppler, f32 *xPa
 
                     pan.x += p.x;
                     pan.y -= p.y;
+
+                    if ((em->flags & 0x80) && minDistanceFilter > 0.f)
+                    {
+                        minDistanceFilter = 0.f;
+                    }
+                    if (minFilter > listenerFilter)
+                    {
+                        minFilter = listenerFilter;
+                    }
+                }
+                else
+                {
+                    *filter = 0.f;
                 }
             }
         }
@@ -527,6 +159,26 @@ static void CalcEmitter(struct SND_EMITTER *em, f32 *vol, f32 *doppler, f32 *xPa
         *xPan = pan.x / n;
         *yPan = pan.y / n;
         *zPan = pan.z / n;
+    }
+
+    if (em->flags & 0x80)
+    {
+        if (em->flags & 0x100)
+        {
+            *filter = minDistanceFilter < minFilter ? minFilter : minDistanceFilter;
+        }
+        else
+        {
+            *filter = minDistanceFilter;
+        }
+    }
+    else if (em->flags & 0x100)
+    {
+        *filter = minFilter;
+    }
+    else
+    {
+        *filter = 0.f;
     }
 }
 
@@ -539,20 +191,42 @@ static u8 clip127(u8 v)
     return 0x7f;
 }
 
-static u16 clip3FFF(u32 v)
+static u16 clip3FFF(f32 v)
 {
-    if (v > 0x3fff)
+    if (v > 16383.f)
     {
         return 0x3fff;
     }
     return v;
 }
 
-static void SetFXParameters(SND_EMITTER *const em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler)
+static inline u8 GetEmitterKey(SND_EMITTER *em)
 {
-    SND_VOICEID vid;     // r30
-    u8 i;                // r28
-    SND_PARAMETER *pPtr; // r31
+    u8 i;
+    SND_PARAMETER *p;
+
+    if (em->paraInfo == NULL)
+    {
+        return SND_EMITTER_DEFAULTKEY;
+    }
+
+    p = em->paraInfo->paraArray;
+    for (i = 0; i < em->paraInfo->numPara; ++p, ++i)
+    {
+        if (p->ctrl == 0x8000)
+        {
+            return p->paraData.value7;
+        }
+    }
+    return SND_EMITTER_DEFAULTKEY;
+}
+
+static void SetFXParameters(SND_EMITTER *em, f32 vol, f32 xPan, f32 yPan, f32 zPan,
+                                   f32 doppler, f32 filter)
+{
+    SND_VOICEID vid;
+    u8 i;
+    SND_PARAMETER *pPtr;
 
     vid = em->vid;
     if ((em->flags & 0x100000) != 0)
@@ -568,11 +242,28 @@ static void SetFXParameters(SND_EMITTER *const em, f32 vol, f32 xPan, f32 yPan, 
     synthFXSetCtrl(vid, 131, clip127((1.f - zPan) * 64.f));
     synthFXSetCtrl14(vid, 132, clip3FFF(doppler * 8192.f));
 
+    if (em->flags & 0x180)
+    {
+        if (filter != 0.f)
+        {
+            synthFXSetCtrl14(vid, 31, clip3FFF(filter * 16383.f));
+            synthFXSetCtrl(vid, 79, 127);
+        }
+        else
+        {
+            synthFXSetCtrl(vid, 79, 0);
+        }
+    }
+
     if (em->paraInfo != NULL)
     {
         pPtr = em->paraInfo->paraArray;
         for (i = 0; i < em->paraInfo->numPara; ++pPtr, ++i)
         {
+            if (pPtr->ctrl & 0xFF00)
+            {
+                continue;
+            }
             if (pPtr->ctrl < 0x40 || pPtr->ctrl == 0x80 || pPtr->ctrl == 0x84)
             {
                 synthFXSetCtrl14(vid, pPtr->ctrl, (pPtr->paraData).value14);
@@ -611,8 +302,6 @@ static void EmitterShutdown(SND_EMITTER *em)
 bool32 sndUpdateEmitter(SND_EMITTER *em, SND_FVECTOR *pos, SND_FVECTOR *dir, u8 maxVol,
                       SND_ROOM *room)
 {
-    u32 id; // r29
-
     if (sndActive)
     {
         hwDisableIrq();
@@ -625,27 +314,6 @@ bool32 sndUpdateEmitter(SND_EMITTER *em, SND_FVECTOR *pos, SND_FVECTOR *dir, u8 
             em->minVol = em->maxVol;
         }
 
-        if (em->room != room)
-        {
-            if (em->vid != -1)
-            {
-                if (room->studio != 0xFF)
-                {
-                    if ((id = vidGetInternalId(em->vid)) != -1)
-                    {
-                        hwChangeStudio(id & 0xFF, room->studio);
-                    }
-                }
-                else
-                {
-                    synthSendKeyOff(em->vid);
-                    em->flags |= 0x80000;
-                    em->vid = -1;
-                }
-            }
-
-            em->room = room;
-        }
         hwEnableIrq();
         return TRUE;
     }
@@ -667,12 +335,8 @@ static SND_VOICEID AddEmitter(SND_EMITTER *em_buffer, SND_FVECTOR *pos, SND_FVEC
                               u8 minVol, SND_ROOM *room, SND_PARAMETER_INFO *para, u8 studio)
 {
     static SND_EMITTER tmp_em;
-    SND_EMITTER *em; // r31
-    f32 xPan;        // r1+0x3C
-    f32 yPan;        // r1+0x38
-    f32 zPan;        // r1+0x34
-    f32 cvol;        // r1+0x30
-    f32 pitch;       // r1+0x2C
+    SND_EMITTER *em;
+    f32 xPan, yPan, zPan, cvol, pitch, filter;
 
     hwDisableIrq();
     em = em_buffer == NULL ? &tmp_em : em_buffer;
@@ -686,19 +350,11 @@ static SND_VOICEID AddEmitter(SND_EMITTER *em_buffer, SND_FVECTOR *pos, SND_FVEC
     em->minVol = minVol * (1.f / 127.f);
     em->volPush = comp;
     em->group = groupid;
-    em->room = room;
     em->studio = studio;
 
     if (em_buffer == NULL)
     {
-
-        if (em->room != NULL && em->room->studio == 0xFF)
-        {
-            hwEnableIrq();
-            return -1;
-        }
-
-        CalcEmitter(em, &cvol, &pitch, &xPan, &yPan, &zPan);
+        CalcEmitter(em, &cvol, &pitch, &xPan, &yPan, &zPan, &filter);
         if (cvol == 0.f)
         {
             hwEnableIrq();
@@ -706,14 +362,14 @@ static SND_VOICEID AddEmitter(SND_EMITTER *em_buffer, SND_FVECTOR *pos, SND_FVEC
         }
         else
         {
-            em->vid = synthFXStart(em->fxid, 127, 64, em->room != NULL ? em->room->studio : em->studio,
-                                   (em->flags & 0x10) != 0, 0);
-            if (em->vid == -1)
+            em->vid = synthFXStart(em->fxid, GetEmitterKey(em), 127, 64, em->studio,
+                                   (em->flags & SND_EMITTER_ITD) != 0);
+            if (em->vid == SND_ID_ERROR)
             {
                 hwEnableIrq();
                 return -1;
             }
-            SetFXParameters(em, cvol, xPan, yPan, zPan, pitch);
+            SetFXParameters(em, cvol, xPan, yPan, zPan, pitch, filter);
             hwEnableIrq();
             return em->vid;
         }
@@ -950,20 +606,6 @@ unsigned long sndUpdateListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR 
         MakeListenerMatrix(li);
         li->vol = vol / 127.f;
 
-        if (room != li->room)
-        {
-            if (li->room != NULL)
-            {
-                RemoveListenerFromRoom(li->room);
-            }
-
-            li->room = room;
-            if (room != NULL)
-            {
-                AddListener2Room(li->room);
-            }
-        }
-
         hwEnableIrq();
         return TRUE;
     }
@@ -974,9 +616,8 @@ unsigned long sndUpdateListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR 
 unsigned long sndAddListenerEx(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir,
                                SND_FVECTOR *heading, SND_FVECTOR *up, f32 front_sur, f32 back_sur,
                                f32 soundSpeed, f32 volPosOffset, unsigned long flags,
-                               unsigned char vol, SND_ROOM *room)
+                               unsigned char vol, const f32 *options)
 {
-
     if (sndActive)
     {
         hwDisableIrq();
@@ -998,10 +639,13 @@ unsigned long sndAddListenerEx(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *
         MakeListenerMatrix(li);
         li->flags = flags;
         li->vol = vol / 127.f;
-        li->room = room;
-        if (room != NULL)
+        if (options != NULL)
         {
-            AddListener2Room(room);
+            li->_8C = *options;
+        }
+        else
+        {
+            li->_8C = 1.f;
         }
         hwEnableIrq();
         return TRUE;
@@ -1013,10 +657,10 @@ unsigned long sndAddListenerEx(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *
 unsigned long sndAddListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir,
                              SND_FVECTOR *heading, SND_FVECTOR *up, f32 front_sur, f32 back_sur,
                              f32 soundSpeed, unsigned long flags, unsigned char vol,
-                             SND_ROOM *room)
+                             const f32 *options)
 {
     return sndAddListenerEx(li, pos, dir, heading, up, front_sur, back_sur, soundSpeed, 0.f, flags,
-                            vol, room);
+                            vol, options);
 }
 
 unsigned long sndRemoveListener(SND_LISTENER *li)
@@ -1025,11 +669,6 @@ unsigned long sndRemoveListener(SND_LISTENER *li)
     {
 
         hwDisableIrq();
-
-        if (li->room != NULL)
-        {
-            RemoveListenerFromRoom(li->room);
-        }
 
         if (li->next != NULL)
         {
@@ -1053,14 +692,15 @@ unsigned long sndRemoveListener(SND_LISTENER *li)
 
 typedef struct START_LIST
 {
-    // total size: 0x1C
+    // total size: 0x20
     struct START_LIST *next; // offset 0x0, size 0x4
     f32 vol;                 // offset 0x4, size 0x4
     f32 xPan;                // offset 0x8, size 0x4
     f32 yPan;                // offset 0xC, size 0x4
     f32 zPan;                // offset 0x10, size 0x4
-    f32 pitch;               // offset 0x14, size 0x4
-    SND_EMITTER *em;         // offset 0x18, size 0x4
+    f32 pitch;
+    f32 filter;              // offset 0x18, size 0x4
+    SND_EMITTER *em;         // offset 0x1C, size 0x4
 } START_LIST;
 
 typedef struct RUN_LIST
@@ -1080,17 +720,14 @@ typedef struct START_GROUP
     unsigned short numRunning; // offset 0xC, size 0x2
 } START_GROUP;
 
-static START_GROUP startGroup[64];  // size: 0x400
-static u8 startGroupNum;            // size: 0x1
-static START_LIST startListNum[64]; // size: 0x700
-static u8 startListNumnum;          // size: 0x1
-static RUN_LIST runList[64];        // size: 0x300
-static u8 runListNum;               // size: 0x1
+static START_GROUP startGroup[64];
+static START_LIST startList[64];
+static RUN_LIST runList[128];
 
 void ClearStartList()
 {
     startGroupNum = 0;
-    startListNumnum = 0;
+    startListCount = 0;
     runListNum = 0;
 }
 
@@ -1143,10 +780,10 @@ void AddRunningEmitter(SND_EMITTER *em, f32 vol)
     runList[runListNum++].vol = vol;
 }
 
-bool32 AddStartingEmitter(SND_EMITTER *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 pitch)
+bool32 AddStartingEmitter(SND_EMITTER *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 pitch, f32 filter)
 {
     long i;         // r30
-    START_LIST *sl; // r29
+    START_LIST *sl;
 
     for (i = 0; i < startGroupNum; ++i)
     {
@@ -1170,7 +807,7 @@ bool32 AddStartingEmitter(SND_EMITTER *em, f32 vol, f32 xPan, f32 yPan, f32 zPan
         ++startGroupNum;
     }
 
-    if (startListNumnum == 64)
+    if (startListCount == 64)
     {
         return FALSE;
     }
@@ -1186,93 +823,162 @@ bool32 AddStartingEmitter(SND_EMITTER *em, f32 vol, f32 xPan, f32 yPan, f32 zPan
                 break;
             }
         }
-        startListNum[startListNumnum].next = sl->next;
-        sl->next = &startListNum[startListNumnum];
+        startList[startListCount].next = sl->next;
+        sl->next = &startList[startListCount];
     }
     else
     {
-        startListNum[startListNumnum].next = startGroup[i].list;
-        startGroup[i].list = &startListNum[startListNumnum];
+        startList[startListCount].next = startGroup[i].list;
+        startGroup[i].list = &startList[startListCount];
     }
 
-    startListNum[startListNumnum].em = em;
-    startListNum[startListNumnum].pitch = pitch;
-    startListNum[startListNumnum].xPan = xPan;
-    startListNum[startListNumnum].yPan = yPan;
-    startListNum[startListNumnum].zPan = zPan;
-    startListNum[startListNumnum++].vol = vol;
+    startList[startListCount].em = em;
+    startList[startListCount].pitch = pitch;
+    startList[startListCount].filter = filter;
+    startList[startListCount].xPan = xPan;
+    startList[startListCount].yPan = yPan;
+    startList[startListCount].zPan = zPan;
+    startList[startListCount++].vol = vol;
 
     return TRUE;
 }
 
+static inline void StartEmitterFade(SND_EMITTER *em, START_LIST *sl)
+{
+    if (!(em->flags & 0x20))
+    {
+        em->flags |= 0x100000;
+        em->fade = 0.f;
+    }
+    else
+    {
+        em->fade = 1.f;
+    }
+    SetFXParameters(em, sl->vol, sl->xPan, sl->yPan, sl->zPan, sl->pitch, sl->filter);
+    em->flags &= ~0x20000;
+}
+
 void StartContinousEmitters()
 {
-    long i;          // r30
-    START_LIST *sl;  // r29
-    SND_EMITTER *em; // r31
-    f32 dv;          // r63
+    f32 dv;
 
-    for (i = 0; i < startGroupNum; ++i)
+    // The two modes use different rules for replacing active voices.
+    if (s3dSumVolumes)
     {
+        long i;
+        START_LIST *sl;
+        SND_EMITTER *em;
 
-        for (sl = startGroup[i].list; sl != NULL; sl = sl->next)
+        for (i = 0; i < startGroupNum; ++i)
         {
-            if ((startGroup[i].running != NULL) &&
-                !(((s3dUseMaxVoices != '\0' && ((startGroup[i].id & 0x80000000) != 0)) &&
-                   (startGroup[i].numRunning < startGroup[i].list->em->maxVoices))))
+            for (sl = startGroup[i].list; sl != NULL; sl = sl->next)
             {
-
-                dv = sl->vol - (startGroup[i].running)->vol;
-                if (dv <= 0.08f)
+                if (startGroup[i].running != NULL &&
+                    !(s3dUseMaxVoices && (startGroup[i].id & 0x80000000) &&
+                      startGroup[i].numRunning < startGroup[i].list->em->maxVoices))
                 {
-                    continue;
-                }
-                else if (dv <= 0.15f)
-                {
-                    if (++sl->em->VolLevelCnt < 20)
+                    // A small increase must last 20 updates before it displaces the current sound.
+                    dv = sl->vol - startGroup[i].running->vol;
+                    if (dv <= 0.08f)
                     {
                         continue;
+                    }
+                    else if (dv <= 0.15f)
+                    {
+                        if (++sl->em->VolLevelCnt < 20)
+                        {
+                            continue;
+                        }
+                    }
+                    else
+                    {
+                        sl->em->VolLevelCnt = 0;
+                    }
+                }
+                em = sl->em;
+
+                if ((em->vid = synthFXStart(em->fxid, GetEmitterKey(em), 127, 64, em->studio,
+                                             (em->flags & SND_EMITTER_ITD) != 0)) == -1)
+                {
+                    if (!(em->flags & 0x2))
+                    {
+                        em->flags |= 0x40000;
+                        em->flags &= ~0x20000;
                     }
                 }
                 else
                 {
-                    sl->em->VolLevelCnt = 0;
+                    StartEmitterFade(em, sl);
+                    ++startGroup[i].numRunning;
+                    if (startGroup[i].running != NULL)
+                    {
+                        startGroup[i].running = startGroup[i].running->next;
+                    }
                 }
             }
-            em = sl->em;
+        }
+    }
+    else
+    {
+        RUN_LIST *rl;
+        long i;
+        START_LIST *sl;
+        SND_EMITTER *em;
 
-            if (em->room != NULL && em->room->studio == 0xFF)
+        for (i = 0; i < startGroupNum; ++i)
+        {
+            for (sl = startGroup[i].list; sl != NULL; sl = sl->next)
             {
-                goto set_flags;
-            }
-            if ((em->vid =
-                     synthFXStart(em->fxid, 127, 64, em->room != NULL ? em->room->studio : em->studio,
-                                  (em->flags & 0x10) != 0, 0)) == -1)
-            {
-            set_flags:
-                if (!(em->flags & 0x2))
+                if (startGroup[i].running != NULL &&
+                    (!s3dUseMaxVoices || synthCheckFXRealloc(startGroup[i].list->em->fxid)))
                 {
-                    em->flags |= 0x40000;
-                    em->flags &= ~0x20000;
+                    dv = sl->vol - startGroup[i].running->vol;
+                    if (dv <= 0.08f)
+                    {
+                        continue;
+                    }
+                    else if (dv <= 0.15f)
+                    {
+                        if (++sl->em->VolLevelCnt < 20)
+                        {
+                            continue;
+                        }
+                    }
+                    else
+                    {
+                        sl->em->VolLevelCnt = 0;
+                    }
+                    voiceKillSound(startGroup[i].running->em->vid);
+                    startGroup[i].running = startGroup[i].running->next;
+                    --startGroup[i].numRunning;
                 }
-            }
-            else
-            {
-                if (!(em->flags & 0x20))
+                em = sl->em;
+
+                if ((em->vid = synthFXStart(em->fxid, GetEmitterKey(em), 127, 64, em->studio,
+                                             (em->flags & SND_EMITTER_ITD) != 0)) == -1)
                 {
-                    em->flags |= 0x100000;
-                    em->fade = 0.f;
+                    if (!(em->flags & 0x2))
+                    {
+                        em->flags |= 0x40000;
+                        em->flags &= ~0x20000;
+                    }
                 }
                 else
                 {
-                    em->fade = 1.f;
-                }
-                SetFXParameters(em, sl->vol, sl->xPan, sl->yPan, sl->zPan, sl->pitch);
-                em->flags &= ~0x20000;
-                ++startGroup[i].numRunning;
-                if (startGroup[i].running != NULL)
-                {
-                    startGroup[i].running = startGroup[i].running->next;
+                    StartEmitterFade(em, sl);
+                    for (rl = startGroup[i].running; rl != NULL; rl = rl->next)
+                    {
+                        if (rl->vol >= sl->vol)
+                        {
+                            runList[runListNum].em = em;
+                            runList[runListNum].vol = sl->vol;
+                            runList[runListNum].next = rl;
+                            startGroup[i].running = &runList[runListNum];
+                            ++startGroup[i].numRunning;
+                            ++runListNum;
+                            break;
+                        }
+                    }
                 }
             }
         }
@@ -1281,13 +987,14 @@ void StartContinousEmitters()
 
 void s3dHandle()
 {
-    SND_EMITTER *em;  // r31
-    SND_EMITTER *nem; // r30
-    f32 vol;          // r1+0x18
-    f32 xPan;         // r1+0x14
-    f32 yPan;         // r1+0x10
-    f32 zPan;         // r1+0xC
-    f32 pitch;        // r1+0x8
+    SND_EMITTER *em;
+    SND_EMITTER *nem;
+    f32 vol;
+    f32 xPan;
+    f32 yPan;
+    f32 zPan;
+    f32 pitch;
+    f32 filter;
 
     if (s3dCallCnt != 0)
     {
@@ -1307,7 +1014,7 @@ void s3dHandle()
         }
         if ((em->flags & 0x20001) != 0)
         {
-            CalcEmitter(em, &vol, &pitch, &xPan, &yPan, &zPan);
+            CalcEmitter(em, &vol, &pitch, &xPan, &yPan, &zPan, &filter);
         }
 
         if (!(em->flags & 0x80000))
@@ -1328,19 +1035,17 @@ void s3dHandle()
 
                 if (em->flags & 1)
                 {
-                    if (AddStartingEmitter(em, vol, xPan, yPan, zPan, pitch))
+                    if (AddStartingEmitter(em, vol, xPan, yPan, zPan, pitch, filter))
                     {
                         continue;
                     }
                 }
-                else if (em->room == NULL || em->room->studio != 0xFF)
+                else
                 {
                     if ((em->vid =
-                             synthFXStart(em->fxid, 127, 64, em->room != NULL ? em->room->studio : em->studio,
-                                          (em->flags & 0x10) != 0, 0)) == -1)
+                             synthFXStart(em->fxid, GetEmitterKey(em), 127, 64, em->studio,
+                                          (em->flags & SND_EMITTER_ITD) != 0)) == -1)
                     {
-
-                    derp:
                         if (!(em->flags & 2))
                         {
                             em->flags |= 0x40000;
@@ -1351,10 +1056,6 @@ void s3dHandle()
                             continue;
                         }
                     }
-                }
-                else
-                {
-                    goto derp;
                 }
             }
             else if ((em->vid = sndFXCheck(em->vid)) == -1)
@@ -1391,7 +1092,7 @@ void s3dHandle()
                 }
                 else
                 {
-                    SetFXParameters(em, vol, xPan, yPan, zPan, pitch);
+                    SetFXParameters(em, vol, xPan, yPan, zPan, pitch, filter);
                 }
             }
             if ((em->flags & 0x100000) != 0)
@@ -1403,15 +1104,13 @@ void s3dHandle()
                 }
             }
         }
-        else if ((em->room == NULL || (em->room != NULL && em->room->studio != 0xff)) && vol != 0.f)
+        else if (vol != 0.f)
         {
             em->flags &= ~0x80000;
             em->flags |= 0x20000;
         }
     }
     StartContinousEmitters();
-    CheckRoomStatus();
-    CheckDoorStatus();
 }
 
 void sndSetup3DStudios(unsigned char first, unsigned char num)
@@ -1423,24 +1122,25 @@ void sndSetup3DStudios(unsigned char first, unsigned char num)
 void sndGet3DParameters(SND_3DINFO *info, SND_FVECTOR *pos, SND_FVECTOR *dir, f32 maxDis, f32 comp,
                         u8 maxVol, u8 minVol, SND_ROOM *room)
 {
-    f32 xPan;  // r1+0x34
-    f32 yPan;  // r1+0x30
-    f32 zPan;  // r1+0x2C
-    f32 cvol;  // r1+0x28
-    f32 pitch; // r1+0x24
-    static SND_EMITTER em;
+    f32 xPan;
+    f32 yPan;
+    f32 zPan;
+    f32 cvol;
+    f32 pitch;
+    f32 filter;
+    SND_EMITTER em;
     hwDisableIrq();
 
     em.flags = 8;
+    em.flags = 0;
     em.pos = *pos;
     em.dir = *dir;
     em.maxDis = maxDis;
     em.maxVol = maxVol / 127.f;
     em.minVol = minVol / 127.f;
     em.volPush = comp;
-    em.room = room;
 
-    CalcEmitter(&em, &cvol, &pitch, &xPan, &yPan, &zPan);
+    CalcEmitter(&em, &cvol, &pitch, &xPan, &yPan, &zPan, &filter);
     info->vol = clip127(cvol * 127.f);
     info->pan = clip127((xPan + 1.f) * 64.f);
     info->span = clip127((1.f - zPan) * 64.f);
@@ -1453,13 +1153,12 @@ void s3dInit(u32 flags)
 {
     s3dEmitterRoot = 0;
     s3dListenerRoot = 0;
-    s3dRoomRoot = 0;
-    s3dDoorRoot = 0;
     snd_used_studios = 0;
     snd_base_studio = 1;
     snd_max_studios = 3;
     s3dCallCnt = 0;
     s3dUseMaxVoices = ((flags & 2) != 0);
+    s3dSumVolumes = ((flags & 4) != 0);
 }
 
 void s3dExit() {}

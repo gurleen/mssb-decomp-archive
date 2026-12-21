@@ -1,4 +1,7 @@
 #include "game/rep_EA0.h"
+#include "game/hud_state.h"
+#include "game/pause_state.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -83,12 +86,6 @@ extern struct {
 } lbl_8036E548;
 
 extern struct {
-    /* 0x00 */ u8 _00[0xCB];
-    /* 0xCB */ u8 _CB;
-    /* 0xCC */ u8 _CC;
-} lbl_3_common_bss_32724;
-
-extern struct {
     /* 0x000 */ u8 _000[0x4];
     /* 0x004 */ UnkTexFileEA0* _004;
     /* 0x008 */ u8 _008[0x47A - 0x8];
@@ -100,22 +97,10 @@ extern struct {
     /* 0x4C */ Vec _4C;
 } lbl_3_common_bss_350E4;
 
-extern struct {
-    /* 0x000 */ u8 _000[0x1D2];
-    /* 0x1D2 */ u8 _1D2;
-} lbl_3_common_bss_34C90;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
 extern void* lbl_803CC1B8;
 
 extern u8 lbl_803CBBC0;
 extern f32 lbl_803CB740[2];
-extern u8 lbl_800E8558[][6];
-extern f32 lbl_800E84B0[13][3];
 
 extern struct {
     /* 0x000 */ u8 _000[0x17A];
@@ -307,7 +292,7 @@ void fn_3_697CC(void) {
     if (g_Ball.ballState != 1) {
         held = 1;
     } else if (g_Ball.fielderWBallIndex >= 0 &&
-               lbl_800E8558[g_Fielders[g_Ball.fielderWBallIndex]._17A][1] == 0x21) {
+               lbl_800E8558[g_Fielders[g_Ball.fielderWBallIndex]._17A].baseId == 0x21) {
         held = 2;
         offset.x = g_Ball.offsetWhilePickedUpHistory[1].x;
         offset.y = g_Ball.offsetWhilePickedUpHistory[1].y;
@@ -994,15 +979,29 @@ void fn_3_67A48(void) {
 }
 
 // .text:0x000678B8 size:0x190 mapped:0x806A694C
-// 87.77%: the target loads lbl_803CC1B8 with addi and lwz 0 and orders the argument setup
-// differently; typed, struct, array and inline forms of that load all compile the same here.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_678B8(void) {
-    UnkTaskEA0* task = lbl_803CC1B8;
+    u8* displayList;
+    u32 frame;
+    u32 color;
+    Vec* dir;
+    Vec (*positions2)[8];
+    u32 positionOffset;
+    UnkTrailEA0* trails;
     s32 side;
 
-    side = fn_3_67EF0(&lbl_3_bss_1630, 60, lbl_3_bss_520[lbl_803CBBC0], lbl_3_bss_320[lbl_803CBBC0],
-                     (u32)lbl_3_bss_16A8 | 0xFFFFFF00, lbl_3_bss_260[lbl_803CBBC0], lbl_3_bss_220[lbl_803CBBC0],
-                     task->_14, lbl_3_data_6880[lbl_3_bss_16A0]._04);
+    frame = lbl_803CBBC0;
+    color = (u32)lbl_3_bss_16A8 | 0xFFFFFF00;
+    dir = ((UnkTaskEA0*)lbl_803CC1B8)->_14;
+    positions2 = lbl_3_bss_260;
+    positionOffset = frame * sizeof(lbl_3_bss_520[0]);
+    trails = lbl_3_data_6880;
+    side = fn_3_67EF0(&lbl_3_bss_1630, 60, (Vec*)((u8*)&lbl_3_bss_520 + positionOffset),
+                     lbl_3_bss_320[frame], color, positions2[frame], lbl_3_bss_220[frame], dir,
+                     trails[lbl_3_bss_16A0]._04);
     side = (side + 1) >> 1;
     lbl_3_bss_164C[lbl_803CBBC0][0]._08 = lbl_3_bss_520[lbl_803CBBC0];
     lbl_3_bss_164C[lbl_803CBBC0][0]._0C = lbl_3_data_6860;
@@ -1018,24 +1017,30 @@ void fn_3_678B8(void) {
         lbl_3_bss_164C[lbl_803CBBC0][0]._00 = lbl_3_bss_1060;
         lbl_3_data_69A0[lbl_803CBBC0]._08[1] = &lbl_3_bss_164C[lbl_803CBBC0][0];
     } else {
+        displayList = lbl_3_bss_11E0;
         lbl_3_bss_164C[lbl_803CBBC0][0]._04 = sizeof(lbl_3_bss_11E0);
         lbl_3_data_69A0[lbl_803CBBC0]._08[0] = &lbl_3_bss_164C[lbl_803CBBC0][0];
-        lbl_3_bss_164C[lbl_803CBBC0][0]._00 = lbl_3_bss_11E0;
+        lbl_3_bss_164C[lbl_803CBBC0][0]._00 = displayList;
         lbl_3_data_69A0[lbl_803CBBC0]._08[1] = &lbl_3_bss_164C[lbl_803CBBC0][1];
     }
     fn_800B0A14_removeQueue();
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x00067620 size:0x298 mapped:0x806A66B4
-// 98.78%, registers only: the target holds i (and the header's 1), p, 2i and 2i+1 in r5 to r8;
-// this build puts 2i, 2i+1, p and i there. `p[6] = i = 1` is what shares the 1 with i.
 void fn_3_67620(s32 type, u16 frames) {
-    u8* p;
+    struct {
+        u8* ptr;
+        int pair;
+        int firstRightUV;
+    } strip;
     u8* start;
     u8* dst;
     u8* src;
-    int i;
     int j;
+    int rightVertex;
 
     lbl_3_bss_16A0 = type;
     if (type == 10) {
@@ -1061,28 +1066,31 @@ void fn_3_67620(s32 type, u16 frames) {
     lbl_3_bss_204 = (UnkTexEA0*)lbl_3_data_6880[type]._00;
     fn_80023EEC(&lbl_3_bss_1630, lbl_3_bss_1360, lbl_3_data_6880[type]._0C);
 
-    p = lbl_3_bss_11E0;
-    p[0] = GX_TRIANGLESTRIP | GX_VTXFMT0;
-    start = p;
-    p[1] = 0;
-    p[2] = 120;
-    p[3] = 0;
-    p[4] = 0;
-    p[5] = 2;
-    p[6] = i = 1;
-    p[7] = 0;
-    p[8] = 3;
-    p += 9;
+    strip.pair = 1;
+    strip.ptr = lbl_3_bss_11E0;
+    strip.firstRightUV = rightVertex = 3;
+    strip.ptr[0] = GX_TRIANGLESTRIP | GX_VTXFMT0;
+    start = strip.ptr;
+    strip.ptr[1] = 0;
+    strip.ptr[2] = 120;
+    strip.ptr[3] = 0;
+    strip.ptr[4] = 0;
+    strip.ptr[5] = 2;
+    strip.ptr[6] = strip.pair;
+    strip.ptr[7] = 0;
+    strip.ptr[8] = strip.firstRightUV;
+    strip.ptr += 9;
     do {
-        p[0] = i * 2;
-        p[1] = i;
-        p[2] = 6 - (i & 1) * 2;
-        p[3] = i * 2 + 1;
-        p[4] = i;
-        p[5] = 7 - (i & 1) * 2;
-        p += 6;
-    } while (++i < 60);
-    DCStoreRangeNoSync(start, p - start);
+        strip.ptr[0] = strip.pair * 2;
+        strip.ptr[1] = strip.pair;
+        strip.ptr[2] = 6 - (strip.pair & 1) * 2;
+        strip.ptr[3] = rightVertex;
+        rightVertex += 2;
+        strip.ptr[4] = strip.pair;
+        strip.ptr[5] = 7 - (strip.pair & 1) * 2;
+        strip.ptr += 6;
+    } while (++strip.pair < 60);
+    DCStoreRangeNoSync(start, strip.ptr - start);
 
     src = lbl_3_bss_11E0;
     memcpy(lbl_3_bss_1060, src, 3);

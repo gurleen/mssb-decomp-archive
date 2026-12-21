@@ -58,5 +58,7 @@ void fn_2_405B4(void);
 void fn_2_4078C(void);
 void fn_2_408BC(void);
 void fn_2_409CC(void);
+void fn_2_40A9C(void);
+void fn_2_40B90(void);
 
 #endif // !__MENUS_rep_0840_H_

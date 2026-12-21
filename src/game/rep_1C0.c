@@ -1,4 +1,7 @@
 #include "game/rep_1C0.h"
+#include "static/text_state.h"
+#include "C3/frustum.h"
+#include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -101,11 +104,6 @@ extern struct {
 } lbl_8036E548;
 
 extern struct {
-    /* 0x000 */ u8 _000[0x798];
-    /* 0x798 */ u16** _798;
-} lbl_80366B18;
-
-extern struct {
     /* 0x00 */ f32 _00;
     /* 0x04 */ f32 _04;
     /* 0x08 */ f32 _08;
@@ -152,10 +150,8 @@ extern void fn_8003A2C0(void);
 extern void fn_8003AD84(void* tex);
 extern void fn_8003AE5C(u8 arg);
 extern void* ARAMTransfer(StadiumAramEntry* entry, int arg1, int arg2, u32 aram);
-extern void fn_800ACFB0(void* data);
 extern void fn_800B2AC8(void* layout);
 extern void fn_800B49E4(void* layout);
-extern BOOL fn_800B7D3C(s32 arg, Vec* corners, Mtx mtx);
 extern void SetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GXColor color);
 extern void fn_800BCDBC(void* geo);
 extern void fn_800BCE38(void* geo);
@@ -601,7 +597,7 @@ void fn_3_53E0(u16* text, s16* u, s16* v, s16* w, s16* h, s16* page) {
 
 // .text:0x00004F90 size:0x450 mapped:0x80644024
 void fn_3_4F90(GXTexObj* obj, s16 x, s16 y, s16 value, u8 digits, GXColor c1, GXColor c2, u8 flag) {
-    u16** glyphs = lbl_80366B18._798 + 1;
+    u16** glyphs = lbl_80366B18.fonts[0]->strings;
     s16 count;
     s16 digit;
     s16 num;
@@ -667,7 +663,7 @@ void fn_3_4F90(GXTexObj* obj, s16 x, s16 y, s16 value, u8 digits, GXColor c1, GX
 }
 
 // .text:0x00004A38 size:0x558 mapped:0x80643ACC
-// 99.65%: the target forms the g_Scores base before `li r27,0` for the second loop.
+// Both scoreboard rows start at the same inning. Keep that index separate from the loop counter.
 void fn_3_4A38(u8 stadium) {
     GXTexObj obj;
     GXColor colors[7][2] = {
@@ -707,21 +703,23 @@ void fn_3_4A38(u8 stadium) {
     s16 unk49C[7][2] = { 0 };
     s16 unk4B8[7][2] = { { 0x10, 0x12 }, { 0x10, 0x10 } };
     s16 unk4D4[7][2] = { { 0x1A, 0x12 }, { 0x15, 0x12 } };
-    s32 start;
+    struct {
+        s32 firstInning;
+        u8 drawX;
+    } row;
     s32 i;
     s32 last;
     s32 offset;
-    u8 skip;
 
     GXInitTexObjLOD(&obj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    start = 1;
+    row.firstInning = 1;
     if (g_Scores._00 >= innings[stadium] + 1) {
-        start = innings[stadium] + 1;
+        row.firstInning = innings[stadium] + 1;
     }
 
     last = g_Scores._00;
     offset = 0;
-    for (i = start; i <= last; i++) {
+    for (i = row.firstInning; i <= last; i++) {
         if (i == g_Scores._00 && g_Scores._04[0][i] == 0 && g_Scores._AD == 0 &&
             g_GameLogic.EventTriggers_EndOfGame == 0) {
             break;
@@ -739,18 +737,18 @@ void fn_3_4A38(u8 stadium) {
         last = g_Scores._AA + 1;
     }
     offset = 0;
-    for (; start < last; start++) {
-        if (start >= g_Scores._AA && g_Scores._04[1][0] > g_Scores._04[0][0]) {
-            skip = TRUE;
+    for (i = row.firstInning; i < last; i++) {
+        if (i >= g_Scores._AA && g_Scores._04[1][0] > g_Scores._04[0][0]) {
+            row.drawX = TRUE;
         } else {
-            skip = FALSE;
+            row.drawX = FALSE;
         }
-        if (start == g_Scores._00 && g_Scores._04[1][start] == 0 && !skip &&
+        if (i == g_Scores._00 && g_Scores._04[1][i] == 0 && !row.drawX &&
             g_GameLogic.EventTriggers_EndOfGame == 0) {
             break;
         }
-        fn_3_4F90(&obj, homePos[stadium][0] + offset, homePos[stadium][1], g_Scores._04[1][start], 1,
-                  colors[stadium][0], colors[stadium][1], skip);
+        fn_3_4F90(&obj, homePos[stadium][0] + offset, homePos[stadium][1], g_Scores._04[1][i], 1,
+                  colors[stadium][0], colors[stadium][1], row.drawX);
         offset += spacing[stadium][0];
     }
     fn_3_4F90(&obj, homeTotalPos[stadium][0], homeTotalPos[stadium][1], g_Scores._04[1][0], totalDigits[stadium],
@@ -954,7 +952,7 @@ void fn_3_3904(s16 x, s16 y, s32 id, GXColor c1, GXColor c2, u8 flag) {
     u16* text;
     s16 left;
 
-    text = lbl_80366B18._798[id + 1];
+    text = lbl_80366B18.fonts[0]->strings[id];
     left = x;
     while (TRUE) {
         code = *text++;

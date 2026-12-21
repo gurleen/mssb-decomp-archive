@@ -112,9 +112,10 @@ typedef struct StadiumObject1D58 {
     /* 0xCC */ u8 _CC[0xE8 - 0xCC];
 } StadiumObject1D58; // size: 0xE8
 
+s16 fn_3_B7F70(s16 range);
 s32 fn_3_B7FC8(u32 id, s32 arg1);
 void fn_3_B80D0(void);
-void fn_3_B8184(struct StadiumModel1D58* model, Mtx view);
+void fn_3_B8184(void* slot, Mtx view);
 struct StadiumObject1D58* fn_3_B827C(void);
 void fn_3_B828C(struct StadiumObject1D58* obj);
 void fn_3_B8298(void);
@@ -147,6 +148,6 @@ void fn_3_B98E8(struct StadiumModel1D58* model);
 void fn_3_B99E4(void);
 s32 fn_3_B9BB4(s32 stadium);
 void fn_3_B9D68(u8* types, s32 count, void** files, s32* indices);
-void fn_3_B9FB8(s32 stadium, void* file);
+void fn_3_B9FB8(s32 stadium, void** files);
 
 #endif // !__GAME_rep_1D58_H_

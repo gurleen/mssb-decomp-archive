@@ -1,0 +1,127 @@
+:root {
+  --ivory: #fff4d9;
+  --quiet: #a7b8c6;
+  --line: #283f51;
+  --muted: #12283b;
+  --coral: #ff5a41;
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: #edf2f6;
+  background: #081827;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body {
+  --width: clamp(600px, calc(133vh - 246px), 864px);
+  margin: 0 auto;
+  width: min(calc(100% - 7vw), calc(var(--width) + 360px));
+  min-height: 100vh;
+}
+header, footer, .toolbar, .brand, .edition, .storage, button, dd {
+  display: flex;
+  align-items: center;
+}
+header, footer { justify-content: space-between; }
+header { padding: 24px 0; border-bottom: 1px solid var(--line); }
+.brand { color: var(--ivory); gap: 10px; }
+.brand strong { font: italic 1000 29px/1 "Arial Black", Arial, sans-serif; letter-spacing: -1.4px; }
+.brand span { font-size: 16px; padding: 0 0 0 13px; margin-left: 3px; border-left: 1px solid #385264; }
+.edition, #fps { font: 12px/1.3 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 1px; color: var(--quiet); text-transform: uppercase; }
+.edition { gap: 12px; }
+.edition i { width: 3px; height: 3px; background: var(--quiet); border-radius: 50%; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 306px; gap: clamp(28px, 4vw, 54px); padding: 32px 0; }
+#player { align-self: start; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 36px #0002, 0 0 0 1px #365162; background: #030c13; }
+.view { position: relative; aspect-ratio: 4/3; container-type: inline-size; }
+canvas, #poster { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; }
+#poster { background: center/cover url("ballpark.svg"); }
+button {
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 7px;
+  gap: 8px;
+  transition: background 120ms, transform 120ms;
+}
+button:focus-visible, a:focus-visible { outline: 3px solid #f6c769; outline-offset: 2px; }
+button:disabled { opacity: .75; cursor: wait; }
+#play {
+  position: absolute;
+  top: 53.5%;
+  left: 50%;
+  translate: -50% 0;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  font: italic 1000 clamp(15px, 3cqw, 27px)/1 "Arial Black", Arial, sans-serif;
+  gap: 1.5cqw;
+  min-height: 44px;
+  padding: 2.3cqw 4.6cqw;
+  background: #f64b2f;
+  color: white;
+  border: 2px solid var(--ivory);
+  border-radius: 999px;
+  box-shadow: 0 4px #a12919, 0 8px 22px #07182777;
+}
+#play svg { width: 2.6cqw; height: auto; }
+#play:hover:not(:disabled) { transform: translateY(-3px); background: #ff6242; }
+#play:active:not(:disabled) { transform: translateY(2px); }
+#notice { position: absolute; inset: auto 12px 12px; background: #361c1b; color: #ffd4bf; border: 1px solid var(--coral); padding: 10px 14px; border-radius: 8px; overflow-wrap: anywhere; max-height: 60%; overflow: auto; }
+.toolbar { min-height: 55px; gap: 6px; padding: 6px 12px 6px 20px; background: var(--muted); }
+.toolbar button { min-width: 40px; min-height: 40px; font-size: 14px; }
+#stop, #reload { padding: 0 9px; }
+#stop span { width: 11px; height: 11px; background: var(--coral); border-radius: 2px; }
+#status { font-size: 14px; font-weight: 550; }
+#status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 10px 1px 0; border-radius: 50%; background: #6cdfa9; }
+#player[data-state="error"] #status::before { background: var(--coral); }
+#fps { margin-right: auto; margin-left: 9px; }
+.toolbar svg, .storage svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.silence, .muted .waves { display: none; }
+.muted .silence { display: block; }
+#player:fullscreen { display: grid; grid-template-rows: 1fr auto; justify-items: center; border-radius: 0; }
+#player:fullscreen .view { width: min(100vw, calc((100dvh - 55px) * 4 / 3)); align-self: center; }
+#player:fullscreen .toolbar { width: 100%; }
+aside { font-size: 14px; }
+h2 { margin: 0 0 19px; font-size: 23px; font-weight: 740; color: var(--ivory); letter-spacing: -.5px; }
+.toggle { display: flex; padding: 4px; background: #061320; border: 1px solid var(--line); border-radius: 10px; }
+.toggle button { flex: 1; height: 36px; font-weight: 600; color: var(--quiet); }
+.toolbar button:hover, .toggle button:hover { background: #21384a; }
+.toggle button[aria-pressed="true"] { background: #2c475d; color: white; }
+dl { display: grid; grid-template-columns: 1fr auto; margin: 12px 0; }
+dt, dd { min-height: clamp(38px, 5.3vh, 48px); border-bottom: 1px solid #1d3346; }
+dt { display: flex; align-items: center; }
+dd { margin: 0; gap: 4px; justify-content: end; color: var(--ivory); }
+kbd { padding: 2px 6px; min-width: 26px; background: #172e42; border: 1px solid #41586a; border-bottom-width: 3px; border-radius: 5px; font: 600 13px/1.4 ui-monospace, Menlo, monospace; text-align: center; }
+small { color: var(--quiet); margin-right: 5px; font-weight: 600; }
+p { font-size: 13px; color: var(--quiet); line-height: 1.55; margin: 0; }
+.storage { margin-top: 26px; gap: 12px; align-items: start; }
+.storage svg { flex: none; color: var(--quiet); }
+.storage p { margin-top: 4px; }
+footer { font-size: 12px; color: var(--quiet); border-top: 1px solid var(--line); gap: 6px; padding: 17px 0; flex-wrap: wrap; }
+a { color: inherit; text-underline-offset: 3px; }
+a:hover { color: white; }
+@media (min-width: 961px) and (max-height: 750px) {
+  header { padding: 12px 0; }
+  main { padding: 18px 0; }
+  h2 { margin-bottom: 10px; }
+  dl { margin: 8px 0; }
+  .storage { margin-top: 14px; }
+  footer { padding: 10px 0; }
+}
+@media (max-width: 960px) {
+  body { width: min(92%, 730px); }
+  main { grid-template-columns: 1fr; padding: 20px 0 30px; }
+  header { padding: 15px 0; }
+  h2 { margin-bottom: 12px; }
+  .storage { margin-top: 18px; }
+}
+@media (max-width: 540px) {
+  .brand span, #fps { display: none; }
+  .toolbar { padding: 4px 7px 4px 14px; }
+  #status { margin-right: auto; }
+  .edition { letter-spacing: 0; gap: 6px; font-size: 11px; }
+  #play { top: 51.5%; }
+  #notice { font-size: 13px; }
+}

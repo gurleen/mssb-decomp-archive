@@ -1,41 +1,14 @@
 #include "game/rep_3DA8.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
+#include "static/team_setup.h"
+#include "static/mission_tables.h"
+#include "game/scoreboard.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/rand.h"
 #include "game/rep_3310.h"
-
-typedef struct ScoutFlagTable {
-    /* 0x0 */ u8 _0[4];
-    /* 0x4 */ s8 _4[1][6]; // [_4415][_441C]; the row count is unknown
-} ScoutFlagTable;
-
-typedef struct {
-    /* 0x0 */ s8 _0;
-    /* 0x1 */ s8 _1;
-} UnkBss37400Pair; // size: 0x2
-
-typedef struct {
-    /* 0x0 */ s8 _0;
-    /* 0x1 */ s8 _1;
-    /* 0x2 */ s8 _2;
-    /* 0x3 */ s8 _3;
-    /* 0x4 */ s8 _4;
-} UnkBss37400Entry; // size: 0x5
-
-typedef struct {
-    /* 0x00 */ UnkBss37400Pair _00[9];
-    /* 0x12 */ UnkBss37400Entry _12[9];
-    /* 0x3F */ u8 _3F;
-    /* 0x40 */ s16 _40;
-    /* 0x42 */ s16 _42;
-    /* 0x44 */ s16 _44;
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
-    /* 0x48 */ u8 _48;
-    /* 0x49 */ s8 _49;
-    /* 0x4A */ s8 _4A;
-} UnkBss37400;
 
 typedef struct {
     /* 0x00 */ u8 _00[0x26];
@@ -50,36 +23,8 @@ extern struct {
     /* 0x3078 */ u16 _3078;
 } lbl_8036E548;
 
-extern UnkBss37400 lbl_3_common_bss_37400;
-
-typedef struct {
-    /* 0x0 */ u8 _0[9];
-    /* 0x9 */ s8 _9[3];
-    /* 0xC */ u8 _C[0xF - 0xC];
-} UnkChallengeTeam; // size: 0xF
-
-extern UnkChallengeTeam lbl_80109420[];
-
-typedef struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1; // index into starMissionCompletionTracker.characters
-    /* 0x2 */ u8 _2; // index into lbl_80109AE8
-    /* 0x3 */ u8 _3[3];
-} UnkCharEntry; // size: 0x6
-
-extern UnkCharEntry lbl_800E8558[54];
-
 // The status of the character's mission i in the current game: counts up, -1 once completed
 #define MISSION_STATUS(id, i) starMissionCompletionTracker.characters[id].inGameMissionTracker[i].starMissionStatus
-
-typedef struct {
-    /* 0x0 */ s16 type;
-    /* 0x2 */ s16 target;
-    /* 0x4 */ s16 flags;
-    /* 0x6 */ u8 _6[4];
-} UnkMissionDef; // size: 0xA
-
-extern UnkMissionDef lbl_80109AE8[32][10];
 
 typedef struct {
     /* 0x000 */ u8 _000[0x17A];
@@ -106,39 +51,6 @@ extern struct {
     /* 0xC6 */ u8 _C6;
 } g_Scores;
 
-typedef struct {
-    /* 0x00 */ u8 _00[4];
-    /* 0x04 */ u8 _04;
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06[3];
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A[3];
-    /* 0x0D */ u8 _0D;
-    /* 0x0E */ u8 _0E[0x26 - 0xE];
-} UnkPlayerStats3DA8; // size: 0x26
-
-extern UnkPlayerStats3DA8 lbl_803537E4[2][9];
-
-typedef struct {
-    /* 0x00 */ u8 _00[0x18];
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19[0x1E - 0x19];
-} UnkPitcherStats3DA8; // size: 0x1E
-
-extern UnkPitcherStats3DA8 lbl_803535C8[2][9];
-
-typedef struct {
-    /* 0x00 */ s8 _00;
-    /* 0x01 */ u8 _01[0x14 - 0x1];
-} UnkTeamStats3DA8; // size: 0x14
-
-extern struct {
-    /* 0x000 */ u8 _000[0xBE];
-    /* 0x0BE */ UnkTeamStats3DA8 _0BE[2];
-    /* 0x0E6 */ u8 _0E6[0x103 - 0xE6];
-    /* 0x103 */ s8 _103;
-} lbl_80353A90;
-
 extern struct {
     /* 0x00 */ s16 _00;
     /* 0x02 */ s16 _02;
@@ -147,18 +59,6 @@ extern struct {
     /* 0x11 */ u8 _11;
     /* 0x12 */ u8 _12;
 } g_RunningLogic;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xAC];
-    /* 0xAC */ u8 _AC;
-    /* 0xAD */ u8 _AD[0xB3 - 0xAD];
-    /* 0xB3 */ u8 _B3;
-} lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46E4];
-    /* 0x46E4 */ s32 _46E4;
-} lbl_8034E9A0;
 
 // .text:0x001663AC size:0x9C mapped:0x807A5440
 void fn_3_1663AC(void) {
@@ -178,8 +78,6 @@ void fn_3_1663AC(void) {
 }
 
 // .text:0x00165D24 size:0x688 mapped:0x807A4DB8
-// 99.99%: the target tests the empty cases with `cmpwi r0,6; bge` (cases 6 and 7, which
-// MWCC drops here when both are listed); `case 6:` alone gives `beq`.
 BOOL fn_3_165D24(void) {
     GameControlsStruct* logic = &g_GameLogic;
     InMemBatterType* batter = &g_Batter;
@@ -201,7 +99,11 @@ BOOL fn_3_165D24(void) {
             return FALSE;
         }
         switch (bss->_46) {
-            case 6:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
                 break;
             case 8:
                 if (lbl_3_common_bss_32A94._61 >= 4 ||
@@ -273,8 +175,8 @@ BOOL fn_3_165D24(void) {
             id = pitcher->scoutFlagRelated;
             if (id != -1) {
                 c = &tracker->characters[id];
-                if (c->scoutFlagPointer->_4[level][mission] != 0 &&
-                    c->scoutFlagsAchieved < c->scoutFlagPointer->_4[level][mission] && fn_3_1659A0(2)) {
+                if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0 &&
+                    c->scoutFlagsAchieved < c->scoutFlagPointer->flags.byCaptain[level][mission] && fn_3_1659A0(2)) {
                     bss->_46 = 2;
                 }
             }
@@ -300,8 +202,8 @@ BOOL fn_3_165D24(void) {
             id = batter->charIDForScoutFlagMission;
             if (id != -1) {
                 c = &tracker->characters[id];
-                if (c->scoutFlagPointer->_4[level][mission] != 0 &&
-                    c->scoutFlagsAchieved < c->scoutFlagPointer->_4[level][mission] && fn_3_1659A0(1)) {
+                if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0 &&
+                    c->scoutFlagsAchieved < c->scoutFlagPointer->flags.byCaptain[level][mission] && fn_3_1659A0(1)) {
                     bss->_46 = 1;
                 }
             }
@@ -366,9 +268,9 @@ BOOL fn_3_1659A0(s32 type) {
     } else {
         r = rand() % 100;
         if (bss->_4A == 0) {
-            chance = (s8)lbl_80109420[type]._0[level];
+            chance = (s8)lbl_80109420[type].chance[level];
         } else {
-            chance = (s8)lbl_80109420[type]._0[level + 4];
+            chance = (s8)lbl_80109420[type].chance[level + 4];
         }
         if (r <= chance) {
             return TRUE;
@@ -421,7 +323,7 @@ void fn_3_164A74(void) {
     ChallengeTrackingStruct* c;
 
     bss->_47 = 1;
-    bonus = lbl_80109420[bss->_46]._9[0];
+    bonus = lbl_80109420[bss->_46].bonus[0];
     bss->_49 = bonus;
     switch (bss->_46) {
         case 1:
@@ -691,15 +593,15 @@ void fn_3_164A74(void) {
     if (bss->_47 == 2) {
         if (bss->_46 == 2 || bss->_46 == 1) {
             c = &tracker->characters[tracker->_43C0];
-            bonus = lbl_80109420[bss->_46]._9[bonusIdx];
+            bonus = lbl_80109420[bss->_46].bonus[bonusIdx];
             for (i = 0; i < 9; i++) {
                 if (bss->_12[i]._3 == 1) {
                     bss->_12[i]._2 = bonus;
                 }
             }
             c->scoutFlagsAchieved += bonus;
-            if (c->scoutFlagsAchieved > c->scoutFlagPointer->_4[level][mission]) {
-                c->scoutFlagsAchieved = c->scoutFlagPointer->_4[level][mission];
+            if (c->scoutFlagsAchieved > c->scoutFlagPointer->flags.byCaptain[level][mission]) {
+                c->scoutFlagsAchieved = c->scoutFlagPointer->flags.byCaptain[level][mission];
             }
         } else {
             fn_3_164554();
@@ -712,7 +614,7 @@ void fn_3_164664(void) {
     s32 n;
     StarMissionCompletionTracker* tracker = &starMissionCompletionTracker;
     UnkBss37400* bss = &lbl_3_common_bss_37400;
-    s32 bonus = lbl_80109420[bss->_46]._9[0];
+    s32 bonus = lbl_80109420[bss->_46].bonus[0];
     u8 mission = tracker->_441C;
     u8 level = tracker->_4415;
     s16 ids[9];
@@ -729,8 +631,8 @@ void fn_3_164664(void) {
         while (bonus > 0) {
             if (ids[n] != -1) {
                 c = &tracker->characters[ids[n]];
-                if (c->scoutFlagPointer->_4[level][mission] != 0 &&
-                    c->scoutFlagsAchieved < c->scoutFlagPointer->_4[level][mission]) {
+                if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0 &&
+                    c->scoutFlagsAchieved < c->scoutFlagPointer->flags.byCaptain[level][mission]) {
                     bonus--;
                     c->scoutFlagsAchieved++;
                 }
@@ -759,10 +661,10 @@ void fn_3_164554(void) {
     for (i = 0; i < 9; i++) {
         if (ids[i] != -1 && bss->_12[i]._3 == 1) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->_4[level][mission] != 0) {
+            if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0) {
                 c->scoutFlagsAchieved += bss->_12[i]._2;
-                if (c->scoutFlagsAchieved > c->scoutFlagPointer->_4[level][mission]) {
-                    c->scoutFlagsAchieved = c->scoutFlagPointer->_4[level][mission];
+                if (c->scoutFlagsAchieved > c->scoutFlagPointer->flags.byCaptain[level][mission]) {
+                    c->scoutFlagsAchieved = c->scoutFlagPointer->flags.byCaptain[level][mission];
                 }
             }
         }
@@ -777,7 +679,7 @@ void fn_3_16440C(void) {
     u8 level = tracker->_4415;
     InMemBatterType* batter = &g_Batter;
     InMemPitcherType* pitcher = &g_Pitcher;
-    s32 bonus = lbl_80109420[bss->_46]._9[0];
+    s32 bonus = lbl_80109420[bss->_46].bonus[0];
     s16 ids[9];
     s32 i;
     s32 charID;
@@ -794,8 +696,8 @@ void fn_3_16440C(void) {
     for (i = 0; i < 9; i++) {
         if (charID == ids[i]) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->_4[level][mission] != 0) {
-                bss->_12[i]._1 = c->scoutFlagPointer->_4[level][mission];
+            if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0) {
+                bss->_12[i]._1 = c->scoutFlagPointer->flags.byCaptain[level][mission];
                 bss->_12[i]._0 = c->scoutFlagsAchieved;
                 bss->_12[i]._2 = bonus;
                 bonus = 0;
@@ -812,7 +714,7 @@ void fn_3_163E94(void) {
     UnkBss37400* bss = &lbl_3_common_bss_37400;
     u8 mission = tracker->_441C;
     u8 level = tracker->_4415;
-    s32 bonus = lbl_80109420[bss->_46]._9[0];
+    s32 bonus = lbl_80109420[bss->_46].bonus[0];
     s16 ids[9];
     s32 i;
     s32 n;
@@ -831,7 +733,7 @@ void fn_3_163E94(void) {
                 c = &tracker->characters[ids[n]];
                 if (bss->_00[n]._1 != 0 && bss->_00[n]._0 < bss->_00[n]._1) {
                     bonus--;
-                    bss->_12[n]._1 = c->scoutFlagPointer->_4[level][mission];
+                    bss->_12[n]._1 = c->scoutFlagPointer->flags.byCaptain[level][mission];
                     bss->_12[n]._0 = c->scoutFlagsAchieved;
                     bss->_12[n]._2++;
                     bss->_12[n]._3 = 1;
@@ -863,9 +765,9 @@ void fn_3_163D34(void) {
     for (i = 0; i < 9; i++) {
         if (ids[i] != -1) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->_4[level][mission] != 0) {
+            if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0) {
                 bss->_00[i]._0 = c->scoutFlagsAchieved;
-                bss->_00[i]._1 = c->scoutFlagPointer->_4[level][mission];
+                bss->_00[i]._1 = c->scoutFlagPointer->flags.byCaptain[level][mission];
             }
         }
     }
@@ -888,8 +790,8 @@ BOOL fn_3_163BD4(void) {
     for (i = 0; i < 9; i++) {
         if (ids[i] != -1) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->_4[level][mission] != 0 &&
-                c->scoutFlagsAchieved < c->scoutFlagPointer->_4[level][mission]) {
+            if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0 &&
+                c->scoutFlagsAchieved < c->scoutFlagPointer->flags.byCaptain[level][mission]) {
                 ret = TRUE;
             }
         }
@@ -919,7 +821,7 @@ BOOL fn_3_163A7C(void) {
         charID = batter->charID;
     }
     for (i = 0; i < 9; i++) {
-        if (charID == ids[i] && tracker->characters[ids[i]].scoutFlagPointer->_4[level][mission] != 0) {
+        if (charID == ids[i] && tracker->characters[ids[i]].scoutFlagPointer->flags.byCaptain[level][mission] != 0) {
             ret = TRUE;
         }
     }
@@ -960,17 +862,15 @@ void fn_3_1637EC(void) {
     for (i = 0; i < 9; i++) {
         if (ids[i] != -1) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->_4[level][mission] != 0 &&
-                c->scoutFlagsAchieved < c->scoutFlagPointer->_4[level][mission]) {
-                c->scoutFlagsAchieved = c->scoutFlagPointer->_4[level][mission];
+            if (c->scoutFlagPointer->flags.byCaptain[level][mission] != 0 &&
+                c->scoutFlagsAchieved < c->scoutFlagPointer->flags.byCaptain[level][mission]) {
+                c->scoutFlagsAchieved = c->scoutFlagPointer->flags.byCaptain[level][mission];
             }
         }
     }
 }
 
 // .text:0x00162D54 size:0xA98 mapped:0x807A1DE8
-// 99.92%: in the win-mission loop the target loads the entry's _2 before _1 and forms
-// starMissionCompletionTracker's address before lbl_80109AE8's; the base swaps both pairs.
 void fn_3_162D54(void) {
     s32 i;
     s32 k;
@@ -979,14 +879,13 @@ void fn_3_162D54(void) {
     s32 idx;
     s32 type;
     s16 flags;
-    UnkMissionDef* m;
-    UnkCharEntry* entry;
+    MissionGoal* m;
 
     if (g_d_GameSettings.bJMatchInd != 1) {
         if (lbl_3_common_bss_32A94._4C[side] == 1) {
-            idx = lbl_80353A90._0BE[lbl_3_common_bss_37400._40]._00;
-            id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][idx].stats.CharID]._1;
-            m = lbl_80109AE8[lbl_800E8558[id]._2];
+            idx = lbl_80353A90.pitchers[lbl_3_common_bss_37400._40][0][0];
+            id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][idx].stats.CharID].baseId;
+            m = lbl_80109AE8[lbl_800E8558[id].set];
             for (k = 0; k < 10; k++) {
                 if (MISSION_STATUS(id, k) >= 0) {
                     type = m[k].type;
@@ -997,7 +896,7 @@ void fn_3_162D54(void) {
                     } else if (type == 9 || type == 6) {
                         if (lbl_803535C8[lbl_3_common_bss_37400._40][idx]._18) {
                             if (type == 6) {
-                                if (m[k].target == lbl_800E8558[lbl_8034E9A0._46E4]._2) {
+                                if (m[k].target == lbl_800E8558[lbl_8034E9A0.captains[1]].set) {
                                     MISSION_STATUS(id, k) = -1;
                                 }
                             } else {
@@ -1011,8 +910,8 @@ void fn_3_162D54(void) {
             }
         }
         for (k = 0; k < 9; k++) {
-            id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._1;
-            m = lbl_80109AE8[lbl_800E8558[id]._2];
+            id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].baseId;
+            m = lbl_80109AE8[lbl_800E8558[id].set];
             for (i = 0; i < 10; i++) {
                 if (MISSION_STATUS(id, i) >= 0) {
                     if (m[i].type == 25 && lbl_803537E4[lbl_3_common_bss_37400._40][k]._04 != 0 &&
@@ -1028,16 +927,17 @@ void fn_3_162D54(void) {
             }
         }
         if (g_Scores._A4 == side) {
-            id = lbl_800E8558[lbl_80353A90._103]._1;
-            m = lbl_80109AE8[lbl_800E8558[lbl_80353A90._103]._2];
-            for (i = 0; i < 10; i++, m++) {
-                if (MISSION_STATUS(id, i) >= 0 && m->type == 1) {
-                    MISSION_STATUS(id, i) = -1;
+            type = lbl_800E8558[lbl_80353A90.mvpCharID].set;
+            id = lbl_800E8558[lbl_80353A90.mvpCharID].baseId;
+            m = lbl_80109AE8[type];
+            for (k = 0; k < 10; k++) {
+                if (MISSION_STATUS(id, k) >= 0 && m[k].type == 1) {
+                    MISSION_STATUS(id, k) = -1;
                 }
             }
             for (k = 0; k < 9; k++) {
-                id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._1;
-                m = lbl_80109AE8[lbl_800E8558[id]._2];
+                id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].baseId;
+                m = lbl_80109AE8[lbl_800E8558[id].set];
                 for (i = 0; i < 10; i++) {
                     if (MISSION_STATUS(id, i) >= 0 && m[i].type == 0 && g_d_GameSettings.StadiumID == m[i].target) {
                         MISSION_STATUS(id, i) = -1;
@@ -1046,8 +946,8 @@ void fn_3_162D54(void) {
             }
         } else {
             for (k = 0; k < 9; k++) {
-                id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._1;
-                m = lbl_80109AE8[lbl_800E8558[id]._2];
+                id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].baseId;
+                m = lbl_80109AE8[lbl_800E8558[id].set];
                 for (i = 0; i < 10; i++) {
                     if (MISSION_STATUS(id, i) == -1 && (m[i].flags & 1)) {
                         MISSION_STATUS(id, i) = 0;
@@ -1057,8 +957,8 @@ void fn_3_162D54(void) {
         }
     }
     for (k = 0; k < 9; k++) {
-        id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._1;
-        m = lbl_80109AE8[lbl_800E8558[id]._2];
+        id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].baseId;
+        m = lbl_80109AE8[lbl_800E8558[id].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) == -1) {
                 flags = m[i].flags;
@@ -1079,11 +979,11 @@ void fn_3_162D54(void) {
         }
     }
     for (k = 0; k < 9; k++) {
-        id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._1;
-        m = lbl_80109AE8[lbl_800E8558[id]._2];
+        id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].baseId;
+        m = lbl_80109AE8[lbl_800E8558[id].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) == -1 &&
-                (m[i].flags & 0x800) && lbl_8034E9A0._46E4 != 9 && starMissionCompletionTracker._16C2 != 42) {
+                (m[i].flags & 0x800) && lbl_8034E9A0.captains[1] != 9 && starMissionCompletionTracker._16C2 != 42) {
                 MISSION_STATUS(id, i) = 0;
             }
         }
@@ -1110,13 +1010,13 @@ void fn_3_16230C(s32 result, s32 streak) {
     s32 flags;
     s32 n;
     s32 team;
-    UnkMissionDef* def;
-    UnkMissionDef* m;
+    MissionGoal* def;
+    MissionGoal* m;
     BOOL done;
 
     if (bss->_40 == g_GameLogic.teamFielding) {
-        id = lbl_800E8558[g_Pitcher.charID]._1;
-        m = lbl_80109AE8[lbl_800E8558[g_Pitcher.charID]._2];
+        id = lbl_800E8558[g_Pitcher.charID].baseId;
+        m = lbl_80109AE8[lbl_800E8558[g_Pitcher.charID].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) >= 0) {
                 def = &m[i];
@@ -1133,12 +1033,12 @@ void fn_3_16230C(s32 result, s32 streak) {
                         if (def->type == j) {
                             switch (j) {
                                 case 4:
-                                    if (result == 1 && def->target == lbl_800E8558[g_Batter.charID]._2) {
+                                    if (result == 1 && def->target == lbl_800E8558[g_Batter.charID].set) {
                                         done = TRUE;
                                     }
                                     break;
                                 case 5:
-                                    if (result == 3 && def->target == lbl_800E8558[g_Batter.charID]._2) {
+                                    if (result == 3 && def->target == lbl_800E8558[g_Batter.charID].set) {
                                         done = TRUE;
                                     }
                                     break;
@@ -1160,8 +1060,8 @@ void fn_3_16230C(s32 result, s32 streak) {
             }
         }
         for (fielder = 0; fielder < 9; fielder++) {
-            id = lbl_800E8558[g_Fielders[fielder]._17A]._1;
-            m = lbl_80109AE8[lbl_800E8558[g_Fielders[fielder]._17A]._2];
+            id = lbl_800E8558[g_Fielders[fielder]._17A].baseId;
+            m = lbl_80109AE8[lbl_800E8558[g_Fielders[fielder]._17A].set];
             for (j = 0; j < 10; j++) {
                 if (MISSION_STATUS(id, j) >= 0 && m[j].type == 43 && g_Strikes.storedOuts + 2 <= g_Strikes.outs) {
                     def = &m[j];
@@ -1170,7 +1070,7 @@ void fn_3_16230C(s32 result, s32 streak) {
                             if (lbl_3_common_bss_32A94._10[k][0] == fielder) {
                                 flags |= 1;
                             } else if (def->target ==
-                                       lbl_800E8558[g_Fielders[lbl_3_common_bss_32A94._10[k][0]]._17A]._2) {
+                                       lbl_800E8558[g_Fielders[lbl_3_common_bss_32A94._10[k][0]]._17A].set) {
                                 flags |= 0x10;
                             }
                             if (k == 1 && lbl_3_common_bss_32A94._10[k][1] == 2) {
@@ -1186,8 +1086,8 @@ void fn_3_16230C(s32 result, s32 streak) {
         }
     }
     if (bss->_40 == g_GameLogic.teamBatting) {
-        id = lbl_800E8558[g_Batter.charID]._1;
-        m = lbl_80109AE8[lbl_800E8558[g_Batter.charID]._2];
+        id = lbl_800E8558[g_Batter.charID].baseId;
+        m = lbl_80109AE8[lbl_800E8558[g_Batter.charID].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) >= 0) {
                 def = &m[i];
@@ -1225,12 +1125,12 @@ void fn_3_16230C(s32 result, s32 streak) {
                                     }
                                     break;
                                 case 17:
-                                    if (result == 10 && def->target == lbl_800E8558[g_Pitcher.charID]._2) {
+                                    if (result == 10 && def->target == lbl_800E8558[g_Pitcher.charID].set) {
                                         done = TRUE;
                                     }
                                     break;
                                 case 18:
-                                    if (streak != 0 && def->target == lbl_800E8558[g_Pitcher.charID]._2) {
+                                    if (streak != 0 && def->target == lbl_800E8558[g_Pitcher.charID].set) {
                                         done = TRUE;
                                     }
                                     break;
@@ -1282,7 +1182,7 @@ void fn_3_16230C(s32 result, s32 streak) {
                                 case 30:
                                     if (result == 10) {
                                         for (k = 0; k < 9; k++) {
-                                            if (def->target == lbl_800E8558[inMemRoster[team][k].stats.CharID]._2 &&
+                                            if (def->target == lbl_800E8558[inMemRoster[team][k].stats.CharID].set &&
                                                 lbl_803537E4[team][k]._09) {
                                                 MISSION_STATUS(id, i) = -1;
                                                 break;
@@ -1340,11 +1240,11 @@ void fn_3_16230C(s32 result, s32 streak) {
         }
         if (result == 10) {
             for (k = 0; k < 9; k++) {
-                id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._1;
-                m = lbl_80109AE8[lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._2];
+                id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].baseId;
+                m = lbl_80109AE8[lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].set];
                 for (i = 0; i < 10; i++) {
                     if (MISSION_STATUS(id, i) >= 0 &&
-                        m[i].type == 30 && m[i].target == lbl_800E8558[g_Batter.charID]._2 &&
+                        m[i].type == 30 && m[i].target == lbl_800E8558[g_Batter.charID].set &&
                         lbl_803537E4[lbl_3_common_bss_37400._40][k]._09) {
                         MISSION_STATUS(id, i) = -1;
                     }
@@ -1360,13 +1260,13 @@ void fn_3_162080(void) {
     s32 i;
     s32 j;
     s32 id;
-    UnkMissionDef* def;
-    UnkMissionDef* m;
+    MissionGoal* def;
+    MissionGoal* m;
     BOOL done;
 
     if (bss->_40 == g_GameLogic.teamFielding) {
-        id = lbl_800E8558[g_Pitcher.charID]._1;
-        m = lbl_80109AE8[lbl_800E8558[g_Pitcher.charID]._2];
+        id = lbl_800E8558[g_Pitcher.charID].baseId;
+        m = lbl_80109AE8[lbl_800E8558[g_Pitcher.charID].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) >= 0) {
                 def = &m[i];
@@ -1409,8 +1309,8 @@ void fn_3_162080(void) {
         }
     }
     if (bss->_40 == g_GameLogic.teamBatting) {
-        id = lbl_800E8558[g_Batter.charID]._1;
-        m = lbl_80109AE8[lbl_800E8558[g_Batter.charID]._2];
+        id = lbl_800E8558[g_Batter.charID].baseId;
+        m = lbl_80109AE8[lbl_800E8558[g_Batter.charID].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) >= 0) {
                 if (m[i].type == 3 && g_Ball.currentStarSwing2) {
@@ -1436,8 +1336,8 @@ void fn_3_161588(s32 event, s32 player) {
     s32 id;
     s32 set;
 
-    id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][player].stats.CharID]._1;
-    set = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][player].stats.CharID]._2;
+    id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][player].stats.CharID].baseId;
+    set = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][player].stats.CharID].set;
     switch (event) {
         case 0:
             for (i = 0; i < 10; i++) {
@@ -1563,7 +1463,7 @@ void fn_3_161588(s32 event, s32 player) {
                     switch (lbl_80109AE8[set][i].type) {
                         case 40:
                             if (lbl_80109AE8[set][i].target ==
-                                lbl_800E8558[g_Fielders[g_Ball.fielderBeingThrownTo]._17A]._2) {
+                                lbl_800E8558[g_Fielders[g_Ball.fielderBeingThrownTo]._17A].set) {
                                 MISSION_STATUS(id, i) = -1;
                             }
                             break;

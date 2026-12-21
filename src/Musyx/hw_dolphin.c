@@ -1,21 +1,26 @@
 #include "musyx/musyx_priv.h"
 
-#include "dolphin/dsp.h"
+#include "Dolphin/ai.h"
+#include "Dolphin/dsp.h"
+#include "Dolphin/OS/OSThread.h"
 #include "musyx/dsp_import.h"
+
+u16 dspSlaveLength = sizeof(dspSlave);
 
 static DSPTaskInfo dsp_task ATTRIBUTE_ALIGN(8);
 static u16 dram_image[4096] ATTRIBUTE_ALIGN(32);
 
-static volatile u32 oldState = 0;
-static volatile u16 hwIrqLevel = 0;
-static volatile u32 salDspInitIsDone = 0;
-static volatile OSTick salLastTick = 0;
-static volatile u32 salLogicActive = 0;
-static volatile u32 salLogicIsWaiting = 0;
-static volatile u32 salDspIsDone = 0;
-void* salAIBufferBase = NULL;
-static u8 salAIBufferIndex = 0;
-static SND_SOME_CALLBACK userCallback = NULL;
+static SND_SOME_CALLBACK userCallback;
+static u8 salAIBufferIndex;
+void* salAIBufferBase;
+static volatile u32 salDspIsDone;
+static volatile u32 salLogicIsWaiting;
+static volatile u32 salLogicActive;
+static volatile OSTick salLastTick;
+static volatile u32 salDspInitIsDone;
+static OSThreadQueue dspDoneQueue;
+static volatile u16 hwIrqLevel;
+static volatile u32 oldState;
 
 #define DMA_BUFFER_LEN 0x280
 
@@ -43,14 +48,12 @@ void salCallback() {
   }
 }
 
-
-
-void dspInitCallback() {
+void dspInitCallback(void* task) {
   salDspIsDone = TRUE;
   salDspInitIsDone = TRUE;
 }
 
-void dspResumeCallback() {
+void dspResumeCallback(void* task) {
   salDspIsDone = TRUE;
   if (salLogicIsWaiting) {
     salLogicIsWaiting = FALSE;
@@ -58,8 +61,10 @@ void dspResumeCallback() {
   }
 }
 
+void dspDoneCallback(void* task) { OSWakeupThread(&dspDoneQueue); }
+
 u32 salInitAi(SND_SOME_CALLBACK callback, u32 unk, u32* outFreq) {
-  if ((salAIBufferBase = salMalloc(DMA_BUFFER_LEN * 4)) != NULL) {
+  if ((salAIBufferBase = salMallocPhysical(DMA_BUFFER_LEN * 4)) != NULL) {
     memset(salAIBufferBase, 0, DMA_BUFFER_LEN * 4);
     DCFlushRange(salAIBufferBase, DMA_BUFFER_LEN * 4);
     salAIBufferIndex = TRUE;
@@ -68,7 +73,8 @@ u32 salInitAi(SND_SOME_CALLBACK callback, u32 unk, u32* outFreq) {
     salLogicActive = FALSE;
     userCallback = callback;
     AIRegisterDMACallback(salCallback);
-    AIInitDMA(OSCachedToPhysical(salAIBufferBase) + (salAIBufferIndex * 0x280), 0x280);
+    AIInitDMA(OSCachedToPhysical(salAIBufferBase) + (salAIBufferIndex * DMA_BUFFER_LEN),
+              DMA_BUFFER_LEN);
     synthInfo.numSamples = 0x20;
     *outFreq = 32000;
     MUSY_DEBUG("MusyX AI interface initialized.\n");
@@ -78,23 +84,22 @@ u32 salInitAi(SND_SOME_CALLBACK callback, u32 unk, u32* outFreq) {
   return FALSE;
 }
 
-u32 salStartAi() { AIStartDMA(); }
+void salStartAi(void) { AIStartDMA(); }
 
-u32 salExitAi() {
+u32 salExitAi(void) {
   AIRegisterDMACallback(NULL);
   AIStopDMA();
   salFree(salAIBufferBase);
   return TRUE;
 }
 
-void* salAiGetDest() {
+void* salAiGetDest(void) {
   u8 index; // r31
   index = (salAIBufferIndex + 2) % 4;
   return (void*)((u8*)salAIBufferBase + index * DMA_BUFFER_LEN);
 }
 
-u32 salInitDsp() {
-  u8 _[8];
+u32 salInitDsp(u32 flags) {
   dsp_task.iram_mmem_addr = (u16*)dspSlave;
   dsp_task.iram_length = dspSlaveLength;
   dsp_task.iram_addr = 0;
@@ -105,9 +110,10 @@ u32 salInitDsp() {
   dsp_task.dsp_resume_vector = 0x30;
   dsp_task.init_cb = dspInitCallback;
   dsp_task.res_cb = dspResumeCallback;
-  dsp_task.done_cb = NULL;
+  dsp_task.done_cb = dspDoneCallback;
   dsp_task.req_cb = NULL;
   dsp_task.priority = 0;
+  OSInitThreadQueue(&dspDoneQueue);
   DSPInit();
   DSPAddTask(&dsp_task);
   salDspInitIsDone = FALSE;
@@ -118,14 +124,14 @@ u32 salInitDsp() {
   return TRUE;
 }
 
-u32 salExitDsp() {
-  DSPHalt();
-  while (DSPGetDMAStatus())
-    ;
-  DSPReset();
-
+u32 salExitDsp(void) {
+  BOOL enabled = OSDisableInterrupts();
+  DSPCancelTask(&dsp_task);
+  OSSleepThread(&dspDoneQueue);
+  OSRestoreInterrupts(enabled);
   return TRUE;
 }
+
 void salStartDsp(u16* cmdList) {
   salDspIsDone = FALSE;
   PPCSync();
@@ -141,8 +147,8 @@ void salStartDsp(u16* cmdList) {
     ;
 }
 
-void salCtrlDsp(u32 unk) {
-  salBuildCommandList(unk, salGetStartDelay());
+void salCtrlDsp(s16* dest) {
+  salBuildCommandList(dest, salGetStartDelay());
   salStartDsp(dspCmdList);
 }
 

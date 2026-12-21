@@ -1,6 +1,8 @@
 #include "game/rep_36D8.h"
+#include "game/roster_state.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "game/rep_28A8.h"
@@ -24,6 +26,11 @@
 #include "static/sub.h"
 #include "static/static_8001FE00.h"
 #include "static/static_8004C094.h"
+
+// The runner and coin calculations share one scale with both sort callbacks.
+// Access it by address so MWCC does not emit a second copy of 100.0f.
+static const f32 lbl_3_rodata_3728 = 100.0f;
+#define DISTANCE_SCALE (*(const f32*)&lbl_3_rodata_3728)
 
 // The chain chomp, at g_Minigame._CB0
 typedef struct Unk36D8Chomp {
@@ -51,11 +58,6 @@ typedef struct {
     /* 0x4 */ u8 dir;
     /* 0x5 */ s8 target;
 } Unk36D8Target;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
 
 extern u8 lbl_800EFBA4[0x10];
 extern u16 lbl_3_data_81FC[0x39];
@@ -90,17 +92,10 @@ extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void minigamesSetSomePointers2(void);
 
-static inline void setCpuFlags(u8 value) {
-    s8 i = 0;
-
-    do {
-        g_Minigame._1DBC[i + 4] = value;
-    } while (++i < 4);
-}
-
 s32 lbl_3_data_265F0 = -1;
 
 // .bss is laid out in reverse declaration order
+static u8 lbl_3_bss_B79C[0x24]; // Unreferenced storage before rep_37A8 at 0xB7C0.
 static s32 lbl_3_bss_B798;
 static f32 lbl_3_bss_B794;
 static u8 lbl_3_bss_B791;
@@ -186,7 +181,7 @@ void fn_3_1414AC(void) {
                 order[i] = n;
                 fn_3_6D964(i, n);
                 g_Runners[n].runnerOnFieldOrOutOrScored = 1;
-                if (g_Minigame.minigameControlStruct.battingHandedness[i] == 0) {
+                if (g_Minigame.minigameControlStruct.cpuControlled[i] == 0) {
                     g_Runners[n].unused_batterHandednessForCCS = 0;
                 } else {
                     g_Runners[n].unused_batterHandednessForCCS = 1;
@@ -315,8 +310,6 @@ void fn_3_1410F0(void) {
 }
 
 // .text:0x00140CE0 size:0x410 mapped:0x8077FD74
-// 97.52%: the inlined fn_3_13F7E4 loop starts its pointers from the address the setCpuFlags
-// loop used (kept in r7) in the target; here it loads g_Minigame's address again.
 void fn_3_140CE0(void) {
     if (fn_3_108854()) {
         return;
@@ -336,7 +329,7 @@ void fn_3_140CE0(void) {
     }
     fn_3_13C7BC();
     fn_3_7DD6C();
-    setCpuFlags(0);
+    fn_3_13C790();
     fn_3_13F7E4();
     fn_3_13F6C8();
     fn_3_1406F4();
@@ -742,14 +735,13 @@ void fn_3_13F484(void) {
 }
 
 // .text:0x0013EC44 size:0x840 mapped:0x8077DCD8
-// 99.56%: at the top of the retry loop the target loads 0 twice (li r3 for i, li r9 for the
-// stores and the free[] offset); here r9 copies i's 0, so the state-4 zero stores use r3.
 void fn_3_13EC44(int slot) {
     int occupied[4];
     int free[4];
     int chomped[4];
     int i;
     int j;
+    int numFree;
     int count;
     int pick;
     int base;
@@ -782,7 +774,7 @@ void fn_3_13EC44(int slot) {
     }
 
     for (;;) {
-        i = 0;
+        numFree = 0;
         if (g_Minigame._1B1A[slot] == 4) {
             for (j = 0; j < 4; j++) {
                 occupied[j] = 0;
@@ -836,28 +828,28 @@ void fn_3_13EC44(int slot) {
                 } else {
                     occupied[j] = 1;
                     if (g_Minigame._1B1A[slot] != 3) {
-                        free[i] = j;
-                        i++;
+                        free[numFree] = j;
+                        numFree++;
                     }
                 }
             } else {
-                free[i] = j;
-                i++;
+                free[numFree] = j;
+                numFree++;
             }
         }
         if (g_Minigame._1B1A[slot] == 3) {
-            if (i == 0) {
+            if (numFree == 0) {
                 count = lbl_3_data_21884[0][0];
                 g_Minigame._1B1A[slot] = 2;
                 continue;
             }
-            pick = free[random_fn_3_9EE24(i)];
+            pick = free[random_fn_3_9EE24(numFree)];
             base = random_fn_3_9EE24(6);
             base += pick * 10;
             base += 2;
             break;
         }
-        pick = free[random_fn_3_9EE24(i)];
+        pick = free[random_fn_3_9EE24(numFree)];
         if (occupied[pick] == 0) {
             base = random_fn_3_9EE24(8);
             base += pick * 10;
@@ -890,9 +882,9 @@ void fn_3_13EC44(int slot) {
         for (; coin < 15; coin++) {
             if (g_Minigame.wallBall_coinsVisibleInd[coin] == 0) {
                 g_Minigame.wallBall_coinsVisibleInd[coin] = slot + 1;
-                g_Minigame._1630[coin] = base / 100.0f;
+                g_Minigame._1630[coin] = base / DISTANCE_SCALE;
                 g_Minigame.wallBall_coinsVisibleFrameCounter[coin] = 0;
-                fn_3_7FED4(&g_Minigame.wallBall_coinCoordinates[coin], g_Minigame._1630[coin], base % 100 / 100.0f);
+                fn_3_7FED4(&g_Minigame.wallBall_coinCoordinates[coin], g_Minigame._1630[coin], base % 100 / DISTANCE_SCALE);
                 fn_3_1541C4(coin, g_Minigame._1B1A[slot], (Vec*)&g_Minigame.wallBall_coinCoordinates[coin]);
                 break;
             }
@@ -981,7 +973,8 @@ void fn_3_13E7D4(int player) {
                 dir.z = 1.0f;
             }
             PSVECNormalize(&dir, &dir);
-            angle = 0.017453292f * (f32)(45.0 * (2.0 * (rand() / 32767.0f - 0.5)));
+            angle = 45.0 * (2.0 * (rand() / 32767.0f - 0.5));
+            angle = 0.017453292f * angle;
             dir.x = dir.x * cosf_kludge(angle) + -dir.z * sinf_kludge(angle);
             dir.z = dir.x * sinf_kludge(angle) + dir.z * cosf_kludge(angle);
             speed = RandomF32_Game_Range(lbl_3_data_2188C[2], lbl_3_data_2188C[3]);
@@ -1002,7 +995,8 @@ void fn_3_13E6D4(void) {
     u32 i;
 
     for (i = 15; i < 35; i++) {
-        if (g_Minigame.wallBall_coinsVisibleInd) {
+        // The original tests the array address, so even hidden coins advance.
+        if (&g_Minigame.wallBall_coinsVisibleInd[0] != NULL) {
             PSVECAdd((Vec*)&g_Minigame.wallBall_coinCoordinates[i], (Vec*)&g_Minigame.wallBall_coinVelocity[i], (Vec*)&g_Minigame.wallBall_coinCoordinates[i]);
             g_Minigame.wallBall_coinVelocity[i].y += lbl_3_data_2188C[4];
             if (g_Minigame.wallBall_coinCoordinates[i].y < 0.01) {
@@ -1066,7 +1060,7 @@ void fn_3_13E3A4(Unk36D8Chomp* chomp) {
             if (next >= 40) {
                 next = 0;
             }
-            if ((int)(100.0f * pos) % 100 < 0.5f) {
+            if ((int)(DISTANCE_SCALE * pos) % 100 < 0.5f) {
                 targets[0] = base;
                 targets[1] = next;
             } else {
@@ -1257,11 +1251,26 @@ f32 fn_3_13DA50(s8 runner, f32 target, u8* dir) {
     return forward;
 }
 
-// .text:0x0013DA20 size:0x30 mapped:0x8077CAB4
-// 81.25%: same schedule difference as fn_3_13D5E8.
-int fn_3_13DA20(const void* a, const void* b) {
-    return 100.0f * *(f32*)a - 100.0f * *(f32*)b;
+// Both callbacks load the scale, then the right and left distances, in that order.
+static inline int compareDistance(const void* a, const void* b) {
+    f32 scale = *(const volatile f32*)&lbl_3_rodata_3728;
+    f32 right = *(const volatile f32*)b;
+
+#ifdef __MWERKS__
+    return scale * *(const f32*)a - scale * right;
+#else
+    // The Gekko rounds the right product first, then uses fmsubs. Keep the
+    // left product exact until the subtraction on wasm32, which lacks fmsubs.
+    return (f32)((f64)scale * *(const f32*)a - (f32)(scale * right));
+#endif
 }
+
+// .text:0x0013DA20 size:0x30 mapped:0x8077CAB4
+#pragma scheduling off
+int fn_3_13DA20(const void* a, const void* b) {
+    return compareDistance(a, b);
+}
+#pragma scheduling reset
 
 // .text:0x0013D618 size:0x408 mapped:0x8077C6AC
 f32 fn_3_13D618(s8 runner, f32 target, u8* dir) {
@@ -1287,11 +1296,11 @@ f32 fn_3_13D618(s8 runner, f32 target, u8* dir) {
 }
 
 // .text:0x0013D5E8 size:0x30 mapped:0x8077C67C
-// 81.25%: the target keeps stwu first and loads the constant before both operands;
-// MWCC schedules the stwu after the first fmuls here.
+#pragma scheduling off
 int fn_3_13D5E8(const void* a, const void* b) {
-    return 100.0f * *(f32*)a - 100.0f * *(f32*)b;
+    return compareDistance(a, b);
 }
+#pragma scheduling reset
 
 // .text:0x0013D578 size:0x70 mapped:0x8077C60C
 bool fn_3_13D578(s8 player) {
@@ -1307,9 +1316,6 @@ bool fn_3_13D578(s8 player) {
 }
 
 // .text:0x0013C7BC size:0xDBC mapped:0x8077B850
-// 99.58%: the target keeps g_Minigame's address in r23 from the first loop on and starts the
-// first loop's pointer as a copy of it; here that loop uses the address itself and the later
-// loops load it again.
 void fn_3_13C7BC(void) {
     s8 chomp = -1;
     s8 star = -1;
@@ -1333,7 +1339,7 @@ void fn_3_13C7BC(void) {
 
     i = 0;
     do {
-        g_Minigame._1DBC[i + 4] = 0;
+        g_Minigame.runningCpuInput[i] = 0;
     } while (++i < 4);
     i = 0;
     do {
@@ -1350,7 +1356,7 @@ void fn_3_13C7BC(void) {
                     k = 0;
                     do {
                         if (g_Minigame.wallBall_coinsVisibleInd[k] - 1 == idx) {
-                            if ((int)(100.0f * (g_Minigame._1630[k] + 0.001f)) == star * 10) {
+                            if ((int)(DISTANCE_SCALE * (g_Minigame._1630[k] + 0.001f)) == star * 10) {
                                 break;
                             }
                             targets[n++] = 10.0f * (g_Minigame._1630[k] + 0.001f);
@@ -1372,8 +1378,8 @@ void fn_3_13C7BC(void) {
     do {
         port = g_Minigame.minigameControlStruct.characterIndex[i];
         cpu = &cpus[i];
-        if (port >= 0 && port < 4 && g_Minigame.minigameControlStruct.battingHandedness[i]) {
-            g_Minigame._1DBC[port + 4] = 1;
+        if (port >= 0 && port < 4 && g_Minigame.minigameControlStruct.cpuControlled[i]) {
+            g_Minigame.runningCpuInput[port] = 1;
             memset(&g_Minigame._1D7C[port], 0, sizeof(InputStruct));
             strength = g_Minigame.minigameControlStruct.aIStrength[i];
             if (cpu->_2 < 10 || cpu->_2 > 13) {
@@ -1553,5 +1559,14 @@ void fn_3_13C7BC(void) {
                 break;
             }
         }
+    } while (++i < 4);
+}
+
+// .text:0x0013C790 size:0x2C mapped:0x8077B824
+void fn_3_13C790(void) {
+    s8 i = 0;
+
+    do {
+        g_Minigame.runningCpuInput[i] = 0;
     } while (++i < 4);
 }

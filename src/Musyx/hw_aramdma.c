@@ -28,7 +28,6 @@ typedef struct STREAM_BUFFER
 } STREAM_BUFFER;
 
 static unsigned long aramTop;                                     // size: 0x4
-// static unsigned long aramWrite;                                   // size: 0x4
 static unsigned long aramStream;                                  // size: 0x4
 static void *(*aramUploadCallback)(unsigned long, unsigned long); // size: 0x4
 static unsigned long aramUploadChunkSize;                         // size: 0x4
@@ -130,7 +129,7 @@ void aramInit(unsigned long length)
 
   aramBase = ARGetBaseAddress();
 
-  tmpMem = (s16 *)salMalloc(sizeof(s16) * 640);
+  tmpMem = (s16 *)salMallocPhysical(sizeof(s16) * 640);
 
   for (i = 0; i < 640; ++i)
   {
@@ -148,7 +147,6 @@ void aramInit(unsigned long length)
     aramTop = ARGetSize();
   }
 
-  // aramWrite = aramBase + sizeof(s16) * 640;
   aramUploadCallback = NULL;
   InitStreamBuffers();
   MUSY_DEBUG("MusyX ARAM handler initialized\n");
@@ -183,42 +181,56 @@ size_t aramGetUserBytes(size_t addr)
   return addr - 0x500;
 }
 
-void *aramStoreData(void *src, unsigned long len)
+void *aramStoreData(void *src, unsigned long len, ARAMInfo *aram)
 {
-  unsigned long addr=0;    // r26
-  void *buffer;          // r27
-  unsigned long blkSize; // r30
-  len = (len + 31) & ~31;
+  u32 addr;
+  void *buffer;
+  u32 blkSize;
 
-  // addr = aramWrite;
+  len = (len + 31) & ~31;
+  /* Streams grow down from the top of the default stack. Custom stacks
+   * have their own fixed limit. */
+  if (aram->base == aramGetFirstUserAddress())
+  {
+    if (aram->write + len > aramStream)
+    {
+      return NULL;
+    }
+  }
+  else if (aram->write + len > aram->end)
+  {
+    return NULL;
+  }
+
+  addr = aram->write;
   if (aramUploadCallback == NULL)
   {
-
     DCFlushRange(src, len);
-    // aramUploadData(src, aramWrite, len, 0, NULL, 0);
-    // aramWrite += len;
+    aramUploadData(src, aram->write, len, 0, NULL, 0);
+    aram->write += len;
     return (void *)addr;
   }
 
   while (len != 0)
   {
+    /* The callback may reuse its buffer for the next block. */
+    aramSyncTransferQueue();
     blkSize = len >= aramUploadChunkSize ? aramUploadChunkSize : len;
-    buffer = (void *)aramUploadCallback((u32)src, blkSize);
-
+    buffer = aramUploadCallback((u32)src, blkSize);
     DCFlushRange(buffer, blkSize);
-    // aramUploadData(buffer, aramWrite, blkSize, 0, NULL, 0);
+    aramUploadData(buffer, aram->write, blkSize, 0, NULL, 0);
     len -= blkSize;
-    // aramWrite += blkSize;
+    aram->write += blkSize;
     src = (void *)((u32)src + blkSize);
   }
 
   return (void *)addr;
 }
 
-void aramRemoveData(void *aram, unsigned long len, void *aramWrite)
+void aramRemoveData(void *addr, unsigned long len, ARAMInfo *aram)
 {
   len = (len + 31) & ~31;
-  ((u32*)aramWrite)[2] -= len;
+  aram->write -= len;
 }
 
 static void InitStreamBuffers()

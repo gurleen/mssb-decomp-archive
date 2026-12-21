@@ -1,6 +1,12 @@
 #include "game/rep_12D0.h"
+#include "game/pitching_state.h"
+#include "game/roster_state.h"
+#include "game/rep_D68.h"
+#include "static/lineup.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
+#include "game/rep_1188.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_18E8.h"
 #include "game/rep_3DA8.h"
@@ -23,8 +29,6 @@ typedef struct {
 } Unk12D0Fielder; // size: 0x268
 
 extern Unk12D0Fielder g_Fielders[9];
-
-extern f32 lbl_3_data_4444[10];
 
 extern struct {
     /* 0x00 */ s32 _00;
@@ -54,156 +58,10 @@ extern struct {
     /* 0xC2 */ u8 _C2;
 } g_Scores;
 
-typedef struct Unk12D0PitcherStats {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u16 _04;
-    /* 0x06 */ u16 _06;
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u16 _0A;
-    /* 0x0C */ u16 _0C;
-    /* 0x0E */ u16 _0E;
-    /* 0x10 */ u16 _10;
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-    /* 0x16 */ u8 _16;
-    /* 0x17 */ u8 _17;
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19;
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _1C;
-    /* 0x1D */ u8 _1D;
-} Unk12D0PitcherStats; // size: 0x1E
-
-typedef struct Unk12D0PlayerStats {
-    /* 0x00 */ s16 _00;
-    /* 0x02 */ u8 _02;
-    /* 0x03 */ u8 _03;
-    /* 0x04 */ u8 _04;
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06;
-    /* 0x07 */ u8 _07;
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A;
-    /* 0x0B */ u8 _0B;
-    /* 0x0C */ u8 _0C;
-    /* 0x0D */ u8 _0D;
-    /* 0x0E */ u8 _0E;
-    /* 0x0F */ u8 _0F;
-    /* 0x10 */ u8 _10;
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-    /* 0x16 */ u8 _16;
-    /* 0x17 */ u8 _17;
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19;
-    /* 0x1A */ u8 positions[8];
-    /* 0x22 */ u8 _22;
-    /* 0x23 */ u8 _23;
-    /* 0x24 */ u8 _24;
-    /* 0x25 */ u8 _25;
-} Unk12D0PlayerStats; // size: 0x26
-
-extern Unk12D0PitcherStats lbl_803535C8[2][9];
-extern Unk12D0PlayerStats lbl_803537E4[2][9];
-
-extern struct {
-    /* 0x00 */ u8 _00[8];
-    /* 0x08 */ u16 _08[2][19];
-    /* 0x54 */ s16 _54[2][19];
-    union {
-        /* 0xA0 */ s8 _A0[50];
-        struct {
-            /* 0xA0 */ u8 _A0_pad[0xBE - 0xA0];
-            /* 0xBE */ s8 _BE[2][10][2];
-        };
-    };
-    /* 0xE6 */ s8 _E6[2][5];
-    /* 0xF0 */ u8 _F0[2];
-    /* 0xF2 */ u8 _F2;
-    /* 0xF3 */ s8 _F3;
-    /* 0xF4 */ s8 _F4;
-    /* 0xF5 */ s8 _F5;
-    /* 0xF6 */ u8 _F6;
-    /* 0xF7 */ u8 _F7;
-    /* 0xF8 */ s8 _F8[2];
-    /* 0xFA */ s8 _FA;
-    /* 0xFB */ s8 _FB;
-    /* 0xFC */ s8 _FC;
-    /* 0xFD */ s8 _FD;
-    /* 0xFE */ s8 _FE;
-    /* 0xFF */ s8 _FF;
-    /* 0x100 */ s8 _100;
-    /* 0x101 */ s8 _101[2];
-    /* 0x103 */ s8 _103;
-    /* 0x104 */ u8 _104;
-} lbl_80353A90;
-
-typedef struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1;
-    /* 0x2 */ s8 _2;
-    /* 0x3 */ s8 _3;
-    /* 0x4 */ s8 _4;
-} Unk12D0PitcherGame; // size: 0x5
-
-extern Unk12D0PitcherGame lbl_3_common_bss_32A38[2][9];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-
-extern int fn_3_6C938(int, int);
-extern int fn_3_6D564(int team, int rosterID, int arg);
-
-extern s8 lbl_3_common_bss_32888[2][100];
-
-// rep_DB8's .data: MVP point weights
-extern u8 lbl_3_data_60F8[12];
-
-extern u8 lbl_800E8558[][6];
-
 extern struct {
     /* 0x0000 */ u8 _0000[0xCF18];
     /* 0xCF18 */ u8 _CF18[1];
 } lbl_80354768;
-
-typedef struct {
-    /* 0x0 */ u8 team : 5;
-    /* 0x0 */ u8 _0b : 3;
-    /* 0x1 */ u8 _1a : 2;
-    /* 0x1 */ u8 order : 4;
-    /* 0x1 */ u8 _1c : 2;
-    /* 0x2 */ u8 _2 : 4;
-    /* 0x2 */ u8 inning : 4;
-    /* 0x3 */ u8 position : 4;
-    /* 0x3 */ u8 _3b : 4;
-} Unk12D0Slot; // size: 0x4
-
-extern Unk12D0Slot lbl_80353260[2][9];
-
-typedef struct {
-    /* 0x0 */ u16 _0 : 5;
-    /* 0x0 */ u16 _0b : 4;
-    /* 0x1 */ u16 _1 : 4;
-    /* 0x1 */ u16 _1b : 3;
-    /* 0x2 */ s8 _2;
-    /* 0x3 */ u8 _3;
-} Unk12D0Play; // size: 0x4
-
-extern Unk12D0Play lbl_803532A8[2][100];
-
-// rep_DB8's .data
-extern s16 lbl_3_data_5EDC[22];
-extern s8 lbl_80354720[2][9][4];
 
 static inline int GetLineupPosition(int slot) {
     return g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][slot][1];
@@ -429,13 +287,9 @@ Unk12D0PlayerStats* fn_3_7BB74(void) {
 }
 
 // .text:0x0007B308 size:0x86C mapped:0x806BA39C
-// 95.03%: in the target the second loop keeps `1` and its counter in one register, and the
-// `_A0` loop reuses the lbl_80353A90 base register from the loops before it (the base
-// recomputes it); the rest are register numbers.
 void fn_3_7B308(void) {
     int t;
     int i;
-    s32 j;
     Unk12D0Slot* slot;
     int found;
 
@@ -510,31 +364,31 @@ void fn_3_7B308(void) {
         lbl_3_common_bss_32A94._50[t][1] = 0;
         lbl_3_common_bss_32A94._67[t] = 0;
         lbl_3_common_bss_32A94._58[t][0] = -1;
-        for (j = 1; j <= 9; j++) {
-            lbl_3_common_bss_32A94._69[t][j] = 0;
+        for (i = 1; i <= 9L; i++) {
+            lbl_3_common_bss_32A94._69[t][i] = 0;
         }
     }
     for (t = 0; t < 2; t++) {
-        for (j = 0; j < 19; j++) {
-            lbl_80353A90._08[t][j] = 0xFFFF;
-            lbl_80353A90._54[t][j] = 0;
+        for (i = 0; i < 19L; i++) {
+            lbl_80353A90.runs[t][i] = 0xFFFF;
+            lbl_80353A90._54[t][i] = 0;
         }
         lbl_80353A90._F0[t] = 0;
-        lbl_80353A90._101[t] = -1;
+        lbl_80353A90.mvpRosterID[t] = -1;
     }
     for (t = 0; t < 2; t++) {
-        for (j = 0; j < 10; j++) {
-            lbl_80353A90._BE[t][j][0] = -1;
-            lbl_80353A90._BE[t][j][1] = 0;
+        for (i = 0; i < 10L; i++) {
+            lbl_80353A90.pitchers[t][i][0] = -1;
+            lbl_80353A90.pitchers[t][i][1] = 0;
         }
         for (i = 0; i < 5; i++) {
-            lbl_80353A90._E6[t][i] = -1;
+            lbl_80353A90.catchers[t][i] = -1;
         }
     }
-    for (j = 0; j < 30; j++) {
-        lbl_80353A90._A0[j] = -1;
+    for (i = 0; i < 30L; i++) {
+        lbl_80353A90._A0[i] = -1;
     }
-    lbl_80353A90._F3 = -1;
+    lbl_80353A90.winningPitcher = -1;
     lbl_80353A90._F4 = -1;
     lbl_80353A90._F5 = -1;
     lbl_80353A90._F6 = 0;
@@ -569,15 +423,15 @@ void fn_3_7B308(void) {
     }
     for (t = 0; t < 2; t++) {
         for (i = 0; i < 9; i++) {
-            if (lbl_80354720[0][i][3] == 1) {
+            if (lbl_80354720[0][i].present == 1) {
                 lbl_803537E4[0][i]._02 = 1;
             }
         }
     }
-    lbl_3_common_bss_32A94._50[0][0] = g_GameLogic.battingOrderAndPositionMapping[0][0][0];
-    lbl_3_common_bss_32A94._50[1][0] = g_GameLogic.battingOrderAndPositionMapping[1][0][0];
     lbl_803535C8[g_GameLogic.teamFielding][g_GameLogic.battingOrderAndPositionMapping[g_Scores._AD ^ 1][0][0]]._12 = 1;
     lbl_803535C8[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[g_Scores._AD][0][0]]._12 = 1;
+    lbl_3_common_bss_32A94._50[0][0] = g_GameLogic.battingOrderAndPositionMapping[0][0][0];
+    lbl_3_common_bss_32A94._50[1][0] = g_GameLogic.battingOrderAndPositionMapping[1][0][0];
     for (t = 0; t < 2; t++) {
         found = 0;
         for (i = 0; i < 9; i++) {
@@ -613,7 +467,7 @@ void fn_3_7B130(void) {
 
     for (team = 0; team < 2; team++) {
         for (i = 0; i < 9; i++) {
-            if (lbl_80354720[team][i][3] == 1) {
+            if (lbl_80354720[team][i].present == 1) {
                 lbl_80353260[team][i].inning = g_Scores._00;
             }
         }
@@ -749,17 +603,17 @@ void fn_3_7AB78(int countAppearance) {
             break;
         }
     }
-    if (lbl_80353A90._BE[g_GameLogic.teamFielding][0][0] == -1) {
-        lbl_80353A90._BE[g_GameLogic.teamFielding][0][0] = pitcher;
-        lbl_80353A90._BE[g_GameLogic.teamFielding][0][1] = 1;
-        lbl_80353A90._E6[g_GameLogic.teamFielding][0] = catcher;
+    if (lbl_80353A90.pitchers[g_GameLogic.teamFielding][0][0] == -1) {
+        lbl_80353A90.pitchers[g_GameLogic.teamFielding][0][0] = pitcher;
+        lbl_80353A90.pitchers[g_GameLogic.teamFielding][0][1] = 1;
+        lbl_80353A90.catchers[g_GameLogic.teamFielding][0] = catcher;
         return;
     }
     for (i = 1; i < 10; i++) {
-        if (lbl_80353A90._BE[g_GameLogic.teamFielding][i][0] == -1) {
-            if (lbl_80353A90._BE[g_GameLogic.teamFielding][i - 1][0] != pitcher) {
-                lbl_80353A90._BE[g_GameLogic.teamFielding][i][0] = pitcher;
-                lbl_80353A90._BE[g_GameLogic.teamFielding][i][1] = g_Scores._00;
+        if (lbl_80353A90.pitchers[g_GameLogic.teamFielding][i][0] == -1) {
+            if (lbl_80353A90.pitchers[g_GameLogic.teamFielding][i - 1][0] != pitcher) {
+                lbl_80353A90.pitchers[g_GameLogic.teamFielding][i][0] = pitcher;
+                lbl_80353A90.pitchers[g_GameLogic.teamFielding][i][1] = g_Scores._00;
                 if (lbl_3_common_bss_32A94._4C[g_GameLogic.awayTeamBattingInd_battingTeam] < 0x7FFE) {
                     lbl_3_common_bss_32A94._4C[g_GameLogic.awayTeamBattingInd_battingTeam]++;
                 } else {
@@ -771,9 +625,9 @@ void fn_3_7AB78(int countAppearance) {
     }
     if (countAppearance == 0) {
         for (i = 1; i < 5; i++) {
-            if (lbl_80353A90._E6[g_GameLogic.teamFielding][i] == -1) {
-                if (lbl_80353A90._E6[g_GameLogic.teamFielding][i - 1] != catcher) {
-                    lbl_80353A90._E6[g_GameLogic.teamFielding][i] = catcher;
+            if (lbl_80353A90.catchers[g_GameLogic.teamFielding][i] == -1) {
+                if (lbl_80353A90.catchers[g_GameLogic.teamFielding][i - 1] != catcher) {
+                    lbl_80353A90.catchers[g_GameLogic.teamFielding][i] = catcher;
                 }
                 return;
             }
@@ -1376,8 +1230,6 @@ void fn_3_79040(void) {
 }
 
 // .text:0x00078AC4 size:0x57C mapped:0x806B7B58
-// 99.72%: one extra `b` to the epilogue after the unrolled state == 5 loop (break, return,
-// while, continue and pointer forms all keep it); everything else matches.
 void fn_3_78AC4(void) {
     s32 state = lbl_3_common_bss_32A94._20;
     BOOL batterSafe = FALSE;
@@ -1388,8 +1240,8 @@ void fn_3_78AC4(void) {
         lbl_3_common_bss_32A94._27 = 2;
         if ((g_Runners[0].forceOutCd != 0 || g_Runners[0].runnerOnFieldOrOutOrScored != 1) &&
             g_Ball.AtBat_ContactResult != 3 && g_Ball.ballZoneAwayFromHome < 2 &&
-            fn_3_A6810(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z, lbl_3_data_4444[2],
-                       lbl_3_data_4444[3]) + 75 < g_Runners[0].framesToNextBase) {
+            fn_3_A6810(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z, lbl_3_data_4444[1].x,
+                       lbl_3_data_4444[1].z) + 75 < g_Runners[0].framesToNextBase) {
             lbl_3_common_bss_32A94._27 = 1;
         }
     } else if (lbl_3_common_bss_32A94._27 == 0 && g_Ball.AtBat_ContactResult != 0 && g_Ball.ballState != 1 &&
@@ -1427,58 +1279,59 @@ void fn_3_78AC4(void) {
                 break;
             }
         }
-    } else {
-        if (g_Runners[0].runnerOnFieldOrOutOrScored == 2 && g_Runners[0].currentBase == 0) {
+        return;
+    }
+
+    if (g_Runners[0].runnerOnFieldOrOutOrScored == 2 && g_Runners[0].currentBase == 0) {
+        lbl_3_common_bss_32A94._20 = 0;
+        return;
+    }
+    if (state == -1 || state == 0 || state == 4) {
+        if (state == -1 && g_Runners[0].currentBase >= 1 &&
+            (g_Ball.AtBat_ContactResult == 1 || g_Ball.AtBat_ContactResult == 2)) {
+            lbl_3_common_bss_32A94._20 = 0;
+        }
+        if (lbl_3_common_bss_32A94._20 == 4 && g_Strikes.allForcedRunnersReachedTheirBaseInd == 0 &&
+            g_Runners[0].forceOutCd == 0) {
+            g_Strikes.allForcedRunnersReachedTheirBaseInd = 3;
+        }
+    } else if (state >= 100) {
+        if (g_Runners[1].runnerOnFieldOrOutOrScored == 2 || g_Runners[2].runnerOnFieldOrOutOrScored == 2 ||
+            g_Runners[3].runnerOnFieldOrOutOrScored == 2) {
             lbl_3_common_bss_32A94._20 = 0;
             return;
         }
-        if (state == -1 || state == 0 || state == 4) {
-            if (state == -1 && g_Runners[0].currentBase >= 1 &&
-                (g_Ball.AtBat_ContactResult == 1 || g_Ball.AtBat_ContactResult == 2)) {
-                lbl_3_common_bss_32A94._20 = 0;
-            }
-            if (lbl_3_common_bss_32A94._20 == 4 && g_Strikes.allForcedRunnersReachedTheirBaseInd == 0 &&
-                g_Runners[0].forceOutCd == 0) {
-                g_Strikes.allForcedRunnersReachedTheirBaseInd = 3;
-            }
-        } else if (state >= 100) {
-            if (g_Runners[1].runnerOnFieldOrOutOrScored == 2 || g_Runners[2].runnerOnFieldOrOutOrScored == 2 ||
-                g_Runners[3].runnerOnFieldOrOutOrScored == 2) {
-                lbl_3_common_bss_32A94._20 = 0;
-                return;
-            }
-            if (g_Runners[1].baseStandingOn >= 0 && g_Runners[1].runnerOnFieldOrOutOrScored != 2) {
-                lbl_3_common_bss_32A94._20 = 23;
-                return;
-            }
-            if (g_Runners[2].baseStandingOn >= 0 && g_Runners[2].runnerOnFieldOrOutOrScored != 2) {
-                lbl_3_common_bss_32A94._20 = 13;
-                return;
-            }
-            if (g_Runners[3].baseStandingOn >= 0 && g_Runners[3].runnerOnFieldOrOutOrScored != 2) {
-                lbl_3_common_bss_32A94._20 = 12;
-            }
-        } else if (state >= 10) {
-            if (g_Runners[state / 10].runnerOnFieldOrOutOrScored == 2 ||
-                g_Runners[state % 10].runnerOnFieldOrOutOrScored == 2) {
-                lbl_3_common_bss_32A94._20 = 0;
-                return;
-            }
-            if (g_Runners[state / 10].baseStandingOn >= 0 && g_Runners[state / 10].runnerOnFieldOrOutOrScored != 2) {
-                lbl_3_common_bss_32A94._20 = state % 10;
-                return;
-            }
-            if (g_Runners[state % 10].baseStandingOn >= 0 && g_Runners[state % 10].runnerOnFieldOrOutOrScored != 2) {
-                lbl_3_common_bss_32A94._20 = state / 10;
-            }
-        } else {
-            status = g_Runners[state].runnerOnFieldOrOutOrScored;
-            if (status == 2) {
-                lbl_3_common_bss_32A94._20 = 0;
-            }
-            if (((g_Runners[state].baseStandingOn >= 0 && status == 1) || status == 3) && batterSafe) {
-                lbl_3_common_bss_32A94._20 = 4;
-            }
+        if (g_Runners[1].baseStandingOn >= 0 && g_Runners[1].runnerOnFieldOrOutOrScored != 2) {
+            lbl_3_common_bss_32A94._20 = 23;
+            return;
+        }
+        if (g_Runners[2].baseStandingOn >= 0 && g_Runners[2].runnerOnFieldOrOutOrScored != 2) {
+            lbl_3_common_bss_32A94._20 = 13;
+            return;
+        }
+        if (g_Runners[3].baseStandingOn >= 0 && g_Runners[3].runnerOnFieldOrOutOrScored != 2) {
+            lbl_3_common_bss_32A94._20 = 12;
+        }
+    } else if (state >= 10) {
+        if (g_Runners[state / 10].runnerOnFieldOrOutOrScored == 2 ||
+            g_Runners[state % 10].runnerOnFieldOrOutOrScored == 2) {
+            lbl_3_common_bss_32A94._20 = 0;
+            return;
+        }
+        if (g_Runners[state / 10].baseStandingOn >= 0 && g_Runners[state / 10].runnerOnFieldOrOutOrScored != 2) {
+            lbl_3_common_bss_32A94._20 = state % 10;
+            return;
+        }
+        if (g_Runners[state % 10].baseStandingOn >= 0 && g_Runners[state % 10].runnerOnFieldOrOutOrScored != 2) {
+            lbl_3_common_bss_32A94._20 = state / 10;
+        }
+    } else {
+        status = g_Runners[state].runnerOnFieldOrOutOrScored;
+        if (status == 2) {
+            lbl_3_common_bss_32A94._20 = 0;
+        }
+        if (((g_Runners[state].baseStandingOn >= 0 && status == 1) || status == 3) && batterSafe) {
+            lbl_3_common_bss_32A94._20 = 4;
         }
     }
 }
@@ -1580,13 +1433,10 @@ void fn_3_78730(void) {
 }
 
 // .text:0x00078574 size:0x1BC mapped:0x806B7608
-// 99.01%: from the g_Ball load on, volatile registers differ (g_Ball r6 for r7, _0C4 r7 for r8,
-// runner r10 for r6); every declaration order gives the same.
 void fn_3_78574(s32 fielder) {
     BOOL beatRunner = FALSE;
     int frames;
     int base;
-    InMemRunnerType* runner;
 
     if (g_FieldingLogic._126 == -1) {
         if (g_FieldingLogic._107 == 1) {
@@ -1612,14 +1462,13 @@ void fn_3_78574(s32 fielder) {
     if (g_Ball.AtBat_ContactResult != 3 && lbl_3_common_bss_32A94._22 < 1 && g_Ball.ballZoneAwayFromHome < 2 &&
         g_Strikes.outs <= g_Strikes.storedOuts) {
         base = (g_FieldingLogic._0C4 + 3) & 3;
-        runner = &g_Runners[base];
-        if (runner->runnerOnFieldOrOutOrScored == 1) {
+        if (g_Runners[base].runnerOnFieldOrOutOrScored == 1) {
             frames = g_Ball.framesUntilThrowReachesDest + 15;
-            if (runner->forceOutCd == 0) {
-                if (g_FieldingLogic._0C4 != runner->baseRunningTowards) {
+            if (g_Runners[base].forceOutCd == 0) {
+                if (g_FieldingLogic._0C4 != g_Runners[base].baseRunningTowards) {
                     return;
                 }
-                if (g_FieldingLogic._0C4 == runner->currentBase) {
+                if (g_FieldingLogic._0C4 == g_Runners[base].currentBase) {
                     return;
                 }
                 frames += 30;
@@ -1653,9 +1502,9 @@ void fn_3_77914(void) {
     }
     if (g_FieldingLogic._107 != 0 && g_FieldingLogic._107 != 4) {
         fn_3_76A9C();
-        lbl_80353A90._08[g_GameLogic.teamBatting][g_Scores._00] =
+        lbl_80353A90.runs[g_GameLogic.teamBatting][g_Scores._00] =
             g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][g_Scores._00];
-        lbl_80353A90._08[g_GameLogic.teamBatting][0] = g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0];
+        lbl_80353A90.runs[g_GameLogic.teamBatting][0] = g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0];
         lbl_80353A90._54[g_GameLogic.teamBatting][g_Scores._00] =
             g_Scores._50[g_GameLogic.homeTeamBattingInd_fieldingTeam][g_Scores._00];
         lbl_80353A90._54[g_GameLogic.teamBatting][0] = g_Scores._50[g_GameLogic.homeTeamBattingInd_fieldingTeam][0];
@@ -1927,12 +1776,10 @@ positions:
 }
 
 // .text:0x00076D08 size:0xC0C mapped:0x806B5D9C
-// 98.64%: register numbers, plus two conversions: the target masks `fielder` with clrlwi 24
-// before the `_1` insert and stores currentBatterPerTeam into `_0b` without the base's
-// clrlwi 16; the bitfields' declared types do not change either.
 void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
-    int atBat = 0;
     int runs;
+    int atBat = 0;
+    int runnerIndex;
     int pitcher = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0];
     Unk12D0PlayerStats* playerStats = &lbl_803537E4[g_GameLogic.teamBatting][rosterID];
     Unk12D0PitcherStats* pitcherStats = &lbl_803535C8[g_GameLogic.teamFielding][pitcher];
@@ -1947,13 +1794,13 @@ void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
     }
     if ((idx = fn_3_7AEA8()) >= 100) {
         for (i = 0; i < 99; i++) {
-            lbl_3_common_bss_32888[g_GameLogic.teamBatting][i] = lbl_3_common_bss_32888[g_GameLogic.teamBatting][i + 1];
             lbl_803532A8[g_GameLogic.teamBatting][i]._0 = lbl_803532A8[g_GameLogic.teamBatting][i + 1]._0;
             lbl_803532A8[g_GameLogic.teamBatting][i]._0b = lbl_803532A8[g_GameLogic.teamBatting][i + 1]._0b;
             lbl_803532A8[g_GameLogic.teamBatting][i]._2 = lbl_803532A8[g_GameLogic.teamBatting][i + 1]._2;
             lbl_803532A8[g_GameLogic.teamBatting][i]._3 = lbl_803532A8[g_GameLogic.teamBatting][i + 1]._3;
             lbl_803532A8[g_GameLogic.teamBatting][i]._1 = lbl_803532A8[g_GameLogic.teamBatting][i + 1]._1;
             lbl_803532A8[g_GameLogic.teamBatting][i]._1b = lbl_803532A8[g_GameLogic.teamBatting][i + 1]._1b;
+            lbl_3_common_bss_32888[g_GameLogic.teamBatting][i] = lbl_3_common_bss_32888[g_GameLogic.teamBatting][i + 1];
         }
         idx = 99;
     }
@@ -1961,9 +1808,9 @@ void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
     lbl_803532A8[g_GameLogic.teamBatting][idx]._0b = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
     lbl_803532A8[g_GameLogic.teamBatting][idx]._2 = rosterID;
     lbl_803532A8[g_GameLogic.teamBatting][idx]._3 = result;
-    lbl_3_common_bss_32888[g_GameLogic.teamBatting][idx] = lbl_3_common_bss_32A94._0;
     lbl_803532A8[g_GameLogic.teamBatting][idx]._1 = fielder;
     lbl_803532A8[g_GameLogic.teamBatting][idx]._1b = streak;
+    lbl_3_common_bss_32888[g_GameLogic.teamBatting][idx] = lbl_3_common_bss_32A94._0;
     if (result == 10) {
         angle = fn_3_9FB8C(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
         if (angle < 0x380) {
@@ -2115,19 +1962,19 @@ void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
         }
     }
     runs = g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] - g_Scores._A0;
-    for (i = 3; i >= 0; i--) {
+    for (runnerIndex = 3; runnerIndex >= 0; runnerIndex--) {
         if (runs <= 0) {
             break;
         }
-        if (g_Runners[i].runnerOnFieldOrOutOrScored == 3) {
-            if (lbl_803537E4[g_GameLogic.teamBatting][g_Runners[i].rosterID]._11 < 0xFE) {
-                lbl_803537E4[g_GameLogic.teamBatting][g_Runners[i].rosterID]._11++;
+        if (g_Runners[runnerIndex].runnerOnFieldOrOutOrScored == 3) {
+            if (lbl_803537E4[g_GameLogic.teamBatting][g_Runners[runnerIndex].rosterID]._11 < 0xFE) {
+                lbl_803537E4[g_GameLogic.teamBatting][g_Runners[runnerIndex].rosterID]._11++;
             } else {
-                lbl_803537E4[g_GameLogic.teamBatting][g_Runners[i].rosterID]._11 = 0xFF;
+                lbl_803537E4[g_GameLogic.teamBatting][g_Runners[runnerIndex].rosterID]._11 = 0xFF;
             }
             runs--;
             if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.teamBatting == lbl_3_common_bss_37400._40) {
-                fn_3_161588(11, g_Runners[i].rosterID);
+                fn_3_161588(11, g_Runners[runnerIndex].rosterID);
             }
         }
     }
@@ -2199,7 +2046,7 @@ void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
             if (lbl_3_common_bss_32A94._63[g_GameLogic.awayTeamBattingInd_battingTeam] != 0 &&
                 (result == 7 || result == 8 || result == 9 || result == 10 ||
                  g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] > 0 ||
-                 lbl_80353A90._BE[g_GameLogic.teamFielding][1][0] >= 0)) {
+                 lbl_80353A90.pitchers[g_GameLogic.teamFielding][1][0] >= 0)) {
                 lbl_3_common_bss_32A94._63[g_GameLogic.awayTeamBattingInd_battingTeam] = 0;
             }
         }
@@ -2230,11 +2077,11 @@ void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
             lbl_803537E4[g_GameLogic.teamFielding][g_Fielders[g_Ball.fielderWithBallIndexStored2]._178]._16 = 0xFF;
         }
     }
-    lbl_80353A90._08[g_GameLogic.teamBatting][g_Scores._00] =
+    lbl_80353A90.runs[g_GameLogic.teamBatting][g_Scores._00] =
         g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][g_Scores._00];
     lbl_80353A90._54[g_GameLogic.teamBatting][g_Scores._00] =
         g_Scores._50[g_GameLogic.homeTeamBattingInd_fieldingTeam][g_Scores._00];
-    lbl_80353A90._08[g_GameLogic.teamBatting][0] = g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0];
+    lbl_80353A90.runs[g_GameLogic.teamBatting][0] = g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0];
     lbl_80353A90._54[g_GameLogic.teamBatting][0] = g_Scores._50[g_GameLogic.homeTeamBattingInd_fieldingTeam][0];
     lbl_80353A90._F0[g_GameLogic.teamBatting] = g_Scores._A8[g_GameLogic.homeTeamBattingInd_fieldingTeam];
     lbl_80353A90._F0[g_GameLogic.teamFielding] = g_Scores._A8[g_GameLogic.awayTeamBattingInd_battingTeam];
@@ -2304,32 +2151,32 @@ void fn_3_76558(void) {
     s32 j;
 
     if (g_Scores._A4 == 0) {
-        lbl_80353A90._F2 = g_GameLogic.homeTeamInd;
+        lbl_80353A90.winner = g_GameLogic.homeTeamInd;
     }
     if (g_Scores._A4 == 1) {
-        lbl_80353A90._F2 = g_GameLogic.homeTeamInd ^ 1;
+        lbl_80353A90.winner = g_GameLogic.homeTeamInd ^ 1;
     }
     if (g_Scores._A4 == 2) {
-        lbl_80353A90._F2 = 2;
+        lbl_80353A90.winner = 2;
     }
     if (g_Scores._A4 == 0 || g_Scores._A4 == 1) {
         fn_3_76174();
-        if (lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F3]._13 < 0xFE) {
-            lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F3]._13++;
+        if (lbl_803535C8[lbl_80353A90.winner][lbl_80353A90.winningPitcher]._13 < 0xFE) {
+            lbl_803535C8[lbl_80353A90.winner][lbl_80353A90.winningPitcher]._13++;
         } else {
-            lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F3]._13 = 0xFF;
+            lbl_803535C8[lbl_80353A90.winner][lbl_80353A90.winningPitcher]._13 = 0xFF;
         }
         if (g_Scores._BB[g_Scores._A4] == 1) {
-            if (lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F3]._17 < 0xFE) {
-                lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F3]._17++;
+            if (lbl_803535C8[lbl_80353A90.winner][lbl_80353A90.winningPitcher]._17 < 0xFE) {
+                lbl_803535C8[lbl_80353A90.winner][lbl_80353A90.winningPitcher]._17++;
             } else {
-                lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F3]._17 = 0xFF;
+                lbl_803535C8[lbl_80353A90.winner][lbl_80353A90.winningPitcher]._17 = 0xFF;
             }
-            if (lbl_80353A90._08[lbl_80353A90._F2 ^ 1][0] == 0) {
-                if (lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F3]._18 < 0xFE) {
-                    lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F3]._18++;
+            if (lbl_80353A90.runs[lbl_80353A90.winner ^ 1][0] == 0) {
+                if (lbl_803535C8[lbl_80353A90.winner][lbl_80353A90.winningPitcher]._18 < 0xFE) {
+                    lbl_803535C8[lbl_80353A90.winner][lbl_80353A90.winningPitcher]._18++;
                 } else {
-                    lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F3]._18 = 0xFF;
+                    lbl_803535C8[lbl_80353A90.winner][lbl_80353A90.winningPitcher]._18 = 0xFF;
                 }
                 if (lbl_3_common_bss_32A94._63[g_Scores._A4] == 1) {
                     lbl_80353A90._F7 = 1;
@@ -2339,46 +2186,46 @@ void fn_3_76558(void) {
                 }
             }
         }
-        if (lbl_80353A90._F3 != g_Scores._AF[g_Scores._A4]) {
-            if (lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F3]._16 < 0xFE) {
-                lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F3]._16++;
+        if (lbl_80353A90.winningPitcher != g_Scores._AF[g_Scores._A4]) {
+            if (lbl_803535C8[lbl_80353A90.winner][lbl_80353A90.winningPitcher]._16 < 0xFE) {
+                lbl_803535C8[lbl_80353A90.winner][lbl_80353A90.winningPitcher]._16++;
             } else {
-                lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F3]._16 = 0xFF;
+                lbl_803535C8[lbl_80353A90.winner][lbl_80353A90.winningPitcher]._16 = 0xFF;
             }
         }
         lbl_80353A90._F4 = g_Scores._B5[g_Scores._A4 ^ 1];
-        if (lbl_803535C8[lbl_80353A90._F2 ^ 1][lbl_80353A90._F4]._14 < 0xFE) {
-            lbl_803535C8[lbl_80353A90._F2 ^ 1][lbl_80353A90._F4]._14++;
+        if (lbl_803535C8[lbl_80353A90.winner ^ 1][lbl_80353A90._F4]._14 < 0xFE) {
+            lbl_803535C8[lbl_80353A90.winner ^ 1][lbl_80353A90._F4]._14++;
         } else {
-            lbl_803535C8[lbl_80353A90._F2 ^ 1][lbl_80353A90._F4]._14 = 0xFF;
+            lbl_803535C8[lbl_80353A90.winner ^ 1][lbl_80353A90._F4]._14 = 0xFF;
         }
         if (g_Scores._BB[g_Scores._A4 ^ 1] == 1) {
-            if (lbl_803535C8[lbl_80353A90._F2 ^ 1][lbl_80353A90._F4]._17 < 0xFE) {
-                lbl_803535C8[lbl_80353A90._F2 ^ 1][lbl_80353A90._F4]._17++;
+            if (lbl_803535C8[lbl_80353A90.winner ^ 1][lbl_80353A90._F4]._17 < 0xFE) {
+                lbl_803535C8[lbl_80353A90.winner ^ 1][lbl_80353A90._F4]._17++;
             } else {
-                lbl_803535C8[lbl_80353A90._F2 ^ 1][lbl_80353A90._F4]._17 = 0xFF;
+                lbl_803535C8[lbl_80353A90.winner ^ 1][lbl_80353A90._F4]._17 = 0xFF;
             }
         }
-        if (g_Scores._B7[g_Scores._A4] != lbl_80353A90._F3 && g_Scores._B7[g_Scores._A4] >= 0) {
+        if (g_Scores._B7[g_Scores._A4] != lbl_80353A90.winningPitcher && g_Scores._B7[g_Scores._A4] >= 0) {
             lbl_80353A90._F5 = g_Scores._B7[g_Scores._A4];
-            if (lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F5]._15 < 0xFE) {
-                lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F5]._15++;
+            if (lbl_803535C8[lbl_80353A90.winner][lbl_80353A90._F5]._15 < 0xFE) {
+                lbl_803535C8[lbl_80353A90.winner][lbl_80353A90._F5]._15++;
             } else {
-                lbl_803535C8[lbl_80353A90._F2][lbl_80353A90._F5]._15 = 0xFF;
+                lbl_803535C8[lbl_80353A90.winner][lbl_80353A90._F5]._15 = 0xFF;
             }
         }
         for (team = 0; team < 2; team++) {
             for (i = 0; i < 9; i++) {
                 if (team == g_Scores._A4) {
-                    if (i == lbl_80353A90._F3) {
-                        lbl_3_common_bss_32A38[lbl_80353A90._F2][i]._1 = 0;
+                    if (i == lbl_80353A90.winningPitcher) {
+                        lbl_3_common_bss_32A38[lbl_80353A90.winner][i]._1 = 0;
                     }
                     if (i == lbl_80353A90._F5) {
-                        lbl_3_common_bss_32A38[lbl_80353A90._F2][i]._1 = 0;
+                        lbl_3_common_bss_32A38[lbl_80353A90.winner][i]._1 = 0;
                     }
                 }
                 if (team == (g_Scores._A4 ^ 1) && i == lbl_80353A90._F4) {
-                    lbl_3_common_bss_32A38[lbl_80353A90._F2 ^ 1][i]._1 = 0;
+                    lbl_3_common_bss_32A38[lbl_80353A90.winner ^ 1][i]._1 = 0;
                 }
             }
         }
@@ -2395,53 +2242,52 @@ void fn_3_76558(void) {
 }
 
 // .text:0x00076174 size:0x3E4 mapped:0x806B5208
-// 97.95%: register numbers only (w, team and the stats pointers are allocated differently);
-// declaration orders were searched.
 void fn_3_76174(void) {
-    int i;
+    struct {
+        s8 starter;
+        Unk12D0PitcherStats* closerStats;
+    } pitchers;
+    Unk12D0PitcherStats* other;
     int best;
     int bestOuts;
-    Unk12D0PitcherStats* stats;
     Unk12D0PitcherStats* cur;
-    Unk12D0PitcherStats* other;
-    Unk12D0PitcherStats* closerStats;
     int w;
     int team;
     s8* pStarter;
-    s8 starter;
+    int j;
+    int i;
     int closer;
 
     w = g_Scores._A4;
     team = w ^ g_GameLogic.homeTeamInd;
     if (g_Scores._BB[w] == 1) {
-        lbl_80353A90._F3 = g_Scores._AF[w];
+        lbl_80353A90.winningPitcher = g_Scores._AF[w];
         return;
     }
     if (g_Scores._04[1][g_Scores._00] > 0 && w == 1) {
-        lbl_80353A90._F3 = g_Scores._B1[w];
+        lbl_80353A90.winningPitcher = g_Scores._B1[w];
         return;
     }
     if (g_Scores._00 < 5) {
-        lbl_80353A90._F3 = g_Scores._B1[w];
+        lbl_80353A90.winningPitcher = g_Scores._B1[w];
         return;
     }
     closer = g_Scores._B3[w];
-    stats = lbl_803535C8[team];
-    closerStats = &stats[closer];
+    pitchers.closerStats = &lbl_803535C8[team][closer];
     if (g_Scores._B9[w] == 1) {
         if (g_Scores._00 == 5) {
-            if (closerStats->_1A >= 12) {
-                lbl_80353A90._F3 = g_Scores._AF[w];
+            if (pitchers.closerStats->_1A >= 12) {
+                lbl_80353A90.winningPitcher = g_Scores._AF[w];
                 return;
             }
-        } else if (closerStats->_1A >= 15) {
-            lbl_80353A90._F3 = g_Scores._AF[w];
+        } else if (pitchers.closerStats->_1A >= 15) {
+            lbl_80353A90.winningPitcher = g_Scores._AF[w];
             return;
         }
         bestOuts = 0;
         best = -1;
         for (i = 0; i < 9; i++) {
-            cur = &stats[i];
+            cur = &lbl_803535C8[team][i];
             if (cur->_00 != 0 && closer != i) {
                 if (best == -1) {
                     bestOuts = cur->_1A;
@@ -2450,7 +2296,7 @@ void fn_3_76174(void) {
                     bestOuts = cur->_1A;
                     best = i;
                 } else if (cur->_1A - bestOuts > -3) {
-                    other = &stats[best];
+                    other = &lbl_803535C8[team][best];
                     if (cur->_04 < other->_04) {
                         best = i;
                     } else if (cur->_04 == other->_04) {
@@ -2470,120 +2316,120 @@ void fn_3_76174(void) {
                 }
             }
         }
-        lbl_80353A90._F3 = lbl_803537E4[team][best]._00;
+        lbl_80353A90.winningPitcher = lbl_803537E4[team][best]._00;
         return;
     }
     bestOuts = 0;
     best = -1;
     if (g_Scores._BB[w] == 2) {
-        lbl_80353A90._F3 = closer;
+        lbl_80353A90.winningPitcher = g_Scores._B3[w];
         return;
     }
     if (closer == -1 || closer == g_Scores._AF[w]) {
         pStarter = &g_Scores._AF[w];
-        starter = *pStarter;
-        for (i = 0; i < 9; i++) {
-            if (starter != i && closer != i) {
+        pitchers.starter = *pStarter;
+        for (j = 0; j < 9; j++) {
+            if (pitchers.starter != j && closer != j) {
                 if (best == -1) {
-                    if (lbl_3_common_bss_32A38[w][i]._0 != 0 && bestOuts == 0) {
-                        best = i;
-                        bestOuts = lbl_3_common_bss_32A38[w][i]._0;
+                    if (lbl_3_common_bss_32A38[w][j]._0 != 0 && bestOuts == 0) {
+                        best = j;
+                        bestOuts = lbl_3_common_bss_32A38[w][j]._0;
                     }
-                } else if (lbl_3_common_bss_32A38[w][i]._0 > bestOuts) {
-                    best = i;
-                    bestOuts = lbl_3_common_bss_32A38[w][i]._0;
-                } else if (bestOuts == lbl_3_common_bss_32A38[w][i]._0) {
-                    if (stats[i]._04 < stats[best]._04) {
-                        best = i;
-                    } else if (stats[i]._04 == stats[best]._04) {
-                        if (stats[i]._00 < stats[best]._00) {
-                            best = i;
-                        } else if (stats[i]._00 == stats[best]._00 && stats[i]._0E < stats[best]._0E) {
-                            best = i;
+                } else if (lbl_3_common_bss_32A38[w][j]._0 > bestOuts) {
+                    best = j;
+                    bestOuts = lbl_3_common_bss_32A38[w][j]._0;
+                } else if (bestOuts == lbl_3_common_bss_32A38[w][j]._0) {
+                    if (lbl_803535C8[team][j]._04 < lbl_803535C8[team][best]._04) {
+                        best = j;
+                    } else if (lbl_803535C8[team][j]._04 == lbl_803535C8[team][best]._04) {
+                        if (lbl_803535C8[team][j]._00 < lbl_803535C8[team][best]._00) {
+                            best = j;
+                        } else if (lbl_803535C8[team][j]._00 == lbl_803535C8[team][best]._00 &&
+                                   lbl_803535C8[team][j]._0E < lbl_803535C8[team][best]._0E) {
+                            best = j;
                         }
                     }
                 }
             }
         }
-        *pStarter = starter;
+        *pStarter = pitchers.starter;
     }
     if (best == -1) {
-        lbl_80353A90._F3 = g_Scores._B3[w];
+        lbl_80353A90.winningPitcher = g_Scores._B3[w];
     } else {
-        lbl_80353A90._F3 = lbl_803537E4[team][best]._00;
+        lbl_80353A90.winningPitcher = lbl_803537E4[team][best]._00;
     }
-    if (lbl_80353A90._F3 == -1) {
-        lbl_80353A90._F3 = g_Scores._B1[w];
+    if (lbl_80353A90.winningPitcher == -1) {
+        lbl_80353A90.winningPitcher = g_Scores._B1[w];
     }
 }
 
 // .text:0x000759BC size:0x7B8 mapped:0x806B4A50
-// 87.88%: the scoring loop indexes the stats tables by base + offset in the target (pointer
-// increments in the base), so `winner` and lbl_3_data_60F8[0] spill to the stack there
-// and the base keeps them in registers.
 void fn_3_759BC(void) {
     int winner = -1;
     int team = -1;
     int mvpTeam;
-    int t;
-    int best;
-    int bestScore;
+    int side;
     int i;
+    int t;
+    int bestScore;
+    int best;
     s32 score[9];
-    Unk12D0PlayerStats* player;
 
-    lbl_80353A90._103 = -1;
+    lbl_80353A90.mvpCharID = -1;
     if (g_Scores._A4 == 0 || g_Scores._A4 == 1) {
         winner = g_Scores._A4;
         team = g_Scores._A4 ^ g_GameLogic.homeTeamInd;
     }
     lbl_80353A90._104 = 0;
     if (g_Scores._A4 == 0) {
-        lbl_80353A90._103 = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[team]].stats.CharID;
+        lbl_80353A90.mvpCharID = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[team]].stats.CharID;
     } else if (g_Scores._A4 == 1) {
-        lbl_80353A90._103 = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[team]].stats.CharID;
+        lbl_80353A90.mvpCharID = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[team]].stats.CharID;
     } else {
-        lbl_80353A90._103 = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[random_fn_3_9EE24(2)]].stats.CharID;
+        lbl_80353A90.mvpCharID = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[random_fn_3_9EE24(2)]].stats.CharID;
     }
     if (winner != 2 && ((g_d_GameSettings._10 != 0 && g_d_GameSettings._10 != 3) ||
                         ((g_GameLogic._13E[0] != 0 || team == 0) && (g_GameLogic._13E[1] != 0 || team != 0)))) {
         if (lbl_80353A90._FB >= 0) {
             lbl_3_common_bss_32A94._58[winner][0] = lbl_80353A90._FB;
             mvpTeam = team;
-            lbl_80353A90._101[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
+            lbl_80353A90.mvpRosterID[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
             goto found;
         }
         if (lbl_80353A90._F7 == 1 && g_Scores._AA >= 5) {
-            lbl_3_common_bss_32A94._58[winner][0] = lbl_80353A90._BE[team][0][0];
+            lbl_3_common_bss_32A94._58[winner][0] = lbl_80353A90.pitchers[team][0][0];
             mvpTeam = team;
-            lbl_80353A90._101[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
+            lbl_80353A90.mvpRosterID[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
             goto found;
         }
         if (lbl_80353A90._F7 == 2 && g_Scores._AA >= 5) {
-            lbl_3_common_bss_32A94._58[winner][0] = lbl_80353A90._BE[team][0][0];
+            lbl_3_common_bss_32A94._58[winner][0] = lbl_80353A90.pitchers[team][0][0];
             mvpTeam = team;
-            lbl_80353A90._101[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
+            lbl_80353A90.mvpRosterID[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
             goto found;
         }
         if (lbl_80353A90._FA >= 0) {
             lbl_3_common_bss_32A94._58[winner][0] = lbl_80353A90._FA;
             mvpTeam = team;
-            lbl_80353A90._101[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
+            lbl_80353A90.mvpRosterID[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
             goto found;
         }
         if (winner >= 0 && lbl_80353A90._FE == team && lbl_80353A90._FD == lbl_80353A90._FF) {
             lbl_3_common_bss_32A94._58[winner][0] = lbl_80353A90._FF;
             mvpTeam = team;
-            lbl_80353A90._101[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
+            lbl_80353A90.mvpRosterID[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
             goto found;
         }
         for (t = 0; t < 2; t++) {
+            i = 0;
             bestScore = 0;
             best = -1;
-            for (i = 0; i < 9; i++) {
+            for (; i < 9; i++) {
+                side = t ^ g_GameLogic.homeTeamInd;
                 score[i] = 0;
                 if (winner == t) {
-                    if (i == lbl_80353A90._F3) {
+                    if (i == lbl_80353A90.winningPitcher) {
                         score[i] = lbl_3_data_60F8[0];
                     }
                     if (i == lbl_80353A90._FF) {
@@ -2594,14 +2440,14 @@ void fn_3_759BC(void) {
                         }
                     }
                 }
-                player = &lbl_803537E4[t ^ g_GameLogic.homeTeamInd][i];
-                score[i] += lbl_3_data_60F8[2] * player->_09;
-                score[i] += lbl_3_data_60F8[3] * player->_22;
-                score[i] += lbl_3_data_60F8[5] * player->_23;
-                score[i] += lbl_3_data_60F8[6] * lbl_803535C8[t ^ g_GameLogic.homeTeamInd][i]._1C;
-                score[i] += lbl_3_data_60F8[7] * player->_10;
-                score[i] += lbl_3_data_60F8[8] * (player->_05 + (player->_0E + player->_0F));
-                score[i] += lbl_3_data_60F8[9] * player->_12;
+                score[i] += lbl_3_data_60F8[2] * lbl_803537E4[side][i]._09;
+                score[i] += lbl_3_data_60F8[3] * lbl_803537E4[side][i]._22;
+                score[i] += lbl_3_data_60F8[5] * lbl_803537E4[side][i]._23;
+                score[i] += lbl_3_data_60F8[6] * lbl_803535C8[side][i]._1C;
+                score[i] += lbl_3_data_60F8[7] * lbl_803537E4[side][i]._10;
+                score[i] += lbl_3_data_60F8[8] *
+                            (lbl_803537E4[side][i]._05 + lbl_803537E4[side][i]._0E + lbl_803537E4[side][i]._0F);
+                score[i] += lbl_3_data_60F8[9] * lbl_803537E4[side][i]._12;
                 if (score[i] > bestScore) {
                     bestScore = score[i];
                     best = i;
@@ -2614,31 +2460,36 @@ void fn_3_759BC(void) {
     if (g_GameLogic._13E[0] != g_GameLogic._13E[1]) {
         mvpTeam = g_GameLogic._13E[0] != 0;
         if (team == mvpTeam) {
-            lbl_80353A90._101[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
+            lbl_80353A90.mvpRosterID[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
             lbl_80353A90._104 = 1;
         } else if (team >= 0) {
-            lbl_80353A90._101[mvpTeam] = g_GameLogic.Team_CaptainRosterLoc[mvpTeam];
+            lbl_80353A90.mvpRosterID[mvpTeam] = g_GameLogic.Team_CaptainRosterLoc[mvpTeam];
             lbl_80353A90._104 = 2;
         } else {
-            lbl_80353A90._101[mvpTeam] = g_GameLogic.Team_CaptainRosterLoc[mvpTeam];
+            lbl_80353A90.mvpRosterID[mvpTeam] = g_GameLogic.Team_CaptainRosterLoc[mvpTeam];
             lbl_80353A90._104 = 3;
         }
-    } else if (team >= 0) {
-        mvpTeam = team;
-        lbl_80353A90._101[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
-    found:
-        lbl_80353A90._104 = 1;
-    } else {
-        lbl_80353A90._101[0] = g_GameLogic.Team_CaptainRosterLoc[0];
-        mvpTeam = 0;
-        lbl_80353A90._104 = 3;
+        goto done;
     }
-    lbl_80353A90._103 = inMemRoster[mvpTeam][lbl_80353A90._101[mvpTeam]].stats.CharID;
+    if (team >= 0) {
+        mvpTeam = team;
+        lbl_80353A90.mvpRosterID[mvpTeam] = lbl_3_common_bss_32A94._58[winner][0];
+        goto found;
+    }
+    lbl_80353A90.mvpRosterID[0] = g_GameLogic.Team_CaptainRosterLoc[0];
+    mvpTeam = 0;
+    lbl_80353A90._104 = 3;
+    goto done;
+
+found:
+    lbl_80353A90._104 = 1;
+done:
+    lbl_80353A90.mvpCharID = inMemRoster[mvpTeam][lbl_80353A90.mvpRosterID[mvpTeam]].stats.CharID;
     if ((g_d_GameSettings._10 == 0 || g_d_GameSettings._10 == 3) &&
         ((g_d_GameSettings._10 == 0 && mvpTeam == 0) || (g_d_GameSettings._10 == 3 && mvpTeam == 1)) &&
         g_Scores._AA >= 5 && lbl_80353A90._104 == 1) {
         if (g_d_GameSettings.exhibitionMatchInd != 0) {
-            lbl_80354768._CF18[lbl_800E8558[lbl_80353A90._103][1]] = 1;
+            lbl_80354768._CF18[lbl_800E8558[lbl_80353A90.mvpCharID].baseId] = 1;
         }
         g_GameLogic._13D = 1;
     }

@@ -1,8 +1,16 @@
 #include "game/rep_28A8.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
+#include "game/pause_state.h"
+#include "game/rep_D68.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/animation_state.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/static_8004AC00.h"
 #include "game/rep_1838.h"
 #include "game/rep_540.h"
 #include "game/rep_1C0.h"
@@ -29,36 +37,7 @@
 #include "musyx/musyx.h"
 #include "Dolphin/rand.h"
 #include "game/rep_3D50.h"
-
-extern struct {
-    /* 0x000 */ s32 _000;
-    /* 0x004 */ u16 _004;
-    /* 0x006 */ u16 _006;
-    /* 0x008 */ u16 _008;
-    /* 0x00A */ u8 _00A[0xC - 0xA];
-    /* 0x00C */ s16 _00C;
-    /* 0x00E */ s16 _00E;
-    /* 0x010 */ s16 _010;
-    /* 0x012 */ s16 _012;
-    /* 0x014 */ u8 _014[0x1D0 - 0x14];
-    /* 0x1D0 */ u8 _1D0;
-    /* 0x1D1 */ u8 _1D1;
-    /* 0x1D2 */ u8 _1D2;
-    /* 0x1D3 */ u8 _1D3;
-    /* 0x1D4 */ u8 _1D4;
-    /* 0x1D5 */ u8 _1D5;
-    /* 0x1D6 */ u8 _1D6[0x1D9 - 0x1D6];
-    /* 0x1D9 */ u8 _1D9;
-    /* 0x1DA */ s8 _1DA;
-    /* 0x1DB */ u8 _1DB[0x220 - 0x1DB];
-    /* 0x220 */ u8 _220;
-} lbl_3_common_bss_34C90;
-
-extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-    /* 0x6 */ u8 _6;
-} g_UnkSimulation_31AC0;
+#include "static/sound_bank.h"
 
 extern struct {
     /* 0x00 */ int _00;
@@ -69,16 +48,6 @@ extern struct {
     /* 0xAD */ u8 _AD[0xC5 - 0xAD];
     /* 0xC5 */ u8 _C5;
 } g_Scores;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xD5];
-    /* 0xD5 */ u8 _D5;
-} lbl_3_common_bss_32724;
 
 extern struct {
     /* 0x00 */ u8 _00[0x13];
@@ -103,12 +72,6 @@ typedef struct {
 extern Unk28A8Fielder g_Fielders[9];
 
 extern struct {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
-
-extern struct {
     /* 0x0000 */ u8 _0000[0x2D8E];
     /* 0x2D8E */ u8 _2D8E;
     /* 0x2D8F */ u8 _2D8F[0x307A - 0x2D8F];
@@ -118,25 +81,17 @@ extern struct {
 } lbl_8036E548;
 
 extern u8 lbl_800EFBA4[0x10];
-extern struct {
-    /* 0x000 */ u8 _000[0x398];
-    /* 0x398 */ u8 _398;
-} lbl_800EF808;
-
-extern s16 lbl_3_data_49DC[44];
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 extern u8 lbl_3_data_88DC[2];
 extern u8 lbl_3_data_21270[8];
-extern u8 lbl_3_common_bss_32234[6];
 
 typedef struct {
     /* 0x0 */ f32 x;
     /* 0x4 */ f32 z;
     /* 0x8 */ f32 radius[2];
 } Unk28A8Spawn; // size: 0x10
-
 
 u8 lbl_3_data_188E8[0x14] = { 0, 1, 2, 3, 4, 5, 0, 2, 3, 4, 5, 0, 0, 2, 3, 5, 0, 0, 0, 0 };
 u8 lbl_3_data_188FC[0x10] = { 0, 2, 1, 3, 4, 5, 0, 1, 3, 4, 0, 1, 3, 4, 0, 0 };
@@ -210,9 +165,6 @@ static s16 lbl_3_data_18BB8[24][3] = {
 s16 lbl_3_data_18C48[10] = { 100, 180, 600, 279, 3, 1, 60, 70, 2, 0 };
 extern u8 lbl_803CBC3C[];
 
-extern void fn_3_1DD48(void);
-extern void Set_803cb848(int);
-extern int fn_3_6C938(int, int);
 extern void changeScene(u8, s16);
 extern void fn_8004CC18(void);
 extern void fn_800203E0(int, int);
@@ -319,7 +271,7 @@ void fn_3_DFBAC(void) {
         }
         lbl_3_common_bss_34C90._004 = g_Controls[lbl_3_common_bss_34C90._000].buttonInput;
         lbl_3_common_bss_34C90._006 = g_Controls[lbl_3_common_bss_34C90._000].newButtonInput;
-        lbl_3_common_bss_34C90._008 = g_Controls[lbl_3_common_bss_34C90._000]._08;
+        lbl_3_common_bss_34C90._008 = g_Controls[lbl_3_common_bss_34C90._000].repeatButtonInput;
         fn_3_ACAF8();
         break;
     }
@@ -372,7 +324,7 @@ void fn_3_DFA20(void) {
     }
     for (i = 0; i < 4; i++) {
         g_Minigame.minigameControlStruct.characterIndex[i] = -1;
-        g_Minigame.minigameControlStruct.battingHandedness[i] = 0;
+        g_Minigame.minigameControlStruct.cpuControlled[i] = 0;
     }
     g_Minigame.miniGameNumberOfParticipants = 0;
     lbl_3_common_bss_34C58._30 = 0;
@@ -971,8 +923,8 @@ void fn_3_DDF1C(void) {
     fn_3_BF158();
     g_FieldingLogic._0AE = 0;
     g_GameLogic.homeRunWordAnimationCompletedInd = 0;
-    g_UnkSimulation_31AC0._5 = 0;
-    g_UnkSimulation_31AC0._6 = 4;
+    g_UnkSimulation_31AC0.delaySimulation = 0;
+    g_UnkSimulation_31AC0.delayFrames = 4;
 }
 
 // .text:0x000DDD60 size:0x1BC mapped:0x8071CDF4
@@ -1154,14 +1106,14 @@ void fn_3_DD1A8(void) {
                     id = random_fn_3_9EE24(4);
                     g_Minigame.rosterID = id;
                     i++;
-                } while (i < 100 && g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.rosterID] != 0);
+                } while (i < 100 && g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.rosterID] != 0);
             } else {
                 i = 0;
                 do {
                     id = random_fn_3_9EE24(4);
                     g_Minigame.rosterID = id;
                     i++;
-                } while (i < 100 && g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.rosterID] == 0);
+                } while (i < 100 && g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.rosterID] == 0);
             }
         }
         changeScene(1, 6);
@@ -1236,7 +1188,7 @@ void fn_3_DCF44(void) {
     s32 i;
 
     for (i = 0; i < g_Minigame.miniGameNumberOfParticipants; i++) {
-        if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0 && !g_Minigame.minigameControlStruct.battingHandedness[i] &&
+        if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0 && !g_Minigame.minigameControlStruct.cpuControlled[i] &&
             (g_Controls[g_Minigame.minigameControlStruct.characterIndex[i]].newButtonInput & INPUT_BUTTON_START)) {
             lbl_3_common_bss_34C90._1D5 = 1;
             lbl_3_common_bss_34C90._000 = g_Minigame.minigameControlStruct.characterIndex[i];
@@ -1278,7 +1230,7 @@ void fn_3_DCC80(void) {
     lbl_803CBC3C[0] = 1;
     lbl_3_common_bss_34C90._004 = g_Controls[lbl_3_common_bss_34C90._000].buttonInput;
     lbl_3_common_bss_34C90._006 = g_Controls[lbl_3_common_bss_34C90._000].newButtonInput;
-    lbl_3_common_bss_34C90._008 = g_Controls[lbl_3_common_bss_34C90._000]._08;
+    lbl_3_common_bss_34C90._008 = g_Controls[lbl_3_common_bss_34C90._000].repeatButtonInput;
     switch (lbl_3_common_bss_34C90._1D2) {
     case 0:
         lbl_3_common_bss_34C90._1DA = 0;

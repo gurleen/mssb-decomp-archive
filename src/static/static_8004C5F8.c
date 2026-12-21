@@ -1,4 +1,5 @@
 #include "static/static_8004C5F8.h"
+#include "static/scene.h"
 #include "static/static_8004AC00.h"
 #include "static/static_8004B284.h"
 #include "static/particle.h"
@@ -49,11 +50,6 @@ static EffectParams lbl_800FC8E0 = { 0, 4, 7, { 64999, 10000, 10000, 60, 15, 110
 static EffectParams lbl_800FC930 = { 0, 4, 3, { 64999, 0, 10000, 30, 5, 129999, 104999, 0, 60, 12800000, 6000000, 0, 0 }, 0xFFFFFF00, 0, 75000, 0 };
 static PuffParams lbl_800FC980 = { 0, 29, 10, { 10, 12 }, { 15000, 20000 }, { -3000000, 3000000 }, { 35000, 40000 }, 500, -1, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
 static PuffParams lbl_800FC9D4 = { 0, 29, 15, { 10, 20 }, { 20000, 21000 }, { -3000000, 3000000 }, { 40000, 45000 }, 500, -1, 5, 10, 0, { 1000000, 3000000 }, { 1000000, 4500000 }, 1 };
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 extern u8 lbl_803CBBC0;
 

@@ -3,7 +3,7 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/os.h"
 #include "string.h"
-#include "C3/control.h"
+#include "C3/actor.h"
 #include "C3/unktypes.h"
 #include "charPipeline/structures/Tree.h"
 #include "charPipeline/structures/List.h"
@@ -196,7 +196,8 @@ static inline u8* GetDisplayObj(ObjDisplay** obj, ObjPalette* pal, u16 id, u8* m
         result = mem;
     } else {
         layout = pal->descriptorArray[id].layout;
-        *obj = ObjAlloc(heap, sizeof(ObjDisplay));
+        *obj = (ObjDisplay*)mem;
+        mem += sizeof(ObjDisplay);
         result = *heap = fn_80023078(*obj, layout, *heap);
     }
     return result;
@@ -240,11 +241,11 @@ void* fn_80023AA4(void) {
     return ActorObjectInitTable(28);
 }
 
-// Differs: the target reloads lbl_8017EBB0 and the slot index for the second lookup and keeps
-// slot in r27; the build keeps base and index in r30/r31 (c.f. fn_800238E0, which matches).
 // .text:0x8002399C size:0x108
 void fn_8002399C(ObjInst* inst, u16 slot, s16 id, ObjLayout* layout, void* anim, void* skin) {
-    memset(lbl_8017EBB0[slot], 0, lbl_803CBC5C);
+    int bufferIndex = slot;
+
+    memset(lbl_8017EBB0[bufferIndex], 0, lbl_803CBC5C);
     layout->actorID = id;
     inst->actor = f_InitActorWithLayout(layout, lbl_8017EBB0[slot]);
     fn_800B4724(inst->actor, skin);
@@ -320,8 +321,6 @@ void BuildBoneSkinOrientationMatrix(ObjBone* bone, MtxPtr parent) {
     }
 }
 
-// Differs: registers only (the size sums in r25-r29 swapped) and the order of the skin and
-// cursor stores in GetDisplayObj; the frame matches with the local ObjActor.
 // .text:0x800232E0 size:0x32C
 ObjActor* f_InitActorWithLayout(ObjLayout* layout, u8* mem) {
     ObjActor* actor;
@@ -332,6 +331,7 @@ ObjActor* f_InitActorWithLayout(ObjLayout* layout, u8* mem) {
     u32 orientSize;
     u16 boneCount;
     u32 size;
+    u32 boneSize;
     u8* bones;
     ObjActor header;
     Mtx m;
@@ -354,7 +354,8 @@ ObjActor* f_InitActorWithLayout(ObjLayout* layout, u8* mem) {
         }
     }
     actor = (ObjActor*)mem;
-    mem += ALIGN32(boneArraySize + forwardSize + skinSize + invTransposeSize + orientSize + ALIGN32(layout->totalBones * sizeof(ObjBone)) + sizeof(ObjActor));
+    boneSize = ALIGN32(layout->totalBones * sizeof(ObjBone));
+    mem += ALIGN32(sizeof(ObjActor) + boneArraySize + forwardSize + skinSize + invTransposeSize + orientSize + boneSize);
     actor->boneArray = (ObjBone**)(actor + 1);
     actor->forwardMtxArray = (MtxPtr)((u8*)actor->boneArray + boneArraySize);
     actor->skinObject = *skin;
@@ -376,8 +377,8 @@ ObjActor* f_InitActorWithLayout(ObjLayout* layout, u8* mem) {
         {
             PositionData* pos = actor->skinObject->positionData;
             ObjPalette* pal = layout->pal;
-            s32 diff = (u32)actor->skinObject->lightingData->normalArray - (u32)pos->positionArray;
             ObjDescriptor* desc = pal->descriptorArray;
+            s32 diff = (u32)actor->skinObject->lightingData->normalArray - (u32)pos->positionArray;
             u32 i;
 
             for (i = 0; i < pal->numDescriptors; i++, desc++) {
@@ -401,7 +402,7 @@ ObjActor* f_InitActorWithLayout(ObjLayout* layout, u8* mem) {
         actor->orientationInvMtxArray = NULL;
         actor->skinInvTransposeMtxArray = NULL;
     }
-    bones = (u8*)actor->forwardMtxArray + (forwardSize + skinSize + invTransposeSize + orientSize);
+    bones = (u8*)actor->forwardMtxArray + forwardSize + skinSize + invTransposeSize + orientSize;
     actor->worldControl.type = 0;
     if (layout->hierarchy.Root != NULL) {
         f_InitBone(NULL, (ObjLayoutBone*)layout->hierarchy.Root, actor, &boneCount, bones, mem);
@@ -412,7 +413,7 @@ ObjActor* f_InitActorWithLayout(ObjLayout* layout, u8* mem) {
     if (actor->skinObject != NULL) {
         BuildBoneSkinOrientationMatrix((ObjBone*)actor->hierarchy.Root, m);
     }
-    ACTSort(actor);
+    ACTSort((Actor*)actor);
     actor->_80 = 0;
     actor->_82 = 0;
     actor->_84 = 0;

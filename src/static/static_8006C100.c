@@ -1,29 +1,18 @@
 #include "static/static_8006C100.h"
+#include "static/scene.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 
-typedef struct StatTotals {
-    /* 0x00 */ s16 stats[6];
-    /* 0x0C */ s16 _0C;
-    /* 0x0E */ s16 _0E;
-} StatTotals; // size: 0x10
+f32 lbl_801093E8[6] = { 0.29f, 3.3f, 0.3f, 20.0f, 9.1f, 8.3f };
+s16 lbl_80109400[8] = { 7000, 6500, 6000, 5500, 5000, 4000, 0, 0 };
+s16 lbl_80109410[8] = { 999, 9999, 9999, 9999, 99, 999, 999, 0 };
 
-typedef struct UnkQueueState {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} UnkQueueState;
-
-extern UnkQueueState lbl_80366158;
-
-extern f32 lbl_801093E8[6];
-extern s16 lbl_80109400[8];
-extern s16 lbl_80109410[8];
 s16 lbl_803CB8E0[4] = { 999, 600, 200, 0 };
 s16 lbl_803CB8E8 = 15;
 typedef void (*StatCallback)(void* arg0, void* arg1, void* arg2);
 
-StatCallback lbl_803CBD38;
 StatCallback lbl_803CBD3C;
+StatCallback lbl_803CBD38;
 
 // .text:0x8006C488 size:0x4
 void fn_8006C488(void) {
@@ -62,7 +51,7 @@ void fn_8006C398(StatBlock* block) {
     do {
         block->order[i] = i + 1;
     } while (++i < 6);
-    block->_12 = 3;
+    block->rank = 3;
 }
 
 // .text:0x8006C2B4 size:0xE4
@@ -75,7 +64,7 @@ void fn_8006C2B4(StatTotals* out, StatBlock* block) {
     do {
         u8 kind = block->order[i];
 
-        v = block->stats[kind - 1];
+        v = block->ratings[kind - 1];
         if (v > lbl_80109410[kind]) {
             v = lbl_80109410[kind];
         }
@@ -85,16 +74,16 @@ void fn_8006C2B4(StatTotals* out, StatBlock* block) {
         }
         out->stats[kind - 1] = v;
     } while (++i < 6);
-    bonus = lbl_803CB8E0[block->_12];
+    bonus = lbl_803CB8E0[block->rank];
     if (bonus > 999) {
         bonus = 999;
     }
-    out->_0C = bonus;
+    out->rankBonus = bonus;
     bonus = block->_13 * lbl_803CB8E8;
     if (bonus > 999) {
         bonus = 999;
     }
-    out->_0E = bonus;
+    out->bonus = bonus;
 }
 
 // .text:0x8006C268 size:0x4C
@@ -106,8 +95,8 @@ s16 fn_8006C268(StatTotals* totals) {
     do {
         total += totals->stats[i];
     } while (++i < 6);
-    total += totals->_0C;
-    total += totals->_0E;
+    total += totals->rankBonus;
+    total += totals->bonus;
     if (total > 9999) {
         total = 9999;
     }

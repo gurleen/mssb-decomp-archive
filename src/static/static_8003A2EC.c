@@ -1,4 +1,9 @@
 #include "static/static_8003A2EC.h"
+#include "static/static_8004A1BC.h"
+#include "static/mission_state.h"
+#include "static/save_state.h"
+#include "static/mcard.h"
+#include "static/scene.h"
 #include "static/uitexture.h"
 #include "static/static_8004157C.h"
 #include "Dolphin/gx.h"
@@ -7,6 +12,8 @@
 #include "Dolphin/mtx.h"
 #include "string.h"
 #include "Dolphin/ar.h"
+#include "Unknown/File_0x800a6304.h"
+#include "static/sound_bank.h"
 
 // A ring of decals (shadows) laid on the ground, drawn with one of 13 textures
 typedef struct Decal {
@@ -69,31 +76,12 @@ typedef struct DecalColor {
     /* 0x2 */ u8 b;
 } DecalColor; // size: 0x3
 
-typedef struct StarEntry {
-    /* 0x0 */ s16 id;
-    /* 0x2 */ u8 _2[4];
-} StarEntry; // size: 0x6
-
-typedef struct StarSave {
-    /* 0x0000 */ u8 _0000[0x1606];
-    /* 0x1606 */ s8 _1606;
-    /* 0x1607 */ u8 _1607[0x40B8 - 0x1607];
-    /* 0x40B8 */ StarEntry entries[9];
-    /* 0x40EE */ u8 _40EE[0x43BC - 0x40EE];
-    /* 0x43BC */ s16 _43BC;
-    /* 0x43BE */ u8 _43BE[0x4415 - 0x43BE];
-    /* 0x4415 */ u8 _4415;
-    /* 0x4416 */ u8 _4416[0x441B - 0x4416];
-    /* 0x441B */ u8 _441B;
-    /* 0x441C */ u8 _441C;
-} StarSave;
-
 typedef struct SaveBlock {
     /* 0x0 */ u16 sum;
     /* 0x2 */ u16 size;
     union {
         /* 0x4 */ u8 data[0x4508];
-        /* 0x4 */ struct StarSave star;
+        /* 0x4 */ StarMissionCompletionTracker star;
     };
 } SaveBlock; // size: 0x450C
 
@@ -132,7 +120,7 @@ typedef struct SaveHeader {
     /* 0x148 */ u8 _148[0x454];
     /* 0x59C */ u8 _59C;
     /* 0x59D */ u8 _59D[6];
-    /* 0x5A3 */ u8 _5A3[6];
+    /* 0x5A3 */ u8 characterSetUnlocked[6];
     /* 0x5A9 */ u8 _5A9[3];
     /* 0x5AC */ int _5AC;
 } SaveHeader; // size: 0x5B0
@@ -147,22 +135,12 @@ typedef struct SaveFile {
     /* 0xD51C */ u8 _D51C[0x10000 - 0xD51C];
 } SaveFile; // size: 0x10000
 
-// The game's copy of the saved data
-typedef struct SaveData {
-    /* 0x0000 */ u8 blocks[3][0x4508];
-    /* 0xCF18 */ u8 _CF18[0x36];
-    /* 0xCF4E */ u8 _CF4E[0x10];
-    /* 0xCF5E */ u8 _CF5E[3];
-} SaveData;
-
-// The time of the save file each memory card holds
-typedef s64 MenuSlot;
+// Serial number of the memory card in each slot
+typedef u64 MenuSlot;
 
 extern u8 GetDrawShadows(void);
 extern void fn_800BD1E8(void (*callback)(MtxPtr, GXTevStageID*, GXTexCoordID*, GXTexMapID*, u8*, u8*));
 extern void fn_800BEB3C(void);
-extern u16 fn_800ABB14(void* data, s32 size);
-extern s32 fn_800ACC6C(s32 arg0, s32 size, s32 align);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 
 // A texture file entry: its header word, then the texture
@@ -170,25 +148,6 @@ typedef struct TextureEntry {
     /* 0x00 */ u32 _00;
     /* 0x04 */ TextureDesc desc[1];
 } TextureEntry;
-
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x09 - 0x01];
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A[0x3F - 0x0A];
-    /* 0x3F */ u8 _3F;
-    /* 0x40 */ u8 _40[0x44 - 0x40];
-    /* 0x44 */ u8 _44;
-    /* 0x45 */ u8 _45;
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
-    /* 0x48 */ u8 _48;
-    /* 0x49 */ u8 _49;
-    /* 0x4A */ u8 _4A[0x52 - 0x4A];
-    /* 0x52 */ u8 _52;
-    /* 0x53 */ u8 _53;
-    /* 0x54 */ u32 badBlocks;
-} lbl_803C50E8;
 
 extern GXTexObj lbl_803C50B0;
 extern GXTlutObj lbl_803C50DC;
@@ -615,73 +574,14 @@ static u32 lbl_800FAD60[0x10] = {
 
 extern MenuTask* lbl_803CC1B8;
 
-typedef struct CardRequest {
-    /* 0x00 */ const char* name;
-    /* 0x04 */ void* buf;
-    /* 0x08 */ s32 size;
-    /* 0x0C */ u8 chan;
-    /* 0x0D */ u8 _0D;
-    /* 0x0E */ s8 _0E;
-    /* 0x10 */ s32 (*verify)();
-    /* 0x14 */ s32 mask;
-    /* 0x18 */ s32 _18;
-} CardRequest;
-
-typedef struct CardChannel {
-    /* 0x00 */ s64 time;
-    /* 0x08 */ s32 result;
-    /* 0x0C */ u8 _0C[0x28 - 0x0C];
-} CardChannel; // size: 0x28
-
-extern struct {
-    /* 0x00 */ CardChannel chan[2];
-    /* 0x50 */ u8 _50[4];
-    /* 0x54 */ u8 status;
-} lbl_803C7838;
-
 extern void fn_8000FE54(MenuTask* task);
-extern void fn_800ACCE8(void);
-extern void fn_800AB474(u8 chan, u8 arg1, s16 size, const char* name, s64 time, s32 arg6);
-extern void fn_800AC508(const char* name, void* icon, s32 iconSize, void* banner, s32 bannerSize, s32 arg5, s32 arg6,
-                        void* comment, void* comment2, s32 size);
-extern void fn_800AAEE4(CardRequest* req, MenuSlot* slot, s64 time);
-extern void fn_800AA34C(u8 chan, u8 arg1, const char* name, MenuSlot* slot, s64 time, u8 arg6);
-extern void fn_800ACCD4(void);
-extern s32 fn_8004A34C(void* window, u8 arg1, u8 msg, u8 arg3, u8 arg4);
-extern void fn_800A9E34(u8 chan, u8 arg1, s64 time);
-extern void fn_800AA930(CardRequest* req, MenuSlot* slot, s64 time);
 extern void fn_800B0A14_removeQueue(void);
-extern s32 fn_800A6418(u32 size);
-extern void fn_800A63C8(void);
-extern s32 fn_8004A328(void* card);
-extern void fn_800A9864(u8 chan, u8 arg1, s64 time);
 extern s32 lbl_803CBC48;
 extern s32 lbl_803CBC4C;
 extern s32 lbl_803CBC50;
 
 extern u8 lbl_8023DD80[];
-extern ScreenEffect lbl_803C5090;
 
-extern SaveData lbl_80354768;
-extern u8 lbl_80361B20[0xF7];
-extern u8 lbl_803616CC[0x454];
-extern struct {
-    /* 0x00 */ u8 _00[0x1F];
-    /* 0x1F */ u8 _1F;
-    /* 0x20 */ u8 _20;
-    /* 0x21 */ u8 _21;
-} lbl_80366158;
-extern struct {
-    /* 0x000 */ u8 _000[0x397];
-    /* 0x397 */ u8 _397;
-    /* 0x398 */ u8 _398;
-} lbl_800EF808;
-
-
-extern union {
-    u8 raw[0x4508];
-    StarSave s;
-} starMissionCompletionTracker;
 extern void fn_8002128C(u8 arg0);
 
 const char lbl_800E6910[] = "MarioBaseball";
@@ -715,35 +615,35 @@ u8 fn_80041348(void) {
     s32 i;
     s32 j;
 
-    if (starMissionCompletionTracker.s._1606 != 0 && starMissionCompletionTracker.s._441B == 0) {
+    if (starMissionCompletionTracker._1606 != 0 && starMissionCompletionTracker._441B == 0) {
         for (i = 0; i < 9; i++) {
             for (j = 0; j < 9; j++) {
-                if (starMissionCompletionTracker.s.entries[i].id == starMissionCompletionTracker.s.entries[j].id && i != j) {
+                if (starMissionCompletionTracker.slots[i].charId == starMissionCompletionTracker.slots[j].charId && i != j) {
                     ok = 0;
                 }
             }
         }
-        if (starMissionCompletionTracker.s._4415 >= 4) {
+        if (starMissionCompletionTracker._4415 >= 4) {
             ok = 0;
         }
-        if (starMissionCompletionTracker.s._43BC < 0 || starMissionCompletionTracker.s._43BC > 1000) {
+        if (starMissionCompletionTracker._43BC < 0 || starMissionCompletionTracker._43BC > 1000) {
             ok = 0;
         }
     } else {
         for (i = 0; i < 9; i++) {
             for (j = 0; j < 9; j++) {
-                if (starMissionCompletionTracker.s.entries[i].id == starMissionCompletionTracker.s.entries[j].id && i != j) {
+                if (starMissionCompletionTracker.slots[i].charId == starMissionCompletionTracker.slots[j].charId && i != j) {
                     ok = 0;
                 }
             }
         }
-        if (starMissionCompletionTracker.s._4415 >= 4) {
+        if (starMissionCompletionTracker._4415 >= 4) {
             ok = 0;
         }
-        if (starMissionCompletionTracker.s._43BC < 0 || starMissionCompletionTracker.s._43BC > 1000) {
+        if (starMissionCompletionTracker._43BC < 0 || starMissionCompletionTracker._43BC > 1000) {
             ok = 0;
         }
-        if (starMissionCompletionTracker.s._441C >= 6) {
+        if (starMissionCompletionTracker._441C >= 6) {
             ok = 0;
         }
     }
@@ -763,12 +663,13 @@ void fn_80041150(u8 mask, u8 slot) {
     if (mask & 5) {
         fn_8002128C(save->header._4C);
         lbl_800EF808._398 = save->header._4D;
-        lbl_80366158._1F = save->header._4E;
+        lbl_80366158.rumble = save->header._4E;
         memcpy(lbl_80361B20, save->header._4F, sizeof(save->header._4F));
-        memcpy(lbl_803616CC, save->header._148, sizeof(save->header._148));
+        memcpy(&lbl_803616CC, save->header._148, sizeof(save->header._148));
         g_d_GameSettings._12 = save->header._59C;
         memcpy(&g_d_GameSettings._13_arr[1], save->header._59D, sizeof(save->header._59D));
-        memcpy(g_d_GameSettings._1A, save->header._5A3, sizeof(save->header._5A3));
+        memcpy(g_d_GameSettings.characterSetUnlocked, save->header.characterSetUnlocked,
+               sizeof(save->header.characterSetUnlocked));
         g_d_GameSettings._00 = save->header._5AC;
         memcpy(lbl_80354768._CF18, src00, sizeof(lbl_80354768._CF18));
         memcpy(lbl_80354768._CF4E, src36, sizeof(lbl_80354768._CF4E));
@@ -777,20 +678,21 @@ void fn_80041150(u8 mask, u8 slot) {
         if (slot != 3) {
             dst = lbl_80354768.blocks[slot];
             memcpy(dst, block[slot].data, sizeof(block[slot].data));
-            memcpy(starMissionCompletionTracker.raw, dst, sizeof(starMissionCompletionTracker.raw));
+            memcpy(&starMissionCompletionTracker, dst, sizeof(starMissionCompletionTracker));
             return;
         }
         for (i = 0; i < 3; i++) {
             memcpy(lbl_80354768.blocks[i], block[i].data, sizeof(block[i].data));
         }
-        memcpy(lbl_80354768._CF5E, src46, sizeof(lbl_80354768._CF5E));
+        memcpy(lbl_80354768.occupied, src46, sizeof(lbl_80354768.occupied));
         memcpy(lbl_80354768._CF18, src00, sizeof(lbl_80354768._CF18));
         memcpy(lbl_80354768._CF4E, src36, sizeof(lbl_80354768._CF4E));
     }
 }
 
 // .text:0x80041074 size:0xDC
-s32 fn_80041074(SaveFile* save, s32 arg1, s32 mask) {
+s32 fn_80041074(void* buf, u32 size, s32 mask) {
+    SaveFile* save = buf;
     SaveHeader* header = &save->header;
     u32 bit;
     SaveBlock* block;
@@ -823,7 +725,8 @@ s32 fn_80041074(SaveFile* save, s32 arg1, s32 mask) {
 }
 
 // .text:0x80040FE0 size:0x94
-s32 fn_80040FE0(SaveFile* save) {
+s32 fn_80040FE0(void* buf, u32 size, s32 mask) {
+    SaveFile* save = buf;
     SaveHeader* header = &save->header;
     SaveBlock* block;
     s32 i;
@@ -839,7 +742,6 @@ s32 fn_80040FE0(SaveFile* save) {
     return 0x11;
 }
 
-// .text:0x80040C14 size:0x3CC
 static inline s32 CardResultCode(s32 result) {
     switch (result) {
     case 0:
@@ -870,35 +772,34 @@ static inline s32 SaveBlockMask(u32 flags, s32 block) {
     return mask;
 }
 
-static inline u32 BadSizeMask(SaveFile* save, s32 mask) {
+static inline u32 BadSizeMask(SaveFile* save, MenuTask* task) {
+    s32 mask = SaveBlockMask(task->_1B, task->_20);
     u32 bad = 0;
     s32 i;
-    u32 bit;
 
     for (i = 0; i < 4; i++) {
-        bit = 1 << i;
-        if (mask & bit) {
+        if (mask & (1 << i)) {
             if (i == 0) {
                 if (save->headerSize != 4 + sizeof(SaveHeader)) {
-                    bad |= bit;
+                    bad |= 1 << i;
                 }
-            } else if (*(u16*)((u8*)save + 0x5FA + (i - 1) * sizeof(SaveBlock)) != sizeof(SaveBlock)) {
-                bad |= bit;
+            } else if (*(u16*)((u8*)save + OFFSET_OF(SaveFile, blocks[0].size) + (i - 1) * sizeof(SaveBlock)) !=
+                       sizeof(SaveBlock)) {
+                bad |= 1 << i;
             }
         }
     }
     return bad;
 }
 
-// 99.01%: registers only, in the block mask and size check; the size check reads each block's
-// size at a byte offset, which keeps the target's li/mulli per unrolled copy
+// .text:0x80040C14 size:0x3CC
 void fn_80040C14(void) {
     MenuTask* task = lbl_803CC1B8;
-    CardRequest req;
+    McardRequest req;
     MenuSlot* slot;
     MenuTask* parent;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 0:
     case 4:
         task->_1D = 1;
@@ -908,16 +809,16 @@ void fn_80040C14(void) {
     case 0:
         task->_1D = 0;
         req.chan = task->_17;
-        req._0D = task->_18;
+        req.async = task->_18;
         req.buf = &lbl_802D4B00;
         req.size = sizeof(lbl_802D4B00);
         req.name = lbl_800E6910;
-        req._0E = 0;
-        req.verify = fn_80041074;
+        req.retries = 0;
+        req.callback = fn_80041074;
         req.mask = SaveBlockMask(task->_1B, task->_20);
         req._18 = 1;
         slot = &lbl_802D4AE0[task->_17];
-        fn_800AA930(&req, slot, *slot);
+        fn_800AA930(&req, *slot);
         task->_14++;
         return;
     case 1:
@@ -925,9 +826,9 @@ void fn_80040C14(void) {
             if (task->_1D) {
                 task->_1C = 9;
             } else {
-                switch (lbl_803C7838.status) {
+                switch (lbl_803C7838.error) {
                 case 17:
-                    if (BadSizeMask(&lbl_802D4B00, SaveBlockMask(task->_1B, task->_20)) == 0) {
+                    if (BadSizeMask(&lbl_802D4B00, task) == 0) {
                         task->_1C = 1;
                     } else {
                         task->_1C = 4;
@@ -963,7 +864,6 @@ void fn_80040C14(void) {
 }
 
 // .text:0x8004053C size:0x6D8
-// 99.05%: case 5 schedules the file name's addi after the slot's address and the channel load
 void fn_8004053C(void) {
     u8 msg = 0;
     MenuTask* task = lbl_803CC1B8;
@@ -976,7 +876,7 @@ void fn_8004053C(void) {
     u8 a18;
     u8 a1A;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -1021,8 +921,7 @@ void fn_8004053C(void) {
         return;
     case 5:
         task->_1D = 0;
-        fn_800AA34C(task->_17, task->_18, lbl_800E6910, &lbl_802D4AE0[task->_17], lbl_802D4AE0[task->_17],
-                    task->_1A ? FALSE : TRUE);
+        fn_800AA34C(task->_17, task->_18, lbl_800E6910, lbl_802D4AE0[task->_17], task->_1A ? FALSE : TRUE);
         task->_14++;
         return;
     case 6:
@@ -1031,7 +930,7 @@ void fn_8004053C(void) {
                 task->_14 = 3;
                 return;
             }
-            switch (lbl_803C7838.status) {
+            switch (lbl_803C7838.error) {
             case 0:
                 task->_14 = 3;
                 return;
@@ -1069,7 +968,7 @@ void fn_8004053C(void) {
         }
         break;
     case 7:
-        switch (lbl_803C7838.status) {
+        switch (lbl_803C7838.error) {
         case 1:
             msg = task->_1A == 0 ? 6 : 21;
             break;
@@ -1108,8 +1007,8 @@ void fn_8004053C(void) {
                 task->_14 = 3;
                 return;
             }
-            if (lbl_803C50E8._3F == 5 || lbl_803C50E8._3F == 6) {
-                switch (lbl_803C50E8._45) {
+            if (lbl_803C50E8.msg == 5 || lbl_803C50E8.msg == 6) {
+                switch (lbl_803C50E8.result) {
                 case 1:
                 case 2:
                     task->_14 = 12;
@@ -1121,7 +1020,7 @@ void fn_8004053C(void) {
                     return;
                 }
             } else {
-                switch (lbl_803C50E8._45) {
+                switch (lbl_803C50E8.result) {
                 case 1:
                 case 2:
                     task->_14 = 0;
@@ -1161,7 +1060,7 @@ void fn_8004053C(void) {
             task->_14 = 3;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 12;
@@ -1228,10 +1127,10 @@ void fn_8004053C(void) {
 }
 
 static inline void KeepSlot(u8 chan) {
-    CardChannel* card = &lbl_803C7838.chan[chan];
+    McardSlot* card = &lbl_803C7838.slots[chan];
     MenuSlot* slot = &lbl_802D4AE0[chan];
 
-    *slot = card->time;
+    *slot = card->serial;
 }
 
 static inline void ClearSlot(u8 chan) {
@@ -1240,21 +1139,25 @@ static inline void ClearSlot(u8 chan) {
     *slot = 0;
 }
 
-static inline void PackSave(void) {
-    SaveFile* const save = &lbl_802D4B00;
+static inline void WriteSaveHeader(SaveFile* const save) {
+    save->header._4C = lbl_800EF808.channelMode;
+    save->header._4D = lbl_800EF808._398;
+    save->header._4E = lbl_80366158.rumble;
+    memcpy(save->header._4F, lbl_80361B20, sizeof(save->header._4F));
+    memcpy(save->header._148, &lbl_803616CC, sizeof(save->header._148));
+    save->header._59C = g_d_GameSettings._12;
+    memcpy(save->header._59D, &g_d_GameSettings._13_arr[1], sizeof(save->header._59D));
+    memcpy(save->header.characterSetUnlocked, g_d_GameSettings.characterSetUnlocked,
+           sizeof(save->header.characterSetUnlocked));
+    save->header._5AC = g_d_GameSettings._00;
+}
+
+static inline void PackSave(SaveFile* const save) {
     s32 i;
 
     memset(save, 0, (sizeof(SaveFile)) - sizeof(save->_D51C));
     memset(lbl_802D4B00._D51C, 0xEE, sizeof(lbl_802D4B00._D51C));
-    save->header._4C = lbl_800EF808._397;
-    save->header._4D = lbl_800EF808._398;
-    save->header._4E = lbl_80366158._1F;
-    memcpy(save->header._4F, lbl_80361B20, sizeof(save->header._4F));
-    memcpy(save->header._148, lbl_803616CC, sizeof(save->header._148));
-    save->header._59C = g_d_GameSettings._12;
-    memcpy(save->header._59D, &g_d_GameSettings._13_arr[1], sizeof(save->header._59D));
-    memcpy(save->header._5A3, g_d_GameSettings._1A, sizeof(save->header._5A3));
-    save->header._5AC = g_d_GameSettings._00;
+    WriteSaveHeader(save);
     lbl_802D4B00.headerSize = 4 + sizeof(SaveHeader);
     i = 2;
     do {
@@ -1273,27 +1176,27 @@ static inline u8 IsKnownFlag(u8 flag) {
 
 static inline u8 IsSaveValid(void) {
     SaveFile* save = &lbl_802D4B00;
-    SaveBlock* block = save->blocks;
+    SaveBlock* blocks = save->blocks;
     s32 b;
     s32 i;
     s32 j;
 
-    for (b = 0; b < 3; block++, b++) {
+    for (b = 0; b < 3; b++) {
         if ((IsKnownFlag(lbl_802D4B00.header._46[b]) & 1) == 0) {
             return 0;
         }
-        if ((block->star._1606 != 0 && block->star._441B == 0) || block->star._441B != 0) {
+        if ((blocks[b].star._1606 != 0 && blocks[b].star._441B == 0) || blocks[b].star._441B != 0) {
             for (i = 0; i < 9; i++) {
                 for (j = 0; j < 9; j++) {
-                    if (block->star.entries[i].id == block->star.entries[j].id && i != j) {
+                    if (blocks[b].star.slots[i].charId == blocks[b].star.slots[j].charId && i != j) {
                         return 0;
                     }
                 }
             }
-            if (block->star._4415 >= 4) {
+            if (blocks[b].star._4415 >= 4) {
                 return 0;
             }
-            if (block->star._43BC < 0 || block->star._43BC > 1000) {
+            if (blocks[b].star._43BC < 0 || blocks[b].star._43BC > 1000) {
                 return 0;
             }
         }
@@ -1301,21 +1204,43 @@ static inline u8 IsSaveValid(void) {
     return 1;
 }
 
+static inline void QueueCardCheck(u8 a15, u8 a16, u8 a17, u8 a1A, u8 a1B, u8 a21) {
+    MenuTask* child = fn_800B0A5C_insertQueue(fn_8004053C, 0x8000);
+
+    child->_14 = 0;
+    child->_15 = a15;
+    child->_16 = a16;
+    child->_17 = a17;
+    child->_18 = 1;
+    child->_1A = a1A;
+    child->_1B = a1B;
+    child->_1D = 0;
+    child->_21 = a21;
+    lbl_803CC1B8->_10 = 0;
+}
+
+static inline void QueueCardSave(u8 a15, u8 a16, u8 a17, u8 a1A, u8 a1B) {
+    MenuTask* child = fn_800B0A5C_insertQueue(fn_8003B5B0, 0x8000);
+
+    child->_14 = 0;
+    child->_15 = a15;
+    child->_16 = a16;
+    child->_17 = a17;
+    child->_18 = 1;
+    child->_1A = a1A;
+    child->_1B = a1B;
+    child->_1D = 0;
+    lbl_803CC1B8->_10 = 0;
+}
+
 // .text:0x8003F2B8 size:0x1284
-// 99.69%: registers only; case 13's a15 takes r30 for r25, and IsSaveValid's save and block
-// pointers take r11 and r7 for r10 and r11 (declaration orders and loop forms tried)
 void fn_8003F2B8(void) {
     MenuTask* task = lbl_803CC1B8;
     MenuTask* child;
     MenuTask* parent;
     MenuSlot* slot;
-    u8 a15;
-    u8 a1B;
-    u8 a1A;
-    u8 a17;
-    u8 a16;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -1340,35 +1265,11 @@ void fn_8003F2B8(void) {
         lbl_80366158._20 = 1;
         task->_14 = 1;
         return;
-    case 1: {
-        u8 a1B;
-        u8 a1A;
-        u8 a17;
-        u8 a16;
-        u8 a15;
-        u8 a21;
-
+    case 1:
         task->_1D = 0;
-        a21 = task->_21;
-        a1B = task->_1B;
-        a1A = task->_1A;
-        a17 = task->_17;
-        a16 = task->_16;
-        a15 = task->_15;
-        child = fn_800B0A5C_insertQueue(fn_8004053C, 0x8000);
-        child->_14 = 0;
-        child->_15 = a15;
-        child->_16 = a16;
-        child->_17 = a17;
-        child->_18 = 1;
-        child->_1A = a1A;
-        child->_1B = a1B;
-        child->_1D = 0;
-        child->_21 = a21;
-        lbl_803CC1B8->_10 = 0;
+        QueueCardCheck(task->_15, task->_16, task->_17, task->_1A, task->_1B, task->_21);
         task->_14++;
         return;
-    }
     case 2:
         if (lbl_803CC1B8->_10 != 0) {
             task->_1D = 0;
@@ -1410,7 +1311,7 @@ void fn_8003F2B8(void) {
         fn_8004A34C(&lbl_803C50E8, task->_15, 2, 0, 0);
         return;
     case 4:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             lbl_803C50E8._47 = 1;
@@ -1434,7 +1335,7 @@ void fn_8003F2B8(void) {
         }
         break;
     case 6:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 1;
@@ -1448,14 +1349,14 @@ void fn_8003F2B8(void) {
         break;
     case 7:
         if (fn_8004157C() == 0) {
-            fn_800AB474(task->_17, task->_18, lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->_17], lbl_803CBC48);
+            fn_800AB474(task->_17, task->_18, lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->_17]);
             task->_14++;
             return;
         }
         break;
     case 8:
         if (lbl_803CC1B8->_10 != 0) {
-            switch (lbl_803C7838.status) {
+            switch (lbl_803C7838.error) {
             case 0:
             case 8:
             case 16:
@@ -1485,7 +1386,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             lbl_80366158._21 = 1;
@@ -1515,7 +1416,7 @@ void fn_8003F2B8(void) {
                 return;
             }
         } else if (task->_1E) {
-            switch (lbl_803C50E8._45) {
+            switch (lbl_803C50E8.result) {
             case 1:
             case 2:
                 fn_8004A34C(&lbl_803C50E8, task->_15, 0, 0, 0);
@@ -1536,22 +1437,12 @@ void fn_8003F2B8(void) {
     case 13:
         if (fn_8004157C() == 0) {
             lbl_80366158._20 = 0;
-            PackSave();
-            a1B = task->_1B;
-            a1A = task->_1A;
-            a17 = task->_17;
-            a16 = task->_16;
-            a15 = task->_15;
-            child = fn_800B0A5C_insertQueue(fn_8003B5B0, 0x8000);
-            child->_14 = 0;
-            child->_15 = a15;
-            child->_16 = a16;
-            child->_17 = a17;
-            child->_18 = 1;
-            child->_1A = a1A;
-            child->_1B = a1B;
-            child->_1D = 0;
-            lbl_803CC1B8->_10 = 0;
+            {
+                SaveFile* const save = &lbl_802D4B00;
+
+                PackSave(save);
+            }
+            QueueCardSave(task->_15, task->_16, task->_17, task->_1A, task->_1B);
             task->_14++;
             return;
         }
@@ -1590,7 +1481,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 1;
@@ -1677,7 +1568,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 22;
@@ -1705,7 +1596,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 24;
@@ -1738,7 +1629,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             fn_8004A34C(&lbl_803C50E8, task->_15, 58, 0, 0);
@@ -1792,7 +1683,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_1C = 1;
@@ -1806,7 +1697,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 3;
@@ -1819,7 +1710,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 1;
@@ -1872,15 +1763,9 @@ void fn_8003E8D8(void) {
     MenuTask* child;
     MenuTask* parent;
     MenuSlot* slot;
-    CardChannel* chan;
-    u8 a15;
-    u8 a16;
-    u8 a17;
-    u8 a1A;
-    u8 a1B;
-    u8 a21;
+    McardSlot* chan;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -1903,7 +1788,7 @@ void fn_8003E8D8(void) {
         task->_14 = 4;
         return;
     case 2:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             slot = &lbl_802D4AE0[task->_17];
@@ -1919,23 +1804,7 @@ void fn_8003E8D8(void) {
         break;
     case 4:
         task->_1D = 0;
-        a21 = task->_21;
-        a1B = task->_1B;
-        a1A = task->_1A;
-        a17 = task->_17;
-        a16 = task->_16;
-        a15 = task->_15;
-        child = fn_800B0A5C_insertQueue(fn_8004053C, 0x8000);
-        child->_14 = 0;
-        child->_15 = a15;
-        child->_16 = a16;
-        child->_17 = a17;
-        child->_18 = 1;
-        child->_1A = a1A;
-        child->_1B = a1B;
-        child->_1D = 0;
-        child->_21 = a21;
-        lbl_803CC1B8->_10 = 0;
+        QueueCardCheck(task->_15, task->_16, task->_17, task->_1A, task->_1B, task->_21);
         task->_14++;
         return;
     case 5:
@@ -1943,16 +1812,16 @@ void fn_8003E8D8(void) {
             task->_1D = 0;
             switch (lbl_803CC1B8->_10) {
             case 1:
-                chan = &lbl_803C7838.chan[task->_17];
+                chan = &lbl_803C7838.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
-                *slot = chan->time;
+                *slot = chan->serial;
                 fn_8004A34C(&lbl_803C50E8, task->_15, 30, 0, 0);
                 task->_14 = 12;
                 return;
             case 6:
-                chan = &lbl_803C7838.chan[task->_17];
+                chan = &lbl_803C7838.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
-                *slot = chan->time;
+                *slot = chan->serial;
                 task->_14 = 8;
                 return;
             case 10:
@@ -1965,9 +1834,9 @@ void fn_8003E8D8(void) {
             case 7:
                 task->_14 = 18;
                 task->_1C = 12;
-                chan = &lbl_803C7838.chan[task->_17];
+                chan = &lbl_803C7838.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
-                *slot = chan->time;
+                *slot = chan->serial;
                 return;
             case 8:
                 task->_14 = 18;
@@ -2049,9 +1918,9 @@ void fn_8003E8D8(void) {
             return;
         case 8:
             fn_8004A34C(&lbl_803C50E8, task->_15, 19, 0, 0);
-            chan = &lbl_803C7838.chan[task->_17];
+            chan = &lbl_803C7838.slots[task->_17];
             slot = &lbl_802D4AE0[task->_17];
-            *slot = chan->time;
+            *slot = chan->serial;
             task->_14 = 12;
             return;
         case 2:
@@ -2074,7 +1943,7 @@ void fn_8003E8D8(void) {
             *slot = 0;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 1;
@@ -2089,7 +1958,7 @@ void fn_8003E8D8(void) {
     case 13:
         if (task->_1D) {
             if (task->_1E) {
-                switch (lbl_803C50E8._45) {
+                switch (lbl_803C50E8.result) {
                 case 1:
                 case 2:
                     task->_14 = 1;
@@ -2098,7 +1967,7 @@ void fn_8003E8D8(void) {
                     return;
                 }
             } else {
-                switch (lbl_803C50E8._45) {
+                switch (lbl_803C50E8.result) {
                 case 1:
                 case 2:
                     task->_14 = 18;
@@ -2107,7 +1976,7 @@ void fn_8003E8D8(void) {
                 }
             }
         } else {
-            switch (lbl_803C50E8._45) {
+            switch (lbl_803C50E8.result) {
             case 1:
             case 2:
                 task->_14 = 18;
@@ -2117,7 +1986,7 @@ void fn_8003E8D8(void) {
         }
         break;
     case 14:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             fn_8004A34C(&lbl_803C50E8, task->_15, 33, 0, 0);
@@ -2167,47 +2036,38 @@ void fn_8003E8D8(void) {
     }
 }
 
-static inline void StoreSave(u8 mask, u8 slot) {
-    SaveFile* const save = &lbl_802D4B00;
+static inline void StoreSave(SaveFile* const save, u8 mask, u8 slot) {
     SaveBlock* block = lbl_802D4B00.blocks;
     u8* dst46 = lbl_802D4B00.header._46;
     s32 i;
 
-    save->header._4C = lbl_800EF808._397;
-    save->header._4D = lbl_800EF808._398;
-    save->header._4E = lbl_80366158._1F;
-    memcpy(save->header._4F, lbl_80361B20, sizeof(save->header._4F));
-    memcpy(save->header._148, lbl_803616CC, sizeof(save->header._148));
-    save->header._59C = g_d_GameSettings._12;
-    memcpy(save->header._59D, &g_d_GameSettings._13_arr[1], sizeof(save->header._59D));
-    memcpy(save->header._5A3, g_d_GameSettings._1A, sizeof(save->header._5A3));
-    save->header._5AC = g_d_GameSettings._00;
+    WriteSaveHeader(save);
     memcpy(lbl_802D4B00.header._00, lbl_80354768._CF18, sizeof(lbl_80354768._CF18));
     memcpy(lbl_802D4B00.header._36, lbl_80354768._CF4E, sizeof(lbl_80354768._CF4E));
     lbl_802D4B00.headerSize = 4 + sizeof(SaveHeader);
     for (i = 0; i < 3; i++) {
         if ((mask & 2) && i == slot) {
-            memcpy(lbl_80354768.blocks[i], starMissionCompletionTracker.raw, sizeof(starMissionCompletionTracker.raw));
-            lbl_80354768._CF5E[slot] = 1;
+            memcpy(lbl_80354768.blocks[i], &starMissionCompletionTracker, sizeof(starMissionCompletionTracker));
+            lbl_80354768.occupied[slot] = 1;
             dst46[slot] = 1;
         }
         memcpy(block[i].data, lbl_80354768.blocks[i], sizeof(block[i].data));
         block[i].size = sizeof(SaveBlock);
     }
-    memcpy(dst46, lbl_80354768._CF5E, sizeof(lbl_80354768._CF5E));
+    memcpy(dst46, lbl_80354768.occupied, sizeof(lbl_80354768.occupied));
 }
 
 static inline void ClearBlock(u8 slot) {
     memset(lbl_80354768.blocks[slot], 0, sizeof(lbl_80354768.blocks[slot]));
     memcpy(lbl_802D4B00.blocks[slot].data, lbl_80354768.blocks[slot], sizeof(lbl_802D4B00.blocks[slot].data));
-    lbl_80354768._CF5E[slot] = 0;
+    lbl_80354768.occupied[slot] = 0;
     lbl_802D4B00.header._46[slot] = 0;
     lbl_802D4B00.blocks[slot].size = sizeof(SaveBlock);
     lbl_802D4B00.headerSize = 4 + sizeof(SaveHeader);
 }
 
 static inline void AskRetry(MenuTask* task) {
-    switch (lbl_803C50E8._45) {
+    switch (lbl_803C50E8.result) {
     case 1:
     case 2:
         task->_14 = 8;
@@ -2242,18 +2102,16 @@ static inline void RetryOrQuit(MenuTask* task) {
 }
 
 // .text:0x8003C00C size:0x28CC
-// 99.63%: registers only; case 8's and case 21's copies of the task fields sit two registers low,
-// and case 16 keeps PackSave's save pointer in r29 for r26 (StoreSave then reuses neither)
 void fn_8003C00C(void) {
     MenuTask* task = lbl_803CC1B8;
-    CardRequest req;
+    McardRequest req;
     OSCalendarTime time;
     MenuTask* child;
     MenuTask* parent;
     MenuSlot* slot;
     s32 msg;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -2287,7 +2145,7 @@ void fn_8003C00C(void) {
     case 2:
         if (task->_1A == 1) {
             if (lbl_803C50E8._52 == 1 || lbl_803C50E8._52 == 3) {
-                switch (lbl_803C50E8._45) {
+                switch (lbl_803C50E8.result) {
                 case 2:
                     task->_14 = 8;
                     ClearSlot(task->_17);
@@ -2358,7 +2216,7 @@ void fn_8003C00C(void) {
             task->_1C = 1;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 2:
             task->_14 = 45;
             if (lbl_803C50E8._52 == 3) {
@@ -2379,7 +2237,7 @@ void fn_8003C00C(void) {
         }
         break;
     case 7:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 2:
             task->_14 = 8;
             return;
@@ -2394,34 +2252,10 @@ void fn_8003C00C(void) {
             return;
         }
         break;
-    case 8: {
-        u8 a1B;
-        u8 a1A;
-        u8 a17;
-        u8 a16;
-        u8 a15;
-        u8 a21;
-
-        a21 = task->_21;
-        a1B = task->_1B;
-        a1A = task->_1A;
-        a17 = task->_17;
-        a16 = task->_16;
-        a15 = task->_15;
-        child = fn_800B0A5C_insertQueue(fn_8004053C, 0x8000);
-        child->_14 = 0;
-        child->_15 = a15;
-        child->_16 = a16;
-        child->_17 = a17;
-        child->_18 = 1;
-        child->_1A = a1A;
-        child->_1B = a1B;
-        child->_1D = 0;
-        child->_21 = a21;
-        lbl_803CC1B8->_10 = 0;
+    case 8:
+        QueueCardCheck(task->_15, task->_16, task->_17, task->_1A, task->_1B, task->_21);
         task->_14++;
         return;
-    }
     case 9:
         if (lbl_803CC1B8->_10 != 0) {
             task->_1D = 0;
@@ -2477,12 +2311,12 @@ void fn_8003C00C(void) {
         }
         break;
     case 10:
-        fn_800AB474(task->_17, task->_18, lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->_17], lbl_803CBC48);
+        fn_800AB474(task->_17, task->_18, lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->_17]);
         task->_14++;
         return;
     case 11:
         if (lbl_803CC1B8->_10 != 0) {
-            switch (lbl_803C7838.status) {
+            switch (lbl_803C7838.error) {
             case 0:
                 ClearSlot(task->_17);
                 task->_14 = 12;
@@ -2540,7 +2374,7 @@ void fn_8003C00C(void) {
         task->_14++;
         return;
     case 13:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 8;
@@ -2570,7 +2404,7 @@ void fn_8003C00C(void) {
             task->_14 = 12;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 16;
@@ -2582,30 +2416,12 @@ void fn_8003C00C(void) {
         }
         break;
     case 16: {
-        u8 a1B;
-        u8 a1A;
-        u8 a17;
-        u8 a16;
-        u8 a15;
+        SaveFile* const save = &lbl_802D4B00;
 
-        PackSave();
+        PackSave(save);
         lbl_80366158._20 = 0;
-        StoreSave(task->_1B, task->_20);
-        a1B = task->_1B;
-        a1A = task->_1A;
-        a17 = task->_17;
-        a16 = task->_16;
-        a15 = task->_15;
-        child = fn_800B0A5C_insertQueue(fn_8003B5B0, 0x8000);
-        child->_14 = 0;
-        child->_15 = a15;
-        child->_16 = a16;
-        child->_17 = a17;
-        child->_18 = 1;
-        child->_1A = a1A;
-        child->_1B = a1B;
-        child->_1D = 0;
-        lbl_803CC1B8->_10 = 0;
+        StoreSave(save, task->_1B, task->_20);
+        QueueCardSave(task->_15, task->_16, task->_17, task->_1A, task->_1B);
         fn_8004A34C(&lbl_803C50E8, task->_15, 22, 0, 0);
         task->_14++;
         return;
@@ -2652,7 +2468,7 @@ void fn_8003C00C(void) {
             task->_14 = 12;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 20;
@@ -2667,12 +2483,6 @@ void fn_8003C00C(void) {
         task->_14++;
     case 21:
         if (lbl_803CBCB8 == 0) {
-            u8 a1B;
-            u8 a1A;
-            u8 a17;
-            u8 a16;
-            u8 a15;
-
             if (task->_1D) {
                 lbl_803C50E8._46 = 1;
                 task->_14 = 12;
@@ -2681,24 +2491,12 @@ void fn_8003C00C(void) {
             if (task->_21 == 3) {
                 ClearBlock(task->_20);
             } else {
-                StoreSave(task->_1B, task->_20);
+                SaveFile* const save = &lbl_802D4B00;
+
+                StoreSave(save, task->_1B, task->_20);
             }
             lbl_80366158._20 = 0;
-            a1B = task->_1B;
-            a1A = task->_1A;
-            a17 = task->_17;
-            a16 = task->_16;
-            a15 = task->_15;
-            child = fn_800B0A5C_insertQueue(fn_8003B5B0, 0x8000);
-            child->_14 = 0;
-            child->_15 = a15;
-            child->_16 = a16;
-            child->_17 = a17;
-            child->_18 = 1;
-            child->_1A = a1A;
-            child->_1B = a1B;
-            child->_1D = 0;
-            lbl_803CC1B8->_10 = 0;
+            QueueCardSave(task->_15, task->_16, task->_17, task->_1A, task->_1B);
             fn_8004A34C(&lbl_803C50E8, task->_15, 12, 0, 0);
             task->_14++;
             return;
@@ -2708,7 +2506,7 @@ void fn_8003C00C(void) {
         if (lbl_803CC1B8->_10 == 0) {
             break;
         }
-        if (lbl_803C7838.status == 17) {
+        if (lbl_803C7838.error == 17) {
             task->_14 = 24;
         } else {
             task->_14 = 23;
@@ -2724,7 +2522,7 @@ void fn_8003C00C(void) {
         if (lbl_803CBCB8 != 0) {
             break;
         }
-        if (lbl_803C7838.status != 17) {
+        if (lbl_803C7838.error != 17) {
             fn_80041150(7, 3);
         }
         if (lbl_803CBCBC != 0) {
@@ -2753,7 +2551,7 @@ void fn_8003C00C(void) {
         }
         break;
     case 26:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 8;
@@ -2821,7 +2619,7 @@ void fn_8003C00C(void) {
             return;
         case 2:
             if (task->_21 == 2) {
-                lbl_803C50E8._45 = 2;
+                lbl_803C50E8.result = 2;
             } else if (task->_1A != 5) {
                 fn_8004A34C(&lbl_803C50E8, task->_15, 23, 0, 0);
             } else {
@@ -2849,13 +2647,13 @@ void fn_8003C00C(void) {
         return;
     case 30:
         if (task->_1D) {
-            if (lbl_803C50E8._45 != 0) {
+            if (lbl_803C50E8.result != 0) {
                 lbl_803C50E8._46 = 1;
                 task->_14 = 12;
                 return;
             }
         } else {
-            switch (lbl_803C50E8._45) {
+            switch (lbl_803C50E8.result) {
             case 2:
                 task->_14 = 31;
                 return;
@@ -2892,9 +2690,13 @@ void fn_8003C00C(void) {
             break;
         }
         if (task->_1A == 4) {
-            StoreSave(task->_1B, task->_20);
+            SaveFile* const save = &lbl_802D4B00;
+
+            StoreSave(save, task->_1B, task->_20);
         } else {
-            StoreSave(7, 3);
+            SaveFile* const save = &lbl_802D4B00;
+
+            StoreSave(save, 7, 3);
         }
         fn_800415A0(50);
         task->_14++;
@@ -2913,24 +2715,26 @@ void fn_8003C00C(void) {
                 return;
             }
             if (task->_1A != 5) {
-                StoreSave(task->_1B, task->_20);
+                SaveFile* const save = &lbl_802D4B00;
+
+                StoreSave(save, task->_1B, task->_20);
             } else {
                 ClearBlock(task->_20);
             }
             OSTicksToCalendarTime(OSGetTime(), &time);
-            fn_800AC508(lbl_800E6910, lbl_800F9EC0, lbl_803CBC4C, lbl_800F7B40, lbl_803CBC50, 3, 0, &lbl_800FAD60[8],
-                        &lbl_800FAD20[8], lbl_803CBC48);
+            fn_800AC508(lbl_800E6910, lbl_800F9EC0, lbl_803CBC4C, lbl_800F7B40, lbl_803CBC50, 3, 0,
+                        (const char*)&lbl_800FAD60[8], (const char*)&lbl_800FAD20[8], lbl_803CBC48);
             req.name = NULL;
             req.buf = &lbl_802D4B00;
             req.size = sizeof(lbl_802D4B00);
             req.chan = task->_17;
-            req._0D = task->_18;
-            req._0E = 4;
-            req.verify = fn_80040FE0;
+            req.async = task->_18;
+            req.retries = 4;
+            req.callback = fn_80040FE0;
             req.mask = SaveBlockMask(task->_1B, task->_20);
             req._18 = 1;
             slot = &lbl_802D4AE0[task->_17];
-            fn_800AAEE4(&req, slot, *slot);
+            fn_800AAEE4(&req, *slot);
             task->_14++;
             return;
         }
@@ -2939,7 +2743,7 @@ void fn_8003C00C(void) {
         if (lbl_803CC1B8->_10 == 0) {
             break;
         }
-        if (lbl_803C7838.status == 17) {
+        if (lbl_803C7838.error == 17) {
             task->_14 = 36;
         } else {
             task->_14 = 35;
@@ -2955,15 +2759,19 @@ void fn_8003C00C(void) {
         if (lbl_803CBCB8 != 0) {
             break;
         }
-        if (lbl_803C7838.status != 17) {
+        if (lbl_803C7838.error != 17) {
             fn_80041150(7, 3);
         }
         if (lbl_803CBCBC != 0) {
             fn_800A63C8();
             lbl_803CBCBC = 0;
         }
-        StoreSave(7, 3);
-        switch (lbl_803C7838.status) {
+        {
+            SaveFile* const save = &lbl_802D4B00;
+
+            StoreSave(save, 7, 3);
+        }
+        switch (lbl_803C7838.error) {
         case 17:
             task->_1C = 1;
             task->_14 = 43;
@@ -3026,7 +2834,7 @@ void fn_8003C00C(void) {
         task->_14 = 42;
         return;
     case 42:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 5;
@@ -3042,7 +2850,7 @@ void fn_8003C00C(void) {
             fn_8004A34C(&lbl_803C50E8, task->_15, 45, 0, 0);
             break;
         case 5:
-            lbl_803C50E8._45 = 2;
+            lbl_803C50E8.result = 2;
             break;
         case 4:
         default:
@@ -3054,7 +2862,7 @@ void fn_8003C00C(void) {
         task->_14++;
         return;
     case 44:
-        if (fn_8004157C() == 0 && lbl_803C50E8._45 != 0) {
+        if (fn_8004157C() == 0 && lbl_803C50E8.result != 0) {
             task->_14++;
             return;
         }
@@ -3107,7 +2915,7 @@ void fn_8003BB90(void) {
     MenuSlot* slot;
     MenuTask* parent;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -3139,7 +2947,7 @@ void fn_8003BB90(void) {
         break;
     case 2:
         if (lbl_803CC1B8->_10 != 0) {
-            if (lbl_803C7838.status == 17) {
+            if (lbl_803C7838.error == 17) {
                 parent = lbl_803CC1B8->parent;
                 parent->_10 = 1;
                 fn_8000FE54(parent);
@@ -3149,7 +2957,7 @@ void fn_8003BB90(void) {
                 if (task->_1D) {
                     task->_1C = 9;
                 } else {
-                    switch (lbl_803C7838.status) {
+                    switch (lbl_803C7838.error) {
                     case 13:
                         task->_1C = 5;
                         task->_14 = 4;
@@ -3181,7 +2989,7 @@ void fn_8003BB90(void) {
     case 5:
         if (task->_1D) {
             if (task->_1E) {
-                switch (lbl_803C50E8._45) {
+                switch (lbl_803C50E8.result) {
                 case 1:
                 case 2:
                     task->_1C = 7;
@@ -3194,7 +3002,7 @@ void fn_8003BB90(void) {
                     break;
                 }
             } else {
-                switch (lbl_803C50E8._45) {
+                switch (lbl_803C50E8.result) {
                 case 1:
                 case 2:
                     task->_1C = 7;
@@ -3208,7 +3016,7 @@ void fn_8003BB90(void) {
                 }
             }
         } else {
-            switch (lbl_803C50E8._45) {
+            switch (lbl_803C50E8.result) {
             case 1:
             case 2:
                 task->_1C = 7;
@@ -3234,12 +3042,12 @@ void fn_8003BB90(void) {
 // .text:0x8003B5B0 size:0x5E0
 void fn_8003B5B0(void) {
     MenuTask* task = lbl_803CC1B8;
-    CardRequest req;
+    McardRequest req;
     OSCalendarTime time;
     MenuSlot* slot;
     MenuTask* parent;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -3254,7 +3062,7 @@ void fn_8003B5B0(void) {
         task->_1D = 0;
         task->_14 = 1;
     case 1:
-        fn_800AB474(task->_17, task->_18, lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->_17], lbl_803CBC48);
+        fn_800AB474(task->_17, task->_18, lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->_17]);
         task->_14++;
         return;
     case 2:
@@ -3263,7 +3071,7 @@ void fn_8003B5B0(void) {
                 task->_14 = 10;
                 return;
             }
-            switch (lbl_803C7838.status) {
+            switch (lbl_803C7838.error) {
             case 5:
                 fn_8004A34C(&lbl_803C50E8, task->_15, 14, 0, 0);
                 task->_14++;
@@ -3290,13 +3098,13 @@ void fn_8003B5B0(void) {
         break;
     case 3:
         if (task->_1D) {
-            if (lbl_803C50E8._45) {
+            if (lbl_803C50E8.result) {
                 task->_14 = 16;
                 task->_1C = 9;
                 return;
             }
         } else {
-            switch (lbl_803C50E8._45) {
+            switch (lbl_803C50E8.result) {
             case 2:
                 lbl_80366158._21 = 1;
                 task->_14 = 4;
@@ -3322,26 +3130,26 @@ void fn_8003B5B0(void) {
     case 6:
         if (fn_8004157C() == 0) {
             OSTicksToCalendarTime(OSGetTime(), &time);
-            fn_800AC508(lbl_800E6910, lbl_800F9EC0, lbl_803CBC4C, lbl_800F7B40, lbl_803CBC50, 3, 0, &lbl_800FAD60[8],
-                        &lbl_800FAD20[8], lbl_803CBC48);
+            fn_800AC508(lbl_800E6910, lbl_800F9EC0, lbl_803CBC4C, lbl_800F7B40, lbl_803CBC50, 3, 0,
+                        (const char*)&lbl_800FAD60[8], (const char*)&lbl_800FAD20[8], lbl_803CBC48);
             req.name = NULL;
             req.buf = &lbl_802D4B00;
             req.size = sizeof(lbl_802D4B00);
             req.chan = task->_17;
-            req._0D = task->_18;
-            req._0E = 4;
-            req.verify = fn_80040FE0;
+            req.async = task->_18;
+            req.retries = 4;
+            req.callback = fn_80040FE0;
             req.mask = SaveBlockMask(task->_1B, task->_20);
             req._18 = 1;
             slot = &lbl_802D4AE0[task->_17];
-            fn_800AAEE4(&req, slot, *slot);
+            fn_800AAEE4(&req, *slot);
             task->_14++;
             return;
         }
         break;
     case 7:
         if (lbl_803CC1B8->_10 != 0) {
-            switch (lbl_803C7838.status) {
+            switch (lbl_803C7838.error) {
             case 17:
                 if (task->_1A == 0) {
                     task->_14 = 16;
@@ -3420,15 +3228,9 @@ void fn_8003AECC(void) {
     MenuTask* child;
     MenuTask* parent;
     MenuSlot* slot;
-    CardChannel* chan;
-    u8 a15;
-    u8 a16;
-    u8 a17;
-    u8 a1A;
-    u8 a1B;
-    u8 a21;
+    McardSlot* chan;
 
-    switch (CardResultCode(lbl_803C7838.chan[task->_17].result)) {
+    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -3444,23 +3246,7 @@ void fn_8003AECC(void) {
         return;
     case 1:
         task->_1D = 0;
-        a21 = task->_21;
-        a1B = task->_1B;
-        a1A = task->_1A;
-        a17 = task->_17;
-        a16 = task->_16;
-        a15 = task->_15;
-        child = fn_800B0A5C_insertQueue(fn_8004053C, 0x8000);
-        child->_14 = 0;
-        child->_15 = a15;
-        child->_16 = a16;
-        child->_17 = a17;
-        child->_18 = 1;
-        child->_1A = a1A;
-        child->_1B = a1B;
-        child->_1D = 0;
-        child->_21 = a21;
-        lbl_803CC1B8->_10 = 0;
+        QueueCardCheck(task->_15, task->_16, task->_17, task->_1A, task->_1B, task->_21);
         task->_14++;
         return;
     case 2:
@@ -3468,16 +3254,16 @@ void fn_8003AECC(void) {
             task->_1D = 0;
             switch (lbl_803CC1B8->_10) {
             case 1:
-                chan = &lbl_803C7838.chan[task->_17];
+                chan = &lbl_803C7838.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
-                *slot = chan->time;
+                *slot = chan->serial;
                 fn_8004A34C(&lbl_803C50E8, task->_15, 30, 0, 0);
                 task->_14 = 8;
                 return;
             case 6:
-                chan = &lbl_803C7838.chan[task->_17];
+                chan = &lbl_803C7838.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
-                *slot = chan->time;
+                *slot = chan->serial;
                 task->_14 = 5;
                 return;
             case 10:
@@ -3489,9 +3275,9 @@ void fn_8003AECC(void) {
             case 7:
                 task->_14 = 13;
                 task->_1C = 12;
-                chan = &lbl_803C7838.chan[task->_17];
+                chan = &lbl_803C7838.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
-                *slot = chan->time;
+                *slot = chan->serial;
                 return;
             case 9:
                 slot = &lbl_802D4AE0[task->_17];
@@ -3703,7 +3489,6 @@ void fn_8003AC90(void) {
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 }
 
-// .text:0x8003A8A0 size:0x3F0
 static inline s32 CompSize(u8 type) {
     switch (type) {
     case 0:
@@ -3719,16 +3504,17 @@ static inline s32 CompSize(u8 type) {
     }
 }
 
-// 76.49%: the target unrolls the vertex descriptor loop six times (ctr 2 plus one more);
-// no loop form tried here gets MWCC to unroll it
+// .text:0x8003A8A0 size:0x3F0
 void fn_8003A8A0(Model* model, MtxPtr view, s32 arg2) {
     Mtx mtx;
-    GXVtxDescList list[27];
-    s32 i;
+    GXVtxDescList list[GX_VA_MAX_ATTR + 1];
     DrawCmd* cmd;
+    s32 i;
+    s32 j;
     s32 n;
+    s32 attr;
+    s32 shift;
     u32 type;
-    s32 i2;
     TextureEntry* textures;
     u32 map;
 
@@ -3750,7 +3536,7 @@ void fn_8003A8A0(Model* model, MtxPtr view, s32 arg2) {
         GXSetNumTexGens(0);
     }
     cmd = model->list->cmds;
-    for (i = 0; i < model->list->count; i++, cmd++) {
+    for (j = 0; j < model->list->count; cmd++, j++) {
         switch (cmd->kind) {
         case 1:
             map = (cmd->flags >> 13) & 7;
@@ -3760,19 +3546,24 @@ void fn_8003A8A0(Model* model, MtxPtr view, s32 arg2) {
         case 2:
             GXClearVtxDesc();
             n = 0;
-            type = cmd->flags & 3;
-            if (type != 0) {
+            if (cmd->flags & 3) {
                 list[0].mAttr = GX_VA_PNMTXIDX;
-                list[0].mType = type;
+                list[0].mType = cmd->flags & 3;
                 n = 1;
             }
-            for (i2 = 1; i2 < 14; i2++) {
-                type = (cmd->flags >> (i2 * 2)) & 3;
+            for (attr = GX_VA_POS, shift = 2; attr <= GX_VA_TEX7; attr++, shift += 2) {
+                type = (cmd->flags >> shift) & 3;
                 if (type != 0) {
-                    list[n].mAttr = i2 + 8;
+                    list[n].mAttr = attr;
                     list[n].mType = type;
                     n++;
                 }
+            }
+            type = (cmd->flags >> 26) & 3;
+            if (type != 0) {
+                list[n].mAttr = attr;
+                list[n].mType = type;
+                n++;
             }
             list[n].mAttr = GX_VA_NULL;
             GXSetVtxDescv(list);
@@ -3830,31 +3621,26 @@ void fn_8003A688(s32 i, f32 width, f32 height) {
 }
 
 // .text:0x8003A550 size:0x138
-// 98.97%: registers only; tex and ndir take r26 and r25 for r25 and r26, and the new head
-// takes r0 for r4
 void fn_8003A550(s32 tex, Vec* pos, Vec* dir, u8 arg3) {
-    Vec* ndir;
+    s32 next;
     u16 head = lbl_802D3D80.head;
-    Decal* decal;
     f32 x;
 
     if (lbl_802D3D80.enabled) {
-        decal = &lbl_802D3D80.decals[head];
-        decal->tex = tex;
-        ndir = &decal->dir;
+        lbl_802D3D80.decals[head].tex = tex;
         lbl_802D3D80.decals[head].pos = *pos;
-        PSVECNormalize(dir, ndir);
-        PSVECScale(ndir, lbl_802D3D80.halfSize[tex][0], &decal->side);
+        PSVECNormalize(dir, &lbl_802D3D80.decals[head].dir);
+        PSVECScale(&lbl_802D3D80.decals[head].dir, lbl_802D3D80.halfSize[tex][0], &lbl_802D3D80.decals[head].side);
         x = -lbl_802D3D80.decals[head].side.z;
         lbl_802D3D80.decals[head].side.z = lbl_802D3D80.decals[head].side.x;
         lbl_802D3D80.decals[head].side.x = x;
-        PSVECScale(ndir, lbl_802D3D80.halfSize[tex][1], ndir);
+        PSVECScale(&lbl_802D3D80.decals[head].dir, lbl_802D3D80.halfSize[tex][1], &lbl_802D3D80.decals[head].dir);
         lbl_802D3D80.decals[head].dir.y = lbl_803CB82C;
         lbl_802D3D80.decals[head].alpha = 0xFF;
         lbl_802D3D80.decals[head]._26 = arg3;
-        head = (head + 1) % 64;
-        lbl_802D3D80.head = head;
-        lbl_802D3D80.tail = (lbl_802D3D80.tail + (head == lbl_802D3D80.tail)) % 64;
+        next = (head + 1) % 64;
+        lbl_802D3D80.head = next;
+        lbl_802D3D80.tail = (lbl_802D3D80.tail + ((u16)next == lbl_802D3D80.tail)) % 64;
     }
 }
 

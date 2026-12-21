@@ -1,5 +1,7 @@
 #include "header_rep_data.h"
+#include "menus/map_data.h"
 #include "menus/rep_0898.h"
+#include "menus/scene.h"
 #include "menus/rep_0840.h"
 #include "menus/rep_08E8.h"
 #include "menus/rep_09B8.h"
@@ -78,11 +80,6 @@ extern struct {
 } *lbl_2_bss_1A8248;
 
 extern struct {
-    /* 0x00 */ u8 _00[0x30];
-    /* 0x30 */ s16 _30;
-} *lbl_2_bss_1A823C;
-
-extern struct {
     /* 0x000000 */ u8 _000000[0x16264B];
     /* 0x16264B */ u8 _16264B;
     /* 0x16264C */ u8 _16264C;
@@ -96,8 +93,6 @@ extern struct {
     /* 0x162871 */ u8 _162871;
     /* 0x162872 */ u8 _162872;
 } *lbl_2_bss_1A8234;
-
-extern s16 lbl_2_data_36EC[20];
 
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);

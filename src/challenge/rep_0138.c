@@ -1,4 +1,8 @@
 #include "challenge/rep_0138.h"
+#include "challenge/scene.h"
+#include "C3/frustum.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -11,17 +15,16 @@
 #include "static/model.h"
 #include "static/graphic.h"
 #include "static/static_80048C14.h"
+#include "static/dvd_work.h"
 
 extern void LITXForm(void* light, Mtx view);
 extern void SetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GXColor color);
 extern void SetFogNoneAgain(void);
-extern void fn_800B806C(s32 arg0, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ, f32 arg7);
 extern void fn_800B49E4(void* layout);
 extern void fn_800BCE38(void* geo);
 extern void fn_800BD190(void* geo, void* tex);
 extern void convertTextureHeader(void* tex);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
-extern void fn_800AD038(void* arg0);
 extern void fn_800B472C(void* arg0);
 extern void* ARAMTransfer(void* entry, s32 arg1, s32 arg2, u32 aram);
 extern void fn_800B9AA8(void* light);
@@ -32,15 +35,9 @@ extern void LITInitDir(void* light, f32 nx, f32 ny, f32 nz);
 extern void LITInitPos(void* light, f32 x, f32 y, f32 z);
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 extern void fn_800B9950(s32 arg0, f32 arg1, f32 arg2);
-extern s32 fn_800B7D3C(s32 arg0, Vec* corners, Mtx mtx);
 extern void DOVARender(struct DObj0138* obj, MtxPtr camera, u8 numLights, va_list* list);
 extern void fn_800B996C(void (*callback)(GXTevStageID, GXIndTexStageID, GXIndTexMtxID, GXTexCoordID, GXTexMapID));
 extern u8 lbl_803CBBC0;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ void* _08;
-} lbl_80366158;
 
 typedef struct Task0138 {
     /* 0x00 */ void (*_00)(void);
@@ -51,11 +48,6 @@ typedef struct Task0138 {
     /* 0x14 */ void* _14;
     /* 0x18 */ s16 _18;
 } Task0138;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern Task0138* lbl_803CC1B8;
 
@@ -131,46 +123,6 @@ typedef struct File0138 {
     /* 0x10 */ u32 _10;
     /* 0x14 */ u32 _14;
 } File0138;
-
-typedef struct Draw0138 {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ void (*_04)(void* arg0);
-    /* 0x08 */ Mtx _08;
-    /* 0x38 */ Mtx _38;
-    /* 0x68 */ Layout0138* _68;
-} Draw0138; // size: 0x6C
-
-extern struct {
-    /* 0x000 */ Mtx _000;
-    /* 0x030 */ u16 _030;
-    /* 0x032 */ u16 _032;
-    /* 0x034 */ f32 _034;
-    /* 0x038 */ f32 _038;
-    /* 0x03C */ Vec _03C;
-    /* 0x048 */ Vec _048;
-    /* 0x054 */ f32 _054;
-    /* 0x058 */ void* _058;
-    /* 0x05C */ Draw0138 _05C[4];
-    /* 0x20C */ u8 _20C[0x21C - 0x20C];
-    /* 0x21C */ void* _21C;
-    /* 0x220 */ u8 _220[0x224 - 0x220];
-    /* 0x224 */ u32* _224;
-    /* 0x228 */ s16 _228;
-    /* 0x22A */ s16 _22A;
-    /* 0x22C */ s16 _22C;
-    /* 0x22E */ s16 _22E;
-    /* 0x230 */ s8 _230;
-    /* 0x231 */ s8 _231;
-    /* 0x232 */ u8 _232;
-    /* 0x233 */ s8 _233;
-    /* 0x234 */ u8 _234;
-    /* 0x235 */ s8 _235;
-    /* 0x236 */ u8 _236[0x238 - 0x236];
-    /* 0x238 */ s8 _238;
-    /* 0x239 */ u8 _239;
-    /* 0x23A */ u16 _23A;
-    /* 0x23C */ s8 _23C;
-} lbl_1_common_bss_472B4;
 
 extern struct {
     /* 0x00 */ f32 _00;
@@ -409,11 +361,11 @@ static u8 lbl_1_bss_C0;
 
 // .text:0x3710 size:0x7C
 void fn_1_85A8(void) {
-    if (lbl_803C77B8[0]._04 & 1) {
+    if (lbl_803C77B8[0].repeat & 1) {
         if (--lbl_1_common_bss_472B4._22E < -1) {
             lbl_1_common_bss_472B4._22E = lbl_1_common_bss_472B4._22A - 1;
         }
-    } else if (lbl_803C77B8[0]._04 & 2) {
+    } else if (lbl_803C77B8[0].repeat & 2) {
         if (++lbl_1_common_bss_472B4._22E >= lbl_1_common_bss_472B4._22A) {
             lbl_1_common_bss_472B4._22E = -1;
         }
@@ -422,35 +374,35 @@ void fn_1_85A8(void) {
 
 // .text:0x34D0 size:0x240
 void fn_1_8368(void) {
-    if (lbl_803C77B8[0]._04 & 1) {
+    if (lbl_803C77B8[0].repeat & 1) {
         if (--lbl_1_common_bss_472B4._22E < -1) {
             lbl_1_common_bss_472B4._22E = lbl_1_common_bss_472B4._228 - 1;
         }
-    } else if (lbl_803C77B8[0]._04 & 2) {
+    } else if (lbl_803C77B8[0].repeat & 2) {
         if (++lbl_1_common_bss_472B4._22E >= lbl_1_common_bss_472B4._228) {
             lbl_1_common_bss_472B4._22E = -1;
         }
-    } else if (lbl_803C77B8[0]._02 & 0x400) {
+    } else if (lbl_803C77B8[0].pressed & 0x400) {
         lbl_1_common_bss_472B4._239 ^= 1;
-    } else if (lbl_803C77B8[0]._02 & 0x100) {
+    } else if (lbl_803C77B8[0].pressed & 0x100) {
         lbl_1_common_bss_472B4._238 ^= 1;
     }
-    lbl_1_data_200._00 += lbl_803C77B8[0]._10 / 128.0f;
-    lbl_1_data_200._08 += lbl_803C77B8[0]._11 / 128.0f;
-    lbl_1_data_200._0C += lbl_803C77B8[0]._12 / 128.0f;
-    lbl_1_data_200._14 += lbl_803C77B8[0]._13 / 128.0f;
-    if (!(lbl_803C77B8[0]._00 & 0x100)) {
-        lbl_1_data_200._04 -= lbl_803C77B8[0]._15 / 1024.0f;
-        lbl_1_data_200._04 += lbl_803C77B8[0]._14 / 1024.0f;
+    lbl_1_data_200._00 += lbl_803C77B8[0].sticks.stickX / 128.0f;
+    lbl_1_data_200._08 += lbl_803C77B8[0].sticks.stickY / 128.0f;
+    lbl_1_data_200._0C += lbl_803C77B8[0].sticks.substickX / 128.0f;
+    lbl_1_data_200._14 += lbl_803C77B8[0].sticks.substickY / 128.0f;
+    if (!(lbl_803C77B8[0].held & 0x100)) {
+        lbl_1_data_200._04 -= lbl_803C77B8[0].analog.triggerRight / 1024.0f;
+        lbl_1_data_200._04 += lbl_803C77B8[0].analog.triggerLeft / 1024.0f;
     } else {
-        lbl_1_data_200._10 -= lbl_803C77B8[0]._15 / 1024.0f;
-        lbl_1_data_200._10 += lbl_803C77B8[0]._14 / 1024.0f;
+        lbl_1_data_200._10 -= lbl_803C77B8[0].analog.triggerRight / 1024.0f;
+        lbl_1_data_200._10 += lbl_803C77B8[0].analog.triggerLeft / 1024.0f;
     }
 }
 
 // .text:0x3160 size:0x370
 void fn_1_7FF8(void) {
-    switch (lbl_803C77B8[0]._04) {
+    switch (lbl_803C77B8[0].repeat) {
     case 8:
         if (--lbl_1_common_bss_472B4._23C < 0) {
             lbl_1_common_bss_472B4._23C = 5;
@@ -538,7 +490,7 @@ void fn_1_7FF8(void) {
 
 // .text:0x3060 size:0x100
 void fn_1_7EF8(void) {
-    switch (lbl_803C77B8[0]._04) {
+    switch (lbl_803C77B8[0].repeat) {
     case 4:
     case 8:
         lbl_1_bss_C2 = !lbl_1_bss_C2;
@@ -563,16 +515,14 @@ void fn_1_7EF8(void) {
 // .text:0x2F6C size:0xF4
 void fn_1_7E04(f32 zoom) {
     Mtx44 proj;
-    f32 scale = 1.0f / zoom;
 
-    C_MTXFrustum(proj, -0.175f * scale, 0.175f * scale, 0.25f * scale, -0.25f * scale, 1.0f, 512.0f);
+    zoom = 1.0f / zoom;
+    C_MTXFrustum(proj, -0.175f * zoom, 0.175f * zoom, 0.25f * zoom, -0.25f * zoom, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_800B806C(0, -240.0f * scale, 240.0f * scale, -320.0f * scale, 320.0f * scale, -512.0f, -1.0f, 1280.0f);
+    fn_800B806C(0, -240.0f * zoom, 240.0f * zoom, -320.0f * zoom, 320.0f * zoom, -512.0f, -1.0f, 1280.0f);
 }
 
 // .text:0x2AC8 size:0x4A4
-// Only the inlined fn_1_7E04 differs: the common block and 1.0f's addresses
-// come in r4 and r3 in the target, swapped here.
 void fn_1_7960(void) {
     Vec rot;
     Vec target = { 0.0f, 0.0f, 100.0f };
@@ -582,16 +532,16 @@ void fn_1_7960(void) {
     Mtx rotY;
     Mtx rotXY;
 
-    lbl_1_common_bss_472B4._030 -= lbl_803C77B8[0]._13 * 2;
-    lbl_1_common_bss_472B4._032 += lbl_803C77B8[0]._12 * 2;
-    lbl_1_common_bss_472B4._034 = lbl_803C77B8[0]._10 / -128.0f;
-    lbl_1_common_bss_472B4._038 = lbl_803C77B8[0]._11 / 128.0f;
-    if (lbl_803C77B8[0]._00 & 0x10) {
-        lbl_1_common_bss_472B4._054 -= lbl_803C77B8[0]._14 / 4096.0f;
-        lbl_1_common_bss_472B4._054 += lbl_803C77B8[0]._15 / 4096.0f;
+    lbl_1_common_bss_472B4._030 -= lbl_803C77B8[0].sticks.substickY * 2;
+    lbl_1_common_bss_472B4._032 += lbl_803C77B8[0].sticks.substickX * 2;
+    lbl_1_common_bss_472B4._034 = lbl_803C77B8[0].sticks.stickX / -128.0f;
+    lbl_1_common_bss_472B4._038 = lbl_803C77B8[0].sticks.stickY / 128.0f;
+    if (lbl_803C77B8[0].held & 0x10) {
+        lbl_1_common_bss_472B4._054 -= lbl_803C77B8[0].analog.triggerLeft / 4096.0f;
+        lbl_1_common_bss_472B4._054 += lbl_803C77B8[0].analog.triggerRight / 4096.0f;
     } else {
-        lbl_1_common_bss_472B4._048.y -= lbl_803C77B8[0]._15 / 1024.0f;
-        lbl_1_common_bss_472B4._048.y += lbl_803C77B8[0]._14 / 1024.0f;
+        lbl_1_common_bss_472B4._048.y -= lbl_803C77B8[0].analog.triggerRight / 1024.0f;
+        lbl_1_common_bss_472B4._048.y += lbl_803C77B8[0].analog.triggerLeft / 1024.0f;
     }
     rot.x = lbl_1_common_bss_472B4._030;
     rot.y = lbl_1_common_bss_472B4._032;
@@ -651,18 +601,22 @@ void fn_1_77EC(void* arg0) {
 }
 
 // .text:0x2520 size:0x434
-// Registers differ (draw, count and the loop pointers take other saved registers);
-// declaration-order batches and a permuter session found no match.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_1_73B8(void* arg0, u8 count, ...) {
-    u16 idx;
-    Draw0138* draw = arg0;
     MtxPtr world;
-    Layout0138* layout;
-    DObj0138* obj;
-    Geo0138* geo;
     MtxPtr camera;
+    Draw0138* draw = arg0;
     s32 i;
+    s32 normalEnd;
+    DObj0138* obj;
     s32 end;
+    u16 idx;
+    Geo0138* renderGeo;
+    Layout0138* layout;
+    Geo0138* geo;
 
     Mtx mtx;
     Vec corners[8];
@@ -679,15 +633,19 @@ void fn_1_73B8(void* arg0, u8 count, ...) {
     }
     end = layout->_6;
     lbl_1_common_bss_472B4._22C = 0;
+    // Assign the first pass geometry on both paths to keep the two passes distinct in MWCC.
     if (lbl_1_common_bss_472B4._22E < 0) {
+        renderGeo = geo;
         i = 0;
     } else {
+        renderGeo = geo;
         i = lbl_1_common_bss_472B4._22E;
         end = lbl_1_common_bss_472B4._22E + 1;
     }
     world = draw->_08;
     camera = draw->_38;
     for (; i < end; i++) {
+        DObj0138* visible;
         if (lbl_1_bss_2E0[i] == 0 && (idx = layout->_20[i]._14) != 0xFFFF) {
             if (layout->_20[i]._1A & 1) {
                 GXSetZMode(GX_FALSE, GX_ALWAYS, GX_TRUE);
@@ -705,50 +663,56 @@ void fn_1_73B8(void* arg0, u8 count, ...) {
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
                 break;
             }
-            obj = geo->_10[idx]._0;
-            CTRLBuildMatrix(layout->_20[i]._00, obj->_18);
-            PSMTXConcat(world, obj->_18, obj->_18);
-            PSMTXConcat(camera, obj->_18, mtx);
-            corners[0].x = obj->_58;
-            corners[0].y = obj->_60;
-            corners[0].z = obj->_64;
-            corners[1].x = obj->_54;
-            corners[1].y = obj->_60;
-            corners[1].z = obj->_64;
-            corners[2].x = obj->_54;
-            corners[2].y = obj->_60;
-            corners[2].z = obj->_68;
-            corners[3].x = obj->_58;
-            corners[3].y = obj->_60;
-            corners[3].z = obj->_68;
-            corners[4].x = obj->_58;
-            corners[4].y = obj->_5C;
-            corners[4].z = obj->_64;
-            corners[5].x = obj->_54;
-            corners[5].y = obj->_5C;
-            corners[5].z = obj->_64;
-            corners[6].x = obj->_54;
-            corners[6].y = obj->_5C;
-            corners[6].z = obj->_68;
-            corners[7].x = obj->_58;
-            corners[7].y = obj->_5C;
-            corners[7].z = obj->_68;
+            visible = renderGeo->_10[idx]._0;
+            CTRLBuildMatrix(layout->_20[i]._00, visible->_18);
+            PSMTXConcat(world, visible->_18, visible->_18);
+            PSMTXConcat(camera, visible->_18, mtx);
+            corners[0].x = visible->_58;
+            corners[0].y = visible->_60;
+            corners[0].z = visible->_64;
+            corners[1].x = visible->_54;
+            corners[1].y = visible->_60;
+            corners[1].z = visible->_64;
+            corners[2].x = visible->_54;
+            corners[2].y = visible->_60;
+            corners[2].z = visible->_68;
+            corners[3].x = visible->_58;
+            corners[3].y = visible->_60;
+            corners[3].z = visible->_68;
+            corners[4].x = visible->_58;
+            corners[4].y = visible->_5C;
+            corners[4].z = visible->_64;
+            corners[5].x = visible->_54;
+            corners[5].y = visible->_5C;
+            corners[5].z = visible->_64;
+            corners[6].x = visible->_54;
+            corners[6].y = visible->_5C;
+            corners[6].z = visible->_68;
+            corners[7].x = visible->_58;
+            corners[7].y = visible->_5C;
+            corners[7].z = visible->_68;
             if (fn_800B7D3C(0, corners, mtx) != 0) {
                 lbl_1_common_bss_472B4._22C++;
                 va_start(args, count);
-                DOVARender(obj, camera, count, &args);
+                DOVARender(visible, camera, count, &args);
+                va_end(args);
             }
         }
     }
     if (lbl_1_bss_C1 != 0) {
-        end = layout->_6;
+#ifdef __MWERKS__
+        // Keep the light count in its saved register through the start of the normals pass.
+        BOOL pastLights = count < lbl_1_common_bss_472B4._22E;
+        (void)pastLights;
+#endif
+        normalEnd = layout->_6;
         if (lbl_1_common_bss_472B4._22E < 0) {
             i = 0;
         } else {
             i = lbl_1_common_bss_472B4._22E;
-            end = lbl_1_common_bss_472B4._22E + 1;
+            normalEnd = lbl_1_common_bss_472B4._22E + 1;
         }
-        for (; i < end; i++) {
+        for (; i < normalEnd; i++) {
             if (lbl_1_bss_2E0[i] == 0 && layout->_20[i]._14 != 0xFFFF) {
                 obj = geo->_10[layout->_20[i]._14]._0;
                 CTRLBuildMatrix(layout->_20[i]._00, obj->_18);
@@ -785,6 +749,9 @@ void fn_1_73B8(void* arg0, u8 count, ...) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x23E8 size:0x138
 void fn_1_7280(void) {
@@ -805,8 +772,8 @@ void fn_1_7280(void) {
 // .text:0x22E4 size:0x104
 void fn_1_717C(File0138* file) {
     void* geo;
-    Layout0138* layout;
     u8* tex;
+    Layout0138* layout;
 
     layout = (Layout0138*)((u8*)file + file->_00);
     geo = (u8*)file + file->_0C;
@@ -840,17 +807,17 @@ void fn_1_6E14(void) {
     } else {
         fn_1_196C();
     }
-    if (lbl_803C77B8[0]._02 & 0x1000) {
+    if (lbl_803C77B8[0].pressed & 0x1000) {
         SetFogNoneAgain();
         lbl_803CC1B8->_00 = fn_1_66C4;
-    } else if (lbl_803C77B8[0]._02 & 0x200) {
+    } else if (lbl_803C77B8[0].pressed & 0x200) {
         lbl_1_common_bss_472B4._235 = 0;
         lbl_1_common_bss_472B4._238 = 0;
         lbl_1_common_bss_472B4._232 ^= 1;
         lbl_1_common_bss_472B4._22E = -1;
     }
     if (lbl_1_common_bss_472B4._232 != 0) {
-        switch (lbl_803C77B8[0]._04) {
+        switch (lbl_803C77B8[0].repeat) {
         case 8:
             if (--lbl_1_common_bss_472B4._233 < 0) {
                 lbl_1_common_bss_472B4._233 = 7;
@@ -908,11 +875,11 @@ void fn_1_6E14(void) {
 }
 
 // .text:0x19B0 size:0x5CC
-// Registers differ: the task and the inlined fn_1_6578's width swap r26/r27.
 void fn_1_6848(void) {
-    Task0138* task = lbl_803CC1B8;
+    Task0138* task;
+    const u32* entry;
 
-    switch (task->_10) {
+    switch ((task = lbl_803CC1B8)->_10) {
     case 0:
         fn_800B9AA8(NULL);
         fn_1_6578(&lbl_1_bss_4E4, lbl_1_bss_520, lbl_1_data_854, lbl_1_data_854);
@@ -937,7 +904,7 @@ void fn_1_6848(void) {
         }
         task->_10 = 1;
     case 1:
-        switch (lbl_803C77B8[0]._04) {
+        switch (lbl_803C77B8[0].repeat) {
         case 8:
             if (--lbl_1_common_bss_472B4._230 < 0) {
                 lbl_1_common_bss_472B4._230 = lbl_1_data_8CC - 1;
@@ -969,9 +936,10 @@ void fn_1_6848(void) {
         lbl_1_bss_4E0 = &lbl_1_data_2A8[lbl_1_common_bss_472B4._230][lbl_1_common_bss_472B4._231];
         break;
     case 3:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_1_717C(task->_14);
-            DCFlushRangeNoSync(task->_14, lbl_1_data_8D0[task->_18 * 4 + 1] & 0x0FFFFFFF);
+            entry = &lbl_1_data_8D0[task->_18 * 4];
+            DCFlushRangeNoSync(task->_14, entry[1] & 0x0FFFFFFF);
             lbl_803CC1B8->_00 = fn_1_6E14;
         }
         break;
@@ -984,11 +952,11 @@ void fn_1_66C4(void) {
     s32 save230;
     s32 save231;
 
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     task->_10 = 0;
     save230 = lbl_1_common_bss_472B4._230;
     save231 = lbl_1_common_bss_472B4._231;
-    memset(&lbl_1_common_bss_472B4, 0, 0x240);
+    memset(&lbl_1_common_bss_472B4, 0, sizeof(lbl_1_common_bss_472B4));
     lbl_1_common_bss_472B4._230 = save230;
     lbl_1_common_bss_472B4._231 = save231;
     lbl_1_common_bss_472B4._21C = _OSAllocFromHeap(0x20, 0x80000);
@@ -1023,11 +991,10 @@ void fn_1_6578(GXTexObj* obj, u16* image, s32 width, s32 height) {
     } else {
         scale = lbl_1_data_A24;
         for (i = 0; i <= lbl_1_data_A20; i++) {
-            fn_1_6050(image + offset, w, h, *scale);
+            fn_1_6050(image + offset, w, h, scale[i]);
             offset += w * h;
             w /= 2;
             h /= 2;
-            scale++;
         }
         filter = lbl_1_data_A38;
     }
@@ -1141,10 +1108,8 @@ void fn_1_6050(u16* image, s32 width, s32 height, f32 scale) {
 }
 
 // .text:0xC28 size:0x590
-// Float registers differ (scale and the angle take other saved registers);
-// otherwise the same code as fn_1_6050, which differs in operand order only.
 void fn_1_5AC0(u16* image, s32 width, s32 height, f32 scale) {
-    f32 tx;
+    f32 a;
     s32 y;
     f32 b;
     u8 inside;
@@ -1154,7 +1119,7 @@ void fn_1_5AC0(u16* image, s32 width, s32 height, f32 scale) {
     u8 hi;
     s32 x;
     f32 ny;
-    f32 a;
+    f32 tx;
     u8 lo;
     f32 ty;
     f32 z2;
@@ -1250,37 +1215,40 @@ void fn_1_5AC0(u16* image, s32 width, s32 height, f32 scale) {
 }
 
 // .text:0xA8C size:0x19C
-// Registers differ in every case, and the target adds the tile offset as the
-// left operand last; no statement split or declaration order reproduced it.
 s32 fn_1_5924(s32 width, s32 x, s32 y, s32 bpp, s32 arg4) {
-    s32 offset;
-    s32 row;
-    s32 col;
+    s32 offset = width; // Unsupported formats return the original value of r3.
+    s32 tileX;
+    s32 tileY;
 
     switch (bpp) {
     case 4:
-        row = (y / 8) * width * 8;
-        row += (y % 8) * 8;
-        row += x % 8;
-        offset = (x / 8) * 32 + row;
-        return offset;
+        tileY = y / 8;
+        tileX = x / 8;
+        x %= 8;
+        y %= 8;
+        offset = tileY * width * 8 + tileX * 32 + y * 8 + x;
+        break;
     case 8:
-        row = (y / 4) * width * 4;
-        row += (y % 4) * 8;
-        row += x % 8;
-        offset = (x / 8) * 32 + row;
-        return offset;
+        tileY = y / 4;
+        tileX = x / 8;
+        x %= 8;
+        y %= 4;
+        offset = tileY * width * 4 + tileX * 32 + y * 8 + x;
+        break;
     case 16:
-        row = (y / 4) * width * 4;
-        row += (y % 4) * 4;
-        row += x % 4;
-        offset = (x / 4) * 16 + row;
-        return offset;
+        tileY = y / 4;
+        tileX = x / 4;
+        x %= 4;
+        y %= 4;
+        offset = tileY * width * 4 + tileX * 16 + y * 4 + x;
+        break;
     case 32:
-        row = (y / 4) * width * 4;
-        row += (y % 4) * 8;
-        row += x % 4;
-        offset = (x / 8) * 16 + row;
+        // The original advances every eight pixels but uses x modulo four within each tile.
+        tileY = y / 4;
+        tileX = x / 8;
+        x %= 4;
+        y %= 4;
+        offset = tileY * width * 4 + tileX * 16 + y * 8 + x;
         if (arg4 != 0) {
             offset += 16;
         }

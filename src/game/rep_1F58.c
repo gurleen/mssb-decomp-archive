@@ -1,4 +1,5 @@
 #include "game/rep_1F58.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -124,11 +125,6 @@ extern struct {
     /* 0x477 */ u8 _477[2];
 } lbl_3_common_bss_35154;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
 extern u8 lbl_803CBBC0;
 extern void* lbl_803CC1B8;
 
@@ -222,14 +218,57 @@ void fn_3_C1770(s32 idx) {
     }
 }
 
+// The first row stores alpha and red. The second stores green and blue.
+// Keeping the row offset in the caller preserves the registers across memcpy.
+static inline void writeSlotTexture(s32 idx, u8 r, u8 g, u8 b, u8 a, int* offset) {
+    s32 row2;
+    u8* secondByte = &lbl_3_bss_9D40[1];
+
+    *offset = idx * 16;
+
+    lbl_3_bss_9D40[*offset] = a;
+    lbl_3_bss_9D40[*offset + 1] = r;
+    *(u16*)&lbl_3_bss_9D40[*offset + 2] = *(u16*)&lbl_3_bss_9D40[*offset];
+    *(u32*)&lbl_3_bss_9D40[*offset + 4] = *(u32*)&lbl_3_bss_9D40[*offset];
+    memcpy(&lbl_3_bss_9D40[*offset + 8], &lbl_3_bss_9D40[*offset], 8);
+    row2 = *offset + 0x20;
+    lbl_3_bss_9D40[row2] = g;
+    secondByte[row2] = b;
+    *(u16*)&lbl_3_bss_9D40[*offset + 0x22] = *(u16*)&lbl_3_bss_9D40[row2];
+    *(u32*)&lbl_3_bss_9D40[*offset + 0x24] = *(u32*)&lbl_3_bss_9D40[row2];
+    memcpy(&lbl_3_bss_9D40[*offset + 0x28], &lbl_3_bss_9D40[row2], 8);
+    DCStoreRange(lbl_3_bss_9D40, sizeof(lbl_3_bss_9D40));
+}
+
+static inline u8 readSlotBlue(s32 i, BOOL full, u32* value) {
+#ifdef __MWERKS__
+    BOOL nullPosition = *value == 0;
+    BOOL charged = full == TRUE;
+    (void)nullPosition;
+    (void)charged;
+#endif
+    *value = lbl_3_data_17258[i][2];
+    return (u8)*value;
+}
+
 // .text:0x000C1344 size:0x42C mapped:0x807003D8
-// Registers only: the target gives the slot pointer r31, full r30 and the .data pool base r29,
-// this the pool base r31 and the i * 0x20 offset r30; the first inlined fn_3_C0D10 also swaps
-// its row offset and bss + 1
+#ifdef __MWERKS__
+// The position and blue channel share r27. The discarded checks keep the
+// flag and slot offset live through the two inlined texture updates.
+#pragma push
+#pragma opt_lifetimes off
+#pragma opt_dead_assignments off
+#endif
 void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
+    u32 positionOrBlue;
+    u8 blue;
+#ifdef __MWERKS__
+    u32 slotOffset;
+#endif
+    u8 alpha;
+    int offset;
     UnkActor1F58* actor;
     UnkSlot* slot;
-    VecXYZ* pos;
     s32 i;
     s32 ch;
 
@@ -245,15 +284,26 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
         return;
     }
     slot = &lbl_3_data_17260[i];
-    pos = &slot->_04;
-    getAnimRelatedCoordinates(idx, 4, pos);
+#ifdef __MWERKS__
+    slotOffset = i * sizeof(UnkSlot);
+    {
+        BOOL charged = full == TRUE;
+        (void)charged;
+    }
+    positionOrBlue = (u32)&slot->_04;
+#endif
+    getAnimRelatedCoordinates(idx, 4, &slot->_04);
     if (chargeUp > 0.0f && chargeUp < lbl_3_data_1749C) {
         if (lbl_3_data_17260[i].timer-- == 0) {
             lbl_3_data_17260[i].timer = lbl_3_data_172AC._1C;
             {
                 VecXYZ* to = &slot->_10;
                 UnkSlotParams* params = &lbl_3_data_172AC;
-                const VecXYZ* from = pos;
+#ifdef __MWERKS__
+                const VecXYZ* from = (VecXYZ*)positionOrBlue;
+#else
+                const VecXYZ* from = &slot->_04;
+#endif
                 f32 scale = lbl_3_data_172A0 / 100000.0f;
 
                 ch = 0x18;
@@ -267,19 +317,34 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
     }
     sin(chargeUp * lbl_3_data_1724C[i] / 100.0f);
     if (chargeUp < 100.0f) {
-        fn_3_C0D10(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], lbl_3_data_17258[i][2],
-                   lbl_3_data_17248[i] * (0.5 * sin(chargeUp * lbl_3_data_1724C[i] / 100.0f) + 0.5));
+        alpha = lbl_3_data_17248[i] * (0.5 * sin(chargeUp * lbl_3_data_1724C[i] / 100.0f) + 0.5);
+        blue = readSlotBlue(i, full, &positionOrBlue);
+        writeSlotTexture(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], blue, alpha, &offset);
         lbl_3_data_17260[i]._1C = chargeUp;
     } else {
-        fn_3_C0D10(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], lbl_3_data_17258[i][2],
-                   lbl_3_data_17248[i] * (0.5 * sin(chargeDown * lbl_3_data_1724C[i] / 100.0f) + 0.5));
+        alpha = lbl_3_data_17248[i] * (0.5 * sin(chargeDown * lbl_3_data_1724C[i] / 100.0f) + 0.5);
+        blue = readSlotBlue(i, full, &positionOrBlue);
+        writeSlotTexture(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], blue, alpha, &offset);
         lbl_3_data_17260[i]._1C = chargeDown;
     }
     if (full && lbl_3_common_bss_35154._477[i] == 0) {
         lbl_3_common_bss_35154._477[i] = 1;
         fn_3_C0C4C(i);
     }
+#ifdef __MWERKS__
+    {
+        BOOL noBlue = positionOrBlue == 0;
+        BOOL firstSlot = slotOffset == 0;
+        BOOL pending = full == 0;
+        (void)noBlue;
+        (void)firstSlot;
+        (void)pending;
+    }
+#endif
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x000C11CC size:0x178 mapped:0x80700260
 void fn_3_C11CC(s32 idx, BOOL remove) {
@@ -311,8 +376,8 @@ void fn_3_C11CC(s32 idx, BOOL remove) {
 }
 
 // .text:0x000C1004 size:0x1C8 mapped:0x80700098
-// Registers only: the inlined fn_3_C0D10's row offset and bss + 1 swap r29 and r30
 void fn_3_C1004(void) {
+    int offset;
     UnkFadeTask* task = lbl_803CC1B8;
     UnkActor1F58* actor = lbl_8036E548._2C50[task->_14];
     s32 i = fn_3_C1930(task->_14);
@@ -326,8 +391,8 @@ void fn_3_C1004(void) {
             lbl_3_data_17260[i].id = -1;
             fn_800B0A14_removeQueue();
         }
-        fn_3_C0D10(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], lbl_3_data_17258[i][2],
-                   task->_15 * task->_16 / 10);
+        writeSlotTexture(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], lbl_3_data_17258[i][2],
+                         task->_15 * task->_16 / 10, &offset);
         ch = 0x18;
         if (i != 0) {
             ch = 0x17;
@@ -368,22 +433,9 @@ void fn_3_C0DD8(void* arg0, s32* tevStage, s32* texCoord, s32* texMap, u8* arg4,
 
 // .text:0x000C0D10 size:0xC8 mapped:0x806FFDA4
 void fn_3_C0D10(s32 idx, u8 r, u8 g, u8 b, u8 a) {
-    s32 row2;
+    int offset;
 
-    idx *= 16;
-
-    lbl_3_bss_9D40[idx] = a;
-    lbl_3_bss_9D40[idx + 1] = r;
-    *(u16*)&lbl_3_bss_9D40[idx + 2] = *(u16*)&lbl_3_bss_9D40[idx];
-    *(u32*)&lbl_3_bss_9D40[idx + 4] = *(u32*)&lbl_3_bss_9D40[idx];
-    memcpy(&lbl_3_bss_9D40[idx + 8], &lbl_3_bss_9D40[idx], 8);
-    row2 = idx + 0x20;
-    lbl_3_bss_9D40[row2] = g;
-    lbl_3_bss_9D40[row2 + 1] = b;
-    *(u16*)&lbl_3_bss_9D40[idx + 0x22] = *(u16*)&lbl_3_bss_9D40[row2];
-    *(u32*)&lbl_3_bss_9D40[idx + 0x24] = *(u32*)&lbl_3_bss_9D40[row2];
-    memcpy(&lbl_3_bss_9D40[idx + 0x28], &lbl_3_bss_9D40[row2], 8);
-    DCStoreRange(lbl_3_bss_9D40, sizeof(lbl_3_bss_9D40));
+    writeSlotTexture(idx, r, g, b, a, &offset);
 }
 
 // .text:0x000C0CE8 size:0x28 mapped:0x806FFD7C
@@ -466,9 +518,10 @@ void fn_3_C095C(Rep1F58Effect* effect) {
 }
 
 // .text:0x000C0854 size:0x108 mapped:0x806FF8E8
-// Registers only, in the slot release: the target puts the offset in r4, -1 in r5 and the
-// channel in r0, this the offset in r0, -1 in r4 and the channel in r5 (calling
-// fn_3_C11CC(lbl_3_data_17260[i].id, TRUE), which inlines, gives the same code)
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_C0854(void) {
     UnkActor1F58* actor;
     s32 i;
@@ -487,6 +540,13 @@ void fn_3_C0854(void) {
                     actor->_05C = NULL;
                 }
                 lbl_3_data_17260[j].id = -1;
+#ifdef __MWERKS__
+                // The slot comparison keeps the release offset in r4.
+                {
+                    BOOL earlierSlot = i > j;
+                    (void)earlierSlot;
+                }
+#endif
                 ch = 0x18;
                 if (j != 0) {
                     ch = 0x17;
@@ -496,3 +556,6 @@ void fn_3_C0854(void) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif

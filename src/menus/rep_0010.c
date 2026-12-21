@@ -1,10 +1,22 @@
 #include "menus/rep_0010.h"
+#include "static/team_setup.h"
+#include "static/scene.h"
+#include "menus/rep_01A0.h"
+#include "menus/rep_0200.h"
+#include "menus/random.h"
+#include "menus/scene.h"
+// The weak dolsqrtf2 constants precede the first menu header in .rodata.
+#include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/sprt.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/pad.h"
 #include "Dolphin/os.h"
 #include "musyx/musyx.h"
+#include "static/static_80062578.h"
+#include "static/sound_bank.h"
+#include "static/dvd_work.h"
 
 // A ring buffer of 32 commands
 typedef struct UnkQueue0010 {
@@ -24,52 +36,11 @@ typedef struct UnkTask0010 {
     /* 0x14 */ u16 _14;
 } UnkTask0010;
 
-typedef struct {
-    /* 0x0 */ u16 _0;
-    /* 0x2 */ u16 _2;
-    /* 0x4 */ u16 _4;
-} UnkPad0010; // size: 0x6
-
-typedef struct {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u16 _04;
-    /* 0x06 */ u16 _06;
-    /* 0x08 */ u8 _08[0xC - 0x8];
-    /* 0x0C */ u16 _0C[2];
-    /* 0x10 */ u8 _10;
-} UnkScene0010;
-
-extern UnkScene0010* lbl_803CBBCC;
-extern UnkScene0010 lbl_800E877C;
 extern void* lbl_803CC1B8;
-extern s32 lbl_803CB750;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46F8];
-    /* 0x46F8 */ s8 _46F8[4];
-    /* 0x46FC */ u8 _46FC[0x472C - 0x46FC];
-    /* 0x472C */ UnkPad0010 _472C[4];
-} lbl_8034E9A0;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x55];
-    /* 0x55 */ u8 _55[4];
-} lbl_803C66B0;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x1D];
-    /* 0x1D */ u8 _1D;
-} lbl_80366158;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern u32 lbl_2_bss_B644;
 
-u32 lbl_2_data_0[2][23] = {
+u32 lbl_2_data_0[2][SPRT_LAYER_COUNT] = {
     { 0xA40, 0, 0, 0, 0x900, 0x5E60, 0x4DE0, 0x2700, 0, 0, 0, 0, 0, 0x400, 0x8C0, 0x20, 0x6A0 },
     { 0 },
 };
@@ -85,32 +56,23 @@ u32 lbl_2_bss_0;
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0A14_removeQueue(void);
 extern void fn_800A7D4C(s32 arg0, void* arg1);
-extern void fn_80036C88(u32* arg0, u32* arg1);
-extern void fn_800B0D28(u32* arg0);
-extern void fn_80062744(void);
 extern void fn_8001E474(void);
 extern void fn_8001F228(void);
 extern void fn_8004153C(void);
 extern void fn_800A97D0(s32 arg0, s32 arg1);
 extern void* ARAMTransfer(void* entry, void* dst, s32 arg2, u32 aram);
-extern void fn_800216F8(u8 group, int (*callback)(void));
-extern int fn_2_10FC(void);
-extern void fn_2_11A0(s32 arg0);
 extern BOOL fn_80022A24(u8 stadium, u8 arg1);
 extern void fn_800229CC(void);
-extern void fn_2_11D8(void);
 
 // .text:0x00000A14 size:0x5C
 void fn_2_A14(void) {
     fn_800B0A5C_insertQueue(fn_2_160, 0x1000);
     fn_800B0A5C_insertQueue(fn_2_110, 0xF000);
-    lbl_803CBBCC->_04 = 0;
-    lbl_803CBBCC->_02 = 0;
+    lbl_803CBBCC->substep = 0;
+    lbl_803CBBCC->step = 0;
 }
 
 // .text:0x00000978 size:0x9C
-// 60.77%: the target dispatches through a jump table (cases 0 to 9); every
-// switch tried, with or without the empty cases, builds a compare tree.
 void fn_2_978(void) {
     u8 mode = lbl_80366158._1D;
 
@@ -122,18 +84,13 @@ void fn_2_978(void) {
     case 1:
         fn_2_11A0(0xE);
         break;
+    case 2:
+        break;
     case 7:
         fn_2_11A0(1);
         break;
     case 9:
         fn_2_11A0(1);
-        break;
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 8:
         break;
     }
     lbl_80366158._1D = 1;
@@ -141,34 +98,33 @@ void fn_2_978(void) {
 
 // .text:0x00000940 size:0x38
 void fn_2_940(void) {
-    if (lbl_803CBBCC->_00 == 5) {
+    if (lbl_803CBBCC->phase == 5) {
         fn_800B0A14_removeQueue();
     }
 }
 
 // .text:0x00000794 size:0x1AC
-// 85.70%: only the inlined fn_2_978's switch differs (see there).
 void fn_2_794(void) {
     UnkTask0010* task = lbl_803CC1B8;
 
-    switch (lbl_803CBBCC->_00) {
+    switch (lbl_803CBBCC->phase) {
     case 0:
         task->_10 = 0;
         fn_2_A14();
         fn_800B0A5C_insertQueue(fn_2_940, 0x100);
-        lbl_803CBBCC->_00++;
+        lbl_803CBBCC->phase++;
         break;
     case 1:
-        lbl_803CBBCC->_00 = 3;
+        lbl_803CBBCC->phase = 3;
         break;
     case 3:
         fn_2_978();
-        lbl_803CBBCC->_00 = 4;
+        lbl_803CBBCC->phase = 4;
     case 4:
         if (task->_10 == 0) {
             break;
         }
-        lbl_803CBBCC->_00 = 5;
+        lbl_803CBBCC->phase = 5;
     case 5:
         task->_0C->_10 = task->_10;
         fn_800B0A14_removeQueue();
@@ -183,7 +139,7 @@ void fn_2_708(void) {
     lbl_803CB750 += OSGetTick();
     fn_8004153C();
     fn_800A97D0(0x10, 0x1E);
-    lbl_803CBBCC->_00 = 0;
+    lbl_803CBBCC->phase = 0;
     task->_14 = 0;
     fn_800B0A5C_insertQueue(fn_2_664, 0x1000);
     ((UnkTask0010*)lbl_803CC1B8)->_00 = fn_2_554;
@@ -194,14 +150,14 @@ void fn_2_664(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (lbl_803C66B0._55[i] == 1 || lbl_8034E9A0._46F8[i] == -1) {
-            lbl_8034E9A0._472C[i]._0 = 0;
-            lbl_8034E9A0._472C[i]._2 = 0;
-            lbl_8034E9A0._472C[i]._4 = 0;
+        if (lbl_803C66B0.active[i] == 1 || lbl_8034E9A0.ports[i] == -1) {
+            lbl_8034E9A0.pads[i].held = 0;
+            lbl_8034E9A0.pads[i].pressed = 0;
+            lbl_8034E9A0.pads[i].repeat = 0;
         } else {
-            lbl_8034E9A0._472C[i]._0 = lbl_803C77B8[lbl_8034E9A0._46F8[i]]._00;
-            lbl_8034E9A0._472C[i]._2 = lbl_803C77B8[lbl_8034E9A0._46F8[i]]._02;
-            lbl_8034E9A0._472C[i]._4 = lbl_803C77B8[lbl_8034E9A0._46F8[i]]._04;
+            lbl_8034E9A0.pads[i].held = lbl_803C77B8[lbl_8034E9A0.ports[i]].held;
+            lbl_8034E9A0.pads[i].pressed = lbl_803C77B8[lbl_8034E9A0.ports[i]].pressed;
+            lbl_8034E9A0.pads[i].repeat = lbl_803C77B8[lbl_8034E9A0.ports[i]].repeat;
         }
     }
 }
@@ -226,7 +182,7 @@ void fn_2_554(void) {
         task->_14 = 3;
         break;
     case 3:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->_00 = fn_2_794;
             lbl_2_bss_4[0] = fn_800B0A5C_insertQueue(fn_2_374, 0x8000);
         }
@@ -297,18 +253,18 @@ s32 fn_2_1A8(u8 port, u8 kind, u16 mask) {
 
     switch (kind) {
     case 0:
-        buttons = lbl_803C77B8[port]._00;
+        buttons = lbl_803C77B8[port].held;
         break;
     case 1:
-        buttons = lbl_803CBBCC->_0C[port];
+        buttons = lbl_803CBBCC->buttons[port];
         break;
     case 2:
-        buttons = lbl_803C77B8[port]._04;
+        buttons = lbl_803C77B8[port].repeat;
         break;
     }
     buttons &= mask;
     if (kind == 1) {
-        lbl_803CBBCC->_10 |= 1 << port;
+        lbl_803CBBCC->consumed |= 1 << port;
     }
     if (buttons & PAD_BUTTON_A) {
         result = 4;
@@ -332,9 +288,9 @@ s32 fn_2_1A8(u8 port, u8 kind, u16 mask) {
 
 // .text:0x00000160 size:0x48
 void fn_2_160(void) {
-    lbl_803CBBCC->_0C[0] |= lbl_803C77B8[0]._02;
-    lbl_803CBBCC->_0C[1] |= lbl_803C77B8[1]._02;
-    lbl_803CBBCC->_10 = 0;
+    lbl_803CBBCC->buttons[0] |= lbl_803C77B8[0].pressed;
+    lbl_803CBBCC->buttons[1] |= lbl_803C77B8[1].pressed;
+    lbl_803CBBCC->consumed = 0;
 }
 
 // .text:0x00000110 size:0x50
@@ -342,8 +298,8 @@ void fn_2_110(void) {
     u8 i;
 
     for (i = 0; i < 2; i++) {
-        if (lbl_803CBBCC->_10 & (1 << i)) {
-            lbl_803CBBCC->_0C[i] = 0;
+        if (lbl_803CBBCC->consumed & (1 << i)) {
+            lbl_803CBBCC->buttons[i] = 0;
         }
     }
 }
@@ -351,7 +307,7 @@ void fn_2_110(void) {
 // .text:0x00000088 size:0x88
 void _prolog(void) {
     lbl_803CBBCC = &lbl_800E877C;
-    lbl_800E877C._02 = 0;
+    lbl_800E877C.step = 0;
     fn_800A7D4C(0, &lbl_2_data_C0);
     fn_800B0A5C_insertQueue(fn_2_708, 0x8000);
     fn_80062744();

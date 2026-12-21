@@ -1,4 +1,9 @@
 #include "static/particle.h"
+#include "static/particle_tables.h"
+#include "static/static_80023B90.h"
+#include "C3/sort.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "static/sub.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
@@ -77,19 +82,6 @@ typedef struct EffectParams {
     /* 0x48 */ s32 _48;
     /* 0x4C */ s32 _4C;
 } EffectParams; // size: 0x50
-
-typedef struct FlareParams {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ s32 _0C;
-    /* 0x10 */ s32 _10;
-    /* 0x14 */ s32 _14;
-    /* 0x18 */ s32 _18[8];
-    /* 0x38 */ s32 r;
-    /* 0x3C */ s32 g;
-    /* 0x40 */ s32 b;
-} FlareParams; // size: 0x44
 
 typedef struct ZSortEntry {
     /* 0x0 */ Particle* p;
@@ -474,35 +466,11 @@ typedef struct EmitterList {
     /* 0x4 */ Emitter* next;
 } EmitterList;
 
-typedef struct UnkParticleState {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} UnkParticleState;
-
-extern Particle* lbl_803CBC74;
-extern u8 lbl_803CBC78;
-extern s32 lbl_803CBC7C;
-extern Emitter* lbl_803CBC80;
-extern EmitterList lbl_803CBC84;
-extern UnkParticleState lbl_80366158;
-
 extern void fn_800118AC(Mtx src, Mtx dst);
-typedef struct LightData {
-    /* 0x0 */ u8 _00[6];
-    /* 0x6 */ u8 r;
-    /* 0x7 */ u8 g;
-    /* 0x8 */ u8 b;
-    /* 0x9 */ u8 _09;
-} LightData; // size: 0xA
-
-typedef struct StadiumLights {
-    /* 0x00 */ LightData lights[4];
-    /* 0x28 */ GXColor ambient;
-} StadiumLights; // size: 0x2C
 
 typedef struct LightFlashTask {
     /* 0x00 */ u8 _00[0x14];
-    /* 0x14 */ LightData light;
+    /* 0x14 */ LightDesc light;
     /* 0x1E */ u8 r;
     /* 0x1F */ u8 g;
     /* 0x20 */ u8 b;
@@ -526,38 +494,54 @@ extern struct {
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
 
-extern LightFlashTask* lbl_803CBC70;
 extern LightFlashTask* lbl_803CC1B8;
-extern StadiumLights lbl_800F7478[14];
-extern u8 lbl_80367318[];
-extern s32 lbl_803CB800;
-extern f32 lbl_803CB804;
-extern f32 lbl_803CB80C;
-extern s32 lbl_803CB7F8;
-extern s32 lbl_803CB808;
-extern f32 lbl_803CB7FC;
 extern s32 lbl_803CBD0C;
 extern s32 fn_8005268C(void);
 extern MtxPtr fn_80052734(s32 index);
-extern u16 lbl_800F7840[16];
 extern void SetFogNone(void);
-extern u16 lbl_800F7860[7][2];
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
     /* 0x2C50 */ void* _2C50[13];
 } lbl_8036E548;
 extern BOOL getAnimRelatedCoordinates(int player, int joint, Vec* out);
-extern FlareParams lbl_800F787C;
-extern f32 lbl_800F78C0[4][2];
-extern void fn_80023B90(LightData* data, void* light);
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
 extern void fn_8003A540(s32 value);
-extern void* _OSAllocFromHeap(u32 align, u32 size);
-extern void fn_800ACFB0(void* data);
-extern void fn_800C07BC(void* base, void* work, s32 count, s32 size, s32 (*compare)(ZSortEntry*, ZSortEntry*));
 
 // .bss, from the highest address down
+// Opaque white RGB565 tile for untextured particles.
+u16 lbl_800F7840[16] ATTRIBUTE_ALIGN(32) = {
+    0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+};
+
+// A four-corner window can start at any of the first four entries.
+u16 lbl_800F7860[7][2] = {
+    { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 }, { 0, 0 }, { 1, 0 }, { 1, 1 },
+};
+FlareParams lbl_800F787C = {
+    0, 6, 0, 1000000, 200, 20, { 0, 10, 20, 0, 0, 20, 40, 1 }, 200, 255, 64,
+};
+f32 lbl_800F78C0[4][2] = {
+    { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f },
+};
+
+s32 lbl_803CB7F8 = 0x3F;
+f32 lbl_803CB7FC = 0.05f;
+s32 lbl_803CB800 = 10;
+f32 lbl_803CB804 = 10.0f;
+s32 lbl_803CB808 = 1;
+f32 lbl_803CB80C = 10.0f;
+
+EmitterList lbl_803CBC84;
+Emitter* lbl_803CBC80;
+s32 lbl_803CBC7C;
+u8 lbl_803CBC78;
+Particle* lbl_803CBC74;
+LightFlashTask* lbl_803CBC70;
+
 static Emitter lbl_801F8040[16];
 static Particle lbl_80180040[0x1400];
 static Vec lbl_80180010[4];
@@ -1030,7 +1014,12 @@ void fn_80033620(Emitter* e)
 // .text:0x800335EC size:0x34
 f32 fn_800335EC(s32 angle)
 {
-    s32 i = __abs(angle + 0x600) & 0x7FF;
+    s32 i = angle + 0x600;
+
+    if (i < 0) {
+        i = -i;
+    }
+    i &= 0x7FF;
     if (i >= 0x401) {
         i = 0x800 - i;
     }
@@ -1052,9 +1041,6 @@ f32 fn_800335BC(s32 angle)
 }
 
 // .text:0x800332B8 size:0x304
-// 98.06%: the last table lookup negates a copy of pitch (the target negates it in place),
-// and the target keeps angle on the stack. With every lookup a call of fn_800335BC or
-// fn_800335EC it is small enough to be inlined into fn_800297F0 and fn_80027300.
 void fn_800332B8(Vec* dirIn, Vec* out, f32 yawMin, f32 yawMax, f32 pitchMin, f32 pitchMax)
 {
     Mtx m;
@@ -1066,7 +1052,6 @@ void fn_800332B8(Vec* dirIn, Vec* out, f32 yawMin, f32 yawMax, f32 pitchMin, f32
     s32 yaw;
     s32 pitch;
     s32 i;
-    f32 angle;
 
     if (dirIn != NULL) {
         memcpy(&dir, dirIn, sizeof(Vec));
@@ -1079,11 +1064,7 @@ void fn_800332B8(Vec* dirIn, Vec* out, f32 yawMin, f32 yawMax, f32 pitchMin, f32
         yaw = base;
     }
     out->x = fn_800335BC(yaw);
-    i = __abs(yaw + 0x600) & 0x7FF;
-    if (i >= 0x401) {
-        i = 0x800 - i;
-    }
-    out->y = lbl_8017ED68[i];
+    out->y = fn_800335EC(yaw);
     pitch = 2048.0f * (pitchMin / 360.0f) + 0.5f;
     if (pitchMax != pitchMin) {
         pitch += rand() % (s32)(2048.0f * ((pitchMax - pitchMin) / 360.0f) + 0.5f);
@@ -1093,12 +1074,19 @@ void fn_800332B8(Vec* dirIn, Vec* out, f32 yawMin, f32 yawMax, f32 pitchMin, f32
         i = 0x800 - i;
     }
     out->z = out->x * lbl_8017ED68[i];
-    out->x *= fn_800335BC(pitch);
+    if (pitch < 0) {
+        pitch = -(u32)pitch;
+    }
+    pitch &= 0x7FF;
+    if (pitch >= 0x401) {
+        pitch = 0x800 - pitch;
+    }
+    out->x *= lbl_8017ED68[pitch];
     if (dirIn != NULL && PSVECMag(dirIn)) {
-        angle = acos(PSVECDotProduct(&up, dirIn));
+        q.w = acos(PSVECDotProduct(&up, dirIn));
         PSVECCrossProduct(&up, dirIn, &axis);
         if (PSVECMag(&axis)) {
-            C_QUATRotAxisRad(&q, &axis, angle);
+            C_QUATRotAxisRad(&q, &axis, q.w);
             PSMTXQuat(m, &q);
             PSMTXMultVec(m, out, out);
         } else {
@@ -1152,8 +1140,6 @@ static inline void stepDrift(DriftParticle* p)
 }
 
 // .text:0x800328E0 size:0x7EC
-// 99.85%: registers only, in the respawn's second lookup of a: the target computes a + 0x600
-// and its absolute value in r6 (r3 here); __abs, abs and hand-written forms change nothing.
 BOOL fn_800328E0(void* arg)
 {
     ArcEmitter* e = arg;
@@ -1162,8 +1148,9 @@ BOOL fn_800328E0(void* arg)
     s32 alive = 0;
     s32 a;
     s32 i;
+    s32 sineIndex;
     Quaternion q;
-    Vec up = { 0.0f, 1.0f, 0.0f };
+    Vec up = { 0.0f, -1.0f, 0.0f };
     Vec dir;
     Vec axis;
     Vec v;
@@ -1219,12 +1206,15 @@ BOOL fn_800328E0(void* arg)
                 i = 0x800 - i;
             }
             c1 = lbl_8017ED68[i];
-            i = __abs(a + 0x600);
-            i &= 0x7FF;
-            if (i >= 0x401) {
-                i = 0x800 - i;
+            sineIndex = a + 0x600;
+            if (sineIndex < 0) {
+                sineIndex = -sineIndex;
             }
-            c2 = lbl_8017ED68[i];
+            sineIndex &= 0x7FF;
+            if (sineIndex >= 0x401) {
+                sineIndex = 0x800 - sineIndex;
+            }
+            c2 = lbl_8017ED68[sineIndex];
             r = rand();
             speed = e->_30 / 60.0f * ((rand() & 0xF) + 90) / 100.0f;
             speed /= 0.001f;
@@ -1376,8 +1366,11 @@ void fn_80032064(Vec* pos, StreakParams* dir)
 }
 
 // .text:0x80032038 size:0x2C
-s32 fn_80032038(ZSortEntry* a, ZSortEntry* b)
+s32 fn_80032038(const void* lhs, const void* rhs)
 {
+    const ZSortEntry* a = lhs;
+    const ZSortEntry* b = rhs;
+
     if (a->z > b->z) {
         return 1;
     }
@@ -1387,19 +1380,14 @@ s32 fn_80032038(ZSortEntry* a, ZSortEntry* b)
     return 0;
 }
 
-// .text:0x80031F34 size:0x104
-// 92.91%: the target keeps n and the countdown copy in separate registers from the start
-// (r25, r26) and has a 0x10-byte larger frame; loop and local variants did not reproduce it.
-Particle* fn_80031F34(Particle* list, s32 n)
+static inline Particle* sortParticlesByDepth(Particle* list, s32 n)
 {
-    s32 i = 0;
-    s32 count = n;
+    s32 remaining = n;
     ZSortEntry* entries;
     ZSortEntry* ent;
     Particle* p;
+    s32 i = 0;
     Vec v;
-    Particle* head;
-    ZSortEntry* e2;
 
     if (n != 0) {
         entries = _OSAllocFromHeap(32, n * (2 * sizeof(ZSortEntry)));
@@ -1415,17 +1403,23 @@ Particle* fn_80031F34(Particle* list, s32 n)
             ent->z = v.z;
             ent++;
         }
-        fn_800C07BC(entries, entries + n, n, sizeof(ZSortEntry), fn_80032038);
-        head = entries[0].p;
-        e2 = entries;
-        while (--count != 0) {
-            e2->p->next = e2[1].p;
-            e2++;
+        fn_800C07BC(entries, entries + n, remaining, sizeof(ZSortEntry), fn_80032038);
+        list = entries[0].p;
+        ent = entries;
+        while (--remaining != 0) {
+            ent->p->next = ent[1].p;
+            ent++;
         }
-        e2->p->next = NULL;
+        ent->p->next = NULL;
         fn_800ACFB0(entries);
     }
-    return head;
+    return list;
+}
+
+// .text:0x80031F34 size:0x104
+Particle* fn_80031F34(Particle* list, s32 n)
+{
+    return sortParticlesByDepth(list, n);
 }
 
 // .text:0x80031CA4 size:0x290
@@ -1514,11 +1508,10 @@ void fn_800317C4(Emitter* e, Vec* pos, EffectParams* params)
 }
 
 // .text:0x80031034 size:0x790
-// 99.65%: registers only, in the inlined fn_80031F34. With that helper returning `list`
-// (reassigned to the sorted head) this reaches 99.93%, leaving only n in r27 for the target's r22.
 BOOL fn_80031034(void* arg)
 {
     Emitter* e = arg;
+    u16 count;
     s32 alive = 0;
     s32 blend;
     Particle* prev;
@@ -1535,7 +1528,8 @@ BOOL fn_80031034(void* arg)
     GXLoadPosMtxImm(lbl_8017FFE0, GX_PNMTX0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, e->state);
     blend = -1;
-    p = (SwirlParticle*)fn_80031F34(e->particles, e->count);
+    count = e->count;
+    p = (SwirlParticle*)sortParticlesByDepth(e->particles, count);
     e->particles = (Particle*)p;
     prev = (Particle*)&e->particles;
     tail = NULL;
@@ -1645,10 +1639,10 @@ BOOL fn_80031034(void* arg)
 }
 
 // .text:0x80030D88 size:0x2AC
-// 98.80%: the target copies params to r7 before dir to r5 at entry; this copies them
-// the other way round. The rest matches.
-void fn_80030D88(Vec* pos, Vec* dir, EffectParams* params, s32 id)
+void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id)
 {
+    EffectParams* params = effect;
+
     if (params->count > 0) {
         Emitter* e = fn_800339F0(NULL, id);
 
@@ -1898,41 +1892,43 @@ BOOL fn_8002F9FC(void* arg)
 }
 
 // .text:0x8002F5F4 size:0x408
-// 85.50%: first draft; the target keeps params in r28 and schedules the float setup
-// differently, and the per-particle stores differ. Not yet compared in detail.
-void fn_8002F5F4(Vec* pos, Vec* dir, EffectParams* params)
+void fn_8002F5F4(Vec* pos, Vec* dir, void* arg)
 {
-    f32 scale = params->_0C[3] / 100000.0f;
-    f32 start = (-params->_0C[4] * scale) / (params->count - 1);
-    f32 range = (start + scale) - start;
-    Emitter* e = fn_80033A24(fn_8002F9FC, 0x80, 0, params->count * 2, TRUE, 8);
+    Particle* p;
+    SparkLineParams* spark = arg;
+    s32 i;
+    f32 range;
+    f32 scale = spark->length / 100000.0f;
+    f32 start = (-spark->offset * scale) / (spark->count - 1);
+    f32 end = start + scale;
+    Emitter* e = fn_80033A24(fn_8002F9FC, 0x80, 0, spark->count * 2, TRUE, 8);
 
     if (e != NULL) {
-        s32 i = 0;
-        Particle* p;
         Particle* q;
         Vec v;
         f32 size;
-        s32 c;
+        u32 c;
 
-        e->_10 = params->_00;
+        e->_10 = spark->file;
+        range = end - start;
+        i = 0;
         p = e->particles;
         do {
-            PSVECScale(dir, start + (i * range) / (params->count - 1), &v);
+            PSVECScale(dir, start + (i * range) / (spark->count - 1), &v);
             PSVECAdd(pos, &v, &v);
             p->pos.x = v.x;
             p->pos.y = v.y;
             p->pos.z = v.z;
-            if (i >= params->count - params->_0C[0]) {
-                size = params->_0C[2] / 100000.0f +
-                       ((params->_0C[1] / 100000.0f - params->_0C[2] / 100000.0f) * (params->count - i - 1)) / params->_0C[0];
+            if (i >= spark->count - spark->taperCount) {
+                size = spark->endSize / 100000.0f +
+                       ((spark->size / 100000.0f - spark->endSize / 100000.0f) * (spark->count - i - 1)) / spark->taperCount;
             } else {
-                size = params->_0C[1] / 100000.0f;
+                size = spark->size / 100000.0f;
             }
             p->_38 = p->_3C = size;
-            c = params->_0C[5];
-            p->_40 = (c << 24) | (c << 16) | (c << 8) | 0xFF;
-            p->_4D = params->_04;
+            c = spark->intensity;
+            p->_40 = (c << 8) | (c << 16) | (c << 24) | 0xFF;
+            p->_4D = spark->tex;
             p->_4E = 0;
             p->_4F = 1;
             q = p->next;
@@ -1940,9 +1936,9 @@ void fn_8002F5F4(Vec* pos, Vec* dir, EffectParams* params)
             q->pos.y = v.y;
             q->pos.z = v.z;
             q->_38 = q->_3C = size;
-            c = params->_0C[5];
-            q->_40 = (c << 24) | (c << 16) | (c << 8) | 0xFF;
-            q->_4D = params->_0C[6 + i];
+            c = spark->intensity;
+            q->_40 = (c << 8) | (c << 16) | (c << 24) | 0xFF;
+            q->_4D = spark->textures[i];
             q->_4E = 0;
             q->_4F = 0;
             p = q->next;
@@ -2311,8 +2307,6 @@ BOOL fn_8002D82C(void* arg)
 }
 
 // .text:0x8002CE4C size:0x9E0
-// 99.87%: registers only, in the w/h lookups: the target keeps size in f2 and the second
-// index in r4 (f1 and r0 here); the lookup and size forms of fn_8002DCE4 change nothing.
 void fn_8002CE4C(Vec* start, Vec* end, ArcParams* params)
 {
     f32 splitMin;
@@ -2346,8 +2340,8 @@ void fn_8002CE4C(Vec* start, Vec* end, ArcParams* params)
     s32 d;
     s32 a;
     s32 i;
-    f32 size;
     f32 w;
+    f32 size;
     f32 h;
     Vec dir;
     Emitter* e;
@@ -2423,8 +2417,9 @@ void fn_8002CE4C(Vec* start, Vec* end, ArcParams* params)
             if (i >= 0x401) {
                 i = 0x800 - i;
             }
-            w = size * lbl_8017ED68[i];
-            h = size * fn_800335EC(a);
+            h = w = size;
+            w *= lbl_8017ED68[i];
+            h *= fn_800335EC(a);
             p->w = w;
             p->h = h;
             p->rgba = 0xFFFFFFFF;
@@ -2471,8 +2466,6 @@ static inline f32 arcEase(u16 t, u16 dur)
 }
 
 // .text:0x8002C56C size:0x864
-// 99.98%: the target loads dur[1] before dur[2] for the sum (r8, r9); sum orders, statement
-// orders and counter types change nothing.
 BOOL fn_8002C56C(void* arg)
 {
     Emitter* e = arg;
@@ -2518,8 +2511,13 @@ BOOL fn_8002C56C(void* arg)
     }
     do {
         if (p->t[2] != 0) {
+            u16 dur1;
+            u16 dur2;
+
             alive++;
-            total = p->dur[0] + p->dur[1] + p->dur[2];
+            dur1 = p->dur[1];
+            dur2 = p->dur[2];
+            total = p->dur[0] + dur1 + dur2;
             elapsed = total - (p->t[0] + p->t[1] + p->t[2]);
             if (p->delay != 0) {
                 p->delay -= (lbl_80366158._28 == 0);
@@ -2531,13 +2529,13 @@ BOOL fn_8002C56C(void* arg)
                     PSVECScale(&p->vel, p->velScale * s, &b);
                     p->t[0] -= (lbl_80366158._28 == 0);
                 } else if (p->t[1] != 0) {
-                    s = arcEase(p->t[1], p->dur[1]);
+                    s = arcEase(p->t[1], dur1);
                     PSVECAdd(&e->_30, &p->pos, &a);
                     PSVECScale(&a, 1.0 - s + p->posScale * s, &v);
                     PSVECScale(&p->vel, p->velScale * s, &b);
                     p->t[1] -= (lbl_80366158._28 == 0);
                 } else {
-                    s = arcEase(p->t[2], p->dur[2]);
+                    s = arcEase(p->t[2], dur2);
                     PSVECAdd(&e->_30, &p->pos, &a);
                     memcpy(&v, &a, sizeof(Vec));
                     PSVECScale(&p->vel, p->velScaleEnd * (1.0f - s), &b);
@@ -2745,18 +2743,19 @@ void fn_8002B7F8(Vec* pos, SparkParams* params, u8 glow)
     }
 }
 
+static f32 glowAngle(f32 angle, f32 arc, f32 count, f32 index);
+
 // .text:0x8002B400 size:0x3F8
-// 98.46%: registers only, in the spark loop's scratch registers (an extra li for the 2
-// stored to _4C shifts them by one); declaration orders and forms of the zero tried.
 void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
 {
     SparkParticle* p = (SparkParticle*)e->particles;
-    s16 delay;
+    s16 glowDelay;
+    s16 sparkDelay;
     GlowParticle* q;
     s32 i = 0;
 
     do {
-        p->texCoord = delay = 0;
+        p->texCoord = sparkDelay = glowDelay = 0;
         p->remaining = params->sparkLife;
         p->tex = params->sparkTex;
         p->w = p->h = params->size[0];
@@ -2774,7 +2773,7 @@ void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
         p->fadeA = (params->alpha[1] - params->alpha[0]) / p->switchAge;
         p->growB = (params->size[2] - params->size[1]) / (p->life - p->switchAge);
         p->fadeB = (params->alpha[2] - params->alpha[1]) / (p->life - p->switchAge);
-        p->delay = delay;
+        p->delay = sparkDelay;
         p = (SparkParticle*)p->next;
     } while (p != NULL);
 
@@ -2789,9 +2788,9 @@ void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
         q->color[0] = 0xFF;
         q->color[3] = params->glowAlpha[0];
         q->_4C = 1;
-        q->pos.x = params->radius * (f32)cos(0.017453292f * params->angle + i * (0.017453292f * (params->arc / params->glowCount))) + pos->x;
-        q->pos.y = -0.1 + (-pos->y - q->h * 0.5f);
-        q->pos.z = params->radius * (f32)sin(0.017453292f * params->angle + i * (0.017453292f * (params->arc / params->glowCount))) + pos->z;
+        q->pos.x = params->radius * (f32)cos(glowAngle(params->angle, params->arc, params->glowCount, i)) + pos->x;
+        q->pos.y = -0.1 + (-pos->y - q->h / 2.0f);
+        q->pos.z = params->radius * (f32)sin(glowAngle(params->angle, params->arc, params->glowCount, i)) + pos->z;
         i++;
         q->switchAge = params->glowSwitch;
         q->life = params->glowLife;
@@ -2801,24 +2800,31 @@ void fn_8002B400(Emitter* e, SparkParams* params, Vec* pos)
         q->growHB = (params->glowH[2] - params->glowH[1]) / (q->life - q->switchAge);
         q->growWB = (params->glowW[2] - params->glowW[1]) / (q->life - q->switchAge);
         q->fadeB = (params->glowAlpha[2] - params->glowAlpha[1]) / (q->life - q->switchAge);
-        q->delay = delay;
-        delay += 2;
+        q->delay = glowDelay;
+        glowDelay += 2;
     }
 }
 
+static f32 glowAngle(f32 angle, f32 arc, f32 count, f32 index)
+{
+    return 0.017453292f * angle + index * (0.017453292f * (arc / count));
+}
+
 // .text:0x8002B014 size:0x3EC
-// 94.55%: registers differ through the inlined fn_80031F34, whose own copy keeps n and its
-// countdown in separate registers (see its comment); the control flow matches.
 BOOL fn_8002B014(Emitter* e)
 {
+    s32 count;
     s32 alive = 0;
     Particle* p;
     Particle* prev;
-    Particle* tail;
     Particle* dead;
+    Particle* tail;
+    Particle* deadGlow;
+    Particle* prevGlow;
 
     if (e->count != 0) {
-        p = e->particles = fn_80031F34(e->particles, e->count);
+        count = e->count;
+        p = e->particles = sortParticlesByDepth(e->particles, count);
         prev = (Particle*)&e->particles;
         tail = NULL;
         dead = NULL;
@@ -2848,49 +2854,54 @@ BOOL fn_8002B014(Emitter* e)
             p = prev->next;
         } while (p != NULL);
         if (dead != NULL) {
-            for (p = dead; p != NULL; p = p->next) {
+            p = dead;
+            do {
                 p->_4C = 0;
                 p->_48 = 0;
-            }
+                p = p->next;
+            } while (p != NULL);
             fn_80033794(dead);
         }
     }
     if (e->glow.count != 0) {
-        p = e->glow.list = fn_80031F34(e->glow.list, e->glow.count);
-        prev = (Particle*)&e->glow.list;
+        count = e->glow.count;
+        p = e->glow.list = sortParticlesByDepth(e->glow.list, count);
+        prevGlow = (Particle*)&e->glow.list;
         tail = NULL;
-        dead = NULL;
+        deadGlow = NULL;
         do {
             if (p->_4A != 0) {
                 if (p->_48 <= 0) {
                     if (fn_8002A85C(e, (GlowParticle*)p)) {
-                        prev->next = p->next;
+                        prevGlow->next = p->next;
                         if (tail != NULL) {
                             tail->next = p;
                         } else {
-                            dead = p;
+                            deadGlow = p;
                         }
                         tail = p;
                         p->next = NULL;
                         e->glow.count--;
                     } else {
-                        prev = p;
+                        prevGlow = p;
                         alive++;
                     }
                 } else {
-                    prev = p;
+                    prevGlow = p;
                     p->_48--;
                     alive++;
                 }
             }
-            p = prev->next;
+            p = prevGlow->next;
         } while (p != NULL);
-        if (dead != NULL) {
-            for (p = dead; p != NULL; p = p->next) {
+        if (deadGlow != NULL) {
+            p = deadGlow;
+            do {
                 p->_4C = 0;
                 p->_48 = 0;
-            }
-            fn_80033794(dead);
+                p = p->next;
+            } while (p != NULL);
+            fn_80033794(deadGlow);
         }
     }
     return alive == 0;
@@ -2995,8 +3006,6 @@ u8 fn_8002A85C(Emitter* e, GlowParticle* p)
 }
 
 // .text:0x8002A1CC size:0x690
-// 95.07%: first draft; the head's parameter loads come in another order and the
-// emitter and particle sit one saved register off. Not yet tuned.
 void fn_8002A1CC(Vec* pos, StreakParams* params)
 {
     Emitter* e = fn_80033A24(fn_80029CC8, 0x80, 0, params->count, TRUE, 11);
@@ -3006,6 +3015,8 @@ void fn_8002A1CC(Vec* pos, StreakParams* params)
     f32 speed;
     f32 accel;
     f32 width;
+    f32 speedRange;
+    f32 accelRange;
     f32 widthRange;
     f32 widthEnd;
     f32 widthEndRange;
@@ -3014,8 +3025,6 @@ void fn_8002A1CC(Vec* pos, StreakParams* params)
     f32 lengthEnd;
     f32 lengthEndRange;
     f32 pitch;
-    f32 accelRange;
-    f32 speedRange;
     s32 n;
     s32 lifeRange;
 
@@ -3023,22 +3032,22 @@ void fn_8002A1CC(Vec* pos, StreakParams* params)
         e->_10 = params->_00;
         memcpy(&e->_18, pos, sizeof(Vec));
         speed = params->speed[0] / 100000.0f;
-        accel = params->accel[0] / 100000.0f;
-        width = params->width[0] / 100000.0f;
-        widthEnd = params->widthEnd[0] / 100000.0f;
-        length = params->length[0] / 100000.0f;
         speedRange = params->speed[1] / 100000.0f - speed;
+        accel = params->accel[0] / 100000.0f;
         accelRange = params->accel[1] / 100000.0f - accel;
+        width = params->width[0] / 100000.0f;
         widthRange = params->width[1] / 100000.0f - width;
+        widthEnd = params->widthEnd[0] / 100000.0f;
         widthEndRange = params->widthEnd[1] / 100000.0f - widthEnd;
+        length = params->length[0] / 100000.0f;
         lengthRange = params->length[1] / 100000.0f - length;
-        n = params->undelayed;
-        lifeRange = params->life[1] - params->life[0];
         lengthEnd = params->lengthEnd[0] / 100000.0f;
         lengthEndRange = params->lengthEnd[1] / 100000.0f - lengthEnd;
+        n = params->undelayed;
+        lifeRange = params->life[1] - params->life[0];
+        step = 360.0f / (s32)(f32)sqrt(params->undelayed);
         yaw = pitch = -180.0f;
         p = (StreakParticle*)e->particles;
-        step = 360.0f / (s32)(f32)sqrt(params->undelayed);
         do {
             p->tex = params->tex;
             if (n-- != 0) {
@@ -3071,22 +3080,19 @@ void fn_8002A1CC(Vec* pos, StreakParams* params)
 }
 
 // .text:0x80029CC8 size:0x504
-// 97.19%: stack layout and saved registers: the target puts side and dir between quad and
-// texObj and keeps &side and &quad[1..3] in four saved registers (this build: three).
 BOOL fn_80029CC8(void* arg)
 {
     Emitter* e = arg;
     Mtx m = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } };
-    s32 alive;
     Vec quad[4];
-    Vec side;
-    Vec dir;
+    Vec axes[2]; // Projected streak direction and its perpendicular
     GXTexObj texObj;
     Vec target;
     Vec v;
     GXTlutObj tlutObj;
     TexFile* file;
     StreakParticle* p;
+    s32 alive;
     s32 index;
     TextureDesc* tex;
     s32 t;
@@ -3124,22 +3130,22 @@ BOOL fn_80029CC8(void* arg)
             p->color[3] = p->alpha * p->remaining / p->life;
             if (target.z <= -1.0f) {
                 PSMTXMultVec(lbl_8017FFE0, &p->pos, &v);
-                dir.z = v.z;
-                dir.x = target.x * v.z / target.z;
-                dir.y = target.y * v.z / target.z;
-                PSVECSubtract(&v, &dir, &dir);
-                dir.z = 0.0f;
-                side.x = -dir.y;
-                side.y = dir.x;
-                side.z = 0.0f;
+                axes[0].z = v.z;
+                axes[0].x = target.x * v.z / target.z;
+                axes[0].y = target.y * v.z / target.z;
+                PSVECSubtract(&v, &axes[0], &axes[0]);
+                axes[1].x = -axes[0].y;
+                axes[1].y = axes[0].x;
+                axes[0].z = 0.0f;
+                axes[1].z = 0.0f;
                 t = p->life - p->remaining;
                 width = p->width + p->dwidth * t / p->life;
-                PSVECScale(&dir, p->length + p->dlength * t / p->life, &dir);
-                PSVECScale(&side, width / 2, &side);
-                PSVECAdd(&v, &side, &quad[0]);
-                PSVECSubtract(&v, &side, &quad[1]);
-                PSVECSubtract(&quad[1], &dir, &quad[2]);
-                PSVECSubtract(&quad[0], &dir, &quad[3]);
+                PSVECScale(&axes[0], p->length + p->dlength * t / p->life, &axes[0]);
+                PSVECScale(&axes[1], width / 2, &axes[1]);
+                PSVECAdd(&v, &axes[1], &quad[0]);
+                PSVECSubtract(&v, &axes[1], &quad[1]);
+                PSVECSubtract(&quad[1], &axes[0], &quad[2]);
+                PSVECSubtract(&quad[0], &axes[0], &quad[3]);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(quad[0].x, quad[0].y, quad[0].z);
                 GXColor1u32(p->rgba);
@@ -3274,9 +3280,6 @@ void fn_8002955C(Vec* pos, Vec* dir, PuffParams* params)
 }
 
 // .text:0x80028F48 size:0x614
-// 99.83%: registers only: the target gives the two table lookups other scratch registers
-// (r0, r6), the residue fn_800332B8's and fn_800328E0's lookups show too. Writing the second
-// as `i = __abs(ang + 0x600); i &= 0x7FF;` gained a little; no form tried reaches r0/r6.
 BOOL fn_80028F48(void* arg)
 {
     Emitter* e = arg;
@@ -3297,6 +3300,7 @@ BOOL fn_80028F48(void* arg)
     s32 a;
     s32 ang;
     s32 i;
+    s32 sineIndex;
     f32 c;
     f32 s;
 
@@ -3376,12 +3380,15 @@ BOOL fn_80028F48(void* arg)
                 i = 0x800 - i;
             }
             c = s * lbl_8017ED68[i];
-            i = __abs(ang + 0x600);
-            i &= 0x7FF;
-            if (i >= 0x401) {
-                i = 0x800 - i;
+            sineIndex = ang + 0x600;
+            if (sineIndex < 0) {
+                sineIndex = -sineIndex;
             }
-            s *= lbl_8017ED68[i];
+            sineIndex &= 0x7FF;
+            if (sineIndex >= 0x401) {
+                sineIndex = 0x800 - sineIndex;
+            }
+            s *= lbl_8017ED68[sineIndex];
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3f32(v.x + c, v.y + s, v.z);
             GXColor1u32(p->_34);
@@ -3443,7 +3450,7 @@ static inline void pushRibbon(RibbonParticle* p, Vec* pos)
 void fn_80028628(Vec* start, Vec* end, RibbonParams* params, RibbonShape* shape, u32* colors, void* arg5, BOOL flash)
 {
     Mtx m;
-    Vec up = { 0.0f, 0.0f, 1.0f };
+    Vec up = { 0.0f, 0.0f, -1.0f };
     Vec flat;
     Vec axis;
     Vec dir;
@@ -3506,9 +3513,9 @@ void fn_80028628(Vec* start, Vec* end, RibbonParams* params, RibbonShape* shape,
         } else {
             task = fn_800B0A5C_insertQueue(fn_8002852C, 5);
             lbl_803CBC70 = task;
-            *(s16*)&task->light._00[0] = 200;
-            *(s16*)&task->light._00[2] = 2152;
-            *(s16*)&task->light._00[4] = 1426;
+            task->light.height = 200;
+            task->light.pitch = 2152;
+            task->light.yaw = 1426;
             ((u8*)task)[0x25] = 1;
         }
         if (colors != NULL) {
@@ -3633,8 +3640,6 @@ void fn_8002852C(void)
 }
 
 // .text:0x80027968 size:0xBC4
-// 99.58%: registers only: the target keeps spawn in r30 and alive in r21, which shifts the
-// identity matrix copy; declaration orders found so far reach r30 for neither.
 BOOL fn_80027968(void* arg)
 {
     RibbonEmitter* e = arg;
@@ -3644,14 +3649,14 @@ BOOL fn_80027968(void* arg)
     RibbonParticle* p;
     Vec v;
     s32 alive;
-    BOOL spawn;
+    BOOL vertical;
     RibbonLink* l;
     Vec* pt;
     s32 c;
     u32* col;
     s32 i;
+    BOOL spawn;
     f32* wid;
-    BOOL vertical;
     s32 k;
     f32 w;
     Emitter* em;
@@ -3664,7 +3669,7 @@ BOOL fn_80027968(void* arg)
     alive = 0;
     i = 0;
     spawn = FALSE;
-    p = (RibbonParticle*)((Emitter*)e)->particles;
+    p = (RibbonParticle*)((Emitter*)arg)->particles;
     if (e->_48 != NULL) {
         if (e->_4D-- == 0) {
             spawn = TRUE;
@@ -3693,12 +3698,12 @@ BOOL fn_80027968(void* arg)
             v.y -= lbl_8017FFE0[1][3];
             v.z -= lbl_8017FFE0[2][3];
             vertical = fabs(v.x) < fabs(v.y);
+            n = p->filled;
             pt = lbl_8017EC90;
             col = lbl_8017EC48;
             wid = lbl_8017EC00;
+            w = p->_52 / 100.0f / 2.0f * e->_54 / 100.0f;
             color.rgba = p->rgba;
-            n = p->filled;
-            w = p->_52 / 100.0f * 0.5f * e->_54 / 100.0f;
             while (n-- != 0) {
                 if (n < p->filled && n >= 0) {
                     if (n < 4) {
@@ -3762,7 +3767,7 @@ BOOL fn_80027968(void* arg)
                 GXColor1u32(p->rgba);
                 GXTexCoord2f32(1.0f, 0.5f);
             }
-            half = p->_52 / 100.0f * 0.5f;
+            half = p->_52 / 100.0f / 2.0f;
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3f32(v.x - half, v.y - half, v.z);
             GXColor1u32(p->rgba);
@@ -3877,12 +3882,12 @@ void fn_80027300(Emitter* e, Vec* pos, Vec* dir, EffectParams* params, f32 scale
     step = 360.0f / (s32)(f32)sqrt(params->count);
     lifeRange = params->_0C[2] - params->_0C[1];
     fadeRange = params->_0C[4] - params->_0C[3];
+    yaw = pitch = -180.0f;
     speed = params->_0C[5] / 100000.0f;
     speedRange = params->_0C[6] / 100000.0f - speed;
     size = params->_0C[7] / 100000.0f;
     sizeRange = params->_0C[8] / 100000.0f - size;
     grow = params->_0C[0] / 100000.0f;
-    yaw = pitch = -180.0f;
     do {
         fn_800332B8(NULL, &p->pos, yaw, yaw + step, pitch, pitch + step);
         yaw += step;
@@ -4032,19 +4037,19 @@ void fn_80026998(SmokeParams* params)
 }
 
 // .text:0x800263FC size:0x59C
-// 97.60%: registers differ through the inlined fn_80031F34 (see its comment): the target
-// keeps its list walk, the sorted head and p all in r28.
 BOOL fn_800263FC(void* arg)
 {
     Emitter* e = arg;
-    s32 alive = 0;
-    s32 alpha;
+    u16 count;
     SmokeParticle* p;
     Particle* prev;
-    Particle* tail;
     Particle* dead;
+    Particle* tail;
+    s32 alive = 0;
+    s32 alpha;
 
-    p = (SmokeParticle*)(e->particles = fn_80031F34(e->particles, e->count));
+    count = e->count;
+    p = (SmokeParticle*)(e->particles = sortParticlesByDepth(e->particles, count));
     prev = (Particle*)&e->particles;
     tail = NULL;
     dead = NULL;
@@ -4056,7 +4061,8 @@ BOOL fn_800263FC(void* arg)
             fn_80033CC8((Particle*)p, (TexFile*)e->_10);
             p->w += p->grow;
             p->h = p->w;
-            alpha = p->color[3] + p->fade;
+            alpha = p->color[3];
+            alpha += p->fade;
             if (alpha > 255) {
                 alpha = 255;
             } else if (alpha < 0) {
@@ -4088,11 +4094,12 @@ BOOL fn_800263FC(void* arg)
         p = (SmokeParticle*)prev->next;
     } while (p != NULL);
     if (dead != NULL) {
-        Particle* q;
-        for (q = dead; q != NULL; q = q->next) {
+        Particle* q = dead;
+        do {
             q->_4C = 0;
             q->_48 = 0;
-        }
+            q = q->next;
+        } while (q != NULL);
         fn_80033794(dead);
     }
     return alive == 0;

@@ -1,8 +1,8 @@
 #include "C3/charPipeline.h"
 #include "stl/math.h"
+#include "mssbTypes.h"
 
-static f32 cosf(f32 v) { return cos(v); }
-static f32 sinf(f32 v) { return sin(v); }
+s32 lbl_803CC1E8;
 
 void CTRLSetScale(Control *control, f32 x, f32 y, f32 z) {
     control->type |= CTRL_SCALE;
@@ -92,8 +92,8 @@ void CTRLBuildMatrix(Control *control, Mtx m) {
     } else if (control->type & CTRL_ROT_EULER) {
         if (0.0f != control->controlParams.srt.r.x) {
             nRad = 0.0174532925f * control->controlParams.srt.r.x;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             a[0][0] = 1.0f;
             a[0][1] = 0.0f;
             a[0][2] = 0.0f;
@@ -109,8 +109,8 @@ void CTRLBuildMatrix(Control *control, Mtx m) {
         }
         if (0.0f != control->controlParams.srt.r.y) {
             nRad = 0.0174532925f * control->controlParams.srt.r.y;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             a[0][0] = nCos;
             a[0][1] = a[2][1] * nSin;
             a[0][2] = a[2][2] * nSin;
@@ -120,8 +120,8 @@ void CTRLBuildMatrix(Control *control, Mtx m) {
         }
         if (0.0f != control->controlParams.srt.r.z) {
             nRad = 0.0174532925f * control->controlParams.srt.r.z;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             a[1][0] = a[0][0] * nSin;
             a[0][0] = a[0][0] * nCos;
             temp = a[1][1];
@@ -182,8 +182,8 @@ void CTRLBuildMatrix_FlipY(Control *control, Mtx m) {
     } else if (control->type & CTRL_ROT_EULER) {
         if (0.0f != control->controlParams.srt.r.x) {
             nRad = 0.0174532925f * control->controlParams.srt.r.x;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             a[0][0] = 1.0f;
             a[0][1] = 0.0f;
             a[0][2] = 0.0f;
@@ -199,8 +199,8 @@ void CTRLBuildMatrix_FlipY(Control *control, Mtx m) {
         }
         if (0.0f != control->controlParams.srt.r.y) {
             nRad = 0.0174532925f * control->controlParams.srt.r.y;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             a[0][0] = nCos;
             a[0][1] = a[2][1] * nSin;
             a[0][2] = a[2][2] * nSin;
@@ -210,8 +210,8 @@ void CTRLBuildMatrix_FlipY(Control *control, Mtx m) {
         }
         if (0.0f != control->controlParams.srt.r.z) {
             nRad = 0.0174532925f * control->controlParams.srt.r.z;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             a[1][0] = a[0][0] * nSin;
             a[0][0] = a[0][0] * nCos;
             temp = a[1][1];
@@ -272,8 +272,8 @@ void CTRLBuildMatrix_FlipX(Control *control, Mtx m) {
     } else if (control->type & CTRL_ROT_EULER) {
         if (0.0f != control->controlParams.srt.r.x) {
             nRad = 0.0174532925f * control->controlParams.srt.r.x;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             a[0][0] = 1.0f;
             a[0][1] = 0.0f;
             a[0][2] = 0.0f;
@@ -289,8 +289,8 @@ void CTRLBuildMatrix_FlipX(Control *control, Mtx m) {
         }
         if (0.0f != control->controlParams.srt.r.y) {
             nRad = 0.0174532925f * control->controlParams.srt.r.y;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             a[0][0] = nCos;
             a[0][1] = a[2][1] * nSin;
             a[0][2] = a[2][2] * nSin;
@@ -300,8 +300,8 @@ void CTRLBuildMatrix_FlipX(Control *control, Mtx m) {
         }
         if (0.0f != control->controlParams.srt.r.z) {
             nRad = 0.0174532925f * control->controlParams.srt.r.z;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             a[1][0] = a[0][0] * nSin;
             a[0][0] = a[0][0] * nCos;
             temp = a[1][1];
@@ -333,8 +333,8 @@ void CTRLBuildMatrix_FlipX(Control *control, Mtx m) {
     PSMTXConcat(c,e,e);
     PSMTXConcat(a,e,e);
 
-    PSMTXConcat(e, flipY, e);
-    PSMTXConcat(flipY, e, e);
+    PSMTXConcat(e, flipX, e);
+    PSMTXConcat(flipX, e, e);
 
     PSMTXCopy(e, m);
 }
@@ -352,7 +352,7 @@ void CTRLBuildMatrix_Flip(Control *control, Mtx m, u32 r5) {
         return;
     }
 
-    PSMTX44Identity(f);
+    PSMTXIdentity(f);
 
     if (r5 & 1)
     {
@@ -378,8 +378,8 @@ void CTRLBuildMatrix_Flip(Control *control, Mtx m, u32 r5) {
     } else if (control->type & CTRL_ROT_EULER) {
         if (0.0f != control->controlParams.srt.r.x) {
             nRad = 0.0174532925f * control->controlParams.srt.r.x;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             a[0][0] = 1.0f;
             a[0][1] = 0.0f;
             a[0][2] = 0.0f;
@@ -395,8 +395,8 @@ void CTRLBuildMatrix_Flip(Control *control, Mtx m, u32 r5) {
         }
         if (0.0f != control->controlParams.srt.r.y) {
             nRad = 0.0174532925f * control->controlParams.srt.r.y;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             a[0][0] = nCos;
             a[0][1] = a[2][1] * nSin;
             a[0][2] = a[2][2] * nSin;
@@ -406,8 +406,8 @@ void CTRLBuildMatrix_Flip(Control *control, Mtx m, u32 r5) {
         }
         if (0.0f != control->controlParams.srt.r.z) {
             nRad = 0.0174532925f * control->controlParams.srt.r.z;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             a[1][0] = a[0][0] * nSin;
             a[0][0] = a[0][0] * nCos;
             temp = a[1][1];
@@ -461,12 +461,12 @@ void CTRLBuildInverseMatrix(Control *control, Mtx m) {
         q.y = -control->controlParams.srt.r.y;
         q.z = -control->controlParams.srt.r.z;
         q.w = -control->controlParams.srt.r.w;
-        MTXQuat(m, &q);
+        PSMTXQuat(m, &q);
     } else if (control->type & CTRL_ROT_EULER) {
         if (0.0f != control->controlParams.srt.r.z) {
             nRad = 0.0174532925f * -control->controlParams.srt.r.x;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             m[0][0] = nCos;
             m[0][1] = -nSin;
             m[0][2] = 0.0f;
@@ -484,8 +484,8 @@ void CTRLBuildInverseMatrix(Control *control, Mtx m) {
         }
         if (0.0f != control->controlParams.srt.r.y) {
             nRad = 0.0174532925f * -control->controlParams.srt.r.y;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             m[2][0] = m[0][0] * -nSin;
             m[2][1] = m[0][1] * -nSin;
             m[2][2] = nCos;
@@ -495,8 +495,8 @@ void CTRLBuildInverseMatrix(Control *control, Mtx m) {
         }
         if (0.0f != control->controlParams.srt.r.x) {
             nRad = 0.0174532925f * -control->controlParams.srt.r.x;
-            nSin = sinf(nRad);
-            nCos = cosf(nRad);
+            nSin = sinf_kludge(nRad);
+            nCos = cosf_kludge(nRad);
             m[1][2] = m[2][2] * -nSin;
             m[2][2] = m[2][2] * nCos;
             temp = m[1][0];
@@ -539,16 +539,85 @@ void CTRLBuildInverseMatrix(Control *control, Mtx m) {
     }
 }
 
-void fn_800B84AC(Control *control, Control *r3, Control *r4, float f1)
-{
-    Quaternion q1 = r3->controlParams.q;
-    if (f1 >= 0.0)
+// .text:0x800B84AC size:0x348
+void fn_800B84AC(Control* dst, Control* from, Control* to, f32 t) {
+    f32 inv = 1.0f - t;
+    Quaternion* startRot;
+    Quaternion* endRot;
+    Quaternion neg;
+    f32* endAngle;
+    f32* startAngle;
+    f32* dstAngle;
+    s32 i;
+
     {
-        control->controlParams.q = q1;
+        Quaternion* dstRot;
+
+        // Form the address before the NULL check without accessing a missing source.
+        startRot = (Quaternion*)((size_t)from + OFFSET_OF(Control, controlParams.srt.r));
+        endRot = &to->controlParams.srt.r;
+        dstRot = &dst->controlParams.srt.r;
+
+        if (t >= 1.0f || from == NULL || from->type != to->type) {
+            // The original has separate copy paths for scaled and unscaled controls.
+            if (to->type & CTRL_SCALE) {
+                *dst = *to;
+            } else {
+                *dst = *to;
+            }
+            return;
+        }
+
+        dst->type = to->type;
+        if (from->type & CTRL_ROT_QUAT) {
+            if (PSQUATDotProduct(startRot, endRot) >= 0.0f) {
+                C_QUATSlerp(startRot, endRot, dstRot, t);
+            } else {
+                PSQUATScale(startRot, -1.0f, &neg);
+                C_QUATSlerp(&neg, endRot, dstRot, t);
+            }
+        } else if (from->type & CTRL_ROT_EULER) {
+            // Wrap the inputs in place so each angle follows the shorter arc.
+            endAngle = to->controlParams.srt.euler;
+            startAngle = from->controlParams.srt.euler;
+            dstAngle = dst->controlParams.srt.euler;
+            for (i = 0; i < 3; i++) {
+                f32 delta = *startAngle - *endAngle;
+                if (delta > 180.0f) {
+                    *startAngle -= 360.0f;
+                } else if (delta < -180.0f) {
+                    *endAngle -= 360.0f;
+                }
+                *dstAngle = t * *endAngle + inv * *startAngle;
+                startAngle++;
+                endAngle++;
+                dstAngle++;
+            }
+        } else {
+            *dstRot = *endRot;
+        }
     }
 
-    PSQUATDotProduct(0,0);
-    C_QUATSlerp(0, 0, 0, 0);
+    if (lbl_803CC1E8 && (from->type & CTRL_SCALE)) {
+        dst->controlParams.srt.s.x = to->controlParams.srt.s.x * t + from->controlParams.srt.s.x * inv;
+        dst->controlParams.srt.s.y = to->controlParams.srt.s.y * t + from->controlParams.srt.s.y * inv;
+        dst->controlParams.srt.s.z = to->controlParams.srt.s.z * t + from->controlParams.srt.s.z * inv;
+        dst->controlParams.q.x = to->controlParams.q.x * t + from->controlParams.q.x * inv;
+        dst->controlParams.q.y = to->controlParams.q.y * t + from->controlParams.q.y * inv;
+        dst->controlParams.q.z = to->controlParams.q.z * t + from->controlParams.q.z * inv;
+        dst->controlParams.q.w = to->controlParams.q.w * t + from->controlParams.q.w * inv;
+    } else {
+        dst->controlParams.srt.s = to->controlParams.srt.s;
+        dst->controlParams.q = to->controlParams.q;
+    }
+
+    if (from->type & CTRL_TRANS) {
+        dst->controlParams.srt.t.x = to->controlParams.srt.t.x * t + from->controlParams.srt.t.x * inv;
+        dst->controlParams.srt.t.y = to->controlParams.srt.t.y * t + from->controlParams.srt.t.y * inv;
+        dst->controlParams.srt.t.z = to->controlParams.srt.t.z * t + from->controlParams.srt.t.z * inv;
+    } else {
+        dst->controlParams.srt.t = to->controlParams.srt.t;
+    }
 }
 
 void CTRL_SetQuatUnk(Control *control, float x, float y, float z, float w)
@@ -567,19 +636,4 @@ void CTRL_GetQuatUnk(const Control *control, float *x, float *y, float *z, float
     *y = control->controlParams.q.y;
     *z = control->controlParams.q.z;
     *w = control->controlParams.q.w;
-}
-
-void fn_800B81C0()
-{
-
-}
-
-void fn_800B806C()
-{
-    
-}
-
-void fn_800B7D3C()
-{
-    
 }

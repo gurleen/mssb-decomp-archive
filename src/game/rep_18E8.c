@@ -1,4 +1,7 @@
 #include "game/rep_18E8.h"
+#include "game/ai_parameters.h"
+#include "game/roster_state.h"
+#include "game/rep_D68.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -124,22 +127,6 @@ typedef struct {
 } Unk18E8Fielder; // size: 0x268
 
 extern Unk18E8Fielder g_Fielders[9];
-extern u8 lbl_3_data_4900[][3];
-extern VecXZ lbl_3_data_4444[5];
-extern u8 lbl_3_data_1C38[2];
-extern s16 lbl_3_data_1C40;
-extern s16 lbl_3_data_4638[2];
-extern u8 lbl_3_data_4744[24];
-extern s16 lbl_3_data_4860[4][3];
-extern f32 lbl_3_data_4760[3];
-extern f32 lbl_3_data_4780[5];
-extern f32 lbl_3_data_4878[2];
-extern s16 lbl_3_data_4880;
-extern u8 lbl_3_data_4908[2];
-extern u8 lbl_3_data_7E34[54][4];
-extern u8 lbl_3_data_475C;
-extern s16 lbl_3_data_49DC[44];
-extern u8 lbl_3_data_4710[2];
 
 extern struct {
     /* 0x00 */ s16 _00;
@@ -150,11 +137,6 @@ extern struct {
     /* 0x11 */ u8 _11;
     /* 0x12 */ u8 _12;
 } g_RunningLogic;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
@@ -169,10 +151,6 @@ extern struct {
     /* 0xAB */ u8 _AB[0xAD - 0xAB];
     /* 0xAD */ u8 _AD;
 } g_Scores;
-
-extern s32 fn_3_6D658(s32 team, s32 thrower, s32 receiver);
-
-
 
 // .bss statics, in reverse address order: MWCC lays them out last declared first
 static u8 lbl_3_bss_1868[0x98];
@@ -1180,9 +1158,6 @@ void fn_3_A85C8(f32 dist) {
 }
 
 // .text:0x000A8478 size:0x150 mapped:0x806E750C
-// 99.64%: idx gets r8 where the target uses r6 (and r7 for its scaled index); declaration
-// orders, if/ternary/helper forms, int types, field reads for cur, a second pointer and a
-// block-scoped idx change nothing.
 BOOL fn_3_A8478(s32* runnerOut, s32* framesOut) {
     s32 idx;
     InMemRunnerType* r;
@@ -1198,12 +1173,12 @@ BOOL fn_3_A8478(s32* runnerOut, s32* framesOut) {
             goto tagUp;
         }
     }
-    idx = 3;
-    if (cur != 0) {
+    if (cur == 0) {
+        idx = 3;
+    } else {
         idx = cur - 1;
     }
-    r = &g_Runners[idx];
-    if (r->runnerOnFieldOrOutOrScored == 1 && r->forceOutCd == 1) {
+    if (g_Runners[idx].runnerOnFieldOrOutOrScored == 1 && g_Runners[idx].forceOutCd == 1) {
         *runnerOut = idx;
         goto forced;
     }
@@ -1225,7 +1200,7 @@ tagUp:
     return TRUE;
 
 forced:
-    *framesOut = r->framesToNextBase;
+    *framesOut = g_Runners[idx].framesToNextBase;
     return TRUE;
 }
 
@@ -1517,8 +1492,6 @@ check:
 }
 
 // .text:0x000A7040 size:0x674 mapped:0x806E60D4
-// 98.93%: the target's discarded compare of f->_050 + f->_05C with f->_058 comes from a
-// conditional with identical arms; the target computes the difference before it.
 void fn_3_A7040(s32 fielder) {
     Unk18E8Fielder* f;
     s32 base;
@@ -1595,18 +1568,33 @@ void fn_3_A7040(s32 fielder) {
                     f32 runAngle = game_atan2(r->velocity.x, r->velocity.z);
                     if (fn_3_9FC1C(game_atan2(f->_000 - r->position.x, f->_008 - r->position.z), runAngle) < 0x100 &&
                         r->baseStandingOn < 0) {
-                        if ((r->baseStandingOn < 0 || r->tagUpInd == 2) &&
-                            r->distanceFromBall - (f->_050 + f->_05C > f->_058 ? f->_050 : f->_050) < 1.8f) {
-                            g_FieldingLogic._111 = 2;
-                            g_FieldingLogic._0E8 = i;
-                            g_FieldingLogic._112 = 1;
-                            g_FieldingLogic._0EC = 1;
-                            g_FieldingLogic._124 = 15;
-                            g_FieldingLogic._135 = 1;
-                            if (g_FieldingLogic._0DE >= 0) {
-                                g_FieldingLogic._0DE = i;
+                        if (r->baseStandingOn < 0 || r->tagUpInd == 2) {
+                            f32 distance;
+                            f32 speed;
+                            int frame;
+
+                            distance = r->distanceFromBall;
+                            speed = f->_050;
+                            // Project one frame. The speed cap leaves a compare after unrolling.
+                            for (frame = 0; frame < 1; frame++) {
+                                distance -= speed;
+                                speed += f->_05C;
+                                if (speed > f->_058) {
+                                    speed = f->_058;
+                                }
                             }
-                            goto found;
+                            if (distance < 1.8f) {
+                                g_FieldingLogic._111 = 2;
+                                g_FieldingLogic._0E8 = i;
+                                g_FieldingLogic._112 = 1;
+                                g_FieldingLogic._0EC = 1;
+                                g_FieldingLogic._124 = 15;
+                                g_FieldingLogic._135 = 1;
+                                if (g_FieldingLogic._0DE >= 0) {
+                                    g_FieldingLogic._0DE = i;
+                                }
+                                goto found;
+                            }
                         }
                     } else {
                         f32 dist = r->distanceFromBall;

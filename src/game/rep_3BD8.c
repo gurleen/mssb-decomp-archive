@@ -1,4 +1,8 @@
 #include "game/rep_3BD8.h"
+#include "game/hud_state.h"
+#include "game/pause_state.h"
+#include "game/scoreboard.h"
+#include "static/lineup.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -33,46 +37,6 @@ typedef struct {
     /* 0x04 */ u8 _04[0x8 - 0x4];
 } UnkSpriteRef3BD8; // size: 0x8
 
-typedef struct {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ u8 _04;
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06[0x9 - 0x6];
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-    /* 0x10 */ u8 _10;
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13[0x23 - 0x13];
-    /* 0x23 */ u8 _23;
-    /* 0x24 */ u8 _24;
-    /* 0x25 */ u8 _25;
-} UnkBatStats3BD8; // size: 0x26
-
-typedef struct {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u16 _04;
-    /* 0x06 */ u8 _06[0xA - 0x6];
-    /* 0x0A */ u16 _0A;
-    /* 0x0C */ u8 _0C[0x1A - 0xC];
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _1C;
-    /* 0x1D */ u8 _1D;
-} UnkPitchStats3BD8; // size: 0x1E
-
-typedef struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ s8 _1;
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3;
-} UnkSlot3BD8; // size: 0x4
-
-extern UnkPitchStats3BD8 lbl_803535C8[2][9];
-extern UnkBatStats3BD8 lbl_803537E4[2][9];
-extern UnkSlot3BD8 lbl_80354720[2][9];
-
 // .data of rep_16B8
 extern u8 lbl_3_data_F430[12][2];
 
@@ -80,31 +44,10 @@ extern UnkSpriteRef3BD8 lbl_80371C30[];
 extern void* lbl_803CC1B8;
 
 extern struct {
-    /* 0x000 */ u8 _000[0x104];
-    /* 0x104 */ u8 _104;
-} lbl_80353A90;
-
-extern struct {
     /* 0x00 */ s32 _00;
     /* 0x04 */ u8 _04[0xAD - 0x4];
     /* 0xAD */ u8 _AD;
 } g_Scores;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xCE];
-    /* 0xCE */ u8 _CE;
-    /* 0xCF */ u8 _CF;
-    /* 0xD0 */ u8 _D0;
-    /* 0xD1 */ u8 _D1;
-    /* 0xD2 */ u8 _D2;
-} lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x1D8];
-    /* 0x1D8 */ u8 _1D8;
-    /* 0x1D9 */ u8 _1D9;
-    /* 0x1DA */ s8 _1DA;
-} lbl_3_common_bss_34C90;
 
 extern void fn_80034CEC(UnkTask3BD8* task);
 extern void fn_80034E20(UnkTask3BD8* task, void* desc);
@@ -668,14 +611,14 @@ void fn_3_15D1D8(UnkTask3BD8* task) {
     s32 total;
     s32 total2;
     s32 rate;
-    UnkBatStats3BD8* bat;
-    UnkPitchStats3BD8* pitch;
+    Unk12D0PlayerStats* bat;
+    Unk12D0PitcherStats* pitch;
     s32 team;
 
     team = task->_1C ^ g_GameLogic.homeTeamInd;
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 9; j++) {
-            if (i + task->_20 == lbl_80354720[team][j]._1) {
+            if (i + task->_20 == lbl_80354720[team][j].battingSlot) {
                 order[i] = j;
                 fn_800363D8(task, i + 2, 1, 13, inMemRoster[team][j].stats.CharID);
                 break;

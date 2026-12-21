@@ -1,4 +1,6 @@
 #include "static/static_80008E00.h"
+#include "static/graphic.h"
+#include "static/scene.h"
 #include "static/static_8000F150.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
@@ -14,94 +16,45 @@
 #include "Dolphin/ai.h"
 #include "Dolphin/pad.h"
 #include "Dolphin/rand.h"
+#include "static/dvd_work.h"
 
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-    /* 0x716 */ u8 _716[0x718 - 0x716];
-    /* 0x718 */ s32 _718;
-    /* 0x71C */ u8 _71C[0x722 - 0x71C];
-    /* 0x722 */ s8 _722;
-} lbl_803C6CF8;
-
-extern s32 lbl_803CBBA0;
-extern u8 lbl_803CBBA4;
-extern s32 lbl_803CBBAC;
-extern u32 lbl_803CBBB0;
-extern u8 lbl_803CBBB4;
-extern void (*lbl_803CBBB8)(s32);
-extern struct MainSave* lbl_803CBBBC;
+extern u8 lbl_803CBBC0;
 extern u8 lbl_803CBBC1;
 extern u8 lbl_803CBBC2;
 
 extern void* fn_800B0A5C_insertQueue(void (*func)(void), u16 priority);
 extern void fn_8001D2D4(void);
 
-typedef struct FileIdPair {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04;
-} FileIdPair;
-
-extern struct {
-    /* 0x00 */ FileIdPair files;
-    /* 0x08 */ u32 _08;
-    /* 0x0C */ u32 resetCode;
-    /* 0x10 */ u8 _10[0x1C - 0x10];
-    /* 0x1C */ u8 _1C;
-    /* 0x1D */ u8 _1D;
-    /* 0x1E */ u8 _1E[0x20 - 0x1E];
-    /* 0x20 */ u8 _20;
-    /* 0x21 */ u8 _21;
-    /* 0x22 */ u8 _22;
-    /* 0x23 */ u8 _23;
-    /* 0x24 */ u8 _24;
-    /* 0x25 */ u8 _25;
-    /* 0x26 */ u8 _26;
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28;
-    /* 0x29 */ u8 _29;
-} lbl_80366158;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x50];
-    /* 0x050 */ FileIdPair files;
-    /* 0x058 */ u8 _058[0x388 - 0x58];
-    /* 0x388 */ OSSemaphore sema;
-    /* 0x394 */ u8 _394[0x396 - 0x394];
-    /* 0x396 */ volatile u8 _396;
-} lbl_803C7420;
-
 typedef struct MainSave {
     /* 0x000 */ u8 _000[0x1B9];
     /* 0x1B9 */ u8 _1B9;
 } MainSave;
 
-typedef struct DrawList {
-    /* 0x00 */ u8 _00[0x40];
-} DrawList;
+u32 lbl_801181A0[2][16] ATTRIBUTE_ALIGN(32);
 
-extern DrawList lbl_801181A0[2];
-extern u8 lbl_803CBBC0;
-extern s32 lbl_803CBBA8;
-extern GXColor lbl_803CD300;
+// MWCC emits the small uninitialized globals in reverse declaration order.
+MainSave* lbl_803CBBBC;
+void (*lbl_803CBBB8)(s32);
+u8 lbl_803CBBB4;
+u32 lbl_803CBBB0;
+s32 lbl_803CBBAC;
+s32 lbl_803CBBA8;
+u8 lbl_803CBBA4;
+s32 lbl_803CBBA0;
 
-extern void initRenderMode(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_800BEC30(s32 arg0);
 extern void fn_800A7AD8(void);
 extern void fn_800A76BC(void);
 extern void fn_800A6870(s32 arg0, s32 arg1);
-extern void StartThreadForReadingFromDisk(void);
 extern void f_initSound(void);
 extern void fn_800A983C(void);
 extern void resetAllDrawingStructs_tonop(void);
-extern void fn_800A7D7C(DrawList* list, s32 count);
 extern void fn_80021AA0(void);
 extern void DrawShadows(s32 arg0);
 extern void fn_8004B270(void);
 extern void fn_80052188(void);
 extern void fn_8001F16C(void);
 extern void fn_8001AF98(void);
-extern void fn_800A7BAC(s32 arg0);
 extern s32 OSWaitSemaphore(OSSemaphore* sema);
 extern OSThread* GXSetCurrentGXThread(void);
 extern void fn_8001E784(void);
@@ -114,7 +67,6 @@ extern void fn_800AD95C(MainSave* save, u8 arg1);
 extern void RunDrawScripts_with_stack_variables(void);
 extern void fn_800B251C(void);
 extern u8 GetDrawShadows(void);
-extern void fn_800A7DB0(void);
 extern void soundQuit(void);
 extern void fn_800A94C4(void);
 
@@ -132,7 +84,7 @@ static inline void updateSave(BOOL active) {
 }
 
 static inline BOOL checkReset(u8 ready) {
-    u16 buttons = lbl_803C77B8[0]._00;
+    u16 buttons = lbl_803C77B8[0].held;
 
     if (lbl_803CBBAC != 0) {
         if ((buttons & 0x1600) != 0x1600) {
@@ -153,7 +105,7 @@ static inline BOOL checkReset(u8 ready) {
         return TRUE;
     }
     if ((lbl_803CBBC2 != 0 || lbl_803CBBC1 != 0) && OSGetResetButtonState() == 0 &&
-        (ready == 0 || lbl_803C6CF8._722 != -1) && lbl_80366158._20 != 0) {
+        (ready == 0 || lbl_803C6CF8.driveStatus != -1) && lbl_80366158._20 != 0) {
         return TRUE;
     }
     return FALSE;
@@ -168,9 +120,8 @@ void main(void) {
     u16 token;
     BOOL reset;
     BOOL menu;
-    GXColor clear;
 
-    initRenderMode(0, 0x40000, 0x10);
+    initRenderMode(NULL, 0x40000, 0x10);
     fn_800BEC30(1);
     somethingSetTexturePointer();
     fn_800A7AD8();
@@ -180,7 +131,7 @@ void main(void) {
     f_initSound();
     fn_800A983C();
     resetAllDrawingStructs_tonop();
-    fn_800A7D7C(&lbl_801181A0[lbl_803CBBC0], 0x10);
+    fn_800A7D7C(lbl_801181A0[lbl_803CBBC0], 0x10);
     fn_80021AA0();
     DrawShadows(0);
     fn_80036A3C();
@@ -198,7 +149,7 @@ void main(void) {
     lbl_80366158._28 = 0;
     fn_80052188();
     fn_80064534();
-    sema = &lbl_803C7420.sema;
+    sema = &lbl_803C7420.drawSem;
     do {
         if (prev == 0) {
             fn_8001F16C();
@@ -213,7 +164,7 @@ void main(void) {
         fn_800A7BAC(0);
         lbl_803CBBC0 ^= 1;
         fn_800A9520();
-        fn_800A7D7C(&lbl_801181A0[lbl_803CBBC0], 0x10);
+        fn_800A7D7C(lbl_801181A0[lbl_803CBBC0], 0x10);
         cur = fn_80009028();
         if (prev != cur) {
             if (cur == 0) {
@@ -238,12 +189,12 @@ void main(void) {
         OSWaitSemaphore(sema);
         GXSetCurrentGXThread();
         fn_8003A090();
-        while (lbl_803C7420._396 != 0) {
+        while (lbl_803C7420.drawing != 0) {
         }
         GXSetCurrentGXThread();
         GXFlush();
         if (GetDrawShadows()) {
-            clear = lbl_803CD300;
+            GXColor clear = { 0, 0, 0, 0 };
             GXSetCopyClear(clear, 0xFFFFFF);
         }
         fn_800A7DB0();
@@ -313,7 +264,7 @@ void fn_80009094(void) {
 
 // .text:0x80009028 size:0x6C
 u8 fn_80009028(void) {
-    switch (lbl_803C6CF8._722) {
+    switch (lbl_803C6CF8.driveStatus) {
     case 0:
         lbl_803CBBA4 = 0;
         break;
@@ -322,7 +273,7 @@ u8 fn_80009028(void) {
     case 5:
     case 6:
     case 11:
-        lbl_803CBBA0 = lbl_803C6CF8._722;
+        lbl_803CBBA0 = lbl_803C6CF8.driveStatus;
         lbl_803CBBA4 = 1;
         break;
     }

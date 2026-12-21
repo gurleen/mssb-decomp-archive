@@ -72,19 +72,10 @@ BOOL AIGetDMAEnableFlag(void)
 void AIStartDMA(void) { SET_FLAG(__DSPRegs[DSP_DMA_CONTROL_LEN], DSP_DMA_START_FLAG); }
 
 /**
- * @note Address: 0x800F6948
+ * @note Address: 0x8007EFC8
  * @note Size: 0x18
  */
 void AIStopDMA(void) { RESET_FLAG(__DSPRegs[DSP_DMA_CONTROL_LEN], DSP_DMA_START_FLAG); }
-
-/**
- * @note Address: N/A
- * @note Size: 0x10
- */
-void AIGetDMABytesLeft(u16 *count)
-{
-	__DSPRegs[0x1b] &= ~0x8000;
-}
 
 /**
  * @note Address: N/A

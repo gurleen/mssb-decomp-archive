@@ -79,4 +79,7 @@ challenge/rep_7BF0.c:
 	.text       start:0x0002858C end:0x00029C5C
 	.rodata     start:0x00007BF0 end:0x00007E3C
 	.data       start:0x00011300 end:0x00011934
-	.bss        start:0x00047068 end:0x000472B4
+	.bss        start:0x00047068 end:0x00047698
+
+challenge/work.c:
+	.bss        start:0x00047698 end:0x0004C720

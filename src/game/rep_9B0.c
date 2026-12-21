@@ -1,20 +1,10 @@
 #include "game/rep_9B0.h"
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_720.h"
-
-typedef struct {
-    /* 0x000 */ u8 _000[0x257];
-    /* 0x257 */ s8 _257;
-    /* 0x258 */ u8 _258[0x279 - 0x258];
-    /* 0x279 */ u8 _279;
-} Unk9B0Model;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x2C50];
-    /* 0x2C50 */ Unk9B0Model* _2C50[13];
-} lbl_8036E548;
+#include "static/model_work.h"
 
 typedef struct {
     /* 0x000 */ u8 _000[0x218];
@@ -23,14 +13,6 @@ typedef struct {
 } Unk9B0Fielder; // size: 0x268
 
 extern Unk9B0Fielder g_Fielders[9];
-
-typedef struct {
-    /* 0x000 */ u8 _000[0x261];
-    /* 0x261 */ s8 _261[0x27E - 0x261];
-    /* 0x27E */ s8 _27E;
-} Unk9B0Replay;
-
-extern Unk9B0Replay* lbl_3_common_bss_1323C;
 
 typedef struct {
     /* 0x00 */ u8 _00[0x10];
@@ -83,7 +65,7 @@ void fn_3_21BDC(void) {
 void fn_3_21AA8(void) {
     Unk9B0Task* task = lbl_803CC1B8;
     InMemRunnerType* runner = g_Runners;
-    Unk9B0Model* model = lbl_8036E548._2C50[9];
+    ModelActor* model = lbl_8036E548.actors[9];
     Unk9B0Queue* queue;
 
     switch (task->_22) {
@@ -118,19 +100,21 @@ void fn_3_21AA8(void) {
     }
 }
 
-// 87.36%: the target keeps &g_GameLogic and the captain index's offset (team * 4 + 0xF4)
-// apart and loads with lwzx; this build folds them into one address before the loop.
 // .text:0x000219CC size:0xDC mapped:0x80660A60
 void fn_3_219CC(void) {
     int i;
-    int n = 0;
+    int next = 0;
+    const GameControlsStruct* logic = &g_GameLogic;
+    const GameInitVariables* settings = &g_d_GameSettings;
 
     for (i = 0; i < 9; i++) {
+        ModelActor* model = lbl_8036E548.actors[i];
         Unk9B0Fielder* f = &g_Fielders[i];
-        if (g_GameLogic.Team_CaptainRosterLoc[g_d_GameSettings.humanTeamNumber] == lbl_8036E548._2C50[i]->_257) {
+
+        if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == model->_257) {
             f->_218 = 0;
         } else {
-            f->_218 = ++n;
+            f->_218 = ++next;
         }
     }
 }

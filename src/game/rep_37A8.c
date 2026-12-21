@@ -1,6 +1,10 @@
 #include "game/rep_37A8.h"
+#include "game/roster_state.h"
+#include "game/rep_D68.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "game/rep_28A8.h"
@@ -23,31 +27,6 @@
 
 // g_Minigame as this minigame lays it out (UnknownHomes_Game.h)
 #define MG g_Minigame.piranhaPanic
-
-// rep_3310 passes its own entries' type to fn_3_143770, with the layout of Unk37A8Entry
-typedef struct UnkMgEntry3310 {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ Vec rot;
-    /* 0x18 */ s16 _18;
-    /* 0x1A */ s16 _1A;
-    /* 0x1C */ s16 _1C;
-    /* 0x1E */ s16 _1E;
-    /* 0x20 */ s16 _20;
-    /* 0x22 */ s16 _22;
-    /* 0x24 */ s16 _24;
-    /* 0x26 */ s16 _26;
-    /* 0x28 */ s16 _28;
-    /* 0x2A */ u8 _2A;
-    /* 0x2B */ u8 _2B;
-    /* 0x2C */ u8 _2C;
-    /* 0x2D */ u8 _2D;
-    /* 0x2E */ u8 _2E;
-    /* 0x2F */ s8 _2F[4];
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ s8 _34;
-    /* 0x35 */ s8 _35;
-    /* 0x36 */ u8 _36[0x38 - 0x36];
-} UnkMgEntry3310; // size: 0x38
 
 typedef struct Unk37A8Fielder {
     /* 0x000 */ Vec pos;
@@ -80,15 +59,9 @@ typedef struct Unk37A8Fielder {
 
 extern Unk37A8Fielder g_Fielders[9];
 
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
 extern void fn_800B993C(void);
 extern void fn_800B9948(void* callback);
 extern u8 lbl_800EFBA4[0x10];
-extern s16 lbl_3_data_7F10[54];
 extern Vec lbl_3_data_21B94[4];
 extern Vec lbl_3_data_21BC4[3][4];
 
@@ -118,11 +91,6 @@ extern void fn_3_59A90(void);
 extern void fn_3_591AC(void);
 extern void fn_3_58870(void);
 extern u8 lbl_3_data_21E18[2][2];
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-extern f32 lbl_3_data_47BC[5];
 extern s8 lbl_3_data_21EC0[4];
 extern s8 lbl_3_data_21E20[3];
 extern u16 lbl_3_data_81FC[0x39];
@@ -130,6 +98,9 @@ extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
     /* 0x2C50 */ struct UnkPlayer3880* _2C50[13];
 } lbl_8036E548;
+
+// No code references this table between repHeaderData and the three forward vectors.
+static const s32 lbl_3_rodata_37F8[4] = { 0, 1, 2, 3 };
 
 f32 lbl_3_data_26698[3] = { 0.5f, 0.0f, -0.5f };
 s8 lbl_3_data_266A4 = -1;
@@ -336,9 +307,6 @@ void fn_3_146928(void) {
 }
 
 // .text:0x00146408 size:0x520 mapped:0x8078549C
-// 98.08%: the target keeps the coin loop's &g_Minigame in r26 through the inlined piranha loop
-// (mr r28,r26) for the points loop; this reloads it (see registers.md, "Unsolved"). Counter
-// types in fn_3_142CA8 and fn_3_143714 and a permuter session did not change it.
 void fn_3_146408(void) {
     if (fn_3_108854() != 0) {
         return;
@@ -510,8 +478,6 @@ void fn_3_145AD0(int player) {
 }
 
 // .text:0x001453BC size:0x714 mapped:0x80784450
-// 99.92%: the distance test's coordinate z pointer and the target row offset swap r7 and r8,
-// and the target loads the row's x before z; the x-first order of the terms is worse.
 void fn_3_1453BC(int coin) {
     int team;
     Unk37A8Entry* entry;
@@ -578,8 +544,10 @@ void fn_3_1453BC(int coin) {
     }
     target = MG._1BE8[coin];
     if (target >= 0) {
-        dist = dolsqrtf2(SQ(g_Minigame.wallBall_coinCoordinates[coin].z - lbl_3_data_21BC4[target][1].z) +
-                         SQ(g_Minigame.wallBall_coinCoordinates[coin].x - lbl_3_data_21BC4[target][1].x));
+        f32 coinX = g_Minigame.wallBall_coinCoordinates[coin].x;
+        f32 coinZ = g_Minigame.wallBall_coinCoordinates[coin].z;
+        dist = dolsqrtf2(SQ(coinX - lbl_3_data_21BC4[target][1].x) +
+                         SQ(coinZ - lbl_3_data_21BC4[target][1].z));
         entry = &MG._0000[target];
         if (entry->_2A == 2 && dist < lbl_3_data_21E24[1]) {
             if (MG._1B84[coin] == entry->_2C || entry->_2C == 4 || MG._1B84[coin] == 5) {
@@ -678,7 +646,7 @@ void fn_3_144CB8(void) {
         }
         fielder = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
         input = &g_Controls[g_Minigame.minigameControlStruct.characterIndex[player]];
-        if (g_Minigame.minigameControlStruct.battingHandedness[player] != 0) {
+        if (g_Minigame.minigameControlStruct.cpuControlled[player] != 0) {
             input = &g_Minigame._1D7C[g_Minigame.minigameControlStruct.characterIndex[player]];
         }
         if (g_Minigame._1CA5[player] != 0) {
@@ -800,7 +768,7 @@ void fn_3_144ADC(int player) {
 
     input = &g_Controls[g_Minigame.minigameControlStruct.characterIndex[player]];
     fielder = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
-    if (g_Minigame.minigameControlStruct.battingHandedness[player] != 0) {
+    if (g_Minigame.minigameControlStruct.cpuControlled[player] != 0) {
         input = &g_Minigame._1D7C[g_Minigame.minigameControlStruct.characterIndex[player]];
     }
     if (MG._1B44[player] < 0x7FFE) {
@@ -1112,9 +1080,7 @@ void fn_3_1439EC(s32 idx) {
 }
 
 // .text:0x00143770 size:0x27C mapped:0x80782804
-// 98.54%: the target forms the list pointers before its first open[] store. Not fixed by the
-// order or form (loop, chained) of the setup stores, declaration orders, or a permuter session.
-s32 fn_3_143770(UnkMgEntry3310* entry) {
+s32 fn_3_143770(Unk37A8Entry* entry) {
     s32 open[4];
     s32 free[4];
     Vec dir;
@@ -1125,14 +1091,13 @@ s32 fn_3_143770(UnkMgEntry3310* entry) {
     s32 nFree;
     s32* list;
     s32* count;
-    int i;
+    s32 i;
     f32 angle;
 
     if (entry->_2E == 0) {
-        open[0] = -1;
-        open[1] = -1;
-        open[2] = -1;
-        open[3] = -1;
+        for (i = 0; i < 4; i++) {
+            open[i] = -1;
+        }
         nOpen = 0;
         nFree = 0;
         for (i = 0; i < 4; i++) {
@@ -1341,11 +1306,11 @@ void fn_3_142DB4(int idx) {
 
 // .text:0x00142CA8 size:0x10C mapped:0x80781D3C
 void fn_3_142CA8(void) {
-    s32 i;
-    s32 j;
+    int i;
+    int j;
 
     for (i = 0; i < 4; i++) {
-        for (j = 0; j < 10; j++) {
+        for (j = 0; j < 10L; j++) {
             g_Minigame.miniGameCurrentPoints[i] += MG._1B58[i][j];
             MG._1B58[i][j] = 0;
         }
@@ -1371,27 +1336,29 @@ void fn_3_142C18(void) {
 }
 
 // .text:0x001428F0 size:0x328 mapped:0x80781984
-// 98.42%: the target reads _0 and _3 off g_Minigame + player * 4 and only then turns that
-// register into cpu (addi in place); every valid placement of cpu tried keeps a separate base.
 u8 fn_3_1428F0(s8 player, u8 force) {
+    s32 idx;
+    s8 coin;
     Unk37A8Cpu* cpu;
     s8 port;
     u8 strength;
     s8 ready;
-    s8 coin;
-    s8 target;
     s8 i;
+    Unk37A8Cpu* cpus;
+    s8 target;
     u8 found;
     s8 count;
     u8 kind;
 
-    cpu = &MG._1DCC[player];
+    idx = player;
+    cpus = MG._1DCC;
     ready = -1;
     found = FALSE;
     count = 0;
+    cpu = &cpus[idx];
     target = cpu->_3;
-    port = g_Minigame.minigameControlStruct.characterIndex[player];
-    strength = g_Minigame.minigameControlStruct.aIStrength[player];
+    port = g_Minigame.minigameControlStruct.characterIndex[idx];
+    strength = g_Minigame.minigameControlStruct.aIStrength[idx];
     if (MG._1DCC[player]._0 >= 0) {
         cpu->_0--;
     }
@@ -1533,7 +1500,7 @@ void fn_3_142284(void) {
         port = g_Minigame.minigameControlStruct.characterIndex[i];
         if (port >= 0 && port < 4) {
             eta[i] = fn_3_142570(i);
-            if (g_Minigame.minigameControlStruct.battingHandedness[i] == 0) {
+            if (g_Minigame.minigameControlStruct.cpuControlled[i] == 0) {
                 continue;
             }
             memset(&g_Minigame._1D7C[port], 0, sizeof(InputStruct));

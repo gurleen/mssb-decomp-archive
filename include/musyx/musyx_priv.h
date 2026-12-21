@@ -4,6 +4,13 @@
 #include "musyx/musyx.h"
 
 #include "musyx/assert.h"
+/* ARAM addresses are byte offsets. Each sound stack owns its write position. */
+typedef struct ARAMInfo {
+  u32 base;
+  u32 end;
+  u32 write;
+} ARAMInfo;
+
 #include "musyx/hardware.h"
 
 #ifdef __cplusplus
@@ -22,7 +29,6 @@ typedef struct SYNTH_VOICELIST {
 } SYNTH_VOICELIST;
 extern SYNTH_VOICELIST voicePrioSortVoices[64];
 extern u8 voicePrioSortVoicesRoot[256];
-extern SYNTH_VOICELIST voicePrioSortVoices[64];
 
 typedef struct SYNTH_ROOTLIST {
   // total size: 0x4
@@ -171,8 +177,15 @@ typedef struct _PBADPCMLOOP {
   u16 loop_yn2;        // offset 0x4, size 0x2
 } _PBADPCMLOOP;
 
+typedef struct _PBLPF {
+  u16 enabled;
+  u16 yn1;
+  u16 a0;
+  u16 b0;
+} _PBLPF;
+
 typedef struct _PB {
-  // total size: 0xBC
+  // total size: 0xC4
   u16 nextHi;             // offset 0x0, size 0x2
   u16 nextLo;             // offset 0x2, size 0x2
   u16 currHi;             // offset 0x4, size 0x2
@@ -192,7 +205,8 @@ typedef struct _PB {
   _PBADPCM adpcm;         // offset 0x7E, size 0x28
   _PBSRC src;             // offset 0xA6, size 0xE
   _PBADPCMLOOP adpcmLoop; // offset 0xB4, size 0x6
-  u16 streamLoopCnt;      // offset 0xBA, size 0x2
+  _PBLPF lpf;             // offset 0xBA, size 0x8
+  u16 streamLoopCnt;      // offset 0xC2, size 0x2
 } _PB;
 
 typedef struct SAMPLE_INFO {
@@ -339,8 +353,9 @@ typedef struct DSPvoice {
   u16 srcCoefSelect;
   u16 itdShiftL;
   u16 itdShiftR;
-  u32 FILLER;
-  u8 FILLER2[2];
+  u8 filterMode; // 0xD4
+  u16 filterA;   // 0xD6
+  u16 filterB;   // 0xD8
   u8 singleOffset;
   struct {
     u32 posHi;
@@ -443,10 +458,13 @@ typedef struct CTRL_DEST {
 } CTRL_DEST;
 
 typedef struct SND_VIRTUALSAMPLE_INFO {
-  // total size: 0x14
-  u16 smpID;  // offset 0x0, size 0x2
-  u16 instID; // offset 0x2, size 0x2
+  // total size: 0x1C
+  u16 smpID;            // offset 0x0, size 0x2
+  u16 instID;           // offset 0x2, size 0x2
+  SND_VOICEID voiceID;  // offset 0x4, size 0x4
+  s32 seqID;            // offset 0x8, size 0x4
   union vsData {
+    void* extraData;
     struct vsUpdate {
       // total size: 0x10
       u32 off1; // offset 0x0, size 0x4
@@ -458,7 +476,7 @@ typedef struct SND_VIRTUALSAMPLE_INFO {
 } SND_VIRTUALSAMPLE_INFO;
 
 typedef struct VS_BUFFER {
-  // total size: 0x24
+  // total size: 0x2C
   u8 state;                    // offset 0x0, size 0x1
   u8 hwId;                     // offset 0x1, size 0x1
   u8 smpType;                  // offset 0x2, size 0x1
@@ -466,21 +484,19 @@ typedef struct VS_BUFFER {
   u32 last;                    // offset 0x4, size 0x4
   u32 finalGoodSamples;        // offset 0x8, size 0x4
   u32 finalLast;               // offset 0xC, size 0x4
-  SND_VIRTUALSAMPLE_INFO info; // offset 0x10, size 0x14
+  SND_VIRTUALSAMPLE_INFO info; // offset 0x10, size 0x1C
 } VS_BUFFER;
 
 typedef struct _VS {
-  // total size: 0x950
+  // total size: 0xB50
   u8 numBuffers;              // offset 0x0, size 0x1
   u32 bufferLength;           // offset 0x4, size 0x4
-  VS_BUFFER streamBuffer[64]; // offset 0x8, size 0x900
-  u8 voices[64];              // offset 0x908, size 0x40
-  u16 nextInstID;             // offset 0x948, size 0x2
+  VS_BUFFER streamBuffer[64]; // offset 0x8, size 0xB00
+  u8 voices[64];              // offset 0xB08, size 0x40
+  u16 nextInstID;             // offset 0xB48, size 0x2
   u32 (*callback)(u8,
-                  SND_VIRTUALSAMPLE_INFO*); // offset 0x94C, size 0x4
+                  SND_VIRTUALSAMPLE_INFO*); // offset 0xB4C, size 0x4
 } VS;
-
-extern VS vs;
 
 #pragma push
 #pragma pack(4)
@@ -793,10 +809,23 @@ extern SYNTH_VOICE* synthVoice;
 extern DSPvoice* dspVoice;
 typedef s32 (*SND_COMPARE)(void*, void*);
 
+// MusyX packs the channel defaults at a nine-byte stride.
+#ifdef __MWERKS__
+#pragma push
+#pragma pack(1)
+#else
+#pragma pack(push, 1)
+#endif
 typedef struct CHANNEL_DEFAULTS {
-  // total size: 0x1
-  u8 pbRange; // offset 0x0, size 0x1
+  u8 pbRange;
+  u32 lpfLowerFrqBoundary;
+  u32 lpfUpperFrqBoundary;
 } CHANNEL_DEFAULTS;
+#ifdef __MWERKS__
+#pragma pop
+#else
+#pragma pack(pop)
+#endif
 
 typedef struct FX_TAB {
   // total size: 0xA
@@ -818,10 +847,11 @@ typedef struct FX_DATA {
 } FX_DATA;
 
 typedef struct FX_GROUP {
-  // total size: 0x8
+  // total size: 0xC
   u16 gid;       // offset 0x0, size 0x2
   u16 fxNum;     // offset 0x2, size 0x2
-  FX_TAB* fxTab; // offset 0x4, size 0x4
+  u16 refCount;  // offset 0x4, size 0x2
+  FX_TAB* fxTab; // offset 0x8, size 0x4
 } FX_GROUP;
 
 typedef struct PAGE {
@@ -885,8 +915,8 @@ u32 dataInsertCurve(u16 cid, void* curvedata);
 u32 dataRemoveCurve(u16 sid);
 s32 dataGetSample(u16 sid, SAMPLE_INFO* newsmp);
 void* dataGetCurve(u16 cid);
-u32 dataAddSampleReference(u16 sid);
-u32 dataRemoveSampleReference(u16 sid);
+u32 dataAddSampleReference(u16 sid, ARAMInfo* aram);
+u32 dataRemoveSampleReference(u16 sid, ARAMInfo* aram);
 u32 dataInsertKeymap(u16 cid, void* keymapdata);
 u32 dataRemoveKeymap(u16 sid);
 u32 dataInsertLayer(u16 cid, void* layerdata, u16 size);
@@ -909,10 +939,11 @@ void seqInit(); /* extern */
 u32 seqStartPlay(PAGE* norm, PAGE* drum, MIDISETUP* midiSetup, u32* song, SND_PLAYPARA* para,
                  u8 studio, u16 sgid);
 u32 seqGetPrivateId(u32 seqId);
+s32 seqGetInstancesForVoice(u32 id);
 void streamInit(); /* extern */
 
 void vsInit(); /* extern */
-u32 vsSampleStartNotify(u32 voice);
+u32 vsSampleStartNotify(u32 voiceID);
 void vsSampleEndNotify(u32 pubID);
 
 void hwExit();
@@ -942,9 +973,18 @@ void voiceKill(u32 vi);
 extern u64 synthRealTime;
 u32 synthGetTicksPerSecond(SYNTH_VOICE* svoice);
 void synthKillVoicesByMacroReferences(u16* ref);
+void synthKillVoicesBySampleReferences(u16* ref);
 void synthExit();
 u16 sndRand(void);
 s16 sndSin(u16 angle);
+// The Gekko routine returns the double-precision product in f1. The caller
+// rounds only after subtracting x in hwLowPassFrqToCoef.
+#ifdef __MWERKS__
+f32 sndSqrt(f32 v);
+#else
+f64 sndSqrt(f32 v);
+#endif
+f32 sndCos(f32 angle);
 void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
 void sndConvertMs(u32* time);
 void sndConvertTicks(u32* out, SYNTH_VOICE* svoice);
@@ -957,6 +997,7 @@ void sndStreamDeactivate(u32 stid);
 void hwActivateStudio(u8 studio, u32 isMaster, SND_STUDIO_TYPE type);
 void hwDeactivateStudio(u8);
 void hwSetPriority(u32 v, u32 prio);
+void hwSetADSR(u32 v, void* adsr, u8 mode);
 u32 hwIsActive(u32);
 u32 hwGlobalActivity();
 void hwSetAUXProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void* userA,
@@ -996,7 +1037,14 @@ void salInvertMatrix(SND_FMATRIX* out, const SND_FMATRIX* in);
 u32 salInitAi(SND_SOME_CALLBACK, u32, u32*);
 u32 salInitDsp(u32);
 u32 salInitDspCtrl(u8 numVoices, u8 numStudios, u32 defaultStudioDPL2);
-u32 salStartAi();
+void salStartAi(void);
+void* salAiGetDest(void);
+void salCtrlDsp(s16* dest);
+void salBuildCommandList(s16* dest, u32 delay);
+u32 salSynthSendMessage(DSPvoice* voice, u32 message);
+u32 aramGetZeroBuffer(void);
+u32 salExitAi(void);
+u32 salExitDsp(void);
 void salInitHRTFBuffer();
 void salActivateVoice(DSPvoice* dsp_vptr, u8 studio);
 void salDeactivateVoice(DSPvoice* dsp_vptr);
@@ -1007,6 +1055,7 @@ void salCalcVolume(u8 voltab_index, SAL_VOLINFO* vi, f32 vol, u32 pan, u32 span,
                    u32 itd, u32 dpl2);
 void salReconnectVoice(DSPvoice* dsp_vptr, u8 studio);
 void* salMalloc(u32 len);
+void* salMallocPhysical(u32 len);
 void salFree(void* addr);
 
 #define SAL_MAX_STUDIONUM 8
@@ -1045,7 +1094,7 @@ typedef struct STREAM_INFO {
   u32 bytes;
   u32 last;
   SNDADPCMinfo adpcmInfo;
-  volatile SND_VOICEID voice;
+  SND_VOICEID voice;
   u32 user;
   u32 frq;
   u8 prio;
@@ -1066,6 +1115,9 @@ typedef struct STREAM_INFO {
   u8 hwStreamHandle;
   u32 nextStreamHandle;
 #endif
+  u8 filterEnabled;
+  u16 filterCoefA;
+  u16 filterCoefB;
 } STREAM_INFO;
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(1, 5, 4)
@@ -1122,6 +1174,7 @@ void hwStart(u32 v, u8 studio);
 void hwKeyOff(u32 v);
 void hwFrameDone();
 
+extern u32 dspCompressorOn;
 extern u32 dspHRTFOn;
 
 extern u16* dspCmdList;
@@ -1134,10 +1187,10 @@ typedef void* (*ARAMUploadCallback)(u32, u32);
 u32 aramGetStreamBufferAddress(u8 id, u32* len);
 void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(u32), u32 user);
 void aramFreeStreamBuffer(u8 id);
-void* aramStoreData(void* src, u32 len);
-void aramRemoveData(void *aram, u32 len, void *aramWrite);
+void* aramStoreData(void* src, u32 len, ARAMInfo* aram);
+void aramRemoveData(void* addr, u32 len, ARAMInfo* aram);
 u8 aramAllocateStreamBuffer(u32 len);
-u32 macStart(u16 macid, u8 priority, u8 maxVoices, u16 allocId, u8 key, u8 vol, u8 panning, u8 midi,
+u32 macStart(u16 macid, u8 priority, u8 maxVoices, u32 allocId, u8 key, u8 vol, u8 panning, u8 midi,
              u8 midiSet, u8 section, u16 step, u16 trackid, u8 new_vid, u8 vGroup, u8 studio,
              u32 itd);
 void macHandle(u32 deltaTime);
@@ -1154,6 +1207,10 @@ void vidRemoveVoiceReferences(SYNTH_VOICE* svoice);
 u32 vidMakeNew(SYNTH_VOICE* svoice, u32 isMaster);
 u32 vidMakeRoot(SYNTH_VOICE* svoice);
 
+u32 adsrConvertTimeCents(long tc);
+u32 adsrSetup(ADSR_VARS* adsr);
+u32 adsrStartRelease(ADSR_VARS* adsr, u32 rtime);
+u32 adsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta);
 u32 adsrHandleLowPrecision(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta);
 bool32 adsrRelease(ADSR_VARS* adsr);
 

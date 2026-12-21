@@ -1,4 +1,6 @@
 #include "game/rep_1610.h"
+#include "game/hud_state.h"
+#include "static/spani_desc.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -25,34 +27,13 @@ typedef struct {
     /* 0x04 */ u8 _04[0x8 - 0x4];
 } UnkSpriteRef1610; // size: 0x8
 
-// Read by fn_80034E20; a _00 of 3 ends the list.
-typedef struct {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ s32 _04[3];
-    /* 0x10 */ u8 _10[2];
-    /* 0x12 */ s16 _12;
-    /* 0x14 */ s32 _14[3];
-} UnkSpriteDesc1610; // size: 0x20
-
-extern struct {
-    /* 0x00 */ u8 _00[0x96];
-    /* 0x96 */ u8 _96;
-    /* 0x97 */ u8 _97;
-} lbl_3_common_bss_32724;
-
 extern UnkSpriteRef1610 lbl_80371C30[];
 extern void* lbl_803CC1B8;
 
-UnkSpriteDesc1610 lbl_3_data_D5B8[4] = {
-    { 0, 0xD5, { 0, 0, -1 }, { 1, 7 }, 0xFF, { 0x02000000, 0, 0 } },
-    { 0, 0xD4, { 0, 0, -1 }, { 0, 6 }, 0xFF, { 0x02000000, 0, 0 } },
-    { 0, 0xD4, { 0, 0, -1 }, { 0, 6 }, 0xFF, { 0x02000000, 0, 0 } },
-    { 3 },
-};
+extern SpaniDesc lbl_3_data_D5B8[4];
 
 extern void fn_80034CEC(UnkTask1610* task);
-extern void fn_80034E20(UnkTask1610* task, UnkSpriteDesc1610* desc);
+extern void fn_80034E20(UnkTask1610* task, SpaniDesc* desc);
 extern void fn_8003649C(UnkTask1610* task, s32, s32, s32, s32);
 extern void fn_800B0A14_removeQueue(void);
 

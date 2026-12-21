@@ -1,8 +1,9 @@
 #ifndef __UNKNOWN_HOMES_STATIC_H_
 #define __UNKNOWN_HOMES_STATIC_H_
 
-#include "mssbtypes.h"
+#include "mssbTypes.h"
 #include "Dolphin/mtx.h"
+#include "static/pad_state.h"
 
 typedef struct _GameInitVariables {
     /*0x00*/ u32 _00; // bit per scene choice in calledWhenStartingMatch
@@ -21,10 +22,13 @@ typedef struct _GameInitVariables {
     /*0x11*/ bool minigamesEnabled;
     /*0x12*/ u8 _12;
     union {
-        /*0x13*/ u8 _13;
+        struct {
+            /*0x13*/ u8 _13;
+            /*0x14*/ u8 minigameLevels[6]; // IDs 1 through 6
+        };
         /*0x13*/ u8 _13_arr[7]; // indexed by MINI_GAME_ID in fn_3_10F1D4
     };
-    /*0x1A*/ u8 _1A[6];
+    /*0x1A*/ u8 characterSetUnlocked[6];
     /*0x20*/ s16 _20[4][2];
     /*0x30*/ s16 challengeMinigame_baseCoinsEarned;
     /*0x32*/ u8 bJMatchRelated;
@@ -67,25 +71,5 @@ extern void fn_800528AC(fn_800528AC_parameter);
 extern camera_803c639c_s* fn_80052768_getCamera(int);
 extern int fn_8001C67C_animation(int, int);
 extern f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax);
-
-// Pad state, one element per controller port
-typedef struct {
-    /* 0x00 */ u16 _00; // buttons held
-    /* 0x02 */ u16 _02; // buttons newly pressed
-    /* 0x04 */ u16 _04; // newly pressed, or held with key repeat
-    /* 0x06 */ u8 _06[0x08 - 0x06];
-    /* 0x08 */ s8 _08; // -1 when no controller is connected
-    /* 0x09 */ u8 _09[0x0C - 0x09];
-    /* 0x0C */ s8 _0C;
-    /* 0x0D */ u8 _0D[0x10 - 0x0D];
-    /* 0x10 */ s8 _10;
-    /* 0x11 */ s8 _11;
-    /* 0x12 */ s8 _12;
-    /* 0x13 */ s8 _13;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-    /* 0x16 */ u8 _16[0x20 - 0x16];
-} lbl_803C77B8_s; // size: 0x20
-extern lbl_803C77B8_s lbl_803C77B8[4];
 
 #endif // !__UNKNOWN_HOMES_STATIC_H_

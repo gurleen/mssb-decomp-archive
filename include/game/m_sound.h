@@ -46,8 +46,8 @@ void fn_3_90674(s32 song);
 void fn_3_906FC(void);
 struct Unk90754;
 void fn_3_90754(struct Unk90754* p, u8 a, u8 b);
-int fn_3_90764(void);
-int fn_3_90798(void);
+BOOL fn_3_90764(u8* arg);
+BOOL fn_3_90798(u8* arg);
 void fn_3_9081C(void);
 void fn_3_90CB0(void);
 BOOL fn_3_90DD8(void);
@@ -59,8 +59,8 @@ BOOL fn_3_90A18(void);
 void fn_3_90AB0(s32 charID);
 BOOL fn_3_90B14(int first, int second);
 BOOL fn_3_90C14(int charID);
-int fn_3_90F48(void);
-int fn_3_91064(void);
-int fn_3_910AC(void);
+BOOL fn_3_90F48(u8* arg);
+BOOL fn_3_91064(u8* arg);
+BOOL fn_3_910AC(u8* arg);
 
 #endif // !__GAME_m_sound_H_

@@ -1,37 +1,21 @@
 #include "game/UnknownHomes_Game.h"
+#include "game/hud_state.h"
+#include "game/sound_state.h"
+#include "game/roster_state.h"
+#include "game/pause_state.h"
+#include "static/static_800A8518.h"
+#include "static/static_800ACF14.h"
 #include "game/m_sound.h"
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/seq.h"
 #include "game/rep_720.h"
 #include "Dolphin/os.h"
 #include "game/rep_1CB8.h"
 #include "static/mb_subfunc.h"
-
-// The sound bank table: group data pointers, indexed by sound group
-extern struct {
-    /* 0x000 */ s32 _00;
-    /* 0x004 */ void* groups[0xE3];
-    /* 0x390 */ u8 _390;
-    /* 0x391 */ u8 _391;
-    /* 0x392 */ u8 _392[4];
-    /* 0x396 */ u8 _396;
-    /* 0x397 */ u8 _397;
-    /* 0x398 */ u8 _398;
-    /* 0x399 */ u8 _399;
-    /* 0x39A */ u8 _39A;
-    /* 0x39B */ u8 _39B;
-} lbl_800EF808;
-
-extern struct {
-    /* 0x0000 */ SND_LISTENER listener;
-    /* 0x0090 */ SND_EMITTER emitters[100];
-    /* 0x1FD0 */ u8 emitterType[100];
-    /* 0x2034 */ u8 emitterActive[100];
-    /* 0x2098 */ u8 _2098[100];
-    /* 0x20FC */ u8 _20FC;
-    /* 0x20FD */ u8 _20FD;
-} lbl_3_common_bss_32B20;
+#include "static/static_80062578.h"
+#include "static/sound_bank.h"
 
 typedef struct Unk90754 {
     /* 0x00000 */ u8 _00000[0x11820];
@@ -52,7 +36,7 @@ typedef struct SoundLoadTask {
     /* 0x12 */ u8 _12[2];
     /* 0x14 */ u8 head;
     /* 0x15 */ u8 tail;
-    /* 0x16 */ s8 queue[14 * 3];
+    /* 0x16 */ SoundLoad queue[14];
 } SoundLoadTask;
 
 // Emitter parameters in hundred-thousandths, indexed by emitter type
@@ -73,24 +57,10 @@ typedef struct SeqEntry {
 } SeqEntry;
 
 extern BOOL fn_800214D0(void);
-extern BOOL fn_80021518(s32 group, void* data);
-extern void fn_800ACFB0(void* ptr);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
 
-extern unsigned long sndRemoveListener(SND_LISTENER* li);
-extern unsigned long sndUpdateListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading,
-                                       SND_FVECTOR* up, u8 vol, SND_ROOM* room);
-extern unsigned long sndAddListener(SND_LISTENER* li, SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading,
-                                    SND_FVECTOR* up, f32 front_sur, f32 back_sur, f32 soundSpeed, unsigned long flags,
-                                    unsigned char vol, SND_ROOM* room);
 extern bool32 sndSeqGetValid(s32 seqID);
 extern bool32 sndSeqLoop(s32 seqID, bool32 on);
-extern void fn_800216F8(u8 group, int (*callback)(void));
-extern int fn_8006285C(void);
-extern void fn_800A86B4(s32 arg0);
-extern void fn_800A8B78(void);
-extern unsigned long sndCheckEmitter(SND_EMITTER* em);
-extern unsigned long sndRemoveEmitter(SND_EMITTER* em);
 extern SoundLoadTask* lbl_803CC1B8;
 extern struct {
     /* 0x00 */ s16 _0;
@@ -119,42 +89,8 @@ extern struct {
     /* 0x00 */ u8 _00[0xC2];
     /* 0xC2 */ u8 _C2;
 } g_Scores;
-extern struct {
-    /* 0x000 */ u8 _000[0x1D1];
-    /* 0x1D1 */ u8 _1D1;
-    /* 0x1D2 */ u8 _1D2;
-} lbl_3_common_bss_34C90;
-extern struct {
-    /* 0x00 */ u8 _00[0x46];
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
-} lbl_3_common_bss_37400;
-extern struct {
-    /* 0x00 */ u8 _00[0xB3];
-    /* 0xB3 */ u8 _B3;
-} lbl_3_common_bss_32724;
-extern struct {
-    /* 0x000 */ u8 _000[0x25C];
-    /* 0x25C */ u8 _25C;
-} lbl_3_common_bss_134C4;
-extern unsigned long sndAddEmitter(SND_EMITTER* em_buffer, SND_FVECTOR* pos, SND_FVECTOR* dir, f32 maxDis, f32 comp,
-                                   unsigned long flags, unsigned short fxid, unsigned char maxVol, unsigned char minVol,
-                                   SND_ROOM* room);
-extern unsigned long sndUpdateEmitter(SND_EMITTER* em, SND_FVECTOR* pos, SND_FVECTOR* dir, u8 maxVol, SND_ROOM* room);
+
 extern camera_803c639c_s* fn_80052734(s32 idx);
-extern u32 fn_800A8864(void);
-extern void fn_800A8878(u8 a, u8 b);
-extern u8 lbl_800E8558[][6];
-extern u8 lbl_800E88A4[][2];
-extern void* fn_800A88C0(void);
-extern u32 fn_800A88C8(void);
-extern u32 fn_800A88D0(void);
-extern void fn_800A8AB0(s32 arg0);
-extern void fn_800A8AB8(s32 arg0);
-extern BOOL fn_800A8518(s32 arg0);
-extern void LoadFile(char* name, void* dest, s32 arg2, s32 arg3, s32 arg4);
-extern u8 lbl_8034E478[16][0x50];
-extern char lbl_800E87B4[15][16];
 
 // .data
 static u8 lbl_3_data_8148[0x20] = {
@@ -369,7 +305,7 @@ static u8 lbl_3_bss_1761;
 static u8 lbl_3_bss_1760;
 
 // Queues a sound group load for fn_3_8B094, as fn_3_8B258 does; the callers expand it in place
-#define QUEUE_SOUND_LOAD(state, id, arg)                                                                   \
+#define QUEUE_SOUND_LOAD(newState, newId, newArg)                                                          \
     do {                                                                                                   \
         u8 head_;                                                                                          \
         u8 next_;                                                                                          \
@@ -377,28 +313,28 @@ static u8 lbl_3_bss_1760;
         if (lbl_3_bss_1768 != NULL &&                                                                      \
             lbl_3_bss_1768->tail != (next_ = ((head_ = lbl_3_bss_1768->head) + 1) % 14)) {                 \
             lbl_3_bss_1768->head = next_;                                                                  \
-            lbl_3_bss_1768->queue[head_ * 3] = (id);                                                       \
-            lbl_3_bss_1768->queue[head_ * 3 + 1] = (state);                                                \
-            lbl_3_bss_1768->queue[head_ * 3 + 2] = (arg);                                                  \
+            lbl_3_bss_1768->queue[head_].id = (newId);                                                     \
+            lbl_3_bss_1768->queue[head_].state = (newState);                                               \
+            lbl_3_bss_1768->queue[head_].arg = (newArg);                                                   \
         }                                                                                                  \
     } while (0)
 
 // .text:0x000910AC size:0x48 mapped:0x806D0140
-int fn_3_910AC(void) {
+BOOL fn_3_910AC(u8* arg) {
     fn_80021518(0x1C, lbl_800EF808.groups[1]);
     fn_80021518(0x1D, lbl_800EF808.groups[1]);
     return 0;
 }
 
 // .text:0x00091064 size:0x48 mapped:0x806D00F8
-int fn_3_91064(void) {
+BOOL fn_3_91064(u8* arg) {
     fn_80021518(0x1C, lbl_800EF808.groups[3]);
     fn_80021518(0x36, lbl_800EF808.groups[3]);
     return 0;
 }
 
 // .text:0x00090F48 size:0x11C mapped:0x806CFFDC
-int fn_3_90F48(void) {
+BOOL fn_3_90F48(u8* arg) {
     int charID;
     int idx;
     int group;
@@ -435,10 +371,10 @@ BOOL fn_3_90DD8(void) {
             lbl_3_common_bss_34C58._2C += 2;
             return FALSE;
         }
-        charID = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]][1];
+        charID = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]].baseId;
         if (player != 0) {
             for (i = 0; i < player; i++) {
-                if (charID == lbl_800E8558[g_Minigame.minigameControlStruct._4[i]][1]) {
+                if (charID == lbl_800E8558[g_Minigame.minigameControlStruct._4[i]].baseId) {
                     if ((lbl_3_common_bss_34C58._2C += 2) >= 8) {
                         g_Minigame._19AB = 1;
                         return TRUE;
@@ -473,8 +409,8 @@ void fn_3_90CB0(void) {
                 if (g_Minigame.minigameControlStruct.characterIndex[i] == team) {
                     dup = FALSE;
                     for (j = 0; j < i; j++) {
-                        if (lbl_800E8558[g_Minigame.minigameControlStruct._4[i]][1] ==
-                            lbl_800E8558[g_Minigame.minigameControlStruct._4[j]][1]) {
+                        if (lbl_800E8558[g_Minigame.minigameControlStruct._4[i]].baseId ==
+                            lbl_800E8558[g_Minigame.minigameControlStruct._4[j]].baseId) {
                             dup = TRUE;
                             break;
                         }
@@ -625,7 +561,7 @@ void fn_3_9081C(void) {
 }
 
 // .text:0x00090798 size:0x84 mapped:0x806CF82C
-int fn_3_90798(void) {
+BOOL fn_3_90798(u8* arg) {
     int idx = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? STADIUM_ID_TOY_FIELD : g_d_GameSettings.StadiumID) + 0x27;
 
     fn_80021518(lbl_3_data_81D4[g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? STADIUM_ID_TOY_FIELD : g_d_GameSettings.StadiumID],
@@ -634,7 +570,7 @@ int fn_3_90798(void) {
 }
 
 // .text:0x00090764 size:0x34 mapped:0x806CF7F8
-int fn_3_90764(void) {
+BOOL fn_3_90764(u8* arg) {
     fn_80021518(0x33, lbl_800EF808.groups[0x2E]);
     return 0;
 }
@@ -678,7 +614,7 @@ BOOL fn_3_9056C(s32 song) {
         return FALSE;
     }
     lbl_3_common_bss_34C58._08 = sndSeqPlayEx(entry->group, entry->song, (void*)lbl_3_bss_1774[song], NULL, 0);
-    sndSeqVolume(lbl_800EF808._391 = lbl_3_data_830C[song][0], 0, lbl_3_common_bss_34C58._08, 0);
+    sndSeqVolume(lbl_800EF808.musicVolume = lbl_3_data_830C[song][0], 0, lbl_3_common_bss_34C58._08, 0);
     return TRUE;
 }
 
@@ -687,8 +623,7 @@ void fn_3_90434(void) {
     int i;
 
     fn_800A86B4(3);
-    fn_800A88C0();
-    fn_800A8B78();
+    fn_800A8B78(fn_800A88C0());
     if (sndSeqGetValid(lbl_3_common_bss_34C58._04)) {
         sndSeqVolume(0, 0, lbl_3_common_bss_34C58._04, 1);
     }
@@ -788,7 +723,7 @@ SND_VOICEID fn_3_8FF5C(s32 sound, f32 x, f32 y, f32 z) {
     int pan = 0x3F;
     SND_VOICEID vid;
 
-    if (lbl_800EF808._396 == 1) {
+    if (lbl_800EF808.outputMode == 1) {
         fn_3_1650C(&sx, &sy, TRUE, x, -y, z);
         if (sx < 0) {
             pan = 0;
@@ -863,21 +798,22 @@ void fn_3_8FC0C(void) {
     }
 }
 
+static inline s32 usesAlternateStadiumSounds(void) {
+    BOOL active = g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE ||
+                  g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE ||
+                  g_d_GameSettings.StadiumID == STADIUM_ID_YOHSI_PARK ||
+                  g_d_GameSettings.StadiumID == STADIUM_ID_DK_JUNGLE;
+
+    return active != FALSE;
+}
+
 // .text:0x0008F21C size:0x9F0 mapped:0x806CE2B0
-// 99.37%: the target tests the stadium with four separate compares (this merges 2 and 3 into a
-// range check; assigning the || chain to dome keeps them, 99.04%) and tests the flag through
-// (-x | x) >> 31; "dome = dome != FALSE;" reproduces that test (99.78%) but is no plausible source
 void fn_3_8F21C(void) {
-    BOOL dome = FALSE;
     BOOL stop = FALSE;
     BOOL out;
     int i;
 
-    if (g_d_GameSettings.StadiumID == 1 || g_d_GameSettings.StadiumID == 2 || g_d_GameSettings.StadiumID == 3 ||
-        g_d_GameSettings.StadiumID == 5) {
-        dome = TRUE;
-    }
-    if (dome != FALSE) {
+    if (usesAlternateStadiumSounds() != FALSE) {
         if (g_FieldingLogic._107 != 0) {
             for (i = 1; i < 4; i++) {
                 if (lbl_3_common_bss_34C58._26 <= 1 && g_Runners[i].runnerOnFieldOrOutOrScored == 2) {
@@ -1395,7 +1331,7 @@ game:
         song = 8;
         goto change;
     }
-    if (lbl_3_common_bss_134C4._25C != 0 && g_Ball.deadBallReason != 1 && lbl_3_common_bss_DE94._0000->_092C != 0) {
+    if (lbl_3_common_bss_134C4.active != 0 && g_Ball.deadBallReason != 1 && lbl_3_common_bss_DE94._0000->_092C != 0) {
         song = 4;
         goto change;
     }
@@ -2028,7 +1964,7 @@ void fn_3_8B9BC(SND_FVECTOR* pos) {
 
 // .text:0x0008B964 size:0x58 mapped:0x806CA9F8
 void fn_3_8B964(SND_FVECTOR* pos, SND_FVECTOR* dir, SND_FVECTOR* heading) {
-    if (lbl_3_common_bss_32B20.listener.room != NULL) {
+    if (lbl_3_common_bss_32B20.listener.flags != 0) {
         sndUpdateListener(&lbl_3_common_bss_32B20.listener, pos, dir, heading, &lbl_3_data_8D70, 0x7F, NULL);
     }
 }
@@ -2137,19 +2073,18 @@ BOOL fn_3_8B258(s32 state, s32 id, s32 arg) {
         return FALSE;
     }
     lbl_3_bss_1768->head = next;
-    lbl_3_bss_1768->queue[head * 3] = id;
-    lbl_3_bss_1768->queue[head * 3 + 1] = state;
-    lbl_3_bss_1768->queue[head * 3 + 2] = arg;
+    lbl_3_bss_1768->queue[head].id = id;
+    lbl_3_bss_1768->queue[head].state = state;
+    lbl_3_bss_1768->queue[head].arg = arg;
     return TRUE;
 }
 
 // .text:0x0008B094 size:0x1C4 mapped:0x806CA128
-// 93.01%: the target reads the state byte as task + (tail * 3 + 0x17) with lbzx/stbx, keeping
-// task in r31; this keeps task + tail * 3 instead and shifts the saved registers
 void fn_3_8B094(void) {
     SoundLoadTask* task = lbl_803CC1B8;
     u8 tail;
     u8 next;
+    s8* statePtr;
     s8 state;
     int arg;
     u8 id;
@@ -2162,23 +2097,24 @@ void fn_3_8B094(void) {
     }
     tail = task->tail;
     next = (tail + 1) % 14;
-    state = task->queue[tail * 3 + 1];
-    arg = task->queue[tail * 3 + 2];
-    id = task->queue[tail * 3];
+    arg = task->queue[tail].arg;
+    id = task->queue[tail].id;
+    statePtr = &task->queue[tail].state;
+    state = *statePtr;
     switch (state) {
     case 0:
         fn_800A8878(arg, arg);
         if (&lbl_8034E478[(s8)id] == fn_800A88C0()) {
-            task->queue[tail * 3 + 1] = 2;
+            *statePtr = 2;
         } else {
-            fn_800A8AB8(0);
-            task->queue[tail * 3 + 1]++;
+            fn_800A8AB8(NULL);
+            (*statePtr)++;
         }
         break;
     case 1:
         fn_800A8AB0(2);
-        LoadFile(lbl_800E87B4[(s8)id], &lbl_8034E478[(s8)id], 0, 0, 1);
-        task->queue[tail * 3 + 1]++;
+        LoadFile(&lbl_800E87B4[(s8)id], &lbl_8034E478[(s8)id], 0, NULL, 1);
+        (*statePtr)++;
     case 2:
         if (fn_800A8518(1)) {
             task->tail = next;

@@ -1,13 +1,14 @@
 #include "static/sub.h"
+#include "static/team_setup.h"
+#include "static/mission_tables.h"
+#include "static/static_800ACF14.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/character.h"
 #include "string.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/mtxext.h"
-
-extern void fn_800ACF14(void* data);
-extern void* fn_800ACF34(u32 align, u32 size);
 
 extern OSThread* GXGetCurrentGXThread(void);
 extern void fn_800A7E00(void);
@@ -23,45 +24,6 @@ u16 lbl_800F76E0[16] ATTRIBUTE_ALIGN(32) = {
 TextureDesc lbl_800F7700 = {
     lbl_800F76E0, NULL, 4, 4, GX_CLAMP, GX_CLAMP, GX_LINEAR, GX_LINEAR, 0.0f, 0, 0, 0, GX_TF_RGB5A3,
 };
-
-typedef struct {
-    /* 0x0 */ s8 status; // -1 once completed, -2 when unlocked
-    /* 0x1 */ u8 shown;
-} StarMissionPair;
-
-extern struct {
-    struct {
-        /* 0x00 */ u8 _00[0x09];
-        /* 0x09 */ StarMissionPair inGame[10];
-        /* 0x1D */ u8 _1D[0x34 - 0x1D];
-    } characters[54];
-    /* 0x0AF8 */ u8 _0AF8[0x44EF - 0xAF8];
-    /* 0x44EF */ s8 _44EF;
-    /* 0x44F0 */ s8 _44F0;
-} starMissionCompletionTracker;
-
-typedef struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1;
-    /* 0x2 */ u8 _2; // index into lbl_80109AE8
-    /* 0x3 */ u8 _3[3];
-} UnkCharEntry; // size: 0x6
-
-extern UnkCharEntry lbl_800E8558[54];
-
-typedef struct {
-    /* 0x0 */ s16 type;
-    /* 0x2 */ s16 target;
-    /* 0x4 */ s16 flags;
-    /* 0x6 */ u8 _6[4];
-} UnkMissionDef; // size: 0xA
-
-extern UnkMissionDef lbl_80109AE8[32][10];
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46E4];
-    /* 0x46E4 */ s32 _46E4;
-} lbl_8034E9A0;
 
 // .text:0x80024BB4 size:0x50
 f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax)
@@ -97,37 +59,51 @@ int LERPToNewRange_Float(int value, int inMin, int inMax, int outMin, int outMax
     return outMin + (int)(outRange * t);
 }
 
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 // .text:0x800249D8 size:0x128
-// 89.11%: register numbers differ throughout, and the target converts the last
-// byte's factor after the value; the first three convert the factor first.
+// Each factor scales the low byte of value, including the upper three channels.
 int byteWiseMultiply(int value, int factors)
 {
-    int r;
-    f32 s;
+    u32 r;
+    int byte;
+    f32 scale;
+    u32 part;
 
-    s = factors & 0xFF;
-    s /= 255.0f;
-    r = (int)((value & 0xFF) * s);
-    s = (factors >> 8) & 0xFF;
-    s /= 255.0f;
-    r |= (int)((value & 0xFF) * s) << 8;
-    s = (factors >> 16) & 0xFF;
-    s /= 255.0f;
-    r |= (int)((value & 0xFF) * s) << 16;
-    s = (factors >> 24) & 0xFF;
-    r |= (int)((value & 0xFF) * (s / 255.0f)) << 24;
+    byte = factors & 0xFF;
+    scale = byte / 255.0f;
+    part = (int)((value & 0xFF) * scale);
+    r = part;
+
+    byte = (factors >> 8) & 0xFF;
+    scale = byte / 255.0f;
+    part = (int)((value & 0xFF) * scale);
+    r |= part << 8;
+
+    byte = (factors >> 16) & 0xFF;
+    scale = byte / 255.0f;
+    part = (int)((value & 0xFF) * scale);
+    r |= part << 16;
+
+    byte = (factors >> 24) & 0xFF;
+    part = (int)((value & 0xFF) * (byte / 255.0f));
+    r |= part << 24;
     return r;
 }
 
 // .text:0x80024974 size:0x64
-// 98.56%: the two int-to-float temporaries swap stack slots (factor at 0x8 in the target);
-// every expression form and flag tried keeps the color's at 0x8.
 int multBottomBits_asFloat(int color, int factor)
 {
+    int low = color & 0xFF;
     f32 scale = (factor & 0xFF) / 255.0f;
 
-    return (color & 0xFFFFFF00) | (int)((color & 0xFF) * scale);
+    return (color & 0xFFFFFF00) | (int)(low * scale);
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x80024840 size:0x134
 int challengeStarRelatedInd(int character, int mission)
@@ -136,8 +112,8 @@ int challengeStarRelatedInd(int character, int mission)
     u8 def;
     s16 flags;
 
-    def = lbl_800E8558[character]._2;
-    status = starMissionCompletionTracker.characters[character].inGame[mission].status;
+    def = lbl_800E8558[character].set;
+    status = starMissionCompletionTracker.characters[character].inGameMissionTracker[mission].starMissionStatus;
 
     if (status == -2) {
         return 1;
@@ -160,7 +136,7 @@ int challengeStarRelatedInd(int character, int mission)
                 return 0;
             }
         }
-        if ((flags & 0x800) && starMissionCompletionTracker._44EF == 0 && starMissionCompletionTracker._44F0 == 0 && lbl_8034E9A0._46E4 != 9) {
+        if ((flags & 0x800) && starMissionCompletionTracker._44EF == 0 && starMissionCompletionTracker._44F0 == 0 && lbl_8034E9A0.captains[1] != 9) {
             return 0;
         }
         return 1;
@@ -174,40 +150,56 @@ s32 fn_800247E4(s32 x, s32 y, s32 width, s32 bytes)
     return bytes * ((y / 4) * 4 * width + (x / 4) * 4 * 4 + (y % 4) * 4 + x % 4);
 }
 
+static inline int findInsertionIndex(int (*compare)(const void*, const void*), void* src, u8* buf, int size, int n)
+{
+    int c;
+    int lo;
+    int hi;
+    int mid;
+
+    hi = n;
+    lo = 0;
+
+    while (lo != hi) {
+        mid = lo + (hi - lo) / 2;
+        c = compare(src, buf + mid * size);
+        if (c == 0) {
+            lo = mid;
+            break;
+        }
+        if (c < 0) {
+            hi = mid;
+        } else {
+            lo = mid + 1;
+        }
+    }
+    return lo;
+}
+
 // .text:0x800246D4 size:0x110
-// 96.03%, registers only: the target keeps count in r21 and reuses it for lo, with the
-// loop counter copied to r29; no declaration order or loop form here does that.
 void fn_800246D4(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count)
 {
-    int total = size * count;
-    u8* buf = fn_800ACF34(0x20, total);
-    u8* p = src;
-    int n = 0;
+    int tail;
+    int total;
+    int lo;
+    int offset;
+    int n;
+    int remaining;
+    u8* buf;
 
-    while (count-- != 0) {
-        int hi = n;
-        int lo = 0;
-        int offset;
-
-        while (lo != hi) {
-            int mid = lo + (hi - lo) / 2;
-            int c = compare(p, buf + mid * size);
-            if (c == 0) {
-                lo = mid;
-                break;
-            }
-            if (c < 0) {
-                hi = mid;
-            } else {
-                lo = mid + 1;
-            }
-        }
+    total = size * count;
+    buf = fn_800ACF34(0x20, total);
+    n = 0;
+    remaining = count;
+    while (remaining-- != 0) {
+        lo = findInsertionIndex(compare, src, buf, size, n);
         offset = lo * size;
-        if (n - lo != 0) {
-            memmove(buf + offset + size, buf + offset, (n - lo) * size);
+        tail = n - lo;
+        if (tail != 0) {
+            memmove(buf + offset + size, buf + offset, tail * size);
         }
-        memcpy(buf + offset, p, size);
-        p += size;
+        memcpy(buf + offset, src, size);
+        src = (u8*)src + size;
         n++;
     }
     memcpy(dst, buf, total);

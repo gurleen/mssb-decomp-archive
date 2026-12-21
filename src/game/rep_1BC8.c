@@ -1,4 +1,10 @@
 #include "game/rep_1BC8.h"
+#include "game/hud_state.h"
+#include "static/team_setup.h"
+#include "static/text_state.h"
+#include "static/lineup.h"
+#include "static/scene.h"
+#include "game/rep_F80.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_1188.h"
@@ -12,6 +18,7 @@
 #include "game/rep_1AD0.h"
 #include "game/rep_3A98.h"
 #include "game/rep_D18.h"
+#include "static/dvd_work.h"
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2D77];
@@ -26,12 +33,6 @@ extern struct {
 } lbl_8036E548;
 
 extern struct {
-    /* 0x0000 */ CharacterStats _0000[1];
-} lbl_8034E9A0;
-
-extern u8 lbl_80354720[2][9][4];
-
-extern struct {
     /* 0x0000 */ u8 _0000[0xCF4E];
     /* 0xCF4E */ u8 _CF4E[4][4];
 } lbl_80354768;
@@ -41,26 +42,9 @@ extern u8 lbl_3_data_FAA8[3][9];
 // .data of rep_1BC8's neighbours
 extern u8 lbl_3_data_10578[0x20];
 
-extern struct {
-    /* 0x00 */ u8 _00[0x27];
-    /* 0x27 */ u8 _27;
-} lbl_80366158;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x7AC];
-    /* 0x7AC */ void* _7AC;
-} lbl_80366B18;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
-extern void fn_800111B4(void* arg);
 extern void fn_8000F4B8(int arg0, int arg1, int arg2, int arg3);
 
-extern u8 lbl_800E8558[];
 extern BOOL fn_8001594C(int team);
 
 extern void possiblyTransitionBlackScreen(void);
@@ -69,14 +53,7 @@ extern void fn_80011BE4(int arg);
 extern BOOL fn_80014F40(s16 id);
 extern BOOL fn_80014D4C(s16 id);
 
-extern struct {
-    /* 0x00 */ u8 _00[0x9E];
-    /* 0x9E */ s16 _9E;
-    /* 0xA0 */ s16 _A0;
-} lbl_3_common_bss_32724;
-
 // .text outside every unit
-extern void fn_3_6AEC0(void);
 
 // .text:0x000B482C size:0x1A8 mapped:0x806F38C0
 void fn_3_B482C(void) {
@@ -161,12 +138,12 @@ void fn_3_B43E8(void) {
         g_GameLogic._125++;
         break;
     case 1:
-        lbl_80366B18._7AC = ARAMTransfer(lbl_3_data_10578, 0, 1, 0);
+        lbl_80366B18.fonts[5] = ARAMTransfer(lbl_3_data_10578, 0, 1, 0);
         g_GameLogic._125++;
         break;
     case 2:
-        if (lbl_803C6CF8._715 == 1) {
-            fn_800111B4(lbl_80366B18._7AC);
+        if (lbl_803C6CF8.transfer.idle == 1) {
+            fn_800111B4(lbl_80366B18.fonts[5]);
             lbl_3_common_bss_34C58._2C = 0;
             g_GameLogic._125++;
             fn_8000F4B8(g_Practice._192, -1, -1, -1);
@@ -209,14 +186,15 @@ void fn_3_B42A8(void) {
         for (i = 0; i < 9; i++) {
             g_GameLogic.battingOrderAndPositionMapping[team][i + 1][0] = lbl_3_data_FAA8[1][i];
             g_GameLogic.battingOrderAndPositionMapping[team][i + 1][1] = lbl_3_data_FAA8[1][i];
-            lbl_80354720[team][i][0] = i;
-            lbl_80354720[team][i][1] = i;
-            lbl_80354720[team][i][2] = i;
+            lbl_80354720[team][i].rosterIndex = i;
+            lbl_80354720[team][i].battingSlot = i;
+            lbl_80354720[team][i].position = i;
         }
     }
     for (team = 0; team < 2; team++) {
         for (i = 0; i < 9; i++) {
-            memcpy(&inMemRoster[team][i], &lbl_8034E9A0._0000[g_GameLogic.battingOrderAndPositionMapping[team][i + 1][0]],
+            memcpy(&inMemRoster[team][i],
+                   &lbl_8034E9A0.characters[g_GameLogic.battingOrderAndPositionMapping[team][i + 1][0]],
                    sizeof(CharacterStats));
         }
     }
@@ -229,13 +207,13 @@ void fn_3_B4124(int team, int slot, int charID, int handedness) {
     }
     g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][0] = slot;
     g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][1] = slot;
-    lbl_80354720[team][slot][0] = slot;
-    lbl_80354720[team][slot][1] = slot;
-    lbl_80354720[team][slot][2] = slot;
+    lbl_80354720[team][slot].rosterIndex = slot;
+    lbl_80354720[team][slot].battingSlot = slot;
+    lbl_80354720[team][slot].position = slot;
     if (slot >= 0 && slot <= 8) {
         fn_80011BE4(slot);
     }
-    memcpy(&inMemRoster[team][slot], &lbl_8034E9A0._0000[charID], sizeof(CharacterStats));
+    memcpy(&inMemRoster[team][slot], &lbl_8034E9A0.characters[charID], sizeof(CharacterStats));
     if (handedness >= 0) {
         if (handedness == 0 || handedness == 1) {
             inMemRoster[team][slot].stats.FieldingArm = 0;
@@ -281,10 +259,21 @@ void fn_3_B3FE8(void) {
     }
 }
 
+static inline u8 baseCharacter(int id) {
+    u8 result = lbl_800E8558[id].baseId;
+    return result;
+}
+
+static inline u8 characterSet(int id) {
+    u8 result = lbl_800E8558[id].set;
+    return result;
+}
+
 // .text:0x000B3CD4 size:0x314 mapped:0x806F2D68
 BOOL fn_3_B3CD4(void) {
-    int second = -1;
     int first = 0;
+    int second = -1;
+    u8 oldId;
 
     if (g_Practice._1D9 == 0) {
         g_Practice._1D9 = 1;
@@ -318,41 +307,42 @@ BOOL fn_3_B3CD4(void) {
         if (first < 0) {
             return TRUE;
         }
-        if (second >= 0 && lbl_800E8558[first * 6 + 2] == lbl_800E8558[second * 6 + 2]) {
+        if (second >= 0 && lbl_800E8558[first].set == lbl_800E8558[second].set) {
             second = -1;
         }
         if (second < 0) {
-            if ((g_Practice.someCharID1 >= 0 && lbl_800E8558[g_Practice.someCharID1 * 6 + 2] == lbl_800E8558[first * 6 + 2]) ||
-                (g_Practice.someCharID2 >= 0 && lbl_800E8558[g_Practice.someCharID2 * 6 + 2] == lbl_800E8558[first * 6 + 2])) {
+            if ((g_Practice.someCharID1 >= 0 && characterSet(g_Practice.someCharID1) == characterSet(first)) ||
+                (g_Practice.someCharID2 >= 0 && characterSet(g_Practice.someCharID2) == characterSet(first))) {
                 return TRUE;
             }
             if (g_Practice.someCharID2 >= 0) {
-                fn_3_90AB0(lbl_800E8558[g_Practice.someCharID2 * 6 + 1]);
-                g_Practice.someCharID2 = lbl_800E8558[first * 6 + 1];
+                fn_3_90AB0(baseCharacter(g_Practice.someCharID2));
+                g_Practice.someCharID2 = baseCharacter(first);
             } else if (g_Practice.someCharID1 < 0) {
-                g_Practice.someCharID1 = lbl_800E8558[first * 6 + 1];
+                g_Practice.someCharID1 = baseCharacter(first);
             } else {
-                g_Practice.someCharID2 = lbl_800E8558[first * 6 + 1];
+                g_Practice.someCharID2 = baseCharacter(first);
             }
-            g_Practice.someCharID3 = lbl_800E8558[first * 6 + 1];
+            g_Practice.someCharID3 = baseCharacter(first);
         } else if (g_Practice.someCharID1 >= 0) {
-            if (lbl_800E8558[g_Practice.someCharID1 * 6 + 1] != lbl_800E8558[second * 6 + 1]) {
-                if (lbl_800E8558[g_Practice.someCharID1 * 6 + 1] == lbl_800E8558[first * 6 + 1]) {
+            if (baseCharacter(g_Practice.someCharID1) != baseCharacter(second)) {
+                if (baseCharacter(g_Practice.someCharID1) == baseCharacter(first)) {
                     first = second;
                     goto replace_second;
                 }
-                fn_3_90AB0(lbl_800E8558[g_Practice.someCharID1 * 6 + 1]);
-                fn_3_90AB0(lbl_800E8558[g_Practice.someCharID2 * 6 + 1]);
-                g_Practice.someCharID3 = lbl_800E8558[first * 6 + 1];
-                g_Practice.someCharID4 = lbl_800E8558[second * 6 + 1];
-                g_Practice.someCharID1 = lbl_800E8558[first * 6 + 1];
-                g_Practice.someCharID2 = lbl_800E8558[second * 6 + 1];
+                fn_3_90AB0(baseCharacter(g_Practice.someCharID1));
+                fn_3_90AB0(baseCharacter(g_Practice.someCharID2));
+                g_Practice.someCharID3 = baseCharacter(first);
+                g_Practice.someCharID4 = baseCharacter(second);
+                g_Practice.someCharID1 = baseCharacter(first);
+                g_Practice.someCharID2 = baseCharacter(second);
             } else {
             replace_second:
-                if (lbl_800E8558[g_Practice.someCharID2 * 6 + 1] != lbl_800E8558[first * 6 + 1]) {
-                    fn_3_90AB0(lbl_800E8558[g_Practice.someCharID2 * 6 + 1]);
-                    g_Practice.someCharID3 = lbl_800E8558[first * 6 + 1];
-                    g_Practice.someCharID2 = lbl_800E8558[first * 6 + 1];
+                oldId = baseCharacter(g_Practice.someCharID2);
+                if (oldId != lbl_800E8558[first].baseId) {
+                    fn_3_90AB0(baseCharacter(g_Practice.someCharID2));
+                    g_Practice.someCharID3 = baseCharacter(first);
+                    g_Practice.someCharID2 = baseCharacter(first);
                 }
             }
         }

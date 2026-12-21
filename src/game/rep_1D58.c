@@ -1,4 +1,10 @@
 #include "game/rep_1D58.h"
+#include "static/static_80023B90.h"
+#include "game/stadium_tables.h"
+#include "game/stadium_state.h"
+#include "C3/sort.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -11,6 +17,7 @@
 #include "C3/anim.h"
 #include "C3/control.h"
 #include "C3/geoPalette.h"
+#include "C3/shadow.h"
 #include "game/rep_D0.h"
 #include "game/rep_1C0.h"
 #include "game/rep_1FD8.h"
@@ -22,30 +29,14 @@
 #include "game/rep_4138.h"
 #include "string.h"
 #include "math.h"
+#include "static/dvd_work.h"
+#include "static/dvdsys.h"
 
 typedef struct LITObj {
     /* 0x00 */ u8 _00[0x58];
     /* 0x58 */ Vec _58;
     /* 0x64 */ u8 _64[0xC0 - 0x64];
 } LITObj; // size: 0xC0
-
-typedef struct {
-    /* 0x00 */ u8 _00[0xA];
-} LightData1D58; // size: 0xA
-
-typedef struct {
-    /* 0x00 */ LightData1D58 lights[4];
-    /* 0x28 */ GXColor ambient;
-} StadiumLights1D58; // size: 0x2C
-
-typedef struct {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ GXColor color;
-} Light1D58; // size: 0x10
-
-typedef struct {
-    /* 0x00 */ u32 _00[4];
-} AramEntry1D58; // size: 0x10
 
 typedef struct BoneData1D58 {
     /* 0x00 */ f32 _00;
@@ -92,39 +83,6 @@ typedef struct {
 } UnkView1D58;
 
 extern struct {
-    /* 0x00 */ StadiumObject1D58* _00;
-    /* 0x04 */ StadiumObject1D58* _04;
-    /* 0x08 */ void* _08;
-    /* 0x0C */ void* _0C;
-    /* 0x10 */ u8 _10[0x14 - 0x10];
-    /* 0x14 */ StadiumSort1D58* _14;
-    /* 0x18 */ void (*_18)(void);
-    /* 0x1C */ void (*_1C)(void);
-    /* 0x20 */ LITObj* _20[4];
-    /* 0x30 */ s32 _30;
-    /* 0x34 */ s32* _34;
-    /* 0x38 */ void* _38;
-    /* 0x3C */ u32* _3C;
-    /* 0x40 */ u16* _40;
-    /* 0x44 */ s32* _44;
-    /* 0x48 */ Vec* _48;
-    /* 0x4C */ Vec _4C;
-    /* 0x58 */ u8 _58[0x64 - 0x58];
-    /* 0x64 */ s16 numAreas;
-    /* 0x66 */ s16 _66;
-    /* 0x68 */ s16 _68;
-    /* 0x6A */ u8 _6A;
-    /* 0x6B */ u8 _6B;
-    /* 0x6C */ u8 _6C;
-    /* 0x6D */ u8 _6D;
-} lbl_3_common_bss_350E4; // size: 0x70
-
-extern StadiumLights1D58 lbl_800F7478[14];
-extern Light1D58 lbl_80367318[4];
-extern AramEntry1D58 lbl_3_data_10ACC[21];
-extern void (*lbl_3_data_10AB0[7])(void* file);
-
-extern struct {
     /* 0x0000 */ u8 _0000[0x8];
     /* 0x0008 */ void* _0008;
     /* 0x000C */ u8 _000C[0x6C - 0xC];
@@ -133,18 +91,6 @@ extern struct {
     /* 0x3088 */ u8 _3088;
 } lbl_8036E548;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
-extern void* _OSAllocFromHeap(u32 align, u32 size);
-extern void* ARAMTransfer(AramEntry1D58* entry, int arg1, int arg2, u32 aram);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void* skn);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
@@ -166,7 +112,6 @@ extern void fn_8001B200(void);
 extern void fn_8001B214(void (*callback)(void));
 extern void fn_8001E460(void (*draw)(MtxPtr view, s32, u32));
 extern void fn_8001E474(void);
-extern void fn_80023B90(LightData1D58* data, Light1D58* light);
 extern int fn_80024DB0(void* anim);
 extern void fn_80024FA4(StadiumModel1D58* model, u32 arg1, void* anim, s32 arg3);
 extern void fn_8003A548(void (*callback)(void));
@@ -174,9 +119,6 @@ extern void fn_8003A8A0(struct DODisplayObj* obj, MtxPtr view, s32 arg2);
 extern s32 fn_8005268C(void);
 extern void fn_800528B4(void);
 extern void fn_800638CC(void);
-extern void fn_800ACF14(void* data);
-extern void* fn_800ACF34(u32 align, u32 size);
-extern void fn_800ACFB0(void* data);
 extern void fn_800B2BFC(ModelActor1D58* actor, u16 arg1, u16 arg2);
 extern void fn_800B313C(ModelActor1D58* actor);
 extern u8 fn_800B3C04(s32 arg0, ModelActor1D58* actor, Mtx mtx);
@@ -190,9 +132,7 @@ extern void fn_800B9AA8(LITObj* light);
 extern void fn_800BD190(void* geo, void* tex);
 extern void fn_800BD2CC(s32 arg0, GXColor color);
 extern void fn_800BDA94(StadiumModel1D58* model, Mtx mtx);
-extern void fn_800BEA04(Vec pos);
 extern UnkView1D58* fn_800BF068(void);
-extern void fn_800C07BC(void* base, void* tmp, s32 count, s32 size, s32 (*compare)(const void* a, const void* b));
 
 u8 lbl_3_data_11168[0x10] = { 0 };
 f32 lbl_3_data_11178[5] = { 18.0f, 90.0f, 162.0f, 234.0f, 306.0f };
@@ -210,15 +150,15 @@ static u8 lbl_3_bss_1901;
 static u8 lbl_3_bss_1900;
 
 // .text:0x000B9FB8 size:0x198 mapped:0x806F904C
-void fn_3_B9FB8(s32 stadium, void* file) {
-    Light1D58 data;
+void fn_3_B9FB8(s32 stadium, void** files) {
+    LightPos data;
     LITObj* light;
     s32 i;
 
     fn_8001E474();
     memset(&lbl_3_common_bss_350E4, 0, sizeof(lbl_3_common_bss_350E4));
     fn_3_35E4(NULL);
-    if (file != NULL) {
+    if (files != NULL) {
         for (i = 0; i < 4; i++) {
             fn_80023B90(&lbl_800F7478[g_d_GameSettings._54].lights[i], &data);
             LITAlloc(&light);
@@ -227,13 +167,13 @@ void fn_3_B9FB8(s32 stadium, void* file) {
             LITInitColor(light, data.color);
             lbl_3_common_bss_350E4._20[i] = light;
         }
-        lbl_3_common_bss_350E4._38 = file;
+        lbl_3_common_bss_350E4._38 = files;
         lbl_3_common_bss_350E4._08 = NULL;
         lbl_3_common_bss_350E4._0C = NULL;
-        lbl_3_data_10AB0[stadium](file);
+        lbl_3_data_10AB0[stadium](files);
         lbl_3_common_bss_350E4._14 = _OSAllocFromHeap(4, lbl_3_common_bss_350E4._30 * sizeof(StadiumSort1D58));
         fn_8001B214(fn_3_B8298);
-        lbl_3_common_bss_350E4._66 = rand();
+        lbl_3_common_bss_350E4.randomSeed = rand();
         lbl_8036E548._3088 = 1;
         lbl_3_bss_1901 = 0;
     }
@@ -308,7 +248,7 @@ void fn_3_B9D68(u8* types, s32 count, void** files, s32* indices) {
 
 // .text:0x000B9BB4 size:0x1B4 mapped:0x806F8C48
 s32 fn_3_B9BB4(s32 stadium) {
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         switch (stadium) {
         case STADIUM_ID_MARIO_STADIUM:
             lbl_8036E548._0008 = ARAMTransfer(&lbl_3_data_10ACC[0], 0, 0, 0);
@@ -343,7 +283,7 @@ s32 fn_3_B9BB4(s32 stadium) {
 
 // .text:0x000B99E4 size:0x1D0 mapped:0x806F8A78
 void fn_3_B99E4(void) {
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         lbl_3_common_bss_350E4._6A = 0;
         fn_3_B9FB8(g_d_GameSettings.StadiumID, lbl_8036E548._0008);
         fn_800B0A14_removeQueue();
@@ -501,7 +441,7 @@ void fn_3_B93CC(void) {
         return;
     }
     if (g_GameLogic.gameStatus == 0) {
-        lbl_3_common_bss_350E4._66 = rand();
+        lbl_3_common_bss_350E4.randomSeed = rand();
     }
     if (lbl_80366158._28 != 0) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && lbl_3_common_bss_350E4._1C != NULL) {
@@ -587,7 +527,7 @@ void processStadiumObjectFunction(int stadium, s32 object, int type, struct _Col
 void fn_3_B9124(void) {
     memcpy(lbl_3_common_bss_350E4._04, lbl_3_common_bss_350E4._00,
            lbl_3_common_bss_350E4._30 * sizeof(StadiumObject1D58));
-    lbl_3_common_bss_350E4._68 = lbl_3_common_bss_350E4._66;
+    lbl_3_common_bss_350E4.savedRandomSeed = lbl_3_common_bss_350E4.randomSeed;
 }
 
 // .text:0x000B908C size:0x98 mapped:0x806F8120
@@ -598,7 +538,7 @@ void fn_3_B908C(void) {
     }
     memcpy(lbl_3_common_bss_350E4._00, lbl_3_common_bss_350E4._04,
            lbl_3_common_bss_350E4._30 * sizeof(StadiumObject1D58));
-    lbl_3_common_bss_350E4._66 = lbl_3_common_bss_350E4._68;
+    lbl_3_common_bss_350E4.randomSeed = lbl_3_common_bss_350E4.savedRandomSeed;
 }
 
 // .text:0x000B902C size:0x60 mapped:0x806F80C0
@@ -703,7 +643,7 @@ void fn_3_B8828(MtxPtr view, s32 arg1, u32 arg2) {
     GXColor ambient;
     GXColor ambient2;
     StadiumObject1D58* obj;
-    Light1D58* lights;
+    LightPos* lights;
     s32 i;
     s32 j;
 
@@ -937,7 +877,8 @@ StadiumObject1D58* fn_3_B827C(void) {
 }
 
 // .text:0x000B8184 size:0xF8 mapped:0x806F7218
-void fn_3_B8184(StadiumModel1D58* model, Mtx view) {
+void fn_3_B8184(void* slot, Mtx view) {
+    StadiumModel1D58* model = slot;
     Mtx mv;
     Mtx m;
     ModelActor1D58* actor;
@@ -986,4 +927,13 @@ s32 fn_3_B7FC8(u32 id, s32 arg1) {
     pos.y += -30.0f;
     pos.z += 100.0f * (f32)sin(angle);
     return fn_3_8BBC4(id, &pos, NULL, arg1);
+}
+
+// .text:0x000B7F70 size:0x58 mapped:0x806F7004
+s16 fn_3_B7F70(s16 range) {
+    if (range < 0) {
+        range *= -1;
+    }
+    lbl_3_common_bss_350E4.randomSeed = (lbl_3_common_bss_350E4.randomSeed * 5 + 1) % 32768;
+    return lbl_3_common_bss_350E4.randomSeed % range;
 }

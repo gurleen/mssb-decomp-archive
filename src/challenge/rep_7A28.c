@@ -1,4 +1,6 @@
 #include "challenge/rep_7A28.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -9,6 +11,7 @@
 #include "Dolphin/pad.h"
 #include "string.h"
 #include "static/objinit.h"
+#include "static/dvd_work.h"
 
 // A particle effect editor: a debug camera, an emitter position and a menu per effect
 
@@ -97,21 +100,10 @@ typedef struct Fireball7A28 {
 
 extern void* lbl_803CC1B8;
 
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ void* _08;
-} lbl_80366158;
-
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
-extern void fn_800AD038(void* arg0);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_80030D88(Vec* pos, Vec* dir, Emitter7A28* emitter, s32 n);
+extern void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
 extern void fn_8002F5F4(Vec* pos, Vec* dir, Fireball7A28* fireball);
 extern void fn_80030470(Vec* pos, Vec* dir, Vec* back, Emitter7A28* emitter, s32 n);
 extern void fn_80048820(Menu7A28* menu, u16 held, u16 pressed, u16 repeat, u8 trigger);
@@ -204,7 +196,7 @@ void fn_1_28200(void) {
     Task7A28* task = lbl_803CC1B8;
 
     task->_10 = 0;
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     task->_14 = _OSAllocFromHeap(0x20, sizeof(Camera7978));
     fn_1_273D8(task->_14);
     task->_1C = _OSAllocFromHeap(0x20, sizeof(Menu7A28));
@@ -231,7 +223,7 @@ void fn_1_28118(void) {
         task->_10++;
         task->_18 = ARAMTransfer(lbl_1_data_108F8, 0, 0, 0);
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->_18 = (u8*)task->_18 + *(s32*)task->_18;
             convertTextureHeader(task->_18);
             fn_1_27560(task->_18);
@@ -252,7 +244,7 @@ void fn_1_27E98(void) {
 
 // .text:0x8F0 size:0x48
 void fn_1_27E50(void) {
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     ((Task7A28*)lbl_803CC1B8)->_0C->_10 = 1;
     fn_800B0A14_removeQueue();
 }
@@ -264,14 +256,14 @@ void fn_1_27D6C(void) {
     if (((Task7A28*)lbl_803CC1B8)->_34 & 1) {
         lbl_1_data_108E8[((Task7A28*)lbl_803CC1B8)->_36]();
     } else {
-        memcpy(stick, &lbl_803C77B8[0]._10, 6);
+        memcpy(stick, &lbl_803C77B8[0].sticks.stickX, 6);
         stick[0] = -stick[0];
-        stick[4] = lbl_803C77B8[0]._15;
-        stick[5] = lbl_803C77B8[0]._14;
-        fn_1_26D28(((Task7A28*)lbl_803CC1B8)->_14, lbl_803C77B8[0]._00, lbl_803C77B8[0]._02, lbl_803C77B8[0]._04,
+        stick[4] = lbl_803C77B8[0].analog.triggerRight;
+        stick[5] = lbl_803C77B8[0].analog.triggerLeft;
+        fn_1_26D28(((Task7A28*)lbl_803CC1B8)->_14, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat,
                    stick);
     }
-    if (lbl_803C77B8[0]._02 & PAD_BUTTON_START) {
+    if (lbl_803C77B8[0].pressed & PAD_BUTTON_START) {
         ((Task7A28*)lbl_803CC1B8)->_34 ^= 1;
     }
 }
@@ -313,14 +305,14 @@ void fn_1_27BB8(void) {
 void fn_1_27AD4(void) {
     Task7A28* task = lbl_803CC1B8;
 
-    if (lbl_803C77B8[0]._04 & PAD_BUTTON_UP) {
+    if (lbl_803C77B8[0].repeat & PAD_BUTTON_UP) {
         task->_37 = (task->_37 + 1) % 2;
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_DOWN) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_DOWN) {
         task->_37 = (task->_37 + 1) % 2;
-    } else if (lbl_803C77B8[0]._02 & PAD_BUTTON_A) {
+    } else if (lbl_803C77B8[0].pressed & PAD_BUTTON_A) {
         task->_36 = task->_37 + 1;
         task->_37 = 0;
-    } else if (lbl_803C77B8[0]._02 & PAD_BUTTON_B) {
+    } else if (lbl_803C77B8[0].pressed & PAD_BUTTON_B) {
         fn_1_27E50();
     }
 }
@@ -333,18 +325,18 @@ void fn_1_276CC(void) {
     Task7A28* task = lbl_803CC1B8;
 
     if (task->_34 & 8) {
-        fn_80048820(task->_1C, lbl_803C77B8[0]._00, lbl_803C77B8[0]._02, lbl_803C77B8[0]._04, lbl_803C77B8[0]._15);
-        if (lbl_803C77B8[0]._00 & PAD_BUTTON_A) {
+        fn_80048820(task->_1C, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat, lbl_803C77B8[0].analog.triggerRight);
+        if (lbl_803C77B8[0].held & PAD_BUTTON_A) {
             ((Task7A28*)lbl_803CC1B8)->_34 &= ~2;
             ((Task7A28*)lbl_803CC1B8)->_34 |= 2;
-        } else if (lbl_803C77B8[0]._02 & PAD_BUTTON_B) {
+        } else if (lbl_803C77B8[0].pressed & PAD_BUTTON_B) {
             ((Task7A28*)lbl_803CC1B8)->_34 ^= 8;
         }
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_UP) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_UP) {
         task->_37 = (task->_37 + 6) % 7;
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_DOWN) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_DOWN) {
         task->_37 = (task->_37 + 1) % 7;
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_LEFT) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_LEFT) {
         switch (task->_37) {
         case 0:
             task->_34 ^= 4;
@@ -356,7 +348,7 @@ void fn_1_276CC(void) {
             task->_2C -= task->_2C > 1.0f;
             break;
         }
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_RIGHT) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_RIGHT) {
         switch (task->_37) {
         case 0:
             task->_34 ^= 4;
@@ -368,7 +360,7 @@ void fn_1_276CC(void) {
             task->_2C += 1.0f;
             break;
         }
-    } else if (lbl_803C77B8[0]._00 & PAD_BUTTON_A) {
+    } else if (lbl_803C77B8[0].held & PAD_BUTTON_A) {
         task->_1C->_0C = 0;
         task->_1C->_10 = 0;
         task->_1C->_04 = 0;
@@ -404,7 +396,7 @@ void fn_1_276CC(void) {
                 task->_1C->_04++;
             }
         }
-    } else if (lbl_803C77B8[0]._02 & PAD_BUTTON_B) {
+    } else if (lbl_803C77B8[0].pressed & PAD_BUTTON_B) {
         task->_36 = 0;
         task->_37 = 0;
     }

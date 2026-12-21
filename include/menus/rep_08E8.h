@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 
-struct MenuModelList08E8;
+struct ModelTable;
 struct SortEntry08E8;
 
 void fn_2_42708(void);
@@ -64,7 +64,7 @@ void fn_2_4777C(void);
 void fn_2_477C0(void);
 void fn_2_478F4(void);
 void fn_2_47AFC(void);
-void fn_2_47B24(struct MenuModelList08E8* list);
+void fn_2_47B24(struct ModelTable* list);
 void fn_2_47CFC(void);
 void fn_2_47FF8(void);
 void fn_2_481B8(void);
@@ -82,7 +82,6 @@ void fn_2_49DB8(s32 arg0, s32 arg1, s32 value, s32 flags, s32 arg4, s32 arg5, s3
 void fn_2_49E5C(s32 arg0, s32 arg1, s32 value, s32 flags, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
 s32 fn_2_49EFC(u16* str, u16 font);
 s32 fn_2_49F7C(u16* str, s32 max, u16 c, s32 pos);
-void fn_2_4A064(void);
 s32 fn_2_4A068(u16* str);
 u16* fn_2_4A094(u16* dst, u16* src);
 s32 fn_2_4A0C4(u16* a, u16* b);

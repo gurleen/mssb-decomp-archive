@@ -1,6 +1,11 @@
 #include "musyx/seq.h"
 #include "musyx/synth.h"
 
+// MWCC emits uninitialized data in reverse declaration order.
+u16 seqMIDIPriority[8][16];
+SEQ_INSTANCE seqInstance[8];
+NOTE seqNote[256];
+
 static u32 seq_next_id = 0;
 static bool8 curFadeOutState = 0;
 static u32 curSeqId = 0;

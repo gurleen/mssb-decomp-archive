@@ -1,4 +1,6 @@
 #include "game/UnknownHomes_Game.h"
+#include "menus/map_data.h"
+#include "static/static_80023B90.h"
 #include "header_rep_data.h"
 #include "menus/rep_0B08.h"
 #include "menus/rep_0F60.h"
@@ -119,20 +121,6 @@ typedef struct Tracker0B08 {
     /* 0x44F3 */ u8 _44F3;
 } Tracker0B08;
 
-typedef struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ GXColor ambient;
-} StadiumLights0B08; // size: 0x2C
-
-extern StadiumLights0B08 lbl_800F7478[14];
-
-typedef struct {
-    /* 0x0 */ s16 _0;
-    /* 0x2 */ s16 _2;
-    /* 0x4 */ u8 _4;
-    /* 0x5 */ u8 _5;
-} AnimEntry0B08; // size: 0x6
-
 // A player record in lbl_8036E548
 typedef struct {
     /* 0x000 */ u8 _000[0x34];
@@ -152,30 +140,6 @@ extern struct {
     /* 0x0000 */ u8 _0000[0xC04];
     /* 0x0C04 */ Player0B08 _0C04[18];
 } lbl_8036E548;
-
-extern struct {
-    /* 0x0 */ s16 _0;
-    /* 0x2 */ s16 _2;
-    /* 0x4 */ s16 _4;
-} lbl_2_data_2E80[6];
-extern Vec lbl_2_data_2EA4[57];
-extern Vec lbl_2_data_3150[];
-extern struct {
-    /* 0x00 */ Vec _00;
-    /* 0x0C */ u8 _0C[0x14 - 0xC];
-} lbl_2_data_3198[];
-extern s16 lbl_2_data_3C20[5];
-extern s16* lbl_2_data_3C2C[5];
-extern s32 lbl_2_data_3C40[7];
-extern s32 lbl_2_data_3C5C[7];
-extern s16 lbl_2_data_3D30[][4];
-extern s16 lbl_2_data_3ED4[5];
-extern f32 lbl_2_data_3EF4[6];
-extern f32 lbl_2_data_3F0C[8];
-extern f32 lbl_2_data_3F2C[6];
-extern f32 lbl_2_data_3F44[6];
-extern f32 lbl_2_data_3F5C;
-extern AnimEntry0B08 lbl_2_data_3C84[];
 
 extern struct {
     /* 0x000000 */ u8 _000000[0x1972BC];
@@ -1722,8 +1686,8 @@ void fn_2_6A708(void) {
     PSVECSubtract(&pos, &lbl_2_data_2A340, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
-    pos.x += lbl_803C77B8[lbl_2_bss_1A824C->_197863]._10 / 768.0f;
-    pos.z += lbl_803C77B8[lbl_2_bss_1A824C->_197863]._11 / 768.0f;
+    pos.x += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickX / 768.0f;
+    pos.z += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickY / 768.0f;
     if (0.0f != delta.x || 0.0f != delta.z) {
         lbl_2_bss_A170 = fn_2_4A1E8(delta.z, delta.x);
     }

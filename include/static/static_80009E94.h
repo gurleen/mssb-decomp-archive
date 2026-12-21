@@ -3,6 +3,9 @@
 
 #include "mssbTypes.h"
 
+struct SpriteBuffer;
+typedef s32 (*SpriteNestCallback)(struct SpriteBuffer* buf);
+
 typedef struct InterpPoint {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
@@ -27,6 +30,6 @@ typedef struct BezierKey {
 
 void interpolatePointsUnknown(s32 i, InterpPoint* pts, u32 first, u32 last);
 void BezierInterpolate(InterpPoint* out, InterpPoint* p0, InterpPoint* p1, InterpPoint* p2, InterpPoint* p3, f32 t);
-void* fn_8000A094(void* callback);
+SpriteNestCallback fn_8000A094(SpriteNestCallback callback);
 
 #endif // !__STATIC_STATIC_80009E94_H_

@@ -1,6 +1,10 @@
 #include "game/rep_3090.h"
+#include "game/hud_state.h"
+#include "static/scene.h"
+#include "static/model_work.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "Dolphin/mtxext.h"
 #include "string.h"
 #include "Dolphin/gx.h"
@@ -119,29 +123,6 @@ typedef struct Unk3090Pose {
     /* 0x54 */ u8 _54;
 } Unk3090Pose; // size: 0x58
 
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
-
-typedef struct {
-    /* 0x000 */ u8 _000[0x34];
-    /* 0x034 */ Vec _034;
-    /* 0x040 */ u8 _040[0x68 - 0x40];
-    /* 0x068 */ s16 _068;
-    /* 0x06A */ u8 _06A[0x162 - 0x6A];
-    /* 0x162 */ u16 _162[1];
-    /* 0x164 */ u8 _164[0x252 - 0x164];
-    /* 0x252 */ s8 _252;
-    /* 0x253 */ u8 _253[0x257 - 0x253];
-    /* 0x257 */ s8 _257;
-} Unk3090Model;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x2C50];
-    /* 0x2C50 */ Unk3090Model* _2C50[9];
-} lbl_8036E548;
-
 extern struct Unk3090Fielder {
     /* 0x000 */ Vec _000;
     /* 0x00C */ f32 _00C;
@@ -174,46 +155,6 @@ extern Unk3090Task* lbl_803CC1B8;
 
 extern s32 lbl_3_data_3B4C[];
 
-typedef struct {
-    /* 0x00 */ Vec _00;
-    /* 0x0C */ u8 _0C[0x14 - 0xC];
-    /* 0x14 */ f32 _14;
-    /* 0x18 */ f32 _18;
-    /* 0x1C */ f32 _1C;
-    /* 0x20 */ f32 _20;
-    /* 0x24 */ u8 _24[0x28 - 0x24];
-    /* 0x28 */ u8 _28;
-    /* 0x29 */ u8 _29;
-} Unk3090Actor; // size: 0x2C
-
-typedef struct {
-    /* 0x000 */ Unk3090Actor _000[9];
-    /* 0x18C */ u8 _18C[0x23C - 0x18C];
-    /* 0x23C */ s16 _23C;
-    /* 0x23E */ s16 _23E;
-    /* 0x240 */ u8 _240[0x25A - 0x240];
-    /* 0x25A */ s16 _25A;
-    /* 0x25C */ u8 _25C;
-    /* 0x25D */ u8 _25D;
-    /* 0x25E */ u8 _25E[0x27F - 0x25E];
-    /* 0x27F */ u8 _27F;
-    /* 0x280 */ s8 _280;
-} Unk3090Scene;
-
-extern Unk3090Scene* lbl_3_common_bss_1323C;
-
-typedef struct {
-    u8 _00[0xAD];
-    u8 _AD;
-} Unk3090Sound;
-
-extern Unk3090Sound lbl_3_common_bss_32724;
-
-extern struct {
-    u8 _00[0x13];
-    u8 _13;
-} lbl_8037169C;
-
 extern s32 lbl_3_data_37AC[];
 extern s32 lbl_3_data_3888[];
 extern s32 lbl_3_data_3964[];
@@ -221,14 +162,10 @@ extern s32 lbl_3_data_3A40[];
 extern s32 lbl_3_data_3B1C[];
 extern s32 lbl_3_data_3B34[];
 
-extern void fn_80011358(int, u8);
-extern void fn_8001CA40(int arg);
 extern void fn_80052798(s32);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 
-extern void** fn_800111D8(Unk3090Model* model);
 extern void fn_800B2C44(void* skeleton, u16 joint, Vec* pos);
-extern u8 LoadModel(Unk3090Model* model);
 extern void fn_800B0A14_removeQueue(Unk3090Queue* queue);
 
 s32 lbl_3_data_1C0A8[2] = { 1, 2 };
@@ -1039,7 +976,11 @@ static Vec lbl_3_data_20FEC = { 0.0f, 1.0f, 0.0f };
 static Vec lbl_3_data_20FF8 = { 0.0f, 0.0f, 1.0f };
 static Vec lbl_3_data_21004 = { 0.0f, 0.0f, -1.0f };
 
+// Only the s16 point count at 0xB67A is referenced. The next unit starts
+// at 0xB698. The use of the surrounding space is unknown.
+static u8 lbl_3_bss_B67C[0x1C];
 static s16 lbl_3_bss_B67A;
+static u8 pad_05_0000B678_bss[2];
 
 // .text:0x00106BA0 size:0x25C mapped:0x80745C34
 void fn_3_106BA0(void) {
@@ -1132,7 +1073,7 @@ void fn_3_106270(Vec* out) {
     if (id < 9 && id >= 0) {
         memcpy(out, &g_Fielders[id]._000, sizeof(Vec));
         if (g_Fielders[id]._178 != -1) {
-            if (lbl_8036E548._2C50[id] != NULL) {
+            if (lbl_8036E548.actors[id] != NULL) {
                 if (stats->replayInd != 0 && stats->_3C == 7) {
                     memset(out, 0, sizeof(Vec));
                     getAnimRelatedCoordinates(id, 4, (VecXYZ*)out);
@@ -1179,7 +1120,7 @@ void fn_3_106270(Vec* out) {
         runner = &g_Runners[id - 9];
         memcpy(out, &runner->position, sizeof(Vec));
         if (runner->rosterID != -1) {
-            if (lbl_8036E548._2C50[id] != NULL) {
+            if (lbl_8036E548.actors[id] != NULL) {
                 if (lbl_3_common_bss_DE94._0000->_0938 == -1) {
                     lbl_3_common_bss_DE94._0000->_0938 = lbl_3_data_3B4C[runner->charID];
                     lbl_3_common_bss_DE94._0000->_0950 = 0;
@@ -1223,26 +1164,26 @@ void fn_3_106270(Vec* out) {
 
 // .text:0x0010617C size:0xF4 mapped:0x80745210
 BOOL fn_3_10617C(int player, int bone, Vec* out) {
-    Unk3090Model* model = lbl_8036E548._2C50[player];
+    ModelActor* model = lbl_8036E548.actors[player];
     Vec pos;
 
     if (model == NULL) {
         return FALSE;
     }
-    bone = model->_162[bone];
+    bone = model->joints[bone];
     if (bone == 0xFFFF) {
         out->x = 0.0f;
         out->y = 0.0f;
         out->z = 0.0f;
         return FALSE;
     }
-    fn_800B2C44(*fn_800111D8(model), bone, &pos);
+    fn_800B2C44(fn_800111D8(model)->node, bone, &pos);
     out->x = pos.x;
     out->y = pos.y;
     out->z = pos.z;
-    out->x += model->_034.x;
-    out->y += model->_034.y;
-    out->z += model->_034.z;
+    out->x += model->pos.x;
+    out->y += model->pos.y;
+    out->z += model->pos.z;
     return TRUE;
 }
 
@@ -1348,27 +1289,23 @@ void fn_3_105C84(struct Unk3090Track* track) {
     lbl_3_common_bss_DE94._0000->_011C = track->_04 << 16;
 }
 
-// 97.83%: registers only (the target keeps the key pointer in r7, the time's seconds in r5,
-// the fraction in r3 and the current key in r8); every declaration order was tried, and this
-// one matches fn_3_FD670, which inlines it.
 // .text:0x00105C28 size:0x5C mapped:0x80744CBC
 u32 fn_3_105C28(struct Unk3090Track* track, u32 time) {
     u32 value;
-    u16* cur;
-    u16 frac;
     u16 count;
     u16* key;
-    u32 sec;
+    u16* cur;
+    u16 sec;
 
     sec = time >> 16;
     key = (u16*)track->_08[0];
-    frac = time;
+    time = (u16)time;
     value = 0;
-    count = *key;
-    key += 2;
+    count = *key++;
+    key++; // Skip the second halfword of the track header.
     do {
         cur = key;
-        if (key[0] == sec && frac == 0) {
+        if (key[0] == sec && time == 0) {
             value = key[1];
         }
         key += 2;
@@ -1386,27 +1323,37 @@ void fn_3_105BD8(struct Unk3090View* view) {
     view->_40 = 1.0f;
 }
 
-// 75.57%: the target keeps 2x and 2z in f31/f30 and schedules the products differently;
-// a search over the order of the nine products reached 78.3% with no natural order.
 // .text:0x00105ACC size:0x10C mapped:0x80744B60
 void fn_3_105ACC(Quaternion* q, Mtx out) {
+    // GYQE01 initializes four rows in a three-row local. The last two
+    // stores overlap saved f30 at sp+0x40. Reserve all four rows elsewhere.
+#ifdef __MWERKS__
+    Mtx m;
+#else
     Mtx44 m;
-    f32 x = q->x;
-    f32 y = q->y;
-    f32 z = q->z;
-    f32 w = q->w;
-    f32 x2 = x + x;
-    f32 y2 = y + y;
-    f32 z2 = z + z;
-    f32 wz = w * z2;
-    f32 wy = w * y2;
-    f32 wx = w * x2;
-    f32 xx = x * x2;
-    f32 xy = x * y2;
-    f32 xz = x * z2;
-    f32 yy = y * y2;
-    f32 yz = y * z2;
-    f32 zz = z * z2;
+#endif
+    f32 x, y, z, w;
+    f32 wx, wy, wz;
+    f32 xx, xy, yy, xz, yz, zz;
+    f32 x2, y2, z2;
+
+    x = q->x;
+    y = q->y;
+    z = q->z;
+    w = q->w;
+    x2 = x + x;
+    y2 = y + y;
+    z2 = z + z;
+
+    xx = x * x2;
+    yy = y * y2;
+    zz = z * z2;
+    xy = x * y2;
+    xz = x * z2;
+    wz = w * z2;
+    wy = w * y2;
+    yz = y * z2;
+    wx = w * x2;
 
     m[0][0] = 1.0f - (yy + zz);
     m[1][0] = xy - wz;
@@ -1441,17 +1388,14 @@ void fn_3_105A10(Vec* out, Vec* from, Vec* to, f32 t) {
     memcpy(out, result, sizeof(Vec));
 }
 
-// 99.88%: registers only; the target keeps frac in r7 and the key count and next->_00 in r8
-// (swapped here). Every order and type of frac, sec and found gives this; a permuter
-// session found nothing more.
 // .text:0x001054D0 size:0x540 mapped:0x80744564
 void fn_3_1054D0(struct Unk3090Track* track, u32 time, s16 channel) {
-    u16 frac = time;
+    u16 frac = time & 0xFFFF;
     u32 sec = time >> 16;
     u8 found = FALSE;
     Unk3090Channel* ch = (Unk3090Channel*)track->_08[channel + 1];
     u8* keys = ch->_0C;
-    s32 stride = lbl_3_data_20FC4[ch->_06];
+    int stride = lbl_3_data_20FC4[ch->_06];
     Unk3090TrackKey* key = (Unk3090TrackKey*)(keys + (ch->_04 - 1) * lbl_3_data_20FC4[ch->_06]);
     Unk3090TrackKey* next;
 
@@ -1757,18 +1701,11 @@ void fn_3_104B3C(struct Unk3090Track* track, u32 time, s16 channel, u8 depth, st
     PSMTX44Concat(view->_00, scale, view->_00);
 }
 
-// 98.29%: the target loads x, y and z in order into f2, f1 and f0; this build loads z into
-// f2 first. No order of declarations, loads and stores (216 tried) gives the target's.
 // .text:0x00104B20 size:0x1C mapped:0x80743BB4
-void fn_3_104B20(Vec* out, Mtx44 mtx) {
-    f32 x, y, z;
-
-    z = mtx[3][2];
-    y = mtx[3][1];
-    x = mtx[3][0];
-    out->x = x;
-    out->y = y;
-    out->z = z;
+void fn_3_104B20(Vec* __restrict out, Mtx44 mtx) {
+    out->x = mtx[3][0];
+    out->y = mtx[3][1];
+    out->z = mtx[3][2];
 }
 
 // .text:0x00104AD4 size:0x4C mapped:0x80743B68
@@ -1953,8 +1890,44 @@ void fn_3_103C30(Vec* pos) {
     }
 }
 
-// 99.90%: registers only, in code shared with fn_3_1000D8: the fielder angle sum (constant
-// in f0 in the target) and dist in cases 4 to 7 (f4/f3 in the target, f6/f4 here).
+static inline f32 ballCameraDistanceZ(void) {
+    return (g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z < 0.0f)
+           ? -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z
+           : g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
+}
+
+static inline void getBallCameraDelta(Vec* delta, f32 dz, BOOL projectY) {
+    delta->x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
+    if (projectY) {
+        delta->y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
+    }
+    if (dz == 0.0f) {
+        delta->z = 0.0001f;
+    } else {
+        delta->z = dz;
+    }
+}
+
+static inline void projectBallForCamera(const Vec* delta, f32 scale, BOOL reverse, BOOL projectY) {
+    if (reverse) {
+        g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta->x) - delta->x * scale;
+        if (projectY) {
+            g_pCamera->_2840.y = (g_Ball.AtBat_Contact_BallPos.y + delta->y) - delta->y * scale;
+        } else {
+            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
+        }
+        g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + delta->z) - delta->z * scale;
+    } else {
+        g_pCamera->_2840.x = delta->x * scale + (g_Ball.AtBat_Contact_BallPos.x - delta->x);
+        if (projectY) {
+            g_pCamera->_2840.y = delta->y * scale + (g_Ball.AtBat_Contact_BallPos.y - delta->y);
+        } else {
+            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
+        }
+        g_pCamera->_2840.z = delta->z * scale + (g_Ball.AtBat_Contact_BallPos.z - delta->z);
+    }
+}
+
 // .text:0x00101CC4 size:0x1F6C mapped:0x80740D58
 void fn_3_101CC4(void) {
     Mtx rot;
@@ -1964,7 +1937,6 @@ void fn_3_101CC4(void) {
     Vec delta;
     f32 dist;
     f32 dx;
-    f32 dy;
     f32 dz;
     f32 scale;
     s16 id = lbl_3_common_bss_DE94._0000->_0946;
@@ -2032,7 +2004,8 @@ void fn_3_101CC4(void) {
                     g_pCamera->_2840.y = 0.1f;
                 }
                 if (id < 9 && id >= 0) {
-                    PSMTXRotRad(rot, 'Y', -fn_3_9FEA8(1.5707964f + g_Fielders[id]._048));
+                    angles[0] = g_Fielders[id]._048;
+                    PSMTXRotRad(rot, 'Y', -fn_3_9FEA8(1.5707964f + angles[0]));
                     memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
                     offset.x = g_pCamera->_2840.x - g_Fielders[id]._000.x;
                     offset.y = g_pCamera->_2840.y - g_Fielders[id]._000.y;
@@ -2098,66 +2071,32 @@ void fn_3_101CC4(void) {
             VEC_COPY(&g_pCamera->_2840, &g_Ball.pastCoordinates[1]);
             break;
         case 4:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, TRUE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * scale;
-            g_pCamera->_2840.y = (g_Ball.AtBat_Contact_BallPos.y + delta.y) - delta.y * scale;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + delta.z) - delta.z * scale;
+            projectBallForCamera(&delta, scale, TRUE, TRUE);
             break;
         case 6:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, TRUE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = delta.x * scale + (g_Ball.AtBat_Contact_BallPos.x - delta.x);
-            g_pCamera->_2840.y = delta.y * scale + (g_Ball.AtBat_Contact_BallPos.y - delta.y);
-            g_pCamera->_2840.z = delta.z * scale + (g_Ball.AtBat_Contact_BallPos.z - delta.z);
+            projectBallForCamera(&delta, scale, FALSE, TRUE);
             break;
         case 5:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, FALSE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * scale;
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + delta.z) - delta.z * scale;
+            projectBallForCamera(&delta, scale, TRUE, FALSE);
             break;
         case 7:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, FALSE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = delta.x * scale + (g_Ball.AtBat_Contact_BallPos.x - delta.x);
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = delta.z * scale + (g_Ball.AtBat_Contact_BallPos.z - delta.z);
+            projectBallForCamera(&delta, scale, FALSE, FALSE);
             break;
         case 8:
             VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
@@ -2226,8 +2165,6 @@ void fn_3_101CC4(void) {
     }
 }
 
-// 99.89%: registers only: the fielder angle sum (constant in f0 in the target) and dist in
-// cases 4 to 7 (f4/f3 in the target, f6/f4 here); a permuter session found nothing.
 // .text:0x001000D8 size:0x1BEC mapped:0x8073F16C
 void fn_3_1000D8(void) {
     Mtx rot;
@@ -2237,7 +2174,6 @@ void fn_3_1000D8(void) {
     Vec delta;
     f32 dist;
     f32 dx;
-    f32 dy;
     f32 dz;
     f32 scale;
     s16 id = lbl_3_common_bss_DE94._0000->_0946;
@@ -2282,7 +2218,8 @@ void fn_3_1000D8(void) {
                     g_pCamera->_2840.y = 0.1f;
                 }
                 if (id < 9 && id >= 0) {
-                    PSMTXRotRad(rot, 'Y', -fn_3_9FEA8(1.5707964f + g_Fielders[id]._048));
+                    angles[0] = g_Fielders[id]._048;
+                    PSMTXRotRad(rot, 'Y', -fn_3_9FEA8(1.5707964f + angles[0]));
                     memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
                     offset.x = g_pCamera->_2840.x - g_Fielders[id]._000.x;
                     offset.y = g_pCamera->_2840.y - g_Fielders[id]._000.y;
@@ -2342,66 +2279,32 @@ void fn_3_1000D8(void) {
             VEC_COPY(&g_pCamera->_2840, &g_Ball.pastCoordinates[1]);
             break;
         case 4:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, TRUE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * scale;
-            g_pCamera->_2840.y = (g_Ball.AtBat_Contact_BallPos.y + delta.y) - delta.y * scale;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + delta.z) - delta.z * scale;
+            projectBallForCamera(&delta, scale, TRUE, TRUE);
             break;
         case 6:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            delta.y = g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, TRUE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = delta.x * scale + (g_Ball.AtBat_Contact_BallPos.x - delta.x);
-            g_pCamera->_2840.y = delta.y * scale + (g_Ball.AtBat_Contact_BallPos.y - delta.y);
-            g_pCamera->_2840.z = delta.z * scale + (g_Ball.AtBat_Contact_BallPos.z - delta.z);
+            projectBallForCamera(&delta, scale, FALSE, TRUE);
             break;
         case 5:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, FALSE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = (g_Ball.AtBat_Contact_BallPos.x + delta.x) - delta.x * scale;
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = (g_Ball.AtBat_Contact_BallPos.z + delta.z) - delta.z * scale;
+            projectBallForCamera(&delta, scale, TRUE, FALSE);
             break;
         case 7:
-            dist = g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            if (dist < 0.0f) {
-                dist = -g_Ball.AtBat_Contact_BallPos.z - g_pCamera->_2858.z;
-            }
-            delta.z = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
-            delta.x = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            if (delta.z == 0.0f) {
-                delta.z = 0.0001f;
-            }
+            dist = ballCameraDistanceZ();
+            dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
+            getBallCameraDelta(&delta, dz, FALSE);
             scale = dist / delta.z;
-            g_pCamera->_2840.x = delta.x * scale + (g_Ball.AtBat_Contact_BallPos.x - delta.x);
-            g_pCamera->_2840.y = g_Ball.AtBat_Contact_BallPos.y;
-            g_pCamera->_2840.z = delta.z * scale + (g_Ball.AtBat_Contact_BallPos.z - delta.z);
+            projectBallForCamera(&delta, scale, FALSE, FALSE);
             break;
         case 8:
             VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
@@ -2491,45 +2394,34 @@ BOOL fn_3_100018(void) {
     return lbl_3_common_bss_DE94._0000->_09B6 == 1;
 }
 
-// The captain searches compile to the target's register copies only as inlined calls.
-static inline s32 findCaptainIndex(GameControlsStruct* logic, GameInitVariables* settings) {
+// Keep the actor array offset in the load while advancing one pointer per slot.
+static inline s32 findCaptain(const GameControlsStruct* logic, const GameInitVariables* settings, BOOL returnKind) {
+    const ModelActor* actor;
+    s32 result = 0;
     s32 i;
-    s32 found = 0;
+    const u8* scan = (const u8*)&lbl_8036E548;
 
-    for (i = 0; i < 9; i++) {
-        if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == lbl_8036E548._2C50[i]->_257) {
-            found = i;
+    for (i = 0; i < 9; scan += sizeof(lbl_8036E548.actors[0]), i++) {
+        actor = *(ModelActor* const*)(scan + OFFSET_OF(ModelWork, actors));
+        if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == actor->_257) {
+            result = returnKind ? actor->_252 : i;
         }
     }
-    return found;
+    return result;
 }
 
-static inline s32 findCaptainKind(GameControlsStruct* logic, GameInitVariables* settings) {
-    s32 i;
-    s32 kind = 0;
-
-    for (i = 0; i < 9; i++) {
-        if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == lbl_8036E548._2C50[i]->_257) {
-            kind = lbl_8036E548._2C50[i]->_252;
-        }
-    }
-    return kind;
-}
-
-// 99.82%: registers in the inlined captain searches (0x49, 0x55, 0x58, 0x59): the target gives
-// the walking pointer the lower register and the index the higher one.
 // .text:0x000FDB30 size:0x24E8 mapped:0x8073CBC4
 BOOL fn_3_FDB30(void) {
     Unk3090Task* task = lbl_803CC1B8;
     GameInitVariables* settings = &g_d_GameSettings;
     GameControlsStruct* logic = &g_GameLogic;
-    Unk3090Sound* sound = &lbl_3_common_bss_32724;
+    GameHudState* sound = &lbl_3_common_bss_32724;
     lbl_3_common_bss_DE94_s2* cam = lbl_3_common_bss_DE94._0000;
     s32 stage = starMissionCompletionTracker._441C;
-    u8 level = starMissionCompletionTracker._4415;
+    int level = starMissionCompletionTracker._4415;
     Unk3090Task* newTask;
     Unk3090Point* point;
-    Unk3090Model* model;
+    ModelActor* model;
     u8 idx;
     s32 i;
     s32 found;
@@ -2909,40 +2801,40 @@ BOOL fn_3_FDB30(void) {
             lbl_3_common_bss_1323C->_27F = 1;
             point = &lbl_3_data_1F18C[cam->_0000[1]];
             idx = point->_10;
-            lbl_3_common_bss_1323C->_000[idx]._28 = 0;
-            lbl_3_common_bss_1323C->_000[idx]._29 = 1;
-            lbl_3_common_bss_1323C->_000[idx]._14 = point->_0C;
-            memcpy(&lbl_3_common_bss_1323C->_000[idx]._00, &point->_00, sizeof(Vec));
+            lbl_3_common_bss_1323C->actors[idx]._28 = 0;
+            lbl_3_common_bss_1323C->actors[idx]._29 = 1;
+            lbl_3_common_bss_1323C->actors[idx]._14 = point->_0C;
+            memcpy(&lbl_3_common_bss_1323C->actors[idx]._00, &point->_00, sizeof(Vec));
             cam->_0000 += 2;
             continue;
         case 0x63:
             lbl_3_common_bss_1323C->_27F = 2;
             point = &lbl_3_data_1F18C[cam->_0000[1]];
             idx = point->_10;
-            model = lbl_8036E548._2C50[idx];
-            lbl_3_common_bss_1323C->_000[idx]._28 = 0;
-            lbl_3_common_bss_1323C->_000[idx]._29 = 1;
-            lbl_3_common_bss_1323C->_000[idx]._14 = lbl_3_data_1F1F0[model->_252];
-            memcpy(&lbl_3_common_bss_1323C->_000[idx]._00, &point->_00, sizeof(Vec));
+            model = lbl_8036E548.actors[idx];
+            lbl_3_common_bss_1323C->actors[idx]._28 = 0;
+            lbl_3_common_bss_1323C->actors[idx]._29 = 1;
+            lbl_3_common_bss_1323C->actors[idx]._14 = lbl_3_data_1F1F0[model->_252];
+            memcpy(&lbl_3_common_bss_1323C->actors[idx]._00, &point->_00, sizeof(Vec));
             cam->_0000 += 2;
             continue;
         case 0x66:
             lbl_3_common_bss_1323C->_27F = 3;
             point = &lbl_3_data_1F18C[cam->_0000[1]];
             idx = point->_10;
-            model = lbl_8036E548._2C50[idx];
+            model = lbl_8036E548.actors[idx];
             if (model != NULL) {
-                lbl_3_common_bss_1323C->_000[idx]._28 = 0;
-                lbl_3_common_bss_1323C->_000[idx]._29 = 1;
-                memcpy(&lbl_3_common_bss_1323C->_000[idx]._00, &point->_00, sizeof(Vec));
-                lbl_3_common_bss_1323C->_000[idx]._18 = 0.3f + (f32)fabs(PSVECDistance(&lbl_3_common_bss_1323C->_000[idx]._00, &model->_034));
-                frames = model->_068 / 2;
+                lbl_3_common_bss_1323C->actors[idx]._28 = 0;
+                lbl_3_common_bss_1323C->actors[idx]._29 = 1;
+                memcpy(&lbl_3_common_bss_1323C->actors[idx]._00, &point->_00, sizeof(Vec));
+                lbl_3_common_bss_1323C->actors[idx]._18 = 0.3f + (f32)fabs(PSVECDistance(&lbl_3_common_bss_1323C->actors[idx]._00, &model->pos));
+                frames = model->_68 / 2;
                 if (frames == 0.0f) {
                     frames = 1.0f;
                 }
-                lbl_3_common_bss_1323C->_000[idx]._14 = lbl_3_common_bss_1323C->_000[idx]._18 / frames;
-                lbl_3_common_bss_1323C->_000[idx]._20 = frames;
-                lbl_3_common_bss_1323C->_000[idx]._1C = lbl_3_data_1F2C8[model->_252];
+                lbl_3_common_bss_1323C->actors[idx]._14 = lbl_3_common_bss_1323C->actors[idx]._18 / frames;
+                lbl_3_common_bss_1323C->actors[idx]._20 = frames;
+                lbl_3_common_bss_1323C->actors[idx]._1C = lbl_3_data_1F2C8[model->_252];
             }
             cam->_0000 += 2;
             continue;
@@ -3143,11 +3035,11 @@ BOOL fn_3_FDB30(void) {
         case 0x45:
             fn_3_100038();
             arg = cam->_0000[1];
-            if (lbl_8036E548._2C50[arg] == NULL) {
+            if (lbl_8036E548.actors[arg] == NULL) {
                 cam->_0000 += 2;
                 continue;
             }
-            if (lbl_3_common_bss_1323C->_000[arg]._28 == 1) {
+            if (lbl_3_common_bss_1323C->actors[arg]._28 == 1) {
                 lbl_3_common_bss_1323C->_27F = 0;
                 cam->_0000 += 2;
                 continue;
@@ -3161,7 +3053,7 @@ BOOL fn_3_FDB30(void) {
             }
             continue;
         case 0x48:
-            model = lbl_8036E548._2C50[lbl_3_data_1E434[cam->_0000[1]]._14];
+            model = lbl_8036E548.actors[lbl_3_data_1E434[cam->_0000[1]]._14];
             if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == model->_257) {
                 fn_3_24ADC(cam->_0000[1], FALSE);
                 cam->_0000 += 3;
@@ -3171,7 +3063,7 @@ BOOL fn_3_FDB30(void) {
             }
             continue;
         case 0x49:
-            found = findCaptainIndex(logic, settings);
+            found = findCaptain(logic, settings, FALSE);
             lbl_3_common_bss_DE94._0000->_09AA = 0;
             lbl_3_common_bss_DE94._0000->_09B5 = 0;
             lbl_3_common_bss_DE94._0000->_0946 = found;
@@ -3224,7 +3116,7 @@ BOOL fn_3_FDB30(void) {
             continue;
         case 0x55:
         case 0x56:
-            kind = findCaptainKind(logic, settings);
+            kind = findCaptain(logic, settings, TRUE);
             switch (kind) {
             case 0:
                 arg = 0;
@@ -3258,12 +3150,12 @@ BOOL fn_3_FDB30(void) {
             cam->_0000 += 1;
             continue;
         case 0x58:
-            found = findCaptainIndex(logic, settings);
+            found = findCaptain(logic, settings, FALSE);
             fn_80011358(found, level);
             cam->_0000 += 1;
             continue;
         case 0x59:
-            found = findCaptainIndex(logic, settings);
+            found = findCaptain(logic, settings, FALSE);
             fn_80011358(found, 4);
             cam->_0000 += 1;
             continue;
@@ -3337,7 +3229,7 @@ BOOL fn_3_FDB30(void) {
 // .text:0x000FDA1C size:0x114 mapped:0x8073CAB0
 void fn_3_FDA1C(void) {
     Unk3090Task* task = lbl_803CC1B8;
-    Unk3090Model* model;
+    ModelActor* model;
     Unk3090Queue* queue;
     struct Unk3090Fielder* fielder;
 
@@ -3346,7 +3238,7 @@ void fn_3_FDA1C(void) {
         task->_22 = 1;
         break;
     case 1:
-        model = lbl_8036E548._2C50[task->_1E];
+        model = lbl_8036E548.actors[task->_1E];
         fielder = &g_Fielders[task->_1E];
         if (fielder->_218 == 0) {
             if (task->_1E < 9) {
@@ -3481,23 +3373,23 @@ void fn_3_FD408(u32 idx, Vec* pos, f32* angles) {
     }
 }
 
-// 93.12%: the target loads the int-to-float constant with `addi r5; lfd f1,0(r5)` at entry,
-// which renumbers most integer registers; in the Catmull-Rom branch this build loads -1.0f
-// through `addi` and the target 4.0f directly. The B-spline branch matches.
+static inline lbl_3_common_bss_DE94_s2* getCameraPath(void) {
+    return lbl_3_common_bss_DE94._0000;
+}
+
+// The caller ignores the result. GYQE01 leaves the updated path in r3.
 // .text:0x000FCF24 size:0x4E4 mapped:0x8073BFB8
-void fn_3_FCF24(void) {
-    lbl_3_common_bss_DE94_s2* cam = lbl_3_common_bss_DE94._0000;
-    s32 total = 0;
-    s32 i;
+lbl_3_common_bss_DE94_s2* fn_3_FCF24(void) {
+    lbl_3_common_bss_DE94_s2* cam = getCameraPath();
     s32 j;
     s32 k;
-    f32 t;
-    f32 t2;
-    f32 t3;
-    f32 b0;
-    f32 b1;
-    f32 b2;
-    f32 b3;
+    s32 i;
+    s32 total = 0;
+    Unk3090CtrlPoint* points;
+    s32 pointOffset;
+    f32 c1, c0, c2, c3;
+    f32 t, t2, t3;
+    f32 b1, b0, b2, b3;
 
     for (i = 0; i < cam->_0020 - 3; i++) {
         for (j = 0; j < 4; j++) {
@@ -3514,17 +3406,21 @@ void fn_3_FCF24(void) {
             lbl_3_common_bss_DE94._0000->_0128[i] = 0;
             cam->_0038 = 0;
         }
+
+        pointOffset = i * (s32)sizeof(*points);
         for (k = 0; k < cam->_0038; k++) {
             t = (f32)k / (f32)cam->_0038;
             t2 = t * t;
             t3 = t2 * t;
             if (cam->_0044 == 0) {
+                // Uniform cubic B-spline.
+                points = (Unk3090CtrlPoint*)(pointOffset + (size_t)cam->_001C);
                 b2 = 1.0f + (3.0f * t + (-3.0f * t3 + 3.0f * t2));
                 b0 = 1.0f + ((-1.0f * t3 + 3.0f * t2) - 3.0f * t);
                 b1 = 4.0f + (3.0f * t3 - 6.0f * t2);
                 b3 = t3;
-                cam->_0034[total]._00.x = (b0 * cam->_001C[i]._00.x + b1 * cam->_001C[i + 1]._00.x + b2 * cam->_001C[i + 2]._00.x +
-                                          b3 * cam->_001C[i + 3]._00.x) / 6.0f;
+                cam->_0034[total]._00.x = (b0 * points[0]._00.x + b1 * points[1]._00.x + b2 * points[2]._00.x +
+                                          b3 * points[3]._00.x) / 6.0f;
                 cam->_0034[total]._00.y = (b0 * cam->_001C[i]._00.y + b1 * cam->_001C[i + 1]._00.y + b2 * cam->_001C[i + 2]._00.y +
                                           b3 * cam->_001C[i + 3]._00.y) / 6.0f;
                 cam->_0034[total]._00.z = (b0 * cam->_001C[i]._00.z + b1 * cam->_001C[i + 1]._00.z + b2 * cam->_001C[i + 2]._00.z +
@@ -3534,31 +3430,28 @@ void fn_3_FCF24(void) {
                 cam->_0034[total]._10 = (b0 * cam->_001C[i]._10 + b1 * cam->_001C[i + 1]._10 + b2 * cam->_001C[i + 2]._10 +
                                           b3 * cam->_001C[i + 3]._10) / 6.0f;
             } else {
-                b0 = (-1.0f * t3 + 2.0f * t2) - t;
-                b2 = t + (4.0f * t2 + -3.0f * t3);
-                b1 = 2.0f + (3.0f * t3 - 5.0f * t2);
-                b3 = t3 - t2;
-                cam->_0034[total]._00.x = (b0 * cam->_001C[i]._00.x + b1 * cam->_001C[i + 1]._00.x + b2 * cam->_001C[i + 2]._00.x +
-                                          b3 * cam->_001C[i + 3]._00.x) * 0.5f;
-                cam->_0034[total]._00.y = (b0 * cam->_001C[i]._00.y + b1 * cam->_001C[i + 1]._00.y + b2 * cam->_001C[i + 2]._00.y +
-                                          b3 * cam->_001C[i + 3]._00.y) * 0.5f;
-                cam->_0034[total]._00.z = (b0 * cam->_001C[i]._00.z + b1 * cam->_001C[i + 1]._00.z + b2 * cam->_001C[i + 2]._00.z +
-                                          b3 * cam->_001C[i + 3]._00.z) * 0.5f;
-                cam->_0034[total]._0C = (b0 * cam->_001C[i]._0C + b1 * cam->_001C[i + 1]._0C + b2 * cam->_001C[i + 2]._0C +
-                                          b3 * cam->_001C[i + 3]._0C) * 0.5f;
-                cam->_0034[total]._10 = (b0 * cam->_001C[i]._10 + b1 * cam->_001C[i + 1]._10 + b2 * cam->_001C[i + 2]._10 +
-                                          b3 * cam->_001C[i + 3]._10) * 0.5f;
+                // Catmull-Rom spline.
+                points = (Unk3090CtrlPoint*)(pointOffset + (size_t)cam->_001C);
+                c2 = t + (-3.0f * t3 + 4.0f * t2);
+                c0 = (-1.0f * t3 + 2.0f * t2) - t;
+                c1 = 2.0f + (3.0f * t3 - 5.0f * t2);
+                c3 = t3 - t2;
+                cam->_0034[total]._00.x = (c0 * points[0]._00.x + c1 * points[1]._00.x + c2 * points[2]._00.x +
+                                          c3 * points[3]._00.x) / 2.0f;
+                cam->_0034[total]._00.y = (c0 * cam->_001C[i]._00.y + c1 * cam->_001C[i + 1]._00.y + c2 * cam->_001C[i + 2]._00.y +
+                                          c3 * cam->_001C[i + 3]._00.y) / 2.0f;
+                cam->_0034[total]._00.z = (c0 * cam->_001C[i]._00.z + c1 * cam->_001C[i + 1]._00.z + c2 * cam->_001C[i + 2]._00.z +
+                                          c3 * cam->_001C[i + 3]._00.z) / 2.0f;
+                cam->_0034[total]._0C = (c0 * cam->_001C[i]._0C + c1 * cam->_001C[i + 1]._0C + c2 * cam->_001C[i + 2]._0C +
+                                          c3 * cam->_001C[i + 3]._0C) / 2.0f;
+                cam->_0034[total]._10 = (c0 * cam->_001C[i]._10 + c1 * cam->_001C[i + 1]._10 + c2 * cam->_001C[i + 2]._10 +
+                                          c3 * cam->_001C[i + 3]._10) / 2.0f;
             }
             total++;
         }
     }
     cam->_003C = total;
-}
-
-// fn_3_FCEB0 matches only with the camera taken through an inlined call (found by the
-// permuter as an identity function); fn_3_FCE38 does not change with it.
-static inline lbl_3_common_bss_DE94_s2* getCameraPath(void) {
-    return lbl_3_common_bss_DE94._0000;
+    return cam;
 }
 
 // .text:0x000FCEB0 size:0x74 mapped:0x8073BF44
@@ -3578,17 +3471,15 @@ int fn_3_FCEB0(f32 time) {
     return i;
 }
 
-// 98.00%: registers only; the target keeps the camera in r5, the key offset in r6 and the
-// key count in r7. A permuter session found nothing.
 // .text:0x000FCE38 size:0x78 mapped:0x8073BECC
 int fn_3_FCE38(int i, f32 time) {
-    lbl_3_common_bss_DE94_s2* cam = lbl_3_common_bss_DE94._0000;
-    int count = cam->_003C;
+    lbl_3_common_bss_DE94_s2* cam = getCameraPath();
+    Unk3090Spline* path = &cam->_001C_s;
 
-    while (i < count && time > cam->_0034[i]._3C) {
+    while (i < path->_20 && time > path->_18[i]._3C) {
         i++;
     }
-    while (i > 0 && time <= cam->_0034[i - 1]._3C) {
+    while (i > 0 && time <= path->_18[i - 1]._3C) {
         i--;
     }
     return i;

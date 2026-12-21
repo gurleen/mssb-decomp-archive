@@ -67,7 +67,7 @@ void fn_1_107B8(void);
 void fn_1_10AA4(struct Unk10AA4* arg0, f32 arg1);
 void fn_1_10ACC(Mtx m, Vec* pos, void* arg2, GXColor* color, f32 length);
 void fn_1_10CEC(struct UnkCamera0610* arg0);
-void fn_1_10E2C(Mtx arg0, Mtx arg1, u32 arg2, u32 arg3, u32 arg4);
+void fn_1_10E2C(Mtx arg0, Mtx arg1, unsigned int color0, unsigned int color1, unsigned int color2);
 void fn_1_1125C(struct UnkCamera0610* arg0);
 void fn_1_116EC(void* arg0);
 void fn_1_11714(struct UnkCamera0610* arg0);

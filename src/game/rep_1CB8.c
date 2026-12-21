@@ -1,27 +1,41 @@
 #include "game/rep_1CB8.h"
+#include "game/rep_D68.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "game/rep_D0.h"
 
-extern f32 lbl_3_data_4444[10];
+// .text:0x000B7F18 size:0x58 mapped:0x806F6FAC
+void fn_3_B7F18(Vec* out, Vec* a, Vec* b) {
+    out->x = a->y * b->z - a->z * b->y;
+    out->y = a->z * b->x - a->x * b->z;
+    out->z = a->x * b->y - a->y * b->x;
+}
+
+// .text:0x000B7EF0 size:0x28 mapped:0x806F6F84
+f32 vecDotProduct(VecXYZ* a, VecXYZ* b) {
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
 
 // .text:0x000B7E44 size:0xAC mapped:0x806F6ED8
-// The target loads 0.06 through `addi; lfd 0(rX)` before the int-to-float
-// conversion; this version loads it directly and schedules it later.
 int fn_3_B7E44(f32 dist, s16 angle) {
     int diff;
+    s16 angleOffset;
     f32 offset;
 
     if (angle < 0x1E0 || angle > 0x620) {
         return 0;
     }
     diff = angle - 0x400;
-    offset = 0.06 * (s16)(0x200 - ABS(diff));
+    angleOffset = 0x200 - __abs(diff);
+    offset = 0.06 * angleOffset;
     if (63.0f + offset < dist) {
         return 2;
     }
-    return 55.0f + offset < dist;
+    if (55.0f + offset < dist) {
+        return 1;
+    }
+    return 0;
 }
 
 // .text:0x000B7E10 size:0x34 mapped:0x806F6EA4
@@ -34,10 +48,10 @@ BOOL fn_3_B7E10(f32 x, f32 z) {
 
 // .text:0x000B7DD8 size:0x38 mapped:0x806F6E6C
 BOOL fn_3_B7DD8(f32 x, f32 z) {
-    if (z > x + lbl_3_data_4444[5]) {
+    if (z > x + lbl_3_data_4444[2].z) {
         return TRUE;
     }
-    return z > -x + lbl_3_data_4444[5];
+    return z > -x + lbl_3_data_4444[2].z;
 }
 
 // .text:0x000B7D6C size:0x6C mapped:0x806F6E00

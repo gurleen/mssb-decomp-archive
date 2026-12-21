@@ -1,16 +1,13 @@
 #include "game/rep_1188.h"
+#include "static/team_setup.h"
+#include "game/rep_D68.h"
+#include "static/lineup.h"
+#include "game/rep_12D0.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 
 #include "static/UnknownHomes_Static.h"
 #include "static/sub.h"
-
-typedef struct {
-    /* 0x0 */ s8 index;
-    /* 0x1 */ s8 slot;
-    /* 0x2 */ s8 value;
-    /* 0x3 */ s8 _3;
-} UnkSlot1188; // size: 0x4
 
 typedef struct {
     /* 0x000 */ u8 _000[0x58];
@@ -52,28 +49,8 @@ typedef struct {
 } UnkFielder1188; // size: 0x268
 
 extern UnkFielder1188 g_Fielders[9];
-extern f32 lbl_3_data_4640[2][22];
-extern struct {
-    /* 0x000 */ s16 sizes[54][8];
-    /* 0x360 */ s16 mins[8];
-} lbl_3_data_79B4;
-extern s16 lbl_3_data_7F10[54];
-
-extern UnkSlot1188 lbl_80354720[2][9];
-extern struct {
-    /* 0x0000 */ u8 _0000[0x4709];
-    /* 0x4709 */ u8 _4709;
-    /* 0x470A */ u8 _470A;
-} lbl_8034E9A0;
-extern f32 lbl_3_data_5FC4[12];
 
 extern u8 aILevel[4];
-extern s16 lbl_3_data_460C[6];
-extern u8 lbl_3_data_4744[24];
-extern f32 lbl_3_data_4BC4[10];
-extern f32 runnerVelocityLookup[22];
-extern s16 lbl_3_data_4C54[12];
-extern u8 lbl_3_data_775C;
 
 // .text:0x0006EF1C size:0x5CC mapped:0x806ADFB0
 void fn_3_6EF1C(void) {
@@ -86,21 +63,21 @@ void fn_3_6EF1C(void) {
         team = i ^ g_GameLogic.homeTeamInd;
         g_GameLogic.battingOrderAndPositionMapping[team][0][1] = 0;
         for (j = 0; j < 9; j++) {
-            slot = lbl_80354720[i][j].slot;
+            slot = lbl_80354720[i][j].battingSlot;
             if (slot == 9) {
-                g_GameLogic.battingOrderAndPositionMapping[team][0][0] = lbl_80354720[i][j].index;
+                g_GameLogic.battingOrderAndPositionMapping[team][0][0] = lbl_80354720[i][j].rosterIndex;
             } else {
-                g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][0] = lbl_80354720[i][j].index;
-                g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][1] = lbl_80354720[i][j].value;
-                if (lbl_80354720[i][j].value == 0) {
-                    g_GameLogic.battingOrderAndPositionMapping[team][0][0] = lbl_80354720[i][j].index;
+                g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][0] = lbl_80354720[i][j].rosterIndex;
+                g_GameLogic.battingOrderAndPositionMapping[team][slot + 1][1] = lbl_80354720[i][j].position;
+                if (lbl_80354720[i][j].position == 0) {
+                    g_GameLogic.battingOrderAndPositionMapping[team][0][0] = lbl_80354720[i][j].rosterIndex;
                 }
             }
         }
     }
 
-    g_GameLogic.Team_CaptainRosterLoc[0] = lbl_8034E9A0._4709;
-    g_GameLogic.Team_CaptainRosterLoc[1] = lbl_8034E9A0._470A;
+    g_GameLogic.Team_CaptainRosterLoc[0] = lbl_8034E9A0.captainSlots[0];
+    g_GameLogic.Team_CaptainRosterLoc[1] = lbl_8034E9A0.captainSlots[1];
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
         for (i = 0; i < 9; i++) {
@@ -275,7 +252,7 @@ void fn_3_6EBB4(int rosterID) {
 
         bVar1 = g_Minigame.minigameControlStruct.characterIndex[rosterID];
 
-        if (g_Minigame.minigameControlStruct.battingHandedness[bVar1] != 0) {
+        if (g_Minigame.minigameControlStruct.cpuControlled[bVar1] != 0) {
             g_Pitcher.aiLevel = aILevel[g_Minigame.minigameControlStruct.aIStrength[bVar1]];
         }
     } else {
@@ -340,7 +317,7 @@ void fn_3_6E24C(int rosterID, int fielderIdx) {
     if (g_d_GameSettings.minigamesEnabled) {
         s8 bVar1 = g_Minigame.minigameControlStruct.characterIndex[rosterID];
 
-        if (g_Minigame.minigameControlStruct.battingHandedness[bVar1] != 0) {
+        if (g_Minigame.minigameControlStruct.cpuControlled[bVar1] != 0) {
             fielder->aiLevel = aILevel[g_Minigame.minigameControlStruct.aIStrength[bVar1]];
         }
     }
@@ -498,7 +475,7 @@ void setInMemBatterConstants(int rosterID) {
 
         bVar1 = g_Minigame.minigameControlStruct.characterIndex[rosterID];
 
-        if (g_Minigame.minigameControlStruct.battingHandedness[bVar1] != 0) {
+        if (g_Minigame.minigameControlStruct.cpuControlled[bVar1] != 0) {
             g_Pitcher.aiLevel = aILevel[g_Minigame.minigameControlStruct.aIStrength[bVar1]];
         }
     }
@@ -545,7 +522,7 @@ void fn_3_6D964(int rosterID, int runnerIdx) {
     if (g_d_GameSettings.minigamesEnabled) {
         s8 bVar1 = g_Minigame.minigameControlStruct.characterIndex[rosterID];
 
-        if (g_Minigame.minigameControlStruct.battingHandedness[bVar1] != 0) {
+        if (g_Minigame.minigameControlStruct.cpuControlled[bVar1] != 0) {
             runner->aIStrength0Special3Weak = aILevel[g_Minigame.minigameControlStruct.aIStrength[bVar1]];
         }
     }
@@ -573,4 +550,42 @@ void fn_3_6D6D4(int runnerIdx) {
     frames = LinearInterpolateToNewRange(runner->speed, 0.0f, 100.0f, lbl_3_data_4BC4[8], lbl_3_data_4BC4[9]);
     runner->stamina_MashPercentTakenAwayPerFrame = 1.0f / frames;
     runner->FramesUntilNotSprinting = lbl_3_data_4C54[7];
+}
+
+// .text:0x0006D658 size:0x7C mapped:0x806AC6EC
+int fn_3_6D658(int team, int charID, int otherCharID) {
+    int chemistry = lbl_8034E9A0.characters[charID].stats.chemistryById[otherCharID];
+
+    if (!g_d_GameSettings.exhibitionMatchInd && g_d_GameSettings.humanTeamNumber == team &&
+        g_d_GameSettings.challengeCaptainStarBought[5]) {
+        chemistry += (int)lbl_3_data_5FC4[10];
+    }
+    if (chemistry > 100) {
+        chemistry = 100;
+    }
+    return chemistry;
+}
+
+// .text:0x0006D604 size:0x54 mapped:0x806AC698
+BOOL checkFieldingStat(int team, int rosterID, E(int, FIELDING_ABILITY) ability) {
+    if (g_d_GameSettings.minigamesEnabled) {
+        team = 0;
+    }
+    if ((1u << ability) & inMemRoster[team][rosterID].stats.FieldingStats) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// .text:0x0006D564 size:0xA0 mapped:0x806AC5F8
+int fn_3_6D564(int team, int rosterID, int delta) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_EXHIBITION_GAME ||
+        g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+        if (delta < 0 && lbl_803535C8[team][rosterID]._10 < -delta) {
+            lbl_803535C8[team][rosterID]._10 = 0;
+        } else {
+            lbl_803535C8[team][rosterID]._10 += delta;
+        }
+    }
+    return lbl_803535C8[team][rosterID]._10;
 }

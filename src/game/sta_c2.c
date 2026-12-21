@@ -1,4 +1,9 @@
 #include "game/sta_c2.h"
+#include "game/stadium_tables.h"
+#include "game/stadium_visibility.h"
+#include "C3/sort.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -481,11 +486,6 @@ extern struct {
     /* 0x6D */ u8 _6D;
 } lbl_3_common_bss_350E4;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
 extern void fn_800528C0(f32 x, f32 y, f32 z, s16* screenX, s16* screenY);
 extern struct {
     /* 0x0000 */ u8 _0000[0x6C];
@@ -504,12 +504,8 @@ extern void fn_80033620(StaC2Emitter* emitter);
 extern void* lbl_803CC1B8;
 extern void fn_80034CEC(StaC2Task* task);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_800ACF14(void* data);
-extern void* fn_800ACF34(u32 align, u32 size);
-extern void fn_800C07BC(void* base, void* tmp, s32 count, s32 size, s32 (*compare)(const void* a, const void* b));
 extern StaC2Task* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
-extern void fn_80034E20(StaC2Task* task, void* desc);
-extern u8 lbl_3_data_10D3C[0x160];
+extern void fn_80034E20(StaC2Task* task, SpaniDesc* desc);
 extern StaC2ModelTable* ActorObjectInitTable(u16 count);
 extern void fn_800BDC88(StaC2ModelTable* table, u16 first, u16 last, void* model, void* anim, s32 arg5);
 extern void fn_800BD548(StaC2Model* model, s32 count, ...);
@@ -517,15 +513,12 @@ extern void fn_80025DDC(void* anim);
 extern void fn_80025C58(void* anim, StaC2Model* model);
 extern void fn_80025FFC(void* anim, StaC2Anim* state);
 extern void fn_80035750(void* arg0, void* arg1, s32 arg2);
-extern void* _OSAllocFromHeap(u32 align, u32 size);
 extern StaC2Emitter* fn_80033A24(BOOL (*update)(StaC2Emitter*), u8, s32, s32, s32, u8);
 extern void fn_80033964(StaC2Emitter* emitter);
 extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 extern StaC2SpriteRef lbl_80371C30[];
 
-// fn_3_B7F70 lies in unsplit code
-extern s16 fn_3_B7F70(s16 range);
 extern void AnimateActorBones(StaC2Actor* actor);
 extern void fn_800B4CA0(StaC2Actor* actor, f32 frame);
 
@@ -590,20 +583,24 @@ static inline BOOL isSpriteDone(StaC2Task* task, s32 i) {
 }
 
 // .text:0x000D67CC size:0x2244 mapped:0x80715860
-// 98.19%: registers differ throughout; the target does not strength-reduce &models[i] in the
-// first draw loop and the anim loop, and keeps a copy of entry for the inlined fn_3_D1004 in the
-// swing loop (one more spill at 316(r1)).
 void fn_3_D67CC(void** files) {
+    struct {
+        StaC2Place34* place34;
+        StaC2Place20* place20;
+        StaC2Place* place;
+        StaC2Place* light;
+    } info;
+    s32* cursor;
+    u32 slot;
+    u32 modelNumber;
+    u32 swingSlot;
     Mtx m;
     Vec offset;
-    u32 mdl;
+    u32 i;
     StaC2Draw* draw;
+    StaC2Draw* entry;
     StaC2Draw* host;
     StaC2Swing* swing;
-    StaC2Place20* place20;
-    StaC2Place* place;
-    StaC2Place* light;
-    StaC2Place34* place34;
     StaC2Spring* springs;
     StaC2Anim* anim;
     s32* indices;
@@ -616,7 +613,6 @@ void fn_3_D67CC(void** files) {
     u32 n4;
     u32 total;
     u32 n0x3;
-    u32 i;
     u32 k;
     u32 crowdModel;
     u32 springModel;
@@ -626,7 +622,6 @@ void fn_3_D67CC(void** files) {
     u32 placeModel;
     u32 bushModel;
     u32 lightModel;
-    StaC2Draw* entry;
     StaC2Draw* sp;
     f32 rot;
     u8 end;
@@ -650,9 +645,9 @@ void fn_3_D67CC(void** files) {
     n1 = 0;
     n0 = 0;
     j = 0;
-    place34 = lbl_3_data_182C8;
+    info.place34 = lbl_3_data_182C8;
     for (; n0 < 2; n0++) {
-        if (place34[n0].type == 13) {
+        if (info.place34[n0].type == 13) {
             break;
         }
     }
@@ -667,23 +662,23 @@ void fn_3_D67CC(void** files) {
     }
     total += n1;
     total += 3;
-    place20 = lbl_3_data_185D0;
+    info.place20 = lbl_3_data_185D0;
     for (; n2 < 10; n2++) {
-        if (place20[n2].type == 13) {
+        if (info.place20[n2].type == 13) {
             break;
         }
     }
     total += n2;
-    place = lbl_3_data_18730;
+    info.place = lbl_3_data_18730;
     for (; n3 < 10; n3++) {
-        if (place[n3].type == 13) {
+        if (info.place[n3].type == 13) {
             break;
         }
     }
     total += n3;
-    light = lbl_3_data_187E0;
+    info.light = lbl_3_data_187E0;
     for (; n4 < 10; n4++) {
-        if (light[n4].type == 13) {
+        if (info.light[n4].type == 13) {
             break;
         }
     }
@@ -691,11 +686,11 @@ void fn_3_D67CC(void** files) {
     lbl_3_common_bss_350E4._6D = total;
     lbl_8036E548._6C = ActorObjectInitTable(total);
 
-    for (i = 0; i < n0; i++, j++) {
+    for (i = 0; i < n0; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[i + 1]], NULL, 0);
     }
     crowdModel = j;
-    for (i = 0; i < n0x3; i++, j++) {
+    for (i = 0; i < n0x3; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[3]], NULL, 0);
         fn_3_B97DC(&lbl_8036E548._6C->models[j], files[indices[3] + 2]);
     }
@@ -703,7 +698,7 @@ void fn_3_D67CC(void** files) {
     fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[4]], NULL, 0);
     j++;
     swingModel = j;
-    for (i = 0; i < n1; i++, j++) {
+    for (i = 0; i < n1; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[5]], NULL, 0);
     }
     seatModel = j;
@@ -712,16 +707,16 @@ void fn_3_D67CC(void** files) {
     fn_800BDC88(lbl_8036E548._6C, j + 1, j + 1, files[indices[7]], NULL, 0);
     j += 2;
     placeModel = j;
-    for (i = 0; i < n2; i++, j++) {
+    for (i = 0; i < n2; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[8]], NULL, 0);
         fn_3_B97DC(&lbl_8036E548._6C->models[j], files[indices[8] + 2]);
     }
     bushModel = j;
-    for (i = 0; i < n3; i++, j++) {
+    for (i = 0; i < n3; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[i + 9]], NULL, 0);
     }
     lightModel = j;
-    for (i = 0; i < n4; i++, j++) {
+    for (i = 0; i < n4; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[12]], NULL, 0);
     }
     for (i = 0; i < total; i++) {
@@ -732,8 +727,10 @@ void fn_3_D67CC(void** files) {
     if (files[indices[15]] != NULL && files[indices[16]] != NULL && files[indices[17]] != NULL) {
         fn_80025DDC(files[indices[15]]);
         fn_80025DDC(files[indices[16]]);
-        for (i = 0; i < n0; i++) {
-            fn_80025C58(files[indices[i + 15]], &lbl_8036E548._6C->models[i]);
+        for (cursor = indices, k = 0; k < n0; cursor++, k++) {
+            // The paired unsigned updates keep MWCC multiplying the model index in the loop.
+            fn_80025C58(files[cursor[15]], &lbl_8036E548._6C->models[--k + 1]);
+            k++;
         }
         for (i = 0; i < n0; i++) {
             anim = &lbl_3_bss_A764[i];
@@ -798,24 +795,26 @@ void fn_3_D67CC(void** files) {
     draw = lbl_3_common_bss_350E4._00;
     entry = draw;
     lbl_3_bss_A02C = 0;
-    mdl = 0;
-    for (i = 0; i < 2; i++, place34++) {
-        if (place34->type == 13) {
+    j = 0;
+    for (i = 0; i < 2; count++, j++, info.place34++, i++) {
+        sp = (StaC2Draw*)&entry->control;
+        if (info.place34->type == 13) {
             end = TRUE;
         }
         if (end) {
-            for (k = i; k < 2; k++) {
-                lbl_3_data_182C8[k].type = 13;
+            for (slot = i; slot < 2; slot++) {
+                lbl_3_data_182C8[slot].type = 13;
             }
             break;
         }
-        entry->type = place34->type;
-        if (place34->_30 == 0) {
+        modelNumber = i + 1;
+        entry->type = info.place34->type;
+        if (info.place34->_30 == 0) {
             entry->goal = (Vec*)&lbl_3_rodata_24DC;
         } else {
             entry->goal = (Vec*)&lbl_3_rodata_24D0;
         }
-        draw->_74 = &lbl_8036E548._6C->models[i];
+        draw->_74 = &lbl_8036E548._6C->models[modelNumber - 1];
         draw->_78 = files[indices[13]];
         draw->_7C = fn_3_D3F54;
         draw->_80 = fn_3_D196C;
@@ -828,29 +827,26 @@ void fn_3_D67CC(void** files) {
         draw->_94 = 0;
         draw->_96 = -1;
         draw->_98 = 1;
-        if (place34->_30 == 0) {
+        if (info.place34->_30 == 0) {
             entry->springs = lbl_3_bss_ABD0;
         } else {
             entry->springs = lbl_3_bss_A9D0;
         }
-        fn_3_D4E00(entry);
-        count++;
-        mdl++;
+        fn_3_D4E00(sp);
         entry = ++draw;
         lbl_3_bss_A02D++;
     }
 
     end = FALSE;
     for (i = 0; i < 6; i++) {
-        place34 = &lbl_3_data_182C8[i / 3];
-        if (place34->type == 13) {
+        if (lbl_3_data_182C8[i / 3].type == 13) {
             end = TRUE;
         }
         if (end) {
             break;
         }
         host = &lbl_3_common_bss_350E4._00[i / 3];
-        rot = -place34->_20;
+        rot = -lbl_3_data_182C8[i / 3]._20;
         entry->type = 1;
         draw->_74 = &lbl_8036E548._6C->models[crowdModel + i];
         draw->_78 = NULL;
@@ -866,8 +862,8 @@ void fn_3_D67CC(void** files) {
         offset.y = 9.0f;
         offset.z = 0.0f;
         PSMTXMultVec(m, &offset, &offset);
-        CTRLSetTranslation(&draw->control, offset.x + place34->pos.x, place34->pos.y - offset.y,
-                           offset.z + place34->pos.z);
+        CTRLSetTranslation(&draw->control, offset.x + lbl_3_data_182C8[i / 3].pos.x,
+                           lbl_3_data_182C8[i / 3].pos.y - offset.y, offset.z + lbl_3_data_182C8[i / 3].pos.z);
         CTRLSetScale(&draw->control, 0.75f, 0.75f, 0.75f);
         draw->_92 = 0xFF;
         draw->_84 = fn_3_D173C;
@@ -876,7 +872,7 @@ void fn_3_D67CC(void** files) {
         draw->_96 = -1;
         draw->_98 = 1;
         count++;
-        mdl++;
+        j++;
         entry->trigger = &host->_CA;
         entry->_9C = i;
         entry->wait = i % 3 * 30;
@@ -885,7 +881,7 @@ void fn_3_D67CC(void** files) {
     }
 
     for (i = 0; i < 14; i++) {
-        sp = entry;
+        sp = (StaC2Draw*)&entry->control;
         springs = lbl_3_bss_A9D0;
         if (i / 7 == 0) {
             springs = lbl_3_bss_ABD0;
@@ -894,8 +890,8 @@ void fn_3_D67CC(void** files) {
         sp->to = &springs[i % 7 + 1];
         sp->type = 2;
         draw->_74 = &lbl_8036E548._6C->models[springModel];
-        if (mdl != springModel) {
-            mdl++;
+        if (springModel != j) {
+            j++;
         }
         draw->_78 = NULL;
         draw->_7C = fn_3_D1280;
@@ -926,27 +922,24 @@ void fn_3_D67CC(void** files) {
             end = TRUE;
         }
         if (end) {
-            for (k = i; k < 6; k++) {
+            // The game repeatedly clears the same swing, indexed by i.
+            for (swingSlot = i; swingSlot < 6; swingSlot++) {
                 lbl_3_data_18364[i].type = 13;
             }
             break;
         }
         entry->type = swing->type;
         entry->_9C = i;
-        draw->_74 = &lbl_8036E548._6C->models[swingModel + i];
+        sp = (StaC2Draw*)&entry->control;
         entry->_D2 = count;
+        draw->_74 = &lbl_8036E548._6C->models[swingModel + i];
         draw->_78 = NULL;
         draw->_7C = fn_3_D0918;
         draw->_80 = NULL;
         draw->_90_7 = 1;
         draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
-        CTRLGetQuat(&entry->_74->_00->_18[3]->control, &entry->_AC.x, &entry->_AC.y, &entry->_AC.z, &entry->_AC.w);
-        fn_3_D1004(entry, lbl_3_data_18364[entry->_9C].pos.x, lbl_3_data_18364[entry->_9C].pos.y,
-                   lbl_3_data_18364[entry->_9C].pos.z, lbl_3_data_18364[entry->_9C]._10, 0.0f);
-        entry->_C8 = lbl_3_data_18364[entry->_9C].pos.y;
-        entry->_BC = 0.0f;
-        entry->_C4 = 0.0f;
-        entry->_D1 = 0;
+        CTRLGetQuat(&sp->_74->_00->_18[3]->control, &sp->_AC.x, &sp->_AC.y, &sp->_AC.z, &sp->_AC.w);
+        fn_3_D1110(sp);
         draw->_90_5 = 1;
         draw->_92 = 0xFF;
         draw->_8C = NULL;
@@ -961,7 +954,7 @@ void fn_3_D67CC(void** files) {
     }
 
     lbl_3_bss_A028 = count;
-    for (i = 0; i < lbl_3_bss_A02B; i++) {
+    for (i = 0; i < lbl_3_bss_A02B; count++, i++) {
         entry->type = 4;
         entry->_9C = i;
         entry->parent = &lbl_3_common_bss_350E4._00[lbl_3_bss_A02A + i];
@@ -984,13 +977,12 @@ void fn_3_D67CC(void** files) {
         draw->_94 = 0;
         draw->_96 = -1;
         draw->_98 = entry->parent->_98;
-        count++;
         entry = ++draw;
         lbl_3_bss_A029++;
     }
 
     lbl_3_bss_A026 = count;
-    for (i = 0; i < lbl_3_bss_A02B; i++) {
+    for (i = 0; i < lbl_3_bss_A02B; count++, i++) {
         entry->type = 5;
         entry->_9C = i;
         entry->host = &lbl_3_common_bss_350E4._00[lbl_3_bss_A02A + i];
@@ -1011,14 +1003,13 @@ void fn_3_D67CC(void** files) {
         draw->_94 = 0;
         draw->_96 = -1;
         draw->_98 = entry->host->_90_5;
-        count++;
         entry = ++draw;
         lbl_3_bss_A027++;
     }
 
     end = FALSE;
-    for (i = 0; i < 10; i++, place20++) {
-        if (place20->type == 13) {
+    for (i = 0; i < 10; count++, info.place20++) {
+        if (info.place20->type == 13) {
             end = TRUE;
         }
         if (end) {
@@ -1027,7 +1018,7 @@ void fn_3_D67CC(void** files) {
             }
             break;
         }
-        entry->type = place20->type;
+        entry->type = info.place20->type;
         entry->phase = i * 30;
         draw->_74 = &lbl_8036E548._6C->models[placeModel + i];
         draw->_78 = NULL;
@@ -1036,9 +1027,9 @@ void fn_3_D67CC(void** files) {
         draw->_90_7 = 1;
         draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
         draw->control.type = 0;
-        CTRLSetScale(&draw->control, place20->scale.x, place20->scale.y, place20->scale.z);
-        CTRLSetTranslation(&draw->control, place20->pos.x, place20->pos.y, place20->pos.z);
-        CTRLSetRotation(&draw->control, 0.0f, -place20->rotY, 0.0f);
+        CTRLSetScale(&draw->control, info.place20->scale.x, info.place20->scale.y, info.place20->scale.z);
+        CTRLSetTranslation(&draw->control, info.place20->pos.x, info.place20->pos.y, info.place20->pos.z);
+        CTRLSetRotation(&draw->control, 0.0f, -info.place20->rotY, 0.0f);
         draw->_90_5 = 0;
         draw->_92 = 0xFF;
         draw->_8C = NULL;
@@ -1046,20 +1037,20 @@ void fn_3_D67CC(void** files) {
         draw->_94 = 0;
         draw->_96 = -1;
         draw->_98 = 1;
-        count++;
+        i++;
         entry = ++draw;
     }
 
     lbl_3_bss_A022 = count;
     end = FALSE;
-    for (i = 0; i < 10; i++, place++) {
-        if (place->type == 13) {
+    for (i = 0; i < 10; i++, info.place++) {
+        if (info.place->type == 13) {
             end = TRUE;
         }
         if (end) {
-            for (place = &lbl_3_data_18730[i]; i < 11; i++, place++) {
-                memset(place, 0, sizeof(StaC2Place));
-                place->type = 13;
+            for (k = i; k < 11; k++) {
+                memset(&lbl_3_data_18730[k], 0, sizeof(StaC2Place));
+                lbl_3_data_18730[k].type = 13;
             }
             break;
         }
@@ -1074,7 +1065,7 @@ void fn_3_D67CC(void** files) {
         draw->_90_7 = 1;
         draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
         draw->control.type = 0;
-        CTRLSetTranslation(&draw->control, place->pos.x, -place->pos.y, place->pos.z);
+        CTRLSetTranslation(&draw->control, info.place->pos.x, -info.place->pos.y, info.place->pos.z);
         draw->_90_5 = 1;
         draw->_92 = 0xFF;
         count++;
@@ -1088,8 +1079,8 @@ void fn_3_D67CC(void** files) {
     }
 
     end = FALSE;
-    for (i = 0; i < 10; i++, light++) {
-        if (light->type == 13) {
+    for (i = 0; i < 10; i++, info.light++, count++) {
+        if (info.light->type == 13) {
             end = TRUE;
         }
         if (end) {
@@ -1098,7 +1089,7 @@ void fn_3_D67CC(void** files) {
             }
             break;
         }
-        entry->type = light->type;
+        entry->type = info.light->type;
         draw->_74 = &lbl_8036E548._6C->models[lightModel + i];
         draw->_78 = NULL;
         draw->_7C = fn_3_CED3C;
@@ -1106,7 +1097,7 @@ void fn_3_D67CC(void** files) {
         draw->_90_7 = 1;
         draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
         draw->control.type = 0;
-        CTRLSetTranslation(&draw->control, light->pos.x, light->pos.y, light->pos.z);
+        CTRLSetTranslation(&draw->control, info.light->pos.x, info.light->pos.y, info.light->pos.z);
         draw->_90_5 = 1;
         draw->_92 = 0xFF;
         draw->_8C = &lbl_3_bss_A3CC[i];
@@ -1971,6 +1962,10 @@ void fn_3_D278C(StaC2Draw* draw) {
     fn_3_D2220(draw);
 }
 
+// The vectors at 2538, 2574, 2598, 25EC and 2610 have no surviving references.
+// Keep them between the corresponding groups of local initializers.
+static const Vec lbl_3_rodata_2538 = { 1.0f, 0.0f, 0.0f };
+
 // .text:0x000D2684 size:0x108 mapped:0x80711718
 Vec* fn_3_D2684(StaC2Draw* draw) {
     Vec diff;
@@ -2029,11 +2024,13 @@ s8 fn_3_D255C(StaC2Draw* draw) {
 // .text:0x000D24E8 size:0x74 mapped:0x8071157C
 void fn_3_D24E8(StaC2Draw* draw, s8 fielder) {
     Vec dir;
+    s32 angle;
 
     PSVECSubtract(&g_Fielders[fielder].pos, &draw->_A0, &dir);
     dir.y = 0.0f;
     PSVECNormalize(&dir, &dir);
-    fn_3_253A4(fielder, fn_3_9FB8C(dir.x, dir.z));
+    angle = fn_3_9FB8C(dir.x, dir.z);
+    fn_3_253A4(fielder, angle);
 }
 
 // .text:0x000D249C size:0x4C mapped:0x80711530
@@ -2043,6 +2040,8 @@ BOOL fn_3_D249C(StaC2Draw* draw) {
     PSVECSubtract(&draw->target->_1CC, &draw->target->_0C, &diff);
     return PSVECMag(&diff) > 14.250000447034836;
 }
+
+static const Vec lbl_3_rodata_2574 = { 1.0f, 0.0f, 0.0f };
 
 // .text:0x000D233C size:0x160 mapped:0x807113D0
 InMemBallType* fn_3_D233C(StaC2Draw* draw) {
@@ -2069,6 +2068,8 @@ InMemBallType* fn_3_D233C(StaC2Draw* draw) {
     }
     return NULL;
 }
+
+static const Vec lbl_3_rodata_2598[2] = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
 
 // .text:0x000D2220 size:0x11C mapped:0x807112B4
 void fn_3_D2220(StaC2Draw* draw) {
@@ -2152,15 +2153,17 @@ void fn_3_D1F2C(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec*
 }
 
 // .text:0x000D1B24 size:0x408 mapped:0x80710BB8
-// 98.99%: registers only: the target gives springs r31, s r30, count - 1 r27 and force r26.
 void fn_3_D1B24(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec* force) {
     Vec v;
     Vec d;
     Vec acc;
+    StaC2Spring* current = springs;
     StaC2Spring* s;
     StaC2Spring* a;
     StaC2Spring* b;
     s32 i;
+    s32 j;
+    s32 idx;
     f32 len;
     f32 f;
     f32 damp;
@@ -2170,8 +2173,8 @@ void fn_3_D1B24(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec*
     f32 fmag;
     f32 vmag;
 
-    s = springs;
-    for (i = 0; i < count; s++, i++) {
+    for (i = 0; i < count; i++) {
+        s = &springs[i];
         memset(&s->_30, 0, sizeof(Vec));
         if (!s->_3C && i != count - 1) {
             s->_30.y = -9.80665f * s->_00;
@@ -2180,10 +2183,10 @@ void fn_3_D1B24(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec*
             PSVECAdd(&s->_30, force, &s->_30);
         }
     }
-    i = count;
-    while (--i != 0) {
-        a = &springs[i];
-        b = &springs[i - 1];
+    j = count;
+    while (--j != 0) {
+        a = &springs[j];
+        b = &springs[j - 1];
         PSVECSubtract(&a->_0C[0], &b->_0C[0], &d);
         PSVECSubtract(&a->_24, &b->_24, &v);
         len = PSVECMag(&d);
@@ -2204,11 +2207,11 @@ void fn_3_D1B24(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec*
             PSVECAdd(&b->_30, &d, &b->_30);
         }
     }
-    for (i = 0; i < count; springs++, i++) {
-        if (!springs->_3C) {
-            memcpy(&v, &springs->_24, sizeof(Vec));
-            memcpy(&d, &springs->_30, sizeof(Vec));
-            PSVECScale(&d, springs->_04, &d);
+    for (idx = 0; idx < count; current++, idx++) {
+        if (!current->_3C) {
+            memcpy(&v, &current->_24, sizeof(Vec));
+            memcpy(&d, &current->_30, sizeof(Vec));
+            PSVECScale(&d, current->_04, &d);
             PSVECScale(&d, params->dt, &d);
             PSVECAdd(&v, &d, &v);
             memset(&acc, 0, sizeof(Vec));
@@ -2219,12 +2222,12 @@ void fn_3_D1B24(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec*
                 PSVECScale(&d, params->_14 * (speed * speed), &d);
                 PSVECAdd(&acc, &d, &acc);
             }
-            if (springs->_0C[0].y <= springs->_08 && springs->_30.y < 0.0f) {
-                friction = springs->_30.y * params->_10;
+            if (current->_0C[0].y <= current->_08 && current->_30.y < 0.0f) {
+                friction = current->_30.y * params->_10;
                 if (friction < 0.0f) {
                     friction = -friction;
                 }
-                memcpy(&d, &springs->_30, sizeof(Vec));
+                memcpy(&d, &current->_30, sizeof(Vec));
                 d.y = 0.0f;
                 fmag = PSVECMag(&d);
                 v.y = 0.0f;
@@ -2238,11 +2241,11 @@ void fn_3_D1B24(StaC2SpringParams* params, StaC2Spring* springs, s32 count, Vec*
                     PSVECScale(&d, -friction, &d);
                     PSVECAdd(&acc, &d, &acc);
                 } else {
-                    PSVECScale(&springs->_30, -1.0f, &d);
+                    PSVECScale(&current->_30, -1.0f, &d);
                     PSVECAdd(&acc, &d, &acc);
                 }
             }
-            PSVECAdd(&springs->_30, &acc, &springs->_30);
+            PSVECAdd(&current->_30, &acc, &current->_30);
         }
     }
 }
@@ -2440,6 +2443,8 @@ void fn_3_D1110(StaC2Draw* draw) {
     draw->_C4 = 0.0f;
     draw->_D1 = 0;
 }
+
+static const Vec lbl_3_rodata_25EC = { 1.0f, 0.0f, 0.0f };
 
 // .text:0x000D1004 size:0x10C mapped:0x80710098
 void fn_3_D1004(StaC2Draw* draw, f32 x, f32 y, f32 z, f32 rotY, f32 tilt) {
@@ -3237,9 +3242,7 @@ void fn_3_CDB48(StaC2Particle* p, StaC2Spawner* spawner) {
 }
 
 // .text:0x000CD968 size:0x1E0 mapped:0x8070C9FC
-// 93.77%: the target loads pos->x before pos->y for the corners and computes them in other
-// FPRs; the permuter found nothing better.
-u8 fn_3_CD968(Vec* pos, f32 width, f32 height) {
+u8 fn_3_CD968(Vec* __restrict pos, f32 width, f32 height) {
     Vec out;
     Vec corners[4];
     camera_803c639c_s* camera;
@@ -3250,21 +3253,42 @@ u8 fn_3_CD968(Vec* pos, f32 width, f32 height) {
     f32 right;
     f32 bottom;
     f32 top;
+    Vec extent;
+    Vec center;
+    f32 half;
+    f32 scale;
+    f32 x;
+    f32 halfWidth;
+    f32 halfHeight;
 
     camera = fn_80052734(fn_8005268C());
     PSMTXMultVec(camera->view, pos, pos);
     if (pos->z > -1.0f || pos->z < -512.0f) {
         return FALSE;
     }
-    bottom = pos->y - height * 0.5f;
-    right = pos->x + width * 0.5f;
-    left = pos->x - width * 0.5f;
-    top = pos->y + height * 0.5f;
-    corners[0].z = corners[1].z = corners[2].z = corners[3].z = pos->z;
+
+    // Keep the center and half extents separate so MWCC schedules the depth writes first.
+    half = 0.5f;
+    scale = (f32)half;
+    halfHeight = height * scale;
+    extent.y = halfHeight;
+    x = pos->x;
+    center.x = x;
+    center.y = pos->y;
+    stadiumDepthCorners(corners)[3].z = pos->z;
+    stadiumDepthCorners(corners)[2].z = pos->z;
+    halfWidth = width * scale;
+    extent.x = halfWidth;
+    corners[0].z = corners[1].z = pos->z;
+    bottom = center.y - extent.y;
+    left = center.x - extent.x;
+    right = center.x + extent.x;
+    top = center.y + extent.y;
     corners[0].x = corners[3].x = left;
     corners[1].x = corners[2].x = right;
     corners[0].y = corners[1].y = bottom;
     corners[3].y = corners[2].y = top;
+
     for (i = 0; i < 4; i++) {
         PSMTX44MultVec(camera->proj, &corners[i], &out);
         code = out.x < -1.0f;
@@ -3291,27 +3315,32 @@ void fn_3_CD958(void) {
 }
 
 // .text:0x000CCC24 size:0xD34 mapped:0x8070BCB8
-// 98.70%: the target keeps the place pointer in r28 from the first instruction (one more
-// saved register, 112-byte frame); here it is rebuilt before its loop. Scanning with place[n]
-// and dropping the reload gives the frame but a copy into r26 (97.95% at best).
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_CCC24(void** files, s32* indices) {
+    struct {
+        StaC2Place20* place;
+        StaC2Draw* head;
+    } info;
     StaC2Draw* draw;
     StaC2Draw* first;
-    StaC2Place20* place;
-    u32 total;
-    u32 n;
     u32 i;
+    u32 n;
     u32 j;
-    StaC2Draw* head;
+    u32 total;
     u32 placeModel;
     u32 count;
     u8 end = FALSE;
     u32 springModel;
+    StaC2Draw* active;
+    s16 initialValue;
     u32 k;
 
-    place = lbl_3_data_185D0;
-    for (n = 0; n < 10; n++, place++) {
-        if (place->type == 13) {
+    info.place = lbl_3_data_185D0;
+    for (n = 0; n < 10; n++) {
+        if (info.place[n].type == 13) {
             break;
         }
     }
@@ -3329,7 +3358,7 @@ void fn_3_CCC24(void** files, s32* indices) {
     fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[4]], NULL, 0);
     j++;
     placeModel = j;
-    for (i = 0; i < n; i++, j++) {
+    for (i = 0; i < n; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[8]], NULL, 0);
         fn_3_B97DC(&lbl_8036E548._6C->models[j], files[indices[8] + 2]);
     }
@@ -3353,6 +3382,7 @@ void fn_3_CCC24(void** files, s32* indices) {
     lbl_3_common_bss_350E4._00 = _OSAllocFromHeap(32, 67 * sizeof(StaC2Draw));
     lbl_3_common_bss_350E4._04 = _OSAllocFromHeap(32, 67 * sizeof(StaC2Draw));
     memset(first = lbl_3_common_bss_350E4._00, 0, 10452);
+    draw = (StaC2Draw*)&first->control;
     lbl_3_bss_A02C = 0;
     first->springs = lbl_3_bss_A8D0;
     first->_74 = &lbl_8036E548._6C->models[0];
@@ -3368,7 +3398,7 @@ void fn_3_CCC24(void** files, s32* indices) {
     first->_94 = 0;
     first->_96 = -1;
     first->_98 = 1;
-    fn_3_CC5C4(first);
+    fn_3_CC5C4(draw);
     first->control.type = 0;
     first->_CA = 0xFF;
     lbl_3_bss_A02D++;
@@ -3376,7 +3406,8 @@ void fn_3_CCC24(void** files, s32* indices) {
     count = 1;
 
     for (i = 0; i < 3; i++) {
-        head = lbl_3_common_bss_350E4._00;
+        first = lbl_3_common_bss_350E4._00;
+        active = (StaC2Draw*)&draw->control;
         draw->type = 1;
         draw->_74 = &lbl_8036E548._6C->models[i + 1];
         draw->_78 = NULL;
@@ -3386,15 +3417,16 @@ void fn_3_CCC24(void** files, s32* indices) {
         draw->_90_6 = 0;
         draw->speed = draw->_74->_54;
         draw->_90_5 = 0;
-        draw->control.type = 0;
-        CTRLSetScale(&draw->control, 0.75f, 0.75f, 0.75f);
+        active->control.type = 0;
+        info.head = first;
+        CTRLSetScale(&active->control, 0.75f, 0.75f, 0.75f);
         draw->_92 = 0xFF;
         draw->_84 = fn_3_D173C;
         draw->_8C = NULL;
         draw->_94 = 0;
         draw->_96 = -1;
         draw->_98 = 1;
-        draw->trigger = &head->_CA;
+        draw->trigger = &info.head->_CA;
         draw->_9C = i;
         draw->wait = i % 3 * 30;
         draw->_AD = 0;
@@ -3419,16 +3451,15 @@ void fn_3_CCC24(void** files, s32* indices) {
         draw->_84 = fn_3_D127C;
         draw->_8C = NULL;
         draw->_94 = 0;
-        draw->_96 = -1;
-        draw->_98 = 1;
+        draw->_96 = initialValue = -1;
+        draw->_98 = -initialValue;
         draw->_9C = i;
         draw++;
         count++;
     }
 
-    place = lbl_3_data_185D0;
-    for (i = 0; i < 10; i++, place++) {
-        if (place->type == 13) {
+    for (i = 0; i < 10; info.place++, draw++) {
+        if (info.place->type == 13) {
             end = TRUE;
         }
         if (end) {
@@ -3437,7 +3468,8 @@ void fn_3_CCC24(void** files, s32* indices) {
             }
             break;
         }
-        draw->type = place->type;
+        active = (StaC2Draw*)&draw->control;
+        draw->type = info.place->type;
         draw->phase = i * 30;
         draw->_74 = &lbl_8036E548._6C->models[placeModel + i];
         draw->_78 = NULL;
@@ -3445,10 +3477,10 @@ void fn_3_CCC24(void** files, s32* indices) {
         draw->_80 = NULL;
         draw->_90_7 = 1;
         draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
-        draw->control.type = 0;
-        CTRLSetScale(&draw->control, place->scale.x, place->scale.y, place->scale.z);
-        CTRLSetTranslation(&draw->control, place->pos.x, place->pos.y, place->pos.z);
-        CTRLSetRotation(&draw->control, 0.0f, -place->rotY, 0.0f);
+        active->control.type = 0;
+        CTRLSetScale(&active->control, info.place->scale.x, info.place->scale.y, info.place->scale.z);
+        CTRLSetTranslation(&active->control, info.place->pos.x, info.place->pos.y, info.place->pos.z);
+        CTRLSetRotation(&active->control, 0.0f, -info.place->rotY, 0.0f);
         draw->_90_5 = 0;
         draw->_92 = 0xFF;
         draw->_8C = NULL;
@@ -3456,44 +3488,54 @@ void fn_3_CCC24(void** files, s32* indices) {
         draw->_94 = 0;
         draw->_96 = -1;
         draw->_98 = 1;
-        end = FALSE;
-        draw++;
+        i++;
         count++;
+        end = FALSE;
     }
 
-    if (lbl_3_common_bss_350E4._30 > count) {
-    for (i = count; i < lbl_3_common_bss_350E4._30; i++, draw++) {
-        draw->type = 0xFF;
-        draw->_74 = NULL;
-        draw->_78 = NULL;
-        draw->_7C = NULL;
-        draw->_80 = NULL;
-        draw->_90_7 = 0;
-        draw->_90_6 = 0;
-        draw->_90_5 = 0;
-        draw->control.type = 0;
-        CTRLSetTranslation(&draw->control, 0.0f, 0.0f, 0.0f);
-        CTRLSetRotation(&draw->control, 0.0f, 0.0f, 0.0f);
-        draw->_92 = 0;
-        draw->_8C = NULL;
-        draw->_94 = 0;
-        draw->_96 = -1;
+#ifdef __MWERKS__
+    // Retain the starting index to match MWCC's register allocation in the spring and placement loops.
+    {
+        u8 firstIndex = lbl_3_bss_A02C;
+        (void)firstIndex;
     }
+#endif
+    if (lbl_3_common_bss_350E4._30 > count) {
+        for (i = count; i < lbl_3_common_bss_350E4._30; i++, draw++) {
+            draw->type = 0xFF;
+            draw->_74 = NULL;
+            draw->_78 = NULL;
+            draw->_7C = NULL;
+            draw->_80 = NULL;
+            draw->_90_7 = 0;
+            draw->_90_6 = 0;
+            draw->_90_5 = 0;
+            draw->control.type = 0;
+            CTRLSetTranslation(&draw->control, 0.0f, 0.0f, 0.0f);
+            CTRLSetRotation(&draw->control, 0.0f, 0.0f, 0.0f);
+            draw->_92 = 0;
+            draw->_8C = NULL;
+            draw->_94 = 0;
+            draw->_96 = -1;
+        }
     }
     lbl_3_common_bss_350E4._48 = NULL;
     fn_3_B97C8(fn_3_CD958);
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x000CC81C size:0x408 mapped:0x8070B8B0
-// 99.19%: the target copies the draw pointer to r29 before the type test and passes the
-// copy to the inlined fn_3_CC5C4's fn_3_CBF80 call; here one register serves both.
 void fn_3_CC81C(void) {
     StaC2Draw* draw = lbl_3_common_bss_350E4._00;
+    StaC2Draw* active;
     u32 i;
 
     for (i = 0; i < lbl_3_common_bss_350E4._30; i++, draw++) {
+        active = (StaC2Draw*)&draw->control;
         if (draw->type == 0) {
-            fn_3_CC5C4(draw);
+            fn_3_CC5C4(active);
             break;
         }
     }
@@ -3630,7 +3672,6 @@ void fn_3_CBF80(StaC2Draw* draw) {
 }
 
 // .text:0x000CBC18 size:0x368 mapped:0x8070ACAC
-// 99.33%: r30 and r31 swap between &g_Minigame and the springs of the inlined fn_3_CBAFC.
 void fn_3_CBC18(StaC2Draw* draw) {
     draw->_A0.x = g_Minigame._1AE0;
     draw->_A0.y = g_Minigame._1AE4;
@@ -3646,9 +3687,13 @@ void fn_3_CBC18(StaC2Draw* draw) {
     }
 }
 
+static const Vec lbl_3_rodata_2610[4] = {
+    { 0.0f, 0.0f, 1.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
+};
+
 // .text:0x000CBAFC size:0x11C mapped:0x8070AB90
 void fn_3_CBAFC(StaC2Draw* draw) {
-    StaC2Spring* springs = draw->springs;
+    StaC2Spring* spring = &draw->springs[3];
     Mtx m;
     Vec axis = { 0.0f, 1.0f, 0.0f };
     Vec force = { 0.0f, 0.0f, 0.0f };
@@ -3658,8 +3703,8 @@ void fn_3_CBAFC(StaC2Draw* draw) {
     PSMTXMultVec(m, &lbl_3_rodata_24E8, &pos);
     PSVECAdd(&pos, &draw->_A0, &pos);
     pos.y += 4.5;
-    springs[3]._0C[0] = pos;
-    springs[3]._0C[1] = springs[3]._0C[0];
+    spring->_0C[0] = pos;
+    spring->_0C[1] = spring->_0C[0];
     fn_3_D1F2C(&lbl_3_bss_A8A8, draw->springs, 4, &force, draw);
 }
 

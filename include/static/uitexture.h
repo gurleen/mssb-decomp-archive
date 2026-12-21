@@ -31,6 +31,7 @@ typedef struct ScreenEffectSlot {
     /* 0x08 */ ScreenEffect fx;
 } ScreenEffectSlot; // size: 0x28
 
+extern ScreenEffect lbl_803C5090;
 extern u16 lbl_800F7AC0[16];
 extern TextureDesc lbl_800F7AE0;
 

@@ -1,4 +1,7 @@
 #include "game/rep_540.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
+#include "game/rep_D68.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -23,8 +26,6 @@ extern struct {
     /* 0x13 */ u8 _13;
 } g_RunningLogic;
 
-extern f32 lbl_3_data_450C[18];
-
 extern struct {
     /* 0x00 */ u32 _00;
 } lbl_3_data_228;
@@ -47,48 +48,13 @@ typedef struct {
 } Rep540Fielder; // size: 0x268
 
 extern Rep540Fielder g_Fielders[9];
-extern u8 lbl_800E8558[54][6];
 
-typedef struct {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ f32 _04;
-    /* 0x08 */ f32 _08;
-    /* 0x0C */ f32 _0C;
-    /* 0x10 */ f32 _10;
-} Rep540Friction; // size: 0x14
-
-extern Rep540Friction lbl_3_data_4388[7];
-extern Rep540Friction lbl_3_data_4414;
-extern f32 lbl_3_data_4428[7];
-extern VecXZ lbl_3_data_4444[5];
-extern f32 lbl_3_data_45F4[2];
-extern f32 lbl_3_data_45FC;
-extern u8 lbl_3_data_4600;
-extern f32 lbl_3_data_4604;
-extern f32 lbl_3_data_47BC[5];
-extern f32 lbl_3_data_4930[43];
-extern f32 lbl_3_data_5CDC[11];
 extern f32 lbl_3_data_21438;
-extern u8 lbl_3_data_4608;
-extern f32 lbl_3_data_610C[6];
-extern f32 lbl_3_data_6124[3];
-
-extern struct {
-    /* 0x00 */ u8 _00[0xCA];
-    /* 0xCA */ u8 _CA;
-} lbl_3_common_bss_32724;
 
 extern struct {
     /* 0x00 */ u8 _00[0x6B];
     /* 0x6B */ u8 _6B;
 } lbl_3_common_bss_350E4;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-
-void fn_3_B7F18(Vec* out, Vec* a, Vec* b);
 
 // .text:0x0001014C size:0x17C mapped:0x8064F1E0
 void ballPhysica(void) {
@@ -161,28 +127,21 @@ void fn_3_FF98(void) {
 }
 
 // .text:0x0000FF4C size:0x4C mapped:0x8064EFE0
-// 94.5%: same instructions in the same order; the volatile registers differ.
 void fn_3_FF4C(void) {
-    s32 a;
-    s32 b;
     s32 x = g_Ball.StaticRandomInt1;
     s32 y = g_Ball.StaticRandomInt2;
 
-    a = x & 0x505;
-    b = y & 0x505;
-    a = (x >> 1) + a;
-    b = (y >> 2) + b;
-    g_Ball.StaticRandomInt1 = (x * 8 + a) & 0x7FFF;
-    g_Ball.StaticRandomInt2 = (y * 8 + b) & 0x7FFF;
+    g_Ball.StaticRandomInt1 = ((x & 0x505) + (((u32)x << 3) + (x >> 1))) & 0x7FFF;
+    g_Ball.StaticRandomInt2 = ((y & 0x505) + (((u32)y << 3) + (y >> 2))) & 0x7FFF;
 }
 
 // .text:0x0000FBA8 size:0x3A4 mapped:0x8064EC3C
 void fn_3_FBA8(void) {
     s32 i;
 
-    g_Ball.AtBat_Contact_BallPos.x = lbl_3_data_450C[0];
+    g_Ball.AtBat_Contact_BallPos.x = lbl_3_data_450C[0].x;
     g_Ball.AtBat_Contact_BallPos.y = 0.0f;
-    g_Ball.AtBat_Contact_BallPos.z = lbl_3_data_450C[1];
+    g_Ball.AtBat_Contact_BallPos.z = lbl_3_data_450C[0].z;
     if (g_Minigame.GameMode_MiniGame == 6) {
         g_Ball.AtBat_Contact_BallPos.x = 0.0f;
         g_Ball.AtBat_Contact_BallPos.z = 0.0f;
@@ -237,9 +196,9 @@ void fn_3_FBA8(void) {
 void fn_3_F9F8(void) {
     s32 i;
 
-    g_Ball.AtBat_Contact_BallPos.x = lbl_3_data_450C[0];
+    g_Ball.AtBat_Contact_BallPos.x = lbl_3_data_450C[0].x;
     g_Ball.AtBat_Contact_BallPos.y = 0.0f;
-    g_Ball.AtBat_Contact_BallPos.z = lbl_3_data_450C[1];
+    g_Ball.AtBat_Contact_BallPos.z = lbl_3_data_450C[0].z;
     if (g_Minigame.GameMode_MiniGame == 6) {
         g_Ball.AtBat_Contact_BallPos.x = 0.0f;
         g_Ball.AtBat_Contact_BallPos.z = 0.0f;
@@ -684,8 +643,6 @@ void fn_3_D9EC(void) {
 }
 
 // .text:0x0000CE28 size:0xBC4 mapped:0x8064BEBC
-// 99.8%: the bounce interpolation computes x - prevX, z - prevZ and t in other FPRs, and the
-// bounce friction blocks swap r0/r3 for the game mode and the collision code.
 void estimateAndSetFutureCoords(int mode) {
     f32 x;
     f32 y;
@@ -696,9 +653,7 @@ void estimateAndSetFutureCoords(int mode) {
     f32 ax;
     f32 ay;
     f32 az;
-    f32 prevY;
-    f32 prevX;
-    f32 prevZ;
+    VecXYZ prev;
     f32 scale;
     f32 t;
     f32 remain;
@@ -708,7 +663,7 @@ void estimateAndSetFutureCoords(int mode) {
     BOOL landed = FALSE;
     u8 stopped = FALSE;
     u8 secondPass = FALSE;
-    s32 code;
+    int code;
 
 restart:
     if (mode == 1) {
@@ -767,9 +722,9 @@ restart:
         }
     }
     do {
-        prevX = x;
-        prevY = y;
-        prevZ = z;
+        prev.x = x;
+        prev.y = y;
+        prev.z = z;
         vy -= g_Ball.physicsSubstruct.gravity;
         if (!apexFound && !landed && vy < 0.0f) {
             if (g_Ball.maxYOfHit < y) {
@@ -787,13 +742,11 @@ restart:
         x += vx;
         z += vz;
         if (y < g_Ball.groundYForBounces) {
-            t = prevY - y;
-            x -= prevX;
-            z -= prevZ;
-            t = (prevY - g_Ball.groundYForBounces) / t;
-            x = t * x + prevX;
+            t = prev.y - y;
+            t = (prev.y - g_Ball.groundYForBounces) / t;
+            x = t * (x - prev.x) + prev.x;
+            z = t * (z - prev.z) + prev.z;
             remain = 1.0f - t;
-            z = t * z + prevZ;
             vy = -vy;
             if (secondPass) {
                 g_Ball.peachDaisyStarHitFielderLoc.x = x;
@@ -817,9 +770,9 @@ restart:
                 landed = TRUE;
                 g_Ball.framesUntilBallHitsGround = frame;
                 if (g_Ball.AtBat_ContactResult == 0) {
-                    code = g_Ball.collisionCode & 0x7F;
                     vx *= lbl_3_data_4388[g_d_GameSettings.StadiumID]._08;
                     vz *= lbl_3_data_4388[g_d_GameSettings.StadiumID]._08;
+                    code = (u8)(g_Ball.collisionCode & 0x7F);
                     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && code >= 0x70 && code < 0x79) {
                         vy *= lbl_3_data_4414._00;
                     } else {
@@ -832,7 +785,7 @@ restart:
                         vy = 0.0f;
                     }
                 } else {
-                    code = g_Ball.collisionCode & 0x7F;
+                    code = (u8)(g_Ball.collisionCode & 0x7F);
                     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && code >= 0x70 && code < 0x79) {
                         if (bounces == 0) {
                             vy *= lbl_3_data_4414._00;
@@ -867,7 +820,7 @@ restart:
                     }
                 }
             } else {
-                code = g_Ball.collisionCode & 0x7F;
+                code = (u8)(g_Ball.collisionCode & 0x7F);
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && code >= 0x70 && code < 0x79) {
                     if (bounces == 0) {
                         vy *= lbl_3_data_4414._00;
@@ -1003,9 +956,8 @@ void fn_3_C9F4(void) {
 }
 
 // .text:0x0000C034 size:0x9C0 mapped:0x8064B0C8
-// 99.88%: the |0x400 - angle| temporary, its sign and the constant bases take other
-// volatile registers than the target's.
 void fn_3_C034(void) {
+    int angleDelta;
     f32 dist;
     f32 adjust;
     s16 angle;
@@ -1086,9 +1038,9 @@ classified:
         g_Batter.hitTrajectory = 5;
     }
     g_RunningLogic._13 = 0;
-    angle = g_Ball.Hit_HorizontalAngle;
-    adjust = 0.04f * __abs(0x400 - angle);
-    if (angle >= 608 && angle < 1440 &&
+    angleDelta = __abs(0x400 - g_Ball.Hit_HorizontalAngle);
+    adjust = 0.04f * angleDelta;
+    if (g_Ball.Hit_HorizontalAngle >= 608 && g_Ball.Hit_HorizontalAngle < 1440 &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
         if (135.0f - adjust < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome) {
             if (g_Ball.Hit_VerticalAngle >= 280) {
@@ -1264,7 +1216,7 @@ void fn_3_B940(void) {
             getAnimRelatedCoordinates(character, 66, &pos);
         } else if (fielder->_17A == 38) {
             getAnimRelatedCoordinates(character, 9, &pos);
-        } else if (lbl_800E8558[fielder->_17A][1] == 33) {
+        } else if (lbl_800E8558[fielder->_17A].baseId == 33) {
             if (fielder->_1C7 == 0) {
                 getAnimRelatedCoordinates(character, 79, &pos);
             } else {
@@ -1372,11 +1324,11 @@ void fn_3_B440(void) {
 }
 
 // .text:0x0000A970 size:0xAD0 mapped:0x80649A04
-// 99.83%: the target squares velocity.x before velocity.z for the banana-hit speed but still
-// gives &velocity.x r28 (x first here gives it r27), and currentStarSwing takes r6 for r5.
 void fn_3_A970(int mode) {
+    f32 xSpeed, xSquared;
     f32 speed;
     f32 angle;
+    u8 swing;
     BOOL ended;
 
     if (mode != 1) {
@@ -1445,7 +1397,9 @@ void fn_3_A970(int mode) {
     if ((g_Ball.currentStarSwing == 5 || g_Ball.currentStarSwing == 6) &&
         g_Ball.framesSinceHit > g_Ball.matchFramesAndBallAngle.bananaHitStartFrame &&
         g_Ball.framesSinceHit < g_Ball.matchFramesAndBallAngle.bananaHitEndFrame) {
-        speed = dolsqrtf2(SQ(g_Ball.physicsSubstruct.velocity.z) + SQ(g_Ball.physicsSubstruct.velocity.x));
+        xSpeed = g_Ball.physicsSubstruct.velocity.x;
+        xSquared = SQ(xSpeed);
+        speed = dolsqrtf2(xSquared + SQ(g_Ball.physicsSubstruct.velocity.z));
         angle = game_atan2(g_Ball.physicsSubstruct.velocity.x, g_Ball.physicsSubstruct.velocity.z);
         if (g_Ball.directionOfBananaHit) {
             angle += g_hitFloats.DKStarAngleDelta;
@@ -1477,7 +1431,8 @@ void fn_3_A970(int mode) {
         return;
     }
     estimateAndSetFutureCoords(1);
-    if (g_Ball.currentStarSwing == 0) {
+    swing = g_Ball.currentStarSwing;
+    if (swing == 0) {
         return;
     }
     ended = FALSE;
@@ -1486,24 +1441,24 @@ void fn_3_A970(int mode) {
     } else if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0) {
         ended = TRUE;
     }
-    if (g_Ball.currentStarSwing == 11 || g_Ball.currentStarSwing == 12) {
+    if (swing == 11 || swing == 12) {
         if (ended || g_Ball.AtBat_ContactResult != 0) {
             g_Ball.currentStarSwing = 0;
             g_Batter.invisibleBallForPeachStarHit = 0;
             if (fn_3_15C014()) {
                 fn_3_15C000();
             }
-        } else if (g_Ball.currentStarSwing == 12) {
+        } else if (swing == 12) {
             if (g_Ball.framesSinceHit >= fn_3_15C014()) {
                 g_Ball.currentStarSwing = 0;
                 g_Batter.invisibleBallForPeachStarHit = 0;
-            } else if (g_Ball.framesSinceHit >= (&g_hitShorts.frameChargeDownEnds)[g_Ball.currentStarSwing - 2]) {
+            } else if (g_Ball.framesSinceHit >= g_hitShorts.invisibleBallStartFrame[g_Ball.currentStarSwing - 11]) {
                 g_Batter.invisibleBallForPeachStarHit = 1;
             }
-        } else if (g_Ball.framesSinceHit >= (&g_hitShorts.frameChargeDownEnds)[g_Ball.currentStarSwing]) {
+        } else if (g_Ball.framesSinceHit >= g_hitShorts.invisibleBallEndFrame[(int)swing - 11]) {
             g_Ball.currentStarSwing = 0;
             g_Batter.invisibleBallForPeachStarHit = 0;
-        } else if (g_Ball.framesSinceHit >= (&g_hitShorts.frameChargeDownEnds)[g_Ball.currentStarSwing - 2]) {
+        } else if (g_Ball.framesSinceHit >= g_hitShorts.invisibleBallStartFrame[swing - 11]) {
             g_Batter.invisibleBallForPeachStarHit = 1;
         }
         if (!g_Batter.invisibleBallForPeachStarHit) {
@@ -1514,11 +1469,11 @@ void fn_3_A970(int mode) {
     } else if (g_Ball.ballIsRollingIndicator) {
         g_Ball.currentStarSwing = 0;
     } else if (g_Ball.framesSinceLastBounce == 0) {
-        if (g_Ball.currentStarSwing == 5 || g_Ball.currentStarSwing == 6) {
+        if (swing == 5 || swing == 6) {
             g_Ball.currentStarSwing = 0;
-        } else if (g_Ball.currentStarSwing == 7 || g_Ball.currentStarSwing == 8) {
+        } else if (swing == 7 || swing == 8) {
             g_Ball.currentStarSwing = 0;
-        } else if (g_Ball.currentStarSwing == 9 || g_Ball.currentStarSwing == 10) {
+        } else if (swing == 9 || swing == 10) {
             if (g_Ball.framesOnGroundUntilPickedUp >= g_hitShorts.NEggBounces) {
                 g_Ball.currentStarSwing = 0;
             }
@@ -1650,7 +1605,9 @@ void fn_3_A198(void) {
                 }
             }
             if (best < lbl_3_data_47BC[g_Fielders[bestIdx]._1C9]) {
-                fn_3_253A4(bestIdx, fn_3_9FB8C(g_Fielders[bestIdx].pos.x - g_Ball.warioStarHitCoords[2].x, g_Fielders[bestIdx].pos.z - g_Ball.warioStarHitCoords[2].z));
+                s32 angle = fn_3_9FB8C(g_Fielders[bestIdx].pos.x - g_Ball.warioStarHitCoords[2].x,
+                                       g_Fielders[bestIdx].pos.z - g_Ball.warioStarHitCoords[2].z);
+                fn_3_253A4(bestIdx, angle);
                 g_Ball.currentStarSwing = 0;
                 g_Ball.warioWaluGarlicIsActive = 0;
                 return;
@@ -1972,9 +1929,8 @@ void fn_3_904C(void) {
 }
 
 // .text:0x00008CF0 size:0x35C mapped:0x80647D84
-// 99.94%: the target sets up &x before loading ballTravelAngle for the second
-// getComponentsFromSAng, the base &z.
 void fn_3_8CF0(f32* speed, int frames, u8* stopped, BOOL noKnockout) {
+    s32 offset;
     f32 x;
     f32 z;
     f32 dist;
@@ -1986,7 +1942,8 @@ void fn_3_8CF0(f32* speed, int frames, u8* stopped, BOOL noKnockout) {
         getComponentsFromSAng(RandomInt_Game(0x200) + 0x80, &x, &z);
         *speed = dist * z;
         dist = dist * x;
-        getComponentsFromSAng(g_Ball.ballTravelAngle + RandomInt_Game(0x800) - 0x400, &x, &z);
+        offset = RandomInt_Game(0x800);
+        getComponentsFromSAng(g_Ball.ballTravelAngle + offset - 0x400, &x, &z);
         g_Ball.knockoutProcessedFlag = 1;
         g_Ball.savedVelocity.x = dist * x;
         g_Ball.savedVelocity.z = dist * z;

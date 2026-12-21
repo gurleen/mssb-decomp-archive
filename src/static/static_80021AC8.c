@@ -2,49 +2,9 @@
 #include "static/static_80021188.h"
 #include "Dolphin/os.h"
 #include "string.h"
+#include "static/dvd_work.h"
 
 #define ALIGN32(x) (((x) + 0x1F) & ~0x1F)
-
-typedef struct AramRequest {
-    /* 0x00 */ void* file;
-    /* 0x04 */ void* dst;
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ s32 _0C;
-    /* 0x10 */ AramCallback callback;
-    /* 0x14 */ void* user;
-} AramRequest; // size: 0x18
-
-// The queue of ARAM transfers, also used by the model loader
-typedef struct AramQueue {
-    /* 0x000 */ AramRequest current;
-    /* 0x018 */ AramRequest queue[18];
-    /* 0x1C8 */ s8 head;
-    /* 0x1C9 */ s8 tail;
-    /* 0x1CA */ s8 busy;
-    /* 0x1CC */ void* _1CC;
-    /* 0x1D0 */ void* _1D0;
-    /* 0x1D4 */ s32 aramBase;
-    union {
-        /* 0x1D8 */ s32* aramTables[4];
-        struct {
-            /* 0x1D8 */ s32* _1D8;
-            /* 0x1DC */ s32* _1DC;
-            /* 0x1E0 */ s32* _1E0;
-            /* 0x1E4 */ s32* _1E4;
-        };
-    };
-    /* 0x1E8 */ u8 _1E8;
-    /* 0x1E9 */ u8 _1E9;
-    /* 0x1EA */ u8 _1EA;
-    /* 0x1EB */ u8 _1EB[0x55C - 0x1EB];
-    /* 0x55C */ u32 _55C;
-} AramQueue;
-
-extern AramQueue lbl_803716B8;
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 typedef struct AramTaskState {
     /* 0x00 */ u8 _00[0x12];
@@ -52,7 +12,7 @@ typedef struct AramTaskState {
 } AramTaskState;
 
 extern AramTaskState* lbl_803CC1B8;
-extern s32 lbl_8017E320[0x208];
+s32 lbl_8017E320[0x208];
 
 // ARAM file tables: one entry per sound, model and texture file
 SoundFile lbl_800EFBE8[0x15] = {
@@ -2071,7 +2031,7 @@ BOOL fn_80022B68(void) {
     if (lbl_803716B8.busy == 0) {
         return TRUE;
     }
-    if (lbl_803C6CF8._715 != 1) {
+    if (lbl_803C6CF8.transfer.idle != 1) {
         return FALSE;
     }
     if (lbl_803716B8.current.callback != NULL) {
@@ -2092,7 +2052,7 @@ BOOL fn_80022B68(void) {
 
 // .text:0x80022B14 size:0x54
 void fn_80022B14(void) {
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         if (lbl_803716B8._1D0 != NULL) {
             lbl_803716B8._1CC = lbl_803716B8._1D0;
             lbl_803716B8._1D0 = NULL;
@@ -2106,13 +2066,13 @@ BOOL fn_80022A24(s32 stadium, s32 part) {
     if (lbl_803716B8._1D0 != NULL) {
         fn_800A7568();
     } else {
-        if (lbl_803C6CF8._715 != 1) {
+        if (lbl_803C6CF8.transfer.idle != 1) {
             return FALSE;
         }
         if (lbl_803716B8._1CC != NULL) {
             lbl_803716B8._1D0 = lbl_803716B8._1CC;
         } else {
-            lbl_803716B8._1D0 = fn_800A6354(0xED440);
+            lbl_803716B8._1D0 = (void*)fn_800A6354(0xED440);
         }
     }
     lbl_803716B8._1CC = NULL;
@@ -2133,35 +2093,33 @@ void fn_800229CC(void) {
     fn_800A6304();
 }
 
-// Differs: the target walks the file table with two pointers and a byte offset per inner
-// loop (the loop over four tables unrolled by two); registers and loop setup differ.
 // .text:0x800227E4 size:0x1E8
 void fn_800227E4(void) {
-    s32 i;
     s32 j;
+    s32 i;
     s32* buf;
-    SoundFile* file;
+    s32 file;
 
     lbl_803716B8.aramBase = fn_800A6418(0x4D6600);
-    buf = lbl_8017E320;
-    file = lbl_800EFD38;
+    file = 0;
     lbl_803716B8._1E9 = 1;
+    buf = lbl_8017E320;
     for (i = 0; i < 4; i++) {
         lbl_803716B8.aramTables[i] = buf;
         buf += lbl_803CB7E0[i];
-        for (j = 0; j < lbl_803CB7E0[i]; j++) {
-            lbl_803716B8.aramTables[i][j] = lbl_803716B8.aramBase + file->aram;
-            file++;
+        for (j = 0; j < lbl_803CB7E0[i]; j++, file++) {
+            lbl_803716B8.aramTables[i][j] = lbl_803716B8.aramBase + lbl_800EFD38[file].aram;
         }
     }
     AramPush(&lbl_800F1D68, (void*)lbl_803716B8.aramBase, 2, 0, (AramCallback)fn_800227A0, NULL);
 }
 
-// Differs: registers only, the zero for _1E9 in r0 against r5.
 // .text:0x800227A0 size:0x44
 void fn_800227A0(void) {
+    u8 flags = lbl_803716B8._1EA;
+
     lbl_803716B8._1E9 = 0;
-    lbl_803716B8._1EA |= 1;
+    lbl_803716B8._1EA = flags | 1;
     lbl_803716B8._1EA |= 2;
     lbl_803716B8._1EA |= 4;
     lbl_803716B8._1EA |= 8;
@@ -2191,8 +2149,7 @@ void fn_8002244C(void* file, u8* data, s32 id) {
     s32 lo = (u16)id;
 
     *(u32*)(data + 0xC) = size;
-    data += size;
-    // the target adds size + data, operands swapped
+    data = (u8*)(size + (size_t)data);
     AramPush(&lbl_800EFD38[lo + 54], data, 3, lbl_803716B8._1DC[lo], (AramCallback)fn_80022620, NULL);
 }
 

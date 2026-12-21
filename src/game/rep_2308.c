@@ -1,4 +1,5 @@
 #include "game/rep_2308.h"
+#include "static/scene.h"
 #include "game/rep_1F58.h"
 #include "game/rep_3AE8.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
@@ -86,11 +87,6 @@ extern struct {
     /* 0x467 */ s8 _467;
 } lbl_3_common_bss_35154;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
 extern Unk2308Task* lbl_803CC1B8;
 extern u8 lbl_803CBBC0;
 
@@ -114,6 +110,16 @@ Unk2308Draw lbl_3_data_17D18[2][2] = {
     { { 0, fn_3_CABF0 }, { 0, fn_3_CABF0 } },
 };
 s32 lbl_3_data_17DB8[2] = { 3, 0 };
+
+// .text:0x000CB344 size:0x68 mapped:0x8070A3D8
+void fn_3_CB344(s32 idx, u8 starPitchType) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES ||
+        (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY &&
+         g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
+        fn_3_C1770(idx);
+    }
+    lbl_3_common_bss_35154._467 = starPitchType;
+}
 
 // .text:0x000CB284 size:0xC0 mapped:0x8070A318
 void fn_3_CB284(s32 idx, s32 windup, f32 proportion) {

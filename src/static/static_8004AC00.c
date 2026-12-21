@@ -1,4 +1,5 @@
 #include "static/static_8004AC00.h"
+#include "static/scene.h"
 #include "static/static_8004B284.h"
 #include "static/static_8004B6EC.h"
 #include "static/static_8004C094.h"
@@ -36,11 +37,6 @@ extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
     /* 0x2C50 */ EffectActor* _2C50[13];
 } lbl_8036E548;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 
 extern BOOL getAnimRelatedCoordinates(int, int, Vec*);
@@ -336,4 +332,24 @@ void fn_8004AC00(void* actor, s32 a, s32 b, f32 t) {
             fn_8004C19C(actor, a, b, t);
         }
     }
+}
+
+// .text:0x8004ABE8 size:0x18
+s32 fn_8004ABE8(s32 clear) {
+    s32 v = lbl_803CBD00;
+
+    if (clear) {
+        lbl_803CBD00 = 0;
+    }
+    return v;
+}
+
+// .text:0x8004ABE0 size:0x8
+s32 fn_8004ABE0(void) {
+    return lbl_803CBCFC;
+}
+
+// .text:0x8004ABD8 size:0x8
+void Set_803cb848(int enabled) {
+    lbl_803CB848 = enabled;
 }

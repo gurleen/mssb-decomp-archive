@@ -1,9 +1,9 @@
 #include "Dolphin/os.h"
 #include "Dolphin/db.h"
 
-// necessary for some asm functions
-extern void __RAS_OSDisableInterrupts_begin();
-extern void __RAS_OSDisableInterrupts_end();
+// A saved PC between mfmsr and the end of mtmsr must restart the sequence.
+#define __RAS_OSDisableInterrupts_begin OSDisableInterrupts
+#define __RAS_OSDisableInterrupts_end (OSDisableInterrupts + 0xC)
 
 /**
  * @note Address: 0x800ECD50

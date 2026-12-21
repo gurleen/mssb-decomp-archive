@@ -1,4 +1,7 @@
 #include "challenge/rep_0010.h"
+#include "static/static_800A8518.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -14,6 +17,7 @@
 #include "challenge/rep_7A28.h"
 #include "challenge/rep_7BA0.h"
 #include "challenge/rep_7BF0.h"
+#include "static/dvd_work.h"
 
 typedef struct Task0010 {
     /* 0x00 */ void (*_00)(void);
@@ -70,20 +74,8 @@ typedef struct Draw0010 {
 extern void* lbl_803CC1B8;
 extern u8 lbl_803CBBC0;
 
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ s32 _08;
-} lbl_80366158;
-
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0C80(void (*callback)(void));
-extern void fn_800AD054(s32 arg0, s32 arg1);
 extern void fn_800A7D4C(s32 arg0, void* arg1);
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
@@ -94,11 +86,6 @@ extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
 extern void fn_80025DDC(void* anim);
 extern void SetDisplayStateTexture(void* tex, s32 arg1, s32 arg2);
 extern void gOz_GXSetTexture(s32 arg0, s32 arg1, s32 arg2);
-extern void LoadFile(void* list, void* dest, s32 arg2, s32 arg3, s32 arg4);
-extern BOOL fn_800A8518(s32 arg0);
-extern u32 fn_800A88C8(void);
-extern void fn_800A8B78(void* arg0);
-extern void fn_800ACFB0(void* data);
 extern void fn_800B0A14_removeQueue(void);
 extern u8 lbl_800F1D78[][16];
 extern void fn_80009144(void);
@@ -119,26 +106,29 @@ static Draw0010 lbl_1_data_70[2] = {
 static s32 lbl_1_data_A0 = 2;
 static GXColor lbl_1_data_A4 = { 0xFF, 0xFF, 0xFF, 0xFF };
 GXColor lbl_1_data_A8 = { 0x11, 0x77, 0x55, 0x00 };
-u32 lbl_1_data_AC[15][4] = {
-    { 0x00000000, 0x01070000, 0x00000000, 0x01070000 },
-    { 0x00000000, 0x01040000, 0x01070000, 0x01040000 },
-    { 0x00000000, 0x01020000, 0x020B0000, 0x01020000 },
-    { 0x00000000, 0x01070000, 0x030D0000, 0x01070000 },
-    { 0x00000000, 0x01088000, 0x04140000, 0x01088000 },
-    { 0x00000000, 0x01040000, 0x051C8000, 0x01040000 },
-    { 0x00000000, 0x00A18000, 0x06208000, 0x00A18000 },
-    { 0x00000000, 0x00A18000, 0x06C20000, 0x00A18000 },
-    { 0x00000000, 0x00AC0000, 0x07638000, 0x00AC0000 },
-    { 0x00000000, 0x01010000, 0x080F8000, 0x01010000 },
-    { 0x00000000, 0x009A8000, 0x09108000, 0x009A8000 },
-    { 0x00000000, 0x00198000, 0x09AB0000, 0x00198000 },
-    { 0x00000000, 0x00038000, 0x09C48000, 0x00038000 },
-    { 0x00000000, 0x00C40000, 0x09C80000, 0x00C40000 },
-    { 0x00000000, 0x00040000, 0x0A8C0000, 0x00040000 },
+FileEntry lbl_1_data_AC[15] = {
+    { NULL, 0x01070000, 0x00000000, 0x01070000 },
+    { NULL, 0x01040000, 0x01070000, 0x01040000 },
+    { NULL, 0x01020000, 0x020B0000, 0x01020000 },
+    { NULL, 0x01070000, 0x030D0000, 0x01070000 },
+    { NULL, 0x01088000, 0x04140000, 0x01088000 },
+    { NULL, 0x01040000, 0x051C8000, 0x01040000 },
+    { NULL, 0x00A18000, 0x06208000, 0x00A18000 },
+    { NULL, 0x00A18000, 0x06C20000, 0x00A18000 },
+    { NULL, 0x00AC0000, 0x07638000, 0x00AC0000 },
+    { NULL, 0x01010000, 0x080F8000, 0x01010000 },
+    { NULL, 0x009A8000, 0x09108000, 0x009A8000 },
+    { NULL, 0x00198000, 0x09AB0000, 0x00198000 },
+    { NULL, 0x00038000, 0x09C48000, 0x00038000 },
+    { NULL, 0x00C40000, 0x09C80000, 0x00C40000 },
+    { NULL, 0x00040000, 0x0A8C0000, 0x00040000 },
 };
 
 // MWCC lays out .bss in reverse declaration order
-u8 lbl_1_bss_4[0x5C];
+struct {
+    /* 0x00 */ StreamEntry stream;
+    /* 0x50 */ u8 _50[0xC];
+} lbl_1_bss_4;
 s32 lbl_1_bss_0;
 
 // .text:0x00001948 size:0x24
@@ -154,15 +144,15 @@ void fn_1_1948(void) {
 void fn_1_16A0(void) {
     Task0010* task = lbl_803CC1B8;
 
-    if (lbl_803C77B8[0]._04 == PAD_BUTTON_UP) {
+    if (lbl_803C77B8[0].repeat == PAD_BUTTON_UP) {
         if (--task->_16 < 0) {
             task->_16 = 9;
         }
-    } else if (lbl_803C77B8[0]._04 == PAD_BUTTON_DOWN) {
+    } else if (lbl_803C77B8[0].repeat == PAD_BUTTON_DOWN) {
         if (++task->_16 >= 10) {
             task->_16 = 0;
         }
-    } else if (lbl_803C77B8[0]._02 == PAD_BUTTON_A) {
+    } else if (lbl_803C77B8[0].pressed == PAD_BUTTON_A) {
         switch ((u8)task->_16) {
         case 0:
             fn_800B0A5C_insertQueue(fn_1_66C4, 10);
@@ -210,16 +200,16 @@ void fn_1_16A0(void) {
         case 13:
             break;
         }
-    } else if (lbl_803C77B8[0]._02 == PAD_BUTTON_START) {
+    } else if (lbl_803C77B8[0].pressed == PAD_BUTTON_START) {
         task->_0C->_10 = 1;
-    } else if ((lbl_803C77B8[0]._00 & (PAD_BUTTON_B | PAD_BUTTON_Y)) == (PAD_BUTTON_B | PAD_BUTTON_Y)) {
+    } else if ((lbl_803C77B8[0].held & (PAD_BUTTON_B | PAD_BUTTON_Y)) == (PAD_BUTTON_B | PAD_BUTTON_Y)) {
         task->_00 = fn_1_58C;
     }
 }
 
 // .text:0x00001634 size:0x6C
 void fn_1_1634(void) {
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         ((LoadTask0010*)lbl_803CC1B8)->_14 = ARAMTransfer(lbl_1_data_0[3], 0, 0, 0);
         ((LoadTask0010*)lbl_803CC1B8)->_00 = fn_1_15CC;
     }
@@ -229,7 +219,7 @@ void fn_1_1634(void) {
 void fn_1_15CC(void) {
     LoadTask0010* task = lbl_803CC1B8;
 
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         task->_18 = (u8*)task->_14 + *(u32*)task->_14;
         convertTextureHeader(task->_18);
         ((LoadTask0010*)lbl_803CC1B8)->_00 = fn_1_1538;
@@ -302,7 +292,7 @@ void fn_1_1240(Draw0010* draw) {
 void fn_1_11D0(void) {
     resetAllDrawingStructs();
     fn_80009144();
-    fn_800AD054(lbl_80366158._08, lbl_80366158._04);
+    fn_800AD054(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
     GXSetCopyClear(lbl_1_data_A8, 0xFFFFFF);
     ((Task0010*)lbl_803CC1B8)->_00 = fn_1_16A0;
 }
@@ -315,7 +305,7 @@ void fn_1_1148(void) {
     task->_14 = 0;
     resetAllDrawingStructs();
     fn_80009144();
-    fn_800AD054(lbl_80366158._08, lbl_80366158._04);
+    fn_800AD054(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
     GXSetCopyClear(lbl_1_data_A8, 0xFFFFFF);
     ((Task0010*)lbl_803CC1B8)->_00 = fn_1_16A0;
 }
@@ -323,7 +313,7 @@ void fn_1_1148(void) {
 // .text:0x0000110C size:0x3C
 void _prolog(void) {
     fn_800B0C80(fn_1_1148);
-    fn_800AD054(lbl_80366158._08, lbl_80366158._04);
+    fn_800AD054(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
 }
 
 // .text:0x00001108 size:0x4
@@ -511,7 +501,7 @@ void fn_1_1E0(void) {
 
     switch (((Task0010*)lbl_803CC1B8)->_10) {
     case 0:
-        LoadFile(lbl_1_data_AC, lbl_1_bss_4, 0, 0, 1);
+        LoadFile(lbl_1_data_AC, &lbl_1_bss_4.stream, 0, NULL, 1);
         ((Task0010*)lbl_803CC1B8)->_10++;
     case 1:
         if (fn_800A8518(1) != 0) {
@@ -519,13 +509,13 @@ void fn_1_1E0(void) {
         }
         break;
     case 2:
-        if (lbl_803C77B8[0]._04 & PAD_BUTTON_A) {
+        if (lbl_803C77B8[0].repeat & PAD_BUTTON_A) {
             task->_14 = ARAMTransfer(lbl_800F1D78[task->_18], 0, 0, 0);
             ((Task0010*)lbl_803CC1B8)->_10++;
         }
         break;
     case 3:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             switch (task->_18 % 19) {
             case 0:
                 fn_1_20(task->_14);
@@ -554,7 +544,7 @@ void fn_1_1E0(void) {
                 break;
             }
             fn_800ACFB0(task->_14);
-            if (lbl_803C77B8[0]._00 & PAD_BUTTON_B) {
+            if (lbl_803C77B8[0].held & PAD_BUTTON_B) {
                 ((Task0010*)lbl_803CC1B8)->_10++;
             } else {
                 task->_14 = ARAMTransfer(lbl_800F1D78[++task->_18], 0, 0, 0);
@@ -568,7 +558,7 @@ void fn_1_1E0(void) {
         break;
     case 5:
         if (fn_800A88C8() == 0) {
-            fn_800A8B78(lbl_1_bss_4);
+            fn_800A8B78(&lbl_1_bss_4.stream);
             ((Task0010*)lbl_803CC1B8)->_10++;
         }
         break;

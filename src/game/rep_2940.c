@@ -1,6 +1,10 @@
 #include "game/rep_2940.h"
+#include "game/pause_state.h"
+#include "game/scoreboard.h"
+#include "game/rep_1038.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/animation_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_F80.h"
 #include "game/rep_FE0.h"
@@ -73,16 +77,7 @@ typedef struct {
     /* 0x264 */ u8 _264[0x268 - 0x264];
 } Unk2940Fielder; // size: 0x268
 
-typedef struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ f32 _28;
-    /* 0x2C */ u8 _2C[0x42 - 0x2C];
-    /* 0x42 */ u8 _42;
-    /* 0x43 */ u8 _43[0x54 - 0x43];
-} Unk2940Animation; // size: 0x54
-
 extern Unk2940Fielder g_Fielders[9];
-extern Unk2940Animation g_UnkAnimation_31EAC[9];
 f32 lbl_3_data_18D98[14] = {
     1.0f, 1.2f, 18.8f, 0.15f, 19.5f, 0.7f, 0.0f, 0.15f, 38.8f, 0.0f, -18.8f, 0.15f, 19.5f, -0.7f,
 };
@@ -113,22 +108,11 @@ typedef struct Unk2940Pos {
 } Unk2940Pos;
 extern Unk2940Pos lbl_3_data_2130C[];
 extern s16 lbl_3_data_2137C;
-extern struct {
-    /* 0x000 */ u8 _000[0x104];
-    /* 0x104 */ u8 _104;
-} lbl_80353A90;
-extern struct {
-    /* 0x000 */ u8 _000[0x1D2];
-    /* 0x1D2 */ u8 _1D2;
-} lbl_3_common_bss_34C90;
+
 extern VecXZ lbl_3_data_217D8[4];
 
 extern Unk2940Actor* fn_800111FC(Unk2940Actor* actor, int arg1);
 extern int fn_8004ACC4(int arg0);
-
-extern void fn_3_6A250(void);
-extern void fn_3_6A25C(void);
-extern void fn_3_6B674(void);
 
 // .text:0x000E19E8 size:0x278 mapped:0x80720A7C
 void fn_3_E19E8(void) {
@@ -185,7 +169,7 @@ void fn_3_E1478(void) {
     u8 status;
     Unk2940Actor* actor;
     Unk2940Actor* player;
-    Unk2940Animation* anim;
+    FielderAnimationState* anim;
     Unk2940Fielder* fielder;
     InMemRunnerType* runnerData;
     int f;
@@ -260,7 +244,7 @@ void fn_3_E1478(void) {
             actor->_044 = angle;
             actor->_040 = 0.0f;
             actor->_048 = 0.0f;
-            anim->_28 = angle;
+            anim->angle = angle;
             actor->_275 = fielder->_1E6;
             if (g_Fielders[i]._263 != 0) {
                 actor->_25D = 2;

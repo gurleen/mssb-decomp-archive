@@ -1,11 +1,17 @@
 #include "game/rep_3290.h"
+#include "game/roster_state.h"
+#include "game/rep_D68.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/animation_state.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "game/rep_3880.h"
 #include "game/m_sound.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/static_8004AC00.h"
 #include "Dolphin/rand.h"
 #include "string.h"
 #include "game/rep_D18.h"
@@ -33,7 +39,7 @@ typedef struct {
     /* 0x040 */ u8 _040[0x50 - 0x40];
     /* 0x050 */ f32 _050;
     /* 0x054 */ u8 _054[0x20D - 0x54];
-    /* 0x20D */ s8 _20D;
+    /* 0x20D */ u8 _20D;
     /* 0x20E */ u8 _20E[0x268 - 0x20E];
 } Unk3290Fielder; // size: 0x268
 
@@ -44,21 +50,8 @@ extern struct {
     /* 0xAA */ u8 _AA;
 } g_Scores;
 
-extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-    /* 0x6 */ u8 _6;
-} g_UnkSimulation_31AC0;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x13];
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
-
 extern u8 lbl_800EFBA4[0x10];
 
-extern s16 lbl_3_data_5F3C[4];
-extern f32 lbl_3_data_450C[18];
 extern VecXZ lbl_3_data_21500[4];
 extern VecXYZ lbl_3_data_21520[2][7];
 extern VecXYZ lbl_3_data_215C8[2];
@@ -75,21 +68,13 @@ extern s8 lbl_3_data_216B8[4];
 extern f32 lbl_3_data_219B8[19];
 
 extern void fn_8004C108(VecXYZ* pos, int arg1);
-extern void Set_803cb848(int);
-extern int fn_3_6C938(int, int);
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void minigamesSetSomePointers2(void);
-extern u8 lbl_3_common_bss_32234[6];
 extern u8 lbl_3_data_2127C[8][5];
 extern u8 lbl_3_data_2166C[5];
 extern u8 lbl_3_data_21671;
 extern s16 lbl_3_data_21672;
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-
 // .text:0x001160BC size:0x5E0 mapped:0x80755150
 void fn_3_1160BC(void) {
     switch (g_GameLogic.gameStatus) {
@@ -126,16 +111,11 @@ void fn_3_1160BC(void) {
 // .text:0x001160B8 size:0x4 mapped:0x8075514C
 void fn_3_1160B8(void) {}
 
-static inline void setFielderPlayer(int fielder, u8 player) { g_Fielders[fielder]._20D = player; }
-
 // .text:0x00115C24 size:0x494 mapped:0x80754CB8
-// 99.20%: only registers differ in the fielder loop (n in r9, fielder in r6 where the target
-// has r11, r9) and the g_Fielders and g_Minigame lis come in the other order; the int fielder
-// through setFielderPlayer's int parameter removed the clrlwi without hoisting the addresses.
 void fn_3_115C24(void) {
-    int n;
     int fielder;
     s32 i;
+    int n;
     u8 strength;
 
     if (g_GameLogic._125 == 0) {
@@ -176,12 +156,11 @@ void fn_3_115C24(void) {
         for (i = 0, n = 0; i < 4; i++) {
             if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0) {
                 g_Minigame.minigameControlStruct._28[n] = i;
-                fielder = n;
-                fielder += 2;
+                fielder = n + 2;
+                g_Fielders[fielder]._20D = i;
                 g_Minigame.minigameFielderIndex[g_Minigame.minigameControlStruct._28[n]] = fielder;
                 g_Minigame.minigameControlStruct._14[n] = i;
                 n++;
-                setFielderPlayer(fielder, i);
             }
         }
         fn_3_58870();
@@ -292,8 +271,8 @@ void fn_3_1158F8(void) {
     memset(g_Minigame._1D7C, 0, 0x78);
     Set_803cb848(1);
     g_FieldingLogic._0AE = 0;
-    g_UnkSimulation_31AC0._5 = 0;
-    g_UnkSimulation_31AC0._6 = 4;
+    g_UnkSimulation_31AC0.delaySimulation = 0;
+    g_UnkSimulation_31AC0.delayFrames = 4;
 }
 
 // .text:0x001158B0 size:0x48 mapped:0x80754944
@@ -346,16 +325,6 @@ void fn_3_115738(void) {
     }
 }
 
-static inline void clearWallFlags(void) {
-    s8 j;
-
-    j = 0;
-    do {
-        g_Minigame._1DC4[j] = 0;
-        j++;
-    } while (j < 4);
-}
-
 static inline void updateCoins(void) {
     int i;
 
@@ -388,7 +357,7 @@ void fn_3_115540(void) {
         } else if (g_Minigame.wallBallGameState == 2) {
             fn_3_1133C4();
             fn_3_75560();
-            clearWallFlags();
+            fn_3_113398();
             fn_3_113A48();
         }
         if (g_Minigame.ballStoppedBreakingWallsInd) {
@@ -551,8 +520,8 @@ void fn_3_114A88(BOOL instant) {
                     slot += g_Minigame.miniGameNumberOfParticipants;
                 }
                 if (slot == 0) {
-                    g_Minigame.wallBallWaitingLocations[g_Minigame.minigameControlStruct._14[i]].x = lbl_3_data_450C[0];
-                    g_Minigame.wallBallWaitingLocations[g_Minigame.minigameControlStruct._14[i]].z = lbl_3_data_450C[1];
+                    g_Minigame.wallBallWaitingLocations[g_Minigame.minigameControlStruct._14[i]].x = lbl_3_data_450C[0].x;
+                    g_Minigame.wallBallWaitingLocations[g_Minigame.minigameControlStruct._14[i]].z = lbl_3_data_450C[0].z;
                 } else {
                     g_Minigame.wallBallWaitingLocations[g_Minigame.minigameControlStruct._14[i]].x = lbl_3_data_21500[slot].x;
                     g_Minigame.wallBallWaitingLocations[g_Minigame.minigameControlStruct._14[i]].z = lbl_3_data_21500[slot].z;
@@ -1035,14 +1004,14 @@ void fn_3_1133C4(void) {
 
     i = 0;
     do {
-        g_Minigame._1DC4[i] = FALSE;
+        g_Minigame.pitchingCpuInput[i] = FALSE;
     } while (++i < 4);
     i = 0;
     do {
         if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0 && g_Minigame.minigameControlStruct.characterIndex[i] < 4 &&
-            i == g_Minigame.minigamePlayerSelectedOrder && g_Minigame.minigameControlStruct.battingHandedness[i]) {
+            i == g_Minigame.minigamePlayerSelectedOrder && g_Minigame.minigameControlStruct.cpuControlled[i]) {
             idx = g_Minigame.minigameControlStruct.characterIndex[i];
-            g_Minigame._1DC4[idx] = TRUE;
+            g_Minigame.pitchingCpuInput[idx] = TRUE;
             memset(&g_Minigame._1D7C[idx], 0, sizeof(InputStruct));
             switch (mg->_1DCF) {
             case 0:
@@ -1115,5 +1084,14 @@ void fn_3_1133C4(void) {
                 break;
             }
         }
+    } while (++i < 4);
+}
+
+// .text:0x00113398 size:0x2C mapped:0x8075242C
+void fn_3_113398(void) {
+    s8 i = 0;
+
+    do {
+        g_Minigame.pitchingCpuInput[i] = 0;
     } while (++i < 4);
 }

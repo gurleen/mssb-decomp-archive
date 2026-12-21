@@ -1,4 +1,6 @@
 #include "game/rep_2390.h"
+#include "static/scene.h"
+#include "static/spark_line.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 
@@ -7,11 +9,6 @@ typedef struct {
     /* 0x04 */ s32 _04;
     /* 0x08 */ s32 _08[18];
 } Unk2390Trail; // size: 0x50
-
-typedef struct {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04[16];
-} Unk2390Spark; // size: 0x44
 
 typedef struct {
     /* 0x00 */ s32 _00;
@@ -27,11 +24,6 @@ extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
     /* 0x2C50 */ Unk2390Actor* _2C50[13];
 } lbl_8036E548;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
 
 extern struct {
     /* 0x000 */ u8 _000[0x4];
@@ -65,10 +57,10 @@ static Unk2390Trail lbl_3_data_17DC0[4][3] = {
         { 0, 4, { 3, 0xAFC8, 0xC350, 0x2710, 0x14, 10, 0x19258, 0x19E0F, 0, 0x3C, 0x989680, 0x112A880, 0xF4240, 0xFFF0BDC0, 0x3C3C3C00, 0, 0, 0 } },
     },
 };
-Unk2390Spark lbl_3_data_18180[3] = {
-    { 0, { 0x14, 8, 7, 0x3D090, 0xC350, 0x86470, 0, 0, 12, 13, 14, 15, 16, 17, 18, 19 } },
-    { 0, { 0x14, 8, 7, 0x3D090, 0xC350, 0x86470, 0, 0, 12, 13, 14, 15, 16, 17, 18, 19 } },
-    { 0, { 0x14, 8, 7, 0x493E0, 0x186A0, 0x86470, 0, 0, 12, 13, 14, 15, 16, 17, 18, 19 } },
+SparkLineParams lbl_3_data_18180[3] = {
+    { 0, 0x14, 8, 7, 0x3D090, 0xC350, 0x86470, 0, 0, { 12, 13, 14, 15, 16, 17, 18, 19 } },
+    { 0, 0x14, 8, 7, 0x3D090, 0xC350, 0x86470, 0, 0, { 12, 13, 14, 15, 16, 17, 18, 19 } },
+    { 0, 0x14, 8, 7, 0x493E0, 0x186A0, 0x86470, 0, 0, { 12, 13, 14, 15, 16, 17, 18, 19 } },
 };
 static Vec lbl_3_data_1824C = { 0.0f, 0.0f, 1.0f };
 static Vec lbl_3_data_18258 = { 0.0f, 0.0f, -0.2f };
@@ -82,9 +74,8 @@ static s32 lbl_3_bss_9FD8;
 
 extern void convertTextureHeader(void* tex);
 extern void fn_8002955C(Vec* pos, s32 arg1, Unk2390Burst* burst);
-extern void fn_8002F5F4(Vec* pos, Vec* dir, Unk2390Spark* spark);
 extern void fn_80030470(Vec* pos, Vec* dir, Vec* back, Unk2390Trail* trail, s32 n);
-extern void fn_80030D88(Vec* pos, Vec* dir, Unk2390Trail* trail, s32 n);
+extern void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
 
 // .text:0x000CB6EC size:0x4C mapped:0x8070A780
 void fn_3_CB6EC(f32 x, f32 y, f32 z) {
@@ -119,7 +110,7 @@ void fn_3_CB538(s32 type) {
     PSVECSubtract(&lbl_3_common_bss_35154._44C, &lbl_3_common_bss_35154._440, &dir);
     if (PSVECMag(&dir)) {
         lbl_3_data_17DC0[state][0]._00 = lbl_3_data_17DC0[state][1]._00 = lbl_3_data_17DC0[state][2]._00 =
-            lbl_3_data_18180[state]._00 = lbl_3_common_bss_35154._004;
+            lbl_3_data_18180[state].file = lbl_3_common_bss_35154._004;
         if (type == 2) {
             lbl_3_data_17DC0[state][0]._04 = 0x1B;
             lbl_3_data_17DC0[state][1]._04 = 0x1C;

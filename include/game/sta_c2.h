@@ -25,7 +25,7 @@ void fn_3_CC5C4(struct StaC2Draw* draw);
 void fn_3_CC81C(void);
 void fn_3_CCC24(void** files, s32* indices);
 void fn_3_CD958(void);
-u8 fn_3_CD968(Vec* pos, f32 width, f32 height);
+u8 fn_3_CD968(Vec* __restrict pos, f32 width, f32 height);
 void fn_3_CDB48(struct StaC2Particle* p, struct StaC2Spawner* spawner);
 void fn_3_CDD90(struct StaC2Particle* p);
 BOOL fn_3_CDFA4(struct StaC2Spawner* spawner);

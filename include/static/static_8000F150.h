@@ -2,6 +2,7 @@
 #define __STATIC_STATIC_8000F150_H_
 
 #include "mssbTypes.h"
+#include "static/text_state.h"
 #include "Dolphin/mtx.h"
 
 typedef struct TextModelSet {
@@ -31,6 +32,5 @@ void DrawTextOnCondition(s32 group);
 void fn_80010FA0(void);
 void fn_80011000(void);
 void fn_80011140(void);
-void fn_800111B4(struct RelocTable* table);
 
 #endif // !__STATIC_STATIC_8000F150_H_

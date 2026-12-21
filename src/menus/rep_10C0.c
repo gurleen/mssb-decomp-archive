@@ -1,6 +1,9 @@
 #include "game/UnknownHomes_Game.h"
+#include "C3/frustum.h"
 #include "header_rep_data.h"
 #include "menus/rep_10C0.h"
+#include "menus/camera.h"
+#include "menus/work.h"
 #include "menus/rep_08E8.h"
 #include "menus/rep_0B08.h"
 #include "static/UnknownHomes_Static.h"
@@ -11,67 +14,8 @@
 #include "string.h"
 #include "static/model.h"
 
-// The menus' camera
-typedef struct Camera10C0 {
-    /* 0x00 */ Mtx _00;
-    /* 0x30 */ u16 _30;
-    /* 0x32 */ u16 _32;
-    /* 0x34 */ f32 _34;
-    /* 0x38 */ f32 _38;
-    /* 0x3C */ f32 _3C;
-    /* 0x40 */ Vec _40;
-    /* 0x4C */ Vec _4C;
-    /* 0x58 */ s32 _58;
-} Camera10C0; // size: 0x5C
-
-typedef struct CameraBlend10C0 {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ f32 _04;
-    /* 0x08 */ f32 _08;
-    /* 0x0C */ f32 _0C;
-    /* 0x10 */ f32 _10;
-    /* 0x14 */ f32 _14;
-} CameraBlend10C0; // size: 0x18
-
-extern struct {
-    /* 0x000000 */ u8 _000000[0x197608];
-    /* 0x197608 */ Vec _197608;
-    /* 0x197614 */ Vec _197614;
-    /* 0x197620 */ Vec _197620;
-    /* 0x19762C */ Vec _19762C;
-    /* 0x197638 */ Vec _197638;
-    /* 0x197644 */ Vec _197644;
-    /* 0x197650 */ Vec _197650;
-    /* 0x19765C */ Vec _19765C;
-    /* 0x197668 */ CameraBlend10C0 _197668;
-    /* 0x197680 */ u8 _197680[0x19774A - 0x197680];
-    /* 0x19774A */ s16 _19774A;
-    /* 0x19774C */ u8 _19774C[0x197845 - 0x19774C];
-    /* 0x197845 */ u8 _197845;
-    /* 0x197846 */ u8 _197846[0x197848 - 0x197846];
-    /* 0x197848 */ u8 _197848;
-    /* 0x197849 */ u8 _197849;
-    /* 0x19784A */ u8 _19784A[0x197855 - 0x19784A];
-    /* 0x197855 */ u8 _197855;
-    /* 0x197856 */ u8 _197856;
-    /* 0x197857 */ u8 _197857[0x197863 - 0x197857];
-    /* 0x197863 */ s8 _197863;
-} *lbl_2_bss_1A824C;
-
 // A camera preset: position, target, angles and zoom
-typedef struct CameraPreset10C0 {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ Vec target;
-    /* 0x18 */ f32 _18;
-    /* 0x1C */ f32 _1C;
-    /* 0x20 */ f32 _20;
-} CameraPreset10C0; // size: 0x24
 
-extern Camera10C0 lbl_2_bss_1A81D4;
-extern CameraPreset10C0 lbl_2_data_38E0[20];
-extern CameraBlend10C0 lbl_2_data_3BB0[3];
-
-extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 
 // .text:0x000021D8 size:0x18
@@ -87,18 +31,18 @@ void fn_2_946DC(s32 index) {
     lbl_2_bss_1A824C->_197668._0C = lbl_2_data_3BB0[index]._0C;
     lbl_2_bss_1A824C->_197668._10 = lbl_2_data_3BB0[index]._10;
     lbl_2_bss_1A824C->_197668._14 = lbl_2_data_3BB0[index]._14;
-    lbl_2_bss_1A824C->_197620.x = lbl_2_bss_1A81D4._4C.x;
-    lbl_2_bss_1A824C->_197620.y = lbl_2_bss_1A81D4._4C.y;
-    lbl_2_bss_1A824C->_197620.z = lbl_2_bss_1A81D4._4C.z;
-    lbl_2_bss_1A824C->_19762C.x = lbl_2_bss_1A81D4._4C.x + 0.00001f;
-    lbl_2_bss_1A824C->_19762C.y = lbl_2_bss_1A81D4._4C.y + 0.00001f;
-    lbl_2_bss_1A824C->_19762C.z = lbl_2_bss_1A81D4._4C.z + 0.00001f;
-    lbl_2_bss_1A824C->_197638.x = lbl_2_bss_1A81D4._40.x + 0.00001f;
-    lbl_2_bss_1A824C->_197638.y = lbl_2_bss_1A81D4._40.y + 0.00001f;
-    lbl_2_bss_1A824C->_197638.z = lbl_2_bss_1A81D4._40.z + 0.00001f;
-    lbl_2_bss_1A824C->_197644.x = lbl_2_bss_1A81D4._40.x + 0.00002f;
-    lbl_2_bss_1A824C->_197644.y = lbl_2_bss_1A81D4._40.y + 0.00002f;
-    lbl_2_bss_1A824C->_197644.z = lbl_2_bss_1A81D4._40.z + 0.00002f;
+    lbl_2_bss_1A824C->_197620.x = lbl_2_bss_1A81D4.withZoom.pos.x;
+    lbl_2_bss_1A824C->_197620.y = lbl_2_bss_1A81D4.withZoom.pos.y;
+    lbl_2_bss_1A824C->_197620.z = lbl_2_bss_1A81D4.withZoom.pos.z;
+    lbl_2_bss_1A824C->_19762C.x = lbl_2_bss_1A81D4.withZoom.pos.x + 0.00001f;
+    lbl_2_bss_1A824C->_19762C.y = lbl_2_bss_1A81D4.withZoom.pos.y + 0.00001f;
+    lbl_2_bss_1A824C->_19762C.z = lbl_2_bss_1A81D4.withZoom.pos.z + 0.00001f;
+    lbl_2_bss_1A824C->_197638.x = lbl_2_bss_1A81D4.withZoom.target.x + 0.00001f;
+    lbl_2_bss_1A824C->_197638.y = lbl_2_bss_1A81D4.withZoom.target.y + 0.00001f;
+    lbl_2_bss_1A824C->_197638.z = lbl_2_bss_1A81D4.withZoom.target.z + 0.00001f;
+    lbl_2_bss_1A824C->_197644.x = lbl_2_bss_1A81D4.withZoom.target.x + 0.00002f;
+    lbl_2_bss_1A824C->_197644.y = lbl_2_bss_1A81D4.withZoom.target.y + 0.00002f;
+    lbl_2_bss_1A824C->_197644.z = lbl_2_bss_1A81D4.withZoom.target.z + 0.00002f;
 }
 
 // .text:0x00001FB8 size:0xA8
@@ -132,36 +76,36 @@ void fn_2_93C64(void) {
     Vec v;
     Vec offset;
     Vec target;
-    Camera10C0* camera;
+    MenuZoomView* camera;
     u8 idx;
 
-    camera = &lbl_2_bss_1A81D4;
+    camera = &lbl_2_bss_1A81D4.withZoom;
     idx = lbl_2_bss_1A824C->_197849;
     if (lbl_2_bss_1A824C->_197856 == 1) {
         memcpy(&v, &lbl_2_data_38E0[idx].pos, sizeof(Vec));
         fn_2_68DE8(lbl_2_bss_1A824C->_19774A, &offset);
         PSVECAdd(&offset, &v, &v);
-        memcpy(&camera->_4C, &v, sizeof(Vec));
+        memcpy(&camera->pos, &v, sizeof(Vec));
     } else {
         memcpy(&v, &lbl_2_data_38E0[idx].pos, sizeof(Vec));
-        memcpy(&camera->_4C, &v, sizeof(Vec));
+        memcpy(&camera->pos, &v, sizeof(Vec));
     }
     if (lbl_2_bss_1A824C->_197848 == 0) {
-        if (camera->_4C.x <= -10.0f) {
-            camera->_4C.x = -10.0f;
+        if (camera->pos.x <= -10.0f) {
+            camera->pos.x = -10.0f;
         }
-        if (camera->_4C.x >= 11.0f) {
-            camera->_4C.x = 11.0f;
+        if (camera->pos.x >= 11.0f) {
+            camera->pos.x = 11.0f;
         }
-        if (camera->_4C.z <= -50.0f) {
-            camera->_4C.z = -50.0f;
+        if (camera->pos.z <= -50.0f) {
+            camera->pos.z = -50.0f;
         }
-        if (camera->_4C.z >= -22.0f) {
-            camera->_4C.z = -22.0f;
+        if (camera->pos.z >= -22.0f) {
+            camera->pos.z = -22.0f;
         }
-        memcpy(&lbl_2_bss_1A824C->_197650, &camera->_4C, sizeof(Vec));
+        memcpy(&lbl_2_bss_1A824C->_197650, &camera->pos, sizeof(Vec));
     }
-    memcpy(&lbl_2_bss_1A824C->_197608, &camera->_4C, sizeof(Vec));
+    memcpy(&lbl_2_bss_1A824C->_197608, &camera->pos, sizeof(Vec));
     lbl_2_bss_1A824C->_197620.x = lbl_2_bss_1A824C->_197608.x;
     lbl_2_bss_1A824C->_197620.y = lbl_2_bss_1A824C->_197608.y;
     lbl_2_bss_1A824C->_197620.z = lbl_2_bss_1A824C->_197608.z;
@@ -197,11 +141,11 @@ void fn_2_93C64(void) {
     lbl_2_bss_1A824C->_197644.x = lbl_2_bss_1A824C->_197614.x + 0.00002f;
     lbl_2_bss_1A824C->_197644.y = lbl_2_bss_1A824C->_197614.y + 0.00002f;
     lbl_2_bss_1A824C->_197644.z = lbl_2_bss_1A824C->_197614.z + 0.00002f;
-    fn_2_927C8(&camera->_4C, &target);
+    fn_2_927C8(&camera->pos, &target);
     memcpy(&lbl_2_bss_1A824C->_197614, &target, sizeof(Vec));
     fn_2_92CB0();
-    memcpy(&camera->_4C, &lbl_2_bss_1A824C->_197608, sizeof(Vec));
-    memcpy(&camera->_40, &lbl_2_bss_1A824C->_197614, sizeof(Vec));
+    memcpy(&camera->pos, &lbl_2_bss_1A824C->_197608, sizeof(Vec));
+    memcpy(&camera->target, &lbl_2_bss_1A824C->_197614, sizeof(Vec));
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
@@ -209,11 +153,11 @@ void fn_2_93C64(void) {
     camera->_38 = 0.0f;
     camera->_30 = lbl_2_data_38E0[idx]._18;
     camera->_32 = lbl_2_data_38E0[idx]._1C;
-    camera->_3C = lbl_2_data_38E0[idx]._20;
+    camera->zoom = lbl_2_data_38E0[idx]._20;
 }
 
 // .text:0x0000157C size:0x6C
-void fn_2_93BF8(Camera10C0* camera) {
+void fn_2_93BF8(MenuZoomView* camera) {
     switch (lbl_2_bss_1A824C->_197845) {
     case 0:
         fn_2_932DC(camera);
@@ -222,11 +166,11 @@ void fn_2_93BF8(Camera10C0* camera) {
         fn_2_92F2C(camera);
         break;
     }
-    fn_80011640(camera->_00, camera->_00);
+    fn_80011640(camera->mtx, camera->mtx);
 }
 
 // .text:0x00000C60 size:0x91C
-void fn_2_932DC(Camera10C0* camera) {
+void fn_2_932DC(MenuZoomView* camera) {
     Mtx rotX;
     Mtx rotY;
     Mtx rot;
@@ -253,36 +197,36 @@ void fn_2_932DC(Camera10C0* camera) {
     sinY = rotY[0][2];
     cosY = rotY[0][0];
     PSMTXConcat(rotY, rotX, rot);
-    PSMTXMultVec(rot, &forward, &camera->_40);
-    camera->_4C.x += camera->_38 * sinY - camera->_34 * cosY;
-    camera->_4C.z += camera->_38 * cosY + camera->_34 * sinY;
-    camera->_40.x += camera->_4C.x;
-    camera->_40.y += camera->_4C.y;
-    camera->_40.z += camera->_4C.z;
+    PSMTXMultVec(rot, &forward, &camera->target);
+    camera->pos.x += camera->_38 * sinY - camera->_34 * cosY;
+    camera->pos.z += camera->_38 * cosY + camera->_34 * sinY;
+    camera->target.x += camera->pos.x;
+    camera->target.y += camera->pos.y;
+    camera->target.z += camera->pos.z;
     if (lbl_2_bss_1A824C->_197856 == 1) {
         memcpy(&v, &lbl_2_data_38E0[idx].pos, sizeof(Vec));
         fn_2_68DE8(lbl_2_bss_1A824C->_19774A, &offset);
         PSVECAdd(&offset, &v, &v);
-        memcpy(&camera->_4C, &v, sizeof(Vec));
+        memcpy(&camera->pos, &v, sizeof(Vec));
     } else {
         memcpy(&v, &lbl_2_data_38E0[idx].pos, sizeof(Vec));
-        memcpy(&camera->_4C, &v, sizeof(Vec));
+        memcpy(&camera->pos, &v, sizeof(Vec));
     }
     if (lbl_2_bss_1A824C->_197848 == 0) {
-        if (camera->_4C.x <= -10.0f) {
-            camera->_4C.x = -10.0f;
+        if (camera->pos.x <= -10.0f) {
+            camera->pos.x = -10.0f;
         }
-        if (camera->_4C.x >= 11.0f) {
-            camera->_4C.x = 11.0f;
+        if (camera->pos.x >= 11.0f) {
+            camera->pos.x = 11.0f;
         }
-        if (camera->_4C.z <= -50.0f) {
-            camera->_4C.z = -50.0f;
+        if (camera->pos.z <= -50.0f) {
+            camera->pos.z = -50.0f;
         }
-        if (camera->_4C.z >= -22.0f) {
-            camera->_4C.z = -22.0f;
+        if (camera->pos.z >= -22.0f) {
+            camera->pos.z = -22.0f;
         }
     }
-    memcpy(&lbl_2_bss_1A824C->_197608, &camera->_4C, sizeof(Vec));
+    memcpy(&lbl_2_bss_1A824C->_197608, &camera->pos, sizeof(Vec));
     if (lbl_2_bss_1A824C->_19774A != -1) {
         fn_2_68DE8(lbl_2_bss_1A824C->_19774A, &target);
     } else {
@@ -305,17 +249,17 @@ void fn_2_932DC(Camera10C0* camera) {
         }
     }
     memcpy(&lbl_2_bss_1A824C->_197614, &target, sizeof(Vec));
-    fn_2_927C8(&camera->_4C, &target);
+    fn_2_927C8(&camera->pos, &target);
     memcpy(&lbl_2_bss_1A824C->_197614, &target, sizeof(Vec));
     fn_2_92CB0();
-    memcpy(&camera->_4C, &lbl_2_bss_1A824C->_197608, sizeof(Vec));
-    memcpy(&camera->_40, &lbl_2_bss_1A824C->_197614, sizeof(Vec));
-    camera->_3C = lbl_2_data_38E0[idx]._20;
-    makeLookAtMatrix(camera->_00, &camera->_4C, &up, &camera->_40);
+    memcpy(&camera->pos, &lbl_2_bss_1A824C->_197608, sizeof(Vec));
+    memcpy(&camera->target, &lbl_2_bss_1A824C->_197614, sizeof(Vec));
+    camera->zoom = lbl_2_data_38E0[idx]._20;
+    makeLookAtMatrix(camera->mtx, &camera->pos, &up, &camera->target);
 }
 
 // .text:0x000008B0 size:0x3B0
-void fn_2_92F2C(Camera10C0* camera) {
+void fn_2_92F2C(MenuZoomView* camera) {
     Mtx rotX;
     Mtx rotY;
     Mtx rot;
@@ -325,18 +269,18 @@ void fn_2_92F2C(Camera10C0* camera) {
     f32 cosY;
     f32 sinY;
 
-    if (!(lbl_803C77B8[lbl_2_bss_1A824C->_197863]._00 & PAD_TRIGGER_Z)) {
-        camera->_30 -= lbl_803C77B8[lbl_2_bss_1A824C->_197863]._13;
-        camera->_32 += lbl_803C77B8[lbl_2_bss_1A824C->_197863]._12;
-        camera->_34 = lbl_803C77B8[lbl_2_bss_1A824C->_197863]._10 / -256.0f;
-        camera->_38 = lbl_803C77B8[lbl_2_bss_1A824C->_197863]._11 / 256.0f;
-        camera->_4C.y += lbl_803C77B8[lbl_2_bss_1A824C->_197863]._15 / 1024.0f;
-        camera->_4C.y -= lbl_803C77B8[lbl_2_bss_1A824C->_197863]._14 / 1024.0f;
+    if (!(lbl_803C77B8[lbl_2_bss_1A824C->_197863].held & PAD_TRIGGER_Z)) {
+        camera->_30 -= lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.substickY;
+        camera->_32 += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.substickX;
+        camera->_34 = lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickX / -256.0f;
+        camera->_38 = lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickY / 256.0f;
+        camera->pos.y += lbl_803C77B8[lbl_2_bss_1A824C->_197863].analog.triggerRight / 1024.0f;
+        camera->pos.y -= lbl_803C77B8[lbl_2_bss_1A824C->_197863].analog.triggerLeft / 1024.0f;
     }
-    if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04 & PAD_BUTTON_Y) {
-        camera->_3C -= 0.01f;
-    } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04 & PAD_BUTTON_X) {
-        camera->_3C += 0.01f;
+    if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & PAD_BUTTON_Y) {
+        camera->zoom -= 0.01f;
+    } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & PAD_BUTTON_X) {
+        camera->zoom += 0.01f;
     }
     angles.x = camera->_30;
     angles.y = camera->_32;
@@ -347,13 +291,13 @@ void fn_2_92F2C(Camera10C0* camera) {
     sinY = rotY[0][2];
     cosY = rotY[0][0];
     PSMTXConcat(rotY, rotX, rot);
-    PSMTXMultVec(rot, &forward, &camera->_40);
-    camera->_4C.x += camera->_38 * sinY - camera->_34 * cosY;
-    camera->_4C.z += camera->_38 * cosY + camera->_34 * sinY;
-    camera->_40.x += camera->_4C.x;
-    camera->_40.y += camera->_4C.y;
-    camera->_40.z += camera->_4C.z;
-    makeLookAtMatrix(camera->_00, &camera->_4C, &up, &camera->_40);
+    PSMTXMultVec(rot, &forward, &camera->target);
+    camera->pos.x += camera->_38 * sinY - camera->_34 * cosY;
+    camera->pos.z += camera->_38 * cosY + camera->_34 * sinY;
+    camera->target.x += camera->pos.x;
+    camera->target.y += camera->pos.y;
+    camera->target.z += camera->pos.z;
+    makeLookAtMatrix(camera->mtx, &camera->pos, &up, &camera->target);
 }
 
 // .text:0x00000634 size:0x27C

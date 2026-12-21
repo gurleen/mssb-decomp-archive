@@ -1,4 +1,5 @@
 #include "game/kinoko.h"
+#include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "header_rep_data.h"
@@ -7,11 +8,6 @@
 #include "Dolphin/os.h"
 #include "string.h"
 #include "static/sub.h"
-
-extern struct {
-    u8 _00[0x28];
-    u8 _28;
-} lbl_80366158;
 
 extern u8 lbl_803CBBC0;
 
@@ -131,15 +127,19 @@ void fn_3_16B884(void) {
     }
 }
 
-// .text:0x0016B5B4 size:0x2D0 mapped:0x807AA648
-void fn_3_16B5B4(RibbonEffect* ribbon, s8 id, int frame) {
-    f32 t = frame / 5.0f;
-
+static inline void setRibbonColor(RibbonEffect* ribbon, f32 t) {
     ribbon->color[0] = (1.0 - t) * lbl_3_data_2A308[ribbon->colorFrom][0] + t * lbl_3_data_2A308[ribbon->colorTo][0];
     ribbon->color[1] = (1.0 - t) * lbl_3_data_2A308[ribbon->colorFrom][1] + t * lbl_3_data_2A308[ribbon->colorTo][1];
     ribbon->color[2] = (1.0 - t) * lbl_3_data_2A308[ribbon->colorFrom][2] + t * lbl_3_data_2A308[ribbon->colorTo][2];
     ribbon->color[3] = (1.0 - t) * lbl_3_data_2A308[ribbon->colorFrom][3] + t * lbl_3_data_2A308[ribbon->colorTo][3];
     ribbon->_2A = 1;
+}
+
+// .text:0x0016B5B4 size:0x2D0 mapped:0x807AA648
+void fn_3_16B5B4(RibbonEffect* ribbon, s8 id, int frame) {
+    f32 t = frame / 5.0f;
+
+    setRibbonColor(ribbon, t);
     fn_3_16B488(&ribbon->pos, id);
 }
 
@@ -170,10 +170,18 @@ void fn_3_16B488(Vec* pos, s8 id) {
     }
 }
 
+// The first row passes its position directly. For the other rows the compiler
+// keeps a pointer to the position across the calls in fn_3_16B488.
+static inline void sampleRibbonHead(RibbonEffect* ribbon, s8 id, int frame) {
+    Vec* pos;
+    f32 t = frame / 5.0f;
+
+    setRibbonColor(ribbon, t);
+    pos = &ribbon->pos;
+    fn_3_16B488(pos, id);
+}
+
 // .text:0x0016A07C size:0x140C mapped:0x807A9110
-// 99.93%: the walking dst pointer put the shift loop's registers right (indexed forms swap i).
-// The pos pointer of the inlined fn_3_16B488 for rows 1-5 is r20 in the target, r19 here;
-// declaration orders, block scopes and source-index locals did not move it.
 void fn_3_16A07C(void) {
     u32 i;
     RibbonEffect* dst;
@@ -249,11 +257,11 @@ void fn_3_16A07C(void) {
             }
         }
         fn_3_16B5B4(&lbl_3_data_28928.ribbons[0][0], 28, lbl_3_data_28928._19D4 % 5);
-        fn_3_16B5B4(&lbl_3_data_28928.ribbons[1][0], 32, lbl_3_data_28928._19D4 % 5);
-        fn_3_16B5B4(&lbl_3_data_28928.ribbons[2][0], 4, lbl_3_data_28928._19D4 % 5);
-        fn_3_16B5B4(&lbl_3_data_28928.ribbons[3][0], 7, lbl_3_data_28928._19D4 % 5);
-        fn_3_16B5B4(&lbl_3_data_28928.ribbons[4][0], 18, lbl_3_data_28928._19D4 % 5);
-        fn_3_16B5B4(&lbl_3_data_28928.ribbons[5][0], 24, lbl_3_data_28928._19D4 % 5);
+        sampleRibbonHead(&lbl_3_data_28928.ribbons[1][0], 32, lbl_3_data_28928._19D4 % 5);
+        sampleRibbonHead(&lbl_3_data_28928.ribbons[2][0], 4, lbl_3_data_28928._19D4 % 5);
+        sampleRibbonHead(&lbl_3_data_28928.ribbons[3][0], 7, lbl_3_data_28928._19D4 % 5);
+        sampleRibbonHead(&lbl_3_data_28928.ribbons[4][0], 18, lbl_3_data_28928._19D4 % 5);
+        sampleRibbonHead(&lbl_3_data_28928.ribbons[5][0], 24, lbl_3_data_28928._19D4 % 5);
     }
     fn_3_169E70(lbl_3_data_28928.ribbons[0]);
     fn_3_169E70(lbl_3_data_28928.ribbons[1]);

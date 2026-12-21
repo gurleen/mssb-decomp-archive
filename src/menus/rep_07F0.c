@@ -1,4 +1,8 @@
 #include "menus/rep_07F0.h"
+#include "menus/map_data.h"
+#include "static/static_800A8518.h"
+#include "static/scene.h"
+#include "menus/rep_09B8.h"
 #include "menus/rep_0898.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -37,15 +41,6 @@ typedef struct {
 
 UnkWork07F0 lbl_2_bss_15A0;
 
-// One movie's cue: frames _00 to _04 show caption _08; -1 ends the list.
-typedef struct {
-    /* 0x0 */ s32 _00;
-    /* 0x4 */ s32 _04;
-    /* 0x8 */ s32 _08;
-} UnkCue07F0; // size: 0xC
-
-extern UnkCue07F0 lbl_2_data_34E0[2][8];
-
 extern struct {
     /* 0x000000 */ u8 _000000[0x16264E];
     /* 0x16264E */ u8 _16264E;
@@ -63,12 +58,6 @@ extern struct {
     /* 0x00000 */ u8 _00000[0x32A86];
     /* 0x32A86 */ u8 _32A86;
 } *lbl_2_bss_1A8230;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x441C];
@@ -112,8 +101,6 @@ extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern u8 fn_80068514(s32 arg0, s32 arg1);
 extern u8 fn_8006862C(s32 arg0, s32 arg1);
 extern void fn_8006877C(s32 arg0);
-extern void fn_800A86B4(s32 arg0);
-extern void fn_2_515DC(s32 arg0);
 
 typedef struct UnkEntry07F0 {
     /* 0x00 */ void (*_00)(void);
@@ -254,7 +241,7 @@ void fn_2_379D0(void) {
             lbl_2_bss_1A8234->_162837 = 1;
             task->_28 = 6;
         }
-        if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & PAD_BUTTON_START) && busy == 0) {
+        if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & PAD_BUTTON_START) && busy == 0) {
             lbl_2_bss_1A824C->_19783F = 1;
         }
         break;
@@ -317,7 +304,7 @@ void fn_2_37630(void) {
         }
         break;
     case 3:
-        if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._02 & PAD_BUTTON_START) {
+        if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & PAD_BUTTON_START) {
             work->_00 = 1;
             fn_800AD830(work->_10);
             task->_28++;
@@ -416,4 +403,8 @@ void fn_2_37460(void) {
         task->_28 = 0;
         break;
     }
+}
+
+// .text:0x0003745C size:0x4
+void fn_2_3745C(void) {
 }

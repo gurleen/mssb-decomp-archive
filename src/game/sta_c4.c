@@ -1,4 +1,5 @@
 #include "game/sta_c4.h"
+#include "game/stadium_tables.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -292,19 +293,12 @@ extern void* lbl_803CC1B8;
 extern u8 lbl_803CBBC0;
 
 extern u16 lbl_3_data_81DC[16];
-extern u8 lbl_3_data_10E9C[0xE0];
-extern u8 lbl_3_data_10F7C[8];
-extern u8 lbl_3_data_10F84[4];
-extern u8 lbl_3_data_10F88[0x80];
-extern u8 lbl_3_data_11008[0x40];
-extern u8 lbl_3_data_110A8[0x20][3];
-extern u8 lbl_3_data_11138[0x10][3];
 extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 
 extern void fn_8003A144(void);
 extern void fn_80035750(void* arg0, void* arg1, s32 arg2);
-extern void fn_80034E20(StaC4Task* task, void* desc);
+extern void fn_80034E20(StaC4Task* task, SpaniDesc* desc);
 extern StaC4ActorTable* ActorObjectInitTable(u16 count);
 extern void fn_800BDC88(StaC4ActorTable* actors, u16 first, u16 last, void* model, void* anim, s32 arg5);
 extern void fn_800BD548(StaC4Model* model, s32 count, ...);
@@ -461,8 +455,6 @@ void fn_3_FBBA0(StaC4Tex* tex) {
 }
 
 // .text:0x000FB3D8 size:0x7C8 mapped:0x8073A46C
-// 99.57%: only the bounds loop differs, minX/minY and maxX/maxY in swapped float registers.
-// Initializer forms, width/height order, struct or array bounds and declaration orders do nothing.
 void fn_3_FB3D8(StaC4View* view) {
     f32 center[21][2];
     Vec diff;
@@ -507,8 +499,8 @@ void fn_3_FB3D8(StaC4View* view) {
     mtx = view->_38;
     fn_800245EC(camera, mtx, lbl_3_data_1BF6C, center[0], 21, 1);
     fn_800245EC(fn_80052768_getCamera(0), mtx, pos, uv, 400, 1);
-    minX = minY = 16777215.0f;
-    maxX = maxY = -minX;
+    minY = minX = 16777215.0f;
+    maxY = maxX = -minX;
     for (i = 0; i < 800; i += 2) {
         x = uv[i];
         if (minX > x) {
@@ -525,8 +517,10 @@ void fn_3_FB3D8(StaC4View* view) {
             maxY = y;
         }
     }
-    width = 0.005f * (maxX - minX);
-    height = 0.005f * (maxY - minY);
+    maxX -= minX;
+    maxY -= minY;
+    width = 0.005f * maxX;
+    height = 0.005f * maxY;
     for (i = 0; i < 800; i += 2) {
         uv[i] += width * (rand() % 256) / 256.0f - 0.0025f;
         uv[i + 1] += height * (rand() % 256) / 256.0f - 0.0025f;
@@ -582,14 +576,17 @@ void fn_3_FB3D8(StaC4View* view) {
 }
 
 // .text:0x000FA58C size:0xE4C mapped:0x80739620
-// 99.69%: registers only; slot and the main loop's i swap saved registers, and the
-// tile loops' counter, row pointer and offset are rotated. Block scopes, an index for slot,
-// slot's init position, loop-counter names and slot/i declaration positions do nothing.
 void fn_3_FA58C(void** files) {
+    struct {
+        u8* slot;
+        StaC4Prop* walker;
+        u32 modelOffset;
+    } info;
+    StaC4Draw* last;
     StaC4Swaps* swaps;
     StaC4Tiles* tiles;
-    StaC4Prop* prop = lbl_3_data_1BA98;
-    u8* slot;
+    StaC4Prop* prop;
+    s32 j;
     StaC4Draw* draw;
     StaC4Draw* entry;
     s32* indices;
@@ -600,6 +597,11 @@ void fn_3_FA58C(void** files) {
     s32 count;
     BOOL end;
 
+#ifdef __MWERKS__
+    // These initializations keep MWCC's model and tile loop registers aligned.
+    info.modelOffset = 0;
+    info.walker = NULL;
+#endif
     count = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         draw3D = NULL;
@@ -621,10 +623,10 @@ void fn_3_FA58C(void** files) {
     fn_800BDC88(lbl_8036E548._6C, 2, 2, files[indices[4]], NULL, 0);
     fn_800BDC88(lbl_8036E548._6C, 3, 3, files[indices[5]], NULL, 0);
     fn_800BDC88(lbl_8036E548._6C, 4, 4, files[indices[6]], NULL, 0);
-    for (i = 0; i < 9; i++) {
+    for (i = 0, info.modelOffset = 0; i < 9; i++, info.modelOffset += sizeof(StaC4Model)) {
         fn_800BDC88(lbl_8036E548._6C, i + 5, i + 5, files[indices[2]], files[indices[2] + 2], 0);
         fn_3_B97DC(&lbl_8036E548._6C->_34[i + 5], files[indices[2] + 2]);
-        lbl_8036E548._6C->_34[i + 5]._58 = 0;
+        ((StaC4Model*)((u8*)lbl_8036E548._6C + info.modelOffset + OFFSET_OF(StaC4ActorTable, _34)))[5]._58 = 0;
     }
     fn_800BDC88(lbl_8036E548._6C, 14, 14, files[indices[7]], NULL, 0);
     fn_800BDC88(lbl_8036E548._6C, 15, 15, files[indices[8]], NULL, 0);
@@ -662,19 +664,19 @@ void fn_3_FA58C(void** files) {
     draw = lbl_3_common_bss_350E4._00;
     entry = draw;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        slot = lbl_3_bss_B630;
+        info.slot = lbl_3_bss_B630;
         end = FALSE;
         lbl_3_bss_B62C = 0xFFFF;
-        for (i = 0; i < 52; i++) {
-            entry->_A0 = i;
-            prop = &lbl_3_data_1BA98[i];
+        for (j = 0; j < 52; j++) {
+            entry->_A0 = j;
+            prop = &lbl_3_data_1BA98[j];
             if (prop->type == 5) {
                 entry->_A1 = prop->type;
                 if (lbl_3_bss_B62C == 0xFFFF) {
-                    lbl_3_bss_B62C = i;
+                    lbl_3_bss_B62C = j;
                 }
-                *slot++ = 0xFF;
-                draw->obj._74 = &lbl_8036E548._6C->_34[i + 5];
+                *info.slot++ = 0xFF;
+                draw->obj._74 = &lbl_8036E548._6C->_34[j + 5];
                 draw->obj._78 = NULL;
                 draw->obj._7C = NULL;
                 draw->obj._80 = NULL;
@@ -698,19 +700,19 @@ void fn_3_FA58C(void** files) {
             } else {
                 end = prop->type == 4;
                 if (end) {
-                    prop = lbl_3_data_1BA98;
-                    for (k = 0; k < lbl_3_bss_B62C; prop++, k++) {
+                    info.walker = lbl_3_data_1BA98;
+                    for (k = 0; k < lbl_3_bss_B62C; info.walker++, k++) {
                         entry->_A1 = 0;
                         entry->_A2 = 0;
                         draw->obj._74 = &lbl_8036E548._6C->_34[4];
                         draw->obj._78 = NULL;
                         draw->obj._7C = NULL;
                         draw->obj._80 = NULL;
-                        draw->obj._90_7 = prop->visible;
+                        draw->obj._90_7 = info.walker->visible;
                         draw->obj._90_6 = 0;
                         draw->obj.control.type = 0;
-                        CTRLSetTranslation(&draw->obj.control, prop->pos.x, -0.02f, prop->pos.z);
-                        CTRLSetRotation(&draw->obj.control, 0.0f, prop->rotY, 0.0f);
+                        CTRLSetTranslation(&draw->obj.control, info.walker->pos.x, -0.02f, info.walker->pos.z);
+                        CTRLSetRotation(&draw->obj.control, 0.0f, info.walker->rotY, 0.0f);
                         draw->obj._92 = 0xFF;
                         draw->obj._90_5 = 0;
                         draw->obj._84 = NULL;
@@ -718,11 +720,11 @@ void fn_3_FA58C(void** files) {
                         draw->obj._94 = 0;
                         draw->obj._96 = -1;
                         draw->obj._98 = 1;
-                        i++;
+                        j++;
                         entry = ++draw;
                     }
-                    count = i;
-                    i--;
+                    count = j;
+                    j--;
                     draw--;
                 } else {
                     entry->_A1 = prop->type;
@@ -758,48 +760,48 @@ void fn_3_FA58C(void** files) {
         }
     }
 
-    draw = &lbl_3_common_bss_350E4._00[count];
-    draw->_A0 = 0x33;
-    draw->_A1 = 6;
-    draw->_A2 = 10;
+    last = &lbl_3_common_bss_350E4._00[count];
+    last->_A0 = 0x33;
+    last->_A1 = 6;
+    last->_A2 = 10;
     fn_3_F8ABC();
-    draw->obj._74 = &lbl_8036E548._6C->_34[14];
-    draw->obj._78 = NULL;
-    draw->obj._7C = fn_3_F8BA8;
-    draw->obj._80 = NULL;
-    draw->obj._90_7 = 1;
-    draw->obj._90_6 = draw->obj._90_7 && draw->obj._78 != NULL;
-    draw->obj.control.type = 0;
-    CTRLSetTranslation(&draw->obj.control, 0.0f, 0.0f, 0.0f);
-    CTRLSetRotation(&draw->obj.control, 0.0f, 0.0f, 0.0f);
-    draw->obj._90_5 = 1;
-    draw->obj._92 = 0xFF;
-    draw->obj._84 = fn_3_F8B34;
-    draw->obj._8C = NULL;
-    draw->obj._94 = 0;
-    draw->obj._96 = -1;
-    draw->obj._98 = 1;
+    last->obj._74 = &lbl_8036E548._6C->_34[14];
+    last->obj._78 = NULL;
+    last->obj._7C = fn_3_F8BA8;
+    last->obj._80 = NULL;
+    last->obj._90_7 = 1;
+    last->obj._90_6 = last->obj._90_7 && last->obj._78 != NULL;
+    last->obj.control.type = 0;
+    CTRLSetTranslation(&last->obj.control, 0.0f, 0.0f, 0.0f);
+    CTRLSetRotation(&last->obj.control, 0.0f, 0.0f, 0.0f);
+    last->obj._90_5 = 1;
+    last->obj._92 = 0xFF;
+    last->obj._84 = fn_3_F8B34;
+    last->obj._8C = NULL;
+    last->obj._94 = 0;
+    last->obj._96 = -1;
+    last->obj._98 = 1;
     fn_3_F8D00();
-    draw++;
+    last++;
 
-    draw->_A0 = 0x33;
-    draw->_A1 = 7;
-    draw->obj._74 = &lbl_8036E548._6C->_34[15];
-    draw->obj._78 = NULL;
-    draw->obj._7C = NULL;
-    draw->obj._80 = NULL;
-    draw->obj._90_7 = 1;
-    draw->obj._90_6 = draw->obj._90_7 && draw->obj._78 != NULL;
-    draw->obj.control.type = 0;
-    CTRLSetTranslation(&draw->obj.control, 0.0f, -0.01f, 0.0f);
-    CTRLSetRotation(&draw->obj.control, 0.0f, 0.0f, 0.0f);
-    draw->obj._90_5 = 1;
-    draw->obj._92 = 0xFF;
-    draw->obj._84 = NULL;
-    draw->obj._8C = &lbl_3_bss_B578;
-    draw->obj._94 = 0;
-    draw->obj._96 = -1;
-    draw->obj._98 = 1;
+    last->_A0 = 0x33;
+    last->_A1 = 7;
+    last->obj._74 = &lbl_8036E548._6C->_34[15];
+    last->obj._78 = NULL;
+    last->obj._7C = NULL;
+    last->obj._80 = NULL;
+    last->obj._90_7 = 1;
+    last->obj._90_6 = last->obj._90_7 && last->obj._78 != NULL;
+    last->obj.control.type = 0;
+    CTRLSetTranslation(&last->obj.control, 0.0f, -0.01f, 0.0f);
+    CTRLSetRotation(&last->obj.control, 0.0f, 0.0f, 0.0f);
+    last->obj._90_5 = 1;
+    last->obj._92 = 0xFF;
+    last->obj._84 = NULL;
+    last->obj._8C = &lbl_3_bss_B578;
+    last->obj._94 = 0;
+    last->obj._96 = -1;
+    last->obj._98 = 1;
 
     if (g_d_GameSettings.miniGameStadiumIndicator == 0) {
         lbl_3_common_bss_350E4._08->_0C = lbl_3_data_10F7C;
@@ -947,21 +949,25 @@ static inline void startAnim(StaC4Model* model) {
 }
 
 // .text:0x000F9E78 size:0x548 mapped:0x80738F0C
-// 99.10%: registers only; the target keeps idx in r31 and every other saved value one lower.
-// fn_3_F99F0's sound code is written out here: inlined, it pins fn_3_F9164's declaration order
-// (98.95%). Block scopes, an int idx through the callback table and draw's init forms do nothing.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_F9E78(s32 idx, void* arg1, StaC4Hit* hit) {
     s32 sound;
     SND_VOICEID voice;
     u8 vol;
     s32 slot;
-    StaC4Draw* draw = &lbl_3_common_bss_350E4._00[idx];
+    u32 stadium;
+    s32 offset;
+    StaC4Draw* draw;
     Vec pos;
+    s32 i;
     StaC4Draw* entry;
     StaC4FlashTask* flash;
-    s32 i;
-    u32 stadium;
 
+    offset = idx * (s32)sizeof(StaC4Draw);
+    draw = (StaC4Draw*)((u8*)lbl_3_common_bss_350E4._00 + offset);
     switch (draw->_A2) {
     case 0:
         sound = 2;
@@ -1017,7 +1023,7 @@ void fn_3_F9E78(s32 idx, void* arg1, StaC4Hit* hit) {
                 break;
             }
         }
-        draw = &lbl_3_common_bss_350E4._00[idx];
+        draw = (StaC4Draw*)((u8*)lbl_3_common_bss_350E4._00 + offset);
         draw->obj._74 = NULL;
         draw->obj._78 = NULL;
         draw->obj._7C = NULL;
@@ -1037,11 +1043,21 @@ void fn_3_F9E78(s32 idx, void* arg1, StaC4Hit* hit) {
     draw->obj._74 = &lbl_8036E548._6C->_34[draw->_A2];
     draw->obj._80 = lbl_3_data_1BA88[draw->_A2];
     draw->obj._90_6 = draw->obj._90_7 && draw->obj._78 != NULL;
+#ifdef __MWERKS__
+    // Keep the incoming index in r31 across the sound and animation calls.
+    {
+        BOOL earlierSlot = idx < draw->_A0;
+        (void)earlierSlot;
+    }
+#endif
     draw->obj._90_5 = 0;
     flash = fn_800B0A5C_insertQueue(fn_3_F92FC, 0);
     flash->timer = 90;
     flash->draw = draw;
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x000F9D94 size:0xE4 mapped:0x80738E28
 void fn_3_F9D94(StaC4Draw* draw) {

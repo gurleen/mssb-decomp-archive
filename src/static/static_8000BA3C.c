@@ -1,4 +1,4 @@
-#include "static/static_8000BA3C.h"
+#include "static/sprite_buffer.h"
 #include "static/static_8000A0AC.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/mtx.h"
@@ -12,50 +12,6 @@ typedef struct QuadPoint {
     /* 0xC */ f32 w;
 } QuadPoint;
 
-typedef struct SpriteVertex {
-    /* 0x00 */ f32 x;
-    /* 0x04 */ f32 y;
-    /* 0x08 */ f32 z;
-    /* 0x0C */ u32 color;
-    /* 0x10 */ s16 u;
-    /* 0x12 */ s16 v;
-} SpriteVertex; // size: 0x14
-
-typedef struct ShapeParams {
-    /* 0x00 */ Mtx mtx;
-    /* 0x30 */ u8 _30[0x40 - 0x30];
-    /* 0x40 */ f32 radius;
-    /* 0x44 */ f32 _44;
-    /* 0x48 */ u32 color0;
-    /* 0x4C */ u32 color1;
-    /* 0x50 */ s16 _50;
-    /* 0x52 */ s16 _52;
-    /* 0x54 */ u8 _54;
-    /* 0x55 */ u8 _55;
-} ShapeParams;
-
-typedef struct SpriteBuffer {
-    union {
-        /* 0x00 */ SpriteVertex v[4];
-        /* 0x00 */ ShapeParams shape;
-    };
-    /* 0x58 */ u8 _58[0x64 - 0x58];
-    /* 0x64 */ MtxPtr mtx;
-    /* 0x68 */ u32 color;
-    /* 0x6C */ SpriteNest* nest;
-    /* 0x70 */ struct TexFile* tex;
-    /* 0x74 */ u8 _74[0x78 - 0x74];
-    /* 0x78 */ struct SpriteDesc* sprite;
-    /* 0x7C */ u16 flag;
-    /* 0x7E */ u8 _7E;
-    /* 0x7F */ u8 _7F;
-    /* 0x80 */ u8 _80[0x84 - 0x80];
-    /* 0x84 */ u32 (*callback)(struct SpriteBuffer* buf);
-    /* 0x88 */ void (*_88)(struct SpriteBuffer* buf);
-    /* 0x8C */ u8 _8C[0x90 - 0x8C];
-} SpriteBuffer; // size: 0x90
-
-extern SpriteBuffer lbl_80366188;
 extern struct TexImage* lbl_803CBBD8;
 
 extern void fn_800B12DC(SpriteVertex* verts, s32 count);
@@ -100,24 +56,30 @@ static inline void setVertexPos(SpriteVertex* v, f32* p) {
     v->z = p[2];
 }
 
-// Differs: quad stays in r31 in the target and the eight offset loads are scheduled first;
-// pts as an array, four Vec locals and loops all keep quad in r28.
 // .text:0x8000EF1C size:0x234
 void AddVec2iToQuad(f32* quad, Mtx mtx, s32* offset) {
     Mtx m;
     QuadPoint pts[4];
+    s32 x0 = offset[0];
+    s32 y0 = offset[1];
+    s32 x1 = offset[2];
+    s32 y1 = offset[3];
+    s32 x2 = offset[4];
+    s32 y2 = offset[5];
+    s32 x3 = offset[6];
+    s32 y3 = offset[7];
 
-    pts[0].x = quad[0] + offset[0];
-    pts[0].y = quad[1] + offset[1];
+    pts[0].x = quad[0] + x0;
+    pts[0].y = quad[1] + y0;
     pts[0].z = 0.0f;
-    pts[1].x = quad[2] + offset[2];
-    pts[1].y = quad[3] + offset[3];
+    pts[1].x = quad[2] + x1;
+    pts[1].y = quad[3] + y1;
     pts[1].z = 0.0f;
-    pts[2].x = quad[4] + offset[4];
-    pts[2].y = quad[5] + offset[5];
+    pts[2].x = quad[4] + x2;
+    pts[2].y = quad[5] + y2;
     pts[2].z = 0.0f;
-    pts[3].x = quad[6] + offset[6];
-    pts[3].y = quad[7] + offset[7];
+    pts[3].x = quad[6] + x3;
+    pts[3].y = quad[7] + y3;
     pts[3].z = 0.0f;
     PSMTXCopy(mtx, m);
     PSMTXMultVec(m, (Vec*)&pts[0], (Vec*)&pts[0]);
@@ -136,12 +98,6 @@ void AddVec2iToQuad(f32* quad, Mtx mtx, s32* offset) {
     quad[6] = pts[1].z;
     quad[10] = pts[2].z;
     quad[14] = pts[3].z;
-    // Stands in for code the original compiled to nothing: without one more statement MWCC
-    // inlines this function into its callers, which call it with bl.
-    {
-        s32 unused;
-        unused = 0;
-    }
 }
 
 // .text:0x8000EC0C size:0x310
@@ -303,18 +259,34 @@ void fn_8000E764(f32 angle, f32* out) {
     out[1] = cos(angle);
 }
 
-static inline void MultVecRound(Mtx m, Vec* src, Vec* dst) {
-    s32 x = m[0][0] * src->x + m[0][1] * src->y + m[0][3] * src->z;
-    s32 y = m[1][0] * src->x + m[1][1] * src->y + m[1][3] * src->z;
-    s32 z = m[2][0] * src->x + m[2][1] * src->y + m[2][3] * src->z;
-
+static inline void setRoundedPosition(Vec* dst, s32 x, s32 y, s32 z) {
     dst->x = x;
     dst->y = y;
     dst->z = z;
 }
 
-// Differs: FPR numbers in the first two points (the target loads the matrix row by row, the
-// build in another order) and the angle and counter registers swapped; declaration orders tried.
+#ifndef __MWERKS__
+// Gekko rounds the Y product, then fuses X and Z into the sum in turn.
+// Keep each added product in double precision until the single-precision sum.
+static inline s32 roundedComponent(const f32* row, const Vec* src) {
+    f32 y = row[1] * src->y;
+    f32 xy = (f32)((f64)row[0] * src->x + y);
+    return (s32)(f32)((f64)row[3] * src->z + xy);
+}
+#endif
+
+static inline void MultVecRound(Mtx m, Vec* src, s32* x, s32* y, s32* z) {
+#ifdef __MWERKS__
+    *x = m[0][0] * src->x + m[0][1] * src->y + m[0][3] * src->z;
+    *y = m[1][0] * src->x + m[1][1] * src->y + m[1][3] * src->z;
+    *z = m[2][0] * src->x + m[2][1] * src->y + m[2][3] * src->z;
+#else
+    *x = roundedComponent(m[0], src);
+    *y = roundedComponent(m[1], src);
+    *z = roundedComponent(m[2], src);
+#endif
+}
+
 // .text:0x8000E2D4 size:0x490
 void fn_8000E2D4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec verts[257];
@@ -324,8 +296,12 @@ void fn_8000E2D4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec* v;
     s32 i;
     s32 n;
-    s32 step;
     s16 angle;
+    s32 step;
+    s32 j;
+    s32 outX;
+    s32 outY;
+    s32 outZ;
     f32 s;
     f32 a;
 
@@ -343,26 +319,35 @@ void fn_8000E2D4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     angle = 0;
     center.x = 128 - shape->_14;
     center.y = 128 - shape->_16;
-    pt.x = 128.0f + center.x;
-    pt.y = 128.0f + center.y;
-    MultVecRound(mtx, &center, &verts[0]);
+#ifndef __MWERKS__
+    // The original reads center.z and pt.z from incoming f26 and f27. The normal
+    // draw path preserves their startup zeros, but the function never sets them.
+    center.z = 0.0f;
+    pt.z = 0.0f;
+#endif
+    MultVecRound(mtx, &center, &outX, &outY, &outZ);
+    setRoundedPosition(&verts[0], outX, outY, outZ);
     colors[1] = style->_24;
     step = 0x10000 / style->_34;
-    MultVecRound(mtx, &pt, &verts[1]);
+    pt.x = 128.0f + center.x;
+    pt.y = 128.0f + center.y;
+    MultVecRound(mtx, &pt, &outX, &outY, &outZ);
+    setRoundedPosition(&verts[1], outX, outY, outZ);
     n = style->_34;
     if (n != style->_36) {
         n = style->_36 + 1;
     }
-    i = n;
+    j = n;
     do {
         angle -= step;
         a = 0.0000958738f * angle;
         s = sin(a);
         pt.x = 128.0f * (f32)cos(a) + center.x;
         pt.y = 128.0f * s + center.y;
-        MultVecRound(mtx, &pt, &verts[i]);
-        colors[i] = style->_24;
-    } while (--i != 0);
+        MultVecRound(mtx, &pt, &outX, &outY, &outZ);
+        setRoundedPosition(&verts[j], outX, outY, outZ);
+        colors[j] = style->_24;
+    } while (--j != 0);
     if (style->_34 == style->_36) {
         verts[style->_36 + 1].x = verts[1].x;
         verts[style->_36 + 1].y = verts[1].y;
@@ -428,8 +413,13 @@ void fn_8000E030(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     fn_800B12DC(verts, count);
 }
 
-// Differs: saved-register numbers, a copy of the segment count (mr) the target loads in
-// place, and the vertex loop, which compares a u16 counter where the target uses ctr.
+// Both ring builders emit one vertex pair per iteration. MWCC otherwise unrolls that loop.
+// The repeated _36 expression keeps the segment count in one register across the branch.
+#ifdef __MWERKS__
+#pragma push
+#pragma ppc_unroll_speculative off
+#endif
+
 // .text:0x8000DC9C size:0x394
 void fn_8000DC9C(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec out;
@@ -441,16 +431,14 @@ void fn_8000DC9C(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Mtx m;
     u32 colorB;
     u32 colorA;
-    s32 step;
-    s32 n;
+    u32 n;
     s16 angle;
-    Vec* pb;
+    s32 step;
     s32 i;
-    Vec* pa;
-    SpriteVertex* v;
-    u16 j;
-    s32 k;
+    u32 j;
+    s32 inner;
     u32 count;
+    s32 k;
     f32 s;
     f32 c;
     f32 a;
@@ -485,45 +473,44 @@ void fn_8000DC9C(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
             ringB[0].z = out.z;
         }
     }
-    if (style->_36 != 0) {
+    n = style->_36;
+    if (n != 0u) {
         n = style->_36;
     } else {
         n = style->_34 - 1;
     }
     step = 0x10000 / style->_34;
     angle = 0;
-    pa = &ringA[1];
-    pb = &ringB[1];
+    k = 1;
     do {
         angle -= step;
         a = 0.0000958738f * angle;
         s = sin(a);
         c = cos(a);
-        for (i = 0; i < 2; i++) {
-            pt.x = c * radius[i] + 128.0f;
-            pt.y = s * radius[i] + 128.0f;
+        for (inner = 0; inner < 2; inner++) {
+            pt.x = c * radius[inner] + 128.0f;
+            pt.y = s * radius[inner] + 128.0f;
             pt.z = 0.0f;
             PSMTXMultVec(m, &pt, &out);
-            if (i != 0) {
-                pa->x = out.x;
-                pa->y = out.y;
-                pa->z = out.z;
+            if (inner != 0) {
+                ringA[k].x = out.x;
+                ringA[k].y = out.y;
+                ringA[k].z = out.z;
             } else {
-                pb->x = out.x;
-                pb->y = out.y;
-                pb->z = out.z;
+                ringB[k].x = out.x;
+                ringB[k].y = out.y;
+                ringB[k].z = out.z;
             }
         }
-        pa++;
-        pb++;
+        k++;
     } while (--n != 0);
     if (!shape->_25_b7) {
         k = style->_34;
         ringA[k].x = ringA[0].x;
-        ringB[k].x = ringB[0].x;
         ringA[k].y = ringA[0].y;
-        ringB[k].y = ringB[0].y;
         ringA[k].z = ringA[0].z;
+        ringB[k].x = ringB[0].x;
+        ringB[k].y = ringB[0].y;
         ringB[k].z = ringB[0].z;
     }
     if (shape->_25_b7) {
@@ -531,27 +518,21 @@ void fn_8000DC9C(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     } else {
         count = (style->_34 + 1) * 2;
     }
-    pa = ringA;
-    pb = ringB;
-    v = verts;
+    k = 0;
     for (j = 0; j < count; j += 2) {
-        v[0].x = pb->x;
-        v[1].x = pa->x;
-        v[0].y = pb->y;
-        v[1].y = pa->y;
-        v[0].z = pb->z;
-        v[1].z = pa->z;
-        v[0].color = colorA;
-        v[1].color = colorB;
-        pa++;
-        pb++;
-        v += 2;
+        verts[j].x = ringB[k].x;
+        verts[j + 1].x = ringA[k].x;
+        verts[j].y = ringB[k].y;
+        verts[j + 1].y = ringA[k].y;
+        verts[j].z = ringB[k].z;
+        verts[j + 1].z = ringA[k].z;
+        verts[j].color = colorA;
+        verts[j + 1].color = colorB;
+        k++;
     }
     DrawNullSprite(verts, count);
 }
 
-// Differs like fn_8000DC9C, from which it was written: saved-register numbers, the
-// segment count's copy and the u16 vertex loop counter where the target uses ctr.
 // .text:0x8000D8A4 size:0x3F8
 void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec out;
@@ -562,16 +543,15 @@ void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec ringA[257];
     u32 colorB;
     u32 colorA;
-    s32 step;
-    s32 n;
+    u32 n;
     s16 angle;
-    Vec* pb;
+    s32 step;
     s32 i;
-    Vec* pa;
-    SpriteVertex* v;
-    u16 j;
-    s32 k;
+    u32 j;
+    s32 inner;
+    const f32* radii;
     u32 count;
+    s32 k;
     f32 s;
     f32 c;
     f32 a;
@@ -592,8 +572,9 @@ void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
         radius[1] = style->_30;
         colorB = style->_20;
     }
+    radii = radius;
     for (i = 0; i < 2; i++) {
-        pt.x = 128.0f + radius[i];
+        pt.x = 128.0f + radii[i];
         pt.y = 128.0f;
         pt.z = shape->_18 + z;
         PSMTXMultVec(mtx, &pt, &out);
@@ -607,45 +588,44 @@ void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
             ringB[0].z = out.z;
         }
     }
-    if (style->_36 != 0) {
+    n = style->_36;
+    if (n != 0u) {
         n = style->_36;
     } else {
         n = style->_34 - 1;
     }
     step = 0x10000 / style->_34;
     angle = 0;
-    pa = &ringA[1];
-    pb = &ringB[1];
+    k = 1;
     do {
         angle -= step;
         a = 0.0000958738f * angle;
         s = sin(a);
         c = cos(a);
-        for (i = 0; i < 2; i++) {
-            pt.x = c * radius[i] + 128.0f;
-            pt.y = s * radius[i] + 128.0f;
+        for (inner = 0; inner < 2; inner++) {
+            pt.x = c * radii[inner] + 128.0f;
+            pt.y = s * radii[inner] + 128.0f;
             pt.z = shape->_18 + z;
             PSMTXMultVec(mtx, &pt, &out);
-            if (i != 0) {
-                pa->x = out.x;
-                pa->y = out.y;
-                pa->z = out.z;
+            if (inner != 0) {
+                ringA[k].x = out.x;
+                ringA[k].y = out.y;
+                ringA[k].z = out.z;
             } else {
-                pb->x = out.x;
-                pb->y = out.y;
-                pb->z = out.z;
+                ringB[k].x = out.x;
+                ringB[k].y = out.y;
+                ringB[k].z = out.z;
             }
         }
-        pa++;
-        pb++;
+        k++;
     } while (--n != 0);
     if (!shape->_29_b7) {
         k = style->_34;
         ringA[k].x = ringA[0].x;
-        ringB[k].x = ringB[0].x;
         ringA[k].y = ringA[0].y;
-        ringB[k].y = ringB[0].y;
         ringA[k].z = ringA[0].z;
+        ringB[k].x = ringB[0].x;
+        ringB[k].y = ringB[0].y;
         ringB[k].z = ringB[0].z;
     }
     if (shape->_29_b7) {
@@ -654,27 +634,27 @@ void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
         count = (style->_34 + 1) * 2;
     }
     memset(verts, 0, sizeof(verts));
-    pa = ringA;
-    pb = ringB;
-    v = verts;
+    k = 0;
     for (j = 0; j < count; j += 2) {
-        v[0].x = pb->x;
-        v[1].x = pa->x;
-        v[0].y = pb->y;
-        v[1].y = pa->y;
-        v[0].z = pb->z;
-        v[1].z = pa->z;
-        v[0].color = colorA;
-        v[1].color = colorB;
-        pa++;
-        pb++;
-        v += 2;
+        verts[j].x = ringB[k].x;
+        verts[j + 1].x = ringA[k].x;
+        verts[j].y = ringB[k].y;
+        verts[j + 1].y = ringA[k].y;
+        verts[j].z = ringB[k].z;
+        verts[j + 1].z = ringA[k].z;
+        verts[j].color = colorA;
+        verts[j + 1].color = colorB;
+        k++;
     }
     DrawNullSprite(verts, count);
 }
 
+#ifdef __MWERKS__
+#pragma pop
+#endif
+
 // .text:0x8000D838 size:0x6C
-s32 fn_8000D838(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
+s32 fn_8000D838(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
     SpriteNest nest[30];
 
     if (file->_06 == 0) {
@@ -688,21 +668,41 @@ s32 fn_8000D838(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
     return fn_8000C194(time, file, idx, mtx, flags, color, outKey, tex);
 }
 
-// Differs: the schedule of the colour loop and the saved registers that follow from it
-// (statement and declaration orders tried in random batches), and the prologue's load order.
+static inline void tintSpriteVertices(SpriteVerts* verts, u32 color) {
+    u32 srcR[4];
+    u32 srcG[4];
+    u32 srcB[4];
+    u32 srcA[4];
+    u32 dstR[4];
+    u32 dstG[4];
+    u32 dstB[4];
+    u32 dstA[4];
+    s32 i;
+    u32 c;
+
+    for (i = 0; i < 4; i++) {
+        c = verts->colors[i];
+        srcR[i] = (c & 0xFF000000) >> 24;
+        srcG[i] = (c & 0x00FF0000) >> 16;
+        srcB[i] = (c & 0x0000FF00) >> 8;
+        srcA[i] = c & 0x000000FF;
+        dstR[i] = (color & 0xFF000000) >> 24;
+        dstG[i] = (color & 0x00FF0000) >> 16;
+        dstB[i] = (color & 0x0000FF00) >> 8;
+        dstA[i] = color & 0x000000FF;
+        dstR[i] = dstR[i] * srcR[i] / 255;
+        dstG[i] = dstG[i] * srcG[i] / 255;
+        dstB[i] = dstB[i] * srcB[i] / 255;
+        dstA[i] = dstA[i] * srcA[i] / 255;
+        verts->colors[i] = (dstR[i] << 24) | (dstG[i] << 16) | (dstB[i] << 8) | dstA[i];
+    }
+}
+
 // .text:0x8000D164 size:0x6D4
-s32 fn_8000D164(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
+s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
     SpriteVerts verts;
     Mtx m;
     InterpPoint pt;
-    u32 dstA[4];
-    u32 dstB[4];
-    u32 dstG[4];
-    u32 dstR[4];
-    u32 srcA[4];
-    u32 srcB[4];
-    u32 srcG[4];
-    u32 srcR[4];
     u32 t;
     u16* subKey;
     s32 i;
@@ -716,24 +716,23 @@ s32 fn_8000D164(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
     SpriteDesc* e;
     u32 now;
     SpriteDesc* next;
-    u32 c;
     SpriteLayer* layer;
     AnimKeyList* keys;
     u32 dt;
-    s32 n;
     u16 frame;
+    s32 ret = 0;
     SpritePalette* arg;
-    s32 ret;
     AnimTrack* track;
+
     track = ((AnimTrack**)file->tracks)[idx + 2];
-    keys = (AnimKeyList*)track->frames[0];
-    arg = file->_0C;
     now = *time;
-    ret = 0;
-    n = track->count;
-    *outKey = NULL;
+    keys = (AnimKeyList*)track->frames[0];
+    idx = track->count;
     key = &keys->keys[keys->count];
-    for (i = keys->count; i != 0; i--) {
+    arg = file->_0C;
+    i = keys->count;
+    *outKey = NULL;
+    for (; i != 0; i--) {
         key--;
         if (now >= key->frame << 16) {
             *outKey = &key->start;
@@ -748,15 +747,15 @@ s32 fn_8000D164(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
             break;
         }
     }
-    n--;
+    idx--;
+    lp = (SpriteLayer**)&track->frames[idx];
     lbl_80366188._7F = 0;
-    lp = (SpriteLayer**)&track->frames[n];
     do {
         layer = *lp--;
         j = layer->count;
         k = j;
-        e = &layer->entries[j];
-        next = e - 1;
+        next = e = &layer->entries[j];
+        next--;
         while (k-- != 0) {
             e--;
             j--;
@@ -799,22 +798,7 @@ s32 fn_8000D164(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
                 }
                 flags |= fn_8000AF1C(m, &verts, e, next, arg, &pt, f);
                 PSMTXConcat(mtx, m, m);
-                for (i = 0; i < 4; i++) {
-                    c = verts.colors[i];
-                    dstR[i] = color >> 24;
-                    dstG[i] = (color >> 16) & 0xFF;
-                    srcR[i] = c >> 24;
-                    dstB[i] = (color >> 8) & 0xFF;
-                    srcB[i] = (c >> 8) & 0xFF;
-                    srcG[i] = (c >> 16) & 0xFF;
-                    dstA[i] = color & 0xFF;
-                    srcA[i] = c & 0xFF;
-                    dstR[i] = dstR[i] * srcR[i] / 255;
-                    dstG[i] = dstG[i] * srcG[i] / 255;
-                    dstB[i] = dstB[i] * srcB[i] / 255;
-                    dstA[i] = dstA[i] * srcA[i] / 255;
-                    verts.colors[i] = (dstR[i] << 24) | (dstG[i] << 16) | (dstB[i] << 8) | dstA[i];
-                }
+                tintSpriteVertices(&verts, color);
                 switch (e->_00_b7) {
                 case 0:
                     fn_800B2160(1);
@@ -882,27 +866,41 @@ s32 fn_8000D164(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
             }
             break;
         }
-    } while (--n != 0);
+    } while (--idx != 0);
     return ret;
 }
 
-// Differs: four saved registers in the target (stw r28-r31, not stmw r27): case 3 computes its
-// source pointer into p's register there, into a fifth one here.
+typedef struct AnimSpan {
+    u16 offset;
+    u16 size;
+} AnimSpan;
+
+static inline void applyAnimWords(u32* body, u32* p) {
+    s32 count;
+    u32* vals;
+    u16* ids;
+
+    count = ((u16*)p)[2];
+    vals = p + ((u16*)p)[3] - count;
+    ids = (u16*)p;
+    while (count-- != 0) {
+        body[ids[count + 4]] = vals[count];
+    }
+}
+
 // .text:0x8000CEF0 size:0x274
-u32 fn_8000CEF0(AnimFile* file, s32 idx, u32 frame, s32 skip, u32* dst) {
+u32 fn_8000CEF0(SabFile* file, s32 idx, u32 frame, s32 skip, u32* dst) {
     AnimTrack* track = ((AnimTrack**)file->tracks)[idx + 2];
     AnimFrame* f;
     u32* p;
     u32* next;
+    u32 stride;
     s32 n;
     u32* body;
-    s32 count;
-    u32* vals;
-    u16* ids;
-    u16* ent;
+    s32 i;
+    AnimSpan* spans;
     u8* src;
     u32 words;
-    u32 stride;
     u32 size;
 
     if (frame >= (track->count & 0x7FFFFFFF) - 1) {
@@ -949,86 +947,86 @@ u32 fn_8000CEF0(AnimFile* file, s32 idx, u32 frame, s32 skip, u32* dst) {
         body = dst + 1;
         memcpy(body, (u8*)f + 8, f->size - 4);
         memcpy(dst, p, 4);
-        count = ((u16*)p)[2];
-        vals = p + ((u16*)p)[3] - count;
-        ids = (u16*)p;
-        while (count-- != 0) {
-            body[ids[count + 4]] = vals[count];
-        }
+        applyAnimWords(body, p);
         break;
     case 3:
         memset(dst, 0, size);
         body = dst + 1;
         memcpy(body, (u8*)f + 8, f->size - 4);
         memcpy(dst, p, 4);
-        count = ((u16*)p)[2];
-        ent = (u16*)(p + 2);
-        src = (u8*)(p + count + 2);
-        while (count-- != 0) {
-            memcpy((u8*)body + ent[0], src, ent[1]);
-            src += ent[1];
-            ent += 2;
+        n = ((u16*)p)[2];
+        spans = (AnimSpan*)(p + 2);
+        // The payload follows the eight-byte header and one four-byte span per patch.
+        src = (u8*)((n << 2) + (size_t)p);
+        src += 8;
+        for (i = 0; n-- != 0; i++) {
+            memcpy((u8*)body + spans[i].offset, src, spans[i].size);
+            src += spans[i].size;
         }
         break;
     }
     return TRUE;
 }
 
-// Differs: saved-register numbers only (p and end swapped, and case 3's pointers);
-// declaration orders tried.
 // .text:0x8000CC4C size:0x2A4
-void fn_8000CC4C(AnimFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
-    u32* p = (u32*)(f + 1);
-    u8* srcEnd = src + 4 + size;
-    u32 end = offset + size;
-    s32 i;
-    u32 lim;
-    u32 d;
-    u32* vals;
+void fn_8000CC4C(SabFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
     u16* ids;
-    s32 j;
-    u32 base;
-    u32 o;
-    u16* ent;
+    u16 spanSize;
+    u32* vals;
+    u32 spanLimit;
+    u32 wordLimit;
+    u32 end;
+    u8* srcEnd;
+    u32* p = (u32*)(f + 1);
+    s32 i;
+    u16* span;
+    s32 wordIndex;
+    s32 spanIndex;
+    u32 wordBase;
     u8* dst;
-    u16 eo;
-    u16 elen;
+    u32 spanBase;
+    u32 d;
+    u32 o;
+    u32 spanOffset;
     u32* next;
     u32 words;
     u32 stride;
 
+    end = offset + size;
+    srcEnd = src + 4 + size;
     for (i = 0; i < f->count; i++) {
         switch (((u16*)p)[0] & 0x7FFF) {
         case 0:
             if (f->size < end && f->size - offset == 0) {
                 break;
             }
+            /* fall through */
         case 1:
             memcpy((u8*)p + offset, src, size);
             break;
         case 2:
-            base = offset - 4;
+            wordBase = offset - 4;
             ids = (u16*)p;
-            lim = base + size;
+            wordLimit = wordBase + size;
             vals = (u32*)((u8*)p + (((((u16*)p)[2] + 1) * 2) & ~3) + 8);
-            for (j = 0; j < ((u16*)p)[2]; j++) {
+            for (wordIndex = 0; wordIndex < ((u16*)p)[2]; wordIndex++) {
                 o = ids[4] * 4;
-                if (o >= lim) {
+                if (o >= wordLimit) {
                     break;
                 }
-                if (o + 4 > base) {
-                    d = o + 4 - base;
+                if (o + 4 > wordBase) {
+                    d = o + 4 - wordBase;
                     if (d < 4) {
                         if (d > size) {
                             d = size;
                         }
                         memcpy((u8*)vals + 4 - d, src, d);
                     } else {
-                        d = lim - o;
+                        d = wordLimit - o;
                         if (d < 4) {
                             memcpy(vals, srcEnd - d, d);
                         } else {
-                            memcpy(vals, src + o - base, 4);
+                            memcpy(vals, src + o - wordBase, 4);
                         }
                     }
                 }
@@ -1037,32 +1035,35 @@ void fn_8000CC4C(AnimFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
             }
             break;
         case 3:
-            base = offset - 4;
-            ent = (u16*)p;
-            lim = base + size;
+            spanBase = offset - 4;
+            span = (u16*)p;
+            spanLimit = spanBase + size;
             dst = (u8*)p + ((u16*)p)[2] * 4 + 8;
-            for (j = 0; j < ((u16*)p)[2]; j++) {
-                eo = ent[4];
-                elen = ent[5];
-                if (eo >= lim) {
+            for (spanIndex = 0; spanIndex < ((u16*)p)[2]; spanIndex++) {
+                spanOffset = span[4];
+                spanSize = span[5];
+                if (spanOffset >= spanLimit) {
                     break;
                 }
-                if (eo + elen > base) {
-                    d = base - eo;
-                    if (d < elen) {
-                        o = elen - d;
+                if (spanOffset + spanSize > spanBase) {
+                    d = spanBase - spanOffset;
+                    if (d < spanSize) {
+                        o = spanSize - d;
                         if (o > size) {
                             o = size;
                         }
                         memcpy(dst + d, src, o);
-                    } else if (lim < eo + elen) {
-                        memcpy(dst, src + (eo - base), lim - eo);
+                    } else if (spanLimit < spanOffset + spanSize) {
+                        d = spanLimit - spanOffset;
+                        spanOffset -= spanBase;
+                        memcpy(dst, src + spanOffset, d);
                     } else {
-                        memcpy(dst, src + (eo - base), elen);
+                        spanOffset -= spanBase;
+                        memcpy(dst, src + spanOffset, spanSize);
                     }
                 }
-                dst += elen;
-                ent += 2;
+                dst += spanSize;
+                span += 2;
             }
             break;
         }
@@ -1087,23 +1088,13 @@ void fn_8000CC4C(AnimFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
     }
 }
 
-// Differs: like fn_8000BA3C, from which it was written: the colour loop's schedule and the
-// saved registers, plus the prologue's order of spills.
 // .text:0x8000C194 size:0xAB8
-s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
+s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
     SpriteKey keys[2];
     SpriteVerts verts;
+    SpriteVerts* v;
     Mtx m;
-    f32 quad[16];
     InterpPoint pt;
-    u32 dstA[4];
-    u32 dstB[4];
-    u32 dstG[4];
-    u32 dstR[4];
-    u32 srcA[4];
-    u32 srcB[4];
-    u32 srcG[4];
-    u32 srcR[4];
     u32* recs[2];
     u32 t;
     u16* subKey;
@@ -1112,37 +1103,37 @@ s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
     AnimKey* key;
     AnimFrame** lp;
     s32 ret;
-    AnimFrame* layer;
     SpriteKey* cur;
     SpriteKey* next;
     u32* p;
-    u32* dst;
     u32* body;
     u32* vals;
     u16* ids;
-    u16* ent;
-    u8* src;
+    s32 slot;
+    s32 k;
     u32 now;
+    u16 frame;
+    AnimFrame* layer;
+    u8* src;
+    AnimSpan* spans;
     u32 start;
     u32 dt;
     u32 span;
     u32 words;
     u32 stride;
     s32 i;
-    s32 k;
     s32 count;
-    u16 frame;
     f32 f;
-    u32 c;
 
     now = *time;
     track = ((AnimTrack**)file->tracks)[idx + 2];
     ret = 0;
     keys_ = (AnimKeyList*)track->frames[0];
+    i = keys_->count;
+    key = &keys_->keys[keys_->count];
     idx = track->count & 0x7FFFFFFF;
     *outKey = NULL;
-    key = &keys_->keys[keys_->count];
-    for (i = keys_->count; i != 0; i--) {
+    for (; i != 0; i--) {
         key--;
         if (now >= key->frame << 16) {
             *outKey = &key->start;
@@ -1161,6 +1152,7 @@ s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
     lp = &track->frames[idx];
     lbl_80366188._7F = 0;
     do {
+        v = &verts;
         layer = *lp--;
         p = recs[1] = (u32*)(layer + 1);
         k = layer->count;
@@ -1210,40 +1202,41 @@ s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
                     }
                 }
             }
-            for (i = 0; i < 2; i++) {
-                dst = (u32*)&keys[i];
-                switch (((u16*)recs[i])[0] & 0x7FFF) {
+            for (slot = 0; slot < 2; slot++) {
+                switch (((u16*)recs[slot])[0] & 0x7FFF) {
                 case 0:
-                    memset(dst, 0, file->_05 * 4);
-                    memcpy(dst, layer + 1, layer->size);
+                    memset(&keys[slot], 0, file->_05 * 4);
+                    memcpy(&keys[slot], layer + 1, layer->size);
                     break;
                 case 1:
-                    memcpy(dst, recs[i], file->_05 * 4);
+                    memcpy(&keys[slot], recs[slot], file->_05 * 4);
                     break;
                 case 2:
-                    memset(dst, 0, file->_05 * 4);
-                    body = dst + 1;
+                    memset(&keys[slot], 0, file->_05 * 4);
+                    body = (u32*)&keys[slot] + 1;
                     memcpy(body, (u8*)layer + 8, layer->size - 4);
-                    memcpy(dst, recs[i], 4);
-                    count = ((u16*)recs[i])[2];
-                    vals = recs[i] + ((u16*)recs[i])[3] - count;
-                    ids = (u16*)recs[i];
+                    memcpy(&keys[slot], recs[slot], 4);
+                    count = ((u16*)recs[slot])[2];
+                    vals = recs[slot] + ((u16*)recs[slot])[3] - count;
+                    ids = (u16*)recs[slot];
                     while (count-- != 0) {
                         body[ids[count + 4]] = vals[count];
                     }
                     break;
                 case 3:
-                    memset(dst, 0, file->_05 * 4);
-                    body = dst + 1;
+                    memset(&keys[slot], 0, file->_05 * 4);
+                    body = (u32*)&keys[slot] + 1;
                     memcpy(body, (u8*)layer + 8, layer->size - 4);
-                    memcpy(dst, recs[i], 4);
-                    count = ((u16*)recs[i])[2];
-                    ent = (u16*)(recs[i] + 2);
-                    src = (u8*)recs[i] + count * 4 + 8;
-                    while (count-- != 0) {
-                        memcpy((u8*)body + ent[0], src, ent[1]);
-                        src += ent[1];
-                        ent += 2;
+                    memcpy(&keys[slot], recs[slot], 4);
+                    k = ((u16*)recs[slot])[2];
+                    spans = (AnimSpan*)(recs[slot] + 2);
+                    // The payload follows the eight-byte header and the span table.
+                    src = (u8*)((k << 2) + (size_t)recs[slot]);
+                    src += 8;
+                    while (k-- != 0) {
+                        memcpy((u8*)body + spans->offset, src, spans->size);
+                        src += spans->size;
+                        spans++;
                     }
                     break;
                 }
@@ -1282,22 +1275,7 @@ s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
                     tmp[2][3] = -1.0f;
                     PSMTXConcat(tmp, m, m);
                 }
-                for (i = 0; i < 4; i++) {
-                    c = verts.colors[i];
-                    dstR[i] = color >> 24;
-                    dstG[i] = (color >> 16) & 0xFF;
-                    srcR[i] = c >> 24;
-                    dstB[i] = (color >> 8) & 0xFF;
-                    srcB[i] = (c >> 8) & 0xFF;
-                    srcG[i] = (c >> 16) & 0xFF;
-                    dstA[i] = color & 0xFF;
-                    srcA[i] = c & 0xFF;
-                    dstR[i] = dstR[i] * srcR[i] / 255;
-                    dstG[i] = dstG[i] * srcG[i] / 255;
-                    dstB[i] = dstB[i] * srcB[i] / 255;
-                    dstA[i] = dstA[i] * srcA[i] / 255;
-                    verts.colors[i] = (dstR[i] << 24) | (dstG[i] << 16) | (dstB[i] << 8) | dstA[i];
-                }
+                tintSpriteVertices(&verts, color);
                 if (keys[0].type != 3) {
                     switch (keys[0].blend) {
                     case 0:
@@ -1315,7 +1293,9 @@ s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
                     }
                 }
                 switch (keys[0].type) {
-                case 1:
+                case 1: {
+                    f32 quad[16];
+
                     quad[0] = 0.0f;
                     quad[1] = 0.0f;
                     quad[6] = 256.0f;
@@ -1324,7 +1304,7 @@ s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
                     quad[3] = 0.0f;
                     quad[4] = 0.0f;
                     quad[5] = 256.0f;
-                    AddVec2iToQuad(quad, m, verts.offsets);
+                    AddVec2iToQuad(quad, m, v->offsets);
                     lbl_80366188._7E = 0;
                     lbl_80366188.v[0].x = quad[0];
                     lbl_80366188.v[0].y = quad[1];
@@ -1339,10 +1319,10 @@ s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
                     lbl_80366188.v[3].y = quad[9];
                     lbl_80366188.v[3].z = quad[10];
                     lbl_80366188.flag = flags | cur->_08_b5;
-                    lbl_80366188.v[0].color = verts.colors[0];
-                    lbl_80366188.v[1].color = verts.colors[3];
-                    lbl_80366188.v[2].color = verts.colors[2];
-                    lbl_80366188.v[3].color = verts.colors[1];
+                    lbl_80366188.v[0].color = v->colors[0];
+                    lbl_80366188.v[1].color = v->colors[3];
+                    lbl_80366188.v[2].color = v->colors[2];
+                    lbl_80366188.v[3].color = v->colors[1];
                     t = TRUE;
                     if (cur->_08_b3 && lbl_80366188.callback != NULL) {
                         t = lbl_80366188.callback(&lbl_80366188);
@@ -1351,6 +1331,7 @@ s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
                         fn_800B1388(&lbl_80366188);
                     }
                     break;
+                }
                 case 2:
                     t = TRUE;
                     if (cur->_08_b3 && lbl_80366188.callback != NULL) {
@@ -1358,33 +1339,29 @@ s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
                         lbl_80366188.flag = 1;
                         lbl_80366188._7E = 1;
                         memcpy(lbl_80366188.shape.mtx, m, sizeof(Mtx));
-                        lbl_80366188.shape.color0 = verts.colors[0];
-                        lbl_80366188.shape.color1 = verts.colors[1];
+                        lbl_80366188.shape.color0 = v->colors[0];
+                        lbl_80366188.shape.color1 = v->colors[1];
                         lbl_80366188.shape._50 = cur->_10;
                         lbl_80366188.shape._52 = cur->_12;
                         lbl_80366188.shape.radius = 128.0f;
-                        lbl_80366188.shape._44 = verts._30;
-                        lbl_80366188.shape._54 = verts._34;
-                        lbl_80366188.shape._55 = verts._36;
+                        lbl_80366188.shape._44 = v->_30;
+                        lbl_80366188.shape._54 = v->_34;
+                        lbl_80366188.shape._55 = v->_36;
                         t = lbl_80366188.callback(&lbl_80366188);
                     }
                     if (t) {
-                        if (verts._30 == 0.0f) {
+                        if (v->_30 == 0.0f) {
                             fn_8000E030((SpriteShape*)cur, m, (ShapeStyle*)&verts);
                         } else {
                             fn_8000D8A4((SpriteShape*)cur, m, (ShapeStyle*)&verts);
                         }
                     }
                     break;
-                case 3:
-                    t = now - (frame << 16);
-                    fn_8000C194(&t, file, cur->index, m, flags, verts.colors[0], &subKey, tex);
-                    break;
                 case 4:
                 case 5:
                 case 6:
                 case 7:
-                    SetSpriteRect((SpriteRect*)cur, tex, m, &verts, flags);
+                    SetSpriteRect((SpriteRect*)cur, tex, m, v, flags);
                     t = TRUE;
                     if (cur->_08_b3 && lbl_80366188.callback != NULL) {
                         t = lbl_80366188.callback(&lbl_80366188);
@@ -1392,6 +1369,10 @@ s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
                     if (t) {
                         DrawSprite_TexObj(&lbl_80366188, lbl_803CBBD8);
                     }
+                    break;
+                case 3:
+                    t = now - (frame << 16);
+                    fn_8000C194(&t, file, cur->index, m, flags, v->colors[0], &subKey, tex);
                     break;
                 }
             }
@@ -1402,52 +1383,41 @@ s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
     return ret;
 }
 
-// Differs: the schedule of the colour loop and the saved registers that follow from it, and
-// case 3's source pointer, which the build computes from the entry pointer (rec + 8).
 // .text:0x8000BA3C size:0x758
-s32 fn_8000BA3C(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, SpriteNest* nest) {
+s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, SpriteNest* nest) {
     SpriteKey keys[2];
     SpriteVerts verts;
     Mtx m;
     InterpPoint pt;
-    u32 dstA[4];
-    u32 dstB[4];
-    u32 dstG[4];
-    u32 dstR[4];
-    u32 srcA[4];
-    u32 srcB[4];
-    u32 srcG[4];
-    u32 srcR[4];
     u32* recs[2];
     u32 t;
     u16* subKey;
-    s32 ret;
     AnimTrack* track;
     AnimKeyList* keys_;
     AnimKey* key;
     AnimFrame** lp;
-    AnimFrame* layer;
+    s32 ret;
     SpriteKey* cur;
     SpriteKey* next;
     u32* p;
-    u32* dst;
     u32* body;
     u32* vals;
     u16* ids;
-    u16* ent;
-    u8* src;
+    s32 slot;
+    s32 k;
     u32 now;
+    u16 frame;
+    AnimFrame* layer;
+    u8* src;
+    AnimSpan* spans;
     u32 start;
     u32 dt;
     u32 span;
     u32 words;
     u32 stride;
     s32 i;
-    s32 k;
     s32 count;
-    u16 frame;
     f32 f;
-    u32 c;
 
     if (nest != NULL) {
         nest->index = idx;
@@ -1456,10 +1426,11 @@ s32 fn_8000BA3C(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
     track = ((AnimTrack**)file->tracks)[idx + 2];
     ret = 0;
     keys_ = (AnimKeyList*)track->frames[0];
+    i = keys_->count;
+    key = &keys_->keys[keys_->count];
     idx = track->count & 0x7FFFFFFF;
     *outKey = NULL;
-    key = &keys_->keys[keys_->count];
-    for (i = keys_->count; i != 0; i--) {
+    for (; i != 0; i--) {
         key--;
         if (now >= key->frame << 16) {
             *outKey = &key->start;
@@ -1530,40 +1501,41 @@ s32 fn_8000BA3C(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
                     }
                 }
             }
-            for (i = 0; i < 2; i++) {
-                dst = (u32*)&keys[i];
-                switch (((u16*)recs[i])[0] & 0x7FFF) {
+            for (slot = 0; slot < 2; slot++) {
+                switch (((u16*)recs[slot])[0] & 0x7FFF) {
                 case 0:
-                    memset(dst, 0, file->_05 * 4);
-                    memcpy(dst, layer + 1, layer->size);
+                    memset(&keys[slot], 0, file->_05 * 4);
+                    memcpy(&keys[slot], layer + 1, layer->size);
                     break;
                 case 1:
-                    memcpy(dst, recs[i], file->_05 * 4);
+                    memcpy(&keys[slot], recs[slot], file->_05 * 4);
                     break;
                 case 2:
-                    memset(dst, 0, file->_05 * 4);
-                    body = dst + 1;
+                    memset(&keys[slot], 0, file->_05 * 4);
+                    body = (u32*)&keys[slot] + 1;
                     memcpy(body, (u8*)layer + 8, layer->size - 4);
-                    memcpy(dst, recs[i], 4);
-                    count = ((u16*)recs[i])[2];
-                    vals = recs[i] + ((u16*)recs[i])[3] - count;
-                    ids = (u16*)recs[i];
+                    memcpy(&keys[slot], recs[slot], 4);
+                    count = ((u16*)recs[slot])[2];
+                    vals = recs[slot] + ((u16*)recs[slot])[3] - count;
+                    ids = (u16*)recs[slot];
                     while (count-- != 0) {
                         body[ids[count + 4]] = vals[count];
                     }
                     break;
                 case 3:
-                    memset(dst, 0, file->_05 * 4);
-                    body = dst + 1;
+                    memset(&keys[slot], 0, file->_05 * 4);
+                    body = (u32*)&keys[slot] + 1;
                     memcpy(body, (u8*)layer + 8, layer->size - 4);
-                    memcpy(dst, recs[i], 4);
-                    count = ((u16*)recs[i])[2];
-                    ent = (u16*)(recs[i] + 2);
-                    src = (u8*)recs[i] + count * 4 + 8;
-                    while (count-- != 0) {
-                        memcpy((u8*)body + ent[0], src, ent[1]);
-                        src += ent[1];
-                        ent += 2;
+                    memcpy(&keys[slot], recs[slot], 4);
+                    k = ((u16*)recs[slot])[2];
+                    spans = (AnimSpan*)(recs[slot] + 2);
+                    // The payload follows the eight-byte header and the span table.
+                    src = (u8*)((k << 2) + (size_t)recs[slot]);
+                    src += 8;
+                    while (k-- != 0) {
+                        memcpy((u8*)body + spans->offset, src, spans->size);
+                        src += spans->size;
+                        spans++;
                     }
                     break;
                 }
@@ -1586,22 +1558,7 @@ s32 fn_8000BA3C(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
                 }
                 flags |= fn_8000A3EC(m, &verts, cur, next, &pt, f, next->z);
                 PSMTXConcat(mtx, m, m);
-                for (i = 0; i < 4; i++) {
-                    c = verts.colors[i];
-                    dstR[i] = color >> 24;
-                    dstG[i] = (color >> 16) & 0xFF;
-                    srcR[i] = c >> 24;
-                    dstB[i] = (color >> 8) & 0xFF;
-                    srcB[i] = (c >> 8) & 0xFF;
-                    srcG[i] = (c >> 16) & 0xFF;
-                    dstA[i] = color & 0xFF;
-                    srcA[i] = c & 0xFF;
-                    dstR[i] = dstR[i] * srcR[i] / 255;
-                    dstG[i] = dstG[i] * srcG[i] / 255;
-                    dstB[i] = dstB[i] * srcB[i] / 255;
-                    dstA[i] = dstA[i] * srcA[i] / 255;
-                    verts.colors[i] = (dstR[i] << 24) | (dstG[i] << 16) | (dstB[i] << 8) | dstA[i];
-                }
+                tintSpriteVertices(&verts, color);
                 switch (keys[0].type) {
                 case 2:
                     break;
@@ -1611,11 +1568,11 @@ s32 fn_8000BA3C(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 colo
                 case 5:
                 case 6:
                 case 7:
-                    if (nest != NULL && lbl_80366188._88 != NULL) {
+                    if (nest != NULL && lbl_80366188.nestCallback != NULL) {
                         lbl_80366188.nest = nest;
                         lbl_80366188.mtx = m;
                         lbl_80366188.color = verts.colors[0];
-                        lbl_80366188._88(&lbl_80366188);
+                        lbl_80366188.nestCallback(&lbl_80366188);
                     }
                     if (keys[0].type == 3) {
                         t = now - (frame << 16);

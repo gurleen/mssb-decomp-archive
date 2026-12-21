@@ -121,3 +121,9 @@ void fn_80026134(s32 index, Vec* target)
         fn_800B2DD0(model, bone);
     }
 }
+
+// .text:0x80026130 size:0x4
+// The challenge scene calls this after fn_80026134. The retail body is empty.
+void fn_80026130(s32 index, void* data, f32 arg2)
+{
+}

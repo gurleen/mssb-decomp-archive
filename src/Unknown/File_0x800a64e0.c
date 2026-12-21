@@ -1,33 +1,6 @@
 #include "Unknown/File_0x800a64e0.h"
 #include "Dolphin/os.h"
 
-typedef struct
-{
-    OSThread t ATTRIBUTE_ALIGN(16);       // 0x000
-    OSSemaphore s[2] ATTRIBUTE_ALIGN(16); // 0x320
-
-    int BytesToRead;          // 0x338
-    size_t CachedBytesToRead; // 0x33C
-    int volatile ReadOffset;  // 0x340
-    u32 bitBuffer;            // 0x344
-    u8 * volatile DataWriteBottom;      // 0x348
-    u8 *DataReadBottom;       // 0x34C
-    u8 *CachedDataReadBottom; // 0x350
-    void *DataReadTop;        // 0x354
-    u8 * volatile DataWriteTop;         // 0x358
-    int _35C;                 // 0x35C
-
-    s8 volatile segmentCount; // 0x360
-    u8 BitsInBuffer;          // 0x361
-    u8 LookBackSize;          // 0x362
-    u8 RepetitionSize;        // 0x363
-    u8 error;                 // 0x364
-    s8 compressedFlag;        // 0x365
-    u8 ShouldWriteDataFlag;   // 0x366
-} DataVars;
-
-DataVars gDataDecompressorValues;
-
 #define LZSS_FLAG_SIZE 1
 #define LZSS_BYTE_SIZE 8
 #define LZSS_MINIMUM_REPETITION_SIZE 2
@@ -76,17 +49,18 @@ void SetReadParameters(AssetLoadInstructions *instructions, void *pCompressedDat
 
 /*================================================================================*/
 
-extern u8 myStack[2][0x1000];
+static u8 lbl_802E9F80[0x1000];
 
-void StartThreadForReadingFromDisk()
+void StartThreadForReadingFromDisk(void)
 {
-    OSCreateThread(&gDataDecompressorValues.t, ReadDataFromDisk, NULL, myStack[1], sizeof(myStack[1]), 0x1f, 1);
+    OSCreateThread(&gDataDecompressorValues.t, ReadDataFromDisk, NULL, lbl_802E9F80 + sizeof(lbl_802E9F80),
+                   sizeof(lbl_802E9F80), 0x1f, OS_THREAD_ATTR_DETACH);
     OSResumeThread(&gDataDecompressorValues.t);
 }
 
 /*================================================================================*/
 
-void *ReadDataFromDisk(void *)
+void *ReadDataFromDisk(void *unused)
 {
     OSInitSemaphore(gDataDecompressorValues.s, 3);
     while (1)
@@ -105,74 +79,94 @@ void *ReadDataFromDisk(void *)
 
 /*================================================================================*/
 
-#pragma opt_unroll_factor_limit 
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#pragma opt_lifetimes off
+#pragma opt_common_subs off
+#endif
 void DecompressDiskData(void)
 {
-    u32 dataFlag;
-    u32 register repetition;
+    register DataVars *v;
     u32 lookBack;
-    u32 i;
-    u8 *tP;
-    DataVars *v = &gDataDecompressorValues;
-    u32 UNUSED_VALUE = 0;
+    u8 *dst;
+    u32 value;
+    size_t word;
+    register u32 repetition;
+    u8 *top;
 
+#ifdef __MWERKS__
+    // The original forms both halves of the address in the saved register.
+    asm {
+        lis v, gDataDecompressorValues@ha
+        addi v, v, gDataDecompressorValues@l
+    }
+#else
+    v = &gDataDecompressorValues;
+#endif
     while (TRUE)
     {
-        // returns 0 or 1
-        dataFlag = ReadBits(LZSS_FLAG_SIZE);
-        // if 1, it's original data
-        if (dataFlag)
+        if (ReadBits(LZSS_FLAG_SIZE))
         {
-            // read new byte
-            *v->DataWriteTop++ = ReadBits(LZSS_BYTE_SIZE);
+            value = ReadBits(LZSS_BYTE_SIZE);
+            word = (size_t)v->DataWriteTop;
+            v->DataWriteTop = (u8*)word + 1;
+            *(u8*)word = value;
             v->BytesToRead--;
         }
-        // else it's repeated data
         else
         {
-
-            // how far back the repeated data starts
-            // `+ 1` because a lookback of 0 means we want to read the data at the top of the DataWrite, which is DataWriteTop[-1]
             lookBack = ReadBits(v->LookBackSize) + 1;
-            // how long the string of repeated data is
-            repetition = ReadBits(v->RepetitionSize);
-            repetition += LZSS_MINIMUM_REPETITION_SIZE;
+            repetition = ReadBits(v->RepetitionSize) + LZSS_MINIMUM_REPETITION_SIZE;
 
-            v->BytesToRead -= repetition;
-
-            // someone forgot a |?
-            // If the repetition algorithm requests data that is before the beginning of the array or requests more bytes than the original size, flag it
-            if (v->BytesToRead < 0 | &v->DataWriteTop[-lookBack] < v->DataWriteBottom)
+            // r5 holds the byte count here and the source address in the copy loop.
+            word = v->BytesToRead;
+            v->BytesToRead = (int)word - repetition;
+            top = v->DataWriteTop;
+            dst = v->DataWriteBottom;
+#ifdef __MWERKS__
+            if ((v->BytesToRead < 0) | ((u32)top - lookBack < (u32)dst))
+#else
+            if (v->BytesToRead < 0 || lookBack > (u32)(top - dst))
+#endif
                 break;
 
-            // assume repetition is always > 0
-            // while repetition != 0, copy the byte that was `lookback` bytes ago
-            // ERROR: should load pointer instead or mr-ing previous load
-            tP = v->DataWriteTop;
-            // ERROR: should be mtctr, but not unroll
-            asm {
-                mtctr repetition
-                loop:
-            };
-            *tP++ = tP[-lookBack];
+            // Each byte can refer to one just written by this same run.
+#ifdef __MWERKS__
+            asm { mtctr repetition }
+            dst = v->DataWriteTop;
+            asm { loop: }
+#else
+            dst = v->DataWriteTop;
+            do
+            {
+#endif
+                word = (size_t)(dst - lookBack);
+                *dst = *(u8*)word;
+                dst++;
+#ifdef __MWERKS__
+            // MWCC drops the three dead writes but saves r27 through r31.
             asm {
                 bdnz loop
                 li r30, 0
                 li r29, 0
                 li r28, 0
-            };
-
-            // update array pointer
-            v->DataWriteTop = tP;
+            }
+#else
+            } while (--repetition);
+#endif
+            v->DataWriteTop = dst;
         }
 
-        // if we read all the bytes we wanted, return
         if (!v->BytesToRead)
             return;
     }
 
     v->error = 1;
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 /*================================================================================*/
 
@@ -204,8 +198,16 @@ u32 ReadBits(u32 bits)
             // nop
         }
 
-        // read a new u32 into our buffer
+        // Disc words are big-endian, with the low bits consumed first.
+#ifdef __MWERKS__
         gDataDecompressorValues.bitBuffer = *(u32 *)&gDataDecompressorValues.DataReadBottom[gDataDecompressorValues.ReadOffset];
+#else
+        {
+            const u8 *word = gDataDecompressorValues.DataReadBottom + gDataDecompressorValues.ReadOffset;
+            gDataDecompressorValues.bitBuffer = ((u32)word[0] << 24) | ((u32)word[1] << 16) |
+                                                ((u32)word[2] << 8) | word[3];
+        }
+#endif
         // how many bits our next buffer will hold after we remove the rest of the current data
         bitsForNextBuffer = 32 - bitsNeededToRead;
         // push out most of the new bits, and be left with bottom bits of the buffer
@@ -233,7 +235,7 @@ u32 ReadBits(u32 bits)
             // signal a thread to update the cache of data to read
             interrupts = OSDisableInterrupts();
             gDataDecompressorValues.segmentCount--;
-            OSSignalSemaphore(&gDataDecompressorValues.s);
+            OSSignalSemaphore(&gDataDecompressorValues.s[0]);
             OSRestoreInterrupts(interrupts);
         }
     }

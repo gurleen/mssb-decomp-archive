@@ -13,7 +13,10 @@
 
 typedef struct Srt {
     /* 0x00 */ Vec s;
-    /* 0x0C */ Quaternion r;
+    /* 0x0C */ union {
+        Quaternion r;
+        f32 euler[3];
+    };
     /* 0x1C */ Vec t;
 } Srt;
 
@@ -37,6 +40,8 @@ typedef struct Control {
     /* 0x3C */ u8 _3C[0x44 - 0x3C];
 } Control; // size: 0x44
 
+extern s32 lbl_803CC1E8;
+
 // control.c
 void CTRLSetScale(Control *control, f32 x, f32 y, f32 z);
 void CTRLSetRotation(Control *control, f32 x, f32 y, f32 z);
@@ -48,6 +53,12 @@ void CTRLGetRotation(Control *control, f32 *x, f32 *y, f32 *z);
 void CTRLGetQuat(Control *control, f32 *x, f32 *y, f32 *z, f32 *w);
 void CTRLGetTranslation(Control *control, f32 *x, f32 *y, f32 *z);
 void CTRLBuildMatrix(Control *control, Mtx m);
+void CTRLBuildMatrix_FlipY(Control *control, Mtx m);
+void CTRLBuildMatrix_FlipX(Control *control, Mtx m);
+void CTRLBuildMatrix_Flip(Control *control, Mtx m, u32 flip);
 void CTRLBuildInverseMatrix(Control *control, Mtx m);
+void fn_800B84AC(Control *dst, Control *from, Control *to, f32 t);
+void CTRL_SetQuatUnk(Control *control, f32 x, f32 y, f32 z, f32 w);
+void CTRL_GetQuatUnk(const Control *control, f32 *x, f32 *y, f32 *z, f32 *w);
 
 #endif // _DOLPHIN_CP_CONTROL_H_

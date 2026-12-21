@@ -1,22 +1,18 @@
 #include "game/rep_0.h"
+#include "static/lineup.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/sprt.h"
 #include "game/rep_1E08.h"
 #include "game/rep_D18.h"
 #include "Dolphin/pad.h"
 #include "string.h"
+#include "static/dvd_work.h"
 
 typedef struct {
     /* 0x00 */ u32 _00[4];
 } UnkAramEntry0; // size: 0x10
-
-typedef struct {
-    /* 0x0 */ u8 index;
-    /* 0x1 */ u8 slot;
-    /* 0x2 */ u8 value;
-    /* 0x3 */ u8 found;
-} UnkSlot0; // size: 0x4
 
 typedef struct {
     /* 0x0 */ u8 loadState;
@@ -30,20 +26,10 @@ extern struct {
     /* 0x00 */ void (*callback)(void);
 }* lbl_803CC1B8;
 
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
-extern UnkSlot0 lbl_80354720[2][9];
-
 extern void* ARAMTransfer(UnkAramEntry0* entry, int arg1, int arg2, u32 aram);
-extern void fn_80036C88(u32* arg0, u32* arg1);
 extern void fn_8004B270(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
-extern void fn_800B0D28(u32* arg0);
 extern void fn_800BF038(void (*callback)(void));
-extern void fn_3_C0824(void);
 
 UnkAramEntry0 lbl_3_data_0 = { { 0x00000000, 0x000046E0, 0x06CF8800, 0x000046E0 } };
 char lbl_3_data_10[12][22] = {
@@ -51,7 +37,7 @@ char lbl_3_data_10[12][22] = {
     "Hirosima Stadium    ", "Jingu Stadium       ", "Green Stadium Kobe  ", "Osaka Dome          ",
     "Seibu Dome          ", "Fukuoka Dome        ", "Chiba Marine Stadium", "Sapporo Dome        ",
 };
-u32 lbl_3_data_118[2][23] = {
+u32 lbl_3_data_118[2][SPRT_LAYER_COUNT] = {
     { 0x1040, 0, 0, 0x1880, 0x1C40, 0x65A0, 0x6B20, 0x2E40, 0, 0xFA0, 0, 0, 0, 0x940, 0x1000, 0x560, 0xBE0 },
     { 0 },
 };
@@ -80,26 +66,26 @@ void _epilog(void) {
 // .text:0x00000258 size:0x20C mapped:0x8063F2EC
 void fn_3_258(void) {
     if (lbl_3_bss_10.menuState == 0) {
-        if ((lbl_803C77B8[0]._04 & PAD_BUTTON_UP) && lbl_3_bss_10.option != 0) {
+        if ((lbl_803C77B8[0].repeat & PAD_BUTTON_UP) && lbl_3_bss_10.option != 0) {
             lbl_3_bss_10.option--;
         }
-        if ((lbl_803C77B8[0]._04 & PAD_BUTTON_DOWN) && lbl_3_bss_10.option < 1) {
+        if ((lbl_803C77B8[0].repeat & PAD_BUTTON_DOWN) && lbl_3_bss_10.option < 1) {
             lbl_3_bss_10.option++;
         }
-        if (lbl_803C77B8[0]._04 & PAD_BUTTON_A) {
+        if (lbl_803C77B8[0].repeat & PAD_BUTTON_A) {
             lbl_3_bss_10.menuState = 1;
         }
     } else if (lbl_3_bss_10.menuState == 1 && lbl_3_bss_10.option == 0) {
-        if ((lbl_803C77B8[0]._04 & PAD_BUTTON_UP) && lbl_3_bss_10._2 != 0) {
+        if ((lbl_803C77B8[0].repeat & PAD_BUTTON_UP) && lbl_3_bss_10._2 != 0) {
             lbl_3_bss_10._2--;
         }
-        if ((lbl_803C77B8[0]._04 & PAD_BUTTON_DOWN) && lbl_3_bss_10._2 < 3) {
+        if ((lbl_803C77B8[0].repeat & PAD_BUTTON_DOWN) && lbl_3_bss_10._2 < 3) {
             lbl_3_bss_10._2++;
         }
-        if (lbl_803C77B8[0]._04 & PAD_BUTTON_A) {
+        if (lbl_803C77B8[0].repeat & PAD_BUTTON_A) {
             lbl_3_bss_10.menuState = 3;
         }
-        if (lbl_803C77B8[0]._04 & PAD_BUTTON_B) {
+        if (lbl_803C77B8[0].repeat & PAD_BUTTON_B) {
             lbl_3_bss_10.menuState = 0;
         }
     } else if (lbl_3_bss_10.menuState == 1 && lbl_3_bss_10.option == 1) {
@@ -107,16 +93,16 @@ void fn_3_258(void) {
         lbl_803CC1B8->callback = maybeProcessTeamData;
     } else if (lbl_3_bss_10.menuState == 2) {
     } else if (lbl_3_bss_10.menuState == 3) {
-        if ((lbl_803C77B8[0]._04 & PAD_BUTTON_LEFT) && g_d_GameSettings.StadiumID != 0) {
+        if ((lbl_803C77B8[0].repeat & PAD_BUTTON_LEFT) && g_d_GameSettings.StadiumID != 0) {
             g_d_GameSettings.StadiumID--;
         }
-        if ((lbl_803C77B8[0]._04 & PAD_BUTTON_RIGHT) && g_d_GameSettings.StadiumID < 10) {
+        if ((lbl_803C77B8[0].repeat & PAD_BUTTON_RIGHT) && g_d_GameSettings.StadiumID < 10) {
             g_d_GameSettings.StadiumID++;
         }
-        if (lbl_803C77B8[0]._04 & PAD_BUTTON_A) {
+        if (lbl_803C77B8[0].repeat & PAD_BUTTON_A) {
             lbl_3_bss_10.menuState = 4;
         }
-        if (lbl_803C77B8[0]._04 & PAD_BUTTON_B) {
+        if (lbl_803C77B8[0].repeat & PAD_BUTTON_B) {
             lbl_3_bss_10.menuState = 1;
         }
     } else if (lbl_3_bss_10.menuState == 4) {
@@ -142,7 +128,7 @@ void maybeProcessTeamData(void) {
         lbl_3_bss_10.loadState++;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             lbl_3_bss_10.loadState++;
         }
         break;
@@ -155,19 +141,19 @@ void maybeProcessTeamData(void) {
         for (t = 0; t < 2; t++) {
             order = (u8*)lbl_3_bss_4 + 0x4380 + teams[t] * 0x48;
             for (i = 0; i < 9; i++) {
-                lbl_80354720[t][i].index = i;
-                lbl_80354720[t][i].slot = 10;
-                lbl_80354720[t][i].value = 10;
-                lbl_80354720[t][i].found = 0;
+                lbl_80354720[t][i].rosterIndex = i;
+                lbl_80354720[t][i].battingSlot = 10;
+                lbl_80354720[t][i].position = 10;
+                lbl_80354720[t][i].present = 0;
                 for (j = 0; j < 9; j++) {
                     if (i == order[j]) {
                         break;
                     }
                 }
                 if (j < 9) {
-                    lbl_80354720[t][i].slot = j;
-                    lbl_80354720[t][i].value = order[j + 9];
-                    lbl_80354720[t][i].found = 1;
+                    lbl_80354720[t][i].battingSlot = j;
+                    lbl_80354720[t][i].position = order[j + 9];
+                    lbl_80354720[t][i].present = 1;
                 }
             }
         }

@@ -64,16 +64,14 @@ static inline int getStartFrame(struct ANIMAnimTrack *animTrack, f32 time, int s
 }
 
 // .text:0x800B4E9C size:0x100
-// Differs: registers only (numFrames - 1 and the index copy swapped between r8 and r9).
 void ANIMGetKeyFrameFromTrack(struct ANIMAnimTrack *animTrack, f32 time, KeyFrame **currentFrame, KeyFrame **nextFrame, u16 *hint) {
-    u16 numFrames;
+    int numFrames;
     KeyFrame *frame;
     u16 i;
     u16 count;
 
     i = getStartFrame(animTrack, time, *hint);
-    numFrames = animTrack->totalFrames;
-    count = numFrames;
+    count = numFrames = animTrack->totalFrames;
     while (count--) {
         frame = &animTrack->keyFrames[i];
         if (frame->time <= time) {

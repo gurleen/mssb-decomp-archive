@@ -1,6 +1,10 @@
 #include "game/rep_3520.h"
+#include "game/roster_state.h"
+#include "game/rep_D68.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "game/rep_28A8.h"
@@ -89,16 +93,6 @@ typedef struct Unk3520Fielder {
 
 extern Unk3520Fielder g_Fielders[9];
 
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-
 extern void fn_80011604(s8, void*);
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
@@ -113,9 +107,7 @@ extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_3_data_21278[2];
 extern u8 lbl_3_data_2127C[8][5];
 extern u8 lbl_3_data_21984[8];
-extern f32 lbl_3_data_4444[10];
 extern u8 lbl_3_data_88DC[2];
-extern f32 lbl_3_data_47BC[5];
 extern f32 lbl_3_data_2198C[4][2];
 extern Vec lbl_3_data_219AC;
 extern f32 lbl_3_data_219B8[19];
@@ -153,6 +145,7 @@ extern s16 lbl_3_data_21B8C[4];
 s8 lbl_3_data_26580 = -1;
 
 // .bss statics, declared in reverse address order (MWCC lays them out last to first)
+static u8 unusedStarDashStorage[0xC]; // Unreferenced space before rep_36D8 at 0xB790.
 static u8 lbl_3_bss_B781;
 static u8 lbl_3_bss_B780;
 static u8 lbl_3_bss_B740[0x40] ATTRIBUTE_ALIGN(32);
@@ -546,11 +539,12 @@ void fn_3_13A724(void) {
 }
 
 // .text:0x0013A0AC size:0x678 mapped:0x80779140
-// 94.1%: in the inlined fn_3_13ACB4 the target stores _6E8 after the normal test and
-// keeps col.position.x in f10 where the base reloads it; FPRs and the ratio setup differ.
 void fn_3_13A0AC(void) {
     VecSrcDst seg;
-    CollisionStruct col;
+    union {
+        CollisionStruct hit;
+        Unk3520Line line;
+    } col;
     f32 t;
     f32 best;
     f32 dx;
@@ -582,11 +576,17 @@ void fn_3_13A0AC(void) {
     seg.dst.x = g_Minigame._6E8;
     seg.dst.y = -(lbl_3_data_21A14[2] / 2);
     seg.dst.z = g_Minigame._6F0;
-    type = checkCollision(&seg, &col, 0, FALSE);
+    type = checkCollision(&seg, &col.hit, 0, FALSE);
     if (type == 5) {
-        g_Minigame._6E8 = col.position.x;
-        fn_3_13ACB4((Unk3520Line*)&col);
+        fn_3_13ACB4(&col.line);
+        g_Minigame._6E8 = col.line.pos.x;
+#ifdef __MWERKS__
+        // The GameCube stack places seg immediately after col. Accessing
+        // src.z relative to col keeps this load after the reflection.
+        g_Minigame._6F0 = ((VecSrcDst*)((u32)&col + sizeof(col)))->src.z;
+#else
         g_Minigame._6F0 = seg.src.z;
+#endif
     }
     if (g_Minigame._6EC <= lbl_3_data_21A14[4]) {
         g_Minigame._6EC = lbl_3_data_21A14[4];
@@ -1025,8 +1025,6 @@ void fn_3_138AA4(void) {
 }
 
 // .text:0x001384B4 size:0x5F0 mapped:0x80777548
-// 99.53%: sumZ, varX and center.x take f27, f29 and f26 in the target; no order of the
-// float declarations or of the sums' initializations moves them.
 void fn_3_1384B4(Unk3520Obj* obj) {
     s32 coins[100];
     Vec center = { 0.0f, 0.0f, 20.0f };
@@ -1034,21 +1032,19 @@ void fn_3_1384B4(Unk3520Obj* obj) {
     Vec dn;
     Vec v;
     Vec forward = { 1.0f, 0.0f, 0.0f };
+    VecXZ proj;
+    VecXZ dir;
     u32 n;
     u32 i;
-    f32 px;
-    f32 varX;
-    f32 sdZ;
-    f32 varZ;
-    f32 sumZ;
     f32 sumX;
+    f32 sumZ;
+    f32 avgX;
+    f32 avgZ;
     f32 sdX;
+    f32 sdZ;
     f32 angle;
     f32 len;
-    f32 c;
-    f32 s;
     f32 dot;
-    f32 pz;
     f32 ex;
     f32 ez;
     f32 fx;
@@ -1075,27 +1071,27 @@ void fn_3_1384B4(Unk3520Obj* obj) {
         }
     }
     if (n != 0) {
-        sumX /= n;
-        sumZ /= n;
-        varX = varZ = 0.0f;
+        avgX = sumX / n;
+        avgZ = sumZ / n;
+        sumX = sumZ = 0.0f;
         for (i = 0; i < n; i++) {
             d.x = g_Minigame.wallBall_coinCoordinates[coins[i]].x - center.x;
             d.z = g_Minigame.wallBall_coinCoordinates[coins[i]].z - center.z;
-            varX += pow(d.x - sumX, 2.0);
-            varZ += pow(d.z - sumZ, 2.0);
+            sumX += pow(d.x - avgX, 2.0);
+            sumZ += pow(d.z - avgZ, 2.0);
         }
-        sdX = sqrt(varX / n);
-        sdZ = sqrt(varZ / n);
+        sdX = sqrt(sumX / n);
+        sdZ = sqrt(sumZ / n);
         v.x = v.y = v.z = 0.0f;
         if (sdX > 7.0f) {
-            v.x = sumX + sdX * (fabs(sumX) / sumX);
+            v.x = avgX + sdX * (fabs(avgX) / avgX);
         } else {
-            v.x = sumX;
+            v.x = avgX;
         }
         if (sdZ > 6.25f) {
-            v.z = sumZ + sdZ * (fabs(sumZ) / sumZ);
+            v.z = avgZ + sdZ * (fabs(avgZ) / avgZ);
         } else {
-            v.z = sumZ;
+            v.z = avgZ;
         }
         len = sqrt(pow(v.x, 2.0) + pow(v.z, 2.0));
         if (len < 5.0f) {
@@ -1115,20 +1111,20 @@ void fn_3_1384B4(Unk3520Obj* obj) {
         PSVECNormalize(&v, &v);
         PSVECScale(&v, 10.0f * (rand() / 32767.0f) + 5.0f, &v);
     }
-    c = cos(0.017453292f * obj->_34);
-    s = sin(0.017453292f * obj->_34);
-    dot = v.x * c + v.z * s;
-    px = c * dot;
-    pz = s * dot;
-    ex = v.x - px;
-    ez = v.z - pz;
+    dir.x = cos(0.017453292f * obj->_34);
+    dir.z = sin(0.017453292f * obj->_34);
+    dot = v.x * dir.x + v.z * dir.z;
+    proj.x = dir.x * dot;
+    proj.z = dir.z * dot;
+    ex = v.x - proj.x;
+    ez = v.z - proj.z;
     fx = 3.5 * (fabs(ex) / ex);
     fz = 3.125 * (fabs(ez) / ez);
     if (fabs(ex) < fabs(fx)) {
-        v.x = px + fx;
+        v.x = proj.x + fx;
     }
     if (fabs(ez) < fabs(fz)) {
-        v.z = pz + fz;
+        v.z = proj.z + fz;
     }
     obj->_0.x = v.x + center.x;
     obj->_0.y = lbl_3_data_21A64[0];
@@ -1372,8 +1368,6 @@ u8 fn_3_1379A0(int fielderIdx) {
 }
 
 // .text:0x001373E0 size:0x5C0 mapped:0x80776474
-// 97.2%: registers only; seg's copy and the loop's obj walker swap r28 to r30, and
-// the FPRs of the height test and the PSVECMag compares differ.
 u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
     f32 planes[4][3] = { { -1.0f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, -1.0f, 0.0f } };
     Vec d1;
@@ -1387,11 +1381,11 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
     f32* plane;
     f32 limit;
     f32 t;
-    f32 nx;
-    f32 nz;
+    f32 ratio;
+    VecXZ n;
+    Unk3520Obj* obj;
     u32 i;
     u8 outside;
-    Unk3520Obj* obj;
 
     for (i = 0; i < lbl_3_bss_B780; i++) {
         obj = &MG.objs[i];
@@ -1402,7 +1396,11 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
         if (!(obj->_3D > 1 || obj->_3D == 4)) {
             continue;
         }
-        limit = obj->_0.y > -seg->dst.y ? height : 12.0f;
+        if (obj->_0.y > -seg->dst.y) {
+            limit = height;
+        } else {
+            limit = 12.0f;
+        }
         if (limit < fabs(obj->_0.y + seg->dst.y)) {
             continue;
         }
@@ -1413,13 +1411,13 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
         if (fabs(d1.z) > halfZ) {
             continue;
         }
-        if (PSVECMag(&d1) != 0.0f) {
+        if (PSVECMag(&d1)) {
             PSVECNormalize(&d1, &n1);
         } else {
             memset(&n1, 0, sizeof(Vec));
         }
         PSVECSubtract(&seg->dst, &seg->src, &d2);
-        if (PSVECMag(&d2) != 0.0f) {
+        if (PSVECMag(&d2)) {
             PSVECNormalize(&d2, &d2);
         } else {
             memset(&d2, 0, sizeof(Vec));
@@ -1431,9 +1429,9 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
         }
         PSVECSubtract(&seg->src, &obj->_0, &d3);
         if (fabs(d3.x) <= halfX && fabs(d3.z) <= halfZ) {
-            PSVECSubtract(&seg->dst, &seg->src, &d2);
+            PSVECSubtract(&seg->src, &seg->dst, &d2);
             d2.y = 0.0f;
-            if (PSVECMag(&d2) != 0.0f) {
+            if (PSVECMag(&d2)) {
                 PSVECNormalize(&d2, &d2);
                 outside = FALSE;
                 seg->dst.x = seg->src.x;
@@ -1441,19 +1439,20 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
                 seg->src.x = 7.0f * d2.x + seg->src.x;
                 seg->src.z = 6.25f * d2.z + seg->src.z;
             } else {
-                nz = n1.z;
-                nx = n1.x;
-                if (0.8928571343421936 < fabs(nz / nx)) {
-                    nz = fabs(nz) / nz;
-                } else if (0.8928571343421936 > fabs(nz / nx)) {
-                    nx = fabs(nx) / nx;
+                n.z = n1.z;
+                ratio = n1.z / n1.x;
+                n.x = n1.x;
+                if (0.8928571343421936 < fabs(ratio)) {
+                    n.z = fabs(n.z) / n.z;
+                } else if (0.8928571343421936 > fabs(ratio)) {
+                    n.x = fabs(n.x) / n.x;
                 } else {
-                    nz = fabs(nz) / nz;
-                    nx = fabs(nx) / nx;
+                    n.z = fabs(n.z) / n.z;
+                    n.x = fabs(n.x) / n.x;
                 }
-                out->src.x = nx * halfX + obj->_0.x;
+                out->src.x = n.x * halfX + obj->_0.x;
                 out->src.y = -seg->src.y;
-                out->src.z = nz * halfZ + obj->_0.z;
+                out->src.z = n.z * halfZ + obj->_0.z;
                 out->dst.x = -1.0f * vel->x;
                 out->dst.y = vel->y;
                 out->dst.z = -1.0f * vel->z;
@@ -1463,20 +1462,20 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
         PSVECSubtract(&seg->dst, &seg->src, &d2);
         plane = d2.x > 0.0f ? planes[0] : planes[1];
         plane[2] = plane[0] * (halfX * (fabs(plane[0]) / plane[0]) + obj->_0.x);
-        t = -((plane[0] * seg->src.x + plane[1] * seg->src.z) - plane[2]) / (plane[0] * d2.x + plane[1] * d2.z);
+        t = -((seg->src.x * plane[0] + seg->src.z * plane[1]) - plane[2]) / (d2.x * plane[0] + d2.z * plane[1]);
         hit.x = d2.x * t + seg->src.x;
-        hit.z = d2.z * t + seg->src.z;
         hit.y = -seg->src.y;
+        hit.z = d2.z * t + seg->src.z;
         if (fabs(hit.z - obj->_0.z) <= halfZ && t >= 0.0f) {
             memcpy(&out->dst, vel, sizeof(Vec));
             out->dst.x *= -1.0f;
         } else {
             plane = d2.z > 0.0f ? planes[3] : planes[2];
             plane[2] = plane[1] * (obj->_0.z + halfZ * fabs(plane[1]) / plane[1]);
-            t = -((plane[0] * seg->src.x + plane[1] * seg->src.z) - plane[2]) / (plane[0] * d2.x + plane[1] * d2.z);
+            t = -((seg->src.x * plane[0] + seg->src.z * plane[1]) - plane[2]) / (d2.x * plane[0] + d2.z * plane[1]);
             hit.x = d2.x * t + seg->src.x;
-            hit.z = d2.z * t + seg->src.z;
             hit.y = -seg->src.y;
+            hit.z = d2.z * t + seg->src.z;
             memcpy(&out->dst, vel, sizeof(Vec));
             out->dst.z *= -1.0f;
         }
@@ -1569,6 +1568,7 @@ void fn_3_136EA4(void) {
 // .text:0x00136CF4 size:0x1B0 mapped:0x80775D88
 void fn_3_136CF4(Unk3520Box* box) {
     s8 chance;
+    f32 degrees;
     f32 angle;
 
     if (g_Minigame.playerIDWithPowerup[0] != -1) {
@@ -1591,7 +1591,8 @@ void fn_3_136CF4(Unk3520Box* box) {
             box->pos.y = lbl_3_data_219AC.y;
             box->pos.z = lbl_3_data_219AC.z;
             box->vel.y = lbl_3_data_21AF8[0];
-            angle = 0.017453292f * (360.0f * (rand() / 32767.0f));
+            degrees = 360.0f * (rand() / 32767.0f);
+            angle = 0.017453292f * degrees;
             box->vel.x = lbl_3_data_21AF8[1] * cosf_kludge(angle);
             box->vel.z = lbl_3_data_21AF8[1] * sinf_kludge(angle);
             box->_1C = lbl_3_data_21B10[1];
@@ -1789,8 +1790,8 @@ void fn_3_136220(void) {
         seg.dst.y = 1.0f;
         seg.dst.z = fielder->pos.z;
         if ((type = checkCollision(&seg, &col, 0, FALSE) & 0x7F) == 2 || type == 3 || type == 7 || type == 8 || type == 5) {
-            dx = lbl_3_data_4444[8] - fielder->pos.x;
-            dz = lbl_3_data_4444[8] - fielder->pos.z;
+            dx = lbl_3_data_4444[4].x - fielder->pos.x;
+            dz = lbl_3_data_4444[4].x - fielder->pos.z;
             dist = dolsqrtf2(dx * dx + dz * dz);
             if (0.0f == dist) {
                 fielder->pos.x = lbl_3_data_2198C[i][0];
@@ -2033,18 +2034,20 @@ void fn_3_1357A4(Vec* pos, Vec* dir) {
 }
 
 // .text:0x001356F8 size:0xAC mapped:0x8077478C
-// 99.0%: cpu and the aIStrength walker swap r26 and r27; fn_3_13BB30, which inlines
-// this, matches.
+// The cursor keeps the CPU pointer in r27 here and r25 in the inlined copy in fn_3_13BB30.
 void fn_3_1356F8(void) {
-    Unk3520Cpu* cpu = MG.ai.cpu;
+    struct {
+        Unk3520Cpu* cpu;
+    } cursor;
     u8 strength;
     u32 i;
 
+    cursor.cpu = MG.ai.cpu;
     memset(g_Minigame._1D7C, 0, 0x78);
-    for (i = 0; i < 4; cpu++, i++) {
+    for (i = 0; i < 4; cursor.cpu++, i++) {
         strength = g_Minigame.minigameControlStruct.aIStrength[i];
-        cpu->_4 = -1;
-        cpu->_0 = RandomInt_Game(100) < lbl_3_data_21B88[strength] ? 3.0f : 1.5f;
+        cursor.cpu->_4 = -1;
+        cursor.cpu->_0 = RandomInt_Game(100) < lbl_3_data_21B88[strength] ? 3.0f : 1.5f;
     }
 }
 
@@ -2227,13 +2230,11 @@ Unk3520Coin* fn_3_1350BC(u32 player, u32 quadrant, u32 count, Unk3520Coin* coins
 }
 
 // .text:0x00134D4C size:0x370 mapped:0x80773DE0
-// 96.5%: FPRs only; dx and dz land in f8 and f2 where the target reuses f1 and f0.
 u32 fn_3_134D4C(f32 cx, f32 cz, f32 radius, f32 px, f32 pz, f32 qx, f32 qz) {
-    f32 dx = cx - px;
-    f32 dz = cz - pz;
+    VecXZ d;
+    VecXZ u;
+    VecXZ n;
     f32 dist;
-    f32 ux;
-    f32 uz;
     f32 len;
     f32 t;
     f32 h;
@@ -2242,17 +2243,19 @@ u32 fn_3_134D4C(f32 cx, f32 cz, f32 radius, f32 px, f32 pz, f32 qx, f32 qz) {
     f32 ux2;
     f32 uz2;
 
-    dx2 = dx * dx;
-    dz2 = dz * dz;
+    d.x = cx - px;
+    d.z = cz - pz;
+    dx2 = SQ(cx - px);
+    dz2 = SQ(d.z);
     dist = dolsqrtf2(dx2 + dz2);
-    ux = qx - px;
-    uz = qz - pz;
-    ux2 = ux * ux;
-    uz2 = uz * uz;
+    u.z = qz - pz;
+    u.x = qx - px;
+    ux2 = SQ(u.x);
+    uz2 = SQ(u.z);
     len = dolsqrtf2(ux2 + uz2);
-    ux /= len;
-    uz /= len;
-    t = dx * ux + dz * uz;
+    n.x = u.x / len;
+    n.z = u.z / len;
+    t = d.x * n.x + d.z * n.z;
     if (dist < radius) {
         return 1;
     }
@@ -2280,7 +2283,6 @@ u32 fn_3_134C80(u32 player, u32 quadrant, u32 target, f32 x, f32 z) {
 }
 
 // .text:0x0013493C size:0x344 mapped:0x807739D0
-// 99.8%: only the inlined fn_3_135600 swaps its two base registers.
 int fn_3_13493C(u32 player, f32* x, f32* z, u32 depth) {
     f32 angle;
     f32 x1;
@@ -2347,10 +2349,8 @@ int fn_3_134908(const void* a, const void* b) {
 }
 
 // .text:0x00134658 size:0x2B0 mapped:0x807736EC
-// 98.0%: the first loop walks targets and g_Minigame in registers off by one.
 void fn_3_134658(u32 self, f32* x, f32* z, u32* quadrant) {
     Unk3520Target targets[4];
-    Unk3520Target* target = targets;
     Unk3520Target* best = targets;
     u32 i;
     u32 n = 0;
@@ -2360,13 +2360,12 @@ void fn_3_134658(u32 self, f32* x, f32* z, u32* quadrant) {
     i = 0;
     do {
         if (i != self && g_Minigame.starDashStunType[i] == 0 && g_Fielders[g_Minigame.minigameFielderIndex[i]]._20F == 0) {
-            n++;
             dx = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.x - g_Fielders[g_Minigame.minigameFielderIndex[self]].pos.x;
             dz = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - g_Fielders[g_Minigame.minigameFielderIndex[self]].pos.z;
-            target->dist = dx * dx + dz * dz;
-            target->points = g_Minigame.miniGameCurrentPoints[i];
-            target->player = i;
-            target++;
+            targets[n].dist = dx * dx + dz * dz;
+            targets[n].points = g_Minigame.miniGameCurrentPoints[i];
+            targets[n].player = i;
+            n++;
         }
     } while (++i < 4);
     if (n == 0) {
@@ -2419,25 +2418,30 @@ BOOL fn_3_1344BC(u32 a, u32 b) {
 
 // The angle around the center from player i's fielder, turned by offset
 static inline s16 Unk3520_CircleAngle(s32 i, int offset) {
-    return fn_3_9FE6C_normalizeAngle(
-        radToShortAngle(atan2(-(g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.x - lbl_3_data_21A48.x),
-                              g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - lbl_3_data_21A48.z)) + offset);
+    s16 tangent = radToShortAngle(
+        atan2(-(g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.x - lbl_3_data_21A48.x),
+              g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - lbl_3_data_21A48.z));
+
+    return fn_3_9FE6C_normalizeAngle(tangent + offset);
 }
 
 // .text:0x0013334C size:0x1170 mapped:0x807723E0
-// 98.92%: &_1D7C[character] is computed once for the memset and input, where the target
-// computes it again after the memset; the coin loop's two walkers swap r6 and r7.
 void fn_3_13334C(void) {
     Unk3520Ai* ai = &MG.ai;
     Unk3520Coin* coins;
     Unk3520Coin* coin;
     Unk3520Fielder* fielder;
     InputStruct* input;
+    sAng* angle;
     u32 count;
     int starQuadrant;
     int bagQuadrant;
     int boxQuadrant;
     int quadrant;
+    f32 cosAngle;
+    f32 sinAngle;
+    VecXZ star;
+    Unk3520Ai* rotation;
     f32 tx;
     f32 tz;
     u32 target;
@@ -2456,12 +2460,24 @@ void fn_3_13334C(void) {
     s8 j;
 
     coins = _OSAllocFromHeap(4, 50 * sizeof(Unk3520Coin));
-    fn_3_133320();
+    i = 0;
+    do {
+        g_Minigame.fieldingCpuInput[i] = 0;
+    } while (++i < 4);
+
+    rotation = &MG.ai;
     ai->sin = sin(-fn_3_9FDD8(g_Minigame._1D64[0]));
-    ai->cos = cos(-fn_3_9FDD8(g_Minigame._1D64[0]));
+    cosAngle = cos(-fn_3_9FDD8(g_Minigame._1D64[0]));
+    ai->cos = cosAngle;
     if (g_Minigame._72A != 0) {
-        fn_3_135600(&x, &z, g_Minigame._6E8, g_Minigame._6F0);
-        starQuadrant = fn_3_13564C(x, z);
+        star.x = g_Minigame._6E8;
+        star.z = g_Minigame._6F0;
+        star.x -= lbl_3_data_21A48.x;
+        star.z -= lbl_3_data_21A48.z;
+        sinAngle = rotation->sin;
+        x = star.x * cosAngle - star.z * sinAngle;
+        star.z = star.x * sinAngle + star.z * cosAngle;
+        starQuadrant = fn_3_13564C(x, star.z);
     } else {
         starQuadrant = 4;
     }
@@ -2477,28 +2493,33 @@ void fn_3_13334C(void) {
     } else {
         boxQuadrant = 4;
     }
+
     count = 0;
-    coin = coins;
     i = 0;
     do {
         if (g_Minigame.wallBall_coinsVisibleInd[i] == 1) {
-            coin->coin = i;
-            fn_3_135600(&coin->x, &coin->z, g_Minigame.wallBall_coinCoordinates[i].x, g_Minigame.wallBall_coinCoordinates[i].z);
-            coin->quadrant = fn_3_13564C(coin->x, coin->z);
-            coin++;
+            coins[count].coin = i;
+            fn_3_135600(&coins[count].x, &coins[count].z, g_Minigame.wallBall_coinCoordinates[i].x,
+                        g_Minigame.wallBall_coinCoordinates[i].z);
+            coins[count].quadrant = fn_3_13564C(coins[count].x, coins[count].z);
             count++;
         }
     } while (++i < 100);
+
     i = 0;
     do {
         character = g_Minigame.minigameControlStruct.characterIndex[i];
-        if (character < 0 || character >= 4 || g_Minigame.minigameControlStruct.battingHandedness[i] == 0) {
+        if (character < 0 || character >= 4 || g_Minigame.minigameControlStruct.cpuControlled[i] == 0) {
             continue;
         }
-        g_Minigame._1DC8[character] = 1;
-        memset(&g_Minigame._1D7C[character], 0, sizeof(InputStruct));
-        g_Minigame._1D7C[character].controlStickAngle = -1;
+        g_Minigame.fieldingCpuInput[character] = 1;
+        // Addressing the input from its button field keeps the stick-angle
+        // pointer separate from the temporary passed to memset on MWCC.
+        memset((u8*)&g_Minigame._1D7C[character].buttonInput - OFFSET_OF(InputStruct, buttonInput),
+               0, sizeof(InputStruct));
         input = &g_Minigame._1D7C[character];
+        input->controlStickAngle = -1;
+        angle = &g_Minigame._1D7C[character].controlStickAngle;
         strength = g_Minigame.minigameControlStruct.aIStrength[i];
         fielder = &g_Fielders[g_Minigame.minigameFielderIndex[i]];
         fn_3_135600(&px, &pz, fielder->pos.x, fielder->pos.z);
@@ -2564,7 +2585,7 @@ void fn_3_13334C(void) {
                 if (fn_3_134C80(i, quadrant, target, tx, tz)) {
                     target = fn_3_13493C(i, &tx, &tz, 2);
                 }
-                input->controlStickAngle = fn_3_1345AC(ai->cpu[i]._4,
+                *angle = fn_3_1345AC(ai->cpu[i]._4,
                     radToShortAngle(atan2(tz - g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z,
                                           tx - g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.x)),
                     strength);
@@ -2576,7 +2597,7 @@ void fn_3_13334C(void) {
                     offset = fn_3_1344BC(g_Minigame._1D6D, i) ? 0 : 0x800;
                     away = radToShortAngle(atan2(dz, dx));
                     tangent = Unk3520_CircleAngle(i, offset);
-                    input->controlStickAngle = fn_3_9FE6C_normalizeAngle(radToShortAngle(atan2(dz, dx)) + fn_3_9FCA4(tangent, away) / 2);
+                    *angle = fn_3_9FE6C_normalizeAngle(radToShortAngle(atan2(dz, dx)) + fn_3_9FCA4(tangent, away) / 2);
                 }
             }
             if (i != g_Minigame._1D6D) {
@@ -2587,8 +2608,8 @@ void fn_3_13334C(void) {
                         dz = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - g_Minigame.starDashObjs[j]._0.z;
                         if (dx * dx + dz * dz <= lbl_3_data_21B48[strength] * lbl_3_data_21B48[strength]) {
                             away = radToShortAngle(atan2(dz, dx));
-                            input->controlStickAngle = fn_3_1345AC(input->controlStickAngle,
-                                fn_3_9FE6C_normalizeAngle(input->controlStickAngle + fn_3_9FCA4(away, input->controlStickAngle) / 2),
+                            *angle = fn_3_1345AC(*angle,
+                                fn_3_9FE6C_normalizeAngle(*angle + fn_3_9FCA4(away, *angle) / 2),
                                 strength);
                         }
                     }
@@ -2599,15 +2620,15 @@ void fn_3_13334C(void) {
                 dz = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - MG.box.pos.z;
                 if (dx * dx + dz * dz <= lbl_3_data_21B58[strength] * lbl_3_data_21B58[strength]) {
                     away = radToShortAngle(atan2(dz, dx));
-                    input->controlStickAngle = fn_3_1345AC(input->controlStickAngle,
-                        fn_3_9FE6C_normalizeAngle(input->controlStickAngle + fn_3_9FCA4(away, input->controlStickAngle) / 2),
-                        strength);
+                    *angle = fn_3_1345AC(*angle,
+                        fn_3_9FE6C_normalizeAngle(*angle + fn_3_9FCA4(away, *angle) / 2),
+                        (u32)strength);
                 }
             }
             if (g_Minigame._1D72 != 0 && i != g_Minigame._1D6D) {
                 if (fn_3_135520(px, pz, 0.20943952f * dolsqrtf2(px * px + pz * pz) + ai->cpu[i]._0) == 1) {
                     ai->cpu[i]._0 = RandomInt_Game(100) < lbl_3_data_21B88[strength] ? 3.0f : 1.5f;
-                    input->controlStickAngle = Unk3520_CircleAngle(i, 0);
+                    *angle = Unk3520_CircleAngle(i, 0);
                     ai->cpu[i]._6 = 1;
                 }
             }
@@ -2616,7 +2637,7 @@ void fn_3_13334C(void) {
             ai->cpu[i]._7 = 1;
             ai->cpu[i]._6 = 2;
         case 2:
-            input->controlStickAngle = Unk3520_CircleAngle(i, 0);
+            *angle = Unk3520_CircleAngle(i, 0);
             if (ai->cpu[i]._7-- <= 0) {
                 g_Minigame._1D7C[character].buttonInput |= 0x100;
                 g_Minigame._1D7C[character].newButtonInput |= 0x100;
@@ -2629,7 +2650,7 @@ void fn_3_13334C(void) {
             }
             break;
         }
-        ai->cpu[i]._4 = input->controlStickAngle;
+        ai->cpu[i]._4 = *angle;
     } while (++i < 4);
     fn_800ACFB0(coins);
 }
@@ -2640,7 +2661,7 @@ void fn_3_133320(void) {
 
     i = 0;
     do {
-        g_Minigame._1DC8[i] = 0;
+        g_Minigame.fieldingCpuInput[i] = 0;
     } while (++i < 4);
 }
 

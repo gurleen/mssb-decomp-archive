@@ -1,10 +1,15 @@
 #include "static/static_8001FE00.h"
+#include "static/static_8000F150.h"
+#include "static/scene.h"
+#include "static/sprt.h"
+#include "static/static_800ACF14.h"
 #include "static/spani_default.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/os.h"
 #include "Dolphin/rand.h"
 #include "static/static_80021AC8.h"
+#include "static/dvd_work.h"
 
 typedef struct SceneSprite {
     /* 0x00 */ u8 _00[0x54];
@@ -24,81 +29,29 @@ typedef struct SceneSlot {
 } SceneSlot;
 
 typedef struct SceneTask {
-    /* 0x00 */ void (*func)(void);
-    /* 0x04 */ u8 _04[0x14 - 0x04];
-    /* 0x14 */ u16 slot;
-    /* 0x16 */ u8 _16[2];
+    union {
+        /* 0x00 */ TextModelSet text;
+        struct {
+            /* 0x00 */ void (*func)(void);
+            /* 0x04 */ u8 _04[0x14 - 0x04];
+            /* 0x14 */ u16 slot;
+            /* 0x16 */ u16 count;
+        };
+    };
     /* 0x18 */ u16 _18;
     /* 0x1A */ s16 _1A;
     /* 0x1C */ u16 _1C;
     /* 0x1E */ s16 _1E;
 } SceneTask;
 
-// The scene fader's state
-typedef struct SceneState {
-    /* 0x00 */ void* tex;
-    /* 0x04 */ void* image;
-    /* 0x08 */ u16 duration;
-    /* 0x0A */ u8 _0A[0xC - 0xA];
-    /* 0x0C */ u16 _0C;
-    /* 0x0E */ u16 _0E;
-    /* 0x10 */ u8 scene;
-    /* 0x11 */ u8 next;
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-    /* 0x16 */ u8 _16;
-    /* 0x17 */ u8 _17;
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 step;
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-} SceneState;
-
-typedef struct SceneChoice {
-    /* 0x0 */ s8 stadium;
-    /* 0x1 */ s8 weight;
-    /* 0x2 */ s8 weightSeen;
-} SceneChoice;
-
-extern SceneChoice lbl_800E86BC[17];
-extern SceneState lbl_8037169C;
 extern SceneSlot lbl_80371C30[];
 extern SceneTask* lbl_803CC1B8;
-extern struct {
-    /* 0x00 */ u8 _00[0x2F];
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 _31[0x38 - 0x31];
-} lbl_80366B18[];
-void fn_8000F8F4(SceneTask* task);
-u16 fn_8000F988(SceneTask* task, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-void fn_8000FEE8(u16 id);
-void fn_8003649C(struct SpaniTask* task, s32 id, s32 part, u16 kind, s32 value);
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
+void fn_8003649C(struct SpaniTask* task, s32 id, s32 part, s32 kind, s32 value);
 void fn_80034CEC(struct SpaniTask* task);
 void fn_80034E20(struct SpaniTask* task, struct SpaniDesc* desc);
 void* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
 void fn_800B0A14_removeQueue(void);
-void fn_800ACF14(void* data);
-void* fn_800ACF34(u32 align, u32 size);
 void convertTextureHeader(void* tex);
-void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
-void fn_800B2160(s32 mode);
-
-typedef struct SceneVtx {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ u32 color;
-    /* 0x10 */ s16 s;
-    /* 0x12 */ s16 t;
-} SceneVtx; // size: 0x14
-
-void DrawSprite_TexObj(SceneVtx* vtx, void* tex, s32 arg2);
 extern f32 lbl_803CBBDC;
 extern f32 lbl_803CBBE0;
 
@@ -227,8 +180,6 @@ void fn_80021064(void) {
     lbl_803CC1B8->func = fn_800206FC;
 }
 
-// Differs: the scheduling of lbl_80366B18 in the case 15 start, and the tail: the target has
-// a `b` past the shared `next = 0` after the second test; if-chains and switches did not give it.
 // .text:0x800206FC size:0x968
 void fn_800206FC(void) {
     SceneTask* task;
@@ -302,12 +253,12 @@ void fn_800206FC(void) {
             } else {
                 lbl_8037169C.duration = lbl_8037169C._0C;
                 lbl_8037169C.scene = 15;
-        }
-            task->_1C = fn_8000F988(task, 4, 0, 0, 0x92, 0);
+            }
+            task->_1C = fn_8000F988(&task->text, 4, 0, 0, 0x92, 0);
             lbl_80371C30[task->slot + 4].sprite->flags |= 2;
             lbl_80371C30[task->slot + 4].sprite->color &= 0xFFFFFF00;
-            lbl_80366B18[task->_1C]._2F = 1;
-            lbl_80366B18[task->_1C]._30 = 1;
+            lbl_80366B18.boxes[task->_1C].alignX = 1;
+            lbl_80366B18.boxes[task->_1C].alignY = 1;
         }
     }
     switch (lbl_8037169C.scene) {
@@ -424,7 +375,7 @@ void fn_800206FC(void) {
             lbl_8037169C.scene = 0;
             lbl_8037169C.step = 0;
             fn_8000FEE8(task->_1C);
-            fn_8000F8F4(task);
+            fn_8000F8F4(&task->text);
         } else {
             lbl_8037169C._0E = 0xFF - (task->_18 * 0xFF) / lbl_8037169C.duration;
         }
@@ -463,23 +414,19 @@ void fn_800206FC(void) {
         lbl_80371C30[task->slot + 4].sprite->flags &= ~2;
     }
     if (lbl_8037169C.next == 1) {
-        if (lbl_8037169C.scene != 3) {
-            if (prev == 3) {
-                return;
-            }
+        if (lbl_8037169C.scene != 3 && prev != 3) {
             goto clear;
         }
-    } else if (lbl_8037169C.next == 3) {
-        if (lbl_8037169C.scene != 1) {
-            if (prev == 1) {
-                return;
-            }
-            goto clear;
-        }
-    } else {
-    clear:
-        lbl_8037169C.next = 0;
+        return;
     }
+    if (lbl_8037169C.next == 3) {
+        if (lbl_8037169C.scene != 1 && prev != 1) {
+            goto clear;
+        }
+        return;
+    }
+clear:
+    lbl_8037169C.next = 0;
 }
 
 // .text:0x80020624 size:0xD8
@@ -582,7 +529,7 @@ BOOL fn_80020278(s32 id) {
         lbl_8037169C._1A = 0;
         lbl_8037169C.step++;
     } else if (lbl_8037169C.step == 1) {
-        if (lbl_803C6CF8._715 != 1) {
+        if (lbl_803C6CF8.transfer.idle != 1) {
             return FALSE;
         }
         convertTextureHeader(lbl_8037169C.tex);
@@ -651,19 +598,15 @@ s16 calledWhenStartingMatch(void) {
     return 0;
 }
 
-// Differs: the target adds 0.0f + 640.0f and 0.0f + 256.0f at run time (the build folds them),
-// and float registers of the vertex copies shift by one.
 // .text:0x8001FE00 size:0x248
 void fn_8001FE00(SceneTask* task) {
-    SceneVtx vtx[4];
+    SprtVtx vtx[4];
     struct {
         Vec pos;
         f32 w;
     } quad[4];
     Mtx trans;
     Mtx m;
-    f32 x;
-    f32 y;
     f32 scale;
     f32 z;
     s32 alpha;
@@ -683,25 +626,20 @@ void fn_8001FE00(SceneTask* task) {
         lbl_8037169C._1A = alpha;
     }
     sprite = lbl_80371C30[task->slot + 4].sprite;
-    sprite->color = (sprite->color & 0xFFFFFF00) | lbl_8037169C._1A;
+    sprite->color = lbl_8037169C._1A | (sprite->color & 0xFFFFFF00);
     fn_8000FE08(task->_1C, 0, lbl_8037169C._18 + 0x92);
     fn_800B2160(1);
     PSMTXTrans(trans, -320.0f, -224.0f, 0.0f);
     scale = lbl_803CBBE0 / lbl_803CBBDC;
-    x = 0.0f;
-    y = 0.0f;
-    quad[0].pos.x = x;
-    quad[0].pos.y = y;
-    quad[0].pos.z = 0.0f;
-    quad[1].pos.x = x + 640.0f;
-    quad[1].pos.y = y;
-    quad[1].pos.z = 0.0f;
-    quad[2].pos.x = x;
-    quad[2].pos.y = y + 256.0f;
-    quad[2].pos.z = 0.0f;
-    quad[3].pos.x = x + 640.0f;
-    quad[3].pos.y = y + 256.0f;
-    quad[3].pos.z = 0.0f;
+    quad[0].pos.x = 0.0f;
+    quad[0].pos.y = 0.0f;
+    quad[1].pos.x = quad[0].pos.x + 640.0f;
+    quad[1].pos.y = 0.0f;
+    quad[2].pos.x = 0.0f;
+    quad[2].pos.y = quad[0].pos.y + 256.0f;
+    quad[3].pos.x = quad[0].pos.x + 640.0f;
+    quad[3].pos.y = quad[0].pos.y + 256.0f;
+    quad[0].pos.z = quad[1].pos.z = quad[2].pos.z = quad[3].pos.z = 0.0f;
     PSMTXScale(m, scale, scale, 1.0f);
     PSMTXConcat(m, trans, m);
     PSMTXMultVec(m, &quad[0].pos, &quad[0].pos);
@@ -712,27 +650,17 @@ void fn_8001FE00(SceneTask* task) {
     color = lbl_8037169C._1A - 0x100;
     vtx[0].pos.x = quad[0].pos.x;
     vtx[0].pos.y = quad[0].pos.y;
-    vtx[0].pos.z = z;
-    vtx[0].color = color;
     vtx[1].pos.x = quad[2].pos.x;
     vtx[1].pos.y = quad[2].pos.y;
-    vtx[1].pos.z = z;
-    vtx[1].color = color;
     vtx[2].pos.x = quad[3].pos.x;
     vtx[2].pos.y = quad[3].pos.y;
-    vtx[2].pos.z = z;
-    vtx[2].color = color;
     vtx[3].pos.x = quad[1].pos.x;
     vtx[3].pos.y = quad[1].pos.y;
-    vtx[3].pos.z = z;
-    vtx[3].color = color;
-    vtx[0].s = 0;
-    vtx[0].t = 0;
-    vtx[1].s = 0;
-    vtx[1].t = 0x400;
-    vtx[2].s = 0x400;
-    vtx[2].t = 0x400;
-    vtx[3].s = 0x400;
-    vtx[3].t = 0;
-    DrawSprite_TexObj(vtx, lbl_8037169C.image, 0);
+    vtx[0].pos.z = vtx[1].pos.z = vtx[2].pos.z = vtx[3].pos.z = z;
+    vtx[0].color = vtx[1].color = vtx[2].color = vtx[3].color = color;
+    vtx[0].st[0] = vtx[1].st[0] = 0;
+    vtx[2].st[0] = vtx[3].st[0] = 0x400;
+    vtx[0].st[1] = vtx[3].st[1] = 0;
+    vtx[1].st[1] = vtx[2].st[1] = 0x400;
+    DrawSprite_TexObj(vtx, lbl_8037169C.image);
 }

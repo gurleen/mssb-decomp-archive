@@ -2,29 +2,13 @@
 #define __GAME_rep_31A0_H_
 
 #include "mssbTypes.h"
-
-// Filled by fn_3_10754C; records of these sit 0x16 apart at lbl_803616CC + 0x140
-typedef struct UnkStats3448 {
-    /* 0x00 */ s16 _00[6];
-    /* 0x0C */ u8 _0C[6];
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-} UnkStats3448; // size: 0x16
+#include "static/minigame_records.h"
 
 // Written by fn_3_1079C8
 typedef struct UnkRank31A0 {
     /* 0x0 */ u8 id;
     /* 0x1 */ u8 rank;
 } UnkRank31A0; // size: 0x2
-
-// One entry per player; fn_3_109D88 returns groups of five, one group per minigame
-typedef struct UnkRecord3448 {
-    /* 0x0 */ s32 _00;
-    /* 0x4 */ s16 _04;
-    /* 0x6 */ s16 _06;
-} UnkRecord3448; // size: 0x8
 
 extern u8 lbl_3_data_21268[8];
 // Indexed by AI strength (rep_34B0's fn_3_12DDCC)
@@ -42,7 +26,7 @@ void fn_3_106ED4(void);
 void fn_3_107078(void);
 void fn_3_1070A4(void);
 void fn_3_10722C(void);
-void fn_3_10754C(struct UnkStats3448* stats);
+void fn_3_10754C(StatBlock* stats);
 void fn_3_10768C(void);
 void fn_3_107784(void);
 void fn_3_1078F8(void);
@@ -67,9 +51,9 @@ void fn_3_1089E8(void);
 void fn_3_108C54(void);
 void fn_3_109254(void);
 void fn_3_10952C(void);
-u32 fn_3_109CE8(struct UnkRecord3448* rec);
-struct UnkRecord3448* fn_3_109D88(void);
-void fn_3_109DE0(struct UnkRecord3448* rec);
+u32 fn_3_109CE8(MinigameRecord* rec);
+MinigameRecord* fn_3_109D88(void);
+void fn_3_109DE0(MinigameRecord* rec);
 void fn_3_10A01C(void);
 void fn_3_10A0A0(void);
 void fn_3_10AD48(void);

@@ -3,6 +3,8 @@
 
 static int fragmentID = -2;
 
+extern "C" {
+
 /**
  * @note Address: 0x800C22C4
  * @note Size: 0x8
@@ -15,9 +17,7 @@ ASM static char* GetR2()
 	blr
 #endif // clang-format on
 }
-extern "C" {
 
-	
 /**
  * @note Address: 0x800C22CC
  * @note Size: 0x34

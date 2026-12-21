@@ -1,6 +1,12 @@
 #include "game/rep_34B0.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
+#include "game/rep_D68.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/animation_state.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "game/rep_3880.h"
@@ -30,30 +36,6 @@ extern struct {
     /* 0xAA */ u8 _AA;
 } g_Scores;
 
-extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-    /* 0x6 */ u8 _6;
-} g_UnkSimulation_31AC0;
-
-extern u8 lbl_3_common_bss_32234[0x8];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xB6];
-    /* 0xB6 */ u8 _B6;
-    /* 0xB7 */ u8 _B7;
-} lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x13];
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
-
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBC3C[];
 
@@ -77,9 +59,7 @@ typedef struct UnkBarrelCell34B0 {
     /* 0x1 */ u8 colour;
 } UnkBarrelCell34B0; // size: 0x2
 
-extern int fn_3_6C938(int, int);
 extern void fn_8004C108(VecXYZ* pos, int arg1);
-
 
 // .text:0x001324E8 size:0x9F4 mapped:0x8077157C
 void fn_3_1324E8(void) {
@@ -364,8 +344,8 @@ void fn_3_131114(void) {
     fn_3_BF1AC();
     fn_3_BF158();
     g_FieldingLogic._0AE = 0;
-    g_UnkSimulation_31AC0._5 = 0;
-    g_UnkSimulation_31AC0._6 = 4;
+    g_UnkSimulation_31AC0.delaySimulation = 0;
+    g_UnkSimulation_31AC0.delayFrames = 4;
 }
 
 // Not in the target as a function: the value parameter gives the target's `mr r3,r4`, as in
@@ -373,7 +353,7 @@ void fn_3_131114(void) {
 static inline void setCpuInputFlags(u8 value) {
     s8 i = 0;
     do {
-        g_Minigame._1DBC[(int)i] = value;
+        g_Minigame.battingCpuInput[(int)i] = value;
     } while (++i < 4);
 }
 
@@ -1101,13 +1081,13 @@ void fn_3_12DB80(void) {
 
     i = 0;
     do {
-        g_Minigame._1DBC[i] = 0;
+        g_Minigame.battingCpuInput[i] = 0;
     } while (++i < 4);
     i = 0;
     do {
         idx = g_Minigame.minigameControlStruct.characterIndex[i];
-        if (idx >= 0 && idx < 4 && i == g_Minigame.rosterID && g_Minigame.minigameControlStruct.battingHandedness[i]) {
-            g_Minigame._1DBC[idx] = 1;
+        if (idx >= 0 && idx < 4 && i == g_Minigame.rosterID && g_Minigame.minigameControlStruct.cpuControlled[i]) {
+            g_Minigame.battingCpuInput[idx] = 1;
             memset(&g_Minigame._1D7C[idx], 0, sizeof(InputStruct));
             switch (g_Pitcher.pitcherActionState) {
             case 3:
@@ -1147,6 +1127,6 @@ void fn_3_12DB54(void) {
     s8 i = 0;
 
     do {
-        g_Minigame._1DBC[i] = 0;
+        g_Minigame.battingCpuInput[i] = 0;
     } while (++i < 4);
 }

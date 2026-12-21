@@ -1,18 +1,12 @@
 #include "game/rep_3E00.h"
+#include "game/hud_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_3310.h"
 #include "string.h"
 #include "static/static_80021188.h"
-
-typedef struct {
-    /* 0x00 */ void* _00;
-    /* 0x04 */ u8 _04[0x10 - 0x4];
-    /* 0x10 */ f32 _10;
-    /* 0x14 */ u8 _14[0x1A - 0x14];
-    /* 0x1A */ s16 _1A;
-    /* 0x1C */ u8 _1C[0x5C - 0x1C];
-} UnkAnimState3E00; // size: 0x5C
+#include "static/dvd_work.h"
+#include "static/dvdsys.h"
 
 typedef struct {
     /* 0x00 */ u8 _00[0x34];
@@ -31,26 +25,12 @@ extern struct {
     /* 0x3078 */ u16 _3078;
 } lbl_8036E548;
 
-extern struct {
-    /* 0x00 */ void* _00[1];
-    /* 0x04 */ UnkAnimState3E00 _04[1];
-    /* 0x60 */ u8 _60[0xD8 - 0x60];
-    /* 0xD8 */ u8 _D8;
-} lbl_3_common_bss_32724;
+// The model loader selects the second of these two disc entries.
+AssetLoadInstructions lbl_3_data_284E8[2] = {
+    { 0, 0, 0, 0x3C98, 0x08F21000, 0x3C98 },
+    { 0x40B, 1, 0, 0xEBBC, 0x08F25000, 0x9570 },
+};
 
-typedef struct {
-    /* 0x00 */ u32 _00[4];
-} UnkAramEntry3E00; // size: 0x10
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
-// .data outside this unit's split
-extern UnkAramEntry3E00 lbl_3_data_284E8[2];
-
-extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void*);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
@@ -59,18 +39,18 @@ extern void fn_800BD190(void* geo, void* tex);
 extern UnkActor3E00* ActorObjectInitTable(u16 count);
 extern void fn_80025C58(void* anim, void*);
 extern void fn_80025DDC(void* anim);
-extern void fn_80025FFC(void* anim, UnkAnimState3E00* state);
-extern void fn_80025EEC(UnkAnimState3E00* state, s32, s32);
+extern void fn_80025FFC(void* anim, AnimState* state);
+extern void fn_80025EEC(AnimState* state, s32, s32);
 
 // .text:0x001665E4 size:0xCC mapped:0x807A5678
 BOOL fn_3_1665E4(void) {
     switch (lbl_3_common_bss_32724._D8) {
         case 0:
-            lbl_8036E548._2D9C = ARAMTransfer(&lbl_3_data_284E8[1], 0, 0, 0);
+            lbl_8036E548._2D9C = ARAMTransfer(&lbl_3_data_284E8[1], NULL, 0, 0);
             lbl_3_common_bss_32724._D8++;
             break;
         case 1:
-            if (lbl_803C6CF8._715 == 1) {
+            if (lbl_803C6CF8.transfer.idle == 1) {
                 lbl_3_common_bss_32724._D8++;
             }
             break;
@@ -104,8 +84,8 @@ void fn_3_166448(void) {
     }
     for (j = 0; j < 1; j++) {
         entry = &file[i];
-        lbl_3_common_bss_32724._00[j] = (u8*)file + entry[0];
-        lbl_3_common_bss_32724._04[j]._00 = (u8*)file + entry[1];
+        lbl_3_common_bss_32724.files[j] = (u8*)file + entry[0];
+        lbl_3_common_bss_32724.states[j].hdr = (AnimHdr*)((u8*)file + entry[1]);
         i += 2;
     }
 
@@ -121,11 +101,11 @@ void fn_3_166448(void) {
     }
 
     for (i = 0; i < 1; i++) {
-        fn_80025DDC(lbl_3_common_bss_32724._00[i]);
-        fn_80025FFC(lbl_3_common_bss_32724._00[i], &lbl_3_common_bss_32724._04[i]);
-        fn_80025EEC(&lbl_3_common_bss_32724._04[i], 0, 0);
+        fn_80025DDC(lbl_3_common_bss_32724.files[i]);
+        fn_80025FFC(lbl_3_common_bss_32724.files[i], &lbl_3_common_bss_32724.states[i]);
+        fn_80025EEC(&lbl_3_common_bss_32724.states[i], 0, 0);
         if (i == 0) {
-            lbl_3_common_bss_32724._04[i]._1A = 1;
+            lbl_3_common_bss_32724.states[i].sub.loops = 1;
         }
     }
 
@@ -134,6 +114,6 @@ void fn_3_166448(void) {
     memset(lbl_8036E548._2D94, 0, lbl_8036E548._3078 * 0x28);
     lbl_8036E548._0068 = ActorObjectInitTable(lbl_8036E548._3078);
     fn_3_11D2C8(0, 0, 1, 0, 0);
-    lbl_3_common_bss_32724._04[0]._10 = 0.5f;
-    fn_80025C58(lbl_3_common_bss_32724._00[0], lbl_8036E548._0068->_34);
+    lbl_3_common_bss_32724.states[0].sub.speed = 0.5f;
+    fn_80025C58(lbl_3_common_bss_32724.files[0], lbl_8036E548._0068->_34);
 }

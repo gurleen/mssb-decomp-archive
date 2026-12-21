@@ -1,4 +1,6 @@
 #include "game/sta_c5.h"
+#include "C3/sort.h"
+#include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -87,7 +89,7 @@ typedef struct StaC5Draw {
     /* 0x44 */ u8 _44[0x74 - 0x44];
     /* 0x74 */ StaC5Model* _74;
     /* 0x78 */ struct StadiumObjectCollision* _78;
-    /* 0x7C */ void (*_7C)();
+    /* 0x7C */ void (*_7C)(void* arg);
     /* 0x80 */ void (*_80)();
     /* 0x84 */ void (*_84)(void);
     /* 0x88 */ void* _88;
@@ -141,7 +143,7 @@ typedef struct StaC5Ball {
     /* 0x44 */ u8 _44[0x74 - 0x44];
     /* 0x74 */ StaC5Model* _74;
     /* 0x78 */ u8 _78[0x7C - 0x78];
-    /* 0x7C */ void (*_7C)(struct StaC5Ball* obj);
+    /* 0x7C */ void (*_7C)(void* arg);
     /* 0x80 */ u8 _80[0x99 - 0x80];
     /* 0x99 */ u8 _99;
     /* 0x9A */ u8 _9A[0x9C - 0x9A];
@@ -160,7 +162,7 @@ typedef struct StaC5Ball {
 typedef struct {
     /* 0x00 */ u16 count;
     /* 0x04 */ Mtx _04;
-    /* 0x34 */ StaC5Model models[1];
+    /* 0x34 */ StaC5Model models[];
 } StaC5ModelTable;
 
 typedef struct {
@@ -323,10 +325,6 @@ extern bool fn_800527C4(Vec* pos);
 extern void fn_80064430(Vec* pos, s32 type, f32 arg2, f32 arg3);
 extern BOOL fn_8001B728(s32, s32, Vec*);
 extern s32 fn_8005268C(void);
-extern void fn_800ACF14(void* data);
-extern void* fn_800ACF34(u32 align, u32 size);
-extern void fn_800C07BC(void* base, void* tmp, s32 count, s32 size, s32 (*compare)(const void* a, const void* b));
-extern void* _OSAllocFromHeap(u32 align, u32 size);
 extern void fn_8003A144(void);
 extern void* fn_80039AB4(void);
 extern void SetDisplayStateTexture(void* tex, s32, s32);
@@ -337,7 +335,6 @@ extern struct {
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
 extern camera_803c639c_s* fn_80052734(s32 idx);
-extern s16 fn_3_B7F70(s16 range);
 
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
@@ -485,33 +482,53 @@ static inline StaC5Model* getModel(u8 idx) {
     return &lbl_8036E548._6C->models[idx];
 }
 
+static inline void linkBallToPitcher(StaC5Ball* ball, s32 i) {
+    if (g_d_GameSettings.GameModeSelected == 7) {
+        ball->_A0 = NULL;
+    } else {
+        ball->_A0 = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21D + i];
+        ball->_A0->_BCp = &ball->_C0;
+    }
+}
+
 // .text:0x000F6FDC size:0x1468 mapped:0x80736070
-// 98.70%: the target loads (u8)n1 for the first loop before the lbl_8036E548 base and
-// strength-reduces the props loop's model address (getModel's u8 index here re-extends i).
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_F6FDC(void** files) {
-    s32 n1;
-    u8 end;
-    s32 i;
     StaC5Prop* prop;
+    StaC5Prop2* fieldCursor;
+    s32 n1;
+    StaC5Prop2* prop2;
+    s32 i;
+    s32 ballIndex;
     StaC5Draw* draw;
     s32* indices;
     u8 pitcherModel;
-    u32 y;
+    s32 modelIndex;
+    StaC5Prop* slots;
     s32 count;
     u8 fieldModel;
     u8 j;
-    u32 x;
+    s32 x;
+    s32 y;
     s32 off;
-    StaC5Prop2* prop2;
+    u8 end;
     u8 idx;
     u8 numModels;
     s32 n2;
     s32 total;
-    StaC5Ball* ball;
     StaC5Draw* entry;
     u8 ballModel;
     u8 extraModel;
 
+#ifdef __MWERKS__
+    // Keep the slot, model index and prop in separate registers.
+    slots = NULL;
+    modelIndex = 0;
+    prop = NULL;
+#endif
     count = 0;
     end = FALSE;
     lbl_3_common_bss_350E4._18 = fn_3_B939C;
@@ -539,12 +556,20 @@ void fn_3_F6FDC(void** files) {
             break;
         }
     }
-    numModels = total + n2;
+    total += n2;
+    numModels = total;
     lbl_8036E548._6C = ActorObjectInitTable((u8)(numModels + 4));
     lbl_3_common_bss_350E4._6D = numModels + 4;
     j = 0;
     lbl_3_bss_B219 = i = 0;
-    for (; i < (u8)n1; i++, j++) {
+#ifdef __MWERKS__
+    // Keep the first index live across the table setup.
+    {
+        BOOL first = i == 0;
+        (void)first;
+    }
+#endif
+    for (; i < (u8)n1; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[1]], NULL, 0);
         fn_3_B97DC(&lbl_8036E548._6C->models[j], files[indices[1] + 2]);
     }
@@ -552,13 +577,18 @@ void fn_3_F6FDC(void** files) {
     pitcherModel = j;
     fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[2]], NULL, 0);
     fn_3_B97DC(&lbl_8036E548._6C->models[j], files[indices[2] + 2]);
+#ifdef __MWERKS__
+    ((StaC5Model*)((u8*)lbl_8036E548._6C + (u32)j * sizeof(StaC5Model) +
+                   OFFSET_OF(StaC5ModelTable, models)))->_5B = 2;
+#else
     getModel(j)->_5B = 2;
+#endif
     fn_800B4AFC(lbl_8036E548._6C->models[j]._00, lbl_8036E548._6C->models[j]._5B & 1);
     ballModel = j + 1;
     fn_800BDC88(lbl_8036E548._6C, (u8)(j + 1), (u8)(j + 1), files[indices[3]], NULL, 0);
     j += 2;
     fieldModel = j;
-    for (i = 0; i < (u8)n2; i++, j++) {
+    for (i = 0; i < (u8)n2; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[4]], NULL, (s32)files[indices[4] + 2]);
         fn_3_B98E8((struct StadiumModel1D58*)&lbl_8036E548._6C->models[j]);
     }
@@ -595,16 +625,38 @@ void fn_3_F6FDC(void** files) {
     entry = draw;
 
     if (g_d_GameSettings.GameModeSelected != 7) {
+#ifdef __MWERKS__
+        u8 previousPitcher = pitcherModel;
+#endif
+        slots = lbl_3_data_1B884;
         lbl_3_bss_B21D = 0;
-        idx = 0;
-        for (i = 0; i < 5; i++) {
-            if (lbl_3_data_1B884[i].type == 6 || prop->type != 0) {
+        idx = count;
+        for (i = 0, modelIndex = idx; i < 5; count++, slots++, prop++, modelIndex++, i++) {
+            StaC5ModelTable* table;
+#ifdef __MWERKS__
+            // Preserve the pitcher model across draw setup.
+            BOOL hasPitcher = previousPitcher != 0;
+            (void)hasPitcher;
+#endif
+
+            if (slots->type == 6 || prop->type != 0) {
                 break;
             }
             entry->_9D = 0;
-            draw->_74 = getModel(i);
-            entry->_C2 = idx;
+            table = lbl_8036E548._6C;
+            draw->_74 = &table->models[i + idx];
+#ifdef __MWERKS__
+            {
+                BOOL hasModel = table->count > i;
+                (void)hasModel;
+            }
+#endif
+            entry->_C2 = modelIndex;
+#ifdef __MWERKS__
+            previousPitcher = entry->_C3u = pitcherModel;
+#else
             entry->_C3u = pitcherModel;
+#endif
             draw->_78 = files[indices[9]];
             draw->_7C = NULL;
             draw->_80 = fn_3_F1674;
@@ -612,8 +664,6 @@ void fn_3_F6FDC(void** files) {
             entry->_9C = i;
             entry->_C5 = count;
             fn_3_F3BB0(entry);
-            count++;
-            idx++;
             draw->_90_5 = 1;
             draw->_92 = 0xFF;
             draw->_8C = NULL;
@@ -622,46 +672,37 @@ void fn_3_F6FDC(void** files) {
             draw->_96 = -1;
             draw->_98 = 1;
             draw->_9A = 1;
+
             entry = ++draw;
-            prop++;
             lbl_3_bss_B21E++;
         }
         end = FALSE;
-        for (x = 0; x < 7; x++) {
-            lbl_3_bss_B244[x] = fn_3_F37BC(6, x);
-        }
+        fn_3_F38D4();
     }
 
     lbl_3_bss_B21F = count;
-    for (i = 0; i < 5; i++) {
-        if (lbl_3_data_1B884[i].type == 6) {
+    for (ballIndex = 0; ballIndex < 5; ballIndex++) {
+        if (lbl_3_data_1B884[ballIndex].type == 6) {
             end = TRUE;
         }
         if (end) {
-            for (; i < 5; i++) {
-                lbl_3_data_1B884[i].type = 6;
+            for (; ballIndex < 5; ballIndex++) {
+                lbl_3_data_1B884[ballIndex].type = 6;
             }
             break;
         }
-        ball = (StaC5Ball*)entry;
-        ball->_9D = 1;
-        ball->_9C = i;
-        ball->_C5 = count;
-        if (g_d_GameSettings.GameModeSelected == 7) {
-            ball->_A0 = NULL;
-        } else {
-            ball->_A0 = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21D + i];
-            ball->_A0->_BCp = &ball->_C0;
-        }
-        ball->_C4 = 0;
+        entry->_9D = 1;
+        entry->_9C = ballIndex;
+        entry->_C5 = count;
+        linkBallToPitcher((StaC5Ball*)entry, ballIndex);
+        entry->_C4 = 0;
         draw->_74 = &lbl_8036E548._6C->models[ballModel];
         draw->_78 = files[indices[10]];
         draw->_7C = fn_3_F56CC;
         draw->_80 = fn_3_F466C;
         draw->_90_7 = 1;
         draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
-        fn_3_F5C30(ball);
-        count++;
+        fn_3_F5C30((StaC5Ball*)entry);
         draw->_90_5 = 1;
         draw->_92 = 0xFF;
         draw->_8C = NULL;
@@ -671,12 +712,14 @@ void fn_3_F6FDC(void** files) {
         draw->_98 = 1;
         entry = ++draw;
         lbl_3_bss_B220++;
+        count++;
     }
 
     end = FALSE;
     if (g_d_GameSettings.GameModeSelected != 7) {
+        fieldCursor = prop2;
         lbl_3_bss_B21B = count;
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < 5; i++, count++) {
             if (prop2->type == 6) {
                 end = TRUE;
             }
@@ -688,7 +731,7 @@ void fn_3_F6FDC(void** files) {
                 break;
             }
             entry->_9D = 2;
-            draw->_74 = &lbl_8036E548._6C->models[fieldModel + i];
+            draw->_74 = &lbl_8036E548._6C->models[i + fieldModel];
             draw->_78 = files[indices[11]];
             draw->_7C = fn_3_F0FA4;
             draw->_80 = fn_3_EEFD4;
@@ -696,7 +739,6 @@ void fn_3_F6FDC(void** files) {
             draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
             entry->_9C = i;
             fn_3_F1518(entry);
-            count++;
             draw->_90_5 = 1;
             draw->_92 = 0xFF;
             draw->_8C = NULL;
@@ -705,8 +747,8 @@ void fn_3_F6FDC(void** files) {
             draw->_96 = -1;
             draw->_98 = 1;
             entry = ++draw;
-            prop2++;
             lbl_3_bss_B21C++;
+            prop2 = ++fieldCursor;
         }
         fn_800B0A5C_insertQueue(fn_3_F0184, 0x6001);
     }
@@ -810,8 +852,8 @@ void fn_3_F6FDC(void** files) {
     if (lbl_3_bss_B118 == NULL) {
         OSPanic("sta_c5.c", 4136, "error\n");
     }
-    for (y = 0; y < 16; y++) {
-        for (x = 0; x < 16; x++) {
+    for (y = 0; y < 16U; y++) {
+        for (x = 0; x < 16U; x++) {
             off = fn_800247E4(x, y, 16, 2);
             lbl_3_bss_B118[off] = (u8)(rand() % 200) + 27;
             lbl_3_bss_B118[off + 1] = (u8)(rand() % 200) + 27;
@@ -819,6 +861,9 @@ void fn_3_F6FDC(void** files) {
     }
     memset(lbl_3_bss_AF18, 1, sizeof(lbl_3_bss_AF18));
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x000F6FCC size:0x10 mapped:0x80736060
 void fn_3_F6FCC(void) {
@@ -826,7 +871,6 @@ void fn_3_F6FCC(void) {
 }
 
 // .text:0x000F6C60 size:0x36C mapped:0x80735CF4
-// 99.41%: only the volatile registers of the inlined fn_3_F6A94 loop differ.
 void fn_3_F6C60(void) {
     s32 n;
     u32 size;
@@ -854,19 +898,16 @@ void fn_3_F6C60(void) {
 }
 
 // .text:0x000F6A94 size:0x1CC mapped:0x80735B28
-// 97.13%: volatile registers differ (B21D/B21E addresses and the start*4 pointer). The
-// target loads _40[*n - 1] before _3C[*n - 1]; swapping the sum fixes that order (95.65%,
-// fn_3_F6C60 99.54%) but forms the B21E address after the loads.
 void fn_3_F6A94(s32* n) {
     Mtx m;
     Control control;
     struct StadiumObjectCollision* collision;
     s32 i;
-    u16 start;
+    s32 index;
 
-    start = lbl_3_common_bss_350E4._40[*n] = lbl_3_common_bss_350E4._3C[*n - 1] + lbl_3_common_bss_350E4._40[*n - 1];
-    for (i = 0; i < lbl_3_bss_B21E; i++) {
-        lbl_3_common_bss_350E4._44[start + i] = lbl_3_bss_B21D + i;
+    index = lbl_3_common_bss_350E4._40[*n] = lbl_3_common_bss_350E4._40[*n - 1] + lbl_3_common_bss_350E4._3C[*n - 1];
+    for (i = 0; i < lbl_3_bss_B21E; i++, index++) {
+        lbl_3_common_bss_350E4._44[index] = lbl_3_bss_B21D + i;
         lbl_3_common_bss_350E4._3C[*n]++;
     }
     fn_3_B8574();
@@ -1008,18 +1049,21 @@ struct StadiumObjectCollision* fn_3_F6504(s32 idx, MtxPtr mtx) {
 }
 
 // .text:0x000F6084 size:0x480 mapped:0x80735118
-// 99.10%: the sort pointers for n and m and two loop counters use other saved
-// registers than the target.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
     Vec pos;
+    int partnerId;
     StaC5Draw* obj;
     StaC5Draw* draw;
-    s32 m;
     s32 i;
     s32 n;
     StaC5Ball* ball;
     StadiumSort1D58 tmp;
     void* buf;
+    s32 m;
     u32 a;
     u32 b;
 
@@ -1038,6 +1082,8 @@ void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
         obj = &lbl_3_common_bss_350E4._00[lbl_3_common_bss_350E4._30 - 1];
         i = lbl_3_common_bss_350E4._30 - 1;
         m = lbl_3_common_bss_350E4._30 - 1;
+        // fn_3_F6FDC leaves the last slots inactive, so the first pass
+        // assigns draw before the type check can use it.
         do {
             if (obj->_90_7) {
                 if (draw->_9D == 4) {
@@ -1063,7 +1109,15 @@ void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
         for (i = 0; i < lbl_3_bss_B220; i++) {
             ball = (StaC5Ball*)&lbl_3_common_bss_350E4._00[lbl_3_bss_B21F + i];
             a = fn_3_F5E78(ball->_C5);
-            b = fn_3_F5E78(ball->_A0->_C5);
+#ifdef __MWERKS__
+            // Keep the sort table in a separate register for the inlined partner lookup.
+            {
+                StadiumSort1D58* list = lbl_3_common_bss_350E4._14;
+                (void)list;
+            }
+#endif
+            partnerId = ball->_A0->_C5;
+            b = fn_3_F5E78(partnerId);
             if (a > b) {
                 tmp = sort[a];
                 sort[a] = sort[b];
@@ -1080,14 +1134,16 @@ void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x000F5F4C size:0x138 mapped:0x80734FE0
 void fn_3_F5F4C(MtxPtr mtx) {
     Vec pos;
-    u32 i;
     StaC5Draw* draw;
     StadiumSort1D58* sort;
-    f32 near;
+    u32 i;
 
     memcpy(&pos, &g_Ball.AtBat_Contact_BallPos, sizeof(Vec));
     PSMTXMultVec(mtx, &pos, &pos);
@@ -1097,12 +1153,12 @@ void fn_3_F5F4C(MtxPtr mtx) {
         if (draw->_90_7) {
             if (draw->_9D == 1) {
                 sort->depth = 1.0f;
-            } else if (sort->depth < (near = 2.0f + pos.z)) {
+            } else if (sort->depth < (2.0f + pos.z)) {
                 sort->depth = 1.0f;
             } else if (sort->depth > 10.0f + pos.z) {
                 sort->depth = 0.25f;
             } else {
-                sort->depth = 1.0 - 0.75f * ((sort->depth - near) / 8);
+                sort->depth = 1.0 - 0.75f * ((sort->depth - (2.0f + pos.z)) / 8);
             }
         }
     }
@@ -1175,7 +1231,9 @@ void fn_3_F5C30(StaC5Ball* obj) {
 }
 
 // .text:0x000F56CC size:0x564 mapped:0x80734760
-void fn_3_F56CC(StaC5Ball* obj) {
+void fn_3_F56CC(void* arg) {
+    StaC5Ball* obj = arg;
+
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         return;
     }
@@ -1213,9 +1271,6 @@ void fn_3_F56CC(StaC5Ball* obj) {
 }
 
 // .text:0x000F4FBC size:0x710 mapped:0x80734050
-// 99.60%: obj takes r29 where the target has r30, which it later reuses for g_d_GameSettings
-// in the sound helper. A second pointer copied from obj mid-case 1 and used for _C4 and _A0
-// (permuter) reaches 99.85%, so the original may have reached obj through two names.
 void fn_3_F4FBC(StaC5Ball* obj) {
     Vec dir;
     Vec unit;
@@ -1309,12 +1364,12 @@ void fn_3_F4DAC(void) {
     Vec vel;
     Vec dir;
     Vec forward = { 0.0f, 0.0f, 1.0f };
+    u8 roll;
     u8 step = 100 / lbl_3_bss_B220;
-    u8 n = 0;
     f32 speed;
     f32 angle;
     f32 t;
-    u8 roll;
+    u8 n = 0;
     StaC5Draw* draw;
 
     vel.x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
@@ -1389,11 +1444,11 @@ void fn_3_F4BA0(StaC5Ball* obj) {
 }
 
 // .text:0x000F46A0 size:0x500 mapped:0x80733734
-// 96.91%: the entry schedules the copy of fwd (lwzu) and the two pool bases in another
-// order than the target; declaration orders tried change nothing.
-void fn_3_F46A0(StaC5Ball* obj) {
+void fn_3_F46A0(void* arg) {
+    StaC5Ball* obj = arg;
     Vec dir;
     Vec fwd = { 0.0f, 0.0f, -1.0f };
+    Vec up = { 0.0f, 1.0f, 0.0f }; // Unused, retained next to fwd in .rodata
     f32 angle;
 
     dir.x = lbl_3_bss_AEEC - obj->pos.x;
@@ -1530,9 +1585,16 @@ void fn_3_F3BB0(StaC5Draw* draw) {
 
 // .text:0x000F3AE0 size:0xD0 mapped:0x80732B74
 void fn_3_F3AE0(StaC5Draw* draw) {
+    f32 angle;
+    f32 x;
+    f64 z;
+
     draw->_AC = lbl_3_data_1B884[draw->_9C].pos.x;
     draw->_B0 = lbl_3_data_1B884[draw->_9C].pos.z;
-    fn_3_F3A5C(draw, draw->_AC, 10.0f, draw->_B0, -lbl_3_data_1B884[draw->_9C].rotY);
+    z = draw->_B0;
+    x = draw->_AC;
+    angle = lbl_3_data_1B884[draw->_9C].rotY;
+    fn_3_F3A5C(draw, x, 10.0f, z, -angle);
 }
 
 // .text:0x000F3A5C size:0x84 mapped:0x80732AF0
@@ -1622,9 +1684,6 @@ void fn_3_F2FFC(StaC5Draw* draw, f32 x, f32 z) {
 }
 
 // .text:0x000F2938 size:0x6C4 mapped:0x807319CC
-// 99.86%: in the inlined fn_3_F2724 the sine and cosine land in f29/f30 the other way
-// round. Its body written in place here (locals m01, m10, m00 first) fixes them at 99.94%
-// but swaps angle's f29/f30; declaration orders on both sides change nothing more.
 void fn_3_F2938(StaC5Draw* draw) {
     Vec pos;
     Vec dir;
@@ -1697,18 +1756,16 @@ void fn_3_F2724(StaC5Draw* draw, StaC5Draw* target) {
     f32 x;
     f32 z;
 
-    sn = sin(-(0.017453292f * draw->_B4));
-    cs = cos(-(0.017453292f * draw->_B4));
+    sn = sinf_kludge(-(0.017453292f * draw->_B4));
+    cs = cosf_kludge(-(0.017453292f * draw->_B4));
     PSVECSubtract(&target->_A0, &draw->_A0, &d);
     d.y = 0.0f;
-    m00 = cos(-(0.017453292f * draw->_B4));
-    m01 = sin(-(0.017453292f * draw->_B4));
-    m10 = sin(-(0.017453292f * draw->_B4));
-    m11 = cos(-(0.017453292f * draw->_B4));
-    x = d.x * m00 + d.z * m01;
-    z = d.x * -m10 + d.z * m11;
-    x = fabs_inline(x);
-    z = fabs_inline(z);
+    m00 = cosf_kludge(-(0.017453292f * draw->_B4));
+    m01 = sinf_kludge(-(0.017453292f * draw->_B4));
+    m10 = sinf_kludge(-(0.017453292f * draw->_B4));
+    m11 = cosf_kludge(-(0.017453292f * draw->_B4));
+    x = fabs_inline(d.x * m00 + d.z * m01);
+    z = fabs_inline(d.x * -m10 + d.z * m11);
     if (x <= 3.0 && z <= 1.75) {
         target->_C6 = 5;
         playStadiumSound(11);
@@ -1769,11 +1826,13 @@ void fn_3_F22FC(StaC5Draw* draw, s8 idx) {
     Vec dir;
     StaC5Draw* other;
     u32 i;
+    s32 angle;
 
     PSVECSubtract(&g_Fielders[idx].pos, &draw->_A0, &dir);
     dir.y = 0.0f;
     PSVECNormalize(&dir, &dir);
-    fn_3_253A4(idx, fn_3_9FB8C(dir.x, dir.z));
+    angle = fn_3_9FB8C(dir.x, dir.z);
+    fn_3_253A4(idx, angle);
     fn_800527C4(&draw->_A0);
     for (i = 0; i < lbl_3_bss_B21C; i++) {
         other = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21B + i];
@@ -1989,8 +2048,8 @@ void fn_3_F13F8(StaC5Draw* draw) {
 }
 
 // .text:0x000F0FA4 size:0x454 mapped:0x80730038
-// 99.17%: model gets r4 and &g_GameLogic r3, the reverse of the target.
-void fn_3_F0FA4(StaC5Draw* draw) {
+void fn_3_F0FA4(void* arg) {
+    StaC5Draw* draw = arg;
     StaC5Model* model = draw->_74;
 
     if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
@@ -2070,15 +2129,12 @@ static inline void turnTowardHome(StaC5Draw* draw) {
 }
 
 // .text:0x000F082C size:0x778 mapped:0x8072F8C0
-// 99.97%: the heading angle's negation goes to f30 before the multiply, where the
-// target negates into f1 and writes only the product to f30. K * -x, a local for _AC,
-// a degToRad helper and a helper taking the angle all give the constant's FPR swapped.
 void fn_3_F082C(StaC5Draw* draw) {
     Vec next;
     StaC5Fielder* fielder;
     u32 i;
-    f32 c;
-    f32 s;
+    f32 x;
+    f32 z;
     f32 angle;
 
     for (i = 0; i < 9; i++) {
@@ -2113,11 +2169,11 @@ void fn_3_F082C(StaC5Draw* draw) {
     case 1:
         if (draw->_C7 < 20) {
             draw->_C7++;
-            angle = -draw->_AC;
-            angle *= 0.017453292f;
-            c = cos(angle);
-            s = sin(angle);
-            offsetPos(&next, &draw->_A0, 0.08 * c, 0.0f, 0.08 * s);
+            x = -draw->_AC;
+            angle = 0.017453292f * x;
+            x = cos(angle);
+            z = sin(angle);
+            offsetPos(&next, &draw->_A0, 0.08 * x, 0.0f, 0.08 * z);
             if (fn_3_EF7B4(next, draw->_C5) != FALSE) {
                 turnTowardHome(draw);
                 draw->_C6 = 0;
@@ -2411,15 +2467,15 @@ BOOL fn_3_EF7B4(Vec pos, u8 block) {
 }
 
 // .text:0x000EF55C size:0x258 mapped:0x8072E5F0
-// 99.79%: in the first loop the sidesA walking pointer and sign are in r28/r27 where the
-// target has r27/r28; declaration orders and for-clause orders tried change nothing else.
 u8 fn_3_EF55C(Vec pos, u8 block) {
     Vec to;
     Vec edge;
     Vec cross;
     u8 sidesA[2][2] = { { 1, 3 }, { 0, 2 } };
     u8 sidesB[2][2] = { { 0, 1 }, { 2, 3 } };
-    f32(*corners)[2];
+    f32 (*corners)[2];
+    u8 (*side)[2];
+    u32 j;
     u32 i;
     s8 sign;
 
@@ -2427,12 +2483,13 @@ u8 fn_3_EF55C(Vec pos, u8 block) {
         return 1;
     }
     corners = lbl_3_data_1B824[block];
-    for (sign = -1, i = 0; i < 2; i++, sign += 2) {
-        to.x = pos.x - corners[sidesA[i][0]][0];
-        to.z = pos.z - corners[sidesA[i][0]][1];
-        edge.x = corners[sidesA[i][1]][0] - corners[sidesA[i][0]][0];
+    side = sidesA;
+    for (i = 0, sign = -1; i < 2; i++, sign += 2, side++) {
+        to.x = pos.x - corners[(*side)[0]][0];
+        to.z = pos.z - corners[(*side)[0]][1];
+        edge.x = corners[(*side)[1]][0] - corners[(*side)[0]][0];
         edge.y = 0.0f;
-        edge.z = corners[sidesA[i][1]][1] - corners[sidesA[i][0]][1];
+        edge.z = corners[(*side)[1]][1] - corners[(*side)[0]][1];
         to.y = 0.0f;
         PSVECNormalize(&to, &to);
         PSVECNormalize(&edge, &edge);
@@ -2441,12 +2498,13 @@ u8 fn_3_EF55C(Vec pos, u8 block) {
             return 1;
         }
     }
-    for (i = 0, sign = -1; i < 2; sign += 2, i++) {
-        to.x = pos.x - corners[sidesB[i][0]][0];
-        to.z = pos.z - corners[sidesB[i][0]][1];
-        edge.x = corners[sidesB[i][1]][0] - corners[sidesB[i][0]][0];
+    side = sidesB;
+    for (j = 0, sign = -1; j < 2; j++, sign += 2, side++) {
+        to.x = pos.x - corners[(*side)[0]][0];
+        to.z = pos.z - corners[(*side)[0]][1];
+        edge.x = corners[(*side)[1]][0] - corners[(*side)[0]][0];
         edge.y = 0.0f;
-        edge.z = corners[sidesB[i][1]][1] - corners[sidesB[i][0]][1];
+        edge.z = corners[(*side)[1]][1] - corners[(*side)[0]][1];
         to.y = 0.0f;
         PSVECNormalize(&to, &to);
         PSVECNormalize(&edge, &edge);

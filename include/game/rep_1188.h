@@ -3,6 +3,9 @@
 
 #include "mssbTypes.h"
 
+int fn_3_6D564(int team, int rosterID, int delta);
+BOOL checkFieldingStat(int team, int rosterID, E(int, FIELDING_ABILITY) ability);
+int fn_3_6D658(int team, int charID, int otherCharID);
 void fn_3_6D6D4(int runnerIdx);
 void fn_3_6D964(int rosterID, int runnerIdx);
 void setInMemBatterConstants(int rosterID);

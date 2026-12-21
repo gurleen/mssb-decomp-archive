@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-struct MovieHeader;
+struct AssetLoadInstructions;
 struct MoviePlayer;
 
 void fn_800AD070(void);
@@ -16,19 +16,19 @@ void fn_800AD914(struct MoviePlayer* player);
 void fn_800AD95C(struct MoviePlayer* player, u8 arg);
 void fn_800AD9F4(struct MoviePlayer* player);
 s32 fn_800ADAFC(void);
-s32 fn_800ADB04(struct MovieHeader* header, struct MoviePlayer* player, u8 arg2, u8 stream);
+s32 fn_800ADB04(struct AssetLoadInstructions* header, struct MoviePlayer* player, u8 arg2, u8 stream);
 void fn_800ADBFC(void);
-void fn_800ADC40(void);
+void fn_800ADC40(void* buffer, u32 size);
 void fn_800ADD70(void);
-void YUV2RGB(void);
-void YUV2RGB_(void);
+void YUV2RGB(u8* src, u32* dst, s32 width, s32 height);
+void YUV2RGB_(u8* src, u32* dst, s32 width, s32 height);
 void fn_800AE5B8(void);
-void fn_800AE8B8(void);
-void MovStreamThread(void);
+void* fn_800AE8B8(void* arg);
+s32 MovStreamThread(struct MoviePlayer* player);
 s32 fn_800AED24(void);
-void MovDecodeThread(void);
-void fn_800AF1A8(void);
-void fn_800AF5FC(void);
+void* MovDecodeThread(void* arg);
+s32 fn_800AF1A8(struct MoviePlayer* player);
+s32 fn_800AF5FC(struct MoviePlayer* player, u32 type, u32 number);
 s32 fn_800AF9B4(u8* dest, u32 size);
 void fn_800AFBF0(void);
 void fn_800AFC10(void);

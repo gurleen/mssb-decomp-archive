@@ -1,5 +1,7 @@
 #include "game/rep_1090.h"
+#include "game/hud_state.h"
 #include "header_rep_data.h"
+#include "game/replay_scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_F80.h"
 #include "game/rep_2940.h"
@@ -34,22 +36,10 @@ extern struct {
     }* _2D90;
 } lbl_8036E548;
 
-extern struct {
-    /* 0x000 */ u8* _000;
-} lbl_3_common_bss_1323C;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x90];
-    /* 0x90 */ s16 _90;
-} lbl_3_common_bss_32724;
-
 u8 lbl_3_data_6EF0[4] = { 0, 1, 0, 1 };
 
 extern int fn_8004ACC4(int arg0);
 extern int fn_8004ACDC(int arg0);
-extern void fn_3_6A250(void);
-extern void fn_3_6A254(void);
-extern void fn_3_6A25C(void);
 
 // .text:0x0006C4D0 size:0x384 mapped:0x806AB564
 void fn_3_6C4D0(void) {
@@ -115,7 +105,7 @@ void fn_3_6C4D0(void) {
             actor->_048 = 0.0f;
         }
         if (g_Stats.replayInd) {
-            actor->_25D = lbl_3_common_bss_1323C._000[i + 0x261];
+            actor->_25D = lbl_3_common_bss_1323C->_261[i];
         } else if (lbl_3_data_6EF0[i] && g_GameLogic.sceneID != SCENE_ID_REPLAY_AT_BAT &&
                    g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_PRACTICE_BASERUNNING &&
                    (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT ||

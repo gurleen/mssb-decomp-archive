@@ -1,6 +1,18 @@
 #include "header_rep_data.h"
-#include "game/UnknownHomes_Game.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
+#include "game/pause_state.h"
+#include "static/team_setup.h"
+#include "static/mission_tables.h"
+#include "static/static_8006C48C.h"
+#include "game/rep_D68.h"
+#include "game/scoreboard.h"
+#include "game/replay_scene.h"
+#include "static/scene.h"
+#include "game/play_state.h"
+#include "game/rep_10E8.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/static_8004AC00.h"
 #include "game/rep_DB8.h"
 #include "musyx/musyx.h"
 #include "Dolphin/rand.h"
@@ -27,103 +39,8 @@
 #include "game/rep_1B20.h"
 #include "game/rep_1330.h"
 #include "game/rep_17E0.h"
-
-extern struct {
-    /* 0x00 */ u8 _00[0x96];
-    /* 0x96 */ u8 _96;
-    /* 0x97 */ u8 _97[0x99 - 0x97];
-    /* 0x99 */ u8 _99;
-    /* 0x9A */ u8 _9A;
-    /* 0x9B */ u8 _9B;
-    /* 0x9C */ u8 _9C;
-    /* 0x9D */ u8 _9D;
-    /* 0x9E */ s16 _9E;
-    /* 0xA0 */ s16 _A0;
-    /* 0xA2 */ s16 _A2;
-    /* 0xA4 */ u8 _A4;
-    /* 0xA5 */ u8 _A5[0xAC - 0xA5];
-    /* 0xAC */ u8 _AC;
-    /* 0xAD */ u8 _AD[0xB1 - 0xAD];
-    /* 0xB1 */ u8 _B1;
-    /* 0xB2 */ u8 _B2[0xB4 - 0xB2];
-    /* 0xB4 */ u8 _B4;
-    /* 0xB5 */ u8 _B5[0xCD - 0xB5];
-    /* 0xCD */ u8 _CD;
-    /* 0xCE */ u8 _CE;
-    /* 0xCF */ u8 _CF[0xD1 - 0xCF];
-    /* 0xD1 */ u8 _D1;
-    /* 0xD2 */ u8 _D2;
-} lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46E4];
-    /* 0x46E4 */ s32 _46E4;
-    /* 0x46E8 */ u8 _46E8[0x470F - 0x46E8];
-    /* 0x470F */ u8 _470F;
-    /* 0x4710 */ u8 _4710;
-} lbl_8034E9A0;
-
-extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-    /* 0x6 */ u8 _6;
-    /* 0x7 */ u8 _7;
-    /* 0x8 */ u8 _8;
-    /* 0x9 */ u8 _9;
-} g_UnkSimulation_31AC0;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x13];
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
-
-extern struct {
-    /* 0x00 */ int _00;
-    /* 0x04 */ s16 _04[4][19];
-    /* 0x9C */ s16 _9C;
-    /* 0x9E */ s16 _9E;
-    /* 0xA0 */ s16 _A0;
-    /* 0xA2 */ s16 _A2;
-    /* 0xA4 */ s16 _A4;
-    /* 0xA6 */ s16 _A6;
-    /* 0xA8 */ u8 _A8[2];
-    /* 0xAA */ u8 _AA;
-    /* 0xAB */ u8 _AB;
-    /* 0xAC */ u8 _AC;
-    /* 0xAD */ u8 _AD;
-    /* 0xAE */ u8 _AE;
-    /* 0xAF */ s8 _AF[2];
-    /* 0xB1 */ u8 _B1[0xB3 - 0xB1];
-    /* 0xB3 */ s8 _B3[2];
-    /* 0xB5 */ s8 _B5[2];
-    /* 0xB7 */ s8 _B7[2];
-    /* 0xB9 */ u8 _B9[2];
-    /* 0xBB */ u8 _BB[2];
-    /* 0xBD */ u8 _BD[2];
-    /* 0xBF */ u8 _BF[0xC1 - 0xBF];
-    /* 0xC1 */ u8 _C1;
-    /* 0xC2 */ u8 _C2;
-    /* 0xC3 */ u8 _C3;
-    /* 0xC4 */ u8 _C4;
-    /* 0xC5 */ u8 _C5;
-    /* 0xC6 */ u8 _C6;
-    /* 0xC7 */ u8 _C7;
-} g_Scores;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-    /* 0x42 */ s16 _42;
-    /* 0x44 */ u8 _44[0x46 - 0x44];
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
-    /* 0x48 */ u8 _48;
-} lbl_3_common_bss_37400;
+#include "static/voice_state.h"
+#include "static/dvd_work.h"
 
 extern u8 lbl_803CBC3C[];
 
@@ -131,28 +48,12 @@ extern struct {
     /* 0x00 */ u32 _00;
 } lbl_3_data_228;
 
-extern struct {
-    /* 0x00 */ s16 _00;
-    /* 0x02 */ s16 _02;
-    /* 0x04 */ u8 _04[0x11 - 0x4];
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-} g_RunningLogic;
-
 extern void possiblyTransitionBlackScreen(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
-extern void Set_803cb848(int);
-extern int fn_3_6BA64(void);
-extern void fn_3_6B870(void);
-extern void starMissionRelated2(void);
 extern void changeScene(u8, s16);
 extern void fn_800A7568(void);
-extern void fn_8006C9D8(void);
 extern void initializeUnknown(void);
-extern int fn_3_6C938(int, int);
 extern void fn_800203E0(int, s8);
-extern int fn_3_6BD6C(void);
 extern BOOL fn_80014F40(s16 id);
 extern BOOL fn_80014D4C(s16 id);
 extern BOOL fn_80014E50(s16 id);
@@ -172,37 +73,11 @@ extern struct {
     /* 0x3087 */ u8 _3087;
 } lbl_8036E548;
 
-extern struct {
-    /* 0x0 */ struct {
-        /* 0x000 */ u8 _000[0x25C];
-        /* 0x25C */ u8 _25C;
-    }* _0;
-} lbl_3_common_bss_1323C;
-extern void fn_3_1DD48(void);
-extern void fn_3_1DC30(void);
 extern int fn_80035838(void*, int);
-extern int fn_3_6B5D8(void);
 extern void fn_8004CC4C(int, int, int, int, int);
 extern void fn_8004CA48(s16, int, int, int);
 extern void fn_8004CC2C(void);
 extern void fn_8003BF54(int, int, int, int, int, int, int, int, int);
-
-extern struct {
-    /* 0x000 */ u8 _000[0x12];
-    /* 0x012 */ s16 _012;
-    /* 0x014 */ u8 _014[0x1D5 - 0x14];
-    /* 0x1D5 */ u8 _1D5;
-    /* 0x1D6 */ u8 _1D6[0x1D8 - 0x1D6];
-    /* 0x1D8 */ u8 _1D8;
-    /* 0x1D9 */ u8 _1D9;
-    /* 0x1DA */ s8 _1DA;
-    /* 0x1DB */ u8 _1DB;
-} lbl_3_common_bss_34C90;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x27];
-    /* 0x27 */ u8 _27;
-} lbl_80366158;
 
 extern u8 lbl_800EFBA4[0x10];
 
@@ -210,52 +85,10 @@ typedef struct {
     /* 0x0 */ u32 _0[4];
 } FileEntryDB8; // size 0x10
 
-
-extern struct {
-    /* 0x000 */ u8 _000[0x101];
-    /* 0x101 */ s8 _101;
-    /* 0x102 */ s8 _102;
-} lbl_80353A90;
-
-extern struct {
-    /* 0x0 */ u8 _0[0x3];
-    /* 0x3 */ u8 _3;
-} lbl_803C5F74;
-
 extern struct {
     /* 0x00 */ u8 _00[0x10];
     /* 0x10 */ s16 _10;
 }* lbl_803CC1B8;
-
-typedef struct {
-    /* 0x0 */ s16 _0;
-    /* 0x2 */ s16 _2;
-    /* 0x4 */ s16 _4;
-    /* 0x6 */ s16 _6;
-} ChallengeStartDB8; // size 0x8
-
-extern s16 lbl_3_data_607C[16];
-extern u8 lbl_8010B600[][3];
-extern u8 lbl_3_data_6104[8];
-
-ChallengeStartDB8 lbl_3_data_5FF4[2][4][2] = {
-    {
-        { { -2, 0, 0x000, 2 }, { -2, 1, 0x001, 3 } },
-        { { -2, 0, 0x001, 2 }, { -2, 1, 0x010, 3 } },
-        { { -1, 0, 0x000, 2 }, { -1, 1, 0x010, 3 } },
-        { { -1, 1, 0x011, 3 }, { -1, 2, 0x111, 4 } },
-    },
-    {
-        { { 0, 0, 0x010, 2 }, { 0, 0, 0x011, 2 } },
-        { { 0, 1, 0x010, 3 }, { 0, 0, 0x000, 2 } },
-        { { -1, 1, 0x010, 3 }, { -1, 0, 0x000, 2 } },
-        { { -1, 2, 0x010, 4 }, { -1, 1, 0x000, 3 } },
-    },
-};
-
-s16 lbl_3_data_6074[4] = { 3, 2, 1, 0 };
-
-u8 lbl_3_data_60F0 = 30;
 
 FileEntryDB8 lbl_3_data_6130[62] = {
     { { 0x0000040B, 0x4013764C, 0x1A635000, 0x0007DB48 } },
@@ -397,7 +230,7 @@ void fn_3_6011C(void) {
     fn_3_8F21C();
     fn_3_8FC80();
     if ((g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) &&
-        (g_d_GameSettings.GameModeSelected != 4 || g_UnkSimulation_31AC0._8 == 0) && lbl_3_common_bss_34C90._1D5 == 0) {
+        (g_d_GameSettings.GameModeSelected != 4 || g_UnkSimulation_31AC0._08 == 0) && lbl_3_common_bss_34C90._1D5 == 0) {
         if (lbl_3_common_bss_32724._9E >= 0) {
             if (fn_80014F40(lbl_3_common_bss_32724._9E) != 0) {
                 lbl_3_common_bss_32724._9E = -1;
@@ -419,8 +252,8 @@ void fn_3_5FF10(void) {
     fn_3_6EF1C();
     g_GameLogic.currentBatterPerTeam[0] = 1;
     g_GameLogic.currentBatterPerTeam[1] = 1;
-    g_GameLogic.TeamStars[0] = lbl_8034E9A0._470F;
-    g_GameLogic.TeamStars[1] = lbl_8034E9A0._4710;
+    g_GameLogic.TeamStars[0] = lbl_8034E9A0.stars[0];
+    g_GameLogic.TeamStars[1] = lbl_8034E9A0.stars[1];
     if (gameInitOptions.starSkillsSetting == 0) {
         g_GameLogic.TeamStars[0] = 0;
         g_GameLogic.TeamStars[1] = 0;
@@ -491,11 +324,11 @@ void fn_3_5F930(void) {
     s32 j;
 
     if (g_d_GameSettings.GameModeSelected == 4) {
-        if (g_UnkSimulation_31AC0._8 == 0) {
-            if (lbl_803C77B8[0]._02 & 0x1000) {
-                g_UnkSimulation_31AC0._8 = 1;
+        if (g_UnkSimulation_31AC0._08 == 0) {
+            if (lbl_803C77B8[0].pressed & 0x1000) {
+                g_UnkSimulation_31AC0._08 = 1;
             }
-        } else if (lbl_803C6CF8._715 == 1) {
+        } else if (lbl_803C6CF8.transfer.idle == 1) {
             if (g_GameLogic._125 == 1) {
                 lbl_8036E548._3082 = 1;
             }
@@ -589,7 +422,7 @@ void fn_3_5F930(void) {
         }
         break;
     case 10:
-        lbl_3_common_bss_1323C._0->_25C = 1;
+        lbl_3_common_bss_1323C->active = 1;
         fn_3_FBD70();
         fn_3_5A6D4(22);
         break;
@@ -636,8 +469,8 @@ void fn_3_5F720(void) {
     fn_3_6EBB4(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0]);
     g_FieldingLogic._0AE = 0;
     g_GameLogic.homeRunWordAnimationCompletedInd = 0;
-    g_UnkSimulation_31AC0._5 = 0;
-    g_UnkSimulation_31AC0._6 = 4;
+    g_UnkSimulation_31AC0.delaySimulation = 0;
+    g_UnkSimulation_31AC0.delayFrames = 4;
 }
 
 // .text:0x0005F3FC size:0x324 mapped:0x8069E490
@@ -700,7 +533,7 @@ void fn_3_5F3FC(void) {
         }
         g_GameLogic._125++;
     default:
-        if (g_d_GameSettings.GameModeSelected == 4 && g_UnkSimulation_31AC0._8 != 0) {
+        if (g_d_GameSettings.GameModeSelected == 4 && g_UnkSimulation_31AC0._08 != 0) {
             return;
         }
         if (g_GameLogic.freeFieldingPracticeInd != 0) {
@@ -723,16 +556,15 @@ void fn_3_5F3FC(void) {
 }
 
 // .text:0x0005F154 size:0x2A8 mapped:0x8069E1E8
-// 99.18%: registers only: the target gives g_Scores r7 and 999 r8, here r8 and r5.
 void fn_3_5F154(void) {
     int diff;
 
     fn_3_5F720();
-    g_Scores._9C = 0;
-    g_Scores._9E = g_Scores._04[g_Scores._AD][g_Scores._00];
     g_GameLogic._12F = 0;
     g_GameLogic._123 = 0;
     g_GameLogic.CountdownUntilFade = 999;
+    g_Scores._9C = 0;
+    g_Scores._9E = g_Scores._04[g_Scores._AD][g_Scores._00];
     g_Scores._A2 = g_Scores._A0;
     g_GameLogic.PauseSimulationFrameCount = 0;
     g_GameLogic.playOver = 0;
@@ -1108,7 +940,7 @@ void fn_3_5DF54(void) {
     if (g_Stats.replayInd != 0) {
         return;
     }
-    if (g_d_GameSettings.GameModeSelected == 4 && g_UnkSimulation_31AC0._8 != 0) {
+    if (g_d_GameSettings.GameModeSelected == 4 && g_UnkSimulation_31AC0._08 != 0) {
         return;
     }
     g_GameLogic.pre_PostMiniGameInd = 1;
@@ -1175,12 +1007,17 @@ void fn_3_5DF54(void) {
     }
 }
 
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 // .text:0x0005DD30 size:0x224 mapped:0x8069CDC4
-// 99.31%: registers only, in the deadBallReason 4 loop: the target allocates runs
-// (r8) ahead of _AA, _00 and _AD, where this gives it r11.
 void fn_3_5DD30(void) {
     int count = 0;
     int runs;
+    int lastInning;
+    int inning;
+    u8 battingSide;
     int i;
 
     if (g_Ball.deadBallRBIsAddedInd == 0) {
@@ -1205,14 +1042,22 @@ void fn_3_5DD30(void) {
                 g_Ball.AtBat_ContactResult = 1;
             }
         } else if (g_Ball.deadBallReason == 4) {
+#ifdef __MWERKS__
+            // Retain the original load order of the runner and score addresses.
+            InMemRunnerType* runners = g_Runners;
+            (void)runners;
+#endif
             runs = g_Scores._04[1][0];
+            lastInning = g_Scores._AA;
+            inning = g_Scores._00;
+            battingSide = g_Scores._AD;
             for (i = 3; i >= 0; i--) {
                 if (g_Runners[i].runnerOnFieldOrOutOrScored == 1 && (i >= 2 || g_Runners[i].baseReachedAtTimeOfThrow >= 2)) {
                     g_Runners[i].scoredOnGRD = 1;
                     runs++;
                     count++;
                 }
-                if (g_Scores._00 >= g_Scores._AA && g_Scores._AD != 0 && g_Scores._04[0][0] < runs) {
+                if (inning >= lastInning && battingSide != 0 && g_Scores._04[0][0] < runs) {
                     break;
                 }
             }
@@ -1225,6 +1070,9 @@ void fn_3_5DD30(void) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x0005DCE0 size:0x50 mapped:0x8069CD74
 int fn_3_5DCE0(void) {
@@ -1256,7 +1104,7 @@ void fn_3_5DA9C(void) {
     g_GameLogic.playOverInd = 0;
     g_Scores._C1 = g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] - g_Scores._A0;
     g_Pitcher._15D = 0;
-    if (g_d_GameSettings.GameModeSelected == 4 && (lbl_3_data_228._00 >= 10800 || g_UnkSimulation_31AC0._8 != 0)) {
+    if (g_d_GameSettings.GameModeSelected == 4 && (lbl_3_data_228._00 >= 10800 || g_UnkSimulation_31AC0._08 != 0)) {
         g_GameLogic.framesOfExitingToMenu = 1;
     } else if (g_GameLogic.EventTriggers_EndOfGame != 0) {
         fn_3_5D9F8();
@@ -1472,8 +1320,8 @@ void fn_3_5CFD0(void) {
 
     if (g_d_GameSettings.exhibitionMatchInd == 0 && g_Scores._A4 <= 1 &&
         (g_Scores._A4 ^ (g_GameLogic.homeTeamInd == lbl_3_common_bss_37400._40)) != 0) {
-        if ((t->_441F[3] >= 4 && b == 5) ||
-            (t->_441F[3] >= 5 && (c = t->_441F[0xD0]) == 1 && a == 5)) {
+        if ((t->_4422 >= 4 && b == 5) ||
+            (t->_4422 >= 5 && (c = (u8)t->_44EF) == 1 && a == 5)) {
             g_GameLogic.playOverFadeOutStarted = 0;
         }
         starMissionRelated2();
@@ -1559,12 +1407,11 @@ void fn_3_5CD24(void) {
 }
 
 // .text:0x0005C74C size:0x5D8 mapped:0x8069B7E0
-// 98.07%: the target reloads g_Strikes.outs for outs + forced through a kept &g_Strikes
-// and saves r28 too; every register from r4 up is one higher than here.
 void fn_3_5C74C(int arg) {
     int forced = 0;
     u64 total = 0;
     s32 i;
+    const inMemStrikes* strikes;
     int diff;
     s16 fielding;
     int limit;
@@ -1578,6 +1425,7 @@ void fn_3_5C74C(int arg) {
     if (g_Scores._9C <= 0) {
         return;
     }
+    strikes = &g_Strikes;
     if (g_Strikes.outs >= 3 && arg != 1) {
         return;
     }
@@ -1611,7 +1459,7 @@ void fn_3_5C74C(int arg) {
             if (g_Strikes.storedOuts == 2 && g_Ball.AtBat_ContactResult == 3) {
                 return;
             }
-        } else if (g_Strikes.outs + forced >= 3) {
+        } else if (strikes->outs + forced >= 3) {
             return;
         }
     }
@@ -1724,21 +1572,21 @@ void fn_3_5C418(void) {
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY) {
         flag = 1;
     }
-    if (g_UnkSimulation_31AC0._8 == 0) {
-        if (lbl_803C77B8[0]._02 & 0x1000) {
-            g_UnkSimulation_31AC0._8 = 1;
+    if (g_UnkSimulation_31AC0._08 == 0) {
+        if (lbl_803C77B8[0].pressed & 0x1000) {
+            g_UnkSimulation_31AC0._08 = 1;
         }
     } else {
         if (flag) {
             changeScene(3, 6);
         }
         if (lbl_8037169C._13 != 0 && flag) {
-            if (lbl_803C6CF8._715 == 1) {
+            if (lbl_803C6CF8.transfer.idle == 1) {
                 lbl_3_common_bss_32724._96 = 1;
                 g_GameLogic.framesOfExitingToMenu = 1;
-            } else if (g_UnkSimulation_31AC0._9 == 0) {
+            } else if (g_UnkSimulation_31AC0._09 == 0) {
                 fn_800A7568();
-                g_UnkSimulation_31AC0._9 = 1;
+                g_UnkSimulation_31AC0._09 = 1;
             }
         }
     }
@@ -1828,16 +1676,16 @@ void fn_3_5BD40(void) {
     case 5:
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy == 1) {
             fn_8004CC4C(7, 0, 0, 0, 139);
-            if (lbl_80353A90._101 >= 0) {
-                fn_8004CA48(inMemRoster[0][lbl_80353A90._101].stats.CharID, 0, 0, 0);
-            } else if (lbl_80353A90._102 >= 0) {
-                fn_8004CA48(inMemRoster[0][lbl_80353A90._102].stats.CharID, 0, 0, 0);
+            if (lbl_80353A90.mvpRosterID[0] >= 0) {
+                fn_8004CA48(inMemRoster[0][lbl_80353A90.mvpRosterID[0]].stats.CharID, 0, 0, 0);
+            } else if (lbl_80353A90.mvpRosterID[1] >= 0) {
+                fn_8004CA48(inMemRoster[0][lbl_80353A90.mvpRosterID[1]].stats.CharID, 0, 0, 0);
             }
         }
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy >= 20 && (input->newButtonInput & INPUT_BUTTON_A)) {
             fn_8004CC2C();
         }
-        if (lbl_803C5F74._3 == 4) {
+        if (lbl_803C5F74._03 == 4) {
             g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
             g_GameLogic._125 = 6;
         }
@@ -1967,9 +1815,13 @@ void fn_3_5BA2C(void) {
 }
 
 // .text:0x0005B5A0 size:0x48C mapped:0x8069A634
-// 95.33%: the target forms g_Runners' and g_GameLogic's addresses again in each of the
-// three runner blocks, where this keeps them in registers; allocation differs from 0x1AC on.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_5B5A0(void) {
+    InMemRunnerType* runners;
+    int battingTeam;
     int r;
     s16 bases;
     int batter;
@@ -1995,54 +1847,69 @@ void fn_3_5B5A0(void) {
             g_GameLogic.teamFielding ^= 1;
             r = rand() % 2;
             g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam] =
-                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r]._6;
+                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r].batter;
             g_Strikes.outs = g_Strikes.storedOuts =
-                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r]._2;
+                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r].outs;
+            battingTeam = g_GameLogic.homeTeamBattingInd_fieldingTeam;
             g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] =
-                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r]._0;
+                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r].scoreDifference;
             if (g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] < 0) {
                 g_Scores._04[g_GameLogic.awayTeamBattingInd_battingTeam][0] =
                     -g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0];
                 g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] = 0;
             }
-            bases = lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r]._4;
-            g_Runners[1].rosterID = -1;
-            g_Runners[2].rosterID = -1;
-            g_Runners[3].rosterID = -1;
-            batter = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+#ifdef __MWERKS__
+            // Keep the batter slot address live across the runner reset.
+            {
+                int* batterSlot = &g_GameLogic.currentBatterPerTeam[battingTeam];
+                (void)batterSlot;
+            }
+#endif
+            runners = g_Runners;
+            bases = lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r].occupiedBases;
+            for (i = 1; i < 4; i++) {
+#ifdef __MWERKS__
+                // Reusing the base index for the empty ID keeps the three stores in r8.
+                int index = runners[i].currentBase;
+                runners[i].rosterID = index = -1;
+#else
+                runners[i].rosterID = -1;
+#endif
+            }
+            batter = g_GameLogic.currentBatterPerTeam[battingTeam];
             if (bases & 0x1) {
                 if (--batter < 1) {
                     batter = 9;
                 }
                 g_Runners[1].rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
+                    g_GameLogic.battingOrderAndPositionMapping[battingTeam][batter][0];
             }
             if (bases & 0x10) {
                 if (--batter < 1) {
                     batter = 9;
                 }
                 g_Runners[2].rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
+                    g_GameLogic.battingOrderAndPositionMapping[battingTeam][batter][0];
             }
             if (bases & 0x100) {
                 if (--batter < 1) {
                     batter = 9;
                 }
                 g_Runners[3].rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
+                    g_GameLogic.battingOrderAndPositionMapping[battingTeam][batter][0];
             }
             setBatterContactConstants();
             fn_3_8A1D8();
             g_d_GameSettings.home_AwaySetting ^= 1;
         } else {
-            if (lbl_8034E9A0._46E4 == 9 || starMissionCompletionTracker._16C2 == 42) {
-                g_Scores._AA = lbl_8010B600[g_d_GameSettings.challengeDifficulty][1];
+            if (lbl_8034E9A0.captains[1] == 9 || starMissionCompletionTracker._16C2 == 42) {
+                g_Scores._AA = lbl_8010B600[g_d_GameSettings.challengeDifficulty].bowser;
             } else {
-                g_Scores._AA = lbl_8010B600[g_d_GameSettings.challengeDifficulty][0];
+                g_Scores._AA = lbl_8010B600[g_d_GameSettings.challengeDifficulty].regular;
             }
             g_Scores._AB = g_Scores._AA + 3;
         }
-        g_Scores._C7 = lbl_8010B600[g_d_GameSettings.challengeDifficulty][2];
+        g_Scores._C7 = lbl_8010B600[g_d_GameSettings.challengeDifficulty]._2;
     }
     for (i = 0; i < 54; i++) {
         for (j = 0; j < 10; j++) {
@@ -2052,6 +1919,9 @@ void fn_3_5B5A0(void) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x0005B41C size:0x184 mapped:0x8069A4B0
 void fn_3_5B41C(void) {

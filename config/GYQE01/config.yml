@@ -37,3 +37,12 @@ modules:
   hash: 1078bab4fa28a1ca4df173267205559de3fc0cb8
   symbols: config/GYQE01/challenge/symbols.txt
   splits: config/GYQE01/challenge/splits.txt
+
+# sndSqrt shares the high half of the zero constant address with 3.0f and 0.5f.
+add_relocations:
+- source: 0x800DC5A0
+  type: PpcAddr16Lo
+  target: lbl_800E81A8
+- source: 0x800DC5A4
+  type: PpcAddr16Lo
+  target: lbl_800E81AC

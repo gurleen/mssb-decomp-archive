@@ -1,4 +1,6 @@
 #include "game/rep_8C8.h"
+#include "game/ai_parameters.h"
+#include "game/rep_D68.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata (fn_3_20AE0)
 #include "game/UnknownHomes_Game.h"
@@ -32,56 +34,6 @@ extern struct {
     /* 0xAB */ u8 _AB;
     /* 0xAC */ u8 _AC;
 } g_Scores;
-
-// .data 0x193C-0x1C30 and 0x1C90-0x1D28: only this unit uses it (1C10 also from the
-// functions at 0x1E154), but splits.txt does not assign it here yet
-extern u8 lbl_3_data_193C[8];
-extern u8 lbl_3_data_1944[3][4][6];
-extern u8 lbl_3_data_198C[4][5][2];
-extern u8 lbl_3_data_19B4[4][4];
-extern u8 lbl_3_data_19C4[8];
-extern f32 lbl_3_data_19CC[4];
-extern f32 lbl_3_data_19DC[5][2];
-extern f32 lbl_3_data_1A04[2];
-extern f32 lbl_3_data_1A0C[2];
-extern u8 lbl_3_data_1A14[4][3];
-extern u8 lbl_3_data_1A20[4];
-extern u8 lbl_3_data_1A24[4];
-extern u8 lbl_3_data_1A28[4][5];
-extern u8 lbl_3_data_1A3C[4];
-extern u8 lbl_3_data_1A40[6][4];
-extern u8 lbl_3_data_1A58[3][4][4];
-extern f32 lbl_3_data_1A88[4][2];
-extern f32 lbl_3_data_1AA8;
-extern u8 lbl_3_data_1AAC[4];
-extern u8 lbl_3_data_1AB0[4][3];
-extern u8 lbl_3_data_1ABC[2][4][4];
-extern u8 lbl_3_data_1ADC[4][4];
-extern u8 lbl_3_data_1AEC[2][3][4][4];
-extern u8 lbl_3_data_1B4C[2];
-extern u8 lbl_3_data_1B50[4][2][9];
-extern u8 lbl_3_data_1B98[4][4];
-extern u8 lbl_3_data_1BA8[4];
-extern s8 lbl_3_data_1BAC[2][4][2];
-extern s8 lbl_3_data_1BBC[4][2];
-extern s8 lbl_3_data_1BC4[4][2];
-extern s8 lbl_3_data_1BCC[4][2];
-extern u8 lbl_3_data_1BD4[4];
-extern u8 lbl_3_data_1BD8[4][3];
-extern u8 lbl_3_data_1BE4[4][3];
-extern u8 lbl_3_data_1BF0[2][4][3];
-extern u8 lbl_3_data_1C08[2][2];
-extern u8 lbl_3_data_1C0C[2];
-extern u8 lbl_3_data_1C10[2][4][4];
-extern u8 lbl_3_data_1C90[8];
-extern u8 lbl_3_data_1C98[2][5][3][4];
-extern f32 lbl_3_data_1D10[6];
-
-// .data shared with other units
-extern u8 lbl_3_data_1924[4][4];
-extern f32 lbl_3_data_4474[4];
-extern s16 lbl_3_data_4B90[4];
-extern f32 lbl_3_data_5EB8[3];
 
 // .text:0x00020C34 size:0xB8 mapped:0x8065FCC8
 void fn_3_20C34(void) {

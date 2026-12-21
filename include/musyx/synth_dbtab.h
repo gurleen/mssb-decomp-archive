@@ -10,6 +10,7 @@ extern "C" {
 extern u16 dspAttenuationTab[194];
 extern u8 dspScale2IndexTab[1024];
 extern float dspDLSVolTab[129];
+extern u16 dspCompressorTable[3360];
 
 #ifdef __cplusplus
 }

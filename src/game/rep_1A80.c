@@ -1,4 +1,11 @@
 #include "game/rep_1A80.h"
+#include "game/hud_state.h"
+#include "game/pause_state.h"
+#include "static/pause_menu.h"
+#include "game/rep_D68.h"
+#include "static/lineup.h"
+#include "static/scene.h"
+#include "game/rep_1038.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -20,65 +27,6 @@ typedef struct AramEntry1A80 {
 } AramEntry1A80; // size: 0x10
 
 extern struct {
-    /* 0x000 */ s32 _000;
-    /* 0x004 */ u16 _004;
-    /* 0x006 */ u16 _006;
-    /* 0x008 */ u16 _008;
-    /* 0x00A */ u8 _00A[0xC - 0xA];
-    /* 0x00C */ s16 _00C;
-    /* 0x00E */ s16 _00E;
-    /* 0x010 */ s16 _010;
-    /* 0x012 */ s16 _012;
-    /* 0x014 */ s16 _014[2][10][4];
-    /* 0x0B4 */ u8 _0B4[0x1D0 - 0xB4];
-    /* 0x1D0 */ u8 _1D0;
-    /* 0x1D1 */ u8 _1D1;
-    /* 0x1D2 */ u8 _1D2;
-    /* 0x1D3 */ u8 _1D3;
-    /* 0x1D4 */ u8 _1D4;
-    /* 0x1D5 */ u8 _1D5;
-    /* 0x1D6 */ u8 _1D6;
-    /* 0x1D7 */ u8 _1D7;
-    /* 0x1D8 */ u8 _1D8;
-    /* 0x1D9 */ u8 _1D9;
-    /* 0x1DA */ s8 _1DA;
-    /* 0x1DB */ u8 _1DB;
-    /* 0x1DC */ u8 _1DC;
-    /* 0x1DD */ u8 _1DD[0x201 - 0x1DD];
-    /* 0x201 */ u8 _201;
-    /* 0x202 */ u8 _202[2];
-    /* 0x204 */ u8 _204[2];
-    /* 0x206 */ s8 _206;
-    /* 0x207 */ u8 _207;
-    /* 0x208 */ u8 _208;
-    /* 0x209 */ u8 _209[0x220 - 0x209];
-    /* 0x220 */ u8 _220;
-    /* 0x221 */ u8 _221;
-    /* 0x222 */ u8 _222;
-    /* 0x223 */ u8 _223[0x23F - 0x223];
-    /* 0x23F */ u8 _23F[2];
-    /* 0x241 */ u8 _241;
-    /* 0x242 */ s16 _242[9];
-    /* 0x254 */ s16 _254;
-    /* 0x256 */ s16 _256;
-    /* 0x258 */ s16 _258;
-    /* 0x25A */ s16 _25A;
-    /* 0x25C */ s16 _25C;
-    /* 0x25E */ s16 _25E;
-    /* 0x260 */ u8 _260;
-} lbl_3_common_bss_34C90;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x9B];
-    /* 0x9B */ u8 _9B;
-    /* 0x9C */ u8 _9C;
-    /* 0x9D */ u8 _9D[0xB3 - 0x9D];
-    /* 0xB3 */ u8 _B3;
-    /* 0xB4 */ u8 _B4[0xC3 - 0xB4];
-    /* 0xC3 */ u8 _C3;
-} lbl_3_common_bss_32724;
-
-extern struct {
     /* 0x0000 */ u8 _0000[0x2D46];
     /* 0x2D46 */ u8 _2D46;
     /* 0x2D47 */ u8 _2D47[0x2D52 - 0x2D47];
@@ -89,31 +37,10 @@ extern struct {
     /* 0x307E */ u8 _307E;
 } lbl_8036E548;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x13];
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
-
-extern struct {
-    /* 0x0000 */ struct {
-        /* 0x0 */ u16 _0;
-        /* 0x2 */ u16 _2;
-        /* 0x4 */ u16 _4;
-    } _0000[4];
-    /* 0x0018 */ u8 _0018[0xCF42 - 0x18];
-    /* 0xCF42 */ u8 _CF42;
-    /* 0xCF43 */ u8 _CF43[0xCFA2 - 0xCF43];
-    /* 0xCFA2 */ u8 _CFA2[4];
-} lbl_803297E0;
-
-extern u8 lbl_3_data_6104[8];
-
 extern void fn_8004CC18(void);
-extern int fn_3_6BD6C(void);
 extern void fn_80035B50(int arg);
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBC3C[];
-extern s8 lbl_80354720[2][9][4];
 extern int fn_80035838(AramEntry1A80* entry, int count);
 extern int fn_8001C588(s16);
 
@@ -332,7 +259,7 @@ void fn_3_AF5A4(void) {
     } else {
         lbl_3_common_bss_34C90._004 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].buttonInput;
         lbl_3_common_bss_34C90._006 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].newButtonInput;
-        lbl_3_common_bss_34C90._008 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]]._08;
+        lbl_3_common_bss_34C90._008 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].repeatButtonInput;
     }
     switch (lbl_3_common_bss_34C90._1D1) {
     case 0:
@@ -386,7 +313,7 @@ void fn_3_AF428(void) {
             lbl_3_common_bss_34C90._258 = lbl_3_common_bss_34C90._254;
             lbl_3_common_bss_32724._9C = 0;
             g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0] =
-                lbl_80354720[lbl_3_common_bss_34C90._000][lbl_3_common_bss_34C90._254][0];
+                lbl_80354720[lbl_3_common_bss_34C90._000][lbl_3_common_bss_34C90._254].rosterIndex;
             fn_3_750DC();
         } else if (fn_3_750DC() != 0) {
             lbl_3_common_bss_34C90._25C = lbl_3_common_bss_34C90._258;
@@ -401,7 +328,7 @@ void fn_3_AF428(void) {
             lbl_3_common_bss_34C90._25A = lbl_3_common_bss_34C90._256;
             lbl_803CBC3C[3] = 0;
         } else if (fn_8001C588(inMemRoster[lbl_3_common_bss_34C90._000]
-                                          [lbl_80354720[lbl_3_common_bss_34C90._000][lbl_3_common_bss_34C90._256][0]]
+                                          [lbl_80354720[lbl_3_common_bss_34C90._000][lbl_3_common_bss_34C90._256].rosterIndex]
                                               .stats.CharID) != 0)
         {
             lbl_3_common_bss_34C90._25E = lbl_3_common_bss_34C90._25A;
@@ -472,10 +399,10 @@ void fn_3_AEFF8(void) {
     lbl_3_common_bss_34C90._256 = -1;
     lbl_3_common_bss_34C90._25A = -1;
     for (i = 0; i < 9; i++) {
-        if (lbl_80354720[lbl_3_common_bss_34C90._000][i][2] == 0) {
+        if (lbl_80354720[lbl_3_common_bss_34C90._000][i].position == 0) {
             lbl_3_common_bss_34C90._25C = i;
         }
-        if (lbl_80354720[lbl_3_common_bss_34C90._000][i][2] == 1) {
+        if (lbl_80354720[lbl_3_common_bss_34C90._000][i].position == 1) {
             lbl_3_common_bss_34C90._25E = i;
         }
     }
@@ -711,7 +638,7 @@ void fn_3_AE334(void) {
     switch (lbl_3_common_bss_34C90._1D2) {
     case 0:
         for (i = 0; i < 9; i++) {
-            lbl_3_common_bss_34C90._242[i] = lbl_80354720[lbl_3_common_bss_34C90._000][i][2];
+            lbl_3_common_bss_34C90._242[i] = lbl_80354720[lbl_3_common_bss_34C90._000][i].position;
         }
         lbl_3_common_bss_34C90._012 = 0;
         lbl_3_common_bss_34C90._1D2 = 1;
@@ -962,11 +889,11 @@ void fn_3_AD8CC(void) {
     switch (lbl_3_common_bss_34C90._1D2) {
     case 0:
         lbl_3_common_bss_34C90._012 = 0;
-        lbl_803297E0._CFA2[lbl_3_common_bss_34C90._000] = lbl_3_common_bss_34C90._1D1 != 4;
+        lbl_803297E0.pause.playerMode[lbl_3_common_bss_34C90._000] = lbl_3_common_bss_34C90._1D1 != 4;
         if (lbl_3_common_bss_34C90._1D1 == 14 || lbl_3_common_bss_34C90._1D1 == 7) {
-            lbl_803297E0._CFA2[lbl_3_common_bss_34C90._000] = 2;
+            lbl_803297E0.pause.playerMode[lbl_3_common_bss_34C90._000] = 2;
         } else if (lbl_3_common_bss_34C90._1D1 == 15 || lbl_3_common_bss_34C90._1D1 == 8) {
-            lbl_803297E0._CFA2[lbl_3_common_bss_34C90._000] = 3;
+            lbl_803297E0.pause.playerMode[lbl_3_common_bss_34C90._000] = 3;
         }
         lbl_3_common_bss_34C90._1D2 = 2;
         break;
@@ -1032,8 +959,8 @@ void fn_3_AD3BC(void) {
                 break;
             case 3:
                 for (i = 1; i < 10; i++) {
-                    if (lbl_3_common_bss_34C90._014[g_GameLogic.teamFielding][i][3] == 0) {
-                        pos = lbl_3_common_bss_34C90._014[g_GameLogic.teamFielding][i][2];
+                    if (lbl_3_common_bss_34C90.changes[g_GameLogic.teamFielding][i].newPosition == 0) {
+                        pos = lbl_3_common_bss_34C90.changes[g_GameLogic.teamFielding][i].position;
                         break;
                     }
                 }
@@ -1089,42 +1016,42 @@ void fn_3_AD3BC(void) {
         }
         for (i = 0; i < 4; i++) {
             if (i == lbl_3_common_bss_34C90._000) {
-                lbl_803297E0._0000[i]._0 = buttons;
-                lbl_803297E0._0000[i]._2 = buttons;
-                lbl_803297E0._0000[i]._4 = buttons;
+                lbl_803297E0.pads[i].held = buttons;
+                lbl_803297E0.pads[i].pressed = buttons;
+                lbl_803297E0.pads[i].repeat = buttons;
             } else {
-                lbl_803297E0._0000[i]._0 = 0;
-                lbl_803297E0._0000[i]._2 = 0;
-                lbl_803297E0._0000[i]._4 = 0;
+                lbl_803297E0.pads[i].held = 0;
+                lbl_803297E0.pads[i].pressed = 0;
+                lbl_803297E0.pads[i].repeat = 0;
             }
         }
     } else {
         for (i = 0; i < 4; i++) {
             if (i == lbl_3_common_bss_34C90._000) {
-                lbl_803297E0._0000[i]._0 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].buttonInput;
-                lbl_803297E0._0000[i]._2 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].newButtonInput;
-                lbl_803297E0._0000[i]._4 = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]]._08;
+                lbl_803297E0.pads[i].held = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].buttonInput;
+                lbl_803297E0.pads[i].pressed = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].newButtonInput;
+                lbl_803297E0.pads[i].repeat = g_Controls[g_GameLogic.teams[lbl_3_common_bss_34C90._000]].repeatButtonInput;
             } else {
-                lbl_803297E0._0000[i]._0 = 0;
-                lbl_803297E0._0000[i]._2 = 0;
-                lbl_803297E0._0000[i]._4 = 0;
+                lbl_803297E0.pads[i].held = 0;
+                lbl_803297E0.pads[i].pressed = 0;
+                lbl_803297E0.pads[i].repeat = 0;
             }
         }
     }
     if (lbl_3_common_bss_34C90._1D1 == 4 || lbl_3_common_bss_34C90._1D1 == 11 || lbl_3_common_bss_34C90._1D1 == 14 ||
         lbl_3_common_bss_34C90._1D1 == 7 || lbl_3_common_bss_34C90._1D1 == 8 || lbl_3_common_bss_34C90._1D1 == 15)
     {
-        if (lbl_803297E0._CF42 != 0) {
+        if (lbl_803297E0.pause._0A != 0) {
             lbl_3_common_bss_34C90._1D2 = 5;
             if (lbl_3_common_bss_34C90._1D1 == 4) {
                 for (i = 0; i < 9; i++) {
-                    if (lbl_3_common_bss_34C90._242[i] != lbl_80354720[lbl_3_common_bss_34C90._000][i][2]) {
-                        if (lbl_80354720[lbl_3_common_bss_34C90._000][i][2] == 0) {
+                    if (lbl_3_common_bss_34C90._242[i] != lbl_80354720[lbl_3_common_bss_34C90._000][i].position) {
+                        if (lbl_80354720[lbl_3_common_bss_34C90._000][i].position == 0) {
                             lbl_3_common_bss_34C90._254 = i;
-                        } else if (lbl_80354720[lbl_3_common_bss_34C90._000][i][2] == 1) {
+                        } else if (lbl_80354720[lbl_3_common_bss_34C90._000][i].position == 1) {
                             lbl_3_common_bss_34C90._256 = i;
                         }
-                        lbl_3_common_bss_34C90._242[i] = lbl_80354720[lbl_3_common_bss_34C90._000][i][2];
+                        lbl_3_common_bss_34C90._242[i] = lbl_80354720[lbl_3_common_bss_34C90._000][i].position;
                     }
                 }
             }
@@ -1220,7 +1147,7 @@ void fn_3_ACD38(void) {
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 lbl_3_common_bss_34C90._1D2 = 4;
             }
-        } else if (input->_08 & PAD_BUTTON_UP) {
+        } else if (input->repeatButtonInput & PAD_BUTTON_UP) {
             if (lbl_3_common_bss_34C90._23F[i] == 0) {
                 lbl_3_common_bss_34C90._23F[i] = 4;
             } else if (lbl_3_common_bss_34C90._23F[i] == 1) {
@@ -1233,7 +1160,7 @@ void fn_3_ACD38(void) {
                 lbl_3_common_bss_34C90._23F[i]--;
             }
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (input->_08 & PAD_BUTTON_DOWN) {
+        } else if (input->repeatButtonInput & PAD_BUTTON_DOWN) {
             if (lbl_3_common_bss_34C90._23F[i] == 4) {
                 if (i == lbl_3_common_bss_34C90._000) {
                     lbl_3_common_bss_34C90._23F[i] = 0;
@@ -1244,7 +1171,7 @@ void fn_3_ACD38(void) {
                 lbl_3_common_bss_34C90._23F[i]++;
             }
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (input->_08 & PAD_BUTTON_RIGHT) {
+        } else if (input->repeatButtonInput & PAD_BUTTON_RIGHT) {
             if (lbl_3_common_bss_34C90._23F[i] == 0) {
                 continue;
             }
@@ -1274,7 +1201,7 @@ void fn_3_ACD38(void) {
                 }
                 break;
             }
-        } else if (input->_08 & PAD_BUTTON_LEFT) {
+        } else if (input->repeatButtonInput & PAD_BUTTON_LEFT) {
             if (lbl_3_common_bss_34C90._23F[i] == 0) {
                 continue;
             }

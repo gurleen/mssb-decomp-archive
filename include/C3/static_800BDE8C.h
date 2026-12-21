@@ -2,6 +2,7 @@
 #define _C3_STATIC_800BDE8C_H_
 
 #include "C3/charPipeline.h"
+#include "C3/shadow.h"
 #include "C3/static_800BD478.h"
 
 typedef struct ShadowEntry {
@@ -18,8 +19,6 @@ typedef struct ShadowEntry {
     /* 0xB0 */ Mtx mtx;
 } ShadowEntry; // size: 0xE0
 
-typedef void (*ShadowCallback)(ActorSlot* slot, MtxPtr view);
-
 typedef struct ShadowRange {
     /* 0x00 */ f32 min;
     /* 0x04 */ f32 max;
@@ -34,8 +33,8 @@ typedef struct ShadowState {
     /* 0x0C */ GXTlutObj* tlut;
     /* 0x10 */ u16* tlutData;
     /* 0x14 */ ShadowEntry* entries;
-    /* 0x18 */ void* _18;
-    /* 0x1C */ ShadowCallback _1C;
+    /* 0x18 */ ShadowSetupCallback setup;
+    /* 0x1C */ ShadowCallback draw;
     /* 0x20 */ void (*_20)(MtxPtr view, s32 arg1);
     /* 0x24 */ u16 _24;
     /* 0x26 */ u8 _26[2];
@@ -46,25 +45,14 @@ typedef struct ShadowState {
 } ShadowState; // size: 0x50
 
 void fn_800BDE8C(u32 arg0);
-void fn_800BDEA0(void);
-void fn_800BDF70(ActorSlot* slot);
-void fn_800BDFE0(ActorGroup* group);
-void fn_800BE09C(void);
-void fn_800BE158(struct ShadowEntry* shadow, struct ShadowEntry* camera);
-void fn_800BE498(void);
-void fn_800BEA04(Vec pos);
+void fn_800BE158(ShadowEntry* shadow, ShadowCamera* camera);
+void fn_800BE498(Mtx view, f32 width, f32 height, f32 nearZ, f32 farZ, f32 focal);
 void fn_800BEB3C(void);
 MtxPtr fn_800BEB80(u8 index);
 u8 fn_800BEBA0(void);
-u8 GetDrawShadows(void);
-void DrawShadows(u8 enable);
-void fn_800BEBCC(u8 index, Vec pos);
-void fn_800BEC00(s32 arg0);
 void fn_800BEC30(u8 count);
 void fn_800BF008(void);
 void fn_800BF038(void (*arg0)(MtxPtr view, s32 arg1));
-void fn_800BF048(void* arg0);
-void fn_800BF058(ShadowCallback arg0);
 ShadowState* fn_800BF068(void);
 
 #endif // _C3_STATIC_800BDE8C_H_

@@ -494,10 +494,11 @@ void __OSExceptionVector(void);
 
 void __DBVECTOR(void);
 void __OSDBINTSTART(void);
-void __OSDBINTEND(void);
 void __OSDBJUMPSTART(void);
 void __OSDBJUMPEND(void);
 
+// The jump template immediately follows the integrator.
+#define __OSDBINTEND __OSDBJUMPSTART
 #define NOP 0x60000000
 
 /**
@@ -601,7 +602,6 @@ entry __OSDBINTSTART
 	li      r3, 0x30 // MSR_IR | MSR_DR     // turn on memory addressing
 	mtmsr   r3
 	blr
-entry __OSDBINTEND
 #endif // clang-format on
 }
 

@@ -1,8 +1,18 @@
 #include "game/rep_31A0.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
+#include "game/pause_state.h"
+#include "static/team_setup.h"
+#include "game/rep_D68.h"
+#include "static/static_8006C100.h"
+#include "static/save_state.h"
+#include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/rep_10E8.h"
 #include "game/m_sound.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/model.h"
 #include "game/rep_1C0.h"
 #include "game/rep_1D58.h"
 #include "game/rep_31F0.h"
@@ -29,6 +39,9 @@
 #include "game/rep_3DA8.h"
 #include "static/sub.h"
 #include "static/objinit.h"
+#include "static/static_80062578.h"
+#include "static/voice_state.h"
+#include "static/dvd_work.h"
 
 typedef struct {
     /* 0x00 */ u32 _00[4];
@@ -39,19 +52,6 @@ typedef struct {
     /* 0x0 */ int player;
     /* 0x4 */ int wait;
 } UnkQueue31A0; // size: 0x8
-
-extern struct {
-    /* 0x000 */ struct UnkRecord3448 _000[5];
-    /* 0x028 */ struct UnkRecord3448 _028[6][5];
-    /* 0x118 */ struct UnkRecord3448 _118[5];
-    /* 0x140 */ struct UnkStats3448 _140[32];
-    /* 0x400 */ s8 _400[1];
-} lbl_803616CC;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern struct {
     /* 0x00 */ u8 _00[0x10];
@@ -78,99 +78,18 @@ typedef struct {
 } UnkTask31A0;
 
 extern struct {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-} lbl_8037169C;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xB8];
-    /* 0xB8 */ u8 _B8;
-    /* 0xB9 */ u8 _B9;
-    /* 0xBA */ u8 _BA;
-    /* 0xBB */ u8 _BB;
-    /* 0xBC */ u8 _BC[0xC4 - 0xBC];
-    /* 0xC4 */ u8 _C4;
-    /* 0xC5 */ u8 _C5[0xD8 - 0xC5];
-    /* 0xD8 */ u8 _D8;
-} lbl_3_common_bss_32724;
-
-// Main-DOL table that symbols.txt lumps into lbl_8034E9A0
-extern CharacterStats lbl_8034E9A0[];
-extern u8 lbl_800E86F0[12];
-
-extern struct {
-    /* 0x000 */ s32 _000;
-    /* 0x004 */ u8 _004[0xA - 0x4];
-    /* 0x00A */ s16 _00A;
-    /* 0x00C */ s16 _00C;
-    /* 0x00E */ u8 _00E[0x12 - 0xE];
-    /* 0x012 */ s16 _012;
-    /* 0x014 */ u8 _014[0x1D0 - 0x14];
-    /* 0x1D0 */ u8 _1D0;
-    /* 0x1D1 */ u8 _1D1;
-    /* 0x1D2 */ u8 _1D2;
-    /* 0x1D3 */ u8 _1D3;
-    /* 0x1D4 */ u8 _1D4;
-    /* 0x1D5 */ u8 _1D5[0x1D9 - 0x1D5];
-    /* 0x1D9 */ u8 _1D9;
-    /* 0x1DA */ s8 _1DA;
-} lbl_3_common_bss_34C90;
-
-extern struct {
     /* 0x00 */ u8 _00[0xAA];
     /* 0xAA */ u8 _AA;
     /* 0xAB */ u8 _AB;
 } g_Scores;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x27];
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_80361B20[0x130];
 
-extern struct {
-    /* 0x00 */ u8 _00[0x74];
-    /* 0x74 */ u8 _74[4];
-    /* 0x78 */ u8 _78[0x7F - 0x78];
-    /* 0x7F */ s8 _7F[4];
-    /* 0x83 */ u8 _83[0x92 - 0x83];
-    /* 0x92 */ u8 _92;
-} lbl_803C6028;
-
-extern struct {
-    /* 0x0 */ u8 _0[2];
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3[3];
-} lbl_800E8558[];
 extern s16 lbl_80109410[8];
 
-extern struct {
-    /* 0x0 */ u8 _0[6];
-    /* 0x6 */ u8 _6;
-} lbl_803C6714;
-
-extern struct {
-    /* 0x0 */ u8 _0[3];
-    /* 0x3 */ u8 _3;
-} lbl_803C5F74;
-extern s16 lbl_3_data_607C[16];
 extern AramEntry31A0 lbl_3_data_20FDC;
 extern u8 lbl_3_data_188E8[3][6];
-extern u8 lbl_800E854C[12];
-extern u8 lbl_3_data_609C[12][6];
 extern s8 lbl_3_data_B060[8][3][5];
-extern u8 lbl_3_data_6104[8];
 extern u8 lbl_3_data_18918[8];
 extern u8 lbl_3_data_188FC[3][5];
 extern u8 lbl_3_data_18910[8];
@@ -180,20 +99,12 @@ extern u8 lbl_3_data_1894C[6][7];
 extern u8 lbl_3_data_18978[8];
 
 extern void* ARAMTransfer(AramEntry31A0* entry, int arg1, int arg2, u32 aram);
-extern void fn_8001CA40(int arg);
-extern void fn_80011BE4(int arg);
-extern void fn_80018B38(void);
 extern void fn_80035B50(int arg);
 extern void fn_3_1471C4(void);
 extern void fn_3_1471C0(void);
 extern void changeScene(u8, s16);
 extern void fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
-extern void fn_8006C398(struct UnkStats3448* stats);
-extern void fn_80062A74(void);
-extern void fn_80062A94(void);
-extern void fn_800189E4(void);
 extern int fn_80035838(AramEntry31A0* entry, int arg1);
-extern int fn_3_6C938(int, int);
 extern void possiblyTransitionBlackScreen(void);
 extern void fn_8004CC18(void);
 extern void fn_8004FDA0(int charID);
@@ -202,22 +113,15 @@ extern void fn_800506E8(int port, int charID, int arg2);
 extern int fn_80050760(int player, int arg1, int arg2, int arg3, int arg4);
 extern s8 fn_8004FD64(int player);
 extern int fn_8004FDE8(int player, int other);
-extern void fn_800628D4(int charID);
 extern void fn_80050FE8(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5);
 extern void fn_8004CC2C(void);
 extern void fn_8004CC4C(int arg0, int arg1, int arg2, int arg3, int arg4);
 extern void fn_8004D0F0(void);
-extern void fn_800189B8(void);
-extern void fn_80018B74(void);
 extern BOOL fn_80020388(void);
-extern BOOL fn_80016F7C(void);
 extern void fn_8003A540(int arg);
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
-extern void fn_80011B64(int port);
-extern int fn_80016710(int charID, int port);
 extern void fn_800203E0(int, s8);
-extern s16 fn_8006C13C(struct UnkStats3448* stats);
 
 u8 lbl_3_data_21268[8] = { 1, 2, 4, 5, 3, 6, 7, 0 };
 u8 lbl_3_data_21270[8] = { 1, 4, 1, 4, 0, 3, 1, 0 };
@@ -753,13 +657,13 @@ void fn_3_1104D4(void) {
 
     i = 0;
     do {
-        g_Minigame._1DBC[i] = 0;
+        g_Minigame.battingCpuInput[i] = 0;
     } while (++i < 4);
     i = 0;
     do {
         port = g_Minigame.minigameControlStruct.characterIndex[i];
-        if (port >= 0 && port < 4 && i == g_Minigame.rosterID && g_Minigame.minigameControlStruct.battingHandedness[i] != 0) {
-            g_Minigame._1DBC[port] = 1;
+        if (port >= 0 && port < 4 && i == g_Minigame.rosterID && g_Minigame.minigameControlStruct.cpuControlled[i] != 0) {
+            g_Minigame.battingCpuInput[port] = 1;
             memset(&g_Minigame._1D7C[port], 0, sizeof(InputStruct));
             switch (g_Pitcher.pitcherActionState) {
             case 2:
@@ -786,7 +690,7 @@ void fn_3_1104A8(void) {
     s8 i = 0;
 
     do {
-        g_Minigame._1DBC[i] = 0;
+        g_Minigame.battingCpuInput[i] = 0;
     } while (++i < 4);
 }
 
@@ -958,7 +862,6 @@ void fn_3_10F91C(void) {
 }
 
 // .text:0x0010F684 size:0x298 mapped:0x8074E718
-// 98.64%: the callee-saved registers r24-r30 hold the same values in another order
 void fn_3_10F684(void) {
     int pool[6];
     int slot;
@@ -983,6 +886,8 @@ void fn_3_10F684(void) {
             }
         }
     }
+    i = 0;
+    slot = 0;
     g_Minigame.miniGameNumberOfParticipants = lbl_3_data_18944[g_Minigame.GameMode_MiniGame] + 1;
     g_Minigame._1907 = 1;
     g_Minigame.multiPlayerInd = 1;
@@ -990,8 +895,7 @@ void fn_3_10F684(void) {
     for (k = 0; k < 6; k++) {
         pool[k] = lbl_3_data_1894C[g_Minigame.GameMode_MiniGame][k + 1];
     }
-    slot = 0;
-    for (i = 0; i < lbl_3_data_18944[g_Minigame.GameMode_MiniGame]; i++) {
+    for (; i < lbl_3_data_18944[g_Minigame.GameMode_MiniGame]; i++) {
         while (TRUE) {
             if (g_Minigame._19DA[slot] == 1) {
                 break;
@@ -1168,12 +1072,12 @@ void fn_3_10EFAC(void) {
             fn_3_5B408();
             g_GameLogic._125 = 5;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-        } else if (input->_08 & 1) {
+        } else if (input->repeatButtonInput & 1) {
             if (g_Minigame._19E1 != 0) {
                 g_Minigame._19E1--;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
-        } else if (input->_08 & 2) {
+        } else if (input->repeatButtonInput & 2) {
             if (g_Minigame._19E1 < 6) {
                 g_Minigame._19E1++;
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
@@ -1213,7 +1117,7 @@ void fn_3_10E60C(void) {
         if (g_Minigame._190A != 0) {
             fn_80050FE8(1, 1, 1, 1, 1, 0);
             for (i = 0; i < 54; i++) {
-                if (starMissionCompletionTracker.characters[i]._31 != 1) {
+                if (starMissionCompletionTracker.characters[i].recruitmentStatus != 1) {
                     fn_8004FDA0(i);
                 }
             }
@@ -1260,7 +1164,7 @@ void fn_3_10E60C(void) {
                 if (g_Minigame._19DA[i] == 0) {
                     g_Minigame._19E8[i]._0 = fn_80050760(i, 0, 0, 0, 0);
                     g_Minigame._19E8[i]._6 = 0;
-                    stats = &lbl_8034E9A0[g_Minigame._19E8[i]._0];
+                    stats = &lbl_8034E9A0.characters[g_Minigame._19E8[i]._0];
                     g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
                     g_Minigame.minigameControlStruct._8[i] = 0;
                 }
@@ -1330,7 +1234,7 @@ void fn_3_10E60C(void) {
             if (i >= 4) {
                 changeScene(3, 6);
                 if (g_Minigame._1A3C == 0) {
-                    lbl_803C6714._6 = 6;
+                    lbl_803C6714.fadeLen = 6;
                     g_Minigame.battingHandedness[5] = 0;
                 }
             }
@@ -1362,8 +1266,6 @@ void fn_3_10E60C(void) {
 }
 
 // .text:0x0010CC20 size:0x19EC mapped:0x8074BCB4
-// 99.92%: case 3's "_1 == 1" skip is a direct beq where the target branches
-// over a b, so this is one instruction short (see structure.md)
 void fn_3_10CC20(void) {
     s8 sel[4];
     u8 taken[12];
@@ -1427,7 +1329,7 @@ void fn_3_10CC20(void) {
             if (sel[i] == -3) {
                 g_Minigame._19E8[i]._0 = fn_80050760(i, 0, 0, 0, 0);
                 g_Minigame._19E8[i]._7 = 0;
-                stats = &lbl_8034E9A0[g_Minigame._19E8[i]._0];
+                stats = &lbl_8034E9A0.characters[g_Minigame._19E8[i]._0];
                 g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
                 g_Minigame.minigameControlStruct._8[i] = 0;
                 if (g_d_GameSettings.exhibitionMatchInd == 0 &&
@@ -1484,12 +1386,12 @@ void fn_3_10CC20(void) {
                 } else {
                 choose:
                     old = g_Minigame._19E8[i]._0;
-                    c = fn_80050760(i, g_Controls[i].buttonInput, g_Controls[i].newButtonInput, g_Controls[i]._08, 0);
+                    c = fn_80050760(i, g_Controls[i].buttonInput, g_Controls[i].newButtonInput, g_Controls[i].repeatButtonInput, 0);
                     if (c >= 0) {
                         g_Minigame._19E8[i]._0 = c;
                         if (old != g_Minigame._19E8[i]._0) {
                             g_Minigame._19D2[i] = 0;
-                            stats = &lbl_8034E9A0[g_Minigame._19E8[i]._0];
+                            stats = &lbl_8034E9A0.characters[g_Minigame._19E8[i]._0];
                             g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
                             g_Minigame.minigameControlStruct._8[i] = 0;
                             if (g_d_GameSettings.exhibitionMatchInd == 0 &&
@@ -1576,7 +1478,7 @@ void fn_3_10CC20(void) {
             g_Minigame._19DE = 0;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         } else {
-            held = input->_08;
+            held = input->repeatButtonInput;
             if (held & 8) {
                 if (g_Minigame._19E3 > g_Minigame._1A0D) {
                     g_Minigame._19E3--;
@@ -1592,7 +1494,10 @@ void fn_3_10CC20(void) {
     } else if (g_Minigame._19DE == 2 || g_Minigame._19DE == 6) {
         k = g_Minigame._19E6 - g_Minigame._19E7;
         for (i = 0; i < 4; i++) {
-            if (k != 0 && g_Minigame._19DA[i] == -1) {
+            if (k == 0) {
+                break;
+            }
+            if (g_Minigame._19DA[i] == -1) {
                 g_Minigame._19DA[i] = 1;
                 k--;
                 g_Minigame._19E8[i]._0 = -1;
@@ -1637,7 +1542,7 @@ void fn_3_10CC20(void) {
                                     sel[i] = lbl_800E854C[k];
                                     fn_80050138(1, sel[0], sel[1], sel[2], sel[3], 0);
                                     g_Minigame._19E8[i]._0 = sel[i];
-                                    stats = &lbl_8034E9A0[sel[i]];
+                                    stats = &lbl_8034E9A0.characters[sel[i]];
                                     g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
                                     g_Minigame.minigameControlStruct._8[i] = 0;
                                     break;
@@ -1655,6 +1560,12 @@ void fn_3_10CC20(void) {
                     continue;
                 }
                 if (g_Minigame._19E8[i]._1 == 1) {
+#ifdef __MWERKS__
+                    // An empty confirm check keeps MWCC's bne over a separate
+                    // branch to the loop increment. All three tests compile away.
+                    if ((input->newButtonInput & 0x100) && g_Minigame._19E8[i]._0 >= 0 && g_Minigame._19E8[i]._6 == 0) {
+                    }
+#endif
                     continue;
                 }
                 if (g_Minigame._19D2[i] < 0xFFFE) {
@@ -1676,12 +1587,12 @@ void fn_3_10CC20(void) {
                     }
                 } else {
                     old = g_Minigame._19E8[i]._0;
-                    c = fn_80050760(i, input->buttonInput, buttons, input->_08, 0);
+                    c = fn_80050760(i, input->buttonInput, buttons, input->repeatButtonInput, 0);
                     if (c >= 0) {
                         g_Minigame._19E8[i]._0 = c;
                         if (old != g_Minigame._19E8[i]._0) {
                             g_Minigame._19D2[i] = 0;
-                            stats = &lbl_8034E9A0[g_Minigame._19E8[i]._0];
+                            stats = &lbl_8034E9A0.characters[g_Minigame._19E8[i]._0];
                             g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
                             g_Minigame.minigameControlStruct._8[i] = 0;
                         }
@@ -1795,7 +1706,7 @@ void fn_3_10CC20(void) {
                 g_Minigame._19DE = 3;
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             } else {
-                held = input->_08;
+                held = input->repeatButtonInput;
                 if (held & 8) {
                     if (g_Minigame.minigameControlStruct.aIStrength[g_Minigame._18A2[0]] != 0) {
                         g_Minigame.minigameControlStruct.aIStrength[g_Minigame._18A2[0]]--;
@@ -1833,7 +1744,7 @@ void fn_3_10CC20(void) {
                 g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             } else {
-                held = input->_08;
+                held = input->repeatButtonInput;
                 if (held & 1) {
                     if (g_Minigame._19E4 > 0) {
                         g_Minigame._19E4--;
@@ -2018,7 +1929,7 @@ void fn_3_10C58C(void) {
 
     for (i = 0; i < 4; i++) {
         g_Minigame.minigameControlStruct.characterIndex[i] = -1;
-        g_Minigame.minigameControlStruct.battingHandedness[i] = 0;
+        g_Minigame.minigameControlStruct.cpuControlled[i] = 0;
         g_Minigame.minigameControlStruct._4[i] = 0xFF;
     }
     g_Minigame.miniGameNumberOfParticipants = 0;
@@ -2027,8 +1938,8 @@ void fn_3_10C58C(void) {
     for (i = 0; i < 4; i++) {
         if (g_Minigame._19DA[i] >= 0) {
             g_Minigame.minigameControlStruct.characterIndex[g_Minigame.miniGameNumberOfParticipants] = i;
-            g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.miniGameNumberOfParticipants] = g_Minigame._19DA[i];
-            if (g_Minigame.minigameControlStruct.battingHandedness[g_Minigame.miniGameNumberOfParticipants] == 0) {
+            g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.miniGameNumberOfParticipants] = g_Minigame._19DA[i];
+            if (g_Minigame.minigameControlStruct.cpuControlled[g_Minigame.miniGameNumberOfParticipants] == 0) {
                 g_Minigame._1907++;
             }
             fn_3_10C450(i, g_Minigame._19E8[i]._0);
@@ -2042,7 +1953,7 @@ void fn_3_10C58C(void) {
 void fn_3_10C450(int player, int charID) {
     CharacterStats* stats = &inMemRoster[0][player];
 
-    memcpy(stats, &lbl_8034E9A0[charID], sizeof(CharacterStats));
+    memcpy(stats, &lbl_8034E9A0.characters[charID], sizeof(CharacterStats));
     if (g_Minigame.minigameControlStruct._8[player] != 0) {
         stats->stats.SlapContactSize += lbl_800E86F0[0];
         stats->stats.ChargeContactSize += lbl_800E86F0[1];
@@ -2059,8 +1970,11 @@ void fn_3_10C450(int player, int charID) {
     }
 }
 
+static inline int getPoolCharacter(const int* pool, int index) {
+    return pool[index];
+}
+
 // .text:0x0010BE7C size:0x5D4 mapped:0x8074AF10
-// 95.93%: the 12-entry copy keeps a loop-entry test the target has, and registers differ
 void fn_3_10BE7C(void) {
     int pool[12];
     int taken[4];
@@ -2070,10 +1984,10 @@ void fn_3_10BE7C(void) {
     int row;
     int i;
     int j;
-    int k;
+    s32 k;
 
     for (i = 0; i < 4; i++) {
-        if (g_Minigame.minigameControlStruct.battingHandedness[i] == 0 && g_Minigame._19DA[i] >= 0) {
+        if (g_Minigame.minigameControlStruct.cpuControlled[i] == 0 && g_Minigame._19DA[i] >= 0) {
             taken[i] = g_Minigame._19E8[i]._0;
         } else {
             taken[i] = -1;
@@ -2140,24 +2054,25 @@ void fn_3_10BE7C(void) {
         }
         fn_3_9E078(pool, count, 0);
     }
-    j = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0, k = 0; i < 4; i++) {
         if (g_Minigame._19DA[i] != 0 && g_Minigame._19E8[i]._1 == 0) {
-            for (n = j; n < 6; n++, j++) {
-                for (k = 0; k < 4; k++) {
-                    if (pool[n] == taken[k] && pool[n] >= 0) {
+            for (n = k; n < 6; k++, n++) {
+                for (j = 0; j < 4; j++) {
+                    if (pool[n] == taken[j] && pool[n] >= 0) {
                         break;
                     }
                 }
-                if (k >= 4) {
+                if (j >= 4) {
                     break;
                 }
             }
-            chr = pool[n];
+            chr = getPoolCharacter(pool, n);
             g_Minigame._19E8[i]._0 = chr;
-            j++;
+            k++;
             g_Minigame._19D2[i] = 20;
-            g_Minigame.battingHandedness[i] = lbl_8034E9A0[chr].stats.BattingStance + lbl_8034E9A0[chr].stats.FieldingArm * 2;
+            g_Minigame.battingHandedness[i] =
+                lbl_8034E9A0.characters[chr].stats.BattingStance +
+                lbl_8034E9A0.characters[chr].stats.FieldingArm * 2;
         }
     }
 }
@@ -2199,7 +2114,7 @@ void fn_3_10B8D0(void) {
         }
         if (g_Minigame._1907 == 1) {
             for (i = 0; i < 4; i++) {
-                if (g_Minigame.minigameControlStruct.battingHandedness[i] == 0) {
+                if (g_Minigame.minigameControlStruct.cpuControlled[i] == 0) {
                     g_Minigame._1908 = i;
                     break;
                 }
@@ -2537,13 +2452,12 @@ void fn_3_10AD48(void) {
 }
 
 // .text:0x0010A0A0 size:0xCA8 mapped:0x80749134
-// 99.43%: registers differ, and the minigame level is incremented from the compared value instead of reloaded
 void fn_3_10A0A0(void) {
-    struct UnkRecord3448 rec;
+    MinigameRecord rec;
     int rank;
+    int levelIndex;
     int ok;
     int count;
-    u8* level;
 
     switch (g_GameLogic._125) {
     case 0:
@@ -2579,12 +2493,12 @@ void fn_3_10A0A0(void) {
             }
         } else if (g_Minigame._1A37 == 1 && g_d_GameSettings.exhibitionMatchInd != 0 && g_Minigame.GameMode_MiniGame >= 1 &&
                    g_Minigame.GameMode_MiniGame <= 6) {
-            level = &g_d_GameSettings._13_arr[g_Minigame.GameMode_MiniGame];
-            if (*level == g_Minigame.soloMinigameDifficulty) {
+            levelIndex = g_Minigame.GameMode_MiniGame - 1;
+            if (g_d_GameSettings.minigameLevels[levelIndex] == g_Minigame.soloMinigameDifficulty) {
                 g_Minigame._1A44 = 1;
-                (*level)++;
+                g_d_GameSettings.minigameLevels[levelIndex]++;
                 for (count = 0; count < 6; count++) {
-                    if (g_d_GameSettings._13_arr[count + 1] < 3) {
+                    if (g_d_GameSettings.minigameLevels[count] < 3) {
                         break;
                     }
                 }
@@ -2646,7 +2560,8 @@ void fn_3_10A0A0(void) {
         break;
     case 5:
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy == 1) {
-            count = g_d_GameSettings._13_arr[g_Minigame.GameMode_MiniGame];
+            levelIndex = g_Minigame.GameMode_MiniGame - 1;
+            count = g_d_GameSettings.minigameLevels[levelIndex];
             fn_8004CC4C(9, 0, count - 1, 0, count + 140);
             fn_800B0A5C_insertQueue(fn_8004D0F0, 2);
             g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
@@ -2655,7 +2570,7 @@ void fn_3_10A0A0(void) {
             if (fn_3_6C938(1, 0x1100)) {
                 fn_8004CC2C();
                 g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 1;
-            } else if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right != 0 && lbl_803C5F74._3 == 4) {
+            } else if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right != 0 && lbl_803C5F74._03 == 4) {
                 if (g_Minigame._1A45 != 0) {
                     g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
                     g_GameLogic._125 = 6;
@@ -2674,7 +2589,7 @@ void fn_3_10A0A0(void) {
             if (fn_3_6C938(1, 0x1100)) {
                 fn_8004CC2C();
                 g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 1;
-            } else if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right != 0 && lbl_803C5F74._3 == 4) {
+            } else if (g_GameLogic.scoreBook_logoFadeDirectionLeft_Right != 0 && lbl_803C5F74._03 == 4) {
                 g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
                 g_GameLogic._125 = 3;
             }
@@ -2762,30 +2677,30 @@ void fn_3_10A01C(void) {
 }
 
 // .text:0x00109DE0 size:0x23C mapped:0x80748E74
-void fn_3_109DE0(struct UnkRecord3448* rec) {
-    struct UnkStats3448 stats;
+void fn_3_109DE0(MinigameRecord* rec) {
+    StatBlock stats;
 
-    memset(rec, 0, sizeof(struct UnkRecord3448));
+    memset(rec, 0, sizeof(MinigameRecord));
     if (g_Minigame._1907 == 1) {
-        rec->_06 = inMemRoster[0][g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1908]].stats.CharID;
+        rec->charId = inMemRoster[0][g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1908]].stats.CharID;
         if (g_Minigame._1A3C != 0) {
             fn_3_10754C(&stats);
-            rec->_00 = fn_8006C13C(&stats);
-            rec->_04 = 0;
+            rec->score = fn_8006C13C(&stats);
+            rec->tieBreak = 0;
         } else {
-            rec->_00 = g_Minigame.miniGameCurrentPoints[g_Minigame._1908];
-            if (rec->_00 > lbl_80109410[g_Minigame.GameMode_MiniGame]) {
-                rec->_00 = lbl_80109410[g_Minigame.GameMode_MiniGame];
+            rec->score = g_Minigame.miniGameCurrentPoints[g_Minigame._1908];
+            if (rec->score > lbl_80109410[g_Minigame.GameMode_MiniGame]) {
+                rec->score = lbl_80109410[g_Minigame.GameMode_MiniGame];
             }
             switch (g_Minigame.GameMode_MiniGame) {
             case 1:
-                rec->_04 = g_Minigame.bOD_HitPowerOfEachChar[g_Minigame._1908];
-                if (rec->_04 > 999) {
-                    rec->_04 = 999;
+                rec->tieBreak = g_Minigame.bOD_HitPowerOfEachChar[g_Minigame._1908];
+                if (rec->tieBreak > 999) {
+                    rec->tieBreak = 999;
                 }
                 break;
             default:
-                rec->_04 = 0;
+                rec->tieBreak = 0;
                 break;
             }
         }
@@ -2793,29 +2708,29 @@ void fn_3_109DE0(struct UnkRecord3448* rec) {
 }
 
 // .text:0x00109D88 size:0x58 mapped:0x80748E1C
-struct UnkRecord3448* fn_3_109D88(void) {
+MinigameRecord* fn_3_109D88(void) {
     if (g_Minigame._1A3C != 0) {
-        return lbl_803616CC._118;
+        return lbl_803616CC.overall;
     }
     if (g_Minigame.GameMode_MiniGame != 0) {
-        return lbl_803616CC._028[g_Minigame.GameMode_MiniGame - 1];
+        return lbl_803616CC.rows[g_Minigame.GameMode_MiniGame - 1];
     }
-    return lbl_803616CC._000;
+    return lbl_803616CC.first;
 }
 
 // .text:0x00109CE8 size:0xA0 mapped:0x80748D7C
-u32 fn_3_109CE8(struct UnkRecord3448* rec) {
-    struct UnkRecord3448* table;
+u32 fn_3_109CE8(MinigameRecord* rec) {
+    MinigameRecord* table;
     u32 i;
 
     if (g_Minigame._1907 == 1) {
         table = fn_3_109D88();
         i = 0;
         do {
-            if (rec->_00 > table[i]._00) {
+            if (rec->score > table[i].score) {
                 break;
             }
-            if (rec->_00 == table[i]._00 && rec->_04 > table[i]._04) {
+            if (rec->score == table[i].score && rec->tieBreak > table[i].tieBreak) {
                 break;
             }
             i++;
@@ -2826,10 +2741,10 @@ u32 fn_3_109CE8(struct UnkRecord3448* rec) {
 
 // .text:0x0010952C size:0x7BC mapped:0x807485C0
 void fn_3_10952C(void) {
-    struct UnkRecord3448 rec;
-    struct UnkRecord3448* table;
-    struct UnkStats3448 stats;
-    struct UnkStats3448* best;
+    MinigameRecord rec;
+    MinigameRecord* table;
+    StatBlock stats;
+    StatBlock* best;
     u32 rank;
     u32 i;
     int slot;
@@ -2845,24 +2760,24 @@ void fn_3_10952C(void) {
         if (rank < 5) {
             table = fn_3_109D88();
             for (i = 4; i > rank; i--) {
-                memcpy(&table[i], &table[i - 1], sizeof(struct UnkRecord3448));
+                memcpy(&table[i], &table[i - 1], sizeof(MinigameRecord));
             }
-            memcpy(&table[rank], &rec, sizeof(struct UnkRecord3448));
+            memcpy(&table[rank], &rec, sizeof(MinigameRecord));
             g_Minigame._1A43 = rank + 1;
         }
         if (g_Minigame._1A3C != 0) {
             fn_3_10754C(&stats);
-            slot = lbl_800E8558[stats._14]._2;
-            best = &lbl_803616CC._140[slot];
+            slot = lbl_800E8558[stats.charId].set;
+            best = &lbl_803616CC.slots[slot];
             if (fn_8006C13C(&stats) > fn_8006C13C(best)) {
                 fn_3_10754C(best);
                 g_Minigame._1A46[0] = 1;
-            } else if (fn_8006C13C(&stats) == fn_8006C13C(best) && stats._12 < best->_12) {
+            } else if (fn_8006C13C(&stats) == fn_8006C13C(best) && stats.rank < best->rank) {
                 fn_3_10754C(best);
                 g_Minigame._1A46[0] = 1;
             }
-            if (3 - lbl_803616CC._400[slot] > stats._12) {
-                lbl_803616CC._400[slot] = 3 - stats._12;
+            if (3 - lbl_803616CC.medals[slot] > stats.rank) {
+                lbl_803616CC.medals[slot] = 3 - stats.rank;
                 g_Minigame._1A46[0] = 1;
             }
         }
@@ -3071,12 +2986,12 @@ void fn_3_108C54(void) {
             fn_3_10BE7C();
             g_Minigame.miniGameNumberOfParticipants = lbl_3_data_18920[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
             for (i = 0; i < 4; i++) {
-                if (g_Minigame.minigameControlStruct.battingHandedness[i] != 0) {
+                if (g_Minigame.minigameControlStruct.cpuControlled[i] != 0) {
                     if (g_Minigame.miniGameNumberOfParticipants == 1) {
                         g_Minigame.minigameControlStruct.characterIndex[i] = -1;
                     } else {
                         player = g_Minigame.minigameControlStruct.characterIndex[i];
-                        stats = &lbl_8034E9A0[g_Minigame._19E8[player]._0];
+                        stats = &lbl_8034E9A0.characters[g_Minigame._19E8[player]._0];
                         memcpy(&inMemRoster[0][player], stats, sizeof(CharacterStats));
                         g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
                         g_Minigame.minigameControlStruct._4[i] =
@@ -3190,7 +3105,7 @@ int fn_3_108854(void) {
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0 && g_Minigame.minigameControlStruct.battingHandedness[i] == 0 &&
+        if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0 && g_Minigame.minigameControlStruct.cpuControlled[i] == 0 &&
             (g_Controls[g_Minigame.minigameControlStruct.characterIndex[i]].newButtonInput & 0x1000)) {
             goto found;
         }
@@ -3375,14 +3290,14 @@ void fn_3_108230(void) {
         } else {
             lbl_3_common_bss_34C90._1D2 = 4;
         }
-    } else if (input->_08 & 8) {
+    } else if (input->repeatButtonInput & 8) {
         if (lbl_3_common_bss_34C90._1DA == 0) {
             lbl_3_common_bss_34C90._1DA = count - 1;
         } else {
             lbl_3_common_bss_34C90._1DA--;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-    } else if (input->_08 & 4) {
+    } else if (input->repeatButtonInput & 4) {
         lbl_3_common_bss_34C90._1DA++;
         if (lbl_3_common_bss_34C90._1DA >= count) {
             lbl_3_common_bss_34C90._1DA = 0;
@@ -3445,7 +3360,7 @@ void fn_3_107E80(void) {
                 lbl_3_common_bss_34C90._1D4 = 5;
             } else if (lbl_3_common_bss_34C90._1D2 == 11 ||
                        (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.gameStatus == 0xB)) {
-                if (input->_08 & 2) {
+                if (input->repeatButtonInput & 2) {
                     if (g_Minigame.battingHandedness[7] == g_Minigame._1A21) {
                         g_Minigame.battingHandedness[7] = 1;
                     } else {
@@ -3454,7 +3369,7 @@ void fn_3_107E80(void) {
                     g_Minigame._1A22 = 0;
                     g_Minigame.battingHandedness[8] = 20;
                     sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-                } else if (input->_08 & 1) {
+                } else if (input->repeatButtonInput & 1) {
                     if (g_Minigame.battingHandedness[7] == 1) {
                         g_Minigame.battingHandedness[7] = g_Minigame._1A21;
                     } else {
@@ -3479,7 +3394,7 @@ void fn_3_107E80(void) {
 // .text:0x00107E3C size:0x44 mapped:0x80746ED0
 u32 minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(s8 port) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && port >= 0 && port < 4) {
-        return g_Minigame._1DBC[port];
+        return g_Minigame.battingCpuInput[port];
     }
     return 0;
 }
@@ -3487,7 +3402,7 @@ u32 minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(s8 port) {
 // .text:0x00107DF8 size:0x44 mapped:0x80746E8C
 u32 fn_3_107DF8(s8 port) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && port >= 0 && port < 4) {
-        return g_Minigame._1DBC[port + 4];
+        return g_Minigame.runningCpuInput[port];
     }
     return 0;
 }
@@ -3495,7 +3410,7 @@ u32 fn_3_107DF8(s8 port) {
 // .text:0x00107DB4 size:0x44 mapped:0x80746E48
 u32 fn_3_107DB4(s8 port) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && port >= 0 && port < 4) {
-        return g_Minigame._1DC4[port];
+        return g_Minigame.pitchingCpuInput[port];
     }
     return 0;
 }
@@ -3503,7 +3418,7 @@ u32 fn_3_107DB4(s8 port) {
 // .text:0x00107D70 size:0x44 mapped:0x80746E04
 u32 fn_3_107D70(s8 port) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && port >= 0 && port < 4) {
-        return g_Minigame._1DC8[port];
+        return g_Minigame.fieldingCpuInput[port];
     }
     return 0;
 }
@@ -3743,7 +3658,7 @@ void fn_3_10768C(void) {
 }
 
 // .text:0x0010754C size:0x140 mapped:0x807465E0
-void fn_3_10754C(struct UnkStats3448* stats) {
+void fn_3_10754C(StatBlock* stats) {
     UnkRank31A0 ranks[4];
     u32 i;
 
@@ -3751,21 +3666,21 @@ void fn_3_10754C(struct UnkStats3448* stats) {
     if (g_Minigame._1A3C != 0 && g_Minigame._1908 >= 0 && g_Minigame._1908 < 4) {
         i = 0;
         do {
-            stats->_00[i] = g_Minigame._1E10[i];
+            stats->ratings[i] = g_Minigame._1E10[i];
         } while (++i < 6);
         i = 0;
         do {
-            stats->_0C[i] = g_Minigame._1E1C[i];
+            stats->order[i] = g_Minigame._1E1C[i];
         } while (++i < 6);
         fn_3_1079C8(ranks, 1);
         i = 0;
         do {
             if (g_Minigame._1908 == ranks[i].id) {
-                stats->_12 = ranks[i].rank;
+                stats->rank = ranks[i].rank;
             }
         } while (++i < g_Minigame.miniGameNumberOfParticipants);
         stats->_13 = g_Minigame._1E22[g_Minigame._1908];
-        stats->_14 = inMemRoster[0][g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1908]].stats.CharID;
+        stats->charId = inMemRoster[0][g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1908]].stats.CharID;
     }
 }
 
@@ -3942,7 +3857,7 @@ void fn_3_106EB0(void) {
 
 // .text:0x00106E50 size:0x60 mapped:0x80745EE4
 BOOL fn_3_106E50(void) {
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         g_Camera._1B4 = ARAMTransfer(&lbl_3_data_20FDC, 0, 0, 0);
         return TRUE;
     }

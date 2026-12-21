@@ -1,45 +1,31 @@
 #include "static/static_80063028.h"
 #include "Dolphin/mtx.h"
-#include "C3/control.h"
+#include "C3/skinning.h"
 #include "static/UnknownHomes_Static.h"
 #include "math.h"
 
-typedef struct FlipBone {
-    /* 0x00 */ u8 _00[0x60];
-    /* 0x60 */ Control ctrl;
-    /* 0xA4 */ Control blend;
-} FlipBone;
-
-typedef struct FlipOwner {
-    /* 0x00 */ u8 _00[0x94];
-    /* 0x94 */ s32 (*buildMtx)(u16* id, FlipBone* bone, MtxPtr m);
-} FlipOwner;
-
-extern void fn_800B84AC(Control* a, Control* b, Control* out);
 s32 lbl_803CB890 = 1;
 
-extern void CTRLBuildMatrix_Flip(Control* ctrl, MtxPtr m, s32 flip);
-
 // .text:0x800638B4 size:0x18
-s32 fn_800638B4(void* arg0, FlipOwner** owner) {
-    (*owner)->buildMtx = fn_800637DC;
+s32 fn_800638B4(void* arg0, Actor** owner) {
+    (*owner)->_94 = fn_800637DC;
     return 0;
 }
 
 // .text:0x800637DC size:0xD8
-s32 fn_800637DC(u16* id, FlipBone* bone, MtxPtr m) {
-    switch (*id) {
+BOOL fn_800637DC(sBone* bone, sBone* other, MtxPtr m, f32 weight) {
+    switch (bone->boneID) {
     case 0x47:
-        fn_800B84AC(&bone->ctrl, &bone->blend, &bone->ctrl);
-        CTRLBuildMatrix_Flip(&bone->ctrl, m, 0);
+        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        CTRLBuildMatrix_Flip(&other->animationCtrl, m, 0);
         return 1;
     case 0x40:
-        fn_800B84AC(&bone->ctrl, &bone->blend, &bone->ctrl);
-        fn_80063028(&bone->ctrl, m, 4);
+        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        fn_80063028(&other->animationCtrl, m, 4);
         return 1;
     case 0x41:
-        fn_800B84AC(&bone->ctrl, &bone->blend, &bone->ctrl);
-        CTRLBuildMatrix_Flip(&bone->ctrl, m, 1);
+        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        CTRLBuildMatrix_Flip(&other->animationCtrl, m, 1);
         return 1;
     }
     return 0;
@@ -51,28 +37,27 @@ s32 fn_800637D4(void) {
 }
 
 // .text:0x800637BC size:0x18
-s32 fn_800637BC(void* arg0, FlipOwner** owner) {
-    (*owner)->buildMtx = fn_80063718;
+s32 fn_800637BC(void* arg0, Actor** owner) {
+    (*owner)->_94 = fn_80063718;
     return 0;
 }
 
 // .text:0x80063718 size:0xA4
-s32 fn_80063718(u16* id, FlipBone* bone, MtxPtr m) {
-    switch (*id) {
+BOOL fn_80063718(sBone* bone, sBone* other, MtxPtr m, f32 weight) {
+    switch (bone->boneID) {
     case 0x4A:
-        fn_800B84AC(&bone->ctrl, &bone->blend, &bone->ctrl);
-        fn_800633AC(&bone->ctrl, m, lbl_803CB890);
+        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        fn_800633AC(&other->animationCtrl, m, lbl_803CB890);
         return 1;
     case 0x4B:
-        fn_800B84AC(&bone->ctrl, &bone->blend, &bone->ctrl);
-        fn_800633AC(&bone->ctrl, m, lbl_803CB890);
+        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        fn_800633AC(&other->animationCtrl, m, lbl_803CB890);
         return 1;
     }
     return 0;
 }
 
 // .text:0x800633AC size:0x36C
-// Registers only, in the z rotation block: the target assigns its temporaries f1-f8 in another order
 void fn_800633AC(Control* ctrl, Mtx m, s32 flip) {
     Mtx rot;
     Mtx scale;
@@ -81,8 +66,10 @@ void fn_800633AC(Control* ctrl, Mtx m, s32 flip) {
     Mtx result;
     Mtx mirror;
     Mtx flipMtx;
+    f32 theta;
+    f32 s;
+    f32 c;
     f32 t;
-    f32 t2;
 
     if (ctrl->type & CTRL_MTX) {
         PSMTXCopy(ctrl->controlParams.m, m);
@@ -108,14 +95,10 @@ void fn_800633AC(Control* ctrl, Mtx m, s32 flip) {
     if (ctrl->type & CTRL_ROT_QUAT) {
         PSMTXQuat(rot, &ctrl->controlParams.srt.r);
     } else if (ctrl->type & CTRL_ROT_EULER) {
-        if (ctrl->controlParams.srt.r.x != 0.0f) {
-            f32 s;
-            f32 theta;
-            f32 c;
-
-            theta = 0.017453292f * ctrl->controlParams.srt.r.x;
-            s = sin(theta);
-            c = cos(theta);
+        if (0.0f != ctrl->controlParams.srt.r.x) {
+            theta = 0.0174532925f * ctrl->controlParams.srt.r.x;
+            s = sinf_kludge(theta);
+            c = cosf_kludge(theta);
             rot[0][0] = 1.0f;
             rot[0][1] = 0.0f;
             rot[0][2] = 0.0f;
@@ -129,14 +112,10 @@ void fn_800633AC(Control* ctrl, Mtx m, s32 flip) {
             rot[2][2] = c;
             rot[2][3] = 0.0f;
         }
-        if (ctrl->controlParams.srt.r.y != 0.0f) {
-            f32 theta;
-            f32 s;
-            f32 c;
-
-            theta = 0.017453292f * ctrl->controlParams.srt.r.y;
-            s = sin(theta);
-            c = cos(theta);
+        if (0.0f != ctrl->controlParams.srt.r.y) {
+            theta = 0.0174532925f * ctrl->controlParams.srt.r.y;
+            s = sinf_kludge(theta);
+            c = cosf_kludge(theta);
             rot[0][0] = c;
             rot[0][1] = rot[2][1] * s;
             rot[0][2] = rot[2][2] * s;
@@ -144,24 +123,19 @@ void fn_800633AC(Control* ctrl, Mtx m, s32 flip) {
             rot[2][1] = rot[2][1] * c;
             rot[2][2] = rot[2][2] * c;
         }
-        if (ctrl->controlParams.srt.r.z != 0.0f) {
-            f32 theta;
-            f32 s;
-            f32 c;
-
-            theta = 0.017453292f * ctrl->controlParams.srt.r.z;
-            s = sin(theta);
-            c = cos(theta);
+        if (0.0f != ctrl->controlParams.srt.r.z) {
+            theta = 0.0174532925f * ctrl->controlParams.srt.r.z;
+            s = sinf_kludge(theta);
+            c = cosf_kludge(theta);
             rot[1][0] = rot[0][0] * s;
             rot[0][0] = rot[0][0] * c;
-            t = rot[0][1];
-            t2 = rot[1][1];
-            rot[1][1] = t * s + t2 * c;
-            rot[0][1] = t * c - t2 * s;
-            t = rot[0][2];
-            t2 = rot[1][2];
-            rot[0][2] = t * c - m[1][2] * s;
-            rot[1][2] = t * s + t2 * c;
+            t = rot[1][1];
+            rot[1][1] = (rot[0][1] * s) + (rot[1][1] * c);
+            rot[0][1] = (rot[0][1] * c) - (t * s);
+            // The final subtraction reads the output matrix, which was initialized to identity.
+            t = m[1][2];
+            rot[1][2] = (rot[0][2] * s) + (rot[1][2] * c);
+            rot[0][2] = (rot[0][2] * c) - (t * s);
         }
     }
     if (ctrl->type & CTRL_SCALE) {
@@ -189,7 +163,6 @@ void fn_800633AC(Control* ctrl, Mtx m, s32 flip) {
 }
 
 // .text:0x80063028 size:0x384
-// Registers only, in the z rotation block: the target assigns its temporaries f1-f8 in another order
 void fn_80063028(Control* ctrl, Mtx m, s32 flip) {
     Mtx trans;
     Mtx rot;
@@ -199,8 +172,10 @@ void fn_80063028(Control* ctrl, Mtx m, s32 flip) {
     Mtx result;
     Mtx mirror;
     Mtx flipMtx;
+    f32 theta;
+    f32 s;
+    f32 c;
     f32 t;
-    f32 t2;
 
     if (ctrl->type & CTRL_MTX) {
         PSMTXCopy(ctrl->controlParams.m, m);
@@ -227,14 +202,10 @@ void fn_80063028(Control* ctrl, Mtx m, s32 flip) {
     if (ctrl->type & CTRL_ROT_QUAT) {
         PSMTXQuat(rot, &ctrl->controlParams.srt.r);
     } else if (ctrl->type & CTRL_ROT_EULER) {
-        if (ctrl->controlParams.srt.r.x != 0.0f) {
-            f32 s;
-            f32 theta;
-            f32 c;
-
-            theta = 0.017453292f * ctrl->controlParams.srt.r.x;
-            s = sin(theta);
-            c = cos(theta);
+        if (0.0f != ctrl->controlParams.srt.r.x) {
+            theta = 0.0174532925f * ctrl->controlParams.srt.r.x;
+            s = sinf_kludge(theta);
+            c = cosf_kludge(theta);
             rot[0][0] = 1.0f;
             rot[0][1] = 0.0f;
             rot[0][2] = 0.0f;
@@ -248,14 +219,10 @@ void fn_80063028(Control* ctrl, Mtx m, s32 flip) {
             rot[2][2] = c;
             rot[2][3] = 0.0f;
         }
-        if (ctrl->controlParams.srt.r.y != 0.0f) {
-            f32 theta;
-            f32 s;
-            f32 c;
-
-            theta = 0.017453292f * ctrl->controlParams.srt.r.y;
-            s = sin(theta);
-            c = cos(theta);
+        if (0.0f != ctrl->controlParams.srt.r.y) {
+            theta = 0.0174532925f * ctrl->controlParams.srt.r.y;
+            s = sinf_kludge(theta);
+            c = cosf_kludge(theta);
             rot[0][0] = c;
             rot[0][1] = rot[2][1] * s;
             rot[0][2] = rot[2][2] * s;
@@ -263,24 +230,19 @@ void fn_80063028(Control* ctrl, Mtx m, s32 flip) {
             rot[2][1] = rot[2][1] * c;
             rot[2][2] = rot[2][2] * c;
         }
-        if (ctrl->controlParams.srt.r.z != 0.0f) {
-            f32 theta;
-            f32 s;
-            f32 c;
-
-            theta = 0.017453292f * ctrl->controlParams.srt.r.z;
-            s = sin(theta);
-            c = cos(theta);
+        if (0.0f != ctrl->controlParams.srt.r.z) {
+            theta = 0.0174532925f * ctrl->controlParams.srt.r.z;
+            s = sinf_kludge(theta);
+            c = cosf_kludge(theta);
             rot[1][0] = rot[0][0] * s;
             rot[0][0] = rot[0][0] * c;
-            t = rot[0][1];
-            t2 = rot[1][1];
-            rot[1][1] = t * s + t2 * c;
-            rot[0][1] = t * c - t2 * s;
-            t = rot[0][2];
-            t2 = rot[1][2];
-            rot[0][2] = t * c - m[1][2] * s;
-            rot[1][2] = t * s + t2 * c;
+            t = rot[1][1];
+            rot[1][1] = (rot[0][1] * s) + (rot[1][1] * c);
+            rot[0][1] = (rot[0][1] * c) - (t * s);
+            // The final subtraction reads the output matrix, which was initialized to identity.
+            t = m[1][2];
+            rot[1][2] = (rot[0][2] * s) + (rot[1][2] * c);
+            rot[0][2] = (rot[0][2] * c) - (t * s);
         }
     }
     if (ctrl->type & CTRL_SCALE) {

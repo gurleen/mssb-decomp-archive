@@ -1,33 +1,14 @@
 #include "static/static_8004C9FC.h"
+#include "static/mission_state.h"
+#include "static/text_state.h"
+#include "static/save_flags.h"
+#include "static/scene.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/character.h"
 #include "Dolphin/rand.h"
+#include "static/voice_state.h"
 
 // Character voice and sound-effect sequencing
-
-typedef struct VoiceState {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01;
-    /* 0x02 */ u8 _02;
-    /* 0x03 */ u8 _03;
-    /* 0x04 */ u8 _04;
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ s16 _06;
-    /* 0x08 */ s16 _08;
-    /* 0x0A */ s16 _0A;
-    /* 0x0C */ s16 _0C;
-    /* 0x0E */ s16 _0E;
-    /* 0x10 */ s16 _10;
-    /* 0x12 */ s16 _12;
-    /* 0x14 */ s16 _14;
-    /* 0x16 */ u16 _16;
-    /* 0x18 */ u16 _18;
-    /* 0x1A */ s8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _1C;
-    /* 0x1D */ u8 _1D;
-    /* 0x1E */ u8 _1E;
-    /* 0x1F */ u8 _1F[0xB4 - 0x1F];
-} VoiceState; // size: 0xB4
 
 // A fn_80034E20 descriptor (spani_default.c's SpaniDesc)
 typedef struct CrowdDesc {
@@ -70,45 +51,9 @@ typedef struct CrowdTask {
     /* 0x1C */ u16 _1C;
 } CrowdTask;
 
-typedef struct CrowdState {
-    /* 0x00 */ u8 _00[0x18];
-    /* 0x18 */ s16 _18[4];
-    /* 0x20 */ s16 _20[4];
-    /* 0x28 */ s8 _28[36];
-    /* 0x4C */ s8 _4C[36];
-    /* 0x70 */ u8 _70[0x74 - 0x70];
-    /* 0x74 */ u8 _74[4];
-    /* 0x78 */ u8 _78[4];
-    /* 0x7C */ u8 _7C;
-    /* 0x7D */ u8 _7D;
-    /* 0x7E */ u8 _7E;
-    /* 0x7F */ s8 _7F[4];
-    /* 0x83 */ u8 _83[9];
-    /* 0x8C */ u8 _8C;
-    /* 0x8D */ u8 _8D;
-    /* 0x8E */ u8 _8E;
-    /* 0x8F */ u8 _8F;
-    /* 0x90 */ u8 _90;
-    /* 0x91 */ s8 _91;
-    /* 0x92 */ u8 _92;
-    /* 0x93 */ u8 _93;
-} CrowdState; // size: 0x94
-
-extern VoiceState lbl_803C5F74;
-extern CrowdState lbl_803C6028;
-
-extern u8 lbl_800E8558[][6];
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_800E854C[12];
-extern u8 lbl_80361B20[];
-extern struct {
-    /* 0x0000 */ u8 _0000[0x43D6];
-    /* 0x43D6 */ u8 _43D6[54];
-} starMissionCompletionTracker;
-
 extern s32 sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 
-extern BOOL fn_80024C04(u8 id);
 extern struct {
     /* 0x0 */ CrowdObj* obj;
     /* 0x4 */ void* task;
@@ -121,18 +66,8 @@ extern void fn_8000FD54(u16 id, s16 a, s16 b, s16 c, s16 d);
 extern void fn_8000FEE8(u16 id);
 extern void fn_8000F8F4(CrowdTask* task);
 extern void fn_80034CEC(CrowdTask* task);
-extern struct {
-    /* 0x00 */ u8 _00[0x2F];
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 _31[0x38 - 0x31];
-} lbl_80366B18[];
-extern struct {
-    /* 0x00 */ u8 _00[0x20];
-    /* 0x20 */ u8 _20;
-} lbl_80366158;
 extern void fn_80034E20(CrowdTask* task, CrowdDesc* desc);
-extern void fn_800363D8(CrowdTask* task, s32 id, u32 part, u16 kind, s32 value);
+extern void fn_800363D8(CrowdTask* task, s32 id, u32 part, s32 kind, s32 value);
 extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
 extern s32 fn_80036214(CrowdTask* task, s32 id, s32 arg2, s32 arg3);
 
@@ -572,11 +507,10 @@ void fn_80051D00(void) {
 }
 
 // .text:0x8005138C size:0x974
-// 99.87%: registers only, in the entry block: the target puts lbl_803C6028 in r4,
-// the zero in r5, task->_1C in r6 and task->_14 * 8 in r7 (here r5, r6, r7, r4).
 void fn_8005138C(void) {
     CrowdTask* task;
     CrowdObj* obj;
+    s32 slotBase;
     s32 frame;
     s32 i;
     s32 j;
@@ -586,8 +520,9 @@ void fn_8005138C(void) {
     s8 who;
 
     lbl_803C6028._92 = 0;
-    obj = getSlotObj(task = lbl_803CC1B8, 2);
-    frame = getSlotObj(task, 2)->_5C >> 16;
+    slotBase = (task = lbl_803CC1B8)->_14;
+    obj = lbl_80371C30[slotBase + 2].obj;
+    frame = obj->_5C >> 16;
     if (task->_1C == 0) {
         if (frame >= 20) {
             obj->_68 = 0;
@@ -614,7 +549,7 @@ void fn_8005138C(void) {
             goto finish;
         }
     } else if (task->_1C == 3) {
-        obj = lbl_80371C30[task->_14 + 1].obj;
+        obj = lbl_80371C30[slotBase + 1].obj;
         if ((obj->_5C >> 16) >= 50) {
             obj->_68 = 0;
         }
@@ -969,7 +904,7 @@ s16 fn_80050760(s32 player, u16 held, u16 trig, u16 rep, s32 solo) {
 // .text:0x800506E8 size:0x78
 void fn_800506E8(s8 v, s32 kind, s32 on) {
     s32 i;
-    s32 id = lbl_800E8558[kind][1];
+    s32 id = lbl_800E8558[kind].baseId;
 
     for (i = 0; i < 36; i++) {
         if (lbl_800FDE84[i] == id) {
@@ -1004,7 +939,7 @@ void fn_80050138(s32 search, s32 a, s32 b, s32 c, s32 d, s32 force) {
             if (search == 0) {
                 lbl_803C6028._18[j] = kinds[j];
             } else {
-                id = lbl_800E8558[kinds[j]][1];
+                id = lbl_800E8558[kinds[j]].baseId;
                 order = lbl_800FDE84;
                 for (i = 0; i < 36; i++) {
                     if (id == *order) {
@@ -1025,7 +960,7 @@ void fn_80050138(s32 search, s32 a, s32 b, s32 c, s32 d, s32 force) {
             } else if (lbl_800FDE84[i] == 0xFF) {
                 n--;
                 seat[i] = 0;
-            } else if (lbl_800E8558[lbl_800FDE84[i]][4] == 0) {
+            } else if (lbl_800E8558[lbl_800FDE84[i]]._4 == 0) {
                 n--;
                 seat[i] = 0;
             } else {
@@ -1249,11 +1184,10 @@ void fn_8004F964(void) {
 }
 
 // .text:0x8004F10C size:0x858
-// 99.86%: registers only, in the entry block: the target puts task->_1C in r3,
-// the slot base + 16 and then frame in r4 (here r4, r3 and r9).
 void fn_8004F10C(void) {
     CrowdTask* task;
     CrowdObj* obj;
+    s32 slotBase;
     s32 frame;
     s32 done;
     s32 i;
@@ -1264,8 +1198,9 @@ void fn_8004F10C(void) {
     s8 who;
 
     lbl_803C6028._92 = 0;
-    obj = getSlotObj(task = lbl_803CC1B8, 2);
-    frame = getSlotObj(task, 2)->_5C >> 16;
+    slotBase = (task = lbl_803CC1B8)->_14;
+    obj = lbl_80371C30[slotBase + 2].obj;
+    frame = lbl_80371C30[slotBase + 2].obj->_5C >> 16;
     if (task->_1C == 0) {
         done = 0;
         if (frame == 15) {
@@ -1304,7 +1239,7 @@ void fn_8004F10C(void) {
             goto finish;
         }
         done = 0;
-        if ((u32)frame >= 55) {
+        if ((getSlotObj(task, 2)->_5C >> 16) >= 55) {
             obj->_68 = 0;
             done = 1;
         }
@@ -1613,7 +1548,7 @@ s16 fn_8004E62C(s32 player, u16 held, u16 trig, u16 rep) {
 // .text:0x8004E5B4 size:0x78
 void fn_8004E5B4(s8 v, s32 kind, s32 on) {
     s32 i;
-    s32 id = lbl_800E8558[kind][1];
+    s32 id = lbl_800E8558[kind].baseId;
 
     for (i = 0; i < 36; i++) {
         if (lbl_800FE5D4[i] == id) {
@@ -1644,7 +1579,7 @@ void fn_8004E504(s32 search, s32 a, s32 b, s32 c, s32 d) {
             if (search == 0) {
                 lbl_803C6028._18[j] = kinds[j];
             } else {
-                id = lbl_800E8558[kinds[j]][1];
+                id = lbl_800E8558[kinds[j]].baseId;
                 order = lbl_800FE5D4;
                 for (i = 0; i < 36; i++) {
                     if (id == *order) {
@@ -1957,7 +1892,7 @@ s16 fn_8004D57C(s32 player, s32 trig, u16 rep) {
 // .text:0x8004D4F0 size:0x8C
 void fn_8004D4F0(s8 v, s32 kind, s32 on) {
     s32 i;
-    s32 id = lbl_800E8558[kind][1];
+    s32 id = lbl_800E8558[kind].baseId;
     u8* order = lbl_800FE930[lbl_803C6028._8C];
 
     for (i = 0; i < 36; i++) {
@@ -1987,7 +1922,7 @@ void fn_8004D460(s32 search, s32 kind) {
             if (search == 0) {
                 lbl_803C6028._18[j] = kinds[j];
             } else {
-                id = lbl_800E8558[kinds[j]][1];
+                id = lbl_800E8558[kinds[j]].baseId;
                 order = lbl_800FE930[lbl_803C6028._8C];
                 for (i = 0; i < 36; i++) {
                     if (id == *order) {
@@ -2067,8 +2002,8 @@ void fn_8004CCC0(void) {
         lbl_803C5F74._03 = 1;
         if (lbl_803C5F74._1A >= 0) {
             id = lbl_803C5F74._16 = fn_8000F988(task, 8, lbl_800FEAAC[lbl_803C5F74._01][2], lbl_803C5F74._1A, lbl_803C5F74._18, 0);
-            lbl_80366B18[id]._2F = 1;
-            lbl_80366B18[id]._30 = 1;
+            lbl_80366B18.boxes[id].alignX = 1;
+            lbl_80366B18.boxes[id].alignY = 1;
             if (lbl_803C5F74._1B != 0) {
                 fn_8000FD78(id, lbl_803C5F74._06, lbl_803C5F74._08, lbl_803C5F74._0A, lbl_803C5F74._0C);
             }

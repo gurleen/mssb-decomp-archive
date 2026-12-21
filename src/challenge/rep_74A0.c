@@ -1,4 +1,8 @@
 #include "challenge/rep_74A0.h"
+#include "static/static_80023B90.h"
+#include "C3/frustum.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -8,6 +12,7 @@
 #include "string.h"
 #include "Dolphin/rand.h"
 #include "static/static_80021188.h"
+#include "static/dvd_work.h"
 
 typedef struct Task74A0Parent {
     /* 0x00 */ u8 _00[0x10];
@@ -57,7 +62,7 @@ typedef struct Prim74A0 {
 typedef struct DList74A0 {
     /* 0x00 */ u8 _00[0x4];
     /* 0x04 */ Prim74A0* prims;
-    /* 0x08 */ u32 count;
+    /* 0x08 */ u16 count;
 } DList74A0;
 
 typedef struct Shape74A0 {
@@ -144,11 +149,6 @@ typedef struct LITObj {
     /* 0x00 */ u8 _00[0xC0];
 } LITObj; // size: 0xC0
 
-typedef struct Light74A0 {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ GXColor color;
-} Light74A0; // size: 0x10
-
 typedef struct Actor74A0 {
     /* 0x000 */ u8 _000[0x4];
     /* 0x004 */ Node74A0* _004;
@@ -174,19 +174,11 @@ typedef struct Unk8036E548 {
 } Unk8036E548;
 
 extern Unk8036E548 lbl_8036E548;
-extern Light74A0 lbl_80367318[4];
 
 extern void* lbl_803CC1B8;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ void* _08;
-} lbl_80366158;
-
-extern void fn_800AD038(void* arg0);
 extern void fn_800246D4(s32 (*compare)(Sort74A0*, Sort74A0*), Sort74A0* src, Sort74A0* dst, s32 size, s32 count);
 extern void fn_800B2C88(Node74A0* node, u16 index, Mtx out);
-extern void fn_800B806C(s32 arg0, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ, f32 arg7);
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 extern void fn_800BD670(ModelTable74A0* table, MtxPtr mtx);
 extern void fn_800BD8C4(ModelTable74A0* table, MtxPtr mtx);
@@ -207,10 +199,6 @@ extern void SetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GX
 extern void minigamesSetSomePointers(void);
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 extern void fn_800A7D4C(s32 arg0, struct DrawEntry74A0* entry);
 extern void LITAlloc(LITObj** light);
 extern void LITInitDir(LITObj* light, f32 nx, f32 ny, f32 nz);
@@ -316,7 +304,7 @@ static u16 lbl_1_bss_69F0;
 
 // .text:0x0001D514 size:0x7C
 void fn_1_1D514(void) {
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     ((Task74A0*)lbl_803CC1B8)->_10 = 0;
     ((Task74A0*)lbl_803CC1B8)->_00 = fn_1_1D470;
     lbl_1_bss_69F6 = 0xFF;
@@ -345,8 +333,6 @@ void fn_1_1D450(void) {
 }
 
 // .text:0x0001D110 size:0x340
-// 99.86%: in the inlined fn_1_1A1EC the target keeps the node in r23 and the
-// child in r26; here both share r26.
 void fn_1_1D110(void) {
     Task74A0* task = lbl_803CC1B8;
     Model74A0* model;
@@ -385,14 +371,12 @@ void fn_1_1D0E8(Model74A0* model) {
 }
 
 // .text:0x0001CBE4 size:0x504
-// 99.31%: registers only; the target keeps task in r31, the zero in r30 and
-// the 0.0f address in r29 (here r29, r31, r30).
 void fn_1_1CBE4(void) {
     Task74A0* task = lbl_803CC1B8;
     u32 i;
     char* name;
 
-    switch (task->_10) {
+    switch (((Task74A0*)lbl_803CC1B8)->_10) {
     case 0:
         for (i = 0; i < 24; i++) {
             lbl_1_bss_6A94[i] = 0;
@@ -425,8 +409,8 @@ void fn_1_1CBE4(void) {
         ((Task74A0*)lbl_803CC1B8)->_10++;
         break;
     case 3:
-        if (lbl_803C6CF8._715 == 1) {
-            task->_10 = 1;
+        if (lbl_803C6CF8.transfer.idle == 1) {
+            ((Task74A0*)lbl_803CC1B8)->_10 = 1;
         }
         break;
     case 8:
@@ -519,7 +503,6 @@ void fn_1_1C8C0(void) {
 }
 
 // .text:0x0001C3CC size:0x4F4
-// 84.07%: differs only in its inlined copy of fn_1_1B2C8.
 void fn_1_1C3CC(void) {
     Task74A0* task = lbl_803CC1B8;
     Mtx44 m;
@@ -549,12 +532,12 @@ void fn_1_1B7DC(void) {
     Task74A0* task = lbl_803CC1B8;
     GXColor black = { 0, 0, 0, 0 };
 
-    if (lbl_803C77B8[0]._02 & PAD_BUTTON_B) {
-        fn_800AD038(lbl_80366158._08);
+    if (lbl_803C77B8[0].pressed & PAD_BUTTON_B) {
+        fn_800AD038(lbl_80366158.moduleHeapLo);
         SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, black);
         ((Task74A0*)lbl_803CC1B8)->_0C->_10 = 1;
         minigamesSetSomePointers();
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_UP) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_UP) {
         if (task->_15 != 0) {
             task->_15--;
         } else if (lbl_1_bss_69F5) {
@@ -562,7 +545,7 @@ void fn_1_1B7DC(void) {
         } else {
             task->_15 = 6;
         }
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_DOWN) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_DOWN) {
         task->_15++;
         if (task->_15 > 6 && task->_15 < 11 && !lbl_1_bss_69F5) {
             task->_15 = 0;
@@ -570,7 +553,7 @@ void fn_1_1B7DC(void) {
         if (task->_15 == 11) {
             task->_15 = 0;
         }
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_LEFT) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_LEFT) {
         switch (task->_15) {
         case 0:
             if (task->_14 != 0) {
@@ -640,7 +623,7 @@ void fn_1_1B7DC(void) {
             }
             break;
         }
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_RIGHT) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_RIGHT) {
         switch (task->_15) {
         case 0:
             task->_14++;
@@ -734,13 +717,13 @@ void fn_1_1B424(void) {
     f32 c;
     f32 s;
 
-    if (!(lbl_803C77B8[0]._00 & PAD_TRIGGER_Z)) {
-        lbl_1_bss_6B7C._30 -= lbl_803C77B8[0]._13;
-        lbl_1_bss_6B7C._32 += lbl_803C77B8[0]._12;
-        lbl_1_bss_6B7C._34 = lbl_803C77B8[0]._10 / -256.0f;
-        lbl_1_bss_6B7C._38 = lbl_803C77B8[0]._11 / 256.0f;
-        lbl_1_bss_6B7C._48.y += lbl_803C77B8[0]._15 / 1024.0f;
-        lbl_1_bss_6B7C._48.y -= lbl_803C77B8[0]._14 / 1024.0f;
+    if (!(lbl_803C77B8[0].held & PAD_TRIGGER_Z)) {
+        lbl_1_bss_6B7C._30 -= lbl_803C77B8[0].sticks.substickY;
+        lbl_1_bss_6B7C._32 += lbl_803C77B8[0].sticks.substickX;
+        lbl_1_bss_6B7C._34 = lbl_803C77B8[0].sticks.stickX / -256.0f;
+        lbl_1_bss_6B7C._38 = lbl_803C77B8[0].sticks.stickY / 256.0f;
+        lbl_1_bss_6B7C._48.y += lbl_803C77B8[0].analog.triggerRight / 1024.0f;
+        lbl_1_bss_6B7C._48.y -= lbl_803C77B8[0].analog.triggerLeft / 1024.0f;
     }
     rot.x = lbl_1_bss_6B7C._30;
     rot.y = lbl_1_bss_6B7C._32;
@@ -761,16 +744,24 @@ void fn_1_1B424(void) {
 }
 
 // .text:0x0001B2C8 size:0x15C
-// 32.40%: the target converts every stick value and loads every field before
-// the first store; no statement order or local tried reproduces that schedule.
 void fn_1_1B2C8(void) {
     Actor74A0* actor = &lbl_8036E548._C04[((Task74A0*)lbl_803CC1B8)->_14];
+    Vec position;
 
-    actor->_034.x += lbl_803C77B8[0]._10 / 768.0f;
-    actor->_034.y = actor->_034.y + lbl_803C77B8[0]._15 / 768.0f - lbl_803C77B8[0]._14 / 768.0f;
-    actor->_034.z += lbl_803C77B8[0]._11 / 768.0f;
-    lbl_1_data_FB18.x -= lbl_803C77B8[0]._13 * 0.001953125f;
-    lbl_1_data_FB18.y -= lbl_803C77B8[0]._12 * 0.001953125f;
+    position.x = actor->_034.x;
+    position.y = actor->_034.y;
+    position.z = actor->_034.z;
+
+    position.x += lbl_803C77B8[0].sticks.stickX / 768.0f;
+    position.z += lbl_803C77B8[0].sticks.stickY / 768.0f;
+    position.y += lbl_803C77B8[0].analog.triggerRight / 768.0f;
+    position.y -= lbl_803C77B8[0].analog.triggerLeft / 768.0f;
+    lbl_1_data_FB18.y -= lbl_803C77B8[0].sticks.substickX / 512.0f;
+    lbl_1_data_FB18.x -= lbl_803C77B8[0].sticks.substickY / 512.0f;
+
+    actor->_034.x = position.x;
+    actor->_034.y = position.y;
+    actor->_034.z = position.z;
     actor->_040.x = lbl_1_data_FB18.x;
     actor->_040.y = lbl_1_data_FB18.y;
     actor->_040.z = lbl_1_data_FB18.z;
@@ -1017,7 +1008,9 @@ void fn_1_1A290(ModelTable74A0* table, Mtx mtx) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     for (i = 0; i < table->count; i++) {
         Model74A0* model = &table->models[i];
-        if (table->models[i]._00 != NULL && table->models[i]._6C != 0) {
+        Node74A0* node = model->_00;
+
+        if (node != NULL && table->models[i]._6C != 0) {
             fn_1_1A1EC(model, mtx);
         }
     }
@@ -1046,8 +1039,6 @@ void fn_1_1A1EC(Model74A0* model, Mtx mtx) {
 }
 
 // .text:0x00019D60 size:0x48C
-// 78.84%: the target unrolls the vertex descriptor loop 6 times (13 passes),
-// and its prim->type tree has one more `b`; no loop form tried unrolls it here.
 void fn_1_19D60(Shape74A0* shape, Mtx mtx) {
     GXColor color;
     Mtx m;
@@ -1055,7 +1046,7 @@ void fn_1_19D60(Shape74A0* shape, Mtx mtx) {
     VtxArray74A0* arr;
     Prim74A0* prim;
     s32 i;
-    u32 j;
+    s32 j;
     s32 n;
     s32 attr;
     s32 shift;
@@ -1090,9 +1081,8 @@ void fn_1_19D60(Shape74A0* shape, Mtx mtx) {
         }
     }
     prim = shape->dlist->prims;
-    for (j = 0; j < shape->dlist->count; j++, prim++) {
+    for (j = 0; j < shape->dlist->count; prim++, j++) {
         switch (prim->type) {
-        case 0:
         case 1:
             break;
         case 2:
@@ -1103,7 +1093,7 @@ void fn_1_19D60(Shape74A0* shape, Mtx mtx) {
                 desc[0].mType = prim->desc & 3;
                 n = 1;
             }
-            for (attr = GX_VA_POS, shift = 2; attr <= GX_POS_MTX_ARRAY; attr++, shift += 2) {
+            for (attr = GX_VA_POS, shift = 2; attr <= GX_VA_TEX7; attr++, shift += 2) {
                 type = (prim->desc >> shift) & 3;
                 if (type != 0) {
                     desc[n].mAttr = attr;
@@ -1111,8 +1101,16 @@ void fn_1_19D60(Shape74A0* shape, Mtx mtx) {
                     n++;
                 }
             }
+            type = (prim->desc >> 26) & 3;
+            if (type != 0) {
+                desc[n].mAttr = attr;
+                desc[n].mType = type;
+                n++;
+            }
             desc[n].mAttr = GX_VA_NULL;
             GXSetVtxDescv(desc);
+            break;
+        case 3:
             break;
         }
         if (prim->list != NULL) {
@@ -1203,8 +1201,8 @@ void fn_1_18E04(Particle74A0* p, f32 angle) {
     f32 rad;
 
     rad = 0.017453292f * angle;
-    s = sin(rad);
-    c = cos(rad);
+    s = sinf_kludge(rad);
+    c = cosf_kludge(rad);
 
     p->_10.x = (s * lbl_1_data_FB24[1]) / 100000.0f;
     p->_10.y = (c * lbl_1_data_FB24[1]) / 100000.0f;
@@ -1212,7 +1210,6 @@ void fn_1_18E04(Particle74A0* p, f32 angle) {
 }
 
 // .text:0x0001857C size:0x888
-// 99.96%: the inlined fn_1_18EE4 keeps its scale in f30, the target in f31.
 BOOL fn_1_1857C(Emitter74A0* e) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec dir;

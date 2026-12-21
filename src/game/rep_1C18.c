@@ -1,4 +1,7 @@
 #include "game/rep_1C18.h"
+#include "game/pause_state.h"
+#include "static/team_setup.h"
+#include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
@@ -7,20 +10,9 @@
 #include "game/rep_D18.h"
 #include "game/rep_31A0.h"
 #include "static/static_8001FE00.h"
-
-extern struct {
-    /* 0x000 */ u8 _000[0x1D2];
-    /* 0x1D2 */ u8 _1D2;
-} lbl_3_common_bss_34C90;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xB9];
-    /* 0xB9 */ s8 _B9;
-    /* 0xBA */ u8 _BA;
-    /* 0xBB */ u8 _BB;
-    /* 0xBC */ u8 _BC;
-    /* 0xBD */ u8 _BD;
-} lbl_3_common_bss_32724;
+#include "static/static_80062578.h"
+#include "static/voice_state.h"
+#include "game/hud_state.h"
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2D77];
@@ -32,31 +24,12 @@ extern struct {
     /* 0x307A */ u8 _307A;
 } lbl_8036E548;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x13];
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x27];
-    /* 0x27 */ u8 _27;
-} lbl_80366158;
-
 extern u8 lbl_800EFBA4[0x10];
 
 // In rep_1B20's .data range
 extern u8 lbl_3_data_FAC4[8];
 extern u8 lbl_3_data_FACC[][5];
 extern u8 lbl_3_data_FC18[4];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x7F];
-    /* 0x7F */ s8 _7F[4];
-} lbl_803C6028;
-
-extern struct {
-    /* 0x0000 */ CharacterStats _0000[1];
-} lbl_8034E9A0;
 
 extern BOOL fn_8001594C(int team);
 extern void fn_8004CC18(void);
@@ -65,9 +38,6 @@ extern void fn_80050138(int, int, int, int, int, int);
 extern void fn_80050FE8(int, int, int, int, int, int);
 extern void fn_800506E8(int, int, int);
 extern int fn_80050760(int, u16, u16, u16, int);
-extern void fn_800628D4(int);
-extern void fn_80062A74(void);
-extern void fn_80062A94(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 
 // .text:0x000B5D78 size:0x104 mapped:0x806F4E0C
@@ -233,7 +203,7 @@ void fn_3_B5694(void) {
             fn_3_5B408();
             fn_3_B3C94(7);
             sndFXStartEx(441, lbl_800EFBA4[2], 63, 0);
-        } else if (input->_08 & 1) {
+        } else if (input->repeatButtonInput & 1) {
             if (g_Practice.practiceType != 0) {
                 g_Practice.practiceType--;
             } else {
@@ -241,7 +211,7 @@ void fn_3_B5694(void) {
             }
             lbl_3_common_bss_32724._BD = 1;
             sndFXStartEx(439, lbl_800EFBA4[0], 63, 0);
-        } else if (input->_08 & 2) {
+        } else if (input->repeatButtonInput & 2) {
             if (++g_Practice.practiceType >= 5) {
                 g_Practice.practiceType = 0;
             }
@@ -359,14 +329,14 @@ void fn_3_B5090(void) {
     } else if (input->newButtonInput & 0x200) {
         fn_3_B3C94(5);
         sndFXStartEx(441, lbl_800EFBA4[2], 63, 0);
-    } else if (input->_08 & 8) {
+    } else if (input->repeatButtonInput & 8) {
         if (g_Practice.subMenuCursor != 0) {
             g_Practice.subMenuCursor--;
         } else {
             g_Practice.subMenuCursor = count - 1;
         }
         sndFXStartEx(439, lbl_800EFBA4[0], 63, 0);
-    } else if (input->_08 & 4) {
+    } else if (input->repeatButtonInput & 4) {
         if (++g_Practice.subMenuCursor >= count) {
             g_Practice.subMenuCursor = 0;
         }
@@ -398,7 +368,7 @@ void fn_3_B4C40(void) {
             g_Minigame._19E8[i]._1 = 0;
             g_Minigame._19D2[i] = 20;
             {
-                CharacterStats* stats = &lbl_8034E9A0._0000[g_Minigame._19E8[i]._0];
+                CharacterStats* stats = &lbl_8034E9A0.characters[g_Minigame._19E8[i]._0];
                 g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
             }
         }
@@ -417,10 +387,10 @@ void fn_3_B4C40(void) {
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy == 1) {
             g_Minigame._19E8[g_Practice.homeAway]._0 =
                 fn_80050760(g_Practice.homeAway, g_Controls[g_Practice.homeAway].buttonInput,
-                            g_Controls[g_Practice.homeAway].newButtonInput, g_Controls[g_Practice.homeAway]._08, 0);
+                            g_Controls[g_Practice.homeAway].newButtonInput, g_Controls[g_Practice.homeAway].repeatButtonInput, 0);
             g_Minigame.battingHandedness[g_Practice.homeAway] =
-                lbl_8034E9A0._0000[g_Minigame._19E8[g_Practice.homeAway]._0].stats.BattingStance +
-                lbl_8034E9A0._0000[g_Minigame._19E8[g_Practice.homeAway]._0].stats.FieldingArm * 2;
+                lbl_8034E9A0.characters[g_Minigame._19E8[g_Practice.homeAway]._0].stats.BattingStance +
+                lbl_8034E9A0.characters[g_Minigame._19E8[g_Practice.homeAway]._0].stats.FieldingArm * 2;
         }
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy > 30) {
             g_Minigame._19DE = 0;
@@ -501,13 +471,14 @@ void fn_3_B49D4(void) {
             return;
         } else {
             prev = g_Minigame._19E8[i]._0;
-            sel = fn_80050760(i, g_Controls[i].buttonInput, g_Controls[i].newButtonInput, g_Controls[i]._08, 0);
+            sel = fn_80050760(i, g_Controls[i].buttonInput, g_Controls[i].newButtonInput, g_Controls[i].repeatButtonInput, 0);
             if (sel >= 0) {
                 g_Minigame._19E8[i]._0 = sel;
                 if (prev != g_Minigame._19E8[i]._0) {
                     g_Minigame._19D2[i] = 0;
-                    g_Minigame.battingHandedness[i] = lbl_8034E9A0._0000[g_Minigame._19E8[i]._0].stats.BattingStance +
-                                                      lbl_8034E9A0._0000[g_Minigame._19E8[i]._0].stats.FieldingArm * 2;
+                    g_Minigame.battingHandedness[i] =
+                        lbl_8034E9A0.characters[g_Minigame._19E8[i]._0].stats.BattingStance +
+                        lbl_8034E9A0.characters[g_Minigame._19E8[i]._0].stats.FieldingArm * 2;
                 }
                 g_Minigame._19E8[i]._6 = 0;
             } else {

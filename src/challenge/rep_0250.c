@@ -1,4 +1,8 @@
 #include "challenge/rep_0250.h"
+#include "challenge/work.h"
+#include "static/text_state.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -64,28 +68,6 @@ extern struct {
     /* 0x6A */ u8 _6A[0xC0 - 0x6A];
 } lbl_8039C3E0[];
 
-extern struct {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ u8 _0C;
-    /* 0x0D */ u8 _0D;
-    /* 0x0E */ u8 _0E;
-    /* 0x0F */ u8 _0F;
-    /* 0x10 */ u8 _10;
-} lbl_1_common_bss_47674;
-
-extern struct {
-    /* 0x00 */ s16 _00;
-    /* 0x02 */ u8 _02[10];
-    /* 0x0C */ u8 _0C;
-} lbl_1_common_bss_47698;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ void* _08;
-} lbl_80366158;
-
 extern void fn_80034CEC(Task0250* task);
 extern void fn_80034E20(Task0250* task, SpriteDesc0250* desc);
 extern s32 fn_80035838(AramEntry0250* entry, u8 arg1);
@@ -96,8 +78,6 @@ extern void fn_80035EEC(s32 arg0, s32 id);
 extern SpriteSize0250* fn_80035F20(u8 id, s32 arg1, u16 arg2, s16 arg3);
 extern void fn_8003664C(u8 id, s32 arg1, u16 arg2, s32 arg3);
 extern u16 fn_80036824(u8 id, s32 arg1, s32 arg2);
-extern void fn_800111B4(void* arg0);
-extern void fn_800AD038(void* arg0);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
 
@@ -198,7 +178,7 @@ void fn_1_9AB0(void) {
 
     switch (task->_10) {
     case 0:
-        fn_800111B4(lbl_1_data_EA8);
+        fn_800111B4((RelocTable*)lbl_1_data_EA8);
         lbl_1_bss_2FC8 = lbl_1_data_EA8 + 4;
         fn_1_8C9C();
         task->_1A = 0;
@@ -282,7 +262,7 @@ void fn_1_9AB0(void) {
 void fn_1_97E4(void) {
     Task0250* task = lbl_803CC1B8;
 
-    switch (lbl_803C77B8[0]._04) {
+    switch (lbl_803C77B8[0].repeat) {
     case 0x100:
         lbl_1_bss_2FB0 = 0;
         lbl_1_bss_2FB1 = 0;
@@ -298,7 +278,7 @@ void fn_1_97E4(void) {
     case 0x200:
         fn_80034CEC(lbl_1_bss_2FCC);
         fn_80035A00();
-        fn_800AD038(lbl_80366158._08);
+        fn_800AD038(lbl_80366158.moduleHeapLo);
         task->_0C->_10 = 1;
         break;
     case 0x800:
@@ -388,7 +368,7 @@ void fn_1_973C(void) {
 void fn_1_96D4(void) {
     Task0250* task = lbl_803CC1B8;
     task->_18++;
-    if ((lbl_803C77B8[0]._02 & 1) || (lbl_803C77B8[0]._02 & 2)) {
+    if ((lbl_803C77B8[0].pressed & 1) || (lbl_803C77B8[0].pressed & 2)) {
         fn_80034CEC(task);
         fn_800B0A14_removeQueue();
     }
@@ -468,7 +448,7 @@ void fn_1_9290(void) {
         fn_80034CEC(task);
         fn_800B0A14_removeQueue();
     }
-    if (lbl_803C77B8[0]._02 & 0x200) {
+    if (lbl_803C77B8[0].pressed & 0x200) {
         fn_800B0A14_removeQueue();
     }
 }
@@ -497,7 +477,7 @@ void fn_1_8F34(void) {
     Task0250* task = lbl_803CC1B8;
     SpriteSize0250* size;
 
-    if (lbl_803C77B8[0]._02 & 0x200) {
+    if (lbl_803C77B8[0].pressed & 0x200) {
         fn_80034CEC(lbl_1_bss_2FCC);
         fn_800B0A14_removeQueue();
         return;
@@ -538,7 +518,7 @@ void fn_1_8DBC(void) {
         fn_80035ED0(2);
         fn_80035ED0(3);
     }
-    if ((lbl_803C77B8[0]._02 & 1) || (lbl_803C77B8[0]._02 & 2)) {
+    if ((lbl_803C77B8[0].pressed & 1) || (lbl_803C77B8[0].pressed & 2)) {
         fn_80034CEC(task);
         fn_800B0A14_removeQueue();
     }
@@ -588,21 +568,21 @@ void fn_1_8B8C(void) {
 void fn_1_8A90(void) {
     Task0250* task = lbl_803CC1B8;
 
-    if (lbl_803C77B8[0]._02 & 8) {
+    if (lbl_803C77B8[0].pressed & 8) {
         if (--lbl_1_common_bss_47674._04 < 0) {
             lbl_1_common_bss_47674._04 = 1;
         }
-    } else if (lbl_803C77B8[0]._02 & 4) {
+    } else if (lbl_803C77B8[0].pressed & 4) {
         if (++lbl_1_common_bss_47674._04 == 2) {
             lbl_1_common_bss_47674._04 = 0;
         }
-    } else if (lbl_803C77B8[0]._02 & 0x100) {
+    } else if (lbl_803C77B8[0].pressed & 0x100) {
         if (lbl_1_common_bss_47674._04 == 0) {
             task->_00 = fn_1_9AB0;
         } else {
             task->_00 = fn_1_88D0;
         }
-    } else if (lbl_803C77B8[0]._02 & 0x200) {
+    } else if (lbl_803C77B8[0].pressed & 0x200) {
         lbl_1_common_bss_47674._00 = 0;
         fn_80035CA4(6);
         task->_0C->_10 = 1;
@@ -631,15 +611,15 @@ void fn_1_88CC(void) {
 
 // .text:0x00008770 size:0x15C
 void fn_1_8770(void) {
-    if (lbl_803C77B8[0]._02 & 8) {
+    if (lbl_803C77B8[0].pressed & 8) {
         if (--lbl_1_common_bss_47674._08 < 0) {
             lbl_1_common_bss_47674._08 = 2;
         }
-    } else if (lbl_803C77B8[0]._02 & 4) {
+    } else if (lbl_803C77B8[0].pressed & 4) {
         if (++lbl_1_common_bss_47674._08 == 3) {
             lbl_1_common_bss_47674._08 = 0;
         }
-    } else if (lbl_803C77B8[0]._02 & 0x100) {
+    } else if (lbl_803C77B8[0].pressed & 0x100) {
         if (lbl_1_common_bss_47674._0E == 0) {
             lbl_1_common_bss_47674._0D = 1;
             lbl_1_common_bss_47674._0E = 1;
@@ -647,7 +627,7 @@ void fn_1_8770(void) {
             lbl_1_common_bss_47674._0D = 2;
         }
         fn_1_86E4();
-    } else if (lbl_803C77B8[0]._02 & 0x200) {
+    } else if (lbl_803C77B8[0].pressed & 0x200) {
         lbl_1_common_bss_47674._0C = 0;
         ((Task0250*)lbl_803CC1B8)->_00 = fn_1_8B90;
     }
@@ -688,7 +668,7 @@ void fn_1_86BC(void) {
 void fn_1_8624(void) {
     Task0250* task = lbl_803CC1B8;
 
-    if (lbl_803C77B8[0]._02 & 0x100) {
+    if (lbl_803C77B8[0].pressed & 0x100) {
         lbl_80371C30[task->_14]._00->_5C = 0;
         task->_18 = 0;
     }

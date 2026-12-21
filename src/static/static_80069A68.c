@@ -1,4 +1,9 @@
 #include "static/static_80069A68.h"
+#include "static/aram_queue.h"
+#include "static/static_80021188.h"
+#include "static/sound_bank.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "static/spani_default.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
@@ -8,6 +13,7 @@
 #include "Dolphin/vi.h"
 #include "musyx/musyx.h"
 #include "static/graphic.h"
+#include "static/dvd_work.h"
 
 typedef struct TexBank {
     /* 0x00 */ u32 _00;
@@ -26,11 +32,16 @@ typedef struct FadeParams {
 } FadeParams;
 
 typedef struct SceneTask {
-    /* 0x00 */ void (*func)(void);
-    /* 0x04 */ u8 _04[0xC - 0x4];
-    /* 0x0C */ struct SceneTask* parent;
-    /* 0x10 */ s16 _10;
-    /* 0x12 */ u16 priority;
+    union {
+        SoundTaskState sound;
+        struct {
+            /* 0x00 */ void (*func)(void);
+            /* 0x04 */ u8 _04[0xC - 0x4];
+            /* 0x0C */ struct SceneTask* parent;
+            /* 0x10 */ s16 _10;
+            /* 0x12 */ u16 priority;
+        };
+    };
     union {
         /* 0x14 */ u16 _14;
         /* 0x14 */ u32* texFile;
@@ -51,16 +62,6 @@ typedef struct SceneTask {
     /* 0x3C */ s8 _3C;
 } SceneTask;
 
-typedef struct SceneGlobals {
-    /* 0x00 */ u8 _00[0x20];
-    /* 0x20 */ u8 _20;
-    /* 0x21 */ u8 _21[0x27 - 0x21];
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28;
-    /* 0x29 */ u8 _29;
-    /* 0x2A */ u8 _2A;
-} SceneGlobals;
-
 typedef struct SceneObj {
     /* 0x00 */ u8 _00[0x54];
     /* 0x54 */ u32 flags;
@@ -75,47 +76,15 @@ typedef struct SceneObjSlot {
     /* 0x4 */ u32 _4;
 } SceneObjSlot;
 
-typedef struct SceneSound {
-    /* 0x00 */ u8 _00[0xC0];
-    /* 0x0C0 */ void* _C0;
-} SceneSound;
-
-typedef struct SceneMenuState {
-    /* 0x000 */ u8 _000[0x1E9];
-    /* 0x1E9 */ u8 _1E9;
-} SceneMenuState;
-
-typedef struct SceneFlags {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ u8 _12;
-    /* 0x13 */ u8 _13;
-} SceneFlags;
-
-typedef struct SceneAram {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ u8 _715;
-} SceneAram;
-
-
-
 extern SceneTask* lbl_803CC1B8;
-extern SceneGlobals lbl_80366158;
 extern SceneObjSlot lbl_80371C30[];
-extern SceneSound lbl_800EF808;
-extern SceneMenuState lbl_803716B8;
-extern SceneFlags lbl_8037169C;
-extern SceneAram lbl_803C6CF8;
-extern GXColor lbl_803CB8DC;
 extern u8 lbl_803CBBC0;
-extern s32 lbl_803CB8D8;
 extern u8 lbl_800EFBA4[];
-extern void* lbl_803CBD30;
-extern GXRenderModeObj* lbl_803CBD34;
-typedef struct SceneCallback {
-    /* 0x0 */ s32 id;
-    /* 0x4 */ void (*func)(void);
-    /* 0x8 */ void* arg;
-} SceneCallback;
+
+s32 lbl_803CB8D8 = 1;
+GXColor lbl_803CB8DC = { 0, 0, 0, 0 };
+GXRenderModeObj* lbl_803CBD34;
+void* lbl_803CBD30;
 
 static GXRenderModeObj lbl_80109250 = {
     VI_TVMODE_NTSC_INT, 608, 448, 448, 27, 16, 666, 448, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
@@ -132,14 +101,12 @@ static u32 lbl_801092D8[4] = { 0x40B, 0x40078660, 0x6C7B000, 0x1AF54 };
 static u32 lbl_801092E8[4] = { 0x40B, 0x4006C850, 0x6C96000, 0x2C884 };
 static u32 lbl_801092F8[32] = { 0x1, 0x0, 0x0, 0xFFFFFFFF, 0x21400FF, 0x16000000, 0x0, 0x10000, 0x0, 0x0, 0x0, 0xFFFFFFFF, 0x3140000, 0x16000000, 0x0, 0x10001, 0x2, 0x0, 0x0, 0xFFFFFFFF, 0x3020000, 0x16000000, 0x0, 0x10001, 0x30000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
 static u32 lbl_80109378[16] = { 0x3, 0x0, 0x0, 0xFFFFFFFF, 0x30100FF, 0x16000000, 0x0, 0x0, 0x30000, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
-static SceneCallback lbl_801093B8 = { 0x0000002F, fn_80069A68, 0x00000000 };
+static SoundBankLoad lbl_801093B8 = { 0x2F, fn_80069A68, NULL };
 
 extern void fn_80008E00(void (*func)(s32));
 extern void fn_8000900C(void);
 extern void fn_800A7F10(s32 arg0);
 extern void fn_80009018(void* arg0);
-extern void* _OSAllocFromHeap(u32 align, u32 size);
-extern void fn_800ACFB0(void* ptr);
 extern void fn_800AD070(void);
 extern void fn_800AD500(void* arg0, void* arg1);
 extern u32 fn_800AD6BC(void* arg0);
@@ -151,12 +118,6 @@ extern s32 fn_800ADAFC(void);
 extern s32 fn_800ADB04(void* arg0, void* arg1, s32 arg2, s32 arg3);
 extern void fn_800ADBFC(void);
 extern void fn_800ADC40(void* arg0, u32 arg1);
-extern BOOL fn_80021518(s32 group, void* data);
-extern void fn_8002149C(s32 arg0);
-extern void fn_800214D0(void);
-extern void fn_800215F8(SceneCallback* callback);
-extern void fn_800ACF14(void* ptr);
-extern void* fn_800ACF34(u32 align, u32 size);
 extern s32 ARAMTransfer(void* src, void* dst, s32 arg2, s32 arg3);
 extern void convertTextureHeader(void* tex);
 extern BOOL fn_80022B68(void);
@@ -201,7 +162,7 @@ void fn_8006BE00(void) {
         ARAMTransfer(lbl_801092E8, task->sabFile, 0, 0);
         task->state++;
     case 1:
-        if ((s32)lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->sabFile[0] += (u32)task->sabFile;
             task->sabFile[1] += (u32)task->sabFile;
             fn_80035750((void*)task->sabFile[1], (void*)task->sabFile[0], 0x16);
@@ -213,11 +174,11 @@ void fn_8006BE00(void) {
     case 2:
         if (task->_36 != 0) {
             task->_36--;
-        } else if ((task->_3A == 0 || lbl_8037169C._12 != 0) && (s32)lbl_803C6CF8._715 == 1) {
+        } else if ((task->_3A == 0 || lbl_8037169C._12 != 0) && lbl_803C6CF8.transfer.idle == 1) {
             if (lbl_80366158._29 == 0 || lbl_80366158._29 == 1) {
                 fn_80008E00(fn_8006C088);
             }
-            lbl_801093B8.arg = lbl_803CC1B8;
+            lbl_801093B8.owner = &lbl_803CC1B8->sound;
             fn_800215F8(&lbl_801093B8);
             task->texFile[0] += (u32)task->texFile;
             convertTextureHeader((void*)task->texFile[0]);
@@ -267,7 +228,7 @@ void fn_8006BB60(void) {
         } else if (task->state == 3 && --task->_39 == 0) {
             task->state = 2;
         }
-        if (--task->_36 == 0 || lbl_803C77B8[0]._00 != 0) {
+        if (--task->_36 == 0 || lbl_803C77B8[0].held != 0) {
             task->state = 4;
         }
         break;
@@ -322,7 +283,7 @@ void fn_8006B78C(void) {
         if (task->_38 != 0) {
             busy = 1;
             task->_38--;
-        } else if (state != 8 || (s32)lbl_803C6CF8._715 == 1) {
+        } else if (state != 8 || lbl_803C6CF8.transfer.idle == 1) {
             task->state++;
         }
         break;
@@ -440,9 +401,9 @@ void fn_8006B230(void) {
         }
         break;
     case 3:
-        if (lbl_803C77B8[0]._02 & 0x1100) {
+        if (lbl_803C77B8[0].pressed & 0x1100) {
             for (i = 0; i < 4; i++) {
-                if (lbl_803C77B8[i]._02 & 0x1100) {
+                if (lbl_803C77B8[i].pressed & 0x1100) {
                     lbl_80366158._27 = i;
                     break;
                 }
@@ -540,7 +501,7 @@ void fn_8006AF9C(void) {
         }
         break;
     case 3:
-        if (lbl_803C77B8[0]._04 & 0x1000) {
+        if (lbl_803C77B8[0].repeat & 0x1000) {
             task->state = 5;
             break;
         }
@@ -913,6 +874,6 @@ void fn_80069A98(void) {
 }
 
 // .text:0x80069A68 size:0x30
-void fn_80069A68(void) {
-    fn_80021518(0x35, lbl_800EF808._C0);
+void fn_80069A68(SoundBankLoad* load, SoundGroupData* data) {
+    fn_80021518(0x35, lbl_800EF808.groups[0x2F]);
 }

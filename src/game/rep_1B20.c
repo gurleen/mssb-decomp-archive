@@ -1,4 +1,7 @@
 #include "game/rep_1B20.h"
+#include "game/hud_state.h"
+#include "game/pause_state.h"
+#include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_1B70.h"
@@ -13,43 +16,6 @@
 typedef struct AramEntry1B20 {
     /* 0x0 */ u32 _0[4];
 } AramEntry1B20; // size: 0x10
-
-extern struct {
-    /* 0x000 */ s32 _000;
-    /* 0x004 */ u8 _004[0xA - 0x4];
-    /* 0x00A */ s16 _00A;
-    /* 0x00C */ s16 _00C;
-    /* 0x00E */ u8 _00E[0x12 - 0xE];
-    /* 0x012 */ s16 _012;
-    /* 0x014 */ u8 _014[0x1D0 - 0x14];
-    /* 0x1D0 */ u8 _1D0;
-    /* 0x1D1 */ u8 _1D1;
-    /* 0x1D2 */ u8 _1D2;
-    /* 0x1D3 */ u8 _1D3;
-    /* 0x1D4 */ u8 _1D4[0x1D9 - 0x1D4];
-    /* 0x1D9 */ u8 _1D9;
-    /* 0x1DA */ s8 _1DA;
-    /* 0x1DB */ u8 _1DB[0x221 - 0x1DB];
-    /* 0x221 */ u8 _221;
-    /* 0x222 */ u8 _222;
-} lbl_3_common_bss_34C90;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xC3];
-    /* 0xC3 */ u8 _C3;
-} lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ u8 _10;
-    /* 0x11 */ u8 _11[0x13 - 0x11];
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2D46];
@@ -556,11 +522,9 @@ void fn_3_B3620(void) {
 }
 
 // .text:0x000B3448 size:0x1D8 mapped:0x806F24DC
-// The target tests the inputs in r3 where this uses r4; it returns the sound's
-// voice on some paths only, like the target's use of r3.
-int fn_3_B3448(void) {
-    int menu = 0;
+void fn_3_B3448(void) {
     InputStruct* input = &g_Controls[g_Practice.homeAway];
+    int menu = 0;
 
     if (g_Practice.practiceLevel == 3) {
         menu = 1;
@@ -584,20 +548,20 @@ int fn_3_B3448(void) {
             default:
                 break;
             }
-            return sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         }
-    } else if (input->_08 & 4) {
+    } else if (input->repeatButtonInput & 4) {
         lbl_3_common_bss_34C90._1DA++;
         if (lbl_3_common_bss_34C90._1DA >= lbl_3_data_FAE8[menu][0]) {
             lbl_3_common_bss_34C90._1DA = 0;
         }
-        return sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-    } else if (input->_08 & 8) {
+        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+    } else if (input->repeatButtonInput & 8) {
         lbl_3_common_bss_34C90._1DA--;
         if (lbl_3_common_bss_34C90._1DA < 0) {
             lbl_3_common_bss_34C90._1DA = lbl_3_data_FAE8[menu][0] - 1;
         }
-        return sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
 }
 
@@ -614,7 +578,7 @@ int fn_3_B32B8(void) {
     if (g_Practice._186 != 0 || g_Practice.guidedPracticeCompletionRelated != 0) {
         return 0;
     }
-    if (g_GameLogic.FrameCountOfCurrentPitch < 30 || lbl_8037169C._10 != 0) {
+    if (g_GameLogic.FrameCountOfCurrentPitch < 30 || lbl_8037169C.scene != 0) {
         return 0;
     }
     if (g_Practice.pauseMenuLoading != 0) {
@@ -875,13 +839,13 @@ void fn_3_B2AA0(void) {
             lbl_3_common_bss_34C90._1D2 = 4;
         }
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-    } else if (input->_08 & 4) {
+    } else if (input->repeatButtonInput & 4) {
         lbl_3_common_bss_34C90._1DA++;
         if (lbl_3_common_bss_34C90._1DA >= count) {
             lbl_3_common_bss_34C90._1DA = 0;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-    } else if (input->_08 & 8) {
+    } else if (input->repeatButtonInput & 8) {
         lbl_3_common_bss_34C90._1DA--;
         if (lbl_3_common_bss_34C90._1DA < 0) {
             lbl_3_common_bss_34C90._1DA = count - 1;
@@ -926,10 +890,10 @@ void fn_3_B28A8(void) {
         if (input->newButtonInput & 0x200) {
             lbl_3_common_bss_34C90._1D3 = 6;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-        } else if ((input->_08 & 1) && lbl_3_common_bss_34C90._221 != 0) {
+        } else if ((input->repeatButtonInput & 1) && lbl_3_common_bss_34C90._221 != 0) {
             lbl_3_common_bss_34C90._221--;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if ((input->_08 & 2) && lbl_3_common_bss_34C90._221 < lbl_3_common_bss_34C90._222 - 1) {
+        } else if ((input->repeatButtonInput & 2) && lbl_3_common_bss_34C90._221 < lbl_3_common_bss_34C90._222 - 1) {
             lbl_3_common_bss_34C90._221++;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
@@ -994,7 +958,7 @@ void fn_3_B274C(void) {
         g_Practice.inputs[i].controlStickMagnitude = 0;
         g_Practice.inputs[i].buttonInput = 0;
         g_Practice.inputs[i].newButtonInput = 0;
-        g_Practice.inputs[i]._08 = 0;
+        g_Practice.inputs[i].repeatButtonInput = 0;
         g_Practice.inputs[i].right_left = 0;
         g_Practice.inputs[i].up_down = 0;
         g_Practice.inputs[i].rightTriggerDistance = 0;
@@ -1067,13 +1031,36 @@ int fn_3_B254C(void) {
     return 0;
 }
 
+static inline void setPracticeStick(InputStruct* input) {
+    if ((input->buttonInput & 2) && (input->buttonInput & 8)) {
+        input->controlStickAngle = 0x200;
+    } else if ((input->buttonInput & 8) && (input->buttonInput & 1)) {
+        input->controlStickAngle = 0x600;
+    } else if ((input->buttonInput & 1) && (input->buttonInput & 4)) {
+        input->controlStickAngle = 0xA00;
+    } else if ((input->buttonInput & 4) && (input->buttonInput & 2)) {
+        input->controlStickAngle = 0xE00;
+    } else if (input->buttonInput & 2) {
+        input->controlStickAngle = 0;
+    } else if (input->buttonInput & 8) {
+        input->controlStickAngle = 0x400;
+    } else if (input->buttonInput & 1) {
+        input->controlStickAngle = 0x800;
+    } else if (input->buttonInput & 4) {
+        input->controlStickAngle = 0xC00;
+    }
+    if (input->controlStickAngle >= 0) {
+        input->controlStickMagnitude = 0x40;
+    }
+}
+
 // .text:0x000B1DD0 size:0x77C mapped:0x806F0E64
-// 90.14%: the target reloads cpuInputDuration[i] after the decrement (lha, cmpwi),
-// keeps the 0x1200 case's stick masks in r29-r31, and allocates the switch differently.
 void fn_3_B1DD0(void) {
     s16 i;
     s16 cmd;
     s16 team;
+    s16 opcode;
+    s16* commands;
     InputStruct* input;
     InputStruct* ctrl = &g_Controls[g_Practice.homeAway];
 
@@ -1099,43 +1086,30 @@ void fn_3_B1DD0(void) {
     }
     fn_3_B274C();
     for (i = 0; i < 2; i++) {
-        if (g_Practice.cpuInputDuration[i] != 0 && --g_Practice.cpuInputDuration[i] != 0) {
+        if (g_Practice.cpuInputDuration[i] != 0) {
+            g_Practice.cpuInputDuration[i]--;
+            if (g_Practice.cpuInputDuration[i] == 0) {
+                continue;
+            }
             input = &g_Practice.inputs[i];
             input->buttonInput = g_Practice.cpuInput[i];
-            if ((input->buttonInput & 2) && (input->buttonInput & 8)) {
-                input->controlStickAngle = 0x200;
-            } else if ((input->buttonInput & 8) && (input->buttonInput & 1)) {
-                input->controlStickAngle = 0x600;
-            } else if ((input->buttonInput & 1) && (input->buttonInput & 4)) {
-                input->controlStickAngle = 0xA00;
-            } else if ((input->buttonInput & 4) && (input->buttonInput & 2)) {
-                input->controlStickAngle = 0xE00;
-            } else if (input->buttonInput & 2) {
-                input->controlStickAngle = 0;
-            } else if (input->buttonInput & 8) {
-                input->controlStickAngle = 0x400;
-            } else if (input->buttonInput & 1) {
-                input->controlStickAngle = 0x800;
-            } else if (input->buttonInput & 4) {
-                input->controlStickAngle = 0xC00;
-            }
-            if (input->controlStickAngle >= 0) {
-                input->controlStickMagnitude = 0x40;
-            }
+            setPracticeStick(input);
         }
     }
     if (g_Practice.cpuCommandDuration != 0 && --g_Practice.cpuCommandDuration != 0) {
         return;
     }
+    commands = g_Practice.commandList;
     while (TRUE) {
-        cmd = g_Practice.commandList[g_Practice.commandIndex];
-        switch (cmd & 0xFF00) {
+        cmd = commands[g_Practice.commandIndex];
+        opcode = cmd & 0xFF00;
+        switch (opcode) {
         case 0x100:
-            g_Practice.cpuCommandDuration = g_Practice.commandList[++g_Practice.commandIndex] & 0xFFF;
+            g_Practice.cpuCommandDuration = commands[++g_Practice.commandIndex] & 0xFFF;
             g_Practice.commandIndex++;
             return;
         case 0x200:
-            g_Practice.maybeInputResetCountdown = g_Practice.commandList[++g_Practice.commandIndex] & 0xFFF;
+            g_Practice.maybeInputResetCountdown = commands[++g_Practice.commandIndex] & 0xFFF;
             g_Practice.commandIndex++;
             return;
         case 0x300:
@@ -1148,44 +1122,27 @@ void fn_3_B1DD0(void) {
             return;
         case 0x1100:
         case 0x1300:
-            team = g_GameLogic.teamFielding;
-            if ((cmd & 0xFF00) == 0x1100) {
+            if (opcode == 0x1100) {
                 team = g_GameLogic.teamBatting;
+            } else {
+                team = g_GameLogic.teamFielding;
             }
-            g_Practice.inputs[team].newButtonInput |= g_Practice.commandList[++g_Practice.commandIndex] & 0xFFF;
+            g_Practice.commandIndex++;
+            g_Practice.inputs[team].newButtonInput |= commands[g_Practice.commandIndex] & 0xFFF;
             break;
         case 0x1200:
         case 0x1400:
-            team = g_GameLogic.teamFielding;
-            if ((cmd & 0xFF00) == 0x1200) {
+            if (opcode == 0x1200) {
                 team = g_GameLogic.teamBatting;
+            } else {
+                team = g_GameLogic.teamFielding;
             }
-            input = &g_Practice.inputs[team];
-            g_Practice.cpuInput[team] = g_Practice.commandList[++g_Practice.commandIndex];
-            input->buttonInput |= g_Practice.cpuInput[team];
-            input->newButtonInput |= g_Practice.cpuInput[team];
+            g_Practice.cpuInput[team] = commands[++g_Practice.commandIndex];
+            g_Practice.inputs[team].buttonInput |= g_Practice.cpuInput[team];
+            g_Practice.inputs[team].newButtonInput |= g_Practice.cpuInput[team];
             g_Practice.commandIndex++;
-            if ((input->buttonInput & 2) && (input->buttonInput & 8)) {
-                input->controlStickAngle = 0x200;
-            } else if ((input->buttonInput & 8) && (input->buttonInput & 1)) {
-                input->controlStickAngle = 0x600;
-            } else if ((input->buttonInput & 1) && (input->buttonInput & 4)) {
-                input->controlStickAngle = 0xA00;
-            } else if ((input->buttonInput & 4) && (input->buttonInput & 2)) {
-                input->controlStickAngle = 0xE00;
-            } else if (input->buttonInput & 2) {
-                input->controlStickAngle = 0;
-            } else if (input->buttonInput & 8) {
-                input->controlStickAngle = 0x400;
-            } else if (input->buttonInput & 1) {
-                input->controlStickAngle = 0x800;
-            } else if (input->buttonInput & 4) {
-                input->controlStickAngle = 0xC00;
-            }
-            if (input->controlStickAngle >= 0) {
-                input->controlStickMagnitude = 0x40;
-            }
-            g_Practice.cpuInputDuration[team] = g_Practice.commandList[g_Practice.commandIndex] & 0xFFF;
+            setPracticeStick(&g_Practice.inputs[team]);
+            g_Practice.cpuInputDuration[team] = commands[g_Practice.commandIndex] & 0xFFF;
             break;
         case 0x1500:
             g_Practice.practice_runner_countInputForMashing = 1;
@@ -1200,10 +1157,10 @@ void fn_3_B1DD0(void) {
             g_Practice.practice_fielding_enableSprinting = 0;
             break;
         case 0x2100:
-            g_Practice.lakituTextIndex = g_Practice.commandList[++g_Practice.commandIndex] & 0xFFF;
+            g_Practice.lakituTextIndex = commands[++g_Practice.commandIndex] & 0xFFF;
             break;
         case 0x2200:
-            g_Practice.diagramTitleTextIndex = g_Practice.commandList[++g_Practice.commandIndex] & 0xFFF;
+            g_Practice.diagramTitleTextIndex = commands[++g_Practice.commandIndex] & 0xFFF;
             break;
         case 0x2300:
             g_Practice.diagramTitleTextIndex = 0;
@@ -1212,9 +1169,9 @@ void fn_3_B1DD0(void) {
             g_Practice.allowPlayToEndIndicator = 1;
             break;
         case 0x3200:
-            g_Practice.practice_hitHorizontalPower = g_Practice.commandList[++g_Practice.commandIndex];
-            g_Practice.practice_hitVerticalAngle = g_Practice.commandList[++g_Practice.commandIndex];
-            g_Practice.practice_hitHorizontalAngle = g_Practice.commandList[++g_Practice.commandIndex];
+            g_Practice.practice_hitHorizontalPower = commands[++g_Practice.commandIndex];
+            g_Practice.practice_hitVerticalAngle = commands[++g_Practice.commandIndex];
+            g_Practice.practice_hitHorizontalAngle = commands[++g_Practice.commandIndex];
             break;
         case 0x3300:
             g_Practice._1C6 = cmd;

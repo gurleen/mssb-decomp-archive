@@ -1,11 +1,12 @@
 #include "musyx/musyx_priv.h"
 #include "musyx/seq.h"
 #include "musyx/synth.h"
+#include "musyx/synth_dbtab.h"
 
-static u8 DebugMacroSteps = 0;
+static u8 DebugMacroSteps;
 
-static SYNTH_VOICE* macActiveMacroRoot = NULL;
-static SYNTH_VOICE* macTimeQueueRoot = NULL;
+static SYNTH_VOICE* macActiveMacroRoot;
+static SYNTH_VOICE* macTimeQueueRoot;
 static u64 macRealTime;
 
 static void TimeQueueAdd(SYNTH_VOICE* svoice);
@@ -507,6 +508,7 @@ static void mcmdStartSample(SYNTH_VOICE* svoice, MSTEP* cstep) {
                        (svoice->cFlags & 0x80000000000) == 0, svoice->itdMode);
 
   svoice->sInfo = newsmp.info;
+  svoice->sampleId = smp;
 
   if (svoice->playFrq != -1) {
     DoSetPitch(svoice);
@@ -602,41 +604,67 @@ static void mcmdSetupLFO(SYNTH_VOICE* svoice, MSTEP* cstep) {
   svoice->lfo[n].period = time;
 }
 
-#pragma dont_inline on
 static void DoSetPitch(SYNTH_VOICE* svoice) {
-  u32 f;    // r28
-  u32 of;   // r25
-  u32 i;    // r31
-  u32 frq;  // r27
-  u32 ofrq; // r26
-  u32 no;   // r30
-  s32 key;  // r24
-  u8 oKey;  // r23
+  u32 ratio;
+  u32 wholeRatio;
+  u32 semitone;
+  u32 playFreq;
+  u32 sampleFreq;
+  u32 octave;
+  s32 key;
+  u8 originalKey;
   static u16 kf[13] = {
       4096, 4339, 4597, 4871, 5160, 5467, 5792, 6137, 6502, 6888, 7298, 7732, 8192,
   };
 
-  frq = svoice->playFrq & 0xFFFFFF;
-  ofrq = svoice->sInfo & 0xFFFFFF;
+  playFreq = svoice->playFrq & 0xFFFFFF;
+  sampleFreq = svoice->sInfo & 0xFFFFFF;
 
-  if (ofrq == frq) {
+  // Ratios and the semitone table use 12 fractional bits. The original
+  // descending search assumes the reduced ratio is strictly above kf[0].
+  if (sampleFreq == playFreq) {
     svoice->curNote = svoice->sInfo >> 24;
-  } else if (ofrq < frq) {
-    f = (frq << 12) / ofrq;
-    for (no = 0; no < 11 && (1 << ((no + 1) & 0x3f)) < (f >> 12); ++no) {
+    svoice->curDetune = 0;
+  } else if (sampleFreq < playFreq) {
+    ratio = (playFreq << 12) / sampleFreq;
+    wholeRatio = ratio >> 12;
+    for (octave = 0; octave < 11; ++octave) {
+      if (wholeRatio < (1 << (octave + 1))) {
+        break;
+      }
     }
-
-    f /= (1 << (no & 0x3f));
-
-    for (i = 11; f <= kf[i]; i--) {
-
+    ratio /= 1 << octave;
+    for (semitone = 11;; --semitone) {
+      if (ratio > kf[semitone]) {
+        break;
+      }
     }
-
-    svoice->curNote = (svoice->sInfo >> 24) + no * 12 + i;
-    svoice->curDetune = (no - kf[i]) * 100 / (kf[i + 1] - kf[i]);
+    svoice->curNote = (svoice->sInfo >> 24) + octave * 12 + semitone;
+    svoice->curDetune = (ratio - kf[semitone]) * 100 / (kf[semitone + 1] - kf[semitone]);
+  } else {
+    ratio = (sampleFreq << 12) / playFreq;
+    wholeRatio = ratio >> 12;
+    for (octave = 0; octave < 11; ++octave) {
+      if (wholeRatio < (1 << (octave + 1))) {
+        break;
+      }
+    }
+    ratio /= 1 << octave;
+    for (semitone = 11;; --semitone) {
+      if (ratio > kf[semitone]) {
+        break;
+      }
+    }
+    key = semitone + octave * 12;
+    originalKey = svoice->sInfo >> 24;
+    if (key > originalKey) {
+      svoice->curNote = svoice->curDetune = 0;
+    } else {
+      svoice->curNote = originalKey - key;
+      svoice->curDetune = (kf[semitone] - ratio) * 100 / (kf[semitone + 1] - kf[semitone]);
+    }
   }
 }
-#pragma dont_inline reset
 
 static void mcmdSetPitch(SYNTH_VOICE* svoice, MSTEP* cstep) {
   svoice->playFrq = (u32)(cstep->para[0] >> 8);
@@ -646,15 +674,52 @@ static void mcmdSetPitch(SYNTH_VOICE* svoice, MSTEP* cstep) {
   }
 }
 
-#pragma dont_inline on
-static void mcmdSetADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
-  ADSR_INFO adsr;      // r1+0x10
-  ADSR_INFO* adsr_ptr; // r31
-  s32 ascale;          // r29
-  s32 dscale;          // r28
-  float sScale;        // r63
+// Curves store the envelope fields in little-endian order.
+#define SWAP_CURVE16(value) ((u16)(((value) >> 8) | ((value) << 8)))
+
+static inline u32 readCurve32(const void* field) {
+  const u8* data = (const u8*)field;
+  return data[0] | (data[1] << 8) | (data[2] << 16) | ((u32)data[3] << 24);
 }
-#pragma dont_inline reset
+
+static inline void scaleDLS(ADSR_INFO* adsr, const SYNTH_VOICE* svoice, s32 ascale,
+                            s32 dscale) {
+  // A scale of 0x80000000 disables that adjustment.
+  if (ascale != 0x80000000) {
+    adsr->data.dls.atime += (s32)((1.f / 8388608.f) * svoice->orgVolume * ascale);
+  }
+  if (dscale != 0x80000000) {
+    adsr->data.dls.dtime += (s32)((1.f / 128.f) * svoice->orgNote * dscale);
+  }
+}
+
+static void mcmdSetADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
+  ADSR_INFO adsr;
+  ADSR_INFO* curve;
+  s32 ascale, dscale;
+  float sScale;
+
+  if ((curve = dataGetCurve((u16)(cstep->para[0] >> 8))) != NULL) {
+    if (cstep->para[0] >> 24 == 0) {
+      adsr.data.linear.atime = SWAP_CURVE16(curve->data.linear.atime);
+      adsr.data.linear.dtime = SWAP_CURVE16(curve->data.linear.dtime);
+      adsr.data.linear.slevel = SWAP_CURVE16(curve->data.linear.slevel);
+      adsr.data.linear.rtime = SWAP_CURVE16(curve->data.linear.rtime);
+      hwSetADSR(svoice->id & 0xFF, &adsr, 0);
+    } else {
+      sScale = dspDLSVolTab[SWAP_CURVE16(curve->data.dls.slevel) >> 5];
+      adsr.data.dls.atime = readCurve32(&curve->data.dls.atime);
+      adsr.data.dls.dtime = readCurve32(&curve->data.dls.dtime);
+      adsr.data.dls.slevel = 4096.f * sScale;
+      adsr.data.dls.rtime = SWAP_CURVE16(curve->data.dls.rtime);
+      ascale = readCurve32(&curve->data.dls.ascale);
+      dscale = readCurve32(&curve->data.dls.dscale);
+      scaleDLS(&adsr, svoice, ascale, dscale);
+      hwSetADSR(svoice->id & 0xFF, &adsr, 1);
+    }
+    svoice->cFlags |= 0x100;
+  }
+}
 
 static s32 midi2TimeTab[128] = {
     0,      10,     20,     30,     40,     50,     60,     70,     80,     90,     100,    110,
@@ -670,20 +735,60 @@ static s32 midi2TimeTab[128] = {
     150000, 155000, 160000, 165000, 170000, 175000, 180000, 0,
 };
 
-#pragma dont_inline on
 static void mcmdSetADSRFromCtrl(SYNTH_VOICE* svoice, MSTEP* cstep) {
-  float sScale;   // r63
-  ADSR_INFO adsr; // r1+0x10
+  float sScale;
+  ADSR_INFO adsr;
+
+  sScale = dspDLSVolTab[inpGetMidiCtrl(cstep->para[0] >> 24, svoice->midi, svoice->midiSet) >> 7];
+  adsr.data.dls.atime =
+      midi2TimeTab[inpGetMidiCtrl(cstep->para[0] >> 8, svoice->midi, svoice->midiSet) >> 7];
+  adsr.data.dls.dtime =
+      midi2TimeTab[inpGetMidiCtrl(cstep->para[0] >> 16, svoice->midi, svoice->midiSet) >> 7];
+  adsr.data.dls.slevel = 193 - dspScale2IndexTab[(u32)(1023.f * sScale)];
+  adsr.data.dls.rtime =
+      midi2TimeTab[inpGetMidiCtrl(cstep->para[1], svoice->midi, svoice->midiSet) >> 7];
+  adsr.data.dls.ascale = 0x80000000;
+  adsr.data.dls.dscale = 0x80000000;
+  hwSetADSR(svoice->id & 0xFF, &adsr, 2);
+  svoice->cFlags |= 0x100;
 }
 
 static void mcmdSetPitchADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
-  ADSR_INFO adsr;      // r1+0x10
-  ADSR_INFO* adsr_ptr; // r31
-  u32 sl;              // r28
-  s32 ascale;          // r27
-  s32 dscale;          // r26
+  ADSR_INFO adsr;
+  ADSR_INFO* curve;
+  s32 ascale, dscale;
+  u32 sl;
+
+  if ((curve = dataGetCurve((u16)(cstep->para[0] >> 8))) != NULL) {
+    svoice->pitchADSRRange = (s8)cstep->para[1] * 256;
+    if (svoice->pitchADSRRange >= 0) {
+      svoice->pitchADSRRange += ((s8)(cstep->para[1] >> 8) * 256) / 100;
+    } else {
+      svoice->pitchADSRRange -= ((s8)(cstep->para[1] >> 8) * 256) / 100;
+    }
+
+    adsr.data.dls.atime = readCurve32(&curve->data.dls.atime);
+    adsr.data.dls.dtime = readCurve32(&curve->data.dls.dtime);
+    adsr.data.dls.slevel = SWAP_CURVE16(curve->data.dls.slevel);
+    adsr.data.dls.rtime = SWAP_CURVE16(curve->data.dls.rtime);
+    ascale = readCurve32(&curve->data.dls.ascale);
+    dscale = readCurve32(&curve->data.dls.dscale);
+    scaleDLS(&adsr, svoice, ascale, dscale);
+
+    svoice->pitchADSR.mode = 1;
+    svoice->pitchADSR.data.dls.aMode = 0;
+    svoice->pitchADSR.data.dls.aTime = adsrConvertTimeCents(adsr.data.dls.atime);
+    svoice->pitchADSR.data.dls.dTime = adsrConvertTimeCents(adsr.data.dls.dtime);
+    sl = adsr.data.dls.slevel >> 2;
+    if (sl > 0x3FF) {
+      sl = 0x3FF;
+    }
+    svoice->pitchADSR.data.dls.sLevel = 193 - dspScale2IndexTab[sl];
+    svoice->pitchADSR.data.dls.rTime = adsr.data.dls.rtime;
+    adsrSetup(&svoice->pitchADSR);
+    svoice->cFlags |= 0x20000000000ULL;
+  }
 }
-#pragma dont_inline reset
 
 static u32 mcmdPitchSweep(SYNTH_VOICE* svoice, MSTEP* cstep, int num) {
   s32 delta; // r31
@@ -698,7 +803,7 @@ static u32 mcmdPitchSweep(SYNTH_VOICE* svoice, MSTEP* cstep, int num) {
   }
   svoice->sweepAdd[num] = delta << 0x10;
   cstep->para[0] = 0;
-  mcmdWait(svoice, cstep);
+  return mcmdWait(svoice, cstep);
 }
 
 static void DoPanningSetup(SYNTH_VOICE* svoice, MSTEP* cstep, u8 pi) {
@@ -727,15 +832,11 @@ static void mcmdSetSurroundPanning(SYNTH_VOICE* svoice, MSTEP* cstep) {
 static void mcmdSetPianoPanning(SYNTH_VOICE* svoice, MSTEP* cstep) {
   s32 delta; // r31
   s32 scale; // r30
-  delta = (svoice->curNote << 16) - EXTRACT_3RDNYBBLE(cstep->para[0]);
+  delta = (svoice->curNote - (u8)(cstep->para[0] >> 16)) * 65536;
   scale = (s8)(u8)(cstep->para[0] >> 8);
   delta = ((delta * scale) >> 7);
   delta += (u8)(cstep->para[0] >> 0x18) << 16;
-  if (delta < 0) {
-    delta = 0;
-  } else if (delta > 0x7f0000) {
-    delta = 0x7f0000;
-  }
+  delta = CLAMP_INV(delta, 0, 0x7f0000);
   svoice->panTarget[0] = delta;
   svoice->panning[0] = delta;
 }
@@ -845,16 +946,34 @@ static void mcmdFadeIn(SYNTH_VOICE* svoice, MSTEP* cstep) {
   DoEnvelopeCalculation(svoice, cstep, 0);
 }
 
-#pragma dont_inline on
 static void mcmdRandomKey(SYNTH_VOICE* svoice, MSTEP* cstep) {
-  u8 k1;     // r30
-  u8 k2;     // r29
-  u8 t;      // r24
-  s32 i1;    // r28
-  s32 i2;    // r27
-  u8 detune; // r26
+  u8 k1, k2, t;
+  s32 i1, i2;
+  u8 detune;
+
+  if ((u8)(cstep->para[1] >> 8) == 0) {
+    k1 = (u8)(cstep->para[0] >> 8);
+    k2 = (u8)(cstep->para[0] >> 24);
+    if (k1 > k2) {
+      t = k1;
+      k1 = k2;
+      k2 = t;
+    }
+  } else {
+    i1 = svoice->curNote - (u8)(cstep->para[0] >> 8);
+    i2 = svoice->curNote + (u8)(cstep->para[0] >> 24);
+    k1 = CLAMP_INV(i1, 0, 127);
+    k2 = CLAMP_INV(i2, 0, 127);
+  }
+  if ((u8)cstep->para[1]) {
+    detune = sndRand() % 201 - 100;
+  } else {
+    detune = (u8)(cstep->para[0] >> 16);
+  }
+  cstep->para[0] = 0x19 | (detune << 16) | ((k1 + sndRand() % (k2 - k1 + 1)) << 8);
+  cstep->para[1] = 0;
+  mcmdSetKey(svoice, cstep);
 }
-#pragma dont_inline reset
 
 static void mcmdSetPitchbendAfterKeyOff(SYNTH_VOICE* svoice) { svoice->cFlags |= 0x10000; }
 static void mcmdScaleReverb(SYNTH_VOICE* svoice, MSTEP* cstep) {
@@ -939,6 +1058,14 @@ static void mcmdDopplerSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
 
 static void mcmdTremoloSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpTremolo, cstep, 0x10000000, 0x1000);
+}
+
+static void mcmdFilterSwitchSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+  SelectSource(svoice, &svoice->inpFilterSwitch, cstep, 0x40, 0x2000);
+}
+
+static void mcmdFilterParameterSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+  SelectSource(svoice, &svoice->inpFilterParameter, cstep, 0x800, 0x4000);
 }
 
 static void mcmdAuxAFXSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
@@ -1230,6 +1357,8 @@ static void macHandleActive(SYNTH_VOICE* svoice) {
     channelDefaults = inpGetChannelDefaults(svoice->midi, svoice->midiSet);
     svoice->pbLowerKeyRange = channelDefaults->pbRange;
     svoice->pbUpperKeyRange = channelDefaults->pbRange;
+    svoice->lpfLowerFrqBoundary = channelDefaults->lpfLowerFrqBoundary;
+    svoice->lpfUpperFrqBoundary = channelDefaults->lpfUpperFrqBoundary;
     svoice->revVolScale = 128;
     svoice->revVolOffset = 0;
     svoice->loop = 0;
@@ -1251,6 +1380,7 @@ static void macHandleActive(SYNTH_VOICE* svoice) {
     svoice->trapEventAny = 0;
     svoice->sInfo = -1;
     svoice->playFrq = -1;
+    svoice->sampleId = 0xFFFF;
     svoice->pbLast = 0x2000;
     svoice->curOutputVolume = 0;
     svoice->cFlags &= 8;
@@ -1489,6 +1619,12 @@ static void macHandleActive(SYNTH_VOICE* svoice) {
     case 0x5a:
       mcmdSRCModeSelect(svoice, &cstep);
       break;
+    case 0x5e:
+      mcmdFilterSwitchSelect(svoice, &cstep);
+      break;
+    case 0x5f:
+      mcmdFilterParameterSelect(svoice, &cstep);
+      break;
     case 0x60:
       mcmdVarCalculation(svoice, &cstep, 0);
       break;
@@ -1529,8 +1665,8 @@ void macHandle(u32 deltaTime) {
     sv = nextSv;
   }
 
-  sv = macActiveMacroRoot;
-  for (; sv != NULL; sv = sv->nextMacActive) {
+  for (sv = macActiveMacroRoot; sv != NULL; sv = nextSv) {
+    nextSv = sv->nextMacActive;
     if (HasHWEventTrap(sv) != 0) {
       CheckHWEventTrap(sv);
     }
@@ -1676,7 +1812,7 @@ void macMakeInactive(SYNTH_VOICE* svoice, MAC_STATE newState) {
   svoice->macState = newState;
 }
 
-u32 macStart(u16 macid, u8 priority, u8 maxVoices, u16 allocId, u8 key, u8 vol, u8 panning, u8 midi,
+u32 macStart(u16 macid, u8 priority, u8 maxVoices, u32 allocId, u8 key, u8 vol, u8 panning, u8 midi,
              u8 midiSet, u8 section, u16 step, u16 trackid, u8 new_vid, u8 vGroup, u8 studio,
              u32 itd) {
   u32 voice;           // r30

@@ -29,7 +29,6 @@ extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 
 u8 lbl_8023DD80[640 * 480 * 2];
 extern u8 lbl_803CBBC0;
-extern ScreenEffect lbl_803C5090;
 
 TextureDesc lbl_800F7A40 = {
     lbl_8023DD80, NULL, 448, 640, GX_CLAMP, GX_CLAMP, GX_LINEAR, GX_LINEAR, 0.0f, 0, 0, 0, GX_TF_RGB565,

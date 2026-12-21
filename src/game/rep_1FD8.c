@@ -1,4 +1,9 @@
 #include "game/rep_1FD8.h"
+#include "static/static_80023B90.h"
+#include "game/stadium_tables.h"
+#include "game/stadium_visibility.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -10,6 +15,7 @@
 #include "Dolphin/mtxext.h"
 #include "C3/control.h"
 #include "C3/geoPalette.h"
+#include "C3/shadow.h"
 #include "game/rep_1D58.h"
 #include "game/rep_AC8.h"
 #include "game/rep_23E8.h"
@@ -228,8 +234,6 @@ extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 extern BOOL fn_8001B728(s32, s32, Vec*);
-extern void fn_800BF058(void (*draw)(StadiumModel1D58* model, Mtx view));
-extern void fn_800BDF70(StadiumModel1D58* model);
 extern Rep1FD8Spawner* fn_80033A24(BOOL (*update)(Rep1FD8Spawner*), s32, s32, s32, s32, u8);
 extern void pitchingMachinePitching(u8 id);
 extern Rep1FD8Task* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
@@ -240,28 +244,11 @@ extern void fn_800B0A14_removeQueue(void);
 extern void fn_80034CEC(Rep1FD8Task* task);
 extern void fn_8003A8A0(struct DODisplayObj* obj, MtxPtr view, s32 arg2);
 
-typedef struct Rep1FD8LightData {
-    /* 0x00 */ s16 pos[3];
-    /* 0x06 */ GXColor color;
-} Rep1FD8LightData; // size: 0xA
-
-typedef struct Rep1FD8Light {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ GXColor color;
-} Rep1FD8Light; // size: 0x10
-
-typedef struct Rep1FD8StadiumLights {
-    /* 0x00 */ Rep1FD8LightData lights[4];
-    /* 0x28 */ GXColor ambient;
-} Rep1FD8StadiumLights; // size: 0x2C
-
 typedef struct Rep1FD8StadiumFile {
     /* 0x00 */ u8 _00[0x14];
     /* 0x14 */ u32 tex;
 } Rep1FD8StadiumFile;
 
-extern Rep1FD8StadiumLights lbl_800F7478[14];
-extern Rep1FD8Light lbl_80367318[4];
 typedef struct Rep1FD8Fielder {
     /* 0x00 */ u8 _00[0x34];
     /* 0x34 */ f32 _34;
@@ -288,11 +275,7 @@ extern struct {
     /* 0x1A */ u8 _1A[0x1D - 0x1A];
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-extern void fn_80023B90(Rep1FD8LightData* data, Rep1FD8Light* light);
+struct Rep1FD8Anim;
 extern void fn_800528B4(void);
 extern Rep1FD8ModelTable* ActorObjectInitTable(u16 count);
 extern void fn_800BDC88(Rep1FD8ModelTable* table, u16 first, u16 last, void* model, void* anim, s32 arg5);
@@ -302,14 +285,10 @@ extern void fn_80025C58(void* anim, Rep1FD8Model* model);
 extern void fn_80025FFC(void* anim, struct Rep1FD8Anim* state);
 extern void fn_80025EEC(struct Rep1FD8Anim* anim, s32, s32);
 extern void fn_80035750(void* arg0, void* arg1, s32 arg2);
-extern void fn_80034E20(Rep1FD8Task* task, void* desc);
-extern u8 lbl_3_data_10C1C[0x120];
-extern s16 fn_3_B7F70(s16 range);
+extern void fn_80034E20(Rep1FD8Task* task, SpaniDesc* desc);
 extern BOOL fn_80033928(u8 id);
 extern void SetDisplayStateTexture(void* tex, s32, s32);
-extern void* _OSAllocFromHeap(u32 align, u32 size);
 extern Rep1FD8Spawner* fn_800339F0(Rep1FD8Spawner* start, u8 id);
-extern void fn_800BEBCC(u8 idx, Vec dir);
 
 static const u8 lbl_3_rodata_2028[3] = { 0xA0, 0x46, 0x00 };
 static const Vec lbl_3_rodata_202C[6] = {
@@ -320,7 +299,6 @@ static const Vec lbl_3_rodata_202C[6] = {
     { -36.5f, -17.9f, -22.8f },
     { 36.5f, -17.9f, -22.8f },
 };
-static const Vec lbl_3_rodata_2080 = { 0.0f, 0.0f, 0.0f };
 
 typedef struct Rep1FD8Prop {
     /* 0x00 */ Vec pos;
@@ -377,7 +355,7 @@ static Rep1FD8Prop lbl_3_data_17704[11] = {
 static u8 lbl_3_data_177E0[16] = { 1, 2, 2, 2, 2, 2, 2, 6, 6, 6, 8, 9, 8, 9, 0, 0 };
 u16 lbl_3_data_177F0 = 4;
 s32 lbl_3_data_177F4 = 2;
-Rep1FD8LightData lbl_3_data_177F8 = { { 200, 1426, 2152 }, { 0xFF, 0xFF, 0xFF, 0x00 } };
+LightDesc lbl_3_data_177F8 = { 200, 1426, 2152, 0xFF, 0xFF, 0xFF };
 Rep1FD8CameraSlot lbl_3_data_17804[2] = {
     { 0, fn_3_C1C18 },
     { 0, fn_3_C1C18 },
@@ -422,21 +400,28 @@ static u8 lbl_3_bss_9D81;
 static u8 lbl_3_bss_9D80;
 
 // .text:0x000C8650 size:0xD2C mapped:0x807076E4
-// 95.27%: registers differ throughout; the target keeps j + 1 in r14 up to the third loop and
-// spills &g_d_GameSettings to 8(r1), while a local k = j + 1 here gets spilled instead. The
-// permuter's 96.23% kept n live into the third loop: the target has one more long-lived value.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_C8650(void** files) {
+    struct {
+        Rep1FD8Prop2* second;
+        Rep1FD8Prop* first;
+        Rep1FD8Prop* third;
+        Rep1FD8Draw* selected;
+    } props;
+    s32 clearIndex;
+    Rep1FD8Draw* slot;
     Rep1FD8Draw* draw;
-    Rep1FD8Prop* prop;
-    Rep1FD8Prop2* prop2;
     s32* indices;
     u32 n;
-    u32 total;
-    u32 i;
-    u32 j;
-    s32 l;
+    u32 modelCount;
+    s32 i;
+    s32 drawCount;
     s32 m;
-    s32 count;
+    u32 modelIndex;
+    u32 nextModel;
     u8 end;
 
     lbl_3_common_bss_350E4._18 = fn_3_B939C;
@@ -448,23 +433,24 @@ void fn_3_C8650(void** files) {
             break;
         }
     }
-    total = n + 5;
-    lbl_3_common_bss_350E4._6D = total;
-    lbl_8036E548._6C = ActorObjectInitTable(total);
+    modelCount = n + 5;
+    lbl_3_common_bss_350E4._6D = modelCount;
+    lbl_8036E548._6C = ActorObjectInitTable(modelCount);
     fn_800BDC88(lbl_8036E548._6C, 0, 0, files[indices[1]], NULL, 0);
     fn_800BDC88(lbl_8036E548._6C, 1, 1, files[indices[2]], NULL, 0);
     fn_800BDC88(lbl_8036E548._6C, 2, 2, files[indices[3]], NULL, 0);
-    for (j = 3, i = 0; i < n; j++, i++) {
-        fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[4]], NULL, 0);
+    for (modelIndex = 3, i = 0; (u32)i < n; modelIndex++, i++) {
+        fn_800BDC88(lbl_8036E548._6C, modelIndex, modelIndex, files[indices[4]], NULL, 0);
     }
-    fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[5]], NULL, 0);
-    fn_800BDC88(lbl_8036E548._6C, j + 1, j + 1, files[indices[6]], NULL, 0);
-    for (i = 0; i < total; i++) {
+    fn_800BDC88(lbl_8036E548._6C, modelIndex, modelIndex, files[indices[5]], NULL, 0);
+    nextModel = modelIndex + 1;
+    fn_800BDC88(lbl_8036E548._6C, nextModel, nextModel, files[indices[6]], NULL, 0);
+    for (i = 0; (u32)i < modelCount; i++) {
         fn_800BD548(&lbl_8036E548._6C->models[i], 4, lbl_3_common_bss_350E4._20, lbl_3_common_bss_350E4._24,
                     lbl_3_common_bss_350E4._28, lbl_3_common_bss_350E4._2C);
     }
     fn_80025DDC(files[indices[10]]);
-    for (i = 0; i < n; i++) {
+    for (i = 0; (u32)i < n; i++) {
         fn_80025C58(files[indices[10]], &lbl_8036E548._6C->models[i + 3]);
     }
     lbl_3_bss_9EB0.file = files[indices[11]];
@@ -484,6 +470,7 @@ void fn_3_C8650(void** files) {
     lbl_3_common_bss_350E4._04 = _OSAllocFromHeap(32, 32 * sizeof(Rep1FD8Draw));
     memset(lbl_3_common_bss_350E4._04, 0, 32 * sizeof(Rep1FD8Draw));
 
+    drawCount = 0;
     draw = lbl_3_common_bss_350E4.draws;
     draw->_A9 = 0;
     draw->_74 = &lbl_8036E548._6C->models[0];
@@ -502,6 +489,7 @@ void fn_3_C8650(void** files) {
     draw->_94 = 0;
     draw->_96 = -1;
     draw->_98 = 0;
+    drawCount++;
     draw++;
     end = FALSE;
     draw->_A9 = 1;
@@ -522,36 +510,36 @@ void fn_3_C8650(void** files) {
     draw->_96 = -1;
     draw->_98 = 1;
     draw++;
-    count = 2;
+    drawCount++;
 
     if (g_d_GameSettings.GameModeSelected != 7) {
         lbl_3_bss_9DE5 = 0;
-        lbl_3_bss_9DE4 = count;
-        for (l = 0, prop = lbl_3_data_17514; l < 10; l++, prop++) {
-            if (prop->type == 7) {
+        lbl_3_bss_9DE4 = drawCount;
+        for (i = 0, props.first = lbl_3_data_17514; i < 10; i++, props.first++) {
+            if (props.first->type == 7) {
                 end = TRUE;
             }
             if (end) {
-                for (m = l; m < 11; m++) {
+                for (m = i; m < 11; m++) {
                     lbl_3_data_17514[m].type = 7;
                 }
                 break;
             }
-            draw->_A8 = l;
-            draw->_A9 = prop->type;
+            draw->_A8 = i;
+            draw->_A9 = props.first->type;
             draw->_74 = &lbl_8036E548._6C->models[2];
             draw->_78 = files[indices[7]];
             draw->_7C = fn_3_C7A0C;
             draw->_80 = (void (*)(s32))fn_3_C749C;
-            draw->_90_7 = prop->_11;
+            draw->_90_7 = props.first->_11;
             draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
             draw->control.type = 0;
-            CTRLSetTranslation(&draw->control, prop->pos.x, prop->pos.y, prop->pos.z);
-            CTRLSetRotation(&draw->control, 0.0f, prop->rotY, 0.0f);
-            draw->_9C.x = prop->pos.x;
-            count++;
-            draw->_9C.y = prop->pos.y;
-            draw->_9C.z = prop->pos.z;
+            CTRLSetTranslation(&draw->control, props.first->pos.x, props.first->pos.y, props.first->pos.z);
+            CTRLSetRotation(&draw->control, 0.0f, props.first->rotY, 0.0f);
+            draw->_9C.x = props.first->pos.x;
+            drawCount++;
+            draw->_9C.y = props.first->pos.y;
+            draw->_9C.z = props.first->pos.z;
             draw->_AC = 0.0f;
             draw->_B0 = 0;
             draw->_B1 = 0;
@@ -569,46 +557,47 @@ void fn_3_C8650(void** files) {
         }
         end = FALSE;
         lbl_3_bss_9DE3 = 0;
-        lbl_3_bss_9DE2 = count;
-        for (l = 0, prop2 = lbl_3_data_175FC; l < 10; l++, prop2++) {
-            if (prop2->type == 7) {
+        lbl_3_bss_9DE2 = drawCount;
+        for (i = 0, props.second = lbl_3_data_175FC; i < 10; i++, props.second++) {
+            if (props.second->type == 7) {
                 end = TRUE;
             }
             if (end) {
-                for (m = l; m < 11; m++) {
+                for (m = i; m < 11; m++) {
                     lbl_3_data_175FC[m].type = 7;
                 }
                 break;
             }
-            draw->_A8 = l;
-            draw->_A9 = prop2->type;
-            draw->_74 = &lbl_8036E548._6C->models[l + 3];
-            draw->_78 = NULL;
-            draw->_7C = fn_3_C63D0;
-            draw->_80 = NULL;
-            draw->_90_7 = prop2->_11;
-            draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
-            draw->_BC = fn_3_B7F70(240) + 1;
-            draw->_BD = 0;
-            draw->vel.x = draw->vel.y = draw->vel.z = 0.0f;
-            draw->_B8 = prop2->_14;
-            draw->_BA = prop2->_16;
-            draw->control.type = 0;
-            CTRLSetTranslation(&draw->control, prop2->pos.x, prop2->pos.y, prop2->pos.z);
-            CTRLSetRotation(&draw->control, 0.0f, prop2->rotY, 0.0f);
-            draw->_9C.x = prop2->pos.x;
-            count++;
-            draw->_9C.y = prop2->pos.y;
-            draw->_9C.z = prop2->pos.z;
-            draw->_90_5 = 1;
-            draw->_92 = 0xFF;
-            draw->_8C = &lbl_3_bss_9EB0;
-            draw->_84 = fn_3_C56E8;
-            draw->_88 = fn_3_C54D0;
-            draw->_94 = 1;
-            draw->_96 = 4;
-            draw->_98 = 1;
-            draw->_9A = 1;
+            slot = (Rep1FD8Draw*)&draw->control;
+            slot->_A8 = i;
+            slot->_A9 = props.second->type;
+            slot->_74 = &lbl_8036E548._6C->models[i + 3];
+            slot->_78 = NULL;
+            slot->_7C = fn_3_C63D0;
+            slot->_80 = NULL;
+            slot->_90_7 = props.second->_11;
+            slot->_90_6 = slot->_90_7 && slot->_78 != NULL;
+            slot->_BC = fn_3_B7F70(240) + 1;
+            slot->_BD = 0;
+            slot->vel.x = slot->vel.y = slot->vel.z = 0.0f;
+            slot->_B8 = props.second->_14;
+            slot->_BA = props.second->_16;
+            slot->control.type = 0;
+            CTRLSetTranslation(&slot->control, props.second->pos.x, props.second->pos.y, props.second->pos.z);
+            CTRLSetRotation(&slot->control, 0.0f, props.second->rotY, 0.0f);
+            slot->_9C.x = props.second->pos.x;
+            drawCount++;
+            slot->_9C.y = props.second->pos.y;
+            slot->_9C.z = props.second->pos.z;
+            slot->_90_5 = 1;
+            slot->_92 = 0xFF;
+            slot->_8C = &lbl_3_bss_9EB0;
+            slot->_84 = fn_3_C56E8;
+            slot->_88 = fn_3_C54D0;
+            slot->_94 = 1;
+            slot->_96 = 4;
+            slot->_98 = 1;
+            slot->_9A = 1;
             draw++;
             lbl_3_bss_9DE3++;
         }
@@ -616,36 +605,44 @@ void fn_3_C8650(void** files) {
         fn_800B0A5C_insertQueue(fn_3_C5DDC, 0x6001);
         end = FALSE;
         lbl_3_bss_9DE1 = 0;
-        lbl_3_bss_9DE0 = count;
-        for (l = 0, prop = lbl_3_data_17704; l < 10; l++, prop++) {
-            if (prop->type == 7) {
+        lbl_3_bss_9DE0 = drawCount;
+        for (i = 0, props.third = lbl_3_data_17704; i < 10; i++, props.third++) {
+            if (props.third->type == 7) {
                 end = TRUE;
             }
             if (end) {
-                for (m = l; m < 11; m++) {
+                for (m = i; m < 11; m++) {
                     lbl_3_data_17704[m].type = 7;
                 }
                 break;
             }
-            draw->_A8 = l;
-            draw->_A9 = prop->type;
-            if (draw->_A9 == 4) {
-                draw->_74 = &lbl_8036E548._6C->models[j];
-                draw->_78 = files[indices[8]];
-            } else {
-                draw->_74 = &lbl_8036E548._6C->models[j + 1];
-                draw->_78 = files[indices[9]];
+            props.selected = (Rep1FD8Draw*)&draw->control;
+            props.selected->_A8 = i;
+            props.selected->_A9 = props.third->type;
+#ifdef __MWERKS__
+            // Keep the model index live so MWCC spills the settings pointer.
+            {
+                BOOL inRange = modelIndex < 32;
+                (void)inRange;
             }
-            draw->_7C = NULL;
-            draw->_80 = fn_3_C414C;
-            draw->_90_7 = prop->_11;
-            draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
-            draw->control.type = 0;
-            CTRLSetTranslation(&draw->control, prop->pos.x, prop->pos.y, prop->pos.z);
-            CTRLSetRotation(&draw->control, 0.0f, prop->rotY, 0.0f);
+#endif
+            if (draw->_A9 == 4) {
+                props.selected->_74 = &lbl_8036E548._6C->models[modelIndex];
+                props.selected->_78 = files[indices[8]];
+            } else {
+                props.selected->_74 = &lbl_8036E548._6C->models[nextModel];
+                props.selected->_78 = files[indices[9]];
+            }
+            props.selected->_7C = NULL;
+            props.selected->_80 = fn_3_C414C;
+            props.selected->_90_7 = props.third->_11;
+            props.selected->_90_6 = props.selected->_90_7 && props.selected->_78 != NULL;
+            props.selected->control.type = 0;
+            CTRLSetTranslation(&props.selected->control, props.third->pos.x, props.third->pos.y, props.third->pos.z);
+            CTRLSetRotation(&props.selected->control, 0.0f, props.third->rotY, 0.0f);
             draw->_90_5 = 1;
             draw->_92 = 0xFF;
-            count++;
+            drawCount++;
             draw->_8C = NULL;
             draw->_84 = fn_3_C40EC;
             draw->_94 = 0;
@@ -655,8 +652,8 @@ void fn_3_C8650(void** files) {
             lbl_3_bss_9DE1++;
         }
     }
-    if (lbl_3_common_bss_350E4._30 > count) {
-        for (l = count; l < lbl_3_common_bss_350E4._30; l++, draw++) {
+    if (lbl_3_common_bss_350E4._30 > drawCount) {
+        for (clearIndex = drawCount; clearIndex < lbl_3_common_bss_350E4._30; clearIndex++, draw++) {
             draw->_A9 = 0;
             draw->_74 = NULL;
             draw->_78 = NULL;
@@ -683,6 +680,9 @@ void fn_3_C8650(void** files) {
     fn_3_C1974(files[indices[0]]);
     fn_3_B97C8(fn_3_C2974);
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x000C82B4 size:0x39C mapped:0x80707348
 void fn_3_C82B4(void) {
@@ -1175,6 +1175,9 @@ void fn_3_C5DDC(void) {
         }
     }
 }
+
+// The zero vector follows the up vector from fn_3_C63D0 in .rodata.
+static const Vec lbl_3_rodata_2080 = { 0.0f, 0.0f, 0.0f };
 
 // .text:0x000C5CE0 size:0xFC mapped:0x80704D74
 u8 fn_3_C5CE0(Rep1FD8Draw* draw) {
@@ -1792,9 +1795,7 @@ void fn_3_C2C80(Rep1FD8Particle* p, Rep1FD8Spawner* spawner) {
 }
 
 // .text:0x000C2AA0 size:0x1E0 mapped:0x80701B34
-// 94.20%: width and height are saved in f29 and f31 in the target, f31 and f29 here, so
-// the corners' FPRs differ (sta_c2's identical fn_3_CD968 differs the same way).
-u8 fn_3_C2AA0(Vec* pos, f32 width, f32 height) {
+u8 fn_3_C2AA0(Vec* __restrict pos, f32 width, f32 height) {
     Vec out;
     Vec corners[4];
     camera_803c639c_s* camera;
@@ -1805,25 +1806,42 @@ u8 fn_3_C2AA0(Vec* pos, f32 width, f32 height) {
     f32 right;
     f32 bottom;
     f32 top;
+    Vec extent;
+    Vec center;
+    f32 half;
+    f32 scale;
     f32 x;
-    f32 y;
+    f32 halfWidth;
+    f32 halfHeight;
 
     camera = fn_80052734(fn_8005268C());
     PSMTXMultVec(camera->view, pos, pos);
     if (pos->z > -1.0f || pos->z < -512.0f) {
         return FALSE;
     }
+
+    // Keep the center and half extents separate so MWCC schedules the depth writes first.
+    half = 0.5f;
+    scale = (f32)half;
+    halfHeight = height * scale;
+    extent.y = halfHeight;
     x = pos->x;
-    y = pos->y;
-    bottom = y - height / 2.0f;
-    right = x + width / 2.0f;
-    left = x - width / 2.0f;
-    top = y + height / 2.0f;
-    corners[0].z = corners[1].z = corners[2].z = corners[3].z = pos->z;
+    center.x = x;
+    center.y = pos->y;
+    stadiumDepthCorners(corners)[3].z = pos->z;
+    stadiumDepthCorners(corners)[2].z = pos->z;
+    halfWidth = width * scale;
+    extent.x = halfWidth;
+    corners[0].z = corners[1].z = pos->z;
+    bottom = center.y - extent.y;
+    left = center.x - extent.x;
+    right = center.x + extent.x;
+    top = center.y + extent.y;
     corners[0].x = corners[3].x = left;
     corners[1].x = corners[2].x = right;
     corners[0].y = corners[1].y = bottom;
     corners[3].y = corners[2].y = top;
+
     for (i = 0; i < 4; i++) {
         PSMTX44MultVec(camera->proj, &corners[i], &out);
         code = out.x < -1.0f;
@@ -1903,6 +1921,7 @@ void fn_3_C2644(void) {
 // .text:0x000C24A0 size:0x1A4 mapped:0x80701534
 void fn_3_C24A0(void) {
     Vec dir;
+    Vec light;
     s16 timer;
     u8 alpha;
 
@@ -1935,7 +1954,8 @@ void fn_3_C24A0(void) {
     dir.y = -lbl_80367318[0].pos.y;
     dir.z = -lbl_80367318[0].pos.z;
     PSVECNormalize(&dir, &dir);
-    fn_800BEBCC(0, dir);
+    light = dir;
+    fn_800BEBCC(0, &light);
 }
 
 // .text:0x000C23E0 size:0xC0 mapped:0x80701474
@@ -1996,8 +2016,6 @@ void fn_3_C2244(void) {
 }
 
 // .text:0x000C1C18 size:0x62C mapped:0x80700CAC
-// 96.33%: halfWidth and height swap f25/f26, the second color takes r25 (target r27, i in
-// r25), and the code between the two quads is scheduled differently.
 void fn_3_C1C18(Rep1FD8CameraSlot* slot) {
     Vec pos;
     Mtx m = {
@@ -2007,11 +2025,10 @@ void fn_3_C1C18(Rep1FD8CameraSlot* slot) {
     };
     f32 dx;
     f32 dy;
-    u32 color;
+    s32 color;
     Rep1FD8CameraTask* task = slot->task;
-    f32 height;
     s32 i;
-    f32 halfWidth;
+    s32 angleIndex;
     f32 size;
 
     GXClearVtxDesc();
@@ -2036,30 +2053,30 @@ void fn_3_C1C18(Rep1FD8CameraSlot* slot) {
     }
     color = (s32)(task->_2A * lbl_3_data_1787C) | 0xFFFFFF00;
     PSMTXMultVec(slot->view, &task->_14, &pos);
-    halfWidth = 512.0f * ((100.0f + task->_24) / 100.0f) * -pos.z / 1280.0f / 2.0f;
-    height = 256.0f * ((100.0f + task->_24) / 100.0f) * -pos.z / 1280.0f;
+    dx = 512.0f * ((100.0f + task->_24) / 100.0f) * -pos.z / 1280.0f / 2.0f;
+    dy = 256.0f * ((100.0f + task->_24) / 100.0f) * -pos.z / 1280.0f;
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(pos.x - halfWidth, pos.y - 0.25f * height, pos.z);
+    GXPosition3f32(pos.x - dx, pos.y - 0.25f * dy, pos.z);
     GXColor1u32(color);
     GXTexCoord2u16(0, 0);
-    GXPosition3f32(pos.x - halfWidth, pos.y + 0.75f * height, pos.z);
+    GXPosition3f32(pos.x - dx, pos.y + 0.75f * dy, pos.z);
     GXColor1u32(color);
     GXTexCoord2u16(0, 1);
-    GXPosition3f32(pos.x + halfWidth, pos.y + 0.75f * height, pos.z);
+    GXPosition3f32(pos.x + dx, pos.y + 0.75f * dy, pos.z);
     GXColor1u32(color);
     GXTexCoord2u16(1, 1);
-    GXPosition3f32(pos.x + halfWidth, pos.y - 0.25f * height, pos.z);
+    GXPosition3f32(pos.x + dx, pos.y - 0.25f * dy, pos.z);
     GXColor1u32(color);
     GXTexCoord2u16(1, 0);
     GXEnd();
     size = 256.0f * -pos.z / 1280.0f;
     color = task->_2A | 0xFFFFFF00;
-    for (i = task->_29; i < 2; i++) {
+    for (angleIndex = i = task->_29; i < 2; i++, angleIndex++) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, task->_27[i], GX_COLOR0A0);
         SetDisplayStateTexture(lbl_3_bss_9D98 + (task->_27[i] << 5), 0, 0);
-        dx = (100.0f + task->_25[i]) / 100.0f * size * cos(0.0000958738f * task->_20[i]);
-        dy = (100.0f + task->_25[i]) / 100.0f * size * sin(0.0000958738f * task->_20[i]);
+        dx = (100.0f + task->_25[i]) / 100.0f * size * cos(0.0000958738f * task->_20[angleIndex]);
+        dy = (100.0f + task->_25[i]) / 100.0f * size * sin(0.0000958738f * task->_20[angleIndex]);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         GXPosition3f32(pos.x, pos.y, pos.z);
         GXColor1u32(color);

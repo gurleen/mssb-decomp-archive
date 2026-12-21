@@ -49,12 +49,13 @@ extern void fn_800B0A14_removeQueue(void);
 extern void fn_800B0A5C_insertQueue(void (*)(void), s32);
 
 // MWCC lays out these statics in reverse order of declaration
-static u8 lbl_3_bss_D708[0xC]; // unreferenced; the memset of D6F0 clears only its 0x18 bytes
 static s32 lbl_3_bss_D6F0[6];
 static u8 lbl_3_bss_D6EC;
 static s32 lbl_3_bss_D6E8;
 static u16* lbl_3_bss_D6E4;
-static u8 lbl_3_bss_D6E0; // unused here, but it holds offset 0 of the pool
+// The pool starts at 0xD6E0, the next 32-byte boundary after kinoko's
+// ribbon array ends at 0xD6D0. Its first byte has no direct references.
+static u8 lbl_3_bss_D6E0 ATTRIBUTE_ALIGN(32);
 
 // .text:0x0016E338 size:0x6C mapped:0x807AD3CC
 void fn_3_16E338(u16* arg0, s32 arg1) {

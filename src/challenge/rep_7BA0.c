@@ -1,4 +1,6 @@
 #include "challenge/rep_7BA0.h"
+#include "static/scene.h"
+#include "static/static_800ACF14.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/pad.h"
@@ -36,12 +38,6 @@ typedef struct Work7BA0 {
 
 extern void* lbl_803CC1B8;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ void* _08;
-} lbl_80366158;
-
-extern void fn_800AD038(void* arg0);
 extern void fn_800AD070(void);
 extern void fn_800AD500(void* arg0, void* arg1);
 extern u32 fn_800AD6BC(void* arg0);
@@ -67,7 +63,7 @@ Work7BA0 lbl_1_bss_47058;
 void fn_1_2852C(void) {
     Task7BA0* task = lbl_803CC1B8;
 
-    fn_800AD038(lbl_80366158._08);
+    fn_800AD038(lbl_80366158.moduleHeapLo);
     task->_14 = 0;
     task->_15 = 0;
     ((Task7BA0*)lbl_803CC1B8)->_00 = fn_1_284A8;
@@ -77,12 +73,12 @@ void fn_1_2852C(void) {
 void fn_1_284A8(void) {
     Task7BA0* task = lbl_803CC1B8;
 
-    if (lbl_803C77B8[0]._04 & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+    if (lbl_803C77B8[0].repeat & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
         task->_15 ^= 1;
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_A) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_A) {
         task->_14 = 0;
         ((Task7BA0*)lbl_803CC1B8)->_00 = fn_1_282F4;
-    } else if (lbl_803C77B8[0]._04 & PAD_BUTTON_B) {
+    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_B) {
         ((Task7BA0*)lbl_803CC1B8)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
     }
@@ -116,7 +112,7 @@ void fn_1_282F4(void) {
         }
         break;
     case 3:
-        if (lbl_803C77B8[0]._02 & PAD_BUTTON_B) {
+        if (lbl_803C77B8[0].pressed & PAD_BUTTON_B) {
             fn_800AD830(work->_0C);
             task->_14++;
         }
@@ -124,7 +120,7 @@ void fn_1_282F4(void) {
         if (fn_800AD780(work->_0C)) {
             fn_800AD9F4(work->_0C);
             fn_800ADBFC();
-            fn_800AD038(lbl_80366158._08);
+            fn_800AD038(lbl_80366158.moduleHeapLo);
             task->_14 = 0;
             ((Task7BA0*)lbl_803CC1B8)->_00 = fn_1_284A8;
         } else {

@@ -1,82 +1,58 @@
 #include "Unknown/File_0x800a6304.h"
+#include "string.h"
 
-typedef struct
-{
-    u32 _00; // 00
-    u32 _04; // 04
-} lbl_803C6780_inner_struct;
-
-typedef struct
-{
-    u32 tempValue;  // 000
-    u32 count1;     // 004
-    u32 count2;     // 008
-    lbl_803C6780_inner_struct values1[0x20]; // 00C
-    lbl_803C6780_inner_struct values2[0x20]; // 10C
-} lbl_803C6780_struct;
-
-static lbl_803C6780_struct data;
-
-void fn_800A6304(void)
-{
-    int iVar1;
-
-    if (data.count2 != 0)
-    {
-        data.tempValue += data.values2[data.count2]._04;
-        data.values2[data.count2--]._04 = data.values2[data.count2]._00 = 0;
+// .text:0x800A6304 size:0x50
+void fn_800A6304(void) {
+    if (gAramHeap.highCount != 0) {
+        gAramHeap.free += gAramHeap.high[gAramHeap.highCount].size;
+        gAramHeap.high[gAramHeap.highCount].address = 0;
+        gAramHeap.high[gAramHeap.highCount--].size = 0;
     }
 }
 
-u32 fn_800A6354(u32 param_1)
-{
-    u32 new_val;
-    
-    param_1 = ALIGN_NEXT(param_1, 32);
+// .text:0x800A6354 size:0x74
+u32 fn_800A6354(u32 size) {
+    AramHeap* heap = &gAramHeap;
+    u32 previous;
+    u32 address;
 
-    new_val = data.values2[data.count2]._00 - param_1;
-    
-    data.count2++;
-
-    data.values2[data.count2]._00 = new_val;
-    data.values2[data.count2]._04 = param_1;
-
-    data.tempValue = new_val - (data.values1[data.count1]._00 + data.values1[data.count1]._04);
-
-    return data.values2[data.count2]._00;
+    size = ALIGN_NEXT(size, 32);
+    previous = heap->high[heap->highCount].address;
+    heap->highCount++;
+    address = heap->high[heap->highCount].address = previous - size;
+    heap->high[heap->highCount].size = size;
+    heap->free = address - (heap->low[heap->lowCount].address + heap->low[heap->lowCount].size);
+    return heap->high[heap->highCount].address;
 }
 
-void fn_800A63C8(void)
-{
-    if (data.count1 != 0)
-    {
-        data.tempValue += data.values1[data.count1]._04;
-
-        data.values1[data.count1--]._04 = data.values1[data.count1]._00 = 0;
+// .text:0x800A63C8 size:0x50
+void fn_800A63C8(void) {
+    if (gAramHeap.lowCount != 0) {
+        gAramHeap.free += gAramHeap.low[gAramHeap.lowCount].size;
+        gAramHeap.low[gAramHeap.lowCount].address = 0;
+        gAramHeap.low[gAramHeap.lowCount--].size = 0;
     }
 }
 
-u32 fn_800A6418(u32 param_1)
-{
-    u32 new_val;
+// .text:0x800A6418 size:0x74
+u32 fn_800A6418(u32 size) {
+    AramHeap* heap = &gAramHeap;
+    u32 previous;
+    u32 address;
 
-    param_1 = ALIGN_NEXT(param_1, 32);
-    new_val = data.values1[data.count1]._00 + data.values1[data.count1]._04;
-    
-    data.count1++;
-    
-    data.values1[data.count1]._00 = new_val;
-    data.values1[data.count1]._04 = param_1;
-    
-    data.tempValue = data.values2[data.count2]._00 - (new_val + param_1);
-
-    return data.values1[data.count1]._00;
+    size = ALIGN_NEXT(size, 32);
+    previous = heap->low[heap->lowCount].address;
+    address = previous + heap->low[heap->lowCount++].size;
+    heap->low[heap->lowCount].address = address;
+    heap->low[heap->lowCount].size = size;
+    heap->free = heap->high[heap->highCount].address - (address + size);
+    return heap->low[heap->lowCount].address;
 }
 
-void fn_800A648C()
-{
-    memset(&data, 0, sizeof(data));
-    data.values1[0]._00 = 0x00804000;
-    data.values2[0]._00 = 0x01000000;
-    data.tempValue = 0x7fc000;
+// .text:0x800A648C size:0x54
+void fn_800A648C(void) {
+    memset(&gAramHeap, 0, sizeof(gAramHeap));
+    gAramHeap.low[0].address = 0x804000;
+    gAramHeap.high[0].address = 0x1000000;
+    gAramHeap.free = 0x7FC000;
 }

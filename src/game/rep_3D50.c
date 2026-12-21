@@ -1,4 +1,6 @@
 #include "game/rep_3D50.h"
+#include "static/mission_tables.h"
+#include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -32,30 +34,7 @@ extern struct {
     /* 0x47A */ u16 _47A[2];
 } lbl_3_common_bss_35154;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
 extern UnkTask3D50* lbl_803CC1B8;
-
-typedef struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1; // index into starMissionCompletionTracker.characters
-    /* 0x2 */ u8 _2; // index into lbl_80109AE8
-    /* 0x3 */ u8 _3[3];
-} UnkCharEntry3D50; // size: 0x6
-
-extern UnkCharEntry3D50 lbl_800E8558[54];
-
-typedef struct {
-    /* 0x0 */ s16 type;
-    /* 0x2 */ s16 target;
-    /* 0x4 */ s16 flags;
-    /* 0x6 */ u8 _6[4];
-} UnkMissionDef3D50; // size: 0xA
-
-extern UnkMissionDef3D50 lbl_80109AE8[32][10];
 
 // The status of the character's mission i in the current game: counts up, -1 once completed
 #define MISSION_STATUS(id, i) starMissionCompletionTracker.characters[id].inGameMissionTracker[i].starMissionStatus
@@ -87,27 +66,21 @@ extern void fn_800B0A14_removeQueue(void);
 extern UnkTask3D50* fn_800B0A5C_insertQueue(void (*)(void), u16);
 
 // .text:0x00161078 size:0x510 mapped:0x807A010C
-// 95.90%: the prologue allocates differently (player in r0 where the target keeps it in r10,
-// the entry pointer and the id/set loads in other registers); the loops match apart from that.
 void fn_3_161078(void) {
-    s32 player = g_d_GameSettings._35;
-    u8* place = &g_Minigame.minigameControlStruct._1C[player];
-    s16* points = &g_Minigame.miniGameCurrentPoints[player];
-    u8 difficulty = g_d_GameSettings.challengeDifficulty;
-    u8 mode = g_Minigame.GameMode_MiniGame;
-    u8* time = &g_Minigame._1CB1[player];
-    u8 id = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]]._1;
-    u8 set = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]]._2;
-    s32 j;
-    s32 beaten;
-    s32 count;
     s32 i;
+    s32 n;
     s32 k;
-    s32 anyMode;
-    s32 inMode;
+    s32 j;
+    s32 matched;
     s32 target;
-    UnkMissionDef3D50* def;
+    s32 player;
+    u8 id;
+    u8 set;
+    MissionGoal* def;
 
+    player = g_d_GameSettings._35;
+    id = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]].baseId;
+    set = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]].set;
     for (i = 0; i < 10; i++) {
         def = &lbl_80109AE8[set][i];
         if (MISSION_STATUS(id, i) == -2) {
@@ -115,97 +88,102 @@ void fn_3_161078(void) {
         }
         if (MISSION_STATUS(id, i) == -1) {
             if (def->flags & 2) {
-                if (difficulty < 1) {
+                if (g_d_GameSettings.challengeDifficulty < 1) {
                     MISSION_STATUS(id, i) = 0;
                 }
             } else if (def->flags & 4) {
-                if (difficulty < 2) {
+                if (g_d_GameSettings.challengeDifficulty < 2) {
                     MISSION_STATUS(id, i) = 0;
                 }
             } else if (def->flags & 8) {
-                if (difficulty < 3) {
+                if (g_d_GameSettings.challengeDifficulty < 3) {
                     MISSION_STATUS(id, i) = 0;
                 }
             }
-            if ((def->flags & 1) && *place != 1) {
+            if ((def->flags & 1) && g_Minigame.minigameControlStruct._1C[player] != 1) {
                 MISSION_STATUS(id, i) = 0;
             }
             continue;
         }
         if (def->flags & 2) {
-            if (difficulty < 1) {
+            if (g_d_GameSettings.challengeDifficulty < 1) {
                 continue;
             }
         } else if (def->flags & 4) {
-            if (difficulty < 2) {
+            if (g_d_GameSettings.challengeDifficulty < 2) {
                 continue;
             }
         } else if (def->flags & 8) {
-            if (difficulty < 3) {
+            if (g_d_GameSettings.challengeDifficulty < 3) {
                 continue;
             }
         }
-        if ((def->flags & 1) && *place != 1) {
+        if ((def->flags & 1) && g_Minigame.minigameControlStruct._1C[player] != 1) {
             continue;
         }
-        anyMode = FALSE;
-        inMode = FALSE;
+        // j records whether any mode is required until the player scan below.
+        j = FALSE;
+        matched = FALSE;
         for (k = 0; k < 7; k++) {
             if (def->flags & (0x10 << k)) {
-                anyMode = TRUE;
-                if (mode == k) {
-                    inMode = TRUE;
+                j = TRUE;
+                if (g_Minigame.GameMode_MiniGame == k) {
+                    matched = TRUE;
                 }
             }
         }
-        if (anyMode && !inMode) {
+        if (j && !matched) {
             continue;
         }
         switch (def->type) {
             case 47:
-                if (*place <= def->target) {
+                if (g_Minigame.minigameControlStruct._1C[player] <= def->target) {
                     MISSION_STATUS(id, i) = -1;
                 }
                 break;
             case 48:
                 target = def->target;
-                if (mode == 1 || mode == 3) {
+                if (g_Minigame.GameMode_MiniGame == 1 || g_Minigame.GameMode_MiniGame == 3) {
                     target *= 100;
-                } else if (mode == 0 || mode == 2) {
+                } else if (g_Minigame.GameMode_MiniGame == 0 || g_Minigame.GameMode_MiniGame == 2) {
                     target *= 10;
                 }
-                if (*points >= target) {
+                if (g_Minigame.miniGameCurrentPoints[player] >= target) {
                     MISSION_STATUS(id, i) = -1;
                 }
                 break;
             case 49:
-                beaten = count = 0;
+                // Beat every opponent in the required character set and finish first.
+                matched = 0;
+                target = 0;
                 for (j = 0; j < 4; j++) {
                     if (g_Minigame.minigameControlStruct.characterIndex[j] >= 0 && j != player &&
-                        def->target == lbl_800E8558[g_Minigame.minigameControlStruct._4[j]]._2) {
-                        count++;
-                        if (*place < g_Minigame.minigameControlStruct._1C[j]) {
-                            beaten++;
+                        def->target == lbl_800E8558[g_Minigame.minigameControlStruct._4[j]].set) {
+                        target++;
+                        if (g_Minigame.minigameControlStruct._1C[player] <
+                            g_Minigame.minigameControlStruct._1C[j]) {
+                            matched++;
                         }
                     }
                 }
-                if (count != 0 && beaten == count && *place == 1) {
+                if (target != 0 && matched == target && g_Minigame.minigameControlStruct._1C[player] == 1) {
                     MISSION_STATUS(id, i) = -1;
                 }
                 break;
             case 54:
-                if (mode == 5 && *time <= def->target) {
+                if (g_Minigame.GameMode_MiniGame == 5 && g_Minigame._1CB1[player] <= def->target) {
                     MISSION_STATUS(id, i) = -1;
                 }
                 break;
         }
     }
-    for (i = 0; i < 54; i++) {
-        for (j = 0; j < 10; j++) {
-            if (MISSION_STATUS(i, j) <= -1) {
-                MISSION_STATUS(i, j) = -2;
+
+    for (n = 0; n < 54; n++) {
+        for (i = 0; i < 10; i++) {
+            if (MISSION_STATUS(n, i) <= -1) {
+                MISSION_STATUS(n, i) = -2;
             } else {
-                MISSION_STATUS(i, j) = 0;
+                MISSION_STATUS(n, i) = 0;
             }
         }
     }
@@ -218,8 +196,8 @@ void fn_3_1608F0(int event, int value, int flag) {
     u8 set;
     u8 id;
 
-    id = lbl_800E8558[g_Minigame.minigameControlStruct._4[g_d_GameSettings._35]]._1;
-    set = lbl_800E8558[g_Minigame.minigameControlStruct._4[g_d_GameSettings._35]]._2;
+    id = lbl_800E8558[g_Minigame.minigameControlStruct._4[g_d_GameSettings._35]].baseId;
+    set = lbl_800E8558[g_Minigame.minigameControlStruct._4[g_d_GameSettings._35]].set;
     switch (event) {
         case 0:
             for (i = 0; i < 10; i++) {

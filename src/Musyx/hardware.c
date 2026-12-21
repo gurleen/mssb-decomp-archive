@@ -271,6 +271,8 @@ u8 hwGetSampleType(u32 voice) { return dspVoice[voice].smp_info.compType; }
 
 u16 hwGetSampleID(u32 voice) { return dspVoice[voice].smp_id; }
 
+void* hwGetSampleExtraData(u32 voice) { return dspVoice[voice].smp_info.extraData; }
+
 void hwSetStreamLoopPS(u32 voice, u8 ps) { dspVoice[voice].streamLoopPS = ps; }
 
 void hwStart(u32 v, u8 studio)
@@ -314,6 +316,46 @@ void hwSetPolyPhaseFilter(unsigned long v, unsigned char salCoefSel)
   struct DSPvoice *dsp_vptr = &dspVoice[v];
   dsp_vptr->srcCoefSelect = dspCoefSel[salCoefSel];
   dsp_vptr->changed[0] |= 0x80;
+}
+
+void hwLowPassFrqToCoef(u32 frq, u16* a0, u16* b1)
+{
+#ifndef __MWERKS__
+#pragma STDC FP_CONTRACT OFF
+#endif
+  f32 x = 2.0f - sndCos(6.2831855f * frq / 32000.0f);
+  f32 b;
+
+  if (x > 1.0f) {
+    b = sndSqrt(x * x - 1.0f) - x;
+  } else {
+    b = -1.0f;
+  }
+
+  b = CLAMP(b, -1.0f, 1.0f);
+  *a0 = 32768.0f * (1.0f + b);
+  *b1 = 32768.0f * -b;
+}
+
+void hwSetFilter(u32 v, u8 mode, u16 coefA, u16 coefB)
+{
+  DSPvoice* voice = &dspVoice[v];
+
+  if (voice->filterMode == 0) {
+    if (mode == 1) {
+      voice->filterMode = 1;
+      voice->filterA = coefA;
+      voice->filterB = coefB;
+      voice->changed[0] |= 0xC00;
+    }
+  } else if (mode == 1) {
+    voice->filterA = coefA;
+    voice->filterB = coefB;
+    voice->changed[0] |= 0x800;
+  } else {
+    voice->filterMode = 0;
+    voice->changed[0] |= 0x400;
+  }
 }
 
 static void SetupITD(DSPvoice *dsp_vptr, u8 pan)
@@ -518,17 +560,17 @@ static u32 convert_length(u32 len, u8 type)
   return len;
 }
 
-void hwSaveSample(void *header, void *data)
+void hwSaveSample(void* header, void* data, ARAMInfo* aram)
 {
   u32 len = ((u32 *)*((u32 *)header))[1] & 0xFFFFFF;
   u8 type = ((u32 *)*((u32 *)header))[1] >> 0x18;
   len = convert_length(len, type);
-  *((u32 *)data) = (u32)aramStoreData((void *)*((u32 *)data), len);
+  *((u32 *)data) = (u32)aramStoreData((void *)*((u32 *)data), len, aram);
 }
 
 void hwSetSaveSampleCallback(ARAMUploadCallback callback, unsigned long chunckSize) { aramSetUploadCallback(callback, chunckSize); }
 
-void hwRemoveSample(void *header, void *data, void *aramWrite)
+void hwRemoveSample(void *header, void *data, ARAMInfo *aram)
 {
 #if MUSY_VERSION <= MUSY_VERSION_CHECK(1, 5, 3)
   u32 len = (((u32 *)header))[1] & 0xFFFFFF;
@@ -538,7 +580,7 @@ void hwRemoveSample(void *header, void *data, void *aramWrite)
   u8 type = (((u32 *)header))[1] >> 0x18;
   u32 len = convert_length((((u32 *)header))[1] & 0xFFFFFF, type);
 #endif
-  aramRemoveData(data, len, aramWrite);
+  aramRemoveData(data, len, aram);
 }
 
 void hwSyncSampleMem() { aramSyncTransferQueue(); }
@@ -563,9 +605,7 @@ void hwEnableHRTF()
 }
 void hwDisableHRTF() { dspHRTFOn = FALSE; }
 
-void hwEnableCompressor(void)
-{
-}
+void hwEnableCompressor(void) { dspCompressorOn = TRUE; }
 
 u32 hwGetVirtualSampleID(u32 v)
 {

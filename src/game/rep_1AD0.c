@@ -1,4 +1,6 @@
 #include "game/rep_1AD0.h"
+#include "game/hud_state.h"
+#include "game/rep_D68.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_1BC8.h"
@@ -38,13 +40,6 @@ extern struct {
     /* 0x307D */ u8 _307D;
 } lbl_8036E548;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x9A];
-    /* 0x9A */ u8 _9A;
-    /* 0x9B */ u8 _9B;
-    /* 0x9C */ u8 _9C;
-} lbl_3_common_bss_32724;
-
 extern u8 lbl_803CBC3C[];
 
 extern u8 lbl_3_data_FAF4[4][4];
@@ -63,8 +58,6 @@ extern struct {
     /* 0xCF4E */ u8 _CF4E[4][4];
 } lbl_80354768;
 
-extern void fn_3_1DD48(void);
-extern int fn_3_6BA64(void);
 extern void fn_80011BE4(int arg);
 
 // .text:0x000B1C14 size:0x9C mapped:0x806F0CA8

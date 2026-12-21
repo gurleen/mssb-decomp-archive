@@ -1,6 +1,12 @@
 #include "game/rep_31F0.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
+#include "game/rep_D68.h"
+#include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#include "game/animation_state.h"
+#include "game/rep_10E8.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "game/rep_3880.h"
@@ -18,6 +24,7 @@
 #include "game/rep_D18.h"
 #include "game/rep_3090.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/static_8004AC00.h"
 #include "musyx/musyx.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/rand.h"
@@ -31,35 +38,6 @@ extern struct {
     /* 0x04 */ u8 _04[0xAA - 0x4];
     /* 0xAA */ u8 _AA;
 } g_Scores;
-
-extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-    /* 0x6 */ u8 _6;
-} g_UnkSimulation_31AC0;
-
-extern struct {
-    /* 0x0 */ u8 _0[0x8];
-    /* 0x8 */ u8 _8;
-} lbl_3_common_bss_32220;
-
-extern u8 lbl_3_common_bss_32234[0x8];
-
-extern struct {
-    /* 0x00 */ u8 _00[0xB6];
-    /* 0xB6 */ u8 _B6;
-    /* 0xB7 */ u8 _B7;
-} lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x13];
-    /* 0x13 */ u8 _13;
-} lbl_8037169C;
 
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBC3C[];
@@ -87,20 +65,75 @@ extern s8 lbl_3_data_214F4[4][3];
 extern s16 lbl_3_data_217A4[12];
 
 extern void fn_8003A540(int);
-extern int fn_3_6C938(int, int);
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void minigamesSetSomePointers2(void);
-extern void Set_803cb848(int);
 extern camera_803c639c_s* fn_80052734(int);
 
 static const Vec lbl_3_rodata_3240 = { 0.0f, -45.0f, 160.0f };
+static u8 lbl_3_bss_B69C[0x1C]; // unreferenced, like the block at B67C in rep_3090
 static u8 lbl_3_bss_B699;
 static u8 lbl_3_bss_B698;
 
+static inline void setCpuInputFlags(u8 value) {
+    s8 i = 0;
+    do {
+        g_Minigame.battingCpuInput[i] = value;
+    } while (++i < 4);
+}
+
+static inline void updateCpuBatter(MiniGameStruct* mg, s8 slot) {
+    s8 c;
+
+    if ((c = g_Minigame.minigameControlStruct.characterIndex[slot]) >= 0 && c < 4 &&
+        slot == g_Minigame.rosterID && g_Minigame.minigameControlStruct.cpuControlled[slot]) {
+        g_Minigame.battingCpuInput[c] = 1;
+        memset(&g_Minigame._1D7C[c], 0, sizeof(InputStruct));
+        switch (g_Pitcher.pitcherActionState) {
+        case 2:
+            if (mg->_1DD0_u8 == 0) {
+                fn_3_110634();
+                mg->_1DD0_u8 = 1;
+            }
+            if (g_Pitcher.windupCountdownUntilBallReleased <= mg->_1DCC) {
+                g_Minigame._1D7C[c].buttonInput |= INPUT_BUTTON_A;
+            }
+            break;
+        case 3:
+            if (g_Ball.pitchHangtimeCounter < g_Pitcher.frameWhenUnhittable - mg->_1DCE_s16) {
+                g_Minigame._1D7C[c].buttonInput |= INPUT_BUTTON_A;
+            }
+            break;
+        }
+    }
+}
+
+// Keep the slot loop in each caller so both copies use the same saved registers.
+#define UPDATE_AT_BAT()                                                           \
+    do {                                                                          \
+        MiniGameStruct* mg;                                                       \
+        s8 i;                                                                     \
+                                                                                  \
+        if (g_Minigame.turnOverStatus == 0) {                                     \
+            if (fn_3_108854()) {                                                  \
+                break;                                                            \
+            }                                                                     \
+            fn_3_75560();                                                         \
+            mg = &g_Minigame;                                                     \
+            setCpuInputFlags(0);                                                  \
+            i = 0;                                                                \
+            do {                                                                  \
+                updateCpuBatter(mg, i);                                           \
+            } while (++i < 4);                                                    \
+            atBat_batter();                                                       \
+            setCpuInputFlags(0);                                                  \
+            fn_3_2EA24();                                                         \
+            fn_3_8A958();                                                         \
+        }                                                                         \
+        fn_3_111AC4();                                                            \
+    } while (0)
+
 // .text:0x00112BD8 size:0x7C0 mapped:0x80751C6C
-// 99.74%: in the inlined fn_3_111C5C the saved registers of i, the input address, mg and the
-// loop pointer are r27, r24, r25, r26 where the target has r24 to r27 (standalone it matches).
 void fn_3_112BD8(void) {
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_LOAD_GAME:
@@ -119,7 +152,7 @@ void fn_3_112BD8(void) {
         fn_3_112230();
         break;
     case GAME_STATUS_AT_BAT:
-        fn_3_111C5C();
+        UPDATE_AT_BAT();
         break;
     case GAME_STATUS_LIVE_BALL:
         fn_3_111738();
@@ -368,8 +401,8 @@ void fn_3_1121A4(void) {
     fn_3_BF1AC();
     Set_803cb848(1);
     g_FieldingLogic._0AE = 0;
-    g_UnkSimulation_31AC0._5 = 0;
-    g_UnkSimulation_31AC0._6 = 4;
+    g_UnkSimulation_31AC0.delaySimulation = 0;
+    g_UnkSimulation_31AC0.delayFrames = 4;
 }
 
 // .text:0x00112128 size:0x7C mapped:0x807511BC
@@ -432,58 +465,12 @@ void fn_3_111F80(void) {
     }
 }
 
-// Not in the target as a function: written out twice, the loops push fn_3_111C5C over -inline
-// auto's size limit for fn_3_112BD8, and the value parameter gives the target's `mr r3,r4`.
-static inline void setCpuInputFlags(u8 value) {
-    s8 i = 0;
-    do {
-        g_Minigame._1DBC[i] = value;
-    } while (++i < 4);
-}
-
 // .text:0x00111C5C size:0x324 mapped:0x80750CF0
 void fn_3_111C5C(void) {
-    MiniGameStruct* mg;
-    s8 i;
-    s8 c;
-
-    if (g_Minigame.turnOverStatus == 0) {
-        if (fn_3_108854()) {
-            return;
-        }
-        fn_3_75560();
-        mg = &g_Minigame;
-        setCpuInputFlags(0);
-        i = 0;
-        do {
-            if ((c = g_Minigame.minigameControlStruct.characterIndex[i]) >= 0 && c < 4 && i == g_Minigame.rosterID && g_Minigame.minigameControlStruct.battingHandedness[i]) {
-                g_Minigame._1DBC[c] = 1;
-                memset(&g_Minigame._1D7C[c], 0, sizeof(InputStruct));
-                switch (g_Pitcher.pitcherActionState) {
-                case 2:
-                    if (mg->_1DD0_u8 == 0) {
-                        fn_3_110634();
-                        mg->_1DD0_u8 = 1;
-                    }
-                    if (g_Pitcher.windupCountdownUntilBallReleased <= mg->_1DCC) {
-                        g_Minigame._1D7C[c].buttonInput |= INPUT_BUTTON_A;
-                    }
-                    break;
-                case 3:
-                    if (g_Ball.pitchHangtimeCounter < g_Pitcher.frameWhenUnhittable - mg->_1DCE_s16) {
-                        g_Minigame._1D7C[c].buttonInput |= INPUT_BUTTON_A;
-                    }
-                    break;
-                }
-            }
-        } while (++i < 4);
-        atBat_batter();
-        setCpuInputFlags(0);
-        fn_3_2EA24();
-        fn_3_8A958();
-    }
-    fn_3_111AC4();
+    UPDATE_AT_BAT();
 }
+
+#undef UPDATE_AT_BAT
 
 // .text:0x00111AC4 size:0x198 mapped:0x80750B58
 void fn_3_111AC4(void) {
@@ -815,8 +802,6 @@ void fn_3_110A04(void) {
 }
 
 // .text:0x00110634 size:0x3D0 mapped:0x8074F6C8
-// 99.41%: the target sign-extends frame again (extsh r0,r28) before the final subtraction,
-// which only a redundant (s16)frame cast reproduces; registers r4/r5 differ around it.
 void fn_3_110634(void) {
     MiniGameStruct* mg = &g_Minigame;
     int swing[3];
@@ -867,7 +852,7 @@ void fn_3_110634(void) {
     }
     idx = fn_3_9E368(timing, 3);
     mg->_1DCE_s16 = swingSoundFrame[1][idx] + RandomInt_Game_Range(lbl_3_data_214A0[strength][idx][0], lbl_3_data_214A0[strength][idx][1]);
-    mg->_1DCC = frame - (fn_3_110A38() - mg->_1DCE_s16);
+    mg->_1DCC = (s16)frame - (fn_3_110A38() - mg->_1DCE_s16);
     if (mg->_1DCC < g_hitShorts.framesUntilChargeIsEnabled + 1) {
         mg->_1DCC = g_hitShorts.framesUntilChargeIsEnabled + 1;
     }

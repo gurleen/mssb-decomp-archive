@@ -1,84 +1,13 @@
 #include "static/static_8000F150.h"
+#include "static/text_state.h"
+#include "static/sab_entry.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/static_8000BA3C.h"
 #include "static/sub.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
 #include "static/graphic.h"
-
-typedef struct TextBox {
-    /* 0x00 */ void* _00;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ u32 _0C;
-    /* 0x10 */ u16 _10;
-    /* 0x12 */ u16 _12;
-    /* 0x14 */ s16 _14;
-    /* 0x16 */ s16 _16;
-    /* 0x18 */ s16 _18[4];
-    /* 0x20 */ s16 _20[4];
-    /* 0x28 */ s16 _28;
-    /* 0x2A */ u8 state;
-    /* 0x2B */ u8 group;
-    /* 0x2C */ u8 _2C;
-    /* 0x2D */ s8 _2D;
-    /* 0x2E */ s8 _2E;
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 _31;
-    /* 0x32 */ u8 _32;
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ u8 _34;
-    /* 0x35 */ u8 _35;
-    /* 0x36 */ u8 _36;
-    /* 0x37 */ u8 _37;
-} TextBox; // size: 0x38
-
-typedef struct TextSlot {
-    /* 0x0 */ struct TextModel* model;
-    /* 0x4 */ u16 box;
-    /* 0x6 */ u16 _06;
-} TextSlot; // size: 0x8
-
-typedef struct FontInfo {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ u16* _04;
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ u8 _0C[0x14 - 0xC];
-    /* 0x14 */ u16* _14;
-    /* 0x18 */ s32 _18;
-    /* 0x1C */ u16* _1C;
-} FontInfo;
-
-typedef struct FontHeader {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ FontInfo info;
-} FontHeader;
-
-typedef struct TextTable {
-    /* 0x0 */ s32 count;
-    /* 0x4 */ s32 entries[1];
-} TextTable;
-
-typedef struct TextState {
-    /* 0x000 */ TextBox boxes[30];
-    /* 0x690 */ TextSlot slots[30];
-    /* 0x780 */ u32* _780;
-    /* 0x784 */ struct TexFile* textures[4];
-    /* 0x794 */ struct TexFile* icons;
-    /* 0x798 */ struct TextTable* fonts[7];
-    /* 0x7B4 */ FontInfo* info;
-    /* 0x7B8 */ void* _7B8[4];
-    /* 0x7C8 */ void* _7C8[9];
-    /* 0x7EC */ u16* _7EC;
-    /* 0x7F0 */ s32 _7F0;
-    /* 0x7F4 */ u16* _7F4;
-    /* 0x7F8 */ s32 _7F8;
-    /* 0x7FC */ u8 _7FC;
-    /* 0x7FD */ u8 _7FD;
-    /* 0x7FE */ u8 mask;
-    /* 0x7FF */ u8 _7FF;
-} TextState; // size: 0x800
+#include "static/static_80062578.h"
 
 typedef struct TextModel {
     /* 0x00 */ u32 _00;
@@ -96,12 +25,6 @@ typedef struct TextModelEntry {
     /* 0x0 */ TextModel* model;
     /* 0x4 */ u8 _04[4];
 } TextModelEntry;
-
-typedef struct RelocTable {
-    /* 0x0 */ u16 count;
-    /* 0x2 */ u16 _02;
-    /* 0x4 */ u32 offsets[1];
-} RelocTable;
 
 typedef struct SpriteVtx {
     /* 0x00 */ f32 x;
@@ -124,24 +47,22 @@ typedef struct TextDisplayList {
     /* 0x8 */ u32 height;
 } TextDisplayList; // size: 0xC
 
-extern TextState lbl_80366B18;
-extern u8 lbl_803CB760[8];
 extern u8 lbl_803CBBC0;
-extern s32 fn_80062890(s32 id);
 extern f32 lbl_803CBBDC;
 extern f32 lbl_803CBBE0;
 extern void fn_800B2160(s32 mode);
 extern void fn_800B1314(SpriteVtx* vtx, void* img, s32 ss, s32 ts);
 extern void DrawSprite_TexObj(SpriteVtx* vtx, void* tex);
-extern GXColor lbl_803CB780[1];
-extern GXColor lbl_803CB784;
-extern u32 lbl_803CB788;
 extern void GXSetTexCoordScaleManually(GXTexCoordID coord, GXBool enable, u16 ss, u16 ts);
-extern u16 lbl_80366218[0x480];
 extern TextModelEntry lbl_80371C30[];
 extern TexFile* lbl_803CBBE8;
 
 extern void convertTextureHeader(void* tex);
+
+u8 lbl_803CB760[8] = { 0, 1, 1, 2, 3 };
+GXColor lbl_803CB780[1] ATTRIBUTE_ALIGN(32) = { { 255, 255, 255, 255 } };
+GXColor lbl_803CB784 = { 0, 0, 0, 255 };
+u32 lbl_803CB788 = 0xFFFFFF;
 
 typedef struct AnimValues {
     /* 0x00 */ u8 _00[0x6];
@@ -155,14 +76,6 @@ typedef struct AnimValues {
     /* 0x1C */ s32 color;
     /* 0x20 */ u8 _20[0x50 - 0x20];
 } AnimValues; // size: 0x50
-
-typedef struct TextAnim {
-    /* 0x00 */ u8 _00[0x38];
-    /* 0x38 */ AnimFile* file;
-} TextAnim; // size: 0x3C
-
-extern TextAnim lbl_803C4BE0[];
-
 
 static u8 lbl_800E8F60[101][4] = {
     { 8, 9, 9, 11 }, { 11, 9, 9, 11 }, { 11, 9, 9, 11 }, { 11, 9, 9, 11 }, { 11, 9, 9, 11 }, { 11, 9, 9, 11 },
@@ -1545,16 +1458,16 @@ static inline TextureDesc* getTexImage(TexFile* file, int i) {
 }
 
 static inline s32 getTextHeight(TextBox* box) {
+    u16* str = box->text;
     s32 lines = 1;
-    u16* str = (u16*)box->_04;
     s32 h = 22;
     s32 total;
     u16 c;
     u32 code;
 
-    if (box->_2C == 2) {
+    if (box->font == 2) {
         h = 18;
-    } else if (box->_2C == 1) {
+    } else if (box->font == 1) {
         h = 18;
     }
     while (TRUE) {
@@ -1577,19 +1490,16 @@ static inline s32 getTextHeight(TextBox* box) {
     return total;
 }
 
-static inline s32 glyphIndex(u16 c) {
-    return (u16)(c % 2116) - (*lbl_80366B18._7F4 & 0x7FFF) - 1;
-}
-
-static inline void drawGlyph(TextBox* box, s32 x, s32 y, u16 u, u16 v, u16 w, u32 color, s32 font) {
+static inline void drawGlyph(TextBox* box, s32 x, s32 y, u16 u, u16 v, u16 w, u32 color, s32 font, s32 dy) {
     if (box->_0C != 0) {
-        fn_800100A4(x + box->_14, y + box->_16, u, v, w, box->_0C, font, box->_00);
+        fn_800100A4(x + box->_14, y + box->_16 + dy, u, v, w, box->_0C, font, box->_00);
     }
-    fn_800100A4(x, y, u, v, w, color, font, box->_00);
+    fn_800100A4(x, y + dy, u, v, w, color, font, box->_00);
 }
 
-static inline TextAnim* getModelAnim(TextModel* model) {
-    return &lbl_803C4BE0[model->_66];
+static inline void setTextBoxPosition(s32 index, s16 x, s16 y) {
+    lbl_80366B18.boxes[index].x = x;
+    lbl_80366B18.boxes[index].y = y;
 }
 
 // .text:0x800111B4 size:0x24
@@ -1669,99 +1579,114 @@ void DrawTextOnCondition(s32 group) {
     }
 }
 
-// Differs: register numbers throughout (box in r26, color in r22 in the target) and the stack slots
-// of the spilled narrow/nested/speed/sub/str; the target loads sub and str twice per fetch and
-// reads the substring table as add + lwz 4. Declaration orders and fetch forms did not fix it.
 // .text:0x80010498 size:0xA94
 void DrawText(s32 i) {
     s32 digits[5];
-    TextBox* box = &lbl_80366B18.boxes[i];
-    s32 wide = 22;
-    s32 narrow = 11;
-    s32 lineH = 22;
-    s32 count = 0;
-    s32 font = 0;
-    BOOL visible = TRUE;
-    u16* str = (u16*)box->_04;
-    u32 color = box->_08;
-    BOOL nested = FALSE;
-    s32 speed = -1;
+    u16* str;
     u16* sub;
-    s32 x0;
+    TextBox* box;
+    u16 uSign;
+    u16 vSign;
+    u16 wSign;
+    u16 uDigit;
+    u16 vDigit;
+    u16 wDigit;
+    u32 color;
+    s32 wide;
+    s32 narrow;
+    s32 lineH;
+    s32 count;
+    s32 font;
+    BOOL nested;
+    s32 speed;
     s32 x;
     s32 y;
-    u16 c;
-    u32 code;
     s32 n;
-    s32 j;
-    s32 m;
-    s32* p;
-    u16 idx;
-    u16 u;
+    s32 digit;
     u16 v;
+    BOOL visible;
+    u16 u;
     u16 w;
+    s32 x0;
+    s32 m;
+    u16 c;
+    s32 j;
+    u32 code;
+    u16 idx;
+    u16 column;
     s32 dy;
     s32 total;
     s32 limit;
 
-    if (box->_28 >= 3 &&
-        (((lbl_803C77B8[0]._02 & 0x1100) && (lbl_80366B18.mask & 1)) ||
-         ((lbl_803C77B8[1]._02 & 0x1100) && (lbl_80366B18.mask & 2)) ||
-         ((lbl_803C77B8[2]._02 & 0x1100) && (lbl_80366B18.mask & 4)) ||
-         ((lbl_803C77B8[3]._02 & 0x1100) && (lbl_80366B18.mask & 8)))) {
-        box->_34 = 1;
-        box->_28 = 10000;
+    box = &lbl_80366B18.boxes[i];
+    wide = 22;
+    narrow = 11;
+    lineH = 22;
+    count = 0;
+    font = 0;
+    visible = TRUE;
+    str = box->text;
+    color = box->_08;
+    nested = FALSE;
+    speed = -1;
+
+    if (box->charLimit >= 3 &&
+        (((lbl_803C77B8[0].pressed & 0x1100) && (lbl_80366B18.mask & 1)) ||
+         ((lbl_803C77B8[1].pressed & 0x1100) && (lbl_80366B18.mask & 2)) ||
+         ((lbl_803C77B8[2].pressed & 0x1100) && (lbl_80366B18.mask & 4)) ||
+         ((lbl_803C77B8[3].pressed & 0x1100) && (lbl_80366B18.mask & 8)))) {
+        box->doneTyping = 1;
+        box->charLimit = 10000;
     }
-    if (box->_2C == 2) {
+    if (box->font == 2) {
         font = 2;
         narrow = 9;
         wide = 18;
         lineH = 18;
-    } else if (box->_2C != 0) {
+    } else if (box->font != 0) {
         font = 1;
         narrow = 9;
         wide = 18;
         lineH = 18;
     }
-    x0 = box->_10;
+    x0 = box->x;
     x = x0;
-    y = box->_12;
-    if (box->_2F == 1) {
+    y = box->y;
+    if (box->alignX == 1) {
         x0 = x = x0 - fn_8000FA9C(i) / 2 + narrow;
-    } else if (box->_2F == 2) {
+    } else if (box->alignX == 2) {
         x0 = x = wide + (x0 - fn_8000FA9C(i));
     }
-    if (box->_30 == 1) {
+    if (box->alignY == 1) {
         total = getTextHeight(box);
         y = lineH / 2 + (y - total / 2);
-    } else if (box->_30 == 2) {
+    } else if (box->alignY == 2) {
         total = getTextHeight(box);
         y = y + total - lineH;
     }
     while (TRUE) {
-        if (box->_28 >= 0 && box->_34 == 0) {
-            if (count > box->_28) {
+        if (box->charLimit >= 0 && box->doneTyping == 0) {
+            if (count > box->charLimit) {
                 break;
             }
             speed = -1;
         }
         visible = TRUE;
         if (nested) {
-            c = *sub;
-            sub++;
+            c = *sub++;
         } else {
-            c = *str;
-            str++;
+            c = *str++;
         }
         if (c & 0x4000) {
-            code = c & 0x3FFF;
+            code = c;
+            code &= 0x3FFF;
             if (code == 0) {
                 if (nested) {
                     nested = FALSE;
                     continue;
                 }
                 visible = FALSE;
-                box->_34 = 1;
+                box->doneTyping = 1;
                 break;
             }
             if (code >= 75 && code <= 114) {
@@ -1779,13 +1704,13 @@ void DrawText(s32 i) {
                 visible = FALSE;
                 count++;
                 x += narrow;
-                x += box->_2D;
+                x += box->spacing;
                 break;
             case 3:
                 x += wide;
                 visible = FALSE;
                 count++;
-                x += box->_2D;
+                x += box->spacing;
                 break;
             case 1:
                 y += lineH;
@@ -1808,7 +1733,8 @@ void DrawText(s32 i) {
                 if (n == 0) {
                     color = box->_08;
                 } else {
-                    color = (color & 0xFF) | lbl_800E98E0[n];
+                    color &= 0xFF;
+                    color |= lbl_800E98E0[n];
                 }
                 visible = FALSE;
                 break;
@@ -1819,35 +1745,39 @@ void DrawText(s32 i) {
                 n = box->_18[code - 15];
                 if (n < 0) {
                     n = -n;
-                    w = wide;
-                    idx = (lbl_80366B18._7EC[10] & 0x7FFF) % 2116;
-                    u = (u16)(idx % 46) * wide;
-                    v = (idx / 46) * lineH;
-                    drawGlyph(box, x, y, u, v, w, color, font);
-                    x += w;
-                    x += box->_2D;
+                    wSign = wide;
+                    idx = lbl_80366B18._7EC[10];
+                    idx &= 0x7FFF;
+                    idx %= 2116;
+                    column = idx % 46;
+                    vSign = (idx / 46) * lineH;
+                    uSign = column * wide;
+                    drawGlyph(box, x, y, uSign, vSign, wSign, color, font, 0);
+                    x += wSign;
+                    x += box->spacing;
                 }
-                p = digits;
                 j = 0;
                 m = n;
                 while (TRUE) {
-                    *p = m % 10;
+                    digits[j] = m % 10;
                     if (m < 10) {
                         break;
                     }
-                    p++;
                     j++;
                     m /= 10;
                 }
-                w = wide;
-                for (n = j, p = &digits[j]; n >= 0; p--, n--) {
-                    idx = (lbl_80366B18._7EC[*p] & 0x7FFF) % 2116;
-                    u = (u16)(idx % 46) * wide;
-                    v = (idx / 46) * lineH;
-                    drawGlyph(box, x, y, u, v, w, color, font);
-                    x += w;
+                for (digit = j; digit >= 0; digit--) {
+                    idx = lbl_80366B18._7EC[digits[digit]];
+                    idx &= 0x7FFF;
+                    idx %= 2116;
+                    column = idx % 46;
+                    vDigit = (idx / 46) * lineH;
+                    uDigit = column * wide;
+                    wDigit = wide;
+                    drawGlyph(box, x, y, uDigit, vDigit, wDigit, color, font, 0);
+                    x += wDigit;
+                    x += box->spacing;
                     count++;
-                    x += box->_2D;
                 }
                 break;
             case 25:
@@ -1864,7 +1794,7 @@ void DrawText(s32 i) {
                 } else {
                     n = box->_20[n] + 8;
                 }
-                sub = (u16*)lbl_80366B18.fonts[0]->entries[n];
+                sub = *(u16**)((u8*)lbl_80366B18.fonts[0]->strings + n * sizeof(u16*));
                 nested = TRUE;
                 break;
             case 45:
@@ -1879,7 +1809,7 @@ void DrawText(s32 i) {
                 fn_800100A4(x, y - 1, 0, 0, 0, color | 0xFFFFFF00, code - 35, box->_00);
                 x += 28;
                 count++;
-                x += box->_2D;
+                x += box->spacing;
                 break;
             case 55:
                 narrow = 11;
@@ -1889,11 +1819,11 @@ void DrawText(s32 i) {
                 visible = FALSE;
                 break;
             case 56:
-                if (box->_2C == 2) {
+                if (box->font == 2) {
                     narrow = 9;
                     wide = 18;
                     lineH = 18;
-                } else if (box->_2C != 0) {
+                } else if (box->font != 0) {
                     narrow = 9;
                     wide = 18;
                     lineH = 18;
@@ -1902,7 +1832,7 @@ void DrawText(s32 i) {
                     wide = 22;
                     lineH = 22;
                 }
-                font = box->_2C;
+                font = box->font;
                 visible = FALSE;
                 break;
             case 57:
@@ -1933,46 +1863,49 @@ void DrawText(s32 i) {
                     c = lbl_80366218[c];
                     c &= 0x7FFF;
                 }
-                idx = c % 2116;
+                c %= 2116;
+                idx = c;
+                column = idx % 46;
+                v = (idx / 46) * lineH;
                 count++;
-                n = glyphIndex(c);
+                n = idx - (*lbl_80366B18._7F4 & 0x7FFF);
+                n--;
                 w = lbl_800E90F4[n][font];
                 dy = lbl_800E95B4[n][font];
-                u = (u16)(idx % 46) * wide;
-                v = (idx / 46) * lineH;
+                u = column * wide;
             } else {
-                dy = lbl_800E9420[c][font];
-                w = lbl_800E8F60[c][font];
                 count++;
                 n = c % 92;
+                dy = lbl_800E9420[c][font];
+                w = lbl_800E8F60[c][font];
                 v = (c / 92) * lineH;
                 u = narrow * ((u16)n % 2 + ((u16)n / 2) * 2);
             }
-            drawGlyph(box, x, y + dy, u, v, w, color, font);
+            drawGlyph(box, x, y, u, v, w, color, font, dy);
             x += w;
-            x += box->_2D;
+            x += box->spacing;
         }
     }
-    if (box->_28 >= 0 && box->_28 < 10000) {
-        limit = box->_31;
+    if (box->charLimit >= 0 && box->charLimit < 10000) {
+        limit = box->delay;
         if (speed >= 0) {
             limit = speed;
         }
-        if (box->_34 != 0) {
-            box->_28 = 10000;
+        if (box->doneTyping != 0) {
+            box->charLimit = 10000;
             box->_35 = 1;
-        } else if (box->_32 > limit) {
-            box->_32 = 0;
-            if (box->_28 < 32766) {
-                box->_28++;
+        } else if (box->timer > limit) {
+            box->timer = 0;
+            if (box->charLimit < 32766) {
+                box->charLimit++;
             } else {
-                box->_28 = 32767;
+                box->charLimit = 32767;
             }
-            if (visible && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && box->_28 > 2) {
+            if (visible && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && box->charLimit > 2) {
                 fn_80062890(2);
             }
         } else {
-            box->_32++;
+            box->timer++;
         }
     }
 }
@@ -2084,26 +2017,26 @@ s32 fn_8000FF04(s32 font, s32 str, s16 x, s16 y, s32 group, s32 arg5, u8 arg6) {
         return 0;
     }
     box = &lbl_80366B18.boxes[i];
-    box->_04 = lbl_80366B18.fonts[font]->entries[str];
-    box->_10 = x;
-    box->_12 = y;
+    box->text = lbl_80366B18.fonts[font]->strings[str];
+    box->x = x;
+    box->y = y;
     box->group = group;
     box->state = 2;
-    box->_2C = arg6;
+    box->font = arg6;
     box->_08 = arg5;
     box->_18[0] = 0;
     box->_18[1] = 0;
     box->_18[2] = 0;
     box->_18[3] = 0;
-    box->_2D = 0;
+    box->spacing = 0;
     box->_2E = 2;
-    box->_2F = 0;
-    box->_30 = 0;
+    box->alignX = 0;
+    box->alignY = 0;
     box->_00 = NULL;
-    box->_28 = -1;
-    box->_31 = 0;
-    box->_32 = 0;
-    box->_34 = 0;
+    box->charLimit = -1;
+    box->delay = 0;
+    box->timer = 0;
+    box->doneTyping = 0;
     box->_33 = 0;
     box->_35 = 0;
     box->_36 = 0;
@@ -2129,10 +2062,10 @@ void fn_8000FE08(s32 i, s32 font, s32 str) {
     TextBox* box;
 
     box = &lbl_80366B18.boxes[i];
-    box->_04 = lbl_80366B18.fonts[font]->entries[str];
-    if (box->_28 >= 0) {
-        box->_28 = 0;
-        box->_34 = 0;
+    box->text = lbl_80366B18.fonts[font]->strings[str];
+    if (box->charLimit >= 0) {
+        box->charLimit = 0;
+        box->doneTyping = 0;
         box->_35 = 0;
     }
 }
@@ -2140,16 +2073,16 @@ void fn_8000FE08(s32 i, s32 font, s32 str) {
 // .text:0x8000FD9C size:0x6C
 void fn_8000FD9C(s32 i, s32 mode, s32 arg2) {
     if (mode == 0) {
-        lbl_80366B18.boxes[i]._28 = -1;
-        lbl_80366B18.boxes[i]._31 = 0;
-        lbl_80366B18.boxes[i]._32 = 0;
+        lbl_80366B18.boxes[i].charLimit = -1;
+        lbl_80366B18.boxes[i].delay = 0;
+        lbl_80366B18.boxes[i].timer = 0;
         return;
     }
     if (arg2 >= 0) {
-        lbl_80366B18.boxes[i]._28 = arg2;
+        lbl_80366B18.boxes[i].charLimit = arg2;
     }
-    lbl_80366B18.boxes[i]._31 = mode;
-    lbl_80366B18.boxes[i]._32 = 0;
+    lbl_80366B18.boxes[i].delay = mode;
+    lbl_80366B18.boxes[i].timer = 0;
 }
 
 // .text:0x8000FD78 size:0x24
@@ -2172,11 +2105,10 @@ void fn_8000FD54(s32 i, s16 a, s16 b, s16 c, s16 d) {
     box->_20[3] = d;
 }
 
-// Differs: registers only; the target keeps c and the digit value in r25 and saves r25-r31
-// (frame 0x30). Declaration orders, c/code types and decode forms did not fix it.
 // .text:0x8000FA9C size:0x2B8
 s32 fn_8000FA9C(s32 i) {
-    s32* strings;
+    u16** strings;
+    const u16* firstGlyph;
     TextBox* box = &lbl_80366B18.boxes[i];
     u16* str;
     u16* sub;
@@ -2189,16 +2121,18 @@ s32 fn_8000FA9C(s32 i) {
     BOOL alt = FALSE;
     s32 code;
     s32 n;
+    u16 width;
 
-    str = (u16*)box->_04;
-    if (box->_2C == 2) {
+    str = box->text;
+    if (box->font == 2) {
         wide = 18;
         narrow = 9;
-    } else if (box->_2C == 1) {
+    } else if (box->font == 1) {
         wide = 18;
         narrow = 9;
     }
-    strings = lbl_80366B18.fonts[0]->entries;
+    strings = lbl_80366B18.fonts[0]->strings;
+    firstGlyph = lbl_80366B18._7F4;
     while (TRUE) {
         if (nested) {
             c = *sub++;
@@ -2206,7 +2140,8 @@ s32 fn_8000FA9C(s32 i) {
             c = *str++;
         }
         if (c & 0x4000) {
-            code = c & 0x3FFF;
+            code = c;
+            code &= 0x3FFF;
             switch (code) {
             case 0:
                 if (nested) {
@@ -2254,7 +2189,7 @@ s32 fn_8000FA9C(s32 i) {
                 } else {
                     n = box->_20[n] + 8;
                 }
-                sub = (u16*)strings[n];
+                sub = strings[n];
                 nested = TRUE;
                 break;
             case 45:
@@ -2267,7 +2202,7 @@ s32 fn_8000FA9C(s32 i) {
             case 52:
             case 53:
                 x += 28;
-                x += box->_2D;
+                x += box->spacing;
                 break;
             case 57:
                 alt = TRUE;
@@ -2284,13 +2219,14 @@ s32 fn_8000FA9C(s32 i) {
                     c = lbl_80366218[c];
                     c &= 0x7FFF;
                 }
-                n = glyphIndex(c);
-                c = lbl_800E90F4[n][box->_2C];
+                c %= 2116;
+                n = c - (*firstGlyph & 0x7FFF) - 1;
+                width = lbl_800E90F4[n][box->font];
             } else {
-                c = lbl_800E8F60[c][box->_2C];
+                width = lbl_800E8F60[c][box->font];
             }
-            x += c;
-            x += box->_2D;
+            x += width;
+            x += box->spacing;
         }
         if (x > max) {
             max = x;
@@ -2346,14 +2282,11 @@ void fn_8000F8F4(TextModelSet* set) {
     }
 }
 
-// Differs: each array address (box, anim) takes its base in r3 and offset in r0 in the target,
-// the other way round in the base, so &anim->file is not a lwzu; index helpers did not fix it.
 // .text:0x8000F534 size:0x3C0
 void fn_8000F534(TextModel* model, BOOL active) {
     AnimValues cur;
     AnimValues next;
-    TextBox* box;
-    TextAnim* anim;
+    s32 anim;
     TextSlot* slot;
     BOOL flag = FALSE;
     u16 frame;
@@ -2378,8 +2311,8 @@ void fn_8000F534(TextModel* model, BOOL active) {
     }
     lbl_80366B18.boxes[slot->box].state = 2;
     frame = model->_64;
-    anim = getModelAnim(model);
-    fn_8000CEF0(anim->file, frame, 0, slot->_06, (u32*)&cur);
+    anim = model->_66;
+    fn_8000CEF0(lbl_803C4BE0[anim].file, frame, 0, slot->_06, (u32*)&cur);
     x = cur.x;
     y = cur.y;
     if (model->flags & 8) {
@@ -2391,36 +2324,33 @@ void fn_8000F534(TextModel* model, BOOL active) {
     v = (cur._0C << 8) / 1024;
     if (v == 16) {
         flag = TRUE;
-        lbl_80366B18.boxes[slot->box]._2C = 2;
+        lbl_80366B18.boxes[slot->box].font = 2;
     } else if (v == 18) {
-        lbl_80366B18.boxes[slot->box]._2C = 1;
+        lbl_80366B18.boxes[slot->box].font = 1;
     } else if (v == 22) {
-        lbl_80366B18.boxes[slot->box]._2C = 0;
+        lbl_80366B18.boxes[slot->box].font = 0;
     } else {
-        fn_8000CEF0(anim->file, cur._06, 0, 0, (u32*)&next);
+        fn_8000CEF0(lbl_803C4BE0[anim].file, cur._06, 0, 0, (u32*)&next);
         v = (next._0C << 8) / 1024;
         if (v < 17) {
             flag = TRUE;
-            lbl_80366B18.boxes[slot->box]._2C = 2;
+            lbl_80366B18.boxes[slot->box].font = 2;
         } else if (v < 20) {
-            lbl_80366B18.boxes[slot->box]._2C = 1;
+            lbl_80366B18.boxes[slot->box].font = 1;
         } else {
-            lbl_80366B18.boxes[slot->box]._2C = 0;
+            lbl_80366B18.boxes[slot->box].font = 0;
         }
     }
+    // Both size paths set the same coordinates in the original.
     if (flag) {
-        box = &lbl_80366B18.boxes[slot->box];
-        box->_10 = x;
-        box->_12 = y;
+        setTextBoxPosition(slot->box, x, y);
     } else {
-        box = &lbl_80366B18.boxes[slot->box];
-        box->_10 = x;
-        box->_12 = y;
+        setTextBoxPosition(slot->box, x, y);
     }
-    if (fn_8000CEF0(anim->file, frame, 1, slot->_06, (u32*)&cur)) {
+    if (fn_8000CEF0(lbl_803C4BE0[anim].file, frame, 1, slot->_06, (u32*)&cur)) {
         lbl_80366B18.boxes[slot->box]._0C = multBottomBits_asFloat(cur.color, model->_58);
-        lbl_80366B18.boxes[slot->box]._14 = cur.x - lbl_80366B18.boxes[slot->box]._10;
-        lbl_80366B18.boxes[slot->box]._16 = cur.y - lbl_80366B18.boxes[slot->box]._12;
+        lbl_80366B18.boxes[slot->box]._14 = cur.x - lbl_80366B18.boxes[slot->box].x;
+        lbl_80366B18.boxes[slot->box]._16 = cur.y - lbl_80366B18.boxes[slot->box].y;
     } else {
         lbl_80366B18.boxes[slot->box]._0C = 0;
     }

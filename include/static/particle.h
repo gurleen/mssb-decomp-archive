@@ -4,10 +4,10 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
+#include "static/spark_line.h"
 
 struct Emitter;
 struct Particle;
-struct ZSortEntry;
 struct TexFile;
 struct EffectParams;
 struct SparkParticle;
@@ -126,19 +126,18 @@ void fn_8002DCE4(Vec* start, Vec* end, DriftParams* params);
 BOOL fn_8002F1AC(Vec* pos, s32 key);
 BOOL fn_8002ECA0(void* e);
 void fn_8002F258(Vec* pos, s32 id, struct FlareParams* params);
-void fn_8002F5F4(Vec* pos, Vec* dir, struct EffectParams* params);
 BOOL fn_8002F9FC(void* e);
 void fn_8002FDB8(struct Emitter* e, Vec* pos, Vec* dir, Vec* back, struct EffectParams* params);
 void fn_80030470(Vec* pos, Vec* dir, Vec* back, struct EffectParams* params, s32 id);
 void fn_80030720(struct Emitter* e, Vec* pos, Vec* dir, struct EffectParams* params);
-void fn_80030D88(Vec* pos, Vec* dir, struct EffectParams* params, s32 id);
+void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
 BOOL fn_8002E3DC(void* e);
 BOOL fn_8002E828(void* e);
 BOOL fn_80031034(void* e);
 void fn_800317C4(struct Emitter* e, Vec* pos, struct EffectParams* params);
 void fn_80031CA4(Vec* pos, struct EffectParams* params);
 struct Particle* fn_80031F34(struct Particle* list, s32 n);
-s32 fn_80032038(struct ZSortEntry* a, struct ZSortEntry* b);
+s32 fn_80032038(const void* a, const void* b);
 void fn_80032064(Vec* pos, struct StreakParams* dir);
 void fn_80032284(Vec* pos);
 void fn_800324EC(u16 joint, s32 player, s32 other, struct StreakParams* dir);

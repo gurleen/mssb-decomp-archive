@@ -120,11 +120,148 @@ void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp) {
   return NULL;
 }
 
-f64 sndSqrt(f64 v)
-{
-  return dolsqrtf(v);
-}
+// GameCube estimate followed by three double-precision reciprocal-square-root refinements.
+#ifdef __MWERKS__
+DECL_SECT(".rodata") const f32 sndSqrtThree = 3.0f;
+DECL_SECT(".rodata") const f32 sndSqrtHalf = 0.5f;
+DECL_SECT(".rodata") const f32 sndSqrtZero = 0.0f;
 
+asm f32 sndSqrt(register f32 x)
+{
+  nofralloc
+  lis r3, sndSqrtZero@ha
+  lfs f3, sndSqrtZero@l(r3)
+  lfs f0, sndSqrtThree@l(r3)
+  lfs f2, sndSqrtHalf@l(r3)
+  fcmpo cr0, x, f3
+  frsqrte f3, x
+  beqlr
+
+  fmul f4, f3, f3
+  fmul f3, f3, f2
+  fnmsub f4, x, f4, f0
+  fmul f3, f3, f4
+  fmul f4, f3, f3
+  fmul f3, f3, f2
+  fnmsub f4, x, f4, f0
+  fmul f3, f3, f4
+  fmul f4, f3, f3
+  fmul f3, f3, f2
+  fnmsub f4, x, f4, f0
+  fmul f3, f3, f4
+
+  fmul f1, x, f3
+  blr
+}
+#else
+f64 sndSqrt(f32 x)
+{
+  return sqrt(x);
+}
+#endif
+
+// The pairs hold the odd sine coefficients, the quadrant scale and shift,
+// and the zero comparison paired with the last coefficient.
+static const f32 cosPairs[8] = {
+    -0.1666666716f, 0.008333331905f, -0.000198409005f, 2.752600039e-6f,
+    0.6366197467f, 1.570796371f, 0.0f, 2.39000002e-8f,
+};
+
+#ifdef __MWERKS__
+static const f64 cosIntBias = 4503601774854144.0;
+
+asm f32 sndCos(register f32 angle)
+{
+  nofralloc
+  stwu r1, -16(r1)
+  lis r3, cosPairs@ha
+  li r4, 12
+  addi r3, r3, cosPairs@l
+  psq_l f6, 16(r3), 0, 0
+  psq_l f12, 24(r3), 0, 0
+  lis r7, cosIntBias@ha
+
+  // Evaluate sin(angle + pi/2). Save the sign, then split into quadrants.
+  ps_sum0 f1, angle, angle, f6
+  lfd f3, cosIntBias@l(r7)
+  ps_merge10 f11, f6, f6
+  fcmpo cr1, f1, f12
+  lis r6, 0x4330
+  psq_l f0, 0(r3), 0, 0
+  psq_l f2, 8(r3), 0, 0
+  fabs f1, f1
+  fmuls f1, f1, f6
+  stw r6, 8(r1)
+  fctiwz f7, f1
+  stfiwx f7, r1, r4
+  lwz r5, 12(r1)
+  srwi r7, r5, 1
+  xoris r6, r5, 0x8000
+  xor r7, r7, r5
+  stw r6, 12(r1)
+  andi. r7, r7, 1
+  lfd f7, 8(r1)
+  mcrf cr5, cr0
+  fsubs f7, f7, f3
+  fsubs f1, f1, f7
+  andi. r5, r5, 1
+  ps_muls1 f1, f1, f6
+  beq evenQuadrant
+  fsubs f1, f1, f11
+evenQuadrant:
+  fmuls f4, f1, f1
+  beq cr5, positiveQuadrant
+  ps_neg f1, f1
+
+  // With f1 = x, f4 = x^2 and f5 = x^4, evaluate the pairs of
+  // terms of degrees (3,5) and (7,9), then the last term of degree 11.
+positiveQuadrant:
+  fmuls f5, f4, f4
+  ps_muls0 f8, f0, f1
+  ps_muls0 f9, f2, f1
+  ps_muls1 f10, f1, f12
+  ps_muls0 f9, f9, f5
+  fmuls f10, f10, f5
+  ps_muls0 f9, f9, f4
+  fmadds f1, f8, f4, f1
+  fmuls f10, f10, f5
+  ps_madds1 f1, f5, f8, f1
+  fadds f1, f1, f9
+  ps_madds1 f1, f4, f9, f1
+  fmadds f1, f10, f4, f1
+  bge cr1, finish
+  ps_neg f1, f1
+finish:
+  addi r1, r1, 16
+  blr
+}
+#else
+f32 sndCos(f32 angle)
+{
+#pragma STDC FP_CONTRACT OFF
+  f32 shifted = angle + cosPairs[5];
+  f32 quarters = fabsf(shifted) * cosPairs[4];
+  s32 quadrant = (s32)quarters;
+  f32 x = (quarters - quadrant) * cosPairs[5];
+  f32 x2, x4, result;
+
+  if (quadrant & 1) {
+    x -= cosPairs[5];
+  }
+  if ((quadrant ^ (quadrant >> 1)) & 1) {
+    x = -x;
+  }
+
+  x2 = x * x;
+  x4 = x2 * x2;
+  result = fmaf(cosPairs[0] * x, x2, x);
+  result = fmaf(x4, cosPairs[1] * x, result);
+  result += ((cosPairs[2] * x) * x4) * x2;
+  result = fmaf(x2, ((cosPairs[3] * x) * x4) * x2, result);
+  result = fmaf(((cosPairs[7] * x) * x4) * x4, x2, result);
+  return shifted < 0.0f ? -result : result;
+}
+#endif
 
 void sndConvertMs(u32* time) { *time = *time * 256; }
 

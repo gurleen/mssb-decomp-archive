@@ -3,10 +3,17 @@
 
 #include "mssbTypes.h"
 
-struct SoundConfig;
+typedef struct SoundConfig {
+    /* 0x00 */ u8 voices;
+    /* 0x01 */ u8 music;
+    /* 0x02 */ u8 sfx;
+    /* 0x03 */ u8 studios;
+    /* 0x04 */ u32 flags;
+    /* 0x08 */ u32 aramSize;
+} SoundConfig; // size: 0xC
 
 void soundQuit(void);
-void initSound(struct SoundConfig* config, u8* aiStack, u8* heap, u32 heapSize, u8 arg4, u8 arg5, void* arg6);
+void initSound(SoundConfig* config, u8* aiStack, u8* heap, u32 heapSize);
 void fn_800B0934(void* addr);
 void SndFree(void* addr);
 void* SndAlloc(u32 size);

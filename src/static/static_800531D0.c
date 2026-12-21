@@ -1,16 +1,13 @@
 #include "static/static_800531D0.h"
+#include "static/team_setup.h"
+#include "static/menu_screen.h"
+#include "static/menu_sprites.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/spani_default.h"
 #include "static/static_80021188.h"
 #include "static/static_80062578.h"
-
-typedef struct SpaniColor {
-    /* 0x0 */ u8 r;
-    /* 0x1 */ u8 g;
-    /* 0x2 */ u8 b;
-    /* 0x3 */ u8 a;
-} SpaniColor;
+#include "static/selection_state.h"
 
 typedef struct SpaniObj {
     /* 0x00 */ struct SpaniObj* parent;
@@ -55,64 +52,13 @@ typedef struct SpaniSlot {
     /* 0x4 */ SpaniTask* task;
 } SpaniSlot; // size: 0x8
 
-typedef struct ModeSelect {
-    /* 0x00 */ u8 _00[0x36];
-    /* 0x36 */ u8 _36;
-    /* 0x37 */ u8 _37[4];
-    /* 0x3B */ s8 _3B[5];
-    /* 0x40 */ s8 _40[5];
-    /* 0x45 */ s8 _45[4][4];
-    /* 0x55 */ s8 _55[4][4];
-    /* 0x65 */ s8 _65[4];
-    /* 0x69 */ s8 _69[4];
-    /* 0x6D */ u8 _6D[3];
-} ModeSelect; // size: 0x70
-
-extern ModeSelect lbl_803C5F04;
 extern SpaniSlot lbl_80371C30[];
 
 static inline SpaniObj* getSpaniObj(SpaniTask* task, s32 id) {
     return lbl_80371C30[task->_14 + id].obj;
 }
 
-
 extern s32 fn_80042DA8(void* task, s32 index, s32 value);
-
-typedef struct MenuScreen {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u16 _04;
-    /* 0x06 */ u16 _06;
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u16 _0A;
-    /* 0x0C */ u16 _0C;
-    /* 0x0E */ u16 _0E;
-} MenuScreen; // size: 0x10
-
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01;
-    /* 0x02 */ u8 _02;
-    /* 0x03 */ u8 _03;
-    /* 0x04 */ u8 _04;
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06;
-    /* 0x07 */ u8 _07;
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ s8 _0A[10];
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-    /* 0x16 */ u8 _16[10];
-    /* 0x20 */ u8 _20;
-    /* 0x21 */ u8 _21;
-    /* 0x22 */ u8 _22;
-    /* 0x23 */ u8 _23;
-    /* 0x24 */ u8 _24;
-    /* 0x25 */ u8 _25;
-    /* 0x26 */ u8 _26;
-    /* 0x27 */ u8 _27;
-} lbl_8034E978;
 
 extern s32 fn_8000FA9C(s32 id);
 extern s32 fn_8000F988(SpaniTask* task, s32 i, u16 arg2, s32 font, s32 str, BOOL flag);
@@ -120,28 +66,8 @@ extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
 extern void fn_8000FEE8(s32 id);
 extern void fn_8000F8F4(SpaniTask* task);
 extern SpaniTask* lbl_803CC1B8;
-extern struct SpaniDesc lbl_800FEB30;
 
-extern struct {
-    /* 0x00 */ s16 _00[4];
-    /* 0x08 */ u8 _08[0x15 - 0x8];
-    /* 0x15 */ u8 _15;
-} lbl_803C5EE0;
-
-extern u8 lbl_802E4BB0[16];
-extern struct SpaniDesc lbl_800FF540;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46E0];
-    /* 0x46E0 */ s32 _46E0[2];
-    /* 0x46E8 */ u8 _46E8[0x46F8 - 0x46E8];
-    /* 0x46F8 */ s8 ports[2];
-    /* 0x46FA */ u8 _46FA[0x470D - 0x46FA];
-    /* 0x470D */ s8 _470D;
-    /* 0x470E */ s8 _470E;
-} lbl_8034E9A0;
-
-extern MenuScreen lbl_800FEF70[];
+u8 lbl_802E4BB0[16];
 
 static inline BOOL isLockState(s32 lock, s32 state) {
     return lock == state ? TRUE : FALSE;
@@ -182,7 +108,7 @@ static inline SpaniObj* getTeamObj(SpaniTask* task, s32 offset, s32 id) {
 static inline void setScreen(s16 id) {
     lbl_8034E978._00 = id;
     lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[id]._08;
+    lbl_8034E978._08 = lbl_800FEF70[id].frame;
 }
 
 // .text:0x800569C8 size:0x11C
@@ -203,44 +129,40 @@ void fn_800569C8(void) {
 }
 
 // .text:0x80056120 size:0x8A8
-// 83.62%: first draft from m2c, one run; the opening copy into lbl_802E4BB0 and
-// the nested team/slot loop's strength-reduced indices still differ.
 void fn_80056120(void) {
-    SpaniTask* task;
+    SpaniTask* task = lbl_803CC1B8;
     s32 i;
     s32 j;
-    s32 id;
     BOOL star;
-    s8 v;
+    s32 captain;
 
-    lbl_803C5EE0._00[0] = lbl_803C5F04._65[0];
     for (i = 0; i < 4; i++) {
-        for (j = 0; j < 4; j++) {
-            lbl_802E4BB0[i * 4 + j] = lbl_803C5F04._45[i][j];
-        }
+        lbl_802E4BB0[i * 4] = lbl_803C5F04.toggle[i][0];
+        lbl_802E4BB0[i * 4 + 1] = lbl_803C5F04.toggle[i][1];
+        lbl_802E4BB0[i * 4 + 2] = lbl_803C5F04.toggle[i][2];
+        lbl_802E4BB0[i * 4 + 3] = lbl_803C5F04.toggle[i][3];
     }
-    task = lbl_803CC1B8;
-    lbl_802E4BB0[2] = lbl_803C5F04._3B[2];
-    lbl_802E4BB0[3] = lbl_803C5F04._3B[3];
-    lbl_802E4BB0[4] = lbl_803C5F04._3B[4];
-    lbl_803C5EE0._00[1] = lbl_803C5F04._65[1];
-    lbl_803C5EE0._00[2] = lbl_803C5F04._65[2];
-    lbl_803C5EE0._00[3] = lbl_803C5F04._65[3];
-    fn_80034E20(task, &lbl_800FF540);
+    lbl_802E4BB0[2] = lbl_803C5F04.option[2];
+    lbl_802E4BB0[3] = lbl_803C5F04.option[3];
+    lbl_802E4BB0[4] = lbl_803C5F04.option[4];
+    for (i = 0; i < 4; i++) {
+        lbl_803C5EE0.cursor[i] = lbl_803C5F04.cursor[i];
+    }
+    fn_80034E20(task, lbl_800FF540);
     for (i = 1; i < 5; i++) {
         fn_800363D8(task, i + 1, 1, 0x110, i - 1);
         if (i > 1) {
-            lbl_80371C30[task->_14 + 0x1B + i].obj->_5C = (i - 2) << 16;
-            lbl_80371C30[task->_14 + 0x1B + i].obj->_54 &= ~2;
+            lbl_80371C30[task->_14 + 0x1D + i - 2].obj->_5C = (i - 2) << 16;
+            lbl_80371C30[task->_14 + 0x1D + i - 2].obj->_54 &= ~2;
         }
     }
-    lbl_80371C30[task->_14 + 0xC + lbl_803C5F04._3B[1]].obj->_64 = 0x107;
-    lbl_80371C30[task->_14 + 0xE + (lbl_803C5F04._3B[2] ^ 1)].obj->_64 = 0x107;
-    fn_800363D8(task, 0x20, 1, 0xF9, lbl_803C5F04._3B[2] ^ 1);
-    lbl_80371C30[task->_14 + 0x10 + lbl_803C5F04._3B[3]].obj->_64 = 0x109;
-    fn_800363D8(task, 0x21, 1, 0xF9, lbl_803C5F04._3B[3] + 2);
-    lbl_80371C30[task->_14 + 0x15 + (lbl_803C5F04._3B[4] ^ 1)].obj->_64 = 0x107;
-    fn_800363D8(task, 0x22, 1, 0xF9, lbl_803C5F04._3B[4] ^ 1);
+    lbl_80371C30[task->_14 + 0xC + lbl_803C5F04.option[1]].obj->_64 = 0x107;
+    lbl_80371C30[task->_14 + 0xE + (lbl_803C5F04.option[2] ^ 1)].obj->_64 = 0x107;
+    fn_800363D8(task, 0x20, 1, 0xF9, lbl_803C5F04.option[2] ^ 1);
+    lbl_80371C30[task->_14 + 0x10 + lbl_803C5F04.option[3]].obj->_64 = 0x109;
+    fn_800363D8(task, 0x21, 1, 0xF9, lbl_803C5F04.option[3] + 2);
+    lbl_80371C30[task->_14 + 0x15 + (lbl_803C5F04.option[4] ^ 1)].obj->_64 = 0x107;
+    fn_800363D8(task, 0x22, 1, 0xF9, lbl_803C5F04.option[4] ^ 1);
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings._10 == 0 && i != 0) {
             fn_800363D8(task, i + 0xC, 1, 0x116, 0xD);
@@ -253,8 +175,9 @@ void fn_80056120(void) {
     for (i = 0; i < 5; i++) {
         fn_800363D8(task, i + 0x10, 1, 0x116, i + 4);
     }
-    getSpaniObj(task, 0x18)->_5C = lbl_8034E9A0._470D << 16;
-    getSpaniObj(task, 0x19)->_5C = lbl_8034E9A0._470E << 16;
+    for (i = 0; i < 2; i++) {
+        lbl_80371C30[task->_14 + 0x18 + i].obj->_5C = lbl_8034E9A0.logos[i] << 16;
+    }
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings._10 == 0 && i != 0) {
             if (lbl_8034E9A0.ports[0] == 0) {
@@ -270,31 +193,30 @@ void fn_80056120(void) {
             star = TRUE;
         }
         if (star) {
-            v = starMissionCompletionTracker._441F[0];
+            captain = starMissionCompletionTracker.signedOpponentCaptain;
         } else {
-            v = lbl_8034E9A0._46E0[i];
+            captain = lbl_8034E9A0.captains[i];
         }
-        lbl_80371C30[task->_14 + 0x3D + i].obj->_5C = v << 16;
+        lbl_80371C30[task->_14 + 0x3D + i].obj->_5C = (u32)captain << 16;
         fn_800363D8(task, i * 4 + 0x2B, 1, 0x11A, 0);
         fn_800363D8(task, i * 4 + 0x2C, 1, 0x11A, 1);
         fn_800363D8(task, i * 4 + 0x2D, 1, 0x11A, 2);
         fn_800363D8(task, i * 4 + 0x2E, 1, 0x11A, 3);
         for (j = 0; j < 4; j++) {
-            id = j + i * 4 + 0x33;
             if (j == 0) {
-                fn_800363D8(task, id, 1, 0x116, 1);
-                fn_800363D8(task, id, 2, 0x116, 0);
-                lbl_80371C30[task->_14 + 0x33 + j + i * 4].obj->_5C = lbl_803C5F04._45[i][j] * (10 << 16);
+                fn_800363D8(task, j + 0x33 + i * 4, 1, 0x116, 1);
+                fn_800363D8(task, j + 0x33 + i * 4, 2, 0x116, 0);
+                lbl_80371C30[task->_14 + 0x33 + j + i * 4].obj->_5C = lbl_803C5F04.toggle[i][j] * (10 << 16);
             } else if (j == 3) {
-                fn_800363D8(task, id, 1, 0x116, 2);
-                fn_800363D8(task, id, 2, 0x116, 3);
-                lbl_80371C30[task->_14 + 0x33 + j + i * 4].obj->_5C = (lbl_803C5F04._45[i][j] ^ 1) * (10 << 16);
+                fn_800363D8(task, j + 0x33 + i * 4, 1, 0x116, 2);
+                fn_800363D8(task, j + 0x33 + i * 4, 2, 0x116, 3);
+                lbl_80371C30[task->_14 + 0x33 + j + i * 4].obj->_5C = (lbl_803C5F04.toggle[i][j] ^ 1) * (10 << 16);
             } else {
-                fn_800363D8(task, id, 1, 0x116, 1);
-                fn_800363D8(task, id, 2, 0x116, 0xE);
-                lbl_80371C30[task->_14 + 0x33 + j + i * 4].obj->_5C = lbl_803C5F04._45[i][j] * (10 << 16);
+                fn_800363D8(task, j + 0x33 + i * 4, 1, 0x116, 1);
+                fn_800363D8(task, j + 0x33 + i * 4, 2, 0x116, 0xE);
+                lbl_80371C30[task->_14 + 0x33 + j + i * 4].obj->_5C = lbl_803C5F04.toggle[i][j] * (10 << 16);
             }
-            if (lbl_803C5F04._45[i][j] != 0) {
+            if (lbl_803C5F04.toggle[i][j] != 0) {
                 if (j != 3) {
                     lbl_80371C30[task->_14 + 0x47 + j * 4 + i].obj->_54 |= 2;
                     lbl_80371C30[task->_14 + 0x49 + j * 4 + i].obj->_54 &= ~2;
@@ -320,50 +242,116 @@ void fn_80056120(void) {
     lbl_803CC1B8->func = fn_800559EC;
 }
 
-// .text:0x800559EC size:0x734
-// 98.07%: in the counting blocks the target sets count after the call's arguments
-// and computes each result straight into done; the base copies it (mr).
-void fn_800559EC(void) {
-    s32 count;
+static inline s32 countAnimDone(void* task, s32 id, s32 frame, s32* count) {
+    (*count)++;
+    return fn_80042DA8(task, id, frame) != 0;
+}
+
+static inline void checkOptionEntry(SpaniTask* task, s32 port) {
     s32 done;
-    s32 port;
-    SpaniTask* task = lbl_803CC1B8;
+    s32 count;
+
+    if (lbl_803C66B0.rows[8].port[port] == 1) {
+        done = 0;
+        count = 0;
+        if (lbl_803C5F04._36 == 0) {
+            if (lbl_803C5F04.option[1] == 1) {
+                count++;
+                done += (fn_80042DA8(task, 0x1A, 5) != 0);
+            } else {
+                count++;
+                done += (fn_80042DA8(task, 0x1A, 0x19) != 0);
+            }
+            if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == 5) {
+                done += countAnimDone(task, 0x57, 0x14, &count);
+            }
+        }
+        done += countAnimDone(task, 0x1B, 0x21, &count);
+        done += countAnimDone(task, 0x58, 10, &count);
+        if (done == count) {
+            fn_80062674(port);
+            lbl_803C66B0.rows[8].port[port] = 2;
+        }
+    }
+}
+
+static inline void checkOptionExit(SpaniTask* task, s32 port) {
+    s32 done;
+    s32 count;
+
+    if (lbl_803C66B0.rows[8].port[port] == 1) {
+        done = 0;
+        count = 0;
+        if (lbl_803C5F04._36 == 0) {
+            if (lbl_803C5F04.option[1] == 1) {
+                done += countAnimDone(task, 0x1A, 0, &count);
+            } else {
+                done += countAnimDone(task, 0x1A, 0x1E, &count);
+            }
+        }
+        done += countAnimDone(task, 0x1B, 0, &count);
+        if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == 5) {
+            done += countAnimDone(task, 0x57, 0x1E, &count);
+        }
+        if (done == count) {
+            lbl_803C5EE0._15 = 1;
+            fn_80062674(port);
+            lbl_803C66B0.rows[8].port[port] = 2;
+        }
+    }
+}
+
+static inline void resetOptionCursors(SpaniTask* task) {
     s8 a;
     s8 b;
+
+    if (lbl_803C66B0.rows[8].port[0] == 0) {
+        a = lbl_803C5F04.cursor[0];
+        b = lbl_803C5F04.cursor[1];
+        lbl_803C5F04.prevCursor[1] = 0;
+        lbl_803C5F04.cursor[1] = 0;
+        lbl_803C5F04.prevCursor[0] = 0;
+        lbl_803C5F04.cursor[0] = 0;
+        getSpaniObj(task, 0x26)->_68 = 4;
+        getSpaniObj(task, 0x29)->_68 = 4;
+        getSpaniObj(task, 0x2A)->_68 = 4;
+        getSpaniObj(task, 0xB)->_54 |= 2;
+        getSpaniObj(task, 0xB)->_68 = 1;
+        lbl_80371C30[task->_14 + 0x2B + a].obj->_5C = 10 << 16;
+        lbl_80371C30[task->_14 + 0x2B + a].obj->_68 = 4;
+        lbl_80371C30[task->_14 + 0x3F + a * 2].obj->_68 = 4;
+        if (g_d_GameSettings._10 == 1) {
+            lbl_80371C30[task->_14 + 0x2F + b].obj->_5C = 10 << 16;
+            lbl_80371C30[task->_14 + 0x2F + b].obj->_68 = 4;
+            lbl_80371C30[task->_14 + 0x40 + b * 2].obj->_68 = 4;
+        }
+        getSpaniObj(task, 0)->_68 = 1;
+        getSpaniObj(task, 0x58)->_68 = 4;
+        fn_800626EC(0);
+        lbl_803C66B0.rows[8].port[0] = 1;
+    }
+    if (lbl_803C66B0.rows[8].port[0] == 1 && isAnimDone(task, 0x58, 10) == TRUE) {
+        fn_80062674(0);
+        lbl_803C66B0.rows[8].port[0] = 2;
+    }
+}
+
+// .text:0x800559EC size:0x734
+void fn_800559EC(void) {
+    SpaniTask* task = lbl_803CC1B8;
+    s32 port;
 
     for (port = 0; port < 2; port++) {
         switch (lbl_803C66B0.step[port]) {
         case 41:
             fn_80055798(task, port);
-            if (lbl_803C66B0.rows[8].port[port] == 1) {
-                done = 0;
-                count = 0;
-                if (lbl_803C5F04._36 == 0) {
-                    if (lbl_803C5F04._3B[1] == 1) {
-                        count = 1;
-                        done = isAnimDone(task, 0x1A, 5);
-                    } else {
-                        count = 1;
-                        done = isAnimDone(task, 0x1A, 0x19);
-                    }
-                    if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == 5) {
-                        count++;
-                        done += isAnimDone(task, 0x57, 0x14);
-                    }
-                }
-                done += isAnimDone(task, 0x1B, 0x21);
-                done += isAnimDone(task, 0x58, 10);
-                if (done == count + 2) {
-                    fn_80062674(port);
-                    lbl_803C66B0.rows[8].port[port] = 2;
-                }
-            }
+            checkOptionEntry(task, port);
             break;
         case 42:
             if (lbl_803C66B0.rows[8].port[port] == 0) {
                 if (lbl_803C5F04._36 == 0) {
                     getSpaniObj(task, 0)->_68 = 4;
-                    if (lbl_803C5F04._3B[1] == 1) {
+                    if (lbl_803C5F04.option[1] == 1) {
                         getSpaniObj(task, 0x1A)->_68 = 4;
                     } else {
                         getSpaniObj(task, 0x1A)->_68 = 1;
@@ -382,30 +370,7 @@ void fn_800559EC(void) {
                 fn_800626EC(port);
                 lbl_803C66B0.rows[8].port[port] = 1;
             }
-            if (lbl_803C66B0.rows[8].port[port] == 1) {
-                done = 0;
-                count = 0;
-                if (lbl_803C5F04._36 == 0) {
-                    if (lbl_803C5F04._3B[1] == 1) {
-                        count = 1;
-                        done = isAnimDone(task, 0x1A, 0);
-                    } else {
-                        count = 1;
-                        done = isAnimDone(task, 0x1A, 0x1E);
-                    }
-                }
-                count++;
-                done += isAnimDone(task, 0x1B, 0);
-                if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == 5) {
-                    count++;
-                    done += isAnimDone(task, 0x57, 0x1E);
-                }
-                if (done == count) {
-                    lbl_803C5EE0._15 = 1;
-                    fn_80062674(port);
-                    lbl_803C66B0.rows[8].port[port] = 2;
-                }
-            }
+            checkOptionExit(task, port);
             break;
         case 43:
             fn_80055374(task, port);
@@ -415,35 +380,7 @@ void fn_800559EC(void) {
             }
             break;
         case 44:
-            if (lbl_803C66B0.rows[8].port[0] == 0) {
-                a = lbl_803C5F04._65[0];
-                b = lbl_803C5F04._65[1];
-                lbl_803C5F04._69[1] = 0;
-                lbl_803C5F04._65[1] = 0;
-                lbl_803C5F04._69[0] = 0;
-                lbl_803C5F04._65[0] = 0;
-                getSpaniObj(task, 0x26)->_68 = 4;
-                getSpaniObj(task, 0x29)->_68 = 4;
-                getSpaniObj(task, 0x2A)->_68 = 4;
-                getSpaniObj(task, 0xB)->_54 |= 2;
-                getSpaniObj(task, 0xB)->_68 = 1;
-                lbl_80371C30[task->_14 + 0x2B + a].obj->_5C = 10 << 16;
-                lbl_80371C30[task->_14 + 0x2B + a].obj->_68 = 4;
-                lbl_80371C30[task->_14 + 0x3F + a * 2].obj->_68 = 4;
-                if (g_d_GameSettings._10 == 1) {
-                    lbl_80371C30[task->_14 + 0x2F + b].obj->_5C = 10 << 16;
-                    lbl_80371C30[task->_14 + 0x2F + b].obj->_68 = 4;
-                    lbl_80371C30[task->_14 + 0x40 + b * 2].obj->_68 = 4;
-                }
-                getSpaniObj(task, 0)->_68 = 1;
-                getSpaniObj(task, 0x58)->_68 = 4;
-                fn_800626EC(0);
-                lbl_803C66B0.rows[8].port[0] = 1;
-            }
-            if (lbl_803C66B0.rows[8].port[0] == 1 && isAnimDone(task, 0x58, 10) == TRUE) {
-                fn_80062674(0);
-                lbl_803C66B0.rows[8].port[0] = 2;
-            }
+            resetOptionCursors(task);
             break;
         case 48:
             fn_80054B00(task, port);
@@ -484,7 +421,7 @@ void fn_80055798(SpaniTask* task, s32 port) {
 
     if (isLockState(lbl_803C66B0.rows[8].port[port], 0)) {
         if (lbl_803C5F04._36 == 0) {
-            if (lbl_803C5F04._3B[1] == 1) {
+            if (lbl_803C5F04.option[1] == 1) {
                 lbl_80371C30[task->_14 + 0x1A].obj->_68 = 1;
             } else {
                 getSpaniObj(task, 0x1A)->_5C = 0x1E0000;
@@ -555,17 +492,17 @@ void fn_80055374(SpaniTask* task, s32 port) {
         lbl_80371C30[task->_14 + 0x26].obj->_68 = 1;
         lbl_80371C30[task->_14 + 0x29].obj->_68 = 1;
         lbl_80371C30[task->_14 + 0x2A].obj->_68 = 1;
-        next = lbl_803C5F04._69[port];
-        lbl_803C5F04._69[port] = 0;
+        next = lbl_803C5F04.prevCursor[port];
+        lbl_803C5F04.prevCursor[port] = 0;
         getTeamObj(task, next, 1)->_5C = 0;
         getTeamObj(task, next, 1)->_68 = 0;
-        animRowSelection(task, next, lbl_803C5F04._3B[(u8)next]);
+        animRowSelection(task, next, lbl_803C5F04.option[(u8)next]);
         getSpaniObj(task, 0)->_5C = 10 << 16;
         getSpaniObj(task, 0)->_68 = 4;
         for (i = 0; i < 2; i++) {
             if (g_d_GameSettings._10 != 0 || i == 0) {
-                lbl_80371C30[task->_14 + 0x2B + lbl_803C5F04._65[i] + i * 4].obj->_68 = 1;
-                lbl_80371C30[task->_14 + 0x3F + lbl_803C5F04._65[i] * 2 + i].obj->_68 = 1;
+                lbl_80371C30[task->_14 + 0x2B + lbl_803C5F04.cursor[i] + i * 4].obj->_68 = 1;
+                lbl_80371C30[task->_14 + 0x3F + lbl_803C5F04.cursor[i] * 2 + i].obj->_68 = 1;
             }
         }
         lbl_80371C30[task->_14 + 0xB].obj->_54 &= ~2;
@@ -583,19 +520,19 @@ void fn_80054B00(SpaniTask* task, s32 port) {
     s8 b;
 
     if (isLockState(lbl_803C66B0.rows[8].port[port], 0)) {
-        cur = lbl_803C5F04._65[port];
-        next = lbl_803C5F04._69[port];
+        cur = lbl_803C5F04.cursor[port];
+        next = lbl_803C5F04.prevCursor[port];
         if (cur != 0) {
             if (lbl_803C5F04._36 == 0) {
-                a = lbl_803C5F04._3B[cur];
-                b = lbl_803C5F04._40[next];
+                a = lbl_803C5F04.option[cur];
+                b = lbl_803C5F04.prevOption[next];
             } else {
-                a = lbl_803C5F04._45[port][cur];
-                b = lbl_803C5F04._55[port][next];
+                a = lbl_803C5F04.toggle[port][cur];
+                b = lbl_803C5F04.prevToggle[port][next];
             }
         } else if (lbl_803C5F04._36 == 1) {
-            a = lbl_803C5F04._45[port][cur];
-            b = lbl_803C5F04._55[port][next];
+            a = lbl_803C5F04.toggle[port][cur];
+            b = lbl_803C5F04.prevToggle[port][next];
         }
         if (cur != next) {
             if (lbl_803C5F04._36 == 0) {
@@ -604,7 +541,7 @@ void fn_80054B00(SpaniTask* task, s32 port) {
                     getTeamObj(task, next, 1)->_68 = 0;
                     getSpaniObj(task, 0xB)->_5C = 0;
                     getSpaniObj(task, 0xB)->_68 = 1;
-                    animRowSelection(task, next, lbl_803C5F04._3B[(u8)next]);
+                    animRowSelection(task, next, lbl_803C5F04.option[(u8)next]);
                 } else if (next == 0) {
                     getTeamObj(task, cur, 1)->_68 = 1;
                     getSpaniObj(task, 0xB)->_5C = 10 << 16;
@@ -613,7 +550,7 @@ void fn_80054B00(SpaniTask* task, s32 port) {
                     getTeamObj(task, cur, 1)->_68 = 1;
                     getTeamObj(task, next, 1)->_5C = 0;
                     getTeamObj(task, next, 1)->_68 = 0;
-                    animRowSelection(task, next, lbl_803C5F04._3B[(u8)next]);
+                    animRowSelection(task, next, lbl_803C5F04.option[(u8)next]);
                 }
             } else {
                 if (port == 0) {
@@ -633,7 +570,7 @@ void fn_80054B00(SpaniTask* task, s32 port) {
             if (lbl_803C5F04._36 == 0 && cur != 0) {
                 fn_800542C4(cur, next, task);
             } else if (lbl_803C5F04._36 == 1) {
-                if (lbl_803C5F04._37[port] == 0) {
+                if (lbl_803C5F04.dir[port] == 0) {
                     lbl_80371C30[task->_14 + 0x33 + cur + port * 4].obj->_68 = 4;
                     lbl_80371C30[task->_14 + 0x47 + cur * 4 + port].obj->_54 &= ~2;
                     lbl_80371C30[task->_14 + 0x49 + cur * 4 + port].obj->_54 |= 2;
@@ -654,48 +591,49 @@ void fn_80054B00(SpaniTask* task, s32 port) {
 }
 
 // .text:0x80054910 size:0x1F0
-// 91.77%: the target branches around a one-case test of cur, sets waited after
-// the call's arguments and copies each result into done (mr r7).
 void fn_80054910(void* task, s32 port) {
     s8 cur;
     s8 next;
     s8 a;
     s8 b;
-    BOOL done;
-    BOOL waited;
+    s32 done;
+    s32 waited;
 
     if (isLockState(lbl_803C66B0.rows[8].port[port], 1)) {
-        cur = lbl_803C5F04._65[port];
-        next = lbl_803C5F04._69[port];
+        cur = lbl_803C5F04.cursor[port];
+        next = lbl_803C5F04.prevCursor[port];
+        // The original only loads both option values for a nonzero cursor.
         if (cur != 0) {
             if (lbl_803C5F04._36 == 0) {
-                a = lbl_803C5F04._3B[cur];
-                b = lbl_803C5F04._40[next];
+                a = lbl_803C5F04.option[cur];
+                b = lbl_803C5F04.prevOption[next];
             } else {
-                a = lbl_803C5F04._45[port][cur];
-                b = lbl_803C5F04._55[port][next];
+                a = lbl_803C5F04.toggle[port][cur];
+                b = lbl_803C5F04.prevToggle[port][next];
             }
         }
-        done = FALSE;
-        waited = FALSE;
+        done = 0;
+        waited = 0;
         if (next == cur && a != b) {
             if (lbl_803C5F04._36 == 0 && cur != 0) {
-                if (cur == 1) {
+                switch (cur) {
+                case 1:
                     if (a != 0) {
-                        waited = TRUE;
-                        done = fn_80042DA8(task, 0x1A, 5) != 0;
+                        waited++;
+                        done = isAnimDone(task, 0x1A, 5);
                     } else {
-                        waited = TRUE;
+                        waited++;
                         done = isAnimDone(task, 0x1A, 0x19);
                     }
+                    break;
                 }
             } else if (lbl_803C5F04._36 == 1) {
-                if (lbl_803C5F04._37[port] == 0) {
-                    waited = TRUE;
-                    done = isAnimDone(task, cur + port * 4 + 0x33, 0);
+                if (lbl_803C5F04.dir[port] == 0) {
+                    waited++;
+                    done = isAnimDone(task, cur + 0x33 + port * 4, 0);
                 } else {
-                    waited = TRUE;
-                    done = isAnimDone(task, cur + port * 4 + 0x33, 10);
+                    waited++;
+                    done = isAnimDone(task, cur + 0x33 + port * 4, 10);
                 }
             }
         }
@@ -709,8 +647,8 @@ void fn_80054910(void* task, s32 port) {
 // .text:0x800542C4 size:0x64C
 void fn_800542C4(u8 row, u8 cur, SpaniTask* task) {
     s32 i;
-    s8 sel = lbl_803C5F04._3B[row];
-    s8 sel2 = lbl_803C5F04._40[row];
+    s8 sel = lbl_803C5F04.option[row];
+    s8 sel2 = lbl_803C5F04.prevOption[row];
 
     switch (row) {
     case 1:
@@ -745,8 +683,8 @@ void fn_800542C4(u8 row, u8 cur, SpaniTask* task) {
         }
         getSpaniObj(task, 0x20)->_5C = 0;
         getSpaniObj(task, 0x23)->_5C = 10 << 16;
-        fn_800363D8(task, 0x20, 1, 0xF9, lbl_803C5F04._3B[2] ^ 1);
-        fn_800363D8(task, 0x23, 1, 0xF9, lbl_803C5F04._40[2] ^ 1);
+        fn_800363D8(task, 0x20, 1, 0xF9, lbl_803C5F04.option[2] ^ 1);
+        fn_800363D8(task, 0x23, 1, 0xF9, lbl_803C5F04.prevOption[2] ^ 1);
         getSpaniObj(task, 0x20)->_68 = 1;
         getSpaniObj(task, 0x23)->_68 = 4;
         break;
@@ -763,8 +701,8 @@ void fn_800542C4(u8 row, u8 cur, SpaniTask* task) {
         }
         getSpaniObj(task, 0x21)->_5C = 0;
         getSpaniObj(task, 0x24)->_5C = 10 << 16;
-        fn_800363D8(task, 0x21, 1, 0xF9, lbl_803C5F04._3B[3] + 2);
-        fn_800363D8(task, 0x24, 1, 0xF9, lbl_803C5F04._40[3] + 2);
+        fn_800363D8(task, 0x21, 1, 0xF9, lbl_803C5F04.option[3] + 2);
+        fn_800363D8(task, 0x24, 1, 0xF9, lbl_803C5F04.prevOption[3] + 2);
         getSpaniObj(task, 0x21)->_68 = 1;
         getSpaniObj(task, 0x24)->_68 = 4;
         break;
@@ -780,30 +718,33 @@ void fn_800542C4(u8 row, u8 cur, SpaniTask* task) {
         }
         getSpaniObj(task, 0x22)->_5C = 0;
         getSpaniObj(task, 0x25)->_5C = 10 << 16;
-        fn_800363D8(task, 0x22, 1, 0xF9, lbl_803C5F04._3B[4] ^ 1);
-        fn_800363D8(task, 0x25, 1, 0xF9, lbl_803C5F04._40[4] ^ 1);
+        fn_800363D8(task, 0x22, 1, 0xF9, lbl_803C5F04.option[4] ^ 1);
+        fn_800363D8(task, 0x25, 1, 0xF9, lbl_803C5F04.prevOption[4] ^ 1);
         getSpaniObj(task, 0x22)->_68 = 1;
         getSpaniObj(task, 0x25)->_68 = 4;
         break;
     }
 }
 
-// .text:0x80053FE8 size:0x2DC
-// 99.13%: the target sets the four zero flags and starts the fill loop's counter
-// from one li r0,0; the base loads 0 twice.
-void fn_80053FE8(void) {
-    SpaniTask* task = lbl_803CC1B8;
+static inline void resetMenuText(void) {
     s32 i;
-    s32 j;
 
     lbl_8034E978._25 = 0;
     lbl_8034E978._24 = 0;
     lbl_8034E978._05 = 0;
     lbl_8034E978._04 = 0;
-    for (j = 0; j < 10; j++) {
-        lbl_8034E978._0A[j] = -1;
+    for (i = 0; i < 10; i++) {
+        lbl_8034E978._0A[i] = -1;
     }
-    fn_80034E20(task, &lbl_800FEB30);
+}
+
+// .text:0x80053FE8 size:0x2DC
+void fn_80053FE8(void) {
+    SpaniTask* task = lbl_803CC1B8;
+    s32 i;
+
+    resetMenuText();
+    fn_80034E20(task, lbl_800FEB30);
     getSpaniObj(task, 6)->_5C = (lbl_8034E978._03 + lbl_800FEF70[lbl_8034E978._00]._00) << 16;
     getSpaniObj(task, 5)->_5C = lbl_800FEF70[lbl_8034E978._00]._06 << 16;
     fn_800363D8(task, 5, 1, 0xEF, lbl_800FEF70[lbl_8034E978._00]._02);
@@ -812,13 +753,13 @@ void fn_80053FE8(void) {
     lbl_8034E978._27 = 1;
     getSpaniObj(task, 7)->_5C = lbl_8034E978._08 << 16;
     getSpaniObj(task, 8)->_5C = lbl_8034E978._09 << 16;
-    if (lbl_800FEF70[lbl_8034E978._00]._0A != 0xFFFF) {
-        lbl_8034E978._14 = lbl_800FEF70[lbl_8034E978._00]._0C - lbl_800FEF70[lbl_8034E978._00]._0A;
+    if (lbl_800FEF70[lbl_8034E978._00].textBegin != 0xFFFF) {
+        lbl_8034E978._14 = lbl_800FEF70[lbl_8034E978._00].textEnd - lbl_800FEF70[lbl_8034E978._00].textBegin;
         for (i = 0; i < 10; i++) {
             if (i < lbl_8034E978._14) {
-                lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, i + lbl_800FEF70[lbl_8034E978._00]._0A, 0);
+                lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, i + lbl_800FEF70[lbl_8034E978._00].textBegin, 0);
             } else {
-                lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, lbl_800FEF70[lbl_8034E978._00]._0A, 0);
+                lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, lbl_800FEF70[lbl_8034E978._00].textBegin, 0);
             }
         }
     } else {
@@ -874,7 +815,7 @@ void fn_80053810(void) {
                 } else {
                     getSpaniObj(task, 8)->_5C = lbl_8034E978._09 << 16;
                 }
-                lbl_8034E978._14 = lbl_800FEF70[lbl_8034E978._00]._0C - lbl_800FEF70[lbl_8034E978._00]._0A;
+                lbl_8034E978._14 = lbl_800FEF70[lbl_8034E978._00].textEnd - lbl_800FEF70[lbl_8034E978._00].textBegin;
                 if (lbl_8034E978._14 == 0) {
                     getSpaniObj(task, 9)->_54 &= ~2;
                 }
@@ -882,9 +823,9 @@ void fn_80053810(void) {
                     if (i < lbl_8034E978._14) {
                         lbl_80371C30[task->_14 + 0x16 + i].obj->_54 |= 2;
                         if (lbl_8034E978._0A[i] != -1) {
-                            fn_8000FE08(lbl_8034E978._0A[i], 0, i + lbl_800FEF70[lbl_8034E978._00]._0A);
+                            fn_8000FE08(lbl_8034E978._0A[i], 0, i + lbl_800FEF70[lbl_8034E978._00].textBegin);
                         } else {
-                            lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, i + lbl_800FEF70[lbl_8034E978._00]._0A, 0);
+                            lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, i + lbl_800FEF70[lbl_8034E978._00].textBegin, 0);
                         }
                     } else {
                         lbl_80371C30[task->_14 + 0x16 + i].obj->_54 &= ~2;
@@ -958,7 +899,7 @@ void fn_800531D0(SpaniTask* task) {
     s32 i;
     s32 len;
 
-    if (lbl_800FEF70[lbl_8034E978._00]._0A != 0xFFFF) {
+    if (lbl_800FEF70[lbl_8034E978._00].textBegin != 0xFFFF) {
         if (lbl_8034E978._20 == 0) {
             for (i = 0; i < lbl_8034E978._14; i++) {
                 getTeamObj(task, i, 0x16)->_54 |= 2;

@@ -38,9 +38,6 @@ $(BUILD_DIR)/src/Dolphin/TRK_MINNOW_DOLPHIN/serpoll.o: CFLAGS += -sdata 8
 $(BUILD_DIR)/src/Dolphin/TRK_MINNOW_DOLPHIN/ddh/main.o: CFLAGS += -sdata 8
 $(BUILD_DIR)/src/Dolphin/TRK_MINNOW_DOLPHIN/gdev/main.o: CFLAGS += -sdata 8
 
-# Force targsupp to be 32-aligned
-$(BUILD_DIR)/src/Dolphin/TRK_MINNOW_DOLPHIN/targsupp.o: CFLAGS += -func_align 32
-
 DEPENDS += $(TRK_MINNOW_DOLPHIN_FILES:.o=.d)
 
 $(BUILD_DIR)/src/Dolphin/TRK_MINNOW_DOLPHIN/TRK_MINNOW_DOLPHIN.a: $(TRK_MINNOW_DOLPHIN_FILES)

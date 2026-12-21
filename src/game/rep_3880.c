@@ -1,4 +1,7 @@
 #include "game/rep_3880.h"
+#include "game/hud_state.h"
+#include "static/scene.h"
+#include "static/spark_line.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
@@ -108,7 +111,7 @@ typedef struct TexInfo3880 {
     /* 0x1C */ u16 _1C;
 } TexInfo3880; // size: 0x20
 
-typedef struct {
+typedef struct TexSet3880 {
     /* 0x00 */ u32 _00;
     /* 0x04 */ TexInfo3880 tex[1];
 } TexSet3880;
@@ -181,18 +184,6 @@ extern struct {
 } lbl_8036E548;
 
 extern struct {
-    /* 0x00 */ u8 _00[0x64];
-    /* 0x64 */ void* _64;
-    /* 0x68 */ TexSet3880* _68;
-    /* 0x6C */ TexSet3880* _6C;
-} lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ u8 _28;
-} lbl_80366158;
-
-extern struct {
     /* 0x00 */ u8 _00[0x4];
     /* 0x04 */ s32 _004;
 } lbl_3_common_bss_35154;
@@ -219,11 +210,6 @@ typedef struct {
     /* 0x08 */ s32 _08[18];
 } UnkBurst3880; // size: 0x50
 
-typedef struct {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04[16];
-} UnkSpark3880; // size: 0x44
-
 // .data outside this unit's split
 extern f32 lbl_3_data_21770[6];
 
@@ -234,7 +220,7 @@ static UnkBurst3880 lbl_3_data_266B0[3] = {
     { 0, 7, { 4, 78000, 60000, 50000, 12, 6, 109000, 101000, 0, 60, 4500000, 9500000, -1000000, 4500000, 0xFFFFFF00, 0, 0, 0 } },
     { 0, 18, { 0, 90000, 120000, 10000, 20, 10, 103000, 105999, 0, 60, 10000000, 18000000, 1000000, -1000000, 0x3C3C3C00, 0, 0, 0 } },
 };
-static UnkSpark3880 lbl_3_data_267A0 = { 0, { 20, 8, 0, 250000, 50000, 550000, 0, 0, 12, 13, 14, 15, 16, 17, 18, 19 } };
+static SparkLineParams lbl_3_data_267A0 = { 0, 20, 8, 0, 250000, 50000, 550000, 0, 0, { 12, 13, 14, 15, 16, 17, 18, 19 } };
 static s16 lbl_3_data_267E4[4][2] = { { 11, 10 }, { 15, 14 }, { 17, 16 }, { 13, 12 } };
 UnkBurst3880 lbl_3_data_267F4 = {
     0, 10, { 3, 100000, 30000, 10000, 12, 8, 110000, 50000, 0, 60, 4500000, 20000000, 0, 2000000, 0xFFFFFF00, 0, 75000, 0 }
@@ -288,8 +274,7 @@ extern void fn_800B24D4(s32 id);
 extern void fn_800B27DC(Mtx44 proj, GXProjectionType type);
 extern void fn_800B2160(s32 mode);
 extern void fn_800B1468(Vec* corners, u32 color, TexInfo3880* tex);
-extern void fn_80030D88(Vec* pos, Vec* dir, UnkBurst3880* burst, s32 n);
-extern void fn_8002F5F4(Vec* pos, Vec* dir, UnkSpark3880* spark);
+extern void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
 extern void fn_80030470(Vec* pos, Vec* dir, Vec* back, UnkBurst3880* burst, s32 n);
 extern Particle3880* fn_80031F34(Particle3880* particles, s32 count);
 extern void fn_80033794(void* particles);
@@ -340,7 +325,7 @@ BOOL fn_3_157AC4(Emitter3880* emitter) {
     p->pos.y = g_Minigame._1AE4 + offset.y + p->_3C * lbl_3_data_266A8[1];
     p->pos.z = g_Minigame._1AE8 + offset.z;
     fn_8003403C(p->_38, p->_3C);
-    fn_80033CC8(emitter->particles, lbl_3_common_bss_32724._64);
+    fn_80033CC8(emitter->particles, lbl_3_common_bss_32724.textures[0]);
     if (lbl_80366158._28 == 0) {
         self->frame++;
     }
@@ -400,8 +385,8 @@ BOOL fn_3_15767C(Emitter3880* emitter) {
                 PSVECSubtract(point, &pos, &dir);
                 if (PSVECMag(&dir)) {
                     lbl_3_data_266B0[0]._00 = lbl_3_data_266B0[1]._00 = lbl_3_data_266B0[2]._00 =
-                        lbl_3_common_bss_32724._6C;
-                    lbl_3_data_267A0._00 = lbl_3_common_bss_35154._004;
+                        lbl_3_common_bss_32724.textures[2];
+                    lbl_3_data_267A0.file = lbl_3_common_bss_35154._004;
                     if (piranha->kind <= 3 && piranha->kind >= 0) {
                         ids = lbl_3_data_267E4[piranha->kind];
                         lbl_3_data_266B0[0]._04 = ids[0];
@@ -471,7 +456,7 @@ void fn_3_1573AC(UnkPlayer3880* player) {
     dir.y = 0.0f;
     dir.z = 1.0f;
     PSMTXMultVec(mtx, &dir, &dir);
-    lbl_3_data_268E4[0]->_00 = lbl_3_data_268E4[1]->_00 = lbl_3_data_268E4[2]->_00 = lbl_3_common_bss_32724._6C;
+    lbl_3_data_268E4[0]->_00 = lbl_3_data_268E4[1]->_00 = lbl_3_data_268E4[2]->_00 = lbl_3_common_bss_32724.textures[2];
     lbl_3_data_268E4[0]->_04 = lbl_3_data_268E4[1]->_04 = lbl_3_data_267E4[player->_254][1];
     fn_80030D88(&pos, &dir, lbl_3_data_268E4[0], 41);
     fn_80030D88(&pos, &dir, lbl_3_data_268E4[1], 41);
@@ -559,7 +544,7 @@ void fn_3_156D04(u32 index, f32 x, f32 y, f32 z) {
                 GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
                 if (lbl_3_bss_B858 != 0) {
                     fn_3_156970(quad, 0xFFFFFFFF,
-                                &lbl_3_common_bss_32724._68->tex[lbl_3_common_bss_32724._68->tex[0]._1C]);
+                                &lbl_3_common_bss_32724.textures[1]->tex[lbl_3_common_bss_32724.textures[1]->tex[0]._1C]);
                 }
                 if (i >= 4) {
                     w = (7 - i) / 4.0f + 1.0f;
@@ -578,7 +563,7 @@ void fn_3_156D04(u32 index, f32 x, f32 y, f32 z) {
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
                 n = i + 10;
                 fn_3_156970(quad, *color,
-                            &lbl_3_common_bss_32724._6C->tex[lbl_3_common_bss_32724._6C->tex[n]._1C]);
+                            &lbl_3_common_bss_32724.textures[2]->tex[lbl_3_common_bss_32724.textures[2]->tex[n]._1C]);
                 break;
             }
         } while (i-- != 0);
@@ -639,7 +624,6 @@ void fn_3_156970(Vec* corners, u32 color, TexInfo3880* tex) {
 }
 
 // .text:0x00156548 size:0x428 mapped:0x807955DC
-// 99.70%: the first quad's half and the d loads take other FPRs (f1/f2 for f0/f2)
 void fn_3_156548(u32 index, f32 x, f32 y, f32 z) {
     Vec quad[4];
     Mtx44 proj;
@@ -683,19 +667,19 @@ void fn_3_156548(u32 index, f32 x, f32 y, f32 z) {
                 half = w / 2;
                 quad[0].x = d.x - half;
                 quad[0].y = d.y - half;
-                quad[0].z = d.z;
                 quad[1].x = d.x - half;
                 quad[1].y = d.y + half;
-                quad[1].z = d.z;
                 quad[2].x = d.x + half;
                 quad[2].y = d.y + half;
-                quad[2].z = d.z;
                 quad[3].x = d.x + half;
                 quad[3].y = d.y - half;
+                quad[0].z = d.z;
+                quad[1].z = d.z;
+                quad[2].z = d.z;
                 quad[3].z = d.z;
                 fn_800B2160(3);
                 fn_800B1468(quad, 0xFFFFFFFF,
-                            &lbl_3_common_bss_32724._68->tex[lbl_3_common_bss_32724._68->tex[0]._1C]);
+                            &lbl_3_common_bss_32724.textures[1]->tex[lbl_3_common_bss_32724.textures[1]->tex[0]._1C]);
                 if (i >= 4) {
                     w = size * (7 - i) / 4.0f + size;
                 } else {
@@ -713,7 +697,7 @@ void fn_3_156548(u32 index, f32 x, f32 y, f32 z) {
                 fn_800B2160(2);
                 n = i + 1;
                 fn_800B1468(quad, 0xFFFFFFFF,
-                            &lbl_3_common_bss_32724._68->tex[lbl_3_common_bss_32724._68->tex[n]._1C]);
+                            &lbl_3_common_bss_32724.textures[1]->tex[lbl_3_common_bss_32724.textures[1]->tex[n]._1C]);
                 break;
             }
         } while (i-- != 0);
@@ -781,7 +765,7 @@ void fn_3_155C28(Emitter3880* emitter) {
     u32 i;
 
     p = emitter->particles;
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     i = 0;
     do {
         p->_48 = (u8)i++;
@@ -937,7 +921,7 @@ void fn_3_1549F0(Emitter3880* emitter, s16 id, Vec* pos, Vec* rot) {
     { int d; d = 1; }
     { int d; d = 1; }
     { int d; d = 1; }
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     do {
         p->id = id;
         p->origin = pos;
@@ -1115,7 +1099,7 @@ void fn_3_153F8C(Emitter3880* emitter, u8 index, u8 kind, Vec* pos) {
     { int d; d = 1; }
     { int d; d = 1; }
     { int d; d = 1; }
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     do {
         if (p->_4A == 0) {
             flag = i != 0;
@@ -1158,6 +1142,8 @@ void fn_3_153E8C(Particle3880* p, Vec* pos, u8 arg2, u8 arg3, u8 arg4) {
     p->_44 = p->_45 = 0;
 }
 
+static const Vec lbl_3_rodata_38DC = { 0.0f, 0.0f, -1.0f };
+
 // .text:0x001536A8 size:0x7E4 mapped:0x8079273C
 // The cases repeat fn_3_1534C0, fn_3_1531A4 and fn_3_152794: calling them inlines the same code
 // with each one's stack locals in the opposite order
@@ -1167,7 +1153,7 @@ void fn_3_1536A8(Particle3880* p, u8 kind) {
         Mtx rot;
         camera_803c639c_s* camera = fn_80052734(fn_8005268C());
         f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-        Vec forward = { 0.0f, 0.0f, -1.0f };
+        Vec forward = lbl_3_rodata_38DC;
         Vec axis;
         Vec dir;
         Vec offset;
@@ -1201,7 +1187,7 @@ void fn_3_1536A8(Particle3880* p, u8 kind) {
         Mtx rot;
         camera_803c639c_s* camera = fn_80052734(fn_8005268C());
         f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-        Vec forward = { 0.0f, 0.0f, -1.0f };
+        Vec forward = lbl_3_rodata_38DC;
         Vec axis;
         Vec dir;
         Vec offset;
@@ -1238,7 +1224,7 @@ void fn_3_1536A8(Particle3880* p, u8 kind) {
         Mtx rot;
         camera_803c639c_s* camera = fn_80052734(fn_8005268C());
         f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-        Vec forward = { 0.0f, 0.0f, -1.0f };
+        Vec forward = lbl_3_rodata_38DC;
         Vec axis;
         Vec dir;
         Vec offset;
@@ -1279,7 +1265,7 @@ void fn_3_1534C0(Particle3880* p) {
     Mtx rot;
     camera_803c639c_s* camera = fn_80052734(fn_8005268C());
     f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-    Vec forward = { 0.0f, 0.0f, -1.0f };
+    Vec forward = lbl_3_rodata_38DC;
     Vec axis;
     Vec dir;
     Vec offset;
@@ -1314,7 +1300,7 @@ void fn_3_1531A4(Particle3880* p) {
     Mtx rot;
     camera_803c639c_s* camera = fn_80052734(fn_8005268C());
     f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-    Vec forward = { 0.0f, 0.0f, -1.0f };
+    Vec forward = lbl_3_rodata_38DC;
     Vec axis;
     Vec dir;
     Vec offset;
@@ -1428,7 +1414,7 @@ void fn_3_152794(Particle3880* p) {
     Mtx rot;
     camera_803c639c_s* camera = fn_80052734(fn_8005268C());
     f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-    Vec forward = { 0.0f, 0.0f, -1.0f };
+    Vec forward = lbl_3_rodata_38DC;
     Vec axis;
     Vec dir;
     Vec offset;
@@ -1469,7 +1455,7 @@ void fn_3_1524E8(Particle3880* p, u8 jitter) {
     Vec axis;
     camera_803c639c_s* camera = fn_80052734(fn_8005268C());
     f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
-    Vec forward = { 0.0f, 0.0f, -1.0f };
+    Vec forward = lbl_3_rodata_38DC;
     f32 angle;
 
     offset.x = 0.0f;
@@ -1706,7 +1692,7 @@ void fn_3_151204(ModelEmitter3880* emitter, UnkModelRef3880* models, Vec* pos) {
     u32 i = 0;
     s16 k = 0;
 
-    emitter->base._10 = lbl_3_common_bss_32724._6C;
+    emitter->base._10 = lbl_3_common_bss_32724.textures[2];
     emitter->models = models;
     memcpy(&emitter->pos, pos, sizeof(Vec));
     p = emitter->base.particles;
@@ -1926,7 +1912,7 @@ void fn_3_14F8D0(Emitter3880* emitter) {
     Particle3880* p;
     u32 i;
 
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     i = 0;
     p = emitter->particles;
     do {
@@ -2103,16 +2089,17 @@ void fn_3_14E920(s8 index) {
     }
 }
 
-// .text:0x0014E894 size:0x8C mapped:0x8078D928
-// 94.29%: the target copies the counter's initial 0 (`mr r31,r30`) for the inlined store of
-// p->_4A, where the base loads it with its own `li`; only an array counter matched.
-void fn_3_14E894(void) {
+static inline void clearPlayerParticles(void) {
     u32 i;
 
     for (i = 0; i < 4; i++) {
-        s8 idx = i;
-        fn_3_14E988(idx);
+        fn_3_14E988(i);
     }
+}
+
+// .text:0x0014E894 size:0x8C mapped:0x8078D928
+void fn_3_14E894(void) {
+    clearPlayerParticles();
     pitchingMachinePitching(0x1E);
 }
 
@@ -2167,7 +2154,7 @@ void fn_3_14DF6C(Emitter3880* emitter, Vec* pos) {
     { int d; d = 1; }
     { int d; d = 1; }
     { int d; d = 1; }
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     do {
         p->_4D = lbl_3_data_26CD0[0];
         p->_4E = 0;
@@ -2311,7 +2298,7 @@ void fn_3_14D710(s8 barrel) {
 void fn_3_14D6D4(Emitter3880* emitter) {
     Particle3880* p;
 
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     p = emitter->particles;
     do {
         p->_46 = 0;
@@ -2535,7 +2522,7 @@ void fn_3_14C830(void) {
 void fn_3_14C79C(Emitter3880* emitter) {
     Particle3880* p;
 
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     p = emitter->particles;
     p->_4D = lbl_3_data_26D5C[0];
     p->_4E = 0;
@@ -2615,7 +2602,6 @@ void fn_3_14C348(Vec* pos, u8 big) {
 }
 
 // .text:0x0014BECC size:0x47C mapped:0x8078AF60
-// 99.16%: differs only inside its two inlined copies of fn_3_14BCB0.
 void fn_3_14BECC(Vec* pos, u8 big) {
     EmitterSlot3880 tmp;
     Emitter3880* emitter;
@@ -2638,8 +2624,6 @@ void fn_3_14BECC(Vec* pos, u8 big) {
 }
 
 // .text:0x0014BCB0 size:0x21C mapped:0x8078AD44
-// 99.63%: the target multiplies the late-loaded 2.0f factor first and allocates the
-// spread math's volatile registers differently.
 void fn_3_14BCB0(Emitter3880* emitter, Vec* pos, u8 big) {
     Particle3880* p;
     s32* cfg;
@@ -2648,9 +2632,10 @@ void fn_3_14BCB0(Emitter3880* emitter, Vec* pos, u8 big) {
     f32 spread;
     f32 deg;
     s32 r;
+    f64 delta;
     f32 radius = 2.0f;
 
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     count = 0;
     p = emitter->particles;
     cfg = big ? lbl_3_data_26DC4 : lbl_3_data_26D88;
@@ -2667,7 +2652,9 @@ void fn_3_14BCB0(Emitter3880* emitter, Vec* pos, u8 big) {
             r = rand();
             deg = 180.0 / cfg[1] * count;
             f = r / 32767.0f;
-            spread = (2.0 * (f - 0.5)) * radius;
+            delta = f - 0.5;
+            delta = 2.0 * delta;
+            spread = radius * delta;
             f = 0.017453292f * deg;
             p->pos.x = pos->x + spread * cosf_kludge(f);
             p->pos.y = pos->y - spread * sinf_kludge(f) - 1.0;
@@ -2796,7 +2783,7 @@ void fn_3_14B53C(PathEmitter3880* emitter, u32 duration, Vec* pos) {
     s32 i = 0;
 
     emitter->_18 = *pos;
-    emitter->base._10 = lbl_3_common_bss_32724._6C;
+    emitter->base._10 = lbl_3_common_bss_32724.textures[2];
     emitter->_34 = duration;
     emitter->_36 = duration;
     PSVECSubtract(&lbl_3_data_26E00[0], &lbl_3_data_26E00[1], &diff);
@@ -2950,7 +2937,7 @@ void fn_3_14A37C(Emitter3880* emitter, Vec* pos) {
     u32 i;
     f32 angle;
 
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     p = emitter->particles;
     i = 0;
     do {
@@ -3103,19 +3090,13 @@ void fn_3_148FD0(PlayerEmitter3880* emitter, Particle3880* p) {
     u8 span = 0xFF - lbl_3_data_26E7C[6];
     UnkPlayer3880* player = lbl_8036E548._2C50[emitter->player];
     f32 angle;
-    f32 s;
-    f32 c;
     s32 range;
 
     p->pos.x = 0.0f;
     p->pos.y = -(lbl_3_data_26E7C[5] / 100000.0f + player->_34.y);
     p->pos.z = 0.0f;
-    angle = scaleValue(0.017453292f, scaleValue(15.0f, (lbl_3_data_26E7C[0] / 2 - p->_4A) / (lbl_3_data_26E7C[0] / 2.0f)));
-    s = sinf_kludge(angle);
-    c = cosf_kludge(angle);
-    p->vel.x = s * lbl_3_data_26E7C[1] / 100000.0f;
-    p->vel.y = c * lbl_3_data_26E7C[1] / 100000.0f;
-    p->vel.z = 0.0f;
+    angle = scaleValue(15.0f, (lbl_3_data_26E7C[0] / 2 - p->_4A) / (lbl_3_data_26E7C[0] / 2.0f));
+    fn_3_148EF0(p, angle);
     p->_1C.x = p->_1C.y = p->_1C.z = 0.0f;
     range = 1000.0f * (lbl_3_data_26E7C[2] / 100000.0f);
     p->_28 = (rand() % range) / 1000.0f;
@@ -3142,7 +3123,6 @@ void fn_3_148EF0(Particle3880* p, f32 angle) {
 }
 
 // .text:0x0014841C size:0xAD4 mapped:0x807874B0
-// 99.96%: the int-to-float temporaries of the inlined fn_3_148FD0 take other stack slots
 BOOL fn_3_14841C(Emitter3880* emitter) {
     PlayerEmitter3880* self = (PlayerEmitter3880*)emitter;
     Particle3880* p = self->base.particles;
@@ -3360,7 +3340,7 @@ void fn_3_147778(Emitter3880* emitter, Vec* pos) {
         pos->y *= -1.0f;
     }
     frame = 0;
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     p = emitter->particles;
     do {
         if (i < count) {
@@ -3410,8 +3390,11 @@ static inline s32 fn_3_ParamBase(u8 kind) {
 }
 
 // .text:0x0014737C size:0x3FC mapped:0x80786410
-// 89.85%: each parameter read forms lbl_3_data_26E9C's address again and the size's two
-// indices are selected in the other order; the base shares one address per pair
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#pragma opt_lifetimes off
+#endif
 BOOL fn_3_14737C(Emitter3880* emitter) {
     Particle3880* p;
     Particle3880** link;
@@ -3421,6 +3404,7 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
     s32 life;
     s32 alpha;
     s32 step;
+    s32 startAlpha;
     f32 scale;
     f32 size;
 
@@ -3431,6 +3415,9 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
     do {
         if (p->_4A != 0) {
             if (p->_48 <= 0) {
+                s32 field;
+                s32 alphaBase;
+
                 grow = p->_4C == 1 ? lbl_3_data_26E9C[3] : lbl_3_data_26E9C[13];
                 life = p->_4C == 1 ? lbl_3_data_26E9C[1] : lbl_3_data_26E9C[11];
                 if (p->_4C == 1) {
@@ -3443,24 +3430,72 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                 alpha = p->color[3];
                 scale = p->_4C == 1 ? p->vel.x : 1.0f;
                 if (grow > life - p->_4A) {
-                    size = scale * ((lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 5] / 100000.0f - lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 4] / 100000.0f) / grow);
-                    step = (-lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 7] + lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8]) / grow;
+                    s32 base;
+                    f32 endSize;
+
+                    base = fn_3_ParamBase(p->_4C);
+                    field = 10;
+                    if (p->_4C == 1) {
+                        field = 0;
+                    }
+                    endSize = lbl_3_data_26E9C[field + 5];
+                    field = base * sizeof(s32);
+                    field = ((const s32*)((const u8*)&lbl_3_data_26E9C + field))[4];
+                    size = scale * ((endSize / 100000.0f - field / 100000.0f) / grow);
+                    alphaBase = 10;
+                    if (p->_4C == 1) {
+                        alphaBase = 0;
+#ifdef __MWERKS__
+                        {
+                            BOOL firstRow = alphaBase < 1;
+                            (void)firstRow;
+                        }
+#endif
+                    }
+                    alphaBase *= sizeof(s32);
+                    startAlpha = ((const s32*)((const u8*)&lbl_3_data_26E9C + alphaBase))[7];
+                    step = (lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8] - startAlpha) / grow;
+#ifdef __MWERKS__
+                    {
+                        BOOL secondRow = alphaBase != 0;
+                        (void)secondRow;
+                    }
+#endif
                 } else {
-                    size = scale * ((lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 6] / 100000.0f - lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 5] / 100000.0f) / (life - grow));
-                    step = (-lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8] + lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 9]) / (life - grow);
+                    s32 base = 10;
+
+                    if (p->_4C == 1) {
+                        base = 0;
+                    }
+                    size = scale * ((lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 6] / 100000.0f -
+                                     lbl_3_data_26E9C[base + 5] / 100000.0f) / (life - grow));
+                    startAlpha = lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8];
+                    step = (lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 9] - startAlpha) / (life - grow);
                 }
+#ifdef __MWERKS__
+                /* Keep the two index registers distinct through particle removal. */
+                field = 0;
+                alphaBase = 0;
+#endif
                 alpha += step;
                 if (alpha < 0) {
                     alpha = 0;
                 } else if (alpha > 255) {
                     alpha = 255;
                 }
-                p->_38 += size;
-                p->_3C = p->_38;
+                p->_3C = p->_38 = p->_38 + size;
                 p->color[3] = alpha;
                 p->pos.y -= p->_4C == 1 ? 0.0f : 0.05f;
                 p->_4A--;
                 if (p->_4A == 0) {
+#ifdef __MWERKS__
+                    {
+                        BOOL hasField = field != 0;
+                        BOOL hasAlpha = alphaBase != 0;
+                        (void)hasField;
+                        (void)hasAlpha;
+                    }
+#endif
                     *link = p->next;
                     if (last != NULL) {
                         last->next = p;
@@ -3481,3 +3516,6 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
     } while ((p = *link) != NULL);
     return alive == 0;
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif

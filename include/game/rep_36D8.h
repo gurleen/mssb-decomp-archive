@@ -6,6 +6,7 @@
 
 struct Unk36D8Chomp;
 
+void fn_3_13C790(void);
 void fn_3_13C7BC(void);
 bool fn_3_13D578(s8 player);
 int fn_3_13D5E8(const void* a, const void* b);

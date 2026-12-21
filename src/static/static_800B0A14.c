@@ -1,25 +1,13 @@
 #include "static/static_800B0A14.h"
 
-typedef struct QueueTask {
-    /* 0x00 */ void (*func)(void* arg);
-    /* 0x04 */ struct QueueTask* prev;
-    /* 0x08 */ struct QueueTask* next;
-    /* 0x0C */ struct QueueTask* parent;
-    /* 0x10 */ u16 _10;
-    /* 0x12 */ u16 priority;
-    /* 0x14 */ s32 _14;
-    /* 0x18 */ s64 _18[5];
-} QueueTask; // size: 0x40
-
-extern QueueTask lbl_803C7A24[64];
 extern void PrepFilesToBeLoaded(void* arg);
 
 QueueTask lbl_80111300 = { PrepFilesToBeLoaded };
 
-u16 lbl_803CC1B0;
-u16 lbl_803CC1B2;
-u16 lbl_803CC1B4;
 QueueTask* lbl_803CC1B8;
+volatile u16 lbl_803CC1B4;
+u16 lbl_803CC1B2;
+u16 lbl_803CC1B0;
 
 // .text:0x800B0CB8 size:0x70
 void RunDrawScripts_with_stack_variables(void) {
@@ -57,6 +45,19 @@ void fn_800B0C80(void (*func)(void*)) {
     } while (--i);
 }
 
+static inline void initQueueSentinels(QueueTask* head, QueueTask* tail) {
+    head->prev = NULL;
+    head->next = tail;
+    head->parent = &lbl_80111300;
+    head->_10 = 0;
+    head->priority = 0;
+    tail->prev = head;
+    tail->next = NULL;
+    tail->parent = &lbl_80111300;
+    tail->_10 = 0;
+    tail->priority = 0xFFFF;
+}
+
 // .text:0x800B0BE8 size:0x98
 void resetAllDrawingStructs(void) {
     s32 i;
@@ -65,16 +66,7 @@ void resetAllDrawingStructs(void) {
     task = lbl_803C7A24;
     i = 3;
     do {
-        task[0].prev = NULL;
-        task[0].next = &task[1];
-        task[0].parent = &lbl_80111300;
-        task[0]._10 = 0;
-        task[0].priority = 0;
-        task[1].prev = &task[0];
-        task[1].next = NULL;
-        task[1].parent = &lbl_80111300;
-        task[1]._10 = 0;
-        task[1].priority = 0xFFFF;
+        initQueueSentinels(task, task + 1);
         task += 2;
     } while (--i);
     task = &lbl_803C7A24[6];
@@ -89,7 +81,6 @@ void resetAllDrawingStructs(void) {
 }
 
 // .text:0x800B0B2C size:0xBC
-// 97.23%: the inlined resetAllDrawingStructs takes other registers than its standalone copy.
 void resetAllDrawingStructs_tonop(void) {
     s32 i;
     QueueTask* task;
@@ -104,21 +95,22 @@ void resetAllDrawingStructs_tonop(void) {
 }
 
 // .text:0x800B0A5C size:0xD0
-// 85.29%: the target stores the cursor twice per search step and reloads it each iteration;
-// the base keeps it in a register across the loop.
 QueueTask* fn_800B0A5C_insertQueue(void (*func)(void*), u16 priority) {
     QueueTask* next;
     QueueTask* prev;
     QueueTask* task;
+    u16 slot;
 
+    // Each scan step writes both the incremented and the wrapped cursor.
     do {
-        lbl_803CC1B4 = ++lbl_803CC1B4 & 63;
-    } while (lbl_803C7A24[lbl_803CC1B4].func != NULL);
+        slot = ++lbl_803CC1B4 & 63;
+        lbl_803CC1B4 = slot;
+    } while (lbl_803C7A24[slot].func != NULL);
     next = &lbl_803C7A24[lbl_803CC1B0 * 2];
     do {
         next = next->next;
     } while (next->priority < priority);
-    task = &lbl_803C7A24[lbl_803CC1B4];
+    task = &lbl_803C7A24[slot];
     prev = next->prev;
     next->prev = task;
     prev->next = task;
@@ -128,19 +120,17 @@ QueueTask* fn_800B0A5C_insertQueue(void (*func)(void*), u16 priority) {
     task->parent = lbl_803CC1B8;
     task->_10 = 0;
     task->priority = priority;
-    task->_14 = 0;
-    task->_18[0] = 0;
-    task->_18[1] = 0;
-    task->_18[2] = 0;
-    task->_18[3] = 0;
-    task->_18[4] = 0;
     lbl_803CC1B2++;
+    task->_14 = 0;
+    task->_18[0] = task->_18[1] = 0;
+    task->_18[2] = task->_18[3] = 0;
+    task->_18[4] = task->_18[5] = 0;
+    task->_18[6] = task->_18[7] = 0;
+    task->_18[8] = task->_18[9] = 0;
     return task;
 }
 
 // .text:0x800B0A14 size:0x48
-// 99.33%: the target loads prev before next for the first unlink; every statement form tried
-// loads next first.
 void fn_800B0A14_removeQueue(void) {
     if (lbl_803CC1B2 != 0) {
         QueueTask* prev = lbl_803CC1B8->prev;

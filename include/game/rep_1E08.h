@@ -68,5 +68,7 @@ BOOL fn_3_C0134(void* arg);
 void fn_3_C0770(void);
 void fn_3_C07A0(void);
 void fn_3_C07B0(void);
+void fn_3_C0810(void);
+void fn_3_C0824(void);
 
 #endif // !__GAME_rep_1E08_H_

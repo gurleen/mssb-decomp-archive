@@ -1,13 +1,19 @@
 #include "game/rep_2BF8.h"
+#include "game/hud_state.h"
+#include "game/pause_state.h"
+#include "static/menu_screen.h"
+#include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "game/rep_720.h"
 #include "musyx/musyx.h"
 #include "game/rep_1668.h"
 #include "game/rep_16B8.h"
+#include "game/rep_1720.h"
 #include "game/rep_1770.h"
 #include "game/rep_31A0.h"
 #include "game/m_sound.h"
+#include "static/sound_bank.h"
 
 typedef struct UnkTask2BF8 {
     /* 0x00 */ void (*_00)(void);
@@ -61,59 +67,10 @@ typedef struct {
     /* 0x14 */ s32 _14[3];
 } UnkSpriteDesc2BF8; // size: 0x20
 
-extern struct {
-    /* 0x00 */ u8 _00[0x96];
-    /* 0x96 */ u8 _96;
-    /* 0x97 */ u8 _97;
-    /* 0x98 */ u8 _98[0xA5 - 0x98];
-    /* 0xA5 */ u8 _A5;
-    /* 0xA6 */ u8 _A6;
-    /* 0xA7 */ u8 _A7;
-    /* 0xA8 */ u8 _A8[0xAA - 0xA8];
-    /* 0xAA */ u8 _AA;
-    /* 0xAB */ u8 _AB[0xB7 - 0xAB];
-    /* 0xB7 */ u8 _B7;
-    /* 0xB8 */ u8 _B8[0xD6 - 0xB8];
-    /* 0xD6 */ u8 _D6;
-    /* 0xD7 */ u8 _D7[0xD9 - 0xD7];
-    /* 0xD9 */ u8 _D9;
-    /* 0xDA */ u8 _DA;
-    /* 0xDB */ u8 _DB;
-    /* 0xDC */ u8 _DC;
-} lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x1D2];
-    /* 0x1D2 */ u8 _1D2;
-    /* 0x1D3 */ u8 _1D3;
-    /* 0x1D4 */ u8 _1D4;
-} lbl_3_common_bss_34C90;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} lbl_800FEF70[];
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x8 - 0x1];
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-} lbl_8034E978;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x398];
-    /* 0x398 */ u8 _398;
-} lbl_800EF808;
-
 extern u8 lbl_800EFBA4[0x10];
 extern struct {
     /* 0x00 */ s32 _00;
 } g_Scores;
-extern struct {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ u8 _10;
-} lbl_8037169C;
 extern s16 lbl_80109410[8];
 extern UnkSpriteRef2BF8 lbl_80371C30[];
 extern void* lbl_803CC1B8;
@@ -187,7 +144,7 @@ static inline UnkSprite2BF8* getSprite(UnkTask2BF8* task, u32 i) {
 static inline void setScreen(u8 id) {
     lbl_8034E978._00 = id;
     lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[id]._08;
+    lbl_8034E978._08 = lbl_800FEF70[id].frame;
 }
 
 // Several functions reach these tables from one pool base, so most are statics.
@@ -906,21 +863,19 @@ void fn_3_EC804(void) {
 }
 
 // .text:0x000EC014 size:0x7F0 mapped:0x8072B0A8
-// 99.96%: the stadium of the playStadiumSound(2) copy sits in r28 in the target, r24 in the base
-// (helper forms, an in-place copy with locals at every position, and block-scoped locals change
-// nothing).
 void fn_3_EC014(void) {
     UnkTask2BF8* task = lbl_803CC1B8;
+    UnkTask2BF8* soundTask = lbl_803CC1B8;
     MiniGameStruct* minigame;
     u32 count;
     u32 i;
     s32 sym;
 
     if (lbl_3_common_bss_32724._96 != 0 || g_GameLogic.gameStatus == GAME_STATUS_TRANSITION || task->_1C == 7) {
-        if (task->_1C != 0 && task->voice != SND_ID_ERROR) {
-            sndFXKeyOff(task->voice);
-            sndFXCtrl(task->voice, 7, 0);
-            task->voice = SND_ID_ERROR;
+        if (task->_1C != 0 && soundTask->voice != SND_ID_ERROR) {
+            sndFXKeyOff(soundTask->voice);
+            sndFXCtrl(soundTask->voice, 7, 0);
+            soundTask->voice = SND_ID_ERROR;
         }
         fn_80034CEC(task);
         fn_800B0A14_removeQueue();
@@ -939,7 +894,7 @@ void fn_3_EC014(void) {
         do {
             g_Minigame._1931[i] = 0;
         } while (++i < 3);
-        task->voice = SND_ID_ERROR;
+        soundTask->voice = SND_ID_ERROR;
         task->_1C = 1;
         break;
     case 1:
@@ -950,7 +905,7 @@ void fn_3_EC014(void) {
             } while (++i < 3);
             lbl_80371C30[task->_14 + 13]._00->_68 = 1;
             lbl_80371C30[task->_14 + 14]._00->_68 = 1;
-            task->voice = playStadiumSound(2);
+            soundTask->voice = playStadiumSound(2);
             task->_1C = 2;
         }
         break;
@@ -983,9 +938,9 @@ void fn_3_EC014(void) {
                         g_Minigame._1927[i] = 3;
                         playStadiumSound(3);
                         if (i == 2) {
-                            sndFXKeyOff(task->voice);
-                            sndFXCtrl(task->voice, 7, 0);
-                            task->voice = SND_ID_ERROR;
+                            sndFXKeyOff(soundTask->voice);
+                            sndFXCtrl(soundTask->voice, 7, 0);
+                            soundTask->voice = SND_ID_ERROR;
                         }
                         g_Minigame._1931[i] = 3;
                     }
@@ -1212,7 +1167,7 @@ void fn_3_EB6E0(void) {
         }
         break;
     case 1:
-        if (lbl_8037169C._10 == 0) {
+        if (lbl_8037169C.scene == 0) {
             getSprite(task, 0)->_68 = 1;
             if (isSpriteDone(task, 0)) {
                 getSprite(task, 0)->_68 = 0;

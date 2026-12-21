@@ -41,6 +41,14 @@ To work on several units at once, give each its own worktree: `python3 tools/wor
 
 Keep matching work separate from gameplay changes, ports and experiments. Those belong on explicitly non-matching branches. Do not alter compiler flags, target objects, matching thresholds or report denominators just to make a score increase.
 
+### Check the combined source build
+
+After configuring the default GYQE01 build, run `python3 tools/source_diff.py` to check every available source object together, including unfinished units. The tool verifies the normal build, then runs the same linker commands against the compiled objects in a separate directory. Extracted data without source, including the DSP program, stays in the link. The trial files and linker diagnostics are in `build/GYQE01/source-link/`. This leaves `configure.py`, the normal outputs and the progress calculation unchanged.
+
+The tool compares bytes at the same file offsets, including relocation tables. A size change can shift thousands of later bytes. Check the size first, then use `tools/match.py` to investigate individual functions. The exit status is 0 for identical outputs, 1 for differences and 2 for a build or verification failure.
+
+Use `python3 tools/source_diff.py --functions` to group differences by function in the verified build and see each function's starting file offset. The report counts REL relocation bytes separately. When the section and import layouts agree, it also shows the first 12 changed relocations per module. A changed site means the instruction or data word receiving the patch moved. A changed target means it points to a different address. The tool accumulates the encoded distances, so a single moved site can account for multiple changed bytes. All offsets use the original layout to identify functions. Any bytes outside those ranges appear on their own line.
+
 ## Pull requests
 
 Include the function/object names, what changed, commands you actually ran, object-match evidence, the whole-build result, and any uncertainty. The summary from `tools/regress.py` covers the evidence and the whole-build result. Explain substantial AI assistance briefly. State clearly if validation is blocked. Unverified work can be discussed, but must not be described as a verified match.
@@ -51,6 +59,6 @@ Never commit game images, extracted binaries, assets, proprietary compiler binar
 
 The inherited workflow depended on `ghcr.io/roeming/mssb-dtk-build:main`, a private upstream build container. Its original definition is preserved under `.github/upstream/` for reference and is not an active workflow here.
 
-Our automated checks validate Python syntax, configuration entry-point loading and whitespace. They do not compile the game and must not be treated as matching-build evidence.
+Our automated checks cover Python syntax, configuration, symbols, prototypes, matching notes and whitespace. They also run the Python unit tests and the [offline browser checks](docs/browser.md#repeatable-checks). The runners have no disc image. A passing run cannot verify a game build or a live Exhibition match.
 
 GitHub's runners have no game files, so the progress report decomp.dev reads is built locally. `python3 tools/publish_report.py` builds the checked-out commit, checks its hashes, generates `build/GYQE01/report.json` for the whole target and attaches it to the `reports` release, named after the commit's source tree. On each push to main, `.github/workflows/report.yml` downloads the report for its tree and uploads it as the `GYQE01_report` artifact; it uploads nothing else. Run the script on a pull request's last commit before merging it, since the merge keeps that tree when the branch already contains main. If a Report run on main fails for lack of a report, run the script on main; it re-runs the job. `tools/upload_progress.py` posts to Frogress, a different tracker, and is not part of this route.

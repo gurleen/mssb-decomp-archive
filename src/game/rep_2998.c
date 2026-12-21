@@ -8,6 +8,7 @@
 #include "Dolphin/rand.h"
 #include "C3/control.h"
 #include "C3/geoPalette.h"
+#include "C3/shadow.h"
 #include "musyx/musyx.h"
 #include "game/m_sound.h"
 #include "game/rep_540.h"
@@ -104,12 +105,7 @@ extern void fn_800B4BC8(ModelActor1D58* actor, s32 arg1);
 extern void fn_800B4C04(ModelActor1D58* actor, f32 speed);
 extern f32 fn_800B4C40(ModelActor1D58* actor);
 extern void fn_800B4CA0(ModelActor1D58* actor, f32 frame);
-extern void fn_800BDF70(StadiumModel1D58* model);
-extern void fn_800BF058(void (*cb)(StadiumModel1D58* model, MtxPtr view));
 extern void fn_8003A548(void (*cb)(void));
-
-// fn_3_B7F70 lies in unsplit code
-extern s16 fn_3_B7F70(s16 range);
 
 Rep2998Prop lbl_3_data_18ED0[11] = {
     { { -18.0f, 0.0f, 52.0f }, 0.0f, 0, 1, 1, 0, 0.0f, 360.0f },
@@ -155,15 +151,11 @@ static u8 lbl_3_bss_AE01;
 static u8 lbl_3_bss_AE00;
 
 // .text:0x000E4FC4 size:0x8B8 mapped:0x80724058
-// 96.99%: the target copies entry to r16 at the loop top for the inlined fn_3_E4658 and fn_3_E4554
-// and spills a constant's address (frame 0x90, here 0x80). Passing them entry gives that frame and
-// spill but keeps entry itself in a saved register (95.42%); every copy of it is propagated away.
 void fn_3_E4FC4(void** files) {
     Vec unused = { 0.0f, 3.6f, -2.0f };
     GameInitVariables* settings;
     StadiumObject1D58* draw;
     StadiumObject1D58* entry;
-    Rep2998Prop* prop;
     StadiumModel1D58* model;
     s32* indices;
     s32 count;
@@ -172,6 +164,7 @@ void fn_3_E4FC4(void** files) {
     u8 n;
     u8 j;
     u8 total;
+    u8 extraModel;
 
     count = 0;
     end = FALSE;
@@ -181,10 +174,9 @@ void fn_3_E4FC4(void** files) {
     indices = lbl_3_common_bss_350E4._34 = _OSAllocFromHeap(4, 14 * sizeof(s32));
     fn_3_B9D68(lbl_3_data_19004, 14, files, indices);
 
-    prop = lbl_3_data_18ED0;
     n = 0;
     for (i = 0; i < 10; i++) {
-        if (prop[i]._10 == 2) {
+        if (lbl_3_data_18ED0[i]._10 == 2) {
             break;
         }
         n++;
@@ -198,6 +190,7 @@ void fn_3_E4FC4(void** files) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[1]], NULL, files[indices[1] + 2]);
         fn_3_B98E8(&lbl_8036E548._6C->_34[i]);
     }
+    extraModel = j;
     for (i = 0; i < 1; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[2]], NULL, NULL);
         fn_3_B97DC(&lbl_8036E548._6C->_34[j], files[indices[2] + 2]);
@@ -226,8 +219,12 @@ void fn_3_E4FC4(void** files) {
         lbl_3_common_bss_350E4._18 = NULL;
     } else {
         lbl_3_bss_AE13 = 0;
-        for (i = 0; i < 10; i++, prop++) {
-            if (prop->_10 == 2) {
+        for (i = 0; i < 10; i++, count++) {
+            // Keep the object passed to the animation helpers separate from the draw cursor.
+            void* propObject = entry;
+            u32 modelIndex = i;
+
+            if (lbl_3_data_18ED0[i]._10 == 2) {
                 end = TRUE;
             }
             if (end) {
@@ -238,16 +235,16 @@ void fn_3_E4FC4(void** files) {
             }
             entry->_9C = i;
             entry->_9D = 0;
-            entry->_9E = prop->_12;
-            draw->_74 = &lbl_8036E548._6C->_34[i];
+            entry->_9E = lbl_3_data_18ED0[i]._12;
+            draw->_74 = &lbl_8036E548._6C->_34[modelIndex];
             draw->_78 = files[indices[3]];
             draw->_7C = fn_3_E3B88;
             draw->_80 = fn_3_E2118;
             draw->_90_7 = 1;
             draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
             draw->_9A = 1;
-            fn_3_E4658(draw);
-            fn_3_E4554(draw);
+            fn_3_E4658(propObject);
+            fn_3_E4554(propObject);
             draw->_90_5 = 0;
             draw->_92 = 0xFF;
             draw->_84 = fn_3_E22A4;
@@ -257,14 +254,13 @@ void fn_3_E4FC4(void** files) {
             draw->_98 = 1;
             entry = ++draw;
             lbl_3_bss_AE14++;
-            count++;
         }
     }
     lbl_3_bss_AE11 = count;
     entry->_9C = 0;
     entry->_9D = 1;
     entry->_9E = 0;
-    draw->_74 = &lbl_8036E548._6C->_34[n];
+    draw->_74 = &lbl_8036E548._6C->_34[extraModel];
     draw->_78 = NULL;
     draw->_7C = fn_3_E1FA8;
     draw->_80 = NULL;
@@ -318,9 +314,9 @@ void fn_3_E4EF4(void) {
 
     if (common->_48 == NULL) {
         common->_48 = _OSAllocFromHeap(4, size);
-        lbl_3_common_bss_350E4._3C = (u32*)(common->_48 + common->_30 * 2);
-        lbl_3_common_bss_350E4._44 = lbl_3_common_bss_350E4._3C + common->_30;
-        lbl_3_common_bss_350E4._40 = (u16*)(lbl_3_common_bss_350E4._44 + common->_30);
+        lbl_3_common_bss_350E4._3C = (u32*)(common->_48 + lbl_3_common_bss_350E4._30 * 2);
+        lbl_3_common_bss_350E4._44 = lbl_3_common_bss_350E4._3C + lbl_3_common_bss_350E4._30;
+        lbl_3_common_bss_350E4._40 = (u16*)(lbl_3_common_bss_350E4._44 + lbl_3_common_bss_350E4._30);
     }
     memset(common->_48, 0, size);
     count = 0;
@@ -491,6 +487,10 @@ void fn_3_E4554(StadiumObject1D58* obj) {
     fn_3_E25D0(obj, 0);
 }
 
+// Prop counts and animation speeds precede the local vector initializers in .rodata.
+static const u8 lbl_3_rodata_29F4[3] = { 20, 20, 20 };
+static const f32 lbl_3_rodata_29F8[3] = { 0.8f, 1.0f, 1.2f };
+
 // .text:0x000E3B88 size:0x9CC mapped:0x80722C1C
 void fn_3_E3B88(StadiumObject1D58* obj) {
     if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
@@ -558,7 +558,6 @@ void fn_3_E3B88(StadiumObject1D58* obj) {
 
 // .text:0x000E3914 size:0x274 mapped:0x807229A8
 void fn_3_E3914(StadiumObject1D58* obj) {
-    static const u8 counts[3] = { 20, 20, 20 };
     Vec pos;
     Vec d;
     u8 swing;
@@ -587,7 +586,7 @@ void fn_3_E3914(StadiumObject1D58* obj) {
                 obj->_C8 = 0;
             }
             obj->_C5 = 0;
-            obj->_C6 = counts[fn_3_B7F70(3)];
+            obj->_C6 = lbl_3_rodata_29F4[fn_3_B7F70(3)];
             obj->_C7 = 1;
             playSound(3);
         }
@@ -754,7 +753,6 @@ u8 fn_3_E2B70(StadiumObject1D58* obj) {
 
 // .text:0x000E29B4 size:0x1BC mapped:0x80721A48
 u8 fn_3_E29B4(StadiumObject1D58* obj) {
-    static const f32 speeds[3] = { 0.8f, 1.0f, 1.2f };
     Vec pos = obj->_A0;
     Vec d;
     StadiumModel1D58* model;
@@ -769,7 +767,7 @@ u8 fn_3_E29B4(StadiumObject1D58* obj) {
         } else {
             fn_3_E25D0(obj, 5);
         }
-        speed = speeds[fn_3_B7F70(3)];
+        speed = lbl_3_rodata_29F8[fn_3_B7F70(3)];
         model = obj->_74;
         model->_54 = speed;
         model->_5A = 1;
@@ -881,7 +879,8 @@ void fn_3_E2324(StadiumObject1D58* obj) {
             dir.z = d.z;
             PSVECNormalize(&dir, &dir);
             if (PSVECMag(&d) <= limit) {
-                fn_3_253A4(fielders[i], fn_3_9FB8C(dir.x, dir.z));
+                s32 angle = fn_3_9FB8C(dir.x, dir.z);
+                fn_3_253A4(fielders[i], angle);
                 if (obj->_CB != 8 && obj->_CA == 0) {
                     fn_3_E25D0(obj, 9);
                     obj->_C4 = 5;

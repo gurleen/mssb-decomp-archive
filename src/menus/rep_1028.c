@@ -1,6 +1,10 @@
 #include "game/UnknownHomes_Game.h"
+#include "menus/map_data.h"
+#include "menus/scene_storage.h"
+#include "static/static_80023B90.h"
 #include "header_rep_data.h"
 #include "menus/rep_1028.h"
+#include "menus/rep_0F60.h"
 #include "menus/rep_0840.h"
 #include "menus/rep_08E8.h"
 #include "static/UnknownHomes_Static.h"
@@ -9,6 +13,7 @@
 #include "Dolphin/vec.h"
 #include "stl/math.h"
 #include "string.h"
+#include "static/static_80062578.h"
 
 typedef void (*Item1028Fn)(struct Item1028* item);
 typedef void (*Item1028IndexFn)(s32 index);
@@ -110,19 +115,6 @@ typedef struct Shadow1028 {
     /* 0x27 */ u8 _27;
 } Shadow1028; // size: 0x28
 
-typedef struct {
-    /* 0x00 */ Vec _00;
-    /* 0x0C */ f32 _0C;
-    /* 0x10 */ u8 _10[0x14 - 0x10];
-} Spot1028; // size: 0x14
-
-typedef struct {
-    /* 0x00 */ u8 _00[0x28];
-    /* 0x28 */ GXColor ambient;
-} StadiumLights1028; // size: 0x2C
-
-extern StadiumLights1028 lbl_800F7478[14];
-
 extern struct {
     /* 0x0000 */ u8 _0000[0x68];
     /* 0x0068 */ ModelSet1028* _68;
@@ -131,12 +123,6 @@ extern struct {
     /* 0x2D98 */ u8 _2D98[0x3078 - 0x2D98];
     /* 0x3078 */ u16 _3078;
 } *lbl_2_bss_340140;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xC];
-    /* 0x0C */ s32 _0C[17];
-    /* 0x50 */ u8 _50[1];
-} *lbl_2_bss_3401BC;
 
 extern struct {
     /* 0x000000 */ u8 _000000[0x1972BE];
@@ -160,16 +146,10 @@ typedef struct {
 
 extern MenuTask1028* lbl_803CC1B8;
 
-extern Spot1028 lbl_2_data_3198[];
-extern Spot1028 lbl_2_data_369C[];
-extern s32 lbl_2_data_38BC[];
-
 extern void fn_800BD2CC(s32 arg0, GXColor color);
 extern f32 fn_800B4A94(void* actor);
-extern s32 fn_80062890(s32 id);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_2_8AC84(s32 index, u8 value);
 
 static inline f32 calcAngle(f32 dx, f32 dz) { return atan2(-dx, -dz); }
 static inline Shadow1028* getShadows(void) { return lbl_2_bss_340140->_2D94; }
@@ -264,6 +244,8 @@ Item1028Fn lbl_2_data_308B4[16] = {
 Vec lbl_2_data_308F4 = { 0.0f, 0.0f, 0.0f };
 Item1028IndexFn lbl_2_data_30900[6] = { fn_2_8F688, fn_2_8F640, fn_2_8F528, fn_2_8F3D4, fn_2_8F27C, fn_2_8F0F4 };
 
+// The menu startup tick occupies the last word before work.c's 8-byte boundary.
+u32 lbl_2_bss_B644;
 f32 lbl_2_bss_B640;
 
 // .text:0x00092654 size:0x28
@@ -809,14 +791,14 @@ void fn_2_8FE9C(s32 index) {
     PSVECSubtract(&pos, &lbl_2_data_308F4, &diff);
     diff.x *= -1.0f;
     diff.z *= -1.0f;
-    pos.x += lbl_803C77B8[lbl_2_bss_1A824C->_197863]._10 / 768.0f;
-    pos.z += lbl_803C77B8[lbl_2_bss_1A824C->_197863]._11 / 768.0f;
+    pos.x += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickX / 768.0f;
+    pos.z += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickY / 768.0f;
     if (diff.x != 0.0f || diff.z != 0.0f) {
         lbl_2_bss_B640 = fn_2_4A1E8(diff.z, diff.x);
     }
-    if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04 & 0x40) {
+    if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & 0x40) {
         pos.y -= 0.05f;
-    } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863]._04 & 0x20) {
+    } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & 0x20) {
         pos.y += 0.05f;
     }
     memcpy(&lbl_2_data_308F4, item, sizeof(Vec));

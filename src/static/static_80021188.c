@@ -1,87 +1,103 @@
 #include "static/static_80021188.h"
+#include "static/game_options.h"
 #include "static/static_80021AC8.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
 #include "string.h"
-#include "musyx/musyx.h"
-
-// A sound group file once loaded: offsets that fn_80021980 turns into pointers
-typedef struct SoundGroupData {
-    /* 0x00 */ void* proj;
-    /* 0x04 */ u32 _04;
-    /* 0x08 */ void* sdir;
-    /* 0x0C */ u32 _0C;
-    /* 0x10 */ void* pool;
-    /* 0x14 */ u32 _14;
-    /* 0x18 */ void* samples;
-} SoundGroupData;
-
-typedef struct SoundBank {
-    /* 0x000 */ s32 _000;
-    /* 0x004 */ SoundGroupData* groups[0x30];
-    /* 0x0C4 */ SND_AUX_REVERBHI reverb;
-    /* 0x2A4 */ SND_AUX_CHORUS chorus;
-    /* 0x340 */ u8 groupIds[0x50];
-    /* 0x390 */ u8 groupCount;
-    /* 0x391 */ u8 musicVolume;
-    /* 0x392 */ u8 fxVolume;
-    /* 0x393 */ u8 _393[0x396 - 0x393];
-    /* 0x396 */ u8 outputMode;
-    /* 0x397 */ u8 channelMode;
-    /* 0x398 */ u8 _398;
-    /* 0x399 */ u8 _399;
-    /* 0x39A */ u8 _39A;
-    /* 0x39B */ u8 _39B;
-} SoundBank; // size: 0x39C
-
-typedef struct SoundTaskState {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ s16 state;
-    /* 0x12 */ u16 priority;
-} SoundTaskState;
-
-typedef struct SoundLoadTask {
-    /* 0x00 */ s32 group;
-    /* 0x04 */ void (*onLoad)(struct SoundLoadTask* task, SoundGroupData* data);
-    /* 0x08 */ SoundTaskState* owner;
-} SoundLoadTask;
+#include "static/sound_bank.h"
+#include "static/sound.h"
+#include "static/dvd_work.h"
 
 typedef struct SoundTask {
     /* 0x00 */ u8 _00[0xC];
     /* 0x0C */ SoundTaskState* owner;
     /* 0x10 */ s16 state;
     /* 0x12 */ u8 _12[2];
-    /* 0x14 */ BOOL (*callback)(u8* arg);
+    /* 0x14 */ SoundGroupCallback callback;
     /* 0x18 */ u8 step;
     /* 0x19 */ u8 group;
     /* 0x1A */ u8 arg;
 } SoundTask;
 
-extern SoundFile lbl_800EF508[0x30];
-extern SoundBank lbl_800EF808;
-extern u8 lbl_800EFBB4[0xC];
-extern struct {
-    /* 0x00 */ u8 _00[0x18];
-    /* 0x18 */ u32 _18;
-} lbl_800EFBC0;
-extern struct {
-    /* 0x00 */ u8 _00[0x23];
-    /* 0x23 */ u8 _23;
-    /* 0x24 */ u8 _24;
-} gameInitOptions;
-
 extern SoundTaskState* lbl_803CC1B8;
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-extern struct {
-    /* 0x000 */ u8 _000[0x366];
-    /* 0x366 */ u8 _366;
-} gDataDecompressorValues;
-extern u8 lbl_80118740[0x40000];
-extern u8 lbl_80158740[0x4000];
-extern u8 lbl_8015C740[0x21BE0];
+SoundFile lbl_800EF508[0x30] = {
+    { 0, 0x0002B060, 0x07742000, 0x0002B060 },
+    { 0, 0x00415EA0, 0x0776D800, 0x00415EA0 },
+    { 0, 0x00103340, 0x07B83800, 0x00103340 },
+    { 0, 0x0029D520, 0x07C87000, 0x0029D520 },
+    { 0, 0x001364E0, 0x07F24800, 0x001364E0 },
+    { 0, 0x0002BB40, 0x0805B000, 0x0002BB40 },
+    { 0, 0x00028800, 0x08087000, 0x00028800 },
+    { 0, 0x0003DC00, 0x080AF800, 0x0003DC00 },
+    { 0, 0x00039DC0, 0x080ED800, 0x00039DC0 },
+    { 0, 0x00022260, 0x08127800, 0x00022260 },
+    { 0, 0x0001B180, 0x0814A000, 0x0001B180 },
+    { 0, 0x00021140, 0x08165800, 0x00021140 },
+    { 0, 0x0002E080, 0x08187000, 0x0002E080 },
+    { 0, 0x00029500, 0x081B5800, 0x00029500 },
+    { 0, 0x0002FEA0, 0x081DF000, 0x0002FEA0 },
+    { 0, 0x0002D360, 0x0820F000, 0x0002D360 },
+    { 0, 0x00039DC0, 0x0823C800, 0x00039DC0 },
+    { 0, 0x0000F760, 0x08276800, 0x0000F760 },
+    { 0, 0x00023EA0, 0x08286000, 0x00023EA0 },
+    { 0, 0x00026600, 0x082AA000, 0x00026600 },
+    { 0, 0x0001D8C0, 0x082D0800, 0x0001D8C0 },
+    { 0, 0x00021DE0, 0x082EE800, 0x00021DE0 },
+    { 0, 0x00035100, 0x08310800, 0x00035100 },
+    { 0, 0x00016F40, 0x08346000, 0x00016F40 },
+    { 0, 0x000246A0, 0x0835D000, 0x000246A0 },
+    { 0, 0x00013240, 0x08381800, 0x00013240 },
+    { 0, 0x0002CB20, 0x08395000, 0x0002CB20 },
+    { 0, 0x00020BE0, 0x083C2000, 0x00020BE0 },
+    { 0, 0x0001D020, 0x083E3000, 0x0001D020 },
+    { 0, 0x000190E0, 0x08400800, 0x000190E0 },
+    { 0, 0x00026280, 0x0841A000, 0x00026280 },
+    { 0, 0x000217A0, 0x08440800, 0x000217A0 },
+    { 0, 0x0001A000, 0x08462000, 0x0001A000 },
+    { 0, 0x000291C0, 0x0847C000, 0x000291C0 },
+    { 0, 0x00016BA0, 0x084A5800, 0x00016BA0 },
+    { 0, 0x0001A500, 0x084BC800, 0x0001A500 },
+    { 0, 0x0001A060, 0x084D7000, 0x0001A060 },
+    { 0, 0x00334600, 0x084F1800, 0x00334600 },
+    { 0, 0x001B65E0, 0x08826000, 0x001B65E0 },
+    { 0, 0x00047F20, 0x089DC800, 0x00047F20 },
+    { 0, 0x000353E0, 0x08A24800, 0x000353E0 },
+    { 0, 0x00020FA0, 0x08A5A000, 0x00020FA0 },
+    { 0, 0x000444E0, 0x08A7B000, 0x000444E0 },
+    { 0, 0x000145C0, 0x08ABF800, 0x000145C0 },
+    { 0, 0x00044CA0, 0x08AD4000, 0x00044CA0 },
+    { 0, 0x0010F6A0, 0x08B19000, 0x0010F6A0 },
+    { 0, 0x001622E0, 0x08C28800, 0x001622E0 },
+    { 0, 0x000EBF80, 0x08D8B000, 0x000EBF80 },
+};
+
+SoundBank lbl_800EF808 = {
+    0,
+    { 0 },    // groups and reverb
+    { 0 },    // chorus
+    { 0 },    // groupIds
+    0,        // groupCount
+    127,      // musicVolume
+    127,      // fxVolume
+    { 127, 127, 127 },
+    1,        // outputMode
+    1,        // channelMode
+    1, 0, 0, 0,
+};
+
+u8 lbl_800EFBA4[16] = { 70, 110, 110, 110, 127, 127, 100, 100, 90, 80, 100, 110, 80 };
+
+SoundConfig lbl_800EFBB4 = { 64, 48, 16, 1, 1, 0x800000 };
+
+u32 lbl_800EFBC0[10] = { 200000, 10000, 50000, 100000, 0, 80000, 127, 0, 120, 0 };
+
+// MWCC allocates these buffers in reverse order.
+u8 lbl_8015C740[0x21BE0] ATTRIBUTE_ALIGN(32);
+union {
+    u32 word;
+    u8 bytes[0x4000];
+} lbl_80158740 ATTRIBUTE_ALIGN(32);
+u8 lbl_80118740[0x40000] ATTRIBUTE_ALIGN(32);
 
 u8* lbl_803CBC40;
 
@@ -100,16 +116,14 @@ void fn_80021AA0(void) {
     fn_800ACD44();
 }
 
-// Differs: scheduling of the SND@ header stores and the two initSound constants, which the
-// target shares with the stb of the same bytes.
 // .text:0x800219B4 size:0xEC
 void f_initSound(void) {
-    *(u32*)lbl_80158740 = 0xABF16D9C;
-    lbl_80158740[0] = 'S';
-    lbl_80158740[1] = 'N';
-    lbl_80158740[2] = 'D';
-    lbl_80158740[3] = '@';
-    initSound(lbl_800EFBB4, 0, lbl_8015C740, sizeof(lbl_8015C740), 'D', 'N', lbl_80158740);
+    lbl_80158740.word = 0xABF16D9C;
+    lbl_80158740.bytes[0] = 'S';
+    lbl_80158740.bytes[1] = 'N';
+    lbl_80158740.bytes[2] = 'D';
+    lbl_80158740.bytes[3] = '@';
+    initSound(&lbl_800EFBB4, NULL, lbl_8015C740, sizeof(lbl_8015C740));
     fn_800A8F68();
     fn_800A648C();
     fn_80021228(OSGetSoundMode());
@@ -148,7 +162,7 @@ void fn_80021758(void) {
         task->step = 1;
         break;
     case 1:
-        if (lbl_803C6CF8._715 != 1 || gDataDecompressorValues._366 != 0) {
+        if (lbl_803C6CF8.transfer.idle != 1 || gDataDecompressorValues.ShouldWriteDataFlag != 0) {
             break;
         }
         fn_80021980(lbl_800EF808.groups[task->group]);
@@ -165,7 +179,7 @@ void fn_80021758(void) {
 }
 
 // .text:0x800216F8 size:0x60
-void fn_800216F8(u8 group, void* callback) {
+void fn_800216F8(u8 group, SoundGroupCallback callback) {
     SoundTask* task = fn_800B0A5C_insertQueue(fn_80021758, 1);
 
     task->step = 0;
@@ -174,28 +188,28 @@ void fn_800216F8(u8 group, void* callback) {
     lbl_803CC1B8->state = 0;
 }
 
-// Differs: the target forms the entry with lwzu from base+index and passes *entry to the
-// callback; written either way the build computes &groups[i] separately.
 // .text:0x80021650 size:0xA8
-void fn_80021650(s32 arg0, SoundGroupData* data, SoundLoadTask* task) {
-    SoundGroupData** entry;
+void fn_80021650(void* file, void* dst, void* user) {
+    SoundBankLoad* task = user;
+    SoundGroupData* data;
+    int group = task->group;
 
-    entry = &lbl_800EF808.groups[task->group];
-    *entry = data;
+    lbl_800EF808.groups[group] = dst;
+    data = lbl_800EF808.groups[group];
     fn_80021980(data);
     task->onLoad(task, data);
-    fn_80021954(entry);
+    fn_80021954(&lbl_800EF808.groups[group]);
     task->owner->state = 1;
 }
 
 // .text:0x800215F8 size:0x58
-void fn_800215F8(SoundLoadTask* task) {
+void fn_800215F8(SoundBankLoad* task) {
     task->owner->state = 0;
-    fn_80022CB4(&lbl_800EF508[task->group], NULL, 1, 0, (AramCallback)fn_80021650, task);
+    fn_80022CB4(&lbl_800EF508[task->group], NULL, 1, 0, fn_80021650, task);
 }
 
 // .text:0x8002158C size:0x6C
-s32 fn_8002158C(void) {
+BOOL fn_8002158C(u8* arg) {
     fn_80021518(0x1E, lbl_800EF808.groups[0]);
     return 0;
 }
@@ -293,12 +307,12 @@ void fn_80021228(u8 mode) {
 // .text:0x80021204 size:0x24
 void fn_80021204(void) {
     gameInitOptions._23 = lbl_800EF808._398;
-    gameInitOptions._24 = lbl_800EF808.outputMode;
+    gameInitOptions.outputMode = lbl_800EF808.outputMode;
 }
 
 // .text:0x800211F0 size:0x14
 u8 fn_800211F0(void) {
-    return lbl_800EFBC0._18;
+    return lbl_800EFBC0[6];
 }
 
 // .text:0x800211BC size:0x34

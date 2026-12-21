@@ -68,13 +68,15 @@ typedef struct AnimTrackList {
     /* 0x8 */ AnimTrack* tracks[1];
 } AnimTrackList;
 
-typedef struct AnimFile {
-    /* 0x00 */ u8 _00[0x5];
+typedef struct SabFile {
+    /* 0x00 */ u16 width;
+    /* 0x02 */ u16 height;
+    /* 0x04 */ u8 _04;
     /* 0x05 */ u8 _05;
     /* 0x06 */ u16 _06;
     /* 0x08 */ AnimTrackList* tracks;
     /* 0x0C */ void* _0C;
-} AnimFile;
+} SabFile;
 
 typedef struct TexEntry {
     /* 0x00 */ u16 _00;
@@ -190,12 +192,12 @@ typedef struct SpriteVerts {
     /* 0x36 */ u8 _36;
 } SpriteVerts;
 
-s32 fn_8000BA3C(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, SpriteNest* nest);
-s32 fn_8000C194(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex);
-void fn_8000CC4C(AnimFile* file, AnimFrame* f, u8* src, u32 offset, u32 size);
-u32 fn_8000CEF0(AnimFile* file, s32 idx, u32 frame, s32 skip, u32* dst);
-s32 fn_8000D164(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex);
-s32 fn_8000D838(u32* time, AnimFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex);
+s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, SpriteNest* nest);
+s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex);
+void fn_8000CC4C(SabFile* file, AnimFrame* f, u8* src, u32 offset, u32 size);
+u32 fn_8000CEF0(SabFile* file, s32 idx, u32 frame, s32 skip, u32* dst);
+s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex);
+s32 fn_8000D838(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex);
 void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style);
 void fn_8000DC9C(SpriteShape* shape, Mtx mtx, ShapeStyle* style);
 void fn_8000E030(SpriteShape* shape, Mtx mtx, ShapeStyle* style);

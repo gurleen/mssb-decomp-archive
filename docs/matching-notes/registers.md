@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Three counters start with one `li` and two `mr` instructions.** In [`fn_3_161078`](../../src/game/rep_3D50.c), the mode check and the player scan use the same locals. Reuse the two flags for the player index and win count, and the point threshold for the number of opponents. MWCC then copies one zero into the other two registers. Chaining the assignments alone still emitted three `li` instructions.
+
 - **An animation decoder saves a fifth register for its byte stream.** In [`fn_8000CEF0`](../../src/static/static_8000BA3C.c), add the span table length in bytes to the record address, then advance past the eight-byte header. Index the spans with a separate counter while counting down the remaining records. This keeps the stream in r30, the table in r29 and the count in r31. The word patches in the preceding case use their own inline helper.
 
 - **An allocation size is two registers away from matching at the end of a long sum.** In [`fn_80018DEC`](../../src/static/model.c), write the 16 buffer sizes as one left-to-right sum starting with `max3`, then add the extra block with `total += max3`. MWCC starts the sum with the scaled terms and moves the accumulator to r24 when adding `max7`. The allocation loop counts down from 16 and writes `bufs[i - 1]`. Check the final pointer against the allocation size when a store and a loop bound differ by one element.

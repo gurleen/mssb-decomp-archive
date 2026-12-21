@@ -5815,31 +5815,37 @@ void fn_1_CDC8(void) {
         break;
     }
     status = (u8*)&lbl_1_bss_6940 + OFFSET_OF(Unk6940, _44);
+    hand = lbl_1_bss_5F69;
     models = lbl_1_bss_5F7C[0];
     world = &lbl_8036E548;
     side = (u8)((status[lbl_1_bss_5F73 * sizeof(Unk6940)] < 2) == (lbl_1_bss_5F69 == 0));
     i = 0;
-    hand = lbl_1_bss_5F69;
     firstId = (u16)lbl_1_data_F4E8[pair]._0;
-#ifdef __MWERKS__
-    id = lbl_1_bss_67B8[1] == NULL;
-#endif
-    first = lbl_1_bss_67B8[1];
     sideFlag = (u8*)actor + OFFSET_OF(Unk8036E548Actor, _25A);
     *sideFlag = side;
-    mode = status[lbl_1_bss_5F73 * sizeof(Unk6940)];
     lists[0] = &models->_34[1]._00;
+    mode = status[lbl_1_bss_5F73 * sizeof(Unk6940)];
+#ifdef __MWERKS__
+    // Keep the timer and animation ID comparisons for the original instruction schedule.
+    {
+        int missing = lbl_1_bss_67B8[1] == 0;
+        (void)missing;
+    }
+#endif
+    first = lbl_1_bss_67B8[1];
+    nextId = (u16)fn_1_CDC8SecondId(pair * (s32)sizeof(UnkPair0610));
+    ids[0] = world->_0C04[lbl_1_bss_5F73]._162[nextId];
     second = lbl_1_bss_67B8[2];
     timers[hand] = second;
-    nextId = (u16)fn_1_CDC8SecondId(pair * (s32)sizeof(UnkPair0610));
-    id = world->_0C04[lbl_1_bss_5F73]._162[firstId];
-    ids[0] = world->_0C04[lbl_1_bss_5F73]._162[nextId];
-    ids[1] = id;
+#ifdef __MWERKS__
+    id = world->_0C04[lbl_1_bss_5F73]._162[firstId] == 0;
+#endif
+    ids[1] = world->_0C04[lbl_1_bss_5F73]._162[firstId];
     timers[!hand] = first;
     lists[1] = &models->_34[0]._00;
 #ifdef __MWERKS__
-    (void)fn_1_CDC8SecondId(pair * (s32)sizeof(UnkPair0610));
     id = mode < 2;
+    (void)fn_1_CDC8SecondId(pair * (s32)sizeof(UnkPair0610));
 #endif
     switch (mode) {
     case 0:

@@ -619,20 +619,38 @@ void fn_3_F6FDC(void** files) {
     entry = draw;
 
     if (g_d_GameSettings.GameModeSelected != 7) {
+#ifdef __MWERKS__
+        u8 previousPitcher = pitcherModel;
+#endif
         slots = lbl_3_data_1B884;
         lbl_3_bss_B21D = 0;
         idx = count;
         for (i = 0; i < 5; count++, slots++, prop++, i++) {
-            // Keep the model ID in a register across the draw setup.
-            u8 savedPitcherModel;
+            StaC5ModelTable* table;
+#ifdef __MWERKS__
+            // Preserve the pitcher model across draw setup.
+            BOOL hasPitcher = previousPitcher != 0;
+            (void)hasPitcher;
+#endif
 
             if (slots->type == 6 || prop->type != 0) {
                 break;
             }
             entry->_9D = 0;
-            draw->_74 = &lbl_8036E548._6C->models[i + idx];
+            table = lbl_8036E548._6C;
+            draw->_74 = &table->models[i + idx];
+#ifdef __MWERKS__
+            {
+                BOOL hasModel = table->count > i;
+                (void)hasModel;
+            }
+#endif
             entry->_C2 = i + idx;
-            savedPitcherModel = entry->_C3u = pitcherModel;
+#ifdef __MWERKS__
+            previousPitcher = entry->_C3u = pitcherModel;
+#else
+            entry->_C3u = pitcherModel;
+#endif
             draw->_78 = files[indices[9]];
             draw->_7C = NULL;
             draw->_80 = fn_3_F1674;
@@ -648,7 +666,7 @@ void fn_3_F6FDC(void** files) {
             draw->_96 = -1;
             draw->_98 = 1;
             draw->_9A = 1;
-            pitcherModel = savedPitcherModel;
+
             entry = ++draw;
             lbl_3_bss_B21E++;
         }

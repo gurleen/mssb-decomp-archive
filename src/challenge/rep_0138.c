@@ -601,18 +601,22 @@ void fn_1_77EC(void* arg0) {
 }
 
 // .text:0x2520 size:0x434
-// Registers differ (draw, count and the loop pointers take other saved registers);
-// declaration-order batches and a permuter session found no match.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_1_73B8(void* arg0, u8 count, ...) {
-    u16 idx;
-    Draw0138* draw = arg0;
     MtxPtr world;
-    Layout0138* layout;
-    DObj0138* obj;
-    Geo0138* geo;
     MtxPtr camera;
+    Draw0138* draw = arg0;
     s32 i;
+    s32 normalEnd;
+    DObj0138* obj;
     s32 end;
+    u16 idx;
+    Geo0138* renderGeo;
+    Layout0138* layout;
+    Geo0138* geo;
 
     Mtx mtx;
     Vec corners[8];
@@ -629,15 +633,19 @@ void fn_1_73B8(void* arg0, u8 count, ...) {
     }
     end = layout->_6;
     lbl_1_common_bss_472B4._22C = 0;
+    // Assign the first pass geometry on both paths to keep the two passes distinct in MWCC.
     if (lbl_1_common_bss_472B4._22E < 0) {
+        renderGeo = geo;
         i = 0;
     } else {
+        renderGeo = geo;
         i = lbl_1_common_bss_472B4._22E;
         end = lbl_1_common_bss_472B4._22E + 1;
     }
     world = draw->_08;
     camera = draw->_38;
     for (; i < end; i++) {
+        DObj0138* visible;
         if (lbl_1_bss_2E0[i] == 0 && (idx = layout->_20[i]._14) != 0xFFFF) {
             if (layout->_20[i]._1A & 1) {
                 GXSetZMode(GX_FALSE, GX_ALWAYS, GX_TRUE);
@@ -655,50 +663,56 @@ void fn_1_73B8(void* arg0, u8 count, ...) {
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
                 break;
             }
-            obj = geo->_10[idx]._0;
-            CTRLBuildMatrix(layout->_20[i]._00, obj->_18);
-            PSMTXConcat(world, obj->_18, obj->_18);
-            PSMTXConcat(camera, obj->_18, mtx);
-            corners[0].x = obj->_58;
-            corners[0].y = obj->_60;
-            corners[0].z = obj->_64;
-            corners[1].x = obj->_54;
-            corners[1].y = obj->_60;
-            corners[1].z = obj->_64;
-            corners[2].x = obj->_54;
-            corners[2].y = obj->_60;
-            corners[2].z = obj->_68;
-            corners[3].x = obj->_58;
-            corners[3].y = obj->_60;
-            corners[3].z = obj->_68;
-            corners[4].x = obj->_58;
-            corners[4].y = obj->_5C;
-            corners[4].z = obj->_64;
-            corners[5].x = obj->_54;
-            corners[5].y = obj->_5C;
-            corners[5].z = obj->_64;
-            corners[6].x = obj->_54;
-            corners[6].y = obj->_5C;
-            corners[6].z = obj->_68;
-            corners[7].x = obj->_58;
-            corners[7].y = obj->_5C;
-            corners[7].z = obj->_68;
+            visible = renderGeo->_10[idx]._0;
+            CTRLBuildMatrix(layout->_20[i]._00, visible->_18);
+            PSMTXConcat(world, visible->_18, visible->_18);
+            PSMTXConcat(camera, visible->_18, mtx);
+            corners[0].x = visible->_58;
+            corners[0].y = visible->_60;
+            corners[0].z = visible->_64;
+            corners[1].x = visible->_54;
+            corners[1].y = visible->_60;
+            corners[1].z = visible->_64;
+            corners[2].x = visible->_54;
+            corners[2].y = visible->_60;
+            corners[2].z = visible->_68;
+            corners[3].x = visible->_58;
+            corners[3].y = visible->_60;
+            corners[3].z = visible->_68;
+            corners[4].x = visible->_58;
+            corners[4].y = visible->_5C;
+            corners[4].z = visible->_64;
+            corners[5].x = visible->_54;
+            corners[5].y = visible->_5C;
+            corners[5].z = visible->_64;
+            corners[6].x = visible->_54;
+            corners[6].y = visible->_5C;
+            corners[6].z = visible->_68;
+            corners[7].x = visible->_58;
+            corners[7].y = visible->_5C;
+            corners[7].z = visible->_68;
             if (fn_800B7D3C(0, corners, mtx) != 0) {
                 lbl_1_common_bss_472B4._22C++;
                 va_start(args, count);
-                DOVARender(obj, camera, count, &args);
+                DOVARender(visible, camera, count, &args);
+                va_end(args);
             }
         }
     }
     if (lbl_1_bss_C1 != 0) {
-        end = layout->_6;
+#ifdef __MWERKS__
+        // Keep the light count in its saved register through the start of the normals pass.
+        BOOL pastLights = count < lbl_1_common_bss_472B4._22E;
+        (void)pastLights;
+#endif
+        normalEnd = layout->_6;
         if (lbl_1_common_bss_472B4._22E < 0) {
             i = 0;
         } else {
             i = lbl_1_common_bss_472B4._22E;
-            end = lbl_1_common_bss_472B4._22E + 1;
+            normalEnd = lbl_1_common_bss_472B4._22E + 1;
         }
-        for (; i < end; i++) {
+        for (; i < normalEnd; i++) {
             if (lbl_1_bss_2E0[i] == 0 && layout->_20[i]._14 != 0xFFFF) {
                 obj = geo->_10[layout->_20[i]._14]._0;
                 CTRLBuildMatrix(layout->_20[i]._00, obj->_18);
@@ -735,6 +749,9 @@ void fn_1_73B8(void* arg0, u8 count, ...) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x23E8 size:0x138
 void fn_1_7280(void) {

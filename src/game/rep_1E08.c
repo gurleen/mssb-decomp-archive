@@ -2967,15 +2967,14 @@ void fn_3_BD434(s32 stadium, s32 mode) {
 }
 
 // .text:0x000BD1D8 size:0x25C mapped:0x806FC26C
-// Registers only: hw and nh swap f6/f3; declaration and statement orders (96 variants) did not fix it.
 void fn_3_BD1D8(Mtx view) {
     VecSrcDst seg;
     CollisionStruct col;
     Vec v;
     f32 inv;
     f32 nh;
-    f32 nw;
     f32 hw;
+    f32 nw;
     f32 hh;
     f32 top;
     f32 bottom;
@@ -2990,7 +2989,7 @@ void fn_3_BD1D8(Mtx view) {
     if (lbl_3_bss_9978._000.z <= -1.0f) {
         visible = FALSE;
         hh = scaleValue(scaleValue(scaleValue(-448.0f, lbl_3_bss_9978._000.z), 0.5f) / -1280.0f, inv);
-        hw = scaleValue(scaleValue(scaleValue(640.0f, lbl_3_bss_9978._000.z), 0.5f) / -1280.0f, inv);
+        hw = (f32)scaleValue(scaleValue(scaleValue(640.0f, lbl_3_bss_9978._000.z), 0.5f) / -1280.0f, inv);
         nw = -hw;
         nh = -hh;
         top = 384.0f + lbl_3_bss_9978._000.y;

@@ -1180,6 +1180,7 @@ static/mcard.c:
 	.text       start:0x800A9864 end:0x800ACF14
 	.rodata     start:0x800E7800 end:0x800E7B50
 	.data       start:0x80110090 end:0x801101B0
+	.bss        start:0x802EF2C0 end:0x802F93A0
 	.sbss       start:0x803CC158 end:0x803CC170
 	.sdata2     start:0x803CCEE0 end:0x803CCEE8
 
@@ -1325,6 +1326,7 @@ C3/static_800BF074.c:
 Musyx/seq.c:
 	.text       start:0x800C0A8C end:0x800C4AB4
 	.data       start:0x801123A8 end:0x801123F8
+	.bss        start:0x80300A48 end:0x8030E388
 	.sbss       start:0x803CC228 end:0x803CC248
 	.sdata2     start:0x803CD0E0 end:0x803CD100
 

@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The half width and negative half height of the viewport exchange f3 and f6.** In [fn_3_BD1D8](../../src/game/rep_1E08.c) declare `hw` before `nw` and cast the result of the outer `scaleValue` call on the width to `f32`. The cast does not add a rounding instruction. Both changes together put `hw` in f6.
+
 - **The current and required difficulty swap r21 and r22.** In [challengeDrawStarsOnMissionMenu](../../src/static/static_8006C48C.c), declare `need` before `minLevel` and read the signed halfword directly. With `opt_dead_assignments off`, a discarded first-level comparison after the type-zero path keeps `minLevel` in r22. The comparison only guides MWCC register allocation and emits no instructions.
 
 - **Texture row offsets and the blue component address swap r29 and r30.** In [fn_3_C1004](../../src/game/rep_1F58.c), pass the row offset by address to `writeSlotTexture`. Use an `int` for this local and keep a pointer to byte 1 for the second row. The standalone writer and both inlined charge paths share the same helper.

@@ -75,10 +75,13 @@ extern s32 CARDGetXferredBytes(s32 chan);
 extern s32 CARDSetAttributesAsync(s32 chan, s32 fileNo, u8 attr, CARDCallback callback);
 extern s32 CARDSetAttributes(s32 chan, s32 fileNo, u8 attr);
 extern McardTask* lbl_803CC1B8;
-extern u64 lbl_802EF2C0[2];
-extern char lbl_802EF2D0[0x20];
-extern CARDStat lbl_802EF330;
-extern u8 lbl_802EF2F0[0x40];
+
+// The card work area and metadata follow the two card serial numbers and the filename.
+CARDMemoryCard lbl_802EF3A0;
+CARDStat lbl_802EF330;
+u8 lbl_802EF2F0[0x40];
+char lbl_802EF2D0[0x20];
+u64 lbl_802EF2C0[2];
 
 void* lbl_803CC16C;
 s32 lbl_803CC168;
@@ -86,8 +89,6 @@ void* lbl_803CC164;
 s32 lbl_803CC160;
 McardCallback lbl_803CC15C;
 s32 lbl_803CC158;
-
-extern CARDMemoryCard lbl_802EF3A0;
 
 static const u16 lbl_800E7800[256] = {
     0x0000, 0x1021, 0x2042, 0x3063, 0x4084, 0x50A5, 0x60C6, 0x70E7,

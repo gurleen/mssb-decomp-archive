@@ -17,6 +17,8 @@ CACHE = ROOT / "build/rollback"
 SOURCE = CACHE / "engine"
 DOLPHIN = SOURCE / "vendor/dolphin"
 PATCHES = ROOT / "browser/runtime"
+# First published cache format. Only replace a byte-identical previous patch.
+LAN_REVISION = "d93c7eb510ea22f5651873b505075649f8bbc7fb"
 SDK = CACHE / "emsdk"
 SDK_VERSION = "7.0.1"
 SDK_REVISION = "a7c808831a666cc903fedb906c171a718cd97341"
@@ -79,20 +81,39 @@ def submodules(repo, paths, jobs):
                     "--jobs", str(jobs), "--", *paths], cwd=repo, check=True)
 
 
+def patch_plan(repo, upstream, patch, tmp, outputs=()):
+    try:
+        return [[path] for path in pending(repo, [*upstream, patch], outputs)]
+    except ValueError:
+        # An existing LAN build already has the upstream and v1 patches.
+        # Verify the entire tree before reversing anything. A shallow clone
+        # without the old patch must follow the usual move-aside path.
+        old = subprocess.run(["git", "show", f"{LAN_REVISION}:browser/runtime/{patch.name}"],
+                             cwd=ROOT, capture_output=True)
+        if old.returncode:
+            raise
+        previous = tmp / patch.name
+        previous.write_bytes(old.stdout)
+        if pending(repo, [*upstream, previous], outputs):
+            raise
+        return [["--reverse", previous], [patch]]
+
+
 def prepare_sources(jobs):
     engine_patch = PATCHES / "engine.patch"
     dolphin_patch = PATCHES / "dolphin.patch"
     if not engine_patch.is_file() or not dolphin_patch.is_file():
         raise ValueError(f"Expected engine.patch and dolphin.patch in {PATCHES}")
     checkout(SOURCE, ENGINE, REVISION)
-    outer = pending(SOURCE, [engine_patch], OUTPUTS)
-    submodules(SOURCE, ["vendor/dolphin"], jobs)
-    upstream = sorted((SOURCE / "patches").glob("*.patch"))
-    inner = pending(DOLPHIN, [*upstream, dolphin_patch])
-    submodules(DOLPHIN, ["Externals/" + path for path in EXTERNALS], jobs)
-    for repo, patches in ((DOLPHIN, inner), (SOURCE, outer)):
-        for patch in patches:
-            subprocess.run(["git", "apply", patch], cwd=repo, check=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        outer = patch_plan(SOURCE, [], engine_patch, Path(tmp), OUTPUTS)
+        submodules(SOURCE, ["vendor/dolphin"], jobs)
+        upstream = sorted((SOURCE / "patches").glob("*.patch"))
+        inner = patch_plan(DOLPHIN, upstream, dolphin_patch, Path(tmp))
+        submodules(DOLPHIN, ["Externals/" + path for path in EXTERNALS], jobs)
+        for repo, steps in ((DOLPHIN, inner), (SOURCE, outer)):
+            for step in steps:
+                subprocess.run(["git", "apply", *step], cwd=repo, check=True)
 
 
 def toolchain():
@@ -135,6 +156,12 @@ def main():
         ready.unlink(missing_ok=True)
         prepare_sources(args.jobs)
         env = toolchain()
+        include = SOURCE / "build/Source/Core"
+        include.mkdir(parents=True, exist_ok=True)
+        source = PATCHES / "CheckpointStore.h"
+        target = include / source.name
+        if not target.exists() or source.read_bytes() != target.read_bytes():
+            shutil.copyfile(source, target)
         # Run only the runtime target. Upstream build.sh also rewrites test ROMs.
         subprocess.run(["./configure.sh"], cwd=SOURCE, env=env, check=True)
         subprocess.run(["bash", "-ec", 'source "$EMSDK_DIR/emsdk_env.sh" >/dev/null 2>&1\n'

@@ -43,7 +43,8 @@ def inputs():
     fielding[8:11] = [pad(left=149), pad(left=150), pad(0x40, left=151)]
     fielding[13:17] = [pad(x=-80, y=64)] * 4
     fielding[19:22] = [pad(right=149), pad(right=150), pad(0x20, right=255)]
-    fielding[26:30] = [pad(0x100)] * 4
+    # Leave eight polls from the start of the windup through the final field.
+    fielding[24:28] = [pad(0x100)] * 4
     return zip(batting, fielding, strict=True)
 
 

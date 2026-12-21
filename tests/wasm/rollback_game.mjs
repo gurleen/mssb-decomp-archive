@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { RollbackTimeline } from "../../browser/rollback.js";
+import { WINDOW as windowSize } from "../../browser/rollback-worker.js";
 
 const module = new WebAssembly.Module(readFileSync(process.argv[2]));
 const frames = JSON.parse(readFileSync(0, "utf8"));
-const windowSize = 3;
 for (const frame of frames) {
     frame.pads = frame.pads.map(hex => Buffer.from(hex, "hex").readBigUInt64LE());
 }
@@ -38,7 +38,7 @@ function run(localPort, delay) {
     const globals = memory.subarray(0, wasm.__data_end.value);
     wasm.setup();
 
-    // Use the same three reusable snapshot slots as the browser worker.
+    // Exercise the full prediction window used by the browser worker.
     const snapshots = Array.from({ length: windowSize }, () => Buffer.alloc(globals.length));
     const staged = [];
     let published = 0;

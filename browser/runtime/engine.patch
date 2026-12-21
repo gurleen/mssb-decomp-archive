@@ -2,42 +2,33 @@ diff --git a/src/WasmJit.cpp b/src/WasmJit.cpp
 index 9847dde..916c041 100644
 --- a/src/WasmJit.cpp
 +++ b/src/WasmJit.cpp
-@@ -41,6 +41,7 @@
- #include "Core/Config/MainSettings.h"
+@@ -42,4 +42,5 @@
  #include "Core/Core.h"
  #include "Core/CoreTiming.h"
 +#include "Core/Movie.h"
  #include "Core/HLE/HLE.h"
  #include "Core/HW/CPU.h"
- #include "Core/HW/GPFifo.h"
-@@ -76,6 +77,7 @@ enum : u16
-   F_HLE = 32,        // call a high-level replacement function instead of an instruction
+@@ -77,4 +78,5 @@ enum : u16
    F_BROKEN = 64,     // synthetic end of a block the analyser cut short: npc = pc field
    F_FOLLOW = 128,    // unconditional branch the analyser followed: only its LR write happens
 +  F_FP = 512,       // use the interpreter for identical floating-point flags on both tiers
    F_CONDEXIT = 256,  // conditional branch inside a block: leave the block here when taken
  };
-
-@@ -1690,7 +1692,7 @@ public:
-         direct = false;
+@@ -1691,5 +1693,5 @@ public:
          bool sd[32], sfd[64], scd[8];  // a failed attempt must not leave dirty marks behind
          std::memcpy(sd, dirty, sizeof(sd)); std::memcpy(sfd, fdirty, sizeof(sfd)); std::memcpy(scd, cdirty, sizeof(scd));
 -        const bool ok_inline = Inline(o, blk);
 +        const bool ok_inline = !(o.flags & F_FP) && Inline(o, blk);
          direct = false;
          if (pass2 && i < 4096) op_fb[i] = !ok_inline;
-         if (ok_inline)
-@@ -1744,7 +1746,7 @@ public:
-     s_chain = m_block_cache.GetEntryPoints() == nullptr &&  // only the fallback map layout is handled
+@@ -1745,5 +1747,5 @@ public:
                !(gcw::g_shared.jit_off & 2);
      s_fast_ram = !(gcw::g_shared.jit_off & 1);
 -    s_gp_batch = (gcw::g_shared.jit_off & 128) ? 32 : 256;
 +    s_gp_batch = 32;  // Match the interpreter gather pipe flush timing after a rewind.
      s_chain_stats = (gcw::g_shared.jit_off & 256) != 0;
      s_prof_names = (gcw::g_shared.jit_off & 512) != 0;
-     s_chain_ext = !(gcw::g_shared.jit_off & 4096);
-@@ -1820,7 +1822,11 @@ public:
-     {
+@@ -1821,5 +1823,9 @@ public:
        gcw::g_shared.ph_cpu = 2;
        m_system.GetGPFifo().FastCheckGatherPipe();  // hand over what the batched writes left behind
 +      const auto field = m_system.GetMovie().GetCurrentFrame();
@@ -47,9 +38,7 @@ index 9847dde..916c041 100644
 +        gcw::FieldBoundary();
        if (!m_pending.empty() && (m_pending.size() >= BATCH_BLOCKS || ++m_waited >= BATCH_SLICES))
        {
-         gcw::g_shared.ph_cpu = 8;
-@@ -1998,6 +2004,9 @@ private:
-           continue;
+@@ -1999,4 +2005,7 @@ private:
          }
          o->func(*s_interp, UGeckoInstruction(o->inst));
 +        // Cold blocks after a restore must take the same idle shortcut as BodyOps.
@@ -57,18 +46,14 @@ index 9847dde..916c041 100644
 +          gcw_j_idle();
          if ((f & F_CONDEXIT) && ppc.npc != o->pc + 4)
          {
-           ppc.pc = ppc.npc;
-@@ -2012,8 +2021,6 @@ private:
-           s_power_pc->CheckExceptions();
+@@ -2013,6 +2022,4 @@ private:
            return;
          }
 -        if ((f & F_IDLE) && ppc.npc == blk->start)
 -          s_core_timing->Idle();
        }
        if (f & (F_END | F_BROKEN))
-       {
-@@ -2106,6 +2113,10 @@ private:
-       }
+@@ -2107,4 +2114,8 @@ private:
 
        Op o{Interpreter::GetInterpreterOp(op.inst), op.inst.hex, op.address, js.downcountAmount, 0};
 +      // Arithmetic in this JIT omits FPSCR result flags. After a rollback the
@@ -77,26 +62,29 @@ index 9847dde..916c041 100644
 +        o.flags |= F_FP;
        if (!js.firstFPInstructionFound && (op.opinfo->flags & FL_USE_FPU) != 0)
        {
-         o.flags |= F_CHECK_FPU;
 diff --git a/src/WebGPUBackend.cpp b/src/WebGPUBackend.cpp
 index e333c8e..64a9ba5 100644
 --- a/src/WebGPUBackend.cpp
 +++ b/src/WebGPUBackend.cpp
-@@ -385,6 +385,8 @@ public:
-   }
+@@ -386,4 +386,6 @@ public:
    void ShowImage(const AbstractTexture* texture, const MathUtil::Rectangle<int>& rc) override
    {
 +    if (gcw::replaying)
 +      return;
      {
        Cmd c(OP_PRESENT, 7);
-       c.U(static_cast<const WebTexture*>(texture)->Id());
 diff --git a/src/main.cpp b/src/main.cpp
-index 8844ba6..88dddc8 100644
+index 8844ba6..4f5c39b 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
-@@ -27,9 +27,13 @@
- #include "Core/BootManager.h"
+@@ -18,4 +18,6 @@
+ #include <emscripten/threading.h>
+
++#include "AudioCommon/Mixer.h"
++#include "AudioCommon/SoundStream.h"
+ #include "Common/Config/Config.h"
+ #include "Common/FileUtil.h"
+@@ -28,7 +30,11 @@
  #include "Core/Config/GraphicsSettings.h"
  #include "Core/Config/MainSettings.h"
 +#include "Core/Config/SessionSettings.h"
@@ -108,9 +96,7 @@ index 8844ba6..88dddc8 100644
 +#include "Core/Movie.h"
  #include "InputCommon/GCPadStatus.h"
  #include "Core/HW/SystemTimers.h"
- #include "Core/HW/GCPadEmu.h"
-@@ -53,6 +57,60 @@ namespace State { void RunWebStateOperation(Core::System& system, bool load); }
- namespace gcw
+@@ -54,4 +60,71 @@ namespace gcw
  {
  Shared g_shared;
 +bool replaying = false;
@@ -153,10 +139,23 @@ index 8844ba6..88dddc8 100644
 +    replaying = op == Replay || op == Load;
 +    Core::SetIsThrottlerTempDisabled(replaying);
 +    if (op == Advance || op == Replay)
-+      return;
++    {
++      // Dolphin can reach the first boundary at VI 2. Reserve queue entry 0
++      // for boot audio and count playable fields from 1, including on rewind.
++      static const uint32_t first = g_shared.field;
++      const auto confirmed = g_shared.confirmed_field.load();
++      if (g_shared.field >= first && (!confirmed || confirmed >= first) &&
++          system.GetSoundStream()->GetMixer()->BeginRollbackField(
++              g_shared.field - first + 1, confirmed ? confirmed - first + 1 : 0))
++      {
++        g_shared.audio_released.store(confirmed);
++        return;
++      }
++    }
 +    if (op == Save || op == Load)
 +    {
-+      g_shared.snapshot_bytes = State::RollbackSnapshot(system, g_shared.slot, op == Load);
++      g_shared.snapshot_bytes = State::RollbackSnapshot(
++          system, g_shared.slot, op == Load, g_shared.field, g_shared.confirmed_field.load());
 +      if (g_shared.snapshot_bytes)
 +        continue;
 +    }
@@ -169,9 +168,7 @@ index 8844ba6..88dddc8 100644
 +}
 
  static uint8_t* s_sw_buffers[2];
-
-@@ -181,7 +239,15 @@ void ApplyOptions()
- {
+@@ -182,8 +255,19 @@ void ApplyOptions()
    Config::SetBase(Config::MAIN_GFX_BACKEND, s_opt.backend);
    Config::SetBase(Config::MAIN_CPU_CORE, static_cast<PowerPC::CPUCore>(s_opt.cpu_core));
 -  Config::SetBase(Config::MAIN_CPU_THREAD, s_opt.dual_core);
@@ -187,12 +184,16 @@ index 8844ba6..88dddc8 100644
    Config::SetBase(Config::MAIN_EMULATION_SPEED, s_opt.speed);
    Config::SetBase(Config::MAIN_SKIP_IPL, true);
    Config::SetBase(Config::MAIN_DSP_HLE, true);
++  // Eight confirmations may arrive together. Leave silence during a network stall.
++  Config::SetBase(Config::MAIN_AUDIO_BUFFER_SIZE, 160);
++  Config::SetBase(Config::MAIN_AUDIO_FILL_GAPS, false);
+   Config::SetBase(Config::MAIN_FASTMEM, false);
+   Config::SetBase(Config::MAIN_AUDIO_BACKEND, std::string("No Audio Output"));
 diff --git a/src/shared.h b/src/shared.h
-index b2fd7b6..4fb1c5f 100644
+index b2fd7b6..5b1e350 100644
 --- a/src/shared.h
 +++ b/src/shared.h
-@@ -62,8 +62,17 @@ struct Shared
-   uint32_t pad_seen_sticks, pad_seen_rest;
+@@ -63,6 +63,17 @@ struct Shared
    uint32_t chain_stats[2];  // 284/288 (profiling): block ends that returned to C++ because time ran out / the lookup missed
    uint32_t dump_pc;         // 292 (debugging): when the block starting here is translated, its function goes to dbg_mod_ptr/len
 +  // The simulation worker owns slot and pads only while the CPU advertises Ready.
@@ -201,29 +202,27 @@ index b2fd7b6..4fb1c5f 100644
 +  uint8_t pads[2][8];                  // 304: buttons, both sticks, analog triggers
 +  uint32_t snapshot_bytes;             // 320
 +  uint32_t field;                      // 324
++  std::atomic<uint32_t> confirmed_field;  // 328: worker -> CPU, exclusive absolute field
++  std::atomic<uint32_t> audio_released;   // 332: CPU -> worker, exclusive field sent to mixer
  };
 -static_assert(sizeof(Shared) == 296);
-+static_assert(sizeof(Shared) == 328);
++static_assert(sizeof(Shared) == 336);
 +
 +extern bool replaying;
 +void FieldBoundary();
 
  constexpr int CPU_CORE_WASM_TRANSLATOR = 6;  // our own CPU core id (see WasmJit.cpp)
-
 diff --git a/web/host-worker.js b/web/host-worker.js
-index 3c1d799..98f4f73 100644
+index 3c1d799..2f456b3 100644
 --- a/web/host-worker.js
 +++ b/web/host-worker.js
-@@ -4,7 +4,6 @@
- // Dropped files are mounted with WORKERFS, so disc images are read from disk on demand
+@@ -5,5 +5,4 @@
  // (File.slice + FileReaderSync) instead of being copied into WebAssembly memory.
  import createDolphin from './dolphin.js';
 -import { restoreMemoryCard } from './memory-card.js';
  import { isStateFile, openStateOperation, stateDirectory, stateFileIO } from './state-files.js';
  import { CORE_STATE, HOST_ALIVE } from './shared.js';
-
-@@ -127,12 +126,8 @@ self.onmessage = (e) => {
-   }
+@@ -128,10 +127,6 @@ self.onmessage = (e) => {
  };
 
 -// The page picks the memory size (phones get less); it can still grow up to 1 GiB if a game needs it.
@@ -232,13 +231,11 @@ index 3c1d799..98f4f73 100644
 -const q = new URL(self.location.href).searchParams;
 -const memMiB = Math.max(320, Math.min(1024, +q.get('mem') || 640));
 -const maxMiB = q.get('grow') === '0' ? memMiB : 1024;
-+// Fixed views for the CPU, the renderer and three full rollback checkpoints.
++// Fixed views for the CPU, the renderer and the shared rollback page pool.
 +const memMiB = 896, maxMiB = memMiB;
  const wasmMemory = new WebAssembly.Memory({ initial: memMiB * 16, maximum: maxMiB * 16, shared: true });
 
- post({ t: 'log', s: `[startup] shared memory ${memMiB} MiB (max ${maxMiB}) created; loading the emulator…` });
-@@ -162,16 +157,6 @@ createDolphin({
-     post({ t: 'log', s: 'ABORT ' + what + '\n' + new Error().stack, err: true });
+@@ -163,14 +158,4 @@ createDolphin({
    },
  }).then(async (mod) => {
 -  const failed = (error) => post({ t: 'card-error', s: error?.message || String(error) });
@@ -253,4 +250,3 @@ index 3c1d799..98f4f73 100644
 -  }
    M = mod;
    post({ t: 'log', s: '[startup] emulator loaded' });
-   post({ t: 'memory', buffer: M.wasmMemory.buffer, shared: M._gc_shared(), audio: M._gc_audio() });

@@ -10,7 +10,8 @@ Run the following checks from the repository root. They work without game files.
 python3 -m unittest discover -s tests
 python3 tools/check_symbols.py
 python3 tools/check_prototypes.py
-node --test tests/browser/controls.mjs tests/browser/player.mjs
+node --test tests/browser/controls.mjs tests/browser/player.mjs tests/browser/rollback.mjs tests/browser/netplay.mjs
+node --test tests/browser/checkpoint-store.mjs tests/browser/rollback-audio.mjs
 node tests/browser/exhibition.mjs --self-test
 ```
 

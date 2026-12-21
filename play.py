@@ -140,7 +140,7 @@ def stage(source, output):
 def rollback_version():
     # Reject a cached single-player binary or one built against an older ABI.
     digest = hashlib.sha256(REVISION.encode("ascii"))
-    for name in ("engine.patch", "dolphin.patch"):
+    for name in ("engine.patch", "dolphin.patch", "CheckpointStore.h"):
         digest.update((Path(__file__).resolve().parent / "browser/runtime" / name).read_bytes())
     return digest.hexdigest()
 

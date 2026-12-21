@@ -3394,6 +3394,7 @@ static inline s32 fn_3_ParamBase(u8 kind) {
 #ifdef __MWERKS__
 #pragma push
 #pragma opt_dead_assignments off
+#pragma opt_lifetimes off
 #endif
 BOOL fn_3_14737C(Emitter3880* emitter) {
     Particle3880* p;
@@ -3427,26 +3428,33 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                 alpha = p->color[3];
                 scale = p->_4C == 1 ? p->vel.x : 1.0f;
                 if (grow > life - p->_4A) {
-                    const s32* startParams;
+                    s32 alphaBase;
+                    s32 field;
                     f32 endSize;
-                    s32 startSize;
-                    s32 endBase;
                     s32 base = 10;
 
                     if (p->_4C == 1) {
                         base = 0;
                     }
-                    endBase = fn_3_ParamBase(p->_4C);
-                    endSize = ((const volatile s32*)lbl_3_data_26E9C)[endBase + 5];
-                    startParams = lbl_3_data_26E9C + base;
-                    startSize = startParams[4];
-                    size = scale * ((endSize / 100000.0f - startSize / 100000.0f) / grow);
-                    startAlpha = lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 7];
+                    field = 10;
+                    if (p->_4C == 1) {
+                        field = 0;
+                    }
+                    endSize = ((const volatile s32*)lbl_3_data_26E9C)[field + 5];
+#ifdef __MWERKS__
+                    /* The original build reuses the index register for the row address and its value. */
+                    field = (s32)(lbl_3_data_26E9C + base);
+                    field = ((const s32*)field)[4];
+#else
+                    field = lbl_3_data_26E9C[base + 4];
+#endif
+                    size = scale * ((endSize / 100000.0f - field / 100000.0f) / grow);
+                    alphaBase = fn_3_ParamBase(p->_4C);
+                    startAlpha = lbl_3_data_26E9C[alphaBase + 7];
                     step = (lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8] - startAlpha) / grow;
 #ifdef __MWERKS__
-                    /* Keep the parameter pointer live through alpha interpolation. */
                     {
-                        BOOL hasSize = startParams[4] > 0;
+                        BOOL hasSize = field > 0;
                         (void)hasSize;
                     }
 #endif

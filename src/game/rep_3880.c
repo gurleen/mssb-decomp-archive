@@ -3428,34 +3428,34 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                 alpha = p->color[3];
                 scale = p->_4C == 1 ? p->vel.x : 1.0f;
                 if (grow > life - p->_4A) {
-                    s32 alphaBase;
+                    s32 base;
                     s32 field;
                     f32 endSize;
-                    s32 base = 10;
 
-                    if (p->_4C == 1) {
-                        base = 0;
-                    }
+                    base = fn_3_ParamBase(p->_4C);
                     field = 10;
                     if (p->_4C == 1) {
                         field = 0;
                     }
                     endSize = ((const volatile s32*)lbl_3_data_26E9C)[field + 5];
 #ifdef __MWERKS__
-                    /* The original build reuses the index register for the row address and its value. */
+                    /* MWCC reuses one register for the index, row address and size. */
                     field = (s32)(lbl_3_data_26E9C + base);
                     field = ((const s32*)field)[4];
 #else
                     field = lbl_3_data_26E9C[base + 4];
 #endif
                     size = scale * ((endSize / 100000.0f - field / 100000.0f) / grow);
-                    alphaBase = fn_3_ParamBase(p->_4C);
-                    startAlpha = lbl_3_data_26E9C[alphaBase + 7];
+                    field = 10;
+                    if (p->_4C == 1) {
+                        field = 0;
+                    }
+                    startAlpha = lbl_3_data_26E9C[field + 7];
                     step = (lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8] - startAlpha) / grow;
 #ifdef __MWERKS__
                     {
-                        BOOL hasSize = field > 0;
-                        (void)hasSize;
+                        BOOL secondRow = field != 0;
+                        (void)secondRow;
                     }
 #endif
                 } else {

@@ -542,8 +542,6 @@ void fn_2_4D378(void) {
 }
 
 // .text:0x0004D194 size:0x1E4
-// Scheduling only: where the inlined fn_2_4C6A8 begins, the target forms
-// g_d_GameSettings' address after the lbl_2_bss_1A8248 load, this build before.
 void fn_2_4D194(void) {
     GameInitVariables* settings = &g_d_GameSettings;
     s32 flag;
@@ -561,7 +559,7 @@ void fn_2_4D194(void) {
         settings->StadiumID = lbl_2_data_3CC0[tracker->_441E];
         settings->home_AwaySetting = 0;
     }
-    settings->bJMatchRelated = lbl_2_bss_1A8248->_4418;
+    settings->bJMatchRelated = *(const volatile u8*)&lbl_2_bss_1A8248->_4418;
     fn_2_4C6A8();
 }
 
@@ -629,16 +627,14 @@ void fn_2_4CB94(void) {
 }
 
 // .text:0x0004C9C4 size:0x1D0
-// Scheduling only: the target forms lbl_2_bss_1A8248's address first (addi/lwz 0)
-// and stores GameModeSelected after the lbl_2_data_2E64 lis.
 void fn_2_4C9C4(void) {
     g_d_GameSettings.GameModeSelected = 7;
     g_d_GameSettings.exhibitionMatchInd = 0;
-    g_d_GameSettings._35 = 0;
     g_d_GameSettings._33 = lbl_2_data_2E64[lbl_2_bss_1A8248->_4420];
+    g_d_GameSettings._35 = 0;
     g_d_GameSettings._36 = lbl_2_bss_1A8248->_441D;
     g_d_GameSettings.challengeDifficulty = lbl_2_bss_1A8248->_4415;
-    g_d_GameSettings.bJMatchRelated = lbl_2_bss_1A8248->_4418;
+    g_d_GameSettings.bJMatchRelated = *(const volatile u8*)&lbl_2_bss_1A8248->_4418;
     g_d_GameSettings._3A = lbl_2_bss_1A824C->_1978F1;
     fn_2_4C6A8();
 }

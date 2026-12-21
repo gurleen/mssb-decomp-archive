@@ -1054,13 +1054,36 @@ int fn_3_B254C(void) {
     return 0;
 }
 
+static inline void setPracticeStick(InputStruct* input) {
+    if ((input->buttonInput & 2) && (input->buttonInput & 8)) {
+        input->controlStickAngle = 0x200;
+    } else if ((input->buttonInput & 8) && (input->buttonInput & 1)) {
+        input->controlStickAngle = 0x600;
+    } else if ((input->buttonInput & 1) && (input->buttonInput & 4)) {
+        input->controlStickAngle = 0xA00;
+    } else if ((input->buttonInput & 4) && (input->buttonInput & 2)) {
+        input->controlStickAngle = 0xE00;
+    } else if (input->buttonInput & 2) {
+        input->controlStickAngle = 0;
+    } else if (input->buttonInput & 8) {
+        input->controlStickAngle = 0x400;
+    } else if (input->buttonInput & 1) {
+        input->controlStickAngle = 0x800;
+    } else if (input->buttonInput & 4) {
+        input->controlStickAngle = 0xC00;
+    }
+    if (input->controlStickAngle >= 0) {
+        input->controlStickMagnitude = 0x40;
+    }
+}
+
 // .text:0x000B1DD0 size:0x77C mapped:0x806F0E64
-// 90.14%: the target reloads cpuInputDuration[i] after the decrement (lha, cmpwi),
-// keeps the 0x1200 case's stick masks in r29-r31, and allocates the switch differently.
 void fn_3_B1DD0(void) {
     s16 i;
     s16 cmd;
     s16 team;
+    s16 opcode;
+    s16* commands;
     InputStruct* input;
     InputStruct* ctrl = &g_Controls[g_Practice.homeAway];
 
@@ -1086,43 +1109,30 @@ void fn_3_B1DD0(void) {
     }
     fn_3_B274C();
     for (i = 0; i < 2; i++) {
-        if (g_Practice.cpuInputDuration[i] != 0 && --g_Practice.cpuInputDuration[i] != 0) {
+        if (g_Practice.cpuInputDuration[i] != 0) {
+            g_Practice.cpuInputDuration[i]--;
+            if (g_Practice.cpuInputDuration[i] == 0) {
+                continue;
+            }
             input = &g_Practice.inputs[i];
             input->buttonInput = g_Practice.cpuInput[i];
-            if ((input->buttonInput & 2) && (input->buttonInput & 8)) {
-                input->controlStickAngle = 0x200;
-            } else if ((input->buttonInput & 8) && (input->buttonInput & 1)) {
-                input->controlStickAngle = 0x600;
-            } else if ((input->buttonInput & 1) && (input->buttonInput & 4)) {
-                input->controlStickAngle = 0xA00;
-            } else if ((input->buttonInput & 4) && (input->buttonInput & 2)) {
-                input->controlStickAngle = 0xE00;
-            } else if (input->buttonInput & 2) {
-                input->controlStickAngle = 0;
-            } else if (input->buttonInput & 8) {
-                input->controlStickAngle = 0x400;
-            } else if (input->buttonInput & 1) {
-                input->controlStickAngle = 0x800;
-            } else if (input->buttonInput & 4) {
-                input->controlStickAngle = 0xC00;
-            }
-            if (input->controlStickAngle >= 0) {
-                input->controlStickMagnitude = 0x40;
-            }
+            setPracticeStick(input);
         }
     }
     if (g_Practice.cpuCommandDuration != 0 && --g_Practice.cpuCommandDuration != 0) {
         return;
     }
+    commands = g_Practice.commandList;
     while (TRUE) {
-        cmd = g_Practice.commandList[g_Practice.commandIndex];
-        switch (cmd & 0xFF00) {
+        cmd = commands[g_Practice.commandIndex];
+        opcode = cmd & 0xFF00;
+        switch (opcode) {
         case 0x100:
-            g_Practice.cpuCommandDuration = g_Practice.commandList[++g_Practice.commandIndex] & 0xFFF;
+            g_Practice.cpuCommandDuration = commands[++g_Practice.commandIndex] & 0xFFF;
             g_Practice.commandIndex++;
             return;
         case 0x200:
-            g_Practice.maybeInputResetCountdown = g_Practice.commandList[++g_Practice.commandIndex] & 0xFFF;
+            g_Practice.maybeInputResetCountdown = commands[++g_Practice.commandIndex] & 0xFFF;
             g_Practice.commandIndex++;
             return;
         case 0x300:
@@ -1135,44 +1145,27 @@ void fn_3_B1DD0(void) {
             return;
         case 0x1100:
         case 0x1300:
-            team = g_GameLogic.teamFielding;
-            if ((cmd & 0xFF00) == 0x1100) {
+            if (opcode == 0x1100) {
                 team = g_GameLogic.teamBatting;
+            } else {
+                team = g_GameLogic.teamFielding;
             }
-            g_Practice.inputs[team].newButtonInput |= g_Practice.commandList[++g_Practice.commandIndex] & 0xFFF;
+            g_Practice.commandIndex++;
+            g_Practice.inputs[team].newButtonInput |= commands[g_Practice.commandIndex] & 0xFFF;
             break;
         case 0x1200:
         case 0x1400:
-            team = g_GameLogic.teamFielding;
-            if ((cmd & 0xFF00) == 0x1200) {
+            if (opcode == 0x1200) {
                 team = g_GameLogic.teamBatting;
+            } else {
+                team = g_GameLogic.teamFielding;
             }
-            input = &g_Practice.inputs[team];
-            g_Practice.cpuInput[team] = g_Practice.commandList[++g_Practice.commandIndex];
-            input->buttonInput |= g_Practice.cpuInput[team];
-            input->newButtonInput |= g_Practice.cpuInput[team];
+            g_Practice.cpuInput[team] = commands[++g_Practice.commandIndex];
+            g_Practice.inputs[team].buttonInput |= g_Practice.cpuInput[team];
+            g_Practice.inputs[team].newButtonInput |= g_Practice.cpuInput[team];
             g_Practice.commandIndex++;
-            if ((input->buttonInput & 2) && (input->buttonInput & 8)) {
-                input->controlStickAngle = 0x200;
-            } else if ((input->buttonInput & 8) && (input->buttonInput & 1)) {
-                input->controlStickAngle = 0x600;
-            } else if ((input->buttonInput & 1) && (input->buttonInput & 4)) {
-                input->controlStickAngle = 0xA00;
-            } else if ((input->buttonInput & 4) && (input->buttonInput & 2)) {
-                input->controlStickAngle = 0xE00;
-            } else if (input->buttonInput & 2) {
-                input->controlStickAngle = 0;
-            } else if (input->buttonInput & 8) {
-                input->controlStickAngle = 0x400;
-            } else if (input->buttonInput & 1) {
-                input->controlStickAngle = 0x800;
-            } else if (input->buttonInput & 4) {
-                input->controlStickAngle = 0xC00;
-            }
-            if (input->controlStickAngle >= 0) {
-                input->controlStickMagnitude = 0x40;
-            }
-            g_Practice.cpuInputDuration[team] = g_Practice.commandList[g_Practice.commandIndex] & 0xFFF;
+            setPracticeStick(&g_Practice.inputs[team]);
+            g_Practice.cpuInputDuration[team] = commands[g_Practice.commandIndex] & 0xFFF;
             break;
         case 0x1500:
             g_Practice.practice_runner_countInputForMashing = 1;
@@ -1187,10 +1180,10 @@ void fn_3_B1DD0(void) {
             g_Practice.practice_fielding_enableSprinting = 0;
             break;
         case 0x2100:
-            g_Practice.lakituTextIndex = g_Practice.commandList[++g_Practice.commandIndex] & 0xFFF;
+            g_Practice.lakituTextIndex = commands[++g_Practice.commandIndex] & 0xFFF;
             break;
         case 0x2200:
-            g_Practice.diagramTitleTextIndex = g_Practice.commandList[++g_Practice.commandIndex] & 0xFFF;
+            g_Practice.diagramTitleTextIndex = commands[++g_Practice.commandIndex] & 0xFFF;
             break;
         case 0x2300:
             g_Practice.diagramTitleTextIndex = 0;
@@ -1199,9 +1192,9 @@ void fn_3_B1DD0(void) {
             g_Practice.allowPlayToEndIndicator = 1;
             break;
         case 0x3200:
-            g_Practice.practice_hitHorizontalPower = g_Practice.commandList[++g_Practice.commandIndex];
-            g_Practice.practice_hitVerticalAngle = g_Practice.commandList[++g_Practice.commandIndex];
-            g_Practice.practice_hitHorizontalAngle = g_Practice.commandList[++g_Practice.commandIndex];
+            g_Practice.practice_hitHorizontalPower = commands[++g_Practice.commandIndex];
+            g_Practice.practice_hitVerticalAngle = commands[++g_Practice.commandIndex];
+            g_Practice.practice_hitHorizontalAngle = commands[++g_Practice.commandIndex];
             break;
         case 0x3300:
             g_Practice._1C6 = cmd;

@@ -1,5 +1,6 @@
 #include "game/sta_c2.h"
 #include "game/stadium_tables.h"
+#include "game/stadium_visibility.h"
 #include "C3/sort.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -3241,7 +3242,7 @@ void fn_3_CDB48(StaC2Particle* p, StaC2Spawner* spawner) {
 }
 
 // .text:0x000CD968 size:0x1E0 mapped:0x8070C9FC
-// The order of the corner calculations still differs.
+// The corner calculations still differ in register allocation and scheduling.
 u8 fn_3_CD968(Vec* pos, f32 width, f32 height) {
     Vec out;
     Vec corners[4];
@@ -3263,11 +3264,13 @@ u8 fn_3_CD968(Vec* pos, f32 width, f32 height) {
     if (pos->z > -1.0f || pos->z < -512.0f) {
         return FALSE;
     }
+    stadiumDepthCorners(corners)[3].z = pos->z;
+    halfHeight = height / 2.0f;
     x = pos->x;
     y = pos->y;
-    halfHeight = (f32)scaleValue(height, 0.5f);
-    halfWidth = (f32)scaleValue(width, 0.5f);
-    corners[0].z = corners[1].z = corners[2].z = corners[3].z = pos->z;
+    stadiumDepthCorners(corners)[2].z = pos->z;
+    halfWidth = width / 2.0f;
+    corners[0].z = corners[1].z = pos->z;
     left = x - halfWidth;
     bottom = y - halfHeight;
     right = x + halfWidth;

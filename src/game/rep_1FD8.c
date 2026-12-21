@@ -1,6 +1,7 @@
 #include "game/rep_1FD8.h"
 #include "static/static_80023B90.h"
 #include "game/stadium_tables.h"
+#include "game/stadium_visibility.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
@@ -1794,8 +1795,7 @@ void fn_3_C2C80(Rep1FD8Particle* p, Rep1FD8Spawner* spawner) {
 }
 
 // .text:0x000C2AA0 size:0x1E0 mapped:0x80701B34
-// 94.20%: width and height are saved in f29 and f31 in the target, f31 and f29 here, so
-// the corners' FPRs differ (sta_c2's identical fn_3_CD968 differs the same way).
+// The corner calculations still differ in register allocation and scheduling.
 u8 fn_3_C2AA0(Vec* pos, f32 width, f32 height) {
     Vec out;
     Vec corners[4];
@@ -1807,6 +1807,8 @@ u8 fn_3_C2AA0(Vec* pos, f32 width, f32 height) {
     f32 right;
     f32 bottom;
     f32 top;
+    f32 halfWidth;
+    f32 halfHeight;
     f32 x;
     f32 y;
 
@@ -1815,13 +1817,17 @@ u8 fn_3_C2AA0(Vec* pos, f32 width, f32 height) {
     if (pos->z > -1.0f || pos->z < -512.0f) {
         return FALSE;
     }
+    stadiumDepthCorners(corners)[3].z = pos->z;
+    halfHeight = height / 2.0f;
     x = pos->x;
     y = pos->y;
-    bottom = y - height / 2.0f;
-    right = x + width / 2.0f;
-    left = x - width / 2.0f;
-    top = y + height / 2.0f;
-    corners[0].z = corners[1].z = corners[2].z = corners[3].z = pos->z;
+    stadiumDepthCorners(corners)[2].z = pos->z;
+    halfWidth = width / 2.0f;
+    corners[0].z = corners[1].z = pos->z;
+    left = x - halfWidth;
+    bottom = y - halfHeight;
+    right = x + halfWidth;
+    top = y + halfHeight;
     corners[0].x = corners[3].x = left;
     corners[1].x = corners[2].x = right;
     corners[0].y = corners[1].y = bottom;

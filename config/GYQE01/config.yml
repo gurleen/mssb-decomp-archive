@@ -1,48 +1,48 @@
-# See config.example.yml for documentation.
 object: orig/GYQE01/sys/main.dol
 hash: 8a7f951cd701a9db6ed13a0bd59456d7a44b6fbb
 mw_comment_version: 8
+write_asm: false
 
 symbols: config/GYQE01/symbols.txt
 splits: config/GYQE01/splits.txt
 block_relocations:
-# Image data in static_8003A2EC's lbl_800F7B40 that looks like a pointer
-- source: 0x800F940C
-# Font tables in static_8000F150's .data whose first word looks like a pointer
-- source: 0x800ECF40
-- source: 0x800ED2A0
-- source: 0x800ED4E0
-- source: 0x800ED940
-- source: 0x800EDE40
-- source: 0x800EDF60
-- source: 0x800EE020
-- source: 0x800EE100
-- source: 0x800EE220
-- source: 0x800EE340
-- source: 0x800EE420
-- source: 0x800EE500
+  # Image data in static_8003A2EC's lbl_800F7B40 that looks like a pointer
+  - source: 0x800F940C
+  # Font tables in static_8000F150's .data whose first word looks like a pointer
+  - source: 0x800ECF40
+  - source: 0x800ED2A0
+  - source: 0x800ED4E0
+  - source: 0x800ED940
+  - source: 0x800EDE40
+  - source: 0x800EDF60
+  - source: 0x800EE020
+  - source: 0x800EE100
+  - source: 0x800EE220
+  - source: 0x800EE340
+  - source: 0x800EE420
+  - source: 0x800EE500
 
 modules:
-- object: orig/GYQE01/files/game.rel
-  hash: 24a9d049c5620aa1dbc76aad7d3ed89ac06e01ac
-  symbols: config/GYQE01/game/symbols.txt
-  splits: config/GYQE01/game/splits.txt
+  - object: orig/GYQE01/files/game.rel
+    hash: 24a9d049c5620aa1dbc76aad7d3ed89ac06e01ac
+    symbols: config/GYQE01/game/symbols.txt
+    splits: config/GYQE01/game/splits.txt
 
-- object: orig/GYQE01/files/menus.rel
-  hash: ae9bdc7539687948695e55e5287eab8d899ce46a
-  symbols: config/GYQE01/menus/symbols.txt
-  splits: config/GYQE01/menus/splits.txt
+  - object: orig/GYQE01/files/menus.rel
+    hash: ae9bdc7539687948695e55e5287eab8d899ce46a
+    symbols: config/GYQE01/menus/symbols.txt
+    splits: config/GYQE01/menus/splits.txt
 
-- object: orig/GYQE01/files/challenge.rel
-  hash: 1078bab4fa28a1ca4df173267205559de3fc0cb8
-  symbols: config/GYQE01/challenge/symbols.txt
-  splits: config/GYQE01/challenge/splits.txt
+  - object: orig/GYQE01/files/challenge.rel
+    hash: 1078bab4fa28a1ca4df173267205559de3fc0cb8
+    symbols: config/GYQE01/challenge/symbols.txt
+    splits: config/GYQE01/challenge/splits.txt
 
 # sndSqrt shares the high half of the zero constant address with 3.0f and 0.5f.
 add_relocations:
-- source: 0x800DC5A0
-  type: PpcAddr16Lo
-  target: lbl_800E81A8
-- source: 0x800DC5A4
-  type: PpcAddr16Lo
-  target: lbl_800E81AC
+  - source: 0x800DC5A0
+    type: PpcAddr16Lo
+    target: lbl_800E81A8
+  - source: 0x800DC5A4
+    type: PpcAddr16Lo
+    target: lbl_800E81AC

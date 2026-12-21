@@ -12,7 +12,6 @@
 
 import io
 import json
-import math
 import os
 import platform
 import sys
@@ -20,7 +19,6 @@ from pathlib import Path
 from typing import (
     IO,
     Any,
-    Callable,
     Dict,
     Iterable,
     List,
@@ -49,11 +47,9 @@ PrecompiledHeader = Dict[str, Any]
 
 
 class Object:
-    def __init__(self, completed: bool, name: str, **options: Any) -> None:
+    def __init__(self, name: str, **options: Any) -> None:
         self.name = name
-        self.completed = completed
         self.options: Dict[str, Any] = {
-            "add_to_all": None,
             "asflags": None,
             "asm_dir": None,
             "cflags": None,
@@ -63,8 +59,6 @@ class Object:
             "extra_clang_flags": [],
             "lib": None,
             "mw_version": None,
-            "progress_category": None,
-            "scratch_preset_id": None,
             "shift_jis": None,
             "source": name,
             "src_dir": None,
@@ -76,11 +70,10 @@ class Object:
         self.asm_path: Optional[Path] = None
         self.src_obj_path: Optional[Path] = None
         self.asm_obj_path: Optional[Path] = None
-        self.ctx_path: Optional[Path] = None
 
     def resolve(self, config: "ProjectConfig", lib: Library) -> "Object":
         # Use object options, then library options
-        obj = Object(self.completed, self.name, **lib)
+        obj = Object(self.name, **lib)
         for key, value in self.options.items():
             if value is not None or key not in obj.options:
                 obj.options[key] = value
@@ -90,28 +83,12 @@ class Object:
             if obj.options[key] is None:
                 obj.options[key] = value
 
-        set_default("add_to_all", True)
         set_default("asflags", config.asflags)
         set_default("asm_dir", config.asm_dir)
         set_default("extab_padding", None)
         set_default("mw_version", config.linker_version)
-        set_default("scratch_preset_id", config.scratch_preset_id)
         set_default("shift_jis", config.shift_jis)
         set_default("src_dir", config.src_dir)
-
-        # Validate progress categories
-        def check_category(category: str):
-            if not any(category == c.id for c in config.progress_categories):
-                sys.exit(
-                    f"Progress category '{category}' missing from config.progress_categories"
-                )
-
-        progress_category = obj.options["progress_category"]
-        if isinstance(progress_category, list):
-            for category in progress_category:
-                check_category(category)
-        elif progress_category is not None:
-            check_category(progress_category)
 
         # Resolve paths
         build_dir = config.out_path()
@@ -123,14 +100,7 @@ class Object:
         base_name = Path(self.name).with_suffix("")
         obj.src_obj_path = build_dir / "src" / f"{base_name}.o"
         obj.asm_obj_path = build_dir / "mod" / f"{base_name}.o"
-        obj.ctx_path = build_dir / "src" / f"{base_name}.ctx"
         return obj
-
-
-class ProgressCategory:
-    def __init__(self, id: str, name: str) -> None:
-        self.id = id
-        self.name = name
 
 
 class ProjectConfig:
@@ -172,8 +142,7 @@ class ProjectConfig:
         )
         self.linker_version: Optional[str] = None  # mwld version
         self.version: Optional[str] = None  # Version name
-        self.warn_missing_config: bool = False  # Warn on missing unit configuration
-        self.warn_missing_source: bool = False  # Warn on missing source file
+        self.allow_extracted_objects = False
         self.rel_strip_partial: bool = True  # Generate PLFs with -strip_partial
         self.rel_empty_file: Optional[str] = (
             None  # Object name for generating empty RELs
@@ -194,18 +163,6 @@ class ProjectConfig:
             True  # Generate compile_commands.json for clangd
         )
         self.extra_clang_flags: List[str] = []  # Extra flags for clangd
-        self.scratch_preset_id: Optional[int] = (
-            None  # Default decomp.me preset ID for scratches
-        )
-        self.link_order_callback: Optional[Callable[[int, List[str]], List[str]]] = (
-            None  # Callback to add/remove/reorder units within a module
-        )
-        self.context_exclude_globs: List[
-            str
-        ] = []  # Globs to exclude from context files
-        self.context_defines: List[
-            str
-        ] = []  # Macros to define at the top of context files
 
         # Progress output and report.json config
         self.progress = True  # Enable report.json generation and CLI progress output
@@ -213,20 +170,9 @@ class ProjectConfig:
         self.progress_each_module: bool = (
             False  # Include individual modules, disable for large numbers of modules
         )
-        self.progress_categories: List[ProgressCategory] = []  # Additional categories
-        self.print_progress_categories: Union[bool, List[str]] = (
-            True  # Print additional progress categories in the CLI progress output
-        )
         self.progress_report_args: Optional[List[str]] = (
             None  # Flags to `objdiff-cli report generate`
         )
-
-        # Progress fancy printing
-        self.progress_use_fancy: bool = False
-        self.progress_code_fancy_frac: int = 0
-        self.progress_code_fancy_item: str = ""
-        self.progress_data_fancy_frac: int = 0
-        self.progress_data_fancy_item: str = ""
 
     def validate(self) -> None:
         required_attrs = [
@@ -422,23 +368,6 @@ def load_build_config(
 
     f.close()
 
-    # Apply link order callback
-    if config.link_order_callback:
-        modules: List[BuildConfigModule] = [build_config, *build_config["modules"]]
-        for module in modules:
-            unit_names = list(map(lambda u: u["name"], module["units"]))
-            unit_names = config.link_order_callback(module["module_id"], unit_names)
-            units: List[BuildConfigUnit] = []
-            for unit_name in unit_names:
-                units.append(
-                    # Find existing unit or create a new one
-                    next(
-                        (u for u in module["units"] if u["name"] == unit_name),
-                        {"object": None, "name": unit_name, "autogenerated": False},
-                    )
-                )
-            module["units"] = units
-
     return build_config
 
 
@@ -495,15 +424,6 @@ def generate_build_ninja(
         name="download_tool",
         command=f"$python {download_tool} $tool $out --tag $tag",
         description="TOOL $out",
-    )
-
-    decompctx = config.tools_dir / "decompctx.py"
-    n.rule(
-        name="decompctx",
-        command=f"$python {decompctx} $in -o $out -d $out.d $includes $excludes $defines",
-        description="CTX $in",
-        depfile="$out.d",
-        deps="gcc",
     )
 
     cargo_rule_written = False
@@ -1020,8 +940,7 @@ def generate_build_ninja(
                 else:
                     extra_cflags.insert(0, "-lang=c")
 
-            all_cflags = cflags + extra_cflags
-            cflags_str = make_flags_str(all_cflags)
+            cflags_str = make_flags_str(cflags + extra_cflags)
             used_compiler_versions.add(obj.options["mw_version"])
 
             # Add MWCC build rule
@@ -1050,7 +969,7 @@ def generate_build_ninja(
                 variables["extab_padding"] = "".join(
                     f"{i:02x}" for i in obj.options["extab_padding"]
                 )
-            n.comment(f"{obj.name}: {lib_name} (linked {obj.completed})")
+            n.comment(f"{obj.name}: {lib_name}")
             n.build(
                 outputs=obj.src_obj_path,
                 rule=build_rule,
@@ -1059,36 +978,9 @@ def generate_build_ninja(
                 implicit=build_implcit,
                 order_only="pre-compile",
             )
-
-            # Add ctx build rule
-            if obj.ctx_path is not None:
-                include_dirs = []
-                for flag in all_cflags:
-                    if (
-                        flag.startswith("-i ")
-                        or flag.startswith("-I ")
-                        or flag.startswith("-I+")
-                    ):
-                        include_dirs.append(flag[3:])
-                includes = " ".join([f"-I {d}" for d in include_dirs])
-                excludes = " ".join([f"-x {d}" for d in config.context_exclude_globs])
-                defines = " ".join([f"-D {d}" for d in config.context_defines])
-
-                n.build(
-                    outputs=obj.ctx_path,
-                    rule="decompctx",
-                    inputs=src_path,
-                    implicit=decompctx,
-                    variables={
-                        "includes": includes,
-                        "excludes": excludes,
-                        "defines": defines,
-                    },
-                )
             n.newline()
 
-            if obj.options["add_to_all"]:
-                source_inputs.append(obj.src_obj_path)
+            source_inputs.append(obj.src_obj_path)
 
             return obj.src_obj_path
 
@@ -1109,7 +1001,7 @@ def generate_build_ninja(
 
             # Add assembler build rule
             lib_name = obj.options["lib"]
-            n.comment(f"{obj.name}: {lib_name} (linked {obj.completed})")
+            n.comment(f"{obj.name}: {lib_name}")
             n.build(
                 outputs=obj_path,
                 rule="as",
@@ -1120,54 +1012,37 @@ def generate_build_ninja(
             )
             n.newline()
 
-            if obj.options["add_to_all"]:
-                source_inputs.append(obj_path)
+            source_inputs.append(obj_path)
 
             return obj_path
 
         def add_unit(build_obj: BuildConfigUnit, link_step: LinkStep):
-            obj_path, obj_name = build_obj["object"], build_obj["name"]
-            obj = objects.get(obj_name)
+            name = build_obj["name"]
+            obj = objects.get(name)
             if obj is None:
-                if config.warn_missing_config and not build_obj["autogenerated"]:
-                    print(f"Missing configuration for {obj_name}")
-                if obj_path is not None:
-                    link_step.add(Path(obj_path))
+                if not config.allow_extracted_objects:
+                    sys.exit(f"Missing source configuration for {name}")
+                if build_obj["object"] is not None:
+                    link_step.add(Path(build_obj["object"]))
                 return
 
-            link_built_obj = obj.completed
-            built_obj_path: Optional[Path] = None
-            if obj.src_path is not None and obj.src_path.exists():
+            if obj.src_path is not None and obj.src_path.is_file():
                 check_path_case(obj.src_path)
                 if file_is_c_cpp(obj.src_path):
-                    # Add C/C++ build rule
-                    built_obj_path = c_build(obj, obj.src_path)
+                    output = c_build(obj, obj.src_path)
                 elif file_is_asm(obj.src_path):
-                    # Add assembler build rule
-                    built_obj_path = asm_build(obj, obj.src_path, obj.src_obj_path)
+                    output = asm_build(obj, obj.src_path, obj.src_obj_path)
                 else:
                     sys.exit(f"Unknown source file type {obj.src_path}")
-            else:
-                if config.warn_missing_source or obj.completed:
-                    print(f"Missing source file {obj.src_path}")
-                link_built_obj = False
-
-            # Assembly overrides
-            if (
-                not link_built_obj
-                and obj.asm_path is not None
-                and obj.asm_path.exists()
-            ):
+            elif obj.asm_path is not None and obj.asm_path.is_file():
                 check_path_case(obj.asm_path)
-                link_built_obj = True
-                built_obj_path = asm_build(obj, obj.asm_path, obj.asm_obj_path)
+                output = asm_build(obj, obj.asm_path, obj.asm_obj_path)
+            else:
+                sys.exit(f"Missing source file {obj.src_path}")
 
-            if link_built_obj and built_obj_path is not None:
-                # Use the source-built object
-                link_step.add(built_obj_path)
-            elif obj_path is not None:
-                # Use the original (extracted) object
-                link_step.add(Path(obj_path))
+            if output is None:
+                sys.exit(f"No output object for {name}")
+            link_step.add(output)
 
         # Add DOL link step
         link_step = LinkStep(build_config)
@@ -1365,123 +1240,6 @@ def generate_build_ninja(
             implicit=[objdiff, "objdiff.json", "all_source"],
             order_only="post-build",
         )
-
-        n.comment("Phony edge that will always be considered dirty by ninja.")
-        n.comment(
-            "This can be used as an implicit to a target that should always be rerun, ignoring file modified times."
-        )
-        n.build(
-            outputs="always",
-            rule="phony",
-        )
-        n.newline()
-
-        ###
-        # Regression test progress reports
-        ###
-        report_baseline_path = build_path / "baseline.json"
-        report_changes_path = build_path / "report_changes.json"
-        changes_fmt = config.tools_dir / "changes_fmt.py"
-        regressions_md = build_path / "regressions.md"
-        n.comment(
-            "Create a baseline progress report for later match regression testing"
-        )
-        n.build(
-            outputs=report_baseline_path,
-            rule="report",
-            implicit=[objdiff, "all_source", "always"],
-            order_only="post-build",
-        )
-        n.build(
-            outputs="baseline",
-            rule="phony",
-            inputs=report_baseline_path,
-        )
-        n.comment("Check for any match regressions against the baseline")
-        n.comment("Will fail if no baseline has been created")
-        n.rule(
-            name="report_changes",
-            command=f"{objdiff} report changes --format json-pretty {report_baseline_path} $in -o $out",
-            description="CHANGES",
-        )
-        n.build(
-            outputs=report_changes_path,
-            rule="report_changes",
-            inputs=report_path,
-            implicit=[objdiff, "always"],
-        )
-        n.rule(
-            name="changes_fmt",
-            command=f"$python {changes_fmt} $args $in",
-            description="CHANGESFMT",
-        )
-        n.build(
-            outputs="changes",
-            rule="changes_fmt",
-            inputs=report_changes_path,
-            implicit=changes_fmt,
-        )
-        n.build(
-            outputs="changes_all",
-            rule="changes_fmt",
-            inputs=report_changes_path,
-            implicit=changes_fmt,
-            variables={"args": "--all"},
-        )
-        n.rule(
-            name="changes_md",
-            command=f"$python {changes_fmt} $in -o $out",
-            description="CHANGESFMT $out",
-        )
-        n.build(
-            outputs=regressions_md,
-            rule="changes_md",
-            inputs=report_changes_path,
-            implicit=changes_fmt,
-        )
-        n.newline()
-
-        ###
-        # Helper tools
-        ###
-        # TODO: make these rules work for RELs too
-        dol_link_step = link_steps[0]
-        dol_elf_path = dol_link_step.partial_output()
-        n.comment("Check for mismatching symbols")
-        n.rule(
-            name="dol_diff",
-            command=f"{dtk} -L error dol diff $in",
-            description=f"DIFF {dol_elf_path}",
-        )
-        n.build(
-            inputs=[config.config_path, dol_elf_path],
-            outputs="dol_diff",
-            rule="dol_diff",
-        )
-        n.build(
-            outputs="diff",
-            rule="phony",
-            inputs="dol_diff",
-        )
-        n.newline()
-
-        n.comment("Apply symbols from linked ELF")
-        n.rule(
-            name="dol_apply",
-            command=f"{dtk} dol apply $in",
-            description=f"APPLY {dol_elf_path}",
-        )
-        n.build(
-            inputs=[config.config_path, dol_elf_path],
-            outputs="dol_apply",
-            rule="dol_apply",
-            implicit=[ok_path],
-        )
-        n.build(
-            outputs="apply",
-            rule="phony",
-            inputs="dol_apply",
-        )
         n.newline()
 
     ###
@@ -1598,40 +1356,6 @@ def generate_objdiff_config(
         "progress_categories": [],
     }
 
-    # decomp.me compiler name mapping
-    COMPILER_MAP = {
-        "GC/1.0": "mwcc_233_144",
-        "GC/1.1": "mwcc_233_159",
-        "GC/1.1p1": "mwcc_233_159p1",
-        "GC/1.2.5": "mwcc_233_163",
-        "GC/1.2.5e": "mwcc_233_163e",
-        "GC/1.2.5n": "mwcc_233_163n",
-        "GC/1.3": "mwcc_242_53",
-        "GC/1.3.2": "mwcc_242_81",
-        "GC/1.3.2r": "mwcc_242_81r",
-        "GC/2.0": "mwcc_247_92",
-        "GC/2.0p1": "mwcc_247_92p1",
-        "GC/2.5": "mwcc_247_105",
-        "GC/2.6": "mwcc_247_107",
-        "GC/2.7": "mwcc_247_108",
-        "GC/3.0a3": "mwcc_41_51213",
-        "GC/3.0a3.2": "mwcc_41_60126",
-        "GC/3.0a3.3": "mwcc_41_60209",
-        "GC/3.0a3.4": "mwcc_42_60308",
-        "GC/3.0a5": "mwcc_42_60422",
-        "GC/3.0a5.2": "mwcc_41_60831",
-        "GC/3.0": "mwcc_41_60831",
-        "Wii/1.0RC1": "mwcc_42_140",
-        "Wii/0x4201_127": "mwcc_42_142",
-        "Wii/1.0a": "mwcc_42_142",
-        "Wii/1.0": "mwcc_43_145",
-        "Wii/1.1": "mwcc_43_151",
-        "Wii/1.3": "mwcc_43_172",
-        "Wii/1.5": "mwcc_43_188",
-        "Wii/1.6": "mwcc_43_202",
-        "Wii/1.7": "mwcc_43_213",
-    }
-
     def add_unit(
         build_obj: BuildConfigUnit, module_name: str, progress_categories: List[str]
     ) -> None:
@@ -1642,7 +1366,6 @@ def generate_objdiff_config(
             "name": name,
             "target_path": obj_path,
             "base_path": None,
-            "scratch": None,
             "metadata": {
                 "complete": None,
                 "reverse_fn_order": None,
@@ -1668,21 +1391,8 @@ def generate_objdiff_config(
             unit_config["base_path"] = obj.src_obj_path
             unit_config["metadata"]["source_path"] = obj.src_path
 
-        # Filter out include directories
-        def keep_flag(flag):
-            return (
-                not flag.startswith("-i ")
-                and not flag.startswith("-i-")
-                and not flag.startswith("-I ")
-                and not flag.startswith("-I+")
-                and not flag.startswith("-I-")
-            )
-
-        all_cflags = list(
-            filter(keep_flag, obj.options["cflags"] + obj.options["extra_cflags"])
-        )
         reverse_fn_order = False
-        for flag in all_cflags:
+        for flag in obj.options["cflags"] + obj.options["extra_cflags"]:
             if not flag.startswith("-inline "):
                 continue
             for value in flag.split(" ")[1].split(","):
@@ -1691,34 +1401,10 @@ def generate_objdiff_config(
                 elif value == "nodeferred":
                     reverse_fn_order = False
 
-        compiler_version = COMPILER_MAP.get(obj.options["mw_version"])
-        if compiler_version is None:
-            print(f"Missing scratch compiler mapping for {obj.options['mw_version']}")
-        else:
-            cflags_str = make_flags_str(all_cflags)
-            unit_config["scratch"] = {
-                "platform": "gc_wii",
-                "compiler": compiler_version,
-                "c_flags": cflags_str,
-                "preset_id": obj.options["scratch_preset_id"],
-            }
-            if src_exists:
-                unit_config["scratch"].update(
-                    {
-                        "ctx_path": obj.ctx_path,
-                        "build_ctx": True,
-                    }
-                )
-        category_opt: Union[List[str], str] = obj.options["progress_category"]
-        if isinstance(category_opt, list):
-            progress_categories.extend(category_opt)
-        elif category_opt is not None:
-            progress_categories.append(category_opt)
         unit_config["metadata"].update(
             {
-                "complete": obj.completed if src_exists else None,
+                "complete": src_exists,
                 "reverse_fn_order": reverse_fn_order,
-                "progress_categories": progress_categories,
             }
         )
         objdiff_config["units"].append(unit_config)
@@ -1758,8 +1444,6 @@ def generate_objdiff_config(
         if config.progress_each_module:
             for module in build_config["modules"]:
                 add_category(module["name"], module["name"])
-    for category in config.progress_categories:
-        add_category(category.id, category.name)
 
     def cleandict(d):
         if isinstance(d, dict):
@@ -2053,31 +1737,7 @@ def calculate_progress(config: ProjectConfig) -> None:
 
     print_category("All", report_data["measures"])
     for category in report_data.get("categories", []):
-        if config.print_progress_categories is True or (
-            isinstance(config.print_progress_categories, list)
-            and category["id"] in config.print_progress_categories
-        ):
-            print_category(category["name"], category["measures"])
-
-    if config.progress_use_fancy:
-        measures = report_data["measures"]
-        total_code = measures.get("total_code", 0)
-        total_data = measures.get("total_data", 0)
-        if total_code == 0 or total_data == 0:
-            return
-        code_frac = measures.get("complete_code", 0) / total_code
-        data_frac = measures.get("complete_data", 0) / total_data
-
-        progress_print(
-            "\nYou have {} out of {} {} and {} out of {} {}.".format(
-                math.floor(code_frac * config.progress_code_fancy_frac),
-                config.progress_code_fancy_frac,
-                config.progress_code_fancy_item,
-                math.floor(data_frac * config.progress_data_fancy_frac),
-                config.progress_data_fancy_frac,
-                config.progress_data_fancy_item,
-            )
-        )
+        print_category(category["name"], category["measures"])
 
     # Finalize GitHub Actions job summary
     if summary_file:

@@ -1,46 +1,18 @@
 # CodeWarrior `.comment` section
 
-Files built with `mwcc` contain a `.comment` section:
+MWCC stores symbol alignment and export flags in each object's `.comment` section. MWLD uses this metadata when laying out symbols and removing unused ones. It also affects [common BSS allocation](common_bss.md#inflation-bug). Inspect a compiled object with `powerpc-eabi-readelf -x .comment` followed by its path.
 
-```
-$ powerpc-eabi-readelf -We object.o
-
-Section Headers:
-  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al
-  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
-  [ 1] .text             PROGBITS        00000000 000034 000708 00  AX  0   0  4
-  ...
-  [16] .comment          PROGBITS        00000000 00153b 0001b4 01      0   0  1
-```
-
-The `.comment` section contains information that `mwld` uses during linking, primarily symbol alignment and a "force active" / export flag.
-
-If missing, `mwld` will **not** adjust the alignment of symbols or remove any unused symbols.
-
-This behavior is quite useful in some cases. When we split our program into objects, we're working from the final post-aligned, post-stripped result, and don't want the linker to make any changes. Most decompilation projects rely on this behavior unintentionally, since their generated objects don't contain a `.comment` section. (For example, objects built with `powerpc-eabi-as`.)
-
-However, we need the `.comment` section for some purposes:
-
-- Reproducing the [common BSS inflation bug](common_bss.md#inflation-bug) requires the `.comment` section present, due to the above. The linker inflates the size of the first common BSS symbol in a TU, but won't actually move any data around unless the `.comment` section is present.
-- In newer versions of the linker, using common BSS at all _without_ a valid `.comment` section will cause an internal linker error.
-
-When the `.comment` section is generated, decomp-toolkit will mark all global symbols as "exported" to prevent any deadstripping, since the presence of the `.comment` section itself enables deadstripping.
-
-Generating the `.comment` section and setting the "export" flag is also useful to prevent the linker from removing entire objects. A missing `.comment` section will prevent the removal of unused symbols _inside_ of an object, but the linker will still remove the entire object itself if it thinks it's unused.
+[GYQE01's configuration](../config/GYQE01/config.yml) sets `mw_comment_version` to 8 for the reference objects that decomp-toolkit generates. The normal build links the objects compiled and assembled from source.
 
 ## Contents
 
-The contents of this section follow a very simple format:
-
 ### Header
 
-`[0x0 size: 0xB]` Magic: `43 6F 64 65 57 61 72 72 69 6F 72` ("CodeWarrior")  
+`[0x0 size: 0xB]` Magic: `43 6F 64 65 57 61 72 72 69 6F 72` ("CodeWarrior")
 
 `[0xB size: 0x1]` Version(?): `XX`
 
-It's not known whether this field actually affects `mwld` in any way, but it's configurable for completeness sake. (See `mw_comment_version` in [`config.example.yml`](/config/GAMEID/config.example.yml).)
-
-Known values:
+The effect of this byte on MWLD is uncertain. The following values occur in GameCube objects.
 
 - `08` (8) - CodeWarrior for GameCube 1.0+
 - `0A` (10) - CodeWarrior for GameCube 1.3.2+

@@ -26,46 +26,15 @@ import subprocess
 import sys
 import tempfile
 
-script_dir = os.path.dirname(os.path.realpath(__file__))
-root_dir = os.path.abspath(os.path.join(script_dir, ".."))
-sys.path.insert(0, script_dir)
-import match  # noqa: E402
+from verify import ROOT, VERSION, verify
 
-VERSION = "GYQE01"
 RELEASE = "reports"
 WORKFLOW = "report.yml"
 EXIT_OK, EXIT_FAILED, EXIT_USAGE = 0, 1, 3
 
 
 def run(*args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(args, cwd=root_dir, capture_output=True, text=True, check=check)
-
-
-def build_report() -> str:
-    proc = run("ninja", check=False)
-    if proc.returncode != 0:
-        raise RuntimeError("build failed\n" + match.build_errors(proc.stdout + proc.stderr))
-    sha1 = os.path.join("config", VERSION, "build.sha1")
-    proc = run(os.path.join("build", "tools", "dtk"), "shasum", "-c", sha1, check=False)
-    if proc.returncode != 0:
-        raise RuntimeError(f"hash check failed\n{proc.stdout}{proc.stderr}")
-    report_path = os.path.join("build", VERSION, "report.json")
-    proc = run("ninja", "all_source", "progress", report_path, check=False)
-    if proc.returncode != 0:
-        raise RuntimeError("report failed\n" + match.build_errors(proc.stdout + proc.stderr))
-
-    # The report must cover every unit of the target, not only built ones
-    with open(os.path.join(root_dir, "objdiff.json")) as f:
-        units = len(json.load(f)["units"])
-    with open(os.path.join(root_dir, report_path)) as f:
-        report = json.load(f)
-    measures = report["measures"]
-    if len(report["units"]) != units or not int(measures.get("total_code", 0)):
-        raise RuntimeError(f"report covers {len(report['units'])} of {units} units")
-    print(f"report: {measures['matched_code_percent']:.2f}% code matched, "
-          f"{measures.get('matched_data', 0)}/{measures['total_data']} data bytes matched, "
-          f"{measures['matched_functions']}/{measures['total_functions']} functions, {units} units")
-    return os.path.join(root_dir, report_path)
+    return subprocess.run(args, cwd=ROOT, capture_output=True, text=True, check=check)
 
 
 def ensure_release() -> None:
@@ -98,14 +67,14 @@ def main() -> int:
     if run("git", "status", "--porcelain", "--untracked-files=no").stdout.strip():
         print("publish: commit or stash changes first; the report must match HEAD's tree", file=sys.stderr)
         return EXIT_USAGE
-    if not os.path.exists(os.path.join(root_dir, "build.ninja")):
+    if not (ROOT / "build.ninja").is_file():
         print(f"publish: configure and build this checkout first (python3 configure.py --version {VERSION})",
               file=sys.stderr)
         return EXIT_USAGE
 
     try:
-        report_path = build_report()
-    except RuntimeError as e:
+        report_path = verify()
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
         print(f"publish: {e}", file=sys.stderr)
         return EXIT_FAILED
 

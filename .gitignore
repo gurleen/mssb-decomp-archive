@@ -1,5 +1,6 @@
 # Local configuration backups and private files
 *.bak-*
+*.orig
 .env
 .env.*
 compilers/
@@ -31,10 +32,6 @@ TestingFiles/*
 build/
 .ninja_*
 build.ninja
-
-# decompctx output
-ctx.*
-*.ctx
 
 # Generated configs
 objdiff.json

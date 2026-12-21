@@ -959,47 +959,57 @@ void fn_8005FCA0(SpaniTask* task, s32 team) {
 }
 
 // .text:0x8005F9D0 size:0x2D0
-// 97.39%: the target compares the count with 5 held in r27 (set just before
-// each branch's last call) and branches around the second flag test.
 void fn_8005F9D0(SpaniTask* task, s32 team) {
     s32 done;
+    s32 count;
 
     if (isLockState(lbl_803C66B0.rows[9].port[team], 1)) {
+        count = 1;
         done = isAnimDone(task, team + 4, 20);
         if (g_d_GameSettings.GameModeSelected != 5) {
             if (g_d_GameSettings._10 == 0 && team != 0) {
+                count++;
                 done += isAnimDone(task, team, 30);
+                count++;
                 done += isAnimDone(task, team + 10, 10);
+                count++;
                 done += isAnimDone(task, team + 0x12, 20);
+                count++;
                 done += isAnimDone(task, team + 0x14, 10);
             } else {
+                count++;
                 done += isAnimDone(task, team, 20);
+                count++;
                 done += isAnimDone(task, team + 10, 10);
+                count++;
                 done += isAnimDone(task, team + 0x12, 10);
+                count++;
                 done += isAnimDone(task, team + 0x14, 10);
             }
         } else {
+            count++;
             done += isAnimDone(task, team, 20);
+            count++;
             done += isAnimDone(task, team + 10, 10);
+            count++;
             done += isAnimDone(task, 0x12, 10);
+            count++;
             done += isAnimDone(task, 0x14, 10);
         }
-        if (done == 5) {
+        if (done == count) {
             if (g_d_GameSettings._10 == 0) {
                 lbl_803297E0.pause._23[team] = 1;
-                if (lbl_803297E0.pause._23[0] != 0) {
-                    if (lbl_803297E0.pause._23[1] == 0) {
-                        return;
-                    }
-                    lbl_803297E0.pause._23[1] = 0;
-                    lbl_803297E0.pause._23[0] = 0;
-                    fn_80062674(0);
-                    fn_80062674(1);
-                    lbl_803C66B0.rows[9].port[0] = 2;
-                    lbl_803C66B0.rows[9].port[1] = 2;
-                    if (g_d_GameSettings.GameModeSelected == 5) {
-                        fn_800625A4(0, 0x45);
-                    }
+                if (lbl_803297E0.pause._23[0] == 0 || lbl_803297E0.pause._23[1] == 0) {
+                    return;
+                }
+                lbl_803297E0.pause._23[1] = 0;
+                lbl_803297E0.pause._23[0] = 0;
+                fn_80062674(0);
+                fn_80062674(1);
+                lbl_803C66B0.rows[9].port[0] = 2;
+                lbl_803C66B0.rows[9].port[1] = 2;
+                if (g_d_GameSettings.GameModeSelected == 5) {
+                    fn_800625A4(0, 0x45);
                 }
             } else {
                 fn_80062674(team);
@@ -1665,13 +1675,12 @@ void fn_8005BF40(SpaniTask* task) {
 }
 
 // .text:0x8005BB5C size:0x3E4
-// 95.34%: registers from the second team's branch on; the base hoists
-// &inMemRoster[1][i] out of the scout-flag loop.
 void fn_8005BB5C(SpaniTask* task) {
     s32 team;
     s32 i;
     s32 j;
     u8 flag;
+    s8 flags;
 
     for (team = 0; team < 2; team++) {
         for (i = 0; i < 9; i++) {
@@ -1699,11 +1708,12 @@ void fn_8005BB5C(SpaniTask* task) {
                 getGridObj(task, i, team * 9, 0xAC)->_54 &= ~2;
                 getGridObj(task, i, team * 9, 0x88)->_54 &= ~2;
                 getGridObj(task, i, team * 9, 0x64)->_54 &= ~2;
+                flags = *((s8*)starMissionCompletionTracker.characters[inMemRoster[1][i].stats.CharID].scoutFlagPointer + starMissionCompletionTracker._4415 * 6 + starMissionCompletionTracker._441C + OFFSET_OF(ScoutFlagTable, flags));
                 for (j = 0; j < 5; j++) {
-                    if (j < starMissionCompletionTracker.characters[inMemRoster[1][i].stats.CharID].scoutFlagPointer->flags.flat[starMissionCompletionTracker._4415 * 6 + starMissionCompletionTracker._441C]) {
+                    if (j < flags) {
                         getGridObj(task, j, i * 5, 0x16D)->_5C = 0;
                         getGridObj(task, j, i * 5, 0x16D)->_68 = 0;
-                    } else {
+                    } else if (j >= flags) {
                         getGridObj(task, j, i * 5, 0x16D)->_54 &= ~2;
                     }
                 }
@@ -1759,13 +1769,11 @@ void fn_8005B760(SpaniTask* task, s32 team) {
 }
 
 // .text:0x8005B298 size:0x4C8
-// 99.02%: the base keeps one more roster pointer live, so every saved
-// register is one higher, and the target has one instruction more.
 void fn_8005B298(SpaniTask* task) {
     u8 flag;
     ChallengeTrackingStruct* scout;
     s8 flags;
-    s32 unseen;
+    s8 achieved;
     s32 i;
     s32 j;
     s8 team = lbl_803297E0.pause.player;
@@ -1782,9 +1790,9 @@ void fn_8005B298(SpaniTask* task) {
             fn_800363D8(task, i + 0x63, 1, 0x83, inMemRoster[1][i].stats.CharID);
             scout = &starMissionCompletionTracker.characters[inMemRoster[1][i].stats.CharID];
             flags = *((s8*)starMissionCompletionTracker.characters[inMemRoster[1][i].stats.CharID].scoutFlagPointer + starMissionCompletionTracker._4415 * 6 + starMissionCompletionTracker._441C + OFFSET_OF(ScoutFlagTable, flags));
-            unseen = flags - scout->scoutFlagsAchieved;
+            achieved = scout->scoutFlagsAchieved;
             for (j = 0; j < 5; j++) {
-                if (j < flags && unseen > j) {
+                if (j < flags && flags - achieved > j) {
                     getGridObj(task, j, i * 5, 0x13D)->_5C = 0;
                 } else if (j < flags) {
                     getGridObj(task, j, i * 5, 0x13D)->_68 = 1;
@@ -1793,7 +1801,7 @@ void fn_8005B298(SpaniTask* task) {
                     } else {
                         sndFXStartEx(0x1E6, 0x7F, 0x3F, 0);
                     }
-                } else {
+                } else if (j >= flags) {
                     getGridObj(task, j, i * 5, 0x13D)->_54 &= ~2;
                 }
             }
@@ -2150,7 +2158,6 @@ void fn_800596D4(SpaniTask* task) {
 }
 
 // .text:0x80059458 size:0x27C
-// 97.99%: registers only around the loop counters and the shared 12.
 void fn_80059458(SpaniTask* task, u8 team, s32 mask) {
     s32 i;
     s32 out[2];
@@ -2206,11 +2213,10 @@ void fn_80059458(SpaniTask* task, u8 team, s32 mask) {
     }
     out[0]--;
     out[1]--;
-    if (out[0] < 0) {
-        out[0] = 12;
-    }
-    if (out[1] < 0) {
-        out[1] = 12;
+    for (i = 0; i < 2; i++) {
+        if (out[i] < 0) {
+            out[i] = 12;
+        }
     }
     if (g_d_GameSettings._06 != 2) {
         getTeamObj(task, team, 0x1B4)->_5C = out[0] << 16;
@@ -2318,14 +2324,15 @@ void fn_80058E0C(SpaniTask* task, u8 team) {
 }
 
 // .text:0x80058B20 size:0x2EC
-// 96.90%: registers only around the star lookup, as in fn_80058394.
 void fn_80058B20(SpaniTask* task, u8 team) {
-    CharacterStats* player;
+    s32 slot;
+    s32 charID;
+    s32 captainIndex;
+    s32 pitch;
+    u8 star;
+    s32 swing;
     s8 row;
     s8 col;
-    u8 star;
-    u8 swing;
-    u8 pitch;
     s8 hit;
     s32 swingID;
     s32 pitchID;
@@ -2335,25 +2342,26 @@ void fn_80058B20(SpaniTask* task, u8 team) {
         getTeamObj(task, team, 0x1C6)->_68 = 0;
         getTeamObj(task, team, 0x19C)->_68 = 4;
         getTeamObj(task, team, 0x1AC)->_68 = 4;
-        player = &inMemRoster[team][lbl_803297E0.pause.slot[team] - 1];
-        row = player->stats.CharID / 9;
-        col = player->stats.CharID % 9;
+        slot = lbl_803297E0.pause.slot[team] - 1;
+        charID = inMemRoster[team][slot].stats.CharID;
+        row = charID / 9;
+        col = charID % 9;
         star = lbl_8034E9A0.chars[row][col].stats.CaptainStarHitPitch;
         if (star == 0) {
-            swing = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarSwing + 11;
-            pitch = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarPitch + 11;
+            swing = (lbl_8034E9A0.chars[row][col].stats.NonCaptainStarSwing + 11) & 0xFF;
+            pitch = (lbl_8034E9A0.chars[row][col].stats.NonCaptainStarPitch + 11) & 0xFF;
         } else if (g_d_GameSettings.GameModeSelected != 5) {
-            swing = star - 1;
+            swing = (star - 1) & 0xFF;
             pitch = swing;
         } else {
-            pitch = star - 1;
-            hit = translateStarPitchHitIndex(pitch);
+            captainIndex = star - 1;
+            hit = translateStarPitchHitIndex(captainIndex);
             if (hit != -1 && starMissionCompletionTracker._43C2[hit] == 0) {
-                swing = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarSwing + 11;
-                pitch = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarPitch + 11;
+                swing = (lbl_8034E9A0.chars[row][col].stats.NonCaptainStarSwing + 11) & 0xFF;
+                pitch = (lbl_8034E9A0.chars[row][col].stats.NonCaptainStarPitch + 11) & 0xFF;
             } else {
-                swing = pitch;
-                pitch = star - 1;
+                swing = captainIndex & 0xFF;
+                pitch = (star - 1U) & 0xFF;
             }
         }
         swingID = translateStarSwing(swing);
@@ -2372,10 +2380,8 @@ void fn_80058B20(SpaniTask* task, u8 team) {
 }
 
 // .text:0x80058644 size:0x4DC
-// 99.29%: the batter's roster address adds its row and column offsets in the
-// other order (registers only).
 void fn_80058644(SpaniTask* task) {
-    CharacterStats* player;
+    s32 slot;
     s16 charID;
     s32 fielding;
     u8 pushPull;
@@ -2384,13 +2390,13 @@ void fn_80058644(SpaniTask* task) {
     s32 frame;
 
     if (lbl_803297E0.pause._2B[lbl_803297E0.pause.player] == 0) {
-        player = &inMemRoster[lbl_803297E0.pause.player][lbl_803297E0.pause.slot[lbl_803297E0.pause.player] - 1];
-        charID = player->stats.CharID;
-        fielding = player->stats.FieldingStats;
-        pushPull = player->stats.HitTrajectoryPushPull;
+        slot = lbl_803297E0.pause.slot[lbl_803297E0.pause.player] - 1;
+        charID = inMemRoster[lbl_803297E0.pause.player][slot].stats.CharID;
+        fielding = inMemRoster[lbl_803297E0.pause.player][slot].stats.FieldingStats;
+        pushPull = inMemRoster[lbl_803297E0.pause.player][slot].stats.HitTrajectoryPushPull;
         frame = charID << 16;
-        highLow = player->stats.HitTrajectoryHighLow;
-        stance = player->stats.BattingStance;
+        highLow = inMemRoster[lbl_803297E0.pause.player][slot].stats.HitTrajectoryHighLow;
+        stance = inMemRoster[lbl_803297E0.pause.player][slot].stats.BattingStance;
         lbl_80371C30[task->_14 + 0x123].obj->_5C = frame;
         lbl_80371C30[task->_14 + 0x124].obj->_5C = fn_80064918(charID) << 16;
         lbl_80371C30[task->_14 + 0x12D].obj->_5C = frame;
@@ -2466,15 +2472,15 @@ void fn_80058644(SpaniTask* task) {
 }
 
 // .text:0x80058394 size:0x2B0
-// 97.67%: registers only; the target keeps the captain star in r25 and
-// recomputes star - 1 in the last branch.
 void fn_80058394(SpaniTask* task) {
     CharacterStats* player;
+    s32 charID;
+    s32 captainIndex;
+    s32 pitch;
+    u8 star;
+    s32 swing;
     s8 row;
     s8 col;
-    u8 star;
-    u8 swing;
-    u8 pitch;
     s8 hit;
     s32 swingID;
     s32 pitchID;
@@ -2485,24 +2491,25 @@ void fn_80058394(SpaniTask* task) {
         lbl_80371C30[task->_14 + 0x119].obj->_68 = 4;
         lbl_80371C30[task->_14 + 0x121].obj->_68 = 4;
         player = &inMemRoster[lbl_803297E0.pause.player][lbl_803297E0.pause.slot[lbl_803297E0.pause.player] - 1];
-        row = player->stats.CharID / 9;
-        col = player->stats.CharID % 9;
+        charID = player->stats.CharID;
+        row = charID / 9;
+        col = charID % 9;
         star = lbl_8034E9A0.chars[row][col].stats.CaptainStarHitPitch;
         if (star == 0) {
-            swing = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarSwing + 11;
-            pitch = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarPitch + 11;
+            swing = (lbl_8034E9A0.chars[row][col].stats.NonCaptainStarSwing + 11) & 0xFF;
+            pitch = (lbl_8034E9A0.chars[row][col].stats.NonCaptainStarPitch + 11) & 0xFF;
         } else if (g_d_GameSettings.GameModeSelected != 5) {
-            swing = star - 1;
+            swing = (star - 1) & 0xFF;
             pitch = swing;
         } else {
-            pitch = star - 1;
-            hit = translateStarPitchHitIndex(pitch);
+            captainIndex = star - 1;
+            hit = translateStarPitchHitIndex(captainIndex);
             if (hit != -1 && starMissionCompletionTracker._43C2[hit] == 0) {
-                swing = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarSwing + 11;
-                pitch = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarPitch + 11;
+                swing = (lbl_8034E9A0.chars[row][col].stats.NonCaptainStarSwing + 11) & 0xFF;
+                pitch = (lbl_8034E9A0.chars[row][col].stats.NonCaptainStarPitch + 11) & 0xFF;
             } else {
-                swing = pitch;
-                pitch = star - 1;
+                swing = captainIndex & 0xFF;
+                pitch = (star - 1U) & 0xFF;
             }
         }
         swingID = translateStarSwing(swing);
@@ -2559,14 +2566,35 @@ void fn_80058050(void) {
     lbl_803CC1B8->func = fn_80057CAC;
 }
 
+static inline void showEarnedScoutFlags(SpaniTask* task) {
+    s32 i;
+    s32 j;
+    u8 anyFlags;
+
+    anyFlags = FALSE;
+    if (lbl_803297E0.pause._46 == 0) {
+        for (i = 0; i < 9; i++) {
+            for (j = 0; j < lbl_803297E0.pause.scoutFlagsAchieved[i]; j++) {
+                anyFlags = TRUE;
+                getGridObj(task, j, i * 5, 0x20)->_68 = 1;
+            }
+        }
+        if (anyFlags) {
+            sndFXStartEx(0x1B1, 0x7F, 0x3F, 0);
+        }
+        lbl_803297E0.pause._46 = 1;
+    }
+    if (lbl_803297E0.pause._46 != 0) {
+        lbl_803297E0.pause._46 = 0;
+        lbl_803297E0.pause._45 = 0;
+    }
+}
+
 // .text:0x80057CAC size:0x3A4
-// 98.88%: registers only; the case-2 loops' counters and the lbl_803297E0
-// pointer get other numbers (the switch on flag gave the copies of 0).
 void fn_80057CAC(void) {
     SpaniTask* task = lbl_803CC1B8;
     u8 flag;
     s32 i;
-    s32 j;
 
     flag = lbl_803297E0.pause._45;
     switch (flag) {
@@ -2585,23 +2613,7 @@ void fn_80057CAC(void) {
         }
         break;
     case 2:
-        flag = FALSE;
-        if (lbl_803297E0.pause._46 == 0) {
-            for (i = 0; i < 9; i++) {
-                for (j = 0; j < lbl_803297E0.pause.scoutFlagsAchieved[i]; j++) {
-                    flag = TRUE;
-                    getGridObj(task, j, i * 5, 0x20)->_68 = 1;
-                }
-            }
-            if (flag) {
-                sndFXStartEx(0x1B1, 0x7F, 0x3F, 0);
-            }
-            lbl_803297E0.pause._46 = 1;
-        }
-        if (lbl_803297E0.pause._46 != 0) {
-            lbl_803297E0.pause._46 = 0;
-            lbl_803297E0.pause._45 = 0;
-        }
+        showEarnedScoutFlags(task);
         break;
     case 3:
         if (lbl_803297E0.pause._46 == 0) {

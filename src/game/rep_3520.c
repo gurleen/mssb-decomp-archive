@@ -1021,8 +1021,6 @@ void fn_3_138AA4(void) {
 }
 
 // .text:0x001384B4 size:0x5F0 mapped:0x80777548
-// 99.53%: sumZ, varX and center.x take f27, f29 and f26 in the target; no order of the
-// float declarations or of the sums' initializations moves them.
 void fn_3_1384B4(Unk3520Obj* obj) {
     s32 coins[100];
     Vec center = { 0.0f, 0.0f, 20.0f };
@@ -1030,21 +1028,19 @@ void fn_3_1384B4(Unk3520Obj* obj) {
     Vec dn;
     Vec v;
     Vec forward = { 1.0f, 0.0f, 0.0f };
+    VecXZ proj;
+    VecXZ dir;
     u32 n;
     u32 i;
-    f32 px;
-    f32 varX;
-    f32 sdZ;
-    f32 varZ;
-    f32 sumZ;
     f32 sumX;
+    f32 sumZ;
+    f32 avgX;
+    f32 avgZ;
     f32 sdX;
+    f32 sdZ;
     f32 angle;
     f32 len;
-    f32 c;
-    f32 s;
     f32 dot;
-    f32 pz;
     f32 ex;
     f32 ez;
     f32 fx;
@@ -1071,27 +1067,27 @@ void fn_3_1384B4(Unk3520Obj* obj) {
         }
     }
     if (n != 0) {
-        sumX /= n;
-        sumZ /= n;
-        varX = varZ = 0.0f;
+        avgX = sumX / n;
+        avgZ = sumZ / n;
+        sumX = sumZ = 0.0f;
         for (i = 0; i < n; i++) {
             d.x = g_Minigame.wallBall_coinCoordinates[coins[i]].x - center.x;
             d.z = g_Minigame.wallBall_coinCoordinates[coins[i]].z - center.z;
-            varX += pow(d.x - sumX, 2.0);
-            varZ += pow(d.z - sumZ, 2.0);
+            sumX += pow(d.x - avgX, 2.0);
+            sumZ += pow(d.z - avgZ, 2.0);
         }
-        sdX = sqrt(varX / n);
-        sdZ = sqrt(varZ / n);
+        sdX = sqrt(sumX / n);
+        sdZ = sqrt(sumZ / n);
         v.x = v.y = v.z = 0.0f;
         if (sdX > 7.0f) {
-            v.x = sumX + sdX * (fabs(sumX) / sumX);
+            v.x = avgX + sdX * (fabs(avgX) / avgX);
         } else {
-            v.x = sumX;
+            v.x = avgX;
         }
         if (sdZ > 6.25f) {
-            v.z = sumZ + sdZ * (fabs(sumZ) / sumZ);
+            v.z = avgZ + sdZ * (fabs(avgZ) / avgZ);
         } else {
-            v.z = sumZ;
+            v.z = avgZ;
         }
         len = sqrt(pow(v.x, 2.0) + pow(v.z, 2.0));
         if (len < 5.0f) {
@@ -1111,20 +1107,20 @@ void fn_3_1384B4(Unk3520Obj* obj) {
         PSVECNormalize(&v, &v);
         PSVECScale(&v, 10.0f * (rand() / 32767.0f) + 5.0f, &v);
     }
-    c = cos(0.017453292f * obj->_34);
-    s = sin(0.017453292f * obj->_34);
-    dot = v.x * c + v.z * s;
-    px = c * dot;
-    pz = s * dot;
-    ex = v.x - px;
-    ez = v.z - pz;
+    dir.x = cos(0.017453292f * obj->_34);
+    dir.z = sin(0.017453292f * obj->_34);
+    dot = v.x * dir.x + v.z * dir.z;
+    proj.x = dir.x * dot;
+    proj.z = dir.z * dot;
+    ex = v.x - proj.x;
+    ez = v.z - proj.z;
     fx = 3.5 * (fabs(ex) / ex);
     fz = 3.125 * (fabs(ez) / ez);
     if (fabs(ex) < fabs(fx)) {
-        v.x = px + fx;
+        v.x = proj.x + fx;
     }
     if (fabs(ez) < fabs(fz)) {
-        v.z = pz + fz;
+        v.z = proj.z + fz;
     }
     obj->_0.x = v.x + center.x;
     obj->_0.y = lbl_3_data_21A64[0];
@@ -1368,8 +1364,6 @@ u8 fn_3_1379A0(int fielderIdx) {
 }
 
 // .text:0x001373E0 size:0x5C0 mapped:0x80776474
-// 97.2%: registers only; seg's copy and the loop's obj walker swap r28 to r30, and
-// the FPRs of the height test and the PSVECMag compares differ.
 u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
     f32 planes[4][3] = { { -1.0f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, -1.0f, 0.0f } };
     Vec d1;
@@ -1383,11 +1377,11 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
     f32* plane;
     f32 limit;
     f32 t;
-    f32 nx;
-    f32 nz;
+    f32 ratio;
+    VecXZ n;
+    Unk3520Obj* obj;
     u32 i;
     u8 outside;
-    Unk3520Obj* obj;
 
     for (i = 0; i < lbl_3_bss_B780; i++) {
         obj = &MG.objs[i];
@@ -1398,7 +1392,11 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
         if (!(obj->_3D > 1 || obj->_3D == 4)) {
             continue;
         }
-        limit = obj->_0.y > -seg->dst.y ? height : 12.0f;
+        if (obj->_0.y > -seg->dst.y) {
+            limit = height;
+        } else {
+            limit = 12.0f;
+        }
         if (limit < fabs(obj->_0.y + seg->dst.y)) {
             continue;
         }
@@ -1409,13 +1407,13 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
         if (fabs(d1.z) > halfZ) {
             continue;
         }
-        if (PSVECMag(&d1) != 0.0f) {
+        if (PSVECMag(&d1)) {
             PSVECNormalize(&d1, &n1);
         } else {
             memset(&n1, 0, sizeof(Vec));
         }
         PSVECSubtract(&seg->dst, &seg->src, &d2);
-        if (PSVECMag(&d2) != 0.0f) {
+        if (PSVECMag(&d2)) {
             PSVECNormalize(&d2, &d2);
         } else {
             memset(&d2, 0, sizeof(Vec));
@@ -1427,9 +1425,9 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
         }
         PSVECSubtract(&seg->src, &obj->_0, &d3);
         if (fabs(d3.x) <= halfX && fabs(d3.z) <= halfZ) {
-            PSVECSubtract(&seg->dst, &seg->src, &d2);
+            PSVECSubtract(&seg->src, &seg->dst, &d2);
             d2.y = 0.0f;
-            if (PSVECMag(&d2) != 0.0f) {
+            if (PSVECMag(&d2)) {
                 PSVECNormalize(&d2, &d2);
                 outside = FALSE;
                 seg->dst.x = seg->src.x;
@@ -1437,19 +1435,20 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
                 seg->src.x = 7.0f * d2.x + seg->src.x;
                 seg->src.z = 6.25f * d2.z + seg->src.z;
             } else {
-                nz = n1.z;
-                nx = n1.x;
-                if (0.8928571343421936 < fabs(nz / nx)) {
-                    nz = fabs(nz) / nz;
-                } else if (0.8928571343421936 > fabs(nz / nx)) {
-                    nx = fabs(nx) / nx;
+                n.z = n1.z;
+                ratio = n1.z / n1.x;
+                n.x = n1.x;
+                if (0.8928571343421936 < fabs(ratio)) {
+                    n.z = fabs(n.z) / n.z;
+                } else if (0.8928571343421936 > fabs(ratio)) {
+                    n.x = fabs(n.x) / n.x;
                 } else {
-                    nz = fabs(nz) / nz;
-                    nx = fabs(nx) / nx;
+                    n.z = fabs(n.z) / n.z;
+                    n.x = fabs(n.x) / n.x;
                 }
-                out->src.x = nx * halfX + obj->_0.x;
+                out->src.x = n.x * halfX + obj->_0.x;
                 out->src.y = -seg->src.y;
-                out->src.z = nz * halfZ + obj->_0.z;
+                out->src.z = n.z * halfZ + obj->_0.z;
                 out->dst.x = -1.0f * vel->x;
                 out->dst.y = vel->y;
                 out->dst.z = -1.0f * vel->z;
@@ -1459,20 +1458,20 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
         PSVECSubtract(&seg->dst, &seg->src, &d2);
         plane = d2.x > 0.0f ? planes[0] : planes[1];
         plane[2] = plane[0] * (halfX * (fabs(plane[0]) / plane[0]) + obj->_0.x);
-        t = -((plane[0] * seg->src.x + plane[1] * seg->src.z) - plane[2]) / (plane[0] * d2.x + plane[1] * d2.z);
+        t = -((seg->src.x * plane[0] + seg->src.z * plane[1]) - plane[2]) / (d2.x * plane[0] + d2.z * plane[1]);
         hit.x = d2.x * t + seg->src.x;
-        hit.z = d2.z * t + seg->src.z;
         hit.y = -seg->src.y;
+        hit.z = d2.z * t + seg->src.z;
         if (fabs(hit.z - obj->_0.z) <= halfZ && t >= 0.0f) {
             memcpy(&out->dst, vel, sizeof(Vec));
             out->dst.x *= -1.0f;
         } else {
             plane = d2.z > 0.0f ? planes[3] : planes[2];
             plane[2] = plane[1] * (obj->_0.z + halfZ * fabs(plane[1]) / plane[1]);
-            t = -((plane[0] * seg->src.x + plane[1] * seg->src.z) - plane[2]) / (plane[0] * d2.x + plane[1] * d2.z);
+            t = -((seg->src.x * plane[0] + seg->src.z * plane[1]) - plane[2]) / (d2.x * plane[0] + d2.z * plane[1]);
             hit.x = d2.x * t + seg->src.x;
-            hit.z = d2.z * t + seg->src.z;
             hit.y = -seg->src.y;
+            hit.z = d2.z * t + seg->src.z;
             memcpy(&out->dst, vel, sizeof(Vec));
             out->dst.z *= -1.0f;
         }
@@ -2225,13 +2224,11 @@ Unk3520Coin* fn_3_1350BC(u32 player, u32 quadrant, u32 count, Unk3520Coin* coins
 }
 
 // .text:0x00134D4C size:0x370 mapped:0x80773DE0
-// 96.5%: FPRs only; dx and dz land in f8 and f2 where the target reuses f1 and f0.
 u32 fn_3_134D4C(f32 cx, f32 cz, f32 radius, f32 px, f32 pz, f32 qx, f32 qz) {
-    f32 dx = cx - px;
-    f32 dz = cz - pz;
+    VecXZ d;
+    VecXZ u;
+    VecXZ n;
     f32 dist;
-    f32 ux;
-    f32 uz;
     f32 len;
     f32 t;
     f32 h;
@@ -2240,17 +2237,19 @@ u32 fn_3_134D4C(f32 cx, f32 cz, f32 radius, f32 px, f32 pz, f32 qx, f32 qz) {
     f32 ux2;
     f32 uz2;
 
-    dx2 = dx * dx;
-    dz2 = dz * dz;
+    d.x = cx - px;
+    d.z = cz - pz;
+    dx2 = SQ(cx - px);
+    dz2 = SQ(d.z);
     dist = dolsqrtf2(dx2 + dz2);
-    ux = qx - px;
-    uz = qz - pz;
-    ux2 = ux * ux;
-    uz2 = uz * uz;
+    u.z = qz - pz;
+    u.x = qx - px;
+    ux2 = SQ(u.x);
+    uz2 = SQ(u.z);
     len = dolsqrtf2(ux2 + uz2);
-    ux /= len;
-    uz /= len;
-    t = dx * ux + dz * uz;
+    n.x = u.x / len;
+    n.z = u.z / len;
+    t = d.x * n.x + d.z * n.z;
     if (dist < radius) {
         return 1;
     }
@@ -2345,10 +2344,8 @@ int fn_3_134908(const void* a, const void* b) {
 }
 
 // .text:0x00134658 size:0x2B0 mapped:0x807736EC
-// 98.0%: the first loop walks targets and g_Minigame in registers off by one.
 void fn_3_134658(u32 self, f32* x, f32* z, u32* quadrant) {
     Unk3520Target targets[4];
-    Unk3520Target* target = targets;
     Unk3520Target* best = targets;
     u32 i;
     u32 n = 0;
@@ -2358,13 +2355,12 @@ void fn_3_134658(u32 self, f32* x, f32* z, u32* quadrant) {
     i = 0;
     do {
         if (i != self && g_Minigame.starDashStunType[i] == 0 && g_Fielders[g_Minigame.minigameFielderIndex[i]]._20F == 0) {
-            n++;
             dx = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.x - g_Fielders[g_Minigame.minigameFielderIndex[self]].pos.x;
             dz = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - g_Fielders[g_Minigame.minigameFielderIndex[self]].pos.z;
-            target->dist = dx * dx + dz * dz;
-            target->points = g_Minigame.miniGameCurrentPoints[i];
-            target->player = i;
-            target++;
+            targets[n].dist = dx * dx + dz * dz;
+            targets[n].points = g_Minigame.miniGameCurrentPoints[i];
+            targets[n].player = i;
+            n++;
         }
     } while (++i < 4);
     if (n == 0) {

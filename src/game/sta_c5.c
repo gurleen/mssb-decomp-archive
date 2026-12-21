@@ -713,6 +713,13 @@ void fn_3_F6FDC(void** files) {
             draw->_80 = fn_3_EEFD4;
             draw->_90_7 = 1;
             draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
+#ifdef __MWERKS__
+            // Keep the zero constant live through the field placement calls.
+            {
+                BOOL onGround = prop2->pos.y == 0.0f;
+                (void)onGround;
+            }
+#endif
             entry->_9C = i;
             fn_3_F1518(entry);
             count++;

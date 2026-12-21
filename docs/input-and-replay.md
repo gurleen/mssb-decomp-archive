@@ -167,7 +167,14 @@ python3 tests/wasm/pitch_replay.py
 python3 tests/wasm/video_blocks.py
 python3 tests/wasm/movie_tiles.py
 python3 tests/wasm/disc_stream.py
+python3 tests/wasm/sprite_fans.py
 ```
+
+### Sprite fans
+
+The [sprite fan test](../tests/wasm/sprite_fans.py) compares the vertices, colors and draw count sent to `fn_800B13C0` by [`fn_8000E2D4`](../src/static/static_8000BA3C.c). Its 4,096 cases cover partial, closed and hidden fans with up to 255 segments. Unicorn skips the paired-single register saves and restores after verifying their opcodes. The scalar register saves and restores still run.
+
+The original uses the incoming values of `f26` and `f27` for the two Z coordinates. The portable version and test use zero, consistent with the startup register values. A caller with different saved registers could produce a different fan. The transform rounds the Y product first and then adds the X and Z products using fused operations. Rounding the X product separately moves a vertex by one unit in case 766.
 
 ### Disc decompression
 

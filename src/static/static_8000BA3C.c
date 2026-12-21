@@ -259,18 +259,34 @@ void fn_8000E764(f32 angle, f32* out) {
     out[1] = cos(angle);
 }
 
-static inline void MultVecRound(Mtx m, Vec* src, Vec* dst) {
-    s32 x = m[0][0] * src->x + m[0][1] * src->y + m[0][3] * src->z;
-    s32 y = m[1][0] * src->x + m[1][1] * src->y + m[1][3] * src->z;
-    s32 z = m[2][0] * src->x + m[2][1] * src->y + m[2][3] * src->z;
-
+static inline void setRoundedPosition(Vec* dst, s32 x, s32 y, s32 z) {
     dst->x = x;
     dst->y = y;
     dst->z = z;
 }
 
-// Differs: FPR numbers in the first two points (the target loads the matrix row by row, the
-// build in another order) and the angle and counter registers swapped; declaration orders tried.
+#ifndef __MWERKS__
+// Gekko rounds the Y product, then fuses X and Z into the sum in turn.
+// Keep each added product in double precision until the single-precision sum.
+static inline s32 roundedComponent(const f32* row, const Vec* src) {
+    f32 y = row[1] * src->y;
+    f32 xy = (f32)((f64)row[0] * src->x + y);
+    return (s32)(f32)((f64)row[3] * src->z + xy);
+}
+#endif
+
+static inline void MultVecRound(Mtx m, Vec* src, s32* x, s32* y, s32* z) {
+#ifdef __MWERKS__
+    *x = m[0][0] * src->x + m[0][1] * src->y + m[0][3] * src->z;
+    *y = m[1][0] * src->x + m[1][1] * src->y + m[1][3] * src->z;
+    *z = m[2][0] * src->x + m[2][1] * src->y + m[2][3] * src->z;
+#else
+    *x = roundedComponent(m[0], src);
+    *y = roundedComponent(m[1], src);
+    *z = roundedComponent(m[2], src);
+#endif
+}
+
 // .text:0x8000E2D4 size:0x490
 void fn_8000E2D4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec verts[257];
@@ -280,8 +296,12 @@ void fn_8000E2D4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec* v;
     s32 i;
     s32 n;
-    s32 step;
     s16 angle;
+    s32 step;
+    s32 j;
+    s32 outX;
+    s32 outY;
+    s32 outZ;
     f32 s;
     f32 a;
 
@@ -299,26 +319,35 @@ void fn_8000E2D4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     angle = 0;
     center.x = 128 - shape->_14;
     center.y = 128 - shape->_16;
-    pt.x = 128.0f + center.x;
-    pt.y = 128.0f + center.y;
-    MultVecRound(mtx, &center, &verts[0]);
+#ifndef __MWERKS__
+    // The original reads center.z and pt.z from incoming f26 and f27. The normal
+    // draw path preserves their startup zeros, but the function never sets them.
+    center.z = 0.0f;
+    pt.z = 0.0f;
+#endif
+    MultVecRound(mtx, &center, &outX, &outY, &outZ);
+    setRoundedPosition(&verts[0], outX, outY, outZ);
     colors[1] = style->_24;
     step = 0x10000 / style->_34;
-    MultVecRound(mtx, &pt, &verts[1]);
+    pt.x = 128.0f + center.x;
+    pt.y = 128.0f + center.y;
+    MultVecRound(mtx, &pt, &outX, &outY, &outZ);
+    setRoundedPosition(&verts[1], outX, outY, outZ);
     n = style->_34;
     if (n != style->_36) {
         n = style->_36 + 1;
     }
-    i = n;
+    j = n;
     do {
         angle -= step;
         a = 0.0000958738f * angle;
         s = sin(a);
         pt.x = 128.0f * (f32)cos(a) + center.x;
         pt.y = 128.0f * s + center.y;
-        MultVecRound(mtx, &pt, &verts[i]);
-        colors[i] = style->_24;
-    } while (--i != 0);
+        MultVecRound(mtx, &pt, &outX, &outY, &outZ);
+        setRoundedPosition(&verts[j], outX, outY, outZ);
+        colors[j] = style->_24;
+    } while (--j != 0);
     if (style->_34 == style->_36) {
         verts[style->_36 + 1].x = verts[1].x;
         verts[style->_36 + 1].y = verts[1].y;

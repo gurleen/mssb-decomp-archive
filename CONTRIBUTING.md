@@ -47,6 +47,8 @@ After configuring the default GYQE01 build, run `python3 tools/source_diff.py` t
 
 The tool compares bytes at the same file offsets, including relocation tables. A size change can shift thousands of later bytes. Check the size first, then use `tools/match.py` to investigate individual functions. The exit status is 0 for identical outputs, 1 for differences and 2 for a build or verification failure.
 
+Use `python3 tools/source_diff.py --functions` to group differences by function in the verified build and see each function's starting file offset. The report counts REL relocation bytes separately. Any bytes outside those ranges appear on their own line. When a function moves, the report still uses its original layout.
+
 ## Pull requests
 
 Include the function/object names, what changed, commands you actually ran, object-match evidence, the whole-build result, and any uncertainty. The summary from `tools/regress.py` covers the evidence and the whole-build result. Explain substantial AI assistance briefly. State clearly if validation is blocked. Unverified work can be discussed, but must not be described as a verified match.

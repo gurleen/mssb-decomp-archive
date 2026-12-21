@@ -9,7 +9,7 @@
 typedef struct LITObj LITObj;
 
 typedef struct ModelEntry28 {
-    /* 0x0000 */ void (*cb)(void);
+    /* 0x0000 */ void (*cb)(s32 index);
     /* 0x0004 */ f32 _04;
     /* 0x0008 */ f32 _08;
     /* 0x000C */ f32 _0C;

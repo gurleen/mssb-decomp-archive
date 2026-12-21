@@ -136,8 +136,8 @@ void fn_8004B7F4(ModelActor* actor);
 void fn_8004BAEC(ModelActor* actor, ModelSlot* slot);
 void fn_8005240C(ModelActor* actor, ModelSlot* slot);
 void fn_800B2BA8(ModelNode* node, u16 joint, ModelNode* src, u16 bone);
-ModelTable* ActorObjectInitTable(s32 count);
-void fn_800BDC88(ModelTable* table, u16 slot, u16 id, void* layout, s32 arg4, s32 arg5);
+ModelTable* ActorObjectInitTable(u16 count);
+void fn_800BDC88(ModelTable* table, u16 slot, u16 id, ActorLayout* layout, ANIMBank* bank, sHdr* skin);
 void convertTextureHeader(void* tex);
 void GXSetCurrentGXThread(void);
 void LITInitDir(LITObj* light, f32 nx, f32 ny, f32 nz);
@@ -164,7 +164,7 @@ s32 fn_800527BC(void);
 ModelCamera* fn_80052734(s32 idx);
 u8 fn_800B3C04(s32 idx, ModelNode* node, Mtx m);
 void fn_800BD2CC(s32 id, GXColor color);
-void fn_800BD548(ModelSlot* slot, s32 count, ...);
+void fn_800BD548(ModelSlot* slot, u8 count, ...);
 void fn_800B2C10(ModelNode* node, u16 joint, Vec* out);
 void fn_800B2C44(ModelNode* node, u16 joint, Vec* out);
 void fn_8002399C(ModelSlot* slot, s32 id, u16 idx, void* layout, void* anim, void* skn);
@@ -389,25 +389,34 @@ void fn_8001FC4C(ModelActor* actor) {
     }
 }
 
+static inline void setSlotAnimation(ModelSlot* slot, ANIMBank* bank, u16 seq, f32 speed) {
+    slot->anim = bank;
+    slot->seqNum = seq;
+    slot->time = 0.0f;
+    slot->_58 = 1;
+    slot->_5A = slot->_59 = bank != NULL;
+    slot->_60 = speed;
+}
+
 // .text:0x8001F8A4 size:0x3A8
-// 79.92%: first draft from m2c; saved registers differ throughout and the slot setup
-// in the type >= 16 branch is scheduled differently. Not yet tuned.
 void fn_8001F8A4(void) {
-    u8* type;
     void* geo;
     void* tex;
     int i;
-    u16 k;
+    int idx;
     void* layout;
     ModelSlot* slot;
+    u8 type;
 
     for (i = 0; i < 24; i++) {
-        layout = lbl_8036E548.files[i * 3 + 0];
-        geo = lbl_8036E548.files[i * 3 + 1];
-        tex = lbl_8036E548.files[i * 3 + 2];
+        idx = i * 3;
+        layout = lbl_8036E548.files[idx + 0];
+        geo = lbl_8036E548.files[idx + 1];
+        tex = lbl_8036E548.files[idx + 2];
         LoadActorLayout(layout);
         convertGeometryAndSknHeader(geo, NULL);
         haveActLayoutPointToGeoHeader(layout, geo);
+        // Models 10 and 11 share a texture header.
         if (i == 11) {
             tex = lbl_8036E548.files[32];
         } else {
@@ -424,36 +433,37 @@ void fn_8001F8A4(void) {
     lbl_8036E548.anim1.hdr = lbl_8036E548.files[79];
     fn_80025FFC(lbl_8036E548.files[78], &lbl_8036E548.anim1);
     fn_80025EEC(&lbl_8036E548.anim1, 0, 0);
+
+    // The 25 slots use 24 models. Slots 0 and 14 share the first model.
     lbl_8036E548._0064 = ActorObjectInitTable(25);
-    type = lbl_800EEA58;
-    for (k = 0; k < 25; k++) {
-        if (*type < 16) {
-            fn_800BDC88(lbl_8036E548._0064, k, k, lbl_8036E548.files[*type * 3], 0, 0);
+    for (i = 0; i < 25; i++) {
+        idx = lbl_800EEA58[i] * 3;
+        layout = lbl_8036E548.files[idx];
+        if (lbl_800EEA58[i] < 16) {
+            fn_800BDC88(lbl_8036E548._0064, i, i, layout, NULL, NULL);
         } else {
-            fn_800BDC88(lbl_8036E548._0064, k, k, lbl_8036E548.files[*type * 3], (s32)lbl_8036E548.files[72], 0);
-            slot = &lbl_8036E548._0064->slots[k];
-            slot->seqNum = 0;
-            slot->time = 0.0f;
-            slot->_58 = 1;
-            slot->_59 = slot->_5A = slot->anim != NULL;
-            slot->_60 = 0.0f;
+            fn_800BDC88(lbl_8036E548._0064, i, i, layout, lbl_8036E548.files[72], NULL);
+            slot = &lbl_8036E548._0064->slots[i];
+            setSlotAnimation(slot, slot->anim, 0, 0.0f);
             ACTSetAnimation((Actor*)slot->node, slot->anim, NULL, slot->seqNum, 0.0f, slot->_60);
             fn_800B4AFC(slot->node, 0);
         }
-        if (*type == 0 || *type == 4 || (u8)(*type - 7) <= 3 || (u8)(*type - 12) <= 6 || *type == 19) {
-            fn_800BD548(&lbl_8036E548._0064->slots[k], 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1], lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
+        type = lbl_800EEA58[i];
+        if (type == 0 || type == 4 || (u8)(type - 7) <= 3 || (u8)(type - 12) <= 6 || type == 19) {
+            fn_800BD548(&lbl_8036E548._0064->slots[i], 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1],
+                        lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
         } else {
-            fn_800BD548(&lbl_8036E548._0064->slots[k], 0);
+            fn_800BD548(&lbl_8036E548._0064->slots[i], 0, 0, 0, 0);
         }
-        CTRLSetTranslation(&lbl_8036E548._0064->slots[k].ctrl, 0.0f, 0.0f, 0.0f);
-        CTRLSetRotation(&lbl_8036E548._0064->slots[k].ctrl, 0.0f, 0.0f, 0.0f);
-        if (k == 5) {
-            fn_80025C58(lbl_8036E548.anim0.file, (struct Model*)&lbl_8036E548._0064->slots[k]);
-        } else if (k == 6) {
-            fn_80025C58(lbl_8036E548.anim1.file, (struct Model*)&lbl_8036E548._0064->slots[k]);
+        CTRLSetTranslation(&lbl_8036E548._0064->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
+        CTRLSetRotation(&lbl_8036E548._0064->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
+        if (i == 5) {
+            fn_80025C58(lbl_8036E548.anim0.file, (struct Model*)&lbl_8036E548._0064->slots[i]);
+        } else if (i == 6) {
+            fn_80025C58(lbl_8036E548.anim1.file, (struct Model*)&lbl_8036E548._0064->slots[i]);
         }
-        type++;
     }
+
     lbl_8036E548._2D90 = _OSAllocFromHeap(32, 25 * sizeof(ModelEntry28));
     for (i = 0; i < 25; i++) {
         lbl_8036E548._2D90[i]._04 = 0.0f;
@@ -496,7 +506,7 @@ void fn_8001F5E8(void) {
     }
     lbl_8036E548._0068 = ActorObjectInitTable(30);
     for (i = 0; i < 30; i++) {
-        fn_800BDC88(lbl_8036E548._0068, i, i, files[0], 0, 0);
+        fn_800BDC88(lbl_8036E548._0068, i, i, files[0], NULL, NULL);
         fn_800BD548(&lbl_8036E548._0068->slots[i], 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1],
                     lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
         CTRLSetTranslation(&lbl_8036E548._0068->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
@@ -642,17 +652,17 @@ static inline void drawSceneCallbackLast(s32 cam) {
 }
 
 static inline void drawExtraModels(void) {
-    ModelSlot* slot;
     u16 i;
+    ModelSlot* slot;
 
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetCullMode(GX_CULL_BACK);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     for (i = 0; i < lbl_8036E548._0068->count; i++) {
         slot = &lbl_8036E548._0068->slots[i];
-        if (slot->node != NULL && slot->_6C != 0) {
+        if (slot->node != NULL && lbl_8036E548._0068->slots[i]._6C != 0) {
             if (lbl_8036E548._2D94[i].cb != NULL) {
-                lbl_8036E548._2D94[i].cb();
+                lbl_8036E548._2D94[i].cb(i);
             }
             fn_800BDA94(slot, fn_80052734(0)->view);
         }
@@ -664,33 +674,35 @@ static inline void drawMinigameOverlay(void) {
     minigamesGXStuff();
 }
 
-// .text:0x8001E784 size:0x9E8
-// 98.34%: as fn_8001CE74, the light pointer and GXColor temporaries; drawExtraModels
-// tests the slot through its element base while the call takes &slots[i].
-void fn_8001E784(void) {
+static inline void updateSceneLights(void) {
     Vec dir;
     LightPos* light;
-    s32 i;
     int j;
+
+    light = lbl_80367318;
+    if (lbl_8036E548._3085 != 0) {
+        fn_800BD2CC(lbl_800F7478[g_d_GameSettings._54].ambient.a != 0, lbl_800F7478[g_d_GameSettings._54].ambient);
+        for (j = 0; j < 4; j++) {
+            LITInitAttn(lbl_8036E548.lights[j], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+            LITInitPos(lbl_8036E548.lights[j], light[j].pos.x, light[j].pos.y, light[j].pos.z);
+            LITInitColor(lbl_8036E548.lights[j], light[j].color);
+            dir.x = light[j].pos.x;
+            dir.y = light[j].pos.y;
+            dir.z = light[j].pos.z;
+            PSVECNormalize(&dir, &dir);
+            LITInitDir(lbl_8036E548.lights[j], dir.x, dir.y, dir.z);
+            LITXForm(lbl_8036E548.lights[j], fn_80052734(0)->view);
+        }
+    }
+}
+
+// .text:0x8001E784 size:0x9E8
+void fn_8001E784(void) {
+    s32 i;
 
     GXSetCurrentGXThread();
     if (lbl_8036E548._307A != 0) {
-        light = lbl_80367318;
-        if (lbl_8036E548._3085 != 0) {
-            fn_800BD2CC(lbl_800F7478[g_d_GameSettings._54].ambient.a != 0, lbl_800F7478[g_d_GameSettings._54].ambient);
-            for (j = 0; j < 4; j++) {
-                LITInitAttn(lbl_8036E548.lights[j], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-                LITInitPos(lbl_8036E548.lights[j], light->pos.x, light->pos.y, light->pos.z);
-                LITInitColor(lbl_8036E548.lights[j], light->color);
-                dir.x = light->pos.x;
-                dir.y = light->pos.y;
-                dir.z = light->pos.z;
-                PSVECNormalize(&dir, &dir);
-                LITInitDir(lbl_8036E548.lights[j], dir.x, dir.y, dir.z);
-                LITXForm(lbl_8036E548.lights[j], fn_80052734(0)->view);
-                light++;
-            }
-        }
+        updateSceneLights();
         i = fn_800527BC() - 1;
         do {
             fn_80052694(i);
@@ -1262,34 +1274,14 @@ void fn_8001D074(s32 idx, BOOL on) {
 }
 
 // .text:0x8001CE74 size:0x200
-// 96.59%: the target builds the light pointer straight into r31 (here r6 then mr) and
-// swaps the stack slots of the two GXColor temporaries.
 void fn_8001CE74(void) {
-    LightPos* light = lbl_80367318;
-    int id;
     int i;
 
-    lbl_8036E548._3085 = 4;
-    if (g_d_GameSettings.GameModeSelected == 7) {
-        id = g_d_GameSettings.StadiumID + 7;
-    } else {
-        id = g_d_GameSettings.StadiumID;
-    }
-    fn_8001CA40((u8)id);
-    fn_800BD2DC();
-    if (lbl_800F7478[g_d_GameSettings._54].ambient.a != 0) {
-        fn_800BD2CC(1, lbl_800F7478[g_d_GameSettings._54].ambient);
-    }
-    for (i = 0; i < 4; i++) {
-        LITAlloc(&lbl_8036E548.lights[i]);
-        LITInitAttn(lbl_8036E548.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-        LITInitPos(lbl_8036E548.lights[i], light->pos.x, light->pos.y, light->pos.z);
-        LITInitColor(lbl_8036E548.lights[i], light->color);
-        light++;
-    }
+    fn_8001CCC8();
     if (lbl_8036E548._006C != NULL) {
         for (i = 0; i < lbl_8036E548._006C->count; i++) {
-            fn_800BD548(&lbl_8036E548._006C->slots[i], 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1], lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
+            fn_800BD548(&lbl_8036E548._006C->slots[i], 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1],
+                        lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
         }
     }
 }
@@ -1625,12 +1617,7 @@ void fn_8001BE50(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8
         if (seq < 0) {
             return;
         }
-        slot->anim = bank;
-        slot->seqNum = seq;
-        slot->time = 0.0f;
-        slot->_58 = 1;
-        slot->_5A = slot->_59 = bank != NULL;
-        slot->_60 = speed;
+        setSlotAnimation(slot, bank, seq, speed);
     }
     if (actor->_2C != NULL) {
         fn_80025EEC(&actor->_2C->state, set, seq);
@@ -1708,12 +1695,7 @@ void fn_8001BA44(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8
             if (seq < 0) {
                 return;
             }
-            slot->anim = bank;
-            slot->seqNum = seq;
-            slot->time = 0.0f;
-            slot->_58 = 1;
-            slot->_5A = slot->_59 = bank != NULL;
-            slot->_60 = speed;
+            setSlotAnimation(slot, bank, seq, speed);
         }
     } else {
         slot->anim = NULL;
@@ -2691,20 +2673,24 @@ void fn_80018DEC(int mode) {
 }
 
 // .text:0x80018B74 size:0x278
-// 96.01%: registers only: the five running maxima, the entry pointer and the game mode
-// sit in other volatile registers, which carries into the rounding and the buffer loop.
 void fn_80018B74(void) {
-    u32 sizeE = 0;
-    u32 sizeB = 0;
-    u32 sizeD = 0;
-    u32 sizeC = 0;
-    u32 sizeA = 0;
+    u32 sizeA;
+    u32 sizeB;
+    u32 sizeC;
+    u32 sizeD;
+    u32 sizeE;
     u32 size;
-    AramEntry* entry = lbl_803CB790;
+    AramEntry* entry;
     u8* p;
     int i;
 
+    sizeE = 0;
+    sizeB = 0;
+    sizeD = 0;
+    sizeC = 0;
+    sizeA = 0;
     for (i = 0; i < 54; i++) {
+        entry = &lbl_803CB790[i * 19];
         if (g_d_GameSettings.GameModeSelected == 7) {
             size = entry[13].size & 0x0FFFFFFF;
             if (sizeA < size) {
@@ -2746,22 +2732,22 @@ void fn_80018B74(void) {
         if (sizeE < size) {
             sizeE = size;
         }
-        entry += 19;
     }
-    sizeC = (sizeC + 0x1F) & ~0x1F;
-    sizeB = (sizeB + 0x1F) & ~0x1F;
-    sizeE = (sizeE + 0x1F) & ~0x1F;
     sizeA = (sizeA + 0x1F) & ~0x1F;
-    sizeD = (sizeD + 0x1F) & ~0x1F;
+    sizeB = (sizeB + 0x1F) & ~0x1F;
+    sizeC = (sizeC + 0x1F) & ~0x1F;
+    sizeE = (sizeE + 0x1F) & ~0x1F;
     lbl_8036E548._2C98 = sizeA;
-    size = sizeD + (sizeA + (sizeB + sizeC + sizeE)) * 4;
+    sizeD = (sizeD + 0x1F) & ~0x1F;
     lbl_8036E548._2C94 = sizeB;
+    // Only row zero stores the extra animation buffer.
+    size = sizeD + (sizeA + sizeB + sizeC + sizeE) * 4;
     lbl_8036E548._2C9C = sizeC;
     lbl_8036E548._2C90 = sizeD;
     lbl_8036E548.bufSize = sizeE;
     lbl_8036E548._2D60 = size;
-    p = _OSAllocFromHeap(32, size);
-    lbl_8036E548._2C88 = p;
+    lbl_8036E548._2C88 = _OSAllocFromHeap(32, size);
+    p = lbl_8036E548._2C88;
     for (i = 0; i < 4; i++) {
         lbl_8036E548.rows[i]._00 = p;
         p += sizeA;
@@ -3352,23 +3338,24 @@ s32 fn_8001758C(u8* state, s32 idx, u8 kind, u8 team, u8 player, u8 arg5, u8 arg
 }
 
 // .text:0x80017340 size:0x24C
-// 95.23%: the target recomputes &actors[i + 9] each outer pass where this strength-reduces
-// it, and keeps found[] at sp+8 (here sp+12).
 BOOL fn_80017340(int idx) {
     ModelActor* actor = &lbl_8036E548.actorData[idx];
-    int j;
-    int i;
     BOOL found[4];
     ModelActor* other;
+    int j;
+    int i;
     int entry;
+    int index;
+
     if (lbl_8036E548._2D8D == 0) {
         found[0] = FALSE;
         found[1] = FALSE;
         found[2] = FALSE;
         found[3] = FALSE;
-        for (i = 9; i < 13; i++) {
+        for (i = 0; i < 4; i++) {
+            index = i + 9;
             for (j = 0; j < 4; j++) {
-                other = lbl_8036E548.actors[i];
+                other = lbl_8036E548.actors[index];
                 if (other != NULL) {
                     if (actor->_252 == lbl_8036E548._2D89[j]) {
                         actor->anims[1] = lbl_8036E548._2CB0[j];

@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The compiler folds a constant index into a field offset but the original adds the offset first.** In [`fn_8004C19C`](../../src/static/static_8004C094.c), the start, end, period and window tables are separate static arrays after the default effect parameters. Indexing them and the color table directly lets MWCC keep the timing and color pointers in registers. The loop reads start, period and end in that order. The single-emitter branch reads end, start and period.
+
 - **A physics routine saves one more floating-point register even though its vector operations match.** In [`fn_80039310`](../../src/static/physics.c), keep the endpoint height from the first world transform until the floor correction. Reusing `v.y` there incorrectly applies the new angular momentum. The reciprocal of the angular speed is computed before the small-angle test. A local `gravity` shared by the velocity and energy updates also recovers the operand order of both fused operations.
 
 - **Two vectors and a physics state share one address calculation.** In [`fn_80038F08`](../../src/static/physics.c), declare two separate static `Vec` objects at 0x800F79A0 and 0x800F79AC. MWCC then uses one base register for both vectors and the state at offset 24. Declare the child bone pointer before the parent to put the first child in r28.

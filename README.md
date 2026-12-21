@@ -2,7 +2,9 @@
 
 An independent continuation of [roeming/mssb-dtk](https://github.com/roeming/mssb-dtk), preserving its history, existing contributions, and CC0 license. AI-assisted contributions are welcome when disclosed, reviewed, and validated against the original game.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, contribution requirements, and the current CI limitations. Our initial source checks are not a verified game build. Inherited matching progress is upstream work, not progress made by this fork.
+For the US release `GYQE01` Rev 0, all **6,472 PowerPC functions** match and link from source. The main executable and all three REL modules rebuild byte for byte. The audio DSP program still comes from your disc. The source includes platform-specific assembly.
+
+After [setup](CONTRIBUTING.md), run `ninja progress` for local counts and `python3 tools/source_diff.py --functions` to check an independent link against the four expected hashes. The badges below track the upstream project. See the [matching notes](docs/backlog.md) for the remaining data work and the [contribution guide](CONTRIBUTING.md) for the limits of CI.
 
 ---
 

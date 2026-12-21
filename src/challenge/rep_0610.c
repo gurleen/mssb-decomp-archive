@@ -5773,19 +5773,18 @@ static inline u16 secondPairIndex0610(s32 offset) {
 }
 
 typedef struct {
-    int firstId;
+    u16 firstId;
     u16 nextId;
 } AnimPairIndices0610;
 
 static inline void getPairIndices0610(AnimPairIndices0610* out, s32 offset, s32 key) {
+    KEEP_SLOT_VALUE(int, (offset >> 2) != 0);
     out->nextId = (u16)((UnkPair0610*)((u8*)lbl_1_data_F4E8 + offset))->_2;
     out->firstId = (u16)lbl_1_data_F4E8[key]._0;
-    KEEP_SLOT_VALUE(int, offset >> 2);
-    KEEP_SLOT_VALUE(int, key == 0);
+    KEEP_SLOT_VALUE(int, (offset >> 2) != key);
 }
 
 // .text:0x0000CDC8 size:0x374
-// Only the register holding the side flag differs.
 #ifdef __MWERKS__
 #pragma push
 #pragma opt_dead_assignments off
@@ -5851,8 +5850,9 @@ void fn_1_CDC8(void) {
     timers[hand] = lbl_1_bss_67B8[2];
     KEEP_SLOT_VALUE(int, side != 0);
     models = lbl_1_bss_5F7C[0];
+    KEEP_SLOT_VALUE(u16, secondPairIndex0610(pair * (s32)sizeof(UnkPair0610)) << 1);
     lists[0] = &models->_34[1]._00;
-    KEEP_SLOT_VALUE(u16, indices.nextId >> 2);
+    KEEP_SLOT_VALUE(int, modes[lbl_1_bss_5F73 * sizeof(Unk6940)] != 0);
     player = lbl_1_bss_5F73;
 #ifdef __MWERKS__
     mode = savedMode = modes[player * sizeof(Unk6940)];
@@ -5862,11 +5862,10 @@ void fn_1_CDC8(void) {
     i = 0;
     id = world->_0C04[player]._162[indices.nextId];
     ids[0] = id;
-    KEEP_SLOT_VALUE(int, side == 0);
+    KEEP_SLOT_VALUE(int, mode < 2);
     ids[1] = slotAnimationId0610(world, player, indices.firstId);
     timers[!hand] = lbl_1_bss_67B8[1];
     lists[1] = &models->_34[0]._00;
-    KEEP_SLOT_VALUE(u16, secondPairIndex0610(pair * (s32)sizeof(UnkPair0610)) << 1);
     switch (mode) {
     case 0:
     case 1:

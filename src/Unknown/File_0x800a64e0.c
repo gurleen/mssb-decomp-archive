@@ -60,7 +60,7 @@ void StartThreadForReadingFromDisk(void)
 
 /*================================================================================*/
 
-void *ReadDataFromDisk(void *)
+void *ReadDataFromDisk(void *unused)
 {
     OSInitSemaphore(gDataDecompressorValues.s, 3);
     while (1)
@@ -79,68 +79,59 @@ void *ReadDataFromDisk(void *)
 
 /*================================================================================*/
 
-#pragma opt_unroll_factor_limit 
 void DecompressDiskData(void)
 {
-    u32 dataFlag;
-    u32 register repetition;
+    register u32 repetition;
     u32 lookBack;
-    u32 i;
-    u8 *tP;
+    u8 *dst;
     DataVars *v = &gDataDecompressorValues;
-    u32 UNUSED_VALUE = 0;
 
     while (TRUE)
     {
-        // returns 0 or 1
-        dataFlag = ReadBits(LZSS_FLAG_SIZE);
-        // if 1, it's original data
-        if (dataFlag)
+        if (ReadBits(LZSS_FLAG_SIZE))
         {
-            // read new byte
             *v->DataWriteTop++ = ReadBits(LZSS_BYTE_SIZE);
             v->BytesToRead--;
         }
-        // else it's repeated data
         else
         {
-
-            // how far back the repeated data starts
-            // `+ 1` because a lookback of 0 means we want to read the data at the top of the DataWrite, which is DataWriteTop[-1]
             lookBack = ReadBits(v->LookBackSize) + 1;
-            // how long the string of repeated data is
-            repetition = ReadBits(v->RepetitionSize);
-            repetition += LZSS_MINIMUM_REPETITION_SIZE;
-
+            repetition = ReadBits(v->RepetitionSize) + LZSS_MINIMUM_REPETITION_SIZE;
             v->BytesToRead -= repetition;
 
-            // someone forgot a |?
-            // If the repetition algorithm requests data that is before the beginning of the array or requests more bytes than the original size, flag it
-            if (v->BytesToRead < 0 | &v->DataWriteTop[-lookBack] < v->DataWriteBottom)
+            // Check the distance before forming a pointer into the output.
+#ifdef __MWERKS__
+            if ((v->BytesToRead < 0) | ((u32)v->DataWriteTop - lookBack < (u32)v->DataWriteBottom))
+#else
+            if (v->BytesToRead < 0 || lookBack > (u32)(v->DataWriteTop - v->DataWriteBottom))
+#endif
                 break;
 
-            // assume repetition is always > 0
-            // while repetition != 0, copy the byte that was `lookback` bytes ago
-            // ERROR: should load pointer instead or mr-ing previous load
-            tP = v->DataWriteTop;
-            // ERROR: should be mtctr, but not unroll
-            asm {
-                mtctr repetition
-                loop:
-            };
-            *tP++ = tP[-lookBack];
+            // Each byte can refer to one just written by this same run.
+#ifdef __MWERKS__
+            asm { mtctr repetition }
+            dst = v->DataWriteTop;
+            asm { loop: }
+#else
+            dst = v->DataWriteTop;
+            do
+            {
+#endif
+                *dst = *(dst - lookBack);
+                dst++;
+#ifdef __MWERKS__
             asm {
                 bdnz loop
                 li r30, 0
                 li r29, 0
                 li r28, 0
-            };
-
-            // update array pointer
-            v->DataWriteTop = tP;
+            }
+#else
+            } while (--repetition);
+#endif
+            v->DataWriteTop = dst;
         }
 
-        // if we read all the bytes we wanted, return
         if (!v->BytesToRead)
             return;
     }
@@ -178,8 +169,16 @@ u32 ReadBits(u32 bits)
             // nop
         }
 
-        // read a new u32 into our buffer
+        // Disc words are big-endian, with the low bits consumed first.
+#ifdef __MWERKS__
         gDataDecompressorValues.bitBuffer = *(u32 *)&gDataDecompressorValues.DataReadBottom[gDataDecompressorValues.ReadOffset];
+#else
+        {
+            const u8 *word = gDataDecompressorValues.DataReadBottom + gDataDecompressorValues.ReadOffset;
+            gDataDecompressorValues.bitBuffer = ((u32)word[0] << 24) | ((u32)word[1] << 16) |
+                                                ((u32)word[2] << 8) | word[3];
+        }
+#endif
         // how many bits our next buffer will hold after we remove the rest of the current data
         bitsForNextBuffer = 32 - bitsNeededToRead;
         // push out most of the new bits, and be left with bottom bits of the buffer

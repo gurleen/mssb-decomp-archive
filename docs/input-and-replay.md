@@ -166,7 +166,14 @@ python3 tests/wasm/player_parameters.py
 python3 tests/wasm/pitch_replay.py
 python3 tests/wasm/video_blocks.py
 python3 tests/wasm/movie_tiles.py
+python3 tests/wasm/disc_stream.py
 ```
+
+### Disc decompression
+
+The [disc test](../tests/wasm/disc_stream.py) runs [the game’s decoder](../src/Unknown/File_0x800a64e0.c) synchronously. It compares the output, cursor, remaining bits and error state against the DOL for 1,024 streams. Cases include overlapping copies, fields spanning two words, references before the start of the output and runs that exceed the output size.
+
+The test also reads `orig/GYQE01/files/aaaa.dat` and compares all 3,660,296 decoded bytes with the three original RELs in the same directory. WebAssembly reads each word in big-endian order and consumes its low bits first. The test counts semaphore signals at 32 KiB boundaries with all input already in memory. It does not emulate worker scheduling or asynchronous disc reads.
 
 ### Video prediction and texture conversion
 

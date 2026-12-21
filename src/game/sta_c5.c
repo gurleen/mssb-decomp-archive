@@ -495,19 +495,20 @@ static inline void linkBallToPitcher(StaC5Ball* ball, s32 i) {
 // The model table and loop counters still use different registers.
 void fn_3_F6FDC(void** files) {
     s32 n1;
-    u8 end;
+    StaC5Prop2* prop2;
     s32 i;
-    StaC5Prop* prop;
+    s32 ballIndex;
     StaC5Draw* draw;
     s32* indices;
     u8 pitcherModel;
+    StaC5Prop* prop;
     s32 count;
     u8 fieldModel;
     u8 j;
     s32 x;
     s32 y;
     s32 off;
-    StaC5Prop2* prop2;
+    u8 end;
     u8 idx;
     u8 numModels;
     s32 n2;
@@ -637,20 +638,20 @@ void fn_3_F6FDC(void** files) {
     }
 
     lbl_3_bss_B21F = count;
-    for (i = 0; i < 5; i++) {
-        if (lbl_3_data_1B884[i].type == 6) {
+    for (ballIndex = 0; ballIndex < 5; ballIndex++) {
+        if (lbl_3_data_1B884[ballIndex].type == 6) {
             end = TRUE;
         }
         if (end) {
-            for (; i < 5; i++) {
-                lbl_3_data_1B884[i].type = 6;
+            for (; ballIndex < 5; ballIndex++) {
+                lbl_3_data_1B884[ballIndex].type = 6;
             }
             break;
         }
         entry->_9D = 1;
-        entry->_9C = i;
+        entry->_9C = ballIndex;
         entry->_C5 = count;
-        linkBallToPitcher((StaC5Ball*)entry, i);
+        linkBallToPitcher((StaC5Ball*)entry, ballIndex);
         entry->_C4 = 0;
         draw->_74 = &lbl_8036E548._6C->models[ballModel];
         draw->_78 = files[indices[10]];

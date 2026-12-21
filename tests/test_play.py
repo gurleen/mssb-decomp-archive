@@ -125,6 +125,32 @@ class OriginalTests(unittest.TestCase):
             self.assertEqual(Path(archive).read_bytes(), b"archive")
 
 
+class RollbackTests(unittest.TestCase):
+    def test_only_rollback_serves_patched_runtime_and_pairing(self):
+        with TemporaryDirectory() as folder, patch.object(play, "ROLLBACK", Path(folder)), \
+                patch.object(play, "CACHE", Path(folder)), patch.object(play.subprocess, "run"), \
+                patch.object(play.subprocess, "check_output", return_value=b"pinned"):
+            (Path(folder) / "engine/web").mkdir(parents=True)
+            solo = play.player_assets()
+            self.assertNotIn(b"data-rollback", solo["/"])
+            self.assertNotIn("/peer.js", solo)
+            self.assertEqual(solo["/web/dolphin.wasm"], b"pinned")
+            for stamp in (None, "old"):
+                if stamp:
+                    (play.ROLLBACK / "ready").write_text(stamp)
+                with self.assertRaisesRegex(ValueError, "build_rollback.py"):
+                    play.player_assets(rollback=True)
+            for name in ("host-worker.js", "dolphin.js", "dolphin.wasm"):
+                (play.ROLLBACK / "engine/web" / name).write_bytes(b"local")
+            (play.ROLLBACK / "ready").write_text(play.rollback_version())
+            multi = play.player_assets(rollback=True)
+            self.assertIn(b"data-rollback", multi["/"])
+            self.assertIn(b"peer.css", multi["/index.html"])
+            self.assertEqual(multi["/web/dolphin.wasm"], b"local")
+            self.assertEqual(multi["/web/gpu.js"], b"pinned")
+            self.assertEqual(multi.keys() - solo.keys(), {"/" + file for file in play.NETPLAY})
+
+
 class PlayerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

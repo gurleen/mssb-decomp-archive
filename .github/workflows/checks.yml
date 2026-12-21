@@ -38,9 +38,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Test browser controls, player lifecycle and Exhibition detection
+      - name: Test browser controls, player lifecycle, rollback and Exhibition detection
         run: |
-          node --test tests/browser/controls.mjs tests/browser/player.mjs
+          node --test tests/browser/controls.mjs tests/browser/player.mjs tests/browser/rollback.mjs tests/browser/netplay.mjs
           node tests/browser/exhibition.mjs --self-test
       - name: Check placeholder symbol names against symbols.txt
         run: python tools/check_symbols.py

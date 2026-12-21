@@ -1,0 +1,227 @@
+diff --git a/Source/Core/Core/Core.cpp b/Source/Core/Core/Core.cpp
+index fc614fd..e02a4cc 100644
+--- a/Source/Core/Core/Core.cpp
++++ b/Source/Core/Core/Core.cpp
+@@ -943,5 +943,5 @@ void UpdateWantDeterminism(Core::System& system, bool initial)
+   // settings that depend on it, such as GPU determinism mode. should have
+   // override options for testing,
+-  bool new_want_determinism = system.GetMovie().IsMovieActive() || NetPlay::IsNetPlayRunning();
++  const bool new_want_determinism = true;  // This build only runs synchronized sessions.
+   if (new_want_determinism != s_wants_determinism || initial)
+   {
+diff --git a/Source/Core/Core/HW/EXI/EXI.cpp b/Source/Core/Core/HW/EXI/EXI.cpp
+index 144fdd5..553fce7 100644
+--- a/Source/Core/Core/HW/EXI/EXI.cpp
++++ b/Source/Core/Core/HW/EXI/EXI.cpp
+@@ -131,5 +131,5 @@ void ExpansionInterfaceManager::Init(const Sram* override_sram)
+     const u32 sram_language = static_cast<u32>(sram.settings.language);
+     const u64 format_time =
+-        Common::Timer::GetLocalTimeSinceJan1970() - ExpansionInterface::CEXIIPL::GC_EPOCH;
++        1104537600 - ExpansionInterface::CEXIIPL::GC_EPOCH;
+
+     for (u32 i = 0; i < MAX_EXI_CHANNELS; i++)
+diff --git a/Source/Core/Core/HW/EXI/EXI_DeviceIPL.cpp b/Source/Core/Core/HW/EXI/EXI_DeviceIPL.cpp
+index 82650ff..6206361 100644
+--- a/Source/Core/Core/HW/EXI/EXI_DeviceIPL.cpp
++++ b/Source/Core/Core/HW/EXI/EXI_DeviceIPL.cpp
+@@ -420,7 +420,6 @@ u32 CEXIIPL::GetEmulatedTime(Core::System& system, u32 epoch)
+   else
+   {
+-    ASSERT(!Core::WantsDeterminism());
+-    ltime = Common::Timer::GetLocalTimeSinceJan1970() -
+-            system.GetSystemTimers().GetLocalTimeRTCOffset();
++    // Both peers start on 2005-01-01 UTC, independent of the host clock and timezone.
++    ltime = 1104537600 + system.GetCoreTiming().GetTicks() / system.GetSystemTimers().GetTicksPerSecond();
+   }
+
+diff --git a/Source/Core/Core/HW/EXI/EXI_DeviceMemoryCard.cpp b/Source/Core/Core/HW/EXI/EXI_DeviceMemoryCard.cpp
+index 73ff1d6..0c28054 100644
+--- a/Source/Core/Core/HW/EXI/EXI_DeviceMemoryCard.cpp
++++ b/Source/Core/Core/HW/EXI/EXI_DeviceMemoryCard.cpp
+@@ -498,9 +498,6 @@ void CEXIMemoryCard::TransferByte(u8& byte)
+ void CEXIMemoryCard::DoState(PointerWrap& p)
+ {
+-  // for movie sync, we need to save/load memory card contents (and other data) in savestates.
+-  // otherwise, we'll assume the user wants to keep their memcards and saves separate,
+-  // unless we're loading (in which case we let the savestate contents decide, in order to stay
+-  // aligned with them).
+-  bool storeContents = m_system.GetMovie().IsMovieActive();
++  // The temporary card must roll back with the rest of the machine.
++  bool storeContents = true;
+   p.Do(storeContents);
+
+diff --git a/Source/Core/Core/HW/GCMemcard/GCMemcardRaw.cpp b/Source/Core/Core/HW/GCMemcard/GCMemcardRaw.cpp
+index 1a8644b..312e515 100644
+--- a/Source/Core/Core/HW/GCMemcard/GCMemcardRaw.cpp
++++ b/Source/Core/Core/HW/GCMemcard/GCMemcardRaw.cpp
+@@ -66,5 +66,5 @@ MemoryCard::MemoryCard(std::string filename, ExpansionInterface::Slot card_slot,
+     const u32 sram_language = static_cast<u32>(sram.settings.language);
+     const u64 format_time =
+-        Common::Timer::GetLocalTimeSinceJan1970() - ExpansionInterface::CEXIIPL::GC_EPOCH;
++        1104537600 - ExpansionInterface::CEXIIPL::GC_EPOCH;
+     Memcard::GCMemcard::Format(&m_memcard_data[0], flash_id, size_mbits, shift_jis, rtc_bias,
+                                sram_language, format_time);
+diff --git a/Source/Core/Core/HW/SI/SI_DeviceGCController.cpp b/Source/Core/Core/HW/SI/SI_DeviceGCController.cpp
+index 1f7a7b6..9f1e7eb 100644
+--- a/Source/Core/Core/HW/SI/SI_DeviceGCController.cpp
++++ b/Source/Core/Core/HW/SI/SI_DeviceGCController.cpp
+@@ -20,4 +20,9 @@
+ #include "InputCommon/GCPadStatus.h"
+
++namespace gcw
++{
++void ReadRollbackPad(int port, GCPadStatus& pad);
++}
++
+ namespace SerialInterface
+ {
+@@ -147,5 +152,5 @@ GCPadStatus CSIDevice_GCController::GetPadStatus()
+   if (!NetPlay::IsNetPlayRunning())
+   {
+-    pad_status = Pad::GetStatus(m_device_number);
++    gcw::ReadRollbackPad(m_device_number, pad_status);
+   }
+
+diff --git a/Source/Core/Core/PowerPC/JitInterface.cpp b/Source/Core/Core/PowerPC/JitInterface.cpp
+index 2054441..834e0f1 100644
+--- a/Source/Core/Core/PowerPC/JitInterface.cpp
++++ b/Source/Core/Core/PowerPC/JitInterface.cpp
+@@ -19,4 +19,5 @@
+ #include "Core/PowerPC/PPCSymbolDB.h"
+ #include "Core/PowerPC/PowerPC.h"
++#include "Core/State.h"
+ #include "Core/System.h"
+
+@@ -42,5 +43,5 @@ void JitInterface::SetJit(std::unique_ptr<JitBase> jit)
+ void JitInterface::DoState(PointerWrap& p)
+ {
+-  if (m_jit && p.IsReadMode())
++  if (m_jit && p.IsReadMode() && !State::IsRestoringCheckpoint())
+     m_jit->ClearCache();
+ }
+@@ -240,5 +241,5 @@ void JitInterface::ClearCache(const Core::CPUThreadGuard&)
+ void JitInterface::ClearSafe()
+ {
+-  if (m_jit)
++  if (m_jit && !State::IsRestoringCheckpoint())
+     m_jit->GetBlockCache()->Clear();
+ }
+diff --git a/Source/Core/Core/State.cpp b/Source/Core/Core/State.cpp
+index 200999f..b80ac4a 100644
+--- a/Source/Core/Core/State.cpp
++++ b/Source/Core/Core/State.cpp
+@@ -5,4 +5,7 @@
+
+ #include <algorithm>
++#include <array>
++#include <cstring>
++#include <new>
+ #include <filesystem>
+ #include <map>
+@@ -46,4 +49,7 @@
+ #include "Core/Movie.h"
+ #include "Core/NetPlayProto.h"
++#include "Core/PowerPC/Gekko.h"
++#include "Core/PowerPC/JitCommon/JitCache.h"
++#include "Core/PowerPC/JitInterface.h"
+ #include "Core/PowerPC/PowerPC.h"
+ #include "Core/System.h"
+@@ -261,4 +267,85 @@ static std::size_t SaveToBuffer(Core::System& system, Common::UniqueBuffer<u8>&
+ }
+
++// Defer the automatic JIT flush until after the restored code can be checked.
++// Short rewinds usually cross no overlay loads or address mapping changes.
++static thread_local bool s_restoring_checkpoint = false;
++
++bool IsRestoringCheckpoint()
++{
++  return s_restoring_checkpoint;
++}
++
++static bool RestoreCheckpoint(Core::System& system, std::span<u8> buffer)
++{
++  auto& memory = system.GetMemory();
++  const auto size = memory.GetRamSizeReal();
++  const auto* ram = memory.GetRAM();
++  static Common::UniqueBuffer<u8> previous(size);
++  std::memcpy(previous.data(), ram, size);
++
++  const auto& cpu = system.GetPPCState();
++  const auto sr = cpu.sr;
++  const auto base = cpu.pagetable_base;
++  const auto mask = cpu.pagetable_mask;
++  std::array<u32, SPR_DBAT3L - SPR_IBAT0U + 1> bats;
++  std::copy_n(cpu.spr + SPR_IBAT0U, bats.size(), bats.begin());
++
++  s_restoring_checkpoint = true;
++  const bool loaded = LoadFromBuffer(system, buffer);
++  s_restoring_checkpoint = false;
++
++  auto& jit = system.GetJitInterface();
++  const Core::CPUThreadGuard guard(system);
++  bool flush = !loaded || cpu.sr != sr || cpu.pagetable_base != base || cpu.pagetable_mask != mask ||
++               !std::equal(bats.begin(), bats.end(), cpu.spr + SPR_IBAT0U);
++  if (!flush)
++  {
++    jit.RunOnBlocks(guard, [&](const JitBlock& block) {
++      if (flush)
++        return;
++      for (auto [start, end] : block.physical_addresses)
++      {
++        // Keep a block only if every translated instruction is unchanged in MEM1.
++        if (start >= end || end > size ||
++            std::memcmp(previous.data() + start, ram + start, end - start) != 0)
++        {
++          flush = true;
++          break;
++        }
++      }
++    });
++  }
++  if (flush)
++    jit.ClearCache(guard);
++  return loaded;
++}
++
++// Called only at the CPU thread's post-scheduler boundary. No disk or network state.
++std::size_t RollbackSnapshot(Core::System& system, u32 slot, bool load)
++{
++  static std::array<Common::UniqueBuffer<u8>, 3> buffers;
++  static std::array<std::size_t, 3> sizes{};
++  if (slot >= buffers.size())
++    return 0;
++  auto& buffer = buffers[slot];
++  // Reserve slack for varying DVD and device queues. Reallocating full
++  // snapshots during play both fragments the WASM heap and stalls the CPU.
++  if (load)
++    return sizes[slot] && RestoreCheckpoint(system, {buffer.data(), sizes[slot]}) ? sizes[slot] : 0;
++  if (!buffer.size())
++  {
++    constexpr std::size_t capacity = 96 * 1024 * 1024;
++    std::unique_ptr<u8[]> storage(new (std::nothrow) u8[capacity]);
++    if (!storage)
++      return 0;
++    buffer.assign(std::move(storage), capacity);
++  }
++  auto* ptr = buffer.data();
++  PointerWrap writer(&ptr, buffer.size(), PointerWrap::Mode::Write);
++  DoState(system, writer);
++  sizes[slot] = writer.IsWriteMode() ? writer.GetOffsetFromPreviousPosition(buffer.data()) : 0;
++  return sizes[slot];
++}
++
+ namespace
+ {
+diff --git a/Source/Core/Core/State.h b/Source/Core/Core/State.h
+index e1bf338..76f5f9a 100644
+--- a/Source/Core/Core/State.h
++++ b/Source/Core/Core/State.h
+@@ -20,4 +20,8 @@ class System;
+ namespace State
+ {
++// CPU-thread-only in-memory checkpoints for the rollback browser runtime.
++bool IsRestoringCheckpoint();
++std::size_t RollbackSnapshot(Core::System& system, u32 slot, bool load);
++
+ // number of states
+ static const u32 NUM_STATES = 10;

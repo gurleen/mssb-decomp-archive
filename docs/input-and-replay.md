@@ -162,6 +162,7 @@ python3 tests/wasm/mission_replay.py
 python3 tests/wasm/options_replay.py
 python3 tests/wasm/runner_distances.py
 python3 tests/wasm/practice_replay.py
+python3 tests/wasm/rollback_game.py
 python3 tests/wasm/player_parameters.py
 python3 tests/wasm/pitch_replay.py
 python3 tests/wasm/video_blocks.py
@@ -269,18 +270,23 @@ The original PowerPC dispatcher `fn_8004A1BC` chooses one handler for the frame,
 
 One instance runs with both inputs known. A second instance predicts neutral input for team 1, restores pre-frame memory and replays with the actual input. In 1,074 cases this changes the menu state. Both final states must match the original dispatcher across the ten memory regions in `REGIONS`. The test compares sound and scene requests in order and discards the predicted requests. It does not play sounds, switch scenes or simulate network timing. Each case covers one frame in isolation.
 
-## First gameplay determinism check
+## Browser rollback
 
-The [browser controls tests](../tests/browser/controls.mjs) verify keyboard and standard gamepad input for one virtual controller. The team options test covers a single menu frame. Two-player gameplay, full-match rollback and network timing remain untested.
+The [LAN launcher](browser.md#two-player-lan-experiment) uses a local build of [gamecube-webgpu at 833644c](https://github.com/alishobeiri/gamecube-webgpu/tree/833644c0581bdfa31dde738074c3b977d511468f) and its pinned Dolphin submodule. The [engine](../browser/runtime/engine.patch) and [Dolphin](../browser/runtime/dolphin.patch) patches modify the GPL-2.0-or-later runtime. The project builds the PowerPC game unchanged. The patches and source build instructions are in this repository. The generated binaries stay in the local cache.
 
-### Browser runtime limits
+### Inputs and rewind
 
-[play.py](../play.py) pins [gamecube-webgpu at 833644c](https://github.com/alishobeiri/gamecube-webgpu/tree/833644c0581bdfa31dde738074c3b977d511468f). Its `src/shared.h` reserves 32 floats for one pad. Video fields start at byte 128, so a second 22-value pad would overwrite them. Add a separate input buffer, register two devices in `src/WebInput.cpp`, enable both emulated controller ports and bind each in `src/main.cpp`. Rebuild the runtime and update the pin.
+- The [session](../browser/netplay.js) packs each pad into 64 bits. From low to high it carries the 16-bit GameCube button mask, signed main X/Y and C-stick X/Y offsets from center, then the two unsigned trigger bytes. The host owns port 0 and the guest owns port 1.
+- One timeline tick spans a video field. The single-core emulator parks the CPU after CoreTiming finishes processing the field boundary. Both pads stay fixed for every serial-interface read in that field. Display refresh, game logic and the host diagnostic poll can have different rates.
+- The [simulation worker](../browser/rollback-worker.js) sends each local input one field ahead. Both players start neutral. The [timeline](../browser/rollback.js) predicts the last known remote pad for up to three fields and then waits. A differing input restores the checkpoint from before that field and replays through the last simulated field. Replay suppresses intermediate presentations.
+- The emulator has a fixed 896 MiB WebAssembly heap with three lazily allocated 96 MiB checkpoint slots. The temporary memory card participates in state restoration. Both peers use a fixed clock origin and matching GPU FIFO timing. Floating-point arithmetic uses interpreter semantics on both execution paths because a cold JIT after a restore otherwise changes the saved drawing thread's floating-point status register.
+- Restoring a checkpoint defers the usual JIT cache flush. The CPU checks segment registers, page table settings, GameCube block address translations and every cached block's instruction ranges against a temporary copy of pre-restore RAM. It flushes the cache if these differ, a range falls outside main RAM or loading fails.
+- Every 60 fields the peers compare a 32-bit checksum of the PowerPC program counter and all 24 MiB of GameCube main RAM. The worker replaces speculative checksums during replay and sends only confirmed ones. A mismatch stops play. A matching checksum does not prove that peripherals, graphics, audio or every register agree.
 
-The runtime's `lockstep` waits for displayed pictures. Its host loop also calls `Pad::GetStatus(0)` every 250 ms for diagnostics. Neither event should consume replay input. The exact hook for sampling both ports together on the emulated serial interface still needs verification.
+### Verification and remaining work
 
-### Two-player verification plan
+[Timeline tests](../tests/browser/rollback.mjs) exercise out-of-order, duplicated and retried inputs. The [worker tests](../tests/browser/netplay.mjs) use a simulated core with the actual protocol and checkpoint limit. The live channel is ordered and reliable. Lost packets can stall it until WebRTC retransmits.
 
-1. Start two local instances from the same Exhibition snapshot with identical CPU settings and `dualcore 0`. Feed both ports by emulated poll number. Immediately after [PADRead](../src/Dolphin/pad/Pad.c), compare the fields of all four [`PADStatus`](../include/Dolphin/pad.h) records and the motor mask. Include simultaneous inputs, pause, disconnect and raw trigger values 149 and 150, which [clamp](../src/Dolphin/pad/Padclamp.c) to 119 and 120.
-2. Track poll number and simulation step separately. After each step compare team assignments, pad history, task order, score, players, ball and random state, including both [ball seeds](../src/game/rep_540.c) and the [C library generator](../src/Dolphin/MSL_C/MSL_Common/rand.c). Record the first differing step and field, ignoring pointers and padding.
-3. Withhold player two's swing input from one instance for three polls. Predict neutral input, restore the snapshot from before the first wrong prediction and replay the corrected inputs. Require the same fields at each replayed step and no duplicate sounds, rumble or card writes. Use a bounded set of in-memory snapshots for rollback. The runtime's toolbar snapshots use asynchronous disk storage.
+[The game fixture](../tests/wasm/rollback_game.py) compares two delayed WebAssembly runs with the original PowerPC routines for 32 controller polls. The fixture checks pitcher movement and windup, a steal command, pad history, replay records and device calls. It supplies simulated input devices, including trigger values 149 and 150 on either side of the [clamp](../src/Dolphin/pad/Padclamp.c) threshold. The [live browser check](browser.md#repeatable-checks) additionally boots the complete disc twice and tests both controller ports through an Exhibition pitch.
+
+Further checks should cover separate machines, a full game, rapidly varying latency, graphics after a restore and synchronized sound. The current build disables audio and has no automatic state recovery after a mismatch. A longer prediction window would require reducing the size and cost of each checkpoint.

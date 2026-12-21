@@ -4,6 +4,8 @@
 import argparse
 import errno
 import hashlib
+import http.client
+import json
 import os
 import secrets
 import shutil
@@ -13,6 +15,7 @@ import tempfile
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from compress import pack_rels
 from decompress import KNOWN_AAAA_FILES, US_INPUT_FILE, decompress
@@ -145,7 +148,7 @@ def rollback_version():
     return digest.hexdigest()
 
 
-def player_assets(rollback=False):
+def player_assets(rollback=False, matchmaking=False):
     # Read only the pinned runtime's blobs. No upstream site, games or analytics.
     if rollback:
         stamp = ROLLBACK / "ready"
@@ -169,8 +172,25 @@ def player_assets(rollback=False):
         assets["/index.html"] = assets["/index.html"].replace(
             b'<html lang="en">', b'<html lang="en" data-rollback>'
         ).replace(b'</head>', b'  <link rel="stylesheet" href="peer.css">\n</head>')
+        if matchmaking:
+            assets["/matchmaking.js"] = Path("browser/matchmaking.js").read_bytes()
+            assets["/index.html"] = assets["/index.html"].replace(
+                b"data-rollback>", b"data-rollback data-matchmaking>")
     assets["/"] = assets["/index.html"]
     return assets
+
+
+MATCH_LIMIT = 48 * 1024
+
+
+def matchmaker_url(url):
+    target = urlsplit(url)
+    loopback = target.hostname in ("127.0.0.1", "localhost", "::1")
+    if (not target.hostname or target.username is not None or target.password is not None
+            or target.query or target.fragment or target.port == 0
+            or not (target.scheme == "https" or (target.scheme == "http" and loopback))):
+        raise argparse.ArgumentTypeError("use an HTTPS server URL or local http://127.0.0.1:18788")
+    return target
 
 
 class PlayerHandler(BaseHTTPRequestHandler):
@@ -185,14 +205,65 @@ class PlayerHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
-    def do_GET(self):
+    def valid_host(self):
         if self.headers.get_all("Host") != [f"127.0.0.1:{self.server.server_port}"]:
             self.send_error(403)
+            return False
+        return True
+
+    def authorized(self):
+        keys = self.headers.get_all("X-Player-Key", [])
+        if len(keys) != 1 or not keys[0].isascii() or not secrets.compare_digest(keys[0], self.server.key):
+            self.send_error(403)
+            return False
+        return True
+
+    def do_POST(self):
+        target = self.server.matchmaker
+        if self.path != "/match" or not target:
+            self.send_error(404)
+            return
+        if not self.valid_host() or not self.authorized():
+            return
+        lengths = self.headers.get_all("Content-Length", [])
+        if (self.headers.get_content_type() != "application/json" or "Transfer-Encoding" in self.headers
+                or len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdigit()
+                or len(lengths[0]) > 5 or not 0 < int(lengths[0]) <= MATCH_LIMIT):
+            self.send_error(400)
+            return
+        body = self.rfile.read(int(lengths[0]))
+        try:
+            request = json.loads(body)
+        except (ValueError, RecursionError):
+            request = None
+        if (len(body) != int(lengths[0]) or not isinstance(request, dict) or self.server.key.encode() in body or
+                request.keys() - {"protocol", "action", "token", "generation", "room", "code"}):
+            self.send_error(400)
+            return
+        # Only the configured service can receive signaling messages. Build a
+        # fresh request without forwarding local headers, cookies or redirects.
+        connection = http.client.HTTPSConnection if target.scheme == "https" else http.client.HTTPConnection
+        client = connection(target.hostname, target.port, timeout=5)
+        try:
+            client.request("POST", target.path.rstrip("/") + "/match", body, {"Content-Type": "application/json"})
+            response = client.getresponse()
+            data = response.read(MATCH_LIMIT + 1)
+            if (response.status // 100 not in (2, 4) or len(data) > MATCH_LIMIT or
+                    response.headers.get_content_type() != "application/json"):
+                self.send_error(502)
+                return
+            self.start_response("application/json", len(data), response.status)
+            self.wfile.write(data)
+        except (OSError, http.client.HTTPException, ValueError):
+            self.send_error(502)
+        finally:
+            client.close()
+
+    def do_GET(self):
+        if not self.valid_host():
             return
         if self.path == "/disc":
-            keys = self.headers.get_all("X-Player-Key", [])
-            if len(keys) != 1 or not keys[0].isascii() or not secrets.compare_digest(keys[0], self.server.key):
-                self.send_error(403)
+            if not self.authorized():
                 return
             with self.server.image.open("rb") as disc:
                 self.start_response("application/octet-stream", os.fstat(disc.fileno()).st_size)
@@ -212,8 +283,8 @@ class PlayerHandler(BaseHTTPRequestHandler):
         self.start_response(media_types[suffix], len(data))
         self.wfile.write(data)
 
-    def start_response(self, media_type, size):
-        self.send_response(200)
+    def start_response(self, media_type, size, status=200):
+        self.send_response(status)
         self.send_header("Content-Type", media_type)
         self.send_header("Content-Length", str(size))
         self.end_headers()
@@ -222,11 +293,12 @@ class PlayerHandler(BaseHTTPRequestHandler):
         pass
 
 
-def make_server(port, assets, image):
+def make_server(port, assets, image, matchmaker=None):
     server = ThreadingHTTPServer(("127.0.0.1", port), PlayerHandler)
     server.key = secrets.token_urlsafe(24)
     server.assets = assets
     server.image = image
+    server.matchmaker = matchmaker
     return server
 
 
@@ -235,19 +307,23 @@ def main():
     parser.add_argument("--disc", type=Path, help="full USA Rev 0 disc (default: look in orig/GYQE01)")
     parser.add_argument("--port", type=int, default=18787, help="local port (default: %(default)s)")
     parser.add_argument("--no-open", action="store_true", help="print the URL without opening a tab")
-    parser.add_argument("--rollback", action="store_true", help="use the experimental two-player LAN runtime")
+    parser.add_argument("--rollback", action="store_true", help="use the experimental two-player runtime")
+    parser.add_argument("--matchmaker", type=matchmaker_url, metavar="URL",
+                        help="enable automatic pairing with this signaling service in rollback mode")
     parser.add_argument("--prepare-only", action="store_true", help="build and verify without starting a server")
     args = parser.parse_args()
+    if args.matchmaker and not args.rollback:
+        parser.error("--matchmaker requires --rollback")
     if not 0 <= args.port <= 65535:
         parser.error("--port must be between 0 and 65535")
     source = args.disc.resolve() if args.disc else None
     os.chdir(Path(__file__).resolve().parent)
     try:
         stage(source or find_disc(ORIG), IMAGE)
-        assets = player_assets(rollback=args.rollback)
+        assets = player_assets(rollback=args.rollback, matchmaking=bool(args.matchmaker))
         if args.prepare_only:
             return
-        with make_server(args.port, assets, IMAGE) as server:
+        with make_server(args.port, assets, IMAGE, args.matchmaker) as server:
             url = f"http://127.0.0.1:{server.server_port}/#{server.key}"
             print(f"Open in Chrome or Edge (Ctrl+C to stop)\n{url}", flush=True)
             if not args.no_open:

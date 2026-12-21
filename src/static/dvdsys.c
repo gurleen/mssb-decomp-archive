@@ -155,12 +155,12 @@ void fn_800A7568(void) {
 }
 
 // .text:0x800A7544 size:0x24
-s32 ConvertPathToEntryNum(char** path) {
-    return DVDConvertPathToEntrynum(*path);
+s32 ConvertPathToEntryNum(FileEntry* file) {
+    return DVDConvertPathToEntrynum(file->path);
 }
 
 // .text:0x800A750C size:0x38
-BOOL fn_800A750C(char** path, DVDFileInfo* fileInfo) {
+BOOL fn_800A750C(FileEntry* file, DVDFileInfo* fileInfo) {
     return DVDFastOpen(lbl_803C6CF8.entryNum, fileInfo) != 0;
 }
 

@@ -210,19 +210,19 @@ void fn_800A8F68(void) {
 }
 
 // .text:0x800A8E30 size:0x138
-s32 fn_800A8E30(char** path, StreamEntry* entry, u32 flags, void (*callback)(u32 event)) {
+s32 fn_800A8E30(FileEntry* file, StreamEntry* entry, u32 flags, void (*callback)(u32 event)) {
     BOOL start = FALSE;
     s32 savedEntryNum;
     BOOL enabled;
 
     savedEntryNum = lbl_803C6CF8.entryNum;
-    lbl_803C6CF8.entryNum = ConvertPathToEntryNum(path);
-    if (fn_800A750C(path, &entry->fileInfo) == 0) {
+    lbl_803C6CF8.entryNum = ConvertPathToEntryNum(file);
+    if (fn_800A750C(file, &entry->fileInfo) == 0) {
         return 1;
     }
     lbl_803C6CF8.entryNum = savedEntryNum;
     enabled = OSDisableInterrupts();
-    entry->path = path;
+    entry->file = file;
     entry->flags = flags;
     entry->callback = callback;
     if (lbl_803CC150 == NULL) {
@@ -252,7 +252,7 @@ s32 fn_800A8E30(char** path, StreamEntry* entry, u32 flags, void (*callback)(u32
 }
 
 // .text:0x800A8CBC size:0x174
-s32 LoadFile(char** path, StreamEntry* entry, u32 flags, void (*callback)(u32 event), s32 unique) {
+s32 LoadFile(FileEntry* file, StreamEntry* entry, u32 flags, void (*callback)(u32 event), s32 unique) {
     StreamEntry* it;
 
     if ((unique & 1) && lbl_803CC150 != NULL) {
@@ -262,7 +262,7 @@ s32 LoadFile(char** path, StreamEntry* entry, u32 flags, void (*callback)(u32 ev
             }
         }
     }
-    return fn_800A8E30(path, entry, flags, callback);
+    return fn_800A8E30(file, entry, flags, callback);
 }
 
 // .text:0x800A8B78 size:0x144
@@ -385,7 +385,7 @@ u32 fn_800A88D0(void) {
 }
 
 // .text:0x800A88C8 size:0x8
-s32 fn_800A88C8(void) {
+u32 fn_800A88C8(void) {
     return lbl_803CC148;
 }
 
@@ -405,8 +405,8 @@ void fn_800A8878(u8 left, u8 right) {
 }
 
 // .text:0x800A8864 size:0x14
-u16 fn_800A8864(void) {
-    return (lbl_803CC135 << 8) | lbl_803CC134;
+u32 fn_800A8864(void) {
+    return (u16)((lbl_803CC135 << 8) | lbl_803CC134);
 }
 
 static inline BOOL StreamCommand(s32 cmd) {

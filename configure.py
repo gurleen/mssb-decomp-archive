@@ -643,6 +643,7 @@ config.libs = [
         "cflags": cflags_base + ["-O4,p", "-sym on", "-inline deferred"],
         "host": False,
         "objects": [
+            Object(Matching, "static/game_defaults.c"),
             Object(Matching, "static/static_80008E00.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_800096DC.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "static/static_80009E94.c", extra_cflags=["-cpp_exceptions on"]),

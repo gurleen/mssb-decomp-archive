@@ -14,6 +14,10 @@ Sections:
 	.sdata2     type:rodata align:4
 	.sbss2      type:bss align:32
 
+static/game_defaults.c:
+	.rodata     start:0x800E63A0 end:0x800E6550
+	.data       start:0x800E8300 end:0x800E8AA8
+
 static/static_80008E00.c:
 	extab       start:0x80005600 end:0x80005630
 	extabindex  start:0x80006C60 end:0x80006CA8
@@ -23,6 +27,7 @@ static/static_800096DC.c:
 	extab       start:0x80005630 end:0x80005640
 	extabindex  start:0x80006CA8 end:0x80006CC0
 	.text       start:0x800096DC end:0x80009E94
+	.rodata     start:0x800E6550 end:0x800E65D0
 	.data       start:0x800E8AA8 end:0x800E8F44
 
 static/static_80009E94.c:

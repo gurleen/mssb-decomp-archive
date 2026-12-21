@@ -1,4 +1,5 @@
 #include "challenge/rep_0010.h"
+#include "static/static_800A8518.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
@@ -85,10 +86,6 @@ extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
 extern void fn_80025DDC(void* anim);
 extern void SetDisplayStateTexture(void* tex, s32 arg1, s32 arg2);
 extern void gOz_GXSetTexture(s32 arg0, s32 arg1, s32 arg2);
-extern void LoadFile(void* list, void* dest, s32 arg2, s32 arg3, s32 arg4);
-extern BOOL fn_800A8518(s32 arg0);
-extern u32 fn_800A88C8(void);
-extern void fn_800A8B78(void* arg0);
 extern void fn_800B0A14_removeQueue(void);
 extern u8 lbl_800F1D78[][16];
 extern void fn_80009144(void);
@@ -109,26 +106,29 @@ static Draw0010 lbl_1_data_70[2] = {
 static s32 lbl_1_data_A0 = 2;
 static GXColor lbl_1_data_A4 = { 0xFF, 0xFF, 0xFF, 0xFF };
 GXColor lbl_1_data_A8 = { 0x11, 0x77, 0x55, 0x00 };
-u32 lbl_1_data_AC[15][4] = {
-    { 0x00000000, 0x01070000, 0x00000000, 0x01070000 },
-    { 0x00000000, 0x01040000, 0x01070000, 0x01040000 },
-    { 0x00000000, 0x01020000, 0x020B0000, 0x01020000 },
-    { 0x00000000, 0x01070000, 0x030D0000, 0x01070000 },
-    { 0x00000000, 0x01088000, 0x04140000, 0x01088000 },
-    { 0x00000000, 0x01040000, 0x051C8000, 0x01040000 },
-    { 0x00000000, 0x00A18000, 0x06208000, 0x00A18000 },
-    { 0x00000000, 0x00A18000, 0x06C20000, 0x00A18000 },
-    { 0x00000000, 0x00AC0000, 0x07638000, 0x00AC0000 },
-    { 0x00000000, 0x01010000, 0x080F8000, 0x01010000 },
-    { 0x00000000, 0x009A8000, 0x09108000, 0x009A8000 },
-    { 0x00000000, 0x00198000, 0x09AB0000, 0x00198000 },
-    { 0x00000000, 0x00038000, 0x09C48000, 0x00038000 },
-    { 0x00000000, 0x00C40000, 0x09C80000, 0x00C40000 },
-    { 0x00000000, 0x00040000, 0x0A8C0000, 0x00040000 },
+FileEntry lbl_1_data_AC[15] = {
+    { NULL, 0x01070000, 0x00000000, 0x01070000 },
+    { NULL, 0x01040000, 0x01070000, 0x01040000 },
+    { NULL, 0x01020000, 0x020B0000, 0x01020000 },
+    { NULL, 0x01070000, 0x030D0000, 0x01070000 },
+    { NULL, 0x01088000, 0x04140000, 0x01088000 },
+    { NULL, 0x01040000, 0x051C8000, 0x01040000 },
+    { NULL, 0x00A18000, 0x06208000, 0x00A18000 },
+    { NULL, 0x00A18000, 0x06C20000, 0x00A18000 },
+    { NULL, 0x00AC0000, 0x07638000, 0x00AC0000 },
+    { NULL, 0x01010000, 0x080F8000, 0x01010000 },
+    { NULL, 0x009A8000, 0x09108000, 0x009A8000 },
+    { NULL, 0x00198000, 0x09AB0000, 0x00198000 },
+    { NULL, 0x00038000, 0x09C48000, 0x00038000 },
+    { NULL, 0x00C40000, 0x09C80000, 0x00C40000 },
+    { NULL, 0x00040000, 0x0A8C0000, 0x00040000 },
 };
 
 // MWCC lays out .bss in reverse declaration order
-u8 lbl_1_bss_4[0x5C];
+struct {
+    /* 0x00 */ StreamEntry stream;
+    /* 0x50 */ u8 _50[0xC];
+} lbl_1_bss_4;
 s32 lbl_1_bss_0;
 
 // .text:0x00001948 size:0x24
@@ -501,7 +501,7 @@ void fn_1_1E0(void) {
 
     switch (((Task0010*)lbl_803CC1B8)->_10) {
     case 0:
-        LoadFile(lbl_1_data_AC, lbl_1_bss_4, 0, 0, 1);
+        LoadFile(lbl_1_data_AC, &lbl_1_bss_4.stream, 0, NULL, 1);
         ((Task0010*)lbl_803CC1B8)->_10++;
     case 1:
         if (fn_800A8518(1) != 0) {
@@ -558,7 +558,7 @@ void fn_1_1E0(void) {
         break;
     case 5:
         if (fn_800A88C8() == 0) {
-            fn_800A8B78(lbl_1_bss_4);
+            fn_800A8B78(&lbl_1_bss_4.stream);
             ((Task0010*)lbl_803CC1B8)->_10++;
         }
         break;

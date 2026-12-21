@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/static_800A8518.h"
 #include "static/static_800ACF14.h"
 #include "game/m_sound.h"
 #include "header_rep_data.h"
@@ -66,8 +67,6 @@ extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
 
 extern bool32 sndSeqGetValid(s32 seqID);
 extern bool32 sndSeqLoop(s32 seqID, bool32 on);
-extern void fn_800A86B4(s32 arg0);
-extern void fn_800A8B78(void);
 extern SoundLoadTask* lbl_803CC1B8;
 extern struct {
     /* 0x00 */ s16 _0;
@@ -111,18 +110,6 @@ extern struct {
     /* 0xB3 */ u8 _B3;
 } lbl_3_common_bss_32724;
 extern camera_803c639c_s* fn_80052734(s32 idx);
-extern u32 fn_800A8864(void);
-extern void fn_800A8878(u8 a, u8 b);
-extern u8 lbl_800E88A4[][2];
-extern void* fn_800A88C0(void);
-extern u32 fn_800A88C8(void);
-extern u32 fn_800A88D0(void);
-extern void fn_800A8AB0(s32 arg0);
-extern void fn_800A8AB8(s32 arg0);
-extern BOOL fn_800A8518(s32 arg0);
-extern void LoadFile(char* name, void* dest, s32 arg2, s32 arg3, s32 arg4);
-extern u8 lbl_8034E478[16][0x50];
-extern char lbl_800E87B4[15][16];
 
 // .data
 static u8 lbl_3_data_8148[0x20] = {
@@ -655,8 +642,7 @@ void fn_3_90434(void) {
     int i;
 
     fn_800A86B4(3);
-    fn_800A88C0();
-    fn_800A8B78();
+    fn_800A8B78(fn_800A88C0());
     if (sndSeqGetValid(lbl_3_common_bss_34C58._04)) {
         sndSeqVolume(0, 0, lbl_3_common_bss_34C58._04, 1);
     }
@@ -2140,13 +2126,13 @@ void fn_3_8B094(void) {
         if (&lbl_8034E478[(s8)id] == fn_800A88C0()) {
             *statePtr = 2;
         } else {
-            fn_800A8AB8(0);
+            fn_800A8AB8(NULL);
             (*statePtr)++;
         }
         break;
     case 1:
         fn_800A8AB0(2);
-        LoadFile(lbl_800E87B4[(s8)id], &lbl_8034E478[(s8)id], 0, 0, 1);
+        LoadFile(&lbl_800E87B4[(s8)id], &lbl_8034E478[(s8)id], 0, NULL, 1);
         (*statePtr)++;
     case 2:
         if (fn_800A8518(1)) {

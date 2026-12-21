@@ -19,6 +19,17 @@ typedef struct StatTotals {
     /* 0x0E */ s16 bonus;
 } StatTotals; // size: 0x10
 
+// The initial scores use three 32-bit fields before the save copy narrows the last two.
+typedef struct MinigameRecordDefault {
+    /* 0x0 */ s32 score;
+    /* 0x4 */ s32 tieBreak;
+    /* 0x8 */ s32 charId;
+} MinigameRecordDefault; // size: 0xC
+
+extern MinigameRecordDefault lbl_800E88C4[6][5];
+extern MinigameRecordDefault lbl_800E8A2C[5];
+extern MinigameRecordDefault lbl_800E8A68[5];
+
 // The five highest scores for each mode are stored in descending order.
 typedef struct MinigameRecord {
     /* 0x0 */ s32 score;

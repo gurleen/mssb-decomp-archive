@@ -15,11 +15,7 @@
 #include "musyx/musyx.h"
 #include "static/sound_bank.h"
 #include "static/dvd_work.h"
-
-typedef struct FileEntry {
-    /* 0x00 */ char* path;
-    /* 0x04 */ s32 _04[3];
-} FileEntry;
+#include "static/static_800A8518.h"
 
 typedef struct MainTask {
     /* 0x00 */ void (*func)(void);
@@ -48,16 +44,6 @@ extern struct {
 extern MainTask* lbl_803CC1B8;
 extern s32 lbl_803CBBD0;
 extern s32 lbl_803CBBD4;
-extern char lbl_800E6568[];
-extern char lbl_800E6578[];
-
-extern s32 ConvertPathToEntryNum(FileEntry* entry);
-
-extern char lbl_800E6550[];
-extern char lbl_800E655C[];
-extern char lbl_800E6588[];
-extern char lbl_800E65A0[];
-
 extern void fn_80021308(void);
 extern void* ARAMTransfer(AramEntry* entry, s32 arg1, s32 arg2, u32 aram);
 extern void fn_800B0C80(void (*func)(void));
@@ -66,9 +52,13 @@ extern void fn_80022D58(void);
 extern void fn_800227E4(void);
 extern void fn_80021410(void);
 extern void resetAllDrawingStructs(void);
-extern BOOL fn_800A8518(s32 arg0);
-extern void fn_800A88C0(void);
-extern void fn_800A8B78(void);
+
+const char lbl_800E6550[] = "aaaa.dat";
+const char lbl_800E655C[] = "ZZZZ.dat";
+const char lbl_800E6568[] = "s32ProgId=%d\n";
+const char lbl_800E6578[] = "s32DataId=%d\n";
+const char lbl_800E6588[] = "Load dll. (%d) at %x\n";
+const char lbl_800E65A0[] = "Call first function of the current dll.\n";
 
 static AramEntry lbl_800E8AA8[3] = {
     { 0x0000040B, 0x401027E4, 0x00000800, 0x0005A818 },
@@ -147,8 +137,8 @@ static AramEntry lbl_800E8B08[62] = {
     { 0x00000000, 0x00028240, 0x1AD09000, 0x00028240 },
 };
 
-FileEntry lbl_800E8EE8 = { lbl_800E6550 };
-FileEntry lbl_800E8EF8 = { lbl_800E655C };
+FileEntry lbl_800E8EE8 = { (char*)lbl_800E6550 };
+FileEntry lbl_800E8EF8 = { (char*)lbl_800E655C };
 
 // .text:0x800097A0 size:0x6F4
 void fn_800097A0(void) {
@@ -310,8 +300,7 @@ void fn_800097A0(void) {
         task->_18 = 14;
     case 14:
         if (lbl_80366158._1C != 0 && fn_800A8518(3)) {
-            fn_800A88C0();
-            fn_800A8B78();
+            fn_800A8B78(fn_800A88C0());
             fn_80021410();
             resetAllDrawingStructs();
             fn_80009144();

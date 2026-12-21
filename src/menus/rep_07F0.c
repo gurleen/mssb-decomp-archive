@@ -1,4 +1,5 @@
 #include "menus/rep_07F0.h"
+#include "static/static_800A8518.h"
 #include "static/scene.h"
 #include "menus/rep_09B8.h"
 #include "menus/rep_0898.h"
@@ -108,7 +109,6 @@ extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern u8 fn_80068514(s32 arg0, s32 arg1);
 extern u8 fn_8006862C(s32 arg0, s32 arg1);
 extern void fn_8006877C(s32 arg0);
-extern void fn_800A86B4(s32 arg0);
 
 typedef struct UnkEntry07F0 {
     /* 0x00 */ void (*_00)(void);

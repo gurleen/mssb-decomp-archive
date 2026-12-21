@@ -38,13 +38,6 @@ typedef struct SceneTask {
     /* 0x1E */ s16 _1E;
 } SceneTask;
 
-typedef struct SceneChoice {
-    /* 0x0 */ s8 stadium;
-    /* 0x1 */ s8 weight;
-    /* 0x2 */ s8 weightSeen;
-} SceneChoice;
-
-extern SceneChoice lbl_800E86BC[17];
 extern SceneSlot lbl_80371C30[];
 extern SceneTask* lbl_803CC1B8;
 void fn_8000F8F4(SceneTask* task);

@@ -1,4 +1,6 @@
 #include "static/mb_subfunc.h"
+#include "static/minigame_records.h"
+#include "static/static_800A8518.h"
 #include "static/character.h"
 #include "static/game_options.h"
 #include "static/mission_state.h"
@@ -63,21 +65,12 @@ typedef struct MbState {
     /* 0x48AF */ u8 _48AF[0x48C0 - 0x48AF];
 } MbState; // size: 0x48C0
 
-extern s32 lbl_800E88C4[6][5][3];
-extern s32 lbl_800E8A2C[5][3];
-extern s32 lbl_800E8A68[5][3];
-
 extern MbState lbl_8034E9A0;
 extern MbRosterEntry inMemRoster[2][9];
-extern u8 lbl_802E4CE8[][0x50];
+extern StreamEntry lbl_802E4CE8[];
 
-extern u8 lbl_800E88A4[][2];
-extern u8 lbl_800E87B4[][0x10];
-extern u8 lbl_8034E478[][0x50];
 extern u16 lbl_803CBD24;
 
-extern u32 fn_800A8864(void);
-extern void fn_800A8878(u8 left, u8 right);
 extern u8 lbl_803CBD18;
 extern u8 lbl_803CBD19;
 extern s16 lbl_803CBD1A;
@@ -86,10 +79,6 @@ extern u8 lbl_803CBD1D;
 extern u8 lbl_803CBD1E;
 extern u8 lbl_803CBD1F;
 extern u8 lbl_803CBD20;
-extern void fn_800A8AB0(s32 arg0);
-extern void fn_800A8E30(void* arg0, void* arg1, s32 arg2, s32 arg3);
-extern void fn_800A86B4(s32 arg0);
-extern void fn_800A8B78(void* arg0);
 
 u8 lbl_80108DB8[33] = { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x18, 0x1B, 0x1C, 0x21, 0x25, 0x26, 0x27, 0x28, 0x29, 0x30, 0x11 };
 u8 lbl_80108DDC[22] = { 0x16, 0x17, 0x19, 0x1A, 0x1D, 0x1E, 0x1F, 0x20, 0x22, 0x23, 0x24, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x31, 0x32, 0x33, 0x34, 0x35 };
@@ -465,7 +454,7 @@ void fn_8006877C(u8 index) {
         } else {
             fn_800A8AB0(2);
         }
-        fn_800A8E30(lbl_800E87B4[index], lbl_8034E478[index], 0, 0);
+        fn_800A8E30(&lbl_800E87B4[index], &lbl_8034E478[index], 0, NULL);
         fn_800A86B4(4);
         fn_800A86B4(1);
     }
@@ -475,7 +464,7 @@ void fn_8006877C(u8 index) {
 void fn_80068720(u8 index) {
     if (lbl_800EF808._398 != 0) {
         fn_800A86B4(3);
-        fn_800A8B78(lbl_802E4CE8[index]);
+        fn_800A8B78(&lbl_802E4CE8[index]);
     }
 }
 
@@ -1579,20 +1568,20 @@ void fn_80064534(void) {
 
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 5; j++) {
-            lbl_803616CC.rows[i][j].score = lbl_800E88C4[i][j][0];
-            lbl_803616CC.rows[i][j].tieBreak = lbl_800E88C4[i][j][1];
-            lbl_803616CC.rows[i][j].charId = lbl_800E88C4[i][j][2];
+            lbl_803616CC.rows[i][j].score = lbl_800E88C4[i][j].score;
+            lbl_803616CC.rows[i][j].tieBreak = lbl_800E88C4[i][j].tieBreak;
+            lbl_803616CC.rows[i][j].charId = lbl_800E88C4[i][j].charId;
         }
     }
     for (j = 0; j < 5; j++) {
-        lbl_803616CC.first[j].score = lbl_800E8A2C[j][0];
-        lbl_803616CC.first[j].tieBreak = lbl_800E8A2C[j][1];
-        lbl_803616CC.first[j].charId = lbl_800E8A2C[j][2];
+        lbl_803616CC.first[j].score = lbl_800E8A2C[j].score;
+        lbl_803616CC.first[j].tieBreak = lbl_800E8A2C[j].tieBreak;
+        lbl_803616CC.first[j].charId = lbl_800E8A2C[j].charId;
     }
     for (j = 0; j < 5; j++) {
-        lbl_803616CC.overall[j].score = lbl_800E8A68[j][0];
-        lbl_803616CC.overall[j].tieBreak = lbl_800E8A68[j][1];
-        lbl_803616CC.overall[j].charId = lbl_800E8A68[j][2];
+        lbl_803616CC.overall[j].score = lbl_800E8A68[j].score;
+        lbl_803616CC.overall[j].tieBreak = lbl_800E8A68[j].tieBreak;
+        lbl_803616CC.overall[j].charId = lbl_800E8A68[j].charId;
     }
     for (i = 0; i < 32; i++) {
         fn_8006C398(&lbl_803616CC.slots[i]);

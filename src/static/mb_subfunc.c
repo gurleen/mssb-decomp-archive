@@ -1,4 +1,5 @@
 #include "static/mb_subfunc.h"
+#include "static/menu_transition.h"
 #include "static/team_setup.h"
 #include "static/roster_copy.h"
 #include "static/minigame_records.h"
@@ -19,18 +20,21 @@
 #include "static/selection_state.h"
 #include "static/dvd_work.h"
 
-extern StreamEntry lbl_802E4CE8[];
+// Only the stream slots are referenced in this 0x518-byte allocation.
+struct {
+    /* 0x000 */ StreamEntry entries[16];
+    /* 0x500 */ u8 _500[0x18];
+} lbl_802E4CE8;
 
-extern u16 lbl_803CBD24;
-
-extern u8 lbl_803CBD18;
-extern u8 lbl_803CBD19;
-extern s16 lbl_803CBD1A;
-extern u8 lbl_803CBD1C;
-extern u8 lbl_803CBD1D;
-extern u8 lbl_803CBD1E;
-extern u8 lbl_803CBD1F;
-extern u8 lbl_803CBD20;
+MenuTransition lbl_803CBD24 ATTRIBUTE_ALIGN(4);
+u8 lbl_803CBD20;
+u8 lbl_803CBD1F;
+u8 lbl_803CBD1E;
+u8 lbl_803CBD1D;
+u8 lbl_803CBD1C;
+s16 lbl_803CBD1A;
+u8 lbl_803CBD19;
+u8 lbl_803CBD18;
 
 u8 lbl_80108DB8[33] = { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x18, 0x1B, 0x1C, 0x21, 0x25, 0x26, 0x27, 0x28, 0x29, 0x30, 0x11 };
 u8 lbl_80108DDC[22] = { 0x16, 0x17, 0x19, 0x1A, 0x1D, 0x1E, 0x1F, 0x20, 0x22, 0x23, 0x24, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x31, 0x32, 0x33, 0x34, 0x35 };
@@ -183,20 +187,33 @@ void fn_80069854(void) {
 
 // .text:0x800697B0 size:0xA4
 s32 fn_800697B0(void) {
-    switch (lbl_803CBD24) {
+    switch (lbl_803CBD24.fontLoadStep) {
     case 0:
         lbl_80366B18.fonts[1] = ARAMTransfer((AssetLoadInstructions*)lbl_80109044, NULL, 1, 0);
-        lbl_803CBD24++;
+        lbl_803CBD24.fontLoadStep++;
         break;
     case 1:
         if (lbl_803C6CF8.transfer.idle == 1) {
             fn_800111B4(lbl_80366B18.fonts[1]);
-            lbl_803CBD24 = 0;
+            lbl_803CBD24.fontLoadStep = 0;
             return 0;
         }
         break;
     }
     return 1;
+}
+
+static inline void sortChemistrySlot(s8* list, s32 j) {
+    s32 k;
+    s8 tmp;
+
+    for (k = 0; k < 10; k++) {
+        if (list[j] > list[k]) {
+            tmp = list[j];
+            list[j] = list[k];
+            list[k] = tmp;
+        }
+    }
 }
 
 // In both callers of fn_80066EAC the compiler hoists the chemistry row address.
@@ -206,8 +223,6 @@ static inline void buildTeamChemistry(u8 team) {
     s32 i;
     u8* values;
     s32 j;
-    s32 k;
-    s8 tmp;
     u8 chem;
     s16 id;
 
@@ -227,13 +242,7 @@ static inline void buildTeamChemistry(u8 team) {
             }
         }
         for (j = 0; j < 9; j++) {
-            for (k = 0; k < 10; k++) {
-                if (list[j] > list[k]) {
-                    tmp = list[j];
-                    list[j] = list[k];
-                    list[k] = tmp;
-                }
-            }
+            sortChemistrySlot(list, j);
         }
         memcpy(lbl_8034E9A0._47F9[(s32)team][i], list, 9);
     }
@@ -373,7 +382,7 @@ void fn_8006877C(u8 index) {
 void fn_80068720(u8 index) {
     if (lbl_800EF808._398 != 0) {
         fn_800A86B4(3);
-        fn_800A8B78(&lbl_802E4CE8[index]);
+        fn_800A8B78(&lbl_802E4CE8.entries[index]);
     }
 }
 
@@ -791,44 +800,39 @@ void fn_800670A0(u8 team) {
     lbl_8034E9A0.stars[team] = rank;
 }
 
+// Keep the chemistry byte in the caller so the compiler retains both roster addresses.
+static inline void collectChemistryIds(s8* list, CharacterStats* entry, s32 team, u8* chem) {
+    s32 j;
+    s16 id;
+
+    for (j = 0; j < 9; j++) {
+        id = inMemRoster[team][j].stats.CharID;
+        *chem = entry->stats.chemistryById[id];
+        if (*chem < 90 || *chem == 100) {
+            list[j] = -1;
+        } else {
+            list[j] = inMemRoster[team][j].stats.CharID;
+        }
+    }
+}
+
 // .text:0x80066EAC size:0x1F4
-// Registers only: the target keeps the row pointer in r31 and the team base in r30 (swapped here);
-// declaration orders and a row pointer local change nothing
 void fn_80066EAC(u8 team) {
     s8 list[10];
     s32 i;
     s32 j;
-    s32 k;
-    s8 tmp;
     u8 chem;
-    CharacterStats* entry;
-    s16 id;
 
 #ifndef __MWERKS__
     // The original fills nine slots and compares ten. Keep the extra slot out of the sort.
     list[9] = 0x7F;
 #endif
     for (i = 0; i < 9; i++) {
-        entry = &inMemRoster[team][i];
+        collectChemistryIds(list, &inMemRoster[team][i], team, &chem);
         for (j = 0; j < 9; j++) {
-            id = inMemRoster[team][j].stats.CharID;
-            chem = entry->stats.chemistryById[id];
-            if (chem < 90 || chem == 100) {
-                list[j] = -1;
-            } else {
-                list[j] = id;
-            }
+            sortChemistrySlot(list, j);
         }
-        for (j = 0; j < 9; j++) {
-            for (k = 0; k < 10; k++) {
-                if (list[j] > list[k]) {
-                    tmp = list[j];
-                    list[j] = list[k];
-                    list[k] = tmp;
-                }
-            }
-        }
-        memcpy(lbl_8034E9A0._47F9[team][i], list, 9);
+        memcpy(lbl_8034E9A0._47F9[(s32)team][i], list, 9);
     }
 }
 

@@ -1,4 +1,5 @@
 #include "menus/rep_0318.h"
+#include "static/menu_transition.h"
 #include "static/pause_menu.h"
 #include "static/team_setup.h"
 #include "static/roster_copy.h"
@@ -125,12 +126,6 @@ extern struct {
     /* 0x12 */ s16 _12[2][9];
     /* 0x36 */ u8 _36[0x3C - 0x36];
 } lbl_803C5EA4;
-extern struct {
-    /* 0x0 */ u8 _0[2];
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3;
-    /* 0x4 */ u8 _4;
-} lbl_803CBD24;
 extern u8 lbl_803CB8D0[8];
 extern struct {
     /* 0x00 */ u8 _00[0x10];

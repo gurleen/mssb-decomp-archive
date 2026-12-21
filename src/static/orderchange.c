@@ -1,4 +1,5 @@
 #include "static/orderchange.h"
+#include "static/menu_transition.h"
 #include "static/team_setup.h"
 #include "static/roster_copy.h"
 #include "static/pause_menu.h"
@@ -92,11 +93,6 @@ LineupEntry lbl_803CBCD0[2];
 u8 lbl_803CBCCC[4];
 u8 lbl_803CBCC9;
 u8 lbl_803CBCC8;
-
-extern struct {
-    /* 0x0 */ u8 _0[4];
-    /* 0x4 */ u8 _4;
-} lbl_803CBD24;
 
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 

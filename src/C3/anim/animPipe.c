@@ -19,43 +19,57 @@ static inline f32 acosF(f32 x) {
     return acos(x);
 }
 
-static inline void QuatSlerp(Quaternion *p, Quaternion *q, Quaternion *r, f32 t) {
-    f32 angle;
-    f32 omega;
-    f32 sinom;
+static inline void QuatBlend(Quaternion *p, Quaternion *q, Quaternion *r, f32 sclp, f32 sclq) {
+    r->x = sclp * p->x + sclq * q->x;
+    r->y = sclp * p->y + sclq * q->y;
+    r->z = sclp * p->z + sclq * q->z;
+    r->w = sclp * p->w + sclq * q->w;
+}
+
+static inline void QuatHalfTurn(Quaternion *p, Quaternion *r, f32 t) {
     f32 sclp;
     f32 sclq;
 
-    // Start with the cosine of the angle between the two quaternions.
-    angle = p->x * q->x + p->y * q->y + p->z * q->z + p->w * q->w;
-    if ((1.0f + angle) > 0.000001f) {
-        if ((1.0f - angle) > 0.000001f) {
-            omega = acosF(angle);
-            angle = t * omega;
-            sinom = 1.0f / sinF(omega);
-            sclp = sinom * sinF(omega - angle);
-            sclq = sinom * sinF(angle);
-        } else {
-            sclp = 1.0f - t;
-            sclq = t;
-        }
-        r->x = sclp * p->x + sclq * q->x;
-        r->y = sclp * p->y + sclq * q->y;
-        r->z = sclp * p->z + sclq * q->z;
-        r->w = sclp * p->w + sclq * q->w;
-    } else {
-        r->x = -q->y;
-        r->y = q->x;
-        r->z = -q->w;
-        r->w = q->z;
-        sclp = sinF(1.5707964f - 1.5707964f * t);
-        sclq = sinF(1.5707964f * t);
-        r->x = sclp * p->x + sclq * r->x;
-        r->y = sclp * p->y + sclq * r->y;
-        r->z = sclp * p->z + sclq * r->z;
-        r->w = sclp * p->w + sclq * r->w;
-    }
+    sclp = sinF(1.5707964f - 1.5707964f * t);
+    sclq = sinF(1.5707964f * t);
+    QuatBlend(p, r, r, sclp, sclq);
 }
+
+// Only the direct animation needs a volatile store to x when the keys
+// are opposite. Applying it in Squad spills its intermediate quaternions.
+#define DEFINE_QUAT_SLERP(name, output)                                                             \
+static inline void name(Quaternion *p, Quaternion *q, Quaternion *r, f32 t) {                       \
+    f32 angle;                                                                                      \
+    f32 omega;                                                                                      \
+    f32 sinom;                                                                                      \
+    f32 sclp;                                                                                       \
+    f32 sclq;                                                                                       \
+                                                                                                    \
+    angle = p->x * q->x + p->y * q->y + p->z * q->z + p->w * q->w;                                  \
+    if ((1.0f + angle) > 0.000001f) {                                                               \
+        if ((1.0f - angle) > 0.000001f) {                                                           \
+            omega = acosF(angle);                                                                   \
+            angle = t * omega;                                                                      \
+            sinom = 1.0f / sinF(omega);                                                             \
+            sclp = sinom * sinF(omega - angle);                                                     \
+            sclq = sinom * sinF(angle);                                                             \
+        } else {                                                                                    \
+            sclp = 1.0f - t;                                                                        \
+            sclq = t;                                                                               \
+        }                                                                                           \
+        QuatBlend(p, q, r, sclp, sclq);                                                             \
+    } else {                                                                                        \
+        (output)->x = -q->y;                                                                        \
+        r->y = q->x;                                                                                \
+        r->z = -q->w;                                                                               \
+        r->w = q->z;                                                                                \
+        QuatHalfTurn(p, r, t);                                                                      \
+    }                                                                                               \
+}
+
+DEFINE_QUAT_SLERP(QuatSlerp, r)
+DEFINE_QUAT_SLERP(QuatSlerpDirect, (volatile Quaternion *)r)
+#undef DEFINE_QUAT_SLERP
 
 static inline f32 getFrameT(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFrame *nextFrame) {
     f32 t = 0.0f;
@@ -216,7 +230,6 @@ void ANIMTick(struct ANIMPipe *animPipe, u8 flag) {
 }
 
 // .text:0x800B71C0 size:0x558
-// Differs only in the registers holding next.x, next.y and next.z in QuatSlerp.
 void DoQuatAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFrame *nextFrame) {
     u8 type;
     int stride;
@@ -264,7 +277,7 @@ void DoQuatAnimation(struct ANIMPipe *animPipe, KeyFrame *currentFrame, KeyFrame
         Squad(&cur, &curTangent, &nextTangent, &next, &out, t);
         break;
     case 6:
-        QuatSlerp(&cur, &next, &out, t);
+        QuatSlerpDirect(&cur, &next, &out, t);
         break;
     case 0:
         out.x = cur.x;

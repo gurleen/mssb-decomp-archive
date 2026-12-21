@@ -1281,8 +1281,6 @@ void fn_3_10E60C(void) {
 }
 
 // .text:0x0010CC20 size:0x19EC mapped:0x8074BCB4
-// 99.93%: case 3's "_1 == 1" skip is a direct beq where the target branches
-// over a b, so this is one instruction short (see structure.md)
 void fn_3_10CC20(void) {
     s8 sel[4];
     u8 taken[12];
@@ -1577,6 +1575,12 @@ void fn_3_10CC20(void) {
                     continue;
                 }
                 if (g_Minigame._19E8[i]._1 == 1) {
+#ifdef __MWERKS__
+                    // An empty confirm check keeps MWCC's bne over a separate
+                    // branch to the loop increment. All three tests compile away.
+                    if ((input->newButtonInput & 0x100) && g_Minigame._19E8[i]._0 >= 0 && g_Minigame._19E8[i]._6 == 0) {
+                    }
+#endif
                     continue;
                 }
                 if (g_Minigame._19D2[i] < 0xFFFE) {

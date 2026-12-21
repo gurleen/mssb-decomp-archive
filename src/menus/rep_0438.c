@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/menu_transition.h"
 #include "static/pause_menu.h"
 #include "static/team_setup.h"
 #include "static/roster_copy.h"
@@ -40,11 +41,6 @@ extern struct {
 extern struct {
     /* 0x0 */ u8 _0;
 } lbl_803CBBC4;
-
-extern struct {
-    /* 0x0 */ u8 _0[0x4];
-    /* 0x4 */ u8 _4;
-} lbl_803CBD24;
 
 extern struct {
     /* 0x000 */ u8 _000[0xE56];

@@ -240,8 +240,10 @@ void fn_2_1641C(void) {
 }
 
 // .text:0x00015E80 size:0x59C
-// 99.93%: the target keeps the zero stored to _4A/_4B in r4 (r0 here). The target
-// tests pad.pressed twice on one cr0 (`bne; beq`), so the original repeats that test.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_2_15E80(u8 port) {
     PadButtons pad;
     s32 prev;
@@ -298,6 +300,13 @@ void fn_2_15E80(u8 port) {
 
     lbl_2_bss_100B8._4A = 0;
     lbl_2_bss_100B8._4B = 0;
+#ifdef __MWERKS__
+    // The discarded comparison keeps the reset value in r4 for both stores.
+    {
+        BOOL hasInput = pad.pressed > lbl_2_bss_100B8._4A;
+        (void)hasInput;
+    }
+#endif
     if (lbl_2_bss_100B8._4A != 0) {
         if (lbl_2_bss_100B8._4B != 0) {
             lbl_2_bss_100B8._4A = 0;
@@ -360,6 +369,9 @@ void fn_2_15E80(u8 port) {
         goto call;
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x00015AFC size:0x384
 void fn_2_15AFC(s32 port, u16 hold, u16 trg, u16 rep) {

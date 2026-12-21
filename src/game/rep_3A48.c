@@ -1,4 +1,5 @@
 #include "game/rep_3A48.h"
+#include "game/pause_state.h"
 #include "static/menu_screen.h"
 #include "static/text_state.h"
 #include "header_rep_data.h"
@@ -77,14 +78,6 @@ extern struct {
     /* 0xC8 */ u8 _C8[0xD9 - 0xC8];
     /* 0xD9 */ u8 _D9;
 } lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x1D2];
-    /* 0x1D2 */ u8 _1D2;
-    /* 0x1D3 */ u8 _1D3;
-    /* 0x1D4 */ u8 _1D4;
-    /* 0x1D5 */ u8 _1D5;
-} lbl_3_common_bss_34C90;
 
 extern UnkSpriteRef3A48 lbl_80371C30[];
 extern void* lbl_803CC1B8;

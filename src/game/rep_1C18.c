@@ -1,4 +1,5 @@
 #include "game/rep_1C18.h"
+#include "game/pause_state.h"
 #include "static/team_setup.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
@@ -11,11 +12,6 @@
 #include "static/static_8001FE00.h"
 #include "static/static_80062578.h"
 #include "static/voice_state.h"
-
-extern struct {
-    /* 0x000 */ u8 _000[0x1D2];
-    /* 0x1D2 */ u8 _1D2;
-} lbl_3_common_bss_34C90;
 
 extern struct {
     /* 0x00 */ u8 _00[0xB9];

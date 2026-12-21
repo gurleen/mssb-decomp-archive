@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "game/pause_state.h"
 #include "static/team_setup.h"
 #include "static/mission_tables.h"
 #include "static/static_8006C48C.h"
@@ -112,18 +113,6 @@ extern void fn_8004CC4C(int, int, int, int, int);
 extern void fn_8004CA48(s16, int, int, int);
 extern void fn_8004CC2C(void);
 extern void fn_8003BF54(int, int, int, int, int, int, int, int, int);
-
-extern struct {
-    /* 0x000 */ u8 _000[0x12];
-    /* 0x012 */ s16 _012;
-    /* 0x014 */ u8 _014[0x1D5 - 0x14];
-    /* 0x1D5 */ u8 _1D5;
-    /* 0x1D6 */ u8 _1D6[0x1D8 - 0x1D6];
-    /* 0x1D8 */ u8 _1D8;
-    /* 0x1D9 */ u8 _1D9;
-    /* 0x1DA */ s8 _1DA;
-    /* 0x1DB */ u8 _1DB;
-} lbl_3_common_bss_34C90;
 
 extern u8 lbl_800EFBA4[0x10];
 

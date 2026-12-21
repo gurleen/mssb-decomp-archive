@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Two score clamps disappear after inlining.** In [fn_2_4AB1C](../../src/menus/rep_08E8.c), the original reads the two run totals and clamps them even though neither result reaches memory. Disable dead assignment elimination only for this function and compare the clamped totals. The comparison itself disappears. Its purpose in the original source is unknown.
+
 - **Disc reads inline only at certain call sites.** In [`__OSBootDolSimple`](../../src/Dolphin/os/OSExec.c), grouping both initial reads and cache invalidation in `LoadApploader` keeps those calls to `ReadDisc` intact. `LoadSection` wraps the read inside the callback loop. GC/1.2.5n gives the section, disc header and trailer reads separate command blocks at stack offsets 44, 92 and 140. The three callback pointers occupy offsets 192 to 200. Removing the file's inlining pragma lets the compiler reproduce all of these calls.
 
 - **A loop over 13 actors unrolls into nine iterations and four more stores per field.** In `fn_8001A3FC`, keep a single slot index across a nine-iteration loop and a separate four-iteration loop. Reuse the slot index to clear the nine entries at 0x2D7F. The inline buffer setup takes five `s32` arguments. Their sum preserves both the comparison against 13 and the check for zero. Only the call with (0, 0, 0, 0, 1) is known.

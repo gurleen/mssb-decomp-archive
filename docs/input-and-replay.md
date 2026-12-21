@@ -157,7 +157,14 @@ Run the [mission](../tests/wasm/mission_replay.py) and [team options](../tests/w
 python3 tests/wasm/mission_replay.py
 python3 tests/wasm/options_replay.py
 python3 tests/wasm/runner_distances.py
+python3 tests/wasm/practice_replay.py
 ```
+
+### Practice controller scripts
+
+The [practice test](../tests/wasm/practice_replay.py) uses the original `orig/GYQE01/files/game.rel`. It runs [the command interpreter](../src/game/rep_1B20.c) for seven frames with both batting assignments and every pair of directional masks. Each script holds one team's input for two frames and the other team's for four. After the message finishes, the test predicts a neutral frame, restores the practice state and scene flag, and applies the actual A press. It compares all 512 sequences against PowerPC, accounting for byte order and the address of the command list.
+
+The [pause state](../include/game/pause_state.h) at game REL `.bss` offset 0x34C90 includes both teams' position changes. [Practice state](../src/game/practice_state.c) follows it at 0x34EF4. The test covers the interpreter and its scene flag in isolation. A complete match needs additional state and timing checks.
 
 ### Runner distance comparisons
 

@@ -1,4 +1,5 @@
 #include "game/rep_2940.h"
+#include "game/pause_state.h"
 #include "game/scoreboard.h"
 #include "game/rep_1038.h"
 #include "header_rep_data.h"
@@ -107,10 +108,7 @@ typedef struct Unk2940Pos {
 } Unk2940Pos;
 extern Unk2940Pos lbl_3_data_2130C[];
 extern s16 lbl_3_data_2137C;
-extern struct {
-    /* 0x000 */ u8 _000[0x1D2];
-    /* 0x1D2 */ u8 _1D2;
-} lbl_3_common_bss_34C90;
+
 extern VecXZ lbl_3_data_217D8[4];
 
 extern Unk2940Actor* fn_800111FC(Unk2940Actor* actor, int arg1);

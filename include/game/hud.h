@@ -2,6 +2,7 @@
 #define __GAME_HUD_H_
 
 #include "mssbTypes.h"
+#include "game/pause_state.h"
 #include "static/menu_screen.h"
 #include "static/spani_work.h"
 
@@ -99,28 +100,6 @@ extern struct {
     /* 0xD9 */ u8 _D9;
     /* 0xDA */ u8 _DA;
 } lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x000 */ s32 _000;
-    /* 0x004 */ u8 _004[0xC - 0x4];
-    /* 0x00C */ s16 _00C;
-    /* 0x00E */ u8 _00E[0x12 - 0xE];
-    /* 0x012 */ s16 _012;
-    /* 0x014 */ u8 _014[0x1D0 - 0x14];
-    /* 0x1D0 */ u8 _1D0;
-    /* 0x1D1 */ u8 _1D1;
-    /* 0x1D2 */ u8 _1D2;
-    /* 0x1D3 */ u8 _1D3;
-    /* 0x1D4 */ u8 _1D4;
-    /* 0x1D5 */ u8 _1D5;
-    /* 0x1D6 */ u8 _1D6[0x1D9 - 0x1D6];
-    /* 0x1D9 */ u8 _1D9;
-    /* 0x1DA */ s8 _1DA;
-    /* 0x1DB */ u8 _1DB[0x221 - 0x1DB];
-    /* 0x221 */ u8 _221;
-    /* 0x222 */ u8 _222[0x23F - 0x222];
-    /* 0x23F */ u8 _23F[2];
-} lbl_3_common_bss_34C90;
 
 extern void* lbl_803CC1B8;
 

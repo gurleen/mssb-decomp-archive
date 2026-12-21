@@ -1,4 +1,5 @@
 #include "game/rep_3448.h"
+#include "game/pause_state.h"
 #include "static/menu_screen.h"
 #include "static/static_8006C100.h"
 #include "static/save_state.h"
@@ -135,15 +136,6 @@ extern struct {
     /* 0x2EE4 */ u8 _2EE4[0x3078 - 0x2EE4];
     /* 0x3078 */ u16 _3078;
 } lbl_8036E548;
-extern struct {
-    /* 0x000 */ u8 _000[0xA];
-    /* 0x00A */ s16 _00A;
-    /* 0x00C */ u8 _00C[0x1D2 - 0xC];
-    /* 0x1D2 */ u8 _1D2;
-    /* 0x1D3 */ u8 _1D3;
-    /* 0x1D4 */ u8 _1D4;
-} lbl_3_common_bss_34C90;
-
 extern u8 lbl_800EFBA4[0x10];
 typedef struct {
     /* 0x000 */ VecXYZ position;

@@ -1,4 +1,5 @@
 #include "game/rep_1B20.h"
+#include "game/pause_state.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -14,26 +15,6 @@
 typedef struct AramEntry1B20 {
     /* 0x0 */ u32 _0[4];
 } AramEntry1B20; // size: 0x10
-
-extern struct {
-    /* 0x000 */ s32 _000;
-    /* 0x004 */ u8 _004[0xA - 0x4];
-    /* 0x00A */ s16 _00A;
-    /* 0x00C */ s16 _00C;
-    /* 0x00E */ u8 _00E[0x12 - 0xE];
-    /* 0x012 */ s16 _012;
-    /* 0x014 */ u8 _014[0x1D0 - 0x14];
-    /* 0x1D0 */ u8 _1D0;
-    /* 0x1D1 */ u8 _1D1;
-    /* 0x1D2 */ u8 _1D2;
-    /* 0x1D3 */ u8 _1D3;
-    /* 0x1D4 */ u8 _1D4[0x1D9 - 0x1D4];
-    /* 0x1D9 */ u8 _1D9;
-    /* 0x1DA */ s8 _1DA;
-    /* 0x1DB */ u8 _1DB[0x221 - 0x1DB];
-    /* 0x221 */ u8 _221;
-    /* 0x222 */ u8 _222;
-} lbl_3_common_bss_34C90;
 
 extern struct {
     /* 0x00 */ u8 _00[0xC3];

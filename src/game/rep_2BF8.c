@@ -1,4 +1,5 @@
 #include "game/rep_2BF8.h"
+#include "game/pause_state.h"
 #include "static/menu_screen.h"
 #include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
@@ -85,13 +86,6 @@ extern struct {
     /* 0xDB */ u8 _DB;
     /* 0xDC */ u8 _DC;
 } lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x1D2];
-    /* 0x1D2 */ u8 _1D2;
-    /* 0x1D3 */ u8 _1D3;
-    /* 0x1D4 */ u8 _1D4;
-} lbl_3_common_bss_34C90;
 
 extern u8 lbl_800EFBA4[0x10];
 extern struct {

@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "game/pause_state.h"
 #include "static/static_800A8518.h"
 #include "static/static_800ACF14.h"
 #include "game/m_sound.h"
@@ -95,11 +96,7 @@ extern struct {
     /* 0x00 */ u8 _00[0xC2];
     /* 0xC2 */ u8 _C2;
 } g_Scores;
-extern struct {
-    /* 0x000 */ u8 _000[0x1D1];
-    /* 0x1D1 */ u8 _1D1;
-    /* 0x1D2 */ u8 _1D2;
-} lbl_3_common_bss_34C90;
+
 extern struct {
     /* 0x00 */ u8 _00[0x46];
     /* 0x46 */ u8 _46;

@@ -1,4 +1,5 @@
 #include "game/rep_31A0.h"
+#include "game/pause_state.h"
 #include "static/team_setup.h"
 #include "game/rep_D68.h"
 #include "static/static_8006C100.h"
@@ -85,24 +86,6 @@ extern struct {
     /* 0xC5 */ u8 _C5[0xD8 - 0xC5];
     /* 0xD8 */ u8 _D8;
 } lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x000 */ s32 _000;
-    /* 0x004 */ u8 _004[0xA - 0x4];
-    /* 0x00A */ s16 _00A;
-    /* 0x00C */ s16 _00C;
-    /* 0x00E */ u8 _00E[0x12 - 0xE];
-    /* 0x012 */ s16 _012;
-    /* 0x014 */ u8 _014[0x1D0 - 0x14];
-    /* 0x1D0 */ u8 _1D0;
-    /* 0x1D1 */ u8 _1D1;
-    /* 0x1D2 */ u8 _1D2;
-    /* 0x1D3 */ u8 _1D3;
-    /* 0x1D4 */ u8 _1D4;
-    /* 0x1D5 */ u8 _1D5[0x1D9 - 0x1D5];
-    /* 0x1D9 */ u8 _1D9;
-    /* 0x1DA */ s8 _1DA;
-} lbl_3_common_bss_34C90;
 
 extern struct {
     /* 0x00 */ u8 _00[0xAA];

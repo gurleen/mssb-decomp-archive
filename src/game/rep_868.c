@@ -1,4 +1,5 @@
 #include "game/rep_868.h"
+#include "game/pause_state.h"
 #include "game/rep_D68.h"
 #include "static/lineup.h"
 #include "header_rep_data.h"
@@ -29,25 +30,6 @@ extern struct {
 } g_RunningLogic;
 
 extern Unk868Fielder g_Fielders[9];
-
-typedef struct {
-    /* 0x0 */ s16 roster;
-    /* 0x2 */ s16 newRoster;
-    /* 0x4 */ s16 position;
-    /* 0x6 */ s16 newPosition;
-} PositionChange;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x14];
-    /* 0x014 */ PositionChange changes[2][10];
-    /* 0x0B4 */ u8 _0B4[0x168 - 0xB4];
-    /* 0x168 */ s16 _168[2][10][2];
-    /* 0x1B8 */ u8 _1B8[0x202 - 0x1B8];
-    /* 0x202 */ u8 _202[2];
-    /* 0x204 */ u8 _204[0x20A - 0x204];
-    /* 0x20A */ u8 _20A[2][9];
-    /* 0x21C */ u8 _21C[2];
-} lbl_3_common_bss_34C90;
 
 // .data outside this unit's split
 extern u8 lbl_3_data_1C30[8];

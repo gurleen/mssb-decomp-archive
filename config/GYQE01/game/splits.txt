@@ -484,3 +484,6 @@ game/animation_state.c:
 
 game/controls.c:
 	.bss        start:0x00032848 end:0x00032888
+
+game/practice_state.c:
+	.bss        start:0x00034C90 end:0x000350E4

@@ -943,24 +943,32 @@ void fn_2_4ACF8(void) {
 }
 
 // .text:0x0004AB1C size:0x1DC
-// The target keeps the dead loads and clamps of stars and coins after
-// fn_2_4B2D0; this build drops them. Everything else matches.
+// The original keeps the unused score clamps. A discarded comparison
+// keeps both totals live through the second clamp.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_2_4AB1C(void) {
-    s32 stars;
-    s32 coins;
+    s32 runs0;
+    s32 runs1;
+    BOOL firstLeads;
 
     fn_2_4B2D0();
-    stars = lbl_80353A90.rows[0][0];
-    coins = lbl_80353A90.rows[1][0];
-    if (stars < 0) {
-        stars = 0;
+    runs0 = lbl_80353A90.runs[0][0];
+    runs1 = lbl_80353A90.runs[1][0];
+    if (runs0 < 0) {
+        runs0 = 0;
     }
-    if (stars > 99) {
-        stars = 99;
+    if (runs0 > 99) {
+        runs0 = 99;
     }
-    if (coins > 99) {
-        coins = 99;
+    if (runs1 > 99) {
+        runs1 = 99;
     }
+    firstLeads = runs0 > runs1;
+    (void)firstLeads;
+
     if (lbl_2_bss_1A824C->_197843 == 0) {
         lbl_2_bss_1A824C->_19776E = 0;
         lbl_2_bss_1A824C->_197772 = 0;
@@ -989,6 +997,9 @@ void fn_2_4AB1C(void) {
     }
     starMissionRelated2();
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x0004A6E8 size:0x434
 void fn_2_4A6E8(void) {

@@ -1,4 +1,5 @@
 #include "game/rep_28A8.h"
+#include "game/pause_state.h"
 #include "game/rep_D68.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
@@ -35,30 +36,6 @@
 #include "Dolphin/rand.h"
 #include "game/rep_3D50.h"
 #include "static/sound_bank.h"
-
-extern struct {
-    /* 0x000 */ s32 _000;
-    /* 0x004 */ u16 _004;
-    /* 0x006 */ u16 _006;
-    /* 0x008 */ u16 _008;
-    /* 0x00A */ u8 _00A[0xC - 0xA];
-    /* 0x00C */ s16 _00C;
-    /* 0x00E */ s16 _00E;
-    /* 0x010 */ s16 _010;
-    /* 0x012 */ s16 _012;
-    /* 0x014 */ u8 _014[0x1D0 - 0x14];
-    /* 0x1D0 */ u8 _1D0;
-    /* 0x1D1 */ u8 _1D1;
-    /* 0x1D2 */ u8 _1D2;
-    /* 0x1D3 */ u8 _1D3;
-    /* 0x1D4 */ u8 _1D4;
-    /* 0x1D5 */ u8 _1D5;
-    /* 0x1D6 */ u8 _1D6[0x1D9 - 0x1D6];
-    /* 0x1D9 */ u8 _1D9;
-    /* 0x1DA */ s8 _1DA;
-    /* 0x1DB */ u8 _1DB[0x220 - 0x1DB];
-    /* 0x220 */ u8 _220;
-} lbl_3_common_bss_34C90;
 
 extern struct {
     /* 0x00 */ int _00;

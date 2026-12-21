@@ -1,4 +1,5 @@
 #include "game/rep_AC8.h"
+#include "game/pause_state.h"
 #include "static/character.h"
 #include "game/rep_D68.h"
 #include "game/play_state.h"
@@ -47,11 +48,6 @@ extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 extern u8 fn_800639BC(s8 fielder, VecXYZ* pos, VecXYZ* prev);
 extern void fn_80063958(s8 fielder);
-extern struct {
-    /* 0x000 */ u8 _000[0x1D5];
-    /* 0x1D5 */ u8 _1D5;
-} lbl_3_common_bss_34C90;
-
 extern f32 lbl_3_data_1C44[4];
 extern s16 lbl_3_data_1C54[2];
 extern f32 lbl_3_data_18984[6];

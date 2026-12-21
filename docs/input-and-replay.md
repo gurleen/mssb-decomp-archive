@@ -168,7 +168,12 @@ python3 tests/wasm/video_blocks.py
 python3 tests/wasm/movie_tiles.py
 python3 tests/wasm/disc_stream.py
 python3 tests/wasm/sprite_fans.py
+python3 tests/wasm/minigame_frames.py
 ```
+
+### Minigame animation frames
+
+The [frame selection test](../tests/wasm/minigame_frames.py) runs three [animation callbacks](../src/game/rep_3310.c) from the original `game.rel` and the WebAssembly build. It checks all 15 barrel slots and both Piranha Panic groups of 50 and 3 actors. Across the 284 combinations of actor and table index, it compares the entire 128-byte frame block, including the fields each callback leaves untouched. The test supplies model pointers directly and skips scene loading.
 
 ### Sprite fans
 

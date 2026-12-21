@@ -664,7 +664,7 @@ void fn_3_11A408(void) {
         obj->_10.z = 0.0f;
         obj->_10.x = wall->_18;
         fn_8001D0D0(id, 1.75f);
-        if (-obj->_04.y <= lbl_3_data_21520[0][7].y && wall->_28 < 4) {
+        if (-obj->_04.y <= lbl_3_data_21520[1][0].y && wall->_28 < 4) {
             shadow = &lbl_8036E548._2D94[i + 0xE6];
             shadow->_26 = 1;
             shadow->_04.x = obj->_04.x;
@@ -674,7 +674,7 @@ void fn_3_11A408(void) {
             shadow->_10.x = 0.0f;
             shadow->_10.y = 0.0f;
             shadow->_10.z = 0.0f;
-            fn_8001D0D0(i + 0xE6, 1.75f * (1.0f - -obj->_04.y / lbl_3_data_21520[0][7].y));
+            fn_8001D0D0(i + 0xE6, 1.75f * (1.0f - -obj->_04.y / lbl_3_data_21520[1][0].y));
         }
     }
 }

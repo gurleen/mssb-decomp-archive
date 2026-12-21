@@ -10,8 +10,13 @@ const stop = byId('stop');
 const status = byId('status');
 const panel = byId('player');
 const key = location.hash.slice(1);
+let multiplayer, disconnect;
 let muted = false;
-try { muted = sessionStorage.getItem('muted') === 'true'; } catch { /* Storage is optional. */ }
+try {
+  muted = sessionStorage.getItem('muted') === 'true';
+} catch {
+  /* Storage is optional. */
+}
 
 function sound() {
   setMuted(muted);
@@ -22,7 +27,11 @@ function sound() {
 sound();
 byId('sound').onclick = event => {
   muted = !muted;
-  try { sessionStorage.setItem('muted', muted); } catch { /* Storage is optional. */ }
+  try {
+    sessionStorage.setItem('muted', muted);
+  } catch {
+    /* Storage is optional. */
+  }
   sound();
   if (!muted) unlockAudio(event);
   if (play.hidden) canvas.focus({ preventScroll: true });
@@ -59,6 +68,34 @@ function alertUser(text) {
   byId('notice').textContent = text;
 }
 
+if (document.documentElement?.hasAttribute('data-rollback')) {
+  play.disabled = true;
+  byId('sound').hidden = true;
+  stop.title = 'Disconnect both players';
+  status.textContent = 'Pair with a second player';
+  byId('card').textContent = 'Temporary memory card';
+  byId('card').nextElementSibling.textContent =
+    'Saves disappear on disconnect. Audio is off. Keep both windows visible.';
+  byId('gamepad-help').querySelector('p').textContent = 'Press any button to connect your controller.';
+  const [{ pairPlayers }, { session }] = await Promise.all([import('./peer.js'), import('./netplay.js')]);
+  const onClose = reason => {
+    if (disconnect) return disconnect(reason);
+    multiplayer?.close();
+    play.disabled = true;
+    byId('reload').hidden = false;
+    status.textContent = 'Disconnected';
+    alertUser(reason);
+  };
+  pairPlayers({
+    onReady(peer) {
+      multiplayer = session(peer, onClose);
+      play.disabled = false;
+      status.textContent = 'Player ' + (peer.port + 1) + ' connected';
+    },
+    onClose,
+  });
+}
+
 async function localDisc() {
   const signal = AbortSignal.timeout(120_000);
   const response = await fetch('/disc', { headers: { 'X-Player-Key': key }, signal });
@@ -72,8 +109,15 @@ function run(gpu, disc) {
   return new Promise((resolve, reject) => {
     const worker = new Worker('./web/host-worker.js', { type: 'module' });
     let memory, renderer, updatePad, animation, cardError, stopReason;
-    let ready = false, started = false, stopping = false, ended = false;
-    let timeout = setTimeout(() => closeGame('No video received. Check that hardware acceleration is enabled.'), 45_000);
+    let ready = false,
+      started = false,
+      stopping = false,
+      ended = false;
+    let timeout;
+    const watchVideo = () =>
+      setTimeout(() => closeGame('No video received. Check that hardware acceleration is enabled.'), 45_000);
+    if (!multiplayer) timeout = watchVideo();
+    else disconnect = closeGame;
 
     function guardClose(event) {
       event.preventDefault();
@@ -89,8 +133,9 @@ function run(gpu, disc) {
       document.removeEventListener('visibilitychange', resetStats);
       stop.onclick = null;
       updatePad?.dispose();
+      multiplayer?.close();
       worker.terminate();
-      if (memory) detachAudio(memory.buffer);
+      if (memory && !multiplayer) detachAudio(memory.buffer);
       renderer?.destroy();
       byId('fps').textContent = '';
       const failure = [stopReason, reason, cardError].filter(Boolean).join(' ');
@@ -102,6 +147,7 @@ function run(gpu, disc) {
 
     function closeGame(reason) {
       if (stopping || ended) return;
+      if (multiplayer) return finish(reason);
       if (!started) return finish(reason);
       stopping = true;
       stopReason = reason;
@@ -136,7 +182,7 @@ function run(gpu, disc) {
       if (!byId('poster').hidden) {
         clearTimeout(timeout);
         byId('poster').hidden = true;
-        status.textContent = 'Playing';
+        if (!multiplayer) status.textContent = 'Playing';
         stop.hidden = false;
       }
       if (sampleTime === undefined) {
@@ -149,7 +195,7 @@ function run(gpu, disc) {
       }
       if (time - sampleTime >= 1000) {
         if (frames !== sampleFrames) lastVideo = time;
-        const fps = 1000 * (frames - sampleFrames) / (time - sampleTime);
+        const fps = (1000 * (frames - sampleFrames)) / (time - sampleTime);
         byId('fps').textContent = Math.round(fps) + ' FPS';
         sampleTime = time;
         sampleFrames = frames;
@@ -164,14 +210,25 @@ function run(gpu, disc) {
       const words = new Int32Array(buffer);
       words[(base + shared.GPU_CAPS) / 4] = gpu.dualSrc ? 1 : 0;
       renderer = new GpuRenderer(gpu, canvas, buffer, base, console.debug);
-      const pad = new Float32Array(buffer, base + shared.PAD, shared.PAD_INPUTS.length);
+      const pad = multiplayer
+        ? new Float32Array(shared.PAD_INPUTS.length)
+        : new Float32Array(buffer, base + shared.PAD, shared.PAD_INPUTS.length);
       updatePad = connectInput(canvas, pad);
-      attachAudio(buffer, audio);
+      if (multiplayer) {
+        stop.hidden = false;
+        status.textContent = 'Waiting for both players to start…';
+        multiplayer.start(memory, ({ tick, rollbacks, verified }) => {
+          if (tick === 1 && byId('poster').hidden === false) timeout = watchVideo();
+          status.textContent =
+            'P' + (multiplayer.port + 1) + ' · ' + rollbacks + ' rollbacks · verified ' + verified;
+        });
+      } else attachAudio(buffer, audio);
 
       function frame(time) {
         if (stopping || ended) return;
         try {
           updatePad();
+          multiplayer?.update(pad);
           renderer.frame();
           trackVideo(time, Atomics.load(words, (base + shared.HOST_ALIVE) / 4));
           if (!stopping) animation = requestAnimationFrame(frame);
@@ -181,7 +238,13 @@ function run(gpu, disc) {
       }
       animation = requestAnimationFrame(frame);
 
-      for (const text of ['set backend WebGPU', 'set cpu 6', 'set dualcore 1', 'set ir 1', 'set speed 1']) {
+      for (const text of [
+        'set backend WebGPU',
+        'set cpu 6',
+        multiplayer ? 'set dualcore 0' : 'set dualcore 1',
+        'set ir 1',
+        'set speed 1',
+      ]) {
         worker.postMessage({ t: 'cmd', text });
       }
       worker.postMessage({ t: 'file', name: 'GYQE01.iso', file: disc });
@@ -211,7 +274,11 @@ function run(gpu, disc) {
         return finish(data.data ? 'Memory card could not close. ' + data.data : null);
       }
       if (memory && ready && !renderer) {
-        try { boot(); } catch (error) { finish(error.message); }
+        try {
+          boot();
+        } catch (error) {
+          finish(error.message);
+        }
       }
     };
   });
@@ -219,11 +286,12 @@ function run(gpu, disc) {
 
 async function start(event) {
   play.disabled = true;
-  unlockAudio(event);
+  if (!multiplayer) unlockAudio(event);
   try {
     if (!crossOriginIsolated || !key) throw new Error('Open the full link printed by python3 play.py.');
     if (!navigator.gpu) throw new Error('Use Chrome or Edge with WebGPU and hardware acceleration enabled.');
-    await navigator.locks.request('mssb-memory-card', { ifAvailable: true }, async lock => {
+    const lockName = multiplayer ? 'mssb-rollback-' + multiplayer.port : 'mssb-memory-card';
+    await navigator.locks.request(lockName, { ifAvailable: true }, async lock => {
       if (!lock) throw new Error('Stop the game in the other tab first.');
       status.textContent = 'Opening local disc…';
       play.querySelector('span').textContent = 'Loading…';
@@ -240,7 +308,10 @@ async function start(event) {
       location.reload();
     });
   } catch (error) {
-    alertUser(error.name === 'TimeoutError' ? 'Local disc timed out. Restart play.py and reload.' : error.message);
+    multiplayer?.close();
+    alertUser(
+      error.name === 'TimeoutError' ? 'Local disc timed out. Restart play.py and reload.' : error.message
+    );
     panel.dataset.state = 'error';
     status.textContent = 'Stopped';
     play.hidden = stop.hidden = true;

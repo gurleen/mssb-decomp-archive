@@ -14,7 +14,18 @@ On macOS you can also double-click [Play.command](Play.command) in Finder. The l
 
 Choose **Play ball**. Press **Enter** for Start, **X** to confirm, pitch or swing, and **Z** to go back. Use the arrow keys to aim. Click **Stop** before closing the tab to finish saving.
 
-The player runs the PowerPC game through Dolphin WebGPU and supports one local player. See [browser setup and controls](docs/browser.md) for gamepad mappings and troubleshooting. The [input and replay notes](docs/input-and-replay.md#first-gameplay-determinism-check) cover the work still needed for rollback multiplayer.
+The default player runs the PowerPC game through Dolphin WebGPU with one local controller and persistent saves. See [browser setup and controls](docs/browser.md) for gamepad mappings and troubleshooting.
+
+### Experimental two-player rollback
+
+Two players on a trusted local network can try Exhibition with a separate runtime. Each player needs their own verified disc and the same project revision. On each computer, run the following from the repository root.
+
+```sh
+python3 tools/build_rollback.py
+python3 play.py --rollback
+```
+
+Follow the [pairing instructions](docs/browser.md#two-player-lan-experiment). This experiment uses manual WebRTC pairing, a temporary memory card and muted audio. Performance varies during rewinds. See the [rollback tests and limits](docs/input-and-replay.md#browser-rollback).
 
 ## Dependencies
 

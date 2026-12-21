@@ -34,6 +34,8 @@ RUNTIME = (
     "web/state-files.js", "audio/audio.js", "audio/audio-worklet.js", "LICENSE",
 )
 PLAYER = ("index.html", "style.css", "player.js", "controls.js", "ballpark.svg")
+ROLLBACK = Path("build/rollback")
+NETPLAY = ("peer.css", "peer.js", "netplay.js", "rollback.js", "rollback-worker.js")
 
 
 def sha1(path):
@@ -135,8 +137,20 @@ def stage(source, output):
     print(f"Verified {output} (USA Rev 0)", flush=True)
 
 
-def player_assets():
+def rollback_version():
+    # Reject a cached single-player binary or one built against an older ABI.
+    digest = hashlib.sha256(REVISION.encode("ascii"))
+    for name in ("engine.patch", "dolphin.patch"):
+        digest.update((Path(__file__).resolve().parent / "browser/runtime" / name).read_bytes())
+    return digest.hexdigest()
+
+
+def player_assets(rollback=False):
     # Read only the pinned runtime's blobs. No upstream site, games or analytics.
+    if rollback:
+        stamp = ROLLBACK / "ready"
+        if not stamp.is_file() or stamp.read_text().strip() != rollback_version():
+            raise ValueError("Build the rollback runtime first with python3 tools/build_rollback.py")
     repo = CACHE / "engine"
     if not repo.exists():
         subprocess.run(["git", "init", "--quiet", "--bare", repo], check=True)
@@ -147,8 +161,14 @@ def player_assets():
         subprocess.run([*git, "fetch", "--depth=1", "--no-tags", ENGINE, REVISION], check=True)
     assets = {"/" + name: subprocess.check_output([*git, "cat-file", "blob", f"{REVISION}:{name}"])
               for name in RUNTIME}
-    for name in PLAYER:
+    for name in PLAYER + (NETPLAY if rollback else ()):
         assets["/" + name] = (Path("browser") / name).read_bytes()
+    if rollback:
+        for name in ("web/host-worker.js", "web/dolphin.js", "web/dolphin.wasm"):
+            assets["/" + name] = (ROLLBACK / "engine" / name).read_bytes()
+        assets["/index.html"] = assets["/index.html"].replace(
+            b'<html lang="en">', b'<html lang="en" data-rollback>'
+        ).replace(b'</head>', b'  <link rel="stylesheet" href="peer.css">\n</head>')
     assets["/"] = assets["/index.html"]
     return assets
 
@@ -215,6 +235,7 @@ def main():
     parser.add_argument("--disc", type=Path, help="full USA Rev 0 disc (default: look in orig/GYQE01)")
     parser.add_argument("--port", type=int, default=18787, help="local port (default: %(default)s)")
     parser.add_argument("--no-open", action="store_true", help="print the URL without opening a tab")
+    parser.add_argument("--rollback", action="store_true", help="use the experimental two-player LAN runtime")
     parser.add_argument("--prepare-only", action="store_true", help="build and verify without starting a server")
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
@@ -223,7 +244,7 @@ def main():
     os.chdir(Path(__file__).resolve().parent)
     try:
         stage(source or find_disc(ORIG), IMAGE)
-        assets = player_assets()
+        assets = player_assets(rollback=args.rollback)
         if args.prepare_only:
             return
         with make_server(args.port, assets, IMAGE) as server:

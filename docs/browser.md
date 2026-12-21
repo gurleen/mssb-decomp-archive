@@ -1,6 +1,6 @@
 # Play locally in a browser
 
-[play.py](../play.py) rebuilds the USA Rev 0 game (`GYQE01`) and runs the PowerPC code in [Dolphin WebGPU](https://github.com/alishobeiri/gamecube-webgpu/tree/833644c0581bdfa31dde738074c3b977d511468f). The player supports one local controller. A native browser port and online rollback multiplayer are still future work.
+[play.py](../play.py) rebuilds the USA Rev 0 game (`GYQE01`) and runs the PowerPC code in [Dolphin WebGPU](https://github.com/alishobeiri/gamecube-webgpu/tree/833644c0581bdfa31dde738074c3b977d511468f). The default player supports one local controller. An optional developer build adds two-player rollback over a direct WebRTC connection.
 
 ## First launch
 
@@ -11,23 +11,44 @@
 
 Use `--no-open` to print the link without opening a tab, `--port 18788` to change the default port of 18787, or `--prepare-only` to build, verify and fetch the runtime without starting the server.
 
+## Two-player LAN experiment
+
+Use two computers on a trusted local network. Both players need the same project revision and the prerequisites above, including a local copy of the disc. The runtime builder targets macOS and Linux with Bash, Make, Git and Python with venv and pip. The first run downloads the pinned source, Emscripten 7.0.1 and CMake 3.31.10 under `build/rollback/`. Allow several GB of extra disk space and time for a C++ build. Use `--jobs 4` on the build command to reduce parallel work.
+
+```sh
+python3 tools/build_rollback.py
+python3 play.py --rollback
+```
+
+Reuse the build for later sessions. Rebuild if the runtime patches change. If the builder finds unexpected edits in the old checkout, move `build/rollback/engine/` aside before rebuilding. The normal launcher and `Play.command` still use the single-player runtime.
+
+1. Player one chooses **Host** and sends the offer code privately to player two.
+2. Player two chooses **Join**, pastes the offer and clicks **Create answer**. Send the resulting answer code back to player one.
+3. Player one pastes the answer and clicks **Connect**. Once connected, both players click **Play ball**. Leave both pages visible and the local launchers running.
+4. Player one uses **Enter** for Start and **X** to confirm prompts and choose **Exhibition Game**. At player entry, both players press **X** to join and choose their teams. Each keyboard or local standard gamepad controls its assigned port.
+5. **Stop** ends the session for both players. Reload and pair again after a disconnect or a state mismatch.
+
+Only exchange pairing codes with someone you trust. They can disclose network addresses. Never send the launcher URL or its private key. Each browser loads the disc from its own loopback server. The data channel exchanges readiness, controller inputs and state checksums. There is no matchmaking, relay or public signaling service. Networks that block direct peer traffic can prevent pairing.
+
+The toolbar counts local corrections and shows the most recent verified field. Both players start with a fresh 59-block card that is discarded on disconnect. Single-player saves stay in their original browser storage. Sound is disabled in this build. Fast input changes or a slower machine can reduce frame rate. The current [verification scope](input-and-replay.md#browser-rollback) covers a two-browser Exhibition pitch on one machine. Separate computers, full games and internet play need further testing.
+
 ## Controls and saves
 
-Click the game screen to focus it. Press a button on a connected gamepad so the browser can detect it. The keyboard and the first controller with a standard browser mapping both feed player one.
+Click the game screen to focus it. Press a button on a connected gamepad so the browser can detect it. The keyboard and the first controller with a standard browser mapping both feed the local player.
 
-| GameCube control | Keyboard | Standard gamepad |
-| --- | --- | --- |
-| Main stick | Arrow keys, hold Shift for half tilt | Left stick |
-| A, swing, pitch or confirm | X | Bottom face button |
-| B, bunt or back | Z | Right face button |
-| Start or pause | Enter | Start or Options |
-| X and Y | S and A | Left and top face buttons |
-| Z | D | Either bumper |
-| L and R | Q and W | Left and right triggers |
-| D-pad, up / left / down / right | T / F / G / H | D-pad |
-| C-stick, up / left / down / right | I / J / K / L | Right stick |
+| GameCube control                  | Keyboard                             | Standard gamepad          |
+| --------------------------------- | ------------------------------------ | ------------------------- |
+| Main stick                        | Arrow keys, hold Shift for half tilt | Left stick                |
+| A, swing, pitch or confirm        | X                                    | Bottom face button        |
+| B, bunt or back                   | Z                                    | Right face button         |
+| Start or pause                    | Enter                                | Start or Options          |
+| X and Y                           | S and A                              | Left and top face buttons |
+| Z                                 | D                                    | Either bumper             |
+| L and R                           | Q and W                              | Left and right triggers   |
+| D-pad, up / left / down / right   | T / F / G / H                        | D-pad                     |
+| C-stick, up / left / down / right | I / J / K / L                        | Right stick               |
 
-Save in the game, then click **Stop** and wait for **Ready to play** before closing the tab. Press Ctrl+C in the terminal to stop the server. The virtual memory card lives in the browser's IndexedDB. Return with the same browser profile and port. Clearing site data or ending a private browsing session can erase saves. Only one tab at a time can use that card.
+In single-player mode, save in the game, then click **Stop** and wait for **Ready to play** before closing the tab. Press Ctrl+C in the terminal to stop the server. The virtual memory card lives in the browser's IndexedDB. Return with the same browser profile and port. Clearing site data or ending a private browsing session can erase saves. Only one tab at a time can use that card.
 
 ## Build and cache
 
@@ -50,7 +71,7 @@ Run these from the repository root with Python and Node.js. They work without a 
 
 ```sh
 python3 -m unittest discover -s tests
-node --test tests/browser/controls.mjs tests/browser/player.mjs
+node --test tests/browser/controls.mjs tests/browser/player.mjs tests/browser/rollback.mjs tests/browser/netplay.mjs
 node tests/browser/exhibition.mjs --self-test
 ```
 
@@ -69,3 +90,12 @@ node tests/browser/exhibition.mjs --server-log build/browser/match-player.log
 ```
 
 Add `--headed` to watch. The test uses keyboard input in a disposable Chrome profile. It checks an Exhibition at-bat, an A press and release, a pitch in flight and at least 45 game frames of progress. It writes `pitch.png` and `evidence.json` under `build/browser/exhibition-*/`, then stops the game and waits for the card to close.
+
+Run `node --test tests/browser/peer.mjs` with the same Chrome and Playwright installation for a disc-free pairing check. To exercise the rollback runtime, build it first, start the launcher with the extra flag and run the second command in another terminal.
+
+```sh
+(umask 077 && python3 play.py --rollback --no-open --port 0 > build/browser/lan-player.log 2>&1)
+node tests/browser/exhibition.mjs --rollback --server-log build/browser/lan-player.log
+```
+
+The live test opens isolated Chrome contexts, exchanges the two pairing codes and delays each player's first button transition by 180 ms. During the at-bat it delays another press by 300 ms. It checks the two team assignments, a new rollback on each side, a pitch in both games and matching state after the pitch. It then disconnects one peer and checks that the other stops.

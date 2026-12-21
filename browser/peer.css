@@ -1,0 +1,60 @@
+#lan-pair {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+#lan-pair h2 {
+  margin: 0;
+}
+#lan-status {
+  color: var(--ivory);
+  font-weight: 600;
+}
+#lan-status:empty {
+  display: none;
+}
+#lan-roles {
+  display: flex;
+  gap: 8px;
+}
+#lan-share,
+#lan-enter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+#lan-enter label {
+  grid-column: 1 / -1;
+}
+#lan-pair button {
+  flex: 1;
+  padding: 0 12px;
+  min-height: 38px;
+  background: #2c475d;
+  font-weight: 600;
+}
+#lan-pair #lan-reset {
+  background: var(--muted);
+  color: var(--quiet);
+}
+#lan-pair button:hover:enabled {
+  background: #38596e;
+}
+#lan-pair input {
+  width: 100%;
+  border: 1px solid #41586a;
+  border-radius: 6px;
+  padding: 8px;
+  background: #061320;
+  color: inherit;
+  font:
+    13px/1.4 ui-monospace,
+    Menlo,
+    monospace;
+}
+#lan-pair input:focus {
+  outline: 2px solid #f6c769;
+  outline-offset: 1px;
+}

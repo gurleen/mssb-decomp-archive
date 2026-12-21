@@ -1,4 +1,5 @@
 #include "challenge/rep_0250.h"
+#include "challenge/work.h"
 #include "static/text_state.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -66,23 +67,6 @@ extern struct {
     /* 0x69 */ u8 _69;
     /* 0x6A */ u8 _6A[0xC0 - 0x6A];
 } lbl_8039C3E0[];
-
-extern struct {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ u8 _0C;
-    /* 0x0D */ u8 _0D;
-    /* 0x0E */ u8 _0E;
-    /* 0x0F */ u8 _0F;
-    /* 0x10 */ u8 _10;
-} lbl_1_common_bss_47674;
-
-extern struct {
-    /* 0x00 */ s16 _00;
-    /* 0x02 */ u8 _02[10];
-    /* 0x0C */ u8 _0C;
-} lbl_1_common_bss_47698;
 
 extern void fn_80034CEC(Task0250* task);
 extern void fn_80034E20(Task0250* task, SpriteDesc0250* desc);

@@ -108,3 +108,11 @@ All three linked sizes reproduce the observed distances. The original file bound
 MWLD GC 1.3.2 reproduced all three distances. The [display code](../src/C3/geoPalette/DisplayObject.c) takes a three-bit texture map index for both arrays. The [movie transfers](../src/static/movie_stream.c) use indices 0 and 1 in each direction, and [skinning](../src/C3/static_800BF074.c) alternates two sets of accumulation pointers. Keeping the additional storage inside the first object preserves the offsets under `-common off`. Separate unreferenced reservations were stripped in the main executable link.
 
 The 0x27D8 bytes between the task queue and the frusta hold 510 [sprite vertices](../include/static/sprt.h) of 0x14 bytes each. This capacity is inferred from the available space. The draw routine takes a variable count.
+
+## Challenge scene and sound
+
+The [Challenge scene](../include/challenge/scene.h) starts at 0x472B4. The scene setup clears 0x240 bytes. Four draw records of 0x6C bytes start at 0x5C and end where the display list begins at 0x20C. The viewer tests the signed byte at 0x239. Starting a new object at 0x472B4 adds four bytes of section alignment and shifts all subsequent addresses. The scene and selection records therefore follow the last local variables in [rep_7BF0.c](../src/challenge/rep_7BF0.c).
+
+[work.c](../src/challenge/work.c) starts on the next suitable boundary at 0x47698. Its [sound records](../include/challenge/sound.h) include listener and emitter parameters, a MusyX listener and emitter, and the sound menu. [The two animation lookups](../src/challenge/rep_7920.c) have strides of 0x20 and 0x8. The array bounds describe the maximum number of whole records that fit before the next symbol. The number of slots used in play remains unknown.
+
+The five ranges starting at 0x474F4, 0x47688, 0x476A8, 0x49AC8 and 0x4C6F0 have no known references. The linker retains them separately. The original grouping of common symbols is uncertain. The rebuilt module reproduces the offsets of every referenced record and ends at 0x4C720.

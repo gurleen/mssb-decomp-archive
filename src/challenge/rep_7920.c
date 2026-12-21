@@ -1,9 +1,7 @@
 #include "challenge/rep_7920.h"
+#include "challenge/work.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
-
-extern AnimSub lbl_1_common_bss_4BC30[];
-extern AnimClip lbl_1_common_bss_4C6F8[];
 
 u8 lbl_1_data_108E0[8] = { 1, 1 };
 u16 lbl_1_bss_47052;

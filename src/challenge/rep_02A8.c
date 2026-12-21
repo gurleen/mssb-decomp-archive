@@ -3,7 +3,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
-#include "musyx/musyx.h"
+#include "challenge/sound.h"
 #include "static/static_80062578.h"
 #include "static/static_80021188.h"
 #include "static/static_80021AC8.h"
@@ -35,37 +35,6 @@ typedef struct List02A8 {
 } List02A8;
 
 extern void* lbl_803CC1B8;
-
-extern struct {
-    /* 0x00 */ s8 _00;
-    /* 0x01 */ u8 _01;
-    /* 0x02 */ u8 _02[0xC - 0x2];
-    /* 0x0C */ s32 _0C;
-    /* 0x10 */ u8 _10[0x24 - 0x10];
-    /* 0x24 */ s32 _24[11];
-} lbl_1_common_bss_49A78;
-
-// A MusyX listener at 0x00 and emitter at 0x90, with the vectors passed for them
-extern struct {
-    /* 0x00 */ SND_LISTENER listener;
-    /* 0x90 */ SND_EMITTER emitter;
-    /* 0xE0 */ u8 active;
-} lbl_1_common_bss_49994;
-
-extern struct {
-    /* 0x00 */ f32 maxDis;
-    /* 0x04 */ f32 comp;
-    /* 0x08 */ f32 maxVol;
-    /* 0x0C */ f32 minVol;
-    /* 0x10 */ u16 fxid;
-} lbl_1_common_bss_49980;
-
-extern struct {
-    /* 0x00 */ f32 front;
-    /* 0x04 */ f32 back;
-    /* 0x08 */ f32 speed;
-    /* 0x0C */ u8 vol;
-} lbl_1_common_bss_49970;
 
 static u16 lbl_1_data_FC0[0x3CC] = {
     0x1B1A, 0x1918, 0x1716, 0x1514, 0x1312, 0x1110, 0x0F0E, 0x0D0C,

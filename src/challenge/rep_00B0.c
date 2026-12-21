@@ -1,4 +1,5 @@
 #include "challenge/rep_00B0.h"
+#include "challenge/scene.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "Dolphin/gx.h"
@@ -44,21 +45,6 @@ typedef struct Draw00B0 {
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 
 extern u8 lbl_803CBBC0;
-
-extern struct {
-    /* 0x000 */ Mtx _000;
-    /* 0x030 */ u8 _030[0x20C - 0x30];
-    /* 0x20C */ GDCurrentDL _20C;
-    /* 0x21C */ void* _21C;
-    /* 0x220 */ u32 _220;
-    /* 0x224 */ void** _224;
-    /* 0x228 */ s16 _228;
-    /* 0x22A */ s16 _22A;
-    /* 0x22C */ s16 _22C;
-    /* 0x22E */ s16 _22E;
-    /* 0x230 */ u8 _230[0x239 - 0x230];
-    /* 0x239 */ s8 _239;
-} lbl_1_common_bss_472B4;
 
 Vec lbl_1_data_200[2] = {
     { 0.21f, -3.0f, 17.26f },

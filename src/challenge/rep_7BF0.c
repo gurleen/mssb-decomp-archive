@@ -1,4 +1,6 @@
 #include "challenge/rep_7BF0.h"
+#include "challenge/scene.h"
+#include "challenge/work.h"
 #include "C3/frustum.h"
 #include "static/scene.h"
 #include "static/physics.h"
@@ -138,6 +140,18 @@ static MenuItem7BF0* lbl_1_data_1192C[2] = { lbl_1_data_11430, lbl_1_data_114B4 
 
 // Unreferenced between the menu strings and the camera constants. The type is tentative.
 static const Vec lbl_1_rodata_7DCC = { 0.0f, 0.0f, 0.0f };
+
+// The common area starts four bytes off an eight-byte section boundary.
+// Keep its first two records with the preceding BSS to retain that offset.
+#ifdef __MWERKS__
+#define KEEP_STORAGE __declspec(export)
+#else
+#define KEEP_STORAGE
+#endif
+KEEP_STORAGE u8 lbl_1_common_bss_47688[0x10];
+ChallengeSelection lbl_1_common_bss_47674;
+KEEP_STORAGE u8 lbl_1_common_bss_474F4[0x180];
+Scene0138 lbl_1_common_bss_472B4;
 
 static Camera7978 lbl_1_bss_471D8;
 static Menu7BF0 lbl_1_bss_471BC;

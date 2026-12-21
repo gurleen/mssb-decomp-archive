@@ -170,7 +170,14 @@ python3 tests/wasm/disc_stream.py
 python3 tests/wasm/sprite_fans.py
 python3 tests/wasm/minigame_frames.py
 python3 tests/wasm/stadium_visibility.py
+python3 tests/wasm/charge_texture.py
 ```
+
+### Charge texture and trail
+
+The [charge test](../tests/wasm/charge_texture.py) compares [`fn_3_C1344`](../src/game/rep_1F58.c) from the original game REL with WebAssembly for 2,048 inputs. It checks both slots, all 64 texture bytes, the timer, charge level, effect flag, callback order and queued trail fields. Cases include missing actors, inactive slots and values around 95 and 100.
+
+The PowerPC side runs the original sine routine and the WebAssembly side uses `Math.sin`. The test stubs the animation, particle, cache and queue calls on both sides. Unicorn skips the redundant paired-single register saves and restores. The test stops before the renderer draws the trail.
 
 ### Stadium visibility
 

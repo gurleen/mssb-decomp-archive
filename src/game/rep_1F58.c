@@ -241,8 +241,15 @@ static inline void writeSlotTexture(s32 idx, u8 r, u8 g, u8 b, u8 a, int* offset
 }
 
 // .text:0x000C1344 size:0x42C mapped:0x807003D8
-// The slot address and related saved registers still differ.
+// The texture offset, blue channel and texture pointer still use different registers.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_lifetimes off
+#pragma opt_dead_assignments off
+#endif
 void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
+    u8 alpha;
+    u8 blue;
     int offset;
     UnkActor1F58* actor;
     UnkSlot* slot;
@@ -253,7 +260,7 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
     if (lbl_80366158._28 != 0) {
         return;
     }
-    actor = lbl_8036E548._2C50[(int)idx];
+    actor = lbl_8036E548._2C50[idx];
     if (actor == NULL) {
         return;
     }
@@ -284,19 +291,31 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
     }
     sin(chargeUp * lbl_3_data_1724C[i] / 100.0f);
     if (chargeUp < 100.0f) {
-        writeSlotTexture(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], lbl_3_data_17258[i][2],
-                         lbl_3_data_17248[i] * (0.5 * sin(chargeUp * lbl_3_data_1724C[i] / 100.0f) + 0.5), &offset);
+        alpha = lbl_3_data_17248[i] * (0.5 * sin(chargeUp * lbl_3_data_1724C[i] / 100.0f) + 0.5);
+        blue = lbl_3_data_17258[i][2];
+        writeSlotTexture(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], blue, alpha, &offset);
         lbl_3_data_17260[i]._1C = chargeUp;
     } else {
-        writeSlotTexture(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], lbl_3_data_17258[i][2],
-                         lbl_3_data_17248[i] * (0.5 * sin(chargeDown * lbl_3_data_1724C[i] / 100.0f) + 0.5), &offset);
+        alpha = lbl_3_data_17248[i] * (0.5 * sin(chargeDown * lbl_3_data_1724C[i] / 100.0f) + 0.5);
+        blue = lbl_3_data_17258[i][2];
+        writeSlotTexture(i, lbl_3_data_17258[i][0], lbl_3_data_17258[i][1], blue, alpha, &offset);
         lbl_3_data_17260[i]._1C = chargeDown;
     }
     if (full && lbl_3_common_bss_35154._477[i] == 0) {
         lbl_3_common_bss_35154._477[i] = 1;
         fn_3_C0C4C(i);
     }
+#ifdef __MWERKS__
+    // Keep the full-charge flag live through the final callback.
+    {
+        int pending = (full == 0);
+        (void)pending;
+    }
+#endif
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x000C11CC size:0x178 mapped:0x80700260
 void fn_3_C11CC(s32 idx, BOOL remove) {

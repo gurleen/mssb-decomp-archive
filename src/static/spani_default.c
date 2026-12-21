@@ -183,7 +183,18 @@ void fn_8003664C(s32 id, s32 index, u16 value, u32 sel) {
     } while (--k != 0);
 }
 
-// Differs: The two indexed loads after the frame query use different registers.
+// Keep the frame offset separate from the track lookup. The signed stride preserves the index register in the part loop.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
+
+static inline AnimFrame* getTrackFrame(AnimTrack* track, s32 part) {
+    u32 frameOffset = part * (s32)sizeof(AnimFrame*) + 2 * sizeof(u32);
+
+    return *(AnimFrame**)((u8*)track + frameOffset);
+}
+
 // .text:0x8003656C size:0xE0 mapped:0x8003656C
 void fn_8003656C(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
     SabInfo info;
@@ -192,7 +203,7 @@ void fn_8003656C(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
     u8 n;
     SabFile* sab;
     u16 anim;
-    AnimTrack* a;
+    AnimTrack* track;
     AnimFrame* p;
     SabInfo* data;
 
@@ -205,13 +216,12 @@ void fn_8003656C(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
     } else {
         v = 0;
     }
-    a = ((AnimTrack**)lbl_803C4BE0[n].file->tracks)[anim + 2];
-    p = ((AnimFrame**)a)[part + 2];
+    track = ((AnimTrack**)lbl_803C4BE0[n].file->tracks)[anim + 2];
+    p = getTrackFrame(track, part);
     data = ((SabPart*)p)->info;
     fn_8000CC4C(sab, p, (u8*)&v, (u8*)&data->_1C - (u8*)data, sizeof(v));
 }
 
-// Differs: The part and track indices are calculated in a different order.
 // .text:0x8003649C size:0xD0 mapped:0x8003649C
 void fn_8003649C(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
     SabInfo info;
@@ -219,7 +229,7 @@ void fn_8003649C(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
     SpaniObj* obj = lbl_80371C30[task->_14 + id].obj;
     u16 anim = obj->_64;
     u8 n = obj->_66;
-    AnimTrack* a;
+    AnimTrack* track;
     AnimFrame* p;
     SabInfo* data;
 
@@ -228,11 +238,15 @@ void fn_8003649C(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
     } else {
         v = 0;
     }
-    a = ((AnimTrack**)lbl_803C4BE0[n].file->tracks)[anim + 2];
-    p = ((AnimFrame**)a)[part + 2];
+    track = ((AnimTrack**)lbl_803C4BE0[n].file->tracks)[anim + 2];
+    p = getTrackFrame(track, part);
     data = ((SabPart*)p)->info;
     fn_8000CC4C(lbl_803C4BE0[n].file, p, (u8*)&v, (u8*)&data->_06 - (u8*)data, sizeof(v));
 }
+
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x800363D8 size:0xC4 mapped:0x800363D8
 void fn_800363D8(SpaniTask* task, s32 id, u32 part, s32 kind, s32 value) {
@@ -491,7 +505,11 @@ void fn_800356B8(void) {
     lbl_803C5F74._00 = 0;
 }
 
-// Differs: Only the registers for the two table reads in the part update loop differ.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
+
 // .text:0x80035168 size:0x550 mapped:0x80035168
 void fn_80035168(void) {
     SpaniObj* o;
@@ -593,7 +611,7 @@ void fn_80035168(void) {
             if (o->_AC[j] != 0xFFFF) {
                 sab = lbl_803C4BE0[o->_66].file;
                 track = ((AnimTrack**)sab->tracks)[o->_64 + 2];
-                p = ((AnimFrame**)track)[j + 2];
+                p = getTrackFrame(track, j);
                 data = ((SabPart*)p)->info;
                 fn_8000CC4C(sab, p, (u8*)&o->_AC[j], (u8*)&data->_06 - (u8*)data, sizeof(o->_AC[j]));
             }
@@ -641,6 +659,10 @@ void fn_80035168(void) {
     }
     fn_800B24D4(2);
 }
+
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x80034F50 size:0x218 mapped:0x80034F50
 SpaniObj* fn_80034F50(SpaniDesc* desc) {

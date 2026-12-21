@@ -1,4 +1,5 @@
 #include "game/rep_AC8.h"
+#include "game/ai_parameters.h"
 #include "game/roster_state.h"
 #include "game/player_parameters.h"
 #include "game/pause_state.h"
@@ -45,10 +46,7 @@ extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 extern u8 fn_800639BC(s8 fielder, VecXYZ* pos, VecXYZ* prev);
 extern void fn_80063958(s8 fielder);
-extern f32 lbl_3_data_1C44[4];
-extern s16 lbl_3_data_1C54[2];
 extern f32 lbl_3_data_18984[6];
-extern s16 lbl_3_data_1C3C[2];
 extern f32 lbl_3_data_21A14[7];
 
 // Per-action fielder handlers, indexed by the fielder's action (_1D3)
@@ -9861,7 +9859,6 @@ void fn_3_2F924(s32 fielder) {
     }
 }
 
-
 // .text:0x0002F7D4 size:0x150 mapped:0x8066E868
 void fn_3_2F7D4(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
@@ -10996,7 +10993,6 @@ found:
     return TRUE;
 }
 
-
 // .text:0x0002ACD8 size:0x90 mapped:0x80669D6C
 BOOL fn_3_2ACD8(s32 fielder, s32 frame) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
@@ -11642,7 +11638,6 @@ found:
                g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
     return TRUE;
 }
-
 
 // .text:0x00027860 size:0x508 mapped:0x806668F4
 void fn_3_27860(s32 fielder) {

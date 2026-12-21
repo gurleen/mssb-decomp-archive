@@ -1,4 +1,5 @@
 #include "game/rep_13B8.h"
+#include "game/ai_parameters.h"
 #include "game/roster_state.h"
 #include "game/pause_state.h"
 #include "game/rep_D68.h"
@@ -56,9 +57,6 @@ extern struct {
     /* 0x2C74 */ struct UnkPlayer3E58* _2C74[4];
 } lbl_8036E548;
 
-extern s16 lbl_3_data_1C58[5][4];
-extern s16 lbl_3_data_1C80[4];
-extern s16 lbl_3_data_1C88[4];
 extern f32 lbl_3_data_218BC[18];
 extern s16 lbl_3_data_21904[12];
 extern f32 lbl_3_data_2191C[2];

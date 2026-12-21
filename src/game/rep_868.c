@@ -1,4 +1,5 @@
 #include "game/rep_868.h"
+#include "game/ai_parameters.h"
 #include "game/pause_state.h"
 #include "game/rep_D68.h"
 #include "static/lineup.h"
@@ -30,9 +31,6 @@ extern struct {
 } g_RunningLogic;
 
 extern Unk868Fielder g_Fielders[9];
-
-// .data outside this unit's split
-extern u8 lbl_3_data_1C30[8];
 
 // .text:0x0001E328 size:0xC4 mapped:0x8065D3BC
 void fn_3_1E328(void) {

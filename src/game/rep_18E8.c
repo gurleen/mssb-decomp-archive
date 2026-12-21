@@ -1,4 +1,5 @@
 #include "game/rep_18E8.h"
+#include "game/ai_parameters.h"
 #include "game/roster_state.h"
 #include "game/rep_D68.h"
 #include "game/UnknownHomes_Game.h"
@@ -126,8 +127,6 @@ typedef struct {
 } Unk18E8Fielder; // size: 0x268
 
 extern Unk18E8Fielder g_Fielders[9];
-extern u8 lbl_3_data_1C38[2];
-extern s16 lbl_3_data_1C40;
 
 extern struct {
     /* 0x00 */ s16 _00;

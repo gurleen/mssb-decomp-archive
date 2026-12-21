@@ -163,12 +163,19 @@ python3 tests/wasm/options_replay.py
 python3 tests/wasm/runner_distances.py
 python3 tests/wasm/practice_replay.py
 python3 tests/wasm/player_parameters.py
+python3 tests/wasm/pitch_replay.py
 python3 tests/wasm/video_blocks.py
 ```
 
 ### Video prediction
 
 The [video test](../tests/wasm/video_blocks.py) checks the [HVQM4 decoder](../src/HVQM4/hvqm4dec.c) on 1,024 sample grids. Each produces a 4×4 block using direct, horizontal, vertical and diagonal sampling. The test compares the original PowerPC result to a rounded average and then compares WebAssembly to PowerPC. It also checks that the input, row padding and guard bytes stay unchanged. This covers prediction in isolation. Full movie playback needs the rest of the decoder and the display path.
+
+### Pitch decisions after a restore
+
+The [pitch test](../tests/wasm/pitch_replay.py) runs five [pitcher AI routines](../src/game/rep_940.c) in the original game REL and in WebAssembly. The 4,096 cases span exhibition, practice, Challenge and minigame settings. Each case initializes both the [game random state](../src/game/rep_1838.c) and the [SDK seed](../src/Dolphin/MSL_C/MSL_Common/rand.c).
+
+The WebAssembly test saves static memory after picking the mound position, predicts a different base occupancy, then restores and runs the actual pitch. It checks 19 fields, including the floating-point bits of the mound position and curve endpoint, and compares the next SDK random draw. The test covers all four pitch choices. It does not run the rest of the inning.
 
 ### Hit-by-pitch bounds
 

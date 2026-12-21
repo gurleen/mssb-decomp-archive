@@ -18,14 +18,14 @@ The default player runs the PowerPC game through Dolphin WebGPU with one local c
 
 ### Experimental two-player rollback
 
-Two players on a trusted local network can try Exhibition with a separate runtime. Each player needs their own verified disc and the same project revision. On each computer, run the following from the repository root.
+Two players can try Exhibition over WebRTC. Each player needs their own verified disc and the same project revision. On each computer, run the following from the repository root.
 
 ```sh
 python3 tools/build_rollback.py
 python3 play.py --rollback
 ```
 
-Follow the [pairing instructions](docs/browser.md#two-player-lan-experiment). This experiment uses manual WebRTC pairing, a temporary memory card and muted audio. Performance varies during rewinds. See the [rollback tests and limits](docs/input-and-replay.md#browser-rollback).
+Use [manual LAN pairing](docs/browser.md#two-player-rollback) or [run a matchmaker](docs/matchmaking.md) for private room codes and a public queue. No hosted service is included. Both players use a temporary memory card. The game predicts up to eight fields and plays audio once the corresponding inputs are confirmed. Rewinds can slow play. See [tests and limits](docs/input-and-replay.md#browser-rollback).
 
 ## Dependencies
 

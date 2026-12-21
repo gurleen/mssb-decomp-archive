@@ -2863,8 +2863,6 @@ void fn_1_1E5D0(Actor7730* actor) {
 }
 
 // .text:0x0001E290 size:0x340
-// 98.85%: in each inlined fn_1_1DD48 the target loads 0.01f before the field and forms
-// lbl_1_bss_6BF4's address in r5, not r6.
 s16 fn_1_1E290(s16 sel, u16 held, u16 pressed, u16 repeat) {
     if (sel < 0 || sel >= 3) {
         return sel;
@@ -2907,8 +2905,6 @@ s16 fn_1_1E290(s16 sel, u16 held, u16 pressed, u16 repeat) {
 void fn_1_1E28C(void) {}
 
 // .text:0x0001DE60 size:0x42C
-// 99.03%: as in fn_1_1E290, each inlined fn_1_1DD48 loads 0.01f before the field in the
-// target, which also takes lbl_1_bss_6BE4's address into r5.
 s16 fn_1_1DE60(s16 sel, u16 held, u16 pressed, u16 repeat) {
     if (sel < 0 || sel >= 4) {
         return sel;
@@ -2992,17 +2988,15 @@ void fn_1_1DD94(void) {
 
 // .text:0x0001DD48 size:0x4C
 f32 fn_1_1DD48(u16 buttons, s32 negate, f32 value, f32 step, f32 normal, f32 fast, f32 min, f32 max) {
-    f32 delta = normal;
-
     if (buttons & 0x40) {
-        delta = step;
+        normal = step;
     } else if (buttons & 0x20) {
-        delta = fast;
+        normal = fast;
     }
     if (negate) {
-        delta = -delta;
+        normal = -normal;
     }
-    value += delta;
+    value += normal;
     if (value < min) {
         value = min;
     }

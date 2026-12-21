@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/menu_screen.h"
 #include "static/mission_state.h"
 #include "static/lineup.h"
 #include "static/static_800ACF14.h"
@@ -18,12 +19,6 @@
 #include "static/static_80062578.h"
 #include "static/sound_bank.h"
 #include "static/selection_state.h"
-
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x26 - 0x1];
-    /* 0x26 */ u8 _26;
-} lbl_8034E978;
 
 typedef struct {
     /* 0x0 */ u16 _0;

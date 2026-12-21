@@ -1,4 +1,5 @@
 #include "game/rep_1038.h"
+#include "static/team_setup.h"
 #include "game/scoreboard.h"
 #include "header_rep_data.h"
 #include "game/replay_scene.h"
@@ -52,13 +53,6 @@ extern struct {
     /* 0xC3 */ u8 _C3;
 } g_Scores;
 extern VecXYZ lbl_3_data_18DD4[4];
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46E0];
-    /* 0x46E0 */ s32 _46E0[2];
-    /* 0x46E8 */ u8 _46E8[0x4709 - 0x46E8];
-    /* 0x4709 */ u8 _4709[2];
-} lbl_8034E9A0;
 
 extern struct {
     /* 0x00 */ u8 _00[6];
@@ -426,10 +420,10 @@ BOOL fn_3_6B4C8(void) {
         lbl_8036E548._2D77 = 0;
         lbl_3_common_bss_32724._9A = 1;
     }
-    if (fn_80016344(lbl_8034E9A0._46E0[g_d_GameSettings.humanTeamNumber], 12, 1,
-                    lbl_8034E9A0._4709[g_d_GameSettings.humanTeamNumber])) {
+    if (fn_80016344(lbl_8034E9A0.captains[g_d_GameSettings.humanTeamNumber], 12, 1,
+                    lbl_8034E9A0.captainSlots[g_d_GameSettings.humanTeamNumber])) {
         for (i = 0; i < 9; i++) {
-            if (lbl_8036E548.actors[i]->_252 == lbl_8034E9A0._46E0[g_d_GameSettings.humanTeamNumber]) {
+            if (lbl_8036E548.actors[i]->_252 == lbl_8034E9A0.captains[g_d_GameSettings.humanTeamNumber]) {
                 lbl_8036E548.actors[i] = &lbl_8036E548.actorData[12];
                 lbl_8036E548.actors[12] = NULL;
                 break;

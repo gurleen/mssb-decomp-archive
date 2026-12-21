@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/team_setup.h"
 #include "static/mission_tables.h"
 #include "static/text_state.h"
 #include "static/save_flags.h"
@@ -40,13 +41,6 @@ extern StarMissionCompletionTracker* lbl_2_bss_1A8248;
 extern void* lbl_2_bss_1A8238;
 extern void* lbl_2_bss_1A8244;
 extern void* lbl_2_bss_340140;
-
-extern struct Unk8034E9A0 {
-    /* 0x0000 */ u8 _0000[0x46E0];
-    /* 0x46E0 */ s32 _46E0;
-    /* 0x46E4 */ u8 _46E4[0x46F8 - 0x46E4];
-    /* 0x46F8 */ s8 _46F8;
-} lbl_8034E9A0;
 
 extern u8 lbl_8036E548[];
 
@@ -100,7 +94,7 @@ void fn_2_1C21C(void) {
 
 // .text:0x0001C0D4 size:0x148
 void fn_2_1C0D4(void) {
-    struct Unk8034E9A0* data = &lbl_8034E9A0;
+    TeamSetup* data = &lbl_8034E9A0;
     s32 i;
 
     lbl_2_bss_1A823C->_34 = 1;
@@ -116,7 +110,7 @@ void fn_2_1C0D4(void) {
     lbl_2_bss_1A824C->_197838 = 0;
     lbl_2_bss_1A824C->_197835 = 0;
     g_d_GameSettings.StadiumID = 0;
-    lbl_2_bss_1A824C->_197863 = data->_46F8;
+    lbl_2_bss_1A824C->_197863 = data->ports[0];
     lbl_2_bss_1A824C->_197848 = 0;
 }
 
@@ -161,7 +155,7 @@ void fn_2_1BF50(void) {
 
 // .text:0x0001B7B4 size:0x79C
 void fn_2_1B7B4(void) {
-    struct Unk8034E9A0* data;
+    TeamSetup* data;
     GameInitVariables* settings;
     MenuTask0730* task;
     MenuTask0730* sub;
@@ -284,7 +278,7 @@ void fn_2_1B7B4(void) {
     case 18:
         switch (lbl_2_bss_1A823C->_30) {
         case 0:
-            lbl_2_bss_1A8248->_441C = fn_2_20CB0(data->_46E0);
+            lbl_2_bss_1A8248->_441C = fn_2_20CB0(data->captains[0]);
             lbl_2_bss_1A8248->_441D = lbl_803CB8F0[lbl_2_bss_1A8248->_441C];
             if (lbl_2_bss_1A8248->_1606 == 0) {
                 lbl_2_bss_1A8248->_1605 = 0;

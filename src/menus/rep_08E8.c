@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/team_setup.h"
 #include "static/mission_tables.h"
 #include "game/scoreboard.h"
 #include "static/text_state.h"
@@ -213,10 +214,6 @@ typedef struct DrawCallback08E8 {
     /* 0x4 */ void (*fn)(void);
 } DrawCallback08E8; // size: 0x8
 
-extern struct {
-    /* 0x0000 */ u8 _0000[0x4380];
-    /* 0x4380 */ u8 _4380[6][0x48];
-} lbl_8034E9A0;
 extern struct {
     /* 0x0000 */ u8 _0000[0x307A];
     /* 0x307A */ u8 _307A;

@@ -1,4 +1,5 @@
 #include "game/rep_D18.h"
+#include "static/team_setup.h"
 #include "static/text_state.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
@@ -56,11 +57,6 @@ extern struct {
     /* 0x307F */ u8 _307F[0x3088 - 0x307F];
     /* 0x3088 */ u8 _3088;
 } lbl_8036E548;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x470D];
-    /* 0x470D */ u8 _470D[2];
-} lbl_8034E9A0;
 
 extern struct {
     /* 0x00 */ u8 _00[0xAA];
@@ -320,8 +316,8 @@ void fn_3_5AE9C(void) {
     lbl_8036E548._2D5C = -1;
     g_GameLogic.teams[0] = g_d_GameSettings.PlayerPorts[0];
     g_GameLogic.teams[1] = g_d_GameSettings.PlayerPorts[1] % 4;
-    g_GameLogic.logo[0].ID = lbl_8034E9A0._470D[g_d_GameSettings.home_AwaySetting];
-    g_GameLogic.logo[1].ID = lbl_8034E9A0._470D[g_d_GameSettings.home_AwaySetting ^ 1];
+    g_GameLogic.logo[0].ID = (u8)lbl_8034E9A0.logos[g_d_GameSettings.home_AwaySetting];
+    g_GameLogic.logo[1].ID = (u8)lbl_8034E9A0.logos[g_d_GameSettings.home_AwaySetting ^ 1];
     g_GameLogic.logo[0].variationID = g_GameLogic.logo[0].ID % 4;
     g_GameLogic.logo[1].variationID = g_GameLogic.logo[1].ID % 4;
     g_GameLogic.logo[0].captain = g_GameLogic.logo[0].ID / 4;

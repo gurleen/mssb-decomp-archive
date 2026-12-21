@@ -1,4 +1,5 @@
 #include "game/rep_1770.h"
+#include "static/team_setup.h"
 #include "game/rep_D68.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/scoreboard.h"
@@ -85,11 +86,6 @@ extern struct {
     /* 0x1D3 */ u8 _1D3[0x1D5 - 0x1D3];
     /* 0x1D5 */ u8 _1D5;
 } lbl_3_common_bss_34C90;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x489B];
-    /* 0x489B */ u8 _489B[2][9];
-} lbl_8034E9A0;
 
 extern u8 lbl_3_data_F430[12][2];
 extern UnkSpriteRef1770 lbl_80371C30[];

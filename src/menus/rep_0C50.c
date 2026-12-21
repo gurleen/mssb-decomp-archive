@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/menu_screen.h"
 #include "static/mission_state.h"
 #include "static/scene.h"
 #include "menus/rep_0C50.h"
@@ -150,13 +151,6 @@ extern struct {
 extern u8 lbl_800FE5D4[];
 extern u8 lbl_80108EC4[];
 extern u8 lbl_803CB8D0[];
-
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x8 - 0x1];
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-} lbl_8034E978;
 
 extern struct {
     /* 0x00 */ u8 _00[0x8];

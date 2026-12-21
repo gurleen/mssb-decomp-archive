@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/menu_screen.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
 #include "menus/model.h"
@@ -199,11 +200,6 @@ extern struct {
     /* 0x4744 */ u8 _4744[0x4755 - 0x4744];
     /* 0x4755 */ u8 _4755;
 } lbl_8034E9A0;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x26];
-    /* 0x26 */ u8 _26;
-} lbl_8034E978;
 
 typedef struct Task0568 {
     /* 0x00 */ u8 _00[0x10];

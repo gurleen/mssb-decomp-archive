@@ -1,4 +1,5 @@
 #include "menus/rep_11C0.h"
+#include "static/menu_screen.h"
 #include "menus/selection.h"
 #include "header_rep_data.h"
 #include "static/static_8001FE00.h"
@@ -27,13 +28,6 @@ typedef struct MenuSpriteRef11C0 {
 
 extern void* lbl_803CC1B8;
 extern MenuSpriteRef11C0 lbl_80371C30[];
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x8 - 0x1];
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A[0x28 - 0xA];
-} lbl_8034E978;
 extern struct {
     /* 0x000 */ u8 _000[0x5B8];
     /* 0x5B8 */ u16 _5B8;

@@ -1,17 +1,11 @@
 #include "static/static_80062578.h"
+#include "static/team_setup.h"
 #include "static/sound_bank.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/mb_subfunc.h"
 #include "static/static_80021188.h"
 #include "musyx/musyx.h"
 #include "Dolphin/os.h"
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x48AE];
-    /* 0x48AE */ u8 _48AE;
-    /* 0x48AF */ u8 _48AF[4];
-    /* 0x48B3 */ u8 _48B3;
-} lbl_8034E9A0;
 
 extern u16 lbl_80108DF4[];
 extern u16 lbl_80108E38[];

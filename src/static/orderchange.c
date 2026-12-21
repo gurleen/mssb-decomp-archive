@@ -1,4 +1,5 @@
 #include "static/orderchange.h"
+#include "static/menu_screen.h"
 #include "static/character.h"
 #include "static/mission_tables.h"
 #include "static/save_flags.h"
@@ -220,13 +221,6 @@ extern struct {
     /* 0x0 */ u8 _0[4];
     /* 0x4 */ u8 _4;
 } lbl_803CBD24;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x24];
-    /* 0x24 */ u8 _24;
-    /* 0x25 */ u8 _25;
-    /* 0x26 */ u8 _26;
-} lbl_8034E978;
 
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 

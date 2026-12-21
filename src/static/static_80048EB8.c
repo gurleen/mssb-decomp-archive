@@ -1,4 +1,6 @@
 #include "static/static_80048EB8.h"
+#include "static/team_setup.h"
+#include "static/menu_screen.h"
 #include "static/game_options.h"
 #include "static/mission_tables.h"
 #include "static/scene.h"
@@ -11,33 +13,6 @@
 #include "static/UnknownHomes_Static.h"
 #include "static/static_80062578.h"
 #include "static/selection_state.h"
-
-typedef struct PadButtons {
-    /* 0x0 */ u16 held;
-    /* 0x2 */ u16 pressed;
-    /* 0x4 */ u16 repeat;
-} PadButtons; // size: 0x6
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46F8];
-    /* 0x46F8 */ s8 port[4];
-    /* 0x46FC */ u8 _46FC[0x4704 - 0x46FC];
-    /* 0x4704 */ u8 _4704;
-    /* 0x4705 */ u8 _4705[0x472C - 0x4705];
-    /* 0x472C */ PadButtons pads[4];
-    /* 0x4744 */ u8 _4744[0x48AF - 0x4744];
-    /* 0x48AF */ u8 _48AF;
-    /* 0x48B0 */ u8 _48B0;
-} lbl_8034E9A0;
-
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[7];
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A[0x26 - 0x0A];
-    /* 0x26 */ u8 _26;
-} lbl_8034E978;
 
 extern u16 lbl_800FEF70[];
 
@@ -334,7 +309,7 @@ void fn_800494CC(u8 team) {
     if (lbl_803C66B0.step[0] != 0 || lbl_803C66B0.step[1] != 0) {
         return;
     }
-    portp = &lbl_8034E9A0.port[team];
+    portp = &lbl_8034E9A0.ports[team];
     port = *portp;
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings.PlayerPorts[i] == port) {
@@ -454,7 +429,7 @@ void fn_80049220(u8 team) {
     s32 row;
     s32 count;
 
-    if (g_d_GameSettings.PlayerPorts[team] == lbl_8034E9A0.port[team]) {
+    if (g_d_GameSettings.PlayerPorts[team] == lbl_8034E9A0.ports[team]) {
         port = team;
         found = TRUE;
     }

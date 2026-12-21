@@ -1,4 +1,5 @@
 #include "static/static_80056AE4.h"
+#include "static/menu_screen.h"
 #include "static/mission_tables.h"
 #include "static/text_state.h"
 #include "static/lineup.h"
@@ -77,13 +78,6 @@ typedef struct MenuScreen {
     /* 0x08 */ u16 _08;
     /* 0x0A */ u8 _0A[0x10 - 0xA];
 } MenuScreen; // size: 0x10
-
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x8 - 0x1];
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-} lbl_8034E978;
 
 extern struct {
     /* 0x00000 */ PadHold _00[2];

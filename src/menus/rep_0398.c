@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/menu_screen.h"
 #include "menus/cursors.h"
 #include "menus/rep_0398.h"
 #include "menus/scene.h"
@@ -38,17 +39,6 @@ extern struct {
     /* 0x48B0 */ u8 _48B0;
     /* 0x48B1 */ u8 _48B1;
 } lbl_8034E9A0;
-
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x8 - 0x1];
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A[0x24 - 0xA];
-    /* 0x24 */ u8 _24;
-    /* 0x25 */ u8 _25;
-    /* 0x26 */ u8 _26;
-} lbl_8034E978;
 
 extern struct {
     /* 0x00 */ u8 _00[0x8];

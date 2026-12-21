@@ -1455,6 +1455,9 @@ HVQM4/hvqm4dec.c:
 	.bss        start:0x80328DA0 end:0x803297E0
 	.sbss       start:0x803CC3F8 end:0x803CC400
 
+static/team_setup.c:
+	.bss        start:0x8034E478 end:0x80353260
+
 static/player_stats.c:
 	.bss        start:0x80353260 end:0x80353B98
 

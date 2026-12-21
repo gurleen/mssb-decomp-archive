@@ -1,4 +1,6 @@
 #include "static/static_800531D0.h"
+#include "static/team_setup.h"
+#include "static/menu_screen.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/spani_default.h"
@@ -76,31 +78,6 @@ typedef struct MenuScreen {
     /* 0x0E */ u16 _0E;
 } MenuScreen; // size: 0x10
 
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01;
-    /* 0x02 */ u8 _02;
-    /* 0x03 */ u8 _03;
-    /* 0x04 */ u8 _04;
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06;
-    /* 0x07 */ u8 _07;
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ s8 _0A[10];
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-    /* 0x16 */ u8 _16[10];
-    /* 0x20 */ u8 _20;
-    /* 0x21 */ u8 _21;
-    /* 0x22 */ u8 _22;
-    /* 0x23 */ u8 _23;
-    /* 0x24 */ u8 _24;
-    /* 0x25 */ u8 _25;
-    /* 0x26 */ u8 _26;
-    /* 0x27 */ u8 _27;
-} lbl_8034E978;
-
 extern s32 fn_8000FA9C(s32 id);
 extern s32 fn_8000F988(SpaniTask* task, s32 i, u16 arg2, s32 font, s32 str, BOOL flag);
 extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
@@ -111,16 +88,6 @@ extern struct SpaniDesc lbl_800FEB30;
 
 extern u8 lbl_802E4BB0[16];
 extern struct SpaniDesc lbl_800FF540;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46E0];
-    /* 0x46E0 */ s32 _46E0[2];
-    /* 0x46E8 */ u8 _46E8[0x46F8 - 0x46E8];
-    /* 0x46F8 */ s8 ports[2];
-    /* 0x46FA */ u8 _46FA[0x470D - 0x46FA];
-    /* 0x470D */ s8 _470D;
-    /* 0x470E */ s8 _470E;
-} lbl_8034E9A0;
 
 extern MenuScreen lbl_800FEF70[];
 
@@ -234,8 +201,8 @@ void fn_80056120(void) {
     for (i = 0; i < 5; i++) {
         fn_800363D8(task, i + 0x10, 1, 0x116, i + 4);
     }
-    getSpaniObj(task, 0x18)->_5C = lbl_8034E9A0._470D << 16;
-    getSpaniObj(task, 0x19)->_5C = lbl_8034E9A0._470E << 16;
+    getSpaniObj(task, 0x18)->_5C = lbl_8034E9A0.logos[0] << 16;
+    getSpaniObj(task, 0x19)->_5C = lbl_8034E9A0.logos[1] << 16;
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings._10 == 0 && i != 0) {
             if (lbl_8034E9A0.ports[0] == 0) {
@@ -253,7 +220,7 @@ void fn_80056120(void) {
         if (star) {
             v = starMissionCompletionTracker.opponentCaptain;
         } else {
-            v = lbl_8034E9A0._46E0[i];
+            v = lbl_8034E9A0.captains[i];
         }
         lbl_80371C30[task->_14 + 0x3D + i].obj->_5C = v << 16;
         fn_800363D8(task, i * 4 + 0x2B, 1, 0x11A, 0);

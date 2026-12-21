@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/menu_screen.h"
 #include "static/mission_state.h"
 #include "static/save_state.h"
 #include "static/lineup.h"
@@ -71,17 +72,6 @@ extern struct {
     /* 0x4757 */ u8 _4757[0x48AF - 0x4757];
     /* 0x48AF */ u8 _48AF;
 } lbl_8034E9A0;
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x3 - 0x1];
-    /* 0x03 */ u8 _03;
-    /* 0x04 */ u8 _04[0x8 - 0x4];
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A[0x26 - 0xA];
-    /* 0x26 */ u8 _26;
-    /* 0x27 */ u8 _27;
-} lbl_8034E978;
 extern struct {
     /* 0x00 */ u8 _00[0x8];
     /* 0x08 */ u16 _08;

@@ -1,4 +1,5 @@
 #include "static/sub.h"
+#include "static/team_setup.h"
 #include "static/mission_tables.h"
 #include "static/static_800ACF14.h"
 #include "Dolphin/gx.h"
@@ -23,11 +24,6 @@ u16 lbl_800F76E0[16] ATTRIBUTE_ALIGN(32) = {
 TextureDesc lbl_800F7700 = {
     lbl_800F76E0, NULL, 4, 4, GX_CLAMP, GX_CLAMP, GX_LINEAR, GX_LINEAR, 0.0f, 0, 0, 0, GX_TF_RGB5A3,
 };
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46E4];
-    /* 0x46E4 */ s32 _46E4;
-} lbl_8034E9A0;
 
 // .text:0x80024BB4 size:0x50
 f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax)
@@ -126,7 +122,7 @@ int challengeStarRelatedInd(int character, int mission)
                 return 0;
             }
         }
-        if ((flags & 0x800) && starMissionCompletionTracker._44EF == 0 && starMissionCompletionTracker._44F0 == 0 && lbl_8034E9A0._46E4 != 9) {
+        if ((flags & 0x800) && starMissionCompletionTracker._44EF == 0 && starMissionCompletionTracker._44F0 == 0 && lbl_8034E9A0.captains[1] != 9) {
             return 0;
         }
         return 1;

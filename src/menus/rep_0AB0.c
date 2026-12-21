@@ -1,4 +1,6 @@
 #include "header_rep_data.h"
+#include "static/team_setup.h"
+#include "static/menu_screen.h"
 #include "static/character.h"
 #include "static/mission_state.h"
 #include "static/text_state.h"
@@ -136,24 +138,10 @@ extern u8 fn_8006C100(s16);
 extern s32 fn_8006C268(s16* totals);
 extern void fn_8006C2B4(s16* totals, Unk1A8240Entry* stats);
 extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x5 - 0x1];
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06[0x8 - 0x6];
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-} lbl_8034E978;
-
-extern struct {
     /* 0x00 */ u8 _00[0x8];
     /* 0x08 */ u16 _08;
     /* 0x0A */ u8 _0A[0x10 - 0xA];
 } lbl_800FEF70[];
-
-extern struct Unk8034E9A0 {
-    /* 0x0000 */ u8 _0000[0x46F8];
-    /* 0x46F8 */ s8 _46F8;
-} lbl_8034E9A0;
 
 extern void* lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[0x74];
@@ -4767,7 +4755,7 @@ void fn_2_5E84C(void) {
 
 // .text:0x0005E104 size:0x748
 void fn_2_5E104(void) {
-    struct Unk8034E9A0* data = &lbl_8034E9A0;
+    TeamSetup* data = &lbl_8034E9A0;
     MenuTask0AB0* task = lbl_803CC1B8;
     MenuTask0AB0* child;
     Vec pos;
@@ -4791,7 +4779,7 @@ void fn_2_5E104(void) {
         fn_2_5EB78();
         fn_2_5E84C();
         g_d_GameSettings.StadiumID = 0;
-        lbl_2_bss_1A824C->_197863 = data->_46F8;
+        lbl_2_bss_1A824C->_197863 = data->ports[0];
         fn_8000F4B8(0, -1, -1, -1);
         lbl_2_bss_1A823C->_32 = 0;
         break;

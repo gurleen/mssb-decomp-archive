@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/menu_screen.h"
 #include "static/mission_state.h"
 #include "static/text_state.h"
 #include "static/save_flags.h"
@@ -78,15 +79,6 @@ extern struct {
     /* 0x08 */ u16 _08;
     /* 0x0A */ u8 _0A[0x10 - 0xA];
 } lbl_800FEF70[];
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x5 - 0x1];
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06[0x8 - 0x6];
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-} lbl_8034E978;
-
 extern void* lbl_2_bss_1A8244;
 
 extern struct {

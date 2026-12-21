@@ -1,4 +1,5 @@
 #include "menus/rep_0010.h"
+#include "static/team_setup.h"
 #include "static/scene.h"
 #include "menus/rep_01A0.h"
 #include "menus/rep_0200.h"
@@ -35,20 +36,7 @@ typedef struct UnkTask0010 {
     /* 0x14 */ u16 _14;
 } UnkTask0010;
 
-typedef struct {
-    /* 0x0 */ u16 _0;
-    /* 0x2 */ u16 _2;
-    /* 0x4 */ u16 _4;
-} UnkPad0010; // size: 0x6
-
 extern void* lbl_803CC1B8;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46F8];
-    /* 0x46F8 */ s8 _46F8[4];
-    /* 0x46FC */ u8 _46FC[0x472C - 0x46FC];
-    /* 0x472C */ UnkPad0010 _472C[4];
-} lbl_8034E9A0;
 
 extern u32 lbl_2_bss_B644;
 
@@ -162,14 +150,14 @@ void fn_2_664(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (lbl_803C66B0.active[i] == 1 || lbl_8034E9A0._46F8[i] == -1) {
-            lbl_8034E9A0._472C[i]._0 = 0;
-            lbl_8034E9A0._472C[i]._2 = 0;
-            lbl_8034E9A0._472C[i]._4 = 0;
+        if (lbl_803C66B0.active[i] == 1 || lbl_8034E9A0.ports[i] == -1) {
+            lbl_8034E9A0.pads[i].held = 0;
+            lbl_8034E9A0.pads[i].pressed = 0;
+            lbl_8034E9A0.pads[i].repeat = 0;
         } else {
-            lbl_8034E9A0._472C[i]._0 = lbl_803C77B8[lbl_8034E9A0._46F8[i]].held;
-            lbl_8034E9A0._472C[i]._2 = lbl_803C77B8[lbl_8034E9A0._46F8[i]].pressed;
-            lbl_8034E9A0._472C[i]._4 = lbl_803C77B8[lbl_8034E9A0._46F8[i]].repeat;
+            lbl_8034E9A0.pads[i].held = lbl_803C77B8[lbl_8034E9A0.ports[i]].held;
+            lbl_8034E9A0.pads[i].pressed = lbl_803C77B8[lbl_8034E9A0.ports[i]].pressed;
+            lbl_8034E9A0.pads[i].repeat = lbl_803C77B8[lbl_8034E9A0.ports[i]].repeat;
         }
     }
 }

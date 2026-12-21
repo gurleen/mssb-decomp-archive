@@ -1,4 +1,5 @@
 #include "game/rep_1720.h"
+#include "static/team_setup.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -17,12 +18,6 @@ extern struct {
     /* 0x08 */ u16 _08;
     /* 0x0A */ u8 _0A[0x10 - 0xA];
 } lbl_800FEF70[];
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46E0];
-    /* 0x46E0 */ s32 _46E0;
-    /* 0x46E4 */ s32 _46E4;
-} lbl_8034E9A0;
 
 extern void fn_80053FE8(void);
 extern void fn_800486E0(int, s8, u8);
@@ -477,8 +472,8 @@ void fn_3_97CEC(void) {
             lbl_80371C30[base + 3 + task->sprites._14].obj->_5C = 10 << 16;
         }
     }
-    lbl_80371C30[task->sprites._14 + 26].obj->_5C = lbl_8034E9A0._46E0 << 16;
-    lbl_80371C30[task->sprites._14 + 50].obj->_5C = lbl_8034E9A0._46E4 << 16;
+    lbl_80371C30[task->sprites._14 + 26].obj->_5C = lbl_8034E9A0.captains[0] << 16;
+    lbl_80371C30[task->sprites._14 + 50].obj->_5C = lbl_8034E9A0.captains[1] << 16;
     task->_18 = 0;
     ((UnkTask1770*)lbl_803CC1B8)->update = fn_3_978DC;
 }

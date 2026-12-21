@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/menu_screen.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "menus/random.h"
@@ -24,10 +25,6 @@ typedef struct {
     /* 0x2 */ u16 _2;
     /* 0x4 */ u16 _4;
 } UnkPad0278; // size: 0x6
-
-extern struct {
-    /* 0x00 */ u8 _00[0x28];
-} lbl_8034E978;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x46F0];

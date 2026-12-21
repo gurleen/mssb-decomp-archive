@@ -1,4 +1,5 @@
 #include "game/rep_3DA8.h"
+#include "static/team_setup.h"
 #include "static/mission_tables.h"
 #include "game/scoreboard.h"
 #include "header_rep_data.h"
@@ -92,11 +93,6 @@ extern struct {
     /* 0xAD */ u8 _AD[0xB3 - 0xAD];
     /* 0xB3 */ u8 _B3;
 } lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46E4];
-    /* 0x46E4 */ s32 _46E4;
-} lbl_8034E9A0;
 
 // .text:0x001663AC size:0x9C mapped:0x807A5440
 void fn_3_1663AC(void) {
@@ -934,7 +930,7 @@ void fn_3_162D54(void) {
                     } else if (type == 9 || type == 6) {
                         if (lbl_803535C8[lbl_3_common_bss_37400._40][idx]._18) {
                             if (type == 6) {
-                                if (m[k].target == lbl_800E8558[lbl_8034E9A0._46E4].set) {
+                                if (m[k].target == lbl_800E8558[lbl_8034E9A0.captains[1]].set) {
                                     MISSION_STATUS(id, k) = -1;
                                 }
                             } else {
@@ -1021,7 +1017,7 @@ void fn_3_162D54(void) {
         m = lbl_80109AE8[lbl_800E8558[id].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) == -1 &&
-                (m[i].flags & 0x800) && lbl_8034E9A0._46E4 != 9 && starMissionCompletionTracker._16C2 != 42) {
+                (m[i].flags & 0x800) && lbl_8034E9A0.captains[1] != 9 && starMissionCompletionTracker._16C2 != 42) {
                 MISSION_STATUS(id, i) = 0;
             }
         }

@@ -1,4 +1,6 @@
 #include "header_rep_data.h"
+#include "static/team_setup.h"
+#include "static/menu_screen.h"
 #include "menus/cursors.h"
 #include "menus/rep_0F10.h"
 #include "string.h"
@@ -60,13 +62,6 @@ extern MenuSpriteRef0F10 lbl_80371C30[];
 extern void* lbl_803CC1B8;
 
 extern struct {
-    /* 0x0000 */ u8 _0000[0x4756];
-    /* 0x4756 */ u8 _4756;
-    /* 0x4757 */ u8 _4757[0x48AF - 0x4757];
-    /* 0x48AF */ u8 _48AF;
-} lbl_8034E9A0;
-
-extern struct {
     /* 0x00 */ u8 _00[0xF6];
     /* 0xF6 */ u8 _F6;
 } lbl_80361B20;
@@ -106,10 +101,6 @@ extern void fn_80034E20(MenuTask0F10* task, void* desc);
 extern void fn_80034CEC(MenuTask0F10* task);
 extern void fn_800B0A14_removeQueue(void);
 
-extern struct {
-    /* 0x0 */ u8 _0[0x3];
-    /* 0x3 */ u8 _3;
-} lbl_8034E978;
 extern s32 fn_80042DA8(MenuTask0F10* task, s32 index, s32 value);
 extern void fn_800363D8(MenuTask0F10* task, s32 id, s32 part, s32 kind, s32 value);
 
@@ -354,7 +345,7 @@ void fn_2_8A824(void) {
         lbl_2_bss_33FBCC._19 = 0;
         fn_80034CEC(task);
         fn_800B0A14_removeQueue();
-        lbl_8034E978._3 = 0;
+        lbl_8034E978._03 = 0;
     }
 }
 

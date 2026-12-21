@@ -1,4 +1,5 @@
 #include "menus/rep_0318.h"
+#include "static/menu_screen.h"
 #include "static/game_options.h"
 #include "static/mission_state.h"
 #include "menus/selection.h"
@@ -160,12 +161,6 @@ extern struct {
     /* 0x48B0 */ u8 _48B0;
     /* 0x48B1 */ u8 _48B1;
 } lbl_8034E9A0;
-extern struct {
-    /* 0x00 */ u8 _00[0x24];
-    /* 0x24 */ u8 _24;
-    /* 0x25 */ u8 _25;
-    /* 0x26 */ u8 _26;
-} lbl_8034E978;
 extern CharEntry0318 lbl_2_bss_E8CC[2][9];
 extern struct {
     /* 0x000 */ LineupEntry _000[2][9];

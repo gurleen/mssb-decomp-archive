@@ -1,4 +1,5 @@
 #include "static/mb_subfunc.h"
+#include "static/team_setup.h"
 #include "static/minigame_records.h"
 #include "static/static_800A8518.h"
 #include "static/character.h"
@@ -17,55 +18,6 @@
 #include "static/selection_state.h"
 #include "static/dvd_work.h"
 
-typedef struct MbRosterEntry {
-    /* 0x00 */ u8 _00[0x1E];
-    /* 0x1E */ u8 _1E[2];
-    /* 0x20 */ s32 _20;
-    /* 0x24 */ s16 charId;
-    /* 0x26 */ u8 _26;
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28[2];
-    /* 0x2A */ u8 _2A[2];
-    /* 0x2C */ u8 _2C;
-    /* 0x2D */ u8 _2D;
-    /* 0x2E */ u8 _2E;
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 attribute;
-    /* 0x32 */ u8 _32;
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ u8 _34;
-    /* 0x35 */ u8 _35[2];
-    /* 0x37 */ u8 _37[4];
-    /* 0x3B */ u8 chemistry[0x36];
-    /* 0x71 */ u8 _71;
-    /* 0x72 */ u8 _72[2];
-    /* 0x74 */ u16 _74[21];
-    /* 0x9E */ u8 _9E[2];
-} MbRosterEntry; // size: 0xA0
-
-typedef struct MbState {
-    /* 0x0000 */ MbRosterEntry chars[6][9];
-    /* 0x21C0 */ u8 _21C0[0x4380 - 0x21C0];
-    /* 0x4380 */ u8 _4380[12][0x48];
-    /* 0x46E0 */ s32 _46E0[2];
-    /* 0x46E8 */ u8 _46E8[0x46F8 - 0x46E8];
-    /* 0x46F8 */ u8 ports[2];
-    /* 0x46FA */ u8 _46FA[0x4709 - 0x46FA];
-    /* 0x4709 */ s8 _4709[2];
-    /* 0x470B */ u8 _470B[0x470D - 0x470B];
-    /* 0x470D */ s8 _470D[2];
-    /* 0x470F */ s8 _470F[2];
-    /* 0x4711 */ u8 _4711[0x4757 - 0x4711];
-    /* 0x4757 */ u8 _4757[0x478D - 0x4757];
-    /* 0x478D */ u8 _478D[2][54];
-    /* 0x47F9 */ s8 _47F9[2][9][9];
-    /* 0x489B */ u8 _489B[0x48AE - 0x489B];
-    /* 0x48AE */ u8 _48AE;
-    /* 0x48AF */ u8 _48AF[0x48C0 - 0x48AF];
-} MbState; // size: 0x48C0
-
-extern MbState lbl_8034E9A0;
 extern MbRosterEntry inMemRoster[2][9];
 extern StreamEntry lbl_802E4CE8[];
 
@@ -222,8 +174,8 @@ void fn_80069854(void) {
 
     for (team = 0; team < 2; team++) {
         for (i = 0; i < 9; i++) {
-            if (lbl_8034E9A0._46E0[team] == inMemRoster[team][i].charId) {
-                lbl_8034E9A0._4709[team] = i;
+            if (lbl_8034E9A0.captains[team] == inMemRoster[team][i].charId) {
+                lbl_8034E9A0.captainSlots[team] = i;
             }
         }
     }
@@ -280,7 +232,7 @@ void fn_80068838(void) {
             pool[n++] = i;
         }
     }
-    lbl_8034E9A0._46E0[1] = 0x13;
+    lbl_8034E9A0.captains[1] = 0x13;
     if (starMissionCompletionTracker._4445 != 0) {
         for (i = 0; i < 12; i++) {
             if (starMissionCompletionTracker._441D == lbl_80108EC4[i]) {
@@ -527,7 +479,7 @@ s32 fn_80068514(u32 frames, u8 target) {
 
 // .text:0x800684A4 size:0x70
 void fn_800684A4(void) {
-    s32* ids = lbl_8034E9A0._46E0;
+    s32* ids = lbl_8034E9A0.captains;
 
     ids[0] = lbl_80108EC4[randRange_FUN_80042bf0(0, 12)];
     do {
@@ -547,7 +499,7 @@ void fn_80067F70(u8 team) {
     s8 idx;
     s16 v;
 
-    cap = lbl_8034E9A0._46E0[team];
+    cap = lbl_8034E9A0.captains[team];
     lbl_803C6724.character[team][0] = cap;
     fn_80067C48(team);
     memset(pool, -1, sizeof(pool));
@@ -613,7 +565,7 @@ void fn_80067C48(u8 team) {
     u8 best;
     u8 t2;
     u8 t;
-    s32 cap = lbl_8034E9A0._46E0[team];
+    s32 cap = lbl_8034E9A0.captains[team];
     s32 col = cap % 9;
     s32 row = cap / 9;
 
@@ -694,12 +646,12 @@ void fn_800678CC(s32 team) {
 
     if (g_d_GameSettings.GameModeSelected == 5) {
         if (team == 0) {
-            captain = lbl_8034E9A0._46E0[team] = starMissionCompletionTracker._441D;
+            captain = lbl_8034E9A0.captains[team] = starMissionCompletionTracker._441D;
         } else {
-            captain = lbl_8034E9A0._46E0[team] = starMissionCompletionTracker.signedOpponentCaptain;
+            captain = lbl_8034E9A0.captains[team] = starMissionCompletionTracker.signedOpponentCaptain;
         }
     } else {
-        captain = lbl_8034E9A0._46E0[team];
+        captain = lbl_8034E9A0.captains[team];
     }
     for (i = 0; i < 12; i++) {
         if (captain == lbl_80108ED0[i]) {
@@ -711,12 +663,12 @@ void fn_800678CC(s32 team) {
     if (rank == 0) {
         rank = fn_80067264(team, captain);
         if (rank != 0) {
-            lbl_8034E9A0._470D[team] = rank - 1 + color * 4;
+            lbl_8034E9A0.logos[team] = rank - 1 + color * 4;
         } else {
-            lbl_8034E9A0._470D[team] = (color + 1) * 4 - 1;
+            lbl_8034E9A0.logos[team] = (color + 1) * 4 - 1;
         }
     } else {
-        lbl_8034E9A0._470D[team] = rank - 1 + color * 4;
+        lbl_8034E9A0.logos[team] = rank - 1 + color * 4;
     }
 }
 
@@ -861,7 +813,7 @@ void fn_800670A0(u8 team) {
     s8 rank = 0;
 
     for (i = 0; i < 9; i++) {
-        if (lbl_803C6724.chemistry[team][i] != 0 && lbl_803C6724.character[team][i] != lbl_8034E9A0._46E0[team]) {
+        if (lbl_803C6724.chemistry[team][i] != 0 && lbl_803C6724.character[team][i] != lbl_8034E9A0.captains[team]) {
             sum += lbl_803C6724.chemistry[team][i];
             count++;
         }
@@ -880,7 +832,7 @@ void fn_800670A0(u8 team) {
     } else if (avg <= 14 && avg > 0) {
         rank = 1;
     }
-    lbl_8034E9A0._470F[team] = rank;
+    lbl_8034E9A0.stars[team] = rank;
 }
 
 // .text:0x80066EAC size:0x1F4
@@ -1164,7 +1116,7 @@ void unsure_FillRosterPositions(u8 team) {
         captains[i] = -1;
         order[i] = -1;
     }
-    cap = lbl_8034E9A0._46E0[team];
+    cap = lbl_8034E9A0.captains[team];
     for (i = 0; i < 9; i++) {
         if (lbl_803C6724.character[team][i] == cap) {
             order[i] = 0;
@@ -1392,7 +1344,7 @@ void fn_800649BC(void) {
 
 // .text:0x8006496C size:0x50
 void fn_8006496C(void) {
-    u8* ports = lbl_8034E9A0.ports;
+    u8* ports = (u8*)lbl_8034E9A0.ports;
 
     g_d_GameSettings.PlayerPorts[0] = ports[0];
     if (g_d_GameSettings._10 == 0) {

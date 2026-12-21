@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/menu_screen.h"
 #include "static/character.h"
 #include "static/mission_tables.h"
 #include "static/text_state.h"
@@ -43,16 +44,6 @@ typedef struct AramEntry0840 {
 } AramEntry0840; // size: 0x10
 
 extern void* lbl_803CC1B8;
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x3 - 0x1];
-    /* 0x03 */ u8 _03;
-    /* 0x04 */ u8 _04[0x8 - 0x4];
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A[0x26 - 0xA];
-    /* 0x26 */ u8 _26;
-} lbl_8034E978;
 extern struct {
     /* 0x00 */ u8 _00[0x8];
     /* 0x08 */ u16 _08;

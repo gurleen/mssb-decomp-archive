@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/team_setup.h"
 #include "static/mission_tables.h"
 #include "static/static_8006C48C.h"
 #include "game/rep_D68.h"
@@ -64,14 +65,6 @@ extern struct {
     /* 0xD1 */ u8 _D1;
     /* 0xD2 */ u8 _D2;
 } lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46E4];
-    /* 0x46E4 */ s32 _46E4;
-    /* 0x46E8 */ u8 _46E8[0x470F - 0x46E8];
-    /* 0x470F */ u8 _470F;
-    /* 0x4710 */ u8 _4710;
-} lbl_8034E9A0;
 
 extern struct {
     /* 0x00 */ u8 _00[0x40];
@@ -305,8 +298,8 @@ void fn_3_5FF10(void) {
     fn_3_6EF1C();
     g_GameLogic.currentBatterPerTeam[0] = 1;
     g_GameLogic.currentBatterPerTeam[1] = 1;
-    g_GameLogic.TeamStars[0] = lbl_8034E9A0._470F;
-    g_GameLogic.TeamStars[1] = lbl_8034E9A0._4710;
+    g_GameLogic.TeamStars[0] = lbl_8034E9A0.stars[0];
+    g_GameLogic.TeamStars[1] = lbl_8034E9A0.stars[1];
     if (gameInitOptions.starSkillsSetting == 0) {
         g_GameLogic.TeamStars[0] = 0;
         g_GameLogic.TeamStars[1] = 0;
@@ -1928,7 +1921,7 @@ void fn_3_5B5A0(void) {
             fn_3_8A1D8();
             g_d_GameSettings.home_AwaySetting ^= 1;
         } else {
-            if (lbl_8034E9A0._46E4 == 9 || starMissionCompletionTracker._16C2 == 42) {
+            if (lbl_8034E9A0.captains[1] == 9 || starMissionCompletionTracker._16C2 == 42) {
                 g_Scores._AA = lbl_8010B600[g_d_GameSettings.challengeDifficulty].bowser;
             } else {
                 g_Scores._AA = lbl_8010B600[g_d_GameSettings.challengeDifficulty].regular;

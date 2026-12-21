@@ -2,6 +2,7 @@
 #define __GAME_HUD_H_
 
 #include "mssbTypes.h"
+#include "static/menu_screen.h"
 #include "static/spani_work.h"
 
 typedef struct UnkTask1770 {
@@ -122,16 +123,6 @@ extern struct {
 } lbl_3_common_bss_34C90;
 
 extern void* lbl_803CC1B8;
-
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x8 - 0x1];
-    /* 0x08 */ u8 _08;
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A[0x26 - 0xA];
-    /* 0x26 */ u8 _26;
-    /* 0x27 */ u8 _27;
-} lbl_8034E978;
 
 extern SpaniDesc lbl_3_data_D648[11];
 extern SpaniDesc lbl_3_data_D7A8[2];

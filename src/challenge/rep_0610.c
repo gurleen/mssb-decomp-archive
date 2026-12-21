@@ -5778,11 +5778,11 @@ void fn_1_CDC8(void) {
     s32 both;
     s32 j;
     u8* sideFlag;
-    u16 nextId;
+    int nextId;
     Unk8036E548* world;
-    u16 side;
-    u8 hand;
-    int firstId;
+    u8 side;
+    int hand;
+    u16 firstId;
     AnimSub* second;
     AnimSub* first;
     Unk0060* models;
@@ -5815,31 +5815,32 @@ void fn_1_CDC8(void) {
         break;
     }
     status = (u8*)&lbl_1_bss_6940 + OFFSET_OF(Unk6940, _44);
-    hand = lbl_1_bss_5F69;
     models = lbl_1_bss_5F7C[0];
     world = &lbl_8036E548;
-    side = (u8)((status[lbl_1_bss_5F73 * sizeof(Unk6940)] < 2) == (lbl_1_bss_5F69 == 0));
-    i = 0;
+    side = (u8)(status[lbl_1_bss_5F73 * sizeof(Unk6940)] < 2) == (lbl_1_bss_5F69 == 0);
     firstId = (u16)lbl_1_data_F4E8[pair]._0;
     sideFlag = (u8*)actor + OFFSET_OF(Unk8036E548Actor, _25A);
     *sideFlag = side;
     lists[0] = &models->_34[1]._00;
     mode = status[lbl_1_bss_5F73 * sizeof(Unk6940)];
 #ifdef __MWERKS__
-    // Keep the timer and animation ID comparisons for the original instruction schedule.
+    // The compiler uses these extra timer and ID reads when scheduling the two slots.
     {
         int missing = lbl_1_bss_67B8[1] == 0;
         (void)missing;
     }
 #endif
+    i = 0;
     first = lbl_1_bss_67B8[1];
+    second = lbl_1_bss_67B8[2];
     nextId = (u16)fn_1_CDC8SecondId(pair * (s32)sizeof(UnkPair0610));
     ids[0] = world->_0C04[lbl_1_bss_5F73]._162[nextId];
-    second = lbl_1_bss_67B8[2];
-    timers[hand] = second;
 #ifdef __MWERKS__
+    second = lbl_1_bss_67B8[2];
     id = world->_0C04[lbl_1_bss_5F73]._162[firstId] == 0;
 #endif
+    hand = lbl_1_bss_5F69;
+    timers[hand] = second;
     ids[1] = world->_0C04[lbl_1_bss_5F73]._162[firstId];
     timers[!hand] = first;
     lists[1] = &models->_34[0]._00;

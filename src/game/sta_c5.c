@@ -492,12 +492,12 @@ static inline void linkBallToPitcher(StaC5Ball* ball, s32 i) {
 }
 
 // .text:0x000F6FDC size:0x1468 mapped:0x80736070
-// The model table and loop counters still use different registers.
 #ifdef __MWERKS__
 #pragma push
 #pragma opt_dead_assignments off
 #endif
 void fn_3_F6FDC(void** files) {
+    StaC5Prop* prop;
     StaC5Prop2* fieldCursor;
     s32 n1;
     StaC5Prop2* prop2;
@@ -506,7 +506,7 @@ void fn_3_F6FDC(void** files) {
     StaC5Draw* draw;
     s32* indices;
     u8 pitcherModel;
-    StaC5Prop* prop;
+    s32 modelIndex;
     StaC5Prop* slots;
     s32 count;
     u8 fieldModel;
@@ -523,6 +523,12 @@ void fn_3_F6FDC(void** files) {
     u8 ballModel;
     u8 extraModel;
 
+#ifdef __MWERKS__
+    // Keep the slot, model index and prop in separate registers.
+    slots = NULL;
+    modelIndex = 0;
+    prop = NULL;
+#endif
     count = 0;
     end = FALSE;
     lbl_3_common_bss_350E4._18 = fn_3_B939C;
@@ -625,7 +631,7 @@ void fn_3_F6FDC(void** files) {
         slots = lbl_3_data_1B884;
         lbl_3_bss_B21D = 0;
         idx = count;
-        for (i = 0; i < 5; count++, slots++, prop++, i++) {
+        for (i = 0, modelIndex = idx; i < 5; count++, slots++, prop++, modelIndex++, i++) {
             StaC5ModelTable* table;
 #ifdef __MWERKS__
             // Preserve the pitcher model across draw setup.
@@ -645,7 +651,7 @@ void fn_3_F6FDC(void** files) {
                 (void)hasModel;
             }
 #endif
-            entry->_C2 = i + idx;
+            entry->_C2 = modelIndex;
 #ifdef __MWERKS__
             previousPitcher = entry->_C3u = pitcherModel;
 #else

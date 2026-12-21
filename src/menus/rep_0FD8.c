@@ -1,4 +1,5 @@
 #include "menus/rep_0FD8.h"
+#include "menus/scene_storage.h"
 #include "static/static_8004A1BC.h"
 #include "static/game_options.h"
 #include "static/scene.h"
@@ -23,14 +24,6 @@ typedef struct Unk0FD8 {
 
 extern Unk0FD8* fn_8006C0D0(void);
 
-typedef struct State0FD8 {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ u16 _10;
-    /* 0x12 */ u8 _12[0x18 - 0x12];
-    /* 0x18 */ u16 _18;
-} State0FD8;
-
-extern State0FD8 lbl_2_bss_340234;
 extern struct {
     /* 0x00 */ u8 _00[0x10];
     /* 0x10 */ s16 _10;
@@ -41,7 +34,7 @@ Unk0FD8* lbl_2_bss_B2C0;
 
 // .text:0x0008EEC8 size:0x22C
 void fn_2_8EEC8(void) {
-    State0FD8* state = &lbl_2_bss_340234;
+    MenuCardState* state = &lbl_2_bss_340234;
 
     switch (state->_10) {
     case 0:
@@ -78,7 +71,7 @@ void fn_2_8EEC8(void) {
 
 // .text:0x0008EDC4 size:0x104
 void fn_2_8EDC4(void) {
-    State0FD8* state = &lbl_2_bss_340234;
+    MenuCardState* state = &lbl_2_bss_340234;
     s16 mode;
 
     switch (state->_18) {

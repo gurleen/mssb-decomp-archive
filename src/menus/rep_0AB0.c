@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "menus/scene_storage.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "static/character.h"
@@ -138,8 +139,6 @@ extern u8 fn_8006C100(s16);
 extern s32 fn_8006C268(s16* totals);
 extern void fn_8006C2B4(s16* totals, Unk1A8240Entry* stats);
 
-extern void* lbl_2_bss_3401BC;
-extern u8 lbl_2_bss_3401C0[0x74];
 
 extern u8 lbl_800EFBA4[0x10];
 
@@ -147,8 +146,6 @@ extern struct {
     /* 0x0000 */ u8 _0000[0x307A];
     /* 0x307A */ u8 _307A;
 } lbl_8036E548;
-extern u8 lbl_2_bss_33FBF0[5];
-extern s8 lbl_2_bss_33FBF5;
 
 // rep_0788
 
@@ -4764,7 +4761,7 @@ void fn_2_5E104(void) {
     lbl_2_bss_1A8234 = &lbl_2_bss_1A8250.main;
     lbl_2_bss_1A8230 = &lbl_2_bss_1A8250.sub;
     lbl_2_bss_340140 = (void*)&lbl_8036E548;
-    lbl_2_bss_3401BC = lbl_2_bss_3401C0;
+    lbl_2_bss_3401BC = &lbl_2_bss_3401C0;
     switch (lbl_803CBBCC->substep) {
     case 0:
         fn_8001F228();

@@ -1,4 +1,5 @@
 #include "menus/rep_01A0.h"
+#include "menus/sequence_state.h"
 #include "header_rep_data.h"
 #include "static/sound_bank.h"
 #include "static/static_80021188.h"
@@ -24,9 +25,6 @@ SND_VOICEID lbl_2_data_134 = SND_ID_ERROR;
 u8 lbl_2_bss_1C;
 f32 lbl_2_bss_18;
 
-extern s16 lbl_2_bss_D958[];
-extern SND_SEQID lbl_2_bss_D974[4];
-extern void** lbl_2_bss_D984;
 extern void* lbl_803CC1B8;
 
 extern bool32 sndSeqGetValid(s32 seqID);

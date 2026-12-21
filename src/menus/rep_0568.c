@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "menus/lineup_state.h"
 #include "static/static_8004A1BC.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
@@ -204,8 +205,6 @@ extern u8 lbl_800EFBA4[0x10];
 
 extern u8 lbl_800FE930[][6];
 extern u8 lbl_800FE5D4[];
-extern u8 lbl_2_bss_100B4[2];
-
 typedef struct AramEntry0568 {
     /* 0x0 */ u32 _0[4];
 } AramEntry0568; // size: 0x10

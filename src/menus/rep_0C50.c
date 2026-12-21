@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "menus/lineup_state.h"
 #include "static/menu_flags.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
@@ -63,34 +64,6 @@ extern u8 lbl_800FE930[2][6];
 // MWCC emits these in reverse declaration order.
 s32 lbl_2_bss_A844[0x37C / 4];
 s32 lbl_2_bss_A840;
-extern struct {
-    /* 0x00 */ s32 _00[4];
-    /* 0x10 */ u8 _10[0x20 - 0x10];
-    /* 0x20 */ s32 _20[2];
-    /* 0x28 */ u8 _28[0x37 - 0x28];
-    /* 0x37 */ u8 _37[2];
-    /* 0x39 */ u8 _39[0x3F - 0x39];
-    /* 0x3F */ u8 _3F;
-    /* 0x40 */ u8 _40;
-    /* 0x41 */ u8 _41[2];
-    /* 0x43 */ u8 _43[2];
-    /* 0x45 */ u8 _45[2];
-    /* 0x47 */ u8 _47[2];
-    /* 0x49 */ u8 _49[2];
-    /* 0x4B */ u8 _4B[2];
-    /* 0x4D */ u8 _4D[2];
-    /* 0x4F */ u8 _4F;
-    /* 0x50 */ u8 _50[2];
-    /* 0x52 */ u8 _52[2];
-    /* 0x54 */ u8 _54[2];
-    /* 0x56 */ u8 _56;
-    /* 0x57 */ u8 _57[0x59 - 0x57];
-    /* 0x59 */ u8 _59[0x5F - 0x59];
-    /* 0x5F */ u8 _5F[2];
-    /* 0x61 */ s8 _61[2];
-    /* 0x63 */ u8 _63[2];
-    /* 0x65 */ u8 _65[2];
-} lbl_2_bss_F468;
 
 extern u8 lbl_800FE5D4[];
 extern u8 lbl_80108EC4[];
@@ -1886,7 +1859,7 @@ void fn_2_7BFF8(UnkTask0C50* task, s32 index) {
                 lbl_80371C30[0x8F + task->_14 + index]._00->_54 &= ~2;
             }
         }
-        if (lbl_2_bss_F468._3F && lbl_2_bss_F468._37[0] && index == 0 && g_d_GameSettings.GameModeSelected == 5) {
+        if (lbl_2_bss_F468._3F[0] && lbl_2_bss_F468._37[0] && index == 0 && g_d_GameSettings.GameModeSelected == 5) {
             if (g_d_GameSettings.GameModeSelected != 5 || index == 0) {
                 lbl_80371C30[0x93 + task->_14 + index]._00->_5C = 0;
                 lbl_80371C30[0x93 + task->_14 + index]._00->_68 = 1;
@@ -2135,7 +2108,7 @@ void fn_2_7AE3C(UnkTask0C50* task, s32 index) {
                 lbl_80371C30[0x91 + task->_14 + index]._00->_68 = 0;
             }
         }
-        if (lbl_2_bss_F468._3F && lbl_2_bss_F468._37[0] && g_d_GameSettings.GameModeSelected == 5) {
+        if (lbl_2_bss_F468._3F[0] && lbl_2_bss_F468._37[0] && g_d_GameSettings.GameModeSelected == 5) {
             if (index == 0) {
                 lbl_80371C30[0x93 + task->_14 + index]._00->_5C = 0;
                 lbl_80371C30[0x93 + task->_14 + index]._00->_68 = 1;

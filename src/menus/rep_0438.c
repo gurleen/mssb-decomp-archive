@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "menus/lineup_state.h"
 #include "static/menu_flags.h"
 #include "static/static_8004A1BC.h"
 #include "static/menu_transition.h"
@@ -44,10 +45,6 @@ extern u8 lbl_800FE930[2][6];
 extern u8 lbl_800FE5D4[12];
 extern u8 lbl_80108EC4[];
 
-extern struct {
-    /* 0x0 */ s8 _0;
-    /* 0x1 */ u8 _1;
-} lbl_2_bss_100B4;
 typedef struct AramEntry0438 {
     /* 0x0 */ u32 _0[4];
 } AramEntry0438; // size: 0x10
@@ -155,7 +152,7 @@ void fn_2_12F88(void) {
             if (!lbl_2_bss_100B8._40[0]) {
                 break;
             }
-            lbl_2_bss_100B4._0 = 1;
+            lbl_2_bss_100B4[0] = 1;
             lbl_803CBCD8._5 = 1;
             lbl_8034E9A0._48B1 = 1;
             changeScene(3, 6);
@@ -163,7 +160,7 @@ void fn_2_12F88(void) {
         lbl_803CBBCC->substep = 5;
         break;
     case 5:
-        if (lbl_2_bss_100B4._1 != 0) {
+        if (lbl_2_bss_100B4[1] != 0) {
             break;
         }
         if (lbl_803297E0.pause._27) {
@@ -260,7 +257,7 @@ void fn_2_12F88(void) {
         fn_2_11A0(16);
         break;
     case 8:
-        if (lbl_2_bss_100B4._1 != 0) {
+        if (lbl_2_bss_100B4[1] != 0) {
             break;
         }
         lbl_2_bss_100B8._40[0] = 1;
@@ -310,7 +307,7 @@ void fn_2_12F88(void) {
             lbl_2_bss_100B8._40[1] = 1;
             fn_800625A4(0, 7);
             fn_800625A4(1, 7);
-            lbl_2_bss_100B4._0 = 1;
+            lbl_2_bss_100B4[0] = 1;
             lbl_803CBD24._4 = 0;
             lbl_2_bss_100B8._40[1] = 1;
             lbl_2_bss_100B8._40[0] = 1;
@@ -415,7 +412,7 @@ void fn_2_12A70(void) {
     }
     if (lbl_2_bss_100B8._10[0] && lbl_2_bss_100B8._10[1]) {
         if (g_d_GameSettings.GameModeSelected != 5) {
-            lbl_2_bss_100B4._0 = 1;
+            lbl_2_bss_100B4[0] = 1;
         }
         lbl_803CBBCC->substep = 4;
         if (g_d_GameSettings._10 == 0) {
@@ -541,7 +538,7 @@ void fn_2_123CC(void) {
         fn_800625A4(0, 8);
         fn_800625A4(1, 8);
     }
-    lbl_2_bss_100B4._0 = 0;
+    lbl_2_bss_100B4[0] = 0;
     lbl_8034E9A0._472A = 0xFF;
 }
 

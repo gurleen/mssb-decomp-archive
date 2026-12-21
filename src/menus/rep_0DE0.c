@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "menus/scene_storage.h"
 #include "C3/frustum.h"
 #include "header_rep_data.h"
 #include "menus/rep_0DE0.h"
@@ -95,12 +96,6 @@ typedef struct Scene0DE0 {
 extern Scene0DE0 lbl_8036E548;
 extern Scene0DE0* lbl_2_bss_340140;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x64];
-    /* 0x64 */ void* _64;
-    /* 0x68 */ void* _68;
-} lbl_2_bss_34009C;
-
 typedef struct CameraPose0DE0 {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec target;
@@ -111,10 +106,7 @@ typedef struct StateEntry0DE0 {
     /* 0x4 */ void (*_4)(void);
 } StateEntry0DE0; // size: 0x8
 
-extern s8 lbl_2_bss_33FBF5;
 extern u8 lbl_803CBBC0;
-
-extern u8 lbl_2_bss_33FBF0[];
 
 extern void fn_2_190DC(ModelTable0DE0* table, Mtx view);
 extern void LITXForm(LITObj* light, Mtx view);

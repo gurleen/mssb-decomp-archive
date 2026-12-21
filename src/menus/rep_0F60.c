@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "menus/scene_storage.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
 #include "menus/model.h"
@@ -176,14 +177,6 @@ typedef struct AramEntry0F60 {
     /* 0xC */ u32 _C;
 } AramEntry0F60; // size: 0x10
 
-typedef struct Anims0F60 {
-    /* 0x00 */ u8 _00[0x10];
-    /* 0x10 */ ANIMBank* _10[7];
-    /* 0x2C */ ANIMBank* _2C[2];
-    /* 0x34 */ ANIMBank* _34[7];
-    /* 0x50 */ u8 _50[0x74 - 0x50];
-} Anims0F60; // size: 0x74
-
 typedef struct AramReq0F60 {
     /* 0x00 */ AramEntry0F60 entry;
     /* 0x10 */ s32 _10[4];
@@ -266,8 +259,6 @@ typedef struct Obj0F60 {
 
 extern Game0F60* lbl_2_bss_340140;
 extern Game0F60 lbl_8036E548;
-extern Anims0F60* lbl_2_bss_3401BC;
-extern Anims0F60 lbl_2_bss_3401C0;
 extern Tracker0F60* lbl_2_bss_1A8248;
 extern void* lbl_803CC1B8;
 extern u8 lbl_2_data_3CD0[];

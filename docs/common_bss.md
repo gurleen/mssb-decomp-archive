@@ -132,3 +132,15 @@ For the pause test, use the 16 definitions from the four files in reverse file o
 ## Message windows
 
 The memory card UI and the menus use [the same message layout](../include/static/static_8004A1BC.h) for the window at 0x803C50E8. The menus also supply their own window to `fn_8004A34C`. With common allocation enabled, a 0x5C-byte window and a 0x24-byte [menu record](../include/menus/message_state.h) give the first symbol a linked size of 0x80. This reproduces the gap from 0x33FB4C to 0x33FBCC. The analogous texture and palette test produces 0x2C from a 0x20-byte texture and a 0xC-byte palette, matching the distance from 0x803C50B0 to 0x803C50DC.
+
+## Menu sound, lineups and animations
+
+Three more tests with common symbols enabled reproduce the distances between the menu REL's globals. Each row gives the records in address order. Declare them in reverse order for the test link.
+
+| First record | Other records in the test | Original size | Linked size |
+| --- | --- | --- | --- |
+| Four song numbers at 0xD958 | Four sequence IDs and a file list pointer | 0x8 | 0x1C |
+| Two nine-player lineups at 0xDCE8 | 18 character records, four unknown bytes and the menu cursors | 0x48 | 0xBE4 |
+| Scene pointer at 0x340140 | Animation pointer and 0x74-byte [animation table](../include/menus/scene_storage.h) | 0x4 | 0x7C |
+
+Omitting the four bytes at 0xF40C puts the first lineup record and its copy of the following allocation four bytes closer together. The original grouping is uncertain. The [storage definitions](../src/menus/work.c) reproduce the known addresses, keeping inferred linker excess under `__MWERKS__`. The ranges starting at 0xB648, 0xD988, 0xF4D0, 0x33FBF8, 0x340108 and 0x340250 have no identified use. In particular, only the first 0x68 bytes of the 0xC4C-byte space at 0xF468 are described by the shared [lineup state](../include/menus/lineup_state.h).

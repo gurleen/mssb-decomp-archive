@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "menus/scene_storage.h"
 #include "static/static_80023B90.h"
 #include "header_rep_data.h"
 #include "menus/rep_1028.h"
@@ -129,12 +130,6 @@ extern struct {
 } *lbl_2_bss_340140;
 
 extern struct {
-    /* 0x00 */ u8 _00[0xC];
-    /* 0x0C */ s32 _0C[17];
-    /* 0x50 */ u8 _50[1];
-} *lbl_2_bss_3401BC;
-
-extern struct {
     /* 0x000000 */ u8 _000000[0x1972BE];
     /* 0x1972BE */ s16 _1972BE;
     /* 0x1972C0 */ u8 _1972C0;
@@ -258,6 +253,8 @@ Item1028Fn lbl_2_data_308B4[16] = {
 Vec lbl_2_data_308F4 = { 0.0f, 0.0f, 0.0f };
 Item1028IndexFn lbl_2_data_30900[6] = { fn_2_8F688, fn_2_8F640, fn_2_8F528, fn_2_8F3D4, fn_2_8F27C, fn_2_8F0F4 };
 
+// The menu startup tick occupies the last word before work.c's 8-byte boundary.
+u32 lbl_2_bss_B644;
 f32 lbl_2_bss_B640;
 
 // .text:0x00092654 size:0x28

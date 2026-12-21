@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "menus/lineup_state.h"
 #include "static/menu_flags.h"
 #include "static/pause_menu.h"
 #include "static/save_flags.h"
@@ -26,15 +27,6 @@ extern u8 lbl_80108EC4[];
 extern u8 lbl_800FE5D4[];
 extern u8 lbl_800FE930[2][6];
 
-extern struct {
-    /* 0x00 */ u8 _00[0x45];
-    /* 0x45 */ u8 _45[1];
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47[2];
-    /* 0x49 */ u8 _49[2];
-    /* 0x4B */ u8 _4B[2];
-} lbl_2_bss_F468;
-
 extern u8 lbl_800EFBA4[0x10];
 
 extern struct {
@@ -42,7 +34,6 @@ extern struct {
     /* 0x1 */ u8 _1[2];
     /* 0x3 */ u8 _3;
 } lbl_803CBBC4;
-extern u8 lbl_2_bss_100B4;
 
 typedef struct LITObj {
     /* 0x00 */ u8 _00[0xC0];
@@ -577,7 +568,7 @@ void fn_2_151BC(u8 port) {
         }
         lbl_803297E0.pause._25[1] = 0;
         lbl_803297E0.pause._25[0] = 0;
-        lbl_2_bss_100B4 = 1;
+        lbl_2_bss_100B4[0] = 1;
         for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
             fn_2_16A74(i, 0);
         }
@@ -593,7 +584,7 @@ void fn_2_151BC(u8 port) {
             }
             lbl_803CBCD8._2 = 20;
         }
-        lbl_2_bss_F468._46 = 0;
+        lbl_2_bss_F468._45[1] = 0;
         lbl_2_bss_F468._45[0] = 0;
         lbl_803CBBCC->substep = 8;
     }
@@ -773,8 +764,8 @@ void fn_2_14790(void) {
             prev = lbl_2_bss_F410._10[1];
         }
         lbl_8034E9A0.setupFlags[4] = 0;
-        if (lbl_2_bss_F468._46 != 0) {
-            lbl_2_bss_F468._46 = 0;
+        if (lbl_2_bss_F468._45[1] != 0) {
+            lbl_2_bss_F468._45[1] = 0;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         lbl_8034E9A0.pads[1].held = lbl_8034E9A0.pads[1].pressed = lbl_8034E9A0.pads[1].repeat = 0;

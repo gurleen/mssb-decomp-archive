@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "menus/lineup_state.h"
 #include "static/menu_flags.h"
 #include "static/static_8004A1BC.h"
 #include "static/pause_menu.h"
@@ -30,14 +31,6 @@ extern struct {
     /* 0x4 */ u8 _4;
     /* 0x5 */ u8 _5;
 } lbl_803CBBC4;
-
-extern u8 lbl_2_bss_100B4;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x57];
-    /* 0x57 */ u8 _57;
-    /* 0x58 */ u8 _58;
-} lbl_2_bss_F468;
 
 extern struct {
     /* 0x00 */ u8 _00[0xE3];
@@ -217,7 +210,7 @@ void fn_2_11698(void) {
         break;
     case 4:
         if (lbl_803C66B0.step[0] == 0) {
-            lbl_2_bss_100B4 = 1;
+            lbl_2_bss_100B4[0] = 1;
             lbl_803CBBCC->substep = 12;
         }
         break;
@@ -268,7 +261,7 @@ void fn_2_11698(void) {
     case 7:
         if (lbl_803CBBC4._5 != 0) {
             lbl_803CBBC4._5 = 0;
-            lbl_2_bss_100B4 = 1;
+            lbl_2_bss_100B4[0] = 1;
             lbl_803CBBCC->substep = 12;
         }
         break;

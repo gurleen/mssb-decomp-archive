@@ -3427,6 +3427,7 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                 alpha = p->color[3];
                 scale = p->_4C == 1 ? p->vel.x : 1.0f;
                 if (grow > life - p->_4A) {
+                    const s32* startParams;
                     s32 endSize;
                     s32 startSize;
                     s32 endBase;
@@ -3437,10 +3438,18 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                     }
                     endBase = fn_3_ParamBase(p->_4C);
                     endSize = lbl_3_data_26E9C[endBase + 5];
-                    startSize = lbl_3_data_26E9C[base + 4];
+                    startParams = lbl_3_data_26E9C + base;
+                    startSize = startParams[4];
                     size = scale * ((endSize / 100000.0f - startSize / 100000.0f) / grow);
                     startAlpha = lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 7];
                     step = (lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8] - startAlpha) / grow;
+#ifdef __MWERKS__
+                    /* Keep the parameter pointer live through alpha interpolation. */
+                    {
+                        BOOL hasSize = startParams[4] > 0;
+                        (void)hasSize;
+                    }
+#endif
                 } else {
                     s32 base = 10;
 

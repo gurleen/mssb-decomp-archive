@@ -1815,7 +1815,11 @@ void fn_3_5BA2C(void) {
 }
 
 // .text:0x0005B5A0 size:0x48C mapped:0x8069A634
-// The base reset still swaps r7 and r9 for the challenge record and batting order index.
+// The empty roster ID in the base reset still uses r4 instead of r8.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_5B5A0(void) {
     InMemRunnerType* runners;
     int battingTeam;
@@ -1855,11 +1859,25 @@ void fn_3_5B5A0(void) {
                     -g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0];
                 g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] = 0;
             }
-            bases = lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r].occupiedBases;
+#ifdef __MWERKS__
+            // Keep these addresses live across the resets for MWCC's register allocator.
+            {
+                int* batterSlot = &g_GameLogic.currentBatterPerTeam[battingTeam];
+                (void)batterSlot;
+            }
+#endif
             runners = g_Runners;
+            bases = lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r].occupiedBases;
             for (i = 1; i < 4; i++) {
                 runners[i].rosterID = -1;
             }
+#ifdef __MWERKS__
+            {
+                s16* baseFlags = &lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting]
+                                               [g_d_GameSettings.challengeDifficulty][r].occupiedBases;
+                (void)baseFlags;
+            }
+#endif
             batter = g_GameLogic.currentBatterPerTeam[battingTeam];
             if (bases & 0x1) {
                 if (--batter < 1) {
@@ -1903,6 +1921,9 @@ void fn_3_5B5A0(void) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x0005B41C size:0x184 mapped:0x8069A4B0
 void fn_3_5B41C(void) {

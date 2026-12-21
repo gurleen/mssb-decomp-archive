@@ -1021,13 +1021,13 @@ void fn_3_72CA8(void) {
 }
 
 // .text:0x00072768 size:0x540 mapped:0x806B17FC
-// The setup before the frame loop is still scheduled differently (94.18%; this statement order
-// was the best of all 5040 orders of the setup block, the source's earlier one 89.28%).
 void fn_3_72768(void) {
     InputStruct* input = &g_Controls[g_GameLogic.teams[g_GameLogic.teamFielding]];
     s16* pitchData;
-    int frame;
+    f32 dx;
+    f32 dy;
     f32 z;
+    int frame;
     f32 vz;
     f32 slowedVz;
     f32 half;
@@ -1041,17 +1041,17 @@ void fn_3_72768(void) {
         input = &g_Controls[g_Minigame.minigameControlStruct.characterIndex[g_Minigame.minigamePlayerSelectedOrder]];
     }
     pitchData = lbl_3_data_5D6C[g_Pitcher.specialPitchTypeCode];
+    dx = g_Pitcher.pitchStartingPosition_AIMaxCurve - g_Pitcher.ballCurrentPosition.x;
+    dy = g_Pitcher.eggBallBounceYHeight - g_Pitcher.ballCurrentPosition.y;
+    z = g_Pitcher.ballCurrentPosition.z - g_Pitcher.frontOfPlateZ;
+    g_Pitcher.ballVelocity.z = -(g_Pitcher.pitchSpeed / g_Pitcher.pitchSpeedScaler);
+    g_Pitcher.ballVelocity.x = -(dx * g_Pitcher.ballVelocity.z / z);
+    g_Pitcher.ballVelocity.y = -(dy * g_Pitcher.ballVelocity.z / z);
     g_Pitcher.moundZ = 18.44f;
     g_Pitcher.pitchZ_whenAirResistanceStarts = g_Pitcher.moundZ * (100 - pitchData[4]) / 100.0f;
-    g_Pitcher.ballVelocity.z = -(g_Pitcher.pitchSpeed / g_Pitcher.pitchSpeedScaler);
     g_Pitcher.airResistance_veloAdj = 0.001f * pitchData[3];
+
     z = g_Pitcher.ballCurrentPosition.z;
-    g_Pitcher.ballVelocity.x = -((g_Pitcher.pitchStartingPosition_AIMaxCurve - g_Pitcher.ballCurrentPosition.x) *
-                                 g_Pitcher.ballVelocity.z /
-                                 (g_Pitcher.ballCurrentPosition.z - g_Pitcher.frontOfPlateZ));
-    g_Pitcher.ballVelocity.y = -((g_Pitcher.eggBallBounceYHeight - g_Pitcher.ballCurrentPosition.y) *
-                                 g_Pitcher.ballVelocity.z /
-                                 (g_Pitcher.ballCurrentPosition.z - g_Pitcher.frontOfPlateZ));
     vz = g_Pitcher.ballVelocity.z;
     for (frame = 1; frame < 0xFFFF; frame++) {
         if (z <= g_Pitcher.moundZ && !g_Pitcher.pitchInAirInd) {
@@ -1105,18 +1105,21 @@ void fn_3_72768(void) {
 }
 
 // .text:0x00071248 size:0x1520 mapped:0x806B02DC
-// Mostly inlined copies of this file's functions; the remaining differences are those of
-// fn_3_709B4 plus registers in the bounce block (the target rounds `ground` with frsp).
 void fn_3_71248(void) {
     VecSrcDst ray;
     CollisionStruct hit;
-    f32 dist;
+    VecXZ release;
     f32 t;
+    f32 component;
     f32 amp;
     f32 ground;
-    f32* window;
-    f32 speed;
+    f32* batZ;
+    int pitchIndex;
     u32 collision;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 plateDistance;
 
     if (g_Pitcher.eggBallBounceNumber) {
         g_Pitcher.framesSinceFirstEggBounce++;
@@ -1151,13 +1154,15 @@ void fn_3_71248(void) {
         } else {
         straight:
             if (g_Pitcher.ballCurrentPosition.z <= g_Pitcher.pitchZ_whenAirResistanceStarts) {
-                dist = g_Pitcher.ballVelocity.z - g_Pitcher.ballVelocity.z * g_Pitcher.airResistance_veloAdj;
-                if (dist < -0.05f) {
-                    g_Pitcher.ballVelocity.z = dist;
-                    g_Pitcher.ballVelocity.x =
-                        g_Pitcher.ballVelocity.x - g_Pitcher.ballVelocity.x * g_Pitcher.airResistance_veloAdj;
-                    g_Pitcher.ballVelocity.y =
-                        g_Pitcher.ballVelocity.y - g_Pitcher.ballVelocity.y * g_Pitcher.airResistance_veloAdj;
+                dz = g_Pitcher.ballVelocity.z - g_Pitcher.ballVelocity.z * g_Pitcher.airResistance_veloAdj;
+                if (dz < -0.05f) {
+                    component = g_Pitcher.ballVelocity.x;
+                    component -= component * g_Pitcher.airResistance_veloAdj;
+                    g_Pitcher.ballVelocity.x = component;
+                    component = g_Pitcher.ballVelocity.y;
+                    component -= component * g_Pitcher.airResistance_veloAdj;
+                    g_Pitcher.ballVelocity.y = component;
+                    g_Pitcher.ballVelocity.z = dz;
                 }
             }
             fn_3_70EF4();
@@ -1180,9 +1185,10 @@ void fn_3_71248(void) {
             g_Ball.AtBat_Contact_BallPos.z += g_Pitcher.starPitchPositionAdjustment.z;
         }
         if (g_Pitcher.starPitchType == 3) {
-            dist = lbl_3_data_5EB8[1] - g_Ball.AtBat_Contact_BallPos.z;
-            if (dist >= 0.0f) {
-                g_Pitcher.starPitchPositionAdjustment.x = lbl_3_data_5EB8[0] * (dist / lbl_3_data_5EB8[1]);
+            t = lbl_3_data_5EB8[1] - g_Ball.AtBat_Contact_BallPos.z;
+            if (t >= 0.0f) {
+                t /= lbl_3_data_5EB8[1];
+                g_Pitcher.starPitchPositionAdjustment.x = lbl_3_data_5EB8[0] * t;
                 if (g_Pitcher.warioWaluStarPitchRightLeft) {
                     g_Pitcher.starPitchPositionAdjustment.x = -g_Pitcher.starPitchPositionAdjustment.x;
                 }
@@ -1197,9 +1203,9 @@ void fn_3_71248(void) {
                 g_Pitcher.warioWaluStarHasPlayedSound++;
             }
         } else if (g_Pitcher.starPitchType == 4) {
-            dist = lbl_3_data_5EC4[1] - g_Ball.AtBat_Contact_BallPos.z;
-            if (dist >= 0.0f) {
-                t = dist / lbl_3_data_5EC4[1];
+            t = lbl_3_data_5EC4[1] - g_Ball.AtBat_Contact_BallPos.z;
+            if (t >= 0.0f) {
+                t /= lbl_3_data_5EC4[1];
                 amp = lbl_3_data_5EC4[0] * t;
                 if (t > 1.0f) {
                     t = 1.0f;
@@ -1221,8 +1227,8 @@ void fn_3_71248(void) {
         }
         if (g_Pitcher.starPitchType == 11 || g_Pitcher.starPitchType == 12) {
             t = (f32)g_Ball.pitchHangtimeCounter / (f32)g_Pitcher.frameWhenUnhittable;
-            window = &lbl_3_data_5F90[g_Pitcher.starPitchType - 11];
-            if (t >= window[8] && t <= window[10]) {
+            pitchIndex = g_Pitcher.starPitchType - 11;
+            if (t >= lbl_3_data_5F90[pitchIndex + 8] && t <= lbl_3_data_5F90[pitchIndex + 10]) {
                 g_Pitcher.peachDaisyAnimationHappened = 1;
                 g_Pitcher.peachDaisyStarAnimationOn++;
             } else {
@@ -1238,26 +1244,29 @@ void fn_3_71248(void) {
                 (g_Pitcher.eggBallBounceNumber == 0 || g_Pitcher.eggBallBounceNumber == 1)) {
                 fn_3_70838();
             } else {
-                g_Pitcher.ballVelocity.y = -(ground - g_Ball.pastCoordinates[0].y);
-                speed = SQ(g_Pitcher.ballVelocity.x) + SQ(g_Pitcher.ballVelocity.z);
                 g_Pitcher.eggBallBounceNumber++;
                 g_Pitcher.cancelParabolicAdjustmentInd = 1;
                 g_Ball.AtBat_Contact_BallPos.y = ground;
                 g_Pitcher.ballCurrentPosition.y = ground;
+                g_Pitcher.ballVelocity.y = -(g_Ball.AtBat_Contact_BallPos.y - g_Ball.pastCoordinates[0].y);
                 g_Pitcher.ballVelocity.y *= lbl_3_data_5ED0[1];
-                speed = dolsqrtf2(speed);
-                if (speed < 0.01f) {
-                    speed = 0.01f;
+                t = SQ(g_Pitcher.ballVelocity.x) + SQ(g_Pitcher.ballVelocity.z);
+                t = dolsqrtf2(t);
+                if (t < 0.01f) {
+                    t = 0.01f;
                 }
+                dz = g_Pitcher.ballVelocity.z / t;
+                dx = 0.15f * (g_Pitcher.ballVelocity.x / t);
                 g_Pitcher.pitchCurveVeloV1 = 0.0f;
                 g_Pitcher._60 = 0.0f;
-                g_Pitcher.ballVelocity.x = 0.15f * (g_Pitcher.ballVelocity.x / speed);
-                g_Pitcher.ballVelocity.z = 0.15f * (g_Pitcher.ballVelocity.z / speed);
+                g_Pitcher.ballVelocity.x = dx;
+                g_Pitcher.ballVelocity.z = 0.15f * dz;
                 playSoundEffect(0x17E);
             }
         }
-        g_Pitcher.framesUntilBallReachesBatterZ = fn_3_70768(&g_Pitcher.pitchXPosition, FALSE, g_Batter.batPosition.z);
-        fn_3_70768(&g_Pitcher.pitchXPosition2, TRUE, g_Batter.batPosition.z);
+        batZ = &g_Batter.batPosition.z;
+        g_Pitcher.framesUntilBallReachesBatterZ = fn_3_70768(&g_Pitcher.pitchXPosition, FALSE, *batZ);
+        fn_3_70768(&g_Pitcher.pitchXPosition2, TRUE, *batZ);
         if (g_Pitcher.framesUntilPitchGetsToBatter < 0) {
             g_Pitcher.framesUntilPitchGetsToBatter = g_Pitcher.framesUntilBallReachesBatterZ + g_Ball.pitchHangtimeCounter;
         }
@@ -1284,15 +1293,15 @@ void fn_3_71248(void) {
                 playSoundEffect(0x16A);
             }
         }
+        release.z = g_Pitcher.pitchRelease.z;
+        dx = g_Pitcher.ballCurrentPosition.x - g_Pitcher.pitchRelease.x;
+        dy = g_Pitcher.ballCurrentPosition.y - g_Pitcher.pitchRelease.y;
+        dz = g_Pitcher.ballCurrentPosition.z - release.z;
+        release.x = g_Pitcher.pitchRelease.x;
         g_Pitcher.frontOfPlateZ2 = g_Pitcher.frontOfPlateZ;
-        g_Pitcher.pitchLinearInterpolateX =
-            g_Pitcher.pitchRelease.x + (g_Pitcher.ballCurrentPosition.x - g_Pitcher.pitchRelease.x) *
-                                           (g_Pitcher.frontOfPlateZ - g_Pitcher.pitchRelease.z) /
-                                           (g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchRelease.z);
-        g_Pitcher.pitchLinearInterpolateY =
-            g_Pitcher.pitchRelease.x + (g_Pitcher.ballCurrentPosition.y - g_Pitcher.pitchRelease.y) *
-                                           (g_Pitcher.frontOfPlateZ - g_Pitcher.pitchRelease.z) /
-                                           (g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchRelease.z);
+        plateDistance = g_Pitcher.frontOfPlateZ - release.z;
+        g_Pitcher.pitchLinearInterpolateX = release.x + dx * plateDistance / dz;
+        g_Pitcher.pitchLinearInterpolateY = release.x + dy * plateDistance / dz;
         if (g_Batter.hitByPitch) {
             fn_3_6FFC4();
             fn_3_750C4(PITCHER_ACTION_STATE_HIT_BY_PITCH);

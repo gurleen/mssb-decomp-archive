@@ -26,6 +26,11 @@
 #include "static/static_8001FE00.h"
 #include "static/static_8004C094.h"
 
+// The runner and coin calculations share one scale with both sort callbacks.
+// Access it by address so MWCC does not emit a second copy of 100.0f.
+static const f32 lbl_3_rodata_3728 = 100.0f;
+#define DISTANCE_SCALE (*(const f32*)&lbl_3_rodata_3728)
+
 // The chain chomp, at g_Minigame._CB0
 typedef struct Unk36D8Chomp {
     /* 0x00 */ VecXYZ _00;
@@ -94,6 +99,7 @@ extern void minigamesSetSomePointers2(void);
 s32 lbl_3_data_265F0 = -1;
 
 // .bss is laid out in reverse declaration order
+static u8 lbl_3_bss_B79C[0x24]; // Unreferenced storage before rep_37A8 at 0xB7C0.
 static s32 lbl_3_bss_B798;
 static f32 lbl_3_bss_B794;
 static u8 lbl_3_bss_B791;
@@ -880,9 +886,9 @@ void fn_3_13EC44(int slot) {
         for (; coin < 15; coin++) {
             if (g_Minigame.wallBall_coinsVisibleInd[coin] == 0) {
                 g_Minigame.wallBall_coinsVisibleInd[coin] = slot + 1;
-                g_Minigame._1630[coin] = base / 100.0f;
+                g_Minigame._1630[coin] = base / DISTANCE_SCALE;
                 g_Minigame.wallBall_coinsVisibleFrameCounter[coin] = 0;
-                fn_3_7FED4(&g_Minigame.wallBall_coinCoordinates[coin], g_Minigame._1630[coin], base % 100 / 100.0f);
+                fn_3_7FED4(&g_Minigame.wallBall_coinCoordinates[coin], g_Minigame._1630[coin], base % 100 / DISTANCE_SCALE);
                 fn_3_1541C4(coin, g_Minigame._1B1A[slot], (Vec*)&g_Minigame.wallBall_coinCoordinates[coin]);
                 break;
             }
@@ -971,7 +977,8 @@ void fn_3_13E7D4(int player) {
                 dir.z = 1.0f;
             }
             PSVECNormalize(&dir, &dir);
-            angle = 0.017453292f * (f32)(45.0 * (2.0 * (rand() / 32767.0f - 0.5)));
+            angle = 45.0 * (2.0 * (rand() / 32767.0f - 0.5));
+            angle = 0.017453292f * angle;
             dir.x = dir.x * cosf_kludge(angle) + -dir.z * sinf_kludge(angle);
             dir.z = dir.x * sinf_kludge(angle) + dir.z * cosf_kludge(angle);
             speed = RandomF32_Game_Range(lbl_3_data_2188C[2], lbl_3_data_2188C[3]);
@@ -1056,7 +1063,7 @@ void fn_3_13E3A4(Unk36D8Chomp* chomp) {
             if (next >= 40) {
                 next = 0;
             }
-            if ((int)(100.0f * pos) % 100 < 0.5f) {
+            if ((int)(DISTANCE_SCALE * pos) % 100 < 0.5f) {
                 targets[0] = base;
                 targets[1] = next;
             } else {
@@ -1247,11 +1254,26 @@ f32 fn_3_13DA50(s8 runner, f32 target, u8* dir) {
     return forward;
 }
 
-// .text:0x0013DA20 size:0x30 mapped:0x8077CAB4
-// 81.25%: same schedule difference as fn_3_13D5E8.
-int fn_3_13DA20(const void* a, const void* b) {
-    return 100.0f * *(f32*)a - 100.0f * *(f32*)b;
+// Both callbacks load the scale, then the right and left distances, in that order.
+static inline int compareDistance(const void* a, const void* b) {
+    f32 scale = *(const volatile f32*)&lbl_3_rodata_3728;
+    f32 right = *(const volatile f32*)b;
+
+#ifdef __MWERKS__
+    return scale * *(const f32*)a - scale * right;
+#else
+    // The Gekko rounds the right product first, then uses fmsubs. Keep the
+    // left product exact until the subtraction on wasm32, which lacks fmsubs.
+    return (f32)((f64)scale * *(const f32*)a - (f32)(scale * right));
+#endif
 }
+
+// .text:0x0013DA20 size:0x30 mapped:0x8077CAB4
+#pragma scheduling off
+int fn_3_13DA20(const void* a, const void* b) {
+    return compareDistance(a, b);
+}
+#pragma scheduling reset
 
 // .text:0x0013D618 size:0x408 mapped:0x8077C6AC
 f32 fn_3_13D618(s8 runner, f32 target, u8* dir) {
@@ -1277,11 +1299,11 @@ f32 fn_3_13D618(s8 runner, f32 target, u8* dir) {
 }
 
 // .text:0x0013D5E8 size:0x30 mapped:0x8077C67C
-// 81.25%: the target keeps stwu first and loads the constant before both operands;
-// MWCC schedules the stwu after the first fmuls here.
+#pragma scheduling off
 int fn_3_13D5E8(const void* a, const void* b) {
-    return 100.0f * *(f32*)a - 100.0f * *(f32*)b;
+    return compareDistance(a, b);
 }
+#pragma scheduling reset
 
 // .text:0x0013D578 size:0x70 mapped:0x8077C60C
 bool fn_3_13D578(s8 player) {
@@ -1337,7 +1359,7 @@ void fn_3_13C7BC(void) {
                     k = 0;
                     do {
                         if (g_Minigame.wallBall_coinsVisibleInd[k] - 1 == idx) {
-                            if ((int)(100.0f * (g_Minigame._1630[k] + 0.001f)) == star * 10) {
+                            if ((int)(DISTANCE_SCALE * (g_Minigame._1630[k] + 0.001f)) == star * 10) {
                                 break;
                             }
                             targets[n++] = 10.0f * (g_Minigame._1630[k] + 0.001f);

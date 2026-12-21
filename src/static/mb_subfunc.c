@@ -199,20 +199,57 @@ s32 fn_800697B0(void) {
     return 1;
 }
 
+// In both callers of fn_80066EAC the compiler hoists the chemistry row address.
+// Keep that form separate from the out-of-line routine, which indexes the row per player.
+static inline void buildTeamChemistry(u8 team) {
+    s8 list[10];
+    s32 i;
+    u8* values;
+    s32 j;
+    s32 k;
+    s8 tmp;
+    u8 chem;
+    s16 id;
+
+#ifndef __MWERKS__
+    // The original fills nine slots and compares ten. Keep the extra slot out of the sort.
+    list[9] = 0x7F;
+#endif
+    for (i = 0; i < 9; i++) {
+        values = inMemRoster[team][i].stats.chemistryById;
+        for (j = 0; j < 9; j++) {
+            id = inMemRoster[(s32)team][j].stats.CharID;
+            chem = values[id];
+            if (chem < 90 || chem == 100) {
+                list[j] = -1;
+            } else {
+                list[j] = inMemRoster[(s32)team][j].stats.CharID;
+            }
+        }
+        for (j = 0; j < 9; j++) {
+            for (k = 0; k < 10; k++) {
+                if (list[j] > list[k]) {
+                    tmp = list[j];
+                    list[j] = list[k];
+                    list[k] = tmp;
+                }
+            }
+        }
+        memcpy(lbl_8034E9A0._47F9[(s32)team][i], list, 9);
+    }
+}
+
 // .text:0x80068838 size:0xF78
-// The inlined fn_80066EAC copy: the target hoists the chemistry row (`addi r5,r14,59`) and reloads
-// inMemRoster after it; fn_80066EAC's own form keeps it unhoisted. Registers off from the first loop
 void fn_80068838(void) {
     s8 pool[54];
     u8 n;
     s32 i;
     s32 j;
     s32 k;
-    s32 team;
+    s32 slot;
     u8 color;
     s16 id;
     u8 r;
-    CharacterStats* src;
     CharacterStats* dst;
 
     n = 0;
@@ -240,17 +277,16 @@ void fn_80068838(void) {
                 break;
             }
         }
-        for (team = 0; team < 2; team++) {
-            for (i = 0; i < 9; i++) {
-                if (team == 0) {
-                    id = lbl_8034E9A0.lineups[color][0][i];
+        for (i = 0; i < 2; i++) {
+            for (slot = 0; slot < 9; slot++) {
+                if (i == 0) {
+                    id = lbl_8034E9A0.lineups[color][0][slot];
                 } else {
-                    id = lbl_8034E9A0.lineups[11][0][i];
+                    id = lbl_8034E9A0.lineups[11][0][slot];
                 }
-                src = &lbl_8034E9A0.chars[(u8)(id / 9)][(u8)(id % 9)];
-                dst = &inMemRoster[team][i];
-                copyRosterEntry(dst, src);
-                lbl_803C6724.character[team][i] = id;
+                dst = &inMemRoster[i][slot];
+                copyRosterEntry(dst, &lbl_8034E9A0.chars[(u8)(id / 9)][(u8)(id % 9)]);
+                lbl_803C6724.character[i][slot] = id;
             }
         }
         fn_80067C48(0);
@@ -266,12 +302,12 @@ void fn_80068838(void) {
                 inMemRoster[0][i].stats.FieldingArm * 2;
         }
     } else {
-        for (team = 0; team < 2; team++) {
-            for (i = 0; i < 9; i++) {
-                if (team == 0) {
-                    id = starMissionCompletionTracker.slots[i].charId;
+        for (i = 0; i < 2; i++) {
+            for (slot = 0; slot < 9; slot++) {
+                if (i == 0) {
+                    id = starMissionCompletionTracker.slots[slot].charId;
                 } else {
-                    id = lbl_8034E9A0.lineups[11][0][i];
+                    id = lbl_8034E9A0.lineups[11][0][slot];
                     if (id != 0x13 && n != 0) {
                         do {
                             r = randRange_FUN_80042bf0(0, n - 1);
@@ -291,19 +327,18 @@ void fn_80068838(void) {
                         n--;
                     }
                 }
-                src = &lbl_8034E9A0.chars[(u8)(id / 9)][(u8)(id % 9)];
-                dst = &inMemRoster[team][i];
-                copyRosterEntry(dst, src);
-                if (team == 0) {
-                    lbl_80354720[team][i].rosterIndex = i;
-                    lbl_80354720[team][i].battingSlot = (s8)starMissionCompletionTracker.slots[i].battingSlot;
-                    lbl_80354720[team][i].position = starMissionCompletionTracker.slots[i].position;
-                    inMemRoster[team][i].stats.FieldingArm = starMissionCompletionTracker.slots[i]._4 / 2;
-                    inMemRoster[team][i].stats.BattingStance = starMissionCompletionTracker.slots[i]._4 % 2;
+                dst = &inMemRoster[i][slot];
+                copyRosterEntry(dst, &lbl_8034E9A0.chars[(u8)(id / 9)][(u8)(id % 9)]);
+                if (i == 0) {
+                    lbl_80354720[i][slot].rosterIndex = slot;
+                    lbl_80354720[i][slot].battingSlot = *(s8*)&starMissionCompletionTracker.slots[slot].battingSlot;
+                    lbl_80354720[i][slot].position = starMissionCompletionTracker.slots[slot].position;
+                    inMemRoster[i][slot].stats.FieldingArm = starMissionCompletionTracker.slots[slot]._4 / 2;
+                    inMemRoster[i][slot].stats.BattingStance = starMissionCompletionTracker.slots[slot]._4 % 2;
                 }
-                lbl_803C6724.character[team][i] = id;
+                lbl_803C6724.character[i][slot] = id;
             }
-            if (team != 0) {
+            if (i != 0) {
                 unsure_FillRosterPositions(1);
                 characterSelectScreen(1);
             }
@@ -311,7 +346,7 @@ void fn_80068838(void) {
         fn_80067C48(0);
         fn_80067C48(1);
     }
-    fn_80066EAC(0);
+    buildTeamChemistry(0);
     fn_80069854();
     fn_8006496C();
     fn_80069854();
@@ -561,8 +596,8 @@ s16 fn_80067AC8(s16 id, s8 slot) {
 
 // .text:0x800678CC size:0x1FC
 void fn_800678CC(s32 team) {
-    s8 color = -1;
     s32 captain;
+    s8 color = -1;
     int i;
     u8 rank;
 
@@ -769,6 +804,10 @@ void fn_80066EAC(u8 team) {
     CharacterStats* entry;
     s16 id;
 
+#ifndef __MWERKS__
+    // The original fills nine slots and compares ten. Keep the extra slot out of the sort.
+    list[9] = 0x7F;
+#endif
     for (i = 0; i < 9; i++) {
         entry = &inMemRoster[team][i];
         for (j = 0; j < 9; j++) {
@@ -793,28 +832,26 @@ void fn_80066EAC(u8 team) {
     }
 }
 
-static inline void placeFielder(s8* fielders, s8 id) {
-    s32 k;
-    u8 r;
-    u8* pos = lbl_80109054[0][lbl_8034E9A0.chars[(u8)(id / 9)][(u8)(id % 9)].stats.CharacterClass];
-
-    for (k = 0; k < 5; k++, pos++) {
-        if (fielders[*pos] == -1) {
-            fielders[*pos] = id;
-            break;
-        }
-    }
-    if (k == 5) {
-        do {
-            r = randRange_FUN_80042bf0(0, 8);
-        } while (fielders[r] != -1);
-        fielders[r] = id;
-    }
-}
+// Keep the character ID as a direct array access so the random fallback reads it again.
+#define PLACE_FIELDER(ID)                                        \
+    do {                                                         \
+        s32 choice;                                              \
+        u8 randomSlot;                                           \
+        for (choice = 0; choice < 5; choice++, pos++) {          \
+            if (fielders[*pos] == -1) {                          \
+                fielders[*pos] = (ID);                           \
+                break;                                           \
+            }                                                    \
+        }                                                        \
+        if (choice == 5) {                                       \
+            do {                                                 \
+                randomSlot = randRange_FUN_80042bf0(0, 8);       \
+            } while (fielders[randomSlot] != -1);                \
+            fielders[randomSlot] = (ID);                         \
+        }                                                        \
+    } while (0)
 
 // .text:0x80065DEC size:0x10C0
-// The target keeps the raw team in r27 for the inlined fn_80066EAC (fresh clrlwi there), hoists its
-// chemistry row as in fn_80068838, and re-reads others[i] after the randRange call
 void characterSelectScreen(u8 team) {
     s8 fielders[9];
     s8 captains[9];
@@ -828,13 +865,10 @@ void characterSelectScreen(u8 team) {
     u8 n2;
     u8 isCaptain;
     u8* pos;
-    u8 r;
     s32 ri;
     s32 id;
+    s32 rankIndex;
     s32 rj;
-    s8 tmp;
-    CharacterStats* src;
-    CharacterStats* dst;
 
     for (i = 0; i < 9; i++) {
         others[i] = -1;
@@ -854,7 +888,10 @@ void characterSelectScreen(u8 team) {
     }
     if (captains[0] != -1) {
         if (captains[1] == -1) {
-            placeFielder(fielders, captains[0]);
+            CharacterStats* player = &lbl_8034E9A0.chars[(u8)(captains[0] / 9)][(u8)(captains[0] % 9)];
+
+            pos = lbl_80109054[0][player->stats.CharacterClass];
+            PLACE_FIELDER(captains[0]);
         } else {
             for (i = 0; i < 8; i++) {
                 if (captains[i] == -1) {
@@ -872,16 +909,15 @@ void characterSelectScreen(u8 team) {
                         break;
                     }
                     id = captains[j];
-                    for (k = 0; k < 54; k++) {
-                        if (lbl_8034E9A0._478D[team][k] == id) {
-                            rj = k;
+                    for (rankIndex = 0; rankIndex < 54; rankIndex++) {
+                        if (lbl_8034E9A0._478D[team][rankIndex] == id) {
+                            rj = rankIndex;
                             break;
                         }
                     }
                     if (ri > rj) {
-                        tmp = captains[j];
                         captains[j] = captains[i];
-                        captains[i] = tmp;
+                        captains[i] = id;
                     }
                 }
             }
@@ -889,7 +925,8 @@ void characterSelectScreen(u8 team) {
                 if (captains[i] == -1) {
                     break;
                 }
-                placeFielder(fielders, captains[i]);
+                pos = lbl_80109054[0][lbl_8034E9A0.chars[(u8)(captains[i] / 9)][(u8)(captains[i] % 9)].stats.CharacterClass];
+                PLACE_FIELDER(captains[i]);
             }
         }
     }
@@ -921,16 +958,15 @@ void characterSelectScreen(u8 team) {
                 break;
             }
             id = others[j];
-            for (k = 0; k < 54; k++) {
-                if (lbl_8034E9A0._478D[team][k] == id) {
-                    rj = k;
+            for (rankIndex = 0; rankIndex < 54; rankIndex++) {
+                if (lbl_8034E9A0._478D[team][rankIndex] == id) {
+                    rj = rankIndex;
                     break;
                 }
             }
             if (ri > rj) {
-                tmp = others[j];
                 others[j] = others[i];
-                others[i] = tmp;
+                others[i] = id;
             }
         }
     }
@@ -939,24 +975,11 @@ void characterSelectScreen(u8 team) {
             break;
         }
         pos = lbl_80109054[0][lbl_8034E9A0.chars[others[i] / 9][others[i] % 9].stats.CharacterClass];
-        for (k = 0; k < 5; k++, pos++) {
-            if (fielders[*pos] == -1) {
-                fielders[*pos] = others[i];
-                break;
-            }
-        }
-        if (k == 5) {
-            do {
-                r = randRange_FUN_80042bf0(0, 8);
-            } while (fielders[r] != -1);
-            fielders[r] = others[i];
-        }
+        PLACE_FIELDER(others[i]);
     }
     for (i = 0; i < 9; i++) {
-        src = &lbl_8034E9A0.chars[fielders[i] / 9][fielders[i] % 9];
-        dst = &inMemRoster[team][i];
-        copyRosterEntry(dst, src);
-        fn_80066EAC(team);
+        copyRosterEntry(&inMemRoster[team][i], &lbl_8034E9A0.chars[fielders[i] / 9][fielders[i] % 9]);
+        buildTeamChemistry(team);
         lbl_80354720[team][i].rosterIndex = i;
         lbl_80354720[team][i].battingSlot = i;
         for (k = 0; k < 9; k++) {
@@ -968,6 +991,8 @@ void characterSelectScreen(u8 team) {
         lbl_80354720[team][i].position = oldPos[k];
     }
 }
+
+#undef PLACE_FIELDER
 
 // .text:0x80064A04 size:0x13E8
 void unsure_FillRosterPositions(u8 team) {

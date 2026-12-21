@@ -3003,11 +3003,37 @@ void fn_1_15CE0(void) {
     }
 }
 
+static inline u8 prevEnabledSlot(u8 slot) {
+    do {
+        if (slot == 0) {
+            slot = 6;
+        } else {
+            slot--;
+        }
+    } while (lbl_1_data_2390[slot] == 0);
+    return slot;
+}
+
+static inline u8 nextEnabledSlot(u8 slot) {
+    do {
+        if (++slot == 7) {
+            slot = 0;
+        }
+    } while (lbl_1_data_2390[slot] == 0);
+    return slot;
+}
+
+static inline void resumeAnimTimers(void) {
+    s32 i;
+    for (i = 0; i < 5; i++) {
+        if (lbl_1_bss_67B8[i] != NULL) {
+            fn_1_26B7C(lbl_1_bss_67B8[i]);
+        }
+    }
+}
+
 // .text:0x00015760 size:0x580
-// Registers only: the target stores 0 from i's r30 (0x1C) wherever it stores a
-// constant 0 before the loop, where this loads li r0,0 each time
 void fn_1_15760(void) {
-    s32 i = 0;
     lbl_1_bss_5F73 = 0;
     if (lbl_1_bss_5F5C == 0) {
         if (lbl_803C77B8[0].repeat & 8) {
@@ -3021,19 +3047,13 @@ void fn_1_15760(void) {
         } else if (lbl_803C77B8[0].repeat & 1) {
             switch (lbl_1_bss_307C) {
             case 0: {
+                u8 slot = lbl_1_bss_6940[lbl_1_bss_5F73]._44;
                 s32 prev = lbl_1_bss_6940[lbl_1_bss_5F73]._44;
-                u8 slot = prev;
-                do {
-                    if (slot == 0) {
-                        slot = 6;
-                    } else {
-                        slot--;
-                    }
-                } while (lbl_1_data_2390[slot] == 0);
+                slot = prevEnabledSlot(slot);
                 lbl_1_bss_6940[lbl_1_bss_5F73]._44 = slot;
                 if (prev != slot) {
-                    lbl_1_bss_5F5C = 1;
                     lbl_1_bss_6940[lbl_1_bss_5F73]._45 = 0;
+                    lbl_1_bss_5F5C = 1;
                 }
                 break;
             }
@@ -3075,17 +3095,13 @@ void fn_1_15760(void) {
         } else if (lbl_803C77B8[0].repeat & 2) {
             switch (lbl_1_bss_307C) {
             case 0: {
+                u8 slot = lbl_1_bss_6940[lbl_1_bss_5F73]._44;
                 s32 prev = lbl_1_bss_6940[lbl_1_bss_5F73]._44;
-                u8 slot = prev;
-                do {
-                    if (++slot == 7) {
-                        slot = 0;
-                    }
-                } while (lbl_1_data_2390[slot] == 0);
+                slot = nextEnabledSlot(slot);
                 lbl_1_bss_6940[lbl_1_bss_5F73]._44 = slot;
                 if (prev != slot) {
-                    lbl_1_bss_5F5C = 1;
                     lbl_1_bss_6940[lbl_1_bss_5F73]._45 = 0;
+                    lbl_1_bss_5F5C = 1;
                 }
                 break;
             }
@@ -3114,11 +3130,7 @@ void fn_1_15760(void) {
                     Unk0060Elem* elem = lbl_8036E548._0060->_34;
                     elem->_5C = 0.0f;
                     elem->_59 = 1;
-                    for (; i < 5; i++) {
-                        if (lbl_1_bss_67B8[i] != NULL) {
-                            fn_1_26B7C(lbl_1_bss_67B8[i]);
-                        }
-                    }
+                    resumeAnimTimers();
                 }
                 break;
             case 5:
@@ -3172,7 +3184,18 @@ void fn_1_15760(void) {
             lbl_1_bss_5F71 = 1;
         }
     }
-    fn_1_D71C(lbl_1_bss_5F73);
+
+    // Same node search as fn_1_D71C. This menu discards the frame.
+    {
+        s32 i;
+        UnkList0610* list = lbl_8036E548._0060->_34[lbl_1_bss_5F73]._00;
+        s32 count = lbl_8036E548._0060->_34[lbl_1_bss_5F73]._00->_06;
+        for (i = 0; i < count; i++) {
+            if (list->_18[i]->_E8 != NULL && list->_18[i]->_E8->_C != NULL) {
+                break;
+            }
+        }
+    }
 }
 
 // .text:0x0001540C size:0x354
@@ -3372,14 +3395,23 @@ void fn_1_14FB8(void) {
 }
 
 // .text:0x0001496C size:0x64C
-// The target loads lbl_1_bss_6940[lbl_1_bss_5F73]._46 at entry (unused) before
-// clearing lbl_1_bss_5F73; otherwise registers only
 void fn_1_1496C(void) {
-    UnkTaskMenu0610* task;
+    UnkTaskMenu0610* task = (UnkTaskMenu0610*)lbl_803CC1B8;
     s32 i;
+    const volatile u8* previous;
+    s32 left;
+
+    // The original reads the old flag even after advancing past the only slot.
+    // Index 1 reaches the next buffer, which is adjacent only on GameCube.
+#ifdef __MWERKS__
+    previous = (const volatile u8*)((u32)lbl_1_bss_6940 + lbl_1_bss_5F73 * sizeof(Unk6940) + 0x46);
+#else
+    previous = lbl_1_bss_5F73 == 0 ? &lbl_1_bss_6940[0]._46 : &lbl_1_bss_6988[0x46];
+#endif
+    left = lbl_803C77B8[0].repeat & 1;
     lbl_1_bss_5F73 = 0;
-    task = (UnkTaskMenu0610*)lbl_803CC1B8;
-    if (lbl_803C77B8[0].repeat & 1) {
+    (void)*previous;
+    if (left) {
         if (lbl_1_bss_68FC._40[lbl_1_bss_5F73] != 0) {
             do {
                 lbl_1_bss_68FC._40[lbl_1_bss_5F73]--;

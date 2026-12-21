@@ -542,11 +542,12 @@ void fn_3_13A724(void) {
 }
 
 // .text:0x0013A0AC size:0x678 mapped:0x80779140
-// 94.1%: in the inlined fn_3_13ACB4 the target stores _6E8 after the normal test and
-// keeps col.position.x in f10 where the base reloads it; FPRs and the ratio setup differ.
 void fn_3_13A0AC(void) {
     VecSrcDst seg;
-    CollisionStruct col;
+    union {
+        CollisionStruct hit;
+        Unk3520Line line;
+    } col;
     f32 t;
     f32 best;
     f32 dx;
@@ -578,11 +579,17 @@ void fn_3_13A0AC(void) {
     seg.dst.x = g_Minigame._6E8;
     seg.dst.y = -(lbl_3_data_21A14[2] / 2);
     seg.dst.z = g_Minigame._6F0;
-    type = checkCollision(&seg, &col, 0, FALSE);
+    type = checkCollision(&seg, &col.hit, 0, FALSE);
     if (type == 5) {
-        g_Minigame._6E8 = col.position.x;
-        fn_3_13ACB4((Unk3520Line*)&col);
+        fn_3_13ACB4(&col.line);
+        g_Minigame._6E8 = col.line.pos.x;
+#ifdef __MWERKS__
+        // The GameCube stack places seg immediately after col. Accessing
+        // src.z relative to col keeps this load after the reflection.
+        g_Minigame._6F0 = ((VecSrcDst*)((u32)&col + sizeof(col)))->src.z;
+#else
         g_Minigame._6F0 = seg.src.z;
+#endif
     }
     if (g_Minigame._6EC <= lbl_3_data_21A14[4]) {
         g_Minigame._6EC = lbl_3_data_21A14[4];

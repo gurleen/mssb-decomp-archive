@@ -185,13 +185,26 @@ void CalcBusDPL2(float *vol_tab, float *fvl, float *fvr, float *rvl, float *rvr,
          ((1.f - pi->rpan_fm) * pan_tab_dpl2[pi->rpan_im] + pi->rpan_fm * pan_tab[pi->rpan_im + 1]);
 }
 
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_lifetimes off
+#endif
 void salCalcVolume(u8 voltab_index, SAL_VOLINFO *vi, float vol, u32 pan, u32 span, float auxa,
                    float auxb, u32 itd, u32 dpl2)
 {
-  float *vol_tab; // r30
-  float p;        // r63
-  float sp;       // r62
-  SAL_PANINFO pi; // r1+0x2C
+  float *vol_tab;
+  float p;
+  float sp;
+  float mirroredPan;
+  SAL_PANINFO pi;
+
+#ifdef __MWERKS__
+  // The order of the front pan fields determines the saved floating-point registers.
+  pi.pan_f = 0.f;
+  pi.span_f = 0.f;
+  pi.pan_fm = 0.f;
+  pi.span_fm = 0.f;
+#endif
 
   if (voltab_index == 0)
   {
@@ -216,10 +229,17 @@ void salCalcVolume(u8 voltab_index, SAL_VOLINFO *vi, float vol, u32 pan, u32 spa
 
   if (dpl2 != FALSE)
   {
-    pi.rpan_f = fmod(p, 1.f);
+    struct {
+      float direct;
+      float mirrored;
+    } rear;
+
+    rear.direct = fmod(p, 1.f);
     pi.rpan_i = p;
-    pi.rpan_fm = fmod(2.f - p, 1.f);
+    rear.mirrored = fmod(2.f - p, 1.f);
     pi.rpan_im = 2.f - p;
+    pi.rpan_f = rear.direct;
+    pi.rpan_fm = rear.mirrored;
   }
 
   if (itd != FALSE)
@@ -231,10 +251,10 @@ void salCalcVolume(u8 voltab_index, SAL_VOLINFO *vi, float vol, u32 pan, u32 spa
   pi.pan_i = p;
   pi.span_f = fmod(sp, 1.f);
   pi.span_i = sp;
-  p = 2.f - p;
+  mirroredPan = 2.f - p;
   sp = 2.f - sp;
-  pi.pan_fm = fmod(p, 1.f);
-  pi.pan_im = p;
+  pi.pan_fm = fmod(mirroredPan, 1.f);
+  pi.pan_im = mirroredPan;
   pi.span_fm = fmod(sp, 1.f);
   pi.span_im = sp;
 
@@ -252,3 +272,6 @@ void salCalcVolume(u8 voltab_index, SAL_VOLINFO *vi, float vol, u32 pan, u32 spa
     vi->volAuxBS = 0.f;
   }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif

@@ -113,6 +113,18 @@ The 0x27D8 bytes between the task queue and the frusta hold 510 [sprite vertices
 
 The [Challenge scene](../include/challenge/scene.h) starts at 0x472B4. The scene setup clears 0x240 bytes. Four draw records of 0x6C bytes start at 0x5C and end where the display list begins at 0x20C. The viewer tests the signed byte at 0x239. Starting a new object at 0x472B4 adds four bytes of section alignment and shifts all subsequent addresses. The scene and selection records therefore follow the last local variables in [rep_7BF0.c](../src/challenge/rep_7BF0.c).
 
-[work.c](../src/challenge/work.c) starts on the next suitable boundary at 0x47698. Its [sound records](../include/challenge/sound.h) include listener and emitter parameters, a MusyX listener and emitter, and the sound menu. [The two animation lookups](../src/challenge/rep_7920.c) have strides of 0x20 and 0x8. The array bounds describe the maximum number of whole records that fit before the next symbol. The number of slots used in play remains unknown.
+[work.c](../src/challenge/work.c) starts on the next suitable boundary at 0x47698. Its [sound records](../include/challenge/sound.h) include listener and emitter parameters, a MusyX listener and emitter, and the sound menu. [The two animation lookups](../src/challenge/rep_7920.c) have strides of 0x20 and 0x8. A test link with 85 animation records and five clips places the clips at the exact offset used by the original. The number of slots used in play remains unknown.
 
-The five ranges starting at 0x474F4, 0x47688, 0x476A8, 0x49AC8 and 0x4C6F0 have no known references. The linker retains them separately. The original grouping of common symbols is uncertain. The rebuilt module reproduces the offsets of every referenced record and ends at 0x4C720.
+The common symbol test reproduces 0x10 extra bytes after the selection at 0x47674 and 0x28 after the animation records at 0x4BC30. Three ranges starting at 0x474F4, 0x476A8 and 0x49AC8 still have no identified use. The original grouping of common symbols is uncertain. The rebuilt module reproduces the offsets of every referenced record and ends at 0x4C720.
+
+## Pause menu, lighting and sprite storage
+
+The test link described under [menu work area](#menu-work-area) also reproduces the following main executable offsets. The table gives the size of each first symbol before and after linking the listed groups with common symbols enabled.
+
+| First record | Following records in address order | Before | After |
+| --- | --- | --- | --- |
+| [Pause state](../src/static/pause_menu.c) and 16 bytes of unknown use | [Team setup](../src/static/team_setup.c), [player statistics](../src/static/player_stats.c), [roster](../src/static/roster.c) and [save state](../src/static/save_state.c) | 0xCFB8 | 0x24C98 |
+| [Four lights](../src/static/model_work.c) and four bytes of unknown use | 13 actor backups and model state | 0x44 | 0x51E4 |
+| [864 sprite slots](../src/static/spani_work.c) | 864 sprite objects and 20 animation files | 0x1B00 | 0x2A7B0 |
+
+For the pause test, use the 16 definitions from the four files in reverse file order, followed by a struct containing `PauseState` and the unidentified bytes. Omitting the 16 bytes produces a distance of 0x24C88 to the stream table. Including them reproduces all 16 offsets through the mission tracker. The lighting test similarly gives 0x51E0 without the four bytes. These tests support the grouping but cannot determine which object owned the extra bytes. The current build reserves the inferred linker excess only under MWCC. Keep these reservations out of portable state snapshots.

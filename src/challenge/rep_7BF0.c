@@ -148,7 +148,9 @@ static const Vec lbl_1_rodata_7DCC = { 0.0f, 0.0f, 0.0f };
 #else
 #define KEEP_STORAGE
 #endif
-KEEP_STORAGE u8 lbl_1_common_bss_47688[0x10];
+#ifdef __MWERKS__
+KEEP_STORAGE u8 lbl_1_common_bss_47688[sizeof(ChallengeFlags)];
+#endif
 ChallengeSelection lbl_1_common_bss_47674;
 KEEP_STORAGE u8 lbl_1_common_bss_474F4[0x180];
 Scene0138 lbl_1_common_bss_472B4;

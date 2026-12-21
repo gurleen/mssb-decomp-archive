@@ -10,8 +10,11 @@
 #endif
 
 AnimClip lbl_1_common_bss_4C6F8[5];
-KEEP_STORAGE u8 lbl_1_common_bss_4C6F0[8];
-AnimSub lbl_1_common_bss_4BC30[0xAC8 / sizeof(AnimSub)];
+#ifdef __MWERKS__
+// The first common allocation includes the size of the five clips.
+KEEP_STORAGE u8 lbl_1_common_bss_4C6D0[sizeof(lbl_1_common_bss_4C6F8)];
+#endif
+AnimSub lbl_1_common_bss_4BC30[85];
 KEEP_STORAGE u8 lbl_1_common_bss_49AC8[0x2168];
 ChallengeSoundMenu lbl_1_common_bss_49A78;
 ChallengeSoundState lbl_1_common_bss_49994;

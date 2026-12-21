@@ -25,8 +25,8 @@ typedef struct ChallengeFlags {
 
 extern ChallengeFlags lbl_1_common_bss_47698;
 
-// Capacity up to the next known symbol. The two arrays have different strides.
-extern AnimSub lbl_1_common_bss_4BC30[0xAC8 / sizeof(AnimSub)];
+// The animation capacity is inferred from MWLD common allocation sizes.
+extern AnimSub lbl_1_common_bss_4BC30[85];
 extern AnimClip lbl_1_common_bss_4C6F8[5];
 
 #endif // !__CHALLENGE_WORK_H_

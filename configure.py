@@ -710,7 +710,8 @@ config.libs = [
             Object(Matching, "static/roster.c"),
             Object(Matching, "static/save_state.c"),
             Object(Matching, "static/display_state.c"),
-            Object(Matching, "static/model_work.c"),
+            # The four bytes after the scene lights are in .bss.
+            Object(Matching, "static/model_work.c", extra_cflags=["-sdata 0"]),
             Object(Matching, "static/spani_work.c"),
             Object(Matching, "static/selection_state.c"),
             Object(Matching, "static/io_work.c"),
@@ -764,7 +765,7 @@ config.libs = [
             Object(Matching, "Musyx/synth_vsamples.c"),
             Object(Matching, "Musyx/s_data.c"),
             Object(Matching, "Musyx/hw_dspctrl.c"),
-            Object(NonMatching, "Musyx/hw_volconv.c"),
+            Object(Matching, "Musyx/hw_volconv.c"),
             Object(Matching, "Musyx/snd3d.c"),
             Object(Matching, "Musyx/snd_init.c"),
             Object(Matching, "Musyx/snd_math.c"),

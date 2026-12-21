@@ -1468,7 +1468,7 @@ HVQM4/hvqm4dec.c:
 	.sbss       start:0x803CC3F8 end:0x803CC400
 
 static/pause_menu.c:
-	.bss        start:0x803297E0 end:0x80336788
+	.bss        start:0x803297E0 end:0x8034E478
 
 static/team_setup.c:
 	.bss        start:0x8034E478 end:0x80353260

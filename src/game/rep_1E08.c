@@ -30,6 +30,7 @@
 #include "game/rep_EA0.h"
 #include "game/rep_140.h"
 #include "static/sub.h"
+#include "static/sprt.h"
 #include "static/static_8004AC00.h"
 #include "static/dvd_work.h"
 
@@ -45,9 +46,9 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ Vec pos;
-    /* 0x0C */ s16 _0C;
-    /* 0x0E */ u8 _0E;
-    /* 0x0F */ u8 _0F;
+    /* 0x0C */ s16 textureIndex;
+    /* 0x0E */ u8 type;
+    /* 0x0F */ u8 depthMode;
 } UnkKey1E08; // size: 0x10
 
 typedef struct {
@@ -201,7 +202,7 @@ typedef struct {
 } UnkAramFile1E08;
 
 typedef struct {
-    /* 0x00 */ GXTexObj* textures;
+    /* 0x00 */ TextureDesc* textures;
     /* 0x04 */ UnkKey1E08* keys;
     /* 0x08 */ Vec pos;
     /* 0x14 */ u32 frame;
@@ -263,13 +264,6 @@ typedef struct {
     /* 0x00 */ u8 _00[0xEC];
     /* 0xEC */ MtxPtr mtx;
 } UnkBone1E08;
-
-typedef struct {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ u32 color;
-    /* 0x10 */ s16 s;
-    /* 0x12 */ s16 t;
-} UnkSpriteVtx1E08; // size: 0x14
 
 typedef struct {
     /* 0x00 */ u8 _00[0x18];
@@ -1970,11 +1964,6 @@ extern void fn_80035750(void* arg0, void* arg1, s32 arg2);
 extern UnkSkeleton1E08** fn_800111D8(UnkPlayer1E08* player);
 extern s32 fn_8005268C(void);
 extern camera_803c639c_s* fn_80052734(s32 index);
-extern void fn_800B24D4(s32 id);
-extern void fn_800B27DC(Mtx44 proj, GXProjectionType type);
-extern void fn_800B2160(s32 mode);
-extern void fn_800B21A8(void);
-extern void DrawSprite_TexObj(UnkSpriteVtx1E08* vtx, GXTexObj* tex, s32 arg2);
 extern void fn_8003A550(s32 idx, VecXYZ* pos, Vec* dir, BOOL flag);
 extern void fn_800363D8(UnkTask1E08* task, s32 id, s32 part, s32 kind, s32 value);
 extern void fn_8003656C(UnkTask1E08* task, s32 id, s32 part, s32 kind, s32 value);
@@ -2008,8 +1997,6 @@ void fn_3_C0770(void) {
 }
 
 // .text:0x000C0134 size:0x63C mapped:0x806FF1C8
-// Registers only, in the drawing loop: the target swaps the 0x4330 and GX FIFO bases
-// (r5/r8) and the float registers of i and n; loop-bound and n forms did not fix it.
 BOOL fn_3_C0134(void* arg) {
     Vec tmp;
     Vec offs[2];
@@ -2022,6 +2009,7 @@ BOOL fn_3_C0134(void* arg) {
     s32 i;
     u16 idx;
     f32 t;
+    s32 alphaDrop;
     u32 color;
     for (i = 0; i < 13; i++) {
         player = lbl_8036E548._2C50[i];
@@ -2115,9 +2103,11 @@ BOOL fn_3_C0134(void* arg) {
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, ((lbl_3_bss_9952 - 1) * 3 + 1) * 2);
         n = (lbl_3_bss_9952 - 1) * 3;
         for (i = 0; i < (lbl_3_bss_9952 - 1) * 3 + 1; i++) {
-            t = (f32)i / (f32)n;
-            color = (lbl_3_bss_9958 - i * lbl_3_bss_9958 / n) | 0xFFFFFF00;
+            alphaDrop = i * lbl_3_bss_9958;
             GXPosition3f32(pts[0][i].x, pts[0][i].y, pts[0][i].z);
+            alphaDrop /= n;
+            color = (lbl_3_bss_9958 - alphaDrop) | 0xFFFFFF00;
+            t = (f32)i / (f32)n;
             GXColor1u32(color);
             GXTexCoord2f32(t, 0.0f);
             GXPosition3f32(pts[1][i].x, pts[1][i].y, pts[1][i].z);
@@ -2936,7 +2926,6 @@ void fn_3_BD8D8(void) {
 }
 
 // .text:0x000BD80C size:0xCC mapped:0x806FC8A0
-// The actor reload before CTRLSetRotation still uses r4 instead of r3.
 void fn_3_BD80C(s32 arg0) {
     UnkEffects1E08* effects = &lbl_3_common_bss_35154.effects;
     Unk8036E548* scene = &lbl_8036E548;
@@ -2944,8 +2933,14 @@ void fn_3_BD80C(s32 arg0) {
 
     if (effects->marker.visible) {
         CTRLSetTranslation(&scene->_0070->control, marker->pos.x, marker->pos.y, marker->pos.z);
-        CTRLSetRotation(&scene->_0070->control, 57.295776f * marker->rot.x, 57.295776f * marker->rot.y,
-                        57.295776f * marker->rot.z);
+        {
+            // Load the conversion factor before reloading the actor after translation.
+            static const f32 degreesPerRadian = 57.295776f;
+            f32 scale = *(const volatile f32*)&degreesPerRadian;
+            UnkActor1E08* self = ((volatile Unk8036E548*)scene)->_0070;
+            CTRLSetRotation(&self->control, scale * marker->rot.x, scale * marker->rot.y,
+                            scale * marker->rot.z);
+        }
         fn_800BD548(scene->_0070->_34, 4, scene->_00AC, scene->_00B0, scene->_00B4, scene->_00B8);
     }
     fn_800BD8C4(scene->_0070, arg0);
@@ -3066,7 +3061,7 @@ void fn_3_BD434(s32 stadium, s32 mode) {
     lbl_3_common_bss_35154.effects._1C = 0.3125f;
     lbl_3_common_bss_35154.effects._20 = 0.0002f;
     lbl_3_common_bss_35154.effects._24 = 0.5f;
-    for (i = 0; keys[i]._0E < 4; i++) {
+    for (i = 0; keys[i].type < 4; i++) {
     }
     lbl_3_common_bss_35154.effects._2C = 1;
     lbl_3_common_bss_35154.effects.pos.x = lbl_3_common_bss_35154.effects.keys[i].pos.x;
@@ -3135,12 +3130,18 @@ void fn_3_BD1D4(void) {
     return;
 }
 
+static inline bool differentSize(f32 a, f32 b) {
+    return a != b;
+}
+
+static inline f64 scaleAngle(f64 scale, f64 value) {
+    return scale * value;
+}
+
 // .text:0x000BCA20 size:0x7B4 mapped:0x806FBAB4
-// Draft: scheduling and float registers differ throughout (the target keeps depth in
-// f24 and invZoom in f28); a 1000-variant sample of f32 declaration orders gave 87.98%.
 void fn_3_BCA20(void) {
-    UnkSpriteVtx1E08 vtx[4];
-    camera_803c639c_s* camera;
+    SprtVtx vtx[4];
+    const volatile camera_803c639c_s* camera;
     Mtx m;
     Vec quad[4];
     Vec pos;
@@ -3163,10 +3164,12 @@ void fn_3_BCA20(void) {
     f32 depth;
     f32 dist;
     f32 maxDist;
+    f32 zoom;
 
     camera = fn_80052768_getCamera(0);
+    zoom = camera->zoom;
+    invZoom = 1.0f / zoom;
     depth = -lbl_3_bss_9978._000.z / 1280.0f;
-    invZoom = 1.0f / camera->zoom;
     if (lbl_3_common_bss_35154.effects.visible) {
         keys = lbl_3_common_bss_35154.effects.keys;
         fn_800B24D4(10);
@@ -3176,28 +3179,28 @@ void fn_3_BCA20(void) {
         pos.y = lbl_3_bss_9978._000.y;
         pos.z = 0.0f;
         dist = PSVECMag(&pos);
+        pos.x = scaleValue(scaleValue(scaleValue(640.0f, lbl_3_bss_9978._000.z), invZoom), 0.5f) / -1280.0f;
+        pos.y = scaleValue(scaleValue(scaleValue(448.0f, lbl_3_bss_9978._000.z), invZoom), 0.5f) / -1280.0f;
         pos.z = 0.0f;
-        pos.x = 640.0f * lbl_3_bss_9978._000.z * invZoom * 0.5f / -1280.0f;
-        pos.y = 448.0f * lbl_3_bss_9978._000.z * invZoom * 0.5f / -1280.0f;
         maxDist = PSVECMag(&pos);
-        angle = 3.1415925f * (f32)(lbl_3_common_bss_35154.effects.frame * 2) / (f32)lbl_3_common_bss_35154.effects.period;
         fade = -255.0f * dist / maxDist;
-        axis.z = 0.0f;
+        angle = 3.1415925f * (f32)(lbl_3_common_bss_35154.effects.frame * 2) / (f32)lbl_3_common_bss_35154.effects.period;
         axis.x = lbl_3_bss_996C.y;
         axis.y = -lbl_3_bss_996C.x;
+        axis.z = 0.0f;
         PSVECNormalize(&axis, &axis);
         i = 0;
-        while (keys[i].pos.z != 0.0f) {
+        while (differentSize(keys[i].pos.z, 0.0f)) {
             key = &keys[i];
-            if (key->_0F == 0 && lbl_3_common_bss_35154.effects._2E) {
+            if (key->depthMode == 0 && lbl_3_common_bss_35154.effects._2E) {
                 i++;
                 continue;
             }
-            fn_800B21A8();
+            fn_800B21A8(key->depthMode);
             PSVECScale(&lbl_3_bss_996C, key->pos.x, &pos);
             PSVECAdd(&lbl_3_bss_9978._000, &pos, &pos);
             size = lbl_3_common_bss_35154.effects._28 * key->pos.z / 100.0f;
-            switch (key->_0E) {
+            switch (key->type) {
             case 0:
             case 1:
                 alpha = 255;
@@ -3209,7 +3212,7 @@ void fn_3_BCA20(void) {
             }
             if (alpha > 0) {
                 alpha |= 0xFFFFFF00;
-                switch (key->_0E) {
+                switch (key->type) {
                 case 0:
                     c = size * cos(angle);
                     s = size * sin(angle);
@@ -3257,12 +3260,15 @@ void fn_3_BCA20(void) {
                     quad[3].z = pos.z * depth;
                     break;
                 case 3:
-                    c = 3.1415925f * (2.0f * (lbl_3_bss_9978._000.x + lbl_3_bss_9978._000.y)) * lbl_3_common_bss_35154.effects._20;
-                    rot.z = sin(c);
-                    rot.w = cos(c);
+                    c = 3.1415925f * (2.0f * (lbl_3_bss_9978._000.x + lbl_3_bss_9978._000.y));
+                    c *= lbl_3_common_bss_35154.effects._20;
+                    s = sin(c);
+                    c = cos(c);
+                    rot.z = s;
+                    rot.w = c;
                     rot.x = 0.0f;
                     rot.y = 0.0f;
-                    c = 3.1415925f * (0.5 * (lbl_3_common_bss_35154.effects._1C * dist)) / maxDist * 0.5;
+                    c = scaleAngle((3.1415925f * (0.5 * (lbl_3_common_bss_35154.effects._1C * dist))) / maxDist, 0.5);
                     s = sin(c);
                     q.w = cos(c);
                     q.x = axis.x * s;
@@ -3270,12 +3276,8 @@ void fn_3_BCA20(void) {
                     q.z = axis.z * s;
                     PSQUATMultiply(&q, &rot, &q);
                     PSMTXQuat(m, &q);
-                    scale = 1.0f + lbl_3_common_bss_35154.effects._24 * dist / maxDist;
+                    scale = 1.0f + (lbl_3_common_bss_35154.effects._24 * dist) / maxDist;
                     size *= invZoom * (scale * scale);
-                    quad[0].z = 0.0f;
-                    quad[1].z = 0.0f;
-                    quad[2].z = 0.0f;
-                    quad[3].z = 0.0f;
                     quad[0].x = -size * (-lbl_3_bss_9978._000.z / 1280.0f);
                     quad[0].y = -size * (-lbl_3_bss_9978._000.z / 1280.0f);
                     quad[1].x = -size * (-lbl_3_bss_9978._000.z / 1280.0f);
@@ -3284,11 +3286,15 @@ void fn_3_BCA20(void) {
                     quad[2].y = size * (-lbl_3_bss_9978._000.z / 1280.0f);
                     quad[3].x = size * (-lbl_3_bss_9978._000.z / 1280.0f);
                     quad[3].y = -size * (-lbl_3_bss_9978._000.z / 1280.0f);
+                    quad[0].z = 0.0f;
+                    quad[1].z = 0.0f;
+                    quad[2].z = 0.0f;
+                    quad[3].z = 0.0f;
                     for (j = 0, v = quad; j < 4; j++, v++) {
                         PSMTXMultVec(m, v, v);
-                        v->x = depth * (pos.x + v->x) + v->x;
-                        v->y = depth * (pos.y + v->y) + v->y;
-                        v->z = depth * (pos.z + v->z) + v->z;
+                        v->x += depth * (pos.x + v->x);
+                        v->y += depth * (pos.y + v->y);
+                        v->z += depth * (pos.z + v->z);
                     }
                     break;
                 }
@@ -3304,19 +3310,19 @@ void fn_3_BCA20(void) {
                 vtx[3].pos.x = quad[3].x;
                 vtx[3].pos.y = quad[3].y;
                 vtx[3].pos.z = quad[3].z;
-                vtx[0].s = 0;
-                vtx[0].t = 0;
-                vtx[1].s = 0;
-                vtx[1].t = 0x400;
-                vtx[2].s = 0x400;
-                vtx[2].t = 0x400;
-                vtx[3].s = 0x400;
-                vtx[3].t = 0;
+                vtx[0].st[0] = 0;
+                vtx[0].st[1] = 0;
+                vtx[1].st[0] = 0;
+                vtx[1].st[1] = 0x400;
+                vtx[2].st[0] = 0x400;
+                vtx[2].st[1] = 0x400;
+                vtx[3].st[0] = 0x400;
+                vtx[3].st[1] = 0;
                 vtx[0].color = alpha;
                 vtx[1].color = alpha;
                 vtx[2].color = alpha;
                 vtx[3].color = alpha;
-                DrawSprite_TexObj(vtx, &lbl_3_common_bss_35154.effects.textures[key->_0C], 0);
+                DrawSprite_TexObj(vtx, &lbl_3_common_bss_35154.effects.textures[key->textureIndex]);
             }
             i++;
         }

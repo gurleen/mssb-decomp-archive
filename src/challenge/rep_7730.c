@@ -900,19 +900,19 @@ void fn_1_25F98(void) {
     }
 }
 
-// The target's copies inlined in fn_1_25064 and fn_1_25C68 load 0.015625f for the last
-// argument directly, while fn_1_24A8C reaches it through its address; no single body
-// compiled to both (about 100 forms tried), so the callers inline this second helper.
-static inline void fn_1_24A8C_copy(void) {
-    ChainTask7730* task = lbl_803CC1B8;
+// Use one scale constant for the chain simulation and friction calculation.
+static const f32 lbl_1_rodata_78C4 = 1.0f / 64.0f;
+#define CHAIN_SCALE (*(const f32*)&lbl_1_rodata_78C4)
+
+static inline void initChainParams(ChainTask7730* task) {
     f32 dt;
 
     fn_80038E2C(&lbl_1_bss_45868);
     lbl_1_bss_45868._0000._00 = task->_1A;
     lbl_1_bss_45868._0000._04 = task->_14;
-    lbl_1_bss_45868._0000._08 = task->_18 / 64.0f;
-    lbl_1_bss_45868._0000._0C = task->_1C / 64.0f;
-    lbl_1_bss_45868._0000._10 = task->_1E / 64.0f;
+    lbl_1_bss_45868._0000._08 = task->_18 * CHAIN_SCALE;
+    lbl_1_bss_45868._0000._0C = task->_1C * CHAIN_SCALE;
+    lbl_1_bss_45868._0000._10 = task->_1E * CHAIN_SCALE;
     lbl_1_bss_45868._0000._14 = task->_20 / 10000.0f;
     lbl_1_bss_45868._0000._20 = task->_2A;
     dt = 1.0f / lbl_1_bss_45868._0000._20;
@@ -922,7 +922,14 @@ static inline void fn_1_24A8C_copy(void) {
     if (lbl_803C77B8[0].held & 0x40) {
         lbl_1_bss_45868._0000._20 = 1;
     }
-    fn_80038CD0(task->_2B, &lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, task->_24 / 64.0f);
+}
+
+// The inlined callers multiply the final argument directly.
+static inline void fn_1_24A8C_copy(void) {
+    ChainTask7730* task = lbl_803CC1B8;
+
+    initChainParams(task);
+    fn_80038CD0(task->_2B, &lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, task->_24 * CHAIN_SCALE);
 }
 
 // .text:0x00025C68 size:0x330
@@ -1161,7 +1168,7 @@ void fn_1_24C4C(PhysNode7730* nodes, s32 count, Vec* external, f32 k, f32 dampin
     i = count;
     while (i-- != 0) {
         if (nodes[i]._38 == 0 && nodes[i]._08.y <= task->_28 / 1000.0f && PSVECMag(&nodes[i]._20) != 0.0f) {
-            friction = task->_1E / 64.0f * nodes[i]._2C.y;
+            friction = task->_1E * CHAIN_SCALE * nodes[i]._2C.y;
             if (friction < 0.0f) {
                 friction = -friction;
             }
@@ -1182,29 +1189,19 @@ void fn_1_24C4C(PhysNode7730* nodes, s32 count, Vec* external, f32 k, f32 dampin
 }
 
 // .text:0x00024A8C size:0x1C0
-// 92.90%: the final call's argument setup is scheduled differently (the target forms the
-// bss addresses before loading 0.015625f through its address); `/ 64.0f` scores 89.78%.
 void fn_1_24A8C(void) {
     ChainTask7730* task = lbl_803CC1B8;
-    f32 dt;
+    f32 value;
+    f32 scaled;
 
-    fn_80038E2C(&lbl_1_bss_45868);
-    lbl_1_bss_45868._0000._00 = task->_1A;
-    lbl_1_bss_45868._0000._04 = task->_14;
-    lbl_1_bss_45868._0000._08 = task->_18 / 64.0f;
-    lbl_1_bss_45868._0000._0C = task->_1C / 64.0f;
-    lbl_1_bss_45868._0000._10 = task->_1E / 64.0f;
-    lbl_1_bss_45868._0000._14 = task->_20 / 10000.0f;
-    lbl_1_bss_45868._0000._20 = task->_2A;
-    dt = 1.0f / lbl_1_bss_45868._0000._20;
-    lbl_1_bss_45868._0000._18 = dt;
-    lbl_1_bss_45868._0000._1C = dt * dt;
-    lbl_1_bss_45868._0000._24 = 1.0f / (2.0f * dt);
-    if (lbl_803C77B8[0].held & 0x40) {
-        lbl_1_bss_45868._0000._20 = 1;
-    }
-    fn_80038CD0(task->_2B, &lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, task->_24 * 0.015625f);
+    initChainParams(task);
+    // This entry point converts the task value before loading the scale.
+    value = *(const volatile u16*)&task->_24;
+    scaled = value * *(const volatile f32*)&lbl_1_rodata_78C4;
+    fn_80038CD0(task->_2B, &lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, scaled);
 }
+
+#undef CHAIN_SCALE
 
 // .text:0x000248BC size:0x1D0
 void fn_1_248BC(s32 count) {

@@ -4,24 +4,6 @@
 #include "Dolphin/os.h"
 #include "string.h"
 
-typedef struct SprtTex {
-    /* 0x00 */ void* image;
-    /* 0x04 */ void* tlut;
-    /* 0x08 */ u16 height;
-    /* 0x0A */ u16 width;
-    /* 0x0C */ u8 wrapS;
-    /* 0x0D */ u8 wrapT;
-    /* 0x0E */ u8 minFilter;
-    /* 0x0F */ u8 magFilter;
-    /* 0x10 */ f32 lodBias;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 minLod;
-    /* 0x16 */ u8 maxLod;
-    /* 0x17 */ u8 format;
-    /* 0x18 */ u16 tlutCount;
-    /* 0x1A */ u8 tlutFormat;
-} SprtTex;
-
 typedef struct SprtProj {
     /* 0x00 */ f32 type;
     /* 0x04 */ f32 p[6];
@@ -30,7 +12,7 @@ typedef struct SprtProj {
 typedef struct SprtState {
     /* 0x00 */ Mtx view;
     /* 0x30 */ SprtProj proj;
-    /* 0x4C */ SprtTex* tex[7];
+    /* 0x4C */ TextureDesc* tex[7];
     /* 0x68 */ u16 _68[8];
     /* 0x78 */ u32 zmode;
     /* 0x7C */ u32 _7C;
@@ -446,7 +428,7 @@ void fn_800B2160(u8 value) {
 }
 
 // .text:0x800B1EBC size:0x2A4
-s32 fn_800B1EBC(SprtTex* tex, s32 id, u32 width, u32 height) {
+s32 fn_800B1EBC(TextureDesc* tex, s32 id, u32 width, u32 height) {
     u16 v;
     GXTexMapID map = id + 1;
     GXTexCoordID coord = id;
@@ -496,7 +478,7 @@ s32 fn_800B1EBC(SprtTex* tex, s32 id, u32 width, u32 height) {
                 wrapT = GX_CLAMP;
             }
         }
-        GDSetTexLookupMode(map, wrapS, wrapT, tex->minFilter, tex->magFilter, tex->minLod, tex->maxLod, tex->lodBias, 0, 0, 0);
+        GDSetTexLookupMode(map, wrapS, wrapT, tex->minFilter, tex->magFilter, tex->minLOD, tex->maxLOD, tex->lodBias, 0, 0, 0);
         GDSetTexImgAttr(map, tex->width, tex->height, tex->format);
         GDSetTexImgPtr(map, tex->image);
         dirty = 1;
@@ -514,7 +496,7 @@ s32 fn_800B1EBC(SprtTex* tex, s32 id, u32 width, u32 height) {
 
 // .text:0x800B1500 size:0x9BC
 // The update flag still uses r6 in place of r30 at +0x704, +0x7FC and +0x828.
-void DrawSprite(s32 prim, SprtVtx* verts, s32 count, SprtTex* tex, u32 width, u32 height) {
+void DrawSprite(s32 prim, SprtVtx* verts, s32 count, TextureDesc* tex, u32 width, u32 height) {
     s32 dirty;
     s32 update;
     s32 changed;
@@ -601,7 +583,7 @@ void DrawSprite(s32 prim, SprtVtx* verts, s32 count, SprtTex* tex, u32 width, u3
 }
 
 // .text:0x800B1468 size:0x98
-void fn_800B1468(Vec* pos, u32 color, SprtTex* tex) {
+void fn_800B1468(Vec* pos, u32 color, TextureDesc* tex) {
     SprtVtx verts[4];
     s32 i;
 
@@ -631,12 +613,12 @@ void fn_800B1388(SprtVtx* verts) {
 }
 
 // .text:0x800B1350 size:0x38
-void DrawSprite_TexObj(SprtVtx* verts, SprtTex* tex) {
+void DrawSprite_TexObj(SprtVtx* verts, TextureDesc* tex) {
     DrawSprite(GX_QUADS, verts, 4, tex, tex->width, tex->height);
 }
 
 // .text:0x800B1314 size:0x3C
-void fn_800B1314(SprtVtx* verts, SprtTex* tex, u32 width, u32 height) {
+void fn_800B1314(SprtVtx* verts, TextureDesc* tex, u32 width, u32 height) {
     DrawSprite(GX_QUADS, verts, 4, tex, width, height);
 }
 

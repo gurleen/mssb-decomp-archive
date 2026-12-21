@@ -2,6 +2,7 @@
 #define __STATIC_SPRT_H_
 
 #include "mssbTypes.h"
+#include "static/texture_desc.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/GX/GXEnum.h"
 
@@ -14,7 +15,6 @@ typedef struct SprtVtx {
 // 0x27D8 bytes before the frusta, enough for 510 vertices.
 extern SprtVtx lbl_803C8A24[510];
 
-struct SprtTex;
 struct SprtLayer;
 
 enum { SPRT_LAYER_COUNT = 23 };
@@ -27,15 +27,15 @@ void fn_800B117C(u8 value);
 void fn_800B1188(void);
 void DrawNullSprite(struct SprtVtx* verts, s32 count);
 void fn_800B12DC(struct SprtVtx* verts, s32 count);
-void fn_800B1314(struct SprtVtx* verts, struct SprtTex* tex, u32 width, u32 height);
-void DrawSprite_TexObj(struct SprtVtx* verts, struct SprtTex* tex);
+void fn_800B1314(struct SprtVtx* verts, TextureDesc* tex, u32 width, u32 height);
+void DrawSprite_TexObj(struct SprtVtx* verts, TextureDesc* tex);
 void fn_800B1388(struct SprtVtx* verts);
 void fn_800B13C0(Vec* pos, u32* colors, s32 count);
-void fn_800B1468(Vec* pos, u32 color, struct SprtTex* tex);
+void fn_800B1468(Vec* pos, u32 color, TextureDesc* tex);
 // Supply at least four readable positions even for a three-vertex fan.
 // The drawing code probes verts[3].pos.x independently of count.
-void DrawSprite(s32 prim, struct SprtVtx* verts, s32 count, struct SprtTex* tex, u32 width, u32 height);
-s32 fn_800B1EBC(struct SprtTex* tex, s32 id, u32 width, u32 height);
+void DrawSprite(s32 prim, struct SprtVtx* verts, s32 count, TextureDesc* tex, u32 width, u32 height);
+s32 fn_800B1EBC(TextureDesc* tex, s32 id, u32 width, u32 height);
 void fn_800B2160(u8 value);
 s32 fn_800B216C(u8 enable, s32 func, u8 update);
 void fn_800B21A8(s32 mode);

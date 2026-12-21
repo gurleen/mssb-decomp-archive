@@ -1500,8 +1500,9 @@ static inline void drawGlyph(TextBox* box, s32 x, s32 y, u16 u, u16 v, u16 w, u3
     fn_800100A4(x, y, u, v, w, color, font, box->_00);
 }
 
-static inline SabEntry* getModelAnim(TextModel* model) {
-    return &lbl_803C4BE0[model->_66];
+static inline void setTextBoxPosition(s32 index, s16 x, s16 y) {
+    lbl_80366B18.boxes[index].x = x;
+    lbl_80366B18.boxes[index].y = y;
 }
 
 // .text:0x800111B4 size:0x24
@@ -2084,11 +2085,10 @@ void fn_8000FD54(s32 i, s16 a, s16 b, s16 c, s16 d) {
     box->_20[3] = d;
 }
 
-// Differs: registers only; the target keeps c and the digit value in r25 and saves r25-r31
-// (frame 0x30). Declaration orders, c/code types and decode forms did not fix it.
 // .text:0x8000FA9C size:0x2B8
 s32 fn_8000FA9C(s32 i) {
     u16** strings;
+    const u16* firstGlyph;
     TextBox* box = &lbl_80366B18.boxes[i];
     u16* str;
     u16* sub;
@@ -2101,6 +2101,7 @@ s32 fn_8000FA9C(s32 i) {
     BOOL alt = FALSE;
     s32 code;
     s32 n;
+    u16 width;
 
     str = box->text;
     if (box->font == 2) {
@@ -2111,6 +2112,7 @@ s32 fn_8000FA9C(s32 i) {
         narrow = 9;
     }
     strings = lbl_80366B18.fonts[0]->strings;
+    firstGlyph = lbl_80366B18._7F4;
     while (TRUE) {
         if (nested) {
             c = *sub++;
@@ -2118,7 +2120,8 @@ s32 fn_8000FA9C(s32 i) {
             c = *str++;
         }
         if (c & 0x4000) {
-            code = c & 0x3FFF;
+            code = c;
+            code &= 0x3FFF;
             switch (code) {
             case 0:
                 if (nested) {
@@ -2196,12 +2199,13 @@ s32 fn_8000FA9C(s32 i) {
                     c = lbl_80366218[c];
                     c &= 0x7FFF;
                 }
-                n = glyphIndex(c);
-                c = lbl_800E90F4[n][box->font];
+                c %= 2116;
+                n = c - (*firstGlyph & 0x7FFF) - 1;
+                width = lbl_800E90F4[n][box->font];
             } else {
-                c = lbl_800E8F60[c][box->font];
+                width = lbl_800E8F60[c][box->font];
             }
-            x += c;
+            x += width;
             x += box->spacing;
         }
         if (x > max) {
@@ -2258,14 +2262,11 @@ void fn_8000F8F4(TextModelSet* set) {
     }
 }
 
-// Differs: each array address (box, anim) takes its base in r3 and offset in r0 in the target,
-// the other way round in the base, so &anim->file is not a lwzu; index helpers did not fix it.
 // .text:0x8000F534 size:0x3C0
 void fn_8000F534(TextModel* model, BOOL active) {
     AnimValues cur;
     AnimValues next;
-    TextBox* box;
-    SabEntry* anim;
+    s32 anim;
     TextSlot* slot;
     BOOL flag = FALSE;
     u16 frame;
@@ -2290,8 +2291,8 @@ void fn_8000F534(TextModel* model, BOOL active) {
     }
     lbl_80366B18.boxes[slot->box].state = 2;
     frame = model->_64;
-    anim = getModelAnim(model);
-    fn_8000CEF0(anim->file, frame, 0, slot->_06, (u32*)&cur);
+    anim = model->_66;
+    fn_8000CEF0(lbl_803C4BE0[anim].file, frame, 0, slot->_06, (u32*)&cur);
     x = cur.x;
     y = cur.y;
     if (model->flags & 8) {
@@ -2309,7 +2310,7 @@ void fn_8000F534(TextModel* model, BOOL active) {
     } else if (v == 22) {
         lbl_80366B18.boxes[slot->box].font = 0;
     } else {
-        fn_8000CEF0(anim->file, cur._06, 0, 0, (u32*)&next);
+        fn_8000CEF0(lbl_803C4BE0[anim].file, cur._06, 0, 0, (u32*)&next);
         v = (next._0C << 8) / 1024;
         if (v < 17) {
             flag = TRUE;
@@ -2320,16 +2321,13 @@ void fn_8000F534(TextModel* model, BOOL active) {
             lbl_80366B18.boxes[slot->box].font = 0;
         }
     }
+    // Both size paths set the same coordinates in the original.
     if (flag) {
-        box = &lbl_80366B18.boxes[slot->box];
-        box->x = x;
-        box->y = y;
+        setTextBoxPosition(slot->box, x, y);
     } else {
-        box = &lbl_80366B18.boxes[slot->box];
-        box->x = x;
-        box->y = y;
+        setTextBoxPosition(slot->box, x, y);
     }
-    if (fn_8000CEF0(anim->file, frame, 1, slot->_06, (u32*)&cur)) {
+    if (fn_8000CEF0(lbl_803C4BE0[anim].file, frame, 1, slot->_06, (u32*)&cur)) {
         lbl_80366B18.boxes[slot->box]._0C = multBottomBits_asFloat(cur.color, model->_58);
         lbl_80366B18.boxes[slot->box]._14 = cur.x - lbl_80366B18.boxes[slot->box].x;
         lbl_80366B18.boxes[slot->box]._16 = cur.y - lbl_80366B18.boxes[slot->box].y;

@@ -15,6 +15,7 @@ Sections:
 	.sbss2      type:bss align:32
 
 static/game_defaults.c:
+	.data6      start:0x800E6380 end:0x800E6396
 	.rodata     start:0x800E63A0 end:0x800E6550
 	.data       start:0x800E8300 end:0x800E8AA8
 	.sdata      start:0x803CB740 end:0x803CB754
@@ -89,6 +90,9 @@ static/static_80021188.c:
 	.sdata      start:0x803CB7D8 end:0x803CB7E0
 	.sbss       start:0x803CBC40 end:0x803CBC48
 	.sdata2     start:0x803CC548 end:0x803CC560
+
+static/card_work.c:
+	.sbss       start:0x803CBC48 end:0x803CBC54
 
 static/static_80021AC8.c:
 	extab       start:0x80005AB0 end:0x80005B08
@@ -296,6 +300,7 @@ static/static_8005268C.c:
 	extabindex  start:0x80007E54 end:0x80007E9C
 	.text       start:0x8005268C end:0x800531D0
 	.sdata      start:0x803CB880 end:0x803CB888
+	.sbss       start:0x803CBD10 end:0x803CBD18
 	.sdata2     start:0x803CC870 end:0x803CC8D0
 
 static/static_800531D0.c:
@@ -303,6 +308,7 @@ static/static_800531D0.c:
 	extabindex  start:0x80007E9C end:0x80007F20
 	.text       start:0x800531D0 end:0x80056AE4
 	.data       start:0x80100080 end:0x801000A8
+	.bss        start:0x802E4BB0 end:0x802E4BC0
 
 static/pause_sprites.c:
 	.data       start:0x801000A8 end:0x80108AA8
@@ -975,6 +981,9 @@ Dolphin/MSL_C/MSL_Common/rand.c:
 	.text       start:0x8009D864 end:0x8009D884
 	.sdata      start:0x803CBA80 end:0x803CBA88
 
+Dolphin/MSL_C/MSL_Common/float.c:
+	.sdata      start:0x803CBA88 end:0x803CBA8C
+
 Dolphin/MSL_C/MSL_Common/string.c:
 	.text       start:0x8009D884 end:0x8009DA0C
 
@@ -1294,6 +1303,7 @@ C3/control/control.c:
 	extabindex  start:0x80008B5C end:0x80008BB0
 	.text       start:0x800B845C end:0x800B993C
 	.data       start:0x801116A0 end:0x80111700
+	.sbss       start:0x803CC1E8 end:0x803CC1EC
 	.sdata2     start:0x803CCFD8 end:0x803CCFF8
 
 C3/geoPalette/DisplayObject.c:
@@ -1456,6 +1466,7 @@ Musyx/hw_aramdma.c:
 Musyx/hw_dolphin.c:
 	.text       start:0x800DE2A0 end:0x800DE7F0
 	.bss        start:0x80326D40 end:0x80328DA0
+	.sdata      start:0x803CBB88 end:0x803CBB8A
 	.sbss       start:0x803CC3C8 end:0x803CC3F8
 
 Musyx/hw_memory.c:

@@ -2,6 +2,8 @@
 #include "stl/math.h"
 #include "mssbTypes.h"
 
+s32 lbl_803CC1E8;
+
 void CTRLSetScale(Control *control, f32 x, f32 y, f32 z) {
     control->type |= CTRL_SCALE;
     control->type &= ~(CTRL_MTX);

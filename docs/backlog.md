@@ -60,7 +60,7 @@ Batch 15 found about 160 KB of main-DOL code that no unit covered, above the SDK
 
 ## Code coverage
 
-Every range of `.text` and `.init` in the DOL and three RELs has a source unit. Some units still have partial matches and link from the original binaries.
+Every range of `.text` and `.init` in the DOL and three RELs has a source unit. Some units still have partial matches and link from the original binaries. The only remaining automatic split is the MusyX DSP program at `0x80115900`. The [build identifier](../src/static/game_defaults.c) occupies a separate 22-byte `.data6` section, and the [audio driver](../src/Musyx/hw_dolphin.c) supplies the DSP transfer length from the declared program size.
 
 The four [MetroTRK file operations](../src/Dolphin/TRK_MINNOW_DOLPHIN/targsupp.s) now have individual function symbols. Their trap and return instructions already linked at eight-byte intervals from `0x80095CB0` to `0x80095CC8`. The former C wrapper exposed them as labels within a single function. The assembler aligns the block once and gives each entry a size of eight bytes.
 

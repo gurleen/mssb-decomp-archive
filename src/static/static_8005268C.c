@@ -12,8 +12,8 @@ extern struct CamTask {
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 extern void fn_80011640(Mtx src, Mtx dst);
 extern void fn_800369DC(f32 zoom);
-extern fn_800528AC_parameter lbl_803CBD10;
-extern s32 lbl_803CBD14;
+s32 lbl_803CBD14;
+fn_800528AC_parameter lbl_803CBD10;
 
 s32 lbl_803CB880 = 1;
 

@@ -5,6 +5,8 @@
 #include "Dolphin/OS/OSThread.h"
 #include "musyx/dsp_import.h"
 
+u16 dspSlaveLength = sizeof(dspSlave);
+
 static DSPTaskInfo dsp_task ATTRIBUTE_ALIGN(8);
 static u16 dram_image[4096] ATTRIBUTE_ALIGN(32);
 

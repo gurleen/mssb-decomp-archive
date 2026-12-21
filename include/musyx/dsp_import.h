@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-extern char dspSlave[];
+extern char dspSlave[0x1EC0];
 extern u16 dspSlaveLength;
 
 #ifdef __cplusplus

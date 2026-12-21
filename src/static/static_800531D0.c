@@ -67,7 +67,7 @@ extern void fn_8000FEE8(s32 id);
 extern void fn_8000F8F4(SpaniTask* task);
 extern SpaniTask* lbl_803CC1B8;
 
-extern u8 lbl_802E4BB0[16];
+u8 lbl_802E4BB0[16];
 
 static inline BOOL isLockState(s32 lock, s32 state) {
     return lock == state ? TRUE : FALSE;

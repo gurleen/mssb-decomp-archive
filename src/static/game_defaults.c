@@ -7,6 +7,17 @@
 #include "menus/scene.h"
 #include "menus/random.h"
 
+// The retail build identifies itself in a separate section after the destructors.
+#ifdef __MWERKS__
+#pragma force_active on
+#pragma section RW ".data6"
+__declspec(section ".data6")
+#endif
+char gameBuildVersion[] = "Ver.05/07/23-11:48:04";
+#ifdef __MWERKS__
+#pragma force_active reset
+#endif
+
 f32 lbl_803CB740[2] = { 0.4f, 1.0f };
 u8 lbl_803CB748[6] = { 18, 15, 27, 8, 28, 23 };
 u32 lbl_803CB750 = 1;

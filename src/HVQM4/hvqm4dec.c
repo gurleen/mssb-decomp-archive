@@ -1362,13 +1362,14 @@ void fn_800E423C(VideoInfo* info, MCPlane* mc) {
 
 static inline void readMotion(BitBufferWithTree* bt, s32 shift, s32* mv) {
     s32 limit = 1 << (shift + 5);
-    s32 delta = (u32)fn_800E0CC8(bt) << shift;
+    s32 code = fn_800E0CC8(bt);
+    u32 delta = (u32)code << shift;
     int i;
 
     for (i = shift - 1; i >= 0; --i) {
         delta += (!getBit(&bt->buf) ? 0 : 1) << i;
     }
-    *mv += delta;
+    *mv += (s32)delta;
     if (*mv >= limit) {
         *mv -= limit << 1;
     } else if (*mv < -limit) {
@@ -1385,8 +1386,10 @@ void fn_800E46D4(VideoInfo* info, u8* dst, u8* prev, u8* next) {
     s32 x;
     s32 y;
     int i;
-    s32 shift;
+    int j;
     u8* frame;
+    BlockData* first;
+    BlockData* block;
     MCPlane mc[3];
 
     fn_800E2B8C(state->planes, mc, dst, prev, next);
@@ -1395,7 +1398,8 @@ void fn_800E46D4(VideoInfo* info, u8* dst, u8* prev, u8* next) {
     frame = dst;
     for (i = 0; i < 3; i++) {
         mc[i].dst_row = frame;
-        mc[i].block_row = mc[i].block = state->planes[i].first;
+        first = state->planes[i].first;
+        mc[i].block_row = mc[i].block = first;
         frame += state->planes[i].size;
     }
 
@@ -1404,31 +1408,34 @@ void fn_800E46D4(VideoInfo* info, u8* dst, u8* prev, u8* next) {
     for (y = 0; y < info->height; y += 8) {
         beginMCRow(mc);
         for (x = 0; x < info->width; x += 8) {
-            u8 flags = mc[0].block->type;
-            s32 type = (flags >> 5) & 3;
+            u8 flags;
+            s32 type;
+
+            block = mc[0].block;
+            flags = block->type;
+            type = (flags >> 5) & 3;
             if (type == 0) {
                 fn_800E40E4(state, mc);
             } else {
                 s32 nextRef = type - 1;
+
                 if (nextRef != ref) {
                     ref = nextRef;
                     if (nextRef == 0) {
-                        for (i = 0; i < 3; i++) {
-                            mc[i].ref = mc[i].prev;
+                        for (j = 0; j < 3; j++) {
+                            mc[j].ref = mc[j].prev;
                         }
                     } else {
-                        for (i = 0; i < 3; i++) {
-                            mc[i].ref = mc[i].next;
+                        for (j = 0; j < 3; j++) {
+                            mc[j].ref = mc[j].next;
                         }
                     }
                     mvY = 0;
                     mvX = 0;
                 }
 
-                shift = state->mv_h_shift[ref];
-                readMotion(&state->mv_h, shift, &mvX);
-                shift = state->mv_v_shift[ref];
-                readMotion(&state->mv_v, shift, &mvY);
+                readMotion(&state->mv_h, state->mv_h_shift[ref], &mvX);
+                readMotion(&state->mv_v, state->mv_v_shift[ref], &mvY);
 
                 if (!((flags >> 4) & 1)) {
                     fn_800E3E3C(state, mc, (x << 1) + mvX, (y << 1) + mvY);

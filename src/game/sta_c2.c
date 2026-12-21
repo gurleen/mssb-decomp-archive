@@ -3242,8 +3242,7 @@ void fn_3_CDB48(StaC2Particle* p, StaC2Spawner* spawner) {
 }
 
 // .text:0x000CD968 size:0x1E0 mapped:0x8070C9FC
-// The corner calculations still differ in register allocation and scheduling.
-u8 fn_3_CD968(Vec* pos, f32 width, f32 height) {
+u8 fn_3_CD968(Vec* __restrict pos, f32 width, f32 height) {
     Vec out;
     Vec corners[4];
     camera_803c639c_s* camera;
@@ -3254,31 +3253,42 @@ u8 fn_3_CD968(Vec* pos, f32 width, f32 height) {
     f32 right;
     f32 bottom;
     f32 top;
+    Vec extent;
+    Vec center;
+    f32 half;
+    f32 scale;
+    f32 x;
     f32 halfWidth;
     f32 halfHeight;
-    f32 x;
-    f32 y;
 
     camera = fn_80052734(fn_8005268C());
     PSMTXMultVec(camera->view, pos, pos);
     if (pos->z > -1.0f || pos->z < -512.0f) {
         return FALSE;
     }
-    stadiumDepthCorners(corners)[3].z = pos->z;
-    halfHeight = height / 2.0f;
+
+    // Keep the center and half extents separate so MWCC schedules the depth writes first.
+    half = 0.5f;
+    scale = (f32)half;
+    halfHeight = height * scale;
+    extent.y = halfHeight;
     x = pos->x;
-    y = pos->y;
+    center.x = x;
+    center.y = pos->y;
+    stadiumDepthCorners(corners)[3].z = pos->z;
     stadiumDepthCorners(corners)[2].z = pos->z;
-    halfWidth = width / 2.0f;
+    halfWidth = width * scale;
+    extent.x = halfWidth;
     corners[0].z = corners[1].z = pos->z;
-    left = x - halfWidth;
-    bottom = y - halfHeight;
-    right = x + halfWidth;
-    top = y + halfHeight;
+    bottom = center.y - extent.y;
+    left = center.x - extent.x;
+    right = center.x + extent.x;
+    top = center.y + extent.y;
     corners[0].x = corners[3].x = left;
     corners[1].x = corners[2].x = right;
     corners[0].y = corners[1].y = bottom;
     corners[3].y = corners[2].y = top;
+
     for (i = 0; i < 4; i++) {
         PSMTX44MultVec(camera->proj, &corners[i], &out);
         code = out.x < -1.0f;

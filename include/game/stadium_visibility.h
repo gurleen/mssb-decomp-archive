@@ -5,8 +5,8 @@
 
 #ifdef __MWERKS__
 // Keep MWCC from combining the first two depth stores with the other corners.
-static inline volatile Vec* stadiumDepthCorners(Vec* corners) {
-    return (volatile Vec*)(size_t)corners;
+static inline Vec* stadiumDepthCorners(Vec* corners) {
+    return (Vec*)(size_t)corners;
 }
 #else
 static inline Vec* stadiumDepthCorners(Vec* corners) {

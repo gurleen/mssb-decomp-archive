@@ -1048,13 +1048,21 @@ void fn_3_1194FC(void) {
 }
 
 // .text:0x001194AC size:0x50 mapped:0x80758540
-// 96.50%: registers differ; the target's lwzx takes i * 0x90 first and the actor array second.
+// The actor lookup still exchanges the array base and byte offset registers.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_1194AC(s32 i) {
+    u8 frame = lbl_3_data_2265C[g_Minigame.piranhaPanic._1B84[i - 0x85]];
     UnkActor3310* actor = lbl_8036E548._0068->_34;
 
     actor += i;
-    actor->_00->_18[0]->_14->_08->_0C->_20 = lbl_3_data_2265C[g_Minigame.piranhaPanic._1B84[i - 0x85]];
+    actor->_00->_18[0]->_14->_08->_0C->_20 = frame;
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x00119468 size:0x44 mapped:0x807584FC
 void fn_3_119468(s32 i) {
@@ -1193,13 +1201,21 @@ void fn_3_1189C8(s32 i, s32 anim, s32 frame, s32 duration, u8 loop) {
 }
 
 // .text:0x0011897C size:0x4C mapped:0x80757A10
-// 95.79%: registers differ; the target's lwzx takes i * 0x90 first and the actor array second.
+// The actor lookup still exchanges the array base and byte offset registers.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_11897C(s32 i) {
+    u8 frame = lbl_3_data_22670[g_Minigame.piranhaPanic._0000[i - 0x82]._2C];
     UnkActor3310* actor = lbl_8036E548._0068->_34;
 
     actor += i;
-    actor->_00->_14->_08->_0C->_20 = lbl_3_data_22670[g_Minigame.piranhaPanic._0000[i - 0x82]._2C];
+    actor->_00->_14->_08->_0C->_20 = frame;
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x0011887C size:0x100 mapped:0x80757910
 void fn_3_11887C(void) {

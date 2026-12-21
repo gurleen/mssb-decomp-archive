@@ -797,7 +797,6 @@ void fn_3_19FA4(void) {
     VecXZ keys[5];
     VecXZ out;
     f32 t;
-    f32 zoom;
     f32 elapsed;
     f32 duration;
 
@@ -861,14 +860,17 @@ void fn_3_19FA4(void) {
         g_pCamera->_2874 = fn_3_9FDD8(out.x);
 
         {
-            const lbl_3_data_A40_s* start = &lbl_3_data_A40[g_pCamera->_0004[g_pCamera->_0013]];
-            const lbl_3_data_A40_s* end = &lbl_3_data_A40[g_pCamera->_0004[g_pCamera->_0013 + 1]];
+            const lbl_3_data_A40_s* start;
+            const lbl_3_data_A40_s* end;
+            u8 step;
 
+            step = g_pCamera->_0013;
+            start = &lbl_3_data_A40[g_pCamera->_0004[step]];
+            end = &lbl_3_data_A40[g_pCamera->_0004[step + 1]];
             elapsed = g_pCamera->_000E;
             duration = segmentFrames;
-            zoom = start->_0C;
-            t = elapsed * (end->_0C - zoom) / duration;
-            g_pCamera->_2878 = t + zoom;
+            t = elapsed * (end->_0C - start->_0C) / duration;
+            g_pCamera->_2878 = t + start->_0C;
         }
         updateCameraFromRadians();
         g_pCamera->_289C = radToShortAngle(g_pCamera->_2870);

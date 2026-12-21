@@ -483,8 +483,7 @@ static inline StaC5Model* getModel(u8 idx) {
 }
 
 // .text:0x000F6FDC size:0x1468 mapped:0x80736070
-// 98.70%: the target loads (u8)n1 for the first loop before the lbl_8036E548 base and
-// strength-reduces the props loop's model address (getModel's u8 index here re-extends i).
+// The model table and loop counters still use different registers.
 void fn_3_F6FDC(void** files) {
     s32 n1;
     u8 end;
@@ -536,12 +535,13 @@ void fn_3_F6FDC(void** files) {
             break;
         }
     }
-    numModels = total + n2;
+    total += n2;
+    numModels = total;
     lbl_8036E548._6C = ActorObjectInitTable((u8)(numModels + 4));
     lbl_3_common_bss_350E4._6D = numModels + 4;
     j = 0;
     lbl_3_bss_B219 = i = 0;
-    for (; i < (u8)n1; i++, j++) {
+    for (; i < (u8)n1; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[1]], NULL, 0);
         fn_3_B97DC(&lbl_8036E548._6C->models[j], files[indices[1] + 2]);
     }
@@ -555,7 +555,7 @@ void fn_3_F6FDC(void** files) {
     fn_800BDC88(lbl_8036E548._6C, (u8)(j + 1), (u8)(j + 1), files[indices[3]], NULL, 0);
     j += 2;
     fieldModel = j;
-    for (i = 0; i < (u8)n2; i++, j++) {
+    for (i = 0; i < (u8)n2; j++, i++) {
         fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[4]], NULL, (s32)files[indices[4] + 2]);
         fn_3_B98E8((struct StadiumModel1D58*)&lbl_8036E548._6C->models[j]);
     }
@@ -594,12 +594,12 @@ void fn_3_F6FDC(void** files) {
     if (g_d_GameSettings.GameModeSelected != 7) {
         lbl_3_bss_B21D = 0;
         idx = 0;
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < 5; count++, idx++, prop++, i++) {
             if (lbl_3_data_1B884[i].type == 6 || prop->type != 0) {
                 break;
             }
             entry->_9D = 0;
-            draw->_74 = getModel(i);
+            draw->_74 = &lbl_8036E548._6C->models[idx];
             entry->_C2 = idx;
             entry->_C3u = pitcherModel;
             draw->_78 = files[indices[9]];
@@ -609,8 +609,6 @@ void fn_3_F6FDC(void** files) {
             entry->_9C = i;
             entry->_C5 = count;
             fn_3_F3BB0(entry);
-            count++;
-            idx++;
             draw->_90_5 = 1;
             draw->_92 = 0xFF;
             draw->_8C = NULL;
@@ -620,7 +618,6 @@ void fn_3_F6FDC(void** files) {
             draw->_98 = 1;
             draw->_9A = 1;
             entry = ++draw;
-            prop++;
             lbl_3_bss_B21E++;
         }
         end = FALSE;

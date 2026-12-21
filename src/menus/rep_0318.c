@@ -1021,10 +1021,17 @@ static inline s32 isRosterLocked(void) {
 }
 
 // .text:0x0000CE44 size:0x1168
-// 99.01%: the captain lookup is scheduled differently and port is in r30 instead of r31.
+// The late port flag checks still exchange r18 and r19.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_2_CE44(s32 port) {
     s32 used = 0;
     s8 freeCount = 0;
+#ifdef __MWERKS__
+    BOOL locked;
+#endif
     s32 cap;
     s32 i;
     s32 c;
@@ -1043,6 +1050,11 @@ void fn_2_CE44(s32 port) {
         goto end;
     }
     cap = lbl_8034E9A0.captains[port];
+#ifdef __MWERKS__
+    // Keep the captain lookup in MWCC's original instruction order.
+    locked = cap != 0;
+    (void)locked;
+#endif
     for (i = 0; i < 9; i++) {
         if (lbl_803C6724.character[port][i] != -1 && lbl_803C6724.character[port][i] != 54 && lbl_803C6724.character[port][i] != cap) {
             used++;
@@ -1200,8 +1212,9 @@ void fn_2_CE44(s32 port) {
             }
             fn_800625A4(port, 16);
         } else if (lbl_2_bss_F468._00[port] == 9 || lbl_2_bss_F468._00[port] == 10) {
+            u8* portFlags = lbl_2_bss_100B8._2E;
             if (lbl_2_bss_100B8._2E[port] != 0) {
-                lbl_2_bss_100B8._2E[port] = 0;
+                portFlags[port] = 0;
                 fn_800625A4(port, 18);
                 fn_2_1C34(0x200);
                 return;
@@ -1265,6 +1278,9 @@ void fn_2_CE44(s32 port) {
 end:
     fn_2_1C34(0x200);
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x0000CCE0 size:0x164
 void fn_2_CCE0(u8 port) {

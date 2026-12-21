@@ -3391,6 +3391,10 @@ static inline s32 fn_3_ParamBase(u8 kind) {
 
 // .text:0x0014737C size:0x3FC mapped:0x80786410
 // Only register assignments in the growth branch still differ.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 BOOL fn_3_14737C(Emitter3880* emitter) {
     Particle3880* p;
     Particle3880** link;
@@ -3423,18 +3427,18 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                 alpha = p->color[3];
                 scale = p->_4C == 1 ? p->vel.x : 1.0f;
                 if (grow > life - p->_4A) {
+                    s32 endSize;
+                    s32 startSize;
+                    s32 endBase;
                     s32 base = 10;
-                    f32 startSize;
-                    f32 endSize;
 
                     if (p->_4C == 1) {
                         base = 0;
                     }
-                    endSize = lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 5];
+                    endBase = fn_3_ParamBase(p->_4C);
+                    endSize = lbl_3_data_26E9C[endBase + 5];
                     startSize = lbl_3_data_26E9C[base + 4];
-                    endSize /= 100000.0f;
-                    startSize /= 100000.0f;
-                    size = scale * ((endSize - startSize) / grow);
+                    size = scale * ((endSize / 100000.0f - startSize / 100000.0f) / grow);
                     startAlpha = lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 7];
                     step = (lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8] - startAlpha) / grow;
                 } else {
@@ -3479,3 +3483,6 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
     } while ((p = *link) != NULL);
     return alive == 0;
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif

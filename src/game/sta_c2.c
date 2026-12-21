@@ -3241,8 +3241,7 @@ void fn_3_CDB48(StaC2Particle* p, StaC2Spawner* spawner) {
 }
 
 // .text:0x000CD968 size:0x1E0 mapped:0x8070C9FC
-// 93.77%: the target loads pos->x before pos->y for the corners and computes them in other
-// FPRs; the permuter found nothing better.
+// The order of the corner calculations still differs.
 u8 fn_3_CD968(Vec* pos, f32 width, f32 height) {
     Vec out;
     Vec corners[4];
@@ -3254,17 +3253,25 @@ u8 fn_3_CD968(Vec* pos, f32 width, f32 height) {
     f32 right;
     f32 bottom;
     f32 top;
+    f32 halfWidth;
+    f32 halfHeight;
+    f32 x;
+    f32 y;
 
     camera = fn_80052734(fn_8005268C());
     PSMTXMultVec(camera->view, pos, pos);
     if (pos->z > -1.0f || pos->z < -512.0f) {
         return FALSE;
     }
-    bottom = pos->y - height * 0.5f;
-    right = pos->x + width * 0.5f;
-    left = pos->x - width * 0.5f;
-    top = pos->y + height * 0.5f;
+    x = pos->x;
+    y = pos->y;
+    halfHeight = (f32)scaleValue(height, 0.5f);
+    halfWidth = (f32)scaleValue(width, 0.5f);
     corners[0].z = corners[1].z = corners[2].z = corners[3].z = pos->z;
+    left = x - halfWidth;
+    bottom = y - halfHeight;
+    right = x + halfWidth;
+    top = y + halfHeight;
     corners[0].x = corners[3].x = left;
     corners[1].x = corners[2].x = right;
     corners[0].y = corners[1].y = bottom;

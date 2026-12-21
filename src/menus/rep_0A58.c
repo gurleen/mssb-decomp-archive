@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "static/mission_state.h"
 #include "static/text_state.h"
@@ -81,12 +82,6 @@ extern struct {
     /* 0x44F2 */ u8 _44F2;
 } *lbl_2_bss_1A8248;
 
-typedef struct MenuSave0A58 {
-    /* 0x0000 */ u8 _0000[0x46F8];
-    /* 0x46F8 */ s8 _46F8;
-} MenuSave0A58;
-
-extern MenuSave0A58 lbl_8034E9A0;
 extern u8 lbl_800EFBA4[0x10];
 
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
@@ -1229,7 +1224,7 @@ s32 fn_2_5597C(void) {
 
 // .text:0x00054BB0 size:0xDCC
 void fn_2_54BB0(void) {
-    MenuSave0A58* save;
+    TeamSetup* save;
     Vec pos;
     MenuTask0A58* task = lbl_803CC1B8;
     MenuTask0A58* child;
@@ -1254,7 +1249,7 @@ void fn_2_54BB0(void) {
         fn_2_94604(0);
         fn_2_93C64();
         g_d_GameSettings.StadiumID = 0;
-        lbl_2_bss_1A824C->_197863 = save->_46F8;
+        lbl_2_bss_1A824C->_197863 = save->ports[0];
         child = fn_800B0A5C_insertQueue(fn_2_549B4, 2);
         child->_28 = 0;
         task->_10 = 0;

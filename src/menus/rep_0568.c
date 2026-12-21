@@ -1131,7 +1131,7 @@ void fn_2_17C88(void) {
             if (i * 9 + j == 53) {
                 goto done;
             }
-            size = lbl_2_data_241C[lbl_8034E9A0.chars[i][j].charId]._0[1] & 0x0FFFFFFF;
+            size = lbl_2_data_241C[lbl_8034E9A0.chars[i][j].stats.CharID]._0[1] & 0x0FFFFFFF;
             if (max < size) {
                 max = size;
             }
@@ -1173,7 +1173,7 @@ void fn_2_17648(void) {
                 goto done;
             }
             for (k = 0; k < 6; k++) {
-                size = lbl_2_data_277C[lbl_8034E9A0.chars[i][j].charId + k]._0[1] & 0x0FFFFFFF;
+                size = lbl_2_data_277C[lbl_8034E9A0.chars[i][j].stats.CharID + k]._0[1] & 0x0FFFFFFF;
                 if (max < size) {
                     max = size;
                 }

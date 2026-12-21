@@ -1,4 +1,5 @@
 #include "static/static_80056AE4.h"
+#include "static/team_setup.h"
 #include "static/pause_menu.h"
 #include "static/menu_screen.h"
 #include "static/menu_sprites.h"
@@ -18,12 +19,6 @@
 #include "static/static_8006C48C.h"
 #include "static/orderchange.h"
 #include "string.h"
-
-typedef struct PadHold {
-    /* 0x0 */ u16 _0;
-    /* 0x2 */ u16 _2;
-    /* 0x4 */ u16 _4;
-} PadHold; // size: 0x6
 
 typedef struct SpaniObj {
     /* 0x00 */ struct SpaniObj* parent;
@@ -73,29 +68,6 @@ extern struct {
     /* 0x36 */ u8 _36[0xE4 - 0x36];
     /* 0xE4 */ u8 _E4;
 } lbl_80361B20;
-
-typedef struct RosterEntry {
-    /* 0x00 */ u8 _00[0x31];
-    /* 0x31 */ u8 _31;
-    /* 0x32 */ u8 _32[0x34 - 0x32];
-    /* 0x34 */ u8 captainStar;
-    /* 0x35 */ u8 starSwing;
-    /* 0x36 */ u8 starPitch;
-    /* 0x37 */ u8 _37[0xA0 - 0x37];
-} RosterEntry; // size: 0xA0
-
-extern struct {
-    /* 0x0000 */ RosterEntry chars[6][9];
-    /* 0x21C0 */ u8 _21C0[0x46F8 - 0x21C0];
-    /* 0x46F8 */ s8 ports[2];
-    /* 0x46FA */ u8 _46FA[0x470D - 0x46FA];
-    /* 0x470D */ u8 _470D[2];
-    /* 0x470F */ u8 _470F[0x472C - 0x470F];
-    /* 0x472C */ PadHold _472C[2];
-    /* 0x4738 */ u8 _4738[0x47F9 - 0x4738];
-    /* 0x47F9 */ s8 _47F9[2][9][9];
-    /* 0x489B */ u8 _489B[2][9];
-} lbl_8034E9A0;
 
 extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
 
@@ -275,13 +247,13 @@ void fn_80061B9C(void) {
         if (left) {
             getSpaniObj(task, 6)->_54 &= ~2;
             getSpaniObj(task, 9)->_54 &= ~2;
-            getSpaniObj(task, 7)->_5C = (lbl_8034E9A0._470D[team] % 4) << 16;
-            getSpaniObj(task, 10)->_5C = (lbl_8034E9A0._470D[team] % 4) << 16;
+            getSpaniObj(task, 7)->_5C = (lbl_8034E9A0.logos[team] % 4) << 16;
+            getSpaniObj(task, 10)->_5C = (lbl_8034E9A0.logos[team] % 4) << 16;
         } else {
             getSpaniObj(task, 7)->_54 &= ~2;
             getSpaniObj(task, 10)->_54 &= ~2;
-            getSpaniObj(task, 6)->_5C = (lbl_8034E9A0._470D[team] % 4) << 16;
-            getSpaniObj(task, 9)->_5C = (lbl_8034E9A0._470D[team] % 4) << 16;
+            getSpaniObj(task, 6)->_5C = (lbl_8034E9A0.logos[team] % 4) << 16;
+            getSpaniObj(task, 9)->_5C = (lbl_8034E9A0.logos[team] % 4) << 16;
         }
         cpu = FALSE;
         if (g_d_GameSettings._10 == 0 && team != 0) {
@@ -1649,8 +1621,8 @@ void fn_8005C2B0(SpaniTask* task) {
             }
             getGridObj(task, i, team * 9, 0x64)->_54 &= ~2;
         }
-        getTeamObj(task, team, 8)->_5C = lbl_8034E9A0._470D[team] << 16;
-        getTeamObj(task, team, 0xC)->_5C = lbl_8034E9A0._470D[team] << 16;
+        getTeamObj(task, team, 8)->_5C = lbl_8034E9A0.logos[team] << 16;
+        getTeamObj(task, team, 0xC)->_5C = lbl_8034E9A0.logos[team] << 16;
     }
 }
 
@@ -1737,8 +1709,8 @@ void fn_8005BB5C(SpaniTask* task) {
                 }
             }
         }
-        getTeamObj(task, team, 8)->_5C = lbl_8034E9A0._470D[team] << 16;
-        getTeamObj(task, team, 0xC)->_5C = lbl_8034E9A0._470D[team] << 16;
+        getTeamObj(task, team, 8)->_5C = lbl_8034E9A0.logos[team] << 16;
+        getTeamObj(task, team, 0xC)->_5C = lbl_8034E9A0.logos[team] << 16;
     }
 }
 
@@ -1894,7 +1866,7 @@ void fn_8005AF68(SpaniTask* task) {
 
 static inline u16 getPadTrig(s32 pad, s32 team) {
     if (g_d_GameSettings._06 != 2) {
-        return lbl_8034E9A0._472C[pad]._2;
+        return lbl_8034E9A0.pads[pad].pressed;
     }
     return lbl_803297E0.pads[team].pressed;
 }
@@ -2056,7 +2028,7 @@ void starMissionRelated1(SpaniTask* task) {
         lbl_803297E0.pause.baseCharId = lbl_800E8558[lbl_803297E0.pause.charId].baseId;
         variant = starMissionCompletionTracker.characters[lbl_803297E0.pause.baseCharId].variantClassification;
         set = lbl_800E8558[lbl_803297E0.pause.charId].set;
-        level = lbl_8034E9A0.chars[lbl_803297E0.pause.charId / 9][lbl_803297E0.pause.charId % 9]._31;
+        level = lbl_8034E9A0.chars[lbl_803297E0.pause.charId / 9][lbl_803297E0.pause.charId % 9].stats.CharacterClass;
         switch (variant) {
         case 0:
             variant = 3;
@@ -2366,10 +2338,10 @@ void fn_80058B20(SpaniTask* task, u8 team) {
         player = &inMemRoster[team][lbl_803297E0.pause.slot[team] - 1];
         row = player->stats.CharID / 9;
         col = player->stats.CharID % 9;
-        star = lbl_8034E9A0.chars[row][col].captainStar;
+        star = lbl_8034E9A0.chars[row][col].stats.CaptainStarHitPitch;
         if (star == 0) {
-            swing = lbl_8034E9A0.chars[row][col].starSwing + 11;
-            pitch = lbl_8034E9A0.chars[row][col].starPitch + 11;
+            swing = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarSwing + 11;
+            pitch = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarPitch + 11;
         } else if (g_d_GameSettings.GameModeSelected != 5) {
             swing = star - 1;
             pitch = swing;
@@ -2377,8 +2349,8 @@ void fn_80058B20(SpaniTask* task, u8 team) {
             pitch = star - 1;
             hit = translateStarPitchHitIndex(pitch);
             if (hit != -1 && starMissionCompletionTracker._43C2[hit] == 0) {
-                swing = lbl_8034E9A0.chars[row][col].starSwing + 11;
-                pitch = lbl_8034E9A0.chars[row][col].starPitch + 11;
+                swing = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarSwing + 11;
+                pitch = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarPitch + 11;
             } else {
                 swing = pitch;
                 pitch = star - 1;
@@ -2515,10 +2487,10 @@ void fn_80058394(SpaniTask* task) {
         player = &inMemRoster[lbl_803297E0.pause.player][lbl_803297E0.pause.slot[lbl_803297E0.pause.player] - 1];
         row = player->stats.CharID / 9;
         col = player->stats.CharID % 9;
-        star = lbl_8034E9A0.chars[row][col].captainStar;
+        star = lbl_8034E9A0.chars[row][col].stats.CaptainStarHitPitch;
         if (star == 0) {
-            swing = lbl_8034E9A0.chars[row][col].starSwing + 11;
-            pitch = lbl_8034E9A0.chars[row][col].starPitch + 11;
+            swing = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarSwing + 11;
+            pitch = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarPitch + 11;
         } else if (g_d_GameSettings.GameModeSelected != 5) {
             swing = star - 1;
             pitch = swing;
@@ -2526,8 +2498,8 @@ void fn_80058394(SpaniTask* task) {
             pitch = star - 1;
             hit = translateStarPitchHitIndex(pitch);
             if (hit != -1 && starMissionCompletionTracker._43C2[hit] == 0) {
-                swing = lbl_8034E9A0.chars[row][col].starSwing + 11;
-                pitch = lbl_8034E9A0.chars[row][col].starPitch + 11;
+                swing = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarSwing + 11;
+                pitch = lbl_8034E9A0.chars[row][col].stats.NonCaptainStarPitch + 11;
             } else {
                 swing = pitch;
                 pitch = star - 1;
@@ -2572,17 +2544,17 @@ void fn_80058050(void) {
     if ((s32)starMissionCompletionTracker.opponentCaptain == 19) {
         if (g_d_GameSettings.home_AwaySetting ^ 1) {
             getSpaniObj(task, 2)->_54 |= 2;
-            getSpaniObj(task, 2)->_5C = (lbl_8034E9A0._470D[1] % 4) << 16;
+            getSpaniObj(task, 2)->_5C = (lbl_8034E9A0.logos[1] % 4) << 16;
         } else {
             getSpaniObj(task, 3)->_54 |= 2;
-            getSpaniObj(task, 3)->_5C = (lbl_8034E9A0._470D[1] % 4) << 16;
+            getSpaniObj(task, 3)->_5C = (lbl_8034E9A0.logos[1] % 4) << 16;
         }
     } else if (g_d_GameSettings.home_AwaySetting) {
         getSpaniObj(task, 2)->_54 |= 2;
-        getSpaniObj(task, 2)->_5C = (lbl_8034E9A0._470D[1] % 4) << 16;
+        getSpaniObj(task, 2)->_5C = (lbl_8034E9A0.logos[1] % 4) << 16;
     } else {
         getSpaniObj(task, 3)->_54 |= 2;
-        getSpaniObj(task, 3)->_5C = (lbl_8034E9A0._470D[1] % 4) << 16;
+        getSpaniObj(task, 3)->_5C = (lbl_8034E9A0.logos[1] % 4) << 16;
     }
     lbl_803CC1B8->func = fn_80057CAC;
 }
@@ -2863,7 +2835,7 @@ void drawStarProgressionMenu(SpaniTask* task) {
     lbl_803297E0.pause.baseCharId = lbl_800E8558[charId].baseId;
     set = lbl_800E8558[charId].set;
     variant = starMissionCompletionTracker.characters[lbl_803297E0.pause.baseCharId].variantClassification;
-    level = lbl_8034E9A0.chars[charId / 9][charId % 9]._31;
+    level = lbl_8034E9A0.chars[charId / 9][charId % 9].stats.CharacterClass;
     switch (variant) {
     case 0:
         variant = 3;

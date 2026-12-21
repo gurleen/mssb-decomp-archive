@@ -1,6 +1,7 @@
 #include "menus/cursors.h"
 #include "static/pause_menu.h"
 #include "static/team_setup.h"
+#include "static/roster_copy.h"
 #include "static/menu_screen.h"
 #include "static/mission_state.h"
 #include "static/lineup.h"
@@ -114,52 +115,6 @@ AramEntry0438 lbl_2_data_18E4[13] = {
 // Nothing in the unit reads lbl_2_bss_AE4.
 u8 lbl_2_bss_AE4[0x73C];
 u16 lbl_2_bss_AE0;
-
-extern MbRosterEntry inMemRoster[2][9];
-
-static inline void copyChar0438(MbRosterEntry* dst, MbRosterEntry* src) {
-    memcpy(dst->_00, src->_00, sizeof(dst->_00));
-    dst->charId = src->charId;
-    dst->_26 = src->_26;
-    dst->_27 = src->_27;
-    memcpy(dst->_28, src->_28, sizeof(dst->_28));
-    memcpy(dst->_2A, src->_2A, sizeof(dst->_2A));
-    dst->_2C = src->_2C;
-    dst->_2D = src->_2D;
-    dst->_2E = src->_2E;
-    dst->_2F = src->_2F;
-    dst->_30 = src->_30;
-    dst->attribute = src->attribute;
-    dst->_32 = src->_32;
-    dst->_33 = src->_33;
-    dst->_34 = src->_34;
-    memcpy(dst->_35, src->_35, sizeof(dst->_35));
-    dst->_20 = src->_20;
-    memcpy(dst->_37, src->_37, sizeof(dst->_37));
-    memcpy(dst->chemistry, src->chemistry, sizeof(dst->chemistry));
-    dst->_71 = src->_71;
-    dst->_74[0] = src->_74[0];
-    dst->_74[1] = src->_74[1];
-    dst->_74[2] = src->_74[2];
-    dst->_74[3] = src->_74[3];
-    dst->_74[4] = src->_74[4];
-    dst->_74[5] = src->_74[5];
-    dst->_74[6] = src->_74[6];
-    dst->_74[7] = src->_74[7];
-    dst->_74[8] = src->_74[8];
-    dst->_74[9] = src->_74[9];
-    dst->_74[10] = src->_74[10];
-    dst->_74[11] = src->_74[11];
-    dst->_74[12] = src->_74[12];
-    dst->_74[13] = src->_74[13];
-    dst->_74[14] = src->_74[14];
-    dst->_74[15] = src->_74[15];
-    dst->_74[16] = src->_74[16];
-    dst->_74[17] = src->_74[17];
-    dst->_74[18] = src->_74[18];
-    dst->_74[19] = src->_74[19];
-    dst->_74[20] = src->_74[20];
-}
 
 extern void fn_8004EEF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern void fn_8004D990(s32 arg0, s32 arg1, s32 arg2);
@@ -672,7 +627,7 @@ void fn_2_11EA8(void) {
 
     for (i = 0; i < 9; i++) {
         id = lbl_803C6724.character[0][i];
-        copyChar0438(&inMemRoster[0][i], &lbl_8034E9A0.chars[id / 9][id % 9]);
+        copyRosterEntry(&inMemRoster[0][i], &lbl_8034E9A0.chars[id / 9][id % 9]);
         lbl_80354720[0][i].position = i;
         lbl_80354720[0][i].battingSlot = i;
         lbl_80354720[0][i].rosterIndex = i;

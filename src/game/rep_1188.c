@@ -1,4 +1,5 @@
 #include "game/rep_1188.h"
+#include "static/team_setup.h"
 #include "game/rep_D68.h"
 #include "static/lineup.h"
 #include "game/rep_12D0.h"
@@ -54,13 +55,6 @@ extern struct {
 } lbl_3_data_79B4;
 extern s16 lbl_3_data_7F10[54];
 
-extern struct {
-    /* 0x0000 */ CharacterStats characters[54];
-    /* 0x21C0 */ u8 _21C0[0x4709 - 0x21C0];
-    /* 0x4709 */ u8 _4709;
-    /* 0x470A */ u8 _470A;
-} lbl_8034E9A0;
-
 extern u8 aILevel[4];
 extern u8 lbl_3_data_775C;
 
@@ -88,8 +82,8 @@ void fn_3_6EF1C(void) {
         }
     }
 
-    g_GameLogic.Team_CaptainRosterLoc[0] = lbl_8034E9A0._4709;
-    g_GameLogic.Team_CaptainRosterLoc[1] = lbl_8034E9A0._470A;
+    g_GameLogic.Team_CaptainRosterLoc[0] = lbl_8034E9A0.captainSlots[0];
+    g_GameLogic.Team_CaptainRosterLoc[1] = lbl_8034E9A0.captainSlots[1];
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
         for (i = 0; i < 9; i++) {

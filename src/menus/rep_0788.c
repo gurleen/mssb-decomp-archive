@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/team_setup.h"
 #include "static/character.h"
 #include "static/mission_tables.h"
 #include "static/text_state.h"
@@ -125,25 +126,6 @@ typedef struct MenuSlot0788 {
 } MenuSlot0788; // size: 0xA
 
 extern void* lbl_803CC1B8;
-typedef struct MenuStarChar0788 {
-    /* 0x00 */ u8 _00[0x31];
-    /* 0x31 */ u8 _31;
-    /* 0x32 */ u8 _32[0xA0 - 0x32];
-} MenuStarChar0788; // size: 0xA0
-
-extern struct {
-    /* 0x0000 */ MenuStarChar0788 _0000[12][9];
-    /* 0x4380 */ u8 _4380[0x46E0 - 0x4380];
-    /* 0x46E0 */ u32 _46E0;
-    /* 0x46E4 */ u8 _46E4[0x4711 - 0x46E4];
-    /* 0x4711 */ u8 _4711;
-} lbl_8034E9A0;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x24];
-    /* 0x24 */ s16 _24;
-    /* 0x26 */ u8 _26[0xA0 - 0x26];
-} inMemRoster[18];
 
 extern struct {
     /* 0x00 */ u8 _00[0xE4];
@@ -6273,7 +6255,9 @@ void fn_2_2C1A8(MenuTask0788* task, MenuItem0788* item) {
         item->_04 = 0x26;
         break;
     case 2:
-        lbl_80371C30[task->_14 + item->_0E]._00->_5C = lbl_8034E9A0._0000[lbl_800E869C[lbl_2_bss_1A824C->_197706] / 9][lbl_800E869C[lbl_2_bss_1A824C->_197706] % 9]._31 << 16;
+        lbl_80371C30[task->_14 + item->_0E]._00->_5C =
+            lbl_8034E9A0.chars[lbl_800E869C[lbl_2_bss_1A824C->_197706] / 9]
+                               [lbl_800E869C[lbl_2_bss_1A824C->_197706] % 9].stats.CharacterClass << 16;
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         item->_04 = 0x25;
         break;
@@ -10197,7 +10181,7 @@ s32 fn_2_20CB0(s32 kind) {
 void fn_2_207FC(void) {
     s32 i;
 
-    lbl_2_bss_1A8248->_441C = fn_2_20CB0(lbl_8034E9A0._46E0);
+    lbl_2_bss_1A8248->_441C = fn_2_20CB0(lbl_8034E9A0.captains[0]);
     lbl_2_bss_1A8248->_4415 = lbl_2_bss_1A8248->_4416 = lbl_8034E9A0._4711;
     lbl_2_bss_1A8248->_441D = lbl_803CB8F0[lbl_2_bss_1A8248->_441C];
     memcpy(lbl_2_bss_1A8248->_40EE, lbl_2_data_3F98[lbl_2_bss_1A8248->_441C], 0x1FE);
@@ -10257,7 +10241,7 @@ void fn_2_207FC(void) {
     fn_2_45978();
     fn_2_45810();
     for (i = 0; i < 9; i++) {
-        lbl_2_bss_1A8248->_40B8[i]._0 = inMemRoster[i]._24;
+        lbl_2_bss_1A8248->_40B8[i]._0 = inMemRoster[0][i].stats.CharID;
     }
     lbl_2_bss_1A8248->_44F6 = 0;
     lbl_2_bss_1A8248->_44F7 = 0;
@@ -10281,7 +10265,7 @@ void fn_2_207FC(void) {
 void fn_2_20328(void) {
     s32 i;
 
-    lbl_2_bss_1A8248->_441C = fn_2_20CB0(lbl_8034E9A0._46E0);
+    lbl_2_bss_1A8248->_441C = fn_2_20CB0(lbl_8034E9A0.captains[0]);
     lbl_2_bss_1A8248->_4415 = lbl_2_bss_1A8248->_4416 = lbl_8034E9A0._4711;
     lbl_2_bss_1A8248->_441D = lbl_803CB8F0[lbl_2_bss_1A8248->_441C];
     memcpy(lbl_2_bss_1A8248->_40EE, lbl_2_data_3F98[lbl_2_bss_1A8248->_441C], 0x1FE);
@@ -10338,7 +10322,7 @@ void fn_2_20328(void) {
     fn_2_46ADC();
     fn_2_45978();
     for (i = 0; i < 9; i++) {
-        lbl_2_bss_1A8248->_40B8[i]._0 = inMemRoster[i]._24;
+        lbl_2_bss_1A8248->_40B8[i]._0 = inMemRoster[0][i].stats.CharID;
     }
     lbl_2_bss_1A8248->_44F6 = 0;
     lbl_2_bss_1A8248->_44F7 = 0;

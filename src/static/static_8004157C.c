@@ -1,120 +1,17 @@
 #include "static/static_8004157C.h"
+#include "static/team_setup.h"
+#include "static/roster_copy.h"
 #include "static/mission_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/mb_subfunc.h"
 #include "string.h"
 #include "static/selection_state.h"
 
-typedef struct RosterEntry {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01;
-    /* 0x02 */ u8 _02;
-    /* 0x03 */ u8 _03;
-    /* 0x04 */ u8 _04;
-    /* 0x05 */ u8 _05[0x24 - 0x05];
-    /* 0x24 */ s16 charId;
-    /* 0x26 */ u8 _26[2];
-    /* 0x28 */ u8 _28;
-    /* 0x29 */ u8 _29;
-    /* 0x2A */ u8 _2A;
-    /* 0x2B */ u8 _2B;
-    /* 0x2C */ u8 _2C;
-    /* 0x2D */ u8 _2D[2];
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 _31[0x37 - 0x31];
-    /* 0x37 */ u8 battingBar;
-    /* 0x38 */ u8 pitchingBar;
-    /* 0x39 */ u8 runningBar;
-    /* 0x3A */ u8 fieldingBar;
-    /* 0x3B */ u8 chemistry[0x36];
-    /* 0x71 */ u8 _71[0xA0 - 0x71];
-} RosterEntry; // size: 0xA0
-
-extern RosterEntry inMemRoster[2][9];
 extern f32 starMissionMenu(s16 charId);
 extern f32 fn_8006CA9C(void);
 
-
-typedef struct CharEntry {
-    /* 0x00 */ u8 _00[0x1E];
-    /* 0x1E */ u8 _1E[2];
-    /* 0x20 */ s32 _20;
-    /* 0x24 */ s16 charId;
-    /* 0x26 */ u8 _26;
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28[2];
-    /* 0x2A */ u8 _2A[2];
-    /* 0x2C */ u8 _2C;
-    /* 0x2D */ u8 _2D;
-    /* 0x2E */ u8 _2E;
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 _31;
-    /* 0x32 */ u8 _32;
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ u8 _34;
-    /* 0x35 */ u8 _35[2];
-    /* 0x37 */ u8 _37[4];
-    /* 0x3B */ u8 chemistry[0x36];
-    /* 0x71 */ u8 _71;
-    /* 0x72 */ u8 _72[2];
-    /* 0x74 */ u16 _74[21];
-    /* 0x9E */ u8 _9E[2];
-} CharEntry; // size: 0xA0
-
-extern struct {
-    /* 0x0000 */ CharEntry chars[6][9];
-    /* 0x21C0 */ u8 _21C0[0x4757 - 0x21C0];
-    /* 0x4757 */ u8 _4757[0x36];
-} lbl_8034E9A0;
-
 extern s16 lbl_80108EDC[9][5];
 extern s8 lbl_80108FF8[10][5];
-
-static inline void CopyCharEntry(CharEntry* dst, CharEntry* src) {
-    memcpy(dst->_00, src->_00, sizeof(src->_00));
-    dst->charId = src->charId;
-    dst->_26 = src->_26;
-    dst->_27 = src->_27;
-    memcpy(dst->_28, src->_28, sizeof(src->_28));
-    memcpy(dst->_2A, src->_2A, sizeof(src->_2A));
-    dst->_2C = src->_2C;
-    dst->_2D = src->_2D;
-    dst->_2E = src->_2E;
-    dst->_2F = src->_2F;
-    dst->_30 = src->_30;
-    dst->_31 = src->_31;
-    dst->_32 = src->_32;
-    dst->_33 = src->_33;
-    dst->_34 = src->_34;
-    memcpy(dst->_35, src->_35, sizeof(src->_35));
-    dst->_20 = src->_20;
-    memcpy(dst->_37, src->_37, sizeof(src->_37));
-    memcpy(dst->chemistry, src->chemistry, sizeof(src->chemistry));
-    dst->_71 = src->_71;
-    dst->_74[0] = src->_74[0];
-    dst->_74[1] = src->_74[1];
-    dst->_74[2] = src->_74[2];
-    dst->_74[3] = src->_74[3];
-    dst->_74[4] = src->_74[4];
-    dst->_74[5] = src->_74[5];
-    dst->_74[6] = src->_74[6];
-    dst->_74[7] = src->_74[7];
-    dst->_74[8] = src->_74[8];
-    dst->_74[9] = src->_74[9];
-    dst->_74[10] = src->_74[10];
-    dst->_74[11] = src->_74[11];
-    dst->_74[12] = src->_74[12];
-    dst->_74[13] = src->_74[13];
-    dst->_74[14] = src->_74[14];
-    dst->_74[15] = src->_74[15];
-    dst->_74[16] = src->_74[16];
-    dst->_74[17] = src->_74[17];
-    dst->_74[18] = src->_74[18];
-    dst->_74[19] = src->_74[19];
-    dst->_74[20] = src->_74[20];
-}
 
 static inline BOOL HasEmptySlot(void) {
     s32 i;
@@ -137,7 +34,7 @@ static inline u8 ScaleStat(f32 scale, u8 value) {
 }
 
 void capApplicationFunction(void) {
-    RosterEntry* player;
+    CharacterStats* player;
     s32 team;
     s32 i;
     s32 k;
@@ -150,27 +47,27 @@ void capApplicationFunction(void) {
         for (i = 0; i < 9; i++) {
             player = &inMemRoster[team][i];
             if (team == 0) {
-                scale = (100.0f + starMissionMenu(player->charId)) / 100.0f;
+                scale = (100.0f + starMissionMenu(player->stats.CharID)) / 100.0f;
             } else {
                 scale = (100.0f + fn_8006CA9C()) / 100.0f;
             }
-            player->_28 = ScaleStat(scale, player->_28);
-            player->_29 = ScaleStat(scale, player->_29);
-            player->_2A = ScaleStat(scale, player->_2A);
-            player->_2B = ScaleStat(scale, player->_2B);
-            player->_2C = ScaleStat(scale, player->_2C);
-            player->_2F = ScaleStat(scale, player->_2F);
-            player->_30 = ScaleStat(scale, player->_30);
-            player->_00 += 10;
-            if (player->_00 > 200) {
-                player->_00 = 200;
+            player->stats.SlapContactSize = ScaleStat(scale, player->stats.SlapContactSize);
+            player->stats.ChargeContactSize = ScaleStat(scale, player->stats.ChargeContactSize);
+            player->stats.SlapHitPower = ScaleStat(scale, player->stats.SlapHitPower);
+            player->stats.ChargeHitPower = ScaleStat(scale, player->stats.ChargeHitPower);
+            player->stats.BuntingContactSize = ScaleStat(scale, player->stats.BuntingContactSize);
+            player->stats.Speed = ScaleStat(scale, player->stats.Speed);
+            player->stats.ThrowingArm = ScaleStat(scale, player->stats.ThrowingArm);
+            player->stats.CurveBallSpeed += 10;
+            if (player->stats.CurveBallSpeed > 200) {
+                player->stats.CurveBallSpeed = 200;
             }
-            player->_01 += 10;
-            if (player->_01 > 200) {
-                player->_01 = 200;
+            player->stats.FastBallSpeed += 10;
+            if (player->stats.FastBallSpeed > 200) {
+                player->stats.FastBallSpeed = 200;
             }
-            player->_03 = ScaleStat(scale, player->_03);
-            player->_04 = ScaleStat(scale, player->_04);
+            player->stats.Curve = ScaleStat(scale, player->stats.Curve);
+            player->stats.curveControl = ScaleStat(scale, player->stats.curveControl);
             if (team == 0) {
                 bonus = starMissionCompletionTracker.capBonus;
                 // the chemistry table is read as bytes from the entry's start
@@ -192,7 +89,7 @@ void capApplicationFunction(void) {
                 delta = 1;
                 break;
             case 3:
-                kind = starMissionCompletionTracker.characters[player->charId].variantClassification;
+                kind = starMissionCompletionTracker.characters[player->stats.CharID].variantClassification;
                 if (kind == 0 || kind == 1) {
                     delta = 2;
                 } else {
@@ -200,7 +97,7 @@ void capApplicationFunction(void) {
                 }
                 break;
             case 4:
-                kind = starMissionCompletionTracker.characters[player->charId].variantClassification;
+                kind = starMissionCompletionTracker.characters[player->stats.CharID].variantClassification;
                 if (kind == 0) {
                     delta = 3;
                 } else if (kind == 1) {
@@ -210,21 +107,21 @@ void capApplicationFunction(void) {
                 }
                 break;
             }
-            player->battingBar += delta;
-            if (player->battingBar > 10) {
-                player->battingBar = 10;
+            player->stats.BattingStatBar += delta;
+            if (player->stats.BattingStatBar > 10) {
+                player->stats.BattingStatBar = 10;
             }
-            player->pitchingBar += delta;
-            if (player->pitchingBar > 10) {
-                player->pitchingBar = 10;
+            player->stats.PitchingStatBar += delta;
+            if (player->stats.PitchingStatBar > 10) {
+                player->stats.PitchingStatBar = 10;
             }
-            player->runningBar += delta;
-            if (player->runningBar > 10) {
-                player->runningBar = 10;
+            player->stats.RunningStatBar += delta;
+            if (player->stats.RunningStatBar > 10) {
+                player->stats.RunningStatBar = 10;
             }
-            player->fieldingBar += delta;
-            if (player->fieldingBar > 10) {
-                player->fieldingBar = 10;
+            player->stats.FieldingStatBar += delta;
+            if (player->stats.FieldingStatBar > 10) {
+                player->stats.FieldingStatBar = 10;
             }
         }
     }
@@ -382,7 +279,7 @@ void fn_800415A8(void) {
 copy:
     for (i = 0; i < 9; i++) {
         id = lbl_803C6724.character[1][i];
-        CopyCharEntry((CharEntry*)&inMemRoster[1][i], &lbl_8034E9A0.chars[id / 9][id % 9]);
+        copyRosterEntry(&inMemRoster[1][i], &lbl_8034E9A0.chars[id / 9][id % 9]);
     }
 }
 

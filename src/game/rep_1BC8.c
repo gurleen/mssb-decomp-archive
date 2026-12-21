@@ -1,4 +1,5 @@
 #include "game/rep_1BC8.h"
+#include "static/team_setup.h"
 #include "static/text_state.h"
 #include "static/lineup.h"
 #include "static/scene.h"
@@ -29,10 +30,6 @@ extern struct {
     /* 0x307B */ u8 _307B[0x307E - 0x307B];
     /* 0x307E */ u8 _307E;
 } lbl_8036E548;
-
-extern struct {
-    /* 0x0000 */ CharacterStats _0000[1];
-} lbl_8034E9A0;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0xCF4E];
@@ -201,7 +198,8 @@ void fn_3_B42A8(void) {
     }
     for (team = 0; team < 2; team++) {
         for (i = 0; i < 9; i++) {
-            memcpy(&inMemRoster[team][i], &lbl_8034E9A0._0000[g_GameLogic.battingOrderAndPositionMapping[team][i + 1][0]],
+            memcpy(&inMemRoster[team][i],
+                   &lbl_8034E9A0.characters[g_GameLogic.battingOrderAndPositionMapping[team][i + 1][0]],
                    sizeof(CharacterStats));
         }
     }
@@ -220,7 +218,7 @@ void fn_3_B4124(int team, int slot, int charID, int handedness) {
     if (slot >= 0 && slot <= 8) {
         fn_80011BE4(slot);
     }
-    memcpy(&inMemRoster[team][slot], &lbl_8034E9A0._0000[charID], sizeof(CharacterStats));
+    memcpy(&inMemRoster[team][slot], &lbl_8034E9A0.characters[charID], sizeof(CharacterStats));
     if (handedness >= 0) {
         if (handedness == 0 || handedness == 1) {
             inMemRoster[team][slot].stats.FieldingArm = 0;

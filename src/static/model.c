@@ -1,4 +1,5 @@
 #include "static/model.h"
+#include "static/character_stats.h"
 #include "static/lineup.h"
 #include "static/scene.h"
 #include "static/model_work.h"
@@ -35,20 +36,11 @@ typedef struct LightPos {
     /* 0x0C */ GXColor color;
 } LightPos;
 
-
 typedef struct _VecXYZ {
     f32 x, y, z;
 } VecXYZ;
 
 // STRUCTS BEGIN
-typedef struct RosterEntry {
-    /* 0x0000 */ u8 _0000[0x24 - 0x0];
-    /* 0x0024 */ s16 _24;
-    /* 0x0026 */ u8 _26;
-    /* 0x0027 */ u8 _27;
-    /* 0x0028 */ u8 _0028[0xA0 - 0x28];
-} RosterEntry; // size: 0xA0
-
 typedef struct AramEntry {
     /* 0x0000 */ u32 _00;
     /* 0x0004 */ u32 size;
@@ -124,7 +116,6 @@ typedef struct ModelLoadReq {
     /* 0x001E */ u8 _001E[0x20 - 0x1E];
 } ModelLoadReq; // size: 0x20
 
-extern RosterEntry inMemRoster[2][9];
 extern u8 lbl_803CBBC0;
 void fn_800B9AA8(void*);
 extern ModelLoadReq* lbl_803CC1B8;
@@ -2051,7 +2042,6 @@ void fn_8001AF98(void) {
     GXInvalidateTexAll();
 }
 
-
 // .text:0x8001AB10 size:0x488
 // 94.91%: the target forms the actor address before testing the game mode, and leaves the
 // _277 == 0 case with bne/b to the epilogue where this build has one beq.
@@ -2575,7 +2565,7 @@ void fn_80018DEC(int mode) {
             }
         }
         for (k = 1; k < 9; k++) {
-            e = &lbl_803CB790[inMemRoster[0][k]._24 * 19];
+            e = &lbl_803CB790[inMemRoster[0][k].stats.CharID * 19];
             size = e[4].size & 0x0FFFFFFF;
             if (max5 < size) {
                 max5 = size;
@@ -2588,7 +2578,7 @@ void fn_80018DEC(int mode) {
     } else if (mode == 0) {
         for (t = 0; t < 2; t++) {
             for (k = 0; k < 9; k++) {
-                e = &lbl_803CB790[inMemRoster[t][k]._24 * 19];
+                e = &lbl_803CB790[inMemRoster[t][k].stats.CharID * 19];
                 size = e[2].size & 0x0FFFFFFF;
                 if (max3 < size) {
                     max3 = size;
@@ -2909,7 +2899,7 @@ void fn_80018270(int mode) {
         if (mode == 0) {
             for (t = 0; t < 2; t++) {
                 for (k = 0; k < 9; k++) {
-                    size = lbl_803CB790[inMemRoster[t][k]._24 * 19].size & 0x0FFFFFFF;
+                    size = lbl_803CB790[inMemRoster[t][k].stats.CharID * 19].size & 0x0FFFFFFF;
                     if (maxA < size) {
                         maxA = size;
                     }
@@ -2917,7 +2907,7 @@ void fn_80018270(int mode) {
             }
             for (t = 0; t < 2; t++) {
                 for (k = 0; k < 9; k++) {
-                    entry = inMemRoster[t][k]._24 * 19 + 1;
+                    entry = inMemRoster[t][k].stats.CharID * 19 + 1;
                     size = lbl_803CB790[entry].size & 0x0FFFFFFF;
                     if (maxB < size) {
                         maxB = size;
@@ -3316,7 +3306,7 @@ void fn_800177B4(void) {
 s32 fn_8001758C(u8* state, s32 idx, u8 kind, u8 team, u8 player, u8 arg5, u8 arg6, u8 arg7) {
     ModelActor* actor = &lbl_8036E548.actorData[idx];
     s32 entry;
-    RosterEntry* roster;
+    CharacterStats* roster;
 
     switch (*state) {
     case 0:
@@ -3330,8 +3320,8 @@ s32 fn_8001758C(u8* state, s32 idx, u8 kind, u8 team, u8 player, u8 arg5, u8 arg
             actor->_259 = arg7;
             entry = actor->_252 * 19;
             roster = &inMemRoster[team][player];
-            actor->_25A = roster->_26;
-            actor->_25B = roster->_27;
+            actor->_25A = roster->stats.FieldingArm;
+            actor->_25B = roster->stats.BattingStance;
             actor->_278 = (u8)(arg6 == 9);
             if (arg7 == 0) {
                 entry++;
@@ -3431,8 +3421,10 @@ BOOL fn_80017098(int team, int player, int arg2, int slot, int arg4, int arg5) {
     } else {
         for (i = 0; i < 13; i++) {
             same = FALSE;
-            if (lbl_8036E548.actorData[i]._252 == inMemRoster[team][player]._24 && lbl_8036E548.actorData[i]._25A == inMemRoster[team][player]._26 &&
-                lbl_8036E548.actorData[i]._25B == inMemRoster[team][player]._27 && lbl_8036E548.actorData[i]._257 == (s8)player) {
+            if (lbl_8036E548.actorData[i]._252 == inMemRoster[team][player].stats.CharID &&
+                lbl_8036E548.actorData[i]._25A == inMemRoster[team][player].stats.FieldingArm &&
+                lbl_8036E548.actorData[i]._25B == inMemRoster[team][player].stats.BattingStance &&
+                lbl_8036E548.actorData[i]._257 == (s8)player) {
                 same = TRUE;
             }
             if (lbl_8036E548.actorData[i]._256 == team && same && lbl_8036E548.actorData[i]._258 == arg2 && lbl_8036E548.actorData[i]._259 == arg4) {
@@ -3474,7 +3466,7 @@ BOOL fn_80017098(int team, int player, int arg2, int slot, int arg4, int arg5) {
     req->_15 = slot;
     req->_1D = arg4;
     if (arg5 < 0) {
-        req->_16 = inMemRoster[team][player]._24;
+        req->_16 = inMemRoster[team][player].stats.CharID;
     } else {
         req->_16 = arg5;
     }
@@ -3914,7 +3906,7 @@ BOOL fn_8001594C(int team) {
     for (i = 0; i < 9; i++) {
         if (lbl_8036E548.actors[i] != NULL) {
             for (j = 0; j < 9; j++) {
-                if (lbl_8036E548.actors[i]->_252 == inMemRoster[team][lbl_80354720[team][j].rosterIndex]._24) {
+                if (lbl_8036E548.actors[i]->_252 == inMemRoster[team][lbl_80354720[team][j].rosterIndex].stats.CharID) {
                     break;
                 }
             }
@@ -4231,7 +4223,7 @@ void fn_800145F8(BOOL all) {
     if (!all) {
         for (t = 0; t < 2; t++) {
             for (p = 0; p < 9; p++) {
-                idx = lbl_800EEAAC[inMemRoster[t][p]._24];
+                idx = lbl_800EEAAC[inMemRoster[t][p].stats.CharID];
                 if (idx >= 0) {
                     for (k = 0; k < 6; k++) {
                         size = lbl_803CB7A8[idx + k].size & 0x0FFFFFFF;
@@ -4311,7 +4303,6 @@ void fn_80014204(s32 count) {
         lbl_8036E548.poses[i].parts[1].modelSlot = i * 2 + 1;
     }
 }
-
 
 static inline void restorePartDispObj(int idx, int part) {
     ModelActor* actor = lbl_8036E548.actors[idx];

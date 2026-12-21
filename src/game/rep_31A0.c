@@ -1,4 +1,5 @@
 #include "game/rep_31A0.h"
+#include "static/team_setup.h"
 #include "game/rep_D68.h"
 #include "static/static_8006C100.h"
 #include "static/save_state.h"
@@ -84,9 +85,6 @@ extern struct {
     /* 0xC5 */ u8 _C5[0xD8 - 0xC5];
     /* 0xD8 */ u8 _D8;
 } lbl_3_common_bss_32724;
-
-// Main-DOL table that symbols.txt lumps into lbl_8034E9A0
-extern CharacterStats lbl_8034E9A0[];
 
 extern struct {
     /* 0x000 */ s32 _000;
@@ -1198,7 +1196,7 @@ void fn_3_10E60C(void) {
                 if (g_Minigame._19DA[i] == 0) {
                     g_Minigame._19E8[i]._0 = fn_80050760(i, 0, 0, 0, 0);
                     g_Minigame._19E8[i]._6 = 0;
-                    stats = &lbl_8034E9A0[g_Minigame._19E8[i]._0];
+                    stats = &lbl_8034E9A0.characters[g_Minigame._19E8[i]._0];
                     g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
                     g_Minigame.minigameControlStruct._8[i] = 0;
                 }
@@ -1365,7 +1363,7 @@ void fn_3_10CC20(void) {
             if (sel[i] == -3) {
                 g_Minigame._19E8[i]._0 = fn_80050760(i, 0, 0, 0, 0);
                 g_Minigame._19E8[i]._7 = 0;
-                stats = &lbl_8034E9A0[g_Minigame._19E8[i]._0];
+                stats = &lbl_8034E9A0.characters[g_Minigame._19E8[i]._0];
                 g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
                 g_Minigame.minigameControlStruct._8[i] = 0;
                 if (g_d_GameSettings.exhibitionMatchInd == 0 &&
@@ -1427,7 +1425,7 @@ void fn_3_10CC20(void) {
                         g_Minigame._19E8[i]._0 = c;
                         if (old != g_Minigame._19E8[i]._0) {
                             g_Minigame._19D2[i] = 0;
-                            stats = &lbl_8034E9A0[g_Minigame._19E8[i]._0];
+                            stats = &lbl_8034E9A0.characters[g_Minigame._19E8[i]._0];
                             g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
                             g_Minigame.minigameControlStruct._8[i] = 0;
                             if (g_d_GameSettings.exhibitionMatchInd == 0 &&
@@ -1578,7 +1576,7 @@ void fn_3_10CC20(void) {
                                     sel[i] = lbl_800E854C[k];
                                     fn_80050138(1, sel[0], sel[1], sel[2], sel[3], 0);
                                     g_Minigame._19E8[i]._0 = sel[i];
-                                    stats = &lbl_8034E9A0[sel[i]];
+                                    stats = &lbl_8034E9A0.characters[sel[i]];
                                     g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
                                     g_Minigame.minigameControlStruct._8[i] = 0;
                                     break;
@@ -1622,7 +1620,7 @@ void fn_3_10CC20(void) {
                         g_Minigame._19E8[i]._0 = c;
                         if (old != g_Minigame._19E8[i]._0) {
                             g_Minigame._19D2[i] = 0;
-                            stats = &lbl_8034E9A0[g_Minigame._19E8[i]._0];
+                            stats = &lbl_8034E9A0.characters[g_Minigame._19E8[i]._0];
                             g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
                             g_Minigame.minigameControlStruct._8[i] = 0;
                         }
@@ -1983,7 +1981,7 @@ void fn_3_10C58C(void) {
 void fn_3_10C450(int player, int charID) {
     CharacterStats* stats = &inMemRoster[0][player];
 
-    memcpy(stats, &lbl_8034E9A0[charID], sizeof(CharacterStats));
+    memcpy(stats, &lbl_8034E9A0.characters[charID], sizeof(CharacterStats));
     if (g_Minigame.minigameControlStruct._8[player] != 0) {
         stats->stats.SlapContactSize += lbl_800E86F0[0];
         stats->stats.ChargeContactSize += lbl_800E86F0[1];
@@ -2100,7 +2098,9 @@ void fn_3_10BE7C(void) {
             g_Minigame._19E8[i]._0 = chr;
             k++;
             g_Minigame._19D2[i] = 20;
-            g_Minigame.battingHandedness[i] = lbl_8034E9A0[chr].stats.BattingStance + lbl_8034E9A0[chr].stats.FieldingArm * 2;
+            g_Minigame.battingHandedness[i] =
+                lbl_8034E9A0.characters[chr].stats.BattingStance +
+                lbl_8034E9A0.characters[chr].stats.FieldingArm * 2;
         }
     }
 }
@@ -3019,7 +3019,7 @@ void fn_3_108C54(void) {
                         g_Minigame.minigameControlStruct.characterIndex[i] = -1;
                     } else {
                         player = g_Minigame.minigameControlStruct.characterIndex[i];
-                        stats = &lbl_8034E9A0[g_Minigame._19E8[player]._0];
+                        stats = &lbl_8034E9A0.characters[g_Minigame._19E8[player]._0];
                         memcpy(&inMemRoster[0][player], stats, sizeof(CharacterStats));
                         g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
                         g_Minigame.minigameControlStruct._4[i] =

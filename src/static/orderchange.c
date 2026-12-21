@@ -1,4 +1,6 @@
 #include "static/orderchange.h"
+#include "static/team_setup.h"
+#include "static/roster_copy.h"
 #include "static/pause_menu.h"
 #include "static/menu_screen.h"
 #include "static/character.h"
@@ -60,57 +62,7 @@ typedef struct DebugMenu {
 extern SpriteRef lbl_80371C30[];
 extern u8 lbl_800EFBA4[16];
 
-typedef struct RosterEntry {
-    /* 0x00 */ u8 _00[0x1E];
-    /* 0x1E */ u8 _1E[2];
-    /* 0x20 */ s32 _20;
-    /* 0x24 */ s16 charId;
-    /* 0x26 */ u8 _26;
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28[2];
-    /* 0x2A */ u8 _2A[2];
-    /* 0x2C */ u8 _2C;
-    /* 0x2D */ u8 _2D;
-    /* 0x2E */ u8 _2E;
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 _31;
-    /* 0x32 */ u8 _32;
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ u8 _34;
-    /* 0x35 */ u8 _35[2];
-    /* 0x37 */ u8 bars[4];
-    /* 0x3B */ u8 chemistry[0x36];
-    /* 0x71 */ u8 _71;
-    /* 0x72 */ u8 _72[2];
-    /* 0x74 */ u16 _74[21];
-    /* 0x9E */ u8 _9E[2];
-} RosterEntry; // size: 0xA0
-
-extern RosterEntry inMemRoster[2][9];
-extern RosterEntry lbl_803C5144[2];
-
-extern union {
-    RosterEntry roster[2][9];
-    struct {
-    /* 0x0000 */ u8 _0000[0x46F8];
-    /* 0x46F8 */ s8 port[4];
-    /* 0x46FC */ u8 _46FC[0x4705 - 0x46FC];
-    /* 0x4705 */ u8 _4705;
-    /* 0x4706 */ u8 _4706[0x4720 - 0x4706];
-    /* 0x4720 */ s32 _4720[2];
-    /* 0x4728 */ u8 _4728[0x472C - 0x4728];
-    /* 0x472C */ PadButtons pads[4];
-    /* 0x4744 */ u8 _4744[0x47F9 - 0x4744];
-    /* 0x47F9 */ u8 _47F9[2][9][9];
-    /* 0x489B */ u8 _489B[2][9];
-    /* 0x48AD */ u8 _48AD;
-    /* 0x48AE */ u8 _48AE;
-    /* 0x48AF */ u8 _48AF;
-    /* 0x48B0 */ u8 _48B0;
-    /* 0x48B1 */ u8 _48B1;
-    } s;
-} lbl_8034E9A0;
+extern CharacterStats lbl_803C5144[2];
 
 extern struct {
     /* 0x00 */ u8 _00[0x36];
@@ -362,9 +314,9 @@ void pauseMenuSelection(void) {
     case 4:
         memset(&pad, 0, sizeof(pad));
         if (lbl_803C66B0.step[0] == 0) {
-            pad.held = lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].held;
-            pad.pressed = lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].pressed;
-            pad.repeat = lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].repeat;
+            pad.held = lbl_803297E0.pads[lbl_8034E9A0.ports[0]].held;
+            pad.pressed = lbl_803297E0.pads[lbl_8034E9A0.ports[0]].pressed;
+            pad.repeat = lbl_803297E0.pads[lbl_8034E9A0.ports[0]].repeat;
             if (pad.pressed & 0x200) {
                 lbl_803297E0.pause._45 = 3;
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
@@ -382,7 +334,7 @@ void pauseMenuSelection(void) {
             lbl_803CBCC9++;
             break;
         case 1:
-            switch (fn_8004CA6C(lbl_8034E9A0.s.pads[lbl_8034E9A0.s.port[lbl_803CBD24._4]].pressed)) {
+            switch (fn_8004CA6C(lbl_8034E9A0.pads[lbl_8034E9A0.ports[lbl_803CBD24._4]].pressed)) {
             case 0:
                 break;
             case 1:
@@ -413,7 +365,7 @@ void pauseMenuSelection(void) {
         break;
     case 10:
         if (lbl_803297E0.pause._27 != 0) {
-            lbl_8034E9A0.s._48AD = 1;
+            lbl_8034E9A0._48AD = 1;
             lbl_803C66B0.mode = 0;
             memset(lbl_803C66B0.rows[0].port, 0, sizeof(lbl_803C66B0.rows[0].port));
             lbl_803297E0.pause._16[0] = lbl_803297E0.pause._16[1] = lbl_803297E0.pause._18[0] = lbl_803297E0.pause._18[1] = 0;
@@ -423,8 +375,8 @@ void pauseMenuSelection(void) {
             fn_80035CA4(0x12);
             fn_80035CA4(9);
             fn_80035CA4(6);
-            lbl_8034E9A0.s._48AF = 1;
-            lbl_8034E9A0.s._48B1 = 1;
+            lbl_8034E9A0._48AF = 1;
+            lbl_8034E9A0._48B1 = 1;
             lbl_803297E0.pause._27 = 0;
             fn_80042D38(4);
         } else {
@@ -435,10 +387,12 @@ void pauseMenuSelection(void) {
                 kind = lbl_803297E0.pause.playerMode[lbl_803297E0.pause.player];
                 if (kind != 2 && kind != 3) {
                     for (i = 0; i < 9; i++) {
-                        starMissionCompletionTracker.slots[i].charId = inMemRoster[0][i].charId;
+                        starMissionCompletionTracker.slots[i].charId = inMemRoster[0][i].stats.CharID;
                         starMissionCompletionTracker.slots[i].battingSlot = lbl_80354720[0][i].battingSlot;
                         starMissionCompletionTracker.slots[i].position = lbl_80354720[0][i].position;
-                        starMissionCompletionTracker.slots[i]._4 = inMemRoster[0][i]._27 + inMemRoster[0][i]._26 * 2;
+                        starMissionCompletionTracker.slots[i]._4 =
+                            inMemRoster[0][i].stats.BattingStance +
+                            inMemRoster[0][i].stats.FieldingArm * 2;
                     }
                     lbl_803297E0.pause._69 = 0;
                 }
@@ -475,7 +429,7 @@ void pauseMenuSelection(void) {
         break;
     case 12:
         if (lbl_803C66B0.active[0] == 0 && lbl_803C66B0.active[1] == 0) {
-            memset(lbl_8034E9A0.s._489B, 0, sizeof(lbl_8034E9A0.s._489B));
+            memset(lbl_8034E9A0._489B, 0, sizeof(lbl_8034E9A0._489B));
             lbl_803297E0.pause._16[0] = lbl_803297E0.pause._16[1] = 0;
             lbl_803297E0.pause._0C[1] = 1;
             lbl_803297E0.pause.state = 13;
@@ -504,8 +458,8 @@ void fn_80047CE0(void) {
     s32 i;
     u8 kind;
 
-    lbl_8034E9A0.s._4720[0] = 0;
-    lbl_8034E9A0.s._4720[1] = 0;
+    lbl_8034E9A0._4720[0] = 0;
+    lbl_8034E9A0._4720[1] = 0;
     for (i = 0; i < 2; i++) {
         lbl_803297E0.pause._1A[i] = g_d_GameSettings._06 == 2 ? TRUE : FALSE;
     }
@@ -519,7 +473,7 @@ void fn_80047CE0(void) {
     lbl_803297E0.pause._16[0] = lbl_803297E0.pause._16[1] = 0;
     lbl_803297E0.pause._1E[0] = lbl_803297E0.pause._1E[1] = 0;
     lbl_803297E0.pause._20[0] = lbl_803297E0.pause._20[1] = 0;
-    lbl_8034E9A0.s._4705 = 1;
+    lbl_8034E9A0.setupFlags[5] = 1;
     lbl_803C66B0.teamForPort[0] = 0;
     lbl_803C66B0.teamForPort[1] = 1;
     if (g_d_GameSettings._06 != 2) {
@@ -569,50 +523,6 @@ void fn_80047CE0(void) {
     }
 }
 
-static inline void CopyRoster(RosterEntry* dst, RosterEntry* src) {
-    memcpy(dst->_00, src->_00, sizeof(dst->_00));
-    dst->charId = src->charId;
-    dst->_26 = src->_26;
-    dst->_27 = src->_27;
-    memcpy(dst->_28, src->_28, sizeof(dst->_28));
-    memcpy(dst->_2A, src->_2A, sizeof(dst->_2A));
-    dst->_2C = src->_2C;
-    dst->_2D = src->_2D;
-    dst->_2E = src->_2E;
-    dst->_2F = src->_2F;
-    dst->_30 = src->_30;
-    dst->_31 = src->_31;
-    dst->_32 = src->_32;
-    dst->_33 = src->_33;
-    dst->_34 = src->_34;
-    memcpy(dst->_35, src->_35, sizeof(dst->_35));
-    dst->_20 = src->_20;
-    memcpy(dst->bars, src->bars, sizeof(dst->bars));
-    memcpy(dst->chemistry, src->chemistry, sizeof(dst->chemistry));
-    dst->_71 = src->_71;
-    dst->_74[0] = src->_74[0];
-    dst->_74[1] = src->_74[1];
-    dst->_74[2] = src->_74[2];
-    dst->_74[3] = src->_74[3];
-    dst->_74[4] = src->_74[4];
-    dst->_74[5] = src->_74[5];
-    dst->_74[6] = src->_74[6];
-    dst->_74[7] = src->_74[7];
-    dst->_74[8] = src->_74[8];
-    dst->_74[9] = src->_74[9];
-    dst->_74[10] = src->_74[10];
-    dst->_74[11] = src->_74[11];
-    dst->_74[12] = src->_74[12];
-    dst->_74[13] = src->_74[13];
-    dst->_74[14] = src->_74[14];
-    dst->_74[15] = src->_74[15];
-    dst->_74[16] = src->_74[16];
-    dst->_74[17] = src->_74[17];
-    dst->_74[18] = src->_74[18];
-    dst->_74[19] = src->_74[19];
-    dst->_74[20] = src->_74[20];
-}
-
 // .text:0x800471F4 size:0xAEC
 u8 fn_800471F4(u8 mode, u8 player) {
     s32 i;
@@ -622,29 +532,29 @@ u8 fn_800471F4(u8 mode, u8 player) {
         for (i = 0; i < 9; i++) {
             if (i == lbl_803297E0.pause.slot[player] - 1) {
                 lbl_803CBCCC[player] = i;
-                CopyRoster(&lbl_803C5144[player], &inMemRoster[player][lbl_803CBCCC[player]]);
+                copyRosterEntry(&lbl_803C5144[player], &inMemRoster[player][lbl_803CBCCC[player]]);
                 lbl_803CBCD0[player].position = lbl_80354720[player][lbl_803CBCCC[player]].position;
-                memcpy(lbl_802E4B14[player], lbl_8034E9A0.s._47F9[player][lbl_803CBCCC[player]], 9);
-                memcpy(lbl_802E4B00[player], lbl_8034E9A0.s._489B[player], 9);
+                memcpy(lbl_802E4B14[player], lbl_8034E9A0._47F9[player][lbl_803CBCCC[player]], 9);
+                memcpy(lbl_802E4B00[player], lbl_8034E9A0._489B[player], 9);
             }
         }
     } else {
         for (i = 0; i < 9; i++) {
             if (i == lbl_803297E0.pause.slot[player] - 1) {
                 if (lbl_803297E0.pause._1A[player] == 0) {
-                    CopyRoster(&inMemRoster[player][lbl_803CBCCC[player]], &inMemRoster[player][i]);
+                    copyRosterEntry(&inMemRoster[player][lbl_803CBCCC[player]], &inMemRoster[player][i]);
                     lbl_80354720[player][lbl_803CBCCC[player]].position = lbl_80354720[player][i].position;
-                    memcpy(lbl_8034E9A0.s._47F9[player][lbl_803CBCCC[player]], lbl_8034E9A0.s._47F9[player][i], 9);
-                    CopyRoster(&inMemRoster[player][i], &lbl_803C5144[player]);
+                    memcpy(lbl_8034E9A0._47F9[player][lbl_803CBCCC[player]], lbl_8034E9A0._47F9[player][i], 9);
+                    copyRosterEntry(&inMemRoster[player][i], &lbl_803C5144[player]);
                     lbl_80354720[player][i].position = lbl_803CBCD0[player].position;
                     tmp = lbl_802E4B14[player][i];
                     lbl_802E4B14[player][i] = lbl_802E4B14[player][lbl_803CBCCC[player]];
                     lbl_802E4B14[player][lbl_803CBCCC[player]] = tmp;
-                    memcpy(lbl_8034E9A0.s._47F9[player][i], lbl_802E4B14[player], 9);
+                    memcpy(lbl_8034E9A0._47F9[player][i], lbl_802E4B14[player], 9);
                     tmp = lbl_802E4B00[player][i];
                     lbl_802E4B00[player][i] = lbl_802E4B00[player][lbl_803CBCCC[player]];
                     lbl_802E4B00[player][lbl_803CBCCC[player]] = tmp;
-                    memcpy(lbl_8034E9A0.s._489B[player], lbl_802E4B00[player], 9);
+                    memcpy(lbl_8034E9A0._489B[player], lbl_802E4B00[player], 9);
                     lbl_803297E0.swap[player][0] = lbl_803CBCCC[player];
                     lbl_803297E0.swap[player][1] = i;
                 } else {
@@ -690,9 +600,9 @@ void fn_8004617C(s32 team) {
         player = team;
     }
     memset(&pad, 0, sizeof(pad));
-    pad.held = lbl_803297E0.pause.team == -1 ? lbl_8034E9A0.s.pads[team].held : lbl_803297E0.pads[team].held;
-    pad.pressed = lbl_803297E0.pause.team == -1 ? lbl_8034E9A0.s.pads[team].pressed : lbl_803297E0.pads[team].pressed;
-    pad.repeat = lbl_803297E0.pause.team == -1 ? lbl_8034E9A0.s.pads[team].repeat : lbl_803297E0.pads[team].repeat;
+    pad.held = lbl_803297E0.pause.team == -1 ? lbl_8034E9A0.pads[team].held : lbl_803297E0.pads[team].held;
+    pad.pressed = lbl_803297E0.pause.team == -1 ? lbl_8034E9A0.pads[team].pressed : lbl_803297E0.pads[team].pressed;
+    pad.repeat = lbl_803297E0.pause.team == -1 ? lbl_8034E9A0.pads[team].repeat : lbl_803297E0.pads[team].repeat;
     locked = lbl_803297E0.pause._16[player];
     if (locked != 0) {
         pad.held &= 0x200;
@@ -805,7 +715,7 @@ void fn_8004617C(s32 team) {
         if (slot != 0 && g_d_GameSettings._06 != 2) {
             if (g_d_GameSettings.GameModeSelected == 5) {
                 if (lbl_803297E0.pause._39[0] == 0) {
-                    lbl_803297E0.pause.charId = inMemRoster[0][lbl_803297E0.pause.slot[0] - 1].charId;
+                    lbl_803297E0.pause.charId = inMemRoster[0][lbl_803297E0.pause.slot[0] - 1].stats.CharID;
                     lbl_803297E0.pause._39[0] = 1;
                     lbl_803297E0.pause._39[1] = 1;
                     lbl_803297E0.pause.prevStarCursor = 0;
@@ -814,7 +724,8 @@ void fn_8004617C(s32 team) {
                     lbl_803297E0.pause.state = 3;
                     sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 }
-            } else if (lbl_80361B20[inMemRoster[player][slot - 1].charId] != 0 && lbl_803297E0.pause._66[player] == 0) {
+            } else if (lbl_80361B20[inMemRoster[player][slot - 1].stats.CharID] != 0 &&
+                   lbl_803297E0.pause._66[player] == 0) {
                 lbl_803297E0.pause._66[player] = 1;
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
             }
@@ -1246,9 +1157,11 @@ void starMenuCursor(void) {
     s8 kind;
 
     memset(&pad, 0, sizeof(pad));
-    pad.held = g_d_GameSettings._06 == 2 ? lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].held : lbl_8034E9A0.s.pads[0].held;
-    pad.pressed = g_d_GameSettings._06 == 2 ? lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].pressed : lbl_8034E9A0.s.pads[0].pressed;
-    pad.repeat = g_d_GameSettings._06 == 2 ? lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].repeat : lbl_8034E9A0.s.pads[0].repeat;
+    pad.held = g_d_GameSettings._06 == 2 ? lbl_803297E0.pads[lbl_8034E9A0.ports[0]].held : lbl_8034E9A0.pads[0].held;
+    pad.pressed =
+        g_d_GameSettings._06 == 2 ? lbl_803297E0.pads[lbl_8034E9A0.ports[0]].pressed : lbl_8034E9A0.pads[0].pressed;
+    pad.repeat =
+        g_d_GameSettings._06 == 2 ? lbl_803297E0.pads[lbl_8034E9A0.ports[0]].repeat : lbl_8034E9A0.pads[0].repeat;
     kind = starMissionCompletionTracker.characters[lbl_803297E0.pause.baseCharId].variantClassification;
     count = lbl_8010B42C[kind];
     if (kind == 3) {
@@ -1339,9 +1252,9 @@ void challengeStarMenu(void) {
     if (lbl_803297E0.pause._5A != 0) {
         return;
     }
-    pad.held = lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].held;
-    pad.pressed = lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].pressed;
-    pad.repeat = lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].repeat;
+    pad.held = lbl_803297E0.pads[lbl_8034E9A0.ports[0]].held;
+    pad.pressed = lbl_803297E0.pads[lbl_8034E9A0.ports[0]].pressed;
+    pad.repeat = lbl_803297E0.pads[lbl_8034E9A0.ports[0]].repeat;
     kind = (u8)starMissionCompletionTracker.characters[lbl_803297E0.pause.baseCharId].variantClassification;
     if (kind == 3) {
         single = TRUE;
@@ -1546,52 +1459,52 @@ void transferStatsToInMemRoster(u8 team) {
         return;
     }
     slot = lbl_803297E0.pause.slot[team] - 1;
-    if (lbl_80361B20[inMemRoster[team][slot].charId] == 0) {
+    if (lbl_80361B20[inMemRoster[team][slot].stats.CharID] == 0) {
         return;
     }
-    lbl_8034E9A0.s._4720[team]++;
-    if (lbl_8034E9A0.s._4720[team] == 2) {
-        lbl_8034E9A0.s._4720[team] = 0;
+    lbl_8034E9A0._4720[team]++;
+    if (lbl_8034E9A0._4720[team] == 2) {
+        lbl_8034E9A0._4720[team] = 0;
     }
     if (g_d_GameSettings.GameModeSelected != 5) {
-        lbl_8034E9A0.s._489B[team][slot] ^= 1;
-        memcpy(lbl_802E4B00[team], lbl_8034E9A0.s._489B[team], 9);
+        lbl_8034E9A0._489B[team][slot] ^= 1;
+        memcpy(lbl_802E4B00[team], lbl_8034E9A0._489B[team], 9);
     } else {
-        lbl_8034E9A0.s._489B[0][slot] = 1;
+        lbl_8034E9A0._489B[0][slot] = 1;
     }
-    if (lbl_8034E9A0.s._489B[team][slot] != 0) {
-        inMemRoster[team][slot]._28[0] += lbl_800E86F0[0];
-        inMemRoster[team][slot]._28[1] += lbl_800E86F0[1];
-        inMemRoster[team][slot]._2A[0] += lbl_800E86F0[2];
-        inMemRoster[team][slot]._2A[1] += lbl_800E86F0[3];
-        inMemRoster[team][slot]._2F += lbl_800E86F0[5];
-        inMemRoster[team][slot]._30 += lbl_800E86F0[6];
-        inMemRoster[team][slot]._2C += lbl_800E86F0[4];
-        inMemRoster[team][slot]._00[0] += lbl_800E86F0[7];
-        inMemRoster[team][slot]._00[1] += lbl_800E86F0[8];
-        inMemRoster[team][slot]._00[2] += lbl_800E86F0[9];
-        inMemRoster[team][slot]._00[3] += lbl_800E86F0[10];
-        inMemRoster[team][slot]._00[4] += lbl_800E86F0[11];
-        inMemRoster[team][slot].bars[0] += 2;
-        if (inMemRoster[team][slot].bars[0] > 10) {
-            inMemRoster[team][slot].bars[0] = 10;
+    if (lbl_8034E9A0._489B[team][slot] != 0) {
+        inMemRoster[team][slot].stats.SlapContactSize += lbl_800E86F0[0];
+        inMemRoster[team][slot].stats.ChargeContactSize += lbl_800E86F0[1];
+        inMemRoster[team][slot].stats.SlapHitPower += lbl_800E86F0[2];
+        inMemRoster[team][slot].stats.ChargeHitPower += lbl_800E86F0[3];
+        inMemRoster[team][slot].stats.Speed += lbl_800E86F0[5];
+        inMemRoster[team][slot].stats.ThrowingArm += lbl_800E86F0[6];
+        inMemRoster[team][slot].stats.BuntingContactSize += lbl_800E86F0[4];
+        inMemRoster[team][slot].stats.CurveBallSpeed += lbl_800E86F0[7];
+        inMemRoster[team][slot].stats.FastBallSpeed += lbl_800E86F0[8];
+        inMemRoster[team][slot].stats.cursedBall += lbl_800E86F0[9];
+        inMemRoster[team][slot].stats.Curve += lbl_800E86F0[10];
+        inMemRoster[team][slot].stats.curveControl += lbl_800E86F0[11];
+        inMemRoster[team][slot].stats.BattingStatBar += 2;
+        if (inMemRoster[team][slot].stats.BattingStatBar > 10) {
+            inMemRoster[team][slot].stats.BattingStatBar = 10;
         }
-        inMemRoster[team][slot].bars[1] += 2;
-        if (inMemRoster[team][slot].bars[1] > 10) {
-            inMemRoster[team][slot].bars[1] = 10;
+        inMemRoster[team][slot].stats.PitchingStatBar += 2;
+        if (inMemRoster[team][slot].stats.PitchingStatBar > 10) {
+            inMemRoster[team][slot].stats.PitchingStatBar = 10;
         }
-        inMemRoster[team][slot].bars[2] += 2;
-        if (inMemRoster[team][slot].bars[2] > 10) {
-            inMemRoster[team][slot].bars[2] = 10;
+        inMemRoster[team][slot].stats.RunningStatBar += 2;
+        if (inMemRoster[team][slot].stats.RunningStatBar > 10) {
+            inMemRoster[team][slot].stats.RunningStatBar = 10;
         }
-        inMemRoster[team][slot].bars[3] += 2;
-        if (inMemRoster[team][slot].bars[3] > 10) {
-            inMemRoster[team][slot].bars[3] = 10;
+        inMemRoster[team][slot].stats.FieldingStatBar += 2;
+        if (inMemRoster[team][slot].stats.FieldingStatBar > 10) {
+            inMemRoster[team][slot].stats.FieldingStatBar = 10;
         }
     } else {
-        t = inMemRoster[team][slot].charId / 9;
-        p = inMemRoster[team][slot].charId % 9;
-        CopyRoster(&inMemRoster[team][slot], &lbl_8034E9A0.roster[t][p]);
+        t = inMemRoster[team][slot].stats.CharID / 9;
+        p = inMemRoster[team][slot].stats.CharID % 9;
+        copyRosterEntry(&inMemRoster[team][slot], &lbl_8034E9A0.chars[t][p]);
     }
 }
 

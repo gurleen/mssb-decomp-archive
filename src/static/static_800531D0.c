@@ -179,8 +179,8 @@ void fn_80056120(void) {
     for (i = 0; i < 5; i++) {
         fn_800363D8(task, i + 0x10, 1, 0x116, i + 4);
     }
-    getSpaniObj(task, 0x18)->_5C = lbl_8034E9A0.logos[0] << 16;
-    getSpaniObj(task, 0x19)->_5C = lbl_8034E9A0.logos[1] << 16;
+    getSpaniObj(task, 0x18)->_5C = (s8)lbl_8034E9A0.logos[0] << 16;
+    getSpaniObj(task, 0x19)->_5C = (s8)lbl_8034E9A0.logos[1] << 16;
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings._10 == 0 && i != 0) {
             if (lbl_8034E9A0.ports[0] == 0) {

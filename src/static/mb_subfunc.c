@@ -1,5 +1,6 @@
 #include "static/mb_subfunc.h"
 #include "static/team_setup.h"
+#include "static/roster_copy.h"
 #include "static/minigame_records.h"
 #include "static/static_800A8518.h"
 #include "static/character.h"
@@ -18,7 +19,6 @@
 #include "static/selection_state.h"
 #include "static/dvd_work.h"
 
-extern MbRosterEntry inMemRoster[2][9];
 extern StreamEntry lbl_802E4CE8[];
 
 extern u16 lbl_803CBD24;
@@ -174,7 +174,7 @@ void fn_80069854(void) {
 
     for (team = 0; team < 2; team++) {
         for (i = 0; i < 9; i++) {
-            if (lbl_8034E9A0.captains[team] == inMemRoster[team][i].charId) {
+            if (lbl_8034E9A0.captains[team] == inMemRoster[team][i].stats.CharID) {
                 lbl_8034E9A0.captainSlots[team] = i;
             }
         }
@@ -212,8 +212,8 @@ void fn_80068838(void) {
     u8 color;
     s16 id;
     u8 r;
-    MbRosterEntry* src;
-    MbRosterEntry* dst;
+    CharacterStats* src;
+    CharacterStats* dst;
 
     n = 0;
     memset(pool, -1, sizeof(pool));
@@ -249,47 +249,7 @@ void fn_80068838(void) {
                 }
                 src = &lbl_8034E9A0.chars[(u8)(id / 9)][(u8)(id % 9)];
                 dst = &inMemRoster[team][i];
-                memcpy(dst->_00, src->_00, sizeof(src->_00));
-                dst->charId = src->charId;
-                dst->_26 = src->_26;
-                dst->_27 = src->_27;
-                memcpy(dst->_28, src->_28, sizeof(src->_28));
-                memcpy(dst->_2A, src->_2A, sizeof(src->_2A));
-                dst->_2C = src->_2C;
-                dst->_2D = src->_2D;
-                dst->_2E = src->_2E;
-                dst->_2F = src->_2F;
-                dst->_30 = src->_30;
-                dst->attribute = src->attribute;
-                dst->_32 = src->_32;
-                dst->_33 = src->_33;
-                dst->_34 = src->_34;
-                memcpy(dst->_35, src->_35, sizeof(src->_35));
-                dst->_20 = src->_20;
-                memcpy(dst->_37, src->_37, sizeof(src->_37));
-                memcpy(dst->chemistry, src->chemistry, sizeof(src->chemistry));
-                dst->_71 = src->_71;
-                dst->_74[0] = src->_74[0];
-                dst->_74[1] = src->_74[1];
-                dst->_74[2] = src->_74[2];
-                dst->_74[3] = src->_74[3];
-                dst->_74[4] = src->_74[4];
-                dst->_74[5] = src->_74[5];
-                dst->_74[6] = src->_74[6];
-                dst->_74[7] = src->_74[7];
-                dst->_74[8] = src->_74[8];
-                dst->_74[9] = src->_74[9];
-                dst->_74[10] = src->_74[10];
-                dst->_74[11] = src->_74[11];
-                dst->_74[12] = src->_74[12];
-                dst->_74[13] = src->_74[13];
-                dst->_74[14] = src->_74[14];
-                dst->_74[15] = src->_74[15];
-                dst->_74[16] = src->_74[16];
-                dst->_74[17] = src->_74[17];
-                dst->_74[18] = src->_74[18];
-                dst->_74[19] = src->_74[19];
-                dst->_74[20] = src->_74[20];
+                copyRosterEntry(dst, src);
                 lbl_803C6724.character[team][i] = id;
             }
         }
@@ -298,10 +258,12 @@ void fn_80068838(void) {
         unsure_FillRosterPositions(1);
         characterSelectScreen(1);
         for (i = 0; i < 9; i++) {
-            starMissionCompletionTracker.slots[i].charId = inMemRoster[0][i].charId;
+            starMissionCompletionTracker.slots[i].charId = inMemRoster[0][i].stats.CharID;
             starMissionCompletionTracker.slots[i].battingSlot = lbl_80354720[0][i].battingSlot;
             starMissionCompletionTracker.slots[i].position = lbl_80354720[0][i].position;
-            starMissionCompletionTracker.slots[i]._4 = inMemRoster[0][i]._27 + inMemRoster[0][i]._26 * 2;
+            starMissionCompletionTracker.slots[i]._4 =
+                inMemRoster[0][i].stats.BattingStance +
+                inMemRoster[0][i].stats.FieldingArm * 2;
         }
     } else {
         for (team = 0; team < 2; team++) {
@@ -331,53 +293,13 @@ void fn_80068838(void) {
                 }
                 src = &lbl_8034E9A0.chars[(u8)(id / 9)][(u8)(id % 9)];
                 dst = &inMemRoster[team][i];
-                memcpy(dst->_00, src->_00, sizeof(src->_00));
-                dst->charId = src->charId;
-                dst->_26 = src->_26;
-                dst->_27 = src->_27;
-                memcpy(dst->_28, src->_28, sizeof(src->_28));
-                memcpy(dst->_2A, src->_2A, sizeof(src->_2A));
-                dst->_2C = src->_2C;
-                dst->_2D = src->_2D;
-                dst->_2E = src->_2E;
-                dst->_2F = src->_2F;
-                dst->_30 = src->_30;
-                dst->attribute = src->attribute;
-                dst->_32 = src->_32;
-                dst->_33 = src->_33;
-                dst->_34 = src->_34;
-                memcpy(dst->_35, src->_35, sizeof(src->_35));
-                dst->_20 = src->_20;
-                memcpy(dst->_37, src->_37, sizeof(src->_37));
-                memcpy(dst->chemistry, src->chemistry, sizeof(src->chemistry));
-                dst->_71 = src->_71;
-                dst->_74[0] = src->_74[0];
-                dst->_74[1] = src->_74[1];
-                dst->_74[2] = src->_74[2];
-                dst->_74[3] = src->_74[3];
-                dst->_74[4] = src->_74[4];
-                dst->_74[5] = src->_74[5];
-                dst->_74[6] = src->_74[6];
-                dst->_74[7] = src->_74[7];
-                dst->_74[8] = src->_74[8];
-                dst->_74[9] = src->_74[9];
-                dst->_74[10] = src->_74[10];
-                dst->_74[11] = src->_74[11];
-                dst->_74[12] = src->_74[12];
-                dst->_74[13] = src->_74[13];
-                dst->_74[14] = src->_74[14];
-                dst->_74[15] = src->_74[15];
-                dst->_74[16] = src->_74[16];
-                dst->_74[17] = src->_74[17];
-                dst->_74[18] = src->_74[18];
-                dst->_74[19] = src->_74[19];
-                dst->_74[20] = src->_74[20];
+                copyRosterEntry(dst, src);
                 if (team == 0) {
                     lbl_80354720[team][i].rosterIndex = i;
                     lbl_80354720[team][i].battingSlot = (s8)starMissionCompletionTracker.slots[i].battingSlot;
                     lbl_80354720[team][i].position = starMissionCompletionTracker.slots[i].position;
-                    inMemRoster[team][i]._26 = starMissionCompletionTracker.slots[i]._4 / 2;
-                    inMemRoster[team][i]._27 = starMissionCompletionTracker.slots[i]._4 % 2;
+                    inMemRoster[team][i].stats.FieldingArm = starMissionCompletionTracker.slots[i]._4 / 2;
+                    inMemRoster[team][i].stats.BattingStance = starMissionCompletionTracker.slots[i]._4 % 2;
                 }
                 lbl_803C6724.character[team][i] = id;
             }
@@ -546,7 +468,7 @@ void fn_80067F70(u8 team) {
         }
     found:
         lbl_803C6724.character[team][n] = pick;
-        lbl_803C6724.chemistry[team][n] = lbl_8034E9A0.chars[pick / 9][pick % 9].chemistry[cap];
+        lbl_803C6724.chemistry[team][n] = lbl_8034E9A0.chars[pick / 9][pick % 9].stats.chemistryById[cap];
     }
     for (i = 0; i < 9; i++) {
         lbl_80354720[team][i].position = i;
@@ -570,7 +492,7 @@ void fn_80067C48(u8 team) {
     s32 row = cap / 9;
 
     for (i = 0; i < 54; i++) {
-        chem[i] = lbl_8034E9A0.chars[row][col].chemistry[i];
+        chem[i] = lbl_8034E9A0.chars[row][col].stats.chemistryById[i];
         ids[i] = i;
     }
     for (i = 0; i < 54; i++) {
@@ -766,7 +688,7 @@ u8 fn_80067264(s32 team, s32 captain) {
         attr[team][j] = 0;
         row = lbl_803C6724.character[team][j] / 9;
         col = lbl_803C6724.character[team][j] % 9;
-        attr[team][j] = lbl_8034E9A0.chars[row][col].attribute;
+        attr[team][j] = lbl_8034E9A0.chars[row][col].stats.CharacterClass;
     }
     for (j = 0; j < 12; j++) {
         if (captain == lbl_80108ED0[j]) {
@@ -845,14 +767,14 @@ void fn_80066EAC(u8 team) {
     s32 k;
     s8 tmp;
     u8 chem;
-    MbRosterEntry* entry;
+    CharacterStats* entry;
     s16 id;
 
     for (i = 0; i < 9; i++) {
         entry = &inMemRoster[team][i];
         for (j = 0; j < 9; j++) {
-            id = inMemRoster[team][j].charId;
-            chem = entry->chemistry[id];
+            id = inMemRoster[team][j].stats.CharID;
+            chem = entry->stats.chemistryById[id];
             if (chem < 90 || chem == 100) {
                 list[j] = -1;
             } else {
@@ -875,7 +797,7 @@ void fn_80066EAC(u8 team) {
 static inline void placeFielder(s8* fielders, s8 id) {
     s32 k;
     u8 r;
-    u8* pos = lbl_80109054[0][lbl_8034E9A0.chars[(u8)(id / 9)][(u8)(id % 9)].attribute];
+    u8* pos = lbl_80109054[0][lbl_8034E9A0.chars[(u8)(id / 9)][(u8)(id % 9)].stats.CharacterClass];
 
     for (k = 0; k < 5; k++, pos++) {
         if (fielders[*pos] == -1) {
@@ -912,22 +834,22 @@ void characterSelectScreen(u8 team) {
     s32 id;
     s32 rj;
     s8 tmp;
-    MbRosterEntry* src;
-    MbRosterEntry* dst;
+    CharacterStats* src;
+    CharacterStats* dst;
 
     for (i = 0; i < 9; i++) {
         others[i] = -1;
         captains[i] = -1;
         fielders[i] = -1;
-        ids[i] = inMemRoster[team][i].charId;
+        ids[i] = inMemRoster[team][i].stats.CharID;
         oldPos[i] = lbl_803C6724.position[team][i];
     }
-    fielders[lbl_80109054[0][inMemRoster[team][0].attribute][0]] = inMemRoster[team][0].charId;
+    fielders[lbl_80109054[0][inMemRoster[team][0].stats.CharacterClass][0]] = inMemRoster[team][0].stats.CharID;
     n = 0;
     for (i = 1; i < 9; i++) {
         for (k = 0; k < 12; k++) {
-            if (lbl_80108EC4[k] == inMemRoster[team][i].charId) {
-                captains[n++] = inMemRoster[team][i].charId;
+            if (lbl_80108EC4[k] == inMemRoster[team][i].stats.CharID) {
+                captains[n++] = inMemRoster[team][i].stats.CharID;
             }
         }
     }
@@ -939,7 +861,7 @@ void characterSelectScreen(u8 team) {
                 if (captains[i] == -1) {
                     break;
                 }
-                id = inMemRoster[team][captains[i]].charId;
+                id = inMemRoster[team][captains[i]].stats.CharID;
                 for (k = 0; k < 54; k++) {
                     if (lbl_8034E9A0._478D[team][k] == id) {
                         ri = k;
@@ -976,12 +898,12 @@ void characterSelectScreen(u8 team) {
     for (i = 1; i < 9; i++) {
         isCaptain = 0;
         for (k = 0; k < 12; k++) {
-            if (lbl_80108EC4[k] == inMemRoster[team][i].charId) {
+            if (lbl_80108EC4[k] == inMemRoster[team][i].stats.CharID) {
                 isCaptain = 1;
             }
         }
         if (isCaptain == 0) {
-            others[n2++] = inMemRoster[team][i].charId;
+            others[n2++] = inMemRoster[team][i].stats.CharID;
         }
     }
     for (i = 0; i < 8; i++) {
@@ -1017,7 +939,7 @@ void characterSelectScreen(u8 team) {
         if (others[i] == -1) {
             break;
         }
-        pos = lbl_80109054[0][lbl_8034E9A0.chars[others[i] / 9][others[i] % 9].attribute];
+        pos = lbl_80109054[0][lbl_8034E9A0.chars[others[i] / 9][others[i] % 9].stats.CharacterClass];
         for (k = 0; k < 5; k++, pos++) {
             if (fielders[*pos] == -1) {
                 fielders[*pos] = others[i];
@@ -1034,47 +956,7 @@ void characterSelectScreen(u8 team) {
     for (i = 0; i < 9; i++) {
         src = &lbl_8034E9A0.chars[fielders[i] / 9][fielders[i] % 9];
         dst = &inMemRoster[team][i];
-        memcpy(dst->_00, src->_00, sizeof(src->_00));
-        dst->charId = src->charId;
-        dst->_26 = src->_26;
-        dst->_27 = src->_27;
-        memcpy(dst->_28, src->_28, sizeof(src->_28));
-        memcpy(dst->_2A, src->_2A, sizeof(src->_2A));
-        dst->_2C = src->_2C;
-        dst->_2D = src->_2D;
-        dst->_2E = src->_2E;
-        dst->_2F = src->_2F;
-        dst->_30 = src->_30;
-        dst->attribute = src->attribute;
-        dst->_32 = src->_32;
-        dst->_33 = src->_33;
-        dst->_34 = src->_34;
-        memcpy(dst->_35, src->_35, sizeof(src->_35));
-        dst->_20 = src->_20;
-        memcpy(dst->_37, src->_37, sizeof(src->_37));
-        memcpy(dst->chemistry, src->chemistry, sizeof(src->chemistry));
-        dst->_71 = src->_71;
-        dst->_74[0] = src->_74[0];
-        dst->_74[1] = src->_74[1];
-        dst->_74[2] = src->_74[2];
-        dst->_74[3] = src->_74[3];
-        dst->_74[4] = src->_74[4];
-        dst->_74[5] = src->_74[5];
-        dst->_74[6] = src->_74[6];
-        dst->_74[7] = src->_74[7];
-        dst->_74[8] = src->_74[8];
-        dst->_74[9] = src->_74[9];
-        dst->_74[10] = src->_74[10];
-        dst->_74[11] = src->_74[11];
-        dst->_74[12] = src->_74[12];
-        dst->_74[13] = src->_74[13];
-        dst->_74[14] = src->_74[14];
-        dst->_74[15] = src->_74[15];
-        dst->_74[16] = src->_74[16];
-        dst->_74[17] = src->_74[17];
-        dst->_74[18] = src->_74[18];
-        dst->_74[19] = src->_74[19];
-        dst->_74[20] = src->_74[20];
+        copyRosterEntry(dst, src);
         fn_80066EAC(team);
         lbl_80354720[team][i].rosterIndex = i;
         lbl_80354720[team][i].battingSlot = i;
@@ -1134,7 +1016,7 @@ void unsure_FillRosterPositions(u8 team) {
         if (captains[1] == -1) {
             row = captains[0] / 9;
             col = captains[0] % 9;
-            attr = lbl_8034E9A0.chars[row][col].attribute;
+            attr = lbl_8034E9A0.chars[row][col].stats.CharacterClass;
             for (i = 0; i < 5; i++) {
                 bat = lbl_80109054[1][attr][i];
                 for (m = 0; m < 9; m++) {
@@ -1206,7 +1088,7 @@ void unsure_FillRosterPositions(u8 team) {
                 }
                 row = captains[i] / 9;
                 col = captains[i] % 9;
-                attr = lbl_8034E9A0.chars[row][col].attribute;
+                attr = lbl_8034E9A0.chars[row][col].stats.CharacterClass;
                 for (k = 0; k < 5; k++) {
                     u8 position = lbl_80109054[1][attr][k];
 
@@ -1292,7 +1174,7 @@ void unsure_FillRosterPositions(u8 team) {
         if (others[i] == -1) {
             break;
         }
-        attr = lbl_8034E9A0.chars[others[i] / 9][others[i] % 9].attribute;
+        attr = lbl_8034E9A0.chars[others[i] / 9][others[i] % 9].stats.CharacterClass;
         for (k = 0; k < 5; k++) {
             bat = lbl_80109054[1][attr][k];
             for (j = 0; j < 9; j++) {

@@ -1,4 +1,5 @@
 #include "game/rep_1C18.h"
+#include "static/team_setup.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -41,10 +42,6 @@ extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_3_data_FAC4[8];
 extern u8 lbl_3_data_FACC[][5];
 extern u8 lbl_3_data_FC18[4];
-
-extern struct {
-    /* 0x0000 */ CharacterStats _0000[1];
-} lbl_8034E9A0;
 
 extern BOOL fn_8001594C(int team);
 extern void fn_8004CC18(void);
@@ -383,7 +380,7 @@ void fn_3_B4C40(void) {
             g_Minigame._19E8[i]._1 = 0;
             g_Minigame._19D2[i] = 20;
             {
-                CharacterStats* stats = &lbl_8034E9A0._0000[g_Minigame._19E8[i]._0];
+                CharacterStats* stats = &lbl_8034E9A0.characters[g_Minigame._19E8[i]._0];
                 g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
             }
         }
@@ -404,8 +401,8 @@ void fn_3_B4C40(void) {
                 fn_80050760(g_Practice.homeAway, g_Controls[g_Practice.homeAway].buttonInput,
                             g_Controls[g_Practice.homeAway].newButtonInput, g_Controls[g_Practice.homeAway].repeatButtonInput, 0);
             g_Minigame.battingHandedness[g_Practice.homeAway] =
-                lbl_8034E9A0._0000[g_Minigame._19E8[g_Practice.homeAway]._0].stats.BattingStance +
-                lbl_8034E9A0._0000[g_Minigame._19E8[g_Practice.homeAway]._0].stats.FieldingArm * 2;
+                lbl_8034E9A0.characters[g_Minigame._19E8[g_Practice.homeAway]._0].stats.BattingStance +
+                lbl_8034E9A0.characters[g_Minigame._19E8[g_Practice.homeAway]._0].stats.FieldingArm * 2;
         }
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy > 30) {
             g_Minigame._19DE = 0;
@@ -491,8 +488,9 @@ void fn_3_B49D4(void) {
                 g_Minigame._19E8[i]._0 = sel;
                 if (prev != g_Minigame._19E8[i]._0) {
                     g_Minigame._19D2[i] = 0;
-                    g_Minigame.battingHandedness[i] = lbl_8034E9A0._0000[g_Minigame._19E8[i]._0].stats.BattingStance +
-                                                      lbl_8034E9A0._0000[g_Minigame._19E8[i]._0].stats.FieldingArm * 2;
+                    g_Minigame.battingHandedness[i] =
+                        lbl_8034E9A0.characters[g_Minigame._19E8[i]._0].stats.BattingStance +
+                        lbl_8034E9A0.characters[g_Minigame._19E8[i]._0].stats.FieldingArm * 2;
                 }
                 g_Minigame._19E8[i]._6 = 0;
             } else {

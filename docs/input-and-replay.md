@@ -141,7 +141,19 @@ In [the fielding update](../src/game/rep_AC8.c), `fn_3_39EB0` can call `fn_3_35E
 
 **Native port hazard.** The original distance filter reads both entries even when the second index is -1. In the GYQE01 memory layout, that read at `fn_3_35E1C + 0x290` lands on `g_Runners[2]` at offset 0xB4. It can only set the missing index to -1 again. Skip negative indices before the array access in a native build. To reproduce this in the game module, let `fn_3_4C9C8` assign four bases from an empty fielding state with horizontal angle 0x300. On a throw from slot 0 to slot 2, the only remaining candidate is slot 3. The same setup with angle 0x500 leaves slot 5.
 
-## First determinism check
+## Replaying Challenge Mode mission updates
+
+Run [the mission test](../tests/wasm/mission_replay.py) from the repository root with the original GYQE01 `main.dol`, Python with `unicorn==2.1.4`, Node, Clang with wasm32 support and `wasm-ld`. Set `CLANG` or `WASM_LD` to select an executable. With Zig installed, use `WASM_LD=zig` to use its linker.
+
+```sh
+python3 tests/wasm/mission_replay.py
+```
+
+The test runs 12 functions from the original DOL in a PowerPC emulator and the same C functions in [two WebAssembly instances](../tests/wasm/mission_replay.mjs). For each of four difficulty levels and six teams, it generates 16 rosters with different recruitment and mission flags. It compares the 0x4508-byte mission state and the results of nine query functions. Only the 54 scout table pointers need translation in these synthetic saves. The original pointers are big-endian addresses and the WebAssembly pointers are little-endian offsets.
+
+The test then restores WebAssembly memory in each instance and repeats the three updates. Both use the same compiled module and memory layout. This covers mission logic in isolation. A running game also has controller history, random state, graphics and audio side effects.
+
+## First gameplay determinism check
 
 A future replay test should start two runs from the same state, feed identical controller samples before edge detection, and compare gameplay fields after every simulation step. Include the team mappings, pad history, queue order, score, players, ball and random state. [Ball logic](../src/game/rep_540.c) uses both `g_Ball.StaticRandomInt1/2` and the separate [C library random generator](../src/Dolphin/MSL_C/MSL_Common/rand.c). Compare fields explicitly so pointer addresses and padding do not look like gameplay changes.
 

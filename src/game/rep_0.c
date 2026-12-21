@@ -8,6 +8,7 @@
 #include "game/rep_D18.h"
 #include "Dolphin/pad.h"
 #include "string.h"
+#include "static/dvd_work.h"
 
 typedef struct {
     /* 0x00 */ u32 _00[4];
@@ -24,11 +25,6 @@ typedef struct {
 extern struct {
     /* 0x00 */ void (*callback)(void);
 }* lbl_803CC1B8;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern void* ARAMTransfer(UnkAramEntry0* entry, int arg1, int arg2, u32 aram);
 extern void fn_8004B270(void);
@@ -132,7 +128,7 @@ void maybeProcessTeamData(void) {
         lbl_3_bss_10.loadState++;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             lbl_3_bss_10.loadState++;
         }
         break;

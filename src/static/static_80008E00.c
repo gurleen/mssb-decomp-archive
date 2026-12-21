@@ -16,15 +16,7 @@
 #include "Dolphin/ai.h"
 #include "Dolphin/pad.h"
 #include "Dolphin/rand.h"
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-    /* 0x716 */ u8 _716[0x718 - 0x716];
-    /* 0x718 */ s32 _718;
-    /* 0x71C */ u8 _71C[0x722 - 0x71C];
-    /* 0x722 */ s8 _722;
-} lbl_803C6CF8;
+#include "static/dvd_work.h"
 
 extern s32 lbl_803CBBA0;
 extern u8 lbl_803CBBA4;
@@ -53,7 +45,6 @@ extern void fn_800BEC30(s32 arg0);
 extern void fn_800A7AD8(void);
 extern void fn_800A76BC(void);
 extern void fn_800A6870(s32 arg0, s32 arg1);
-extern void StartThreadForReadingFromDisk(void);
 extern void f_initSound(void);
 extern void fn_800A983C(void);
 extern void resetAllDrawingStructs_tonop(void);
@@ -113,7 +104,7 @@ static inline BOOL checkReset(u8 ready) {
         return TRUE;
     }
     if ((lbl_803CBBC2 != 0 || lbl_803CBBC1 != 0) && OSGetResetButtonState() == 0 &&
-        (ready == 0 || lbl_803C6CF8._722 != -1) && lbl_80366158._20 != 0) {
+        (ready == 0 || lbl_803C6CF8.driveStatus != -1) && lbl_80366158._20 != 0) {
         return TRUE;
     }
     return FALSE;
@@ -273,7 +264,7 @@ void fn_80009094(void) {
 
 // .text:0x80009028 size:0x6C
 u8 fn_80009028(void) {
-    switch (lbl_803C6CF8._722) {
+    switch (lbl_803C6CF8.driveStatus) {
     case 0:
         lbl_803CBBA4 = 0;
         break;
@@ -282,7 +273,7 @@ u8 fn_80009028(void) {
     case 5:
     case 6:
     case 11:
-        lbl_803CBBA0 = lbl_803C6CF8._722;
+        lbl_803CBBA0 = lbl_803C6CF8.driveStatus;
         lbl_803CBBA4 = 1;
         break;
     }

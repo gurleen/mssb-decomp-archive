@@ -2,10 +2,10 @@
 #include "static/static_80021AC8.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
-#include "Unknown/File_0x800a64e0.h"
 #include "string.h"
 #include "static/sound_bank.h"
 #include "static/sound.h"
+#include "static/dvd_work.h"
 
 typedef struct SoundTask {
     /* 0x00 */ u8 _00[0xC];
@@ -25,11 +25,6 @@ extern struct {
 } gameInitOptions;
 
 extern SoundTaskState* lbl_803CC1B8;
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
 SoundFile lbl_800EF508[0x30] = {
     { 0, 0x0002B060, 0x07742000, 0x0002B060 },
     { 0, 0x00415EA0, 0x0776D800, 0x00415EA0 },
@@ -172,7 +167,7 @@ void fn_80021758(void) {
         task->step = 1;
         break;
     case 1:
-        if (lbl_803C6CF8._715 != 1 || gDataDecompressorValues.ShouldWriteDataFlag != 0) {
+        if (lbl_803C6CF8.transfer.idle != 1 || gDataDecompressorValues.ShouldWriteDataFlag != 0) {
             break;
         }
         fn_80021980(lbl_800EF808.groups[task->group]);

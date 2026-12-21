@@ -19,6 +19,7 @@
 #include "menus/rep_08E8.h"
 #include "menus/rep_0F60.h"
 #include "static/static_8001FE00.h"
+#include "static/dvd_work.h"
 
 // The menu types match rep_0788.c's; kept as this unit's own copy for now
 typedef struct MenuEntry0AB0 {
@@ -87,11 +88,6 @@ typedef struct Unk1A8248Entry {
 extern void* lbl_803CC1B8;
 extern MenuSpriteRef0AB0 lbl_80371C30[];
 // BEGIN STRUCTS
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715 - 0x000];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern struct {
     /* 0x000 */ Unk1972ECEntry _000[5];
@@ -4681,7 +4677,7 @@ void fn_2_5ED3C(void) {
         task->_28 = 1;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_800111B4(lbl_80366B18.fonts[2]);
             task->_28 = 2;
         }

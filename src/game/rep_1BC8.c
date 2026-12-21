@@ -16,6 +16,7 @@
 #include "game/rep_1AD0.h"
 #include "game/rep_3A98.h"
 #include "game/rep_D18.h"
+#include "static/dvd_work.h"
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2D77];
@@ -42,11 +43,6 @@ extern struct {
 extern u8 lbl_3_data_FAA8[3][9];
 // .data of rep_1BC8's neighbours
 extern u8 lbl_3_data_10578[0x20];
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void fn_8000F4B8(int arg0, int arg1, int arg2, int arg3);
@@ -155,7 +151,7 @@ void fn_3_B43E8(void) {
         g_GameLogic._125++;
         break;
     case 2:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_800111B4(lbl_80366B18.fonts[5]);
             lbl_3_common_bss_34C58._2C = 0;
             g_GameLogic._125++;

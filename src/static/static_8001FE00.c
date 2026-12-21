@@ -8,6 +8,7 @@
 #include "Dolphin/os.h"
 #include "Dolphin/rand.h"
 #include "static/static_80021AC8.h"
+#include "static/dvd_work.h"
 
 typedef struct SceneSprite {
     /* 0x00 */ u8 _00[0x54];
@@ -50,11 +51,6 @@ void fn_8000F8F4(SceneTask* task);
 u16 fn_8000F988(SceneTask* task, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void fn_8000FEE8(u16 id);
 void fn_8003649C(struct SpaniTask* task, s32 id, s32 part, s32 kind, s32 value);
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
 void fn_80034CEC(struct SpaniTask* task);
 void fn_80034E20(struct SpaniTask* task, struct SpaniDesc* desc);
 void* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
@@ -554,7 +550,7 @@ BOOL fn_80020278(s32 id) {
         lbl_8037169C._1A = 0;
         lbl_8037169C.step++;
     } else if (lbl_8037169C.step == 1) {
-        if (lbl_803C6CF8._715 != 1) {
+        if (lbl_803C6CF8.transfer.idle != 1) {
             return FALSE;
         }
         convertTextureHeader(lbl_8037169C.tex);

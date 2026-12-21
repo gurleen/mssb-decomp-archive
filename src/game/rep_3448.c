@@ -18,6 +18,7 @@
 #include "game/rep_2BF8.h"
 #include "string.h"
 #include "static/sound_bank.h"
+#include "static/dvd_work.h"
 
 typedef struct UnkTask3448 {
     /* 0x00 */ void (*_00)(void);
@@ -133,11 +134,6 @@ extern struct {
     /* 0x2EE4 */ u8 _2EE4[0x3078 - 0x2EE4];
     /* 0x3078 */ u16 _3078;
 } lbl_8036E548;
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
 extern struct {
     /* 0x000 */ u8 _000[0xA];
     /* 0x00A */ s16 _00A;
@@ -5256,7 +5252,7 @@ BOOL fn_3_11D6A0(void) {
         lbl_3_common_bss_32724._D8++;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             lbl_3_common_bss_32724._D8++;
         }
         break;

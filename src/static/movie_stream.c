@@ -314,7 +314,7 @@ s32 fn_800AFD4C(void) {
         // A discarded read of the volatile counter; the target loads it here.
         lbl_803C79D4.bytesWritten;
         fn_800A6C80();
-        while ((s8)lbl_803C6CF8.u.flags[1] != 1) {
+        while (lbl_803C6CF8.transfer.idle != 1) {
         }
         ring->primed = 1;
         return 1;

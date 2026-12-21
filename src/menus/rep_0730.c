@@ -22,6 +22,7 @@
 #include "static/static_8004AC00.h"
 #include "static/static_80062578.h"
 #include "static/sound_bank.h"
+#include "static/dvd_work.h"
 
 typedef struct MenuTask0730 {
     /* 0x00 */ void (*_00)(void);
@@ -33,11 +34,6 @@ typedef struct MenuTask0730 {
 } MenuTask0730;
 
 extern void* lbl_803CC1B8;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x1605];
@@ -571,7 +567,7 @@ void fn_2_1B1BC(void) {
         task->_28 = 1;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->_28 = 2;
         }
         break;

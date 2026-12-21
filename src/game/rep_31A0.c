@@ -37,6 +37,7 @@
 #include "static/objinit.h"
 #include "static/static_80062578.h"
 #include "static/voice_state.h"
+#include "static/dvd_work.h"
 
 typedef struct {
     /* 0x00 */ u32 _00[4];
@@ -47,11 +48,6 @@ typedef struct {
     /* 0x0 */ int player;
     /* 0x4 */ int wait;
 } UnkQueue31A0; // size: 0x8
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern struct {
     /* 0x00 */ u8 _00[0x10];
@@ -3896,7 +3892,7 @@ void fn_3_106EB0(void) {
 
 // .text:0x00106E50 size:0x60 mapped:0x80745EE4
 BOOL fn_3_106E50(void) {
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         g_Camera._1B4 = ARAMTransfer(&lbl_3_data_20FDC, 0, 0, 0);
         return TRUE;
     }

@@ -34,6 +34,7 @@
 #include "game/rep_1330.h"
 #include "game/rep_17E0.h"
 #include "static/voice_state.h"
+#include "static/dvd_work.h"
 
 extern struct {
     /* 0x00 */ u8 _00[0x96];
@@ -69,11 +70,6 @@ extern struct {
     /* 0x470F */ u8 _470F;
     /* 0x4710 */ u8 _4710;
 } lbl_8034E9A0;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern struct {
     /* 0x00 */ u8 _00[0x40];
@@ -387,7 +383,7 @@ void fn_3_5F930(void) {
             if (lbl_803C77B8[0].pressed & 0x1000) {
                 g_UnkSimulation_31AC0._08 = 1;
             }
-        } else if (lbl_803C6CF8._715 == 1) {
+        } else if (lbl_803C6CF8.transfer.idle == 1) {
             if (g_GameLogic._125 == 1) {
                 lbl_8036E548._3082 = 1;
             }
@@ -1629,7 +1625,7 @@ void fn_3_5C418(void) {
             changeScene(3, 6);
         }
         if (lbl_8037169C._13 != 0 && flag) {
-            if (lbl_803C6CF8._715 == 1) {
+            if (lbl_803C6CF8.transfer.idle == 1) {
                 lbl_3_common_bss_32724._96 = 1;
                 g_GameLogic.framesOfExitingToMenu = 1;
             } else if (g_UnkSimulation_31AC0._09 == 0) {

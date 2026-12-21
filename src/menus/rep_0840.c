@@ -19,6 +19,7 @@
 #include "menus/rep_0898.h"
 #include "static/static_8001FE00.h"
 #include "static/static_80062578.h"
+#include "static/dvd_work.h"
 
 typedef struct MenuTask0840 {
     /* 0x00 */ u8 _00[0xC];
@@ -57,11 +58,6 @@ extern struct {
 } lbl_800FEF70[];
 extern u8 lbl_800E869C[0x20];
 extern s16 lbl_8010B438[6];
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
 typedef struct MenuSlot0840 {
     /* 0x0 */ u8 _0[0x2];
     /* 0x2 */ u8 _2;
@@ -330,7 +326,7 @@ void fn_2_409CC(void) {
         task->_28 = 1;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_800111B4(lbl_80366B18.fonts[4]);
             task->_28 = 2;
         }

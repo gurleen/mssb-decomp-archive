@@ -14,6 +14,7 @@
 #include "string.h"
 #include "static/lookat.h"
 #include "static/model_pose.h"
+#include "static/dvd_work.h"
 
 typedef struct LITObj {
     /* 0x00 */ u8 _00[0x40];
@@ -234,11 +235,6 @@ extern struct {
     /* 0x18 */ u8 _18[0x1D - 0x18];
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 typedef struct UnkBurst0610 {
     /* 0x00 */ void* _00;
@@ -2518,7 +2514,7 @@ void fn_1_16978(void) {
         lbl_803CC1B8->_10++;
         break;
     case 5:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             lbl_803CC1B8->_10 = 6;
         }
         break;
@@ -2533,7 +2529,7 @@ void fn_1_16978(void) {
         }
         break;
     case 7:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             ANIMGet(lbl_8036E548._0C04[lbl_1_bss_5F73]._010[0]);
             lbl_803CC1B8->_10++;
         }
@@ -2549,7 +2545,7 @@ void fn_1_16978(void) {
         }
         break;
     case 9:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             ANIMGet(lbl_8036E548._0C04[lbl_1_bss_5F73]._010[1]);
             lbl_803CC1B8->_10++;
         }
@@ -2565,7 +2561,7 @@ void fn_1_16978(void) {
         }
         break;
     case 11:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             ANIMGet(lbl_8036E548._0C04[lbl_1_bss_5F73]._010[2]);
             lbl_803CC1B8->_10++;
         }
@@ -2581,7 +2577,7 @@ void fn_1_16978(void) {
         }
         break;
     case 13:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             ANIMGet(lbl_8036E548._0C04[lbl_1_bss_5F73]._010[3]);
             lbl_803CC1B8->_10++;
         }
@@ -2597,7 +2593,7 @@ void fn_1_16978(void) {
         }
         break;
     case 15:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             ANIMGet(lbl_8036E548._0C04[lbl_1_bss_5F73]._010[4]);
             lbl_803CC1B8->_10++;
         }
@@ -2613,7 +2609,7 @@ void fn_1_16978(void) {
         }
         break;
     case 17:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             ANIMGet(lbl_8036E548._0C04[lbl_1_bss_5F73]._010[5]);
             lbl_803CC1B8->_10++;
         }
@@ -2629,7 +2625,7 @@ void fn_1_16978(void) {
         }
         break;
     case 19:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 6] != 0) {
                 ANIMGet(lbl_8036E548._0C04[lbl_1_bss_5F73]._010[6]);
             }
@@ -2654,7 +2650,7 @@ void fn_1_16978(void) {
         }
         break;
     case 21:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             lbl_803CC1B8->_10++;
         }
         break;
@@ -2668,7 +2664,7 @@ void fn_1_16978(void) {
         }
         break;
     case 23:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             lbl_803CC1B8->_10 = 3;
         }
         break;
@@ -2677,7 +2673,7 @@ void fn_1_16978(void) {
         lbl_803CC1B8->_10++;
         break;
     case 25:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             lbl_803CC1B8->_10++;
         }
         break;
@@ -2694,7 +2690,7 @@ void fn_1_16978(void) {
         lbl_803CC1B8->_10 = 28;
         break;
     case 28:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             lbl_1_bss_60E0 = ActorObjectInitTable(5);
             for (i = 0; i < 15; i++) {
                 if (lbl_1_bss_60DC[i] != 0) {
@@ -4465,7 +4461,7 @@ void fn_1_10560(void) {
         lbl_803CC1B8->_10 = 1;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             lbl_1_bss_3098[0] = (u8*)lbl_1_bss_3094 + *(u32*)lbl_1_bss_3094;
             convertTextureHeader(lbl_1_bss_3098[0]);
             lbl_1_bss_60E4 = ARAMTransfer(lbl_1_data_A940, 0, 1, 0);
@@ -4473,7 +4469,7 @@ void fn_1_10560(void) {
         }
         break;
     case 2:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             convertTextureHeader(lbl_1_bss_60E4);
             fn_800B0A14_removeQueue();
         }

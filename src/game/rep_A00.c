@@ -27,6 +27,7 @@
 #include "game/rep_3090.h"
 #include "game/rep_3DA8.h"
 #include "static/static_8001FE00.h"
+#include "static/dvd_work.h"
 
 typedef struct {
     /* 0x000 */ u8 _000[0x34];
@@ -130,11 +131,6 @@ extern struct {
     /* 0x1C */ u8 _1C;
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern struct {
     /* 0x00 */ u8 _00[0x9A];
@@ -662,7 +658,7 @@ void fn_3_240F8(void) {
 
     switch (logic->_125) {
     case 0:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             g_pCamera->_AAA = 1;
             g_pCamera->_AAE = 2;
             fn_800B0A5C_insertQueue(fn_3_21DE4, 6);
@@ -740,7 +736,7 @@ void fn_3_23CEC(void) {
 
     switch (logic->_125) {
     case 0:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             changeScene(1, 6);
             logic->_125 = 1;
             g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
@@ -807,7 +803,7 @@ void fn_3_23890(void) {
 
     switch (logic->_125) {
     case 0:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             g_pCamera->_AAA = 1;
             g_pCamera->_AAE = 2;
             fn_800B0A5C_insertQueue(fn_3_21DE4, 6);
@@ -888,7 +884,7 @@ void fn_3_234BC(void) {
 
     switch (logic->_125) {
     case 0:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             if (g_GameLogic.playOverInd == 0 && !fn_3_21F14()) {
                 lbl_3_common_bss_1323C->active = 0;
                 changeScene(1, 6);
@@ -956,7 +952,7 @@ void fn_3_230D4(void) {
 
     switch (logic->_125) {
     case 0:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             changeScene(1, 6);
             fn_3_24630();
             fn_3_FBD70();
@@ -1010,7 +1006,7 @@ void fn_3_22C20(void) {
 
     switch (logic->_125) {
     case 0:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_3_147DFC();
             lbl_3_common_bss_32724._9A = 0;
             logic->_125 = 1;

@@ -2,6 +2,7 @@
 #include "static/static_80021188.h"
 #include "Dolphin/os.h"
 #include "string.h"
+#include "static/dvd_work.h"
 
 #define ALIGN32(x) (((x) + 0x1F) & ~0x1F)
 
@@ -41,11 +42,6 @@ typedef struct AramQueue {
 } AramQueue;
 
 extern AramQueue lbl_803716B8;
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
 typedef struct AramTaskState {
     /* 0x00 */ u8 _00[0x12];
     /* 0x12 */ u16 priority;
@@ -2071,7 +2067,7 @@ BOOL fn_80022B68(void) {
     if (lbl_803716B8.busy == 0) {
         return TRUE;
     }
-    if (lbl_803C6CF8._715 != 1) {
+    if (lbl_803C6CF8.transfer.idle != 1) {
         return FALSE;
     }
     if (lbl_803716B8.current.callback != NULL) {
@@ -2092,7 +2088,7 @@ BOOL fn_80022B68(void) {
 
 // .text:0x80022B14 size:0x54
 void fn_80022B14(void) {
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         if (lbl_803716B8._1D0 != NULL) {
             lbl_803716B8._1CC = lbl_803716B8._1D0;
             lbl_803716B8._1D0 = NULL;
@@ -2106,7 +2102,7 @@ BOOL fn_80022A24(s32 stadium, s32 part) {
     if (lbl_803716B8._1D0 != NULL) {
         fn_800A7568();
     } else {
-        if (lbl_803C6CF8._715 != 1) {
+        if (lbl_803C6CF8.transfer.idle != 1) {
             return FALSE;
         }
         if (lbl_803716B8._1CC != NULL) {

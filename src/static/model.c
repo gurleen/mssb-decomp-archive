@@ -19,6 +19,7 @@
 #include "static/anim.h"
 #include "static/static_80021AC8.h"
 #include "static/static_80023B90.h"
+#include "static/dvd_work.h"
 
 typedef struct LightDesc {
     /* 0x0 */ u16 height;
@@ -130,10 +131,6 @@ void fn_800B9AA8(void*);
 extern ModelLoadReq* lbl_803CC1B8;
 extern LightPos lbl_80367318[4];
 extern LightSet lbl_800F7478[];
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ u8 _715;
-} lbl_803C6CF8;
 extern struct {
     /* 0x000 */ u8 _000[0x1E8];
     /* 0x1E8 */ u8 _1E8;
@@ -1374,7 +1371,7 @@ BOOL fn_8001C920(int id) {
     int idx;
 
     if (lbl_803CBC3C[1] == 0) {
-        if ((s32)lbl_803C6CF8._715 != 1) {
+        if (lbl_803C6CF8.transfer.idle != 1) {
             goto fail;
         }
         lbl_803CBC3C[1] = 1;
@@ -1387,7 +1384,7 @@ BOOL fn_8001C920(int id) {
         }
         ARAMTransfer(&lbl_803CB790[idx], lbl_8036E548._2CE4, 0, 0);
         lbl_803CBC3C[1] = 2;
-    } else if (lbl_803CBC3C[1] == 2 && (s32)lbl_803C6CF8._715 == 1) {
+    } else if (lbl_803CBC3C[1] == 2 && lbl_803C6CF8.transfer.idle == 1) {
         ANIMGet(lbl_8036E548._2CE4);
         if (lbl_8036E548.actors[0]->anims[3] == NULL) {
             lbl_8036E548.actors[0]->anims[3] = lbl_8036E548._2CE4;
@@ -1408,7 +1405,7 @@ int fn_8001C67C_animation(int charId, int idx) {
     int n;
 
     if (lbl_803CBC3C[2] == 0) {
-        if ((s32)lbl_803C6CF8._715 != 1) {
+        if (lbl_803C6CF8.transfer.idle != 1) {
             return FALSE;
         }
         slot = &lbl_8036E548._0064->slots[4];
@@ -1446,7 +1443,7 @@ int fn_8001C67C_animation(int charId, int idx) {
             ARAMTransfer(&lbl_803CB790[n], lbl_8036E548.bufs[0], 0, 0);
         }
         lbl_803CBC3C[2] = 2;
-    } else if (lbl_803CBC3C[2] == 2 && (s32)lbl_803C6CF8._715 == 1) {
+    } else if (lbl_803CBC3C[2] == 2 && lbl_803C6CF8.transfer.idle == 1) {
         if (g_d_GameSettings.minigamesEnabled) {
             ANIMGet(lbl_8036E548.rows[0]._0C);
             if (lbl_8036E548.actors[idx]->anims[0] == NULL) {
@@ -1469,7 +1466,7 @@ int fn_8001C67C_animation(int charId, int idx) {
 // .text:0x8001C588 size:0xF4
 BOOL fn_8001C588(int id) {
     if (lbl_803CBC3C[3] == 0) {
-        if ((s32)lbl_803C6CF8._715 != 1) {
+        if (lbl_803C6CF8.transfer.idle != 1) {
             goto fail;
         }
         lbl_803CBC3C[3] = 1;
@@ -1477,7 +1474,7 @@ BOOL fn_8001C588(int id) {
     if (lbl_803CBC3C[3] == 1) {
         ARAMTransfer(&lbl_803CB790[id * 19 + 6], lbl_8036E548._2CE8, 0, 0);
         lbl_803CBC3C[3] = 2;
-    } else if (lbl_803CBC3C[3] == 2 && (s32)lbl_803C6CF8._715 == 1) {
+    } else if (lbl_803CBC3C[3] == 2 && lbl_803C6CF8.transfer.idle == 1) {
         ANIMGet(lbl_8036E548._2CE8);
         if (lbl_8036E548.actors[1]->anims[4] == NULL) {
             lbl_8036E548.actors[1]->anims[4] = lbl_8036E548._2CE8;
@@ -2393,7 +2390,7 @@ void fn_80019C00(void) {
         req->_14++;
         break;
     case 4:
-        if ((s32)lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             req->_14++;
         }
         break;
@@ -2835,7 +2832,7 @@ void fn_800188C0(void) {
         req->_14++;
         break;
     case 1:
-        if ((s32)lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             req->_14++;
         }
         break;
@@ -3298,7 +3295,7 @@ s32 fn_8001758C(u8* state, s32 idx, u8 kind, u8 team, u8 player, u8 arg5, u8 arg
 
     switch (*state) {
     case 0:
-        if ((s32)lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             actor->_25C = 1;
             actor->_256 = team;
             actor->_257 = player;
@@ -3329,7 +3326,7 @@ s32 fn_8001758C(u8* state, s32 idx, u8 kind, u8 team, u8 player, u8 arg5, u8 arg
         }
         break;
     case 1:
-        if (lbl_803716B8._1E8 == 0 && (s32)lbl_803C6CF8._715 == 1) {
+        if (lbl_803716B8._1E8 == 0 && lbl_803C6CF8.transfer.idle == 1) {
         load:
             fn_80017814(actor, actor->_255, arg6, fn_8001FDD4);
             return 1;
@@ -3388,7 +3385,7 @@ BOOL fn_80017340(int idx) {
         }
         ARAMTransfer(&lbl_803CB790[entry], actor->anims[1], 0, 0);
         lbl_8036E548._2D8D = 1;
-    } else if ((s32)lbl_803C6CF8._715 == 1) {
+    } else if (lbl_803C6CF8.transfer.idle == 1) {
         ANIMGet(actor->anims[1]);
         return TRUE;
     }
@@ -3509,7 +3506,7 @@ BOOL fn_80016B60(ModelActor* actor) {
         ARAMTransfer(&lbl_803CB790[entry], actor->anims[2], 0, 0);
         lbl_8036E548._2D8D = 2;
     } else if (lbl_8036E548._2D8D == 2) {
-        if ((s32)lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             ANIMGet(actor->anims[2]);
             lbl_8036E548._2D8D = 3;
         }
@@ -3525,7 +3522,7 @@ BOOL fn_80016B60(ModelActor* actor) {
         ARAMTransfer(&lbl_803CB790[entry], actor->anims[1], 0, 0);
         lbl_8036E548._2D8D = 4;
     } else if (lbl_8036E548._2D8D == 4) {
-        if ((s32)lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             ANIMGet(actor->anims[1]);
             lbl_8036E548._2D8D = 5;
         }
@@ -3539,7 +3536,7 @@ BOOL fn_80016B60(ModelActor* actor) {
         ARAMTransfer(&lbl_803CB790[entry], actor->anims[3], 0, 0);
         lbl_8036E548._2D8D = 6;
     } else if (lbl_8036E548._2D8D == 6) {
-        if ((s32)lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             ANIMGet(actor->anims[3]);
             actor->anims[0] = lbl_8036E548.rows[0]._0C;
             lbl_8036E548._2D8D = 9;
@@ -3556,7 +3553,7 @@ BOOL fn_80016B60(ModelActor* actor) {
         ARAMTransfer(&lbl_803CB790[entry], actor->anims[0], 0, 0);
         lbl_8036E548._2D8D = 8;
     } else if (lbl_8036E548._2D8D == 8) {
-        if ((s32)lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             ANIMGet(actor->anims[0]);
             lbl_8036E548._2D8D = 9;
         }
@@ -3565,7 +3562,7 @@ BOOL fn_80016B60(ModelActor* actor) {
         ARAMTransfer(&lbl_803CB790[actor->_252 * 19 + 16], actor->anims[5], 0, 0);
         lbl_8036E548._2D8D = 10;
     } else if (lbl_8036E548._2D8D == 10) {
-        if ((s32)lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             ANIMGet(actor->anims[5]);
             lbl_8036E548._2D8D = 0;
             return TRUE;
@@ -3582,7 +3579,7 @@ static inline BOOL loadUmpireAnim(int idx) {
         lbl_8036E548._2D7F[idx] = actor->_252;
         actor->anims[5] = lbl_8036E548.bufs[4];
         ARAMTransfer(&lbl_803CB790[actor->_252 * 19 + 17], actor->anims[5], 0, 0);
-    } else if ((s32)lbl_803C6CF8._715 == 1) {
+    } else if (lbl_803C6CF8.transfer.idle == 1) {
         ANIMGet(actor->anims[5]);
         return TRUE;
     }
@@ -3605,7 +3602,7 @@ static inline BOOL loadPlayerAnim(int idx) {
             actor->anims[5] = lbl_8036E548.rows[idx].buf;
             fn_80021BBC(actor->_252, actor->anims[5]);
         }
-    } else if ((s32)lbl_803C6CF8._715 == 1) {
+    } else if (lbl_803C6CF8.transfer.idle == 1) {
         ANIMGet(actor->anims[5]);
         return TRUE;
     }
@@ -3623,7 +3620,7 @@ static inline u8 loadFaceAnim(u8 charId, int idx, int slot) {
         fn_80021ADC(id, lbl_80118220[slot].files);
         lbl_803CBBFA = 1;
     }
-    if ((s32)lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         lbl_80118220[slot]._60 = charId;
         lbl_80118220[slot]._61 = idx;
         lbl_80118220[slot].state.hdr = (AnimHdr*)lbl_80118220[slot].files;
@@ -3735,7 +3732,7 @@ static inline u8 loadFaceAnimAt(ModelActor* actor, u8 charId, int idx, s32 n) {
         fn_80021ADC(id, lbl_80118220[n].files);
         lbl_803CBBFA = 1;
     }
-    if ((s32)lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         sub = &lbl_80118220[n];
         sub->_60 = charId;
         sub->_61 = idx;
@@ -4044,13 +4041,13 @@ BOOL fn_80014F40(int id) {
     }
     if (lbl_8036E548._2D46 <= 1) {
         int idx = id * 19 + 1;
-        if ((s8)lbl_803C6CF8._715 != 1) {
+        if ((s8)lbl_803C6CF8.transfer.idle != 1) {
             lbl_8036E548._2D46 = 1;
             return FALSE;
         }
         ARAMTransfer(&lbl_803CB790[idx], lbl_8036E548._2D3C, 0, 0);
         lbl_8036E548._2D46 = 2;
-    } else if ((s32)lbl_803C6CF8._715 == 1) {
+    } else if (lbl_803C6CF8.transfer.idle == 1) {
         lbl_8036E548._2D44 = id;
         lbl_8036E548._2D46 = 0;
         return TRUE;
@@ -4065,7 +4062,7 @@ BOOL fn_80014E50(int id) {
     }
     if (lbl_8036E548._2D5E <= 1) {
         int idx = id * 19;
-        if ((s32)lbl_803C6CF8._715 != 1) {
+        if (lbl_803C6CF8.transfer.idle != 1) {
             lbl_8036E548._2D5E = 1;
             return FALSE;
         }
@@ -4073,7 +4070,7 @@ BOOL fn_80014E50(int id) {
             ARAMTransfer(&lbl_803CB790[idx], lbl_8036E548._2D54, 0, 0);
         }
         lbl_8036E548._2D5E = 2;
-    } else if (lbl_803716B8._1E8 == 0 && (s32)lbl_803C6CF8._715 == 1) {
+    } else if (lbl_803716B8._1E8 == 0 && lbl_803C6CF8.transfer.idle == 1) {
         lbl_8036E548._2D5C = id;
         lbl_8036E548._2D5E = 0;
         return TRUE;
@@ -4097,13 +4094,13 @@ BOOL fn_80014D4C(int id) {
         } else {
             idx = id * 19 + 2;
         }
-        if ((s32)lbl_803C6CF8._715 != 1) {
+        if (lbl_803C6CF8.transfer.idle != 1) {
             lbl_8036E548._2D52 = 1;
             return FALSE;
         }
         ARAMTransfer(&lbl_803CB790[idx], lbl_8036E548._2D48, 0, 0);
         lbl_8036E548._2D52 = 2;
-    } else if ((s32)lbl_803C6CF8._715 == 1) {
+    } else if (lbl_803C6CF8.transfer.idle == 1) {
         lbl_8036E548._2D50 = id;
         lbl_8036E548._2D52 = 0;
         return TRUE;
@@ -4130,7 +4127,7 @@ static inline BOOL loadBenchAnim(void) {
             ARAMTransfer(&lbl_803CB790[actor->_252 * 19 + 17], actor->anims[5], 0, 0);
         }
         lbl_8036E548._2D8D = 1;
-    } else if ((s32)lbl_803C6CF8._715 == 1) {
+    } else if (lbl_803C6CF8.transfer.idle == 1) {
         if (lbl_8036E548._2D7C == 0) {
             ANIMGet(actor->anims[2]);
         } else {
@@ -4379,7 +4376,7 @@ static inline u8 loadPosePart(ModelPose* pose, u8 other, BOOL first, BOOL has, v
     int type;
     u8 same = first == has;
 
-    if (lbl_803CBC0C == 0 && (s32)lbl_803C6CF8._715 == 1) {
+    if (lbl_803CBC0C == 0 && lbl_803C6CF8.transfer.idle == 1) {
         int base = 1 - other;
         if (first && other != pose->_CD) {
             type = 3 - other;
@@ -4609,7 +4606,7 @@ u8 LoadModel(ModelActor* actor) {
         OSPanic("model.c", 8938, " Character Parts Data None \n");
         return FALSE;
     }
-    if (lbl_803CBC14 == 0 && (s32)lbl_803C6CF8._715 == 1) {
+    if (lbl_803CBC14 == 0 && lbl_803C6CF8.transfer.idle == 1) {
         if (pose->_CD != 0) {
             lbl_803CBC10 = &pose->parts[1];
             fn_80021CA4(actor->_30->_CF, 5, lbl_803CBC10->files);

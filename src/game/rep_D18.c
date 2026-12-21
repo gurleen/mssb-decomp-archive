@@ -30,6 +30,7 @@
 #include "static/mb_subfunc.h"
 #include "static/model.h"
 #include "static/sound_bank.h"
+#include "static/dvd_work.h"
 
 typedef struct AramEntryD18 {
     /* 0x0 */ u32 _0[4];
@@ -96,11 +97,6 @@ typedef struct UnkTaskD18 {
 } UnkTaskD18;
 
 extern UnkTaskD18* lbl_803CC1B8;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern struct {
     /* 0x000 */ u8 _000[0x3B0];
@@ -708,7 +704,7 @@ void fn_3_5A28C(void) {
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 18:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_3_906FC();
             g_UnkSimulation_31AC0.loadingState++;
         }
@@ -751,7 +747,7 @@ void fn_3_59F40(void) {
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 4:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_3_906FC();
             g_UnkSimulation_31AC0.loadingState++;
         }
@@ -787,7 +783,7 @@ void fn_3_59F40(void) {
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 11:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_3_106DFC();
             g_UnkSimulation_31AC0.loadingState++;
         }
@@ -797,7 +793,7 @@ void fn_3_59F40(void) {
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 13:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_800111B4(lbl_80366B18.fonts[6]);
             g_UnkSimulation_31AC0.loadingState++;
         }
@@ -888,7 +884,7 @@ void fn_3_59C2C(void) {
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 10:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_3_906FC();
             lbl_3_common_bss_34C58._2C = 0;
             g_UnkSimulation_31AC0.loadingState++;
@@ -923,7 +919,7 @@ void fn_3_59C2C(void) {
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 16:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_3_106DFC();
             g_UnkSimulation_31AC0.loadingState++;
         }

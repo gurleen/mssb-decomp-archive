@@ -65,7 +65,7 @@ void fn_800A77A0(void) {
         }
         if (lbl_803C6CF8.remaining == 0) {
             if (lbl_803C6CF8.mode == 1 || lbl_803C6CF8.mode == 4) {
-                lbl_803C6CF8.u.status = 1;
+                lbl_803C6CF8.transfer.status = 1;
             }
             DVDClose(lbl_803C6CF8.fileInfo);
             continue;
@@ -100,7 +100,7 @@ void fn_800A77A0(void) {
 // .text:0x800A76BC size:0xE4
 void fn_800A76BC(void) {
     DVDInit();
-    lbl_803C6CF8.u.status = 1;
+    lbl_803C6CF8.transfer.status = 1;
     gDataDecompressorValues._35C = NULL;
     lbl_803C6CF8.tempBuf = NULL;
     lbl_803C6CF8.fileInfo = &lbl_802ECF80;
@@ -115,7 +115,7 @@ void fn_800A76BC(void) {
 
 // .text:0x800A7670 size:0x4C
 void fn_800A7670(s32 result, DVDCommandBlock* block) {
-    lbl_803C6CF8.u.status = 1;
+    lbl_803C6CF8.transfer.status = 1;
     if (lbl_803C6CF8.tempBuf != NULL) {
         fn_800ACF14(lbl_803C6CF8.tempBuf);
         lbl_803C6CF8.tempBuf = NULL;
@@ -126,7 +126,7 @@ void fn_800A7670(s32 result, DVDCommandBlock* block) {
 void fn_800A75EC(s32 result, DVDCommandBlock* block) {
     OSCancelThread(&gDataDecompressorValues.t);
     StartThreadForReadingFromDisk();
-    lbl_803C6CF8.u.status = 1;
+    lbl_803C6CF8.transfer.status = 1;
     if (gDataDecompressorValues._35C != NULL) {
         fn_800ACF14(gDataDecompressorValues._35C);
         gDataDecompressorValues._35C = NULL;
@@ -141,9 +141,9 @@ void fn_800A75EC(s32 result, DVDCommandBlock* block) {
 void fn_800A7568(void) {
     DVDCBCallback callback;
 
-    lbl_803C6CF8.u.flags[0] = 0;
+    lbl_803C6CF8.transfer.command = 0;
     lbl_803C6CF8.driveStatus = 0;
-    if ((s32)lbl_803C6CF8.u.flags[1] != 1) {
+    if (lbl_803C6CF8.transfer.idle != 1) {
         if (lbl_803C6CF8.mode == 0 || lbl_803C6CF8.mode == 3) {
             callback = fn_800A75EC;
         } else {
@@ -179,7 +179,7 @@ void* ARAMTransfer(AssetLoadInstructions* instr, void* dst, u8 mode, u32 aram) {
     gDataDecompressorValues.compressedFlag = instr->compressionFlag;
     lbl_803C6CF8.instr = instr;
     lbl_803C6CF8.mode = mode;
-    while ((s32)lbl_803C6CF8.u.flags[1] != 1) {
+    while (lbl_803C6CF8.transfer.idle != 1) {
     }
     DVDFastOpen(lbl_803C6CF8.entryNum, lbl_803C6CF8.fileInfo);
     size = (instr->compressedSize + 0x1F) & ~0x1F;
@@ -231,7 +231,7 @@ void* ARAMTransfer(AssetLoadInstructions* instr, void* dst, u8 mode, u32 aram) {
     }
     lbl_803C6CF8.bufStart = dst;
     lbl_803C6CF8.readPtr = dst;
-    lbl_803C6CF8.u.status = 0x200;
+    lbl_803C6CF8.transfer.status = 0x200;
     if (lbl_803C6CF8.mode == 3 || lbl_803C6CF8.mode == 4) {
         DCInvalidateRange(lbl_803C6CF8.readPtr, lbl_803C6CF8.chunk);
         ARQPostRequest(&lbl_803C6CF8.aramReq[lbl_803C6CF8.aramReqIndex], 2000, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
@@ -283,14 +283,14 @@ void fn_800A6F94(s32 result, DVDFileInfo* fileInfo) {
         }
         if (lbl_803C6CF8.streamDone == lbl_803C6CF8.streamSize) {
             lbl_803C6CF8.streamEnd = 1;
-            lbl_803C6CF8.u.flags[0] = 0;
+            lbl_803C6CF8.transfer.command = 0;
         } else if (lbl_803C6CF8.readOffset == lbl_803C6CF8.readSize) {
-            lbl_803C6CF8.u.status = 1;
+            lbl_803C6CF8.transfer.status = 1;
         } else {
             ReadNextChunk();
         }
     } else if (result == -3) {
-        lbl_803C6CF8.u.flags[0] = 0;
+        lbl_803C6CF8.transfer.command = 0;
         DVDClose(fileInfo);
     }
 }
@@ -309,10 +309,10 @@ void fn_800A6E24(AssetLoadInstructions* instr, u8* buf, s32 size) {
     lbl_803C6CF8.streamEnd = 0;
     lbl_803C6CF8.streamSize = size;
     lbl_803C6CF8.bufEnd = buf + size;
-    while ((s32)lbl_803C6CF8.u.flags[1] != 1) {
+    while (lbl_803C6CF8.transfer.idle != 1) {
     }
     DVDFastOpen(lbl_803C6CF8.entryNum, lbl_803C6CF8.fileInfo);
-    lbl_803C6CF8.u.status = 0x400;
+    lbl_803C6CF8.transfer.status = 0x400;
     ReadNextChunk();
 }
 
@@ -327,7 +327,7 @@ void fn_800A6D10(s32 consumed) {
     }
     lbl_803C6CF8.streamDone -= consumed;
     if (lbl_803C6CF8.streamEnd) {
-        lbl_803C6CF8.u.flags[0] = 4;
+        lbl_803C6CF8.transfer.command = 4;
         lbl_803C6CF8.streamEnd = 0;
         ReadNextChunk();
     }
@@ -349,8 +349,8 @@ void fn_800A6900(void) {
     while (TRUE) {
         OSSleepThread(&lbl_803C7420.retraceQueue);
         lbl_803C6CF8.driveStatus = DVDGetDriveStatus();
-        lbl_803C6CF8.driveCallbacks[(s8)lbl_803C6CF8.driveStatus + 1]();
-        if (lbl_803C6CF8.timeoutOn && lbl_803C6CF8.u.flags[0] == 2 && lbl_803C6CF8.timeout != 0) {
+        lbl_803C6CF8.driveCallbacks[lbl_803C6CF8.driveStatus + 1]();
+        if (lbl_803C6CF8.timeoutOn && lbl_803C6CF8.transfer.command == 2 && lbl_803C6CF8.timeout != 0) {
             switch (lbl_803C6CF8.driveStatus) {
             case 0:
                 lbl_803C6CF8.timeout--;
@@ -360,7 +360,7 @@ void fn_800A6900(void) {
                 break;
             }
         }
-        switch (lbl_803C6CF8.u.flags[0]) {
+        switch (lbl_803C6CF8.transfer.command) {
         case 0:
             break;
         case 1:
@@ -392,7 +392,7 @@ void fn_800A6900(void) {
                     DVDReadAsyncPrio(lbl_803C6CF8.fileInfo, lbl_803C6CF8.bufStart, lbl_803C6CF8.chunk, lbl_803C6CF8.diskOffset,
                                      fn_800A7A80, 2);
                 }
-                lbl_803C6CF8.u.flags[0] = 2;
+                lbl_803C6CF8.transfer.command = 2;
             }
             break;
         case 2:
@@ -403,7 +403,7 @@ void fn_800A6900(void) {
                         fn_800ACF14(lbl_803C6CF8.tempBuf);
                         lbl_803C6CF8.tempBuf = NULL;
                     }
-                    lbl_803C6CF8.u.status = 1;
+                    lbl_803C6CF8.transfer.status = 1;
                 } else if (gDataDecompressorValues.error != 0 || (lbl_803C6CF8.timeoutOn && lbl_803C6CF8.timeout == 0)) {
                     DVDCancel(&lbl_803C6CF8.fileInfo->cBlock);
                     OSCancelThread(&gDataDecompressorValues.t);
@@ -412,7 +412,7 @@ void fn_800A6900(void) {
                     OSCreateThread(&lbl_803C6CF8.readThread, (void* (*)(void*))fn_800A77A0, NULL, lbl_802EAF80 + 0x1000,
                                    0x1000, 8, OS_THREAD_ATTR_DETACH);
                     OSResumeThread(&lbl_803C6CF8.readThread);
-                    lbl_803C6CF8.u.flags[0] = 1;
+                    lbl_803C6CF8.transfer.command = 1;
                     OSReport("\nDecode Error Retry : EntryNo%d %x Err:%d\n", lbl_803C6CF8.entryNum, lbl_803C6CF8.instr->diskLocation,
                              gDataDecompressorValues.error);
                 }
@@ -435,7 +435,7 @@ void fn_800A68D4(u32 request) {
 // .text:0x800A6890 size:0x44
 void fn_800A6890(u32 request) {
     if (lbl_803C6CF8.remaining == 0) {
-        lbl_803C6CF8.u.flags[0] = 3;
+        lbl_803C6CF8.transfer.command = 3;
     } else {
         OSSignalSemaphore(&lbl_803C6CF8.aramSem);
     }

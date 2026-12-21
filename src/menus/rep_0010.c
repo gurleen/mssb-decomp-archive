@@ -15,6 +15,7 @@
 #include "musyx/musyx.h"
 #include "static/static_80062578.h"
 #include "static/sound_bank.h"
+#include "static/dvd_work.h"
 
 // A ring buffer of 32 commands
 typedef struct UnkQueue0010 {
@@ -48,11 +49,6 @@ extern struct {
     /* 0x46FC */ u8 _46FC[0x472C - 0x46FC];
     /* 0x472C */ UnkPad0010 _472C[4];
 } lbl_8034E9A0;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern u32 lbl_2_bss_B644;
 
@@ -198,7 +194,7 @@ void fn_2_554(void) {
         task->_14 = 3;
         break;
     case 3:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->_00 = fn_2_794;
             lbl_2_bss_4[0] = fn_800B0A5C_insertQueue(fn_2_374, 0x8000);
         }

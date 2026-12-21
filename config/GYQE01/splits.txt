@@ -1467,6 +1467,9 @@ static/spani_work.c:
 static/selection_state.c:
 	.bss        start:0x803C5EE0 end:0x803C6780
 
+static/io_work.c:
+	.bss        start:0x803C6780 end:0x803C77B8
+
 static/pad_state.c:
 	.bss        start:0x803C77B8 end:0x803C7838
 

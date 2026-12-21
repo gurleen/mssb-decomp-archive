@@ -10,6 +10,7 @@
 #include "string.h"
 #include "static/sound_bank.h"
 #include "static/selection_state.h"
+#include "static/dvd_work.h"
 
 typedef struct MbRosterEntry {
     /* 0x00 */ u8 _00[0x1E];
@@ -108,13 +109,6 @@ extern u8 lbl_800E88A4[][2];
 extern u8 lbl_800E87B4[][0x10];
 extern u8 lbl_8034E478[][0x50];
 extern u16 lbl_803CBD24;
-
-typedef struct MbAram {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ u8 _715;
-} MbAram;
-
-extern MbAram lbl_803C6CF8;
 
 extern u32 fn_800A8864(void);
 extern void fn_800A8878(u8 left, u8 right);
@@ -288,7 +282,7 @@ s32 fn_800697B0(void) {
         lbl_803CBD24++;
         break;
     case 1:
-        if ((s32)lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_800111B4(lbl_80366B18.fonts[1]);
             lbl_803CBD24 = 0;
             return 0;

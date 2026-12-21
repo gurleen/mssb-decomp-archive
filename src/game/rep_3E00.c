@@ -4,6 +4,7 @@
 #include "game/rep_3310.h"
 #include "string.h"
 #include "static/static_80021188.h"
+#include "static/dvd_work.h"
 
 typedef struct {
     /* 0x00 */ void* _00;
@@ -42,11 +43,6 @@ typedef struct {
     /* 0x00 */ u32 _00[4];
 } UnkAramEntry3E00; // size: 0x10
 
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
-
 // .data outside this unit's split
 extern UnkAramEntry3E00 lbl_3_data_284E8[2];
 
@@ -70,7 +66,7 @@ BOOL fn_3_1665E4(void) {
             lbl_3_common_bss_32724._D8++;
             break;
         case 1:
-            if (lbl_803C6CF8._715 == 1) {
+            if (lbl_803C6CF8.transfer.idle == 1) {
                 lbl_3_common_bss_32724._D8++;
             }
             break;

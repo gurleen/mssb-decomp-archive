@@ -16,6 +16,7 @@
 #include "challenge/rep_7A28.h"
 #include "challenge/rep_7BA0.h"
 #include "challenge/rep_7BF0.h"
+#include "static/dvd_work.h"
 
 typedef struct Task0010 {
     /* 0x00 */ void (*_00)(void);
@@ -71,11 +72,6 @@ typedef struct Draw0010 {
 
 extern void* lbl_803CC1B8;
 extern u8 lbl_803CBBC0;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0C80(void (*callback)(void));
@@ -213,7 +209,7 @@ void fn_1_16A0(void) {
 
 // .text:0x00001634 size:0x6C
 void fn_1_1634(void) {
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         ((LoadTask0010*)lbl_803CC1B8)->_14 = ARAMTransfer(lbl_1_data_0[3], 0, 0, 0);
         ((LoadTask0010*)lbl_803CC1B8)->_00 = fn_1_15CC;
     }
@@ -223,7 +219,7 @@ void fn_1_1634(void) {
 void fn_1_15CC(void) {
     LoadTask0010* task = lbl_803CC1B8;
 
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         task->_18 = (u8*)task->_14 + *(u32*)task->_14;
         convertTextureHeader(task->_18);
         ((LoadTask0010*)lbl_803CC1B8)->_00 = fn_1_1538;
@@ -519,7 +515,7 @@ void fn_1_1E0(void) {
         }
         break;
     case 3:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             switch (task->_18 % 19) {
             case 0:
                 fn_1_20(task->_14);

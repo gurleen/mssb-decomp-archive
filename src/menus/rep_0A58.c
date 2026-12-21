@@ -20,6 +20,7 @@
 #include "static/static_8001FE00.h"
 #include "static/static_80062578.h"
 #include "static/sound_bank.h"
+#include "static/dvd_work.h"
 
 typedef struct MenuTask0A58 {
     /* 0x00 */ u8 _00[0xC];
@@ -71,10 +72,6 @@ extern struct {
     /* 0x0000 */ u8 _0000[0x307A];
     /* 0x307A */ u8 _307A;
 } lbl_8036E548;
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 extern struct {
     /* 0x00 */ u8 _00[0x8];
     /* 0x08 */ u16 _08;
@@ -1493,7 +1490,7 @@ void fn_2_549B4(void) {
         task->_28 = 1;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_800111B4(lbl_80366B18.fonts[2]);
             task->_28 = 2;
         }

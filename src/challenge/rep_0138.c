@@ -14,6 +14,7 @@
 #include "static/model.h"
 #include "static/graphic.h"
 #include "static/static_80048C14.h"
+#include "static/dvd_work.h"
 
 extern void LITXForm(void* light, Mtx view);
 extern void SetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GXColor color);
@@ -46,11 +47,6 @@ typedef struct Task0138 {
     /* 0x14 */ void* _14;
     /* 0x18 */ s16 _18;
 } Task0138;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern Task0138* lbl_803CC1B8;
 
@@ -962,7 +958,7 @@ void fn_1_6848(void) {
         lbl_1_bss_4E0 = &lbl_1_data_2A8[lbl_1_common_bss_472B4._230][lbl_1_common_bss_472B4._231];
         break;
     case 3:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_1_717C(task->_14);
             DCFlushRangeNoSync(task->_14, lbl_1_data_8D0[task->_18 * 4 + 1] & 0x0FFFFFFF);
             lbl_803CC1B8->_00 = fn_1_6E14;

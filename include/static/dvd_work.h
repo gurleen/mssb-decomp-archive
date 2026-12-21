@@ -35,16 +35,21 @@ typedef struct DvdSys {
     /* 0x710 */ s32 streamDone;
     /* 0x714 */ volatile union {
         u16 status;
-        u8 flags[2];
-    } u;
+        // The GameCube stores the high byte first. Writing status = 1
+        // clears the command and marks the loader idle in one store.
+        struct {
+            u8 command;
+            s8 idle;
+        };
+    } transfer;
     /* 0x716 */ u8 _716;
     /* 0x717 */ u8 mode;
     /* 0x718 */ s32 entryNum;
     /* 0x71C */ AssetLoadInstructions* instr;
     /* 0x720 */ s16 _720;
-    /* 0x722 */ u8 driveStatus;
+    /* 0x722 */ s8 driveStatus;
     /* 0x723 */ u8 streamEnd;
-} DvdSys; // size: 0x724
+} DvdSys; // size: 0x728
 
 extern DvdSys lbl_803C6CF8;
 

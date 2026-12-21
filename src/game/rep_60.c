@@ -6,6 +6,7 @@
 #include "game/rep_1D58.h"
 #include "game/rep_1E08.h"
 #include "game/rep_31A0.h"
+#include "static/dvd_work.h"
 
 typedef struct {
     /* 0x00 */ u8 _00[0x10];
@@ -31,11 +32,6 @@ extern struct {
     /* 0x000 */ u8 _000[0x4];
     /* 0x004 */ void* _004;
 } lbl_8036E548;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern struct {
     /* 0x000 */ u8 _000[0x1CC];
@@ -69,7 +65,7 @@ void manageLoadingState(void) {
     switch (task->state) {
     case 0:
         if (lbl_803716B8._1CC != 0) {
-            if (lbl_803C6CF8._715 != 1) {
+            if (lbl_803C6CF8.transfer.idle != 1) {
                 break;
             }
             lbl_8036E548._004 = task->data = ARAMTransfer(
@@ -84,7 +80,7 @@ void manageLoadingState(void) {
         task->state = 1;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_3_5EC0(task->data);
             task->state = 2;
             fn_800229CC();
@@ -127,7 +123,7 @@ void manageLoadingState(void) {
         }
         break;
     case 8:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_3_106DFC();
             task->state = 9;
         }
@@ -152,7 +148,7 @@ void manageStadiumLoading(void) {
         task->state++;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_3_5EC0(lbl_8036E548._004);
             task->state++;
         }

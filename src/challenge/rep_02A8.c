@@ -7,6 +7,7 @@
 #include "static/static_80062578.h"
 #include "static/static_80021188.h"
 #include "static/static_80021AC8.h"
+#include "static/dvd_work.h"
 
 typedef struct Task02A8 {
     /* 0x00 */ void (*_00)(void);
@@ -34,11 +35,6 @@ typedef struct List02A8 {
 } List02A8;
 
 extern void* lbl_803CC1B8;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern struct {
     /* 0x00 */ s8 _00;
@@ -1275,7 +1271,7 @@ void fn_1_9F04(void) {
         task->_18 = 1;
         break;
     case 1:
-        if (lbl_803C6CF8._715 != 1) {
+        if (lbl_803C6CF8.transfer.idle != 1) {
             break;
         }
         fn_80021980(lbl_800EF808.challengeGroups[task->_19]);

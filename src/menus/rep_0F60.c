@@ -13,6 +13,7 @@
 #include "string.h"
 #include "menus/rep_08E8.h"
 #include "static/static_80021188.h"
+#include "static/dvd_work.h"
 
 typedef struct Model0F60 {
     /* 0x00 */ struct ActorObj0F60* _00;
@@ -269,10 +270,6 @@ extern Anims0F60* lbl_2_bss_3401BC;
 extern Anims0F60 lbl_2_bss_3401C0;
 extern Tracker0F60* lbl_2_bss_1A8248;
 extern void* lbl_803CC1B8;
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 extern u8 lbl_2_data_3CD0[];
 extern u8 lbl_800E869C[];
 extern u8 lbl_800F5D98[];
@@ -429,7 +426,7 @@ void fn_2_8EA80(void) {
         task->_28 = 2;
         break;
     case 2:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->_28 = 3;
         }
         break;
@@ -439,7 +436,7 @@ void fn_2_8EA80(void) {
         task->_28 = 4;
         break;
     case 4:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             if (task->_14 == lbl_2_bss_1A824C->_197746) {
                 task->_28 = 5;
             } else {
@@ -489,7 +486,7 @@ void fn_2_8E8A4(void) {
         task->_28 = 2;
         break;
     case 2:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->_28 = 5;
         }
         break;
@@ -527,7 +524,7 @@ void fn_2_8E6A4(void) {
         task->_28 = 2;
         break;
     case 2:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->_28 = 5;
         }
         break;
@@ -560,7 +557,7 @@ void fn_2_8E478(void) {
         task->_28 = 2;
         break;
     case 2:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->_28 = 5;
         }
         break;
@@ -602,7 +599,7 @@ void fn_2_8DFB0(void) {
         task->_28 = 2;
         break;
     case 2:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->_28 = 5;
         }
         break;

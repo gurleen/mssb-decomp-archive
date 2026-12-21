@@ -11,6 +11,7 @@
 #include "string.h"
 #include "static/dvdsys.h"
 #include "static/voice_state.h"
+#include "static/dvd_work.h"
 
 // Filled by fn_8000CEF0
 typedef struct SabInfo {
@@ -37,10 +38,6 @@ typedef struct SabPart {
 
 extern void convertTextureHeader(void* tex);
 
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 extern f32 lbl_803CBBDC;
 extern f32 lbl_803CBBE0;
 extern u8 lbl_803CBBE4;
@@ -446,7 +443,7 @@ BOOL fn_80035838(void* entry, u8 id) {
         lbl_803CBC90++;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             i = lbl_803CBC91;
             file = lbl_803C4BE0[i].data;
             lbl_803C4BE0[i].texture = (TexFile*)((u8*)file + file[0]);

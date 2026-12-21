@@ -875,7 +875,7 @@ void* fn_800AE8B8(void* arg) {
             }
             if (!lbl_803CC181) {
                 fn_800A6C80();
-                while ((s32)lbl_803C6CF8.u.flags[1] != 1) {
+                while (lbl_803C6CF8.transfer.idle != 1) {
                 }
             }
             for (i = 0; i < 6; i++) {

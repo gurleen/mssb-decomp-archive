@@ -12,6 +12,7 @@
 #include "Dolphin/vi.h"
 #include "musyx/musyx.h"
 #include "static/graphic.h"
+#include "static/dvd_work.h"
 
 typedef struct TexBank {
     /* 0x00 */ u32 _00;
@@ -79,17 +80,11 @@ typedef struct SceneMenuState {
     /* 0x1E9 */ u8 _1E9;
 } SceneMenuState;
 
-typedef struct SceneAram {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ u8 _715;
-} SceneAram;
-
 
 
 extern SceneTask* lbl_803CC1B8;
 extern SceneObjSlot lbl_80371C30[];
 extern SceneMenuState lbl_803716B8;
-extern SceneAram lbl_803C6CF8;
 extern u8 lbl_803CBBC0;
 extern u8 lbl_800EFBA4[];
 
@@ -174,7 +169,7 @@ void fn_8006BE00(void) {
         ARAMTransfer(lbl_801092E8, task->sabFile, 0, 0);
         task->state++;
     case 1:
-        if ((s32)lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->sabFile[0] += (u32)task->sabFile;
             task->sabFile[1] += (u32)task->sabFile;
             fn_80035750((void*)task->sabFile[1], (void*)task->sabFile[0], 0x16);
@@ -186,7 +181,7 @@ void fn_8006BE00(void) {
     case 2:
         if (task->_36 != 0) {
             task->_36--;
-        } else if ((task->_3A == 0 || lbl_8037169C._12 != 0) && (s32)lbl_803C6CF8._715 == 1) {
+        } else if ((task->_3A == 0 || lbl_8037169C._12 != 0) && lbl_803C6CF8.transfer.idle == 1) {
             if (lbl_80366158._29 == 0 || lbl_80366158._29 == 1) {
                 fn_80008E00(fn_8006C088);
             }
@@ -295,7 +290,7 @@ void fn_8006B78C(void) {
         if (task->_38 != 0) {
             busy = 1;
             task->_38--;
-        } else if (state != 8 || (s32)lbl_803C6CF8._715 == 1) {
+        } else if (state != 8 || lbl_803C6CF8.transfer.idle == 1) {
             task->state++;
         }
         break;

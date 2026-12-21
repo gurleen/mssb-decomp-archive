@@ -11,6 +11,7 @@
 #include "Dolphin/pad.h"
 #include "string.h"
 #include "static/objinit.h"
+#include "static/dvd_work.h"
 
 // A particle effect editor: a debug camera, an emitter position and a menu per effect
 
@@ -98,11 +99,6 @@ typedef struct Fireball7A28 {
 } Fireball7A28; // size: 0x44
 
 extern void* lbl_803CC1B8;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
@@ -227,7 +223,7 @@ void fn_1_28118(void) {
         task->_10++;
         task->_18 = ARAMTransfer(lbl_1_data_108F8, 0, 0, 0);
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->_18 = (u8*)task->_18 + *(s32*)task->_18;
             convertTextureHeader(task->_18);
             fn_1_27560(task->_18);

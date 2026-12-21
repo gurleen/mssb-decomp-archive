@@ -11,6 +11,7 @@
 #include "string.h"
 #include "Dolphin/rand.h"
 #include "static/static_80021188.h"
+#include "static/dvd_work.h"
 
 typedef struct Task74A0Parent {
     /* 0x00 */ u8 _00[0x10];
@@ -203,10 +204,6 @@ extern void SetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GX
 extern void minigamesSetSomePointers(void);
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 extern void fn_800A7D4C(s32 arg0, struct DrawEntry74A0* entry);
 extern void LITAlloc(LITObj** light);
 extern void LITInitDir(LITObj* light, f32 nx, f32 ny, f32 nz);
@@ -417,7 +414,7 @@ void fn_1_1CBE4(void) {
         ((Task74A0*)lbl_803CC1B8)->_10++;
         break;
     case 3:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             ((Task74A0*)lbl_803CC1B8)->_10 = 1;
         }
         break;

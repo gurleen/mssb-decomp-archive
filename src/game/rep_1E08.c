@@ -31,6 +31,7 @@
 #include "game/rep_140.h"
 #include "static/sub.h"
 #include "static/static_8004AC00.h"
+#include "static/dvd_work.h"
 
 typedef struct {
     /* 0x00 */ void (*_00)(void);
@@ -330,11 +331,6 @@ typedef struct {
 } Unk8036E548;
 
 extern Unk8036E548 lbl_8036E548;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern UnkTask1E08* lbl_803CC1B8;
 
@@ -2298,7 +2294,7 @@ void fn_3_BF8F8(struct UnkEffect21F8* effect, Mtx m, Vec* pos,
 
 // .text:0x000BF878 size:0x80 mapped:0x806FE90C
 BOOL fn_3_BF878(void) {
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         lbl_3_common_bss_35154._008 = ARAMTransfer(lbl_3_data_11380, 0, 0, 0);
         fn_800B0A5C_insertQueue(fn_3_BF6C0, 0);
         lbl_3_common_bss_35154._3B0 = 1;
@@ -2314,7 +2310,7 @@ void fn_3_BF6C0(void) {
     u8* file;
     s32 i;
 
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         fn_3_B9D68(lbl_3_data_11378, 6, lbl_3_common_bss_35154._008->files, indices);
         lbl_3_common_bss_35154._004 = lbl_3_common_bss_35154._008->files[0];
         fn_8004B1B8((s32)lbl_3_common_bss_35154._004);
@@ -2352,7 +2348,7 @@ void fn_3_BF238(void) {
     UnkModel1E08* model;
     UnkAnimEntry1E08* entry;
 
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         n = 0;
         lbl_3_common_bss_35154._010 = ActorObjectInitTable(7);
         for (i = 0; i < 44; i++) {
@@ -2974,7 +2970,7 @@ BOOL fn_3_BD7D0(void) {
 void fn_3_BD758(void) {
     UnkTask1E08* task = lbl_803CC1B8;
 
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         lbl_3_common_bss_35154._418 = 0;
         lbl_3_data_11390[task->_14](lbl_3_common_bss_35154._40C[task->_16]);
         fn_800B0A14_removeQueue();

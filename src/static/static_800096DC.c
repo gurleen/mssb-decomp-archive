@@ -14,15 +14,7 @@
 #include "Dolphin/OS/OSCache.h"
 #include "musyx/musyx.h"
 #include "static/sound_bank.h"
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-    /* 0x716 */ u8 _716[0x718 - 0x716];
-    /* 0x718 */ s32 _718;
-    /* 0x71C */ u8 _71C[0x722 - 0x71C];
-    /* 0x722 */ s8 _722;
-} lbl_803C6CF8;
+#include "static/dvd_work.h"
 
 typedef struct FileEntry {
     /* 0x00 */ char* path;
@@ -173,32 +165,32 @@ void fn_800097A0(void) {
         g_d_GameSettings._06 = 0;
         fn_800AD054(lbl_80366158.heapLo, lbl_80366158.heapHi);
         fn_80021308();
-        lbl_803C6CF8._718 = lbl_803CBBD0;
+        lbl_803C6CF8.entryNum = lbl_803CBBD0;
         lbl_80366B18._780 = ARAMTransfer(&lbl_800E8AD8[0], 0, 0, 0);
         task->_18 = 1;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             lbl_80366B18.icons = ARAMTransfer(&lbl_800E8AD8[2], 0, 1, 0);
             task->_18 = 2;
         }
         break;
     case 2:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_80011000();
             lbl_80366B18.fonts[0] = ARAMTransfer(&lbl_800E8AD8[1], 0, 1, 0);
             task->_18 = 3;
         }
         break;
     case 3:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_800111B4(lbl_80366B18.fonts[0]);
             fn_80010FA0();
             task->_18 = 4;
         }
         break;
     case 4:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->_18 = 5;
         }
         break;
@@ -252,16 +244,16 @@ void fn_800097A0(void) {
     case 8:
         g_d_GameSettings._06 = 1;
         fn_800AD038(lbl_80366158.heapLo);
-        lbl_803C6CF8._718 = lbl_803CBBD4;
+        lbl_803C6CF8.entryNum = lbl_803CBBD4;
         task->module = ARAMTransfer(&lbl_800E8AA8[0], 0, 0, 0);
         task->size = lbl_800E8AA8[0]._04 & 0x0FFFFFFF;
         OSReport(lbl_800E6588, 0, task->module);
         task->_18 = 9;
         break;
     case 9:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             module = task->module;
-            lbl_803C6CF8._718 = lbl_803CBBD0;
+            lbl_803C6CF8.entryNum = lbl_803CBBD0;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
             ICInvalidateRange(task->module, task->size);
             lbl_80366158.moduleHeapLo = lbl_803C7898.lo;
@@ -289,7 +281,7 @@ void fn_800097A0(void) {
     case 11:
         g_d_GameSettings._06 = 2;
         fn_800AD038(lbl_80366158.heapLo);
-        lbl_803C6CF8._718 = lbl_803CBBD4;
+        lbl_803C6CF8.entryNum = lbl_803CBBD4;
         entry = &lbl_800E8AA8[1];
         task->module = ARAMTransfer(entry, 0, 0, 0);
         task->size = entry->_04 & 0x0FFFFFFF;
@@ -298,9 +290,9 @@ void fn_800097A0(void) {
         lbl_80366158._1C = 0;
         break;
     case 12:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             module = task->module;
-            lbl_803C6CF8._718 = lbl_803CBBD0;
+            lbl_803C6CF8.entryNum = lbl_803CBBD0;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
             ICInvalidateRange(task->module, task->size);
             lbl_80366158.moduleHeapLo = lbl_803C7898.lo;

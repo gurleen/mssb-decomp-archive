@@ -14,6 +14,7 @@
 #include "Dolphin/rand.h"
 #include "challenge/rep_0010.h"
 #include "challenge/rep_7978.h"
+#include "static/dvd_work.h"
 
 extern void* lbl_803CC1B8;
 
@@ -118,11 +119,6 @@ extern void SetDisplayStateTexture(void* tex, s32, s32);
 extern void fn_800BD670(struct ModelTable7730* table, MtxPtr mtx);
 
 extern u8 lbl_803CBBC0;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 typedef struct SprTask7730 {
     /* 0x00 */ void (*_00)(void);
@@ -2116,13 +2112,13 @@ void fn_1_20F8C(void) {
 
     switch (((SprTask7730*)lbl_803CC1B8)->_10) {
     case 0:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             parent->_14 = ARAMTransfer(lbl_1_data_104F4, 0, 0, 0);
             ((SprTask7730*)lbl_803CC1B8)->_10++;
         }
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             parent->_10 = 1;
         }
         break;
@@ -2357,7 +2353,7 @@ void fn_1_2004C(void) {
         task->_21++;
         break;
     case 1:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             task->_14 = task->_18 + *(s32*)(task->_18 + 0x14);
             convertTextureHeader(task->_14);
             for (i = 0; i < 8; i++) {
@@ -3029,7 +3025,7 @@ void fn_1_1DA54(void) {
     AnimTask7730* task = lbl_803CC1B8;
     u32 size;
 
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         task->_18 = task->_14 + *(u32*)(task->_14 + 0x14);
         convertTextureHeader(task->_18);
         task->_28 = 2;

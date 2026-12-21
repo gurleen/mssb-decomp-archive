@@ -20,6 +20,7 @@
 #include "static/static_8001FE00.h"
 #include "static/static_80062578.h"
 #include "static/sound_bank.h"
+#include "static/dvd_work.h"
 
 typedef struct Node0568 {
     /* 0x000 */ u16 _000;
@@ -384,11 +385,6 @@ u8* lbl_2_bss_122C;
 u8* lbl_2_bss_1228;
 Task0568* lbl_2_bss_1224;
 s32 lbl_2_bss_1220;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 static inline void setRefAnim(ActorRef0568* ref, AnimBank0568* bank, s32 seq, f32 speed) {
     ref->_04 = bank;
@@ -1120,7 +1116,7 @@ void fn_2_18148(Task0568* task) {
         task->_21++;
         break;
     case 2:
-        if (lbl_803C6CF8._715 == 1) {
+        if (lbl_803C6CF8.transfer.idle == 1) {
             fn_2_16F78(task->_1E);
             if (g_d_GameSettings._10 == 0 && lbl_803C66B0.teamForPort[0] == 0 && task->_1E == 1) {
                 lbl_8036E548._0C04[task->_1E]._25D = 0;

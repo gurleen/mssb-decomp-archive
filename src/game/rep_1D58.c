@@ -26,6 +26,7 @@
 #include "game/rep_4138.h"
 #include "string.h"
 #include "math.h"
+#include "static/dvd_work.h"
 
 typedef struct LITObj {
     /* 0x00 */ u8 _00[0x58];
@@ -136,11 +137,6 @@ extern struct {
     /* 0x0070 */ u8 _0070[0x3088 - 0x70];
     /* 0x3088 */ u8 _3088;
 } lbl_8036E548;
-
-extern struct {
-    /* 0x000 */ u8 _000[0x715];
-    /* 0x715 */ s8 _715;
-} lbl_803C6CF8;
 
 extern void* ARAMTransfer(AramEntry1D58* entry, int arg1, int arg2, u32 aram);
 extern void LoadActorLayout(void* layout);
@@ -301,7 +297,7 @@ void fn_3_B9D68(u8* types, s32 count, void** files, s32* indices) {
 
 // .text:0x000B9BB4 size:0x1B4 mapped:0x806F8C48
 s32 fn_3_B9BB4(s32 stadium) {
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         switch (stadium) {
         case STADIUM_ID_MARIO_STADIUM:
             lbl_8036E548._0008 = ARAMTransfer(&lbl_3_data_10ACC[0], 0, 0, 0);
@@ -336,7 +332,7 @@ s32 fn_3_B9BB4(s32 stadium) {
 
 // .text:0x000B99E4 size:0x1D0 mapped:0x806F8A78
 void fn_3_B99E4(void) {
-    if (lbl_803C6CF8._715 == 1) {
+    if (lbl_803C6CF8.transfer.idle == 1) {
         lbl_3_common_bss_350E4._6A = 0;
         fn_3_B9FB8(g_d_GameSettings.StadiumID, lbl_8036E548._0008);
         fn_800B0A14_removeQueue();

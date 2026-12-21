@@ -3,16 +3,12 @@
 #include "Dolphin/os.h"
 #include "Dolphin/dvd.h"
 #include "Dolphin/ai.h"
+#include "static/dvd_work.h"
 
 extern BOOL DVDPrepareStreamAsync(DVDFileInfo* fileInfo, u32 length, u32 offset, DVDCallback callback);
 extern BOOL DVDStopStreamAtEndAsync(DVDCommandBlock* block, DVDCBCallback callback);
 extern BOOL DVDGetStreamPlayAddrAsync(DVDCommandBlock* block, DVDCBCallback callback);
 extern BOOL DVDGetStreamErrorStatusAsync(DVDCommandBlock* block, DVDCBCallback callback);
-
-extern struct {
-    /* 0x000 */ u8 _000[0x718];
-    /* 0x718 */ s32 entryNum;
-} lbl_803C6CF8;
 
 static DVDCommandBlock lbl_802EF290;
 static DVDCommandBlock lbl_802EF260;

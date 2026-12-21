@@ -576,13 +576,16 @@ void fn_3_FB3D8(StaC4View* view) {
 }
 
 // .text:0x000FA58C size:0xE4C mapped:0x80739620
-// The two tile loops keep the row pointer in r21 instead of r17.
+// The first model loop uses r18 and r17 for the index and offset instead of r17 and r19.
 void fn_3_FA58C(void** files) {
-    u8* slot;
+    struct {
+        u8* slot;
+        StaC4Prop* prop;
+        StaC4Prop* walker;
+    } info;
     StaC4Draw* last;
     StaC4Swaps* swaps;
     StaC4Tiles* tiles;
-    StaC4Prop* prop;
     s32 j;
     StaC4Draw* draw;
     StaC4Draw* entry;
@@ -594,6 +597,7 @@ void fn_3_FA58C(void** files) {
     s32 count;
     BOOL end;
 
+    info.walker = lbl_3_data_1BA98;
     count = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         draw3D = NULL;
@@ -656,18 +660,18 @@ void fn_3_FA58C(void** files) {
     draw = lbl_3_common_bss_350E4._00;
     entry = draw;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        slot = lbl_3_bss_B630;
+        info.slot = lbl_3_bss_B630;
         end = FALSE;
         lbl_3_bss_B62C = 0xFFFF;
         for (j = 0; j < 52; j++) {
             entry->_A0 = j;
-            prop = &lbl_3_data_1BA98[j];
-            if (prop->type == 5) {
-                entry->_A1 = prop->type;
+            info.prop = &lbl_3_data_1BA98[j];
+            if (info.prop->type == 5) {
+                entry->_A1 = info.prop->type;
                 if (lbl_3_bss_B62C == 0xFFFF) {
                     lbl_3_bss_B62C = j;
                 }
-                *slot++ = 0xFF;
+                *info.slot++ = 0xFF;
                 draw->obj._74 = &lbl_8036E548._6C->_34[j + 5];
                 draw->obj._78 = NULL;
                 draw->obj._7C = NULL;
@@ -690,21 +694,21 @@ void fn_3_FA58C(void** files) {
                 CTRLSetTranslation(&draw->obj.control, 0.0f, 0.0f, 0.0f);
                 CTRLSetRotation(&draw->obj.control, 0.0f, 0.0f, 0.0f);
             } else {
-                end = prop->type == 4;
+                end = info.prop->type == 4;
                 if (end) {
-                    prop = lbl_3_data_1BA98;
-                    for (k = 0; k < lbl_3_bss_B62C; prop++, k++) {
+                    info.walker = lbl_3_data_1BA98;
+                    for (k = 0; k < lbl_3_bss_B62C; info.walker++, k++) {
                         entry->_A1 = 0;
                         entry->_A2 = 0;
                         draw->obj._74 = &lbl_8036E548._6C->_34[4];
                         draw->obj._78 = NULL;
                         draw->obj._7C = NULL;
                         draw->obj._80 = NULL;
-                        draw->obj._90_7 = prop->visible;
+                        draw->obj._90_7 = info.walker->visible;
                         draw->obj._90_6 = 0;
                         draw->obj.control.type = 0;
-                        CTRLSetTranslation(&draw->obj.control, prop->pos.x, -0.02f, prop->pos.z);
-                        CTRLSetRotation(&draw->obj.control, 0.0f, prop->rotY, 0.0f);
+                        CTRLSetTranslation(&draw->obj.control, info.walker->pos.x, -0.02f, info.walker->pos.z);
+                        CTRLSetRotation(&draw->obj.control, 0.0f, info.walker->rotY, 0.0f);
                         draw->obj._92 = 0xFF;
                         draw->obj._90_5 = 0;
                         draw->obj._84 = NULL;
@@ -719,8 +723,8 @@ void fn_3_FA58C(void** files) {
                     j--;
                     draw--;
                 } else {
-                    entry->_A1 = prop->type;
-                    entry->_A2 = prop->_13;
+                    entry->_A1 = info.prop->type;
+                    entry->_A2 = info.prop->_13;
                     if (entry->_A1 == 3) {
                         if (entry->_A2 == 8) {
                             entry->_A2 = rand() % 3;
@@ -734,11 +738,11 @@ void fn_3_FA58C(void** files) {
                     draw->obj._78 = files[indices[entry->_A2 + 9]];
                     draw->obj._7C = NULL;
                     draw->obj._80 = lbl_3_data_1BA88[entry->_A1];
-                    draw->obj._90_7 = prop->visible;
+                    draw->obj._90_7 = info.prop->visible;
                     draw->obj._90_6 = draw->obj._90_7 && draw->obj._78 != NULL;
                     draw->obj.control.type = 0;
-                    CTRLSetTranslation(&draw->obj.control, prop->pos.x, prop->pos.y, prop->pos.z);
-                    CTRLSetRotation(&draw->obj.control, 0.0f, prop->rotY, 0.0f);
+                    CTRLSetTranslation(&draw->obj.control, info.prop->pos.x, info.prop->pos.y, info.prop->pos.z);
+                    CTRLSetRotation(&draw->obj.control, 0.0f, info.prop->rotY, 0.0f);
                     draw->obj._90_5 = 1;
                 }
             }
@@ -803,21 +807,18 @@ void fn_3_FA58C(void** files) {
         lbl_3_common_bss_350E4._08->_14 = 0x20;
         lbl_3_common_bss_350E4._08->_18 = 6;
         lbl_3_common_bss_350E4._08->_16 = 5;
-        i = 0;
-        k = 0;
-        slot = lbl_3_data_110A8[0];
-        for (; i < 0x20; i++, slot += 3, k += 3) {
-            lbl_3_common_bss_350E4._08->_10[k] = slot[0];
-            if (slot[1] < 6) {
-                lbl_3_common_bss_350E4._08->_10[k + 1] = slot[1];
+        for (i = 0; i < 0x20; i++) {
+            lbl_3_common_bss_350E4._08->_10[i * 3] = lbl_3_data_110A8[i][0];
+            if (lbl_3_data_110A8[i][1] < 6) {
+                lbl_3_common_bss_350E4._08->_10[i * 3 + 1] = lbl_3_data_110A8[i][1];
             } else {
-                lbl_3_common_bss_350E4._08->_10[k + 1] = rand() % 6;
+                lbl_3_common_bss_350E4._08->_10[i * 3 + 1] = rand() % 6;
             }
-            if (slot[2] < 5) {
-                lbl_3_common_bss_350E4._08->_10[k + 2] = slot[2];
+            if (lbl_3_data_110A8[i][2] < 5) {
+                lbl_3_common_bss_350E4._08->_10[i * 3 + 2] = lbl_3_data_110A8[i][2];
             } else {
                 tiles = lbl_3_common_bss_350E4._08;
-                tiles->_10[k + 2] = rand() % tiles->_16;
+                tiles->_10[i * 3 + 2] = rand() % tiles->_16;
             }
         }
 
@@ -828,21 +829,18 @@ void fn_3_FA58C(void** files) {
         lbl_3_common_bss_350E4._0C->_14 = 0x10;
         lbl_3_common_bss_350E4._0C->_18 = 2;
         lbl_3_common_bss_350E4._0C->_16 = 8;
-        i = 0;
-        k = 0;
-        slot = lbl_3_data_11138[0];
-        for (; i < 0x10; i++, slot += 3, k += 3) {
-            lbl_3_common_bss_350E4._0C->_10[k] = slot[0];
-            if (slot[1] >= 2) {
-                lbl_3_common_bss_350E4._0C->_10[k + 1] = slot[1];
+        for (i = 0; i < 0x10; i++) {
+            lbl_3_common_bss_350E4._0C->_10[i * 3] = lbl_3_data_11138[i][0];
+            if (lbl_3_data_11138[i][1] >= 2) {
+                lbl_3_common_bss_350E4._0C->_10[i * 3 + 1] = lbl_3_data_11138[i][1];
             } else {
-                lbl_3_common_bss_350E4._0C->_10[k + 1] = rand() % 6;
+                lbl_3_common_bss_350E4._0C->_10[i * 3 + 1] = rand() % 6;
             }
-            if (slot[2] >= 8) {
-                lbl_3_common_bss_350E4._0C->_10[k + 2] = slot[2];
+            if (lbl_3_data_11138[i][2] >= 8) {
+                lbl_3_common_bss_350E4._0C->_10[i * 3 + 2] = lbl_3_data_11138[i][2];
             } else {
                 tiles = lbl_3_common_bss_350E4._0C;
-                tiles->_10[k + 2] = rand() % tiles->_16;
+                tiles->_10[i * 3 + 2] = rand() % tiles->_16;
             }
         }
 

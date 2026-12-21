@@ -41,6 +41,12 @@ To work on several units at once, give each its own worktree: `python3 tools/wor
 
 Keep matching work separate from gameplay changes, ports and experiments. Those belong on explicitly non-matching branches. Do not alter compiler flags, target objects, matching thresholds or report denominators just to make a score increase.
 
+### Check the combined source build
+
+After configuring the default GYQE01 build, run `python3 tools/source_diff.py` to check every available source object together, including unfinished units. The tool verifies the normal build, then runs the same linker commands against the compiled objects in a separate directory. Extracted data without source, including the DSP program, stays in the link. The trial files and linker diagnostics are in `build/GYQE01/source-link/`. This leaves `configure.py`, the normal outputs and the progress calculation unchanged.
+
+The tool compares bytes at the same file offsets, including relocation tables. A size change can shift thousands of later bytes. Check the size first, then use `tools/match.py` to investigate individual functions. The exit status is 0 for identical outputs, 1 for differences and 2 for a build or verification failure.
+
 ## Pull requests
 
 Include the function/object names, what changed, commands you actually ran, object-match evidence, the whole-build result, and any uncertainty. The summary from `tools/regress.py` covers the evidence and the whole-build result. Explain substantial AI assistance briefly. State clearly if validation is blocked. Unverified work can be discussed, but must not be described as a verified match.

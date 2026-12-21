@@ -174,13 +174,6 @@ extern struct {
 extern u8 lbl_803CBC3C[];
 
 // .data outside this unit's range in splits.txt
-typedef struct UnkE08CharEntry {
-    /* 0x0 */ u8 _0[2];
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3[3];
-} UnkE08CharEntry; // size: 0x6
-
-extern UnkE08CharEntry lbl_800E8558[54];
 
 extern u8 lbl_3_data_7760[][5];
 extern s16 lbl_3_data_7870[][3];
@@ -929,7 +922,7 @@ void fn_3_64BDC(void) {
             windup = 0;
         }
         if (actor->_252 == 3 || actor->_252 == 0xE || actor->_252 == 0x25 || actor->_252 == 0x26 ||
-            lbl_800E8558[actor->_252]._2 == 0x17) {
+            lbl_800E8558[actor->_252].set == 0x17) {
             QueueCharacterAnimation(player, 0x3F, 1, 1, 0, lefty, 0xC);
         } else {
             QueueCharacterAnimation(player, windup + 0x49, 1, 1, 0, lefty, -1);
@@ -962,7 +955,7 @@ void fn_3_64BDC(void) {
             }
             if (g_Pitcher.miniGameRelated != 0) {
                 if (actor->_252 == 3 || actor->_252 == 0xE || actor->_252 == 0x25 || actor->_252 == 0x26 ||
-                    lbl_800E8558[actor->_252]._2 == 0x17) {
+                    lbl_800E8558[actor->_252].set == 0x17) {
                     AnimateCharacter(player, 0x3F, 1, 2, 1, 0, lefty, 0xC);
                     lbl_3_common_bss_32230._2 = 3;
                     return;
@@ -986,7 +979,7 @@ void fn_3_64BDC(void) {
                 ((g_Pitcher.strikeOutOrWalk == 2 || g_Pitcher.strikeOutOrWalk == 3) && lbl_3_common_bss_32230._2 != 5)) &&
                (actor->_68 == 0 || actor->_62 == 0x49 || actor->_62 == 0x4A)) {
         if (g_Pitcher.strikeOutOrWalk == 1) {
-            if (lbl_800E8558[actor->_252]._2 == 0xB) {
+            if (lbl_800E8558[actor->_252].set == 0xB) {
                 AnimateCharacter(player, 0x44, 0, 1, 1, 0, lefty, 0);
             } else {
                 AnimateCharacter(player, 0x44, 0, 1, 1, 0, lefty, -1);
@@ -1394,8 +1387,8 @@ void fn_3_631AC(s32 i) {
         return;
     case 2:
         slides = FALSE;
-        if (lbl_800E8558[runner->charID]._2 == 0xE || lbl_800E8558[runner->charID]._2 == 0x14 ||
-            lbl_800E8558[runner->charID]._2 == 0x1A || lbl_800E8558[runner->charID]._2 == 0x1E) {
+        if (lbl_800E8558[runner->charID].set == 0xE || lbl_800E8558[runner->charID].set == 0x14 ||
+            lbl_800E8558[runner->charID].set == 0x1A || lbl_800E8558[runner->charID].set == 0x1E) {
             slides = TRUE;
         }
         if (runner->runningDirectionCode == 1 && runner->framesToNextBase < 10 &&
@@ -1410,7 +1403,7 @@ void fn_3_631AC(s32 i) {
     case 3:
         if (g_Minigame.GameMode_MiniGame != 0) {
             AnimateCharacter(player, 0x39, 1, 1, 1, 0, 0, -1);
-        } else if (lbl_800E8558[runner->charID]._2 == 0xC) {
+        } else if (lbl_800E8558[runner->charID].set == 0xC) {
             AnimateCharacter(player, 0x39, 1, 1, 1, 0, 0, -1);
         } else {
             AnimateCharacter(player, 0x38, 1, 1, 1, 0, 0, -1);

@@ -47,7 +47,6 @@ extern u8 lbl_3_data_10578[0x20];
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void fn_8000F4B8(int arg0, int arg1, int arg2, int arg3);
 
-extern u8 lbl_800E8558[];
 extern BOOL fn_8001594C(int team);
 
 extern void possiblyTransitionBlackScreen(void);
@@ -267,10 +266,21 @@ void fn_3_B3FE8(void) {
     }
 }
 
+static inline u8 baseCharacter(int id) {
+    u8 result = lbl_800E8558[id].baseId;
+    return result;
+}
+
+static inline u8 characterSet(int id) {
+    u8 result = lbl_800E8558[id].set;
+    return result;
+}
+
 // .text:0x000B3CD4 size:0x314 mapped:0x806F2D68
 BOOL fn_3_B3CD4(void) {
-    int second = -1;
     int first = 0;
+    int second = -1;
+    u8 oldId;
 
     if (g_Practice._1D9 == 0) {
         g_Practice._1D9 = 1;
@@ -304,41 +314,42 @@ BOOL fn_3_B3CD4(void) {
         if (first < 0) {
             return TRUE;
         }
-        if (second >= 0 && lbl_800E8558[first * 6 + 2] == lbl_800E8558[second * 6 + 2]) {
+        if (second >= 0 && lbl_800E8558[first].set == lbl_800E8558[second].set) {
             second = -1;
         }
         if (second < 0) {
-            if ((g_Practice.someCharID1 >= 0 && lbl_800E8558[g_Practice.someCharID1 * 6 + 2] == lbl_800E8558[first * 6 + 2]) ||
-                (g_Practice.someCharID2 >= 0 && lbl_800E8558[g_Practice.someCharID2 * 6 + 2] == lbl_800E8558[first * 6 + 2])) {
+            if ((g_Practice.someCharID1 >= 0 && characterSet(g_Practice.someCharID1) == characterSet(first)) ||
+                (g_Practice.someCharID2 >= 0 && characterSet(g_Practice.someCharID2) == characterSet(first))) {
                 return TRUE;
             }
             if (g_Practice.someCharID2 >= 0) {
-                fn_3_90AB0(lbl_800E8558[g_Practice.someCharID2 * 6 + 1]);
-                g_Practice.someCharID2 = lbl_800E8558[first * 6 + 1];
+                fn_3_90AB0(baseCharacter(g_Practice.someCharID2));
+                g_Practice.someCharID2 = baseCharacter(first);
             } else if (g_Practice.someCharID1 < 0) {
-                g_Practice.someCharID1 = lbl_800E8558[first * 6 + 1];
+                g_Practice.someCharID1 = baseCharacter(first);
             } else {
-                g_Practice.someCharID2 = lbl_800E8558[first * 6 + 1];
+                g_Practice.someCharID2 = baseCharacter(first);
             }
-            g_Practice.someCharID3 = lbl_800E8558[first * 6 + 1];
+            g_Practice.someCharID3 = baseCharacter(first);
         } else if (g_Practice.someCharID1 >= 0) {
-            if (lbl_800E8558[g_Practice.someCharID1 * 6 + 1] != lbl_800E8558[second * 6 + 1]) {
-                if (lbl_800E8558[g_Practice.someCharID1 * 6 + 1] == lbl_800E8558[first * 6 + 1]) {
+            if (baseCharacter(g_Practice.someCharID1) != baseCharacter(second)) {
+                if (baseCharacter(g_Practice.someCharID1) == baseCharacter(first)) {
                     first = second;
                     goto replace_second;
                 }
-                fn_3_90AB0(lbl_800E8558[g_Practice.someCharID1 * 6 + 1]);
-                fn_3_90AB0(lbl_800E8558[g_Practice.someCharID2 * 6 + 1]);
-                g_Practice.someCharID3 = lbl_800E8558[first * 6 + 1];
-                g_Practice.someCharID4 = lbl_800E8558[second * 6 + 1];
-                g_Practice.someCharID1 = lbl_800E8558[first * 6 + 1];
-                g_Practice.someCharID2 = lbl_800E8558[second * 6 + 1];
+                fn_3_90AB0(baseCharacter(g_Practice.someCharID1));
+                fn_3_90AB0(baseCharacter(g_Practice.someCharID2));
+                g_Practice.someCharID3 = baseCharacter(first);
+                g_Practice.someCharID4 = baseCharacter(second);
+                g_Practice.someCharID1 = baseCharacter(first);
+                g_Practice.someCharID2 = baseCharacter(second);
             } else {
             replace_second:
-                if (lbl_800E8558[g_Practice.someCharID2 * 6 + 1] != lbl_800E8558[first * 6 + 1]) {
-                    fn_3_90AB0(lbl_800E8558[g_Practice.someCharID2 * 6 + 1]);
-                    g_Practice.someCharID3 = lbl_800E8558[first * 6 + 1];
-                    g_Practice.someCharID2 = lbl_800E8558[first * 6 + 1];
+                oldId = baseCharacter(g_Practice.someCharID2);
+                if (oldId != lbl_800E8558[first].baseId) {
+                    fn_3_90AB0(baseCharacter(g_Practice.someCharID2));
+                    g_Practice.someCharID3 = baseCharacter(first);
+                    g_Practice.someCharID2 = baseCharacter(first);
                 }
             }
         }

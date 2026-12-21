@@ -124,7 +124,6 @@ typedef struct ModelLoadReq {
     /* 0x001E */ u8 _001E[0x20 - 0x1E];
 } ModelLoadReq; // size: 0x20
 
-extern f32 charSizeMultipliers[54][2];
 extern RosterEntry inMemRoster[2][9];
 extern u8 lbl_803CBBC0;
 void fn_800B9AA8(void*);

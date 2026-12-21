@@ -1,4 +1,5 @@
 #include "game/rep_AC8.h"
+#include "static/character.h"
 #include "game/rep_D68.h"
 #include "game/play_state.h"
 #include "game/rep_10E8.h"
@@ -36,7 +37,6 @@ extern struct {
     };
 } lbl_8036E548;
 
-extern u8 lbl_800E8558[][6];
 extern struct {
     /* 0x00 */ u8 _00[0x40];
     /* 0x40 */ s16 _40;
@@ -11985,7 +11985,7 @@ void fn_3_26A74(s32 fielder) {
     if (g_Ball.currentStarSwing) {
         g_Ball.currentStarSwing = 0;
     }
-    if (lbl_800E8558[f->_17A][2] == 0x19) {
+    if (lbl_800E8558[f->_17A].set == 0x19) {
         fn_3_16696C();
     }
     fn_3_8FF5C(0x16C, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);

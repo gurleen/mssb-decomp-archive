@@ -61,7 +61,7 @@ s32 fn_8006CDC0(s32 index) {
     s32 count;
     s32 i;
 
-    if (lbl_800E8558[index]._3 == 0) {
+    if (lbl_800E8558[index].isBase == 0) {
         return 0;
     }
     count = 0;
@@ -80,7 +80,7 @@ s32 determineIfMissionDescriptionIsShown(s32 index) {
     s32 count;
     s32 i;
 
-    if (lbl_800E8558[index]._3 == 0) {
+    if (lbl_800E8558[index].isBase == 0) {
         count = 0;
     } else {
         count = 0;
@@ -97,7 +97,7 @@ static inline int countEarnedStars(int index) {
     int i;
     int count;
 
-    if (lbl_800E8558[index]._3 == 0) {
+    if (lbl_800E8558[index].isBase == 0) {
         count = 0;
     } else {
         count = 0;
@@ -123,7 +123,7 @@ f32 starMissionMenu(s32 index) {
     s32 count;
     s32 i;
 
-    if (lbl_800E8558[index]._3 == 0) {
+    if (lbl_800E8558[index].isBase == 0) {
         count = 0;
     } else {
         count = 0;
@@ -249,7 +249,7 @@ void challengeDrawStarsOnMissionMenu(void) {
     int level = starMissionCompletionTracker._4415;
 
     for (i = 0; i < 54; i++) {
-        if (lbl_800E8558[i]._3 == 1 && starMissionCompletionTracker.characters[i].recruitmentStatus == 1) {
+        if (lbl_800E8558[i].isBase == 1 && starMissionCompletionTracker.characters[i].recruitmentStatus == 1) {
             for (k = 0; k < 10; k++) {
                 type = lbl_8010A768[lbl_800E8558[i].set][k].type;
                 need = lbl_8010A768[lbl_800E8558[i].set][k].count;

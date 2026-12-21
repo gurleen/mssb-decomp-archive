@@ -85,7 +85,6 @@ extern struct {
     /* 0x1D5 */ u8 _1D5;
 } lbl_3_common_bss_34C90;
 
-extern u8 lbl_800E8558[][6];
 extern struct {
     /* 0x00 */ u8 _00[0x8];
     /* 0x08 */ u16 _08;
@@ -558,7 +557,7 @@ void fn_3_159114(void) {
     UnkTask3A48* task = lbl_803CC1B8;
     s32 done;
     s32 id;
-    u8* entry;
+    CharacterEntry* entry;
 
     if (task->_1A < 0xFFFE) {
         task->_1A++;
@@ -584,7 +583,7 @@ void fn_3_159114(void) {
     } else if (task->_1E == 2) {
         id = g_Minigame._19E8[g_Practice.homeAway]._0;
         lbl_80371C30[task->_14 + 5]._00->_5C = lbl_3_data_A594[g_Minigame.battingHandedness[g_Practice.homeAway]] << 16;
-        if (lbl_800E8558[id][0] != 0 && g_Minigame._19E8[g_Practice.homeAway]._1 == 0 &&
+        if (lbl_800E8558[id]._0 != 0 && g_Minigame._19E8[g_Practice.homeAway]._1 == 0 &&
             g_Minigame._19E8[g_Practice.homeAway]._6 == 0)
         {
             lbl_80371C30[task->_14 + 7]._00->_54 |= 2;
@@ -616,8 +615,8 @@ void fn_3_159114(void) {
         getSprite(task, 13)->_5C = g_Minigame._19E8[0]._0 << 16;
         getSprite(task, 11)->_54 |= 2;
         getSprite(task, 11)->_68 = 1;
-        entry = lbl_800E8558[g_Minigame._19E8[0]._0];
-        getSprite(task, 12)->_5C = lbl_3_data_9D50[entry[0]][entry[5]] << 16;
+        entry = &lbl_800E8558[g_Minigame._19E8[0]._0];
+        getSprite(task, 12)->_5C = lbl_3_data_9D50[entry->_0][entry->_5] << 16;
     } else {
         getSprite(task, 8)->_5C = 0;
         getSprite(task, 8)->_54 &= ~2;

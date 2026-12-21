@@ -2128,7 +2128,7 @@ void starMissionRelated1(SpaniTask* task) {
     s32 text;
 
     if (lbl_803297E0._CF73 == 0) {
-        lbl_803297E0._CF9C = lbl_800E8558[lbl_803297E0._CF78]._1;
+        lbl_803297E0._CF9C = lbl_800E8558[lbl_803297E0._CF78].baseId;
         variant = starMissionCompletionTracker.characters[lbl_803297E0._CF9C].variantClassification;
         set = lbl_800E8558[lbl_803297E0._CF78].set;
         level = lbl_8034E9A0.chars[lbl_803297E0._CF78 / 9][lbl_803297E0._CF78 % 9]._31;
@@ -2935,7 +2935,7 @@ void drawStarProgressionMenu(SpaniTask* task) {
     s32 i;
 
     charId = inMemRoster[0][lbl_803297E0._CF96].stats.CharID;
-    lbl_803297E0._CF9C = lbl_800E8558[charId]._1;
+    lbl_803297E0._CF9C = lbl_800E8558[charId].baseId;
     set = lbl_800E8558[charId].set;
     variant = starMissionCompletionTracker.characters[lbl_803297E0._CF9C].variantClassification;
     level = lbl_8034E9A0.chars[charId / 9][charId % 9]._31;

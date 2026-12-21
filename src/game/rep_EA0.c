@@ -110,8 +110,6 @@ extern void* lbl_803CC1B8;
 
 extern u8 lbl_803CBBC0;
 extern f32 lbl_803CB740[2];
-extern u8 lbl_800E8558[][6];
-extern f32 lbl_800E84B0[13][3];
 
 extern struct {
     /* 0x000 */ u8 _000[0x17A];
@@ -303,7 +301,7 @@ void fn_3_697CC(void) {
     if (g_Ball.ballState != 1) {
         held = 1;
     } else if (g_Ball.fielderWBallIndex >= 0 &&
-               lbl_800E8558[g_Fielders[g_Ball.fielderWBallIndex]._17A][1] == 0x21) {
+               lbl_800E8558[g_Fielders[g_Ball.fielderWBallIndex]._17A].baseId == 0x21) {
         held = 2;
         offset.x = g_Ball.offsetWhilePickedUpHistory[1].x;
         offset.y = g_Ball.offsetWhilePickedUpHistory[1].y;

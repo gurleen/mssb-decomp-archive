@@ -1,4 +1,5 @@
 #include "static/mb_subfunc.h"
+#include "static/character.h"
 #include "static/game_options.h"
 #include "static/mission_state.h"
 #include "static/dvdsys.h"
@@ -65,7 +66,6 @@ typedef struct MbState {
 extern s32 lbl_800E88C4[6][5][3];
 extern s32 lbl_800E8A2C[5][3];
 extern s32 lbl_800E8A68[5][3];
-extern u8 lbl_800E869C[32];
 
 extern MbState lbl_8034E9A0;
 extern MbRosterEntry inMemRoster[2][9];

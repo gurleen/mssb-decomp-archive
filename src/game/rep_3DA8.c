@@ -49,15 +49,6 @@ extern struct {
 
 extern UnkBss37400 lbl_3_common_bss_37400;
 
-typedef struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1; // index into starMissionCompletionTracker.characters
-    /* 0x2 */ u8 _2; // index into lbl_80109AE8
-    /* 0x3 */ u8 _3[3];
-} UnkCharEntry; // size: 0x6
-
-extern UnkCharEntry lbl_800E8558[54];
-
 // The status of the character's mission i in the current game: counts up, -1 once completed
 #define MISSION_STATUS(id, i) starMissionCompletionTracker.characters[id].inGameMissionTracker[i].starMissionStatus
 
@@ -931,8 +922,8 @@ void fn_3_162D54(void) {
     if (g_d_GameSettings.bJMatchInd != 1) {
         if (lbl_3_common_bss_32A94._4C[side] == 1) {
             idx = lbl_80353A90.pitchers[lbl_3_common_bss_37400._40][0][0];
-            id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][idx].stats.CharID]._1;
-            m = lbl_80109AE8[lbl_800E8558[id]._2];
+            id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][idx].stats.CharID].baseId;
+            m = lbl_80109AE8[lbl_800E8558[id].set];
             for (k = 0; k < 10; k++) {
                 if (MISSION_STATUS(id, k) >= 0) {
                     type = m[k].type;
@@ -943,7 +934,7 @@ void fn_3_162D54(void) {
                     } else if (type == 9 || type == 6) {
                         if (lbl_803535C8[lbl_3_common_bss_37400._40][idx]._18) {
                             if (type == 6) {
-                                if (m[k].target == lbl_800E8558[lbl_8034E9A0._46E4]._2) {
+                                if (m[k].target == lbl_800E8558[lbl_8034E9A0._46E4].set) {
                                     MISSION_STATUS(id, k) = -1;
                                 }
                             } else {
@@ -957,8 +948,8 @@ void fn_3_162D54(void) {
             }
         }
         for (k = 0; k < 9; k++) {
-            id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._1;
-            m = lbl_80109AE8[lbl_800E8558[id]._2];
+            id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].baseId;
+            m = lbl_80109AE8[lbl_800E8558[id].set];
             for (i = 0; i < 10; i++) {
                 if (MISSION_STATUS(id, i) >= 0) {
                     if (m[i].type == 25 && lbl_803537E4[lbl_3_common_bss_37400._40][k]._04 != 0 &&
@@ -974,8 +965,8 @@ void fn_3_162D54(void) {
             }
         }
         if (g_Scores._A4 == side) {
-            type = lbl_800E8558[lbl_80353A90.mvpCharID]._2;
-            id = lbl_800E8558[lbl_80353A90.mvpCharID]._1;
+            type = lbl_800E8558[lbl_80353A90.mvpCharID].set;
+            id = lbl_800E8558[lbl_80353A90.mvpCharID].baseId;
             m = lbl_80109AE8[type];
             for (k = 0; k < 10; k++) {
                 if (MISSION_STATUS(id, k) >= 0 && m[k].type == 1) {
@@ -983,8 +974,8 @@ void fn_3_162D54(void) {
                 }
             }
             for (k = 0; k < 9; k++) {
-                id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._1;
-                m = lbl_80109AE8[lbl_800E8558[id]._2];
+                id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].baseId;
+                m = lbl_80109AE8[lbl_800E8558[id].set];
                 for (i = 0; i < 10; i++) {
                     if (MISSION_STATUS(id, i) >= 0 && m[i].type == 0 && g_d_GameSettings.StadiumID == m[i].target) {
                         MISSION_STATUS(id, i) = -1;
@@ -993,8 +984,8 @@ void fn_3_162D54(void) {
             }
         } else {
             for (k = 0; k < 9; k++) {
-                id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._1;
-                m = lbl_80109AE8[lbl_800E8558[id]._2];
+                id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].baseId;
+                m = lbl_80109AE8[lbl_800E8558[id].set];
                 for (i = 0; i < 10; i++) {
                     if (MISSION_STATUS(id, i) == -1 && (m[i].flags & 1)) {
                         MISSION_STATUS(id, i) = 0;
@@ -1004,8 +995,8 @@ void fn_3_162D54(void) {
         }
     }
     for (k = 0; k < 9; k++) {
-        id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._1;
-        m = lbl_80109AE8[lbl_800E8558[id]._2];
+        id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].baseId;
+        m = lbl_80109AE8[lbl_800E8558[id].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) == -1) {
                 flags = m[i].flags;
@@ -1026,8 +1017,8 @@ void fn_3_162D54(void) {
         }
     }
     for (k = 0; k < 9; k++) {
-        id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._1;
-        m = lbl_80109AE8[lbl_800E8558[id]._2];
+        id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].baseId;
+        m = lbl_80109AE8[lbl_800E8558[id].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) == -1 &&
                 (m[i].flags & 0x800) && lbl_8034E9A0._46E4 != 9 && starMissionCompletionTracker._16C2 != 42) {
@@ -1062,8 +1053,8 @@ void fn_3_16230C(s32 result, s32 streak) {
     BOOL done;
 
     if (bss->_40 == g_GameLogic.teamFielding) {
-        id = lbl_800E8558[g_Pitcher.charID]._1;
-        m = lbl_80109AE8[lbl_800E8558[g_Pitcher.charID]._2];
+        id = lbl_800E8558[g_Pitcher.charID].baseId;
+        m = lbl_80109AE8[lbl_800E8558[g_Pitcher.charID].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) >= 0) {
                 def = &m[i];
@@ -1080,12 +1071,12 @@ void fn_3_16230C(s32 result, s32 streak) {
                         if (def->type == j) {
                             switch (j) {
                                 case 4:
-                                    if (result == 1 && def->target == lbl_800E8558[g_Batter.charID]._2) {
+                                    if (result == 1 && def->target == lbl_800E8558[g_Batter.charID].set) {
                                         done = TRUE;
                                     }
                                     break;
                                 case 5:
-                                    if (result == 3 && def->target == lbl_800E8558[g_Batter.charID]._2) {
+                                    if (result == 3 && def->target == lbl_800E8558[g_Batter.charID].set) {
                                         done = TRUE;
                                     }
                                     break;
@@ -1107,8 +1098,8 @@ void fn_3_16230C(s32 result, s32 streak) {
             }
         }
         for (fielder = 0; fielder < 9; fielder++) {
-            id = lbl_800E8558[g_Fielders[fielder]._17A]._1;
-            m = lbl_80109AE8[lbl_800E8558[g_Fielders[fielder]._17A]._2];
+            id = lbl_800E8558[g_Fielders[fielder]._17A].baseId;
+            m = lbl_80109AE8[lbl_800E8558[g_Fielders[fielder]._17A].set];
             for (j = 0; j < 10; j++) {
                 if (MISSION_STATUS(id, j) >= 0 && m[j].type == 43 && g_Strikes.storedOuts + 2 <= g_Strikes.outs) {
                     def = &m[j];
@@ -1117,7 +1108,7 @@ void fn_3_16230C(s32 result, s32 streak) {
                             if (lbl_3_common_bss_32A94._10[k][0] == fielder) {
                                 flags |= 1;
                             } else if (def->target ==
-                                       lbl_800E8558[g_Fielders[lbl_3_common_bss_32A94._10[k][0]]._17A]._2) {
+                                       lbl_800E8558[g_Fielders[lbl_3_common_bss_32A94._10[k][0]]._17A].set) {
                                 flags |= 0x10;
                             }
                             if (k == 1 && lbl_3_common_bss_32A94._10[k][1] == 2) {
@@ -1133,8 +1124,8 @@ void fn_3_16230C(s32 result, s32 streak) {
         }
     }
     if (bss->_40 == g_GameLogic.teamBatting) {
-        id = lbl_800E8558[g_Batter.charID]._1;
-        m = lbl_80109AE8[lbl_800E8558[g_Batter.charID]._2];
+        id = lbl_800E8558[g_Batter.charID].baseId;
+        m = lbl_80109AE8[lbl_800E8558[g_Batter.charID].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) >= 0) {
                 def = &m[i];
@@ -1172,12 +1163,12 @@ void fn_3_16230C(s32 result, s32 streak) {
                                     }
                                     break;
                                 case 17:
-                                    if (result == 10 && def->target == lbl_800E8558[g_Pitcher.charID]._2) {
+                                    if (result == 10 && def->target == lbl_800E8558[g_Pitcher.charID].set) {
                                         done = TRUE;
                                     }
                                     break;
                                 case 18:
-                                    if (streak != 0 && def->target == lbl_800E8558[g_Pitcher.charID]._2) {
+                                    if (streak != 0 && def->target == lbl_800E8558[g_Pitcher.charID].set) {
                                         done = TRUE;
                                     }
                                     break;
@@ -1229,7 +1220,7 @@ void fn_3_16230C(s32 result, s32 streak) {
                                 case 30:
                                     if (result == 10) {
                                         for (k = 0; k < 9; k++) {
-                                            if (def->target == lbl_800E8558[inMemRoster[team][k].stats.CharID]._2 &&
+                                            if (def->target == lbl_800E8558[inMemRoster[team][k].stats.CharID].set &&
                                                 lbl_803537E4[team][k]._09) {
                                                 MISSION_STATUS(id, i) = -1;
                                                 break;
@@ -1287,11 +1278,11 @@ void fn_3_16230C(s32 result, s32 streak) {
         }
         if (result == 10) {
             for (k = 0; k < 9; k++) {
-                id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._1;
-                m = lbl_80109AE8[lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID]._2];
+                id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].baseId;
+                m = lbl_80109AE8[lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][k].stats.CharID].set];
                 for (i = 0; i < 10; i++) {
                     if (MISSION_STATUS(id, i) >= 0 &&
-                        m[i].type == 30 && m[i].target == lbl_800E8558[g_Batter.charID]._2 &&
+                        m[i].type == 30 && m[i].target == lbl_800E8558[g_Batter.charID].set &&
                         lbl_803537E4[lbl_3_common_bss_37400._40][k]._09) {
                         MISSION_STATUS(id, i) = -1;
                     }
@@ -1312,8 +1303,8 @@ void fn_3_162080(void) {
     BOOL done;
 
     if (bss->_40 == g_GameLogic.teamFielding) {
-        id = lbl_800E8558[g_Pitcher.charID]._1;
-        m = lbl_80109AE8[lbl_800E8558[g_Pitcher.charID]._2];
+        id = lbl_800E8558[g_Pitcher.charID].baseId;
+        m = lbl_80109AE8[lbl_800E8558[g_Pitcher.charID].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) >= 0) {
                 def = &m[i];
@@ -1356,8 +1347,8 @@ void fn_3_162080(void) {
         }
     }
     if (bss->_40 == g_GameLogic.teamBatting) {
-        id = lbl_800E8558[g_Batter.charID]._1;
-        m = lbl_80109AE8[lbl_800E8558[g_Batter.charID]._2];
+        id = lbl_800E8558[g_Batter.charID].baseId;
+        m = lbl_80109AE8[lbl_800E8558[g_Batter.charID].set];
         for (i = 0; i < 10; i++) {
             if (MISSION_STATUS(id, i) >= 0) {
                 if (m[i].type == 3 && g_Ball.currentStarSwing2) {
@@ -1383,8 +1374,8 @@ void fn_3_161588(s32 event, s32 player) {
     s32 id;
     s32 set;
 
-    id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][player].stats.CharID]._1;
-    set = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][player].stats.CharID]._2;
+    id = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][player].stats.CharID].baseId;
+    set = lbl_800E8558[inMemRoster[lbl_3_common_bss_37400._40][player].stats.CharID].set;
     switch (event) {
         case 0:
             for (i = 0; i < 10; i++) {
@@ -1510,7 +1501,7 @@ void fn_3_161588(s32 event, s32 player) {
                     switch (lbl_80109AE8[set][i].type) {
                         case 40:
                             if (lbl_80109AE8[set][i].target ==
-                                lbl_800E8558[g_Fielders[g_Ball.fielderBeingThrownTo]._17A]._2) {
+                                lbl_800E8558[g_Fielders[g_Ball.fielderBeingThrownTo]._17A].set) {
                                 MISSION_STATUS(id, i) = -1;
                             }
                             break;

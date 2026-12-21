@@ -83,8 +83,6 @@ extern struct {
 
 extern u8 lbl_803CBC3C[];
 
-extern u8 lbl_800E8558[][6];
-
 extern f32 lbl_3_data_2138C[4];
 extern u8 lbl_3_data_76FC[][3];
 extern VecXYZ lbl_3_data_21380;
@@ -1641,7 +1639,7 @@ void fn_3_70280(void) {
     if (g_Batter.batterHand) {
         dx = -dx;
     }
-    type = lbl_800E8558[g_Batter.charID][2];
+    type = lbl_800E8558[g_Batter.charID].set;
     if (dz <= lbl_3_data_76FC[type][0] && dz >= 0.0f && dx <= lbl_3_data_76FC[type][1] &&
         dx >= -lbl_3_data_76FC[type][2]) {
         hit = TRUE;

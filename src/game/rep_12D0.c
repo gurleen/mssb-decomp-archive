@@ -73,8 +73,6 @@ extern struct {
 
 extern s8 lbl_3_common_bss_32888[2][100];
 
-extern u8 lbl_800E8558[][6];
-
 extern struct {
     /* 0x0000 */ u8 _0000[0xCF18];
     /* 0xCF18 */ u8 _CF18[1];
@@ -2506,7 +2504,7 @@ done:
         ((g_d_GameSettings._10 == 0 && mvpTeam == 0) || (g_d_GameSettings._10 == 3 && mvpTeam == 1)) &&
         g_Scores._AA >= 5 && lbl_80353A90._104 == 1) {
         if (g_d_GameSettings.exhibitionMatchInd != 0) {
-            lbl_80354768._CF18[lbl_800E8558[lbl_80353A90.mvpCharID][1]] = 1;
+            lbl_80354768._CF18[lbl_800E8558[lbl_80353A90.mvpCharID].baseId] = 1;
         }
         g_GameLogic._13D = 1;
     }

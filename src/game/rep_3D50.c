@@ -36,15 +36,6 @@ extern struct {
 
 extern UnkTask3D50* lbl_803CC1B8;
 
-typedef struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1; // index into starMissionCompletionTracker.characters
-    /* 0x2 */ u8 _2; // index into lbl_80109AE8
-    /* 0x3 */ u8 _3[3];
-} UnkCharEntry3D50; // size: 0x6
-
-extern UnkCharEntry3D50 lbl_800E8558[54];
-
 // The status of the character's mission i in the current game: counts up, -1 once completed
 #define MISSION_STATUS(id, i) starMissionCompletionTracker.characters[id].inGameMissionTracker[i].starMissionStatus
 
@@ -84,8 +75,8 @@ void fn_3_161078(void) {
     u8 difficulty = g_d_GameSettings.challengeDifficulty;
     u8 mode = g_Minigame.GameMode_MiniGame;
     u8* time = &g_Minigame._1CB1[player];
-    u8 id = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]]._1;
-    u8 set = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]]._2;
+    u8 id = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]].baseId;
+    u8 set = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]].set;
     s32 j;
     s32 beaten;
     s32 count;
@@ -170,7 +161,7 @@ void fn_3_161078(void) {
                 beaten = count = 0;
                 for (j = 0; j < 4; j++) {
                     if (g_Minigame.minigameControlStruct.characterIndex[j] >= 0 && j != player &&
-                        def->target == lbl_800E8558[g_Minigame.minigameControlStruct._4[j]]._2) {
+                        def->target == lbl_800E8558[g_Minigame.minigameControlStruct._4[j]].set) {
                         count++;
                         if (*place < g_Minigame.minigameControlStruct._1C[j]) {
                             beaten++;
@@ -206,8 +197,8 @@ void fn_3_1608F0(int event, int value, int flag) {
     u8 set;
     u8 id;
 
-    id = lbl_800E8558[g_Minigame.minigameControlStruct._4[g_d_GameSettings._35]]._1;
-    set = lbl_800E8558[g_Minigame.minigameControlStruct._4[g_d_GameSettings._35]]._2;
+    id = lbl_800E8558[g_Minigame.minigameControlStruct._4[g_d_GameSettings._35]].baseId;
+    set = lbl_800E8558[g_Minigame.minigameControlStruct._4[g_d_GameSettings._35]].set;
     switch (event) {
         case 0:
             for (i = 0; i < 10; i++) {

@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/character.h"
 #include "static/mission_tables.h"
 #include "static/text_state.h"
 #include "static/scene.h"
@@ -57,7 +58,6 @@ extern struct {
     /* 0x08 */ u16 _08;
     /* 0x0A */ u8 _0A[0x10 - 0xA];
 } lbl_800FEF70[];
-extern u8 lbl_800E869C[0x20];
 typedef struct MenuSlot0840 {
     /* 0x0 */ u8 _0[0x2];
     /* 0x2 */ u8 _2;

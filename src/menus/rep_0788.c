@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/character.h"
 #include "static/mission_tables.h"
 #include "static/text_state.h"
 #include "static/save_flags.h"
@@ -143,16 +144,6 @@ extern struct {
     /* 0x24 */ s16 _24;
     /* 0x26 */ u8 _26[0xA0 - 0x26];
 } inMemRoster[18];
-extern u8 lbl_800E869C[0x20];
-
-typedef struct MenuCharEntry0788 {
-    /* 0x0 */ u8 _0[0x2];
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3;
-    /* 0x4 */ u8 _4[0x6 - 0x4];
-} MenuCharEntry0788; // size: 0x6
-
-extern MenuCharEntry0788 lbl_800E8558[54];
 
 extern struct {
     /* 0x00 */ u8 _00[0xE4];
@@ -11134,7 +11125,7 @@ void fn_2_1CF94(void) {
 void fn_2_1C860(void) {
     MenuTask0788* task = lbl_803CC1B8;
     MenuCharacter0788* chr;
-    MenuCharEntry0788* entry;
+    CharacterEntry* entry;
     s16 mission;
     s32 j;
     s32 i;
@@ -11164,9 +11155,9 @@ void fn_2_1C860(void) {
         if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x40) {
             for (i = 0; i < 54; i++) {
                 chr = &lbl_2_bss_1A8248->_0000[i];
-                if (lbl_800E8558[i]._3 == 1) {
+                if (lbl_800E8558[i].isBase == 1) {
                     for (j = 0; j < 10; j++) {
-                        if (lbl_80109AE8[lbl_800E8558[i]._2][j].type != -1) {
+                        if (lbl_80109AE8[lbl_800E8558[i].set][j].type != -1) {
                             chr->_09[j]._0 = 0;
                         }
                     }
@@ -11175,9 +11166,9 @@ void fn_2_1C860(void) {
         } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x20) {
             for (i = 0; i < 54; i++) {
                 chr = &lbl_2_bss_1A8248->_0000[i];
-                if (lbl_800E8558[i]._3 == 1) {
+                if (lbl_800E8558[i].isBase == 1) {
                     for (j = 0; j < 10; j++) {
-                        if (lbl_80109AE8[lbl_800E8558[i]._2][j].type != -1) {
+                        if (lbl_80109AE8[lbl_800E8558[i].set][j].type != -1) {
                             chr->_09[j]._0 = -2;
                         }
                     }
@@ -11193,10 +11184,10 @@ void fn_2_1C860(void) {
         i = fn_8006CDC0(lbl_2_bss_1A824C->_197716);
         j = fn_2_44E2C(lbl_2_bss_1A824C->_197716);
         chr = &lbl_2_bss_1A8248->_0000[lbl_2_bss_1A824C->_197716];
-        if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x103) && i != j && lbl_800E8558[lbl_2_bss_1A824C->_197716]._3 == 1) {
+        if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x103) && i != j && lbl_800E8558[lbl_2_bss_1A824C->_197716].isBase == 1) {
             entry = &lbl_800E8558[lbl_2_bss_1A824C->_197716];
-            eligible = lbl_800E8558[lbl_2_bss_1A824C->_197716]._3;
-            mission = lbl_80109AE8[entry->_2][lbl_2_bss_1A824C->_197718].type;
+            eligible = lbl_800E8558[lbl_2_bss_1A824C->_197716].isBase;
+            mission = lbl_80109AE8[entry->set][lbl_2_bss_1A824C->_197718].type;
             if (eligible == 1 && mission != -1) {
                 if (chr->_09[lbl_2_bss_1A824C->_197718]._0 < 0) {
                     chr->_09[lbl_2_bss_1A824C->_197718]._0 = 0;
@@ -11210,15 +11201,15 @@ void fn_2_1C860(void) {
         }
         if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x40) {
             for (j = 0; j < 10; j++) {
-                id = lbl_800E8558[lbl_2_bss_1A824C->_197716]._2;
-                if (lbl_800E8558[lbl_2_bss_1A824C->_197716]._3 == 1 && lbl_80109AE8[id][j].type != -1) {
+                id = lbl_800E8558[lbl_2_bss_1A824C->_197716].set;
+                if (lbl_800E8558[lbl_2_bss_1A824C->_197716].isBase == 1 && lbl_80109AE8[id][j].type != -1) {
                     chr->_09[j]._0 = 0;
                 }
             }
         } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x20) {
             for (j = 0; j < 10; j++) {
-                id = lbl_800E8558[lbl_2_bss_1A824C->_197716]._2;
-                if (lbl_800E8558[lbl_2_bss_1A824C->_197716]._3 == 1 && lbl_80109AE8[id][j].type != -1) {
+                id = lbl_800E8558[lbl_2_bss_1A824C->_197716].set;
+                if (lbl_800E8558[lbl_2_bss_1A824C->_197716].isBase == 1 && lbl_80109AE8[id][j].type != -1) {
                     chr->_09[j]._0 = -2;
                 }
             }

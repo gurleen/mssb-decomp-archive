@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/character.h"
 #include "static/mission_state.h"
 #include "static/text_state.h"
 #include "static/save_state.h"
@@ -163,7 +164,6 @@ extern struct {
     /* 0x0000 */ u8 _0000[0x307A];
     /* 0x307A */ u8 _307A;
 } lbl_8036E548;
-extern u8 lbl_800E869C[0x36];
 extern u8 lbl_2_bss_33FBF0[5];
 extern s8 lbl_2_bss_33FBF5;
 
@@ -6372,6 +6372,7 @@ void fn_2_587F8(void) {
                 break;
             case 7:
                 if (lbl_2_bss_1A824C->_1976A0 == i && (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x102)) {
+                    // The original reads 54 bytes, including 22 bytes of the adjacent scene choices.
                     for (i = 0; i < 0x36; i++) {
                         id = lbl_800E869C[i];
                         lbl_2_bss_1A8244->_00[id] = (lbl_2_bss_1A8244->_00[id] + 1) % 2;

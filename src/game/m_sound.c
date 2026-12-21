@@ -113,7 +113,6 @@ extern struct {
 extern camera_803c639c_s* fn_80052734(s32 idx);
 extern u32 fn_800A8864(void);
 extern void fn_800A8878(u8 a, u8 b);
-extern u8 lbl_800E8558[][6];
 extern u8 lbl_800E88A4[][2];
 extern void* fn_800A88C0(void);
 extern u32 fn_800A88C8(void);
@@ -404,10 +403,10 @@ BOOL fn_3_90DD8(void) {
             lbl_3_common_bss_34C58._2C += 2;
             return FALSE;
         }
-        charID = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]][1];
+        charID = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]].baseId;
         if (player != 0) {
             for (i = 0; i < player; i++) {
-                if (charID == lbl_800E8558[g_Minigame.minigameControlStruct._4[i]][1]) {
+                if (charID == lbl_800E8558[g_Minigame.minigameControlStruct._4[i]].baseId) {
                     if ((lbl_3_common_bss_34C58._2C += 2) >= 8) {
                         g_Minigame._19AB = 1;
                         return TRUE;
@@ -442,8 +441,8 @@ void fn_3_90CB0(void) {
                 if (g_Minigame.minigameControlStruct.characterIndex[i] == team) {
                     dup = FALSE;
                     for (j = 0; j < i; j++) {
-                        if (lbl_800E8558[g_Minigame.minigameControlStruct._4[i]][1] ==
-                            lbl_800E8558[g_Minigame.minigameControlStruct._4[j]][1]) {
+                        if (lbl_800E8558[g_Minigame.minigameControlStruct._4[i]].baseId ==
+                            lbl_800E8558[g_Minigame.minigameControlStruct._4[j]].baseId) {
                             dup = TRUE;
                             break;
                         }

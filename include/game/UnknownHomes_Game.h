@@ -7,6 +7,7 @@
 #include "game/controls.h"
 #include "static/mission_state.h"
 #include "static/game_options.h"
+#include "static/character.h"
 
 #define SQRT2_LINKAGE extern
 #include "math.h"
@@ -602,8 +603,6 @@ extern InMemPitcherType g_Pitcher;
 extern InMemBallType g_Ball;
 extern InMemRunnerType g_Runners[4];
 extern InMemBatterType g_Batter;
-
-extern f32 charSizeMultipliers[NUM_CHOOSABLE_CHARACTERS][2];
 
 typedef enum _PRACTICE_TYPE {
     PRACTICE_TYPE_PITCHING,

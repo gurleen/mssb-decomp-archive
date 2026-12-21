@@ -144,7 +144,6 @@ extern struct {
 } lbl_3_common_bss_34C90;
 
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_800E8558[][6];
 extern struct {
     /* 0x00 */ u8 _00[0x8];
     /* 0x08 */ u16 _08;
@@ -1564,7 +1563,7 @@ void fn_3_12A910(void) {
                 show = TRUE;
             }
         }
-        if (show && lbl_800E8558[g_Minigame._19E8[i]._0][0] && g_Minigame._19E8[i]._7) {
+        if (show && lbl_800E8558[g_Minigame._19E8[i]._0]._0 && g_Minigame._19E8[i]._7) {
             lbl_80371C30[task->_14 + 30 + i]._00->_54 |= 2;
         } else {
             lbl_80371C30[task->_14 + 30 + i]._00->_54 &= ~2;
@@ -1624,7 +1623,7 @@ void fn_3_12A910(void) {
             lbl_80371C30[task->_14 + 54 + i]._00->_54 |= 2;
             lbl_80371C30[task->_14 + 54 + i]._00->_68 = 1;
             ch = g_Minigame._19E8[i]._0;
-            selection = lbl_3_data_9D50[lbl_800E8558[ch][0]][lbl_800E8558[ch][5]];
+            selection = lbl_3_data_9D50[lbl_800E8558[ch]._0][lbl_800E8558[ch]._5];
             lbl_80371C30[task->_14 + 58 + i]._00->_5C = selection << 16;
         } else {
             lbl_80371C30[task->_14 + 42 + i]._00->_5C = 0;

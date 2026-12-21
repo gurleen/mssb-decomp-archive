@@ -46,7 +46,6 @@ typedef struct {
 } Rep540Fielder; // size: 0x268
 
 extern Rep540Fielder g_Fielders[9];
-extern u8 lbl_800E8558[54][6];
 
 extern f32 lbl_3_data_21438;
 
@@ -1225,7 +1224,7 @@ void fn_3_B940(void) {
             getAnimRelatedCoordinates(character, 66, &pos);
         } else if (fielder->_17A == 38) {
             getAnimRelatedCoordinates(character, 9, &pos);
-        } else if (lbl_800E8558[fielder->_17A][1] == 33) {
+        } else if (lbl_800E8558[fielder->_17A].baseId == 33) {
             if (fielder->_1C7 == 0) {
                 getAnimRelatedCoordinates(character, 79, &pos);
             } else {

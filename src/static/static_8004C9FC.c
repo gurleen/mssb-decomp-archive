@@ -52,7 +52,6 @@ typedef struct CrowdTask {
 } CrowdTask;
 
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_800E854C[12];
 extern s32 sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 
 extern struct {
@@ -905,7 +904,7 @@ s16 fn_80050760(s32 player, u16 held, u16 trig, u16 rep, s32 solo) {
 // .text:0x800506E8 size:0x78
 void fn_800506E8(s8 v, s32 kind, s32 on) {
     s32 i;
-    s32 id = lbl_800E8558[kind]._1;
+    s32 id = lbl_800E8558[kind].baseId;
 
     for (i = 0; i < 36; i++) {
         if (lbl_800FDE84[i] == id) {
@@ -940,7 +939,7 @@ void fn_80050138(s32 search, s32 a, s32 b, s32 c, s32 d, s32 force) {
             if (search == 0) {
                 lbl_803C6028._18[j] = kinds[j];
             } else {
-                id = lbl_800E8558[kinds[j]]._1;
+                id = lbl_800E8558[kinds[j]].baseId;
                 order = lbl_800FDE84;
                 for (i = 0; i < 36; i++) {
                     if (id == *order) {
@@ -1549,7 +1548,7 @@ s16 fn_8004E62C(s32 player, u16 held, u16 trig, u16 rep) {
 // .text:0x8004E5B4 size:0x78
 void fn_8004E5B4(s8 v, s32 kind, s32 on) {
     s32 i;
-    s32 id = lbl_800E8558[kind]._1;
+    s32 id = lbl_800E8558[kind].baseId;
 
     for (i = 0; i < 36; i++) {
         if (lbl_800FE5D4[i] == id) {
@@ -1580,7 +1579,7 @@ void fn_8004E504(s32 search, s32 a, s32 b, s32 c, s32 d) {
             if (search == 0) {
                 lbl_803C6028._18[j] = kinds[j];
             } else {
-                id = lbl_800E8558[kinds[j]]._1;
+                id = lbl_800E8558[kinds[j]].baseId;
                 order = lbl_800FE5D4;
                 for (i = 0; i < 36; i++) {
                     if (id == *order) {
@@ -1893,7 +1892,7 @@ s16 fn_8004D57C(s32 player, s32 trig, u16 rep) {
 // .text:0x8004D4F0 size:0x8C
 void fn_8004D4F0(s8 v, s32 kind, s32 on) {
     s32 i;
-    s32 id = lbl_800E8558[kind]._1;
+    s32 id = lbl_800E8558[kind].baseId;
     u8* order = lbl_800FE930[lbl_803C6028._8C];
 
     for (i = 0; i < 36; i++) {
@@ -1923,7 +1922,7 @@ void fn_8004D460(s32 search, s32 kind) {
             if (search == 0) {
                 lbl_803C6028._18[j] = kinds[j];
             } else {
-                id = lbl_800E8558[kinds[j]]._1;
+                id = lbl_800E8558[kinds[j]].baseId;
                 order = lbl_800FE930[lbl_803C6028._8C];
                 for (i = 0; i < 36; i++) {
                     if (id == *order) {

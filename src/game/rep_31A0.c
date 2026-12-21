@@ -87,7 +87,6 @@ extern struct {
 
 // Main-DOL table that symbols.txt lumps into lbl_8034E9A0
 extern CharacterStats lbl_8034E9A0[];
-extern u8 lbl_800E86F0[12];
 
 extern struct {
     /* 0x000 */ s32 _000;
@@ -120,16 +119,10 @@ extern struct {
 
 extern u8 lbl_800EFBA4[0x10];
 
-extern struct {
-    /* 0x0 */ u8 _0[2];
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3[3];
-} lbl_800E8558[];
 extern s16 lbl_80109410[8];
 
 extern AramEntry31A0 lbl_3_data_20FDC;
 extern u8 lbl_3_data_188E8[3][6];
-extern u8 lbl_800E854C[12];
 extern s8 lbl_3_data_B060[8][3][5];
 extern u8 lbl_3_data_18918[8];
 extern u8 lbl_3_data_188FC[3][5];
@@ -2802,7 +2795,7 @@ void fn_3_10952C(void) {
         }
         if (g_Minigame._1A3C != 0) {
             fn_3_10754C(&stats);
-            slot = lbl_800E8558[stats.charId]._2;
+            slot = lbl_800E8558[stats.charId].set;
             best = &lbl_803616CC.slots[slot];
             if (fn_8006C13C(&stats) > fn_8006C13C(best)) {
                 fn_3_10754C(best);

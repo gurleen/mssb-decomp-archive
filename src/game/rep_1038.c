@@ -65,7 +65,6 @@ extern struct {
     /* 0x06 */ s16 _06[4];
 } g_RunningLogic;
 
-extern u8 lbl_800E8558[54][6];
 extern u8 lbl_3_data_FAA8[3][9];
 
 // .text:0x0006C1D8 size:0x238 mapped:0x806AB26C
@@ -232,7 +231,7 @@ BOOL fn_3_6BD6C(void) {
             lbl_8036E548._2D7C = 1;
             for (team = 0; team < 2; team++) {
                 for (i = 0; i < 9; i++) {
-                    if (lbl_800E8558[inMemRoster[team][i].stats.CharID][2] == 25) {
+                    if (lbl_800E8558[inMemRoster[team][i].stats.CharID].set == 25) {
                         inMemRoster[team][i].stats.FieldingArm = 0;
                         inMemRoster[team][i].stats.BattingStance = BATTING_HAND_LEFT;
                     }

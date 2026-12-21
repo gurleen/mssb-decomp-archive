@@ -979,15 +979,29 @@ void fn_3_67A48(void) {
 }
 
 // .text:0x000678B8 size:0x190 mapped:0x806A694C
-// 87.77%: the target loads lbl_803CC1B8 with addi and lwz 0 and orders the argument setup
-// differently; typed, struct, array and inline forms of that load all compile the same here.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_678B8(void) {
-    UnkTaskEA0* task = lbl_803CC1B8;
+    u8* displayList;
+    u32 frame;
+    u32 color;
+    Vec* dir;
+    Vec (*positions2)[8];
+    u32 positionOffset;
+    UnkTrailEA0* trails;
     s32 side;
 
-    side = fn_3_67EF0(&lbl_3_bss_1630, 60, lbl_3_bss_520[lbl_803CBBC0], lbl_3_bss_320[lbl_803CBBC0],
-                     (u32)lbl_3_bss_16A8 | 0xFFFFFF00, lbl_3_bss_260[lbl_803CBBC0], lbl_3_bss_220[lbl_803CBBC0],
-                     task->_14, lbl_3_data_6880[lbl_3_bss_16A0]._04);
+    frame = lbl_803CBBC0;
+    color = (u32)lbl_3_bss_16A8 | 0xFFFFFF00;
+    dir = ((UnkTaskEA0*)lbl_803CC1B8)->_14;
+    positions2 = lbl_3_bss_260;
+    positionOffset = frame * sizeof(lbl_3_bss_520[0]);
+    trails = lbl_3_data_6880;
+    side = fn_3_67EF0(&lbl_3_bss_1630, 60, (Vec*)((u8*)&lbl_3_bss_520 + positionOffset),
+                     lbl_3_bss_320[frame], color, positions2[frame], lbl_3_bss_220[frame], dir,
+                     trails[lbl_3_bss_16A0]._04);
     side = (side + 1) >> 1;
     lbl_3_bss_164C[lbl_803CBBC0][0]._08 = lbl_3_bss_520[lbl_803CBBC0];
     lbl_3_bss_164C[lbl_803CBBC0][0]._0C = lbl_3_data_6860;
@@ -1003,13 +1017,17 @@ void fn_3_678B8(void) {
         lbl_3_bss_164C[lbl_803CBBC0][0]._00 = lbl_3_bss_1060;
         lbl_3_data_69A0[lbl_803CBBC0]._08[1] = &lbl_3_bss_164C[lbl_803CBBC0][0];
     } else {
+        displayList = lbl_3_bss_11E0;
         lbl_3_bss_164C[lbl_803CBBC0][0]._04 = sizeof(lbl_3_bss_11E0);
         lbl_3_data_69A0[lbl_803CBBC0]._08[0] = &lbl_3_bss_164C[lbl_803CBBC0][0];
-        lbl_3_bss_164C[lbl_803CBBC0][0]._00 = lbl_3_bss_11E0;
+        lbl_3_bss_164C[lbl_803CBBC0][0]._00 = displayList;
         lbl_3_data_69A0[lbl_803CBBC0]._08[1] = &lbl_3_bss_164C[lbl_803CBBC0][1];
     }
     fn_800B0A14_removeQueue();
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x00067620 size:0x298 mapped:0x806A66B4
 // 98.78%, registers only: the target holds i (and the header's 1), p, 2i and 2i+1 in r5 to r8;

@@ -243,9 +243,9 @@ void fn_80068838(void) {
         for (team = 0; team < 2; team++) {
             for (i = 0; i < 9; i++) {
                 if (team == 0) {
-                    id = lbl_8034E9A0._4380[color][i];
+                    id = lbl_8034E9A0.lineups[color][0][i];
                 } else {
-                    id = lbl_8034E9A0._4380[11][i];
+                    id = lbl_8034E9A0.lineups[11][0][i];
                 }
                 src = &lbl_8034E9A0.chars[(u8)(id / 9)][(u8)(id % 9)];
                 dst = &inMemRoster[team][i];
@@ -309,7 +309,7 @@ void fn_80068838(void) {
                 if (team == 0) {
                     id = starMissionCompletionTracker.slots[i].charId;
                 } else {
-                    id = lbl_8034E9A0._4380[11][i];
+                    id = lbl_8034E9A0.lineups[11][0][i];
                     if (id != 0x13 && n != 0) {
                         do {
                             r = randRange_FUN_80042bf0(0, n - 1);

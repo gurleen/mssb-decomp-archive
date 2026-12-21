@@ -691,7 +691,7 @@ void fn_2_4C3EC(void) {
     for (i = 0; i < 6; i++) {
         if (teams[i] != 0) {
             for (j = 0; j < 9; j++) {
-                id = lbl_8034E9A0._4380[i][j];
+                id = lbl_8034E9A0.lineups[i][0][j];
                 seen[id] = 1;
             }
         }

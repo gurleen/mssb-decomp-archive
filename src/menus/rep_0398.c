@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "menus/cursors.h"
 #include "menus/rep_0398.h"
@@ -16,29 +17,6 @@
 #include "static/spani_work.h"
 #include "static/static_8004C9FC.h"
 #include "static/static_80062578.h"
-
-typedef struct MenuPad {
-    /* 0x0 */ u16 held;
-    /* 0x2 */ u16 pressed;
-    /* 0x4 */ u16 repeat;
-} MenuPad; // size: 0x6
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46F8];
-    /* 0x46F8 */ s8 _46F8[4];
-    /* 0x46FC */ u8 _46FC[0x4703 - 0x46FC];
-    /* 0x4703 */ u8 _4703;
-    /* 0x4704 */ u8 _4704[0x4711 - 0x4704];
-    /* 0x4711 */ u8 _4711;
-    /* 0x4712 */ u8 _4712[0x472A - 0x4712];
-    /* 0x472A */ u8 _472A;
-    /* 0x472B */ u8 _472B;
-    /* 0x472C */ MenuPad pads[4];
-    /* 0x4744 */ u8 _4744[0x48AF - 0x4744];
-    /* 0x48AF */ u8 _48AF;
-    /* 0x48B0 */ u8 _48B0;
-    /* 0x48B1 */ u8 _48B1;
-} lbl_8034E9A0;
 
 extern struct {
     /* 0x00 */ u8 _00[0x8];
@@ -231,11 +209,11 @@ void fn_2_11698(void) {
                 lbl_803C5EA4._37 = lbl_803C5EA4._38;
                 lbl_803C5EA4._38 = 2;
                 lbl_803C66B0.mode = 4;
-                if (lbl_8034E9A0._4703 == 0) {
+                if (lbl_8034E9A0.setupFlags[3] == 0) {
                     lbl_2_bss_F410._44 = 0;
                     lbl_2_bss_F410._44 = 0;
                 }
-                lbl_8034E9A0._4703 = 1;
+                lbl_8034E9A0.setupFlags[3] = 1;
                 fn_800625A4(0, 0x27);
                 lbl_803CBBCC->substep = 1;
             }
@@ -426,7 +404,7 @@ void fn_2_11340(u8 port) {
     }
     if (g_d_GameSettings.GameModeSelected != 5) {
         for (i = 0; i < 2; i++) {
-            if (g_d_GameSettings.PlayerPorts[i] == lbl_8034E9A0._46F8[port]) {
+            if (g_d_GameSettings.PlayerPorts[i] == lbl_8034E9A0.ports[port]) {
                 found = 1;
             }
         }

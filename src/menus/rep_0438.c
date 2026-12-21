@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "static/mission_state.h"
 #include "static/lineup.h"
@@ -19,45 +20,6 @@
 #include "static/static_80062578.h"
 #include "static/sound_bank.h"
 #include "static/selection_state.h"
-
-typedef struct {
-    /* 0x0 */ u16 _0;
-    /* 0x2 */ u16 _2;
-    /* 0x4 */ u16 _4;
-} UnkPad0438; // size: 0x6
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x4380];
-    /* 0x4380 */ u8 _4380[6][4][0x12];
-    /* 0x4530 */ u8 _4530[0x46E0 - 0x4530];
-    /* 0x46E0 */ s32 _46E0[2];
-    /* 0x46E8 */ void* _46E8;
-    /* 0x46EC */ void* _46EC;
-    /* 0x46F0 */ void* _46F0;
-    /* 0x46F4 */ void* _46F4;
-    /* 0x46F8 */ s8 _46F8[2];
-    /* 0x46FA */ u8 _46FA[0x4701 - 0x46FA];
-    /* 0x4701 */ u8 _4701;
-    /* 0x4702 */ u8 _4702[0x470F - 0x4702];
-    /* 0x470F */ u8 _470F;
-    /* 0x4710 */ u8 _4710;
-    /* 0x4711 */ u8 _4711[0x4729 - 0x4711];
-    /* 0x4729 */ u8 _4729;
-    /* 0x472A */ u8 _472A;
-    /* 0x472B */ u8 _472B;
-    /* 0x472C */ UnkPad0438 _472C[4];
-    /* 0x4744 */ u8 _4744[0x4755 - 0x4744];
-    /* 0x4755 */ u8 _4755;
-    /* 0x4756 */ u8 _4756;
-    /* 0x4757 */ u8 _4757[0x36];
-    /* 0x478D */ u8 _478D[0x48AD - 0x478D];
-    /* 0x48AD */ u8 _48AD;
-    /* 0x48AE */ u8 _48AE;
-    /* 0x48AF */ u8 _48AF;
-    /* 0x48B0 */ u8 _48B0;
-    /* 0x48B1 */ u8 _48B1;
-    /* 0x48B2 */ u8 _48B2;
-} lbl_8034E9A0;
 
 extern struct {
     /* 0x00 */ u8 _00[0x5];
@@ -157,38 +119,11 @@ AramEntry0438 lbl_2_data_18E4[13] = {
 u8 lbl_2_bss_AE4[0x73C];
 u16 lbl_2_bss_AE0;
 
-typedef struct CharEntry0438 {
-    /* 0x00 */ u8 _00[0x1E];
-    /* 0x1E */ u8 _1E[2];
-    /* 0x20 */ u32 _20;
-    /* 0x24 */ s16 CharID;
-    /* 0x26 */ u8 _26;
-    /* 0x27 */ u8 _27;
-    /* 0x28 */ u8 _28[2];
-    /* 0x2A */ u8 _2A[2];
-    /* 0x2C */ u8 _2C;
-    /* 0x2D */ u8 _2D;
-    /* 0x2E */ u8 _2E;
-    /* 0x2F */ u8 _2F;
-    /* 0x30 */ u8 _30;
-    /* 0x31 */ u8 _31;
-    /* 0x32 */ u8 _32;
-    /* 0x33 */ u8 _33;
-    /* 0x34 */ u8 _34;
-    /* 0x35 */ u8 _35[2];
-    /* 0x37 */ u8 _37[4];
-    /* 0x3B */ u8 _3B[0x36];
-    /* 0x71 */ u8 _71;
-    /* 0x72 */ u8 _72[2];
-    /* 0x74 */ u16 _74[21];
-    /* 0x9E */ u8 _9E[2];
-} CharEntry0438; // size: 0xA0
+extern MbRosterEntry inMemRoster[2][9];
 
-extern CharEntry0438 inMemRoster[2][9];
-
-static inline void copyChar0438(CharEntry0438* dst, CharEntry0438* src) {
+static inline void copyChar0438(MbRosterEntry* dst, MbRosterEntry* src) {
     memcpy(dst->_00, src->_00, sizeof(dst->_00));
-    dst->CharID = src->CharID;
+    dst->charId = src->charId;
     dst->_26 = src->_26;
     dst->_27 = src->_27;
     memcpy(dst->_28, src->_28, sizeof(dst->_28));
@@ -198,14 +133,14 @@ static inline void copyChar0438(CharEntry0438* dst, CharEntry0438* src) {
     dst->_2E = src->_2E;
     dst->_2F = src->_2F;
     dst->_30 = src->_30;
-    dst->_31 = src->_31;
+    dst->attribute = src->attribute;
     dst->_32 = src->_32;
     dst->_33 = src->_33;
     dst->_34 = src->_34;
     memcpy(dst->_35, src->_35, sizeof(dst->_35));
     dst->_20 = src->_20;
     memcpy(dst->_37, src->_37, sizeof(dst->_37));
-    memcpy(dst->_3B, src->_3B, sizeof(dst->_3B));
+    memcpy(dst->chemistry, src->chemistry, sizeof(dst->chemistry));
     dst->_71 = src->_71;
     dst->_74[0] = src->_74[0];
     dst->_74[1] = src->_74[1];
@@ -353,7 +288,7 @@ void fn_2_12F88(void) {
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 9; j++) {
                     if (j == 0) {
-                        lbl_803C6724.character[i][j] = lbl_8034E9A0._46E0[i];
+                        lbl_803C6724.character[i][j] = lbl_8034E9A0.captains[i];
                     } else {
                         lbl_803C6724.character[i][j] = -1;
                     }
@@ -367,7 +302,7 @@ void fn_2_12F88(void) {
         }
         lbl_8034E9A0._48AF = 1;
         fn_8006496C();
-        if (lbl_8036E548._E56 != lbl_8034E9A0._46E0[0]) {
+        if (lbl_8036E548._E56 != lbl_8034E9A0.captains[0]) {
             lbl_2_bss_100B8._14[0] = 1;
         }
         fn_2_11EA8();
@@ -428,7 +363,7 @@ void fn_2_12F88(void) {
         lbl_803CBBCC->substep = 11;
         break;
     case 11:
-        switch (fn_8004CA6C(lbl_8034E9A0._472C[lbl_8034E9A0._46F8[lbl_803CBD24._4]]._2)) {
+        switch (fn_8004CA6C(lbl_8034E9A0.pads[lbl_8034E9A0.ports[lbl_803CBD24._4]].pressed)) {
         case 0:
             break;
         case 1:
@@ -481,10 +416,10 @@ void fn_2_12CD8(void) {
         fn_2_12238();
     }
     if (g_d_GameSettings.GameModeSelected == 5) {
-        fn_8004D990(lbl_8034E9A0._46F8[0], 0, lbl_80361B20._F4);
+        fn_8004D990(lbl_8034E9A0.ports[0], 0, lbl_80361B20._F4);
         fn_8004D460(0, lbl_2_bss_F410._10[0]);
     }
-    lbl_8034E9A0._4701 = 1;
+    lbl_8034E9A0.setupFlags[1] = 1;
 }
 
 // .text:0x00012C34 size:0xA4
@@ -537,11 +472,11 @@ void fn_2_12B60(void) {
 void fn_2_12A70(void) {
     if (lbl_2_bss_100B8._10[2]) {
         lbl_2_bss_100B8._10[2] = 0;
-        fn_800628D4(lbl_8034E9A0._46E0[0]);
+        fn_800628D4(lbl_8034E9A0.captains[0]);
     }
     if (lbl_2_bss_100B8._10[3]) {
         lbl_2_bss_100B8._10[3] = 0;
-        fn_800628D4(lbl_8034E9A0._46E0[1]);
+        fn_800628D4(lbl_8034E9A0.captains[1]);
     }
     if (lbl_2_bss_100B8._10[0] && lbl_2_bss_100B8._10[1]) {
         if (g_d_GameSettings.GameModeSelected != 5) {
@@ -590,8 +525,8 @@ void fn_2_123CC(void) {
     s32 prev;
 
     memset(lbl_8034E9A0._4757, 0, sizeof(lbl_8034E9A0._4757));
-    lbl_8034E9A0._4710 = 0;
-    lbl_8034E9A0._470F = 0;
+    lbl_8034E9A0.stars[1] = 0;
+    lbl_8034E9A0.stars[0] = 0;
     if (g_d_GameSettings.GameModeSelected == 5) {
         lbl_803C5EA4._36 = 1;
         lbl_803C5EA4._37 = lbl_803C5EA4._38;
@@ -600,8 +535,8 @@ void fn_2_123CC(void) {
     if (lbl_803CBBCC->previousStep == 5 || (lbl_803CBBCC->previousStep == 12 && g_d_GameSettings.GameModeSelected == 5)) {
         fn_2_129D0();
         lbl_8034E9A0._472A = 0xFF;
-        lbl_8034E9A0._46E0[1] = -1;
-        lbl_8034E9A0._46E0[0] = -1;
+        lbl_8034E9A0.captains[1] = -1;
+        lbl_8034E9A0.captains[0] = -1;
         fn_2_1641C();
         switch (lbl_2_bss_100B8._20) {
         case 0:
@@ -643,7 +578,7 @@ void fn_2_123CC(void) {
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 12; j++) {
-                if (lbl_8034E9A0._46E0[i] == lbl_800FE5D4[j]) {
+                if (lbl_8034E9A0.captains[i] == lbl_800FE5D4[j]) {
                     lbl_2_bss_F410._10[i] = j;
                     break;
                 }
@@ -662,7 +597,7 @@ void fn_2_123CC(void) {
             lbl_2_bss_100B8._10[0] = 1;
             lbl_2_bss_100B8._10[2] = 1;
             lbl_803C66B0.teamForPort[0] = 1;
-            fn_8004E5B4(lbl_8034E9A0._46F8[0], lbl_8034E9A0._46E0[0], 1);
+            fn_8004E5B4(lbl_8034E9A0.ports[0], lbl_8034E9A0.captains[0], 1);
         } else if (g_d_GameSettings.GameModeSelected == 5) {
             lbl_2_bss_100B8._10[0] = 0;
             lbl_2_bss_100B8._10[2] = 0;
@@ -692,7 +627,7 @@ void fn_2_12238(void) {
         OSPanic("teamselect.c", 1113, " Captain Not Found ");
     }
     for (i = 0; i < 9; i++) {
-        lbl_803C6724.character[0][i] = lbl_8034E9A0._4380[captain][0][i];
+        lbl_803C6724.character[0][i] = lbl_8034E9A0.lineups[captain][0][i];
         starMissionCompletionTracker.slots[i].position = i;
         lbl_803C6724.position[0][i] = i;
     }
@@ -705,15 +640,15 @@ void fn_2_1216C(void) {
 
     memset(ports, 2, 4);
     if (g_d_GameSettings._10 == 0) {
-        ports[lbl_8034E9A0._46F8[0]] = 1;
-        if (lbl_8034E9A0._46F8[0] == 0) {
+        ports[lbl_8034E9A0.ports[0]] = 1;
+        if (lbl_8034E9A0.ports[0] == 0) {
             ports[1] = 2;
         } else {
             ports[0] = 2;
         }
     } else {
-        ports[lbl_8034E9A0._46F8[1]] = 1;
-        ports[lbl_8034E9A0._46F8[0]] = 1;
+        ports[lbl_8034E9A0.ports[1]] = 1;
+        ports[lbl_8034E9A0.ports[0]] = 1;
     }
     fn_8004EEF4(ports[0], ports[1], ports[2], ports[3], 1);
 }
@@ -741,7 +676,7 @@ void fn_2_11EA8(void) {
 
     for (i = 0; i < 9; i++) {
         id = lbl_803C6724.character[0][i];
-        copyChar0438(&inMemRoster[0][i], &((CharEntry0438(*)[9])&lbl_8034E9A0)[id / 9][id % 9]);
+        copyChar0438(&inMemRoster[0][i], &lbl_8034E9A0.chars[id / 9][id % 9]);
         lbl_80354720[0][i].position = i;
         lbl_80354720[0][i].battingSlot = i;
         lbl_80354720[0][i].rosterIndex = i;

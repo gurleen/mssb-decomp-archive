@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
@@ -176,30 +177,6 @@ extern struct {
     /* 0x307B */ u8 _307B;
     /* 0x307C */ u8 _307C;
 } lbl_8036E548;
-
-typedef struct Pad0568 {
-    /* 0x0 */ u16 _0;
-    /* 0x2 */ u16 _2;
-    /* 0x4 */ u16 _4;
-} Pad0568; // size: 0x6
-
-typedef struct Char0568 {
-    /* 0x00 */ u8 _00[0x24];
-    /* 0x24 */ s16 CharID;
-    /* 0x26 */ u8 _26[0xA0 - 0x26];
-} Char0568; // size: 0xA0
-
-extern struct {
-    /* 0x0000 */ Char0568 _0000[12][9];
-    /* 0x4380 */ u8 _4380[0x46F8 - 0x4380];
-    /* 0x46F8 */ s8 _46F8[2];
-    /* 0x46FA */ u8 _46FA[0x4701 - 0x46FA];
-    /* 0x4701 */ u8 _4701;
-    /* 0x4702 */ u8 _4702[0x472C - 0x4702];
-    /* 0x472C */ Pad0568 _472C[4];
-    /* 0x4744 */ u8 _4744[0x4755 - 0x4744];
-    /* 0x4755 */ u8 _4755;
-} lbl_8034E9A0;
 
 typedef struct Task0568 {
     /* 0x00 */ u8 _00[0x10];
@@ -523,7 +500,7 @@ void fn_2_19D04(void) {
         }
         break;
     case 3:
-        fn_2_197AC(lbl_8034E9A0._46F8[0]);
+        fn_2_197AC(lbl_8034E9A0.ports[0]);
         break;
     case 5:
         fn_2_194E8();
@@ -567,17 +544,17 @@ static inline u8 enableOption(s8* option) {
 // .text:0x000197AC size:0x558
 void fn_2_197AC(u8 index) {
     u8 changed = 0;
-    Pad0568 pad;
+    PadButtons pad;
     u8 old;
 
-    if (lbl_8034E9A0._46F8[index] == -1) {
+    if (lbl_8034E9A0.ports[index] == -1) {
         return;
     }
     memset(&pad, 0, sizeof(pad));
-    pad._0 = lbl_8034E9A0._472C[index]._0;
-    pad._2 = lbl_8034E9A0._472C[index]._2;
-    pad._4 = lbl_8034E9A0._472C[index]._4;
-    if (pad._2 & 0x100) {
+    pad.held = lbl_8034E9A0.pads[index].held;
+    pad.pressed = lbl_8034E9A0.pads[index].pressed;
+    pad.repeat = lbl_8034E9A0.pads[index].repeat;
+    if (pad.pressed & 0x100) {
         if (lbl_2_bss_1033C._B != 0) {
             fn_2_195DC();
         } else {
@@ -585,7 +562,7 @@ void fn_2_197AC(u8 index) {
         }
         fn_800625A4(0, 0x5C);
         sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-    } else if (pad._2 & 0x200) {
+    } else if (pad.pressed & 0x200) {
         if (lbl_2_bss_1033C._B != 0) {
             lbl_2_bss_1033C._B = 0;
             fn_800625A4(0, 0x5C);
@@ -606,7 +583,7 @@ void fn_2_197AC(u8 index) {
             }
         }
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-    } else if (pad._4 & 8) {
+    } else if (pad.repeat & 8) {
         if (lbl_2_bss_1033C._B == 0) {
             lbl_2_bss_1033C._4 = lbl_2_bss_1033C._2;
             lbl_2_bss_1033C._2--;
@@ -618,7 +595,7 @@ void fn_2_197AC(u8 index) {
             fn_800625A4(0, 0x5B);
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
-    } else if (pad._4 & 4) {
+    } else if (pad.repeat & 4) {
         if (lbl_2_bss_1033C._B == 0) {
             lbl_2_bss_1033C._4 = lbl_2_bss_1033C._2;
             lbl_2_bss_1033C._2++;
@@ -630,7 +607,7 @@ void fn_2_197AC(u8 index) {
             fn_800625A4(0, 0x5B);
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
-    } else if (pad._2 & 1) {
+    } else if (pad.pressed & 1) {
         if (lbl_2_bss_1033C._B != 0) {
             switch (lbl_2_bss_1033C._2) {
             case 0:
@@ -653,7 +630,7 @@ void fn_2_197AC(u8 index) {
             }
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
-    } else if (pad._2 & 2) {
+    } else if (pad.pressed & 2) {
         if (lbl_2_bss_1033C._B != 0) {
             switch (lbl_2_bss_1033C._2) {
             case 0:
@@ -895,7 +872,7 @@ void fn_2_18FBC(void) {
 
     lbl_2_bss_100B8._19 = 0;
     lbl_2_bss_100B8._1B = 1;
-    if (lbl_8034E9A0._4701 == 0) {
+    if (lbl_8034E9A0.setupFlags[1] == 0) {
         for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
             lbl_2_bss_100B8._27[i] = -1;
         }
@@ -1154,7 +1131,7 @@ void fn_2_17C88(void) {
             if (i * 9 + j == 53) {
                 goto done;
             }
-            size = lbl_2_data_241C[lbl_8034E9A0._0000[i][j].CharID]._0[1] & 0x0FFFFFFF;
+            size = lbl_2_data_241C[lbl_8034E9A0.chars[i][j].charId]._0[1] & 0x0FFFFFFF;
             if (max < size) {
                 max = size;
             }
@@ -1196,7 +1173,7 @@ void fn_2_17648(void) {
                 goto done;
             }
             for (k = 0; k < 6; k++) {
-                size = lbl_2_data_277C[lbl_8034E9A0._0000[i][j].CharID + k]._0[1] & 0x0FFFFFFF;
+                size = lbl_2_data_277C[lbl_8034E9A0.chars[i][j].charId + k]._0[1] & 0x0FFFFFFF;
                 if (max < size) {
                     max = size;
                 }

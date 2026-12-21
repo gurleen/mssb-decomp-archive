@@ -244,9 +244,9 @@ void possiblyTransferDataBetweenDifferentRels(void) {
         lbl_803C5EF8._04[i] = 0;
     }
     lbl_803C5F04._2E = 0;
-    if (lbl_8034E9A0._4704 == 0) {
+    if (lbl_8034E9A0.setupFlags[4] == 0) {
         fn_8004A0FC();
-        lbl_8034E9A0._4704 = 1;
+        lbl_8034E9A0.setupFlags[4] = 1;
     } else {
         LoadToggles();
         lbl_803C5F04.option[1] = g_d_GameSettings.home_AwaySetting;

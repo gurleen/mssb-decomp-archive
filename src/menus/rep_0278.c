@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -19,44 +20,6 @@
 #include "static/mb_subfunc.h"
 #include "static/static_80062578.h"
 #include "static/sound_bank.h"
-
-typedef struct {
-    /* 0x0 */ u16 _0;
-    /* 0x2 */ u16 _2;
-    /* 0x4 */ u16 _4;
-} UnkPad0278; // size: 0x6
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x46F0];
-    /* 0x46F0 */ void* _46F0;
-    /* 0x46F4 */ void* _46F4;
-    /* 0x46F8 */ s8 _46F8[4];
-    /* 0x46FC */ u8 _46FC[0x4700 - 0x46FC];
-    /* 0x4700 */ u8 _4700[8];
-    /* 0x4708 */ u8 _4708;
-    /* 0x4709 */ u8 _4709[0x4712 - 0x4709];
-    /* 0x4712 */ u8 _4712;
-    /* 0x4713 */ u8 _4713;
-    /* 0x4714 */ u8 _4714[0x4728 - 0x4714];
-    /* 0x4728 */ u8 _4728;
-    /* 0x4729 */ u8 _4729;
-    /* 0x472A */ u8 _472A;
-    /* 0x472B */ u8 _472B;
-    /* 0x472C */ UnkPad0278 _472C[4];
-    /* 0x4744 */ u8 _4744[0x4754 - 0x4744];
-    /* 0x4754 */ u8 _4754;
-    /* 0x4755 */ u8 _4755;
-    /* 0x4756 */ u8 _4756;
-    /* 0x4757 */ u8 _4757[0x489B - 0x4757];
-    /* 0x489B */ u8 _489B[0x12];
-    /* 0x48AD */ u8 _48AD[0x48AF - 0x48AD];
-    /* 0x48AF */ u8 _48AF;
-    /* 0x48B0 */ u8 _48B0;
-    /* 0x48B1 */ u8 _48B1;
-    /* 0x48B2 */ u8 _48B2;
-    /* 0x48B3 */ u8 _48B3;
-    /* 0x48B4 */ u8 _48B4;
-} lbl_8034E9A0;
 
 extern struct {
     /* 0x00 */ u8 _00[0x10];
@@ -159,15 +122,15 @@ void fn_2_27E0(void) {
         default:
             initializeUnknown();
             fn_2_1D28();
-            lbl_8034E9A0._4700[0] = 0;
-            lbl_8034E9A0._4700[1] = 0;
-            lbl_8034E9A0._4700[2] = 0;
-            lbl_8034E9A0._4700[3] = 0;
-            lbl_8034E9A0._4700[4] = 0;
-            lbl_8034E9A0._4700[5] = 0;
-            lbl_8034E9A0._4700[6] = 0;
-            lbl_8034E9A0._4700[7] = 0;
-            lbl_8034E9A0._4700[0] = 1;
+            lbl_8034E9A0.setupFlags[0] = 0;
+            lbl_8034E9A0.setupFlags[1] = 0;
+            lbl_8034E9A0.setupFlags[2] = 0;
+            lbl_8034E9A0.setupFlags[3] = 0;
+            lbl_8034E9A0.setupFlags[4] = 0;
+            lbl_8034E9A0.setupFlags[5] = 0;
+            lbl_8034E9A0.setupFlags[6] = 0;
+            lbl_8034E9A0.setupFlags[7] = 0;
+            lbl_8034E9A0.setupFlags[0] = 1;
             if (lbl_803CBBCC->previousStep != 1) {
                 fn_80062764(lbl_803CC1B8);
             }
@@ -262,9 +225,9 @@ void fn_2_1F30(void) {
             fn_2_1A88();
         }
         fn_2_1BAC();
-        memset(&lbl_8034E9A0._4712, 0, 2);
-        lbl_2_bss_F410._00 = lbl_8034E9A0._4712;
-        lbl_2_bss_F410._04 = lbl_8034E9A0._4713;
+        memset(lbl_8034E9A0._4712, 0, sizeof(lbl_8034E9A0._4712));
+        lbl_2_bss_F410._00 = lbl_8034E9A0._4712[0];
+        lbl_2_bss_F410._04 = lbl_8034E9A0._4712[1];
         g_d_GameSettings._10 = 0;
         lbl_803C66B0.mode = 0;
         memset(lbl_803C66B0.rows[0].port, 0, sizeof(lbl_803C66B0.rows[0].port));
@@ -281,8 +244,8 @@ void fn_2_1F30(void) {
         break;
     case 5:
         if (lbl_803C66B0.active[0] == 0) {
-            lbl_8034E9A0._4712 = lbl_2_bss_F410._00;
-            lbl_8034E9A0._4713 = lbl_2_bss_F410._04;
+            lbl_8034E9A0._4712[0] = lbl_2_bss_F410._00;
+            lbl_8034E9A0._4712[1] = lbl_2_bss_F410._04;
             switch (lbl_8034E9A0._4708) {
             case 0:
                 fn_80021AC8();
@@ -439,7 +402,7 @@ void fn_2_1DC4(void) {}
 
 // .text:0x00001D54 size:0x70
 void fn_2_1D54(s32* cursor, u8 port, s32 count) {
-    u16 buttons = lbl_8034E9A0._472C[port]._4;
+    u16 buttons = lbl_8034E9A0.pads[port].repeat;
 
     if (buttons & 8) {
         (*cursor)--;
@@ -502,39 +465,39 @@ void fn_2_1A88(void) {
     s32 i;
     s32 n;
 
-    lbl_8034E9A0._46F8[0] = 0;
+    lbl_8034E9A0.ports[0] = 0;
     n = 1;
     for (i = 1; i < 4; i++) {
         if (lbl_803C77B8[i].err != -1) {
-            lbl_8034E9A0._46F8[n++] = i;
+            lbl_8034E9A0.ports[n++] = i;
         }
     }
     while (n < 4) {
-        lbl_8034E9A0._46F8[n++] = -1;
+        lbl_8034E9A0.ports[n++] = -1;
     }
 }
 
 // .text:0x00001800 size:0x288
 void fn_2_1800(void) {
-    UnkPad0278 pad;
+    PadButtons pad;
 
     memset(&pad, 0, sizeof(pad));
-    pad._0 = lbl_8034E9A0._472C[0]._0;
-    pad._2 = lbl_8034E9A0._472C[0]._2;
-    pad._4 = lbl_8034E9A0._472C[0]._4;
+    pad.held = lbl_8034E9A0.pads[0].held;
+    pad.pressed = lbl_8034E9A0.pads[0].pressed;
+    pad.repeat = lbl_8034E9A0.pads[0].repeat;
     if (lbl_803C66B0.active[0] != 0) {
         return;
     }
-    if (pad._2 & PAD_BUTTON_A) {
+    if (pad.pressed & PAD_BUTTON_A) {
         fn_2_1DC8();
         lbl_80366158._27 = 0;
         sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-    } else if (pad._2 & PAD_BUTTON_B) {
+    } else if (pad.pressed & PAD_BUTTON_B) {
         lbl_80366158._29 = 2;
         lbl_8034E9A0._472A = 0;
         lbl_803CBBCC->substep = 6;
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-    } else if ((pad._4 & PAD_BUTTON_UP) || (pad._4 & PAD_BUTTON_DOWN)) {
+    } else if ((pad.repeat & PAD_BUTTON_UP) || (pad.repeat & PAD_BUTTON_DOWN)) {
         lbl_2_bss_F410._04 = lbl_2_bss_F410._00;
         fn_2_1D54(&lbl_2_bss_F410._00, 0, 7);
         fn_800625A4(0, 0x56);
@@ -544,25 +507,25 @@ void fn_2_1800(void) {
 
 // .text:0x00001578 size:0x288
 void fn_2_1578(void) {
-    UnkPad0278 pad;
+    PadButtons pad;
 
     memset(&pad, 0, sizeof(pad));
-    pad._0 = lbl_8034E9A0._472C[0]._0;
-    pad._2 = lbl_8034E9A0._472C[0]._2;
-    pad._4 = lbl_8034E9A0._472C[0]._4;
+    pad.held = lbl_8034E9A0.pads[0].held;
+    pad.pressed = lbl_8034E9A0.pads[0].pressed;
+    pad.repeat = lbl_8034E9A0.pads[0].repeat;
     if (lbl_803C66B0.active[0] != 0) {
         return;
     }
-    if (pad._2 & PAD_BUTTON_A) {
+    if (pad.pressed & PAD_BUTTON_A) {
         fn_2_1DC8();
         lbl_80366158._27 = 0;
         sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-    } else if (pad._2 & PAD_BUTTON_B) {
+    } else if (pad.pressed & PAD_BUTTON_B) {
         lbl_80366158._29 = 2;
         lbl_8034E9A0._472A = 0;
         lbl_803CBBCC->substep = 6;
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-    } else if ((pad._4 & PAD_BUTTON_UP) || (pad._4 & PAD_BUTTON_DOWN)) {
+    } else if ((pad.repeat & PAD_BUTTON_UP) || (pad.repeat & PAD_BUTTON_DOWN)) {
         lbl_2_bss_F410._04 = lbl_2_bss_F410._00;
         fn_2_1D54(&lbl_2_bss_F410._00, 0, 7);
         fn_800625A4(0, 0x56);

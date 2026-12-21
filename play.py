@@ -93,7 +93,8 @@ def build_game(disc):
 
     if not Path("build.ninja").exists():
         subprocess.run([sys.executable, "configure.py", "--version", "GYQE01"], check=True)
-    subprocess.run(["ninja"], check=True)
+    # Build and verify the four files without generating the developer report.
+    subprocess.run(["ninja", (BUILD / "ok").as_posix()], check=True)
     for line in Path("config/GYQE01/build.sha1").read_text().splitlines():
         expected, path = line.split()
         if sha1(Path(path)) != expected:

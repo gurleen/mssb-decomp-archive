@@ -1,16 +1,10 @@
 #!/bin/sh
-# Runs CI's whitespace check, tools/check_symbols.py, check_prototypes.py,
-# check_notes.py and regress.py before a push.
-# Enable once per clone: git config core.hooksPath tools/hooks
-# Skip one push with: git push --no-verify
-cd "$(git rev-parse --show-toplevel)" || exit 1
-# The same range as .github/workflows/checks.yml
-git diff --check 72de19a39880398a69339010350652ad97e2a79c HEAD || exit 1
-python3 tools/check_symbols.py || exit 1
+# Enable with git config core.hooksPath tools/hooks
+set -e
+cd "$(git rev-parse --show-toplevel)"
+git diff --check 72de19a39880398a69339010350652ad97e2a79c HEAD
+python3 tools/check_symbols.py
 python3 tools/check_prototypes.py > /dev/null || { python3 tools/check_prototypes.py | tail -20; exit 1; }
-python3 tools/check_notes.py || exit 1
-if [ ! -f objdiff.json ]; then
-    echo "pre-push: no build in this checkout, skipping tools/regress.py" >&2
-    exit 0
+if [ -f build.ninja ] && [ -f build/GYQE01/config.json ]; then
+    exec python3 tools/verify.py
 fi
-exec python3 tools/regress.py

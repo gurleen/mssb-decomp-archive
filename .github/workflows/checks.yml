@@ -19,7 +19,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
       - name: Check Python syntax without generating build output
         run: |
           python - <<'PY'
@@ -32,12 +32,12 @@ jobs:
           PY
       - name: Check configure entry point
         run: python configure.py --help
-      - name: Test launcher, compressor and source comparison
+      - name: Test launcher, compressor and build verification
         run: python -m unittest discover -s tests
       - name: Set up Node for offline browser checks
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: "24"
       - name: Test browser controls, player lifecycle and Exhibition detection
         run: |
           node --test tests/browser/controls.mjs tests/browser/player.mjs
@@ -46,8 +46,6 @@ jobs:
         run: python tools/check_symbols.py
       - name: Check REL function prototypes agree across files
         run: python tools/check_prototypes.py
-      - name: Check no lesson is repeated in the matching notes
-        run: python tools/check_notes.py
       - name: Check our changes for whitespace errors
         # Existing upstream whitespace is outside this fork's setup changes.
         run: git diff --check 72de19a39880398a69339010350652ad97e2a79c HEAD

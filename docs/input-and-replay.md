@@ -36,13 +36,13 @@ For live input, the destination is the active team’s slot. The source is `g_Co
 
 [`g_ReplayLogic`](../include/game/replay_state.h) occupies 0x4B00 bytes at game REL `.bss` offset 0x24C04. It holds 1,200 pairs of eight-byte inputs. Each player's record has the following layout.
 
-| Offset | Type | Meaning |
-| --- | --- | --- |
-| 0x00 | s16 | Stick angle |
-| 0x02 | u16 | Held buttons with Start cleared |
-| 0x04 | u16 | Newly pressed buttons with Start cleared |
-| 0x06 | s8 | Stick X |
-| 0x07 | s8 | Stick Y |
+| Offset | Type | Meaning                                  |
+| ------ | ---- | ---------------------------------------- |
+| 0x00   | s16  | Stick angle                              |
+| 0x02   | u16  | Held buttons with Start cleared          |
+| 0x04   | u16  | Newly pressed buttons with Start cleared |
+| 0x06   | s8   | Stick X                                  |
+| 0x07   | s8   | Stick Y                                  |
 
 Both recording functions mask buttons with `0xEFFF`. Playback in `fn_3_7C4E4` recomputes stick magnitude. The records omit analog trigger distances, repeat timing and controller connection changes. They cannot reproduce every input that reaches the menus or game.
 
@@ -50,17 +50,17 @@ Both recording functions mask buttons with `0xEFFF`. Playback in `fn_3_7C4E4` re
 
 [The game module](../src/game/replay_state.c) allocates the following objects in its `.bss`. Offsets are relative to that section. The two copies of a play are separate from the camera and the scripted movement of actors.
 
-| Offset | Bytes | Contents |
-| --- | --- | --- |
-| `0xD714` | `0x780` | [Stadium collision state](../include/game/rep_D0.h) |
-| `0xDE94` | `0x4` | Pointer to the camera record selected by [rep_720](../src/game/rep_720.c) |
-| `0x10988` | `0x4` | Active camera pointer |
-| `0x1098C` | `0x28AC` | Camera state |
-| `0x1323C` | `0x4` | Pointer to the current scripted scene |
-| `0x134C4` | `0x284` | [Scene with 13 actor records](../include/game/replay_scene.h) |
-| `0x13748` | `0x45F0` | Live state saved before playback |
-| `0x24C04` | `0x4B00` | Two controller records per frame |
-| `0x29704` | `0x4634` | Replay counters and flags, then the starting snapshot at `0x29748` |
+| Offset    | Bytes    | Contents                                                                  |
+| --------- | -------- | ------------------------------------------------------------------------- |
+| `0xD714`  | `0x780`  | [Stadium collision state](../include/game/rep_D0.h)                       |
+| `0xDE94`  | `0x4`    | Pointer to the camera record selected by [rep_720](../src/game/rep_720.c) |
+| `0x10988` | `0x4`    | Active camera pointer                                                     |
+| `0x1098C` | `0x28AC` | Camera state                                                              |
+| `0x1323C` | `0x4`    | Pointer to the current scripted scene                                     |
+| `0x134C4` | `0x284`  | [Scene with 13 actor records](../include/game/replay_scene.h)             |
+| `0x13748` | `0x45F0` | Live state saved before playback                                          |
+| `0x24C04` | `0x4B00` | Two controller records per frame                                          |
+| `0x29704` | `0x4634` | Replay counters and flags, then the starting snapshot at `0x29748`        |
 
 [Game setup](../src/game/rep_D18.c) sets the scene pointer to `0x134C4`. The [scene routines](../src/game/rep_A00.c) clear thirteen 0x2C-byte entries. The [camera script](../src/game/rep_3090.c) writes destination vectors and movement parameters into those same entries. Include the scene and its pointer when testing a restore during a camera script. The 19 snapshot fields below do not cover them.
 
@@ -70,34 +70,34 @@ The original game REL has no direct relocation into the intervening ranges at `0
 
 The eleven [live globals](../src/game/play_state.c) occupy 0x3D88 bytes beginning at offset 0x2DD38 in the game REL's `.bss`. The first 0x3D88 bytes of [`ReplayState`](../include/game/UnknownHomes_Game.h) contain the same fields in a different order. Compare each field separately when checking a restore. For example, the live ball is at 0x2FA58 and its copy starts 0x244 bytes into the snapshot.
 
-| Game REL `.bss` | Live variable | Replay offset | Snapshot member | Bytes |
-| ---: | --- | ---: | --- | ---: |
-| `0x2DD38` | `g_Runners` | `0x3838` | `runners` | `0x0550` |
-| `0x2E288` | `g_Fielders` | `0x2290` | `fielders` | `0x15A8` |
-| `0x2F830` | `g_Batter` | `0x1FB4` | `batter` | `0x00B0` |
-| `0x2F8E0` | `g_Pitcher` | `0x1E3C` | `pitcher` | `0x0178` |
-| `0x2FA58` | `g_Ball` | `0x0244` | `ball` | `0x1BF8` |
-| `0x31650` | `g_RunningLogic` | `0x2270` | `runningLogic` | `0x0020` |
-| `0x31670` | `g_FieldingLogic` | `0x2120` | `fieldingLogic` | `0x0150` |
-| `0x317C0` | `g_Scores` | `0x017C` | `scores` | `0x00C8` |
-| `0x31888` | `g_Strikes` | `0x0158` | `strikes` | `0x0024` |
-| `0x318AC` | `g_GameLogic` | `0x0000` | `gameLogic` | `0x0158` |
-| `0x31A04` | `g_AiLogic` | `0x2064` | `aiLogic` | `0x00BC` |
+| Game REL `.bss` | Live variable     | Replay offset | Snapshot member |    Bytes |
+| --------------: | ----------------- | ------------: | --------------- | -------: |
+|       `0x2DD38` | `g_Runners`       |      `0x3838` | `runners`       | `0x0550` |
+|       `0x2E288` | `g_Fielders`      |      `0x2290` | `fielders`      | `0x15A8` |
+|       `0x2F830` | `g_Batter`        |      `0x1FB4` | `batter`        | `0x00B0` |
+|       `0x2F8E0` | `g_Pitcher`       |      `0x1E3C` | `pitcher`       | `0x0178` |
+|       `0x2FA58` | `g_Ball`          |      `0x0244` | `ball`          | `0x1BF8` |
+|       `0x31650` | `g_RunningLogic`  |      `0x2270` | `runningLogic`  | `0x0020` |
+|       `0x31670` | `g_FieldingLogic` |      `0x2120` | `fieldingLogic` | `0x0150` |
+|       `0x317C0` | `g_Scores`        |      `0x017C` | `scores`        | `0x00C8` |
+|       `0x31888` | `g_Strikes`       |      `0x0158` | `strikes`       | `0x0024` |
+|       `0x318AC` | `g_GameLogic`     |      `0x0000` | `gameLogic`     | `0x0158` |
+|       `0x31A04` | `g_AiLogic`       |      `0x2064` | `aiLogic`       | `0x00BC` |
 
 The next live global, `g_UnkSimulation_31AC0`, contains the random seed and delay counters. The replay copy functions skip it. Capture those 12 bytes separately in a rollback test.
 
 The remaining eight copies complete the 0x45F0-byte snapshot. [The replay code](../src/game/rep_1330.c) uses the same 19 fields to save and restore both the start of a play (`fn_3_7CF88` and `fn_3_7C9D8`) and the live state preceding playback (`fn_3_7C7AC` and `fn_3_7C1FC`).
 
-| Live address or offset | Live variable | Replay offset | Snapshot member | Bytes |
-| --- | --- | --- | --- | --- |
-| Game `0x32234` | `lbl_3_common_bss_32234` | `0x3D88` | `animationFlags` | `0x0006` |
-| Game `0x32230` | `lbl_3_common_bss_32230` | `0x3D8E` | `animation32230` | `0x0004` |
-| Game `0x32220` | `lbl_3_common_bss_32220` | `0x3D92` | `animation32220` | `0x000E` |
-| Game `0x31ACC` | `g_UnkThrowing_31ACC[0]` | `0x3DA0` | `throwState` | `0x0014` |
-| Game `0x31EAC` | `g_UnkAnimation_31EAC` | `0x3DB4` | `fielderAnimations` | `0x02F4` |
-| Game `0x321A0` | `lbl_3_common_bss_321A0` | `0x40A8` | `runnerAnimations` | `0x0080` |
-| DOL `0x803537E4` | `lbl_803537E4` | `0x4128` | `playerStats` | `0x02AC` |
-| DOL `0x803535C8` | `lbl_803535C8` | `0x43D4` | `pitcherStats` | `0x021C` |
+| Live address or offset | Live variable            | Replay offset | Snapshot member     | Bytes    |
+| ---------------------- | ------------------------ | ------------- | ------------------- | -------- |
+| Game `0x32234`         | `lbl_3_common_bss_32234` | `0x3D88`      | `animationFlags`    | `0x0006` |
+| Game `0x32230`         | `lbl_3_common_bss_32230` | `0x3D8E`      | `animation32230`    | `0x0004` |
+| Game `0x32220`         | `lbl_3_common_bss_32220` | `0x3D92`      | `animation32220`    | `0x000E` |
+| Game `0x31ACC`         | `g_UnkThrowing_31ACC[0]` | `0x3DA0`      | `throwState`        | `0x0014` |
+| Game `0x31EAC`         | `g_UnkAnimation_31EAC`   | `0x3DB4`      | `fielderAnimations` | `0x02F4` |
+| Game `0x321A0`         | `lbl_3_common_bss_321A0` | `0x40A8`      | `runnerAnimations`  | `0x0080` |
+| DOL `0x803537E4`       | `lbl_803537E4`           | `0x4128`      | `playerStats`       | `0x02AC` |
+| DOL `0x803535C8`       | `lbl_803535C8`           | `0x43D4`      | `pitcherStats`      | `0x021C` |
 
 Game offsets are relative to the game REL's `.bss`. DOL addresses are absolute. The [animation code](../src/game/rep_E08.c) clears the throw type in four records. Each replay path copies just the first 20-byte record, including the destination, fielder index, throw type and animation ID. Whether the other three affect a later frame still needs testing. The game restores stadium objects separately.
 
@@ -133,11 +133,11 @@ The [roster](../src/static/roster.c) holds nine character records per team at `0
 
 The five [scoring tables](../src/static/player_stats.c) occupy consecutive addresses in the DOL. Only the two stat tables appear in the 19 replay copies above. The [scoring code](../src/game/rep_12D0.c) also updates three other tables.
 
-| DOL address | Bytes | Contents | When to check for divergence |
-| --- | --- | --- | --- |
-| `0x80353260` | `0x0048` | Nine lineup slots per team | Change a fielding position or make a substitution |
-| `0x803532A8` | `0x0320` | Up to 100 play records per team | Record a result, including the shift when a team reaches 100 entries |
-| `0x80353A90` | `0x0108` | Inning totals, pitcher and catcher lists, winning pitcher and MVP | Change pitchers or finish an inning |
+| DOL address  | Bytes    | Contents                                                          | When to check for divergence                                         |
+| ------------ | -------- | ----------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `0x80353260` | `0x0048` | Nine lineup slots per team                                        | Change a fielding position or make a substitution                    |
+| `0x803532A8` | `0x0320` | Up to 100 play records per team                                   | Record a result, including the shift when a team reaches 100 entries |
+| `0x80353A90` | `0x0108` | Inning totals, pitcher and catcher lists, winning pitcher and MVP | Change pitchers or finish an inning                                  |
 
 For a rollback test, restore before the event, replay the same inputs and compare these regions with an uninterrupted run. The [scoreboard](../include/game/scoreboard.h) also has overlapping fields. `fn_3_76C78` scans 50 batter slots starting at offset 0xA0. The final 20 bytes overlap the first team's pitcher list at 0xBE. Compare the underlying bytes once.
 
@@ -281,6 +281,6 @@ The runtime's `lockstep` waits for displayed pictures. Its host loop also calls 
 
 ### Two-player verification plan
 
-1. Start two local instances from the same Exhibition snapshot with identical CPU settings and `dualcore 0`. Feed both ports by emulated poll number. Immediately after [PADRead](../src/Dolphin/pad/Pad.c), compare the fields of all four [`PADStatus`](../include/dolphin/pad.h) records and the motor mask. Include simultaneous inputs, pause, disconnect and raw trigger values 149 and 150, which [clamp](../src/Dolphin/pad/Padclamp.c) to 119 and 120.
+1. Start two local instances from the same Exhibition snapshot with identical CPU settings and `dualcore 0`. Feed both ports by emulated poll number. Immediately after [PADRead](../src/Dolphin/pad/Pad.c), compare the fields of all four [`PADStatus`](../include/Dolphin/pad.h) records and the motor mask. Include simultaneous inputs, pause, disconnect and raw trigger values 149 and 150, which [clamp](../src/Dolphin/pad/Padclamp.c) to 119 and 120.
 2. Track poll number and simulation step separately. After each step compare team assignments, pad history, task order, score, players, ball and random state, including both [ball seeds](../src/game/rep_540.c) and the [C library generator](../src/Dolphin/MSL_C/MSL_Common/rand.c). Record the first differing step and field, ignoring pointers and padding.
 3. Withhold player two's swing input from one instance for three polls. Predict neutral input, restore the snapshot from before the first wrong prediction and replay the corrected inputs. Require the same fields at each replayed step and no duplicate sounds, rumble or card writes. Use a bounded set of in-memory snapshots for rollback. The runtime's toolbar snapshots use asynchronous disk storage.

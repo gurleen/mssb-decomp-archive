@@ -1158,7 +1158,7 @@ void fn_3_10E60C(void) {
         if (g_Minigame._190A != 0) {
             fn_80050FE8(1, 1, 1, 1, 1, 0);
             for (i = 0; i < 54; i++) {
-                if (starMissionCompletionTracker.characters[i]._31 != 1) {
+                if (starMissionCompletionTracker.characters[i].recruitmentStatus != 1) {
                     fn_8004FDA0(i);
                 }
             }

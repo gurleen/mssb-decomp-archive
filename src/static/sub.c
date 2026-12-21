@@ -1,4 +1,5 @@
 #include "static/sub.h"
+#include "static/mission_state.h"
 #include "static/static_800ACF14.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
@@ -22,22 +23,6 @@ u16 lbl_800F76E0[16] ATTRIBUTE_ALIGN(32) = {
 TextureDesc lbl_800F7700 = {
     lbl_800F76E0, NULL, 4, 4, GX_CLAMP, GX_CLAMP, GX_LINEAR, GX_LINEAR, 0.0f, 0, 0, 0, GX_TF_RGB5A3,
 };
-
-typedef struct {
-    /* 0x0 */ s8 status; // -1 once completed, -2 when unlocked
-    /* 0x1 */ u8 shown;
-} StarMissionPair;
-
-extern struct {
-    struct {
-        /* 0x00 */ u8 _00[0x09];
-        /* 0x09 */ StarMissionPair inGame[10];
-        /* 0x1D */ u8 _1D[0x34 - 0x1D];
-    } characters[54];
-    /* 0x0AF8 */ u8 _0AF8[0x44EF - 0xAF8];
-    /* 0x44EF */ s8 _44EF;
-    /* 0x44F0 */ s8 _44F0;
-} starMissionCompletionTracker;
 
 typedef struct {
     /* 0x0 */ s16 type;
@@ -127,7 +112,7 @@ int challengeStarRelatedInd(int character, int mission)
     s16 flags;
 
     def = lbl_800E8558[character].set;
-    status = starMissionCompletionTracker.characters[character].inGame[mission].status;
+    status = starMissionCompletionTracker.characters[character].inGameMissionTracker[mission].starMissionStatus;
 
     if (status == -2) {
         return 1;

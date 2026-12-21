@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/mission_state.h"
 #include "static/text_state.h"
 #include "static/save_flags.h"
 #include "static/scene.h"
@@ -35,23 +36,7 @@ typedef struct MenuTask0730 {
 
 extern void* lbl_803CC1B8;
 
-extern struct {
-    /* 0x0000 */ u8 _0000[0x1605];
-    /* 0x1605 */ u8 _1605;
-    /* 0x1606 */ s8 _1606;
-    /* 0x1607 */ u8 _1607[0x4415 - 0x1607];
-    /* 0x4415 */ u8 _4415;
-    /* 0x4416 */ u8 _4416[0x441C - 0x4416];
-    /* 0x441C */ u8 _441C;
-    /* 0x441D */ u8 _441D;
-    /* 0x441E */ u8 _441E[0x4426 - 0x441E];
-    /* 0x4426 */ u8 _4426;
-    /* 0x4427 */ u8 _4427[0x44F2 - 0x4427];
-    /* 0x44F2 */ u8 _44F2;
-    /* 0x44F3 */ u8 _44F3;
-    /* 0x44F4 */ s8 _44F4;
-} *lbl_2_bss_1A8248;
-
+extern StarMissionCompletionTracker* lbl_2_bss_1A8248;
 extern void* lbl_2_bss_1A8238;
 extern void* lbl_2_bss_1A8244;
 extern void* lbl_2_bss_340140;
@@ -63,7 +48,6 @@ extern struct Unk8034E9A0 {
     /* 0x46F8 */ s8 _46F8;
 } lbl_8034E9A0;
 
-extern u8 starMissionCompletionTracker[0x4508];
 extern u8 lbl_8036E548[];
 extern u8 lbl_803CB8F0[8];
 
@@ -187,8 +171,8 @@ void fn_2_1B7B4(void) {
     settings = &g_d_GameSettings;
     data = &lbl_8034E9A0;
     lbl_2_bss_1A824C = &lbl_2_bss_1A8250;
-    lbl_2_bss_1A8248 = (void*)starMissionCompletionTracker;
-    lbl_2_bss_1A8238 = (void*)&starMissionCompletionTracker[0x1610];
+    lbl_2_bss_1A8248 = &starMissionCompletionTracker;
+    lbl_2_bss_1A8238 = starMissionCompletionTracker._1610;
     lbl_2_bss_1A8244 = (void*)lbl_80361B20;
     lbl_2_bss_1A823C = &lbl_800E877C;
     lbl_2_bss_1A8234 = &lbl_2_bss_1A8250.main;

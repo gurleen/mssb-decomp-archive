@@ -1,4 +1,5 @@
 #include "static/static_8004C9FC.h"
+#include "static/mission_state.h"
 #include "static/text_state.h"
 #include "static/save_flags.h"
 #include "static/scene.h"
@@ -52,11 +53,6 @@ typedef struct CrowdTask {
 
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_800E854C[12];
-extern struct {
-    /* 0x0000 */ u8 _0000[0x43D6];
-    /* 0x43D6 */ u8 _43D6[54];
-} starMissionCompletionTracker;
-
 extern s32 sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 
 extern struct {

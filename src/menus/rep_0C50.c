@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/mission_state.h"
 #include "static/scene.h"
 #include "menus/rep_0C50.h"
 #include "menus/scene.h"
@@ -149,15 +150,6 @@ extern struct {
 extern u8 lbl_800FE5D4[];
 extern u8 lbl_80108EC4[];
 extern u8 lbl_803CB8D0[];
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x15F1];
-    /* 0x15F1 */ s8 _15F1[0x43C2 - 0x15F1];
-    /* 0x43C2 */ s8 _43C2[0x441D - 0x43C2];
-    /* 0x441D */ u8 _441D;
-    /* 0x441E */ u8 _441E;
-    /* 0x441F */ s8 _441F;
-} starMissionCompletionTracker;
 
 extern struct {
     /* 0x00 */ u8 _00;
@@ -698,7 +690,7 @@ void fn_2_8279C(void) {
         c = lbl_8034E9A0._0020[a / 9][a % 9]._14;
         fn_800363D8(task, 0x89, 1, 3, lbl_2_data_2B3A4[c]);
         fn_800363D8(task, 0x8B, 1, 3, lbl_2_data_2B3A4[c]);
-        a = b = starMissionCompletionTracker._441F;
+        a = b = starMissionCompletionTracker.signedOpponentCaptain;
         c = lbl_8034E9A0._0020[a / 9][a % 9]._14;
         fn_800363D8(task, 0x8A, 1, 3, lbl_2_data_2B3A4[c]);
         fn_800363D8(task, 0x8C, 1, 3, lbl_2_data_2B3A4[c]);
@@ -1202,7 +1194,7 @@ void fn_2_7FAFC(UnkTask0C50* task, s32 index) {
             a = lbl_800FE5D4[lbl_2_bss_F410._10[index]];
             b = lbl_800FE5D4[lbl_803C6724._00[index]];
         } else if (index != 0) {
-            a = b = starMissionCompletionTracker._441F;
+            a = b = starMissionCompletionTracker.signedOpponentCaptain;
         } else {
             a = b = starMissionCompletionTracker._441D;
         }
@@ -1733,7 +1725,7 @@ void fn_2_7BFF8(UnkTask0C50* task, s32 index) {
             a = lbl_800FE5D4[lbl_2_bss_F410._10[index]];
             b = lbl_800FE5D4[lbl_803C6724._00[index]];
         } else if (index != 0) {
-            a = b = starMissionCompletionTracker._441F;
+            a = b = starMissionCompletionTracker.signedOpponentCaptain;
         } else {
             a = b = starMissionCompletionTracker._441D;
         }
@@ -3895,7 +3887,7 @@ void fn_2_73994(UnkTask0C50* task, s32 index) {
         a = lbl_800FE5D4[lbl_2_bss_F410._10[index]];
         b = lbl_800FE5D4[lbl_803C6724._00[index]];
     } else if (index != 0) {
-        a = b = starMissionCompletionTracker._441F;
+        a = b = starMissionCompletionTracker.signedOpponentCaptain;
     } else {
         a = b = starMissionCompletionTracker._441D;
     }

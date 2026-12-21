@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/mission_state.h"
 #include "static/save_state.h"
 #include "static/lineup.h"
 #include "static/scene.h"
@@ -49,20 +50,6 @@ typedef struct CharEntry0A08 {
 } CharEntry0A08; // size: 0xA0
 
 extern CharEntry0A08 inMemRoster[2][9];
-extern struct {
-    /* 0x0000 */ u8 _0000[0x40B8];
-    /* 0x40B8 */ struct {
-        /* 0x0 */ s16 _0;
-        /* 0x2 */ u8 _2;
-        /* 0x3 */ s8 _3;
-        /* 0x4 */ u8 _4;
-        /* 0x5 */ u8 _5;
-    } _40B8[9];
-    /* 0x40EE */ u8 _40EE[0x43BC - 0x40EE];
-    /* 0x43BC */ s16 _43BC;
-    /* 0x43BE */ u8 _43BE[0x441D - 0x43BE];
-    /* 0x441D */ u8 _441D;
-} starMissionCompletionTracker;
 extern struct {
     /* 0x0000 */ CharEntry0A08 _0000[6][9];
     /* 0x21C0 */ u8 _21C0[0x46E0 - 0x21C0];
@@ -947,7 +934,7 @@ void fn_2_5163C(void) {
 
     lbl_8034E9A0._46E0[0] = starMissionCompletionTracker._441D;
     for (i = 0; i < 9; i++) {
-        lbl_803C6724.character[0][i] = starMissionCompletionTracker._40B8[i]._0;
+        lbl_803C6724.character[0][i] = starMissionCompletionTracker.slots[i].charId;
         src = &lbl_8034E9A0._0000[lbl_803C6724.character[0][i] / 9][lbl_803C6724.character[0][i] % 9];
         dst = &inMemRoster[0][i];
         memcpy(dst->_00, src->_00, sizeof(dst->_00));
@@ -993,8 +980,8 @@ void fn_2_5163C(void) {
         dst->_74[20] = src->_74[20];
         lbl_80354720[0][i].battingSlot = i;
         lbl_80354720[0][i].rosterIndex = i;
-        lbl_803C6724.position[0][i] = starMissionCompletionTracker._40B8[i]._3;
-        lbl_80354720[0][i].position = starMissionCompletionTracker._40B8[i]._3;
+        lbl_803C6724.position[0][i] = starMissionCompletionTracker.slots[i].position;
+        lbl_80354720[0][i].position = starMissionCompletionTracker.slots[i].position;
     }
     fn_800678CC(0);
 }

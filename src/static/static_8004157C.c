@@ -1,4 +1,5 @@
 #include "static/static_8004157C.h"
+#include "static/mission_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/mb_subfunc.h"
 #include "string.h"
@@ -30,23 +31,7 @@ typedef struct RosterEntry {
     /* 0x71 */ u8 _71[0xA0 - 0x71];
 } RosterEntry; // size: 0xA0
 
-typedef struct StarCharEntry {
-    /* 0x00 */ u8 _00[5];
-    /* 0x05 */ s8 _05;
-    /* 0x06 */ u8 _06[0x31 - 6];
-    /* 0x31 */ s8 state;
-    /* 0x32 */ u8 _32[2];
-} StarCharEntry; // size: 0x34
-
 extern RosterEntry inMemRoster[2][9];
-extern union {
-    StarCharEntry chars[1];
-    struct {
-        /* 0x0000 */ u8 _0000[0x42EC];
-        /* 0x42EC */ s32 capBonus;
-    } s;
-} starMissionCompletionTracker;
-
 extern f32 starMissionMenu(s16 charId);
 extern f32 fn_8006CA9C(void);
 
@@ -187,7 +172,7 @@ void capApplicationFunction(void) {
             player->_03 = ScaleStat(scale, player->_03);
             player->_04 = ScaleStat(scale, player->_04);
             if (team == 0) {
-                bonus = starMissionCompletionTracker.s.capBonus;
+                bonus = starMissionCompletionTracker.capBonus;
                 // the chemistry table is read as bytes from the entry's start
                 for (k = 0; k < 0x36; k++) {
                     ((u8*)player)[0x3B + k] += bonus * 5;
@@ -207,7 +192,7 @@ void capApplicationFunction(void) {
                 delta = 1;
                 break;
             case 3:
-                kind = starMissionCompletionTracker.chars[player->charId]._05;
+                kind = starMissionCompletionTracker.characters[player->charId].variantClassification;
                 if (kind == 0 || kind == 1) {
                     delta = 2;
                 } else {
@@ -215,7 +200,7 @@ void capApplicationFunction(void) {
                 }
                 break;
             case 4:
-                kind = starMissionCompletionTracker.chars[player->charId]._05;
+                kind = starMissionCompletionTracker.characters[player->charId].variantClassification;
                 if (kind == 0) {
                     delta = 3;
                 } else if (kind == 1) {
@@ -291,7 +276,7 @@ void fn_800415A8(void) {
     loop2:
         j = 1;
         for (i = start; i < 0x36; i++) {
-            if (starMissionCompletionTracker.chars[i].state == 2) {
+            if (starMissionCompletionTracker.characters[i].recruitmentStatus == 2) {
                 id = fn_80067AC8(i, j);
                 for (k = 0; k < 9; k++) {
                     if (id == lbl_803C6724.character[1][k]) {
@@ -333,7 +318,7 @@ void fn_800415A8(void) {
         }
     loop3:
         for (i = start; i < 0x36; i++) {
-            if (starMissionCompletionTracker.chars[i].state == 1 && lbl_8034E9A0._4757[i] == 0) {
+            if (starMissionCompletionTracker.characters[i].recruitmentStatus == 1 && lbl_8034E9A0._4757[i] == 0) {
                 for (m = 0; m < 10; m++) {
                     if (i == lbl_80108FF8[m][0]) {
                         if (m < 7) {

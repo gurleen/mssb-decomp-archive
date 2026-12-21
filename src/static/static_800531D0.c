@@ -251,7 +251,7 @@ void fn_80056120(void) {
             star = TRUE;
         }
         if (star) {
-            v = starMissionCompletionTracker._441F[0];
+            v = starMissionCompletionTracker.opponentCaptain;
         } else {
             v = lbl_8034E9A0._46E0[i];
         }

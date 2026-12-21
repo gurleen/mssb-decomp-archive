@@ -1,4 +1,5 @@
 #include "static/orderchange.h"
+#include "static/mission_state.h"
 #include "static/save_flags.h"
 #include "static/lineup.h"
 #include "menus/random.h"
@@ -192,30 +193,6 @@ extern struct {
     /* 0x37 */ u8 _37;
     /* 0x38 */ u8 _38;
 } lbl_803C5EA4;
-
-typedef struct StarOrder {
-    /* 0x0 */ s16 charId;
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3;
-    /* 0x4 */ u8 _4;
-    /* 0x5 */ u8 _5;
-} StarOrder; // size: 0x6
-
-typedef struct StarChar {
-    /* 0x00 */ u8 _00[5];
-    /* 0x05 */ s8 kind;
-    /* 0x06 */ u8 _06[0x34 - 0x06];
-} StarChar; // size: 0x34
-
-extern union {
-    StarChar chars[1];
-    struct {
-        /* 0x0000 */ u8 _0000[0x40B8];
-        /* 0x40B8 */ StarOrder order[9];
-        /* 0x40EE */ u8 _40EE[0x4445 - 0x40EE];
-        /* 0x4445 */ u8 _4445;
-    } s;
-} starMissionCompletionTracker;
 
 extern s16 lbl_8010B42C[];
 
@@ -542,10 +519,10 @@ void pauseMenuSelection(void) {
                 kind = lbl_803297E0.s.pause._6A[lbl_803297E0.s.pause.player];
                 if (kind != 2 && kind != 3) {
                     for (i = 0; i < 9; i++) {
-                        starMissionCompletionTracker.s.order[i].charId = inMemRoster[0][i].charId;
-                        starMissionCompletionTracker.s.order[i]._2 = lbl_80354720[0][i].battingSlot;
-                        starMissionCompletionTracker.s.order[i]._3 = lbl_80354720[0][i].position;
-                        starMissionCompletionTracker.s.order[i]._4 = inMemRoster[0][i]._27 + inMemRoster[0][i]._26 * 2;
+                        starMissionCompletionTracker.slots[i].charId = inMemRoster[0][i].charId;
+                        starMissionCompletionTracker.slots[i].battingSlot = lbl_80354720[0][i].battingSlot;
+                        starMissionCompletionTracker.slots[i].position = lbl_80354720[0][i].position;
+                        starMissionCompletionTracker.slots[i]._4 = inMemRoster[0][i]._27 + inMemRoster[0][i]._26 * 2;
                     }
                     lbl_803297E0.s.pause._69 = 0;
                 }
@@ -633,7 +610,7 @@ void fn_80047CE0(void) {
         if (g_d_GameSettings.GameModeSelected != 5 && lbl_803CBBCC->previousStep == 10) {
             characterSelectScreen(0);
             characterSelectScreen(1);
-        } else if (g_d_GameSettings.GameModeSelected == 5 && starMissionCompletionTracker.s._4445 == 0) {
+        } else if (g_d_GameSettings.GameModeSelected == 5 && starMissionCompletionTracker._4445 == 0) {
             fn_800415A8();
             unsure_FillRosterPositions(1);
             characterSelectScreen(1);
@@ -1356,7 +1333,7 @@ void starMenuCursor(void) {
     pad.held = g_d_GameSettings._06 == 2 ? lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].held : lbl_8034E9A0.s.pads[0].held;
     pad.pressed = g_d_GameSettings._06 == 2 ? lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].pressed : lbl_8034E9A0.s.pads[0].pressed;
     pad.repeat = g_d_GameSettings._06 == 2 ? lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].repeat : lbl_8034E9A0.s.pads[0].repeat;
-    kind = starMissionCompletionTracker.chars[lbl_803297E0.s.pause._64].kind;
+    kind = starMissionCompletionTracker.characters[lbl_803297E0.s.pause._64].variantClassification;
     count = lbl_8010B42C[kind];
     if (kind == 3) {
         single = TRUE;
@@ -1449,7 +1426,7 @@ void challengeStarMenu(void) {
     pad.held = lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].held;
     pad.pressed = lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].pressed;
     pad.repeat = lbl_803297E0.pads[lbl_8034E9A0.s.port[0]].repeat;
-    kind = (u8)starMissionCompletionTracker.chars[lbl_803297E0.s.pause._64].kind;
+    kind = (u8)starMissionCompletionTracker.characters[lbl_803297E0.s.pause._64].variantClassification;
     if (kind == 3) {
         single = TRUE;
     }

@@ -1,4 +1,5 @@
 #include "static/static_8003A2EC.h"
+#include "static/mission_state.h"
 #include "static/save_state.h"
 #include "static/mcard.h"
 #include "static/scene.h"
@@ -74,31 +75,12 @@ typedef struct DecalColor {
     /* 0x2 */ u8 b;
 } DecalColor; // size: 0x3
 
-typedef struct StarEntry {
-    /* 0x0 */ s16 id;
-    /* 0x2 */ u8 _2[4];
-} StarEntry; // size: 0x6
-
-typedef struct StarSave {
-    /* 0x0000 */ u8 _0000[0x1606];
-    /* 0x1606 */ s8 _1606;
-    /* 0x1607 */ u8 _1607[0x40B8 - 0x1607];
-    /* 0x40B8 */ StarEntry entries[9];
-    /* 0x40EE */ u8 _40EE[0x43BC - 0x40EE];
-    /* 0x43BC */ s16 _43BC;
-    /* 0x43BE */ u8 _43BE[0x4415 - 0x43BE];
-    /* 0x4415 */ u8 _4415;
-    /* 0x4416 */ u8 _4416[0x441B - 0x4416];
-    /* 0x441B */ u8 _441B;
-    /* 0x441C */ u8 _441C;
-} StarSave;
-
 typedef struct SaveBlock {
     /* 0x0 */ u16 sum;
     /* 0x2 */ u16 size;
     union {
         /* 0x4 */ u8 data[0x4508];
-        /* 0x4 */ struct StarSave star;
+        /* 0x4 */ StarMissionCompletionTracker star;
     };
 } SaveBlock; // size: 0x450C
 
@@ -621,10 +603,6 @@ extern s32 lbl_803CBC50;
 extern u8 lbl_8023DD80[];
 extern ScreenEffect lbl_803C5090;
 
-extern union {
-    u8 raw[0x4508];
-    StarSave s;
-} starMissionCompletionTracker;
 extern void fn_8002128C(u8 arg0);
 
 const char lbl_800E6910[] = "MarioBaseball";
@@ -658,35 +636,35 @@ u8 fn_80041348(void) {
     s32 i;
     s32 j;
 
-    if (starMissionCompletionTracker.s._1606 != 0 && starMissionCompletionTracker.s._441B == 0) {
+    if (starMissionCompletionTracker._1606 != 0 && starMissionCompletionTracker._441B == 0) {
         for (i = 0; i < 9; i++) {
             for (j = 0; j < 9; j++) {
-                if (starMissionCompletionTracker.s.entries[i].id == starMissionCompletionTracker.s.entries[j].id && i != j) {
+                if (starMissionCompletionTracker.slots[i].charId == starMissionCompletionTracker.slots[j].charId && i != j) {
                     ok = 0;
                 }
             }
         }
-        if (starMissionCompletionTracker.s._4415 >= 4) {
+        if (starMissionCompletionTracker._4415 >= 4) {
             ok = 0;
         }
-        if (starMissionCompletionTracker.s._43BC < 0 || starMissionCompletionTracker.s._43BC > 1000) {
+        if (starMissionCompletionTracker._43BC < 0 || starMissionCompletionTracker._43BC > 1000) {
             ok = 0;
         }
     } else {
         for (i = 0; i < 9; i++) {
             for (j = 0; j < 9; j++) {
-                if (starMissionCompletionTracker.s.entries[i].id == starMissionCompletionTracker.s.entries[j].id && i != j) {
+                if (starMissionCompletionTracker.slots[i].charId == starMissionCompletionTracker.slots[j].charId && i != j) {
                     ok = 0;
                 }
             }
         }
-        if (starMissionCompletionTracker.s._4415 >= 4) {
+        if (starMissionCompletionTracker._4415 >= 4) {
             ok = 0;
         }
-        if (starMissionCompletionTracker.s._43BC < 0 || starMissionCompletionTracker.s._43BC > 1000) {
+        if (starMissionCompletionTracker._43BC < 0 || starMissionCompletionTracker._43BC > 1000) {
             ok = 0;
         }
-        if (starMissionCompletionTracker.s._441C >= 6) {
+        if (starMissionCompletionTracker._441C >= 6) {
             ok = 0;
         }
     }
@@ -721,7 +699,7 @@ void fn_80041150(u8 mask, u8 slot) {
         if (slot != 3) {
             dst = lbl_80354768.blocks[slot];
             memcpy(dst, block[slot].data, sizeof(block[slot].data));
-            memcpy(starMissionCompletionTracker.raw, dst, sizeof(starMissionCompletionTracker.raw));
+            memcpy(&starMissionCompletionTracker, dst, sizeof(starMissionCompletionTracker));
             return;
         }
         for (i = 0; i < 3; i++) {
@@ -1231,7 +1209,7 @@ static inline u8 IsSaveValid(void) {
         if ((blocks[b].star._1606 != 0 && blocks[b].star._441B == 0) || blocks[b].star._441B != 0) {
             for (i = 0; i < 9; i++) {
                 for (j = 0; j < 9; j++) {
-                    if (blocks[b].star.entries[i].id == blocks[b].star.entries[j].id && i != j) {
+                    if (blocks[b].star.slots[i].charId == blocks[b].star.slots[j].charId && i != j) {
                         return 0;
                     }
                 }
@@ -2090,7 +2068,7 @@ static inline void StoreSave(SaveFile* const save, u8 mask, u8 slot) {
     lbl_802D4B00.headerSize = 4 + sizeof(SaveHeader);
     for (i = 0; i < 3; i++) {
         if ((mask & 2) && i == slot) {
-            memcpy(lbl_80354768.blocks[i], starMissionCompletionTracker.raw, sizeof(starMissionCompletionTracker.raw));
+            memcpy(lbl_80354768.blocks[i], &starMissionCompletionTracker, sizeof(starMissionCompletionTracker));
             lbl_80354768.occupied[slot] = 1;
             dst46[slot] = 1;
         }

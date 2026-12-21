@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/mission_state.h"
 #include "static/text_state.h"
 #include "static/save_state.h"
 #include "static/scene.h"
@@ -153,7 +154,6 @@ extern struct Unk8034E9A0 {
     /* 0x46F8 */ s8 _46F8;
 } lbl_8034E9A0;
 
-extern u8 starMissionCompletionTracker[0x4508];
 extern void* lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[0x74];
 
@@ -4774,7 +4774,7 @@ void fn_2_5E104(void) {
     s32 i;
 
     lbl_2_bss_1A824C = &lbl_2_bss_1A8250;
-    lbl_2_bss_1A8248 = (void*)starMissionCompletionTracker;
+    lbl_2_bss_1A8248 = (void*)&starMissionCompletionTracker;
     lbl_2_bss_1A8244 = (void*)lbl_80361B20;
     lbl_2_bss_1A8240 = (void*)&lbl_803616CC;
     lbl_2_bss_1A823C = &lbl_800E877C;

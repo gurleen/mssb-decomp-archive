@@ -1364,8 +1364,8 @@ void fn_3_5CFD0(void) {
 
     if (g_d_GameSettings.exhibitionMatchInd == 0 && g_Scores._A4 <= 1 &&
         (g_Scores._A4 ^ (g_GameLogic.homeTeamInd == lbl_3_common_bss_37400._40)) != 0) {
-        if ((t->_441F[3] >= 4 && b == 5) ||
-            (t->_441F[3] >= 5 && (c = t->_441F[0xD0]) == 1 && a == 5)) {
+        if ((t->_4422 >= 4 && b == 5) ||
+            (t->_4422 >= 5 && (c = (u8)t->_44EF) == 1 && a == 5)) {
             g_GameLogic.playOverFadeOutStarted = 0;
         }
         starMissionRelated2();

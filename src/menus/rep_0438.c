@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/mission_state.h"
 #include "static/lineup.h"
 #include "static/static_800ACF14.h"
 #include "menus/rep_0438.h"
@@ -76,11 +77,6 @@ extern struct {
     /* 0x00 */ u8 _00[0xF4];
     /* 0xF4 */ u8 _F4;
 } lbl_80361B20;
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x40BB];
-    /* 0x40BB */ u8 _40BB[9][6];
-} starMissionCompletionTracker;
 
 extern struct {
     /* 0x0 */ u8 _0;
@@ -702,7 +698,7 @@ void fn_2_12238(void) {
     }
     for (i = 0; i < 9; i++) {
         lbl_803C6724.character[0][i] = lbl_8034E9A0._4380[captain][0][i];
-        starMissionCompletionTracker._40BB[i][0] = i;
+        starMissionCompletionTracker.slots[i].position = i;
         lbl_803C6724.position[0][i] = i;
     }
     fn_800678CC(0);

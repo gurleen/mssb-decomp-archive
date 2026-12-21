@@ -336,13 +336,13 @@ void fn_80061B9C(void) {
     } else {
         fn_80034E20(task, lbl_801041C8);
         if (g_d_GameSettings.home_AwaySetting) {
-            if (g_d_GameSettings.GameModeSelected == 5 && (s32)starMissionCompletionTracker._441F[0] == 19) {
+            if (g_d_GameSettings.GameModeSelected == 5 && (s32)starMissionCompletionTracker.opponentCaptain == 19) {
                 if (team != 0) {
                     left = TRUE;
                 } else {
                     left = FALSE;
                 }
-            } else if (g_d_GameSettings.GameModeSelected == 5 && (s32)starMissionCompletionTracker._441F[0] == 19) {
+            } else if (g_d_GameSettings.GameModeSelected == 5 && (s32)starMissionCompletionTracker.opponentCaptain == 19) {
                 if (team != 0) {
                     left = TRUE;
                 } else {
@@ -1814,7 +1814,7 @@ void fn_8005BB5C(SpaniTask* task) {
                 getGridObj(task, i, team * 9, 0x88)->_54 &= ~2;
                 getGridObj(task, i, team * 9, 0x64)->_54 &= ~2;
                 for (j = 0; j < 5; j++) {
-                    if (j < ((s8*)starMissionCompletionTracker.characters[inMemRoster[1][i].stats.CharID].scoutFlagPointer)[starMissionCompletionTracker._4415 * 6 + starMissionCompletionTracker._441C + 4]) {
+                    if (j < starMissionCompletionTracker.characters[inMemRoster[1][i].stats.CharID].scoutFlagPointer->required[starMissionCompletionTracker._4415 * 6 + starMissionCompletionTracker._441C]) {
                         getGridObj(task, j, i * 5, 0x16D)->_5C = 0;
                         getGridObj(task, j, i * 5, 0x16D)->_68 = 0;
                     } else {
@@ -1895,7 +1895,7 @@ void fn_8005B298(SpaniTask* task) {
         } else {
             fn_800363D8(task, i + 0x63, 1, 0x83, inMemRoster[1][i].stats.CharID);
             scout = &starMissionCompletionTracker.characters[inMemRoster[1][i].stats.CharID];
-            flags = *((s8*)starMissionCompletionTracker.characters[inMemRoster[1][i].stats.CharID].scoutFlagPointer + starMissionCompletionTracker._4415 * 6 + starMissionCompletionTracker._441C + 4);
+            flags = *((s8*)starMissionCompletionTracker.characters[inMemRoster[1][i].stats.CharID].scoutFlagPointer + starMissionCompletionTracker._4415 * 6 + starMissionCompletionTracker._441C + OFFSET_OF(ScoutFlagTable, required));
             unseen = flags - scout->scoutFlagsAchieved;
             for (j = 0; j < 5; j++) {
                 if (j < flags && unseen > j) {
@@ -2176,7 +2176,7 @@ void starMissionRelated1(SpaniTask* task) {
         lbl_803297E0.texts[1] = fn_8000F988((struct TextModelSet*)task, g_d_GameSettings._06 == 2 ? 0x19C : 0x206, 1, 0, lbl_8010B3E8[set] + determineIfMissionDescriptionIsShown(lbl_803297E0._CF9C), 0);
         shown = determineIfMissionDescriptionIsShown(lbl_803297E0._CF9C);
         getSpaniObj(task, 0x1DC)->_5C = (4 - shown) << 16;
-        if ((s8)starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF75].shownOnPauseMenu != 0) {
+        if (starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF75].shownOnPauseMenu != 0) {
             text = lbl_8010A768[set][lbl_803297E0._CF75]._0;
         } else if (lbl_8010A768[set][lbl_803297E0._CF75]._6 <= starMissionCompletionTracker._4415) {
             text = 0x1C5;
@@ -2247,7 +2247,7 @@ void fn_800596D4(SpaniTask* task) {
         lbl_80371C30[task->_14 + 0x1FB + lbl_803297E0._CF76].obj->_54 &= ~2;
         lbl_80371C30[task->_14 + 0x1FB + lbl_803297E0._CF76].obj->_68 = 1;
         set = lbl_800E8558[lbl_803297E0._CF9C].set;
-        if ((s8)starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF75].shownOnPauseMenu != 0) {
+        if (starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF75].shownOnPauseMenu != 0) {
             text = lbl_8010A768[set][lbl_803297E0._CF75]._0;
         } else if (lbl_8010A768[set][lbl_803297E0._CF75]._6 <= starMissionCompletionTracker._4415) {
             text = 0x1C5;
@@ -2462,7 +2462,7 @@ void fn_80058B20(SpaniTask* task, u8 team) {
         } else {
             pitch = star - 1;
             hit = translateStarPitchHitIndex(pitch);
-            if (hit != -1 && (s8)starMissionCompletionTracker._43C2[hit] == 0) {
+            if (hit != -1 && starMissionCompletionTracker._43C2[hit] == 0) {
                 swing = lbl_8034E9A0.chars[row][col].starSwing + 11;
                 pitch = lbl_8034E9A0.chars[row][col].starPitch + 11;
             } else {
@@ -2611,7 +2611,7 @@ void fn_80058394(SpaniTask* task) {
         } else {
             pitch = star - 1;
             hit = translateStarPitchHitIndex(pitch);
-            if (hit != -1 && (s8)starMissionCompletionTracker._43C2[hit] == 0) {
+            if (hit != -1 && starMissionCompletionTracker._43C2[hit] == 0) {
                 swing = lbl_8034E9A0.chars[row][col].starSwing + 11;
                 pitch = lbl_8034E9A0.chars[row][col].starPitch + 11;
             } else {
@@ -2642,7 +2642,7 @@ void fn_80058050(void) {
 
     fn_80034E20(task = lbl_803CC1B8, lbl_80107688);
     for (i = 0; i < 9; i++) {
-        lbl_803297E0._CF80[i] = *((s8*)starMissionCompletionTracker.characters[inMemRoster[1][i].stats.CharID].scoutFlagPointer + starMissionCompletionTracker._4415 * 6 + starMissionCompletionTracker._441C + 4);
+        lbl_803297E0._CF80[i] = *((s8*)starMissionCompletionTracker.characters[inMemRoster[1][i].stats.CharID].scoutFlagPointer + starMissionCompletionTracker._4415 * 6 + starMissionCompletionTracker._441C + OFFSET_OF(ScoutFlagTable, required));
         lbl_803297E0._CF89[i] = starMissionCompletionTracker.characters[inMemRoster[1][i].stats.CharID].scoutFlagsAchieved;
         for (j = 0; j < 5; j++) {
             if (j < lbl_803297E0._CF80[i] && lbl_803297E0._CF80[i] - lbl_803297E0._CF89[i] > j) {
@@ -2655,7 +2655,7 @@ void fn_80058050(void) {
         fn_800363D8(task, i + 0xE, 1, 0x83, inMemRoster[1][i].stats.CharID);
     }
     getSpaniObj(task, 4)->_5C = 5 << 16;
-    if ((s32)starMissionCompletionTracker._441F[0] == 19) {
+    if ((s32)starMissionCompletionTracker.opponentCaptain == 19) {
         if (g_d_GameSettings.home_AwaySetting ^ 1) {
             getSpaniObj(task, 2)->_54 |= 2;
             getSpaniObj(task, 2)->_5C = (lbl_8034E9A0._470D[1] % 4) << 16;
@@ -2872,7 +2872,7 @@ void someChallengeStarFunction2(SpaniTask* task) {
         }
         lbl_80371C30[task->_14 + 0x45 + lbl_803297E0._CF97].obj->_54 &= ~2;
         lbl_80371C30[task->_14 + 0x45 + lbl_803297E0._CF97].obj->_68 = 1;
-        if ((s8)starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF98].shownOnPauseMenu != 0) {
+        if (starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[lbl_803297E0._CF98].shownOnPauseMenu != 0) {
             text = lbl_8010A768[set][lbl_803297E0._CF98]._0;
         } else if (challengeStarRelatedInd(lbl_803297E0._CF9C, lbl_803297E0._CF98)) {
             text = lbl_8010A768[set][lbl_803297E0._CF98]._0;
@@ -2917,7 +2917,7 @@ void someChallengeStarFunction(SpaniTask* task) {
             lbl_80371C30[task->_14 + 0x45 + lbl_803297E0._CF98].obj->_5C = 0x10000;
         }
         mission = lbl_803297E0._CF98;
-        if ((s8)starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[mission].shownOnPauseMenu != 0) {
+        if (starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[mission].shownOnPauseMenu != 0) {
             text = lbl_8010A768[set][mission]._0;
         } else if (challengeStarRelatedInd(lbl_803297E0._CF9C, mission)) {
             text = lbl_8010A768[set][lbl_803297E0._CF98]._0;
@@ -2974,7 +2974,7 @@ void drawStarProgressionMenu(SpaniTask* task) {
     getSpaniObj(task, 0x25)->_5C = charId << 16;
     shown = determineIfMissionDescriptionIsShown(charId);
     getSpaniObj(task, 0x26)->_5C = (4 - shown) << 16;
-    if ((s8)starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[0].shownOnPauseMenu != 0) {
+    if (starMissionCompletionTracker.characters[lbl_803297E0._CF9C].inGameMissionTracker[0].shownOnPauseMenu != 0) {
         text = lbl_8010A768[set][0]._0;
     } else if (lbl_8010A768[set][0]._6 <= starMissionCompletionTracker._4415) {
         text = 0x1C5;

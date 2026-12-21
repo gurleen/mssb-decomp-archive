@@ -1,42 +1,8 @@
 #include "static/static_8006C48C.h"
+#include "static/mission_state.h"
 #include "static/text_state.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
-
-typedef struct MissionDesc {
-    /* 0x00 */ u8 _00[0x4];
-    /* 0x04 */ s8 stars[1]; // indexed by [mode * 6 + level]
-} MissionDesc;
-
-typedef struct MissionChar {
-    /* 0x00 */ MissionDesc* desc;
-    /* 0x04 */ s8 _04;
-    /* 0x05 */ s8 _05;
-    /* 0x06 */ s8 _06;
-    /* 0x07 */ u8 _07[0x9 - 0x7];
-    /* 0x09 */ struct {
-        /* 0x0 */ s8 flag; // negative once the star is earned
-        /* 0x1 */ s8 unlocked;
-    } stars[10];
-    /* 0x1D */ u8 _1D[0x31 - 0x1D];
-    /* 0x31 */ s8 status;
-    /* 0x32 */ u8 _32[0x34 - 0x32];
-} MissionChar; // size: 0x34
-
-typedef struct MissionTracker {
-    /* 0x0000 */ MissionChar chars[54];
-    /* 0x0AF8 */ u8 _0AF8[0x4415 - 0xAF8];
-    /* 0x4415 */ u8 _4415;
-    /* 0x4416 */ u8 _4416[0x441C - 0x4416];
-    /* 0x441C */ u8 _441C;
-    /* 0x441D */ u8 _441D;
-    /* 0x441E */ u8 _441E;
-    /* 0x441F */ u8 _441F;
-    /* 0x4420 */ u8 _4420[0x4422 - 0x4420];
-    /* 0x4422 */ u8 _4422;
-    /* 0x4423 */ u8 _4423[0x444D - 0x4423];
-    /* 0x444D */ u8 _444D[54];
-} MissionTracker;
 
 typedef struct StarReq {
     /* 0x0 */ s16 _0;
@@ -61,8 +27,7 @@ typedef struct BigMenuState {
     /* 0x0CF6C */ u8 _CF6C[4];
 } BigMenuState;
 
-extern MissionTracker starMissionCompletionTracker;
-extern u8 lbl_803CB8F0[6];
+extern u8 lbl_803CB8F0[8];
 extern MissionInfo lbl_800E8558[];
 extern s16 lbl_8010B444[][11];
 extern StarReq lbl_8010A768[][10];
@@ -116,8 +81,8 @@ void fn_8006CEBC(void) {
 
 // .text:0x8006CDC0 size:0xFC
 s32 fn_8006CDC0(s32 index) {
-    MissionTracker* tr = &starMissionCompletionTracker;
-    MissionChar* ch;
+    StarMissionCompletionTracker* tr = &starMissionCompletionTracker;
+    ChallengeTrackingStruct* ch;
     s32 count;
     s32 i;
 
@@ -125,9 +90,9 @@ s32 fn_8006CDC0(s32 index) {
         return 0;
     }
     count = 0;
-    ch = &tr->chars[index];
+    ch = &tr->characters[index];
     for (i = 0; i < 10; i++) {
-        if (ch->stars[i].flag < 0) {
+        if (ch->inGameMissionTracker[i].starMissionStatus < 0) {
             count++;
         }
     }
@@ -136,7 +101,7 @@ s32 fn_8006CDC0(s32 index) {
 
 // .text:0x8006CCA4 size:0x11C
 s32 determineIfMissionDescriptionIsShown(s32 index) {
-    MissionChar* ch = &starMissionCompletionTracker.chars[index];
+    ChallengeTrackingStruct* ch = &starMissionCompletionTracker.characters[index];
     s32 count;
     s32 i;
 
@@ -145,17 +110,17 @@ s32 determineIfMissionDescriptionIsShown(s32 index) {
     } else {
         count = 0;
         for (i = 0; i < 10; i++) {
-            if (ch->stars[i].flag < 0) {
+            if (ch->inGameMissionTracker[i].starMissionStatus < 0) {
                 count++;
             }
         }
     }
-    return lbl_8010B444[ch->_05][count];
+    return lbl_8010B444[ch->variantClassification][count];
 }
 
 static inline s32 countEarnedStars(s32 index) {
-    s32 count;
     s32 i;
+    s32 count;
 
     if (lbl_800E8558[index]._3 == 0) {
         count = 0;
@@ -171,16 +136,15 @@ static inline s32 countEarnedStars(s32 index) {
 }
 
 // .text:0x8006CBE4 size:0xC0
-// The target starts countEarnedStars' i as a copy of count (mr r30,r31) where this builds li r30,0
 s32 challengeRelated(s32 index) {
-    MissionChar* ch = &starMissionCompletionTracker.chars[index];
+    ChallengeTrackingStruct* ch = &starMissionCompletionTracker.characters[index];
 
-    return lbl_8010B444[ch->_05][countEarnedStars(index)];
+    return lbl_8010B444[ch->variantClassification][countEarnedStars(index)];
 }
 
 // .text:0x8006CAC8 size:0x11C
 f32 starMissionMenu(s32 index) {
-    MissionChar* ch = &starMissionCompletionTracker.chars[index];
+    ChallengeTrackingStruct* ch = &starMissionCompletionTracker.characters[index];
     s32 count;
     s32 i;
 
@@ -189,12 +153,12 @@ f32 starMissionMenu(s32 index) {
     } else {
         count = 0;
         for (i = 0; i < 10; i++) {
-            if (ch->stars[i].flag < 0) {
+            if (ch->inGameMissionTracker[i].starMissionStatus < 0) {
                 count++;
             }
         }
     }
-    return lbl_8010B4B4[ch->_05][count];
+    return lbl_8010B4B4[ch->variantClassification][count];
 }
 
 // .text:0x8006CA9C size:0x2C
@@ -206,22 +170,22 @@ f32 fn_8006CA9C(void) {
 // Registers only: the target keeps tr in r6, i in r10 and level in r8
 void fn_8006C9D8(void) {
     s32 i;
-    MissionTracker* tr = &starMissionCompletionTracker;
-    MissionChar* ch = tr->chars;
+    StarMissionCompletionTracker* tr = &starMissionCompletionTracker;
+    ChallengeTrackingStruct* ch = tr->characters;
     s32 level = tr->_4415 * 6 + tr->_441C;
     s8 star;
 
-    for (i = 0; i < 54; i++, ch++) {
-        if (ch->status != 1) {
-            star = ch->desc->stars[level];
-            if (ch->_06 == star && star != 0) {
-                if ((s32)tr->_441F == 19) {
-                    if (ch->status == 2) {
-                        ch->status = 1;
+    for (i = 0; i < 54; ch++, i++) {
+        if (ch->recruitmentStatus != 1) {
+            star = ch->scoutFlagPointer->required[level];
+            if (ch->scoutFlagsAchieved == star && star != 0) {
+                if ((s32)tr->opponentCaptain == 19) {
+                    if (ch->recruitmentStatus == 2) {
+                        ch->recruitmentStatus = 1;
                         tr->_444D[i] = 1;
                     }
-                } else if (ch->status != 2 && ch->_04 == tr->_441E) {
-                    ch->status = 1;
+                } else if (ch->recruitmentStatus != 2 && ch->challengeCaptain == tr->_441E) {
+                    ch->recruitmentStatus = 1;
                     tr->_444D[i] = 1;
                 }
             }
@@ -230,33 +194,33 @@ void fn_8006C9D8(void) {
 }
 
 // .text:0x8006C7C4 size:0x214
-// The target rereads ch->status on every pass and steps a pointer it never reads by 0x34 per
-// character; this hoists the read. Its status test also reads a pointer left by the last loop
 void starMissionRelated2(void) {
     s32 found[6];
-    MissionChar* ch = starMissionCompletionTracker.chars;
-    s32 i;
+    StarMissionCompletionTracker* tr = &starMissionCompletionTracker;
+    ChallengeTrackingStruct* ch;
     s32 j;
+    s32 i;
+    s32 team = tr->_441C;
 
-    found[0] = 0;
-    found[1] = 0;
-    found[2] = 0;
-    found[3] = 0;
-    found[4] = 0;
-    found[5] = 0;
+    for (j = 0; j < 6; j++) {
+        found[j] = 0;
+    }
     for (i = 0; i < 54; i++) {
+        ch = &tr->characters[i];
         for (j = 0; j < 6; j++) {
-            if (i == lbl_803CB8F0[j] && ch->status == 1 && starMissionCompletionTracker._441C != j) {
+            if (i == lbl_803CB8F0[j] && ch->recruitmentStatus == 1 && team != j) {
                 found[j] = 1;
             }
         }
     }
+
+    // The original checks the last character visited before scanning a team.
     for (j = 0; j < 6; j++) {
-        if (found[j] != 0 && ch->status == 0) {
+        if (found[j] != 0 && ch->recruitmentStatus == 0) {
             for (i = 0; i < 54; i++) {
-                ch = &starMissionCompletionTracker.chars[i];
-                if (ch->status == 0 && ch->_04 == j) {
-                    ch->status = 2;
+                ch = &tr->characters[i];
+                if (ch->recruitmentStatus == 0 && ch->challengeCaptain == j) {
+                    ch->recruitmentStatus = 2;
                 }
             }
         }
@@ -265,9 +229,9 @@ void starMissionRelated2(void) {
 
 // .text:0x8006C79C size:0x28
 BOOL fn_8006C79C(s32 index) {
-    MissionChar* ch = &starMissionCompletionTracker.chars[index];
+    ChallengeTrackingStruct* ch = &starMissionCompletionTracker.characters[index];
 
-    return ch->status == 1;
+    return ch->recruitmentStatus == 1;
 }
 
 // .text:0x8006C6C4 size:0xD8
@@ -276,7 +240,7 @@ s32 fn_8006C6C4(void) {
     s32 i;
 
     for (i = 0; i < 54; i++) {
-        if (starMissionCompletionTracker.chars[i].status == 1) {
+        if (starMissionCompletionTracker.characters[i].recruitmentStatus == 1) {
             count++;
         }
     }
@@ -289,7 +253,7 @@ BOOL fn_8006C5CC(void) {
     s32 i;
 
     for (i = 0; i < 54; i++) {
-        if (starMissionCompletionTracker.chars[i].status == 1 && starMissionCompletionTracker.chars[i]._04 != 5) {
+        if (starMissionCompletionTracker.characters[i].recruitmentStatus == 1 && starMissionCompletionTracker.characters[i].challengeCaptain != 5) {
             count++;
         }
     }
@@ -297,32 +261,30 @@ BOOL fn_8006C5CC(void) {
 }
 
 // .text:0x8006C48C size:0x140
-// Registers only: the saved registers r18-r27 are assigned in another order
+// The remaining register differences are in r18-r22.
 void challengeDrawStarsOnMissionMenu(void) {
-    s32 k;
     s32 i;
-    s32 count;
+    s32 k;
     s32 type;
-    s16 need;
-    s16 minLevel;
-    u8 level = starMissionCompletionTracker._4415;
+    s32 minLevel;
+    s32 need;
+    s32 level = starMissionCompletionTracker._4415;
 
     for (i = 0; i < 54; i++) {
-        if (lbl_800E8558[i]._3 == 1 && starMissionCompletionTracker.chars[i].status == 1) {
+        if (lbl_800E8558[i]._3 == 1 && starMissionCompletionTracker.characters[i].recruitmentStatus == 1) {
             for (k = 0; k < 10; k++) {
                 type = lbl_8010A768[lbl_800E8558[i].table][k].type;
                 need = lbl_8010A768[lbl_800E8558[i].table][k].count;
                 minLevel = lbl_8010A768[lbl_800E8558[i].table][k].level;
                 if (type == 0) {
-                    starMissionCompletionTracker.chars[i].stars[k].unlocked = 1;
+                    starMissionCompletionTracker.characters[i].inGameMissionTracker[k].shownOnPauseMenu = 1;
                 }
                 if (challengeStarRelatedInd(i, k) != 0) {
-                    starMissionCompletionTracker.chars[i].stars[k].unlocked = 1;
+                    starMissionCompletionTracker.characters[i].inGameMissionTracker[k].shownOnPauseMenu = 1;
                 }
                 if (type == 1) {
-                    count = countEarnedStars(i);
-                    if (count >= need && level >= minLevel) {
-                        starMissionCompletionTracker.chars[i].stars[k].unlocked = 1;
+                    if (countEarnedStars(i) >= need && level >= minLevel) {
+                        starMissionCompletionTracker.characters[i].inGameMissionTracker[k].shownOnPauseMenu = 1;
                     }
                 }
             }

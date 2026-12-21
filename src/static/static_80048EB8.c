@@ -1,4 +1,5 @@
 #include "static/static_80048EB8.h"
+#include "static/mission_state.h"
 #include "static/scene.h"
 #include "static/orderchange.h"
 #include "static/spani_default.h"
@@ -80,15 +81,6 @@ typedef struct ChallengeInnings {
 } ChallengeInnings; // size: 0x3
 
 extern ChallengeInnings lbl_8010B600[];
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x16C2];
-    /* 0x16C2 */ s16 _16C2;
-    /* 0x16C4 */ u8 _16C4[0x441D - 0x16C4];
-    /* 0x441D */ u8 _441D;
-    /* 0x441E */ u8 _441E;
-    /* 0x441F */ u8 _441F;
-} starMissionCompletionTracker;
 
 extern u8 lbl_800EFBA4[16];
 
@@ -325,7 +317,7 @@ void possiblyTransferDataBetweenDifferentRels(void) {
         lbl_803C5F04.prevOption[1] = lbl_803C5F04.option[1] = 0;
         lbl_803C5F04.option[4] = lbl_803C5F04.prevOption[4] = 1;
         if (starMissionCompletionTracker._441D != 9) {
-            s32 kind = starMissionCompletionTracker._441F;
+            s32 kind = starMissionCompletionTracker.opponentCaptain;
 
             if (kind == 9) {
                 lbl_803C5F04.option[3] = lbl_8010B600[g_d_GameSettings.challengeDifficulty]._1 / 2u;

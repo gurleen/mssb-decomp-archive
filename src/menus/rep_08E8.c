@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/mission_state.h"
 #include "game/scoreboard.h"
 #include "static/text_state.h"
 #include "static/save_flags.h"
@@ -47,16 +48,8 @@ typedef struct MenuMissionPair08E8 {
     /* 0x1 */ s8 _1;
 } MenuMissionPair08E8; // size: 0x2
 
-typedef struct MenuCharDef08E8 {
-    /* 0x00 */ s8 _00;
-    /* 0x01 */ s8 _01;
-    /* 0x02 */ s8 _02;
-    /* 0x03 */ s8 _03;
-    /* 0x04 */ u8 _04[0x1C - 0x4];
-} MenuCharDef08E8; // size: 0x1C
-
 typedef struct MenuCharacter08E8 {
-    /* 0x00 */ MenuCharDef08E8* _00;
+    /* 0x00 */ ScoutFlagTable* _00;
     /* 0x04 */ s8 _04;
     /* 0x05 */ s8 _05;
     /* 0x06 */ s8 _06;
@@ -237,7 +230,7 @@ typedef struct MenuMissionDef08E8 {
 } MenuMissionDef08E8; // size: 0xA
 
 extern MenuCharEntry08E8 lbl_800E8558[54];
-extern MenuCharDef08E8 lbl_801094E4[54];
+extern ScoutFlagTable lbl_801094E4[54];
 extern struct {
     /* 0x0000 */ u8 _0000[0x4380];
     /* 0x4380 */ u8 _4380[6][0x48];
@@ -2318,8 +2311,8 @@ void fn_2_46ADC(void) {
     for (i = 0; i < 0x36; i++) {
         c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
         c->_00 = &lbl_801094E4[i];
-        c->_04 = c->_00->_00;
-        c->_05 = c->_00->_01;
+        c->_04 = c->_00->captain;
+        c->_05 = c->_00->variant;
         c->_07 = 0;
         c->_06 = 0;
         c->_08 = 0;
@@ -2344,8 +2337,8 @@ void fn_2_468DC(void) {
     for (i = 0; i < 0x36; i++) {
         c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
         c->_00 = &lbl_801094E4[i];
-        c->_04 = c->_00->_00;
-        c->_05 = c->_00->_01;
+        c->_04 = c->_00->captain;
+        c->_05 = c->_00->variant;
     }
 }
 

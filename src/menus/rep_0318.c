@@ -1,4 +1,5 @@
 #include "menus/rep_0318.h"
+#include "static/mission_state.h"
 #include "menus/selection.h"
 #include "static/save_flags.h"
 #include "static/lineup.h"
@@ -80,29 +81,6 @@ typedef struct CharEntry0318 {
 } CharEntry0318; // size: 0xA0
 
 extern CharEntry0318 inMemRoster[2][9];
-extern struct {
-    /* 0x0000 */ struct {
-        /* 0x00 */ u8 _00[0x31];
-        /* 0x31 */ s8 _31;
-        /* 0x32 */ u8 _32[0x34 - 0x32];
-    } characters[54];
-    /* 0x0AF8 */ u8 _0AF8[0x40B8 - 0xAF8];
-    /* 0x40B8 */ struct {
-        /* 0x0 */ s16 _0;
-        /* 0x2 */ u8 _2;
-        /* 0x3 */ s8 _3;
-        /* 0x4 */ u8 _4;
-        /* 0x5 */ u8 _5;
-    } _40B8[9];
-    /* 0x40EE */ u8 _40EE[0x441D - 0x40EE];
-    /* 0x441D */ u8 _441D;
-    /* 0x441E */ u8 _441E;
-    /* 0x441F */ s8 _441F;
-    /* 0x4420 */ u8 _4420[0x4445 - 0x4420];
-    /* 0x4445 */ u8 _4445;
-    /* 0x4446 */ u8 _4446[0x44EF - 0x4446];
-    /* 0x44EF */ s8 _44EF;
-} starMissionCompletionTracker;
 extern struct {
     /* 0x0 */ u8 _0[3];
     /* 0x3 */ u8 _3;
@@ -1578,7 +1556,7 @@ void fn_2_BF90(void) {
 
     memset(lbl_8034E9A0._4757, 0, sizeof(lbl_8034E9A0._4757));
     for (j = 0; j < 12; j++) {
-        if (lbl_80108EC4[j] == starMissionCompletionTracker._441F) {
+        if (lbl_80108EC4[j] == starMissionCompletionTracker.signedOpponentCaptain) {
             lbl_8034E9A0._470C = j;
             grp = lbl_8034E9A0._470C;
         }
@@ -1615,7 +1593,7 @@ void fn_2_B920(void) {
         for (i = 0; i < 12; i++) {
             if (lbl_80108EC4[i] == starMissionCompletionTracker._441D) {
                 lbl_8034E9A0._470B = i;
-            } else if (lbl_80108EC4[i] == starMissionCompletionTracker._441F) {
+            } else if (lbl_80108EC4[i] == starMissionCompletionTracker.signedOpponentCaptain) {
                 lbl_8034E9A0._470C = i;
             }
         }
@@ -2196,7 +2174,7 @@ void fn_2_95D8(void) {
                 } else if (t == 0) {
                     cap = lbl_8034E9A0._46E0[t];
                 } else {
-                    cap = starMissionCompletionTracker._441F;
+                    cap = starMissionCompletionTracker.signedOpponentCaptain;
                 }
                 if (lbl_803C6724.character[t][i] == cap) {
                     color[t] = 0x88FF;
@@ -2533,7 +2511,7 @@ void fn_2_8940(void) {
             dst->_74[20] = src->_74[20];
             lbl_80354720[t][i].position = lbl_803C6724.position[t][i];
             if (t == 0 && g_d_GameSettings.GameModeSelected == 5) {
-                value = lbl_2_bss_3A8[starMissionCompletionTracker._40B8[i]._0];
+                value = lbl_2_bss_3A8[starMissionCompletionTracker.slots[i].charId];
                 dst->_26 = value / 2;
                 dst->_27 = value % 2;
             }
@@ -2678,13 +2656,13 @@ void fn_2_7DDC(void) {
     }
     if (g_d_GameSettings.GameModeSelected == 5) {
         for (c = 0; c < 54; c++) {
-            if (starMissionCompletionTracker.characters[c]._31 == 1) {
+            if (starMissionCompletionTracker.characters[c].recruitmentStatus == 1) {
                 lbl_8034E9A0._4757[c] = 0;
                 fn_800506E8(0, c, 0);
             } else {
                 lbl_8034E9A0._4757[c] = 1;
                 id = fn_80067AC8(c, 0);
-                if (id != -1 && starMissionCompletionTracker.characters[id]._31 == 1) {
+                if (id != -1 && starMissionCompletionTracker.characters[id].recruitmentStatus == 1) {
                     fn_800506E8(0, c, 0);
                 } else {
                     fn_800506E8(0, c, 1);
@@ -2822,20 +2800,20 @@ void fn_2_7504(void) {
                     cap = starMissionCompletionTracker._441D;
                     unique = 1;
                     for (i = 1; i < 9; i++) {
-                        if (starMissionCompletionTracker._40B8[0]._3 == starMissionCompletionTracker._40B8[i]._3) {
+                        if (starMissionCompletionTracker.slots[0].position == starMissionCompletionTracker.slots[i].position) {
                             unique = 0;
                         }
                     }
                     keep = unique;
                 } else {
-                    cap = starMissionCompletionTracker._441F;
+                    cap = starMissionCompletionTracker.signedOpponentCaptain;
                 }
                 for (j = 0; j < 9; j++) {
                     id = lbl_803C6724.character[t][j];
                     if (t == 0 && lbl_803297E0._CFA1 == 0) {
-                        lbl_803C6724.position[t][j] = starMissionCompletionTracker._40B8[j]._3;
+                        lbl_803C6724.position[t][j] = starMissionCompletionTracker.slots[j].position;
                     } else if (t == 0 && keep) {
-                        lbl_803C6724.position[t][j] = starMissionCompletionTracker._40B8[j]._3;
+                        lbl_803C6724.position[t][j] = starMissionCompletionTracker.slots[j].position;
                     } else {
                         lbl_803C6724.position[t][j] = j;
                     }
@@ -2847,7 +2825,7 @@ void fn_2_7504(void) {
             }
             if (lbl_803CBBCC->previousStep != 11 && lbl_803297E0._CFA1 == 0) {
                 for (i = 0; i < 9; i++) {
-                    lbl_2_bss_3A8[starMissionCompletionTracker._40B8[i]._0] = starMissionCompletionTracker._40B8[i]._4;
+                    lbl_2_bss_3A8[starMissionCompletionTracker.slots[i].charId] = starMissionCompletionTracker.slots[i]._4;
                 }
             }
         }
@@ -2955,7 +2933,7 @@ void fn_2_6AF4(void) {
     u8 id;
 
     for (i = 0; i < 12; i++) {
-        if (starMissionCompletionTracker._441F == lbl_80108EC4[i]) {
+        if (starMissionCompletionTracker.signedOpponentCaptain == lbl_80108EC4[i]) {
             grp = i;
             break;
         }
@@ -2969,9 +2947,9 @@ void fn_2_6AF4(void) {
         lbl_803C6724._4A[1][i] = 1;
     }
     lbl_8034E9A0._46E0[0] = starMissionCompletionTracker._441D;
-    lbl_8034E9A0._46E0[1] = starMissionCompletionTracker._441F;
+    lbl_8034E9A0._46E0[1] = starMissionCompletionTracker.signedOpponentCaptain;
     for (i = 0; i < 9; i++) {
-        if (starMissionCompletionTracker.characters[lbl_803C6724.character[1][i]]._31 == 1) {
+        if (starMissionCompletionTracker.characters[lbl_803C6724.character[1][i]].recruitmentStatus == 1) {
             lbl_803C6724.character[1][i] = 54;
         }
     }
@@ -2985,9 +2963,9 @@ void fn_2_6884(void) {
     s8 group;
 
     for (i = 0; i < 9; i++) {
-        id = starMissionCompletionTracker._40B8[i]._0;
+        id = starMissionCompletionTracker.slots[i].charId;
         lbl_803C6724.character[0][i] = id;
-        lbl_80354720[0][i].battingSlot = starMissionCompletionTracker._40B8[i]._2;
+        lbl_80354720[0][i].battingSlot = starMissionCompletionTracker.slots[i].battingSlot;
         lbl_80354720[0][i].rosterIndex = i;
         lbl_803C6724._4A[0][i] = 1;
         lbl_80354720[0][i].position = i;
@@ -3490,9 +3468,9 @@ void fn_2_5444(u8 port) {
     lbl_2_bss_F468._3D[port] = 0;
     if (g_d_GameSettings.GameModeSelected == 5) {
         for (i = 0; i < 9; i++) {
-            starMissionCompletionTracker._40B8[i]._0 = inMemRoster[0][i].CharID = lbl_803C6724.character[0][i];
-            starMissionCompletionTracker._40B8[i]._2 = i;
-            starMissionCompletionTracker._40B8[i]._3 = lbl_80354720[0][i].position = lbl_803C6724.position[0][i];
+            starMissionCompletionTracker.slots[i].charId = inMemRoster[0][i].CharID = lbl_803C6724.character[0][i];
+            starMissionCompletionTracker.slots[i].battingSlot = i;
+            starMissionCompletionTracker.slots[i].position = lbl_80354720[0][i].position = lbl_803C6724.position[0][i];
         }
         fn_800625A4(0, 0x13);
         fn_800625A4(1, 0x13);
@@ -3938,9 +3916,9 @@ void fn_2_3624(u8 port) {
             lbl_2_bss_F468._65[team] = 1;
             if (g_d_GameSettings.GameModeSelected == 5) {
                 for (i = 0; i < 9; i++) {
-                    starMissionCompletionTracker._40B8[i]._0 = inMemRoster[0][i].CharID = lbl_803C6724.character[0][i];
-                    starMissionCompletionTracker._40B8[i]._2 = i;
-                    starMissionCompletionTracker._40B8[i]._3 = lbl_80354720[0][i].position = lbl_803C6724.position[0][i];
+                    starMissionCompletionTracker.slots[i].charId = inMemRoster[0][i].CharID = lbl_803C6724.character[0][i];
+                    starMissionCompletionTracker.slots[i].battingSlot = i;
+                    starMissionCompletionTracker.slots[i].position = lbl_80354720[0][i].position = lbl_803C6724.position[0][i];
                 }
                 lbl_2_bss_F468._2E = 0;
                 lbl_2_bss_100B4 = 1;
@@ -4089,7 +4067,7 @@ s32 fn_2_33BC(void) {
     s32 i;
 
     for (i = 1; i < 9; i++) {
-        if (starMissionCompletionTracker._40B8[0]._3 == starMissionCompletionTracker._40B8[i]._3) {
+        if (starMissionCompletionTracker.slots[0].position == starMissionCompletionTracker.slots[i].position) {
             ret = 0;
         }
     }

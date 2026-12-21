@@ -5,6 +5,7 @@
 #include "game/play_types.h"
 #include "game/stat_types.h"
 #include "game/controls.h"
+#include "static/mission_state.h"
 
 #define SQRT2_LINKAGE extern
 #include "math.h"
@@ -1081,36 +1082,6 @@ typedef struct _GameControlsStruct {
 
 extern GameControlsStruct g_GameLogic;
 
-typedef enum _CHALLENGE_CAPTAIN {
-    CHALLENGE_CAPTAIN_MARIO,
-    CHALLENGE_CAPTAIN_PEACH,
-    CHALLENGE_CAPTAIN_WARIO,
-    CHALLENGE_CAPTAIN_DK,
-    CHALLENGE_CAPTAIN_YOSHI,
-    CHALLENGE_CAPTAIN_BOWSER,
-} CHALLENGE_CAPTAIN;
-
-typedef enum _CHARACTER_VARIANT_CLASSIFICATION {
-    CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_CAPTAIN,
-    CHARACTER_VARIANT_CLASSIFICATION_SECONDARY_CAPTAIN,
-    CHARACTER_VARIANT_CLASSIFICATION_UNIQUE_NON_CAPTAIN,
-    CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_VARIANT,
-    CHARACTER_VARIANT_CLASSIFICATION_SECONDARY_VARIANT,
-} CHARACTER_VARIANT_CLASSIFICATION;
-
-typedef enum _STAR_MISSION_TRACKING {
-    STAR_MISSION_TRACKING_NOT_COMPLETED = 0,
-    STAR_MISSION_TRACKING_TRACK1_COMPLETION = 1,
-    STAR_MISSION_TRACKING_COMPLETED_SAVED = 254,
-    STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY = 255,
-} STAR_MISSION_TRACKING;
-
-typedef enum _CHALLENGE_RECRUITMENT_CD {
-    CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED,
-    CHALLENGE_RECRUITMENT_CD_RECRUITED,
-    CHALLENGE_RECRUITMENT_CD_ON_BJ_TEAM,
-} CHALLENGE_RECRUITMENT_CD;
-
 typedef enum _FIELDING_ABILITIES {
     FIELDING_ABILITIES_WALL_SPLAT = 0x1,
     FIELDING_ABILITIES_WALL_JUMP = 0x2,
@@ -1129,26 +1100,6 @@ typedef enum _FIELDING_ABILITIES {
     FIELDING_ABILITIES_UNASSIGNED = 0x4000,
     FIELDING_ABILITIES_UNASSIGNED2 = 0x8000,
 } FIELDING_ABILITIES;
-
-typedef struct _starMissionTrackingPair {
-    /*0x000*/ E(s8, STAR_MISSION_TRACKING) starMissionStatus;
-    /*0x001*/ u8 shownOnPauseMenu;
-} starMissionTrackingPair;
-
-// This is pack disabled in ghidra.
-typedef struct _ChallengeTrackingStruct {
-    /*0x000*/ struct ScoutFlagTable* scoutFlagPointer;
-    /*0x004*/ E(u8, CHALLENGE_CAPTAIN) challengeCaptain; // Created by retype action
-    /*0x005*/ E(s8, CHARACTER_VARIANT_CLASSIFICATION) variantClassification;
-    /*0x006*/ s8 scoutFlagsAchieved;
-    /*0x007*/ u8 _7;
-    /*0x008*/ u8 _8;
-    /*0x009*/ starMissionTrackingPair inGameMissionTracker[10];
-    /*0x01D*/ starMissionTrackingPair saveFileMissionTracker[10];
-    /*0x031*/ E(s8, CHALLENGE_RECRUITMENT_CD) _31;
-    /*0x032*/ u8 _32;
-    /*0x033*/ u8 _33;
-} ChallengeTrackingStruct; // size: 0x34
 
 typedef struct _ChemistryTable {
     /*0x000*/ u8 Mario;
@@ -1264,28 +1215,6 @@ typedef struct _UnkSimulationRelatedStruct {
 } UnkSimulationRelatedStruct; // size: 0xC
 
 extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
-
-// One 0x4508-byte object: code in every module reaches all its fields from this symbol
-typedef struct _StarMissionCompletionTracker {
-    /*0x0000*/ ChallengeTrackingStruct characters[54]; // indexed by character ID
-    /*0x0AF8*/ u8 _0AF8[0x16C2 - 0xAF8];
-    /*0x16C2*/ s16 _16C2;
-    /*0x16C4*/ u8 _16C4[0x43C0 - 0x16C4];
-    /*0x43C0*/ s16 _43C0;
-    /*0x43C2*/ u8 _43C2[0x43D6 - 0x43C2];
-    /*0x43D6*/ u8 _43D6[54]; // indexed by character ID
-    /*0x440C*/ u8 _440C[0x4415 - 0x440C];
-    /*0x4415*/ u8 _4415;
-    /*0x4416*/ u8 _4416[0x441C - 0x4416];
-    /*0x441C*/ u8 _441C;
-    /*0x441D*/ u8 _441D;
-    /*0x441E*/ u8 _441E;
-    /*0x441F*/ u8 _441F[0x44F1 - 0x441F];
-    /*0x44F1*/ u8 _44F1;
-    /*0x44F2*/ u8 _44F2[0x4508 - 0x44F2];
-} StarMissionCompletionTracker; // size: 0x4508
-
-extern StarMissionCompletionTracker starMissionCompletionTracker;
 
 typedef struct _SomeStarDashStruct {
     /*0x000*/ s16 _0[2];

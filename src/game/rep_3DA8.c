@@ -6,11 +6,6 @@
 #include "Dolphin/rand.h"
 #include "game/rep_3310.h"
 
-typedef struct ScoutFlagTable {
-    /* 0x0 */ u8 _0[4];
-    /* 0x4 */ s8 _4[1][6]; // [_4415][_441C]; the row count is unknown
-} ScoutFlagTable;
-
 typedef struct {
     /* 0x0 */ s8 _0;
     /* 0x1 */ s8 _1;
@@ -243,8 +238,8 @@ BOOL fn_3_165D24(void) {
             id = pitcher->scoutFlagRelated;
             if (id != -1) {
                 c = &tracker->characters[id];
-                if (c->scoutFlagPointer->_4[level][mission] != 0 &&
-                    c->scoutFlagsAchieved < c->scoutFlagPointer->_4[level][mission] && fn_3_1659A0(2)) {
+                if (c->scoutFlagPointer->flags[level][mission] != 0 &&
+                    c->scoutFlagsAchieved < c->scoutFlagPointer->flags[level][mission] && fn_3_1659A0(2)) {
                     bss->_46 = 2;
                 }
             }
@@ -270,8 +265,8 @@ BOOL fn_3_165D24(void) {
             id = batter->charIDForScoutFlagMission;
             if (id != -1) {
                 c = &tracker->characters[id];
-                if (c->scoutFlagPointer->_4[level][mission] != 0 &&
-                    c->scoutFlagsAchieved < c->scoutFlagPointer->_4[level][mission] && fn_3_1659A0(1)) {
+                if (c->scoutFlagPointer->flags[level][mission] != 0 &&
+                    c->scoutFlagsAchieved < c->scoutFlagPointer->flags[level][mission] && fn_3_1659A0(1)) {
                     bss->_46 = 1;
                 }
             }
@@ -668,8 +663,8 @@ void fn_3_164A74(void) {
                 }
             }
             c->scoutFlagsAchieved += bonus;
-            if (c->scoutFlagsAchieved > c->scoutFlagPointer->_4[level][mission]) {
-                c->scoutFlagsAchieved = c->scoutFlagPointer->_4[level][mission];
+            if (c->scoutFlagsAchieved > c->scoutFlagPointer->flags[level][mission]) {
+                c->scoutFlagsAchieved = c->scoutFlagPointer->flags[level][mission];
             }
         } else {
             fn_3_164554();
@@ -699,8 +694,8 @@ void fn_3_164664(void) {
         while (bonus > 0) {
             if (ids[n] != -1) {
                 c = &tracker->characters[ids[n]];
-                if (c->scoutFlagPointer->_4[level][mission] != 0 &&
-                    c->scoutFlagsAchieved < c->scoutFlagPointer->_4[level][mission]) {
+                if (c->scoutFlagPointer->flags[level][mission] != 0 &&
+                    c->scoutFlagsAchieved < c->scoutFlagPointer->flags[level][mission]) {
                     bonus--;
                     c->scoutFlagsAchieved++;
                 }
@@ -729,10 +724,10 @@ void fn_3_164554(void) {
     for (i = 0; i < 9; i++) {
         if (ids[i] != -1 && bss->_12[i]._3 == 1) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->_4[level][mission] != 0) {
+            if (c->scoutFlagPointer->flags[level][mission] != 0) {
                 c->scoutFlagsAchieved += bss->_12[i]._2;
-                if (c->scoutFlagsAchieved > c->scoutFlagPointer->_4[level][mission]) {
-                    c->scoutFlagsAchieved = c->scoutFlagPointer->_4[level][mission];
+                if (c->scoutFlagsAchieved > c->scoutFlagPointer->flags[level][mission]) {
+                    c->scoutFlagsAchieved = c->scoutFlagPointer->flags[level][mission];
                 }
             }
         }
@@ -764,8 +759,8 @@ void fn_3_16440C(void) {
     for (i = 0; i < 9; i++) {
         if (charID == ids[i]) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->_4[level][mission] != 0) {
-                bss->_12[i]._1 = c->scoutFlagPointer->_4[level][mission];
+            if (c->scoutFlagPointer->flags[level][mission] != 0) {
+                bss->_12[i]._1 = c->scoutFlagPointer->flags[level][mission];
                 bss->_12[i]._0 = c->scoutFlagsAchieved;
                 bss->_12[i]._2 = bonus;
                 bonus = 0;
@@ -801,7 +796,7 @@ void fn_3_163E94(void) {
                 c = &tracker->characters[ids[n]];
                 if (bss->_00[n]._1 != 0 && bss->_00[n]._0 < bss->_00[n]._1) {
                     bonus--;
-                    bss->_12[n]._1 = c->scoutFlagPointer->_4[level][mission];
+                    bss->_12[n]._1 = c->scoutFlagPointer->flags[level][mission];
                     bss->_12[n]._0 = c->scoutFlagsAchieved;
                     bss->_12[n]._2++;
                     bss->_12[n]._3 = 1;
@@ -833,9 +828,9 @@ void fn_3_163D34(void) {
     for (i = 0; i < 9; i++) {
         if (ids[i] != -1) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->_4[level][mission] != 0) {
+            if (c->scoutFlagPointer->flags[level][mission] != 0) {
                 bss->_00[i]._0 = c->scoutFlagsAchieved;
-                bss->_00[i]._1 = c->scoutFlagPointer->_4[level][mission];
+                bss->_00[i]._1 = c->scoutFlagPointer->flags[level][mission];
             }
         }
     }
@@ -858,8 +853,8 @@ BOOL fn_3_163BD4(void) {
     for (i = 0; i < 9; i++) {
         if (ids[i] != -1) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->_4[level][mission] != 0 &&
-                c->scoutFlagsAchieved < c->scoutFlagPointer->_4[level][mission]) {
+            if (c->scoutFlagPointer->flags[level][mission] != 0 &&
+                c->scoutFlagsAchieved < c->scoutFlagPointer->flags[level][mission]) {
                 ret = TRUE;
             }
         }
@@ -889,7 +884,7 @@ BOOL fn_3_163A7C(void) {
         charID = batter->charID;
     }
     for (i = 0; i < 9; i++) {
-        if (charID == ids[i] && tracker->characters[ids[i]].scoutFlagPointer->_4[level][mission] != 0) {
+        if (charID == ids[i] && tracker->characters[ids[i]].scoutFlagPointer->flags[level][mission] != 0) {
             ret = TRUE;
         }
     }
@@ -930,9 +925,9 @@ void fn_3_1637EC(void) {
     for (i = 0; i < 9; i++) {
         if (ids[i] != -1) {
             c = &tracker->characters[ids[i]];
-            if (c->scoutFlagPointer->_4[level][mission] != 0 &&
-                c->scoutFlagsAchieved < c->scoutFlagPointer->_4[level][mission]) {
-                c->scoutFlagsAchieved = c->scoutFlagPointer->_4[level][mission];
+            if (c->scoutFlagPointer->flags[level][mission] != 0 &&
+                c->scoutFlagsAchieved < c->scoutFlagPointer->flags[level][mission]) {
+                c->scoutFlagsAchieved = c->scoutFlagPointer->flags[level][mission];
             }
         }
     }

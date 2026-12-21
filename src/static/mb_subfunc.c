@@ -1,4 +1,5 @@
 #include "static/mb_subfunc.h"
+#include "static/mission_state.h"
 #include "static/dvdsys.h"
 #include "static/text_state.h"
 #include "static/save_state.h"
@@ -73,33 +74,6 @@ extern s32 lbl_800E8A2C[5][3];
 extern s32 lbl_800E8A68[5][3];
 extern u8 lbl_800E869C[32];
 
-typedef struct MbMissionChar {
-    /* 0x00 */ u8 _00[0x31];
-    /* 0x31 */ u8 state;
-    /* 0x32 */ u8 _32[2];
-} MbMissionChar; // size: 0x34
-
-typedef struct MbMissionSlot {
-    /* 0x0 */ s16 charId;
-    /* 0x2 */ s8 battingSlot;
-    /* 0x3 */ s8 position;
-    /* 0x4 */ u8 _4;
-    /* 0x5 */ u8 _5;
-} MbMissionSlot; // size: 0x6
-
-typedef struct MbMissions {
-    /* 0x0000 */ MbMissionChar chars[54];
-    /* 0x0AF8 */ u8 _0AF8[0x40B8 - 0xAF8];
-    /* 0x40B8 */ MbMissionSlot slots[9];
-    /* 0x40EE */ u8 _40EE[0x441D - 0x40EE];
-    /* 0x441D */ u8 _441D;
-    /* 0x441E */ u8 _441E;
-    /* 0x441F */ s8 _441F;
-    /* 0x4420 */ u8 _4420[0x4445 - 0x4420];
-    /* 0x4445 */ u8 _4445;
-} MbMissions;
-
-extern MbMissions starMissionCompletionTracker;
 extern MbState lbl_8034E9A0;
 extern MbRosterEntry inMemRoster[2][9];
 extern MbGameOptions gameInitOptions;
@@ -311,7 +285,7 @@ void fn_80068838(void) {
     n = 0;
     memset(pool, -1, sizeof(pool));
     for (i = 0; i < 54; i++) {
-        if ((s32)starMissionCompletionTracker.chars[i].state == 2) {
+        if ((s32)starMissionCompletionTracker.characters[i].recruitmentStatus == 2) {
             if (fn_80067B40(0, i, 1)) {
                 for (j = 0; j < 9; j++) {
                     if (i == lbl_80108EDC[j][0]) {
@@ -467,7 +441,7 @@ void fn_80068838(void) {
                 dst->_74[20] = src->_74[20];
                 if (team == 0) {
                     lbl_80354720[team][i].rosterIndex = i;
-                    lbl_80354720[team][i].battingSlot = starMissionCompletionTracker.slots[i].battingSlot;
+                    lbl_80354720[team][i].battingSlot = (s8)starMissionCompletionTracker.slots[i].battingSlot;
                     lbl_80354720[team][i].position = starMissionCompletionTracker.slots[i].position;
                     inMemRoster[team][i]._26 = starMissionCompletionTracker.slots[i]._4 / 2;
                     inMemRoster[team][i]._27 = starMissionCompletionTracker.slots[i]._4 % 2;
@@ -741,7 +715,7 @@ void fn_800678CC(s32 team) {
         if (team == 0) {
             captain = lbl_8034E9A0._46E0[team] = starMissionCompletionTracker._441D;
         } else {
-            captain = lbl_8034E9A0._46E0[team] = starMissionCompletionTracker._441F;
+            captain = lbl_8034E9A0._46E0[team] = starMissionCompletionTracker.signedOpponentCaptain;
         }
     } else {
         captain = lbl_8034E9A0._46E0[team];

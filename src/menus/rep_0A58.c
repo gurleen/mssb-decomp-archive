@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/mission_state.h"
 #include "static/text_state.h"
 #include "static/save_flags.h"
 #include "static/scene.h"
@@ -100,7 +101,6 @@ typedef struct MenuSave0A58 {
 
 extern MenuSave0A58 lbl_8034E9A0;
 extern u8 lbl_800EFBA4[0x10];
-extern u8 starMissionCompletionTracker[0x4508];
 
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
@@ -1248,7 +1248,7 @@ void fn_2_54BB0(void) {
     MenuTask0A58* child;
 
     lbl_2_bss_1A824C = &lbl_2_bss_1A8250;
-    lbl_2_bss_1A8248 = (void*)starMissionCompletionTracker;
+    lbl_2_bss_1A8248 = (void*)&starMissionCompletionTracker;
     lbl_2_bss_1A8244 = (void*)lbl_80361B20;
     lbl_2_bss_1A823C = &lbl_800E877C;
     lbl_2_bss_1A8234 = &lbl_2_bss_1A8250.main;

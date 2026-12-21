@@ -64,10 +64,7 @@ Every range of `.text` and `.init` in the DOL and three RELs has a source unit. 
 
 The four [MetroTRK file operations](../src/Dolphin/TRK_MINNOW_DOLPHIN/targsupp.s) now have individual function symbols. Their trap and return instructions already linked at eight-byte intervals from `0x80095CB0` to `0x80095CC8`. The former C wrapper exposed them as labels within a single function. The assembler aligns the block once and gives each entry a size of eight bytes.
 
-Three DOL functions still need care when interpreting strict matches. At `d7f38035` all three had matching instruction bytes and linked addresses in `build/GYQE01/main.elf`.
-
-- The stricter check flags [`GetR2`](../src/Dolphin/Runtime/__init_cpp_exceptions.cpp) because MWCC names the C++ function `GetR2__Fv`. Its eight bytes match at `0x8009804C`.
-- Two strict comparisons flag different names for the same addresses. In [`OSExceptionInit`](../src/Dolphin/os/OS.c), `__OSDBINTEND` and `__OSDBJUMPSTART` both resolve to `0x8006DA48`. In [`OSLoadContext`](../src/Dolphin/os/OSContext.c), the begin and end labels resolve to `OSDisableInterrupts` and `OSDisableInterrupts + 0xC` at `0x80070B00` and `0x80070B0C`.
+The strict symbol checks now pass for all three SDK cases. [`GetR2`](../src/Dolphin/Runtime/__init_cpp_exceptions.cpp) uses C linkage at `0x8009804C`. [`OSExceptionInit`](../src/Dolphin/os/OS.c) uses the start of the debugger jump template at `0x8006DA48` as the end of the integrator. [`OSLoadContext`](../src/Dolphin/os/OSContext.c) refers to the first three instructions of [`OSDisableInterrupts`](../src/Dolphin/os/OSInterrupt.c) at `0x80070B00`. The restart interval ends immediately after `mtmsr`, at offset `0xC`.
 
 All 225 functions in [the fielding unit](../src/game/rep_AC8.c) match and link from source. See the [two-candidate search](matching-notes/structure.md) and its [empty slot behavior](input-and-replay.md#fielding-during-a-throw).
 

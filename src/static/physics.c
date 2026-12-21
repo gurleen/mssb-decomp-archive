@@ -95,7 +95,8 @@ typedef struct PhysState {
     /* 0x84 */ s32 _84;
 } PhysState; // size: 0x88
 
-static Vec lbl_800F79A0[2] = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
+static Vec lbl_800F79A0 = { 0.0f, 0.0f, 0.0f };
+static Vec lbl_800F79AC = { 0.0f, 0.0f, 0.0f };
 static PhysState lbl_800F79B8 = {
     { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } },
     { 0.0f, 0.0f, 0.0f },
@@ -130,8 +131,6 @@ void fn_80039A4C(void)
 }
 
 // .text:0x80039310 size:0x73C
-// The target saves one more FPR (f24) and has a 0x10 larger frame, so the stack
-// slots and float registers differ; first draft, not tuned.
 void fn_80039310(PhysState* st, f32 floor, f32 restEnergy)
 {
     Mtx m3;
@@ -147,20 +146,25 @@ void fn_80039310(PhysState* st, f32 floor, f32 restEnergy)
     Vec dir;
     Vec b;
     Vec a;
-    Vec* pt;
     f32 invX;
     f32 invY;
     f32 invZ;
     f32 dt;
     f32 half;
     f32 mag;
+    f32 angle;
+    f32 sine;
+    f32 cosine;
+    f32 invMag;
     f32 energy;
+    f32 height;
+    f32 gravity = 20.0f;
     s32 i;
 
+    dt = (1.0f / 60.0f) * lbl_803CB81C;
     invX = 1.0f / st->inertia.x;
     invY = 1.0f / st->inertia.y;
     invZ = 1.0f / st->inertia.z;
-    dt = (1.0f / 60.0f) * lbl_803CB81C;
     mag = PSVECMag(&st->angVel);
     if (mag >= 50.0f) {
         PSVECScale(&st->angVel, 50.0f / mag, &st->angVel);
@@ -170,7 +174,7 @@ void fn_80039310(PhysState* st, f32 floor, f32 restEnergy)
     PSMTXTransApply(st->mtx, st->mtx, v.x, v.y, v.z);
     PSVECScale(&st->vel, 0.5f * -dt, &v);
     PSVECAdd(&st->vel, &v, &st->vel);
-    st->vel.y = (20.0f * dt) + st->vel.y;
+    st->vel.y = (gravity * dt) + st->vel.y;
     PSVECScale(&st->vel, half, &v);
     PSMTXTransApply(st->mtx, st->mtx, v.x, v.y, v.z);
     memcpy(&w, &st->angVel, sizeof(Vec));
@@ -181,8 +185,8 @@ void fn_80039310(PhysState* st, f32 floor, f32 restEnergy)
     PSVECScale(&k, dt, &k);
     i = 0;
     do {
-        v.y = k.y * ((w.z * w.x) - (0.2f * w.y));
         v.x = k.x * ((w.y * w.z) - (0.2f * w.x));
+        v.y = k.y * ((w.z * w.x) - (0.2f * w.y));
         v.z = k.z * ((w.x * w.y) - (0.2f * w.z));
         if (i == 1 || i == 2) {
             PSVECScale(&v, 2.0f, &v);
@@ -194,11 +198,13 @@ void fn_80039310(PhysState* st, f32 floor, f32 restEnergy)
     PSVECScale(&sum, 1.0f / 6.0f, &v);
     PSVECAdd(&st->angVel, &v, &st->angVel);
     mag = PSVECMag(&st->angVel);
+    // The original computes this before the cutoff and only uses it above the cutoff.
+    invMag = 1.0f / mag;
     if (mag > 0.0001f) {
         half = 0.5f * (-mag * dt);
         sum.x = sin(half);
         sum.y = cos(half);
-        PSVECScale(&st->angVel, (1.0f / mag) * sum.x, (Vec*)&q1);
+        PSVECScale(&st->angVel, invMag * sum.x, (Vec*)&q1);
         q1.w = sum.y;
     } else {
         q1.w = 1.0f;
@@ -209,24 +215,25 @@ void fn_80039310(PhysState* st, f32 floor, f32 restEnergy)
     PSMTXQuat(m3, &q1);
     PSMTXConcat(st->mtx, m3, st->mtx);
     i = 0;
-    pt = st->pts;
     do {
-        PSMTXMultVec(st->mtx, pt, &v);
-        if (v.y > floor) {
+        PSMTXMultVec(st->mtx, &st->pts[i], &v);
+        // The impulse calculation reuses v. Keep the original contact height.
+        height = v.y;
+        if (height > floor) {
             PSMTXCopy(st->mtx, m2);
             m2[2][3] = 0.0f;
             m2[1][3] = 0.0f;
             m2[0][3] = 0.0f;
-            PSVECCrossProduct(&st->angVel, pt, &v);
+            PSVECCrossProduct(&st->angVel, &st->pts[i], &v);
             PSMTXMultVec(m2, &v, &v);
             PSVECAdd(&st->vel, &v, &v);
-            impulse.x = v.x;
             impulse.y = 1.3f * -v.y;
+            impulse.x = v.x;
             impulse.z = v.z;
             sum.x = 0.0f;
             sum.y = -1.0f;
             sum.z = 0.0f;
-            PSMTXMultVec(m2, pt, &w);
+            PSMTXMultVec(m2, &st->pts[i], &w);
             PSMTXScale(m2, invX, invY, invZ);
             PSMTXConcat(st->mtx, m2, m2);
             PSMTXTranspose(st->mtx, m3);
@@ -245,7 +252,7 @@ void fn_80039310(PhysState* st, f32 floor, f32 restEnergy)
             m3[1][3] = 0.0f;
             m3[0][3] = 0.0f;
             PSMTXMultVec(m3, &impulse, &v);
-            PSVECCrossProduct(pt, &v, &v);
+            PSVECCrossProduct(&st->pts[i], &v, &v);
             sum.x = st->angVel.x * st->inertia.x;
             sum.y = st->angVel.y * st->inertia.y;
             sum.z = st->angVel.z * st->inertia.z;
@@ -253,18 +260,18 @@ void fn_80039310(PhysState* st, f32 floor, f32 restEnergy)
             st->angVel.x = v.x * invX;
             st->angVel.y = v.y * invY;
             st->angVel.z = v.z * invZ;
-            st->mtx[1][3] -= v.y - floor;
+            st->mtx[1][3] -= height - floor;
             lbl_803CBCA1 = 1;
         }
         i++;
-        pt++;
     } while (i < 2);
+
     energy = (0.5f * ((st->vel.z * st->vel.z) + ((st->vel.x * st->vel.x) + (st->vel.y * st->vel.y))))
            + (0.5f * ((st->angVel.z * (st->inertia.z * st->angVel.z)) + ((st->angVel.x * (st->inertia.x * st->angVel.x)) + (st->angVel.y * (st->inertia.y * st->angVel.y)))));
     if (st->mtx[1][3] > 0.0f) {
-        energy = (st->mtx[1][3] * 20.0f) + energy;
+        energy = (st->mtx[1][3] * gravity) + energy;
     } else {
-        energy = -((st->mtx[1][3] * 20.0f) - energy);
+        energy = -((st->mtx[1][3] * gravity) - energy);
     }
     if (energy <= restEnergy) {
         st->mtx[1][3] = floor;
@@ -277,15 +284,15 @@ void fn_80039310(PhysState* st, f32 floor, f32 restEnergy)
         PSMTXMultVec(st->mtx, &st->pts[0], &a);
         PSMTXMultVec(st->mtx, &st->pts[1], &b);
         PSVECSubtract(&a, &b, &a);
-        half = 0.5f * (f32)sin(a.y / PSVECMag(&a));
-        mag = sin(half);
-        energy = cos(half);
+        angle = 0.5f * (f32)sin(a.y / PSVECMag(&a));
+        sine = sin(angle);
+        cosine = cos(angle);
         dir.x = 0.0f;
         dir.y = -1.0f;
         dir.z = 0.0f;
         PSVECCrossProduct(&dir, &a, &a);
-        PSVECScale(&a, mag / PSVECMag(&a), (Vec*)&q);
-        q.w = energy;
+        PSVECScale(&a, sine / PSVECMag(&a), (Vec*)&q);
+        q.w = cosine;
         PSMTXQuat(m, &q);
         PSMTXConcat(m, st->mtx, m);
         PSMTXCopy(m, st->mtx);
@@ -293,8 +300,6 @@ void fn_80039310(PhysState* st, f32 floor, f32 restEnergy)
 }
 
 // .text:0x80038F08 size:0x408
-// The target reaches lbl_800F79B8 from lbl_800F79A0's base and has a 0x10 larger
-// frame and one more saved GPR; this build loads lbl_800F79B8 directly.
 void fn_80038F08(PhysActor* actor, PhysModel* model, u8 index)
 {
     Mtx rate;
@@ -302,8 +307,8 @@ void fn_80038F08(PhysActor* actor, PhysModel* model, u8 index)
     Vec p;
     Vec prev;
     PhysState* st = &lbl_800F79B8;
-    PhysBone* bone;
     PhysBone* child;
+    PhysBone* bone;
     f32 dt = (1.0f / 60.0f) * lbl_803CB81C;
     s32 r;
 
@@ -332,9 +337,9 @@ void fn_80038F08(PhysActor* actor, PhysModel* model, u8 index)
         prev.z = st->mtx[2][3];
         PSVECSubtract(&p, &prev, &st->vel);
         if (lbl_803CBCA0) {
-            memcpy(&st->vel, &lbl_800F79A0[1], sizeof(Vec));
+            memcpy(&st->vel, &lbl_800F79AC, sizeof(Vec));
         } else {
-            PSVECAdd(&st->vel, &lbl_800F79A0[0], &st->vel);
+            PSVECAdd(&st->vel, &lbl_800F79A0, &st->vel);
         }
         PSVECScale(&st->vel, lbl_803CB824, &st->vel);
         PSVECScale(&st->vel, 1.0f / dt, &st->vel);
@@ -730,13 +735,10 @@ void fn_8003819C(RigidBody* body)
 }
 
 // .text:0x80037BAC size:0x5F0
-// The target keeps &tipW in r31 (six saved GPRs, frame 0x230); this build keeps
-// five and re-forms &tipW each time, so every later register differs.
-s32 fn_80037BAC(RigidBody* body)
+s32 fn_80037BAC(RigidBody* p)
 {
-    RigidBody b;
-    Vec tipW;
-    Vec pivotW;
+    RigidBody trial;
+    Vec worldPts[2];
     Vec v;
     Vec up;
     Vec lv;
@@ -745,17 +747,20 @@ s32 fn_80037BAC(RigidBody* body)
     Quaternion q;
     Vec* pts[2];
     s32 contact[2];
-    RigidBody* p = &b;
+    RigidBody* body;
     f32 remaining;
     f32 denom;
     s32 i;
 
+    body = p;
     remaining = body->dt;
+    // Keep the last accepted state in body while trying a shorter step.
+    p = &trial;
     memcpy(p, body, sizeof(RigidBody) - sizeof(f32));
     pts[0] = &p->pivot;
     pts[1] = &p->tip;
-    PSMTXMultVec(p->world, &p->pivot, &pivotW);
-    PSMTXMultVec(p->world, &p->tip, &tipW);
+    PSMTXMultVec(p->world, &p->pivot, &worldPts[0]);
+    PSMTXMultVec(p->world, &p->tip, &worldPts[1]);
     p->timeLeft = p->dt;
     do {
         PSMTXMultVec(p->invRot, &p->vel, &p->localVel);
@@ -793,10 +798,10 @@ s32 fn_80037BAC(RigidBody* body)
         PSMTXQuat(p->rot, &p->quat);
         PSMTXInverse(p->rot, p->invRot);
         PSMTXTransApply(p->rot, p->world, p->pos.x, p->pos.y, p->pos.z);
-        PSMTXMultVec(p->world, &p->pivot, &pivotW);
-        PSMTXMultVec(p->world, &p->tip, &tipW);
-        contact[0] = pivotW.y < -p->radius ? 0 : pivotW.y > p->radius ? -1 : 1;
-        contact[1] = tipW.y < -p->radius ? 0 : tipW.y > p->radius ? -1 : 1;
+        PSMTXMultVec(p->world, &p->pivot, &worldPts[0]);
+        PSMTXMultVec(p->world, &p->tip, &worldPts[1]);
+        contact[0] = worldPts[0].y < -p->radius ? 0 : worldPts[0].y > p->radius ? -1 : 1;
+        contact[1] = worldPts[1].y < -p->radius ? 0 : worldPts[1].y > p->radius ? -1 : 1;
         if (contact[0] == 0) {
             p->_14D = 0;
         } else if (p->_14D) {

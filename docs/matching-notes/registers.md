@@ -2,6 +2,12 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **A physics routine saves one more floating-point register even though its vector operations match.** In [`fn_80039310`](../../src/static/physics.c), keep the endpoint height from the first world transform until the floor correction. Reusing `v.y` there incorrectly applies the new angular momentum. The reciprocal of the angular speed is computed before the small-angle test. A local `gravity` shared by the velocity and energy updates also recovers the operand order of both fused operations.
+
+- **Two vectors and a physics state share one address calculation.** In [`fn_80038F08`](../../src/static/physics.c), declare two separate static `Vec` objects at 0x800F79A0 and 0x800F79AC. MWCC then uses one base register for both vectors and the state at offset 24. Declare the child bone pointer before the parent to put the first child in r28.
+
+- **A second transformed point is kept in a saved register across a physics loop.** In [`fn_80037BAC`](../../src/static/physics.c), store the world-space pivot and tip in a `Vec[2]`. MWCC keeps the address of the second element in r31. Save the incoming body pointer before reusing that parameter for the trial state to get the opening moves through r29 and r30.
+
 - **Unrolled loops in two branches clear the same fields with two separate zero loads.** In [`fn_80018024`](../../src/static/model.c), reuse the table scan counter and reset it before reading the game mode. Load the mode into a `u32` local there and compare it to `6U`. MWCC then uses r4 for the mode, r5 for the buffer and a single `li r0,0` for both loops. A separate loop counter duplicates the zero load. Comparing the field directly or using `6` or `6UL` puts the mode in r0.
 
 - **Three counters start with one `li` and two `mr` instructions.** In [`fn_3_161078`](../../src/game/rep_3D50.c), the mode check and the player scan use the same locals. Reuse the two flags for the player index and win count, and the point threshold for the number of opponents. MWCC then copies one zero into the other two registers. Chaining the assignments alone still emitted three `li` instructions.

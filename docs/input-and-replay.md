@@ -149,16 +149,21 @@ In [the fielding update](../src/game/rep_AC8.c), `fn_3_39EB0` can call `fn_3_35E
 
 **Native port hazard.** The original distance filter reads both entries even when the second index is -1. In the GYQE01 memory layout, that read at `fn_3_35E1C + 0x290` lands on `g_Runners[2]` at offset 0xB4. It can only set the missing index to -1 again. Skip negative indices before the array access in a native build. To reproduce this in the game module, let `fn_3_4C9C8` assign four bases from an empty fielding state with horizontal angle 0x300. On a throw from slot 0 to slot 2, the only remaining candidate is slot 3. The same setup with angle 0x500 leaves slot 5.
 
-## Checking replay against the original game
+## Checking WebAssembly against the original game
 
-Run the [mission](../tests/wasm/mission_replay.py) and [team options](../tests/wasm/options_replay.py) tests from the repository root with the original GYQE01 `main.dol`, Python with `unicorn==2.1.4`, Node, Clang with wasm32 support and `wasm-ld`. Set `CLANG` or `WASM_LD` to select an executable. With Zig installed, use `WASM_LD=zig` to use its linker.
+Run the tests from the repository root with the original GYQE01 `main.dol`, Python with `unicorn==2.1.4`, Node, Clang with wasm32 support and `wasm-ld`. Set `CLANG` or `WASM_LD` to select an executable. With Zig installed, use `WASM_LD=zig` to use its linker.
 
 ```sh
 python3 tests/wasm/mission_replay.py
 python3 tests/wasm/options_replay.py
 python3 tests/wasm/runner_distances.py
 python3 tests/wasm/practice_replay.py
+python3 tests/wasm/video_blocks.py
 ```
+
+### Video prediction
+
+The [video test](../tests/wasm/video_blocks.py) checks the [HVQM4 decoder](../src/HVQM4/hvqm4dec.c) on 1,024 sample grids. Each produces a 4×4 block using direct, horizontal, vertical and diagonal sampling. The test compares the original PowerPC result to a rounded average and then compares WebAssembly to PowerPC. It also checks that the input, row padding and guard bytes stay unchanged. This covers prediction in isolation. Full movie playback needs the rest of the decoder and the display path.
 
 ### Practice controller scripts
 

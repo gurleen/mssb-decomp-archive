@@ -828,8 +828,11 @@ void fn_800E2B8C(Plane* plane, MCPlane* mc, u8* dst, u8* prev, u8* next) {
 }
 
 // .text:0x800E2C18 size:0x6D0
-// registers only: in the two cases that read one source row the target still puts
-// the destination row in r9, as if b (r8) were live there
+// Keep the destination in the same register even in the single-row cases.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_lifetimes off
+#endif
 void fn_800E2C18(u8* dst, s32 dst_stride, u8* src, s32 src_stride, s32 hpel_x, s32 hpel_y) {
     u8* a;
     u8* b;
@@ -943,6 +946,9 @@ void fn_800E2C18(u8* dst, s32 dst_stride, u8* src, s32 src_stride, s32 hpel_x, s
         d[3] = (a[3] + a[4] + b[3] + b[4] + 2) >> 2;
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x800E32E8 size:0xC4
 void fn_800E32E8(Plane* planes, MCPlane* input, s32 x, s32 y) {

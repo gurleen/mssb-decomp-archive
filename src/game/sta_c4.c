@@ -947,21 +947,25 @@ static inline void startAnim(StaC4Model* model) {
 }
 
 // .text:0x000F9E78 size:0x548 mapped:0x80738F0C
-// 99.10%: registers only; the target keeps idx in r31 and every other saved value one lower.
-// fn_3_F99F0's sound code is written out here: inlined, it pins fn_3_F9164's declaration order
-// (98.95%). Block scopes, an int idx through the callback table and draw's init forms do nothing.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_F9E78(s32 idx, void* arg1, StaC4Hit* hit) {
     s32 sound;
     SND_VOICEID voice;
     u8 vol;
     s32 slot;
-    StaC4Draw* draw = &lbl_3_common_bss_350E4._00[idx];
+    u32 stadium;
+    s32 offset;
+    StaC4Draw* draw;
     Vec pos;
+    s32 i;
     StaC4Draw* entry;
     StaC4FlashTask* flash;
-    s32 i;
-    u32 stadium;
 
+    offset = idx * (s32)sizeof(StaC4Draw);
+    draw = (StaC4Draw*)((u8*)lbl_3_common_bss_350E4._00 + offset);
     switch (draw->_A2) {
     case 0:
         sound = 2;
@@ -1017,7 +1021,7 @@ void fn_3_F9E78(s32 idx, void* arg1, StaC4Hit* hit) {
                 break;
             }
         }
-        draw = &lbl_3_common_bss_350E4._00[idx];
+        draw = (StaC4Draw*)((u8*)lbl_3_common_bss_350E4._00 + offset);
         draw->obj._74 = NULL;
         draw->obj._78 = NULL;
         draw->obj._7C = NULL;
@@ -1037,11 +1041,21 @@ void fn_3_F9E78(s32 idx, void* arg1, StaC4Hit* hit) {
     draw->obj._74 = &lbl_8036E548._6C->_34[draw->_A2];
     draw->obj._80 = lbl_3_data_1BA88[draw->_A2];
     draw->obj._90_6 = draw->obj._90_7 && draw->obj._78 != NULL;
+#ifdef __MWERKS__
+    // Keep the incoming index in r31 across the sound and animation calls.
+    {
+        BOOL earlierSlot = idx < draw->_A0;
+        (void)earlierSlot;
+    }
+#endif
     draw->obj._90_5 = 0;
     flash = fn_800B0A5C_insertQueue(fn_3_F92FC, 0);
     flash->timer = 90;
     flash->draw = draw;
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x000F9D94 size:0xE4 mapped:0x80738E28
 void fn_3_F9D94(StaC4Draw* draw) {

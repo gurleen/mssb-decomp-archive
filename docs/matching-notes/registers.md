@@ -2,6 +2,11 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The slot number falls out of r31 during stadium sound setup.** In [fn_3_F9E78](../../src/game/sta_c4.c), form the draw pointer from a byte offset. Keeping a discarded comparison with the slot after the animation calls under `opt_dead_assignments off` leaves the incoming index in r31.
+
+- **Single-row prediction uses r8 for the destination, while two-row prediction uses r9.** Scope `opt_lifetimes off` to [fn_800E2C18](../../src/HVQM4/hvqm4dec.c) to keep r9 in all four branches. The [prediction test](../../tests/wasm/video_blocks.py) checks the decoder with separate source and destination strides.
+- **Two file relocation loops generate different register assignments.** In [LoadModel](../../src/static/model.c), a four-iteration loop inside `setupLoadedPart` unrolls into the expected loads and stores. The other caller needs the four explicit steps in `relocateFiles`.
+
 - **An actor update saves the wrong registers across its control and node loops.** In [fn_8001D2D4](../../src/static/model.c), separate control updates, node changes and per-actor animation into inline helpers. The bone matrix lookup needs the actor as its first argument even when the bone index is already in a local.
 - **The six stores for two lineup copies are interleaved differently in the two branches.** In [fn_2_C7DC](../../src/menus/rep_0318.c), pair the writes by field in one inline helper, with the second lineup on the right of each assignment. Keep the discarded team and retry tests local to CodeWarrior.
 

@@ -4614,11 +4614,24 @@ u8 fn_80012B90(ModelActor* actor) {
     return FALSE;
 }
 
+static inline void setupLoadedPart(ModelActor* actor) {
+    ModelSub2C* sub;
+    void* tex;
+    int i;
+
+    sub = lbl_803CBC10;
+    tex = actor->_30->tex;
+    for (i = 0; i < 4; i++) {
+        if (sub->files[i] != NULL) {
+            sub->files[i] = (u8*)sub->files + (u32)sub->files[i];
+        }
+    }
+    fn_800126EC(sub, tex, lbl_803CB7C4);
+}
+
 // .text:0x800127F8 size:0x398
 u8 LoadModel(ModelActor* actor) {
     ModelPose* pose;
-    ModelSub2C* sub;
-    void* tex;
 
     if (actor == NULL) {
         OSPanic("model.c", 8934, " Character Data None \n");
@@ -4642,10 +4655,7 @@ u8 LoadModel(ModelActor* actor) {
         lbl_803CBC14 = 1;
     }
     if (lbl_803716B8._1E8 == 0) {
-        sub = lbl_803CBC10;
-        tex = actor->_30->tex;
-        relocateFiles(sub);
-        fn_800126EC(sub, tex, lbl_803CB7C4);
+        setupLoadedPart(actor);
         restorePartDispObj(actor->_254, lbl_803CBC15);
         lbl_803CBC14 = 0;
         lbl_803CBC10 = NULL;

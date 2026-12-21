@@ -1375,6 +1375,9 @@ Musyx/synth_ac.c:
 	.data       start:0x80112840 end:0x80112C40
 	.sdata2     start:0x803CD180 end:0x803CD198
 
+Musyx/synth_dbtab.c:
+	.data       start:0x80112C40 end:0x80114E20
+
 Musyx/synth_adsr.c:
 	.text       start:0x800D1CFC end:0x800D24BC
 	.sdata2     start:0x803CD198 end:0x803CD1C0

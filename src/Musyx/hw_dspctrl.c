@@ -1,4 +1,5 @@
 #include "musyx/musyx_priv.h"
+#include "musyx/synth_dbtab.h"
 #include "Dolphin/OS/OSUtil.h"
 
 #ifdef _DEBUG
@@ -359,8 +360,6 @@ static void SortVoices(DSPvoice** voices, long l, long r) {
   SortVoices(voices, l, last - 1);
   SortVoices(voices, last + 1, r);
 }
-
-extern u16 dspCompressorTable[];
 
 enum {
   DSP_LOAD_STUDIO = 0,

@@ -168,6 +168,22 @@ config.wibo_tag = "1.0.0-beta.5"
 # Project
 config.config_path = Path("config") / config.version / "config.yml"
 config.check_sha_path = Path("config") / config.version / "build.sha1"
+config.custom_build_rules = [
+    {
+        "name": "musyx_tables",
+        "command": "$python $in $out",
+        "description": "GENERATE $out",
+    },
+]
+config.custom_build_steps = {
+    "pre-compile": [
+        {
+            "rule": "musyx_tables",
+            "inputs": "tools/musyx_tables.py",
+            "outputs": config.out_path() / "include" / "musyx_tables.inc",
+        },
+    ],
+}
 config.asflags = [
     "-mgekko",
     "--strip-local-absolute",
@@ -763,6 +779,7 @@ config.libs = [
             Object(Matching, "Musyx/synthmacros.c"),
             Object(Matching, "Musyx/synthvoice.c"),
             Object(Matching, "Musyx/synth_ac.c"),
+            Object(Matching, "Musyx/synth_dbtab.c", extra_cflags=[f"-i {config.out_path()}/include"]),
             Object(Matching, "Musyx/synth_adsr.c"),
             Object(Matching, "Musyx/synth_vsamples.c"),
             Object(Matching, "Musyx/s_data.c"),

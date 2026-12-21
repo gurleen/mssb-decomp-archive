@@ -32,17 +32,8 @@ jobs:
           PY
       - name: Check configure entry point
         run: python configure.py --help
-      - name: Test launcher, compressor and build verification
+      - name: Test the disc builder, compressor and build verification
         run: python -m unittest discover -s tests
-      - name: Set up Node for offline browser checks
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-      - name: Test browser controls, player lifecycle, rollback and Exhibition detection
-        run: |
-          node --test tests/browser/controls.mjs tests/browser/player.mjs tests/browser/rollback.mjs tests/browser/netplay.mjs
-          node --test tests/browser/checkpoint-store.mjs tests/browser/rollback-audio.mjs
-          node tests/browser/exhibition.mjs --self-test
       - name: Check placeholder symbol names against symbols.txt
         run: python tools/check_symbols.py
       - name: Check REL function prototypes agree across files

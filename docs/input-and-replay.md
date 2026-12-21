@@ -1,6 +1,6 @@
 # Controller input and replay in GYQE01
 
-The original game already records inputs during a play. These notes distinguish what the matching code records from what we still need to verify for rollback multiplayer. Function names and data offsets refer to the USA Rev 0 build.
+The original game already records inputs during a play. These notes describe how the matching code reads the controllers and which state the built-in replay preserves. Function names and data offsets refer to the USA Rev 0 build.
 
 ## From controller to simulation
 
@@ -84,7 +84,7 @@ The eleven [live globals](../src/game/play_state.c) occupy 0x3D88 bytes beginnin
 |       `0x318AC` | `g_GameLogic`     |      `0x0000` | `gameLogic`     | `0x0158` |
 |       `0x31A04` | `g_AiLogic`       |      `0x2064` | `aiLogic`       | `0x00BC` |
 
-The next live global, `g_UnkSimulation_31AC0`, contains the random seed and delay counters. The replay copy functions skip it. Capture those 12 bytes separately in a rollback test.
+The next live global, `g_UnkSimulation_31AC0`, contains the random seed and delay counters. The replay copy functions skip it. Capture those 12 bytes separately when testing a restore.
 
 The remaining eight copies complete the 0x45F0-byte snapshot. [The replay code](../src/game/rep_1330.c) uses the same 19 fields to save and restore both the start of a play (`fn_3_7CF88` and `fn_3_7C9D8`) and the live state preceding playback (`fn_3_7C7AC` and `fn_3_7C1FC`).
 
@@ -139,7 +139,7 @@ The five [scoring tables](../src/static/player_stats.c) occupy consecutive addre
 | `0x803532A8` | `0x0320` | Up to 100 play records per team                                   | Record a result, including the shift when a team reaches 100 entries |
 | `0x80353A90` | `0x0108` | Inning totals, pitcher and catcher lists, winning pitcher and MVP | Change pitchers or finish an inning                                  |
 
-For a rollback test, restore before the event, replay the same inputs and compare these regions with an uninterrupted run. The [scoreboard](../include/game/scoreboard.h) also has overlapping fields. `fn_3_76C78` scans 50 batter slots starting at offset 0xA0. The final 20 bytes overlap the first team's pitcher list at 0xBE. Compare the underlying bytes once.
+To check determinism, restore before the event, replay the same inputs and compare these regions with an uninterrupted run. The [scoreboard](../include/game/scoreboard.h) also has overlapping fields. `fn_3_76C78` scans 50 batter slots starting at offset 0xA0. The final 20 bytes overlap the first team's pitcher list at 0xBE. Compare the underlying bytes once.
 
 The [live-ball task setup](../src/game/rep_1668.c) uses three bytes at offsets 0x97–0x99 in `lbl_3_common_bss_32724`. The first prevents another live-ball task from being queued. Toy Field uses a different callback. Outside Practice, a pending request at 0x99 can also queue `fn_3_93D5C` or set 0x98 to 2. This second check runs even when the ball is no longer live. Compare pending callbacks and their order when testing state restoration.
 
@@ -162,7 +162,6 @@ python3 tests/wasm/mission_replay.py
 python3 tests/wasm/options_replay.py
 python3 tests/wasm/runner_distances.py
 python3 tests/wasm/practice_replay.py
-python3 tests/wasm/rollback_game.py
 python3 tests/wasm/player_parameters.py
 python3 tests/wasm/pitch_replay.py
 python3 tests/wasm/video_blocks.py
@@ -269,27 +268,3 @@ The test then restores WebAssembly memory in each instance and repeats the three
 The original PowerPC dispatcher `fn_8004A1BC` chooses one handler for the frame, then calls it for team 0 and team 1 in that order. The [WebAssembly test](../tests/wasm/options_replay.mjs) runs the compiled C handlers in the same order. It exercises both menu phases, three game modes, six controller mappings and 12 input patterns per team. The 5,184 cases include disabled ports, pending animations, simultaneous directions and screen changes.
 
 One instance runs with both inputs known. A second instance predicts neutral input for team 1, restores pre-frame memory and replays with the actual input. In 1,074 cases this changes the menu state. Both final states must match the original dispatcher across the ten memory regions in `REGIONS`. The test compares sound and scene requests in order and discards the predicted requests. It does not play sounds, switch scenes or simulate network timing. Each case covers one frame in isolation.
-
-## Browser rollback
-
-The [two-player launcher](browser.md#two-player-rollback) uses a local build of [gamecube-webgpu at 833644c](https://github.com/alishobeiri/gamecube-webgpu/tree/833644c0581bdfa31dde738074c3b977d511468f) and its pinned Dolphin submodule. The [engine](../browser/runtime/engine.patch) and [Dolphin](../browser/runtime/dolphin.patch) patches modify the GPL-2.0-or-later runtime. The project builds the PowerPC game unchanged. The patches and source build instructions are in this repository. The generated binaries stay in the local cache.
-
-### Inputs and rewind
-
-- The [session](../browser/netplay.js) packs each pad into 64 bits. From low to high it carries the 16-bit GameCube button mask, signed main X/Y and C-stick X/Y offsets from center, then the two unsigned trigger bytes. The host owns port 0 and the guest owns port 1.
-- One timeline tick spans a video field. The single-core emulator parks the CPU after CoreTiming finishes processing the field boundary. Both pads stay fixed for every serial-interface read in that field. Display refresh, game logic and the host diagnostic poll can have different rates.
-- The [simulation worker](../browser/rollback-worker.js) sends each local input one field ahead. Both players start neutral. The [timeline](../browser/rollback.js) predicts the last known remote pad for up to eight fields and then waits. A differing input restores the checkpoint from before that field and replays through the last simulated field. Replay suppresses intermediate presentations.
-- The emulator has a fixed 896 MiB WebAssembly heap. The [eight checkpoint slots](../browser/runtime/CheckpointStore.h) share identical 16 KiB pages from a 224 MiB pool. Each slot can also hold up to 8 MiB of small fields. Saving or restoring fails closed if a limit is exceeded. The temporary memory card participates in state restoration. Both peers use a fixed clock origin and matching GPU FIFO timing. Floating-point arithmetic uses interpreter semantics on both execution paths because a cold JIT after a restore otherwise changes the saved drawing thread's floating-point status register.
-- The audio mixer buffers stereo samples, sample rates and volume by field. A rewind discards the superseded audio. Only fields with both inputs confirmed reach the playback FIFO. The two browsers have independent output devices and clocks.
-- Restoring a checkpoint defers the usual JIT cache flush. The CPU checks segment registers, page table settings, GameCube block address translations and every cached block's instruction ranges against a temporary copy of pre-restore RAM. It flushes the cache if these differ, a range falls outside main RAM or loading fails.
-- Every 60 fields the peers compare a 32-bit checksum of the PowerPC program counter and all 24 MiB of GameCube main RAM. The worker replaces speculative checksums during replay and sends only confirmed ones. A mismatch stops play. A matching checksum does not prove that peripherals, graphics, audio or every register agree.
-
-### Verification and remaining work
-
-[Timeline tests](../tests/browser/rollback.mjs) exercise out-of-order, duplicated and retried inputs. The [worker tests](../tests/browser/netplay.mjs) use a simulated core with the actual protocol and checkpoint limit. The live channel is ordered and reliable. Lost packets can stall it until WebRTC retransmits. During a temporary disconnect the [peer](../browser/peer.js) keeps the channel for up to 30 seconds. A [matchmaker](matchmaking.md) can coordinate an ICE restart on the same connection.
-
-[The game fixture](../tests/wasm/rollback_game.py) compares two delayed WebAssembly runs with the original PowerPC routines for 32 controller polls. The fixture checks pitcher movement and windup, a steal command, pad history, replay records and device calls. It supplies simulated input devices, including trigger values 149 and 150 on either side of the [clamp](../src/Dolphin/pad/Padclamp.c) threshold. The [live browser check](browser.md#repeatable-checks) additionally boots the complete disc twice and tests both controller ports through an Exhibition pitch.
-
-The optional `--full-game` test drives a one-inning Exhibition through the final score and checks both players after another state comparison. The [audio test](../tests/browser/rollback-audio.mjs) checks release order and replacement of predicted samples. The [checkpoint test](../tests/browser/checkpoint-store.mjs) exercises page sharing, reuse and bounds. The [connection test](../tests/browser/peer.mjs) injects a disconnect and checks that Chrome negotiates a new ICE connection and sends data on the original channel.
-
-The optional `--relay` test requires TURN. It checks both selected routes and forces a pause in gameplay traffic while Chrome renegotiates ICE. Local tests can use a loopback relay. Separate computers, public networks, real network outages, audio quality and graphics after a restore need further testing. A state mismatch or permanently closed channel requires starting a new game.

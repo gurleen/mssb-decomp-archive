@@ -18,26 +18,8 @@
 #include "string.h"
 #include "static/static_8004157C.h"
 #include "static/spani_default.h"
+#include "static/spani_work.h"
 #include "static/static_80062578.h"
-
-typedef struct Sprite {
-    /* 0x00 */ u8 _00[0x5C];
-    /* 0x5C */ u32 _5C;
-    /* 0x60 */ u8 _60[0x68 - 0x60];
-    /* 0x68 */ u8 _68;
-} Sprite;
-
-typedef struct SpriteRef {
-    /* 0x00 */ Sprite* _00;
-    /* 0x04 */ u8 _04[0x8 - 0x4];
-} SpriteRef; // size: 0x8
-
-typedef struct SpriteGroup {
-    /* 0x00 */ u8 _00[0x14];
-    /* 0x14 */ u16 _14;
-} SpriteGroup;
-
-struct DebugMenu;
 
 typedef struct DebugMenuItem {
     /* 0x00 */ s32 type;
@@ -61,7 +43,6 @@ typedef struct DebugMenu {
     /* 0x18 */ DebugMenuItem* items;
 } DebugMenu;
 
-extern SpriteRef lbl_80371C30[];
 extern u8 lbl_800EFBA4[16];
 
 u8 lbl_802E4B14[2][9];
@@ -1364,8 +1345,8 @@ void challengeStarMenu(void) {
 }
 
 // .text:0x80042DA8 size:0x40
-s32 fn_80042DA8(SpriteGroup* group, s32 index, s32 frame) {
-    Sprite* sprite = lbl_80371C30[group->_14 + index]._00;
+s32 fn_80042DA8(SpaniTask* group, s32 index, s32 frame) {
+    SpaniObj* sprite = lbl_80371C30[group->_14 + index].obj;
 
     if ((s32)(sprite->_5C >> 16) == frame) {
         sprite->_68 = 0;
@@ -1375,8 +1356,8 @@ s32 fn_80042DA8(SpriteGroup* group, s32 index, s32 frame) {
 }
 
 // .text:0x80042D68 size:0x40
-s32 fn_80042D68(SpriteGroup* group, s32 index, s32 frame) {
-    Sprite* sprite = lbl_80371C30[group->_14 + index]._00;
+s32 fn_80042D68(SpaniTask* group, s32 index, s32 frame) {
+    SpaniObj* sprite = lbl_80371C30[group->_14 + index].obj;
 
     if ((s32)(sprite->_5C >> 16) >= frame) {
         sprite->_68 = 0;

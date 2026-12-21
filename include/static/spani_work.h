@@ -39,7 +39,10 @@ typedef struct SpaniObj {
 } SpaniObj; // size: 0xC0
 
 typedef struct SpaniTask {
-    /* 0x00 */ u8 _00[0x14];
+    union {
+        /* 0x00 */ u8 _00[0x14];
+        /* 0x00 */ void (*fn)(void);
+    };
     /* 0x14 */ u16 _14; // first slot in lbl_80371C30
     /* 0x16 */ u16 _16; // slot count
 } SpaniTask;

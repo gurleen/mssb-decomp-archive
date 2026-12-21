@@ -215,3 +215,4 @@ menus/rep_10C0.c:
 menus/rep_11C0.c:
 	.text       start:0x0009486C end:0x00096D94
 	.rodata     start:0x000011C0 end:0x00001210
+	.data       start:0x00030918 end:0x000312A4

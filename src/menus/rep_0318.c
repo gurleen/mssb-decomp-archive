@@ -1,4 +1,5 @@
 #include "menus/rep_0318.h"
+#include "static/game_options.h"
 #include "static/mission_state.h"
 #include "menus/selection.h"
 #include "static/save_flags.h"
@@ -81,11 +82,6 @@ typedef struct CharEntry0318 {
 } CharEntry0318; // size: 0xA0
 
 extern CharEntry0318 inMemRoster[2][9];
-extern struct {
-    /* 0x0 */ u8 _0[3];
-    /* 0x3 */ u8 _3;
-} gameInitOptions;
-
 typedef struct Menu0318 {
     /* 0x000 */ s32 _00[2];
     /* 0x008 */ s32 _08[2];

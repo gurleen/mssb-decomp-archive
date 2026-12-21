@@ -1,4 +1,5 @@
 #include "static/static_80048EB8.h"
+#include "static/game_options.h"
 #include "static/mission_tables.h"
 #include "static/scene.h"
 #include "static/orderchange.h"
@@ -50,24 +51,6 @@ extern struct {
     /* 0x37 */ u8 _37;
     /* 0x38 */ u8 _38;
 } lbl_803C5EA4;
-
-typedef struct PlayerOptions {
-    /* 0x0 */ u8 _0[2];
-    /* 0x2 */ u8 _2;
-    /* 0x3 */ u8 _3;
-    /* 0x4 */ u8 _4;
-    /* 0x5 */ u8 _5;
-    /* 0x6 */ u8 _6;
-} PlayerOptions; // size: 0x7
-
-extern struct {
-    /* 0x00 */ u8 innings;
-    /* 0x01 */ u8 _01[3];
-    /* 0x04 */ u8 _04;
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06;
-    /* 0x07 */ PlayerOptions players[5];
-} gameInitOptions;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0xCF40];
@@ -265,15 +248,15 @@ static inline void LoadToggles(void) {
 
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings.PlayerPorts[i] < 4) {
-            lbl_803C5F04.toggle[i][0] = gameInitOptions.players[g_d_GameSettings.PlayerPorts[i]]._6;
-            lbl_803C5F04.toggle[i][1] = gameInitOptions.players[g_d_GameSettings.PlayerPorts[i]]._3;
-            lbl_803C5F04.toggle[i][2] = gameInitOptions.players[g_d_GameSettings.PlayerPorts[i]]._2;
-            lbl_803C5F04.toggle[i][3] = gameInitOptions.players[g_d_GameSettings.PlayerPorts[i]]._4;
+            lbl_803C5F04.toggle[i][0] = gameInitOptions.controlOptions[g_d_GameSettings.PlayerPorts[i]].easyBatting;
+            lbl_803C5F04.toggle[i][1] = gameInitOptions.controlOptions[g_d_GameSettings.PlayerPorts[i]].autoFielding;
+            lbl_803C5F04.toggle[i][2] = gameInitOptions.controlOptions[g_d_GameSettings.PlayerPorts[i]].autoRunning;
+            lbl_803C5F04.toggle[i][3] = gameInitOptions.controlOptions[g_d_GameSettings.PlayerPorts[i]].dropSpot;
         } else {
-            lbl_803C5F04.toggle[i][0] = gameInitOptions.players[i]._6;
-            lbl_803C5F04.toggle[i][1] = gameInitOptions.players[i]._3;
-            lbl_803C5F04.toggle[i][2] = gameInitOptions.players[i]._2;
-            lbl_803C5F04.toggle[i][3] = gameInitOptions.players[i]._4;
+            lbl_803C5F04.toggle[i][0] = gameInitOptions.controlOptions[i].easyBatting;
+            lbl_803C5F04.toggle[i][1] = gameInitOptions.controlOptions[i].autoFielding;
+            lbl_803C5F04.toggle[i][2] = gameInitOptions.controlOptions[i].autoRunning;
+            lbl_803C5F04.toggle[i][3] = gameInitOptions.controlOptions[i].dropSpot;
         }
     }
 }
@@ -292,14 +275,14 @@ void possiblyTransferDataBetweenDifferentRels(void) {
     } else {
         LoadToggles();
         lbl_803C5F04.option[1] = g_d_GameSettings.home_AwaySetting;
-        lbl_803C5F04.option[2] = gameInitOptions._04;
-        lbl_803C5F04.option[3] = gameInitOptions.innings / 2u;
-        if (gameInitOptions._05 == 10) {
+        lbl_803C5F04.option[2] = gameInitOptions.starSkillsSetting;
+        lbl_803C5F04.option[3] = gameInitOptions.inningSetting / 2u;
+        if (gameInitOptions.runsNeededForMercy == 10) {
             lbl_803C5F04.option[4] = 1;
         } else {
             lbl_803C5F04.option[4] = 0;
         }
-        gameInitOptions._06 = 0;
+        gameInitOptions._6 = 0;
     }
     if (g_d_GameSettings.GameModeSelected == 5) {
         LoadToggles();
@@ -556,26 +539,26 @@ void startGameRelated(void) {
         }
         for (i = 0; i < 2; i++) {
             if (g_d_GameSettings.PlayerPorts[i] < 4) {
-                gameInitOptions.players[g_d_GameSettings.PlayerPorts[i]]._6 = lbl_803C5F04.toggle[i][0];
-                gameInitOptions.players[g_d_GameSettings.PlayerPorts[i]]._3 = lbl_803C5F04.toggle[i][1];
-                gameInitOptions.players[g_d_GameSettings.PlayerPorts[i]]._2 = lbl_803C5F04.toggle[i][2];
-                gameInitOptions.players[g_d_GameSettings.PlayerPorts[i]]._4 = lbl_803C5F04.toggle[i][3];
+                gameInitOptions.controlOptions[g_d_GameSettings.PlayerPorts[i]].easyBatting = lbl_803C5F04.toggle[i][0];
+                gameInitOptions.controlOptions[g_d_GameSettings.PlayerPorts[i]].autoFielding = lbl_803C5F04.toggle[i][1];
+                gameInitOptions.controlOptions[g_d_GameSettings.PlayerPorts[i]].autoRunning = lbl_803C5F04.toggle[i][2];
+                gameInitOptions.controlOptions[g_d_GameSettings.PlayerPorts[i]].dropSpot = lbl_803C5F04.toggle[i][3];
             } else {
-                gameInitOptions.players[i]._6 = lbl_803C5F04.toggle[i][0];
-                gameInitOptions.players[i]._3 = lbl_803C5F04.toggle[i][1];
-                gameInitOptions.players[i]._2 = lbl_803C5F04.toggle[i][2];
-                gameInitOptions.players[i]._4 = lbl_803C5F04.toggle[i][3];
+                gameInitOptions.controlOptions[i].easyBatting = lbl_803C5F04.toggle[i][0];
+                gameInitOptions.controlOptions[i].autoFielding = lbl_803C5F04.toggle[i][1];
+                gameInitOptions.controlOptions[i].autoRunning = lbl_803C5F04.toggle[i][2];
+                gameInitOptions.controlOptions[i].dropSpot = lbl_803C5F04.toggle[i][3];
             }
         }
         g_d_GameSettings.home_AwaySetting = lbl_803C5F04.option[1];
-        gameInitOptions._04 = lbl_803C5F04.option[2];
-        gameInitOptions.innings = lbl_803C5F04.option[3] * 2 + 1;
+        gameInitOptions.starSkillsSetting = lbl_803C5F04.option[2];
+        gameInitOptions.inningSetting = lbl_803C5F04.option[3] * 2 + 1;
         if (lbl_803C5F04.option[4] != 0) {
-            gameInitOptions._05 = 10;
+            gameInitOptions.runsNeededForMercy = 10;
         } else {
-            gameInitOptions._05 = 0;
+            gameInitOptions.runsNeededForMercy = 0;
         }
-        gameInitOptions._06 = 0;
+        gameInitOptions._6 = 0;
         if (lbl_803C5F04._34 == 1) {
             if (g_d_GameSettings.GameModeSelected != 5) {
                 fn_80035CA4(0xF);

@@ -1,4 +1,5 @@
 #include "static/static_80021188.h"
+#include "static/game_options.h"
 #include "static/static_80021AC8.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
@@ -17,12 +18,6 @@ typedef struct SoundTask {
     /* 0x19 */ u8 group;
     /* 0x1A */ u8 arg;
 } SoundTask;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x23];
-    /* 0x23 */ u8 _23;
-    /* 0x24 */ u8 _24;
-} gameInitOptions;
 
 extern SoundTaskState* lbl_803CC1B8;
 SoundFile lbl_800EF508[0x30] = {
@@ -312,7 +307,7 @@ void fn_80021228(u8 mode) {
 // .text:0x80021204 size:0x24
 void fn_80021204(void) {
     gameInitOptions._23 = lbl_800EF808._398;
-    gameInitOptions._24 = lbl_800EF808.outputMode;
+    gameInitOptions.outputMode = lbl_800EF808.outputMode;
 }
 
 // .text:0x800211F0 size:0x14

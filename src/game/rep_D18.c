@@ -508,10 +508,10 @@ void fn_3_5A87C(void) {
     }
     for (i = 0; i < 2; i++) {
         if (g_GameLogic._13E[i] == 0) {
-            if (gameInitOptions.teamOptions[g_GameLogic.teams[i]]._0) {
+            if (gameInitOptions.controlOptions[g_GameLogic.teams[i]]._0) {
                 g_GameLogic.batterHandedness[g_GameLogic.homeTeamInd ^ i] = 1;
             }
-            if (gameInitOptions.teamOptions[g_GameLogic.teams[i]]._1) {
+            if (gameInitOptions.controlOptions[g_GameLogic.teams[i]]._1) {
                 g_GameLogic._140[g_GameLogic.homeTeamInd ^ i] = 1;
             }
             if (gameInitOptions.controlOptions[g_GameLogic.teams[i]].autoRunning) {

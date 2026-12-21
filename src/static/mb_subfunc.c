@@ -1,4 +1,5 @@
 #include "static/mb_subfunc.h"
+#include "static/game_options.h"
 #include "static/mission_state.h"
 #include "static/dvdsys.h"
 #include "static/text_state.h"
@@ -61,14 +62,6 @@ typedef struct MbState {
     /* 0x48AF */ u8 _48AF[0x48C0 - 0x48AF];
 } MbState; // size: 0x48C0
 
-typedef struct MbGameOptions {
-    /* 0x00 */ u8 inningSetting;
-    /* 0x01 */ u8 _01;
-    /* 0x02 */ u8 _02;
-    /* 0x03 */ u8 _03;
-    /* 0x04 */ u8 _04[0x28 - 0x04];
-} MbGameOptions; // size: 0x28
-
 extern s32 lbl_800E88C4[6][5][3];
 extern s32 lbl_800E8A2C[5][3];
 extern s32 lbl_800E8A68[5][3];
@@ -76,7 +69,6 @@ extern u8 lbl_800E869C[32];
 
 extern MbState lbl_8034E9A0;
 extern MbRosterEntry inMemRoster[2][9];
-extern MbGameOptions gameInitOptions;
 extern u8 lbl_802E4CE8[][0x50];
 
 extern u8 lbl_800E88A4[][2];
@@ -1406,7 +1398,7 @@ void unsure_FillRosterPositions(u8 team) {
 void fn_800649BC(void) {
     g_d_GameSettings.home_AwaySetting = randRange_FUN_80042bf0(0, 1);
     gameInitOptions.inningSetting = 3;
-    gameInitOptions._03 = lbl_803CB8D0[0];
+    gameInitOptions._3 = lbl_803CB8D0[0];
 }
 
 // .text:0x8006496C size:0x50

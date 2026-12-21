@@ -773,7 +773,7 @@ void fn_2_19520(void) {
 // .text:0x000194E8 size:0x38
 void fn_2_194E8(void) {
     fn_80021204();
-    gameInitOptions._25 = lbl_80366158.rumble;
+    gameInitOptions.rumble = lbl_80366158.rumble;
 }
 
 // .text:0x000194BC size:0x2C

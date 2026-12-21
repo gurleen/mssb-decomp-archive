@@ -1,4 +1,5 @@
 #include "menus/rep_0FD8.h"
+#include "static/game_options.h"
 #include "static/scene.h"
 #include "menus/scene.h"
 #include "menus/rep_0200.h"
@@ -29,9 +30,6 @@ typedef struct State0FD8 {
 } State0FD8;
 
 extern State0FD8 lbl_2_bss_340234;
-extern struct {
-    /* 0x0 */ u8 inningSetting;
-} gameInitOptions;
 extern struct {
     /* 0x00 */ u8 _00;
 } lbl_803C50E8;

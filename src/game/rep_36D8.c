@@ -999,7 +999,8 @@ void fn_3_13E6D4(void) {
     u32 i;
 
     for (i = 15; i < 35; i++) {
-        if (g_Minigame.wallBall_coinsVisibleInd) {
+        // The original tests the array address, so even hidden coins advance.
+        if (&g_Minigame.wallBall_coinsVisibleInd[0] != NULL) {
             PSVECAdd((Vec*)&g_Minigame.wallBall_coinCoordinates[i], (Vec*)&g_Minigame.wallBall_coinVelocity[i], (Vec*)&g_Minigame.wallBall_coinCoordinates[i]);
             g_Minigame.wallBall_coinVelocity[i].y += lbl_3_data_2188C[4];
             if (g_Minigame.wallBall_coinCoordinates[i].y < 0.01) {

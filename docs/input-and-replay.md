@@ -156,7 +156,14 @@ Run the [mission](../tests/wasm/mission_replay.py) and [team options](../tests/w
 ```sh
 python3 tests/wasm/mission_replay.py
 python3 tests/wasm/options_replay.py
+python3 tests/wasm/runner_distances.py
 ```
+
+### Runner distance comparisons
+
+The [runner test](../tests/wasm/runner_distances.py) also needs the original `orig/GYQE01/files/game.rel`. It loads the module without running its startup code, applies its relocations and checks both [Chain Chomp Sprint comparison functions](../src/game/rep_36D8.c) against WebAssembly. Each function receives 2,048 distance pairs, including close finishes.
+
+The original rounds the right distance times 100 to single precision. A fused multiply-subtract keeps the left product exact through subtraction, then rounds the result before truncating it to an integer. Rounding both products first changes 376 of the 2,048 results per callback. These comparisons can affect which target a CPU runner chooses.
 
 ### Challenge Mode missions
 

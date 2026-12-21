@@ -498,7 +498,7 @@ static inline void linkBallToPitcher(StaC5Ball* ball, s32 i) {
 #pragma opt_dead_assignments off
 #endif
 void fn_3_F6FDC(void** files) {
-    s32 nextSlot;
+    StaC5Prop2* fieldCursor;
     s32 n1;
     StaC5Prop2* prop2;
     s32 i;
@@ -693,9 +693,9 @@ void fn_3_F6FDC(void** files) {
 
     end = FALSE;
     if (g_d_GameSettings.GameModeSelected != 7) {
-        nextSlot = count;
+        fieldCursor = prop2;
         lbl_3_bss_B21B = count;
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < 5; i++, count++) {
             if (prop2->type == 6) {
                 end = TRUE;
             }
@@ -724,8 +724,7 @@ void fn_3_F6FDC(void** files) {
             draw->_98 = 1;
             entry = ++draw;
             lbl_3_bss_B21C++;
-            prop2++;
-            count = ++nextSlot;
+            prop2 = ++fieldCursor;
         }
         fn_800B0A5C_insertQueue(fn_3_F0184, 0x6001);
     }

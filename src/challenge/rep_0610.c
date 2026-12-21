@@ -5787,6 +5787,7 @@ void fn_1_CDC8(void) {
     AnimSub* first;
     Unk0060* models;
     u8 mode;
+    u8* status;
 
     if (lbl_1_bss_30B8 != 0) {
         lbl_1_bss_30B8 = 0;
@@ -5813,29 +5814,32 @@ void fn_1_CDC8(void) {
         pair = 2;
         break;
     }
-    world = &lbl_8036E548;
-    sideFlag = (u8*)actor + OFFSET_OF(Unk8036E548Actor, _25A);
-    side = (u8)((lbl_1_bss_6940[lbl_1_bss_5F73]._44 < 2) == (lbl_1_bss_5F69 == 0));
+    status = (u8*)&lbl_1_bss_6940 + OFFSET_OF(Unk6940, _44);
     models = lbl_1_bss_5F7C[0];
-    hand = lbl_1_bss_5F69;
+    world = &lbl_8036E548;
+    side = (u8)((status[lbl_1_bss_5F73 * sizeof(Unk6940)] < 2) == (lbl_1_bss_5F69 == 0));
     i = 0;
+    hand = lbl_1_bss_5F69;
     firstId = (u16)lbl_1_data_F4E8[pair]._0;
+#ifdef __MWERKS__
+    id = lbl_1_bss_67B8[1] == NULL;
+#endif
+    first = lbl_1_bss_67B8[1];
+    sideFlag = (u8*)actor + OFFSET_OF(Unk8036E548Actor, _25A);
+    *sideFlag = side;
+    mode = status[lbl_1_bss_5F73 * sizeof(Unk6940)];
+    lists[0] = &models->_34[1]._00;
     second = lbl_1_bss_67B8[2];
     timers[hand] = second;
-    *sideFlag = side;
-#ifdef __MWERKS__
-    first = lbl_1_bss_67B8[1];
-#endif
-    mode = lbl_1_bss_6940[lbl_1_bss_5F73]._44;
-    lists[0] = &models->_34[1]._00;
-    first = lbl_1_bss_67B8[1];
     nextId = (u16)fn_1_CDC8SecondId(pair * (s32)sizeof(UnkPair0610));
+    id = world->_0C04[lbl_1_bss_5F73]._162[firstId];
     ids[0] = world->_0C04[lbl_1_bss_5F73]._162[nextId];
-    ids[1] = lbl_8036E548._0C04[lbl_1_bss_5F73]._162[firstId];
+    ids[1] = id;
     timers[!hand] = first;
     lists[1] = &models->_34[0]._00;
 #ifdef __MWERKS__
     (void)fn_1_CDC8SecondId(pair * (s32)sizeof(UnkPair0610));
+    id = mode < 2;
 #endif
     switch (mode) {
     case 0:

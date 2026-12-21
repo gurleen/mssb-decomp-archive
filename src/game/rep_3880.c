@@ -3438,14 +3438,9 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                     if (p->_4C == 1) {
                         field = 0;
                     }
-                    endSize = ((const volatile s32*)lbl_3_data_26E9C)[field + 5];
-#ifdef __MWERKS__
-                    /* MWCC reuses one register for the index, row address and size. */
-                    field = (s32)(lbl_3_data_26E9C + base);
-                    field = ((const s32*)field)[4];
-#else
-                    field = lbl_3_data_26E9C[base + 4];
-#endif
+                    endSize = lbl_3_data_26E9C[field + 5];
+                    field = base * sizeof(s32);
+                    field = ((const s32*)((const u8*)&lbl_3_data_26E9C + field))[4];
                     size = scale * ((endSize / 100000.0f - field / 100000.0f) / grow);
                     alphaBase = 10;
                     if (p->_4C == 1) {
@@ -3457,12 +3452,8 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                         }
 #endif
                     }
-#ifdef __MWERKS__
                     alphaBase *= sizeof(s32);
-                    startAlpha = ((const s32*)((const u8*)lbl_3_data_26E9C + alphaBase))[7];
-#else
-                    startAlpha = lbl_3_data_26E9C[alphaBase + 7];
-#endif
+                    startAlpha = ((const s32*)((const u8*)&lbl_3_data_26E9C + alphaBase))[7];
                     step = (lbl_3_data_26E9C[fn_3_ParamBase(p->_4C) + 8] - startAlpha) / grow;
 #ifdef __MWERKS__
                     {

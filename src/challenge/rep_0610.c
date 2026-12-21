@@ -1,6 +1,7 @@
 #include "challenge/rep_0610.h"
 #include "C3/frustum.h"
 #include "static/scene.h"
+#include "static/particle_tables.h"
 #include "static/anim.h"
 #include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
@@ -367,7 +368,6 @@ typedef struct UnkDraw0610 {
     /* 0x4 */ void (*_4)(void);
 } UnkDraw0610;
 
-extern u8 lbl_800F787C[];
 
 static UnkPair0610 lbl_1_data_1DC0[22] = {
     0x16, 0x10, 0x17, 0x11, 0x18, 0x12, 0x19, 0x13, 0x1A, 0x14, 0x1B, 0x15, 0x20, 0x1C, 0x21, 0x1D,
@@ -2162,7 +2162,7 @@ static UnkSpark0610 lbl_1_data_F10C = {
     0, 0, 0, 0, 0, 0, 0, 0x9C, 0x40, 0, 0, 0, 0x80, 64, 50000, 0xFF, 0xFF, 0xFC, 0x18,
 };
 static UnkFootprint0610* lbl_1_data_F174[2] = {
-    &lbl_1_data_F10C._48, (UnkFootprint0610*)lbl_800F787C,
+    &lbl_1_data_F10C._48, (UnkFootprint0610*)&lbl_800F787C,
 };
 static u16 lbl_1_data_F17C[6] = {
     7, 8, 4, 5, 6, 0xFFFF,

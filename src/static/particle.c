@@ -1,4 +1,5 @@
 #include "static/particle.h"
+#include "static/particle_tables.h"
 #include "static/static_80023B90.h"
 #include "C3/sort.h"
 #include "static/scene.h"
@@ -81,19 +82,6 @@ typedef struct EffectParams {
     /* 0x48 */ s32 _48;
     /* 0x4C */ s32 _4C;
 } EffectParams; // size: 0x50
-
-typedef struct FlareParams {
-    /* 0x00 */ s32 _00;
-    /* 0x04 */ s32 _04;
-    /* 0x08 */ s32 _08;
-    /* 0x0C */ s32 _0C;
-    /* 0x10 */ s32 _10;
-    /* 0x14 */ s32 _14;
-    /* 0x18 */ s32 _18[8];
-    /* 0x38 */ s32 r;
-    /* 0x3C */ s32 g;
-    /* 0x40 */ s32 b;
-} FlareParams; // size: 0x44
 
 typedef struct ZSortEntry {
     /* 0x0 */ Particle* p;
@@ -478,11 +466,6 @@ typedef struct EmitterList {
     /* 0x4 */ Emitter* next;
 } EmitterList;
 
-extern Particle* lbl_803CBC74;
-extern u8 lbl_803CBC78;
-extern s32 lbl_803CBC7C;
-extern Emitter* lbl_803CBC80;
-extern EmitterList lbl_803CBC84;
 extern void fn_800118AC(Mtx src, Mtx dst);
 
 typedef struct LightFlashTask {
@@ -511,32 +494,54 @@ extern struct {
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
 
-extern LightFlashTask* lbl_803CBC70;
 extern LightFlashTask* lbl_803CC1B8;
-extern s32 lbl_803CB800;
-extern f32 lbl_803CB804;
-extern f32 lbl_803CB80C;
-extern s32 lbl_803CB7F8;
-extern s32 lbl_803CB808;
-extern f32 lbl_803CB7FC;
 extern s32 lbl_803CBD0C;
 extern s32 fn_8005268C(void);
 extern MtxPtr fn_80052734(s32 index);
-extern u16 lbl_800F7840[16];
 extern void SetFogNone(void);
-extern u16 lbl_800F7860[7][2];
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
     /* 0x2C50 */ void* _2C50[13];
 } lbl_8036E548;
 extern BOOL getAnimRelatedCoordinates(int player, int joint, Vec* out);
-extern FlareParams lbl_800F787C;
-extern f32 lbl_800F78C0[4][2];
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
 extern void fn_8003A540(s32 value);
 
 // .bss, from the highest address down
+// Opaque white RGB565 tile for untextured particles.
+u16 lbl_800F7840[16] ATTRIBUTE_ALIGN(32) = {
+    0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+};
+
+// A four-corner window can start at any of the first four entries.
+u16 lbl_800F7860[7][2] = {
+    { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 }, { 0, 0 }, { 1, 0 }, { 1, 1 },
+};
+FlareParams lbl_800F787C = {
+    0, 6, 0, 1000000, 200, 20, { 0, 10, 20, 0, 0, 20, 40, 1 }, 200, 255, 64,
+};
+f32 lbl_800F78C0[4][2] = {
+    { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f },
+};
+
+s32 lbl_803CB7F8 = 0x3F;
+f32 lbl_803CB7FC = 0.05f;
+s32 lbl_803CB800 = 10;
+f32 lbl_803CB804 = 10.0f;
+s32 lbl_803CB808 = 1;
+f32 lbl_803CB80C = 10.0f;
+
+EmitterList lbl_803CBC84;
+Emitter* lbl_803CBC80;
+s32 lbl_803CBC7C;
+u8 lbl_803CBC78;
+Particle* lbl_803CBC74;
+LightFlashTask* lbl_803CBC70;
+
 static Emitter lbl_801F8040[16];
 static Particle lbl_80180040[0x1400];
 static Vec lbl_80180010[4];

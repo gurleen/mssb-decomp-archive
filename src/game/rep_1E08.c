@@ -1,6 +1,7 @@
 #include "game/rep_1E08.h"
 #include "game/effects_state.h"
 #include "static/scene.h"
+#include "static/particle_tables.h"
 #include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
@@ -1854,7 +1855,6 @@ extern void fn_80025C58(void* anim, UnkModel1E08* model);
 extern void fn_80025FFC(void* anim, UnkAnimEntry1E08* entry, void* file);
 extern void fn_80025EEC(UnkAnimEntry1E08* entry, s32, s32);
 extern void fn_80033B58(void* texture, s32 index, s32, s32);
-extern u16 lbl_800F7860[4][2];
 extern void fn_80028628(Vec* pos, Vec* eye, UnkFxParams1E08* params, u16* shape, u32* color, UnkFxShape1E08* arg5, BOOL flag);
 extern void fn_80035750(void* arg0, void* arg1, s32 arg2);
 extern UnkSkeleton1E08** fn_800111D8(UnkPlayer1E08* player);

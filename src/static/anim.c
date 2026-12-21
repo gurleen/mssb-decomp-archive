@@ -86,7 +86,9 @@ typedef struct AnimFile {
 
 #define RELOCATE(base, ptr) ((void*)((u32)(base) + (u32)(ptr)))
 
-extern AnimClip lbl_803CB7F0;
+// Default blend track, clip zero at full weight on frames 0 and 100.
+AnimKey lbl_803CB7E8[2] = { { 0x00006400 }, { 0x00646400 } };
+AnimClip lbl_803CB7F0 = { 100, 2, lbl_803CB7E8 };
 
 static inline void AnimSub_Init(AnimSub* sub)
 {
@@ -110,7 +112,7 @@ static inline void AnimSub_Set11_1(AnimSub* sub, u8 value)
 }
 
 extern u8 lbl_803CBBC0;
-extern s32 lbl_803CBC68;
+s32 lbl_803CBC68;
 
 static inline int AnimSub_Get11_1(AnimSub* sub)
 {

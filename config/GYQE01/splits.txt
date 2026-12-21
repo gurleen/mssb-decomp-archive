@@ -121,12 +121,14 @@ static/sub.c:
 
 static/character.c:
 	.text       start:0x80024C04 end:0x80024D2C
-	.data       start:0x800F7720 end:0x800F7830
+	.data       start:0x800F7720 end:0x800F7840
 
 static/anim.c:
 	extab       start:0x80005BA0 end:0x80005BC0
 	extabindex  start:0x800074D0 end:0x80007500
 	.text       start:0x80024D2C end:0x80026130
+	.sdata      start:0x803CB7E8 end:0x803CB7F8
+	.sbss       start:0x803CBC68 end:0x803CBC70
 	.sdata2     start:0x803CC5A8 end:0x803CC5D8
 
 static/lookat.c:
@@ -141,7 +143,10 @@ static/particle.c:
 	extabindex  start:0x8000750C end:0x800077C4
 	.text       start:0x800263FC end:0x80034BCC
 	.rodata     start:0x800E6778 end:0x800E68A8
+	.data       start:0x800F7840 end:0x800F78E0
 	.bss        start:0x8017EC00 end:0x801F8640
+	.sdata      start:0x803CB7F8 end:0x803CB810
+	.sbss       start:0x803CBC70 end:0x803CBC90
 	.sdata2     start:0x803CC5F0 end:0x803CC6E8
 
 static/spani_default.c:

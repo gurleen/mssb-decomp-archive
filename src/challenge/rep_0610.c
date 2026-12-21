@@ -5211,13 +5211,14 @@ void fn_1_E8D4(void) {
 }
 
 // .text:0x0000E098 size:0x83C
-// Registers only: case 10's task pointer and timer counter, and the column
-// loop's pad and pointer registers
+// Keep the task alias and per-column input state in the original registers.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_1_E098(void) {
-    UnkSlotState0610* st = lbl_1_bss_3218;
     s32 i;
-    s32 j;
-    for (i = 0; i < 11; i++, st++) {
+    for (i = 0; i < 11; i++) {
         switch (i) {
         case 8:
             if (i == lbl_1_bss_30B6) {
@@ -5247,17 +5248,24 @@ void fn_1_E098(void) {
             break;
         case 10:
             if (i == lbl_1_bss_30B6 && (lbl_803C77B8[0].pressed & 0x100)) {
-                UnkTaskState0610* task = (UnkTaskState0610*)lbl_803CC1B8;
+                UnkTask0610* current = lbl_803CC1B8;
+                UnkTaskState0610* task = (UnkTaskState0610*)current;
                 s32 k;
+
                 task->_00 = fn_1_DE1C;
                 task->_15 = 0;
                 lbl_1_bss_6940[lbl_1_bss_5F73]._44 = lbl_1_bss_3218[task->_15]._0;
                 lbl_1_bss_6940[lbl_1_bss_5F73]._45 = lbl_1_bss_3218[task->_15]._2;
-                setElemAnim(&lbl_8036E548._0060->_34[lbl_1_bss_5F73], lbl_8036E548._0C04[lbl_1_bss_5F73]._010[lbl_1_bss_6940[lbl_1_bss_5F73]._44], lbl_1_bss_6940[lbl_1_bss_5F73]._45);
-                k = 5;
+                setElemAnim(&lbl_8036E548._0060->_34[lbl_1_bss_5F73],
+                            lbl_8036E548._0C04[lbl_1_bss_5F73]._010[lbl_1_bss_6940[lbl_1_bss_5F73]._44],
+                            lbl_1_bss_6940[lbl_1_bss_5F73]._45);
+                k = ARRAY_SIZE(lbl_1_bss_67B8);
                 while (k--) {
-                    if (lbl_1_bss_3258[task->_15][k]._08 != 0) {
-                        lbl_1_bss_67B8[k] = &lbl_1_bss_3258[task->_15][i];
+                    // The original checks slot k but stores the address at offset i.
+                    // In case 10 that reaches the first timer two rows ahead.
+                    u8* row = (u8*)&lbl_1_bss_3258 + task->_15 * (s32)sizeof(lbl_1_bss_3258[0]);
+                    if (((AnimSub*)row)[k]._08 != 0) {
+                        lbl_1_bss_67B8[k] = (AnimSub*)(row + i * (s32)sizeof(AnimSub));
                         lbl_1_bss_67B8[k]->frame = 0.0f;
                     } else {
                         lbl_1_bss_67B8[k] = NULL;
@@ -5267,17 +5275,25 @@ void fn_1_E098(void) {
             }
             break;
         default: {
-            u8 selRow;
-            s16* limit;
-            s16* loop;
+            UnkSlotState0610* st = &lbl_1_bss_3218[i];
             u16 held;
             u16 color;
-            s16* frame;
             s32 col;
             UnkAnimRef0610* ref;
             UnkAnimKey0610* key;
             u16 pressed;
-            u8 selCol;
+            struct {
+                int active;
+                int left;
+                s16* limit;
+                int right;
+                s16* frame;
+                int either;
+                s16* loop;
+                u8 selRow;
+                u8 selCol;
+            } ctl;
+
             if (st->_0 >= 0) {
                 ref = lbl_8036E548._0C04[lbl_1_bss_5F73]._010[st->_0];
                 key = &ref->_4[st->_2];
@@ -5285,17 +5301,23 @@ void fn_1_E098(void) {
                 ref = NULL;
                 key = NULL;
             }
+
             pressed = lbl_803C77B8[0].repeat;
             held = lbl_803C77B8[0].held;
-            selRow = lbl_1_bss_30B6;
-            selCol = lbl_1_bss_30B7;
+            ctl.selRow = lbl_1_bss_30B6;
+            ctl.active = held & 0x100;
+            ctl.left = pressed & 1;
+            ctl.limit = &st->_4;
+            ctl.right = pressed & 2;
+            ctl.frame = &st->_2;
+            ctl.either = pressed & 3;
+            ctl.loop = &st->_6;
+            ctl.selCol = *(const volatile u8*)&lbl_1_bss_30B7;
+
             for (col = 0; col < 4; col++) {
-                limit = &st->_4;
-                frame = &st->_2;
-                loop = &st->_6;
-                if (i != selRow || col != selCol) {
+                if (i != ctl.selRow || col != ctl.selCol) {
                     color = 0xFFFF;
-                } else if (held & 0x100) {
+                } else if (ctl.active) {
                     color = 0xF00F;
                 } else {
                     color = 0xFF0F;
@@ -5303,13 +5325,13 @@ void fn_1_E098(void) {
                 switch (col) {
                 case 0:
                     if (color == 0xF00F && ref != NULL) {
-                        if (pressed & 1) {
-                            if (*limit >= 0) {
-                                (*limit)--;
+                        if (ctl.left) {
+                            if (*ctl.limit >= 0) {
+                                (*ctl.limit)--;
                             }
-                        } else if (pressed & 2) {
-                            if (*limit < (s16)key->_4->_0) {
-                                (*limit)++;
+                        } else if (ctl.right) {
+                            if (*ctl.limit < (s16)key->_4->_0) {
+                                (*ctl.limit)++;
                             }
                         }
                     }
@@ -5317,36 +5339,36 @@ void fn_1_E098(void) {
                 case 1:
                     if (color == 0xF00F) {
                         s16 prev = st->_0;
-                        if (pressed & 1) {
+                        if (ctl.left) {
                             if (prev >= 0) {
                                 st->_0 = prev - 1;
                             }
-                        } else if (pressed & 2) {
+                        } else if (ctl.right) {
                             if (prev < 6) {
                                 st->_0 = prev + 1;
                             }
                         }
                         if (prev != st->_0) {
-                            *frame = 0;
+                            *ctl.frame = 0;
                         }
                     }
                     break;
                 case 2:
                     if (color == 0xF00F && ref != NULL) {
-                        if (pressed & 1) {
-                            if (*frame > 0) {
-                                (*frame)--;
+                        if (ctl.left) {
+                            if (*ctl.frame > 0) {
+                                (*ctl.frame)--;
                             }
-                        } else if (pressed & 2) {
-                            if (*frame < ref->_A - 1) {
-                                (*frame)++;
+                        } else if (ctl.right) {
+                            if (*ctl.frame < ref->_A - 1) {
+                                (*ctl.frame)++;
                             }
                         }
                     }
                     break;
                 case 3:
-                    if (color == 0xF00F && ref != NULL && (pressed & 3)) {
-                        *loop = !*loop;
+                    if (color == 0xF00F && ref != NULL && ctl.either) {
+                        *ctl.loop = !*ctl.loop;
                     }
                     break;
                 }
@@ -5379,6 +5401,9 @@ void fn_1_E098(void) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x0000DF14 size:0x184
 void fn_1_DF14(void) {
@@ -5514,24 +5539,24 @@ void fn_1_D8A0(void) {
 // .text:0x0000D7A4 size:0xFC
 void fn_1_D7A4(s32 arg0) {
     UnkAnimRef0610* ref;
-    UnkSlotSet0610* set = &lbl_1_data_F4D4._4[arg0];
     s32 i = 8;
     while (i--) {
-        if (set->_10[i]._0 != 0) {
+        UnkSlot0610* slot = &lbl_1_data_F4D4._4[arg0]._10[i];
+        if (slot->_0 != 0) {
             s16 id;
             s16 frame;
-            lbl_1_bss_3218[i]._0 = id = set->_10[i]._2;
+            lbl_1_bss_3218[i]._0 = id = slot->_2;
             ref = lbl_8036E548._0C04[lbl_1_bss_5F73]._010[id];
-            lbl_1_bss_3218[i]._2 = frame = set->_10[i]._4;
-            lbl_1_bss_3218[i]._6 = set->_10[i]._1;
-            if (set->_10[i]._6 == -2) {
+            lbl_1_bss_3218[i]._2 = frame = slot->_4;
+            lbl_1_bss_3218[i]._6 = slot->_1;
+            if (slot->_6 == -2) {
                 if (ref != NULL) {
                     lbl_1_bss_3218[i]._4 = ref->_4[frame]._4->_0;
                 } else {
                     lbl_1_bss_3218[i]._4 = 0;
                 }
             } else {
-                lbl_1_bss_3218[i]._4 = set->_10[i]._6;
+                lbl_1_bss_3218[i]._4 = slot->_6;
             }
         } else {
             lbl_1_bss_3218[i]._0 = -1;

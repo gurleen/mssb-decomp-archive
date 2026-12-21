@@ -1277,21 +1277,36 @@ static inline void nextMCRow(MCPlane* mc) {
 
 // .text:0x800E423C size:0x498
 void fn_800E423C(VideoInfo* info, MCPlane* mc) {
-    VideoState* state = info->state;
-    s32 skip;
+    struct {
+        VideoInfo* info;
+        s32 skip;
+        int planeIndex;
+        MCPlane* cursor;
+        Plane* plane;
+        BitBufferWithTree* dcStream;
+        int count;
+        u16* offsets;
+        int offset;
+        s32 delta;
+        s32 dc;
+    } scan;
+    VideoState* state;
     s32 type;
     s32 skipRun;
     s32 typeRun;
     s32 x;
     s32 y;
 
+    scan.info = info;
+    state = scan.info->state;
+
     // The original reader assumes a type stream and, for inter blocks,
     // a skip stream. The movie player supplies both for P and B frames.
     if (state->mcb_proc.buf.ptr) {
         if (getBit(&state->mcb_proc.buf)) {
-            skip = 1;
+            scan.skip = 1;
         } else {
-            skip = 0;
+            scan.skip = 0;
         }
         readRun(&state->mcb_proc, &skipRun);
     }
@@ -1300,29 +1315,32 @@ void fn_800E423C(VideoInfo* info, MCPlane* mc) {
         type |= getBit(&state->mcb_type.buf) ? 1 : 0;
         readRun(&state->mcb_type, &typeRun);
     }
-    for (y = 0; y < info->height; y += 8) {
+    for (y = 0; y < scan.info->height; y += 8) {
         beginMCRow(mc);
-        for (x = 0; x < info->width; x += 8) {
+        for (x = 0; x < scan.info->width; x += 8) {
             if (typeRun == 0) {
                 type = lbl_800E82D8[getBit(&state->mcb_type.buf) ? 1 : 0][type];
                 readRun(&state->mcb_type, &typeRun);
             }
             typeRun--;
             if (type == 0) {
-                MCPlane* p = mc;
-                Plane* plane = state->planes;
-                int i;
-                for (i = 0; i < 3; i++) {
-                    int count = plane->block_count;
-                    BitBufferWithTree* stream = &state->dc_values[i];
-                    u16* offs = plane->blk_offs;
+                scan.cursor = mc;
+                scan.plane = state->planes;
+                for (scan.planeIndex = 0; scan.planeIndex < 3; scan.planeIndex++) {
                     int j;
-                    for (j = 0; j < count; j++) {
-                        int off = *offs++;
-                        p->block[off].value = (p->dc += readDC(state, stream));
+
+                    scan.count = scan.plane->block_count;
+                    scan.dcStream = &state->dc_values[scan.planeIndex];
+                    scan.offsets = scan.plane->blk_offs;
+                    for (j = 0; j < scan.count; j++) {
+                        scan.offset = *scan.offsets++;
+                        scan.delta = readDC(state, scan.dcStream);
+                        scan.dc = scan.cursor->dc + scan.delta;
+                        scan.cursor->dc = scan.dc;
+                        scan.cursor->block[scan.offset].value = scan.dc;
                     }
-                    p++;
-                    plane++;
+                    scan.cursor++;
+                    scan.plane++;
                 }
                 fn_800E33AC(state, mc, 0, type);
             } else {
@@ -1330,11 +1348,11 @@ void fn_800E423C(VideoInfo* info, MCPlane* mc) {
                 mc[1].dc = 127;
                 mc[2].dc = 127;
                 if (skipRun == 0) {
-                    skip ^= 1;
+                    scan.skip ^= 1;
                     readRun(&state->mcb_proc, &skipRun);
                 }
                 skipRun--;
-                fn_800E33AC(state, mc, skip, type);
+                fn_800E33AC(state, mc, scan.skip, type);
             }
             nextMCBlock(mc);
         }

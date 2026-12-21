@@ -2,6 +2,10 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The decoder stack frame is 56 bytes short.** In [fn_800E423C](../../src/HVQM4/hvqm4dec.c), group the scan cursor, plane, bit stream, offsets and DC values with the video info pointer and skip flag. Keep the inner block counter separate. This recovers the 0xD8-byte frame and the order of the first bit reads.
+
+- **The task pointer and pad masks move between registers in the column loop.** In [fn_1_E098](../../src/challenge/rep_0610.c), keep a local task pointer before the cast. Group the input masks and field pointers in assignment order and read the selected column once through a volatile byte. In case 10 the stored timer address uses the outer index, two rows forward from the checked slot's row.
+
 - **The movie converter loops are about 80 bytes short.** In [movie.c](../../src/static/movie.c), advance both chroma pointers once for each pair of columns. Write the second pair explicitly. For RGB565, narrow the first color to `u16` before the unsigned high-half shift. Scope the five optimizer settings to these two functions to keep the original pointer steps, repeated loads and register assignments.
 
 - **The movie buffer terms are scheduled in a different order.** In [fn_800AD6BC](../../src/static/movie.c), calculate the texture size before reading the video buffer size. Inline the chroma area calculation and keep the aligned audio size expression at both uses. With `opt_dead_assignments off` this reproduces the order of all 49 instructions.

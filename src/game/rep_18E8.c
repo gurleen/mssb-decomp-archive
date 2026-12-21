@@ -1,4 +1,5 @@
 #include "game/rep_18E8.h"
+#include "game/roster_state.h"
 #include "game/rep_D68.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
@@ -137,11 +138,6 @@ extern struct {
     /* 0x11 */ u8 _11;
     /* 0x12 */ u8 _12;
 } g_RunningLogic;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];

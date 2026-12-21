@@ -1,4 +1,5 @@
 #include "game/rep_AC8.h"
+#include "game/roster_state.h"
 #include "game/player_parameters.h"
 #include "game/pause_state.h"
 #include "static/character.h"
@@ -38,11 +39,6 @@ extern struct {
         /* 0x2C50 */ UnkAC8Actor* actors[13];
     };
 } lbl_8036E548;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
 
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];

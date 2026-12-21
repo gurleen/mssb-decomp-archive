@@ -1,4 +1,5 @@
 #include "game/rep_1BC8.h"
+#include "game/hud_state.h"
 #include "static/team_setup.h"
 #include "static/text_state.h"
 #include "static/lineup.h"
@@ -51,12 +52,6 @@ extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
 extern void fn_80011BE4(int arg);
 extern BOOL fn_80014F40(s16 id);
 extern BOOL fn_80014D4C(s16 id);
-
-extern struct {
-    /* 0x00 */ u8 _00[0x9E];
-    /* 0x9E */ s16 _9E;
-    /* 0xA0 */ s16 _A0;
-} lbl_3_common_bss_32724;
 
 // .text outside every unit
 

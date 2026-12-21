@@ -1,4 +1,5 @@
 #include "game/rep_1330.h"
+#include "game/hud_state.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
@@ -19,11 +20,6 @@
 #include "game/rep_12D0.h"
 #include "static/static_8001FE00.h"
 #include "static/static_8005268C.h"
-
-extern struct {
-    /* 0x00 */ u8 _00[0xC8];
-    /* 0xC8 */ u8 _C8;
-} lbl_3_common_bss_32724;
 
 typedef struct {
     /* 0x00 */ u8 _00[0x68];

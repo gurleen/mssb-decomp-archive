@@ -1,4 +1,5 @@
 #include "game/rep_3A48.h"
+#include "game/hud_state.h"
 #include "game/pause_state.h"
 #include "static/menu_screen.h"
 #include "static/text_state.h"
@@ -56,28 +57,6 @@ typedef struct {
     /* 0x12 */ s16 _12;
     /* 0x14 */ s32 _14[3];
 } UnkSpriteDesc3A48; // size: 0x20
-
-extern struct {
-    /* 0x00 */ u8 _00[0x96];
-    /* 0x96 */ u8 _96;
-    /* 0x97 */ u8 _97[0xA5 - 0x97];
-    /* 0xA5 */ u8 _A5;
-    /* 0xA6 */ u8 _A6;
-    /* 0xA7 */ u8 _A7;
-    /* 0xA8 */ u8 _A8[0xAA - 0xA8];
-    /* 0xAA */ u8 _AA;
-    /* 0xAB */ u8 _AB[0xBC - 0xAB];
-    /* 0xBC */ u8 _BC;
-    /* 0xBD */ u8 _BD[0xC0 - 0xBD];
-    /* 0xC0 */ u8 _C0;
-    /* 0xC1 */ u8 _C1;
-    /* 0xC2 */ u8 _C2;
-    /* 0xC3 */ u8 _C3[0xC6 - 0xC3];
-    /* 0xC6 */ u8 _C6;
-    /* 0xC7 */ u8 _C7;
-    /* 0xC8 */ u8 _C8[0xD9 - 0xC8];
-    /* 0xD9 */ u8 _D9;
-} lbl_3_common_bss_32724;
 
 extern UnkSpriteRef3A48 lbl_80371C30[];
 extern void* lbl_803CC1B8;

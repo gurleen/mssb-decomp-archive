@@ -1,4 +1,5 @@
 #include "game/rep_3310.h"
+#include "game/hud_state.h"
 #include "game/field_sprites.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
@@ -111,34 +112,8 @@ extern struct {
     /* 0x307E */ u8 _307E;
 } lbl_8036E548;
 
-typedef struct {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ f32 _04;
-    /* 0x08 */ u8 _08[0xC - 0x8];
-    /* 0x0C */ u16 _0C;
-    /* 0x0E */ s16 _0E;
-    /* 0x10 */ u8 _10;
-    /* 0x11 */ u8 _11_7 : 1;
-    /* 0x11 */ u8 _11_0 : 7;
-} UnkAnimState3310;
-
-extern struct {
-    /* 0x00 */ void* _00;
-    /* 0x04 */ u8 _04[0x10 - 0x4];
-    /* 0x10 */ UnkAnimState3310 _10;
-    /* 0x24 */ u8 _24[0x30 - 0x24];
-    /* 0x30 */ void* _30;
-    /* 0x34 */ u8 _34[0x60 - 0x34];
-    /* 0x60 */ s32 _60;
-    /* 0x64 */ u8 _64[0x6C - 0x64];
-    /* 0x6C */ void* _6C;
-    /* 0x70 */ void* _70;
-    /* 0x74 */ void* _74;
-    /* 0x78 */ void* _78;
-} lbl_3_common_bss_32724;
-
 extern f32 fn_800B4A94(UnkModelSet3310* model);
-extern void fn_800BDC88(UnkActorTable3310* actors, u16 first, u16 last, void* model, void* anim, s32 arg5);
+extern void fn_800BDC88(UnkActorTable3310* actors, u16 first, u16 last, void* model, void* anim, struct sHdr* skin);
 extern void fn_800BD548(UnkActor3310* actor, s32 count, ...);
 
 typedef struct {
@@ -171,8 +146,8 @@ extern void fn_800B4CDC(UnkModelSet3310* model);
 extern void fn_800B4278(UnkModelSet3310* model);
 extern void fn_800B993C(void);
 extern void fn_80033B58(void* texture, s32 index, s32, s32);
-extern int fn_80024DB0(UnkAnimState3310* state);
-extern void fn_80024FA4(UnkActor3310* actor, void* anim, UnkAnimState3310* state, s32 arg3);
+extern int fn_80024DB0(AnimSub* state);
+extern void fn_80024FA4(UnkActor3310* actor, void* anim, AnimSub* state, s32 arg3);
 
 // .data outside this unit's split
 extern s16 lbl_3_data_217A4[12];
@@ -263,11 +238,11 @@ static inline void showPipes(void) {
 }
 
 // .text:0x0011D2C8 size:0xE4 mapped:0x8075C35C
-void fn_3_11D2C8(s32 model, s32 first, s32 count, void* anim, s32 arg4) {
+void fn_3_11D2C8(s32 model, s32 first, s32 count, void* anim, struct sHdr* skin) {
     s32 i;
 
     for (i = first; i < first + count; i++) {
-        fn_800BDC88(lbl_8036E548._0068, i, i, lbl_8036E548._2DA0[model][0], anim, arg4);
+        fn_800BDC88(lbl_8036E548._0068, i, i, lbl_8036E548._2DA0[model][0], anim, skin);
         fn_800BD548(&lbl_8036E548._0068->_34[i], 4, lbl_8036E548._00AC[0], lbl_8036E548._00AC[1],
                     lbl_8036E548._00AC[2], lbl_8036E548._00AC[3]);
         CTRLSetTranslation(&lbl_8036E548._0068->_34[i]._10, 0.0f, 0.0f, 0.0f);
@@ -392,8 +367,8 @@ void fn_3_11CD00(void) {
     fn_3_11D2C8(13, 0, 1, NULL, 0);
     fn_3_11D2C8(14, 1, 1, NULL, 0);
     fn_3_11D2C8(15, 2, 1, NULL, 0);
-    lbl_3_common_bss_32724._10._04 = 0.5f;
-    fn_80025C58(lbl_3_common_bss_32724._00, &lbl_8036E548._0068->_34[2]);
+    lbl_3_common_bss_32724.states[0].sub.speed = 0.5f;
+    fn_80025C58(lbl_3_common_bss_32724.files[0], &lbl_8036E548._0068->_34[2]);
 }
 
 // .text:0x0011C5F8 size:0x708 mapped:0x8075B68C
@@ -413,8 +388,8 @@ void fn_3_11C5F8(void) {
     fn_3_11D2C8(7, 0x103, 7, NULL, 0);
     fn_3_11D2C8(4, 0x10A, 7, NULL, 0);
     for (i = 0; i < 7; i++) {
-        setAnim(&lbl_8036E548._0068->_34[i + 0xFC], lbl_3_common_bss_32724._70, 0);
-        setAnim(&lbl_8036E548._0068->_34[i + 0x103], lbl_3_common_bss_32724._70, 2);
+        setAnim(&lbl_8036E548._0068->_34[i + 0xFC], lbl_3_common_bss_32724.animations[0], 0);
+        setAnim(&lbl_8036E548._0068->_34[i + 0x103], lbl_3_common_bss_32724.animations[0], 2);
     }
 }
 
@@ -430,7 +405,7 @@ void fn_3_11C2CC(void) {
     fn_3_11D2C8(10, 0x10, 0xF, NULL, 0);
     fn_3_11D2C8(16, 0x1F, 1, NULL, 0);
     for (i = 0; i < 15; i++) {
-        setAnim(&lbl_8036E548._0068->_34[i + 0x10], lbl_3_common_bss_32724._74, 0);
+        setAnim(&lbl_8036E548._0068->_34[i + 0x10], lbl_3_common_bss_32724.animations[1], 0);
     }
 }
 
@@ -471,7 +446,7 @@ void fn_3_11B75C(void) {
     lbl_8036E548._2D94 = _OSAllocFromHeap(0x20, lbl_8036E548._3078 * 0x28);
     lbl_8036E548._0068 = ActorObjectInitTable(lbl_8036E548._3078);
     fn_3_11D2C8(0, 0, 0x82, NULL, 0);
-    fn_3_11D2C8(17, 0x82, 3, lbl_3_common_bss_32724._78, lbl_3_common_bss_32724._60);
+    fn_3_11D2C8(17, 0x82, 3, lbl_3_common_bss_32724.animations[2], lbl_3_common_bss_32724.skin);
     fn_3_11D2C8(18, 0x85, 0x32, NULL, 0);
     fn_3_11D2C8(13, 0xB7, 0x32, NULL, 0);
     fn_3_11D2C8(19, 0xE9, 7, NULL, 0);
@@ -533,7 +508,7 @@ void fn_3_11AC6C(void) {
 void fn_3_11AB2C(void) {
     s32 id = 2;
     UnkObj3310* obj;
-    UnkAnimState3310* state;
+    AnimSub* state;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         id = 0;
@@ -543,16 +518,16 @@ void fn_3_11AB2C(void) {
         obj->_26 = 1;
         fn_3_11A92C(obj, id);
         if (g_Pitcher.pitcherActionState >= 2 && lbl_80366158._28 == 0) {
-            state = &lbl_3_common_bss_32724._10;
+            state = &lbl_3_common_bss_32724.states[0].sub;
             if (state != NULL) {
-                lbl_3_common_bss_32724._10._11_7 = 1;
+                lbl_3_common_bss_32724.states[0].sub.active = 1;
             }
             fn_80024DB0(state);
-            fn_80024FA4(&lbl_8036E548._0068->_34[id], lbl_3_common_bss_32724._30, state, -1);
-        } else if (g_Pitcher.pitcherActionState < 2 && lbl_3_common_bss_32724._10._0E == 0) {
-            lbl_3_common_bss_32724._10._0C = 0;
-            lbl_3_common_bss_32724._10._00 = lbl_3_common_bss_32724._10._0C;
-            lbl_3_common_bss_32724._10._0E = 1;
+            fn_80024FA4(&lbl_8036E548._0068->_34[id], lbl_3_common_bss_32724.states[0].file, state, -1);
+        } else if (g_Pitcher.pitcherActionState < 2 && lbl_3_common_bss_32724.states[0].sub.loops == 0) {
+            lbl_3_common_bss_32724.states[0].sub.key = 0;
+            lbl_3_common_bss_32724.states[0].sub.frame = lbl_3_common_bss_32724.states[0].sub.key;
+            lbl_3_common_bss_32724.states[0].sub.loops = 1;
         }
     }
 }
@@ -634,11 +609,11 @@ void fn_3_11A408(void) {
                     fn_3_151710((struct UnkModelRef3880*)&lbl_8036E548._0068->_34[id], &pos);
                     fn_3_90064(0x2EB);
                 } else {
-                    setAnim(&lbl_8036E548._0068->_34[id], lbl_3_common_bss_32724._70, wall->coinGenerationCategory);
+                    setAnim(&lbl_8036E548._0068->_34[id], lbl_3_common_bss_32724.animations[0], wall->coinGenerationCategory);
                     fn_3_90064(0x2EC);
                 }
             } else if (wall->coinGenerationCategory == 0) {
-                setAnim(&lbl_8036E548._0068->_34[id], lbl_3_common_bss_32724._70, wall->coinGenerationCategory);
+                setAnim(&lbl_8036E548._0068->_34[id], lbl_3_common_bss_32724.animations[0], wall->coinGenerationCategory);
                 fn_3_90064(0x2E2);
             } else {
                 if (wall->coinGenerationCategory == 1) {
@@ -709,7 +684,7 @@ void fn_3_11A38C(s32 i, u16 frame) {
     void* anim;
     UnkActor3310* actor = &lbl_8036E548._0068->_34[i];
 
-    anim = lbl_3_common_bss_32724._70;
+    anim = lbl_3_common_bss_32724.animations[0];
     setAnim(actor, anim, frame);
 }
 
@@ -784,7 +759,7 @@ void fn_3_119F6C(void) {
         if (g_Minigame.barrels[i].barrelState == 4) {
             obj = exploded;
             if (barrel->animationCounter == 0) {
-                setAnim(&lbl_8036E548._0068->_34[i + 0x10], lbl_3_common_bss_32724._74, 0);
+                setAnim(&lbl_8036E548._0068->_34[i + 0x10], lbl_3_common_bss_32724.animations[1], 0);
                 fn_3_14DC80(i);
                 fn_3_90064(0x2E3);
             }
@@ -881,7 +856,7 @@ f32 fn_3_119D28(void) {
 // .text:0x00119CA8 size:0x80 mapped:0x80758D3C
 void fn_3_119CA8(s32 i) {
     UnkActor3310* actor = &lbl_8036E548._0068->_34[i];
-    void* anim = lbl_3_common_bss_32724._74;
+    void* anim = lbl_3_common_bss_32724.animations[1];
 
     setAnim(actor, anim, 0);
 }
@@ -889,7 +864,7 @@ void fn_3_119CA8(s32 i) {
 // .text:0x00119C34 size:0x74 mapped:0x80758CC8
 void fn_3_119C34(void) {
     UnkActor3310* actor = &lbl_8036E548._0068->_34[31];
-    void* anim = lbl_3_common_bss_32724._74;
+    void* anim = lbl_3_common_bss_32724.animations[1];
 
     setAnim(actor, anim, 1);
 }
@@ -1196,7 +1171,7 @@ void fn_3_1189C8(s32 i, s32 anim, s32 frame, s32 duration, u8 loop) {
     if (duration != 0) {
         rate = 1.0f / duration;
     }
-    data = lbl_3_common_bss_32724._78;
+    data = lbl_3_common_bss_32724.animations[2];
     actor->_04 = data;
     actor->_0E = anim;
     actor->_5C = 0.0f;
@@ -1492,7 +1467,7 @@ void fn_3_117B78(s32 i) {
     GXLoadPosMtxImm(fn_80052768_getCamera(fn_8005268C())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetProjection(fn_80052768_getCamera(fn_8005268C())->proj, GX_PERSPECTIVE);
-    fn_80033B58(lbl_3_common_bss_32724._6C, 0x14, 0, 0);
+    fn_80033B58(lbl_3_common_bss_32724.textures[2], 0x14, 0, 0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (j = 0; j < 4; j++) {
         GXPosition3f32(quad[j].x, quad[j].y, quad[j].z);
@@ -1589,7 +1564,7 @@ void fn_3_117588(s32 i) {
     GXLoadPosMtxImm(fn_80052768_getCamera(fn_8005268C())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetProjection(fn_80052768_getCamera(fn_8005268C())->proj, GX_PERSPECTIVE);
-    fn_80033B58(lbl_3_common_bss_32724._6C, 0x13, 0, 0);
+    fn_80033B58(lbl_3_common_bss_32724.textures[2], 0x13, 0, 0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (j = 0; j < 4; j++) {
         GXPosition3f32(quad[j].x, quad[j].y, quad[j].z);

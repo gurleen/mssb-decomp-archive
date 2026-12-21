@@ -1,4 +1,6 @@
 #include "game/rep_28A8.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
 #include "game/pause_state.h"
 #include "game/rep_D68.h"
 #include "static/scene.h"
@@ -46,16 +48,6 @@ extern struct {
     /* 0xAD */ u8 _AD[0xC5 - 0xAD];
     /* 0xC5 */ u8 _C5;
 } g_Scores;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xD5];
-    /* 0xD5 */ u8 _D5;
-} lbl_3_common_bss_32724;
 
 extern struct {
     /* 0x00 */ u8 _00[0x13];

@@ -12,15 +12,7 @@
 #include "static/static_8001FE00.h"
 #include "static/static_80062578.h"
 #include "static/voice_state.h"
-
-extern struct {
-    /* 0x00 */ u8 _00[0xB9];
-    /* 0xB9 */ s8 _B9;
-    /* 0xBA */ u8 _BA;
-    /* 0xBB */ u8 _BB;
-    /* 0xBC */ u8 _BC;
-    /* 0xBD */ u8 _BD;
-} lbl_3_common_bss_32724;
+#include "game/hud_state.h"
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2D77];

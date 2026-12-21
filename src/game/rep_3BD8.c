@@ -1,4 +1,5 @@
 #include "game/rep_3BD8.h"
+#include "game/hud_state.h"
 #include "game/pause_state.h"
 #include "game/scoreboard.h"
 #include "static/lineup.h"
@@ -47,15 +48,6 @@ extern struct {
     /* 0x04 */ u8 _04[0xAD - 0x4];
     /* 0xAD */ u8 _AD;
 } g_Scores;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xCE];
-    /* 0xCE */ u8 _CE;
-    /* 0xCF */ u8 _CF;
-    /* 0xD0 */ u8 _D0;
-    /* 0xD1 */ u8 _D1;
-    /* 0xD2 */ u8 _D2;
-} lbl_3_common_bss_32724;
 
 extern void fn_80034CEC(UnkTask3BD8* task);
 extern void fn_80034E20(UnkTask3BD8* task, void* desc);

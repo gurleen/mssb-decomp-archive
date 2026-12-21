@@ -1,4 +1,5 @@
 #include "game/rep_2BF8.h"
+#include "game/hud_state.h"
 #include "game/pause_state.h"
 #include "static/menu_screen.h"
 #include "static/scene.h"
@@ -65,27 +66,6 @@ typedef struct {
     /* 0x12 */ s16 _12;
     /* 0x14 */ s32 _14[3];
 } UnkSpriteDesc2BF8; // size: 0x20
-
-extern struct {
-    /* 0x00 */ u8 _00[0x96];
-    /* 0x96 */ u8 _96;
-    /* 0x97 */ u8 _97;
-    /* 0x98 */ u8 _98[0xA5 - 0x98];
-    /* 0xA5 */ u8 _A5;
-    /* 0xA6 */ u8 _A6;
-    /* 0xA7 */ u8 _A7;
-    /* 0xA8 */ u8 _A8[0xAA - 0xA8];
-    /* 0xAA */ u8 _AA;
-    /* 0xAB */ u8 _AB[0xB7 - 0xAB];
-    /* 0xB7 */ u8 _B7;
-    /* 0xB8 */ u8 _B8[0xD6 - 0xB8];
-    /* 0xD6 */ u8 _D6;
-    /* 0xD7 */ u8 _D7[0xD9 - 0xD7];
-    /* 0xD9 */ u8 _D9;
-    /* 0xDA */ u8 _DA;
-    /* 0xDB */ u8 _DB;
-    /* 0xDC */ u8 _DC;
-} lbl_3_common_bss_32724;
 
 extern u8 lbl_800EFBA4[0x10];
 extern struct {

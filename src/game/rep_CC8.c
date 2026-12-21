@@ -1,4 +1,5 @@
 #include "game/rep_CC8.h"
+#include "game/hud_state.h"
 #include "game/rep_F80.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -23,11 +24,6 @@ extern struct {
     /* 0xC4 */ u8 _C4;
     /* 0xC5 */ u8 _C5;
 } g_Scores;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xD3];
-    /* 0xD3 */ u8 _D3;
-} lbl_3_common_bss_32724;
 
 typedef struct {
     /* 0x00 */ u8 _00[0x10];

@@ -1,4 +1,5 @@
 #include "game/rep_1090.h"
+#include "game/hud_state.h"
 #include "header_rep_data.h"
 #include "game/replay_scene.h"
 #include "game/UnknownHomes_Game.h"
@@ -34,11 +35,6 @@ extern struct {
         /* 0xC6 */ u8 _C6;
     }* _2D90;
 } lbl_8036E548;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x90];
-    /* 0x90 */ s16 _90;
-} lbl_3_common_bss_32724;
 
 u8 lbl_3_data_6EF0[4] = { 0, 1, 0, 1 };
 

@@ -1,4 +1,6 @@
 #include "header_rep_data.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
 #include "game/pause_state.h"
 #include "static/team_setup.h"
 #include "static/mission_tables.h"
@@ -39,43 +41,6 @@
 #include "game/rep_17E0.h"
 #include "static/voice_state.h"
 #include "static/dvd_work.h"
-
-extern struct {
-    /* 0x00 */ u8 _00[0x96];
-    /* 0x96 */ u8 _96;
-    /* 0x97 */ u8 _97[0x99 - 0x97];
-    /* 0x99 */ u8 _99;
-    /* 0x9A */ u8 _9A;
-    /* 0x9B */ u8 _9B;
-    /* 0x9C */ u8 _9C;
-    /* 0x9D */ u8 _9D;
-    /* 0x9E */ s16 _9E;
-    /* 0xA0 */ s16 _A0;
-    /* 0xA2 */ s16 _A2;
-    /* 0xA4 */ u8 _A4;
-    /* 0xA5 */ u8 _A5[0xAC - 0xA5];
-    /* 0xAC */ u8 _AC;
-    /* 0xAD */ u8 _AD[0xB1 - 0xAD];
-    /* 0xB1 */ u8 _B1;
-    /* 0xB2 */ u8 _B2[0xB4 - 0xB2];
-    /* 0xB4 */ u8 _B4;
-    /* 0xB5 */ u8 _B5[0xCD - 0xB5];
-    /* 0xCD */ u8 _CD;
-    /* 0xCE */ u8 _CE;
-    /* 0xCF */ u8 _CF[0xD1 - 0xCF];
-    /* 0xD1 */ u8 _D1;
-    /* 0xD2 */ u8 _D2;
-} lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-    /* 0x42 */ s16 _42;
-    /* 0x44 */ u8 _44[0x46 - 0x44];
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
-    /* 0x48 */ u8 _48;
-} lbl_3_common_bss_37400;
 
 extern u8 lbl_803CBC3C[];
 

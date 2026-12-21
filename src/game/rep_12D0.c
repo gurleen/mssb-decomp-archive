@@ -1,4 +1,6 @@
 #include "game/rep_12D0.h"
+#include "game/pitching_state.h"
+#include "game/roster_state.h"
 #include "game/rep_D68.h"
 #include "static/lineup.h"
 #include "header_rep_data.h"
@@ -55,23 +57,6 @@ extern struct {
     /* 0xBF */ u8 _BF[0xC2 - 0xBF];
     /* 0xC2 */ u8 _C2;
 } g_Scores;
-
-typedef struct {
-    /* 0x0 */ u8 _0;
-    /* 0x1 */ u8 _1;
-    /* 0x2 */ s8 _2;
-    /* 0x3 */ s8 _3;
-    /* 0x4 */ s8 _4;
-} Unk12D0PitcherGame; // size: 0x5
-
-extern Unk12D0PitcherGame lbl_3_common_bss_32A38[2][9];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-
-extern s8 lbl_3_common_bss_32888[2][100];
 
 extern struct {
     /* 0x0000 */ u8 _0000[0xCF18];

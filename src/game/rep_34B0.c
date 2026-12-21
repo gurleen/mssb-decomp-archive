@@ -1,4 +1,6 @@
 #include "game/rep_34B0.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
 #include "game/rep_D68.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
@@ -33,17 +35,6 @@ extern struct {
     /* 0x04 */ u8 _04[0xAA - 0x4];
     /* 0xAA */ u8 _AA;
 } g_Scores;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xB6];
-    /* 0xB6 */ u8 _B6;
-    /* 0xB7 */ u8 _B7;
-} lbl_3_common_bss_32724;
 
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBC3C[];

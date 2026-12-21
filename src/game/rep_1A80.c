@@ -1,4 +1,5 @@
 #include "game/rep_1A80.h"
+#include "game/hud_state.h"
 #include "game/pause_state.h"
 #include "static/pause_menu.h"
 #include "game/rep_D68.h"
@@ -24,16 +25,6 @@
 typedef struct AramEntry1A80 {
     /* 0x0 */ u32 _0[4];
 } AramEntry1A80; // size: 0x10
-
-extern struct {
-    /* 0x00 */ u8 _00[0x9B];
-    /* 0x9B */ u8 _9B;
-    /* 0x9C */ u8 _9C;
-    /* 0x9D */ u8 _9D[0xB3 - 0x9D];
-    /* 0xB3 */ u8 _B3;
-    /* 0xB4 */ u8 _B4[0xC3 - 0xB4];
-    /* 0xC3 */ u8 _C3;
-} lbl_3_common_bss_32724;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2D46];

@@ -1,4 +1,6 @@
 #include "game/rep_D18.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
 #include "static/team_setup.h"
 #include "static/text_state.h"
 #include "static/scene.h"
@@ -74,16 +76,6 @@ extern struct {
     /* 0x10 */ u8 _10;
 } lbl_3_data_228;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x96];
-    /* 0x96 */ u8 _96;
-    /* 0x97 */ u8 _97[0xA4 - 0x97];
-    /* 0xA4 */ u8 _A4;
-    /* 0xA5 */ u8 _A5[0xD7 - 0xA5];
-    /* 0xD7 */ u8 _D7;
-    /* 0xD8 */ u8 _D8;
-} lbl_3_common_bss_32724;
-
 extern u8 lbl_803CBC3C;
 
 typedef struct UnkTaskD18 {
@@ -98,11 +90,6 @@ extern struct {
     /* 0x000 */ u8 _000[0x3B0];
     /* 0x3B0 */ u8 _3B0;
 } lbl_3_common_bss_35154;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
 
 extern void* ARAMTransfer(AramEntryD18* entry, int arg1, int arg2, u32 aram);
 extern void changeScene(u8, s16);

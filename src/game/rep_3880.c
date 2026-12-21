@@ -1,4 +1,5 @@
 #include "game/rep_3880.h"
+#include "game/hud_state.h"
 #include "static/scene.h"
 #include "static/spark_line.h"
 #include "game/UnknownHomes_Game.h"
@@ -110,7 +111,7 @@ typedef struct TexInfo3880 {
     /* 0x1C */ u16 _1C;
 } TexInfo3880; // size: 0x20
 
-typedef struct {
+typedef struct TexSet3880 {
     /* 0x00 */ u32 _00;
     /* 0x04 */ TexInfo3880 tex[1];
 } TexSet3880;
@@ -181,13 +182,6 @@ extern struct {
     /* 0x006C */ u8 _006C[0x2C50 - 0x6C];
     /* 0x2C50 */ UnkPlayer3880* _2C50[13];
 } lbl_8036E548;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x64];
-    /* 0x64 */ void* _64;
-    /* 0x68 */ TexSet3880* _68;
-    /* 0x6C */ TexSet3880* _6C;
-} lbl_3_common_bss_32724;
 
 extern struct {
     /* 0x00 */ u8 _00[0x4];
@@ -331,7 +325,7 @@ BOOL fn_3_157AC4(Emitter3880* emitter) {
     p->pos.y = g_Minigame._1AE4 + offset.y + p->_3C * lbl_3_data_266A8[1];
     p->pos.z = g_Minigame._1AE8 + offset.z;
     fn_8003403C(p->_38, p->_3C);
-    fn_80033CC8(emitter->particles, lbl_3_common_bss_32724._64);
+    fn_80033CC8(emitter->particles, lbl_3_common_bss_32724.textures[0]);
     if (lbl_80366158._28 == 0) {
         self->frame++;
     }
@@ -391,7 +385,7 @@ BOOL fn_3_15767C(Emitter3880* emitter) {
                 PSVECSubtract(point, &pos, &dir);
                 if (PSVECMag(&dir)) {
                     lbl_3_data_266B0[0]._00 = lbl_3_data_266B0[1]._00 = lbl_3_data_266B0[2]._00 =
-                        lbl_3_common_bss_32724._6C;
+                        lbl_3_common_bss_32724.textures[2];
                     lbl_3_data_267A0.file = lbl_3_common_bss_35154._004;
                     if (piranha->kind <= 3 && piranha->kind >= 0) {
                         ids = lbl_3_data_267E4[piranha->kind];
@@ -462,7 +456,7 @@ void fn_3_1573AC(UnkPlayer3880* player) {
     dir.y = 0.0f;
     dir.z = 1.0f;
     PSMTXMultVec(mtx, &dir, &dir);
-    lbl_3_data_268E4[0]->_00 = lbl_3_data_268E4[1]->_00 = lbl_3_data_268E4[2]->_00 = lbl_3_common_bss_32724._6C;
+    lbl_3_data_268E4[0]->_00 = lbl_3_data_268E4[1]->_00 = lbl_3_data_268E4[2]->_00 = lbl_3_common_bss_32724.textures[2];
     lbl_3_data_268E4[0]->_04 = lbl_3_data_268E4[1]->_04 = lbl_3_data_267E4[player->_254][1];
     fn_80030D88(&pos, &dir, lbl_3_data_268E4[0], 41);
     fn_80030D88(&pos, &dir, lbl_3_data_268E4[1], 41);
@@ -550,7 +544,7 @@ void fn_3_156D04(u32 index, f32 x, f32 y, f32 z) {
                 GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
                 if (lbl_3_bss_B858 != 0) {
                     fn_3_156970(quad, 0xFFFFFFFF,
-                                &lbl_3_common_bss_32724._68->tex[lbl_3_common_bss_32724._68->tex[0]._1C]);
+                                &lbl_3_common_bss_32724.textures[1]->tex[lbl_3_common_bss_32724.textures[1]->tex[0]._1C]);
                 }
                 if (i >= 4) {
                     w = (7 - i) / 4.0f + 1.0f;
@@ -569,7 +563,7 @@ void fn_3_156D04(u32 index, f32 x, f32 y, f32 z) {
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
                 n = i + 10;
                 fn_3_156970(quad, *color,
-                            &lbl_3_common_bss_32724._6C->tex[lbl_3_common_bss_32724._6C->tex[n]._1C]);
+                            &lbl_3_common_bss_32724.textures[2]->tex[lbl_3_common_bss_32724.textures[2]->tex[n]._1C]);
                 break;
             }
         } while (i-- != 0);
@@ -685,7 +679,7 @@ void fn_3_156548(u32 index, f32 x, f32 y, f32 z) {
                 quad[3].z = d.z;
                 fn_800B2160(3);
                 fn_800B1468(quad, 0xFFFFFFFF,
-                            &lbl_3_common_bss_32724._68->tex[lbl_3_common_bss_32724._68->tex[0]._1C]);
+                            &lbl_3_common_bss_32724.textures[1]->tex[lbl_3_common_bss_32724.textures[1]->tex[0]._1C]);
                 if (i >= 4) {
                     w = size * (7 - i) / 4.0f + size;
                 } else {
@@ -703,7 +697,7 @@ void fn_3_156548(u32 index, f32 x, f32 y, f32 z) {
                 fn_800B2160(2);
                 n = i + 1;
                 fn_800B1468(quad, 0xFFFFFFFF,
-                            &lbl_3_common_bss_32724._68->tex[lbl_3_common_bss_32724._68->tex[n]._1C]);
+                            &lbl_3_common_bss_32724.textures[1]->tex[lbl_3_common_bss_32724.textures[1]->tex[n]._1C]);
                 break;
             }
         } while (i-- != 0);
@@ -771,7 +765,7 @@ void fn_3_155C28(Emitter3880* emitter) {
     u32 i;
 
     p = emitter->particles;
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     i = 0;
     do {
         p->_48 = (u8)i++;
@@ -927,7 +921,7 @@ void fn_3_1549F0(Emitter3880* emitter, s16 id, Vec* pos, Vec* rot) {
     { int d; d = 1; }
     { int d; d = 1; }
     { int d; d = 1; }
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     do {
         p->id = id;
         p->origin = pos;
@@ -1105,7 +1099,7 @@ void fn_3_153F8C(Emitter3880* emitter, u8 index, u8 kind, Vec* pos) {
     { int d; d = 1; }
     { int d; d = 1; }
     { int d; d = 1; }
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     do {
         if (p->_4A == 0) {
             flag = i != 0;
@@ -1698,7 +1692,7 @@ void fn_3_151204(ModelEmitter3880* emitter, UnkModelRef3880* models, Vec* pos) {
     u32 i = 0;
     s16 k = 0;
 
-    emitter->base._10 = lbl_3_common_bss_32724._6C;
+    emitter->base._10 = lbl_3_common_bss_32724.textures[2];
     emitter->models = models;
     memcpy(&emitter->pos, pos, sizeof(Vec));
     p = emitter->base.particles;
@@ -1918,7 +1912,7 @@ void fn_3_14F8D0(Emitter3880* emitter) {
     Particle3880* p;
     u32 i;
 
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     i = 0;
     p = emitter->particles;
     do {
@@ -2160,7 +2154,7 @@ void fn_3_14DF6C(Emitter3880* emitter, Vec* pos) {
     { int d; d = 1; }
     { int d; d = 1; }
     { int d; d = 1; }
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     do {
         p->_4D = lbl_3_data_26CD0[0];
         p->_4E = 0;
@@ -2304,7 +2298,7 @@ void fn_3_14D710(s8 barrel) {
 void fn_3_14D6D4(Emitter3880* emitter) {
     Particle3880* p;
 
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     p = emitter->particles;
     do {
         p->_46 = 0;
@@ -2528,7 +2522,7 @@ void fn_3_14C830(void) {
 void fn_3_14C79C(Emitter3880* emitter) {
     Particle3880* p;
 
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     p = emitter->particles;
     p->_4D = lbl_3_data_26D5C[0];
     p->_4E = 0;
@@ -2641,7 +2635,7 @@ void fn_3_14BCB0(Emitter3880* emitter, Vec* pos, u8 big) {
     f64 delta;
     f32 radius = 2.0f;
 
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     count = 0;
     p = emitter->particles;
     cfg = big ? lbl_3_data_26DC4 : lbl_3_data_26D88;
@@ -2789,7 +2783,7 @@ void fn_3_14B53C(PathEmitter3880* emitter, u32 duration, Vec* pos) {
     s32 i = 0;
 
     emitter->_18 = *pos;
-    emitter->base._10 = lbl_3_common_bss_32724._6C;
+    emitter->base._10 = lbl_3_common_bss_32724.textures[2];
     emitter->_34 = duration;
     emitter->_36 = duration;
     PSVECSubtract(&lbl_3_data_26E00[0], &lbl_3_data_26E00[1], &diff);
@@ -2943,7 +2937,7 @@ void fn_3_14A37C(Emitter3880* emitter, Vec* pos) {
     u32 i;
     f32 angle;
 
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     p = emitter->particles;
     i = 0;
     do {
@@ -3346,7 +3340,7 @@ void fn_3_147778(Emitter3880* emitter, Vec* pos) {
         pos->y *= -1.0f;
     }
     frame = 0;
-    emitter->_10 = lbl_3_common_bss_32724._6C;
+    emitter->_10 = lbl_3_common_bss_32724.textures[2];
     p = emitter->particles;
     do {
         if (i < count) {

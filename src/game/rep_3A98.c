@@ -1,4 +1,5 @@
 #include "game/rep_3A98.h"
+#include "game/hud_state.h"
 #include "game/rep_1038.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -14,11 +15,6 @@
 // .data of rep_1B20
 extern s16 lbl_3_data_FC1C[2];
 extern u8 lbl_3_data_FAA8[3][9];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x9C];
-    /* 0x9C */ u8 _9C;
-} lbl_3_common_bss_32724;
 
 
 // .text outside every unit

@@ -908,6 +908,7 @@ config.libs = [
             Object(Matching, "game/play_state.c"),
             Object(Matching, "game/animation_state.c"),
             Object(Matching, "game/controls.c"),
+            Object(Matching, "game/match_state.c"),
             Object(Matching, "game/mode_state.c"),
         ]
     ),

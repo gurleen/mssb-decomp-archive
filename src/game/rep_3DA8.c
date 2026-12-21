@@ -1,4 +1,6 @@
 #include "game/rep_3DA8.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
 #include "static/team_setup.h"
 #include "static/mission_tables.h"
 #include "game/scoreboard.h"
@@ -7,33 +9,6 @@
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/rand.h"
 #include "game/rep_3310.h"
-
-typedef struct {
-    /* 0x0 */ s8 _0;
-    /* 0x1 */ s8 _1;
-} UnkBss37400Pair; // size: 0x2
-
-typedef struct {
-    /* 0x0 */ s8 _0;
-    /* 0x1 */ s8 _1;
-    /* 0x2 */ s8 _2;
-    /* 0x3 */ s8 _3;
-    /* 0x4 */ s8 _4;
-} UnkBss37400Entry; // size: 0x5
-
-typedef struct {
-    /* 0x00 */ UnkBss37400Pair _00[9];
-    /* 0x12 */ UnkBss37400Entry _12[9];
-    /* 0x3F */ u8 _3F;
-    /* 0x40 */ s16 _40;
-    /* 0x42 */ s16 _42;
-    /* 0x44 */ s16 _44;
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
-    /* 0x48 */ u8 _48;
-    /* 0x49 */ s8 _49;
-    /* 0x4A */ s8 _4A;
-} UnkBss37400;
 
 typedef struct {
     /* 0x00 */ u8 _00[0x26];
@@ -47,8 +22,6 @@ extern struct {
     /* 0x2D98 */ u8 _2D98[0x3078 - 0x2D98];
     /* 0x3078 */ u16 _3078;
 } lbl_8036E548;
-
-extern UnkBss37400 lbl_3_common_bss_37400;
 
 // The status of the character's mission i in the current game: counts up, -1 once completed
 #define MISSION_STATUS(id, i) starMissionCompletionTracker.characters[id].inGameMissionTracker[i].starMissionStatus
@@ -86,13 +59,6 @@ extern struct {
     /* 0x11 */ u8 _11;
     /* 0x12 */ u8 _12;
 } g_RunningLogic;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xAC];
-    /* 0xAC */ u8 _AC;
-    /* 0xAD */ u8 _AD[0xB3 - 0xAD];
-    /* 0xB3 */ u8 _B3;
-} lbl_3_common_bss_32724;
 
 // .text:0x001663AC size:0x9C mapped:0x807A5440
 void fn_3_1663AC(void) {

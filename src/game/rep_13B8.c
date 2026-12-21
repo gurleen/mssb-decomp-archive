@@ -1,4 +1,5 @@
 #include "game/rep_13B8.h"
+#include "game/roster_state.h"
 #include "game/pause_state.h"
 #include "game/rep_D68.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
@@ -22,11 +23,6 @@
 
 extern InMemScores g_Scores;
 extern InMemRunningLogic g_RunningLogic;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
 
 typedef struct {
     /* 0x000 */ f32 _000;

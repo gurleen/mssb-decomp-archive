@@ -1,4 +1,5 @@
 #include "game/rep_1770.h"
+#include "game/hud_state.h"
 #include "game/pause_state.h"
 #include "static/team_setup.h"
 #include "game/rep_D68.h"
@@ -51,21 +52,6 @@ typedef struct {
     /* 0x12 */ s16 _12;
     /* 0x14 */ s32 _14[3];
 } UnkSpriteDesc1770; // size: 0x20
-
-extern struct {
-    /* 0x00 */ u8 _00[0x96];
-    /* 0x96 */ u8 _96;
-    /* 0x97 */ u8 _97[0xA5 - 0x97];
-    /* 0xA5 */ u8 _A5;
-    /* 0xA6 */ u8 _A6;
-    /* 0xA7 */ u8 _A7;
-    /* 0xA8 */ u8 _A8;
-    /* 0xA9 */ u8 _A9[0xAC - 0xA9];
-    /* 0xAC */ u8 _AC;
-    /* 0xAD */ u8 _AD;
-    /* 0xAE */ u8 _AE;
-    /* 0xAF */ u8 _AF;
-} lbl_3_common_bss_32724;
 
 extern struct {
     /* 0x00 */ s32 _00;

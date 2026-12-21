@@ -1,4 +1,5 @@
 #include "game/rep_3090.h"
+#include "game/hud_state.h"
 #include "static/scene.h"
 #include "static/model_work.h"
 #include "game/UnknownHomes_Game.h"
@@ -153,13 +154,6 @@ typedef struct {
 extern Unk3090Task* lbl_803CC1B8;
 
 extern s32 lbl_3_data_3B4C[];
-
-typedef struct {
-    u8 _00[0xAD];
-    u8 _AD;
-} Unk3090Sound;
-
-extern Unk3090Sound lbl_3_common_bss_32724;
 
 extern s32 lbl_3_data_37AC[];
 extern s32 lbl_3_data_3888[];
@@ -2421,7 +2415,7 @@ BOOL fn_3_FDB30(void) {
     Unk3090Task* task = lbl_803CC1B8;
     GameInitVariables* settings = &g_d_GameSettings;
     GameControlsStruct* logic = &g_GameLogic;
-    Unk3090Sound* sound = &lbl_3_common_bss_32724;
+    GameHudState* sound = &lbl_3_common_bss_32724;
     lbl_3_common_bss_DE94_s2* cam = lbl_3_common_bss_DE94._0000;
     s32 stage = starMissionCompletionTracker._441C;
     int level = starMissionCompletionTracker._4415;

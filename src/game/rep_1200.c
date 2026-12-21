@@ -1,4 +1,6 @@
 #include "game/rep_1200.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
 #include "game/rep_D68.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
@@ -33,25 +35,6 @@
 #include "static/sub.h"
 #include "static/static_8001FE00.h"
 #include "static/model.h"
-
-extern struct {
-    /* 0x00 */ u8 _00[0x9C];
-    /* 0x9C */ u8 _9C;
-    /* 0x9D */ u8 _9D[0xB1 - 0x9D];
-    /* 0xB1 */ u8 _B1;
-    /* 0xB2 */ u8 _B2;
-    /* 0xB3 */ u8 _B3;
-    /* 0xB4 */ u8 _B4;
-} lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x42];
-    /* 0x42 */ s16 _42;
-    /* 0x44 */ u8 _44[2];
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
-    /* 0x48 */ u8 _48;
-} lbl_3_common_bss_37400;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2D46];

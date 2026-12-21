@@ -1,4 +1,5 @@
 #include "game/rep_940.h"
+#include "game/roster_state.h"
 #include "game/rep_D68.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
@@ -22,11 +23,6 @@ extern struct {
     /* 0x00 */ s16 _00;
     /* 0x02 */ s16 _02;
 } g_RunningLogic;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x46];
-    /* 0x46 */ u8 _46;
-} lbl_3_common_bss_37400;
 
 // .data 0x1880-0x193C: only this unit uses it, but splits.txt does not assign it here yet
 extern u8 lbl_3_data_1880[8];

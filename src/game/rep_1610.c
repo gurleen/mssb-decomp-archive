@@ -1,4 +1,5 @@
 #include "game/rep_1610.h"
+#include "game/hud_state.h"
 #include "static/spani_desc.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -25,12 +26,6 @@ typedef struct {
     /* 0x00 */ UnkSprite1610* _00;
     /* 0x04 */ u8 _04[0x8 - 0x4];
 } UnkSpriteRef1610; // size: 0x8
-
-extern struct {
-    /* 0x00 */ u8 _00[0x96];
-    /* 0x96 */ u8 _96;
-    /* 0x97 */ u8 _97;
-} lbl_3_common_bss_32724;
 
 extern UnkSpriteRef1610 lbl_80371C30[];
 extern void* lbl_803CC1B8;

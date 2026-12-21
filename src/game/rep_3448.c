@@ -1,4 +1,5 @@
 #include "game/rep_3448.h"
+#include "game/hud_state.h"
 #include "game/pause_state.h"
 #include "static/menu_screen.h"
 #include "static/static_8006C100.h"
@@ -82,47 +83,6 @@ typedef struct {
     /* 0x12 */ s16 _12;
     /* 0x14 */ s32 _14[3];
 } UnkSpriteDesc3448; // size: 0x20
-
-typedef struct {
-    /* 0x00 */ void* _00;
-    /* 0x04 */ u8 _04[0x1A - 0x4];
-    /* 0x1A */ s16 _1A;
-    /* 0x1C */ u8 _1C[0x5C - 0x1C];
-} UnkAnimState3448; // size: 0x5C
-
-typedef struct {
-    /* 0x00 */ void* _00[1];
-    /* 0x04 */ UnkAnimState3448 _04[1];
-    /* 0x60 */ void* _60;
-    /* 0x64 */ void* _64[3];
-    /* 0x70 */ void* _70[3];
-    /* 0x7C */ u8 _7C[0x96 - 0x7C];
-    /* 0x96 */ u8 _96;
-    /* 0x97 */ u8 _97[0xAA - 0x97];
-    /* 0xAA */ u8 _AA;
-    /* 0xAB */ u8 _AB;
-    /* 0xAC */ u8 _AC[0xB6 - 0xAC];
-    /* 0xB6 */ u8 _B6;
-    /* 0xB7 */ u8 _B7;
-    /* 0xB8 */ u8 _B8;
-    /* 0xB9 */ u8 _B9;
-    /* 0xBA */ u8 _BA;
-    /* 0xBB */ u8 _BB;
-    /* 0xBC */ u8 _BC;
-    /* 0xBD */ u8 _BD;
-    /* 0xBE */ u8 _BE;
-    /* 0xBF */ u8 _BF;
-    /* 0xC0 */ u8 _C0[0xC4 - 0xC0];
-    /* 0xC4 */ u8 _C4;
-    /* 0xC5 */ u8 _C5[0xD8 - 0xC5];
-    /* 0xD8 */ u8 _D8;
-    /* 0xD9 */ u8 _D9;
-    /* 0xDA */ u8 _DA;
-    /* 0xDB */ u8 _DB;
-    /* 0xDC */ u8 _DC;
-} MinigameAssets3448;
-
-extern MinigameAssets3448 lbl_3_common_bss_32724;
 
 typedef struct {
     /* 0x00 */ u32 _00[4];
@@ -797,8 +757,8 @@ extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
 extern void convertTextureHeader(void* tex);
 extern void fn_800BD190(void* geo, void* tex);
 extern void fn_80025DDC(void* anim);
-extern void fn_80025FFC(void* anim, UnkAnimState3448* state);
-extern void fn_80025EEC(UnkAnimState3448* state, s32, s32);
+extern void fn_80025FFC(void* anim, AnimState* state);
+extern void fn_80025EEC(AnimState* state, s32, s32);
 
 static inline u32 getFrame(UnkTask3448* task, u32 i) {
     return lbl_80371C30[task->_14 + i]._00->_5C >> 16;
@@ -5253,7 +5213,7 @@ void fn_3_11D3AC(void) {
     void* layout;
     void* geo;
     void* tex;
-    MinigameAssets3448* assets;
+    GameHudState* assets;
     int i;
     int j;
 
@@ -5266,27 +5226,27 @@ void fn_3_11D3AC(void) {
     assets = &lbl_3_common_bss_32724;
     for (j = 0; j < 1; j++) {
         entry = &file[i];
-        assets->_00[j] = (u8*)file + entry[0];
-        assets->_04[j]._00 = (u8*)file + entry[1];
+        assets->files[j] = (u8*)file + entry[0];
+        assets->states[j].hdr = (AnimHdr*)((u8*)file + entry[1]);
         i += 2;
     }
-    assets->_60 = (u8*)file + file[i++];
+    assets->skin = (struct sHdr*)((u8*)file + file[i++]);
 
-    lbl_3_common_bss_32724._70[0] = (u8*)file + file[i];
-    ANIMGet(lbl_3_common_bss_32724._70[0]);
+    lbl_3_common_bss_32724.animations[0] = (u8*)file + file[i];
+    ANIMGet(lbl_3_common_bss_32724.animations[0]);
     i++;
-    lbl_3_common_bss_32724._70[1] = (u8*)file + file[i];
-    ANIMGet(lbl_3_common_bss_32724._70[1]);
+    lbl_3_common_bss_32724.animations[1] = (u8*)file + file[i];
+    ANIMGet(lbl_3_common_bss_32724.animations[1]);
     i++;
-    lbl_3_common_bss_32724._70[2] = (u8*)file + file[i];
-    ANIMGet(lbl_3_common_bss_32724._70[2]);
+    lbl_3_common_bss_32724.animations[2] = (u8*)file + file[i];
+    ANIMGet(lbl_3_common_bss_32724.animations[2]);
     i++;
 
-    lbl_3_common_bss_32724._64[0] = (u8*)file + file[i];
+    lbl_3_common_bss_32724.textures[0] = (struct TexSet3880*)((u8*)file + file[i]);
     i++;
-    lbl_3_common_bss_32724._64[1] = (u8*)file + file[i];
+    lbl_3_common_bss_32724.textures[1] = (struct TexSet3880*)((u8*)file + file[i]);
     i++;
-    lbl_3_common_bss_32724._64[2] = (u8*)file + file[i];
+    lbl_3_common_bss_32724.textures[2] = (struct TexSet3880*)((u8*)file + file[i]);
 
     for (i = 0; i < 27; i++) {
         layout = lbl_8036E548._2DA0[i * 3];
@@ -5294,7 +5254,7 @@ void fn_3_11D3AC(void) {
         tex = lbl_8036E548._2DA0[i * 3 + 2];
         LoadActorLayout(layout);
         if (i == 17) {
-            convertGeometryAndSknHeader(geo, lbl_3_common_bss_32724._60);
+            convertGeometryAndSknHeader(geo, lbl_3_common_bss_32724.skin);
         } else {
             convertGeometryAndSknHeader(geo, NULL);
         }
@@ -5304,14 +5264,14 @@ void fn_3_11D3AC(void) {
     }
 
     for (i = 0; i < 1; i++) {
-        fn_80025DDC(assets->_00[i]);
-        fn_80025FFC(assets->_00[i], &assets->_04[i]);
-        fn_80025EEC(&assets->_04[i], 0, 0);
+        fn_80025DDC(assets->files[i]);
+        fn_80025FFC(assets->files[i], &assets->states[i]);
+        fn_80025EEC(&assets->states[i], 0, 0);
         if (i == 0) {
-            assets->_04[i]._1A = 1;
+            assets->states[i].sub.loops = 1;
         }
     }
-    convertTextureHeader(lbl_3_common_bss_32724._64[0]);
-    convertTextureHeader(lbl_3_common_bss_32724._64[1]);
-    convertTextureHeader(lbl_3_common_bss_32724._64[2]);
+    convertTextureHeader(lbl_3_common_bss_32724.textures[0]);
+    convertTextureHeader(lbl_3_common_bss_32724.textures[1]);
+    convertTextureHeader(lbl_3_common_bss_32724.textures[2]);
 }

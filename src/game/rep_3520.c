@@ -1,4 +1,5 @@
 #include "game/rep_3520.h"
+#include "game/roster_state.h"
 #include "game/rep_D68.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
@@ -91,11 +92,6 @@ typedef struct Unk3520Fielder {
 } Unk3520Fielder; // size: 0x268
 
 extern Unk3520Fielder g_Fielders[9];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
 
 extern void fn_80011604(s8, void*);
 extern void minigamesSetSomePointers(void);

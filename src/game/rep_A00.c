@@ -1,4 +1,6 @@
 #include "game/rep_A00.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
 #include "static/mission_tables.h"
 #include "static/scene.h"
 #include "game/rep_1038.h"
@@ -132,25 +134,6 @@ extern struct {
     /* 0x1C */ u8 _1C;
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x9A];
-    /* 0x9A */ u8 _9A;
-    /* 0x9B */ u8 _9B[0xAE - 0x9B];
-    /* 0xAE */ u8 _AE;
-    /* 0xAF */ u8 _AF;
-    /* 0xB0 */ u8 _B0;
-    /* 0xB1 */ u8 _B1;
-} lbl_3_common_bss_32724;
-
-typedef struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-    /* 0x42 */ u8 _42[0x46 - 0x42];
-    /* 0x46 */ u8 _46;
-} UnkA00Bss37400;
-
-extern UnkA00Bss37400 lbl_3_common_bss_37400;
 
 
 void fn_8001D074(s32, BOOL);
@@ -1191,7 +1174,7 @@ BOOL fn_3_2273C(int unused) {
 BOOL fn_3_21F14(void) {
     StarMissionCompletionTracker* challenge = &starMissionCompletionTracker;
     GameInitVariables* settings = &g_d_GameSettings;
-    UnkA00Bss37400* bss = &lbl_3_common_bss_37400;
+    UnkBss37400* bss = &lbl_3_common_bss_37400;
     BOOL ret;
     BOOL ok;
     int i;

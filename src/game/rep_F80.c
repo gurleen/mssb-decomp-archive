@@ -1,4 +1,5 @@
 #include "game/rep_F80.h"
+#include "game/hud_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/animation_state.h"
@@ -8,20 +9,6 @@
 #include "game/rep_1E08.h"
 #include "game/rep_2308.h"
 #include "static/model_work.h"
-
-extern struct {
-    /* 0x00 */ u8 _00[0xC8];
-    /* 0xC8 */ u8 _C8;
-    /* 0xC9 */ u8 _C9;
-    /* 0xCA */ u8 _CA;
-    /* 0xCB */ u8 _CB[0xD4 - 0xCB];
-    /* 0xD4 */ u8 _D4;
-} lbl_3_common_bss_32724;
-
-extern struct {
-    /* 0x0 */ f32 _0;
-    /* 0x4 */ f32 _4;
-} lbl_3_common_bss_3223C;
 
 extern struct {
     /* 0x000 */ u8 _000[0x3AC];

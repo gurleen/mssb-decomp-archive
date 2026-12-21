@@ -1,4 +1,6 @@
 #include "game/rep_31A0.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
 #include "game/pause_state.h"
 #include "static/team_setup.h"
 #include "game/rep_D68.h"
@@ -76,27 +78,10 @@ typedef struct {
 } UnkTask31A0;
 
 extern struct {
-    /* 0x00 */ u8 _00[0xB8];
-    /* 0xB8 */ u8 _B8;
-    /* 0xB9 */ u8 _B9;
-    /* 0xBA */ u8 _BA;
-    /* 0xBB */ u8 _BB;
-    /* 0xBC */ u8 _BC[0xC4 - 0xBC];
-    /* 0xC4 */ u8 _C4;
-    /* 0xC5 */ u8 _C5[0xD8 - 0xC5];
-    /* 0xD8 */ u8 _D8;
-} lbl_3_common_bss_32724;
-
-extern struct {
     /* 0x00 */ u8 _00[0xAA];
     /* 0xAA */ u8 _AA;
     /* 0xAB */ u8 _AB;
 } g_Scores;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
 
 extern u8 lbl_800EFBA4[0x10];
 

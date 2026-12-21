@@ -1,4 +1,5 @@
 #include "game/rep_36D8.h"
+#include "game/roster_state.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_10E8.h"
@@ -57,11 +58,6 @@ typedef struct {
     /* 0x4 */ u8 dir;
     /* 0x5 */ s8 target;
 } Unk36D8Target;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
 
 extern u8 lbl_800EFBA4[0x10];
 extern u16 lbl_3_data_81FC[0x39];

@@ -1,4 +1,5 @@
 #include "game/rep_3290.h"
+#include "game/roster_state.h"
 #include "game/rep_D68.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
@@ -74,11 +75,6 @@ extern u8 lbl_3_data_2127C[8][5];
 extern u8 lbl_3_data_2166C[5];
 extern u8 lbl_3_data_21671;
 extern s16 lbl_3_data_21672;
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
-
 // .text:0x001160BC size:0x5E0 mapped:0x80755150
 void fn_3_1160BC(void) {
     switch (g_GameLogic.gameStatus) {

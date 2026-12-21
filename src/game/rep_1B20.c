@@ -1,4 +1,5 @@
 #include "game/rep_1B20.h"
+#include "game/hud_state.h"
 #include "game/pause_state.h"
 #include "static/scene.h"
 #include "header_rep_data.h"
@@ -15,11 +16,6 @@
 typedef struct AramEntry1B20 {
     /* 0x0 */ u32 _0[4];
 } AramEntry1B20; // size: 0x10
-
-extern struct {
-    /* 0x00 */ u8 _00[0xC3];
-    /* 0xC3 */ u8 _C3;
-} lbl_3_common_bss_32724;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2D46];

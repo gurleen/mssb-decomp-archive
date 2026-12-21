@@ -1,4 +1,5 @@
 #include "game/rep_1668.h"
+#include "game/hud_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_1610.h"
@@ -6,13 +7,6 @@
 #include "game/rep_2BF8.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/static_80021188.h"
-
-extern struct {
-    /* 0x00 */ u8 _00[0x97];
-    /* 0x97 */ u8 _97;
-    /* 0x98 */ u8 _98;
-    /* 0x99 */ u8 _99;
-} lbl_3_common_bss_32724;
 
 // .text:0x0009143C size:0xE4 mapped:0x806D04D0
 void fn_3_9143C(void) {

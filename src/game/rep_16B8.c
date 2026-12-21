@@ -1,4 +1,5 @@
 #include "game/rep_16B8.h"
+#include "game/roster_state.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -12,22 +13,6 @@
 #include "game/rep_2BF8.h"
 #include "game/rep_1770.h"
 #include "static/sound_bank.h"
-
-extern struct {
-    /* 0x00 */ u8 _00[0x12];
-    /* 0x12 */ struct {
-        /* 0x0 */ s8 _0;
-        /* 0x1 */ s8 _1;
-        /* 0x2 */ s8 _2;
-        /* 0x3 */ s8 _3;
-        /* 0x4 */ s8 _4;
-    } _12[9];
-    /* 0x3F */ u8 _3F[0x42 - 0x3F];
-    /* 0x42 */ s16 _42;
-    /* 0x44 */ u8 _44[0x46 - 0x44];
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
-} lbl_3_common_bss_37400;
 
 extern struct {
     /* 0x00 */ u8 _00[0x12];

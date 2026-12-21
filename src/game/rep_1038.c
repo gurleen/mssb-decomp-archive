@@ -1,4 +1,5 @@
 #include "game/rep_1038.h"
+#include "game/hud_state.h"
 #include "static/team_setup.h"
 #include "game/scoreboard.h"
 #include "header_rep_data.h"
@@ -28,26 +29,6 @@ typedef struct {
 } Unk1038Fielder; // size: 0x268
 
 extern Unk1038Fielder g_Fielders[9];
-extern struct {
-    /* 0x00 */ u8 _00[0x90];
-    /* 0x90 */ s16 _90;
-    /* 0x92 */ s16 _92;
-    /* 0x94 */ u8 _94[0x9A - 0x94];
-    /* 0x9A */ u8 _9A;
-    /* 0x9B */ u8 _9B;
-    /* 0x9C */ u8 _9C[2];
-    /* 0x9E */ s16 _9E;
-    /* 0xA0 */ s16 _A0;
-    /* 0xA2 */ s16 _A2;
-    /* 0xA4 */ u8 _A4[0xA9 - 0xA4];
-    /* 0xA9 */ u8 _A9;
-    /* 0xAA */ u8 _AA[0xAE - 0xAA];
-    /* 0xAE */ u8 _AE;
-    /* 0xAF */ u8 _AF[0xB5 - 0xAF];
-    /* 0xB5 */ u8 _B5;
-    /* 0xB6 */ u8 _B6[0xD3 - 0xB6];
-    /* 0xD3 */ u8 _D3;
-} lbl_3_common_bss_32724;
 extern struct {
     /* 0x00 */ u8 _00[0xC3];
     /* 0xC3 */ u8 _C3;

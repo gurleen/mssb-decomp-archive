@@ -1,4 +1,5 @@
 #include "game/rep_EA0.h"
+#include "game/hud_state.h"
 #include "game/pause_state.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
@@ -83,12 +84,6 @@ extern struct {
     /* 0x2D90 */ UnkMarkerEA0* _2D90;
     /* 0x2D94 */ UnkMarkerEA0* _2D94;
 } lbl_8036E548;
-
-extern struct {
-    /* 0x00 */ u8 _00[0xCB];
-    /* 0xCB */ u8 _CB;
-    /* 0xCC */ u8 _CC;
-} lbl_3_common_bss_32724;
 
 extern struct {
     /* 0x000 */ u8 _000[0x4];

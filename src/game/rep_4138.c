@@ -49,7 +49,6 @@ extern void fn_800B0A14_removeQueue(void);
 extern void fn_800B0A5C_insertQueue(void (*)(void), s32);
 
 // MWCC lays out these statics in reverse order of declaration
-static u8 lbl_3_bss_D708[0xC]; // unreferenced; the memset of D6F0 clears only its 0x18 bytes
 static s32 lbl_3_bss_D6F0[6];
 static u8 lbl_3_bss_D6EC;
 static s32 lbl_3_bss_D6E8;

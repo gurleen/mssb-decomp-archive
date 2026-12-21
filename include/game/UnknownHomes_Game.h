@@ -1898,7 +1898,7 @@ extern MiniGameStruct g_Minigame;
 
 extern u32 minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(s8);
 
-extern struct {
+typedef struct {
     /* 0x00 */ u32 _00;
     /* 0x04 */ u32 _04;
     /* 0x08 */ u32 _08;
@@ -1930,7 +1930,9 @@ extern struct {
     /* 0x32 */ u8 _32;
     /* 0x33 */ u8 _33;
     /* 0x34 */ u8 _34;
-} lbl_3_common_bss_34C58; // size: 0x38
+} GameVoiceState; // size: 0x38
+
+extern GameVoiceState lbl_3_common_bss_34C58;
 
 typedef struct {
     /* 0x0 */ s16 _00;
@@ -2583,7 +2585,7 @@ extern lbl_3_common_bss_32A94_s lbl_3_common_bss_32A94;
 
 typedef struct {
     lbl_3_common_bss_DE94_s2* _0000;
-} lbl_3_common_bss_DE94_s; // size: 0x2AF4
+} lbl_3_common_bss_DE94_s; // size: 0x4
 
 extern lbl_3_common_bss_DE94_s lbl_3_common_bss_DE94;
 

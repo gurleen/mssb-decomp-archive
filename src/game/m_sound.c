@@ -1,4 +1,7 @@
 #include "game/UnknownHomes_Game.h"
+#include "game/hud_state.h"
+#include "game/sound_state.h"
+#include "game/roster_state.h"
 #include "game/pause_state.h"
 #include "static/static_800A8518.h"
 #include "static/static_800ACF14.h"
@@ -13,16 +16,6 @@
 #include "static/mb_subfunc.h"
 #include "static/static_80062578.h"
 #include "static/sound_bank.h"
-
-extern struct {
-    /* 0x0000 */ SND_LISTENER listener;
-    /* 0x0090 */ SND_EMITTER emitters[100];
-    /* 0x1FD0 */ u8 emitterType[100];
-    /* 0x2034 */ u8 emitterActive[100];
-    /* 0x2098 */ u8 _2098[100];
-    /* 0x20FC */ u8 _20FC;
-    /* 0x20FD */ u8 _20FD;
-} lbl_3_common_bss_32B20;
 
 typedef struct Unk90754 {
     /* 0x00000 */ u8 _00000[0x11820];
@@ -97,15 +90,6 @@ extern struct {
     /* 0xC2 */ u8 _C2;
 } g_Scores;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x46];
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
-} lbl_3_common_bss_37400;
-extern struct {
-    /* 0x00 */ u8 _00[0xB3];
-    /* 0xB3 */ u8 _B3;
-} lbl_3_common_bss_32724;
 extern camera_803c639c_s* fn_80052734(s32 idx);
 
 // .data

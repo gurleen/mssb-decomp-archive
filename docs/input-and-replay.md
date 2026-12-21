@@ -52,6 +52,8 @@ Both recording functions mask buttons with `0xEFFF`. Playback in `fn_3_7C4E4` re
 
 | Offset | Bytes | Contents |
 | --- | --- | --- |
+| `0xD714` | `0x780` | [Stadium collision state](../include/game/rep_D0.h) |
+| `0xDE94` | `0x4` | Pointer to the camera record selected by [rep_720](../src/game/rep_720.c) |
 | `0x10988` | `0x4` | Active camera pointer |
 | `0x1098C` | `0x28AC` | Camera state |
 | `0x1323C` | `0x4` | Pointer to the current scripted scene |
@@ -62,7 +64,7 @@ Both recording functions mask buttons with `0xEFFF`. Playback in `fn_3_7C4E4` re
 
 [Game setup](../src/game/rep_D18.c) sets the scene pointer to `0x134C4`. The [scene routines](../src/game/rep_A00.c) clear thirteen 0x2C-byte entries. The [camera script](../src/game/rep_3090.c) writes destination vectors and movement parameters into those same entries. Include the scene and its pointer when testing a restore during a camera script. The 19 snapshot fields below do not cover them.
 
-The original game REL has no direct relocation into the intervening ranges at `0x13238` (4 bytes), `0x13240` (0x284 bytes) or `0x17D38` (0xCECC bytes). They remain reserved separately. Their purpose and any indirect access are unknown.
+The original game REL has no direct relocation into the intervening ranges at `0xDE98` (0x2AF0 bytes), `0x13238` (4 bytes), `0x13240` (0x284 bytes) or `0x17D38` (0xCECC bytes). They remain reserved separately. Their purpose and any indirect access are unknown.
 
 ### Live state and replay offsets
 
@@ -98,6 +100,8 @@ The remaining eight copies complete the 0x45F0-byte snapshot. [The replay code](
 | DOL `0x803535C8` | `lbl_803535C8` | `0x43D4` | `pitcherStats` | `0x021C` |
 
 Game offsets are relative to the game REL's `.bss`. DOL addresses are absolute. The [animation code](../src/game/rep_E08.c) clears the throw type in four records. Each replay path copies just the first 20-byte record, including the destination, fielder index, throw type and animation ID. Whether the other three affect a later frame still needs testing. The game restores stadium objects separately.
+
+The [HUD state](../include/game/hud_state.h) at 0x32724 contains both pointers and animation progress. The [match state](../src/game/match_state.c) at 0x32888 includes the history used by [rep_12D0](../src/game/rep_12D0.c). The [roster record](../include/game/roster_state.h) at 0x37400 has nine pairs and nine five-byte entries. The 19 snapshot copies omit these records. Their role in full-game replay needs testing.
 
 The [model code](../src/static/model.c) also keeps a separate 0x204C-byte backup at DOL address `0x8036C4FC`. The start-of-play path calls `fn_8001B2D0` to save all 13 [actor records](../include/static/model_work.h) from `lbl_8036E548.actorData` at `0x8036F14C`. On restore, `fn_8001B224` copies them back and restarts animations for eligible actors. The records contain pointers, so the raw bytes depend on the layout of the running game.
 

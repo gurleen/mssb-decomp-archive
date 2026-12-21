@@ -1,4 +1,6 @@
 #include "game/rep_540.h"
+#include "game/hud_state.h"
+#include "game/roster_state.h"
 #include "game/rep_D68.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
@@ -50,19 +52,9 @@ extern Rep540Fielder g_Fielders[9];
 extern f32 lbl_3_data_21438;
 
 extern struct {
-    /* 0x00 */ u8 _00[0xCA];
-    /* 0xCA */ u8 _CA;
-} lbl_3_common_bss_32724;
-
-extern struct {
     /* 0x00 */ u8 _00[0x6B];
     /* 0x6B */ u8 _6B;
 } lbl_3_common_bss_350E4;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x40];
-    /* 0x40 */ s16 _40;
-} lbl_3_common_bss_37400;
 
 // .text:0x0001014C size:0x17C mapped:0x8064F1E0
 void ballPhysica(void) {

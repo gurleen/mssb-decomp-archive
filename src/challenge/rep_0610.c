@@ -5756,19 +5756,17 @@ void fn_1_D13C(void) {
 }
 
 // .text:0x0000CDC8 size:0x374
-// _0060->_34[idx]._00 loads as add+lwz 52 where the target uses addi+lwzx, as in
-// fn_1_ECF8 (*(UnkList0610**)&...->_34[idx] gives it: 89.46%); the setup block
-// is scheduled differently
+// The setup of the two animation slots still has a different instruction order.
 void fn_1_CDC8(void) {
     UnkList0610** lists[2];
     AnimSub* timers[2];
     u16 ids[2];
-    Unk8036E548Actor* actor;
     UnkList0610* list;
+    Unk8036E548Actor* actor;
     u16 id;
+    s32 i;
     s32 pair;
     s32 both;
-    s32 i;
     s32 j;
     if (lbl_1_bss_30B8 != 0) {
         lbl_1_bss_30B8 = 0;
@@ -5777,8 +5775,8 @@ void fn_1_CDC8(void) {
     }
     actor = &lbl_8036E548._0C04[lbl_1_bss_5F73];
     id = lbl_8036E548._0C04[lbl_1_bss_5F73]._162[25];
-    fn_800B2BA8(lbl_8036E548._0060->_34[lbl_1_bss_5F73]._00, lbl_8036E548._0C04[lbl_1_bss_5F73]._162[19], NULL, 0);
-    fn_800B2BA8(lbl_8036E548._0060->_34[lbl_1_bss_5F73]._00, id, NULL, 0);
+    fn_800B2BA8(*(UnkList0610**)&lbl_8036E548._0060->_34[lbl_1_bss_5F73], lbl_8036E548._0C04[lbl_1_bss_5F73]._162[19], NULL, 0);
+    fn_800B2BA8(*(UnkList0610**)&lbl_8036E548._0060->_34[lbl_1_bss_5F73], id, NULL, 0);
     switch (lbl_1_bss_68FC._40[lbl_1_bss_5F73]) {
     case 0x27:
         break;
@@ -5795,13 +5793,13 @@ void fn_1_CDC8(void) {
         pair = 2;
         break;
     }
+    actor->_25A = (lbl_1_bss_6940[lbl_1_bss_5F73]._44 < 2) == (lbl_1_bss_5F69 == 0);
+    ids[1] = lbl_8036E548._0C04[lbl_1_bss_5F73]._162[lbl_1_data_F4E8[pair]._0];
+    ids[0] = lbl_8036E548._0C04[lbl_1_bss_5F73]._162[lbl_1_data_F4E8[pair]._2];
     timers[lbl_1_bss_5F69] = lbl_1_bss_67B8[2];
     timers[!lbl_1_bss_5F69] = lbl_1_bss_67B8[1];
-    actor->_25A = (lbl_1_bss_6940[lbl_1_bss_5F73]._44 < 2) == (lbl_1_bss_5F69 == 0);
-    ids[1] = actor->_162[lbl_1_data_F4E8[pair]._0];
-    lists[1] = &lbl_1_bss_5F7C[0]->_34[0]._00;
-    ids[0] = lbl_8036E548._0C04[lbl_1_bss_5F73]._162[lbl_1_data_F4E8[pair]._2];
     lists[0] = &lbl_1_bss_5F7C[0]->_34[1]._00;
+    lists[1] = &lbl_1_bss_5F7C[0]->_34[0]._00;
     i = 0;
     switch (lbl_1_bss_6940[lbl_1_bss_5F73]._44) {
     case 0:
@@ -5822,12 +5820,12 @@ void fn_1_CDC8(void) {
                 list = *lists[i];
                 for (j = 0; j < list->_06; j++) {
                     if (list->_18[j]->_14 != NULL) {
-                        fn_800B2BA8(lbl_8036E548._0060->_34[lbl_1_bss_5F73]._00, ids[i], list, j);
+                        fn_800B2BA8(*(UnkList0610**)&lbl_8036E548._0060->_34[lbl_1_bss_5F73], ids[i], list, j);
                         break;
                     }
                 }
             } else {
-                fn_800B2BA8(lbl_8036E548._0060->_34[lbl_1_bss_5F73]._00, ids[i], NULL, 0);
+                fn_800B2BA8(*(UnkList0610**)&lbl_8036E548._0060->_34[lbl_1_bss_5F73], ids[i], NULL, 0);
             }
         }
         i++;
@@ -5841,7 +5839,7 @@ void fn_1_CDC8(void) {
         list = *lists[0];
         for (j = 0; j < list->_06; j++) {
             if ((*lists[0])->_18[j]->_14 != NULL) {
-                fn_800B2BA8(lbl_8036E548._0060->_34[lbl_1_bss_5F73]._00, ids[i], list, j);
+                fn_800B2BA8(*(UnkList0610**)&lbl_8036E548._0060->_34[lbl_1_bss_5F73], ids[i], list, j);
                 break;
             }
         }

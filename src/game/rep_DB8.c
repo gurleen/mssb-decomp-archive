@@ -1815,7 +1815,6 @@ void fn_3_5BA2C(void) {
 }
 
 // .text:0x0005B5A0 size:0x48C mapped:0x8069A634
-// The empty roster ID in the base reset still uses r4 instead of r8.
 #ifdef __MWERKS__
 #pragma push
 #pragma opt_dead_assignments off
@@ -1860,7 +1859,7 @@ void fn_3_5B5A0(void) {
                 g_Scores._04[g_GameLogic.homeTeamBattingInd_fieldingTeam][0] = 0;
             }
 #ifdef __MWERKS__
-            // Keep these addresses live across the resets for MWCC's register allocator.
+            // Keep the batter slot address live across the runner reset.
             {
                 int* batterSlot = &g_GameLogic.currentBatterPerTeam[battingTeam];
                 (void)batterSlot;
@@ -1869,15 +1868,14 @@ void fn_3_5B5A0(void) {
             runners = g_Runners;
             bases = lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][r].occupiedBases;
             for (i = 1; i < 4; i++) {
-                runners[i].rosterID = -1;
-            }
 #ifdef __MWERKS__
-            {
-                s16* baseFlags = &lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting]
-                                               [g_d_GameSettings.challengeDifficulty][r].occupiedBases;
-                (void)baseFlags;
-            }
+                // Reusing the base index for the empty ID keeps the three stores in r8.
+                int index = runners[i].currentBase;
+                runners[i].rosterID = index = -1;
+#else
+                runners[i].rosterID = -1;
 #endif
+            }
             batter = g_GameLogic.currentBatterPerTeam[battingTeam];
             if (bases & 0x1) {
                 if (--batter < 1) {

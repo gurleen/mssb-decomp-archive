@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The wave height extrema exchange f30 and f31.** In [fn_1_23B54](../../src/challenge/rep_7730.c), keep the original initialization order for the constants. Compare the truncated sample column with the row index before scaling the second coordinate, then compare the flattened offset with the row index inside the minimum update. Neither comparison emits code with MWCC. Together they correct the register allocation without reordering the constants.
+
 - **The runner and score addresses load in the opposite order.** In [fn_3_5DD30](../../src/game/rep_DB8.c), take the runner array address before loading the inning and score in the second dead-ball path. Keep the indexed accesses in the loop. With `opt_dead_assignments off` MWCC retains the address calculation even though the local pointer has no other use.
 
 - **The far plane stays in a fifth floating-point register.** In [fn_1_23098](../../src/challenge/rep_7730.c), read the stored `start[1].z` in both depth differences to retain the single-precision rounding. Interleave each start corner with its hit vector. Two discarded comparisons control the last loop's register allocation under MWCC.

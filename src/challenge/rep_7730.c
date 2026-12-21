@@ -1320,16 +1320,24 @@ void fn_1_24410(void) {
 
 
 // .text:0x00023B54 size:0x8BC
-// 99.50%: in the height loop 16.0f and the conversion constant swap f1/f2, max and min
-// swap f30/f31, and n and lbl_1_bss_76E0's address swap r8/r9 (assigning min first fixes
-// the FPRs but puts 100.0f before -100.0f in .rodata).
+// MWCC needs both discarded comparisons to preserve the sample coordinates
+// and height buffer address in their original registers.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_1_23B54(void) {
     WaveTask7730* task = lbl_803CC1B8;
+#ifdef __MWERKS__
+    BOOL sameIndex;
+    BOOL sameColumn;
+#endif
     s32 i;
     s32 idx;
     s32 j;
     s32 n;
     s32 frame;
+    s32 offset;
     f32 x;
     f32 fx;
     f32 fy;
@@ -1491,9 +1499,18 @@ void fn_1_23B54(void) {
                     } else {
                         fy = y - n;
                     }
+#ifdef __MWERKS__
+                    sameColumn = (s32)fx == i;
+                    (void)sameColumn;
+#endif
                     fy = 16.0f * fy;
-                    p->z = lbl_1_bss_76E0[idx & 1][(s32)fx + ((s32)fy << 7)];
+                    offset = (s32)fx + ((s32)fy << 7);
+                    p->z = lbl_1_bss_76E0[idx & 1][offset];
                     if (p->z < min) {
+#ifdef __MWERKS__
+                        sameIndex = offset == i;
+                        (void)sameIndex;
+#endif
                         min = p->z;
                     } else if (p->z > max) {
                         max = p->z;
@@ -1503,10 +1520,9 @@ void fn_1_23B54(void) {
         } else {
             max = min = 0.0f;
             for (i = 0; i < task->_28; i++) {
-                p = lbl_1_bss_F6E0[i];
                 for (j = 0; j < task->_29; j++) {
+                    p = &lbl_1_bss_F6E0[i][j];
                     p->z = min;
-                    p++;
                 }
             }
         }
@@ -1514,6 +1530,9 @@ void fn_1_23B54(void) {
     fn_1_23804(10, 10, task->_29, task->_28, max, min);
     task->_24++;
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x00023AD8 size:0x7C
 void fn_1_23AD8(Mtx44 m, Vec* eye, Vec* at) {

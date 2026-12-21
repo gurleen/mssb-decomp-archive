@@ -971,7 +971,7 @@ config.libs = [
             Object(Matching, "challenge/rep_02A8.c"),
             Object(NonMatching, "challenge/rep_0610.c"),
             Object(Matching, "challenge/rep_74A0.c"),
-            Object(NonMatching, "challenge/rep_7730.c"),
+            Object(Matching, "challenge/rep_7730.c"),
             Object(Matching, "challenge/rep_7920.c"),
             Object(Matching, "challenge/rep_7978.c"),
             Object(Matching, "challenge/rep_7A28.c"),

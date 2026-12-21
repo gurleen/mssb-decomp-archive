@@ -335,17 +335,12 @@ void fn_2_11698(void) {
 }
 
 // .text:0x00011340 size:0x358
-// 99.84%: the target copies the wraparound 0 into the stepped value (`bne; mr r4,r6`)
-// where this copies the stepped value into `next` (`beq; mr r6,r4`), and forms the
-// button words' address in r5 (r3 here).
 void fn_2_11340(u8 port) {
+    u16 pad[3];
     s32 prev;
     s32 i;
     u8 found;
-    u16 repeat;
-    u16 pressed;
     s32 r;
-    s32 next;
 
     found = 0;
     if (lbl_803CBCD8.randomizing != 0) {
@@ -377,10 +372,13 @@ void fn_2_11340(u8 port) {
     } else if (port != 0) {
         return;
     }
-    next = 0;
-    pressed = lbl_8034E9A0.pads[port].pressed;
-    repeat = lbl_8034E9A0.pads[port].repeat;
-    if (repeat & 1) {
+    for (i = 0; i < ARRAY_SIZE(pad); i++) {
+        pad[i] = 0;
+    }
+    pad[0] = lbl_8034E9A0.pads[port].held;
+    pad[1] = lbl_8034E9A0.pads[port].pressed;
+    pad[2] = lbl_8034E9A0.pads[port].repeat;
+    if (pad[2] & 1) {
         if (lbl_803C66B0.step[0] != 0x24) {
             r = lbl_2_bss_F410._44;
             if (--r < 0) {
@@ -390,22 +388,22 @@ void fn_2_11340(u8 port) {
             fn_800625A4(0, 0x28);
             fn_2_1C34(1);
         }
-    } else if (repeat & 2) {
+    } else if (pad[2] & 2) {
         if (lbl_803C66B0.step[0] != 0x24) {
             r = lbl_2_bss_F410._44;
-            if (++r != 6) {
-                next = r;
+            if (++r == 6) {
+                r = 0;
             }
-            lbl_2_bss_F410._44 = next;
+            lbl_2_bss_F410._44 = r;
             fn_800625A4(0, 0x28);
             fn_2_1C34(2);
         }
-    } else if (pressed & 0x20) {
+    } else if (pad[1] & 0x20) {
         if (g_d_GameSettings.GameModeSelected != 5) {
             lbl_803CBCD8.randomizing = 1;
             lbl_803CBCD8.countdown = 6;
         }
-    } else if (pressed & 0x100) {
+    } else if (pad[1] & 0x100) {
         if (lbl_2_bss_F410._44 < 6) {
             if (lbl_80361B20._F5 == 0 && lbl_2_data_130C[lbl_2_bss_F410._44] == 1) {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
@@ -418,7 +416,7 @@ void fn_2_11340(u8 port) {
                 lbl_803CBBCC->substep = 4;
             }
         }
-    } else if (pressed & 0x200) {
+    } else if (pad[1] & 0x200) {
         if (lbl_803CBCD8.randomizing == 0 && lbl_803C66B0.step[0] == 0) {
             fn_2_2DC();
             fn_2_1C34(0x200);

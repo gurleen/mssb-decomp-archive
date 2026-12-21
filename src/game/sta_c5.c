@@ -482,6 +482,15 @@ static inline StaC5Model* getModel(u8 idx) {
     return &lbl_8036E548._6C->models[idx];
 }
 
+static inline void linkBallToPitcher(StaC5Ball* ball, s32 i) {
+    if (g_d_GameSettings.GameModeSelected == 7) {
+        ball->_A0 = NULL;
+    } else {
+        ball->_A0 = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21D + i];
+        ball->_A0->_BCp = &ball->_C0;
+    }
+}
+
 // .text:0x000F6FDC size:0x1468 mapped:0x80736070
 // The model table and loop counters still use different registers.
 void fn_3_F6FDC(void** files) {
@@ -503,7 +512,6 @@ void fn_3_F6FDC(void** files) {
     u8 numModels;
     s32 n2;
     s32 total;
-    StaC5Ball* ball;
     StaC5Draw* entry;
     u8 ballModel;
     u8 extraModel;
@@ -595,13 +603,16 @@ void fn_3_F6FDC(void** files) {
         lbl_3_bss_B21D = 0;
         idx = 0;
         for (i = 0; i < 5; count++, idx++, prop++, i++) {
+            // Keep the model ID in a register across the draw setup.
+            u8 savedPitcherModel;
+
             if (lbl_3_data_1B884[i].type == 6 || prop->type != 0) {
                 break;
             }
             entry->_9D = 0;
-            draw->_74 = &lbl_8036E548._6C->models[idx];
+            draw->_74 = &lbl_8036E548._6C->models[i];
             entry->_C2 = idx;
-            entry->_C3u = pitcherModel;
+            savedPitcherModel = entry->_C3u = pitcherModel;
             draw->_78 = files[indices[9]];
             draw->_7C = NULL;
             draw->_80 = fn_3_F1674;
@@ -617,6 +628,7 @@ void fn_3_F6FDC(void** files) {
             draw->_96 = -1;
             draw->_98 = 1;
             draw->_9A = 1;
+            pitcherModel = savedPitcherModel;
             entry = ++draw;
             lbl_3_bss_B21E++;
         }
@@ -635,25 +647,18 @@ void fn_3_F6FDC(void** files) {
             }
             break;
         }
-        ball = (StaC5Ball*)entry;
-        ball->_9D = 1;
-        ball->_9C = i;
-        ball->_C5 = count;
-        if (g_d_GameSettings.GameModeSelected == 7) {
-            ball->_A0 = NULL;
-        } else {
-            ball->_A0 = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21D + i];
-            ball->_A0->_BCp = &ball->_C0;
-        }
-        ball->_C4 = 0;
+        entry->_9D = 1;
+        entry->_9C = i;
+        entry->_C5 = count;
+        linkBallToPitcher((StaC5Ball*)entry, i);
+        entry->_C4 = 0;
         draw->_74 = &lbl_8036E548._6C->models[ballModel];
         draw->_78 = files[indices[10]];
         draw->_7C = fn_3_F56CC;
         draw->_80 = fn_3_F466C;
         draw->_90_7 = 1;
         draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
-        fn_3_F5C30(ball);
-        count++;
+        fn_3_F5C30((StaC5Ball*)entry);
         draw->_90_5 = 1;
         draw->_92 = 0xFF;
         draw->_8C = NULL;
@@ -663,6 +668,7 @@ void fn_3_F6FDC(void** files) {
         draw->_98 = 1;
         entry = ++draw;
         lbl_3_bss_B220++;
+        count++;
     }
 
     end = FALSE;

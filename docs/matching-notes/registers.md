@@ -2,6 +2,8 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Two inlined bench loaders allocate different registers for the same cache search.** In [fn_8001594C](../../src/static/model.c), let the first call write the selected slot through a pointer. In the second call, write the active actor through a pointer and pass the slot by value. The two paths share the lookup and loader definitions.
+
 - **The partner lookup in the second sorting pass shuffles three saved registers.** In [fn_3_F6084](../../src/game/sta_c5.c), keep a discarded local pointer to the sort table between the two inlined lookups under `opt_dead_assignments off`.
 
 - **The sprite index and animation key use each other's registers.** In case 3 of [fn_1_25F98](../../src/challenge/rep_7730.c), save the selected frame in an `AnimFrame7730*` before writing the key. Use `opt_propagation off` for this function to keep the lookup separate.

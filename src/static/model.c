@@ -3743,73 +3743,86 @@ BOOL fn_80016344(int charId, int idx, u8 flag, int player) {
     return FALSE;
 }
 
-static inline u8 loadFaceAnimAt(ModelActor* actor, u8 charId, int idx, s32 n) {
-    s16 id;
-    ModelSub2C* sub;
-
-    lbl_80118220[n].state._59 = 0;
-    id = lbl_800EEB18[charId];
-    if (id == -1 || ((void**)actor->_08)[4] == NULL) {
-        actor->_2C = NULL;
-        return TRUE;
-    }
-    if (lbl_803CBBFA == 0) {
-        fn_80021ADC(id, lbl_80118220[n].files);
-        lbl_803CBBFA = 1;
-    }
-    if (lbl_803C6CF8.transfer.idle == 1) {
-        sub = &lbl_80118220[n];
-        sub->charId = charId;
-        sub->_61 = idx;
-        sub->state.hdr = (AnimHdr*)sub->files;
-        fn_80025FFC(((void**)actor->_08)[4], &sub->state);
-        actor->_2C = sub;
-        lbl_803CBBFA = 0;
-        return TRUE;
-    }
-    return FALSE;
+// Both bench paths use this loader. One passes the selected slot by value.
+// The other records the slot in its caller when it resets the animation.
+#define DEFINE_FACE_LOADER(name, arg, initial, slot)                            \
+static inline u8 name(ModelActor* actor, u8 charId, int idx, arg) {             \
+    s16 id;                                                                     \
+    ModelSub2C* sub;                                                            \
+                                                                                \
+    lbl_80118220[initial].state._59 = 0;                                        \
+    id = lbl_800EEB18[charId];                                                  \
+    if (id == -1 || ((void**)actor->_08)[4] == NULL) {                          \
+        actor->_2C = NULL;                                                      \
+        return TRUE;                                                            \
+    }                                                                           \
+    if (lbl_803CBBFA == 0) {                                                    \
+        fn_80021ADC(id, lbl_80118220[slot].files);                              \
+        lbl_803CBBFA = 1;                                                       \
+    }                                                                           \
+    if (lbl_803C6CF8.transfer.idle == 1) {                                      \
+        sub = &lbl_80118220[slot];                                              \
+        sub->charId = charId;                                                   \
+        sub->_61 = idx;                                                         \
+        sub->state.hdr = (AnimHdr*)sub->files;                                  \
+        fn_80025FFC(((void**)actor->_08)[4], &sub->state);                      \
+        actor->_2C = sub;                                                       \
+        lbl_803CBBFA = 0;                                                       \
+        return TRUE;                                                            \
+    }                                                                           \
+    return FALSE;                                                               \
 }
 
-static inline u8 findFaceAnim(ModelActor* actor, u8 idx) {
-    u8 ready;
-    u8 charId = actor->_252;
-    ModelSub2C* sub;
-    int i;
+DEFINE_FACE_LOADER(loadFaceAnimAt, s32 n, n, n)
+DEFINE_FACE_LOADER(loadFaceAnimSlot, s32* slot, *slot = lbl_803CBC28, *slot)
 
-    if (lbl_803CBBF9 == 0) {
-        for (i = 0; lbl_80118220[i]._61 != -2; i++) {
-            if (charId == lbl_80118220[i].charId && lbl_80118220[i]._61 == -1) {
-                sub = &lbl_80118220[i];
-                actor->_2C = sub;
-                sub->charId = charId;
-                sub->_61 = idx;
-                sub->state.file = ((void**)actor->_08)[4];
-                ready = TRUE;
-                goto done;
-            }
-        }
-        lbl_803CBBF9 = 1;
-        for (i = 0; lbl_80118220[i]._61 != -2; i++) {
-            if (lbl_80118220[i]._61 == -1) {
-                break;
-            }
-        }
-        lbl_803CBC28 = i;
-    }
-    if (loadFaceAnimAt(actor, charId, idx, lbl_803CBC28)) {
-        lbl_803CBBF9 = 0;
-        ready = TRUE;
-    } else {
-        ready = FALSE;
-    }
-done:
-    return ready;
+#undef DEFINE_FACE_LOADER
+
+#define DEFINE_FACE_LOOKUP(name, args, load)                                                    \
+static inline u8 name args {                                                                    \
+    u8 ready;                                                                                   \
+    u8 charId = actor->_252;                                                                    \
+    ModelSub2C* sub;                                                                            \
+    int i;                                                                                      \
+                                                                                                \
+    if (lbl_803CBBF9 == 0) {                                                                    \
+        for (i = 0; lbl_80118220[i]._61 != -2; i++) {                                           \
+            if (charId == lbl_80118220[i].charId && lbl_80118220[i]._61 == -1) {                \
+                sub = &lbl_80118220[i];                                                         \
+                actor->_2C = sub;                                                               \
+                sub->charId = charId;                                                           \
+                sub->_61 = idx;                                                                 \
+                sub->state.file = ((void**)actor->_08)[4];                                      \
+                ready = TRUE;                                                                   \
+                goto done;                                                                      \
+            }                                                                                   \
+        }                                                                                       \
+        lbl_803CBBF9 = 1;                                                                       \
+        for (i = 0; lbl_80118220[i]._61 != -2; i++) {                                           \
+            if (lbl_80118220[i]._61 == -1) {                                                    \
+                break;                                                                          \
+            }                                                                                   \
+        }                                                                                       \
+        lbl_803CBC28 = i;                                                                       \
+    }                                                                                           \
+    if (load) {                                                                                 \
+        lbl_803CBBF9 = 0;                                                                       \
+        ready = TRUE;                                                                           \
+    } else {                                                                                    \
+        ready = FALSE;                                                                          \
+    }                                                                                           \
+done:                                                                                           \
+    return ready;                                                                               \
 }
 
-static inline u8 loadBenchFaces(void) {
-    ModelActor* actor;
-    u8 idx;
+DEFINE_FACE_LOOKUP(findFaceAnim, (ModelActor* actor, u8 idx),
+                   loadFaceAnimAt(actor, charId, idx, lbl_803CBC28))
+DEFINE_FACE_LOOKUP(findFaceAnimSlot, (u8 idx, ModelActor* actor, s32* slot),
+                   loadFaceAnimSlot(actor, charId, idx, slot))
 
+#undef DEFINE_FACE_LOOKUP
+
+static inline void prepareBenchFaces(void) {
     if (lbl_803CB7C2 != 0) {
         lbl_803CB7C2 = 0;
         if (lbl_803CBC34[0] != 0) {
@@ -3828,12 +3841,33 @@ static inline u8 loadBenchFaces(void) {
             }
         }
     }
+}
+
+static inline u8 loadBenchFaceSlot(s32* slot) {
+    prepareBenchFaces();
     if (lbl_803CBBF8 == 0) {
         return TRUE;
     }
-    actor = lbl_8036E548.actors[lbl_803CBBF0 + lbl_803CBC2C];
+    if (findFaceAnimSlot(lbl_803CBBF0 + lbl_803CBC2C, lbl_8036E548.actors[lbl_803CBBF0 + lbl_803CBC2C], slot)) {
+        lbl_803CBBF0++;
+    }
+    if (lbl_803CBBF8 == lbl_803CBBF0) {
+        lbl_803CBBF0 = 0;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static inline u8 loadBenchFaces(ModelActor** active) {
+    u8 idx;
+
+    prepareBenchFaces();
+    if (lbl_803CBBF8 == 0) {
+        return TRUE;
+    }
+    *active = lbl_8036E548.actors[lbl_803CBBF0 + lbl_803CBC2C];
     idx = lbl_803CBBF0 + lbl_803CBC2C;
-    if (findFaceAnim(actor, idx)) {
+    if (findFaceAnim(*active, idx)) {
         lbl_803CBBF0++;
     }
     if (lbl_803CBBF8 == lbl_803CBBF0) {
@@ -3855,8 +3889,9 @@ static inline u8 loadBenchPoses(void) {
 }
 
 // .text:0x8001594C size:0x9F8
-// 99.84%: the second copy of loadBenchFaces cycles three registers.
 BOOL fn_8001594C(int team) {
+    s32 slot;
+    ModelActor* actor;
     int i;
     int j;
 
@@ -3880,7 +3915,7 @@ BOOL fn_8001594C(int team) {
             lbl_8036E548._2D7B = 11;
         }
         if (lbl_8036E548._2D7B == 11) {
-            if (!loadBenchFaces()) {
+            if (!loadBenchFaceSlot(&slot)) {
                 return FALSE;
             }
             lbl_8036E548._2D7B = 12;
@@ -3899,7 +3934,7 @@ BOOL fn_8001594C(int team) {
             lbl_8036E548._2D7B = 11;
         }
         if (lbl_8036E548._2D7B == 11) {
-            if (!loadBenchFaces()) {
+            if (!loadBenchFaces(&actor)) {
                 return FALSE;
             }
             lbl_8036E548._2D7B = 12;

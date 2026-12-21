@@ -1,4 +1,5 @@
 #include "static/static_8003A2EC.h"
+#include "static/static_8004A1BC.h"
 #include "static/mission_state.h"
 #include "static/save_state.h"
 #include "static/mcard.h"
@@ -147,25 +148,6 @@ typedef struct TextureEntry {
     /* 0x00 */ u32 _00;
     /* 0x04 */ TextureDesc desc[1];
 } TextureEntry;
-
-extern struct {
-    /* 0x00 */ u8 _00;
-    /* 0x01 */ u8 _01[0x09 - 0x01];
-    /* 0x09 */ u8 _09;
-    /* 0x0A */ u8 _0A[0x3F - 0x0A];
-    /* 0x3F */ u8 _3F;
-    /* 0x40 */ u8 _40[0x44 - 0x40];
-    /* 0x44 */ u8 _44;
-    /* 0x45 */ u8 _45;
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
-    /* 0x48 */ u8 _48;
-    /* 0x49 */ u8 _49;
-    /* 0x4A */ u8 _4A[0x52 - 0x4A];
-    /* 0x52 */ u8 _52;
-    /* 0x53 */ u8 _53;
-    /* 0x54 */ u32 badBlocks;
-} lbl_803C50E8;
 
 extern GXTexObj lbl_803C50B0;
 extern GXTlutObj lbl_803C50DC;
@@ -593,15 +575,12 @@ static u32 lbl_800FAD60[0x10] = {
 extern MenuTask* lbl_803CC1B8;
 
 extern void fn_8000FE54(MenuTask* task);
-extern s32 fn_8004A34C(void* window, u8 arg1, u8 msg, u8 arg3, u8 arg4);
 extern void fn_800B0A14_removeQueue(void);
-extern s32 fn_8004A328(void* card);
 extern s32 lbl_803CBC48;
 extern s32 lbl_803CBC4C;
 extern s32 lbl_803CBC50;
 
 extern u8 lbl_8023DD80[];
-extern ScreenEffect lbl_803C5090;
 
 extern void fn_8002128C(u8 arg0);
 
@@ -1028,8 +1007,8 @@ void fn_8004053C(void) {
                 task->_14 = 3;
                 return;
             }
-            if (lbl_803C50E8._3F == 5 || lbl_803C50E8._3F == 6) {
-                switch (lbl_803C50E8._45) {
+            if (lbl_803C50E8.msg == 5 || lbl_803C50E8.msg == 6) {
+                switch (lbl_803C50E8.result) {
                 case 1:
                 case 2:
                     task->_14 = 12;
@@ -1041,7 +1020,7 @@ void fn_8004053C(void) {
                     return;
                 }
             } else {
-                switch (lbl_803C50E8._45) {
+                switch (lbl_803C50E8.result) {
                 case 1:
                 case 2:
                     task->_14 = 0;
@@ -1081,7 +1060,7 @@ void fn_8004053C(void) {
             task->_14 = 3;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 12;
@@ -1332,7 +1311,7 @@ void fn_8003F2B8(void) {
         fn_8004A34C(&lbl_803C50E8, task->_15, 2, 0, 0);
         return;
     case 4:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             lbl_803C50E8._47 = 1;
@@ -1356,7 +1335,7 @@ void fn_8003F2B8(void) {
         }
         break;
     case 6:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 1;
@@ -1407,7 +1386,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             lbl_80366158._21 = 1;
@@ -1437,7 +1416,7 @@ void fn_8003F2B8(void) {
                 return;
             }
         } else if (task->_1E) {
-            switch (lbl_803C50E8._45) {
+            switch (lbl_803C50E8.result) {
             case 1:
             case 2:
                 fn_8004A34C(&lbl_803C50E8, task->_15, 0, 0, 0);
@@ -1502,7 +1481,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 1;
@@ -1589,7 +1568,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 22;
@@ -1617,7 +1596,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 24;
@@ -1650,7 +1629,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             fn_8004A34C(&lbl_803C50E8, task->_15, 58, 0, 0);
@@ -1704,7 +1683,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_1C = 1;
@@ -1718,7 +1697,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 3;
@@ -1731,7 +1710,7 @@ void fn_8003F2B8(void) {
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 1;
@@ -1809,7 +1788,7 @@ void fn_8003E8D8(void) {
         task->_14 = 4;
         return;
     case 2:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             slot = &lbl_802D4AE0[task->_17];
@@ -1964,7 +1943,7 @@ void fn_8003E8D8(void) {
             *slot = 0;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 1;
@@ -1979,7 +1958,7 @@ void fn_8003E8D8(void) {
     case 13:
         if (task->_1D) {
             if (task->_1E) {
-                switch (lbl_803C50E8._45) {
+                switch (lbl_803C50E8.result) {
                 case 1:
                 case 2:
                     task->_14 = 1;
@@ -1988,7 +1967,7 @@ void fn_8003E8D8(void) {
                     return;
                 }
             } else {
-                switch (lbl_803C50E8._45) {
+                switch (lbl_803C50E8.result) {
                 case 1:
                 case 2:
                     task->_14 = 18;
@@ -1997,7 +1976,7 @@ void fn_8003E8D8(void) {
                 }
             }
         } else {
-            switch (lbl_803C50E8._45) {
+            switch (lbl_803C50E8.result) {
             case 1:
             case 2:
                 task->_14 = 18;
@@ -2007,7 +1986,7 @@ void fn_8003E8D8(void) {
         }
         break;
     case 14:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             fn_8004A34C(&lbl_803C50E8, task->_15, 33, 0, 0);
@@ -2088,7 +2067,7 @@ static inline void ClearBlock(u8 slot) {
 }
 
 static inline void AskRetry(MenuTask* task) {
-    switch (lbl_803C50E8._45) {
+    switch (lbl_803C50E8.result) {
     case 1:
     case 2:
         task->_14 = 8;
@@ -2166,7 +2145,7 @@ void fn_8003C00C(void) {
     case 2:
         if (task->_1A == 1) {
             if (lbl_803C50E8._52 == 1 || lbl_803C50E8._52 == 3) {
-                switch (lbl_803C50E8._45) {
+                switch (lbl_803C50E8.result) {
                 case 2:
                     task->_14 = 8;
                     ClearSlot(task->_17);
@@ -2237,7 +2216,7 @@ void fn_8003C00C(void) {
             task->_1C = 1;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 2:
             task->_14 = 45;
             if (lbl_803C50E8._52 == 3) {
@@ -2258,7 +2237,7 @@ void fn_8003C00C(void) {
         }
         break;
     case 7:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 2:
             task->_14 = 8;
             return;
@@ -2395,7 +2374,7 @@ void fn_8003C00C(void) {
         task->_14++;
         return;
     case 13:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 8;
@@ -2425,7 +2404,7 @@ void fn_8003C00C(void) {
             task->_14 = 12;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 16;
@@ -2489,7 +2468,7 @@ void fn_8003C00C(void) {
             task->_14 = 12;
             return;
         }
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 20;
@@ -2572,7 +2551,7 @@ void fn_8003C00C(void) {
         }
         break;
     case 26:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 8;
@@ -2640,7 +2619,7 @@ void fn_8003C00C(void) {
             return;
         case 2:
             if (task->_21 == 2) {
-                lbl_803C50E8._45 = 2;
+                lbl_803C50E8.result = 2;
             } else if (task->_1A != 5) {
                 fn_8004A34C(&lbl_803C50E8, task->_15, 23, 0, 0);
             } else {
@@ -2668,13 +2647,13 @@ void fn_8003C00C(void) {
         return;
     case 30:
         if (task->_1D) {
-            if (lbl_803C50E8._45 != 0) {
+            if (lbl_803C50E8.result != 0) {
                 lbl_803C50E8._46 = 1;
                 task->_14 = 12;
                 return;
             }
         } else {
-            switch (lbl_803C50E8._45) {
+            switch (lbl_803C50E8.result) {
             case 2:
                 task->_14 = 31;
                 return;
@@ -2855,7 +2834,7 @@ void fn_8003C00C(void) {
         task->_14 = 42;
         return;
     case 42:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             task->_14 = 5;
@@ -2871,7 +2850,7 @@ void fn_8003C00C(void) {
             fn_8004A34C(&lbl_803C50E8, task->_15, 45, 0, 0);
             break;
         case 5:
-            lbl_803C50E8._45 = 2;
+            lbl_803C50E8.result = 2;
             break;
         case 4:
         default:
@@ -2883,7 +2862,7 @@ void fn_8003C00C(void) {
         task->_14++;
         return;
     case 44:
-        if (fn_8004157C() == 0 && lbl_803C50E8._45 != 0) {
+        if (fn_8004157C() == 0 && lbl_803C50E8.result != 0) {
             task->_14++;
             return;
         }
@@ -3010,7 +2989,7 @@ void fn_8003BB90(void) {
     case 5:
         if (task->_1D) {
             if (task->_1E) {
-                switch (lbl_803C50E8._45) {
+                switch (lbl_803C50E8.result) {
                 case 1:
                 case 2:
                     task->_1C = 7;
@@ -3023,7 +3002,7 @@ void fn_8003BB90(void) {
                     break;
                 }
             } else {
-                switch (lbl_803C50E8._45) {
+                switch (lbl_803C50E8.result) {
                 case 1:
                 case 2:
                     task->_1C = 7;
@@ -3037,7 +3016,7 @@ void fn_8003BB90(void) {
                 }
             }
         } else {
-            switch (lbl_803C50E8._45) {
+            switch (lbl_803C50E8.result) {
             case 1:
             case 2:
                 task->_1C = 7;
@@ -3119,13 +3098,13 @@ void fn_8003B5B0(void) {
         break;
     case 3:
         if (task->_1D) {
-            if (lbl_803C50E8._45) {
+            if (lbl_803C50E8.result) {
                 task->_14 = 16;
                 task->_1C = 9;
                 return;
             }
         } else {
-            switch (lbl_803C50E8._45) {
+            switch (lbl_803C50E8.result) {
             case 2:
                 lbl_80366158._21 = 1;
                 task->_14 = 4;

@@ -150,6 +150,7 @@ typedef struct _CharacterStats {
     /*0x074*/ u16 UnusedShorts[21];
 } CharacterStats; // size: 0xA0
 
+extern CharacterStats lbl_803C5144[TEAMS_PER_GAME];
 extern CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
 #endif // !__STATIC_CHARACTER_STATS_H_

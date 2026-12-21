@@ -1,4 +1,6 @@
 #include "header_rep_data.h"
+#include "static/menu_flags.h"
+#include "static/static_8004A1BC.h"
 #include "static/pause_menu.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
@@ -18,18 +20,6 @@
 #include "static/spani_work.h"
 #include "static/static_8004C9FC.h"
 #include "static/static_80062578.h"
-
-extern struct {
-    /* 0x00 */ u8 _00[0x36];
-    /* 0x36 */ u8 _36;
-    /* 0x37 */ u8 _37;
-    /* 0x38 */ u8 _38;
-} lbl_803C5EA4;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x47];
-    /* 0x47 */ u8 _47;
-} lbl_803C50E8;
 
 // Main-DOL .sbss object that symbols.txt lumps into lbl_803CBBC2 (+0x2)
 extern struct {

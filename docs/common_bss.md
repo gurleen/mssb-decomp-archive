@@ -128,3 +128,7 @@ The test link described under [menu work area](#menu-work-area) also reproduces 
 | [864 sprite slots](../src/static/spani_work.c) | 864 sprite objects and 20 animation files | 0x1B00 | 0x2A7B0 |
 
 For the pause test, use the 16 definitions from the four files in reverse file order, followed by a struct containing `PauseState` and the unidentified bytes. Omitting the 16 bytes produces a distance of 0x24C88 to the stream table. Including them reproduces all 16 offsets through the mission tracker. The lighting test similarly gives 0x51E0 without the four bytes. These tests support the grouping but cannot determine which object owned the extra bytes. The current build reserves the inferred linker excess only under MWCC. Keep these reservations out of portable state snapshots.
+
+## Message windows
+
+The memory card UI and the menus use [the same message layout](../include/static/static_8004A1BC.h) for the window at 0x803C50E8. The menus also supply their own window to `fn_8004A34C`. With common allocation enabled, a 0x5C-byte window and a 0x24-byte [menu record](../include/menus/message_state.h) give the first symbol a linked size of 0x80. This reproduces the gap from 0x33FB4C to 0x33FBCC. The analogous texture and palette test produces 0x2C from a 0x20-byte texture and a 0xC-byte palette, matching the distance from 0x803C50B0 to 0x803C50DC.

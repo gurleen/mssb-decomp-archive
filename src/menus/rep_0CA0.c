@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/static_8004A1BC.h"
 #include "static/menu_screen.h"
 #include "menus/rep_0CA0.h"
 #include "menus/scene.h"
@@ -70,11 +71,6 @@ extern struct {
     /* 0x57 */ u8 _57;
     /* 0x58 */ u8 _58;
 } lbl_2_bss_F468;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x47];
-    /* 0x47 */ u8 _47;
-} lbl_803C50E8;
 
 static u8 lbl_2_bss_ABC4[0x6D4];
 static u8 lbl_2_bss_ABC0;

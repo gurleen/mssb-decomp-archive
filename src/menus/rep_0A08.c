@@ -1,4 +1,6 @@
 #include "menus/cursors.h"
+#include "static/menu_flags.h"
+#include "menus/message_state.h"
 #include "static/team_setup.h"
 #include "static/roster_copy.h"
 #include "static/menu_screen.h"
@@ -24,33 +26,6 @@
 #include "static/selection_state.h"
 
 extern u8 lbl_800EFBA4[0x10];
-extern struct {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u8 _04;
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06;
-    /* 0x07 */ u8 _07[6];
-    /* 0x0D */ s8 _0D;
-    /* 0x0E */ u8 _0E;
-    /* 0x0F */ s8 _0F;
-    /* 0x10 */ s8 _10;
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u16 _12;
-    /* 0x14 */ u8 _14;
-    /* 0x15 */ u8 _15;
-    /* 0x16 */ s8 _16;
-    /* 0x17 */ u8 _17;
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19;
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ s32 _1C;
-    /* 0x20 */ u8 _20;
-    /* 0x21 */ u8 _21;
-    /* 0x22 */ u8 _22;
-    /* 0x23 */ u8 _23;
-} lbl_2_bss_33FBCC;
 
 typedef struct MenuTask0A08 {
     /* 0x00 */ u8 _00[0x10];
@@ -60,19 +35,10 @@ typedef struct MenuTask0A08 {
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_80041150(s32 arg0, u8 arg1);
 extern void fn_80021410(void);
-extern struct {
-    /* 0x00 */ u8 _00[0x36];
-    /* 0x36 */ u8 _36;
-    /* 0x37 */ u8 _37;
-    /* 0x38 */ u8 _38;
-    /* 0x39 */ u8 _39;
-} lbl_803C5EA4;
-extern s32 fn_8004A34C(void* window, u8 arg1, u8 msg, u8 arg3, u8 arg4);
 extern void fn_8004CC2C(void);
 extern void fn_8003BF54(int, int, int, int, int, int, int, u8, int);
 extern void* lbl_803CC1B8;
 extern void fn_800B0A14_removeQueue(void);
-extern u8 lbl_2_bss_33FB4C[0x80];
 extern void fn_80053FE8(void);
 
 #define SET_SCREEN(id)                                                                                                 \
@@ -80,14 +46,6 @@ extern void fn_80053FE8(void);
     lbl_8034E978._09 = lbl_8034E978._08;                                                                               \
     lbl_8034E978._08 = lbl_800FEF70[(id)].frame
 
-extern struct {
-    /* 0x00 */ u8 _00[0x45];
-    /* 0x45 */ u8 _45;
-    /* 0x46 */ u8 _46;
-    /* 0x47 */ u8 _47;
-    /* 0x48 */ u8 _48[0x52 - 0x48];
-    /* 0x52 */ u8 _52;
-} lbl_803C50E8;
 typedef struct AramEntry0A08 {
     /* 0x0 */ u32 _0[4];
 } AramEntry0A08; // size: 0x10
@@ -227,7 +185,7 @@ void fn_2_52690(void) {
         }
         break;
     case 3:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 2:
             if (lbl_800E877C._30 == 9) {
                 lbl_803C5EA4._39 = 1;
@@ -252,7 +210,7 @@ void fn_2_52690(void) {
         }
         break;
     case 4:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 2:
             lbl_2_bss_33FBCC._17 = 0x4A;
             lbl_2_bss_33FBCC._0F = -1;
@@ -474,8 +432,8 @@ void fn_2_52690(void) {
         fn_800B0A14_removeQueue();
         break;
     case 12:
-        if (lbl_803C50E8._45 != 0) {
-            switch (lbl_803C50E8._45) {
+        if (lbl_803C50E8.result != 0) {
+            switch (lbl_803C50E8.result) {
             case 2:
             case 3:
                 lbl_2_bss_9E08 = 5;
@@ -495,7 +453,7 @@ void fn_2_52690(void) {
         }
         break;
     case 16:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 1:
         case 2:
             fn_80041150(2, lbl_8034E9A0._4754);
@@ -507,7 +465,7 @@ void fn_2_52690(void) {
         }
         break;
     case 17:
-        switch (lbl_803C50E8._45) {
+        switch (lbl_803C50E8.result) {
         case 2:
             lbl_2_bss_33FBCC._17 = 0x4A;
             lbl_2_bss_9E08 = 15;
@@ -576,7 +534,7 @@ void fn_2_52260(void) {
         } else if (lbl_8034E9A0._4756 == 1 || lbl_2_bss_33FBCC._0F != -1) {
             if (lbl_2_bss_33FBCC._0F != -1) {
                 if (lbl_80354768.occupied[sel] != 0) {
-                    fn_8004A34C(lbl_2_bss_33FB4C, 0, 0x29, 0, 0);
+                    fn_8004A34C(&lbl_2_bss_33FB4C, 0, 0x29, 0, 0);
                     sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                     lbl_2_bss_9E08 = 7;
                 } else {
@@ -586,7 +544,7 @@ void fn_2_52260(void) {
                     lbl_2_bss_9E08 = 9;
                 }
             } else {
-                fn_8004A34C(lbl_2_bss_33FB4C, 0, 0x1B, 0, 0);
+                fn_8004A34C(&lbl_2_bss_33FB4C, 0, 0x1B, 0, 0);
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 lbl_2_bss_9E08 = 7;
             }
@@ -760,9 +718,9 @@ void fn_2_51A1C(void) {
     switch (lbl_2_bss_33FBCC._12) {
     case 0:
         if (lbl_2_bss_33FBCC._14 == 0) {
-            fn_8004A34C(lbl_2_bss_33FB4C, 0, 0x2E, 0, 0);
+            fn_8004A34C(&lbl_2_bss_33FB4C, 0, 0x2E, 0, 0);
         } else {
-            fn_8004A34C(lbl_2_bss_33FB4C, 0, 0x2F, 0, 0);
+            fn_8004A34C(&lbl_2_bss_33FB4C, 0, 0x2F, 0, 0);
         }
         lbl_2_bss_33FBCC._12 = 1;
         break;

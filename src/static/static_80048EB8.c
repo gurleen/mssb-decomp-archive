@@ -1,4 +1,5 @@
 #include "static/static_80048EB8.h"
+#include "static/menu_flags.h"
 #include "static/pause_menu.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
@@ -15,17 +16,6 @@
 #include "static/UnknownHomes_Static.h"
 #include "static/static_80062578.h"
 #include "static/selection_state.h"
-
-extern struct {
-    /* 0x00 */ u8 _00[0xF];
-    /* 0x0F */ u8 _0F;
-    /* 0x10 */ u8 _10;
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u8 _12[0x36 - 0x12];
-    /* 0x36 */ u8 _36;
-    /* 0x37 */ u8 _37;
-    /* 0x38 */ u8 _38;
-} lbl_803C5EA4;
 
 extern u8 lbl_800EFBA4[16];
 

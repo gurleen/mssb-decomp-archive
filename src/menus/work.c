@@ -1,9 +1,17 @@
 #include "menus/work.h"
+#include "menus/message_state.h"
 #include "menus/scene.h"
 #include "menus/camera.h"
 #include "menus/selection.h"
 
 // MWCC emits these uninitialized globals in reverse declaration order.
+MenuState0F10 lbl_2_bss_33FBCC;
+#ifdef __MWERKS__
+// MWLD includes the menu state in the size of the leading message window.
+__declspec(export) u8 lbl_2_bss_33FBA8[sizeof(MenuState0F10)];
+#endif
+MsgWindow lbl_2_bss_33FB4C;
+
 MenuWork lbl_2_bss_1A8250;
 MenuWork* lbl_2_bss_1A824C;
 void* lbl_2_bss_1A8248; // starMissionCompletionTracker

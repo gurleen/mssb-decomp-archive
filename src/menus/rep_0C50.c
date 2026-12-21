@@ -1,4 +1,5 @@
 #include "menus/cursors.h"
+#include "static/menu_flags.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "static/mission_state.h"
@@ -56,17 +57,6 @@ extern struct {
     /* 0x36 */ u8 _36[0xF4 - 0x36];
     /* 0xF4 */ u8 _F4;
 } lbl_80361B20;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x5];
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06[0x11 - 0x6];
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ u8 _12[0x36 - 0x12];
-    /* 0x36 */ u8 _36;
-    /* 0x37 */ u8 _37;
-    /* 0x38 */ u8 _38;
-} lbl_803C5EA4;
 
 extern u8 lbl_800FE930[2][6];
 

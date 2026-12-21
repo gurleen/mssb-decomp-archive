@@ -1491,6 +1491,9 @@ static/model_work.c:
 static/spani_work.c:
 	.bss        start:0x803716B8 end:0x803C5090
 
+static/menu_work.c:
+	.bss        start:0x803C5090 end:0x803C5EE0
+
 static/selection_state.c:
 	.bss        start:0x803C5EE0 end:0x803C6780
 

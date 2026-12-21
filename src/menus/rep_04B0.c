@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/menu_flags.h"
 #include "static/pause_menu.h"
 #include "static/save_flags.h"
 #include "C3/frustum.h"
@@ -35,11 +36,6 @@ extern struct {
 } lbl_2_bss_F468;
 
 extern u8 lbl_800EFBA4[0x10];
-
-extern struct {
-    /* 0x0 */ u8 _0[0x5];
-    /* 0x5 */ u8 _5;
-} lbl_803C5EA4;
 
 extern struct {
     /* 0x0 */ u8 _0;
@@ -348,7 +344,7 @@ void fn_2_15E80(u8 port) {
             fn_2_14CA0(idx, &pad);
             cur = lbl_2_bss_F410.words[slot];
         } while (lbl_8034E9A0._4757[lbl_800FE5D4[cur]] != 0 && first != cur && prev != cur);
-        if (lbl_2_bss_F410.words[port + 4] == lbl_2_bss_F410.words[(port ^ 1) + 4] && lbl_803C5EA4._5 != 0) {
+        if (lbl_2_bss_F410.words[port + 4] == lbl_2_bss_F410.words[(port ^ 1) + 4] && lbl_803C5EA4._05 != 0) {
             lbl_2_bss_F410.words[slot]++;
             if (lbl_2_bss_F410.words[slot] >= 12) {
                 lbl_2_bss_F410.words[slot] = 0;
@@ -557,7 +553,7 @@ void fn_2_151BC(u8 port) {
                 lbl_803C66B0.teamForPort[1] = 0;
                 lbl_803C66B0.teamForPort[0] = 0;
             }
-            lbl_803C5EA4._5 = 0;
+            lbl_803C5EA4._05 = 0;
             lbl_803C6028._7F[lbl_8034E9A0.ports[lbl_803C66B0.teamForPort[port]]] = -1;
             if (lbl_803CBBCC->previousStep == 10 && lbl_2_bss_100B8._10[0] == 0) {
                 lbl_8034E9A0._4757[lbl_8034E9A0.captains[0]] = 0;
@@ -728,7 +724,7 @@ void fn_2_14790(void) {
             break;
         }
     }
-    if (port != -1 && lbl_803C5EA4._5 == 0) {
+    if (port != -1 && lbl_803C5EA4._05 == 0) {
         if (lbl_2_bss_100B8._10[1] != 0) {
             lbl_2_bss_100B8._10[1] = 0;
             lbl_2_bss_100B8._12[1] = 0;
@@ -737,7 +733,7 @@ void fn_2_14790(void) {
             lbl_8034E9A0.captains[1] = -1;
         }
         lbl_8034E9A0._46FC[port] = 0;
-        lbl_803C5EA4._5 = 1;
+        lbl_803C5EA4._05 = 1;
         lbl_8034E9A0.ports[port] = lbl_8034E9A0.ports[1];
         lbl_8034E9A0.ports[1] = port;
         lbl_803C66B0.teamForPort[0] = 0;

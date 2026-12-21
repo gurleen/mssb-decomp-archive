@@ -1,4 +1,5 @@
 #include "game/UnknownHomes_Game.h"
+#include "static/static_8004A1BC.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "static/scene.h"
@@ -200,11 +201,6 @@ extern struct {
 } lbl_80361B20;
 
 extern u8 lbl_800EFBA4[0x10];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x47];
-    /* 0x47 */ u8 _47;
-} lbl_803C50E8;
 
 extern u8 lbl_800FE930[][6];
 extern u8 lbl_800FE5D4[];

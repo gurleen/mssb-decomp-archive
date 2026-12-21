@@ -1,4 +1,5 @@
 #include "header_rep_data.h"
+#include "static/static_8004A1BC.h"
 #include "static/team_setup.h"
 #include "static/character.h"
 #include "static/mission_tables.h"
@@ -466,11 +467,6 @@ extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void fn_8006877C(s32);
 extern void fn_80068838(void);
 extern void fn_2_54474(void);
-typedef struct MenuOptions0788 {
-    /* 0x00 */ u8 _00[0x47];
-    /* 0x47 */ u8 _47;
-} MenuOptions0788;
-extern MenuOptions0788 lbl_803C50E8;
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_2_data_3CE0[8];
 extern s16 lbl_2_data_38CC[10];
@@ -8859,7 +8855,7 @@ void fn_2_2416C(void) {
 void fn_2_20D08(void) {
     MenuTask0788* task = lbl_803CC1B8;
     GameInitVariables* settings = &g_d_GameSettings;
-    MenuOptions0788* options = &lbl_803C50E8;
+    MsgWindow* options = &lbl_803C50E8;
     MenuTask0788* child;
     GXColor color;
     s32 dir;

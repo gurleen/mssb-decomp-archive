@@ -1,4 +1,5 @@
 #include "menus/rep_0318.h"
+#include "static/menu_flags.h"
 #include "static/menu_transition.h"
 #include "static/pause_menu.h"
 #include "static/team_setup.h"
@@ -115,17 +116,6 @@ extern u8 lbl_80108EC4[12];
 extern u8 lbl_800EFBA4[0x10];
 extern s16 lbl_80108EDC[28][5];
 extern u8 lbl_800FDE84[];
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u8 _08[2];
-    /* 0x0A */ u8 _0A[2];
-    /* 0x0C */ s8 _0C[2];
-    /* 0x0E */ u8 _0E;
-    /* 0x0F */ u8 _0F[0x11 - 0xF];
-    /* 0x11 */ u8 _11;
-    /* 0x12 */ s16 _12[2][9];
-    /* 0x36 */ u8 _36[0x3C - 0x36];
-} lbl_803C5EA4;
 extern u8 lbl_803CB8D0[8];
 extern struct {
     /* 0x00 */ u8 _00[0x10];
@@ -2188,7 +2178,7 @@ void fn_2_8940(void) {
     }
     for (t = 0; t < 2; t++) {
         for (i = 0; i < 9; i++) {
-            lbl_803C5EA4._12[t][i] = lbl_803C6724.character[t][i];
+            lbl_803C5EA4.lineup[t][i] = lbl_803C6724.character[t][i];
         }
     }
     fn_80066EAC(0);

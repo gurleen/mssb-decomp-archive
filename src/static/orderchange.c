@@ -1,4 +1,5 @@
 #include "static/orderchange.h"
+#include "static/menu_flags.h"
 #include "static/menu_transition.h"
 #include "static/team_setup.h"
 #include "static/roster_copy.h"
@@ -62,15 +63,6 @@ typedef struct DebugMenu {
 
 extern SpriteRef lbl_80371C30[];
 extern u8 lbl_800EFBA4[16];
-
-extern CharacterStats lbl_803C5144[2];
-
-extern struct {
-    /* 0x00 */ u8 _00[0x36];
-    /* 0x36 */ u8 _36;
-    /* 0x37 */ u8 _37;
-    /* 0x38 */ u8 _38;
-} lbl_803C5EA4;
 
 u8 lbl_802E4B14[2][9];
 u8 lbl_802E4B00[2][9];

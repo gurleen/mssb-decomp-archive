@@ -1,4 +1,6 @@
 #include "menus/cursors.h"
+#include "static/menu_flags.h"
+#include "static/static_8004A1BC.h"
 #include "static/menu_transition.h"
 #include "static/pause_menu.h"
 #include "static/team_setup.h"
@@ -25,15 +27,6 @@
 #include "static/selection_state.h"
 
 extern struct {
-    /* 0x00 */ u8 _00[0x5];
-    /* 0x05 */ u8 _05;
-    /* 0x06 */ u8 _06[0x36 - 0x6];
-    /* 0x36 */ u8 _36;
-    /* 0x37 */ u8 _37;
-    /* 0x38 */ u8 _38;
-} lbl_803C5EA4;
-
-extern struct {
     /* 0x00 */ u8 _00[0xF4];
     /* 0xF4 */ u8 _F4;
 } lbl_80361B20;
@@ -46,11 +39,6 @@ extern struct {
     /* 0x000 */ u8 _000[0xE56];
     /* 0xE56 */ s8 _E56;
 } lbl_8036E548;
-
-extern struct {
-    /* 0x00 */ u8 _00[0x47];
-    /* 0x47 */ u8 _47;
-} lbl_803C50E8;
 
 extern u8 lbl_800FE930[2][6];
 extern u8 lbl_800FE5D4[12];

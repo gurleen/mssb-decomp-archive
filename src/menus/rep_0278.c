@@ -1,4 +1,6 @@
 #include "menus/cursors.h"
+#include "static/menu_flags.h"
+#include "static/static_8004A1BC.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
 #include "static/scene.h"
@@ -31,12 +33,6 @@ extern struct {
     /* 0xDE */ u8 _DE[6];
 } lbl_80361B20;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x47];
-    /* 0x47 */ u8 _47;
-} lbl_803C50E8;
-
-extern u8 lbl_803C5EA4[0x3A];
 extern u8 lbl_800EFBA4[0x10];
 
 extern s32 fn_80022B68(void);
@@ -455,7 +451,7 @@ void fn_2_1BAC(void) {
     memset(lbl_803C66B0.rows, 0, sizeof(lbl_803C66B0.rows));
     lbl_803C66B0.active[1] = 0;
     lbl_803C66B0.active[0] = 0;
-    memset(lbl_803C5EA4, 0, sizeof(lbl_803C5EA4));
+    memset(&lbl_803C5EA4, 0, sizeof(lbl_803C5EA4));
     memset(lbl_8034E9A0._489B, 0, sizeof(lbl_8034E9A0._489B));
     memset(&lbl_8034E978, 0, sizeof(lbl_8034E978));
 }

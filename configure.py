@@ -713,6 +713,7 @@ config.libs = [
             # The four bytes after the scene lights are in .bss.
             Object(Matching, "static/model_work.c", extra_cflags=["-sdata 0"]),
             Object(Matching, "static/spani_work.c"),
+            Object(Matching, "static/menu_work.c"),
             Object(Matching, "static/selection_state.c"),
             Object(Matching, "static/io_work.c"),
             Object(Matching, "static/pad_state.c"),

@@ -74,11 +74,6 @@ extern struct {
     /* 0x0000 */ u8 _0000[0x307A];
     /* 0x307A */ u8 _307A;
 } lbl_8036E548;
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} lbl_800FEF70[];
 extern void* lbl_2_bss_1A8244;
 
 extern struct {
@@ -1527,7 +1522,7 @@ void fn_2_54890(void) {
 
     lbl_8034E978._00 = 0x5C;
     lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[0x5C]._08;
+    lbl_8034E978._08 = lbl_800FEF70[0x5C].frame;
     fn_800B0A5C_insertQueue(fn_80053FE8, 0);
     task = fn_800B0A5C_insertQueue(fn_2_5389C, 0);
     task->_1C = 0;

@@ -6,9 +6,7 @@
 #include "static/static_8000F150.h"
 #include "static/static_800B0A14.h"
 #include "static/spani_default.h"
-#include "static/spani_desc.h"
-
-extern SpaniDesc lbl_801075A8[7];
+#include "static/menu_sprites.h"
 
 u8 lbl_803CB8F0[8] = { CHAR_ID_MARIO, CHAR_ID_PEACH, CHAR_ID_WARIO, CHAR_ID_DK, CHAR_ID_YOSHI, CHAR_ID_BOWSER };
 

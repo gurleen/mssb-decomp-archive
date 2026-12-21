@@ -44,11 +44,6 @@ typedef struct AramEntry0840 {
 } AramEntry0840; // size: 0x10
 
 extern void* lbl_803CC1B8;
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} lbl_800FEF70[];
 typedef struct MenuSlot0840 {
     /* 0x0 */ u8 _0[0x2];
     /* 0x2 */ u8 _2;
@@ -241,7 +236,7 @@ s16 lbl_2_data_122A8[4][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 static inline void setScreen(u8 id) {
     lbl_8034E978._00 = id;
     lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[id]._08;
+    lbl_8034E978._08 = lbl_800FEF70[id].frame;
 }
 
 // .text:0x00040B90 size:0x128

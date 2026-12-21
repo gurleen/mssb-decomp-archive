@@ -152,12 +152,6 @@ extern u8 lbl_800FE5D4[];
 extern u8 lbl_80108EC4[];
 extern u8 lbl_803CB8D0[];
 
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} lbl_800FEF70[]; // size: 0x10
-
 extern s32 fn_80042DA8(UnkTask0C50* task, s32 index, s32 value);
 extern void fn_80034E20(UnkTask0C50* task, SpaniDesc* desc);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
@@ -3901,12 +3895,12 @@ void fn_2_738C8(void) {
     if (g_d_GameSettings.GameModeSelected == 5) {
         lbl_8034E978._00 = 13;
         lbl_8034E978._09 = lbl_8034E978._08;
-        lbl_8034E978._08 = lbl_800FEF70[13]._08;
+        lbl_8034E978._08 = lbl_800FEF70[13].frame;
         fn_800B0A5C_insertQueue(fn_8004E2EC, 0x3000);
     } else {
         lbl_8034E978._00 = 0;
         lbl_8034E978._09 = lbl_8034E978._08;
-        lbl_8034E978._08 = lbl_800FEF70[0]._08;
+        lbl_8034E978._08 = lbl_800FEF70[0].frame;
         fn_800B0A5C_insertQueue(fn_8004F964, 0x3000);
     }
 }
@@ -4146,7 +4140,7 @@ void fn_2_7265C(void) {
     }
     lbl_8034E978._00 = mode;
     lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[mode]._08;
+    lbl_8034E978._08 = lbl_800FEF70[mode].frame;
     fn_800B0A5C_insertQueue(fn_80051D00, 0x3000);
 }
 

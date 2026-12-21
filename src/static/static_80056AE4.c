@@ -1,6 +1,7 @@
 #include "static/static_80056AE4.h"
 #include "static/pause_menu.h"
 #include "static/menu_screen.h"
+#include "static/menu_sprites.h"
 #include "static/mission_tables.h"
 #include "static/text_state.h"
 #include "static/lineup.h"
@@ -23,13 +24,6 @@ typedef struct PadHold {
     /* 0x2 */ u16 _2;
     /* 0x4 */ u16 _4;
 } PadHold; // size: 0x6
-
-typedef struct SpaniColor {
-    /* 0x0 */ u8 r;
-    /* 0x1 */ u8 g;
-    /* 0x2 */ u8 b;
-    /* 0x3 */ u8 a;
-} SpaniColor;
 
 typedef struct SpaniObj {
     /* 0x00 */ struct SpaniObj* parent;
@@ -74,12 +68,6 @@ typedef struct SpaniSlot {
     /* 0x4 */ SpaniTask* task;
 } SpaniSlot; // size: 0x8
 
-typedef struct MenuScreen {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} MenuScreen; // size: 0x10
-
 extern struct {
     /* 0x00 */ u8 _00[6][9];
     /* 0x36 */ u8 _36[0xE4 - 0x36];
@@ -111,16 +99,9 @@ extern struct {
 
 extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
 
-extern MenuScreen lbl_800FEF70[];
-
 extern SpaniSlot lbl_80371C30[];
 extern SpaniTask* lbl_803CC1B8;
 extern u8 lbl_800EFBA4[16];
-extern struct SpaniDesc lbl_801000A8[];
-extern struct SpaniDesc lbl_801041C8[];
-extern struct SpaniDesc lbl_80107688[];
-extern struct SpaniDesc lbl_80108048[];
-
 
 static inline BOOL isAnimDone(void* task, s32 id, s32 frame) {
     return fn_80042DA8(task, id, frame) != 0;
@@ -154,7 +135,7 @@ static inline SpaniObj* getGridObj(SpaniTask* task, s32 col, s32 row, s32 id) {
 static inline void setScreen(s16 id) {
     lbl_8034E978._00 = id;
     lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[id]._08;
+    lbl_8034E978._08 = lbl_800FEF70[id].frame;
 }
 
 // .text:0x8006236C size:0x20C

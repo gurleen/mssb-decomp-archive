@@ -7,6 +7,7 @@
 #include "static/scene.h"
 #include "static/orderchange.h"
 #include "static/spani_default.h"
+#include "static/static_80021188.h"
 #include "static/static_8004157C.h"
 #include "Dolphin/os.h"
 #include "string.h"
@@ -14,8 +15,6 @@
 #include "static/UnknownHomes_Static.h"
 #include "static/static_80062578.h"
 #include "static/selection_state.h"
-
-extern u16 lbl_800FEF70[];
 
 extern struct {
     /* 0x00 */ u8 _00[0xF];
@@ -30,11 +29,8 @@ extern struct {
 
 extern u8 lbl_800EFBA4[16];
 
-extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
-extern void fn_800B0A14_removeQueue(void);
 extern void changeScene(s32 arg0, s32 arg1);
 extern void fn_800569C8(void);
-extern void fn_80021410(void);
 
 s32 lbl_803CBCF0;
 
@@ -363,11 +359,11 @@ void fn_800494CC(u8 team) {
             if (g_d_GameSettings.GameModeSelected == 5) {
                 lbl_8034E978._00 = 0x15;
                 lbl_8034E978._09 = lbl_8034E978._08;
-                lbl_8034E978._08 = lbl_800FEF70[0xAC];
+                lbl_8034E978._08 = lbl_800FEF70[0x15].frame;
             } else {
                 lbl_8034E978._00 = 7;
                 lbl_8034E978._09 = lbl_8034E978._08;
-                lbl_8034E978._08 = lbl_800FEF70[0x3C];
+                lbl_8034E978._08 = lbl_800FEF70[7].frame;
             }
             fn_800625A4(0, 0x2B);
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
@@ -469,11 +465,11 @@ void fn_80049220(u8 team) {
         if (g_d_GameSettings.GameModeSelected == 5) {
             lbl_8034E978._00 = 0x14;
             lbl_8034E978._09 = lbl_8034E978._08;
-            lbl_8034E978._08 = lbl_800FEF70[0xA4];
+            lbl_8034E978._08 = lbl_800FEF70[0x14].frame;
         } else {
             lbl_8034E978._00 = 6;
             lbl_8034E978._09 = lbl_8034E978._08;
-            lbl_8034E978._08 = lbl_800FEF70[0x34];
+            lbl_8034E978._08 = lbl_800FEF70[6].frame;
         }
         fn_800625A4(0, 0x2C);
         if (pad.pressed & 0x200) {
@@ -556,7 +552,7 @@ void startGameRelated(void) {
             lbl_803C5EA4._38 = 2;
             lbl_8034E978._00 = 5;
             lbl_8034E978._09 = lbl_8034E978._08;
-            lbl_8034E978._08 = lbl_800FEF70[0x2C];
+            lbl_8034E978._08 = lbl_800FEF70[5].frame;
             fn_80042D38(0xC);
         } else {
             lbl_803C5F04._32 = 0;

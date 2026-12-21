@@ -93,11 +93,6 @@ extern struct {
     /* 0x1D4 */ u8 _1D4;
 } lbl_3_common_bss_34C90;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} lbl_800FEF70[];
 extern u8 lbl_800EFBA4[0x10];
 extern struct {
     /* 0x00 */ s32 _00;
@@ -175,7 +170,7 @@ static inline UnkSprite2BF8* getSprite(UnkTask2BF8* task, u32 i) {
 static inline void setScreen(u8 id) {
     lbl_8034E978._00 = id;
     lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[id]._08;
+    lbl_8034E978._08 = lbl_800FEF70[id].frame;
 }
 
 // Several functions reach these tables from one pool base, so most are statics.

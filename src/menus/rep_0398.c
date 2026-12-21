@@ -20,12 +20,6 @@
 #include "static/static_80062578.h"
 
 extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} lbl_800FEF70[];
-
-extern struct {
     /* 0x00 */ u8 _00[0x36];
     /* 0x36 */ u8 _36;
     /* 0x37 */ u8 _37;
@@ -200,7 +194,7 @@ void fn_2_11698(void) {
             if (lbl_803C66B0.active[0] == 0 && lbl_803C66B0.active[1] == 0) {
                 lbl_8034E978._00 = 5;
                 lbl_8034E978._09 = lbl_8034E978._08;
-                lbl_8034E978._08 = lbl_800FEF70[5]._08;
+                lbl_8034E978._08 = lbl_800FEF70[5].frame;
                 lbl_803C5EA4._36 = 1;
                 lbl_803C5EA4._37 = lbl_803C5EA4._38;
                 lbl_803C5EA4._38 = 2;

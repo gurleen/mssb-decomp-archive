@@ -1,19 +1,13 @@
 #include "static/static_800531D0.h"
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
+#include "static/menu_sprites.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/spani_default.h"
 #include "static/static_80021188.h"
 #include "static/static_80062578.h"
 #include "static/selection_state.h"
-
-typedef struct SpaniColor {
-    /* 0x0 */ u8 r;
-    /* 0x1 */ u8 g;
-    /* 0x2 */ u8 b;
-    /* 0x3 */ u8 a;
-} SpaniColor;
 
 typedef struct SpaniObj {
     /* 0x00 */ struct SpaniObj* parent;
@@ -64,19 +58,7 @@ static inline SpaniObj* getSpaniObj(SpaniTask* task, s32 id) {
     return lbl_80371C30[task->_14 + id].obj;
 }
 
-
 extern s32 fn_80042DA8(void* task, s32 index, s32 value);
-
-typedef struct MenuScreen {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
-    /* 0x04 */ u16 _04;
-    /* 0x06 */ u16 _06;
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u16 _0A;
-    /* 0x0C */ u16 _0C;
-    /* 0x0E */ u16 _0E;
-} MenuScreen; // size: 0x10
 
 extern s32 fn_8000FA9C(s32 id);
 extern s32 fn_8000F988(SpaniTask* task, s32 i, u16 arg2, s32 font, s32 str, BOOL flag);
@@ -84,12 +66,8 @@ extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
 extern void fn_8000FEE8(s32 id);
 extern void fn_8000F8F4(SpaniTask* task);
 extern SpaniTask* lbl_803CC1B8;
-extern struct SpaniDesc lbl_800FEB30;
 
 extern u8 lbl_802E4BB0[16];
-extern struct SpaniDesc lbl_800FF540;
-
-extern MenuScreen lbl_800FEF70[];
 
 static inline BOOL isLockState(s32 lock, s32 state) {
     return lock == state ? TRUE : FALSE;
@@ -130,7 +108,7 @@ static inline SpaniObj* getTeamObj(SpaniTask* task, s32 offset, s32 id) {
 static inline void setScreen(s16 id) {
     lbl_8034E978._00 = id;
     lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[id]._08;
+    lbl_8034E978._08 = lbl_800FEF70[id].frame;
 }
 
 // .text:0x800569C8 size:0x11C
@@ -174,7 +152,7 @@ void fn_80056120(void) {
     lbl_803C5EE0.cursor[1] = lbl_803C5F04.cursor[1];
     lbl_803C5EE0.cursor[2] = lbl_803C5F04.cursor[2];
     lbl_803C5EE0.cursor[3] = lbl_803C5F04.cursor[3];
-    fn_80034E20(task, &lbl_800FF540);
+    fn_80034E20(task, lbl_800FF540);
     for (i = 1; i < 5; i++) {
         fn_800363D8(task, i + 1, 1, 0x110, i - 1);
         if (i > 1) {
@@ -751,7 +729,7 @@ void fn_80053FE8(void) {
     for (j = 0; j < 10; j++) {
         lbl_8034E978._0A[j] = -1;
     }
-    fn_80034E20(task, &lbl_800FEB30);
+    fn_80034E20(task, lbl_800FEB30);
     getSpaniObj(task, 6)->_5C = (lbl_8034E978._03 + lbl_800FEF70[lbl_8034E978._00]._00) << 16;
     getSpaniObj(task, 5)->_5C = lbl_800FEF70[lbl_8034E978._00]._06 << 16;
     fn_800363D8(task, 5, 1, 0xEF, lbl_800FEF70[lbl_8034E978._00]._02);
@@ -760,13 +738,13 @@ void fn_80053FE8(void) {
     lbl_8034E978._27 = 1;
     getSpaniObj(task, 7)->_5C = lbl_8034E978._08 << 16;
     getSpaniObj(task, 8)->_5C = lbl_8034E978._09 << 16;
-    if (lbl_800FEF70[lbl_8034E978._00]._0A != 0xFFFF) {
-        lbl_8034E978._14 = lbl_800FEF70[lbl_8034E978._00]._0C - lbl_800FEF70[lbl_8034E978._00]._0A;
+    if (lbl_800FEF70[lbl_8034E978._00].textBegin != 0xFFFF) {
+        lbl_8034E978._14 = lbl_800FEF70[lbl_8034E978._00].textEnd - lbl_800FEF70[lbl_8034E978._00].textBegin;
         for (i = 0; i < 10; i++) {
             if (i < lbl_8034E978._14) {
-                lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, i + lbl_800FEF70[lbl_8034E978._00]._0A, 0);
+                lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, i + lbl_800FEF70[lbl_8034E978._00].textBegin, 0);
             } else {
-                lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, lbl_800FEF70[lbl_8034E978._00]._0A, 0);
+                lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, lbl_800FEF70[lbl_8034E978._00].textBegin, 0);
             }
         }
     } else {
@@ -822,7 +800,7 @@ void fn_80053810(void) {
                 } else {
                     getSpaniObj(task, 8)->_5C = lbl_8034E978._09 << 16;
                 }
-                lbl_8034E978._14 = lbl_800FEF70[lbl_8034E978._00]._0C - lbl_800FEF70[lbl_8034E978._00]._0A;
+                lbl_8034E978._14 = lbl_800FEF70[lbl_8034E978._00].textEnd - lbl_800FEF70[lbl_8034E978._00].textBegin;
                 if (lbl_8034E978._14 == 0) {
                     getSpaniObj(task, 9)->_54 &= ~2;
                 }
@@ -830,9 +808,9 @@ void fn_80053810(void) {
                     if (i < lbl_8034E978._14) {
                         lbl_80371C30[task->_14 + 0x16 + i].obj->_54 |= 2;
                         if (lbl_8034E978._0A[i] != -1) {
-                            fn_8000FE08(lbl_8034E978._0A[i], 0, i + lbl_800FEF70[lbl_8034E978._00]._0A);
+                            fn_8000FE08(lbl_8034E978._0A[i], 0, i + lbl_800FEF70[lbl_8034E978._00].textBegin);
                         } else {
-                            lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, i + lbl_800FEF70[lbl_8034E978._00]._0A, 0);
+                            lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, i + lbl_800FEF70[lbl_8034E978._00].textBegin, 0);
                         }
                     } else {
                         lbl_80371C30[task->_14 + 0x16 + i].obj->_54 &= ~2;
@@ -906,7 +884,7 @@ void fn_800531D0(SpaniTask* task) {
     s32 i;
     s32 len;
 
-    if (lbl_800FEF70[lbl_8034E978._00]._0A != 0xFFFF) {
+    if (lbl_800FEF70[lbl_8034E978._00].textBegin != 0xFFFF) {
         if (lbl_8034E978._20 == 0) {
             for (i = 0; i < lbl_8034E978._14; i++) {
                 getTeamObj(task, i, 0x16)->_54 |= 2;

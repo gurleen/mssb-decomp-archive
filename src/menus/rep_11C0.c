@@ -28,10 +28,6 @@ typedef struct MenuSpriteRef11C0 {
 
 extern void* lbl_803CC1B8;
 extern MenuSpriteRef11C0 lbl_80371C30[];
-extern struct {
-    /* 0x000 */ u8 _000[0x5B8];
-    /* 0x5B8 */ u16 _5B8;
-} lbl_800FEF70;
 
 // Outside this unit's ranges: lbl_2_data_30900 to 0x312A4 has no unit yet.
 extern u8 lbl_2_data_30D04[];
@@ -54,7 +50,7 @@ void fn_2_96D20(void) {
     fn_800B0A5C_insertQueue(fn_80053FE8, 0x3000);
     lbl_8034E978._00 = 0x5B;
     lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70._5B8;
+    lbl_8034E978._08 = lbl_800FEF70[0x5B].frame;
     fn_800B0A5C_insertQueue(fn_2_948B8, 0x3000);
     fn_800B0A5C_insertQueue(fn_2_96AD4, 0x3000);
 }

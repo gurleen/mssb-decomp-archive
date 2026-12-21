@@ -73,11 +73,6 @@ extern struct {
     /* 0x48AF */ u8 _48AF;
 } lbl_8034E9A0;
 extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} lbl_800FEF70[];
-extern struct {
     /* 0x00 */ u16 _00;
     /* 0x02 */ u16 _02;
     /* 0x04 */ u8 _04;
@@ -131,7 +126,7 @@ extern void fn_80053FE8(void);
 #define SET_SCREEN(id)                                                                                                 \
     lbl_8034E978._00 = (id);                                                                                           \
     lbl_8034E978._09 = lbl_8034E978._08;                                                                               \
-    lbl_8034E978._08 = lbl_800FEF70[(id)]._08
+    lbl_8034E978._08 = lbl_800FEF70[(id)].frame
 
 extern struct {
     /* 0x00 */ u8 _00[0x45];

@@ -3,6 +3,17 @@
 
 #include "mssbTypes.h"
 
+typedef struct MenuScreen {
+    /* 0x00 */ u16 _00;
+    /* 0x02 */ u16 _02;
+    /* 0x04 */ u16 _04;
+    /* 0x06 */ u16 _06;
+    /* 0x08 */ u16 frame;
+    /* 0x0A */ u16 textBegin; // 0xFFFF if the screen has no text
+    /* 0x0C */ u16 textEnd;   // exclusive
+    /* 0x0E */ u16 _0E;
+} MenuScreen; // size: 0x10
+
 typedef struct MenuScreenState {
     /* 0x00 */ u8 _00;
     /* 0x01 */ u8 _01;
@@ -28,6 +39,7 @@ typedef struct MenuScreenState {
     /* 0x27 */ u8 _27;
 } MenuScreenState; // size: 0x28
 
+extern MenuScreen lbl_800FEF70[93];
 extern MenuScreenState lbl_8034E978;
 
 #endif // !__STATIC_MENU_SCREEN_H_

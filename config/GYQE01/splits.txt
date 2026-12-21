@@ -276,6 +276,9 @@ static/static_800521B0.c:
 	.data       start:0x800FEB08 end:0x800FEB30
 	.sdata2     start:0x803CC860 end:0x803CC870
 
+static/menu_screens.c:
+	.data       start:0x800FEB30 end:0x80100080
+
 static/static_8005268C.c:
 	extab       start:0x800061F8 end:0x80006228
 	extabindex  start:0x80007E54 end:0x80007E9C
@@ -287,13 +290,16 @@ static/static_800531D0.c:
 	extab       start:0x80006228 end:0x80006280
 	extabindex  start:0x80007E9C end:0x80007F20
 	.text       start:0x800531D0 end:0x80056AE4
-	.data       start:0x800FEB30 end:0x801000A8
+	.data       start:0x80100080 end:0x801000A8
+
+static/pause_sprites.c:
+	.data       start:0x801000A8 end:0x80108AA8
 
 static/static_80056AE4.c:
 	extab       start:0x80006280 end:0x80006390
 	extabindex  start:0x80007F20 end:0x800080B8
 	.text       start:0x80056AE4 end:0x80062578
-	.data       start:0x801000A8 end:0x80108B18
+	.data       start:0x80108AA8 end:0x80108B18
 
 static/static_80062578.c:
 	extab       start:0x80006390 end:0x800063E8

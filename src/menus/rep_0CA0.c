@@ -76,12 +76,6 @@ extern struct {
     /* 0x47 */ u8 _47;
 } lbl_803C50E8;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} lbl_800FEF70[]; // size: 0x10
-
 static u8 lbl_2_bss_ABC4[0x6D4];
 static u8 lbl_2_bss_ABC0;
 
@@ -285,7 +279,7 @@ void fn_2_8515C(void) {
 void fn_2_85108(void) {
     lbl_8034E978._00 = 5;
     lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[5]._08;
+    lbl_8034E978._08 = lbl_800FEF70[5].frame;
     fn_800B0A5C_insertQueue(fn_2_84FA8, 0x3000);
 }
 
@@ -624,7 +618,7 @@ void fn_2_836A4(void) {
     }
     lbl_8034E978._09 = lbl_8034E978._08;
     lbl_8034E978._00 = 12;
-    lbl_8034E978._08 = lbl_800FEF70[12]._08;
+    lbl_8034E978._08 = lbl_800FEF70[12].frame;
     if (lbl_803CBBCC->previousStep != 9) {
         fn_800B0A5C_insertQueue(fn_2_82DE8, 0x3000);
     }

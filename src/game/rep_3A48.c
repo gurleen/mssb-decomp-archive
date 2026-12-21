@@ -86,11 +86,6 @@ extern struct {
     /* 0x1D5 */ u8 _1D5;
 } lbl_3_common_bss_34C90;
 
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} lbl_800FEF70[];
 extern UnkSpriteRef3A48 lbl_80371C30[];
 extern void* lbl_803CC1B8;
 
@@ -150,7 +145,7 @@ static inline BOOL isAnimDone(UnkSprite3A48* sprite) {
 static inline void setScreen(u8 id) {
     lbl_8034E978._00 = id;
     lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[id]._08;
+    lbl_8034E978._08 = lbl_800FEF70[id].frame;
 }
 
 // .text:0x0015A9F4 size:0x3A0 mapped:0x80799A88

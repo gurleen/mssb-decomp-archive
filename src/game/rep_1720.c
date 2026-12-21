@@ -1,4 +1,5 @@
 #include "game/rep_1720.h"
+#include "static/menu_screen.h"
 #include "static/pause_menu.h"
 #include "static/team_setup.h"
 #include "header_rep_data.h"
@@ -9,19 +10,13 @@
 #include "static/static_8004C9FC.h"
 #include "string.h"
 
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} lbl_800FEF70[];
-
 extern void fn_80053FE8(void);
 extern void fn_800486E0(int, s8, u8);
 
 #define SET_SCREEN(id)                                                                                                 \
     lbl_8034E978._00 = (id);                                                                                           \
     lbl_8034E978._09 = lbl_8034E978._08;                                                                               \
-    lbl_8034E978._08 = lbl_800FEF70[(id)]._08
+    lbl_8034E978._08 = lbl_800FEF70[(id)].frame
 
 // .text:0x00099064 size:0x344 mapped:0x806D80F8
 void fn_3_99064(void) {

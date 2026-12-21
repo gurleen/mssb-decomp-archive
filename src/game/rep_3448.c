@@ -145,11 +145,6 @@ extern struct {
 } lbl_3_common_bss_34C90;
 
 extern u8 lbl_800EFBA4[0x10];
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} lbl_800FEF70[];
 typedef struct {
     /* 0x000 */ VecXYZ position;
     /* 0x00C */ u8 _00C[0x268 - 0xC];
@@ -829,7 +824,7 @@ static inline BOOL isSpriteDone(UnkTask3448* task, u32 i) {
 static inline void setScreen(u8 id) {
     lbl_8034E978._00 = id;
     lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[id]._08;
+    lbl_8034E978._08 = lbl_800FEF70[id].frame;
 }
 
 static inline BOOL isAnimDone(UnkSprite3448* sprite) {

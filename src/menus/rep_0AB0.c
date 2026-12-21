@@ -137,11 +137,6 @@ extern void fn_80053FE8(void);
 extern u8 fn_8006C100(s16);
 extern s32 fn_8006C268(s16* totals);
 extern void fn_8006C2B4(s16* totals, Unk1A8240Entry* stats);
-extern struct {
-    /* 0x00 */ u8 _00[0x8];
-    /* 0x08 */ u16 _08;
-    /* 0x0A */ u8 _0A[0x10 - 0xA];
-} lbl_800FEF70[];
 
 extern void* lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[0x74];
@@ -4852,7 +4847,7 @@ void fn_2_5DC5C(void) {
     case 0:
         lbl_8034E978._00 = 0x53;
         lbl_8034E978._09 = lbl_8034E978._08;
-        lbl_8034E978._08 = lbl_800FEF70[0x53]._08;
+        lbl_8034E978._08 = lbl_800FEF70[0x53].frame;
         lbl_2_bss_1A823C->_32 = 1;
         break;
     case 1:
@@ -4984,7 +4979,7 @@ void fn_2_5D26C(void) {
         lbl_2_bss_1A8234->flags[1][3] = 1;
         lbl_8034E978._00 = 0x55;
         lbl_8034E978._09 = lbl_8034E978._08;
-        lbl_8034E978._08 = lbl_800FEF70[0x55]._08;
+        lbl_8034E978._08 = lbl_800FEF70[0x55].frame;
         lbl_2_bss_1A8234->_162600 = 0x10;
         lbl_2_bss_1A823C->_32 = 8;
         break;
@@ -5009,7 +5004,7 @@ void fn_2_5D26C(void) {
         lbl_2_bss_1A8234->flags[1][3] = 1;
         lbl_8034E978._00 = 0x55;
         lbl_8034E978._09 = lbl_8034E978._08;
-        lbl_8034E978._08 = lbl_800FEF70[0x55]._08;
+        lbl_8034E978._08 = lbl_800FEF70[0x55].frame;
         lbl_2_bss_1A8234->_162600 = 0x12;
         lbl_2_bss_1A823C->_32 = 8;
         break;
@@ -5177,14 +5172,14 @@ void fn_2_5CB5C(void) {
         lbl_2_bss_1A8234->flags[1][11] = 1;
         lbl_8034E978._00 = 0x56;
         lbl_8034E978._09 = lbl_8034E978._08;
-        lbl_8034E978._08 = lbl_800FEF70[0x56]._08;
+        lbl_8034E978._08 = lbl_800FEF70[0x56].frame;
         lbl_2_bss_1A823C->_32 = 2;
         break;
     case 1:
         lbl_2_bss_1A8234->flags[1][11] = 1;
         lbl_8034E978._00 = 0x56;
         lbl_8034E978._09 = lbl_8034E978._08;
-        lbl_8034E978._08 = lbl_800FEF70[0x56]._08;
+        lbl_8034E978._08 = lbl_800FEF70[0x56].frame;
         lbl_2_bss_1A823C->_32 = 2;
         break;
     case 2:
@@ -5318,7 +5313,7 @@ void fn_2_5C5B8(void) {
         lbl_2_bss_1A8234->flags[1][6] = 1;
         lbl_8034E978._00 = 0x57;
         lbl_8034E978._09 = lbl_8034E978._08;
-        lbl_8034E978._08 = lbl_800FEF70[0x57]._08;
+        lbl_8034E978._08 = lbl_800FEF70[0x57].frame;
         lbl_2_bss_1A823C->_32 = 1;
         break;
     case 1:
@@ -5435,7 +5430,7 @@ void fn_2_5B7DC(void) {
         lbl_2_bss_1A8234->flags[1][5] = 1;
         lbl_8034E978._00 = 0x58;
         lbl_8034E978._09 = lbl_8034E978._08;
-        lbl_8034E978._08 = lbl_800FEF70[0x58]._08;
+        lbl_8034E978._08 = lbl_800FEF70[0x58].frame;
         lbl_2_bss_1A823C->_32 = 1;
         break;
     case 1:
@@ -5638,7 +5633,7 @@ void fn_2_5AFB0(void) {
         lbl_2_bss_1A8234->flags[1][7] = 1;
         lbl_8034E978._00 = 0x59;
         lbl_8034E978._09 = lbl_8034E978._08;
-        lbl_8034E978._08 = lbl_800FEF70[0x59]._08;
+        lbl_8034E978._08 = lbl_800FEF70[0x59].frame;
         lbl_2_bss_1A8234->_162600 = 0x10;
         lbl_2_bss_1A824C->_1976FA = 0;
         lbl_2_bss_1A8234->flags[1][8] = 1;
@@ -5842,7 +5837,7 @@ void fn_2_5A224(void) {
         lbl_2_bss_1A8234->flags[1][9] = 1;
         lbl_8034E978._00 = 0x54;
         lbl_8034E978._09 = lbl_8034E978._08;
-        lbl_8034E978._08 = lbl_800FEF70[0x54]._08;
+        lbl_8034E978._08 = lbl_800FEF70[0x54].frame;
         lbl_2_bss_1A823C->_32 = 1;
         break;
     case 1:

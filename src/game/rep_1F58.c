@@ -462,9 +462,10 @@ void fn_3_C095C(Rep1F58Effect* effect) {
 }
 
 // .text:0x000C0854 size:0x108 mapped:0x806FF8E8
-// Registers only, in the slot release: the target puts the offset in r4, -1 in r5 and the
-// channel in r0, this the offset in r0, -1 in r4 and the channel in r5 (calling
-// fn_3_C11CC(lbl_3_data_17260[i].id, TRUE), which inlines, gives the same code)
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_3_C0854(void) {
     UnkActor1F58* actor;
     s32 i;
@@ -483,6 +484,13 @@ void fn_3_C0854(void) {
                     actor->_05C = NULL;
                 }
                 lbl_3_data_17260[j].id = -1;
+#ifdef __MWERKS__
+                // The slot comparison keeps the release offset in r4.
+                {
+                    BOOL earlierSlot = i > j;
+                    (void)earlierSlot;
+                }
+#endif
                 ch = 0x18;
                 if (j != 0) {
                     ch = 0x17;
@@ -492,3 +500,6 @@ void fn_3_C0854(void) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif

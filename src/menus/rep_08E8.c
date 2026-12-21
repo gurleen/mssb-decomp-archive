@@ -1554,6 +1554,9 @@ void fn_2_48DB4(void) {
     GXColor color0 = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor color1 = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor color2 = { 0xFF, 0xFF, 0xFF, 0xFF };
+    // The fourth light has a matching white initializer but never reads it.
+    GXColor color3 = { 0xFF, 0xFF, 0xFF, 0xFF };
+    (void)color3;
 
     LITAlloc(&lbl_8036E548.lights[0]);
     LITAlloc(&lbl_8036E548.lights[1]);
@@ -2584,16 +2587,20 @@ void fn_2_45354(void) {
 }
 
 // .text:0x00045204 size:0x150
-// Registers only: i and the lbl_800E8558 walker in swapped saved registers.
-// Calling fn_2_44E2C instead inlines it with a separate &entry->set pointer.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_2_45204(void) {
+    BOOL more;
     s32 i;
     s32 j;
     s32 done;
     s32 total;
     u8 mission;
 
-    for (i = 0; i < 0x36; i++) {
+    i = 0;
+    do {
         done = fn_8006CDC0(i);
         if (lbl_800E8558[i].isBase == 1) {
             mission = lbl_800E8558[i].set;
@@ -2610,8 +2617,13 @@ void fn_2_45204(void) {
         if (done == total && total != 0 && lbl_2_bss_1A8248->_43D6[i] == 0) {
             lbl_2_bss_1A8248->_4483[i] = 1;
         }
-    }
+        i++;
+        more = i < (s32)ARRAY_SIZE(lbl_800E8558);
+    } while (more);
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x000450E4 size:0x120
 void fn_2_450E4(void) {
@@ -2675,7 +2687,10 @@ s32 fn_2_44E2C(s32 id) {
 }
 
 // .text:0x00044504 size:0x928
-// The first roster loop still swaps r4 and r5 for the tracker and its current record.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_2_44504(void) {
     s32 i;
     s32 n;
@@ -2694,9 +2709,9 @@ void fn_2_44504(void) {
     stars = fn_8006C6C4();
     n = 0;
     for (i = 0; i < 0x36; i++) {
-        const u8* roster = (const u8*)&lbl_2_bss_1A8248->_0000;
-        const s8* flags = (const s8*)(roster + OFFSET_OF(MenuCharacter08E8, _31));
-        if (flags[i * (s32)sizeof(MenuCharacter08E8)] == 1 && i != lbl_803CB8F0[lbl_2_bss_1A8248->_441C]) {
+        const MenuCharacter08E8* roster = lbl_2_bss_1A8248->_0000;
+        const MenuCharacter08E8* player = roster + i;
+        if (player->_31 == 1 && i != lbl_803CB8F0[lbl_2_bss_1A8248->_441C]) {
             lbl_2_bss_1A824C->_1977A2[n] = i;
             n++;
         }
@@ -2761,6 +2776,9 @@ void fn_2_44504(void) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x00044414 size:0xF0
 void fn_2_44414(SortEntry08E8* entries) {
@@ -3115,48 +3133,55 @@ void fn_2_432EC(void) {
 }
 
 // .text:0x000430F4 size:0x1F8
-// Registers only: the target keeps all four mission fields in saved registers
-// (r28-r31; goal is in r9 here) and the inlined fn_2_44238 count in r12.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_2_430F4(void) {
+    struct {
+        s16 goal;
+        MenuCharacter08E8* character;
+    } current;
     s32 i;
     s32 j;
-    s16 level;
-    s16 need;
     s16 kind;
-    s16 goal;
-    MenuCharacter08E8* c;
+    s16 need;
+    s16 level;
 
     for (i = 0; i < 0x36; i++) {
         if (lbl_800E8558[i].isBase == 1) {
-            c = &((MenuCharacter08E8*)lbl_2_bss_1A8248)[i];
-            if (c->_31 == 1) {
+            current.character = &lbl_2_bss_1A8248->_0000[i];
+            if (current.character->_31 == 1) {
                 for (j = 0; j < 10; j++) {
-                    goal = lbl_80109AE8[lbl_800E8558[i].set][j].type;
+                    current.goal = lbl_80109AE8[lbl_800E8558[i].set][j].type;
                     need = lbl_8010A768[lbl_800E8558[i].set][j].count;
                     level = lbl_8010A768[lbl_800E8558[i].set][j].level;
                     kind = lbl_8010A768[lbl_800E8558[i].set][j].type;
-                    if (kind != -1 && c->_09[j]._1 == 0) {
+                    if (kind != -1 && current.character->_09[j]._1 == 0) {
                         switch (kind) {
                         case 2:
                             if (lbl_2_bss_1A8248->_4415 >= need) {
-                                c->_09[j]._1 = 1;
+                                current.character->_09[j]._1 = 1;
                             }
                             break;
                         case 21:
                             if (fn_2_44238(need) == 1 && lbl_2_bss_1A8248->_4415 >= level) {
-                                c->_09[j]._1 = 1;
+                                current.character->_09[j]._1 = 1;
                             }
                             break;
                         }
                     }
-                    if (goal != -1 && c->_09[j]._0 < 0) {
-                        c->_09[j]._1 = 1;
+                    if (current.goal != -1 && current.character->_09[j]._0 < 0) {
+                        current.character->_09[j]._1 = 1;
                     }
                 }
             }
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x00042FC8 size:0x12C
 void fn_2_42FC8(void) {

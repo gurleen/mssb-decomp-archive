@@ -179,7 +179,7 @@ s32 fn_8004AD54(u8 stadium, u8 arg1);
 void fn_80023B04(s32 count);
 ModelTable* fn_80023AA4(void);
 void fn_800BD1E8(s32 arg0);
-void fn_800B2C88(u16 id, Mtx m);
+void fn_800B2C88(Actor* actor, u16 boneIndex, Mtx m);
 void fn_800BD8C4(ModelTable* table, MtxPtr view);
 s32 fn_800638B4(ModelActor* actor, ModelSlot* slot);
 s32 fn_80063010(ModelActor* actor, ModelSlot* slot);
@@ -1113,8 +1113,10 @@ void fn_8001D2D4(void) {
                 continue;
             }
             if (slot->node != NULL) {
+                Actor* node = (Actor*)slot->node;
+
                 v.x = v.y = v.z = 0.0f;
-                fn_800B2C88(slot->node->_84, m);
+                fn_800B2C88(node, node->_84, m);
                 PSMTXTransApply(m, m, actor->pos.x, actor->pos.y, actor->pos.z);
                 PSMTXMultVec(m, &v, &v);
                 fn_800BEA04(v);

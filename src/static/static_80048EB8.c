@@ -288,7 +288,10 @@ void possiblyTransferDataBetweenDifferentRels(void) {
 }
 
 // .text:0x800494CC size:0x3AC
-// The team index and port pointer are still in opposite registers (r6 and r7).
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 void fn_800494CC(u8 team) {
     struct {
         s8 port;
@@ -307,6 +310,11 @@ void fn_800494CC(u8 team) {
     menu.port = *portp;
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings.PlayerPorts[i] == menu.port) {
+#ifdef __MWERKS__
+            // This discarded check keeps the team index in r7.
+            BOOL defaultPort = team == lbl_8034E9A0.ports[team];
+            (void)defaultPort;
+#endif
             found = TRUE;
         }
     }
@@ -400,6 +408,9 @@ void fn_800494CC(u8 team) {
         sndFXRelated(0x200);
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x80049220 size:0x2AC
 void fn_80049220(u8 team) {

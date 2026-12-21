@@ -2,6 +2,9 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **Three Challenge menu loops save the wrong variables across calls.** In [rep_08E8](../../src/menus/rep_08E8.c), scope `opt_dead_assignments off` to each function. Keep a Boolean loop bound in `fn_2_45204`, use typed roster and player pointers in `fn_2_44504`, and group the character and mission goal in a local structure in `fn_2_430F4`. The fourth white light initializer in `fn_2_48DB4` supplies the unreferenced word at 0x944 in the menu module.
+- **A saved index trades registers with a pointer or offset.** A discarded comparison under `opt_dead_assignments off` can extend the index lifetime without adding instructions. [fn_800494CC](../../src/static/static_80048EB8.c) compares the team with its default port. [fn_3_C0854](../../src/game/rep_1F58.c) compares the two slot indices. Keep these checks local to CodeWarrior.
+
 - **Two byte stores use r0 for zero where the original uses r4.** In [fn_2_15E80](../../src/menus/rep_04B0.c), scope `opt_dead_assignments off` to the function and compare the pressed buttons to the reset byte in a discarded local. CodeWarrior removes the comparison and keeps the zero in r4.
 - **The roster base and the current chemistry row trade registers.** In [fn_80066EAC](../../src/static/mb_subfunc.c), collect the nine IDs in an inline helper with the current row as a parameter. Passing the address of the chemistry byte from the caller keeps both addresses live.
 - **The next quaternion uses three different registers in the direct interpolation path.** In [DoQuatAnimation](../../src/C3/anim/animPipe.c), access the first output component through a volatile pointer when the quaternions are opposite. Keep the ordinary store in `Squad` to avoid spilling intermediate results.

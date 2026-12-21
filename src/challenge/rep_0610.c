@@ -5760,6 +5760,17 @@ static inline u16 fn_1_CDC8SecondId(s32 offset) {
     return ((UnkPair0610*)((u8*)&lbl_1_data_F4E8 + offset))->_2;
 }
 
+static inline u16 fn_1_CDC8ActorId(Unk8036E548* world, u8 slot, int index) {
+    return world->_0C04[slot]._162[index];
+}
+
+#ifdef __MWERKS__
+static inline u32 fn_1_CDC8SideDiff(s32* value, int first, int second) {
+    *value = first - second;
+    return *value;
+}
+#endif
+
 // .text:0x0000CDC8 size:0x374
 // The setup of the two animation slots still has a different instruction order.
 #ifdef __MWERKS__
@@ -5773,18 +5784,23 @@ void fn_1_CDC8(void) {
     UnkList0610* list;
     Unk8036E548Actor* actor;
     u16 id;
+    u16 firstSaved;
     s32 i;
     s32 pair;
     s32 both;
+#ifdef __MWERKS__
+    u16 savedMode;
+#endif
     s32 j;
     u8* sideFlag;
     int nextId;
     Unk8036E548* world;
     u8 side;
-    int hand;
+    u8 hand;
+#ifdef __MWERKS__
     u16 firstId;
     AnimSub* second;
-    AnimSub* first;
+#endif
     Unk0060* models;
     u8 mode;
     u8* status;
@@ -5815,13 +5831,18 @@ void fn_1_CDC8(void) {
         break;
     }
     status = (u8*)&lbl_1_bss_6940 + OFFSET_OF(Unk6940, _44);
-    models = lbl_1_bss_5F7C[0];
     world = &lbl_8036E548;
-    side = (u8)(status[lbl_1_bss_5F73 * sizeof(Unk6940)] < 2) == (lbl_1_bss_5F69 == 0);
-    firstId = (u16)lbl_1_data_F4E8[pair]._0;
 #ifdef __MWERKS__
-    // The extra ID and timer reads affect how MWCC schedules the two slots.
-    id = firstId;
+    // MWCC keeps the side comparison in the local reused by the mode switch.
+    side = (u32)__cntlzw(fn_1_CDC8SideDiff(&both, (u8)(status[lbl_1_bss_5F73 * sizeof(Unk6940)] < 2),
+                                           lbl_1_bss_5F69 == 0)) >> 5;
+    firstId = (u16)lbl_1_data_F4E8[pair]._0;
+#else
+    side = (u8)(status[lbl_1_bss_5F73 * sizeof(Unk6940)] < 2) == (lbl_1_bss_5F69 == 0);
+#endif
+    firstSaved = (u16)lbl_1_data_F4E8[pair]._0;
+#ifdef __MWERKS__
+    // The extra ID and timer reads control scheduling in this block.
     {
         int offset = firstId * 2;
         (void)offset;
@@ -5829,32 +5850,34 @@ void fn_1_CDC8(void) {
 #endif
     sideFlag = (u8*)actor + OFFSET_OF(Unk8036E548Actor, _25A);
     *sideFlag = side;
-    lists[0] = &models->_34[1]._00;
 #ifdef __MWERKS__
     second = lbl_1_bss_67B8[2];
-#endif
+    mode = savedMode = status[lbl_1_bss_5F73 * sizeof(Unk6940)];
+    {
+        int offset = lbl_1_bss_5F69 << 2;
+        (void)offset;
+    }
+#else
     mode = status[lbl_1_bss_5F73 * sizeof(Unk6940)];
-    hand = lbl_1_bss_5F69;
+#endif
+    models = lbl_1_bss_5F7C[0];
 #ifdef __MWERKS__
     {
-        int missing = lbl_1_bss_67B8[1] == 0;
+        int missing = lbl_1_bss_67B8[2] == NULL;
         (void)missing;
     }
-#endif
-    i = 0;
-    second = lbl_1_bss_67B8[2];
-    first = lbl_1_bss_67B8[1];
-    nextId = (u16)fn_1_CDC8SecondId(pair * (s32)sizeof(UnkPair0610));
-    id = world->_0C04[lbl_1_bss_5F73]._162[nextId];
-    ids[0] = id;
-    ids[1] = world->_0C04[lbl_1_bss_5F73]._162[(int)firstId];
-    timers[hand] = second;
-    timers[!hand] = first;
-    lists[1] = &lbl_1_bss_5F7C[0]->_34[0]._00;
-#ifdef __MWERKS__
-    id = mode < 2;
     (void)fn_1_CDC8SecondId(pair * (s32)sizeof(UnkPair0610));
 #endif
+    lists[0] = &models->_34[1]._00;
+    hand = lbl_1_bss_5F69;
+    i = 0;
+    nextId = (u16)fn_1_CDC8SecondId(pair * (s32)sizeof(UnkPair0610));
+    id = fn_1_CDC8ActorId(world, lbl_1_bss_5F73, nextId);
+    ids[0] = id;
+    ids[1] = world->_0C04[lbl_1_bss_5F73]._162[firstSaved];
+    timers[hand] = lbl_1_bss_67B8[2];
+    timers[!hand] = lbl_1_bss_67B8[1];
+    lists[1] = &models->_34[0]._00;
     switch (mode) {
     case 0:
     case 1:

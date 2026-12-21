@@ -1,5 +1,6 @@
 """Test the launcher with a miniature disc and a loopback-only server."""
 
+import argparse
 import errno
 import hashlib
 import os
@@ -149,6 +150,10 @@ class RollbackTests(unittest.TestCase):
             self.assertEqual(multi["/web/dolphin.wasm"], b"local")
             self.assertEqual(multi["/web/gpu.js"], b"pinned")
             self.assertEqual(multi.keys() - solo.keys(), {"/" + file for file in play.NETPLAY})
+            online = play.player_assets(rollback=True, matchmaking=True)
+            self.assertEqual(online.keys() - multi.keys(), {"/matchmaking.js"})
+            self.assertIn(b"data-matchmaking", online["/"])
+            self.assertNotIn(b"data-matchmaking", multi["/"])
 
 
 class PlayerTests(unittest.TestCase):
@@ -167,15 +172,19 @@ class PlayerTests(unittest.TestCase):
         cls.addClassCleanup(worker.join)
         cls.addClassCleanup(cls.server.shutdown)
 
-    def request(self, path, *, hosts=None, keys=()):
+    def request(self, path, *, hosts=None, keys=(), body=None):
         connection = HTTPConnection("127.0.0.1", self.port, timeout=5)
         try:
-            connection.putrequest("GET", path, skip_host=True)
+            connection.putrequest("GET" if body is None else "POST", path, skip_host=True)
             for host in [self.host] if hosts is None else hosts:
                 connection.putheader("Host", host)
             for key in keys:
                 connection.putheader("X-Player-Key", key)
-            connection.endheaders()
+            if body is not None:
+                connection.putheader("Content-Type", "application/json")
+                connection.putheader("Content-Length", len(body))
+                connection.putheader("Cookie", "private")
+            connection.endheaders(body)
             response = connection.getresponse()
             return response.status, response.headers, response.read()
         finally:
@@ -193,6 +202,44 @@ class PlayerTests(unittest.TestCase):
         self.assertEqual(headers["Content-Length"], str(len(data)))
         self.assertEqual(headers["Cache-Control"], "no-store")
         self.assertEqual(headers["Cross-Origin-Resource-Policy"], "same-origin")
+
+    def test_matchmaker_urls(self):
+        for url in ["http://127.0.0.1:18788", "http://[::1]", "https://example.org/pair/"]:
+            self.assertEqual(play.matchmaker_url(url).geturl(), url)
+        for url in ["http://example.org", "file:///tmp", "https://user:x@example.org",
+                    "http://localhost:0", "https://example.org?key=test", "https://example.org/#fragment"]:
+            with self.subTest(url=url), self.assertRaises(argparse.ArgumentTypeError):
+                play.matchmaker_url(url)
+
+    def test_matchmaking_is_opt_in_and_authenticated(self):
+        key = self.server.key
+        valid = b'{"action":"queue","protocol":"mssb-rollback-v2"}'
+        self.assertEqual(self.request("/match", keys=[key], body=valid)[0], 404)
+        service = play.matchmaker_url("https://example.org/pair/")
+        with patch.object(self.server, "matchmaker", service), patch("play.http.client.HTTPSConnection") as client:
+            self.assertEqual(self.request("/match", body=valid)[0], 403)
+            self.assertEqual(self.request("/match", keys=[key, key], body=valid)[0], 403)
+            self.assertEqual(self.request("/match", hosts=["example.org"], keys=[key], body=valid)[0], 403)
+            for body in [b'{"disc":1}', b"null", b"{", b" " * (play.MATCH_LIMIT + 1),
+                         b'{"token":"' + key.encode() + b'"}']:
+                with self.subTest(size=len(body)):
+                    self.assertEqual(self.request("/match", keys=[key], body=body)[0], 400)
+            client.assert_not_called()
+            response = client.return_value.getresponse.return_value
+            response.status = 200
+            response.headers.get_content_type.return_value = "application/json"
+            response.read.return_value = b'{"paired":false}'
+            status, headers, data = self.request("/match", keys=[key], body=valid)
+            self.assertEqual((status, data), (200, b'{"paired":false}'))
+            self.assertEqual(headers["Cache-Control"], "no-store")
+            client.assert_called_once_with("example.org", None, timeout=5)
+            client.return_value.request.assert_called_once_with(
+                "POST", "/pair/match", valid, {"Content-Type": "application/json"})
+            client.return_value.close.assert_called_once()
+            for status, size in [(302, 0), (200, play.MATCH_LIMIT + 1)]:
+                response.status = status
+                response.read.return_value = b"x" * size
+                self.assertEqual(self.request("/match", keys=[key], body=valid)[0], 502)
 
     def test_host_must_match_bound_address_once(self):
         self.assertEqual(self.server.server_address, ("127.0.0.1", self.port))

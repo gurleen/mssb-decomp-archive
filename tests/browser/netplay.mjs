@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { packPad, session } from '../../browser/netplay.js';
-import { run } from '../../browser/rollback-worker.js';
+import { run, WINDOW } from '../../browser/rollback-worker.js';
 
 test('packPad maps Dolphin buttons, signed stick offsets and both triggers into eight bytes', () => {
   const pad = new Float32Array(22);
@@ -84,32 +84,42 @@ function digest(history) {
   return value >>> 0;
 }
 
-// Model the core's three pre-field checkpoint slots, with the complete sequence
+// Model the core's eight pre-field checkpoint slots, with the complete sequence
 // of simulated inputs as state. Each callback runs only when the test advances it.
 function player(port = 0, delay = 0) {
   const local = new BigUint64Array(new SharedArrayBuffer(8));
+  let confirmed = 0;
   const slots = [],
     history = [],
     replay = [],
+    audio = [],
     packets = [],
     stats = [],
     jobs = [];
   const core = {
     save(tick) {
       assert.equal(tick, history.length);
-      slots[tick % 3] = history.slice();
+      slots[tick % WINDOW] = history.slice();
       return tick;
     },
     load(tick) {
-      const saved = slots[tick % 3];
+      const saved = slots[tick % WINDOW];
       assert.equal(saved.length, tick);
       history.splice(0, history.length, ...saved);
     },
     step(tick, p1, p2, replaying) {
       assert.equal(tick, history.length);
+      // The mixer sees confirmed inputs at the next field boundary.
+      assert.ok(confirmed <= tick);
+      while (audio.length < confirmed) audio.push(history[audio.length]);
       if (replaying) replay.push(tick);
       history.push([p1, p2]);
     },
+    confirm(tick) {
+      assert.ok(tick >= confirmed && tick <= history.length);
+      confirmed = tick;
+    },
+    released: () => audio.length,
     checksum: () => digest(history),
     bytes: () => 4096,
   };
@@ -127,8 +137,21 @@ function player(port = 0, delay = 0) {
     assert.equal(jobs.length, 1);
     jobs.shift()();
   }
-  return { receive, advance, history, replay, packets, stats, jobs };
+  return { receive, advance, history, replay, audio, packets, stats, jobs };
 }
+
+test('a corrected full window releases each confirmed audio field once and in order', () => {
+  const p = player();
+  p.receive(ready);
+  for (let i = 0; i < WINDOW; i++) p.advance(BigInt(i + 1));
+  assert.deepEqual(p.audio, []);
+  for (let i = 0; i < WINDOW; i++) p.receive(input(i, (i + 1).toString(16)));
+  p.advance();
+  const expected = Array.from({ length: WINDOW }, (_, i) => [BigInt(i + 1), BigInt(i + 1)]);
+  assert.deepEqual(p.audio, expected);
+  p.advance();
+  assert.deepEqual(p.audio, expected);
+});
 
 test('one field of lead allows on-time input and still rewinds three late fields', () => {
   const p = player(0, 1);
@@ -159,23 +182,23 @@ test('ready starts one loop, a full window stops it and late inputs resume it ex
   assert.deepEqual(p.packets, [ready]);
   assert.equal(p.jobs.length, 0);
   p.receive(ready);
-  p.advance(0xffffffffffffffffn);
-  p.advance(1n);
-  p.advance(2n);
-  p.advance(99n); // Cannot run a fourth unconfirmed field.
+  assert.equal(WINDOW, 8);
+  for (let tick = 0; tick < WINDOW; tick++) p.advance(BigInt(tick + 1));
+  p.advance(99n); // A ninth speculative field must wait.
   assert.equal(p.jobs.length, 0);
-  assert.deepEqual(p.packets, [ready, input(0, 'ffffffffffffffff'), input(1, '1'), input(2, '2')]);
+  assert.equal(p.packets.length, WINDOW + 1);
   p.receive(input(0, '8'));
   p.receive(input(1, '8'));
-  assert.deepEqual(p.replay, [0, 1, 2]);
-  p.advance(3n);
-  assert.deepEqual(p.packets.slice(4), [input(3, '3')]);
-  assert.deepEqual(p.history, [
-    [8n, 0xffffffffffffffffn],
-    [8n, 1n],
-    [8n, 2n],
-    [8n, 3n],
-  ]);
+  assert.deepEqual(
+    p.replay,
+    Array.from({ length: WINDOW }, (_, i) => i)
+  );
+  p.advance(9n);
+  assert.deepEqual(p.packets.at(-1), input(8, '9'));
+  assert.deepEqual(
+    p.history,
+    Array.from({ length: WINDOW + 1 }, (_, i) => [8n, BigInt(i + 1)])
+  );
 });
 
 test('two delayed workers converge and exchange only corrected, committed checksums', () => {

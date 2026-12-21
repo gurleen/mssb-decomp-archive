@@ -15,7 +15,27 @@
 #lan-status:empty {
   display: none;
 }
-#lan-roles {
+#match-options {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+#match-options strong {
+  margin-top: 8px;
+  color: var(--quiet);
+}
+#match-room {
+  min-width: 0;
+  text-transform: uppercase;
+}
+#lan-pair #match-public {
+  background: #176249;
+  color: #f1fff7;
+}
+#lan-pair #match-public:hover {
+  background: #227856;
+}
+#lan-pair .lan-row {
   display: flex;
   gap: 8px;
 }
@@ -34,6 +54,10 @@
   min-height: 38px;
   background: #2c475d;
   font-weight: 600;
+}
+#lan-pair #match-join {
+  flex: none;
+  white-space: nowrap;
 }
 #lan-pair #lan-reset {
   background: var(--muted);

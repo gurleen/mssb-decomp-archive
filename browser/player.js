@@ -10,7 +10,9 @@ const stop = byId('stop');
 const status = byId('status');
 const panel = byId('player');
 const key = location.hash.slice(1);
-let multiplayer, disconnect;
+let multiplayer,
+  disconnect,
+  reconnecting = false;
 let muted = false;
 try {
   muted = sessionStorage.getItem('muted') === 'true';
@@ -70,12 +72,10 @@ function alertUser(text) {
 
 if (document.documentElement?.hasAttribute('data-rollback')) {
   play.disabled = true;
-  byId('sound').hidden = true;
   stop.title = 'Disconnect both players';
   status.textContent = 'Pair with a second player';
   byId('card').textContent = 'Temporary memory card';
-  byId('card').nextElementSibling.textContent =
-    'Saves disappear on disconnect. Audio is off. Keep both windows visible.';
+  byId('card').nextElementSibling.textContent = 'Saves disappear on disconnect. Keep both windows visible.';
   byId('gamepad-help').querySelector('p').textContent = 'Press any button to connect your controller.';
   const [{ pairPlayers }, { session }] = await Promise.all([import('./peer.js'), import('./netplay.js')]);
   const onClose = reason => {
@@ -89,6 +89,10 @@ if (document.documentElement?.hasAttribute('data-rollback')) {
   pairPlayers({
     onReady(peer) {
       multiplayer = session(peer, onClose);
+      peer.onstatechange = state => {
+        reconnecting = state === 'reconnecting';
+        status.textContent = reconnecting ? 'Reconnecting…' : 'Connection restored';
+      };
       play.disabled = false;
       status.textContent = 'Player ' + (peer.port + 1) + ' connected';
     },
@@ -135,7 +139,7 @@ function run(gpu, disc) {
       updatePad?.dispose();
       multiplayer?.close();
       worker.terminate();
-      if (memory && !multiplayer) detachAudio(memory.buffer);
+      if (memory) detachAudio(memory.buffer);
       renderer?.destroy();
       byId('fps').textContent = '';
       const failure = [stopReason, reason, cardError].filter(Boolean).join(' ');
@@ -200,6 +204,7 @@ function run(gpu, disc) {
         sampleTime = time;
         sampleFrames = frames;
       }
+      if (reconnecting) lastHost = lastVideo = time;
       if (time - Math.min(lastHost, lastVideo) > 30_000) {
         closeGame('Game stopped responding. Reload to try again.');
       }
@@ -214,15 +219,17 @@ function run(gpu, disc) {
         ? new Float32Array(shared.PAD_INPUTS.length)
         : new Float32Array(buffer, base + shared.PAD, shared.PAD_INPUTS.length);
       updatePad = connectInput(canvas, pad);
+      attachAudio(buffer, audio);
       if (multiplayer) {
         stop.hidden = false;
         status.textContent = 'Waiting for both players to start…';
         multiplayer.start(memory, ({ tick, rollbacks, verified }) => {
           if (tick === 1 && byId('poster').hidden === false) timeout = watchVideo();
-          status.textContent =
-            'P' + (multiplayer.port + 1) + ' · ' + rollbacks + ' rollbacks · verified ' + verified;
+          if (!reconnecting)
+            status.textContent =
+              'P' + (multiplayer.port + 1) + ' · ' + rollbacks + ' rollbacks · verified ' + verified;
         });
-      } else attachAudio(buffer, audio);
+      }
 
       function frame(time) {
         if (stopping || ended) return;
@@ -286,7 +293,7 @@ function run(gpu, disc) {
 
 async function start(event) {
   play.disabled = true;
-  if (!multiplayer) unlockAudio(event);
+  unlockAudio(event);
   try {
     if (!crossOriginIsolated || !key) throw new Error('Open the full link printed by python3 play.py.');
     if (!navigator.gpu) throw new Error('Use Chrome or Edge with WebGPU and hardware acceleration enabled.');

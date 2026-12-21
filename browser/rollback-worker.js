@@ -2,7 +2,7 @@
 // controller sampling, disc I/O or the main thread's WebRTC event handlers.
 import { RollbackTimeline } from './rollback.js';
 
-const WINDOW = 3;
+export const WINDOW = 8;
 const READY = 1,
   SAVE = 2,
   LOAD = 3,
@@ -60,6 +60,12 @@ function connectCore(buffer, shared) {
       for (let i = start; i < end; i++) hash = Math.imul(hash ^ words[i], 16777619);
       return hash >>> 0;
     },
+    confirm(tick) {
+      Atomics.store(words, at(328), first + tick);
+    },
+    released() {
+      return Math.max(0, Atomics.load(words, at(332)) - first);
+    },
     bytes() {
       return words[at(320)];
     },
@@ -106,6 +112,7 @@ export function run(core, port, local, send, stats, schedule, delay = 0) {
       hashes.delete(verified);
     }
     if (sent - verified > PERIOD * 2) throw new Error('Missing peer state check.');
+    core.confirm?.(timeline.committed);
   }
 
   function advance() {
@@ -126,6 +133,8 @@ export function run(core, port, local, send, stats, schedule, delay = 0) {
         rollbacks: timeline.rollbacks,
         replayed: timeline.replayed,
         bytes: core.bytes(),
+        committed: timeline.committed,
+        released: core.released?.(),
       });
     schedule(advance);
   }

@@ -1,3 +1,180 @@
+diff --git a/Source/Core/AudioCommon/Mixer.cpp b/Source/Core/AudioCommon/Mixer.cpp
+index 59d8189..43bdd66 100644
+--- a/Source/Core/AudioCommon/Mixer.cpp
++++ b/Source/Core/AudioCommon/Mixer.cpp
+@@ -52,6 +52,6 @@ Mixer::~Mixer()
+ void Mixer::DoState(PointerWrap& p)
+ {
+-  m_dma_mixer.DoState(p);
+-  m_streaming_mixer.DoState(p);
++  // AI saves the emulated gain and rate registers. The playback FIFOs,
++  // including their committed gain and rate, must not follow a rewind.
+   for (auto& mixer : m_wiimote_speaker_mixers)
+     mixer.DoState(p);
+@@ -218,5 +218,33 @@ std::size_t Mixer::MixSurround(float* samples, std::size_t num_samples)
+ }
+
++bool Mixer::BeginRollbackField(u32 field, u32 confirmed)
++{
++  return m_rollback_audio.Begin(field, confirmed, [this](const auto& audio) {
++    if (audio.dma_rate)
++      m_dma_mixer.SetInputSampleRateDivisor(audio.dma_rate);
++    if (audio.stream_rate)
++      m_streaming_mixer.SetInputSampleRateDivisor(audio.stream_rate);
++    if (audio.volume)
++      m_streaming_mixer.SetVolume(audio.volume->first, audio.volume->second);
++    if (!audio.dma.empty())
++      PublishDMA(audio.dma.data(), audio.dma.size() / 2);
++    if (!audio.stream.empty())
++      PublishStream(audio.stream.data(), audio.stream.size() / 2);
++  });
++}
++
+ void Mixer::PushSamples(const s16* samples, std::size_t num_samples)
++{
++  auto& dma = m_rollback_audio.Current().dma;
++  dma.insert(dma.end(), samples, samples + 2 * num_samples);
++}
++
++void Mixer::PushStreamingSamples(const s16* samples, std::size_t num_samples)
++{
++  auto& stream = m_rollback_audio.Current().stream;
++  stream.insert(stream.end(), samples, samples + 2 * num_samples);
++}
++
++void Mixer::PublishDMA(const s16* samples, std::size_t num_samples)
+ {
+   if (IsOutputSampleRateValid())
+@@ -241,5 +269,5 @@ void Mixer::PushSamples(const s16* samples, std::size_t num_samples)
+ }
+
+-void Mixer::PushStreamingSamples(const s16* samples, std::size_t num_samples)
++void Mixer::PublishStream(const s16* samples, std::size_t num_samples)
+ {
+   if (IsOutputSampleRateValid())
+@@ -348,10 +376,10 @@ std::size_t Mixer::MixGBA(std::size_t device_number, s16* samples, std::size_t n
+ void Mixer::SetDMAInputSampleRateDivisor(u32 rate_divisor)
+ {
+-  m_dma_mixer.SetInputSampleRateDivisor(rate_divisor);
++  m_rollback_audio.Current().dma_rate = rate_divisor;
+ }
+
+ void Mixer::SetStreamInputSampleRateDivisor(u32 rate_divisor)
+ {
+-  m_streaming_mixer.SetInputSampleRateDivisor(rate_divisor);
++  m_rollback_audio.Current().stream_rate = rate_divisor;
+ }
+
+@@ -369,6 +397,5 @@ void Mixer::SetAchievementSampleRate(u32 sample_rate)
+ void Mixer::SetStreamingVolume(u32 lvolume, u32 rvolume)
+ {
+-  m_streaming_mixer.SetVolume(std::clamp<u32>(lvolume, 0x00, 0xff),
+-                              std::clamp<u32>(rvolume, 0x00, 0xff));
++  m_rollback_audio.Current().volume.emplace(std::min(lvolume, 255u), std::min(rvolume, 255u));
+ }
+
+diff --git a/Source/Core/AudioCommon/Mixer.h b/Source/Core/AudioCommon/Mixer.h
+index 268ce01..e056f77 100644
+--- a/Source/Core/AudioCommon/Mixer.h
++++ b/Source/Core/AudioCommon/Mixer.h
+@@ -8,4 +8,5 @@
+ #include <bit>
+
++#include "AudioCommon/RollbackAudio.h"
+ #include "AudioCommon/SurroundDecoder.h"
+ #include "AudioCommon/WaveFile.h"
+@@ -29,4 +30,6 @@ public:
+   std::size_t MixSurround(float* samples, std::size_t num_samples);
+
++  bool BeginRollbackField(u32 field, u32 confirmed);
++
+   // Called from main thread
+   void PushSamples(const s16* samples, std::size_t num_samples);
+@@ -142,5 +145,5 @@ private:
+     // All non-GBA MixerFifo instances use FIXED_SAMPLE_RATE_DIVIDEND.
+     u32 m_input_sample_rate_dividend;
+-    u32 m_input_sample_rate_divisor;
++    std::atomic<u32> m_input_sample_rate_divisor;
+
+     Granule m_next_buffer{};
+@@ -169,4 +172,7 @@ private:
+
+   void RefreshConfig();
++  void PublishDMA(const s16* samples, std::size_t num_samples);
++  void PublishStream(const s16* samples, std::size_t num_samples);
++  AudioCommon::RollbackAudio m_rollback_audio;
+
+   MixerFifo m_dma_mixer{this, FIXED_SAMPLE_RATE_DIVIDEND / 32000};
+diff --git a/Source/Core/AudioCommon/RollbackAudio.h b/Source/Core/AudioCommon/RollbackAudio.h
+new file mode 100644
+index 0000000..3fe5117
+--- /dev/null
++++ b/Source/Core/AudioCommon/RollbackAudio.h
+@@ -0,0 +1,64 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++
++#include <array>
++#include <cstdint>
++#include <optional>
++#include <utility>
++#include <vector>
++
++namespace AudioCommon
++{
++// CPU thread only. The WebAudio mixer can consume its FIFO concurrently, so it
++// must never receive speculative samples, even if it gets ahead of playback.
++class RollbackAudio
++{
++public:
++  struct Field
++  {
++    std::vector<std::int16_t> dma, stream;
++    std::uint32_t dma_rate = 0, stream_rate = 0;
++    std::optional<std::pair<std::uint32_t, std::uint32_t>> volume;
++
++    void Clear()
++    {
++      dma.clear();
++      stream.clear();
++      dma_rate = stream_rate = 0;
++      volume.reset();
++    }
++  };
++
++  Field& Current() { return m_fields[m_current % m_fields.size()]; }
++
++  // Called before simulating field, including the first step after a restore.
++  // confirmed is exclusive. A rewind cannot reach already released audio.
++  template <typename Publish>
++  bool Begin(std::uint32_t field, std::uint32_t confirmed, Publish publish)
++  {
++    if (confirmed < m_released || confirmed > field || field > m_current + 1 ||
++        field - confirmed >= m_fields.size())
++      return false;
++
++    while (m_released < confirmed)
++    {
++      publish(m_fields[m_released % m_fields.size()]);
++      ++m_released;
++    }
++    // Drop the entire discarded prediction, retaining the allocated storage.
++    while (m_current > field)
++    {
++      Current().Clear();
++      --m_current;
++    }
++    m_current = field;
++    Current().Clear();
++    return true;
++  }
++
++private:
++  // Eight predicted fields, the boot interval and the incoming field.
++  std::array<Field, 10> m_fields;
++  std::uint32_t m_current = 0, m_released = 0;
++};
++}  // namespace AudioCommon
 diff --git a/Source/Core/Core/Core.cpp b/Source/Core/Core/Core.cpp
 index fc614fd..e02a4cc 100644
 --- a/Source/Core/Core/Core.cpp
@@ -107,15 +284,17 @@ index 2054441..834e0f1 100644
      m_jit->GetBlockCache()->Clear();
  }
 diff --git a/Source/Core/Core/State.cpp b/Source/Core/Core/State.cpp
-index 200999f..b80ac4a 100644
+index 200999f..e2a7fff 100644
 --- a/Source/Core/Core/State.cpp
 +++ b/Source/Core/Core/State.cpp
-@@ -5,4 +5,7 @@
+@@ -3,6 +3,9 @@
+
+ #include "Core/State.h"
++#include "CheckpointStore.h"
 
  #include <algorithm>
 +#include <array>
 +#include <cstring>
-+#include <new>
  #include <filesystem>
  #include <map>
 @@ -46,4 +49,7 @@
@@ -126,7 +305,7 @@ index 200999f..b80ac4a 100644
 +#include "Core/PowerPC/JitInterface.h"
  #include "Core/PowerPC/PowerPC.h"
  #include "Core/System.h"
-@@ -261,4 +267,85 @@ static std::size_t SaveToBuffer(Core::System& system, Common::UniqueBuffer<u8>&
+@@ -261,4 +267,82 @@ static std::size_t SaveToBuffer(Core::System& system, Common::UniqueBuffer<u8>&
  }
 
 +// Defer the automatic JIT flush until after the restored code can be checked.
@@ -138,13 +317,14 @@ index 200999f..b80ac4a 100644
 +  return s_restoring_checkpoint;
 +}
 +
-+static bool RestoreCheckpoint(Core::System& system, std::span<u8> buffer)
++static bool RestoreCheckpoint(Core::System& system, CheckpointStore& checkpoints)
 +{
 +  auto& memory = system.GetMemory();
 +  const auto size = memory.GetRamSizeReal();
 +  const auto* ram = memory.GetRAM();
-+  static Common::UniqueBuffer<u8> previous(size);
-+  std::memcpy(previous.data(), ram, size);
++  static std::unique_ptr<u8[]> previous(new (std::nothrow) u8[size]);
++  if (previous)
++    std::memcpy(previous.get(), ram, size);
 +
 +  const auto& cpu = system.GetPPCState();
 +  const auto sr = cpu.sr;
@@ -154,12 +334,14 @@ index 200999f..b80ac4a 100644
 +  std::copy_n(cpu.spr + SPR_IBAT0U, bats.size(), bats.begin());
 +
 +  s_restoring_checkpoint = true;
-+  const bool loaded = LoadFromBuffer(system, buffer);
++  PointerWrap reader(&checkpoints, CheckpointStore::Transfer, PointerWrap::Mode::Read);
++  DoState(system, reader);
++  const bool loaded = reader.IsReadMode() && checkpoints.Finish();
 +  s_restoring_checkpoint = false;
 +
 +  auto& jit = system.GetJitInterface();
 +  const Core::CPUThreadGuard guard(system);
-+  bool flush = !loaded || cpu.sr != sr || cpu.pagetable_base != base || cpu.pagetable_mask != mask ||
++  bool flush = !loaded || !previous || cpu.sr != sr || cpu.pagetable_base != base || cpu.pagetable_mask != mask ||
 +               !std::equal(bats.begin(), bats.end(), cpu.spr + SPR_IBAT0U);
 +  if (!flush)
 +  {
@@ -170,7 +352,7 @@ index 200999f..b80ac4a 100644
 +      {
 +        // Keep a block only if every translated instruction is unchanged in MEM1.
 +        if (start >= end || end > size ||
-+            std::memcmp(previous.data() + start, ram + start, end - start) != 0)
++            std::memcmp(previous.get() + start, ram + start, end - start) != 0)
 +        {
 +          flush = true;
 +          break;
@@ -184,36 +366,30 @@ index 200999f..b80ac4a 100644
 +}
 +
 +// Called only at the CPU thread's post-scheduler boundary. No disk or network state.
-+std::size_t RollbackSnapshot(Core::System& system, u32 slot, bool load)
++std::size_t RollbackSnapshot(Core::System& system, u32 slot, bool load, u32 field, u32 confirmed)
 +{
-+  static std::array<Common::UniqueBuffer<u8>, 3> buffers;
-+  static std::array<std::size_t, 3> sizes{};
-+  if (slot >= buffers.size())
++  static CheckpointStore checkpoints;
++  if (!checkpoints.Begin(slot, load, field, confirmed))
 +    return 0;
-+  auto& buffer = buffers[slot];
-+  // Reserve slack for varying DVD and device queues. Reallocating full
-+  // snapshots during play both fragments the WASM heap and stalls the CPU.
 +  if (load)
-+    return sizes[slot] && RestoreCheckpoint(system, {buffer.data(), sizes[slot]}) ? sizes[slot] : 0;
-+  if (!buffer.size())
 +  {
-+    constexpr std::size_t capacity = 96 * 1024 * 1024;
-+    std::unique_ptr<u8[]> storage(new (std::nothrow) u8[capacity]);
-+    if (!storage)
++    if (!RestoreCheckpoint(system, checkpoints))
 +      return 0;
-+    buffer.assign(std::move(storage), capacity);
 +  }
-+  auto* ptr = buffer.data();
-+  PointerWrap writer(&ptr, buffer.size(), PointerWrap::Mode::Write);
-+  DoState(system, writer);
-+  sizes[slot] = writer.IsWriteMode() ? writer.GetOffsetFromPreviousPosition(buffer.data()) : 0;
-+  return sizes[slot];
++  else
++  {
++    PointerWrap writer(&checkpoints, CheckpointStore::Transfer, PointerWrap::Mode::Write);
++    DoState(system, writer);
++    if (!writer.IsWriteMode() || !checkpoints.Finish())
++      return 0;
++  }
++  return checkpoints.SharedBytes();
 +}
 +
  namespace
  {
 diff --git a/Source/Core/Core/State.h b/Source/Core/Core/State.h
-index e1bf338..76f5f9a 100644
+index e1bf338..ad46d28 100644
 --- a/Source/Core/Core/State.h
 +++ b/Source/Core/Core/State.h
 @@ -20,4 +20,8 @@ class System;
@@ -221,7 +397,7 @@ index e1bf338..76f5f9a 100644
  {
 +// CPU-thread-only in-memory checkpoints for the rollback browser runtime.
 +bool IsRestoringCheckpoint();
-+std::size_t RollbackSnapshot(Core::System& system, u32 slot, bool load);
++std::size_t RollbackSnapshot(Core::System& system, u32 slot, bool load, u32 field, u32 confirmed);
 +
  // number of states
  static const u32 NUM_STATES = 10;

@@ -6,6 +6,7 @@
 #include "static/text_state.h"
 #include "static/save_flags.h"
 #include "static/static_800ACF14.h"
+#define REP_HEADER_DATA repHeaderData_2_8E8
 #include "header_rep_data.h"
 #include "menus/rep_08E8.h"
 #include "menus/rep_10C0.h"

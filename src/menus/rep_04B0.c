@@ -4,6 +4,7 @@
 #include "static/pause_menu.h"
 #include "static/save_flags.h"
 #include "C3/frustum.h"
+#define REP_HEADER_DATA repHeaderData_2_4B0
 #include "header_rep_data.h"
 #include "menus/rep_04B0.h"
 #include "menus/camera.h"

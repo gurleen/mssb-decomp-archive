@@ -1,6 +1,7 @@
 #include "game/rep_1838.h"
 #include "static/save_flags.h"
 #include "game/rep_1CB8.h"
+#define REP_HEADER_DATA repHeaderData_3_1838
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/rand.h"

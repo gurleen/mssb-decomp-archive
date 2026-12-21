@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE extern
 #include "game/rep_0.h"
 #include "static/lineup.h"
 #include "game/UnknownHomes_Game.h"

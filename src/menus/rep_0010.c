@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE extern
 #include "menus/rep_0010.h"
 #include "static/team_setup.h"
 #include "static/scene.h"

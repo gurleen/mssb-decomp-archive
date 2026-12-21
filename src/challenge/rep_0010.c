@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE extern
 #include "challenge/rep_0010.h"
 #include "static/static_800A8518.h"
 #include "static/scene.h"

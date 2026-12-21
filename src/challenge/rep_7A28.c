@@ -2,6 +2,7 @@
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_1_7A28
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "challenge/rep_0010.h"

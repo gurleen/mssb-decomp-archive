@@ -1,7 +1,6 @@
 #include "game/rep_3E58.h"
-// Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
-// in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_3_3E58
 #include "header_rep_data.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/rand.h"

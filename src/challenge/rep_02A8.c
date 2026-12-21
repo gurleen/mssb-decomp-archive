@@ -1,6 +1,7 @@
 #include "challenge/rep_02A8.h"
 #include "static/static_800ACF14.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_1_2A8
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "challenge/sound.h"

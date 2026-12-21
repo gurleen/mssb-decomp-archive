@@ -1,8 +1,8 @@
 #include "game/rep_36D8.h"
 #include "game/roster_state.h"
-// Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_10E8.h"
+#define REP_HEADER_DATA repHeaderData_3_36D8
 #include "header_rep_data.h"
 #include "game/rep_1838.h"
 #include "game/rep_28A8.h"

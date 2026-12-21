@@ -3,6 +3,7 @@
 #include "game/roster_state.h"
 #include "game/rep_D68.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_3_18E8
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_1838.h"

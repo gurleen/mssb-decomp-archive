@@ -2,8 +2,8 @@
 #include "game/hud_state.h"
 #include "game/field_sprites.h"
 #include "static/scene.h"
-// Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_3_3310
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_1C0.h"

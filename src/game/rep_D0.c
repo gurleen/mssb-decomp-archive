@@ -1,5 +1,6 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/rep_D0.h"
+#define REP_HEADER_DATA repHeaderData_3_D0
 #include "header_rep_data.h"
 #include "Dolphin/stl.h"
 #include "static/UnknownHomes_Static.h"

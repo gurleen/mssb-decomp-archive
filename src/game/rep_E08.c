@@ -1,10 +1,10 @@
 #include "game/rep_E08.h"
 #include "game/rep_D68.h"
-// Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/scoreboard.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/animation_state.h"
 #include "game/rep_1188.h"
+#define REP_HEADER_DATA repHeaderData_3_E08
 #include "header_rep_data.h"
 #include "game/replay_scene.h"
 #include "static/UnknownHomes_Static.h"

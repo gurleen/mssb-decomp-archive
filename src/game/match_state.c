@@ -1,6 +1,3 @@
-// Keep dolsqrtf2 local so the object has no weak math constants.
-#include "math.h"
-#undef SQRT2_LINKAGE
 #include "game/UnknownHomes_Game.h"
 #include "game/pitching_state.h"
 #include "game/sound_state.h"

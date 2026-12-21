@@ -80,7 +80,7 @@ extern struct {
     /* 0x197863 */ s8 _197863;
 } *lbl_2_bss_1A824C;
 
-extern u32 lbl_803CB850[4];
+extern s32 lbl_803CB858[2];
 extern void* lbl_803CC1B8;
 
 extern void fn_800B0A14_removeQueue(void);
@@ -116,9 +116,9 @@ typedef struct UnkEntry07F0 {
 typedef struct UnkTable07F0 {
     /* 0x00 */ s32* _00;
     /* 0x04 */ s32 _04;
-    /* 0x08 */ u32* _08[4];
+    /* 0x08 */ s32* _08[4];
     /* 0x18 */ struct UnkTable07F0* _18;
-    /* 0x1C */ u32* _1C[3];
+    /* 0x1C */ s32* _1C[3];
     /* 0x28 */ UnkEntry07F0 _28[4];
     /* 0xA8 */ u32 _A8[3];
 } UnkTable07F0; // size: 0xB4
@@ -129,9 +129,9 @@ s32 lbl_2_data_12190[11] = { 1, 0, 0x12, 0, 0, 0x6E, 0x16, 0, 0, -0x80, 0x7FFFFF
 UnkTable07F0 lbl_2_data_121BC = {
     lbl_2_data_12190,
     -1,
-    { &lbl_803CB850[2], &lbl_803CB850[2], &lbl_803CB850[2], &lbl_803CB850[2] },
+    { lbl_803CB858, lbl_803CB858, lbl_803CB858, lbl_803CB858 },
     &lbl_2_data_121BC,
-    { &lbl_803CB850[2], &lbl_803CB850[2], &lbl_803CB850[2] },
+    { lbl_803CB858, lbl_803CB858, lbl_803CB858 },
     {
         { fn_2_37D94, 0, 0x00010064, 0x00800000, 0, 0, 9, 0 },
         { fn_2_37D8C, 1, 0x00010010, 0, 0, 0, 0x80000005, 0 },

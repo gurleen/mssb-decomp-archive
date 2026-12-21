@@ -2,6 +2,10 @@
 
 Part of the [matching notes](../matching-notes.md). Add a lesson here when a function with this symptom teaches you something new: symptom, cause, fix, example.
 
+- **The runner and score addresses load in the opposite order.** In [fn_3_5DD30](../../src/game/rep_DB8.c), take the runner array address before loading the inning and score in the second dead-ball path. Keep the indexed accesses in the loop. With `opt_dead_assignments off` MWCC retains the address calculation even though the local pointer has no other use.
+
+- **The far plane stays in a fifth floating-point register.** In [fn_1_23098](../../src/challenge/rep_7730.c), read the stored `start[1].z` in both depth differences to retain the single-precision rounding. Interleave each start corner with its hit vector. Two discarded comparisons control the last loop's register allocation under MWCC.
+
 - **The two byte-to-float conversions swap stack slots.** In [multBottomBits_asFloat](../../src/static/sub.c), mask the low byte of the color into a named integer before dividing the factor byte by 255.0f. Scope `opt_dead_assignments off` to the two color routines to keep the factor temporary at 0x8 in this one.
 
 - **The half width and negative half height of the viewport exchange f3 and f6.** In [fn_3_BD1D8](../../src/game/rep_1E08.c) declare `hw` before `nw` and cast the result of the outer `scaleValue` call on the width to `f32`. The cast does not add a rounding instruction. Both changes together put `hw` in f6.

@@ -1568,9 +1568,12 @@ void fn_1_23804(s32 arg0, s32 arg1, s32 rows, s32 cols, f32 arg4, f32 arg5) {
 }
 
 // .text:0x00023098 size:0x76C
-// 93.07%: the target subtracts frsp(-far) where this folds -near - -far into -near + far,
-// so far stays live (five saved FPRs, not four); an f64 local for -far gives the frsp and
-// four FPRs but other registers (92.79%).
+// The two discarded comparisons keep the original floating-point register
+// lifetimes under MWCC. Reading start[1].z rounds the stored far plane.
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 s32 fn_1_23098(Mtx44 proj, Mtx view, s32 rows, s32 cols, f32 near, f32 far) {
     Mtx44 m;
     Mtx inv;
@@ -1579,6 +1582,10 @@ s32 fn_1_23098(Mtx44 proj, Mtx view, s32 rows, s32 cols, f32 near, f32 far) {
     Vec normal;
     Vec origin;
     f32 t[4];
+#ifdef __MWERKS__
+    BOOL farZero;
+    BOOL negativeDistance;
+#endif
     f32 d;
     f32 nh;
     f32 fh;
@@ -1586,10 +1593,11 @@ s32 fn_1_23098(Mtx44 proj, Mtx view, s32 rows, s32 cols, f32 near, f32 far) {
     f32 fw;
     f32 dy;
     s32 i;
-    s32 n;
     s32 last;
     s32 c;
-    Vec* row;
+    struct {
+        Vec* row;
+    } edge;
 
     origin.x = 0.0f;
     origin.y = 0.0f;
@@ -1602,34 +1610,39 @@ s32 fn_1_23098(Mtx44 proj, Mtx view, s32 rows, s32 cols, f32 near, f32 far) {
     PSVECSubtract(&normal, &origin, &normal);
     PSVECNormalize(&normal, &normal);
     d = -PSVECDotProduct(&normal, &origin);
-    nh = (448.0f * near / 1280.0f) * 0.5f;
-    fh = (448.0f * far / 1280.0f) * 0.5f;
-    nw = (640.0f * near / 1280.0f) * 0.5f;
-    fw = (640.0f * far / 1280.0f) * 0.5f;
+    nw = scaleValue(640.0f * near / 1280.0f, 0.5f);
+    nh = scaleValue(448.0f * near / 1280.0f, 0.5f);
+    fh = scaleValue(448.0f * far / 1280.0f, 0.5f);
+    fw = scaleValue(640.0f * far / 1280.0f, 0.5f);
+
     start[0].x = nw;
     start[0].y = 0.0f;
     start[0].z = -near;
-    start[1].x = fw;
-    start[1].y = 0.0f;
-    start[1].z = -far;
-    start[2].x = fw;
-    start[2].y = fh;
-    start[2].z = -far;
-    start[3].x = fw;
-    start[3].y = -fh;
-    start[3].z = -far;
     hit[0].x = 0.0f;
     hit[0].y = nh;
     hit[0].z = 0.0f;
+    start[1].x = fw;
+    start[1].y = 0.0f;
+    start[1].z = -far;
     hit[1].x = 0.0f;
     hit[1].y = fh;
     hit[1].z = 0.0f;
+    start[2].x = fw;
+    start[2].y = fh;
+    start[2].z = -far;
     hit[2].x = nw - fw;
     hit[2].y = nh - fh;
-    hit[2].z = -near - -far;
-    hit[3].x = nw - fw;
-    hit[3].y = -(nh - fh);
-    hit[3].z = -near - -far;
+    hit[2].z = -near - start[1].z;
+    start[3].x = fw;
+    start[3].y = -fh;
+    start[3].z = start[2].z;
+    hit[3].x = hit[2].x;
+    hit[3].y = -hit[2].y;
+    hit[3].z = -near - start[1].z;
+#ifdef __MWERKS__
+    farZero = far == 0.0f;
+    (void)farZero;
+#endif
     for (i = 0; i < 4; i++) {
         t[i] = PSVECDotProduct(&normal, &hit[i]);
         if (t[i] == 0.0f) {
@@ -1660,6 +1673,7 @@ s32 fn_1_23098(Mtx44 proj, Mtx view, s32 rows, s32 cols, f32 near, f32 far) {
             return 0;
         }
     }
+
     PSMTXInverse(view, inv);
     c = cols - 1;
     PSMTXMultVec(inv, &hit[1], &hit[2]);
@@ -1680,6 +1694,7 @@ s32 fn_1_23098(Mtx44 proj, Mtx view, s32 rows, s32 cols, f32 near, f32 far) {
     PSMTXMultVec(inv, &hit[2], &hit[2]);
     lbl_1_bss_F6E0[0][1].x = hit[2].x;
     lbl_1_bss_F6E0[0][1].y = hit[2].z;
+
     PSMTX44Identity(m);
     memcpy(m, view, sizeof(Mtx));
     PSMTX44Concat(proj, m, m);
@@ -1690,37 +1705,37 @@ s32 fn_1_23098(Mtx44 proj, Mtx view, s32 rows, s32 cols, f32 near, f32 far) {
     if (dy < 0.0f) {
         dy = -dy;
     }
-    n = rows * (dy + 2.0f / rows) / 2.0f;
-    if (n < 2) {
-        n = 2;
+    rows = rows * (dy + 2.0f / rows) / 2.0f;
+    if (rows < 2) {
+        rows = 2;
     }
-    last = n - 1;
+    last = rows - 1;
     lbl_1_bss_F6E0[0][last].x = lbl_1_bss_F6E0[0][1].x;
     lbl_1_bss_F6E0[0][last].y = lbl_1_bss_F6E0[0][1].y;
     lbl_1_bss_F6E0[c][last].x = lbl_1_bss_F6E0[c][1].x;
     lbl_1_bss_F6E0[c][last].y = lbl_1_bss_F6E0[c][1].y;
     PSVECSubtract(&hit[0], &hit[1], &hit[2]);
-    i = last;
-    while (--i != 0) {
-        PSVECScale(&hit[2], (f32)i / (f32)last, &hit[3]);
+    while (--last != 0) {
+        PSVECScale(&hit[2], (f32)last / (f32)(rows - 1), &hit[3]);
         PSVECAdd(&hit[1], &hit[3], &hit[3]);
         PSMTX44MultVec(m, &hit[3], &origin);
-        lbl_1_bss_F6E0[c][i].x = origin.x;
-        lbl_1_bss_F6E0[c][i].y = origin.z;
+        lbl_1_bss_F6E0[c][last].x = origin.x;
+        lbl_1_bss_F6E0[c][last].y = origin.z;
         hit[3].x = -hit[3].x;
         PSMTX44MultVec(m, &hit[3], &origin);
-        lbl_1_bss_F6E0[0][i].x = origin.x;
-        lbl_1_bss_F6E0[0][i].y = origin.z;
+        lbl_1_bss_F6E0[0][last].x = origin.x;
+        lbl_1_bss_F6E0[0][last].y = origin.z;
     }
+
     hit[0].y = 0.0f;
     hit[1].y = 0.0f;
-    for (i = 0; i < n; i++) {
-        row = lbl_1_bss_F6E0[cols - 1];
+    for (i = 0; i < rows; i++) {
+        last = cols - 1;
+        edge.row = lbl_1_bss_F6E0[last];
         hit[0].x = lbl_1_bss_F6E0[0][i].x;
         hit[0].z = lbl_1_bss_F6E0[0][i].y;
-        hit[1].x = row[i].x - hit[0].x;
-        hit[1].z = row[i].y - hit[0].z;
-        last = cols - 1;
+        hit[1].x = edge.row[i].x - hit[0].x;
+        hit[1].z = edge.row[i].y - hit[0].z;
         while (--last != 0) {
             PSVECScale(&hit[1], (f32)last / (f32)(cols - 1), &hit[2]);
             PSVECAdd(&hit[0], &hit[2], &hit[2]);
@@ -1728,8 +1743,15 @@ s32 fn_1_23098(Mtx44 proj, Mtx view, s32 rows, s32 cols, f32 near, f32 far) {
             lbl_1_bss_F6E0[last][i].y = hit[2].z;
         }
     }
-    return n;
+#ifdef __MWERKS__
+    negativeDistance = d < 0.0f;
+    (void)negativeDistance;
+#endif
+    return rows;
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x00022F4C size:0x14C
 void fn_1_22F4C(s32 rows, s32 cols, f32* out, f32* cur, f32* prev) {

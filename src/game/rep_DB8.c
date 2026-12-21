@@ -1007,8 +1007,11 @@ void fn_3_5DF54(void) {
     }
 }
 
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 // .text:0x0005DD30 size:0x224 mapped:0x8069CDC4
-// The loop for deadBallReason 4 still forms the runner and score addresses in the opposite order.
 void fn_3_5DD30(void) {
     int count = 0;
     int runs;
@@ -1039,6 +1042,11 @@ void fn_3_5DD30(void) {
                 g_Ball.AtBat_ContactResult = 1;
             }
         } else if (g_Ball.deadBallReason == 4) {
+#ifdef __MWERKS__
+            // Retain the original load order of the runner and score addresses.
+            InMemRunnerType* runners = g_Runners;
+            (void)runners;
+#endif
             runs = g_Scores._04[1][0];
             lastInning = g_Scores._AA;
             inning = g_Scores._00;
@@ -1062,6 +1070,9 @@ void fn_3_5DD30(void) {
         }
     }
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x0005DCE0 size:0x50 mapped:0x8069CD74
 int fn_3_5DCE0(void) {

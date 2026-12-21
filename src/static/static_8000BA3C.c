@@ -639,21 +639,45 @@ s32 fn_8000D838(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
     return fn_8000C194(time, file, idx, mtx, flags, color, outKey, tex);
 }
 
-// Differs: the schedule of the colour loop and the saved registers that follow from it
-// (statement and declaration orders tried in random batches), and the prologue's load order.
+static inline void tintSpriteVertices(SpriteVerts* verts, u32 color) {
+    u32 srcR[4];
+#ifdef __MWERKS__
+    // Keep the original intermediate channel loads and stores in the tint loop.
+    volatile u32 srcG[4], srcB[4], srcA[4];
+#else
+    u32 srcG[4], srcB[4], srcA[4];
+#endif
+    u32 dstR[4];
+    u32 dstG[4];
+    u32 dstB[4];
+    u32 dstA[4];
+    s32 i;
+    u32 c;
+
+    for (i = 0; i < 4; i++) {
+        c = verts->colors[i];
+        srcR[i] = c >> 24;
+        srcG[i] = (c >> 16) & 0xFF;
+        srcB[i] = (c >> 8) & 0xFF;
+        srcA[i] = c & 0xFF;
+        dstR[i] = color >> 24;
+        dstG[i] = (color >> 16) & 0xFF;
+        dstB[i] = (color >> 8) & 0xFF;
+        dstA[i] = color & 0xFF;
+        dstR[i] = dstR[i] * srcR[i] / 255;
+        dstG[i] = dstG[i] * srcG[i] / 255;
+        dstB[i] = dstB[i] * srcB[i] / 255;
+        dstA[i] = dstA[i] * srcA[i] / 255;
+        verts->colors[i] = (dstR[i] << 24) | (dstG[i] << 16) | (dstB[i] << 8) | dstA[i];
+    }
+}
+
+// Differs: register allocation and instruction order inside tintSpriteVertices.
 // .text:0x8000D164 size:0x6D4
 s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
     SpriteVerts verts;
     Mtx m;
     InterpPoint pt;
-    u32 dstA[4];
-    u32 dstB[4];
-    u32 dstG[4];
-    u32 dstR[4];
-    u32 srcA[4];
-    u32 srcB[4];
-    u32 srcG[4];
-    u32 srcR[4];
     u32 t;
     u16* subKey;
     s32 i;
@@ -667,24 +691,23 @@ s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
     SpriteDesc* e;
     u32 now;
     SpriteDesc* next;
-    u32 c;
     SpriteLayer* layer;
     AnimKeyList* keys;
     u32 dt;
-    s32 n;
     u16 frame;
+    s32 ret = 0;
     SpritePalette* arg;
-    s32 ret;
     AnimTrack* track;
+
     track = ((AnimTrack**)file->tracks)[idx + 2];
-    keys = (AnimKeyList*)track->frames[0];
-    arg = file->_0C;
     now = *time;
-    ret = 0;
-    n = track->count;
-    *outKey = NULL;
+    keys = (AnimKeyList*)track->frames[0];
+    idx = track->count;
     key = &keys->keys[keys->count];
-    for (i = keys->count; i != 0; i--) {
+    arg = file->_0C;
+    i = keys->count;
+    *outKey = NULL;
+    for (; i != 0; i--) {
         key--;
         if (now >= key->frame << 16) {
             *outKey = &key->start;
@@ -699,15 +722,15 @@ s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
             break;
         }
     }
-    n--;
+    idx--;
+    lp = (SpriteLayer**)&track->frames[idx];
     lbl_80366188._7F = 0;
-    lp = (SpriteLayer**)&track->frames[n];
     do {
         layer = *lp--;
         j = layer->count;
         k = j;
-        e = &layer->entries[j];
-        next = e - 1;
+        next = e = &layer->entries[j];
+        next--;
         while (k-- != 0) {
             e--;
             j--;
@@ -750,22 +773,7 @@ s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                 }
                 flags |= fn_8000AF1C(m, &verts, e, next, arg, &pt, f);
                 PSMTXConcat(mtx, m, m);
-                for (i = 0; i < 4; i++) {
-                    c = verts.colors[i];
-                    dstR[i] = color >> 24;
-                    dstG[i] = (color >> 16) & 0xFF;
-                    srcR[i] = c >> 24;
-                    dstB[i] = (color >> 8) & 0xFF;
-                    srcB[i] = (c >> 8) & 0xFF;
-                    srcG[i] = (c >> 16) & 0xFF;
-                    dstA[i] = color & 0xFF;
-                    srcA[i] = c & 0xFF;
-                    dstR[i] = dstR[i] * srcR[i] / 255;
-                    dstG[i] = dstG[i] * srcG[i] / 255;
-                    dstB[i] = dstB[i] * srcB[i] / 255;
-                    dstA[i] = dstA[i] * srcA[i] / 255;
-                    verts.colors[i] = (dstR[i] << 24) | (dstG[i] << 16) | (dstB[i] << 8) | dstA[i];
-                }
+                tintSpriteVertices(&verts, color);
                 switch (e->_00_b7) {
                 case 0:
                     fn_800B2160(1);
@@ -833,7 +841,7 @@ s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
             }
             break;
         }
-    } while (--n != 0);
+    } while (--idx != 0);
     return ret;
 }
 
@@ -1055,23 +1063,14 @@ void fn_8000CC4C(SabFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
     }
 }
 
-// Differs: like fn_8000BA3C, from which it was written: the colour loop's schedule and the
-// saved registers, plus the prologue's order of spills.
+// Differs: register allocation and instruction order inside tintSpriteVertices.
 // .text:0x8000C194 size:0xAB8
 s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex) {
     SpriteKey keys[2];
     SpriteVerts verts;
+    SpriteVerts* v;
     Mtx m;
-    f32 quad[16];
     InterpPoint pt;
-    u32 dstA[4];
-    u32 dstB[4];
-    u32 dstG[4];
-    u32 dstR[4];
-    u32 srcA[4];
-    u32 srcB[4];
-    u32 srcG[4];
-    u32 srcR[4];
     u32* recs[2];
     u32 t;
     u16* subKey;
@@ -1080,37 +1079,37 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
     AnimKey* key;
     AnimFrame** lp;
     s32 ret;
-    AnimFrame* layer;
     SpriteKey* cur;
     SpriteKey* next;
     u32* p;
-    u32* dst;
     u32* body;
     u32* vals;
     u16* ids;
-    u16* ent;
-    u8* src;
+    s32 slot;
+    s32 k;
     u32 now;
+    u16 frame;
+    AnimFrame* layer;
+    u8* src;
+    AnimSpan* spans;
     u32 start;
     u32 dt;
     u32 span;
     u32 words;
     u32 stride;
     s32 i;
-    s32 k;
     s32 count;
-    u16 frame;
     f32 f;
-    u32 c;
 
     now = *time;
     track = ((AnimTrack**)file->tracks)[idx + 2];
     ret = 0;
     keys_ = (AnimKeyList*)track->frames[0];
+    i = keys_->count;
+    key = &keys_->keys[keys_->count];
     idx = track->count & 0x7FFFFFFF;
     *outKey = NULL;
-    key = &keys_->keys[keys_->count];
-    for (i = keys_->count; i != 0; i--) {
+    for (; i != 0; i--) {
         key--;
         if (now >= key->frame << 16) {
             *outKey = &key->start;
@@ -1129,6 +1128,7 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
     lp = &track->frames[idx];
     lbl_80366188._7F = 0;
     do {
+        v = &verts;
         layer = *lp--;
         p = recs[1] = (u32*)(layer + 1);
         k = layer->count;
@@ -1178,40 +1178,41 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                     }
                 }
             }
-            for (i = 0; i < 2; i++) {
-                dst = (u32*)&keys[i];
-                switch (((u16*)recs[i])[0] & 0x7FFF) {
+            for (slot = 0; slot < 2; slot++) {
+                switch (((u16*)recs[slot])[0] & 0x7FFF) {
                 case 0:
-                    memset(dst, 0, file->_05 * 4);
-                    memcpy(dst, layer + 1, layer->size);
+                    memset(&keys[slot], 0, file->_05 * 4);
+                    memcpy(&keys[slot], layer + 1, layer->size);
                     break;
                 case 1:
-                    memcpy(dst, recs[i], file->_05 * 4);
+                    memcpy(&keys[slot], recs[slot], file->_05 * 4);
                     break;
                 case 2:
-                    memset(dst, 0, file->_05 * 4);
-                    body = dst + 1;
+                    memset(&keys[slot], 0, file->_05 * 4);
+                    body = (u32*)&keys[slot] + 1;
                     memcpy(body, (u8*)layer + 8, layer->size - 4);
-                    memcpy(dst, recs[i], 4);
-                    count = ((u16*)recs[i])[2];
-                    vals = recs[i] + ((u16*)recs[i])[3] - count;
-                    ids = (u16*)recs[i];
+                    memcpy(&keys[slot], recs[slot], 4);
+                    count = ((u16*)recs[slot])[2];
+                    vals = recs[slot] + ((u16*)recs[slot])[3] - count;
+                    ids = (u16*)recs[slot];
                     while (count-- != 0) {
                         body[ids[count + 4]] = vals[count];
                     }
                     break;
                 case 3:
-                    memset(dst, 0, file->_05 * 4);
-                    body = dst + 1;
+                    memset(&keys[slot], 0, file->_05 * 4);
+                    body = (u32*)&keys[slot] + 1;
                     memcpy(body, (u8*)layer + 8, layer->size - 4);
-                    memcpy(dst, recs[i], 4);
-                    count = ((u16*)recs[i])[2];
-                    ent = (u16*)(recs[i] + 2);
-                    src = (u8*)recs[i] + count * 4 + 8;
-                    while (count-- != 0) {
-                        memcpy((u8*)body + ent[0], src, ent[1]);
-                        src += ent[1];
-                        ent += 2;
+                    memcpy(&keys[slot], recs[slot], 4);
+                    k = ((u16*)recs[slot])[2];
+                    spans = (AnimSpan*)(recs[slot] + 2);
+                    // The payload follows the eight-byte header and the span table.
+                    src = (u8*)((k << 2) + (size_t)recs[slot]);
+                    src += 8;
+                    while (k-- != 0) {
+                        memcpy((u8*)body + spans->offset, src, spans->size);
+                        src += spans->size;
+                        spans++;
                     }
                     break;
                 }
@@ -1250,22 +1251,7 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                     tmp[2][3] = -1.0f;
                     PSMTXConcat(tmp, m, m);
                 }
-                for (i = 0; i < 4; i++) {
-                    c = verts.colors[i];
-                    dstR[i] = color >> 24;
-                    dstG[i] = (color >> 16) & 0xFF;
-                    srcR[i] = c >> 24;
-                    dstB[i] = (color >> 8) & 0xFF;
-                    srcB[i] = (c >> 8) & 0xFF;
-                    srcG[i] = (c >> 16) & 0xFF;
-                    dstA[i] = color & 0xFF;
-                    srcA[i] = c & 0xFF;
-                    dstR[i] = dstR[i] * srcR[i] / 255;
-                    dstG[i] = dstG[i] * srcG[i] / 255;
-                    dstB[i] = dstB[i] * srcB[i] / 255;
-                    dstA[i] = dstA[i] * srcA[i] / 255;
-                    verts.colors[i] = (dstR[i] << 24) | (dstG[i] << 16) | (dstB[i] << 8) | dstA[i];
-                }
+                tintSpriteVertices(&verts, color);
                 if (keys[0].type != 3) {
                     switch (keys[0].blend) {
                     case 0:
@@ -1283,7 +1269,9 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                     }
                 }
                 switch (keys[0].type) {
-                case 1:
+                case 1: {
+                    f32 quad[16];
+
                     quad[0] = 0.0f;
                     quad[1] = 0.0f;
                     quad[6] = 256.0f;
@@ -1292,7 +1280,7 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                     quad[3] = 0.0f;
                     quad[4] = 0.0f;
                     quad[5] = 256.0f;
-                    AddVec2iToQuad(quad, m, verts.offsets);
+                    AddVec2iToQuad(quad, m, v->offsets);
                     lbl_80366188._7E = 0;
                     lbl_80366188.v[0].x = quad[0];
                     lbl_80366188.v[0].y = quad[1];
@@ -1307,10 +1295,10 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                     lbl_80366188.v[3].y = quad[9];
                     lbl_80366188.v[3].z = quad[10];
                     lbl_80366188.flag = flags | cur->_08_b5;
-                    lbl_80366188.v[0].color = verts.colors[0];
-                    lbl_80366188.v[1].color = verts.colors[3];
-                    lbl_80366188.v[2].color = verts.colors[2];
-                    lbl_80366188.v[3].color = verts.colors[1];
+                    lbl_80366188.v[0].color = v->colors[0];
+                    lbl_80366188.v[1].color = v->colors[3];
+                    lbl_80366188.v[2].color = v->colors[2];
+                    lbl_80366188.v[3].color = v->colors[1];
                     t = TRUE;
                     if (cur->_08_b3 && lbl_80366188.callback != NULL) {
                         t = lbl_80366188.callback(&lbl_80366188);
@@ -1319,6 +1307,7 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                         fn_800B1388(&lbl_80366188);
                     }
                     break;
+                }
                 case 2:
                     t = TRUE;
                     if (cur->_08_b3 && lbl_80366188.callback != NULL) {
@@ -1326,33 +1315,29 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                         lbl_80366188.flag = 1;
                         lbl_80366188._7E = 1;
                         memcpy(lbl_80366188.shape.mtx, m, sizeof(Mtx));
-                        lbl_80366188.shape.color0 = verts.colors[0];
-                        lbl_80366188.shape.color1 = verts.colors[1];
+                        lbl_80366188.shape.color0 = v->colors[0];
+                        lbl_80366188.shape.color1 = v->colors[1];
                         lbl_80366188.shape._50 = cur->_10;
                         lbl_80366188.shape._52 = cur->_12;
                         lbl_80366188.shape.radius = 128.0f;
-                        lbl_80366188.shape._44 = verts._30;
-                        lbl_80366188.shape._54 = verts._34;
-                        lbl_80366188.shape._55 = verts._36;
+                        lbl_80366188.shape._44 = v->_30;
+                        lbl_80366188.shape._54 = v->_34;
+                        lbl_80366188.shape._55 = v->_36;
                         t = lbl_80366188.callback(&lbl_80366188);
                     }
                     if (t) {
-                        if (verts._30 == 0.0f) {
+                        if (v->_30 == 0.0f) {
                             fn_8000E030((SpriteShape*)cur, m, (ShapeStyle*)&verts);
                         } else {
                             fn_8000D8A4((SpriteShape*)cur, m, (ShapeStyle*)&verts);
                         }
                     }
                     break;
-                case 3:
-                    t = now - (frame << 16);
-                    fn_8000C194(&t, file, cur->index, m, flags, verts.colors[0], &subKey, tex);
-                    break;
                 case 4:
                 case 5:
                 case 6:
                 case 7:
-                    SetSpriteRect((SpriteRect*)cur, tex, m, &verts, flags);
+                    SetSpriteRect((SpriteRect*)cur, tex, m, v, flags);
                     t = TRUE;
                     if (cur->_08_b3 && lbl_80366188.callback != NULL) {
                         t = lbl_80366188.callback(&lbl_80366188);
@@ -1360,6 +1345,10 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                     if (t) {
                         DrawSprite_TexObj(&lbl_80366188, lbl_803CBBD8);
                     }
+                    break;
+                case 3:
+                    t = now - (frame << 16);
+                    fn_8000C194(&t, file, cur->index, m, flags, v->colors[0], &subKey, tex);
                     break;
                 }
             }
@@ -1370,52 +1359,42 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
     return ret;
 }
 
-// Differs: the schedule of the colour loop and the saved registers that follow from it, and
-// case 3's source pointer, which the build computes from the entry pointer (rec + 8).
+// Differs: register allocation and instruction order inside tintSpriteVertices.
 // .text:0x8000BA3C size:0x758
 s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, SpriteNest* nest) {
     SpriteKey keys[2];
     SpriteVerts verts;
     Mtx m;
     InterpPoint pt;
-    u32 dstA[4];
-    u32 dstB[4];
-    u32 dstG[4];
-    u32 dstR[4];
-    u32 srcA[4];
-    u32 srcB[4];
-    u32 srcG[4];
-    u32 srcR[4];
     u32* recs[2];
     u32 t;
     u16* subKey;
-    s32 ret;
     AnimTrack* track;
     AnimKeyList* keys_;
     AnimKey* key;
     AnimFrame** lp;
-    AnimFrame* layer;
+    s32 ret;
     SpriteKey* cur;
     SpriteKey* next;
     u32* p;
-    u32* dst;
     u32* body;
     u32* vals;
     u16* ids;
-    u16* ent;
-    u8* src;
+    s32 slot;
+    s32 k;
     u32 now;
+    u16 frame;
+    AnimFrame* layer;
+    u8* src;
+    AnimSpan* spans;
     u32 start;
     u32 dt;
     u32 span;
     u32 words;
     u32 stride;
     s32 i;
-    s32 k;
     s32 count;
-    u16 frame;
     f32 f;
-    u32 c;
 
     if (nest != NULL) {
         nest->index = idx;
@@ -1424,10 +1403,11 @@ s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
     track = ((AnimTrack**)file->tracks)[idx + 2];
     ret = 0;
     keys_ = (AnimKeyList*)track->frames[0];
+    i = keys_->count;
+    key = &keys_->keys[keys_->count];
     idx = track->count & 0x7FFFFFFF;
     *outKey = NULL;
-    key = &keys_->keys[keys_->count];
-    for (i = keys_->count; i != 0; i--) {
+    for (; i != 0; i--) {
         key--;
         if (now >= key->frame << 16) {
             *outKey = &key->start;
@@ -1498,40 +1478,41 @@ s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                     }
                 }
             }
-            for (i = 0; i < 2; i++) {
-                dst = (u32*)&keys[i];
-                switch (((u16*)recs[i])[0] & 0x7FFF) {
+            for (slot = 0; slot < 2; slot++) {
+                switch (((u16*)recs[slot])[0] & 0x7FFF) {
                 case 0:
-                    memset(dst, 0, file->_05 * 4);
-                    memcpy(dst, layer + 1, layer->size);
+                    memset(&keys[slot], 0, file->_05 * 4);
+                    memcpy(&keys[slot], layer + 1, layer->size);
                     break;
                 case 1:
-                    memcpy(dst, recs[i], file->_05 * 4);
+                    memcpy(&keys[slot], recs[slot], file->_05 * 4);
                     break;
                 case 2:
-                    memset(dst, 0, file->_05 * 4);
-                    body = dst + 1;
+                    memset(&keys[slot], 0, file->_05 * 4);
+                    body = (u32*)&keys[slot] + 1;
                     memcpy(body, (u8*)layer + 8, layer->size - 4);
-                    memcpy(dst, recs[i], 4);
-                    count = ((u16*)recs[i])[2];
-                    vals = recs[i] + ((u16*)recs[i])[3] - count;
-                    ids = (u16*)recs[i];
+                    memcpy(&keys[slot], recs[slot], 4);
+                    count = ((u16*)recs[slot])[2];
+                    vals = recs[slot] + ((u16*)recs[slot])[3] - count;
+                    ids = (u16*)recs[slot];
                     while (count-- != 0) {
                         body[ids[count + 4]] = vals[count];
                     }
                     break;
                 case 3:
-                    memset(dst, 0, file->_05 * 4);
-                    body = dst + 1;
+                    memset(&keys[slot], 0, file->_05 * 4);
+                    body = (u32*)&keys[slot] + 1;
                     memcpy(body, (u8*)layer + 8, layer->size - 4);
-                    memcpy(dst, recs[i], 4);
-                    count = ((u16*)recs[i])[2];
-                    ent = (u16*)(recs[i] + 2);
-                    src = (u8*)recs[i] + count * 4 + 8;
-                    while (count-- != 0) {
-                        memcpy((u8*)body + ent[0], src, ent[1]);
-                        src += ent[1];
-                        ent += 2;
+                    memcpy(&keys[slot], recs[slot], 4);
+                    k = ((u16*)recs[slot])[2];
+                    spans = (AnimSpan*)(recs[slot] + 2);
+                    // The payload follows the eight-byte header and the span table.
+                    src = (u8*)((k << 2) + (size_t)recs[slot]);
+                    src += 8;
+                    while (k-- != 0) {
+                        memcpy((u8*)body + spans->offset, src, spans->size);
+                        src += spans->size;
+                        spans++;
                     }
                     break;
                 }
@@ -1554,22 +1535,7 @@ s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                 }
                 flags |= fn_8000A3EC(m, &verts, cur, next, &pt, f, next->z);
                 PSMTXConcat(mtx, m, m);
-                for (i = 0; i < 4; i++) {
-                    c = verts.colors[i];
-                    dstR[i] = color >> 24;
-                    dstG[i] = (color >> 16) & 0xFF;
-                    srcR[i] = c >> 24;
-                    dstB[i] = (color >> 8) & 0xFF;
-                    srcB[i] = (c >> 8) & 0xFF;
-                    srcG[i] = (c >> 16) & 0xFF;
-                    dstA[i] = color & 0xFF;
-                    srcA[i] = c & 0xFF;
-                    dstR[i] = dstR[i] * srcR[i] / 255;
-                    dstG[i] = dstG[i] * srcG[i] / 255;
-                    dstB[i] = dstB[i] * srcB[i] / 255;
-                    dstA[i] = dstA[i] * srcA[i] / 255;
-                    verts.colors[i] = (dstR[i] << 24) | (dstG[i] << 16) | (dstB[i] << 8) | dstA[i];
-                }
+                tintSpriteVertices(&verts, color);
                 switch (keys[0].type) {
                 case 2:
                     break;

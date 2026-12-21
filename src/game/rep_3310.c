@@ -1,4 +1,5 @@
 #include "game/rep_3310.h"
+#include "game/field_sprites.h"
 #include "static/scene.h"
 // Must precede header_rep_data.h, which keeps the .rodata constants unpooled as in the target
 #include "game/UnknownHomes_Game.h"
@@ -162,7 +163,7 @@ typedef struct {
 extern UnkSpriteRef3310 lbl_80371C30[];
 extern void* lbl_803CC1B8;
 extern void fn_80034CEC(UnkTask3310* task);
-extern void fn_80034E20(UnkTask3310* task, void* desc);
+extern void fn_80034E20(UnkTask3310* task, SpaniDesc* desc);
 extern void fn_800B0A14_removeQueue(void);
 extern UnkActorTable3310* ActorObjectInitTable(u16 count);
 extern void fn_80025C58(void* anim, UnkActor3310* actor);
@@ -174,7 +175,6 @@ extern int fn_80024DB0(UnkAnimState3310* state);
 extern void fn_80024FA4(UnkActor3310* actor, void* anim, UnkAnimState3310* state, s32 arg3);
 
 // .data outside this unit's split
-extern u8 lbl_3_data_69D0[0x520];
 extern s16 lbl_3_data_217A4[12];
 extern s16 lbl_3_data_21A04[8];
 extern s16 lbl_3_data_21E68[26];

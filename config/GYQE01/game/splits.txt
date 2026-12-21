@@ -108,6 +108,9 @@ game/rep_EA0.c:
 	.data       start:0x00006820 end:0x000069C0
 	.bss        start:0x00000200 end:0x00001728
 
+game/field_sprites.c:
+	.data       start:0x000069C0 end:0x00006EF0
+
 game/rep_F80.c:
 	.text       start:0x0006A160 end:0x0006AEE0
 	.rodata     start:0x00000F80 end:0x00000FE0
@@ -231,6 +234,9 @@ game/rep_1C68.c:
 	.text       start:0x000B5E7C end:0x000B79AC
 	.rodata     start:0x00001C68 end:0x00001CB8
 	.data       start:0x00010A90 end:0x00010AB0
+
+game/stadium_tables.c:
+	.data       start:0x00010AB0 end:0x00011168
 
 game/rep_1CB8.c:
 	.text       start:0x000B79AC end:0x000B7F70

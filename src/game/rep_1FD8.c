@@ -1,4 +1,5 @@
 #include "game/rep_1FD8.h"
+#include "game/stadium_tables.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
@@ -299,8 +300,7 @@ extern void fn_80025C58(void* anim, Rep1FD8Model* model);
 extern void fn_80025FFC(void* anim, struct Rep1FD8Anim* state);
 extern void fn_80025EEC(struct Rep1FD8Anim* anim, s32, s32);
 extern void fn_80035750(void* arg0, void* arg1, s32 arg2);
-extern void fn_80034E20(Rep1FD8Task* task, void* desc);
-extern u8 lbl_3_data_10C1C[0x120];
+extern void fn_80034E20(Rep1FD8Task* task, SpaniDesc* desc);
 extern BOOL fn_80033928(u8 id);
 extern void SetDisplayStateTexture(void* tex, s32, s32);
 extern Rep1FD8Spawner* fn_800339F0(Rep1FD8Spawner* start, u8 id);

@@ -148,6 +148,6 @@ void fn_3_B98E8(struct StadiumModel1D58* model);
 void fn_3_B99E4(void);
 s32 fn_3_B9BB4(s32 stadium);
 void fn_3_B9D68(u8* types, s32 count, void** files, s32* indices);
-void fn_3_B9FB8(s32 stadium, void* file);
+void fn_3_B9FB8(s32 stadium, void** files);
 
 #endif // !__GAME_rep_1D58_H_

@@ -1,4 +1,5 @@
 #include "game/rep_FE0.h"
+#include "game/field_sprites.h"
 #include "header_rep_data.h"
 #include "game/replay_scene.h"
 #include "game/UnknownHomes_Game.h"
@@ -30,7 +31,6 @@ typedef struct {
 } UnkFE0Fielder; // size: 0x268
 
 extern UnkFE0Fielder g_Fielders[9];
-extern u8 lbl_3_data_69C0[16];
 
 // .text:0x0006B144 size:0x384 mapped:0x806AA1D8
 void fn_3_6B144(void) {

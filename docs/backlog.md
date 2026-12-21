@@ -77,6 +77,8 @@ The [minigame score scales and limits](../src/static/static_8006C100.c) at 0x801
 
 ## Game code boundaries
 
+[Field sprites](../src/game/field_sprites.c) group the fielder animation flags at game REL `.data` 0x69C0 with 40 Piranha Panic descriptors and their terminator at 0x69D0. [Stadium tables](../src/game/stadium_tables.c) start at 0x10AB0. The seven callbacks take the same `void**` file list. The seven disc entries at 0x10ACC end at 0x10B3C, where a list of six sprites and a terminator begins. Its layout matches the three lists that follow. The symbol at 0x10B3C and both file boundaries are inferred.
+
 The [player parameters](../src/game/player_parameters.c) occupy game REL `.data` from 0x6EF8 up to 0x8080. The hitbox table has 54 entries. The hit-by-pitch bounds and batter animation timings use the 32 groups selected by the character mapping. The last four bytes are inferred padding.
 
 [Mode state](../src/game/mode_state.c) groups pause, practice, stadium, effects and minigame records at game REL `.bss` offsets 0x34C90 through 0x373FF. These file boundaries are inferred. Putting `g_Minigame` in a separate object aligned it to eight bytes, moved it by four bytes and enlarged the REL by eight bytes.

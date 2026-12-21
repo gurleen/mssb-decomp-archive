@@ -1,4 +1,5 @@
 #include "game/rep_1D58.h"
+#include "game/stadium_tables.h"
 #include "game/stadium_state.h"
 #include "C3/sort.h"
 #include "static/scene.h"
@@ -28,6 +29,7 @@
 #include "string.h"
 #include "math.h"
 #include "static/dvd_work.h"
+#include "static/dvdsys.h"
 
 typedef struct LITObj {
     /* 0x00 */ u8 _00[0x58];
@@ -48,10 +50,6 @@ typedef struct {
     /* 0x00 */ Vec pos;
     /* 0x0C */ GXColor color;
 } Light1D58; // size: 0x10
-
-typedef struct {
-    /* 0x00 */ u32 _00[4];
-} AramEntry1D58; // size: 0x10
 
 typedef struct BoneData1D58 {
     /* 0x00 */ f32 _00;
@@ -99,8 +97,6 @@ typedef struct {
 
 extern StadiumLights1D58 lbl_800F7478[14];
 extern Light1D58 lbl_80367318[4];
-extern AramEntry1D58 lbl_3_data_10ACC[21];
-extern void (*lbl_3_data_10AB0[7])(void* file);
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x8];
@@ -111,7 +107,6 @@ extern struct {
     /* 0x3088 */ u8 _3088;
 } lbl_8036E548;
 
-extern void* ARAMTransfer(AramEntry1D58* entry, int arg1, int arg2, u32 aram);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void* skn);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
@@ -172,7 +167,7 @@ static u8 lbl_3_bss_1901;
 static u8 lbl_3_bss_1900;
 
 // .text:0x000B9FB8 size:0x198 mapped:0x806F904C
-void fn_3_B9FB8(s32 stadium, void* file) {
+void fn_3_B9FB8(s32 stadium, void** files) {
     Light1D58 data;
     LITObj* light;
     s32 i;
@@ -180,7 +175,7 @@ void fn_3_B9FB8(s32 stadium, void* file) {
     fn_8001E474();
     memset(&lbl_3_common_bss_350E4, 0, sizeof(lbl_3_common_bss_350E4));
     fn_3_35E4(NULL);
-    if (file != NULL) {
+    if (files != NULL) {
         for (i = 0; i < 4; i++) {
             fn_80023B90(&lbl_800F7478[g_d_GameSettings._54].lights[i], &data);
             LITAlloc(&light);
@@ -189,10 +184,10 @@ void fn_3_B9FB8(s32 stadium, void* file) {
             LITInitColor(light, data.color);
             lbl_3_common_bss_350E4._20[i] = light;
         }
-        lbl_3_common_bss_350E4._38 = file;
+        lbl_3_common_bss_350E4._38 = files;
         lbl_3_common_bss_350E4._08 = NULL;
         lbl_3_common_bss_350E4._0C = NULL;
-        lbl_3_data_10AB0[stadium](file);
+        lbl_3_data_10AB0[stadium](files);
         lbl_3_common_bss_350E4._14 = _OSAllocFromHeap(4, lbl_3_common_bss_350E4._30 * sizeof(StadiumSort1D58));
         fn_8001B214(fn_3_B8298);
         lbl_3_common_bss_350E4.randomSeed = rand();

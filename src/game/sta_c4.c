@@ -1,4 +1,5 @@
 #include "game/sta_c4.h"
+#include "game/stadium_tables.h"
 // Must precede header_rep_data.h: its extern inline dolsqrtf2 puts weak constants first
 // in .rodata, so MWCC does not pool .rodata and addresses constants one by one
 #include "game/UnknownHomes_Game.h"
@@ -292,19 +293,12 @@ extern void* lbl_803CC1B8;
 extern u8 lbl_803CBBC0;
 
 extern u16 lbl_3_data_81DC[16];
-extern u8 lbl_3_data_10E9C[0xE0];
-extern u8 lbl_3_data_10F7C[8];
-extern u8 lbl_3_data_10F84[4];
-extern u8 lbl_3_data_10F88[0x80];
-extern u8 lbl_3_data_11008[0x40];
-extern u8 lbl_3_data_110A8[0x20][3];
-extern u8 lbl_3_data_11138[0x10][3];
 extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 
 extern void fn_8003A144(void);
 extern void fn_80035750(void* arg0, void* arg1, s32 arg2);
-extern void fn_80034E20(StaC4Task* task, void* desc);
+extern void fn_80034E20(StaC4Task* task, SpaniDesc* desc);
 extern StaC4ActorTable* ActorObjectInitTable(u16 count);
 extern void fn_800BDC88(StaC4ActorTable* actors, u16 first, u16 last, void* model, void* anim, s32 arg5);
 extern void fn_800BD548(StaC4Model* model, s32 count, ...);

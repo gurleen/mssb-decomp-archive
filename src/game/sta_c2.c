@@ -1,4 +1,5 @@
 #include "game/sta_c2.h"
+#include "game/stadium_tables.h"
 #include "C3/sort.h"
 #include "static/scene.h"
 #include "static/static_800ACF14.h"
@@ -503,8 +504,7 @@ extern void* lbl_803CC1B8;
 extern void fn_80034CEC(StaC2Task* task);
 extern void fn_800B0A14_removeQueue(void);
 extern StaC2Task* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
-extern void fn_80034E20(StaC2Task* task, void* desc);
-extern u8 lbl_3_data_10D3C[0x160];
+extern void fn_80034E20(StaC2Task* task, SpaniDesc* desc);
 extern StaC2ModelTable* ActorObjectInitTable(u16 count);
 extern void fn_800BDC88(StaC2ModelTable* table, u16 first, u16 last, void* model, void* anim, s32 arg5);
 extern void fn_800BD548(StaC2Model* model, s32 count, ...);

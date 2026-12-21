@@ -121,9 +121,6 @@ void DOGet(struct DODisplayObj **dispObj, DODisplayDataPtr pal, u16 id);
 
 // normalTable.c
 extern u8 normalTableQuantizeInfo;
-extern u8 normalTableNumComponents;
-extern u16 normalTableNumNormals;
-
-extern f32 normalTable[252][3];
+extern f32 normalTable[254][3];
 
 #endif // _DOLPHIN_CP_GEOPALETTE_H_

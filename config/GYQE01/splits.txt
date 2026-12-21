@@ -1292,9 +1292,13 @@ C3/geoPalette/DisplayObject.c:
 	.text       start:0x800B993C end:0x800BD300
 	.rodata     start:0x800E7E78 end:0x800E7FC8
 	.data       start:0x80111700 end:0x80111750
-	.sdata      start:0x803CBB58 end:0x803CBB68
+	.sdata      start:0x803CBB58 end:0x803CBB60
 	.sbss       start:0x803CC1F0 end:0x803CC228
 	.sdata2     start:0x803CCFF8 end:0x803CD058
+
+C3/geoPalette/normalTable.c:
+	.data       start:0x80111750 end:0x80112338
+	.sdata      start:0x803CBB60 end:0x803CBB68
 
 C3/light/light.c:
 	extab       start:0x80006B80 end:0x80006B98

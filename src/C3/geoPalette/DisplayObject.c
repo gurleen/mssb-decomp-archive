@@ -6,7 +6,6 @@ extern void OSReport(const char* msg, ...);
 
 extern void SKNLoadFile(void* skn, void* hdr);
 extern MtxPtr fn_800BEB80(u8 index);
-extern f32 lbl_80111750[][3];
 extern u8 fn_800BEBA0(void);
 extern void fn_800BF008(void);
 extern struct { u8 _00[0x4C]; u8 _4C; }* fn_800BF068(void);
@@ -25,7 +24,6 @@ FogSettings lbl_80111700 = { 0 };
 static const GXColor sShadowColor = { 0, 0, 0, 0x80 };
 
 u32 lbl_803CBB58 = 1;
-u8 lbl_803CBB60 ATTRIBUTE_ALIGN(8) = 0x40;
 
 // .sbss, declared from the highest address down
 GXColor lbl_803CC224;
@@ -1033,8 +1031,8 @@ void DOVARender(struct DODisplayObj *dispObj, MtxPtr camera, u8 numLights, va_li
                 OSReport("DOVARender: Invalid component count for normals %d\n", compCount);
             }
         } else {
-            GXSetArray(GX_VA_NRM, lbl_80111750, (u8)(GetQuantizeSize(lbl_803CBB60) * 3));
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_XYZ, lbl_803CBB60 >> 4, lbl_803CBB60 & 0xF);
+            GXSetArray(GX_VA_NRM, normalTable, (u8)(GetQuantizeSize(normalTableQuantizeInfo) * 3));
+            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_XYZ, normalTableQuantizeInfo >> 4, normalTableQuantizeInfo & 0xF);
         }
         if (lbl_803CC204 == NULL) {
             PSMTXInverse(mv, tmp);

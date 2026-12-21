@@ -744,6 +744,7 @@ config.libs = [
             Object(Matching, "C3/frustum.c", extra_cflags=["-inline deferred"]),
             Object(Matching, "C3/control/control.c", extra_cflags=["-inline deferred"]),
             Object(Matching, "C3/geoPalette/DisplayObject.c", mw_version="GC/2.6"),
+            Object(Matching, "C3/geoPalette/normalTable.c"),
             Object(Matching, "C3/light/light.c"),
             Object(Matching, "C3/static_800BD478.c"),
             Object(Matching, "C3/static_800BDE8C.c", mw_version="GC/2.6"),

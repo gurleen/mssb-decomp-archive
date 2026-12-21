@@ -492,11 +492,11 @@ void fn_3_F6FDC(void** files) {
     StaC5Draw* draw;
     s32* indices;
     u8 pitcherModel;
-    u32 y;
     s32 count;
     u8 fieldModel;
     u8 j;
-    u32 x;
+    s32 x;
+    s32 y;
     s32 off;
     StaC5Prop2* prop2;
     u8 idx;
@@ -802,8 +802,8 @@ void fn_3_F6FDC(void** files) {
     if (lbl_3_bss_B118 == NULL) {
         OSPanic("sta_c5.c", 4136, "error\n");
     }
-    for (y = 0; y < 16; y++) {
-        for (x = 0; x < 16; x++) {
+    for (y = 0; y < 16U; y++) {
+        for (x = 0; x < 16U; x++) {
             off = fn_800247E4(x, y, 16, 2);
             lbl_3_bss_B118[off] = (u8)(rand() % 200) + 27;
             lbl_3_bss_B118[off + 1] = (u8)(rand() % 200) + 27;

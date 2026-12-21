@@ -1,4 +1,5 @@
 #include "static/model.h"
+#include "static/aram_queue.h"
 #include "static/character_stats.h"
 #include "static/lineup.h"
 #include "static/scene.h"
@@ -121,10 +122,6 @@ void fn_800B9AA8(void*);
 extern ModelLoadReq* lbl_803CC1B8;
 extern LightPos lbl_80367318[4];
 extern LightSet lbl_800F7478[];
-extern struct {
-    /* 0x000 */ u8 _000[0x1E8];
-    /* 0x1E8 */ u8 _1E8;
-} lbl_803716B8;
 void fn_800B2D5C(ModelNode* node);
 void LITAlloc(LITObj** light);
 void LITInitAttn(LITObj* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);

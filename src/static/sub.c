@@ -59,37 +59,51 @@ int LERPToNewRange_Float(int value, int inMin, int inMax, int outMin, int outMax
     return outMin + (int)(outRange * t);
 }
 
+#ifdef __MWERKS__
+#pragma push
+#pragma opt_dead_assignments off
+#endif
 // .text:0x800249D8 size:0x128
-// 89.11%: register numbers differ throughout, and the target converts the last
-// byte's factor after the value; the first three convert the factor first.
+// Each factor scales the low byte of value, including the upper three channels.
 int byteWiseMultiply(int value, int factors)
 {
-    int r;
-    f32 s;
+    u32 r;
+    int byte;
+    f32 scale;
+    u32 part;
 
-    s = factors & 0xFF;
-    s /= 255.0f;
-    r = (int)((value & 0xFF) * s);
-    s = (factors >> 8) & 0xFF;
-    s /= 255.0f;
-    r |= (int)((value & 0xFF) * s) << 8;
-    s = (factors >> 16) & 0xFF;
-    s /= 255.0f;
-    r |= (int)((value & 0xFF) * s) << 16;
-    s = (factors >> 24) & 0xFF;
-    r |= (int)((value & 0xFF) * (s / 255.0f)) << 24;
+    byte = factors & 0xFF;
+    scale = byte / 255.0f;
+    part = (int)((value & 0xFF) * scale);
+    r = part;
+
+    byte = (factors >> 8) & 0xFF;
+    scale = byte / 255.0f;
+    part = (int)((value & 0xFF) * scale);
+    r |= part << 8;
+
+    byte = (factors >> 16) & 0xFF;
+    scale = byte / 255.0f;
+    part = (int)((value & 0xFF) * scale);
+    r |= part << 16;
+
+    byte = (factors >> 24) & 0xFF;
+    part = (int)((value & 0xFF) * (byte / 255.0f));
+    r |= part << 24;
     return r;
 }
 
 // .text:0x80024974 size:0x64
-// 98.56%: the two int-to-float temporaries swap stack slots (factor at 0x8 in the target);
-// every expression form and flag tried keeps the color's at 0x8.
 int multBottomBits_asFloat(int color, int factor)
 {
+    int low = color & 0xFF;
     f32 scale = (factor & 0xFF) / 255.0f;
 
-    return (color & 0xFFFFFF00) | (int)((color & 0xFF) * scale);
+    return (color & 0xFFFFFF00) | (int)(low * scale);
 }
+#ifdef __MWERKS__
+#pragma pop
+#endif
 
 // .text:0x80024840 size:0x134
 int challengeStarRelatedInd(int character, int mission)
@@ -136,40 +150,56 @@ s32 fn_800247E4(s32 x, s32 y, s32 width, s32 bytes)
     return bytes * ((y / 4) * 4 * width + (x / 4) * 4 * 4 + (y % 4) * 4 + x % 4);
 }
 
+static inline int findInsertionIndex(int (*compare)(const void*, const void*), void* src, u8* buf, int size, int n)
+{
+    int c;
+    int lo;
+    int hi;
+    int mid;
+
+    hi = n;
+    lo = 0;
+
+    while (lo != hi) {
+        mid = lo + (hi - lo) / 2;
+        c = compare(src, buf + mid * size);
+        if (c == 0) {
+            lo = mid;
+            break;
+        }
+        if (c < 0) {
+            hi = mid;
+        } else {
+            lo = mid + 1;
+        }
+    }
+    return lo;
+}
+
 // .text:0x800246D4 size:0x110
-// 96.03%, registers only: the target keeps count in r21 and reuses it for lo, with the
-// loop counter copied to r29; no declaration order or loop form here does that.
 void fn_800246D4(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count)
 {
-    int total = size * count;
-    u8* buf = fn_800ACF34(0x20, total);
-    u8* p = src;
-    int n = 0;
+    int tail;
+    int total;
+    int lo;
+    int offset;
+    int n;
+    int remaining;
+    u8* buf;
 
-    while (count-- != 0) {
-        int hi = n;
-        int lo = 0;
-        int offset;
-
-        while (lo != hi) {
-            int mid = lo + (hi - lo) / 2;
-            int c = compare(p, buf + mid * size);
-            if (c == 0) {
-                lo = mid;
-                break;
-            }
-            if (c < 0) {
-                hi = mid;
-            } else {
-                lo = mid + 1;
-            }
-        }
+    total = size * count;
+    buf = fn_800ACF34(0x20, total);
+    n = 0;
+    remaining = count;
+    while (remaining-- != 0) {
+        lo = findInsertionIndex(compare, src, buf, size, n);
         offset = lo * size;
-        if (n - lo != 0) {
-            memmove(buf + offset + size, buf + offset, (n - lo) * size);
+        tail = n - lo;
+        if (tail != 0) {
+            memmove(buf + offset + size, buf + offset, tail * size);
         }
-        memcpy(buf + offset, p, size);
-        p += size;
+        memcpy(buf + offset, src, size);
+        src = (u8*)src + size;
         n++;
     }
     memcpy(dst, buf, total);

@@ -1,4 +1,5 @@
 #include "static/static_80069A68.h"
+#include "static/aram_queue.h"
 #include "static/static_80021188.h"
 #include "static/sound_bank.h"
 #include "static/scene.h"
@@ -75,16 +76,8 @@ typedef struct SceneObjSlot {
     /* 0x4 */ u32 _4;
 } SceneObjSlot;
 
-typedef struct SceneMenuState {
-    /* 0x000 */ u8 _000[0x1E9];
-    /* 0x1E9 */ u8 _1E9;
-} SceneMenuState;
-
-
-
 extern SceneTask* lbl_803CC1B8;
 extern SceneObjSlot lbl_80371C30[];
-extern SceneMenuState lbl_803716B8;
 extern u8 lbl_803CBBC0;
 extern u8 lbl_800EFBA4[];
 

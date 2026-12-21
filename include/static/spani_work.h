@@ -51,7 +51,7 @@ typedef struct SpaniSlot {
 
 #define SPANI_OBJECT_COUNT 0x360
 
-extern SpaniSlot lbl_80371C30[];
+extern SpaniSlot lbl_80371C30[SPANI_OBJECT_COUNT];
 extern SpaniObj lbl_8039C3E0[SPANI_OBJECT_COUNT];
 
 #endif // !__STATIC_SPANI_WORK_H_

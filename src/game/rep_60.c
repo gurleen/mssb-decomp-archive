@@ -1,4 +1,5 @@
 #include "game/rep_60.h"
+#include "static/aram_queue.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
@@ -34,11 +35,6 @@ extern struct {
 } lbl_8036E548;
 
 extern struct {
-    /* 0x000 */ u8 _000[0x1CC];
-    /* 0x1CC */ u32 _1CC;
-} lbl_803716B8;
-
-extern struct {
     /* 0x00 */ u8 _00[0x6A];
     /* 0x6A */ u8 _6A;
 } lbl_3_common_bss_350E4;
@@ -70,9 +66,9 @@ void manageLoadingState(void) {
             }
             lbl_8036E548._004 = task->data = ARAMTransfer(
                 &lbl_800EFBE8[g_d_GameSettings.StadiumID * 3 + g_d_GameSettings.miniGameStadiumIndicator], 0, 3,
-                lbl_803716B8._1CC);
+                (u32)lbl_803716B8._1CC);
             OSReport("Sta %d-%d aram:%x -> mem:%x\n", g_d_GameSettings.StadiumID,
-                     g_d_GameSettings.miniGameStadiumIndicator, lbl_803716B8._1CC, task->data);
+                     g_d_GameSettings.miniGameStadiumIndicator, (u32)lbl_803716B8._1CC, task->data);
         } else {
             lbl_8036E548._004 = task->data = ARAMTransfer(
                 &lbl_800EFBE8[g_d_GameSettings.StadiumID * 3 + g_d_GameSettings.miniGameStadiumIndicator], 0, 0, 0);

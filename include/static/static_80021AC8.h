@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "Unknown/File_0x800a6304.h"
 
-typedef void (*AramCallback)(void* file, void* dst, void* user);
+#include "static/aram_queue.h"
 
 // An ARAM file table entry
 typedef struct SoundFile {

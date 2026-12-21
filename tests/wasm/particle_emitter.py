@@ -68,10 +68,21 @@ def cases(game):
         return result
 
     rng = random.Random(0x14737C)
-    # 896 single updates and 32 complete 36-frame effects.
-    for case in range(896 + 32):
-        full = case >= 896
+    params = game.address["lbl_3_data_26E9C"]
+    # Retain the original 896 single updates and 32 complete 36-frame effects.
+    # Both original starting sizes are zero and both targets are 250000.
+    for case in range(896 + 32 + 256):
+        full = 896 <= case < 928
+        sizes = []
+        if case >= 928:
+            # Differentiate both table rows and exercise growth in both directions.
+            sizes = [(rng.randint(1, 150000), rng.randint(180000, 250000)),
+                     (rng.randint(350000, 500000), rng.randint(260000, 320000))]
+            for row, pair in enumerate(sizes):
+                cpu.mem_write(params + 4 * (10 * row + 4), struct.pack(">ii", *pair))
         count = 11 if full else 1 + case % 11
+        if sizes:
+            count = 2
         cpu.mem_write(emitter + 12, struct.pack(">IIH", pool, emitter, 0xA000 | count))
         for i in range(count):
             # The two groups in fn_3_147778 have four and seven particles.
@@ -84,7 +95,11 @@ def cases(game):
                 scale, width, height = (rng.uniform(0, 5) for _ in range(3))
                 delay = rng.choice((-1, 0, 0, 0, 1, 3))
                 alpha = rng.choice((0, 1, 254, 255, rng.randrange(256)))
-                life = rng.choice((1, 2, life, life - grow + 1, life - grow, rng.randint(1, life)))
+                if sizes:
+                    delay = 0
+                    life -= case % grow
+                else:
+                    life = rng.choice((1, 2, life, life - grow + 1, life - grow, rng.randint(1, life)))
             nxt = pool + (i + 1) * 80 if i + 1 < count else 0
             node = struct.pack(">I4xf4xf36xff3xB4xhhB3x", nxt, rng.uniform(-50, 50), scale,
                                width, height, alpha, delay, life, kind)
@@ -100,7 +115,7 @@ def cases(game):
             frames.append([reverse, done, index(head), state, snapshot(), events.copy()])
             if full:
                 assert done == (frame == 35)
-        yield [initial, frames]
+        yield [initial, frames, sizes]
 
 
 def main():
@@ -109,7 +124,7 @@ def main():
     samples = list(cases(game))
     with TemporaryDirectory() as folder:
         unit = Path(__file__).with_suffix(".c").resolve()
-        exports = ["fn_3_14737C", "setup", "countWord"]
+        exports = ["fn_3_14737C", "setup", "countWord", "lbl_3_data_26E9C"]
         module = compile_wasm(Path(folder), [unit], exports, imports=True)
         subprocess.run(["node", unit.with_suffix(".mjs"), module],
                        input=json.dumps(samples), text=True, check=True)

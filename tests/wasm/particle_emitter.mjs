@@ -40,7 +40,12 @@ const env = {
 const wasm = new WebAssembly.Instance(module, {env}).exports;
 const memory = Buffer.from(wasm.memory.buffer);
 let tested = 0;
-for (const [initial, frames] of cases) {
+for (const [initial, frames, sizes] of cases) {
+    for (const [row, [start, end]] of sizes.entries()) {
+        const offset = wasm.lbl_3_data_26E9C.value + 4 * (10 * row + 4);
+        memory.writeInt32LE(start, offset);
+        memory.writeInt32LE(end, offset + 4);
+    }
     emitter = wasm.setup(initial.length);
     pool = memory.readUInt32LE(emitter + 12);
     for (const [i, [next, y, scale, width, height, alpha, delay, life, kind]] of initial.entries()) {
@@ -74,5 +79,5 @@ for (const [initial, frames] of cases) {
         }
     }
 }
-assert.equal(tested, 2048);
+assert.equal(tested, 2304);
 console.log(tested + " particle updates, list links and draw sequences matched PowerPC");

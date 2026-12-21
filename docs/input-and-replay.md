@@ -176,7 +176,7 @@ python3 tests/wasm/particle_emitter.py
 
 ### Particle growth and removal
 
-The [particle test](../tests/wasm/particle_emitter.py) compares 2,048 updates of [effect 0x26](../src/game/rep_3880.c) with the original game REL. It runs 896 single updates and 32 complete effects with 11 particles over 36 frames. Each frame checks the exact bits of the Y coordinate, width and height, plus alpha, timers, list links, counts, flags and completion result.
+The [particle test](../tests/wasm/particle_emitter.py) compares 2,304 updates of [effect 0x26](../src/game/rep_3880.c) with the original PowerPC routine. The original table supplies 896 single updates and 32 complete effects with 11 particles over 36 frames. Both particle types normally start at zero and grow to the same size. An additional 256 updates use distinct nonzero starting sizes and different targets on both platforms, so a swapped table row or an omitted subtraction changes the result. Each frame checks the exact bits of the Y coordinate, width and height, plus alpha, timers, list links, counts, flags and completion result.
 
 The sort callback alternates between keeping and reversing the list, which exercises changes to the head pointer. The test records depth, blend, size and draw calls. It does not run the camera-depth sort or render pixels.
 

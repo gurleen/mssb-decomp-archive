@@ -809,7 +809,7 @@ Dolphin/TRK_MINNOW_DOLPHIN/targimpl.c:
 	.data       start:0x8010EA28 end:0x8010EA58
 	.bss        start:0x802E8598 end:0x802E8B18
 
-Dolphin/TRK_MINNOW_DOLPHIN/targsupp.c:
+Dolphin/TRK_MINNOW_DOLPHIN/targsupp.s:
 	.text       start:0x80095CB0 end:0x80095CD0
 
 Dolphin/TRK_MINNOW_DOLPHIN/mpc_7xx_603e.c:

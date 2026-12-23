@@ -64,11 +64,11 @@ extern s8 lbl_3_data_214E8[4][3];
 extern s8 lbl_3_data_214F4[4][3];
 extern s16 lbl_3_data_217A4[12];
 
-extern void fn_8003A540(int);
+extern void SetShadowsOff(int);
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void minigamesSetSomePointers2(void);
-extern camera_803c639c_s* fn_80052734(int);
+extern camera_803c639c_s* GetCameraSnapshot(int);
 
 static const Vec lbl_3_rodata_3240 = { 0.0f, -45.0f, 160.0f };
 static u8 lbl_3_bss_B69C[0x1C]; // unreferenced, like the block at B67C in rep_3090
@@ -92,7 +92,7 @@ static inline void updateCpuBatter(MiniGameStruct* mg, s8 slot) {
         switch (g_Pitcher.pitcherActionState) {
         case 2:
             if (mg->_1DD0_u8 == 0) {
-                fn_3_110634();
+                MinigameAiPickSwingFrame();
                 mg->_1DD0_u8 = 1;
             }
             if (g_Pitcher.windupCountdownUntilBallReleased <= mg->_1DCC) {
@@ -115,10 +115,10 @@ static inline void updateCpuBatter(MiniGameStruct* mg, s8 slot) {
         s8 i;                                                                     \
                                                                                   \
         if (g_Minigame.turnOverStatus == 0) {                                     \
-            if (fn_3_108854()) {                                                  \
+            if (MinigameCheckPause()) {                                                  \
                 break;                                                            \
             }                                                                     \
-            fn_3_75560();                                                         \
+            PitcherUpdate();                                                         \
             mg = &g_Minigame;                                                     \
             setCpuInputFlags(0);                                                  \
             i = 0;                                                                \
@@ -127,54 +127,54 @@ static inline void updateCpuBatter(MiniGameStruct* mg, s8 slot) {
             } while (++i < 4);                                                    \
             atBat_batter();                                                       \
             setCpuInputFlags(0);                                                  \
-            fn_3_2EA24();                                                         \
-            fn_3_8A958();                                                         \
+            FieldersUpdateControlled();                                                         \
+            RunnersUpdate();                                                         \
         }                                                                         \
         fn_3_111AC4();                                                            \
     } while (0)
 
 // .text:0x00112BD8 size:0x7C0 mapped:0x80751C6C
-void fn_3_112BD8(void) {
+void BobombDerbyTick(void) {
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_LOAD_GAME:
-        fn_3_112610();
+        BobombDerbyLoad();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING:
-        fn_3_1125D0();
+        BobombDerbyIntro();
         break;
     case GAME_STATUS_TRANSITION_TO_MINIGAME_START:
-        fn_3_112558();
+        BobombDerbyStartRound();
         break;
     case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
-        fn_3_112450();
+        BobombDerbyNextBatter();
         break;
     case GAME_STATUS_DEFAULT:
-        fn_3_112230();
+        BobombDerbyPlayInit();
         break;
     case GAME_STATUS_AT_BAT:
         UPDATE_AT_BAT();
         break;
     case GAME_STATUS_LIVE_BALL:
-        fn_3_111738();
+        BobombDerbyLiveBall();
         break;
     case GAME_STATUS_TRANSITION:
-        fn_3_112128();
+        BobombDerbyEndTurn();
         break;
     case GAME_STATUS_MINIGAME_NEW_ROUND:
-        fn_3_1120E0();
+        BobombDerbyCheckRoundsDone();
         break;
     case GAME_STATUS_INNING_TRANSITION:
-        fn_3_111F80();
+        BobombDerbyTurnFade();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_POSTGAME:
-        fn_3_112070();
+        BobombDerbyFinish();
         break;
     }
 }
 
 // .text:0x001128EC size:0x2EC mapped:0x80751980
-void fn_3_1128EC(void) {
-    camera_803c639c_s* camera = fn_80052734(0);
+void BobombDerbyResultFx(void) {
+    camera_803c639c_s* camera = GetCameraSnapshot(0);
     Vec eye;
     Vec pos;
     Mtx inv;
@@ -205,13 +205,13 @@ void fn_3_1128EC(void) {
         } else {
             type = rand() % 4 + 4;
         }
-        fn_3_BC6D8(&pos, &camera->eye, type, FALSE);
+        StadiumSpawnStreakBurst(&pos, &camera->eye, type, FALSE);
         lbl_3_bss_B699 = !lbl_3_bss_B699;
         g_Minigame._18A6 = rand() % 60 + 60;
     } else {
         g_Minigame._18A6--;
     }
-    fn_8003414C(camera->view);
+    ParticleSetView(camera->view);
 }
 
 // .text:0x001128E8 size:0x4 mapped:0x8075197C
@@ -220,11 +220,11 @@ void fn_3_1128E8(void) {
 }
 
 // .text:0x00112610 size:0x2D8 mapped:0x807516A4
-void fn_3_112610(void) {
+void BobombDerbyLoad(void) {
     int i;
 
     if (g_GameLogic._125 == 0) {
-        fn_3_59A90();
+        ResetPlayCallQueue();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_BOBOMB_DERBY;
         g_Minigame._17C0 = 0;
         for (i = 0; i < 4; i++) {
@@ -288,33 +288,33 @@ void fn_3_112610(void) {
         }
         g_GameLogic._125++;
     } else {
-        fn_3_5A6D4(GAME_STATUS_GAME_START_MOVIE);
+        SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
     }
 }
 
 // .text:0x001125D0 size:0x40 mapped:0x80751664
-void fn_3_1125D0(void) {
+void BobombDerbyIntro(void) {
     sndFXStart(0x1BD, lbl_800EFBA4[6], 0x3F);
-    fn_3_5A6D4(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
+    SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
 
 // .text:0x00112558 size:0x78 mapped:0x807515EC
-void fn_3_112558(void) {
+void BobombDerbyStartRound(void) {
     g_Scores._00++;
     g_Minigame.turnNumberWithinRound = 0;
     if (!g_Minigame.multiPlayerInd) {
-        fn_3_5A6D4(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
+        SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     } else {
         if (g_Scores._00 == 1) {
-            fn_3_10AD48();
+            MinigameShufflePlayers();
         }
-        fn_3_5A6D4(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
-        fn_3_10F550(4, 0);
+        SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
+        MinigameQueueBanner(4, 0);
     }
 }
 
 // .text:0x00112450 size:0x108 mapped:0x807514E4
-void fn_3_112450(void) {
+void BobombDerbyNextBatter(void) {
     switch (g_GameLogic._125) {
     case 0:
         g_Minigame.rosterID = g_Minigame.minigameControlStruct._14[g_Minigame.turnNumberWithinRound];
@@ -322,9 +322,9 @@ void fn_3_112450(void) {
         g_Minigame.miniGameTurnCounter = 0;
         g_Minigame.pointsTargetReachedInd = 0;
         g_Minigame.bOD_HRStreak = 0;
-        fn_3_F578();
-        fn_3_753E8(FALSE);
-        fn_3_6EBB4(-1);
+        BallReset();
+        PitcherResetState(FALSE);
+        setInMemPitcherConstants(-1);
         setBatterContactConstants();
         setInMemBatterConstants(g_Minigame.rosterID);
         lbl_803CBC3C[2] = 0;
@@ -338,17 +338,17 @@ void fn_3_112450(void) {
         break;
     default:
         lbl_3_common_bss_32724._B6 = 1;
-        fn_3_5A6D4(GAME_STATUS_DEFAULT);
+        SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }
 }
 
 // .text:0x00112230 size:0x220 mapped:0x807512C4
-void fn_3_112230(void) {
+void BobombDerbyPlayInit(void) {
     s32 i;
     int type;
 
-    fn_3_1121A4();
+    BobombDerbyResetField();
     g_Minigame.turnOverStatus = 0;
     g_Minigame.bODRelated2 = 0;
     g_Minigame.bODRelated3 = 0;
@@ -384,21 +384,21 @@ void fn_3_112230(void) {
     minigamesSetSomePointers();
     minigamesGXStuff();
     minigamesSetSomePointers2();
-    fn_3_8FC0C();
+    CrowdVoiceStop();
     changeScene(1, 6);
-    fn_3_5A6D4(GAME_STATUS_AT_BAT);
+    SetGameStatus(GAME_STATUS_AT_BAT);
 }
 
 // .text:0x001121A4 size:0x8C mapped:0x80751238
-void fn_3_1121A4(void) {
+void BobombDerbyResetField(void) {
     setInMemBatterConstants(g_Minigame.rosterID);
-    fn_3_F1DC();
-    fn_3_751B4();
+    BallInit();
+    PitcherInit();
     setDefaultInMemBatter();
-    fn_3_8913C();
-    fn_3_58870();
-    fn_3_110A04();
-    fn_3_BF1AC();
+    RunnersResetState();
+    FieldingResetState();
+    BobombDerbyClearAiPads();
+    ResetStadiumEffects();
     Set_803cb848(1);
     g_FieldingLogic._0AE = 0;
     g_UnkSimulation_31AC0.delaySimulation = 0;
@@ -406,40 +406,40 @@ void fn_3_1121A4(void) {
 }
 
 // .text:0x00112128 size:0x7C mapped:0x807511BC
-void fn_3_112128(void) {
+void BobombDerbyEndTurn(void) {
     g_Minigame.turnNumberWithinRound++;
     if (!g_Minigame.multiPlayerInd) {
-        fn_3_5A6D4(GAME_STATUS_TRANSITION_MINIGAME_POSTGAME);
+        SetGameStatus(GAME_STATUS_TRANSITION_MINIGAME_POSTGAME);
     } else if (g_Minigame.turnNumberWithinRound >= g_Minigame.miniGameNumberOfParticipants) {
-        fn_3_5A6D4(GAME_STATUS_MINIGAME_NEW_ROUND);
+        SetGameStatus(GAME_STATUS_MINIGAME_NEW_ROUND);
     } else {
-        fn_3_5A6D4(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
+        SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     }
     lbl_3_common_bss_32724._B7 = 1;
 }
 
 // .text:0x001120E0 size:0x48 mapped:0x80751174
-void fn_3_1120E0(void) {
+void BobombDerbyCheckRoundsDone(void) {
     if (g_Scores._00 >= g_Scores._AA) {
-        fn_3_5A6D4(GAME_STATUS_TRANSITION_MINIGAME_POSTGAME);
+        SetGameStatus(GAME_STATUS_TRANSITION_MINIGAME_POSTGAME);
     } else {
-        fn_3_5A6D4(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
+        SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
     }
 }
 
 // .text:0x00112070 size:0x70 mapped:0x80751104
-void fn_3_112070(void) {
-    fn_3_DE4FC();
-    fn_3_5A6D4(GAME_STATUS_MVP_END_GAME);
+void BobombDerbyFinish(void) {
+    MinigameRankPlayers();
+    SetGameStatus(GAME_STATUS_MVP_END_GAME);
     g_Minigame._18A6 = rand() % 30 + 15;
-    fn_3_155288();
+    ParticleChargePitchFree();
     minigamesSetSomePointers();
     minigamesGXStuff();
     minigamesSetSomePointers2();
 }
 
 // .text:0x00111F80 size:0xF0 mapped:0x80751014
-void fn_3_111F80(void) {
+void BobombDerbyTurnFade(void) {
     switch (g_GameLogic._125) {
     case 0:
         changeScene(1, 6);
@@ -447,20 +447,20 @@ void fn_3_111F80(void) {
         break;
     case 1:
         if (g_GameLogic.FrameCountOfCurrentPitch >= lbl_3_data_18C48[2] ||
-            (g_GameLogic.FrameCountOfCurrentPitch >= lbl_3_data_18C48[1] && fn_3_6C938(1, 0x1100))) {
+            (g_GameLogic.FrameCountOfCurrentPitch >= lbl_3_data_18C48[1] && FindPadPressed(1, 0x1100))) {
             changeScene(3, 6);
             g_GameLogic._125 = 2;
         }
         break;
     case 2:
         if (lbl_8037169C._13) {
-            fn_3_FBD70();
-            fn_3_FBD58();
+            CameraScriptStop();
+            CameraScriptClearFov();
             g_GameLogic._125 = 3;
         }
         break;
     case 3:
-        fn_3_5A6D4(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
+        SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         break;
     }
 }
@@ -481,7 +481,7 @@ void fn_3_111AC4(void) {
                 g_Minigame.pointsTargetReachedInd = 1;
             }
             g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] = 0;
-            fn_3_155288();
+            ParticleChargePitchFree();
         }
         return;
     }
@@ -510,11 +510,11 @@ void fn_3_111A88(void) {
     g_GameLogic.pre_PostMiniGameInd = 1;
     g_GameLogic.minigameLastTurnSuccessInd = 1;
     g_GameLogic.hudLoadingRelated = 1;
-    fn_3_5A6D4(GAME_STATUS_TRANSITION);
+    SetGameStatus(GAME_STATUS_TRANSITION);
 }
 
 // .text:0x001118B4 size:0x1D4 mapped:0x80750948
-void fn_3_1118B4(void) {
+void MinigamePitcherAutoPitch(void) {
     int frame = lbl_3_data_21448[3];
     u8 mode = g_Minigame.GameMode_MiniGame;
     u8 ready = 1;
@@ -550,38 +550,38 @@ void fn_3_1118B4(void) {
                 g_Pitcher.starPitchType = 1;
             }
         }
-        fn_3_750C4(2);
+        SetPitcherActionState(2);
     }
 }
 
 // .text:0x00111738 size:0x17C mapped:0x807507CC
-void fn_3_111738(void) {
+void BobombDerbyLiveBall(void) {
     int i;
 
     ballPhysica();
     fn_3_1111D0();
     if (g_Ball.bODQualifyingHitInd && g_Ball.deadBallReason == 1 &&
         (g_Ball.ballDistanceFromHome > lbl_3_data_21438[3] || g_Minigame.bODRelated3)) {
-        fn_3_110AD4();
+        BobombDerbyBallFxUpdate();
         g_Minigame.bOD_hitFinishedInd = 1;
     }
     for (i = 0; i < 10; i++) {
         if (g_Minigame._1A96[i] != 0) {
             g_Minigame._1A96[i]--;
             if (g_Minigame._1A96[i] == 0) {
-                fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[g_Minigame.rosterID], 0);
+                RumblePlayer(g_Minigame.minigameControlStruct.characterIndex[g_Minigame.rosterID], 0);
             }
         }
     }
     if (g_Ball.deadBallReason == 2) {
         g_Minigame.bOD_hitFinishedInd = 1;
     }
-    fn_3_8F21C();
-    fn_3_1112B4();
+    CrowdUpdate();
+    BobombDerbyScoreHit();
 }
 
 // .text:0x001112B4 size:0x484 mapped:0x80750348
-void fn_3_1112B4(void) {
+void BobombDerbyScoreHit(void) {
     if (g_Minigame.turnOverStatus == 0) {
         if (g_Ball.framesOnGroundUntilPickedUp) {
             g_GameLogic.CountdownUntilFade = lbl_3_data_21448[1];
@@ -591,7 +591,7 @@ void fn_3_1112B4(void) {
             if (g_Ball.deadBallReason == 1) {
                 g_GameLogic.CountdownUntilFade = lbl_3_data_21448[2];
                 g_Minigame.bOD_HRStreak++;
-                fn_3_111038();
+                BobombDerbyRecordSwing();
             } else {
                 g_GameLogic.CountdownUntilFade = lbl_3_data_21448[2];
                 g_Minigame.bODCharacterHRStreakTracker[g_Minigame.rosterID][0] = 0;
@@ -607,7 +607,7 @@ void fn_3_1112B4(void) {
             g_Minigame.pointsTargetReachedInd = 1;
             g_Minigame._1A37 = 1;
             g_Minigame.challenge_minigame_haven_tWonYetIndicator = 0;
-            fn_3_10F550(1, lbl_3_data_21448[9]);
+            MinigameQueueBanner(1, lbl_3_data_21448[9]);
         } else if (g_Minigame.miniGameTurnCounter >= g_Minigame.bODRoundStartingNumPitches) {
             if (!g_Minigame.multiPlayerInd && g_Minigame.soloMinigameDifficulty == 3 && g_Ball.deadBallReason == 1 &&
                 g_Minigame.miniGameTurnCounter < 20) {
@@ -632,21 +632,21 @@ void fn_3_1112B4(void) {
             changeScene(3, 6);
         }
         if (g_GameLogic.CountdownUntilFade <= 0) {
-            fn_3_111250();
+            BobombDerbyEndPlay();
         }
     }
 }
 
 // .text:0x00111250 size:0x64 mapped:0x807502E4
-void fn_3_111250(void) {
+void BobombDerbyEndPlay(void) {
     g_GameLogic.pre_PostMiniGameInd = 1;
     g_GameLogic.minigameLastTurnSuccessInd = 1;
     g_GameLogic.hudLoadingRelated = 1;
-    fn_8003A540(0);
+    SetShadowsOff(0);
     if (g_Minigame.pointsTargetReachedInd == 1) {
-        fn_3_5A6D4(GAME_STATUS_TRANSITION);
+        SetGameStatus(GAME_STATUS_TRANSITION);
     } else {
-        fn_3_5A6D4(GAME_STATUS_DEFAULT);
+        SetGameStatus(GAME_STATUS_DEFAULT);
     }
 }
 
@@ -668,7 +668,7 @@ void fn_3_1111D0(void) {
 }
 
 // .text:0x00111038 size:0x198 mapped:0x807500CC
-void fn_3_111038(void) {
+void BobombDerbyRecordSwing(void) {
     s16 power = g_Ball.Hit_HorizontalPower;
     f32 points;
 
@@ -686,12 +686,12 @@ void fn_3_111038(void) {
     g_Minigame.miniGameLatestPoints[g_Minigame.rosterID] = points;
     g_Minigame.miniGameCurrentPoints[g_Minigame.rosterID] += (s16)points;
     if (!g_d_GameSettings.exhibitionMatchInd && g_Minigame.rosterID == lbl_3_common_bss_37400._40) {
-        fn_3_1608F0(0, points, g_Minigame.bOD_KingBombInd);
+        StarMissionCheckEvent(0, points, g_Minigame.bOD_KingBombInd);
     }
 }
 
 // .text:0x00110AD4 size:0x564 mapped:0x8074FB68
-void fn_3_110AD4(void) {
+void BobombDerbyBallFxUpdate(void) {
     Vec pos;
     f32 x;
     int i;
@@ -707,14 +707,14 @@ void fn_3_110AD4(void) {
         pos.x = g_Ball.AtBat_Contact_BallPos.x;
         pos.y = -g_Ball.AtBat_Contact_BallPos.y;
         pos.z = g_Ball.AtBat_Contact_BallPos.z;
-        g_Minigame.bB_bombBarrelHitInd = fn_3_9FB8C(pos.x, pos.z);
-        g_Minigame.bB_bombBarrelID = fn_3_9FB8C(g_Ball.ballDistanceFromHome, -pos.y);
+        g_Minigame.bB_bombBarrelHitInd = Atan2Angle(pos.x, pos.z);
+        g_Minigame.bB_bombBarrelID = Atan2Angle(g_Ball.ballDistanceFromHome, -pos.y);
         if (g_Pitcher.starPitchInd) {
-            fn_3_BC6D8(&pos, &fn_80052768_getCamera(0)->eye, RandomInt_Game_Range(0, 3), TRUE);
+            StadiumSpawnStreakBurst(&pos, &fn_80052768_getCamera(0)->eye, RandomInt_Game_Range(0, 3), TRUE);
         } else if (g_Minigame.bOD_KingBombInd) {
-            fn_3_BC6D8(&pos, &fn_80052768_getCamera(0)->eye, 13, TRUE);
+            StadiumSpawnStreakBurst(&pos, &fn_80052768_getCamera(0)->eye, 13, TRUE);
         } else {
-            fn_3_BC6D8(&pos, &fn_80052768_getCamera(0)->eye, RandomInt_Game_Range(8, 12), TRUE);
+            StadiumSpawnStreakBurst(&pos, &fn_80052768_getCamera(0)->eye, RandomInt_Game_Range(8, 12), TRUE);
         }
         g_Minigame.bODRelated3 = 1;
         g_Minigame._1DF7 = 1;
@@ -728,7 +728,7 @@ void fn_3_110AD4(void) {
         } else {
             g_Minigame.bODControllerInputAllowedInd = 0;
         }
-        fn_3_155288();
+        ParticleChargePitchFree();
         for (i = 0; i < 10; i++) {
             if (g_Minigame._1A96[i] == 0) {
                 g_Minigame._1A96[i] = lbl_3_data_21448[8];
@@ -756,11 +756,11 @@ void fn_3_110AD4(void) {
         pos.y = pos.y / x;
         pos.y *= -lbl_3_data_21438[3];
         if (g_Pitcher.starPitchInd) {
-            fn_3_BC6D8(&pos, &fn_80052768_getCamera(0)->eye, RandomInt_Game_Range(0, 3), TRUE);
+            StadiumSpawnStreakBurst(&pos, &fn_80052768_getCamera(0)->eye, RandomInt_Game_Range(0, 3), TRUE);
         } else if (g_Minigame._18A0 & 1) {
-            fn_3_BC6D8(&pos, &fn_80052768_getCamera(0)->eye, RandomInt_Game_Range(4, 7), TRUE);
+            StadiumSpawnStreakBurst(&pos, &fn_80052768_getCamera(0)->eye, RandomInt_Game_Range(4, 7), TRUE);
         } else {
-            fn_3_BC6D8(&pos, &fn_80052768_getCamera(0)->eye, RandomInt_Game_Range(8, 12), TRUE);
+            StadiumSpawnStreakBurst(&pos, &fn_80052768_getCamera(0)->eye, RandomInt_Game_Range(8, 12), TRUE);
         }
         g_Minigame._18A6 = RandomInt_Game_Range(lbl_3_data_213E0[2], lbl_3_data_213E0[3]);
         g_Minigame._18A0++;
@@ -797,12 +797,12 @@ int fn_3_110A38(void) {
 }
 
 // .text:0x00110A04 size:0x34 mapped:0x8074FA98
-void fn_3_110A04(void) {
+void BobombDerbyClearAiPads(void) {
     memset(g_Minigame._1D7C, 0, 0x78);
 }
 
 // .text:0x00110634 size:0x3D0 mapped:0x8074F6C8
-void fn_3_110634(void) {
+void MinigameAiPickSwingFrame(void) {
     MiniGameStruct* mg = &g_Minigame;
     int swing[3];
     int timing[3];
@@ -838,7 +838,7 @@ void fn_3_110634(void) {
         }
     } while (++i < 3);
     frame = g_hitShorts.framesUntilChargeIsEnabled;
-    switch (fn_3_9E368(swing, 3)) {
+    switch (PickWeightedIndex(swing, 3)) {
     case 0:
     default:
         frame += RandomInt_Game_Range(3, g_Batter.frameFullyCharged - 3);
@@ -850,7 +850,7 @@ void fn_3_110634(void) {
         frame += RandomInt_Game_Range(3, g_hitShorts.frameChargeDownEnds) + g_Batter.frameChargeDownBegins;
         break;
     }
-    idx = fn_3_9E368(timing, 3);
+    idx = PickWeightedIndex(timing, 3);
     mg->_1DCE_s16 = swingSoundFrame[1][idx] + RandomInt_Game_Range(lbl_3_data_214A0[strength][idx][0], lbl_3_data_214A0[strength][idx][1]);
     mg->_1DCC = (s16)frame - (fn_3_110A38() - mg->_1DCE_s16);
     if (mg->_1DCC < g_hitShorts.framesUntilChargeIsEnabled + 1) {

@@ -45,16 +45,16 @@ extern void* lbl_2_bss_340140;
 extern u8 lbl_8036E548[];
 
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
-extern void fn_8001F228(void);
-extern void fn_8006877C(s32);
+extern void ModelSystemReset(void);
+extern void PlayStreamTrack(s32);
 extern void fn_8006C488(void);
 extern void fn_800B0A14_removeQueue(void);
 extern void* ARAMTransfer(void* entry, s32 arg1, s32 arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
-extern void fn_80068720(s32);
-extern void fn_80021410(void);
+extern void StreamSlotRemove(s32);
+extern void PopSoundGroupsToBase(void);
 
-extern void fn_2_37D98(void);
+extern void ChallengeMapIntroTask(void);
 
 // .data:0x00004B90 size:0x10
 u32 lbl_2_data_4B90[4] = { 0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 };
@@ -89,7 +89,7 @@ void fn_2_1C244(void) {
 void fn_2_1C21C(void) {
     Vec pos;
 
-    fn_2_68DAC(0, &pos);
+    MapWalkerGetPos(0, &pos);
 }
 
 // .text:0x0001C0D4 size:0x148
@@ -102,7 +102,7 @@ void fn_2_1C0D4(void) {
     for (i = 0; i < 8; i++) {
         lbl_2_bss_1A824C->_197756[i] = -1;
     }
-    fn_2_54474();
+    MenuClearGridCells();
     lbl_2_bss_1A8248->_44F2 = 0;
     lbl_2_bss_1A824C->_1976D6 = 0;
     lbl_2_bss_1A824C->_197833 = 0;
@@ -115,28 +115,28 @@ void fn_2_1C0D4(void) {
 }
 
 // .text:0x0001BFD0 size:0x104
-void fn_2_1BFD0(void) {
-    fn_80068720(10);
+void MapSceneRelease(void) {
+    StreamSlotRemove(10);
     lbl_2_bss_1A824C->_1972BC = 1;
     lbl_2_bss_1A824C->selection._02 = 1;
     lbl_2_bss_1A824C->_1976D6 = 0;
     lbl_2_bss_1A8248->_44F2 = 0;
     if (lbl_2_bss_1A824C->_197864 == 0) {
-        fn_2_4E7EC();
+        MenuRestoreHeapBounds();
     }
-    fn_8001F228();
-    fn_80021410();
-    fn_800ACFB0(lbl_800EF808.groups[0x26]);
+    ModelSystemReset();
+    PopSoundGroupsToBase();
+    HeapFreeLow(lbl_800EF808.groups[0x26]);
     if (lbl_2_bss_1A8248->_44F4 != 0) {
-        fn_2_4E8BC();
-        fn_2_4E904();
-        fn_2_4E928();
+        MenuFreeSpani18();
+        MenuFreeSpaniC();
+        MenuFreeSpani15();
     } else {
-        fn_2_4E928();
+        MenuFreeSpani15();
     }
-    fn_2_4E94C();
+    MenuFreeSpani8();
     if (lbl_80366B18.fonts[4] != NULL) {
-        fn_800ACFB0(lbl_80366B18.fonts[4]);
+        HeapFreeLow(lbl_80366B18.fonts[4]);
         lbl_80366B18.fonts[4] = NULL;
     }
     lbl_2_bss_1A823C->_34 = 0;
@@ -144,17 +144,17 @@ void fn_2_1BFD0(void) {
 
 // .text:0x0001BF50 size:0x80
 void fn_2_1BF50(void) {
-    fn_80068720(13);
+    StreamSlotRemove(13);
     lbl_2_bss_1A824C->_1972BC = 1;
     lbl_2_bss_1A824C->selection._02 = 1;
     lbl_2_bss_1A824C->_1976D6 = 0;
     lbl_2_bss_1A8248->_44F2 = 0;
-    fn_2_4E898();
+    MenuFreeSpani17();
     lbl_2_bss_1A823C->_34 = 0;
 }
 
 // .text:0x0001B7B4 size:0x79C
-void fn_2_1B7B4(void) {
+void ChallengeMapEnterStep(void) {
     TeamSetup* data;
     GameInitVariables* settings;
     MenuTask0730* task;
@@ -174,9 +174,9 @@ void fn_2_1B7B4(void) {
     switch (lbl_2_bss_1A823C->_32) {
     case 0:
         fn_8006C488();
-        fn_8001F228();
+        ModelSystemReset();
         fn_2_1C0D4();
-        fn_8000F4B8(0, -1, -1, -1);
+        TextSetPadMask(0, -1, -1, -1);
         lbl_2_bss_1A823C->_32 = 2;
         break;
     case 1:
@@ -198,7 +198,7 @@ void fn_2_1B7B4(void) {
             GXSetCopyClear(lbl_2_data_4BA8._0, 0xFFFFFF);
             changeScene(1, 6);
             if (lbl_2_bss_1A8248->_4415 >= 3) {
-                if (fn_2_4E970() == 1) {
+                if (ChallengeMapLoadPanels() == 1) {
                     lbl_2_bss_1A823C->_32 = 5;
                 }
             } else {
@@ -207,7 +207,7 @@ void fn_2_1B7B4(void) {
         }
         break;
     case 5:
-        sub = fn_800B0A5C_insertQueue(fn_2_37460, 2);
+        sub = fn_800B0A5C_insertQueue(MenuMovieOpenTask, 2);
         sub->_28 = 0;
         task->_10 = 0;
         lbl_2_bss_1A823C->_32 = 6;
@@ -220,13 +220,13 @@ void fn_2_1B7B4(void) {
     case 7:
         lbl_2_bss_1A8234->_162992 = 0;
         lbl_2_bss_1A8230->_32A86 = 0;
-        fn_2_54474();
-        fn_2_2460C();
+        MenuClearGridCells();
+        MapEnterSpawnGrid();
         lbl_2_bss_1A823C->_32 = 8;
         break;
     case 8:
-        fn_8006877C(13);
-        sub = fn_800B0A5C_insertQueue(fn_2_37D98, 2);
+        PlayStreamTrack(13);
+        sub = fn_800B0A5C_insertQueue(ChallengeMapIntroTask, 2);
         sub->_28 = 0;
         task->_10 = 0;
         lbl_2_bss_1A823C->_32 = 9;
@@ -249,12 +249,12 @@ void fn_2_1B7B4(void) {
         break;
     case 12:
         if (lbl_2_bss_1A8248->_44F4 == 0) {
-            sub = fn_800B0A5C_insertQueue(fn_2_1B6CC, 2);
+            sub = fn_800B0A5C_insertQueue(ChallengeMapEnterLoadNewTask, 2);
             sub->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A823C->_32 = 13;
         } else {
-            sub = fn_800B0A5C_insertQueue(fn_2_1B5C0, 2);
+            sub = fn_800B0A5C_insertQueue(ChallengeMapEnterLoadResumeTask, 2);
             sub->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A823C->_32 = 13;
@@ -266,7 +266,7 @@ void fn_2_1B7B4(void) {
         }
         break;
     case 14:
-        fn_800216F8(0x26, fn_800627F8);
+        QueueSoundFileLoad(0x26, ChallengeMapPushSoundGroup);
         task->_10 = 0;
         lbl_2_bss_1A823C->_32 = 15;
         break;
@@ -278,27 +278,27 @@ void fn_2_1B7B4(void) {
     case 18:
         switch (lbl_2_bss_1A823C->_30) {
         case 0:
-            lbl_2_bss_1A8248->_441C = fn_2_20CB0(data->captains[0]);
+            lbl_2_bss_1A8248->_441C = ChallengeCaptainToMap(data->captains[0]);
             lbl_2_bss_1A8248->_441D = lbl_803CB8F0[lbl_2_bss_1A8248->_441C];
             if (lbl_2_bss_1A8248->_1606 == 0) {
                 lbl_2_bss_1A8248->_1605 = 0;
-                fn_2_207FC();
-                fn_2_466AC();
+                ChallengeNewGameInit();
+                StarMissionRecheckGoals();
             } else {
-                fn_2_20328();
-                fn_2_46418();
-                fn_2_468DC();
-                fn_2_466AC();
-                fn_2_467FC();
-                fn_2_454E8();
+                ChallengeContinueInit();
+                ChallengeRestoreCharRecords();
+                ChallengeRefreshCharRecords();
+                StarMissionRecheckGoals();
+                ChallengeUpdateTeamFlags();
+                ChallengeMarkCompletedChars();
             }
-            sub = fn_800B0A5C_insertQueue(fn_2_379D0, 2);
+            sub = fn_800B0A5C_insertQueue(MenuMoviePlayTask, 2);
             sub->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A823C->_32 = 19;
             break;
         case 1:
-            fn_2_468DC();
+            ChallengeRefreshCharRecords();
             lbl_2_bss_1A823C->_32 = 23;
             break;
         case 2:
@@ -323,7 +323,7 @@ void fn_2_1B7B4(void) {
         break;
     case 20:
         lbl_2_bss_1A824C->_197746 = 7;
-        sub = fn_800B0A5C_insertQueue(fn_2_1B314, 2);
+        sub = fn_800B0A5C_insertQueue(MapModelsLoadPhase, 2);
         sub->_28 = 0;
         task->_10 = 0;
         lbl_2_bss_1A823C->_32 = 21;
@@ -334,7 +334,7 @@ void fn_2_1B7B4(void) {
         }
         break;
     case 22:
-        sub = fn_800B0A5C_insertQueue(fn_2_1B1BC, 2);
+        sub = fn_800B0A5C_insertQueue(MapTexturesLoadTask, 2);
         sub->_28 = 0;
         task->_10 = 0;
         lbl_2_bss_1A823C->_32 = 23;
@@ -342,7 +342,7 @@ void fn_2_1B7B4(void) {
     case 23:
         if (task->_10 == 1) {
             task->_10 = 0;
-            ((MenuTask0730*)lbl_803CC1B8)->_00 = fn_2_20D08;
+            ((MenuTask0730*)lbl_803CC1B8)->_00 = ChallengeMapSequencer;
             lbl_2_bss_1A823C->_32 = 0;
         }
         break;
@@ -352,13 +352,13 @@ void fn_2_1B7B4(void) {
 }
 
 // .text:0x0001B6CC size:0xE8
-void fn_2_1B6CC(void) {
+void ChallengeMapEnterLoadNewTask(void) {
     MenuTask0730* task = lbl_803CC1B8;
     MenuTask0730* sub;
 
     switch (task->_28) {
     case 0:
-        sub = fn_800B0A5C_insertQueue(fn_2_409CC, 2);
+        sub = fn_800B0A5C_insertQueue(MenuAramDataLoadTask, 2);
         sub->_28 = 0;
         task->_10 = 0;
         task->_28 = 1;
@@ -369,12 +369,12 @@ void fn_2_1B6CC(void) {
         }
         break;
     case 2:
-        if (fn_2_4EB64() == 1) {
+        if (MenuLoadSpani8() == 1) {
             task->_28 = 3;
         }
         break;
     case 3:
-        if (fn_2_4EB2C() == 1) {
+        if (MenuLoadSpani15() == 1) {
             task->_28 = 4;
         }
         break;
@@ -387,13 +387,13 @@ void fn_2_1B6CC(void) {
 }
 
 // .text:0x0001B5C0 size:0x10C
-void fn_2_1B5C0(void) {
+void ChallengeMapEnterLoadResumeTask(void) {
     MenuTask0730* task = lbl_803CC1B8;
     MenuTask0730* sub;
 
     switch (task->_28) {
     case 0:
-        sub = fn_800B0A5C_insertQueue(fn_2_409CC, 2);
+        sub = fn_800B0A5C_insertQueue(MenuAramDataLoadTask, 2);
         sub->_28 = 0;
         task->_10 = 0;
         task->_28 = 1;
@@ -404,22 +404,22 @@ void fn_2_1B5C0(void) {
         }
         break;
     case 2:
-        if (fn_2_4EB64() == 1) {
+        if (MenuLoadSpani8() == 1) {
             task->_28 = 3;
         }
         break;
     case 3:
-        if (fn_2_4EB2C() == 1) {
+        if (MenuLoadSpani15() == 1) {
             task->_28 = 4;
         }
         break;
     case 4:
-        if (fn_2_4EAF4() == 1) {
+        if (MenuLoadSpaniC() == 1) {
             task->_28 = 5;
         }
         break;
     case 5:
-        if (fn_2_4E9A8() == 1) {
+        if (ChallengeMapLoadStagePanels() == 1) {
             task->_28 = 6;
         }
         break;
@@ -432,12 +432,12 @@ void fn_2_1B5C0(void) {
 }
 
 // .text:0x0001B52C size:0x94
-void fn_2_1B52C(void) {
+void ChallengeMapLoadPanelsTask(void) {
     MenuTask0730* task = lbl_803CC1B8;
 
     switch (task->_28) {
     case 0:
-        if (fn_2_4E970() == 1) {
+        if (ChallengeMapLoadPanels() == 1) {
             task->_28 = 1;
         }
         break;
@@ -453,7 +453,7 @@ void fn_2_1B52C(void) {
 }
 
 // .text:0x0001B314 size:0x218
-void fn_2_1B314(void) {
+void MapModelsLoadPhase(void) {
     MenuTask0730* task = lbl_803CC1B8;
     MenuTask0730* sub;
     s32 i;
@@ -461,7 +461,7 @@ void fn_2_1B314(void) {
     switch (task->_28) {
     case 0:
         lbl_2_bss_1A824C->_197746 = 7;
-        sub = fn_800B0A5C_insertQueue(fn_2_8EA80, 2);
+        sub = fn_800B0A5C_insertQueue(MapModelsLoadTask, 2);
         sub->_28 = 0;
         task->_10 = 0;
         task->_28 = 1;
@@ -472,7 +472,7 @@ void fn_2_1B314(void) {
         }
         break;
     case 2:
-        sub = fn_800B0A5C_insertQueue(fn_2_8E478, 2);
+        sub = fn_800B0A5C_insertQueue(MapModelsLoadTaskStep, 2);
         sub->_28 = 0;
         task->_10 = 0;
         task->_28 = 3;
@@ -485,41 +485,41 @@ void fn_2_1B314(void) {
     case 4:
         for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
             fn_2_8CCAC(i, 1);
-            fn_2_68FBC(i, 1);
+            MenuCharSetMotion(i, 1);
         }
         task->_28 = 5;
         break;
     case 5:
-        fn_2_47CFC();
+        MenuUpdateModels();
         task->_28 = 6;
         break;
     case 6:
         for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
             fn_2_8CCAC(i, 0);
         }
-        fn_2_47CFC();
+        MenuUpdateModels();
         task->_28 = 7;
         break;
     case 7:
-        fn_2_47CFC();
+        MenuUpdateModels();
         task->_28 = 8;
         break;
     case 8:
         task->_28 = 9;
         break;
     case 9:
-        fn_2_8AEE0();
+        MenuModelsAnimateFrame();
         task->_28 = 10;
         break;
     case 10:
         for (i = 0; i < 29; i++) {
             fn_2_8ACB0(i, 0);
         }
-        fn_2_8AEE0();
+        MenuModelsAnimateFrame();
         task->_28 = 11;
         break;
     case 11:
-        fn_2_8AEE0();
+        MenuModelsAnimateFrame();
         task->_28 = 12;
         break;
     case 12:
@@ -531,7 +531,7 @@ void fn_2_1B314(void) {
 }
 
 // .text:0x0001B1BC size:0x158
-void fn_2_1B1BC(void) {
+void MapTexturesLoadTask(void) {
     MenuTask0730* task = lbl_803CC1B8;
     u32* file;
     void* tex;
@@ -557,7 +557,7 @@ void fn_2_1B1BC(void) {
         }
         convertTextureHeader(tex);
         lbl_2_data_4BA0._0->texture = (void*)lbl_2_data_4BA0._0->file[0];
-        fn_8004B1B8((s32)lbl_2_data_4BA0._0->texture);
+        EffectSetTexFile((s32)lbl_2_data_4BA0._0->texture);
         task->_28 = 3;
         break;
     case 3:
@@ -569,7 +569,7 @@ void fn_2_1B1BC(void) {
 }
 
 // .text:0x0001A4C8 size:0xCF4
-void fn_2_1A4C8(void) {
+void MenuGridResetAllCells(void) {
     s32 j;
     MenuItem0A58* entry;
     s32 i;
@@ -797,7 +797,7 @@ s32 fn_2_1A420(void) {
     s32 flag = 0;
 
     if (lbl_2_bss_1A823C->_30 == 3) {
-        fn_2_4AB1C();
+        ChallengeResultTallyScores();
         if (lbl_2_bss_1A824C->_197843 == 0) {
             if (lbl_2_bss_1A8248->_441C == 5) {
                 if (fn_2_46D00() != 0) {

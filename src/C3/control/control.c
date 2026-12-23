@@ -540,7 +540,7 @@ void CTRLBuildInverseMatrix(Control *control, Mtx m) {
 }
 
 // .text:0x800B84AC size:0x348
-void fn_800B84AC(Control* dst, Control* from, Control* to, f32 t) {
+void CTRLInterpolate(Control* dst, Control* from, Control* to, f32 t) {
     f32 inv = 1.0f - t;
     Quaternion* startRot;
     Quaternion* endRot;

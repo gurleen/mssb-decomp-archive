@@ -28,9 +28,9 @@ typedef struct Camera7978 {
     /* 0xD8 */ void (*_D8)(struct Camera7978* cam, u16 held, u16 pressed, u16 repeat, s8* stick);
 } Camera7978; // size: 0xDC
 
-void fn_1_26D28(struct Camera7978* cam, u16 held, u16 pressed, u16 repeat, s8* stick);
-void fn_1_272DC(struct Camera7978* cam, s32 id);
-void fn_1_27330(struct Camera7978* cam);
-void fn_1_273D8(struct Camera7978* cam);
+void DebugCamUpdate(struct Camera7978* cam, u16 held, u16 pressed, u16 repeat, s8* stick);
+void DebugCamLoad(struct Camera7978* cam, s32 id);
+void DebugCamBuildMatrices(struct Camera7978* cam);
+void DebugCamInit(struct Camera7978* cam);
 
 #endif // !__CHALLENGE_rep_7978_H_

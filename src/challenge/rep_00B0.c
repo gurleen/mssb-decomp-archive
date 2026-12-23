@@ -63,8 +63,8 @@ static GXColor lbl_1_data_240[20] ATTRIBUTE_ALIGN(32) = {
 static GXColor lbl_1_data_290 = { 0x3A, 0x6E, 0xA5, 0xFF };
 static GXColor lbl_1_data_294 = { 0x00, 0x00, 0x00, 0x00 };
 Draw00B0 lbl_1_data_298[2] = {
-    { 0, fn_1_19AC },
-    { 0, fn_1_19AC },
+    { 0, StageTestDrawCollision },
+    { 0, StageTestDrawCollision },
 };
 
 // The eight corners of the selected box
@@ -131,7 +131,7 @@ static inline void GDColorMaterial00B0(u32 material) {
 
 // .text:0x00004DD8 size:0xC0
 // Relocates the collision table: its entries are offsets from the file's start
-void fn_1_4DD8(u16* data) {
+void RelocateHeaderTable(u16* data) {
     s32 i;
     u32* table;
 
@@ -144,7 +144,7 @@ void fn_1_4DD8(u16* data) {
 }
 
 // .text:0x00004A24 size:0x3B4
-void fn_1_4A24(Ray00B0* ray, void* mesh) {
+void ClipRayTestMesh(Ray00B0* ray, void* mesh) {
     Vec v[3];
     Vec e[3];
     f32 t;
@@ -224,7 +224,7 @@ void fn_1_4A24(Ray00B0* ray, void* mesh) {
 }
 
 // .text:0x00004728 size:0x2FC
-u32 fn_1_4728(Vec* line, Vec* out) {
+u32 ClipPickBox(Vec* line, Vec* out) {
     u8 hit[256];
     Vec d[4];
     Ray00B0 ray;
@@ -271,7 +271,7 @@ u32 fn_1_4728(Vec* line, Vec* out) {
     ray.material = 0;
     do {
         if (*p++ == 0) {
-            fn_1_4A24(&ray, *list);
+            ClipRayTestMesh(&ray, *list);
         }
         k--;
         list++;
@@ -289,7 +289,7 @@ u32 fn_1_4728(Vec* line, Vec* out) {
 }
 
 // .text:0x00004290 size:0x498
-void fn_1_4290(Vec* line) {
+void DLWriteBoxDiagonal(Vec* line) {
     GDBegin(GX_LINES, GX_VTXFMT0, 2);
     GDPosition3f32(line[0].x, line[0].y, line[0].z);
     GDColor1x8(19);
@@ -298,13 +298,13 @@ void fn_1_4290(Vec* line) {
 }
 
 // .text:0x00004074 size:0x21C
-void fn_1_4074(Vec* pos) {
+void WritePositionIndexed(Vec* pos) {
     GDPosition3f32(pos->x, pos->y, pos->z);
     GDColor1x8(18);
 }
 
 // .text:0x00003E38 size:0x23C
-void fn_1_3E38(Vec* pos, u32 material) {
+void DLWritePositionIndexed(Vec* pos, u32 material) {
     GDPosition3f32(pos->x, pos->y, pos->z);
     GDColorMaterial00B0(material);
 }
@@ -312,7 +312,7 @@ void fn_1_3E38(Vec* pos, u32 material) {
 // .text:0x000025BC size:0x187C
 // n, m and nverts are reused (n for the strip flag, nverts for each strip vertex's
 // material): only then does MWCC allocate them as in the target
-void fn_1_25BC(void* mesh) {
+void DLWriteClipMesh(void* mesh) {
     u32 count;
     u32 n;
     u32 nverts;
@@ -341,10 +341,10 @@ void fn_1_25BC(void* mesh) {
             for (; n != 0; n--) {
                 GDBegin(GX_LINESTRIP, GX_VTXFMT0, 4);
                 first = vtx;
-                fn_1_4074(&vtx++->pos);
-                fn_1_4074(&vtx++->pos);
-                fn_1_4074(&vtx++->pos);
-                fn_1_4074(&first->pos);
+                WritePositionIndexed(&vtx++->pos);
+                WritePositionIndexed(&vtx++->pos);
+                WritePositionIndexed(&vtx++->pos);
+                WritePositionIndexed(&first->pos);
             }
         } else {
             nverts = 0;
@@ -364,30 +364,30 @@ void fn_1_25BC(void* mesh) {
                 nverts = vtx->material;
                 if (m != nverts) {
                     m = nverts;
-                    fn_1_3E38(&vtx[-2].pos, nverts);
-                    fn_1_3E38(&vtx[-1].pos, nverts);
+                    DLWritePositionIndexed(&vtx[-2].pos, nverts);
+                    DLWritePositionIndexed(&vtx[-1].pos, nverts);
                 }
-                fn_1_3E38(&vtx->pos, nverts);
+                DLWritePositionIndexed(&vtx->pos, nverts);
                 vtx++;
             }
             n = count + 2;
             first = (MeshVtx00B0*)(p + 4);
             GDBegin(GX_LINESTRIP, GX_VTXFMT0, n);
             for (; n != 0; n--) {
-                fn_1_4074(&first++->pos);
+                WritePositionIndexed(&first++->pos);
             }
             n = (count + 3) >> 1;
             first = (MeshVtx00B0*)(p + 4);
             GDBegin(GX_LINESTRIP, GX_VTXFMT0, n);
             for (; n != 0; n--) {
-                fn_1_4074(&first->pos);
+                WritePositionIndexed(&first->pos);
                 first += 2;
             }
             n = (count + 2) >> 1;
             first = (MeshVtx00B0*)(p + 4) + 1;
             GDBegin(GX_LINESTRIP, GX_VTXFMT0, n);
             for (; n != 0; n--) {
-                fn_1_4074(&first->pos);
+                WritePositionIndexed(&first->pos);
                 first += 2;
             }
         }
@@ -396,7 +396,7 @@ void fn_1_25BC(void* mesh) {
 }
 
 // .text:0x00001DBC size:0x800
-void fn_1_1DBC(s32 a, s32 b, s32 c, s32 d, s32 color) {
+void DLWriteQuad(s32 a, s32 b, s32 c, s32 d, s32 color) {
     GDPosition3f32(lbl_1_bss_60[a].x, lbl_1_bss_60[a].y, lbl_1_bss_60[a].z);
     GDColor1x8(color);
     GDPosition3f32(lbl_1_bss_60[b].x, lbl_1_bss_60[b].y, lbl_1_bss_60[b].z);
@@ -408,7 +408,7 @@ void fn_1_1DBC(s32 a, s32 b, s32 c, s32 d, s32 color) {
 }
 
 // .text:0x00001BF8 size:0x1C4
-void fn_1_1BF8(Box00B0* boxes, s32 idx) {
+void DLWriteBoxFaces(Box00B0* boxes, s32 idx) {
     Box00B0* box = &boxes[idx];
 
     lbl_1_bss_60[0].x = box->min.x;
@@ -436,16 +436,16 @@ void fn_1_1BF8(Box00B0* boxes, s32 idx) {
     lbl_1_bss_60[7].y = box->max.y;
     lbl_1_bss_60[7].z = box->min.z;
     GDBegin(GX_QUADS, GX_VTXFMT0, 24);
-    fn_1_1DBC(7, 6, 2, 3, 12);
-    fn_1_1DBC(5, 4, 0, 1, 13);
-    fn_1_1DBC(3, 2, 1, 0, 14);
-    fn_1_1DBC(4, 5, 6, 7, 15);
-    fn_1_1DBC(4, 7, 3, 0, 16);
-    fn_1_1DBC(6, 5, 1, 2, 17);
+    DLWriteQuad(7, 6, 2, 3, 12);
+    DLWriteQuad(5, 4, 0, 1, 13);
+    DLWriteQuad(3, 2, 1, 0, 14);
+    DLWriteQuad(4, 5, 6, 7, 15);
+    DLWriteQuad(4, 7, 3, 0, 16);
+    DLWriteQuad(6, 5, 1, 2, 17);
 }
 
 // .text:0x000019AC size:0x24C
-void fn_1_19AC(void) {
+void StageTestDrawCollision(void) {
     Vec line[2];
     u32 size;
     u32 i;
@@ -473,19 +473,19 @@ void fn_1_19AC(void) {
     __GDCurrentDL = &lbl_1_common_bss_472B4._20C;
     if (lbl_1_common_bss_472B4._22E < 0) {
         for (i = 0; i < lbl_1_common_bss_472B4._228; i++) {
-            fn_1_25BC(*list++);
+            DLWriteClipMesh(*list++);
         }
-        fn_1_4290(lbl_1_data_200);
+        DLWriteBoxDiagonal(lbl_1_data_200);
     } else {
-        fn_1_25BC(list[lbl_1_common_bss_472B4._22E]);
-        fn_1_4290(lbl_1_data_200);
+        DLWriteClipMesh(list[lbl_1_common_bss_472B4._22E]);
+        DLWriteBoxDiagonal(lbl_1_data_200);
         if (lbl_1_common_bss_472B4._239) {
-            fn_1_1BF8(*lbl_1_common_bss_472B4._224, lbl_1_common_bss_472B4._22E);
+            DLWriteBoxFaces(*lbl_1_common_bss_472B4._224, lbl_1_common_bss_472B4._22E);
         }
     }
-    if (fn_1_4728(lbl_1_data_200, line)) {
+    if (ClipPickBox(lbl_1_data_200, line)) {
         PSVECAdd(&line[0], &line[1], &line[1]);
-        fn_1_4290(line);
+        DLWriteBoxDiagonal(line);
     }
     GDPadCurr32();
     size = lbl_1_common_bss_472B4._20C.pDisplayListData - lbl_1_common_bss_472B4._20C.begin;
@@ -499,6 +499,6 @@ void fn_1_19AC(void) {
 }
 
 // .text:0x0000196C size:0x40
-void fn_1_196C(void) {
-    fn_800A7D4C(0, &lbl_1_data_298[lbl_803CBBC0]);
+void StageTestAddCollisionDraw(void) {
+    GraphicAddToDrawList(0, &lbl_1_data_298[lbl_803CBBC0]);
 }

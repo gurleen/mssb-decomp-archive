@@ -5,6 +5,6 @@
 #include "Dolphin/mtx.h"
 
 void fn_80026130(s32 index, void* data, f32 arg2);
-void fn_80026134(s32 index, Vec* target);
+void TurnBoneToPoint(s32 index, Vec* target);
 
 #endif // !__STATIC_LOOKAT_H_

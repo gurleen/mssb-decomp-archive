@@ -75,10 +75,10 @@ extern UnkTask3CE0* lbl_803CC1B8;
 
 extern void gOz_GXSetTexture(s32, s32, s32);
 extern void SetDisplayStateTexture(void*, s32, s32);
-extern s32 fn_8005268C(void);
-extern void fn_80052694(s32);
-extern camera_803c639c_s* fn_80052734(s32);
-extern void fn_800A7D4C(s32, void*);
+extern s32 GetCurrentCamera(void);
+extern void SetCurrentCamera(s32);
+extern camera_803c639c_s* GetCameraSnapshot(s32);
+extern void GraphicAddToDrawList(s32, void*);
 extern void fn_800B0A14_removeQueue(void);
 extern UnkTask3CE0* fn_800B0A5C_insertQueue(void (*)(void), s32);
 
@@ -111,8 +111,8 @@ static struct {
     900000,
 };
 static UnkDraw3CE0 lbl_3_data_27F7C[2] = {
-    { 0, fn_3_15FF28 },
-    { 0, fn_3_15FF28 },
+    { 0, HitSparkFrameDraw },
+    { 0, HitSparkFrameDraw },
 };
 static Mtx44 lbl_3_data_28104 = {
     { 2.0f / 640.0f, 0.0f, 0.0f, -1.0f },
@@ -137,7 +137,7 @@ static f32 lbl_3_data_281C0[4][3] ATTRIBUTE_ALIGN(32) = {
 };
 
 // .text:0x0015FF28 size:0x650 mapped:0x8079EFBC
-void fn_3_15FF28(void* arg) {
+void HitSparkFrameDraw(void* arg) {
     UnkDraw3CE0* draw = arg;
     Mtx identity;
     Vec v;
@@ -151,9 +151,9 @@ void fn_3_15FF28(void* arg) {
     PSMTXIdentity(identity);
     GXSetZCompLoc(GX_FALSE);
     fn_3_15F874(FALSE);
-    cameraIdx = fn_8005268C();
-    camera = fn_80052734(cameraIdx);
-    fn_80052694(cameraIdx);
+    cameraIdx = GetCurrentCamera();
+    camera = GetCameraSnapshot(cameraIdx);
+    SetCurrentCamera(cameraIdx);
     gOz_GXSetTexture(0, 0, 0);
     if (lbl_3_common_bss_35154._472 != 0 && lbl_3_common_bss_35154._471 != 0) {
         GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
@@ -233,7 +233,7 @@ void fn_3_15FF28(void* arg) {
 }
 
 // .text:0x0015FB84 size:0x3A4 mapped:0x8079EC18
-void fn_3_15FB84(s32 count, ...) {
+void HitSparkQueueFrame(s32 count, ...) {
     va_list args;
     s32 counts[4];
     f32 height;
@@ -294,7 +294,7 @@ void fn_3_15FB84(s32 count, ...) {
         marker->active = FALSE;
         marker++;
     }
-    fn_800A7D4C(11, &lbl_3_data_27F7C[lbl_803CBBC0]);
+    GraphicAddToDrawList(11, &lbl_3_data_27F7C[lbl_803CBBC0]);
 }
 
 // .text:0x0015FA58 size:0x12C mapped:0x8079EAEC

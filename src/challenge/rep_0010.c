@@ -30,7 +30,7 @@ typedef struct Task0010 {
     /* 0x16 */ s16 _16;
 } Task0010;
 
-// The model viewer task run by fn_1_1E0
+// The model viewer task run by FileStreamCheckTask
 typedef struct ViewTask0010 {
     /* 0x00 */ void (*_00)(void);
     /* 0x04 */ Task0010* _04;
@@ -39,7 +39,7 @@ typedef struct ViewTask0010 {
     /* 0x18 */ u8 _18;
 } ViewTask0010;
 
-// The task of the unused loader chain fn_1_1634, fn_1_15CC and fn_1_1538
+// The task of the unused loader chain BackdropQuadLoad, BackdropQuadConvert and BackdropQuadTask
 typedef struct LoadTask0010 {
     /* 0x00 */ void (*_00)(void);
     /* 0x04 */ u8 _04[0x14 - 0x4];
@@ -76,20 +76,20 @@ extern void* lbl_803CC1B8;
 extern u8 lbl_803CBBC0;
 
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
-extern void fn_800B0C80(void (*callback)(void));
-extern void fn_800A7D4C(s32 arg0, void* arg1);
+extern void TaskPoolSetFunc(void (*callback)(void));
+extern void GraphicAddToDrawList(s32 arg0, void* arg1);
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
 extern void resetAllDrawingStructs(void);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void* skn);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
-extern void fn_80025DDC(void* anim);
+extern void AnimHdr_Relocate(void* anim);
 extern void SetDisplayStateTexture(void* tex, s32 arg1, s32 arg2);
 extern void gOz_GXSetTexture(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_800B0A14_removeQueue(void);
 extern u8 lbl_800F1D78[][16];
-extern void fn_80009144(void);
+extern void StartRootTasks(void);
 
 static s32 lbl_1_data_0[7][4] = {
     { 0x40B, 0x40022EF0, 0x07684800, 0x16B18 },
@@ -101,8 +101,8 @@ static s32 lbl_1_data_0[7][4] = {
     { 0x40B, 0x400397CC, 0x07719800, 0x23FF4 },
 };
 static Draw0010 lbl_1_data_70[2] = {
-    { 0, fn_1_1240 },
-    { 0, fn_1_1240 },
+    { 0, DrawBackdropQuad },
+    { 0, DrawBackdropQuad },
 };
 static s32 lbl_1_data_A0 = 2;
 static GXColor lbl_1_data_A4 = { 0xFF, 0xFF, 0xFF, 0xFF };
@@ -133,16 +133,16 @@ struct {
 s32 lbl_1_bss_0;
 
 // .text:0x00001948 size:0x24
-void fn_1_1948(void) {
+void TestMenuWaitChild(void) {
     Task0010* task = lbl_803CC1B8;
 
     if (task->_10 != 0) {
-        task->_00 = fn_1_11D0;
+        task->_00 = TestMenuReset;
     }
 }
 
 // .text:0x000016A0 size:0x2A8
-void fn_1_16A0(void) {
+void TestMenu(void) {
     Task0010* task = lbl_803CC1B8;
 
     if (lbl_803C77B8[0].repeat == PAD_BUTTON_UP) {
@@ -156,44 +156,44 @@ void fn_1_16A0(void) {
     } else if (lbl_803C77B8[0].pressed == PAD_BUTTON_A) {
         switch ((u8)task->_16) {
         case 0:
-            fn_800B0A5C_insertQueue(fn_1_66C4, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = fn_1_1948;
+            fn_800B0A5C_insertQueue(StageTestEnter, 10);
+            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
             break;
         case 1:
-            fn_800B0A5C_insertQueue(fn_1_8B90, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = fn_1_1948;
+            fn_800B0A5C_insertQueue(SpaniTestMenu, 10);
+            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
             break;
         case 2:
-            fn_800B0A5C_insertQueue(fn_1_17D90, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = fn_1_1948;
+            fn_800B0A5C_insertQueue(MotionViewerEnter, 10);
+            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
             break;
         case 3:
-            fn_800B0A5C_insertQueue(fn_1_28200, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = fn_1_1948;
+            fn_800B0A5C_insertQueue(FxEditorEnter, 10);
+            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
             break;
         case 4:
-            fn_800B0A5C_insertQueue(fn_1_1D514, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = fn_1_1948;
+            fn_800B0A5C_insertQueue(ModelTestEnter, 10);
+            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
             break;
         case 5:
-            fn_800B0A5C_insertQueue(fn_1_26AF8, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = fn_1_1948;
+            fn_800B0A5C_insertQueue(SpriteViewerEnter, 10);
+            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
             break;
         case 6:
-            fn_800B0A5C_insertQueue(fn_1_A2E4, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = fn_1_1948;
+            fn_800B0A5C_insertQueue(SndTestEnter, 10);
+            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
             break;
         case 7:
-            fn_800B0A5C_insertQueue(fn_1_24778, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = fn_1_1948;
+            fn_800B0A5C_insertQueue(SimTestEnter, 10);
+            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
             break;
         case 8:
-            fn_800B0A5C_insertQueue(fn_1_2852C, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = fn_1_1948;
+            fn_800B0A5C_insertQueue(MovieTestEnter, 10);
+            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
             break;
         case 9:
-            fn_800B0A5C_insertQueue(fn_1_29A9C, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = fn_1_1948;
+            fn_800B0A5C_insertQueue(DebugScreenSetup, 10);
+            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
             break;
         case 10:
         case 11:
@@ -204,34 +204,34 @@ void fn_1_16A0(void) {
     } else if (lbl_803C77B8[0].pressed == PAD_BUTTON_START) {
         task->_0C->_10 = 1;
     } else if ((lbl_803C77B8[0].held & (PAD_BUTTON_B | PAD_BUTTON_Y)) == (PAD_BUTTON_B | PAD_BUTTON_Y)) {
-        task->_00 = fn_1_58C;
+        task->_00 = TestMenuStartStreamCheck;
     }
 }
 
 // .text:0x00001634 size:0x6C
-void fn_1_1634(void) {
+void BackdropQuadLoad(void) {
     if (lbl_803C6CF8.transfer.idle == 1) {
         ((LoadTask0010*)lbl_803CC1B8)->_14 = ARAMTransfer(lbl_1_data_0[3], 0, 0, 0);
-        ((LoadTask0010*)lbl_803CC1B8)->_00 = fn_1_15CC;
+        ((LoadTask0010*)lbl_803CC1B8)->_00 = BackdropQuadConvert;
     }
 }
 
 // .text:0x000015CC size:0x68
-void fn_1_15CC(void) {
+void BackdropQuadConvert(void) {
     LoadTask0010* task = lbl_803CC1B8;
 
     if (lbl_803C6CF8.transfer.idle == 1) {
         task->_18 = (u8*)task->_14 + *(u32*)task->_14;
         convertTextureHeader(task->_18);
-        ((LoadTask0010*)lbl_803CC1B8)->_00 = fn_1_1538;
+        ((LoadTask0010*)lbl_803CC1B8)->_00 = BackdropQuadTask;
     }
 }
 
 // .text:0x00001538 size:0x94
-void fn_1_1538(void) {
+void BackdropQuadTask(void) {
     LoadTask0010* task = lbl_803CC1B8;
 
-    fn_800A7D4C(0, &lbl_1_data_70[lbl_803CBBC0]);
+    GraphicAddToDrawList(0, &lbl_1_data_70[lbl_803CBBC0]);
     lbl_1_data_70[lbl_803CBBC0]._08 = task->_18;
     lbl_1_data_70[lbl_803CBBC0]._0C = lbl_1_bss_0;
     lbl_1_data_70[lbl_803CBBC0]._10 = lbl_1_data_A0;
@@ -239,7 +239,7 @@ void fn_1_1538(void) {
 }
 
 // .text:0x00001240 size:0x2F8
-void fn_1_1240(Draw0010* draw) {
+void DrawBackdropQuad(Draw0010* draw) {
     Mtx44 proj;
     Mtx mtx;
     GXColor color;
@@ -290,31 +290,31 @@ void fn_1_1240(Draw0010* draw) {
 }
 
 // .text:0x000011D0 size:0x70
-void fn_1_11D0(void) {
+void TestMenuReset(void) {
     resetAllDrawingStructs();
-    fn_80009144();
-    fn_800AD054(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
+    StartRootTasks();
+    HeapSetBounds(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
     GXSetCopyClear(lbl_1_data_A8, 0xFFFFFF);
-    ((Task0010*)lbl_803CC1B8)->_00 = fn_1_16A0;
+    ((Task0010*)lbl_803CC1B8)->_00 = TestMenu;
 }
 
 // .text:0x00001148 size:0x88
-void fn_1_1148(void) {
+void TestMenuStart(void) {
     Task0010* task = lbl_803CC1B8;
 
     task->_16 = 0;
     task->_14 = 0;
     resetAllDrawingStructs();
-    fn_80009144();
-    fn_800AD054(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
+    StartRootTasks();
+    HeapSetBounds(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
     GXSetCopyClear(lbl_1_data_A8, 0xFFFFFF);
-    ((Task0010*)lbl_803CC1B8)->_00 = fn_1_16A0;
+    ((Task0010*)lbl_803CC1B8)->_00 = TestMenu;
 }
 
 // .text:0x0000110C size:0x3C
 void _prolog(void) {
-    fn_800B0C80(fn_1_1148);
-    fn_800AD054(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
+    TaskPoolSetFunc(TestMenuStart);
+    HeapSetBounds(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
 }
 
 // .text:0x00001108 size:0x4
@@ -324,7 +324,7 @@ void _unresolved(void) {}
 void _epilog(void) {}
 
 // .text:0x00000F2C size:0x1D8
-void fn_1_F2C(s32 mode, s32 frac, s32 normals) {
+void SetDirectDrawMode(s32 mode, s32 frac, s32 normals) {
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
@@ -360,7 +360,7 @@ void fn_1_F2C(s32 mode, s32 frac, s32 normals) {
 }
 
 // .text:0x00000AF4 size:0x438
-void fn_1_AF4(s32 nx, s32 nz, f32 size) {
+void DrawGroundGrid(s32 nx, s32 nz, f32 size) {
     s32 i;
     f32 x0;
     f32 x;
@@ -404,7 +404,7 @@ void fn_1_AF4(s32 nx, s32 nz, f32 size) {
 }
 
 // .text:0x000005EC size:0x508
-void fn_1_5EC(void) {
+void DrawColorTestQuads(void) {
     Mtx44 proj;
     Mtx mtx;
 
@@ -479,25 +479,25 @@ void fn_1_5EC(void) {
 void fn_1_5E8(void) {}
 
 // .text:0x0000058C size:0x5C
-void fn_1_58C(void) {
+void TestMenuStartStreamCheck(void) {
     s32 zero = 0;
 
-    ((Task0010*)fn_800B0A5C_insertQueue(fn_1_1E0, zero))->_10 = zero;
-    ((Task0010*)lbl_803CC1B8)->_00 = fn_1_568;
+    ((Task0010*)fn_800B0A5C_insertQueue(FileStreamCheckTask, zero))->_10 = zero;
+    ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitStreamCheck;
     ((Task0010*)lbl_803CC1B8)->_10 = 0;
 }
 
 // .text:0x00000568 size:0x24
-void fn_1_568(void) {
+void TestMenuWaitStreamCheck(void) {
     Task0010* task = lbl_803CC1B8;
 
     if (task->_10 == 1) {
-        task->_00 = fn_1_16A0;
+        task->_00 = TestMenu;
     }
 }
 
 // .text:0x000001E0 size:0x388
-void fn_1_1E0(void) {
+void FileStreamCheckTask(void) {
     ViewTask0010* task = lbl_803CC1B8;
 
     switch (((Task0010*)lbl_803CC1B8)->_10) {
@@ -505,7 +505,7 @@ void fn_1_1E0(void) {
         LoadFile(lbl_1_data_AC, &lbl_1_bss_4.stream, 0, NULL, 1);
         ((Task0010*)lbl_803CC1B8)->_10++;
     case 1:
-        if (fn_800A8518(1) != 0) {
+        if (StreamControl(1) != 0) {
             ((Task0010*)lbl_803CC1B8)->_10++;
         }
         break;
@@ -519,10 +519,10 @@ void fn_1_1E0(void) {
         if (lbl_803C6CF8.transfer.idle == 1) {
             switch (task->_18 % 19) {
             case 0:
-                fn_1_20(task->_14);
+                RelocateModelRes(task->_14);
                 break;
             case 1:
-                fn_1_E8(task->_14);
+                RelocateModelResCopy(task->_14);
                 break;
             case 2:
             case 3:
@@ -541,10 +541,10 @@ void fn_1_1E0(void) {
             case 16:
             case 17:
             case 18:
-                fn_1_0(task->_14);
+                AnimGetThunk(task->_14);
                 break;
             }
-            fn_800ACFB0(task->_14);
+            HeapFreeLow(task->_14);
             if (lbl_803C77B8[0].held & PAD_BUTTON_B) {
                 ((Task0010*)lbl_803CC1B8)->_10++;
             } else {
@@ -553,13 +553,13 @@ void fn_1_1E0(void) {
         }
         break;
     case 4:
-        if (fn_800A8518(3) != 0) {
+        if (StreamControl(3) != 0) {
             ((Task0010*)lbl_803CC1B8)->_10++;
         }
         break;
     case 5:
-        if (fn_800A88C8() == 0) {
-            fn_800A8B78(&lbl_1_bss_4.stream);
+        if (StreamGetState() == 0) {
+            StreamRemove(&lbl_1_bss_4.stream);
             ((Task0010*)lbl_803CC1B8)->_10++;
         }
         break;
@@ -571,7 +571,7 @@ void fn_1_1E0(void) {
 }
 
 // .text:0x000001B0 size:0x30
-void fn_1_1B0(u32* base, s32 count) {
+void RelocateOffsetTable(u32* base, s32 count) {
     s32 i;
     u32* p = base;
 
@@ -583,7 +583,7 @@ void fn_1_1B0(u32* base, s32 count) {
 }
 
 // .text:0x000000E8 size:0xC8
-void fn_1_E8(Model0010* model) {
+void RelocateModelResCopy(Model0010* model) {
     s32 i;
     u32* data = (u32*)model;
 
@@ -597,12 +597,12 @@ void fn_1_E8(Model0010* model) {
     convertGeometryAndSknHeader((void*)model->_08, (void*)model->_0C);
     haveActLayoutPointToGeoHeader((void*)model->_04, (void*)model->_08);
     if (model->_10 != 0) {
-        fn_80025DDC((void*)model->_10);
+        AnimHdr_Relocate((void*)model->_10);
     }
 }
 
 // .text:0x00000020 size:0xC8
-void fn_1_20(Model0010* model) {
+void RelocateModelRes(Model0010* model) {
     s32 i;
     u32* data = (u32*)model;
 
@@ -616,11 +616,11 @@ void fn_1_20(Model0010* model) {
     convertGeometryAndSknHeader((void*)model->_08, (void*)model->_0C);
     haveActLayoutPointToGeoHeader((void*)model->_04, (void*)model->_08);
     if (model->_10 != 0) {
-        fn_80025DDC((void*)model->_10);
+        AnimHdr_Relocate((void*)model->_10);
     }
 }
 
 // .text:0x00000000 size:0x20
-void fn_1_0(ANIMBank* bank) {
+void AnimGetThunk(ANIMBank* bank) {
     ANIMGet(bank);
 }

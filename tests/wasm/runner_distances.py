@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from harness import GameCube, compile_wasm
 
 
-CALLBACKS = ("fn_3_13DA20", "fn_3_13D5E8")
+CALLBACKS = ("AngleMarginCompare", "ChainChompSprintCompareMargins")
 
 
 def f32(value):

@@ -102,7 +102,7 @@ u8 lbl_80109054[2][4][5] = {
 u8 lbl_803CB8D0[8] = { 3, 2, 1 };
 
 // .text:0x800698F8 size:0x170
-s32 fn_800698F8(s32 charId) {
+s32 CharSoundGroupIndex(s32 charId) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
@@ -172,7 +172,7 @@ s32 fn_800698F8(s32 charId) {
 }
 
 // .text:0x80069854 size:0xA4
-void fn_80069854(void) {
+void TeamLocateCaptains(void) {
     s32 team;
     s32 i;
 
@@ -186,7 +186,7 @@ void fn_80069854(void) {
 }
 
 // .text:0x800697B0 size:0xA4
-s32 fn_800697B0(void) {
+s32 TextLoadMenuTableStep(void) {
     switch (lbl_803CBD24.fontLoadStep) {
     case 0:
         lbl_80366B18.fonts[1] = ARAMTransfer((AssetLoadInstructions*)lbl_80109044, NULL, 1, 0);
@@ -194,7 +194,7 @@ s32 fn_800697B0(void) {
         break;
     case 1:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_800111B4(lbl_80366B18.fonts[1]);
+            FixupOffsetTable(lbl_80366B18.fonts[1]);
             lbl_803CBD24.fontLoadStep = 0;
             return 0;
         }
@@ -249,7 +249,7 @@ static inline void buildTeamChemistry(u8 team) {
 }
 
 // .text:0x80068838 size:0xF78
-void fn_80068838(void) {
+void ChallengeBuildRosters(void) {
     s8 pool[54];
     u8 n;
     s32 i;
@@ -265,7 +265,7 @@ void fn_80068838(void) {
     memset(pool, -1, sizeof(pool));
     for (i = 0; i < 54; i++) {
         if ((s32)starMissionCompletionTracker.characters[i].recruitmentStatus == 2) {
-            if (fn_80067B40(0, i, 1)) {
+            if (MarkCharVariantGroup(0, i, 1)) {
                 for (j = 0; j < 9; j++) {
                     if (i == lbl_80108EDC[j][0]) {
                         break;
@@ -356,39 +356,39 @@ void fn_80068838(void) {
         fn_80067C48(1);
     }
     buildTeamChemistry(0);
-    fn_80069854();
-    fn_8006496C();
-    fn_80069854();
-    fn_800678CC(0);
-    fn_800678CC(1);
+    TeamLocateCaptains();
+    GameSetPlayerPorts();
+    TeamLocateCaptains();
+    TeamComputeNameIndex(0);
+    TeamComputeNameIndex(1);
 }
 
 // .text:0x8006877C size:0xBC
-void fn_8006877C(u8 index) {
+void PlayStreamTrack(u8 index) {
     if (lbl_800EF808._398 != 0) {
-        fn_800A8878(lbl_800E88A4[index][0], lbl_800E88A4[index][0]);
+        SetStreamVolume(lbl_800E88A4[index][0], lbl_800E88A4[index][0]);
         if (index == 12) {
-            fn_800A8AB0(0);
+            StreamSetLoop(0);
         } else {
-            fn_800A8AB0(2);
+            StreamSetLoop(2);
         }
-        fn_800A8E30(&lbl_800E87B4[index], &lbl_8034E478[index], 0, NULL);
-        fn_800A86B4(4);
-        fn_800A86B4(1);
+        StreamAdd(&lbl_800E87B4[index], &lbl_8034E478[index], 0, NULL);
+        StreamCommandSync(4);
+        StreamCommandSync(1);
     }
 }
 
 // .text:0x80068720 size:0x5C
-void fn_80068720(u8 index) {
+void StreamSlotRemove(u8 index) {
     if (lbl_800EF808._398 != 0) {
-        fn_800A86B4(3);
-        fn_800A8B78(&lbl_802E4CE8.entries[index]);
+        StreamCommandSync(3);
+        StreamRemove(&lbl_802E4CE8.entries[index]);
     }
 }
 
 // .text:0x8006862C size:0xF4
-s32 fn_8006862C(u32 frames, u8 target) {
-    u8 vol = fn_800A8864() >> 8;
+s32 StreamFadeOutStep(u32 frames, u8 target) {
+    u8 vol = GetStreamVolume() >> 8;
 
     if (lbl_803CBD18 == 0) {
         lbl_803CBD20 = vol / (frames / 60);
@@ -408,14 +408,14 @@ s32 fn_8006862C(u32 frames, u8 target) {
         lbl_803CBD18 = 0;
         return 0;
     }
-    fn_800A8878(vol, vol);
+    SetStreamVolume(vol, vol);
     lbl_803CBD19++;
     return 1;
 }
 
 // .text:0x80068514 size:0x118
-s32 fn_80068514(u32 frames, u8 target) {
-    lbl_803CBD1F = fn_800A8864() >> 8;
+s32 StreamFadeInStep(u32 frames, u8 target) {
+    lbl_803CBD1F = GetStreamVolume() >> 8;
     if (lbl_803CBD1F >= target) {
         lbl_803CBD1F = target;
         return 0;
@@ -435,16 +435,16 @@ s32 fn_80068514(u32 frames, u8 target) {
         lbl_803CBD1D = 0;
         lbl_803CBD1E = 0;
         lbl_803CBD1C = 0;
-        fn_800A8878(target, target);
+        SetStreamVolume(target, target);
         return 0;
     }
-    fn_800A8878(lbl_803CBD1F, lbl_803CBD1F);
+    SetStreamVolume(lbl_803CBD1F, lbl_803CBD1F);
     lbl_803CBD1D++;
     return 1;
 }
 
 // .text:0x800684A4 size:0x70
-void fn_800684A4(void) {
+void PickRandomCaptains(void) {
     s32* ids = lbl_8034E9A0.captains;
 
     ids[0] = lbl_80108EC4[randRange_FUN_80042bf0(0, 12)];
@@ -454,7 +454,7 @@ void fn_800684A4(void) {
 }
 
 // .text:0x80067F70 size:0x534
-void fn_80067F70(u8 team) {
+void TeamFillCpuRoster(u8 team) {
     s32 n;
     s8 pool[54];
     s32 cap;
@@ -491,7 +491,7 @@ void fn_80067F70(u8 team) {
         } while (pick == -1);
         pool[idx] = -1;
         lbl_8034E9A0._4757[pick] = 1;
-        fn_80067B40(0, pick, 1);
+        MarkCharVariantGroup(0, pick, 1);
         for (i = 0; i < 9; i++) {
             for (j = 0; j < 5; j++) {
                 if (pick == lbl_80108EDC[i][j]) {
@@ -519,7 +519,7 @@ void fn_80067F70(u8 team) {
         lbl_80354720[team][i].battingSlot = i;
         lbl_80354720[team][i].rosterIndex = i;
     }
-    fn_800670A0(team);
+    RateTeamChemistry(team);
 }
 
 // .text:0x80067C48 size:0x328
@@ -559,7 +559,7 @@ void fn_80067C48(u8 team) {
 }
 
 // .text:0x80067B40 size:0x108
-u8 fn_80067B40(s32 arg0, u8 id, u8 value) {
+u8 MarkCharVariantGroup(s32 arg0, u8 id, u8 value) {
     s32 i;
     s32 j;
     s32 k;
@@ -583,7 +583,7 @@ u8 fn_80067B40(s32 arg0, u8 id, u8 value) {
 }
 
 // .text:0x80067AC8 size:0x78
-s16 fn_80067AC8(s16 id, s8 slot) {
+s16 GetCharVariant(s16 id, s8 slot) {
     s32 i;
     s32 j;
 
@@ -604,7 +604,7 @@ s16 fn_80067AC8(s16 id, s8 slot) {
 }
 
 // .text:0x800678CC size:0x1FC
-void fn_800678CC(s32 team) {
+void TeamComputeNameIndex(s32 team) {
     s32 captain;
     s8 color = -1;
     int i;
@@ -627,7 +627,7 @@ void fn_800678CC(s32 team) {
     }
     rank = fn_800675C4(team, captain);
     if (rank == 0) {
-        rank = fn_80067264(team, captain);
+        rank = TeamClassMajority(team, captain);
         if (rank != 0) {
             lbl_8034E9A0.logos[team] = rank - 1 + color * 4;
         } else {
@@ -715,7 +715,7 @@ u8 fn_800675C4(s32 team, s32 captain) {
 }
 
 // .text:0x80067264 size:0x360
-u8 fn_80067264(s32 team, s32 captain) {
+u8 TeamClassMajority(s32 team, s32 captain) {
     s32 counts[4];
     s32 attr[2][9];
     s32 i;
@@ -756,7 +756,7 @@ u8 fn_80067264(s32 team, s32 captain) {
 }
 
 // .text:0x800671FC size:0x68
-void fn_800671FC(void) {
+void PickRandomStadium(void) {
     u8 stadium;
 
     if (lbl_80361B20[0xF5] != 0) {
@@ -770,7 +770,7 @@ void fn_800671FC(void) {
 }
 
 // .text:0x800670A0 size:0x15C
-void fn_800670A0(u8 team) {
+void RateTeamChemistry(u8 team) {
     s32 i;
     s32 sum = 0;
     s32 avg = 0;
@@ -1246,14 +1246,14 @@ void unsure_FillRosterPositions(u8 team) {
 }
 
 // .text:0x800649BC size:0x48
-void fn_800649BC(void) {
+void GamePickHomeAway(void) {
     g_d_GameSettings.home_AwaySetting = randRange_FUN_80042bf0(0, 1);
     gameInitOptions.inningSetting = 3;
     gameInitOptions._3 = lbl_803CB8D0[0];
 }
 
 // .text:0x8006496C size:0x50
-void fn_8006496C(void) {
+void GameSetPlayerPorts(void) {
     u8* ports = (u8*)lbl_8034E9A0.ports;
 
     g_d_GameSettings.PlayerPorts[0] = ports[0];
@@ -1424,7 +1424,7 @@ s8 translateStarPitchHitIndex(u8 index) {
 }
 
 // .text:0x80064534 size:0x220
-void fn_80064534(void) {
+void ResetRankingTables(void) {
     s32 i;
     s32 j;
 
@@ -1446,7 +1446,7 @@ void fn_80064534(void) {
         lbl_803616CC.overall[j].charId = lbl_800E8A68[j].charId;
     }
     for (i = 0; i < 32; i++) {
-        fn_8006C398(&lbl_803616CC.slots[i]);
+        RankingRowReset(&lbl_803616CC.slots[i]);
         lbl_803616CC.slots[i].charId = lbl_800E869C[i];
     }
 }

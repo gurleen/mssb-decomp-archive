@@ -1081,7 +1081,7 @@ typedef struct _UnkStructMinigame {
 
 typedef struct _MiniGameControlStruct {
     /*0x000*/ s8 characterIndex[4];
-    /*0x004*/ u8 _4[4]; // one per player, read by fn_3_126604 (rep_3448)
+    /*0x004*/ u8 _4[4]; // one per player, read by MinigameHowToPlayTask (rep_3448)
     /*0x008*/ u8 _8[4];
     /*0x00C*/ u8 cpuControlled[4];
     /*0x010*/ u8 aIStrength[4];
@@ -1776,7 +1776,7 @@ typedef struct _MiniGameStruct {
     /*0x1C8A*/ u8 _1C8A[4];
     /*0x1C8E*/ u8 _1C8E[4];
     /*0x1C92*/ s8 _1C92[8]; // s8: fn_3_60D80 (rep_E08) compares with cmpwi
-    // Piranha Panic (rep_37A8) loops over four bytes here; fn_3_53130 indexes them per player
+    // Piranha Panic (rep_37A8) loops over four bytes here; FielderIsMovementBlocked indexes them per player
     union {
         struct {
             /*0x1C9A*/ u8 _1C9A;
@@ -1859,7 +1859,7 @@ typedef struct _MiniGameStruct {
     /*0x1DEC*/ f32 _1DEC;
     /*0x1DF0*/ f32 _1DF0;
     // Bob-omb Derby (rep_31F0) reads _1DF4 to _1DF7, Barrel Batter (rep_34B0) stores _1DF4_s16,
-    // rep_3448 keeps one score per player in _1DF4_arr; rep_3448's fn_3_11E364 and Star Dash (rep_3520)
+    // rep_3448 keeps one score per player in _1DF4_arr; rep_3448's PiranhaPanicHudScoreTask and Star Dash (rep_3520)
     // keep per-player flags in _1DF4_u8
     union {
         struct {
@@ -1907,7 +1907,7 @@ typedef struct {
             /* 0x10 */ u32 _10;
             /* 0x14 */ u32 _14;
         };
-        /* 0x0C */ u32 voices[3]; // m_sound's fn_3_90434 keys them off in a loop
+        /* 0x0C */ u32 voices[3]; // m_sound's StopAllSound keys them off in a loop
     };
     /* 0x18 */ u32 _18;
     /* 0x1C */ u32 _1C; // written to after sndFXStartEx
@@ -2038,7 +2038,7 @@ typedef struct {
             /* 0xBA */ u8 _BA;
             /* 0xBB */ u8 _BB;
         };
-        // Per-player state of the minigame fielder AI (rep_AC8's fn_3_2DDB4)
+        // Per-player state of the minigame fielder AI (rep_AC8's MinigameCpuFielderMove)
         struct {
             /* 0x7C */ VecXZ mgTarget[4];
             /* 0x9C */ s16 mgTimer[4];
@@ -2079,7 +2079,7 @@ typedef struct lbl_3_common_bss_DE94_s2 {
     /* 0x0010 */ s32 _0010;
     /* 0x0014 */ s32 _0014;
     /* 0x0018 */ s32 _0018;
-    // fn_3_FD51C resets 0x1C to 0x64 as one block
+    // CameraResetSlot resets 0x1C to 0x64 as one block
     union {
         struct {
             /* 0x001C */ struct Unk3090CtrlPoint* _001C;
@@ -2590,9 +2590,9 @@ extern lbl_3_common_bss_DE94_s lbl_3_common_bss_DE94;
 
 extern BOOL getAnimRelatedCoordinates(int, int, VecXYZ*);
 extern u32 playSoundEffect(int);
-extern void fn_3_5ED98(void);
+extern void GameStartLiveBall(void);
 extern int RandomIndexFromWeights(u8* weights, int count);
-extern void fn_3_FBDAC(int);
-extern void fn_3_FBE24(void);
+extern void CameraScriptStart(int);
+extern void CameraPlayResultScript(void);
 
 #endif // !__UNKNOWN_HOMES_H_

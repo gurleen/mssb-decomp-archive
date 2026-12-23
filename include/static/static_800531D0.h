@@ -3,9 +3,9 @@
 
 #include "mssbTypes.h"
 
-void fn_800531D0(struct SpaniTask* task);
-void fn_80053810(void);
-void fn_80053FE8(void);
+void ScreenBannerUpdateLines(struct SpaniTask* task);
+void ScreenBannerTaskUpdate(void);
+void ScreenBannerTaskInit(void);
 void fn_800542C4(u8 row, u8 cur, struct SpaniTask* task);
 void fn_80054910(void* task, s32 port);
 void fn_80054B00(struct SpaniTask* task, s32 port);

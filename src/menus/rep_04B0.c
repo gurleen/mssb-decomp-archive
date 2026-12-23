@@ -51,16 +51,16 @@ extern struct {
 extern void AnimateCharacter(int actor, int anim, u8, u8, u8, s16, u8, int);
 extern void QueueCharacterAnimation(int actor, int anim, u8, u8, s16, u8, int);
 extern void LITXForm(LITObj* light, Mtx view);
-extern void fn_8004E504(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern void fn_8004E5B4(s32 arg0, s32 arg1, s32 arg2);
+extern void CaptainSelectSetCursors(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void CaptainSelectSetCellOwner(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_8004D4F0(s32 arg0, s32 arg1, s32 arg2);
-extern s32 fn_8004E62C(s32 player, u16 arg1, u16 arg2, u16 arg3);
-extern s32 fn_8004D57C(u16 arg0, u16 arg1, u16 arg2);
+extern s32 CaptainSelectMoveCursor(s32 player, u16 arg1, u16 arg2, u16 arg3);
+extern s32 CaptainSelectStepCursor(u16 arg0, u16 arg1, u16 arg2);
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
-extern void fn_80052D70(void* camera);
-extern void fn_80052968(void);
-extern void fn_8001CB10(void* arg0, s32 arg1);
-extern void fn_8001CCC8(void);
+extern void ResetCameras(void* camera);
+extern void SetupCameras(void);
+extern void ModelSetLightDirs(void* arg0, s32 arg1);
+extern void ModelAllocSceneLights(void);
 
 // Debug menu labels and tables that no code in the module reads
 u32 lbl_2_data_19E8[0x3EC / 4] = {
@@ -135,7 +135,7 @@ u32 lbl_2_data_1E28[0x2C4 / 4] = {
 Vec lbl_2_data_20EC = { 0.8f, -1.1f, -4.9f };
 
 // .text:0x00016724 size:0x14C
-void fn_2_16724(void) {
+void CaptainSelectSetupProjection(void) {
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF }; // unused; its initializer is lbl_2_rodata_500
     Mtx44 proj;
 
@@ -147,7 +147,7 @@ void fn_2_16724(void) {
     lbl_2_bss_1010C.target.z = 10.0f;
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
+    CullViewSetFrustum(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
     lbl_2_bss_1010C._54 = 0;
     lbl_2_bss_1010C._38 = 0.0f;
     lbl_2_bss_1010C._30 = 0;
@@ -155,17 +155,17 @@ void fn_2_16724(void) {
 }
 
 // .text:0x000166CC size:0x58
-void fn_2_166CC(void) {
+void TeamSelectSetupLights(void) {
     u8 stadium = g_d_GameSettings.StadiumID;
 
     g_d_GameSettings.StadiumID = 0;
-    fn_8001CB10(lbl_2_data_1DD4, 4);
-    fn_8001CCC8();
+    ModelSetLightDirs(lbl_2_data_1DD4, 4);
+    ModelAllocSceneLights();
     g_d_GameSettings.StadiumID = stadium;
 }
 
 // .text:0x00016664 size:0x68
-void fn_2_16664(void) {
+void CaptainSelectUpdateModelLights(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -174,7 +174,7 @@ void fn_2_16664(void) {
 }
 
 // .text:0x00016460 size:0x204
-void fn_2_16460(void) {
+void TeamSelectCameraUpdate(void) {
     Vec angle;
     Vec offset = { 0.0f, 0.0f, 100.0f };
     Mtx rotX;
@@ -199,7 +199,7 @@ void fn_2_16460(void) {
     lbl_2_bss_1010C.target.x += lbl_2_bss_1010C.pos.x;
     lbl_2_bss_1010C.target.y += lbl_2_bss_1010C.pos.y;
     lbl_2_bss_1010C.target.z += lbl_2_bss_1010C.pos.z;
-    fn_80052D70(&lbl_2_bss_1010C);
+    ResetCameras(&lbl_2_bss_1010C);
     camera = fn_80052768_getCamera(0);
     camera->eye.x = lbl_2_data_1E00.x;
     camera->eye.y = lbl_2_data_1E00.y;
@@ -207,13 +207,13 @@ void fn_2_16460(void) {
     camera->target.x = lbl_2_data_1E0C.x;
     camera->target.y = lbl_2_data_1E0C.y;
     camera->target.z = lbl_2_data_1E0C.z;
-    fn_80052968();
+    SetupCameras();
     makeLookAtMatrix(lbl_2_bss_1010C.mtx, &lbl_2_bss_1010C.pos, &lbl_2_data_1E18, &lbl_2_bss_1010C.target);
 }
 
 // .text:0x0001641C size:0x44
-void fn_2_1641C(void) {
-    fn_2_1A88();
+void CaptainSelectResetPicks(void) {
+    GameSetupListConnectedPads();
     lbl_8034E9A0._46FC[0] = 0;
     lbl_8034E9A0._46FC[1] = -1;
     lbl_8034E9A0._46FC[2] = -1;
@@ -226,7 +226,7 @@ void fn_2_1641C(void) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_2_15E80(u8 port) {
+void CaptainSelectPadInput(u8 port) {
     PadButtons pad;
     s32 prev;
     s32 first;
@@ -293,30 +293,30 @@ void fn_2_15E80(u8 port) {
         if (lbl_2_bss_100B8._4B != 0) {
             lbl_2_bss_100B8._4A = 0;
         } else {
-            fn_2_14574(&pad);
+            TeamSelectDebugCamInput(&pad);
         }
         return;
     }
     if (lbl_2_bss_100B8._4B != 0) {
-        fn_2_14220(&pad);
+        CaptainSelectDebugInput(&pad);
         return;
     }
 
     if (lbl_803CBBCC->previousStep == 10 && lbl_8034E9A0.captains[port] != -1 && g_d_GameSettings._10 == 0) {
-        fn_8004E5B4(0, lbl_800FE5D4[lbl_2_bss_F410._10[0]], 1);
+        CaptainSelectSetCellOwner(0, lbl_800FE5D4[lbl_2_bss_F410._10[0]], 1);
         for (i = 0; i < 2; i++) {
             switch (lbl_8034E9A0.ports[i]) {
             case 0:
-                fn_8004E504(0, lbl_2_bss_F410._10[i], -1, -1, -1);
+                CaptainSelectSetCursors(0, lbl_2_bss_F410._10[i], -1, -1, -1);
                 break;
             case 1:
-                fn_8004E504(0, -1, lbl_2_bss_F410._10[i], -1, -1);
+                CaptainSelectSetCursors(0, -1, lbl_2_bss_F410._10[i], -1, -1);
                 break;
             case 2:
-                fn_8004E504(0, -1, -1, lbl_2_bss_F410._10[i], -1);
+                CaptainSelectSetCursors(0, -1, -1, lbl_2_bss_F410._10[i], -1);
                 break;
             case 3:
-                fn_8004E504(0, -1, -1, -1, lbl_2_bss_F410._10[i]);
+                CaptainSelectSetCursors(0, -1, -1, -1, lbl_2_bss_F410._10[i]);
                 break;
             }
         }
@@ -327,7 +327,7 @@ void fn_2_15E80(u8 port) {
         first = lbl_2_bss_F410.words[slot];
         do {
             prev = lbl_2_bss_F410.words[slot];
-            fn_2_14CA0(idx, &pad);
+            CaptainSelectStickMove(idx, &pad);
             cur = lbl_2_bss_F410.words[slot];
         } while (lbl_8034E9A0._4757[lbl_800FE5D4[cur]] != 0 && first != cur && prev != cur);
         if (lbl_2_bss_F410.words[port + 4] == lbl_2_bss_F410.words[(port ^ 1) + 4] && lbl_803C5EA4._05 != 0) {
@@ -337,15 +337,15 @@ void fn_2_15E80(u8 port) {
             }
         } else if ((pad.repeat & 0xF) == 0 || (pad.repeat & 0x20)) {
     call:
-            fn_2_15AFC(port, pad.held, pad.pressed, pad.repeat);
+            CaptainSelectSideInput(port, pad.held, pad.pressed, pad.repeat);
         } else if (g_d_GameSettings.GameModeSelected == 5) {
             if (pad.repeat & 3) {
-                fn_2_12238();
-                fn_800625A4(0, 3);
+                TeamSelectFindCaptain();
+                RequestMovie(0, 3);
                 lbl_803CBBC4.step = 3;
             }
         } else if (!(pad.pressed & 0x1000) && (pad.repeat & 0xF) != 0) {
-            fn_800625A4(idx, 3);
+            RequestMovie(idx, 3);
         }
     } else {
         goto call;
@@ -356,7 +356,7 @@ void fn_2_15E80(u8 port) {
 #endif
 
 // .text:0x00015AFC size:0x384
-void fn_2_15AFC(s32 port, u16 hold, u16 trg, u16 rep) {
+void CaptainSelectSideInput(s32 port, u16 hold, u16 trg, u16 rep) {
     s8 players[4];
     s32 id;
     s32 i;
@@ -370,7 +370,7 @@ void fn_2_15AFC(s32 port, u16 hold, u16 trg, u16 rep) {
             }
             if (lbl_803C6028._7F[players[lbl_803C66B0.teamForPort[port]]] < 0 ? TRUE : FALSE) {
                 if (g_d_GameSettings.GameModeSelected != 5) {
-                    id = fn_8004E62C(players[lbl_803C66B0.teamForPort[port]], hold, trg, rep);
+                    id = CaptainSelectMoveCursor(players[lbl_803C66B0.teamForPort[port]], hold, trg, rep);
                     for (i = 0; i < 12; i++) {
                         if (lbl_800FE5D4[i] == id) {
                             id = i;
@@ -378,9 +378,9 @@ void fn_2_15AFC(s32 port, u16 hold, u16 trg, u16 rep) {
                         }
                     }
                     lbl_2_bss_F410._10[lbl_803C66B0.teamForPort[port]] = id;
-                    fn_800625A4(lbl_803C66B0.teamForPort[port], 3);
+                    RequestMovie(lbl_803C66B0.teamForPort[port], 3);
                 } else {
-                    id = fn_8004D57C(hold, trg, rep);
+                    id = CaptainSelectStepCursor(hold, trg, rep);
                     for (i = 0; i < 6; i++) {
                         if (id == lbl_800FE930[lbl_80361B20[0xF4]][i]) {
                             id = i;
@@ -388,26 +388,26 @@ void fn_2_15AFC(s32 port, u16 hold, u16 trg, u16 rep) {
                         }
                     }
                     lbl_2_bss_F410._10[0] = id;
-                    fn_2_12238();
+                    TeamSelectFindCaptain();
                     lbl_803CBBC4.step = 3;
                 }
                 lbl_803297E0.pause._25[lbl_803C66B0.teamForPort[port]] = 0;
             }
         } else if (lbl_803297E0.pause._25[lbl_803C66B0.teamForPort[port]] == 0) {
             if (trg & 0x100) {
-                if (fn_2_35D0(lbl_803C66B0.teamForPort[port]) == 0) {
-                    fn_2_1560C(lbl_803C66B0.teamForPort[port]);
+                if (TeamSelectClosePopup(lbl_803C66B0.teamForPort[port]) == 0) {
+                    CaptainSelectConfirm(lbl_803C66B0.teamForPort[port]);
                 }
             } else if (trg & 0x200) {
-                if (fn_2_35D0(lbl_803C66B0.teamForPort[port]) == 0) {
-                    fn_2_151BC(lbl_803C66B0.teamForPort[port]);
+                if (TeamSelectClosePopup(lbl_803C66B0.teamForPort[port]) == 0) {
+                    CaptainSelectCancel(lbl_803C66B0.teamForPort[port]);
                 }
             } else if (trg & 0x20) {
-                if (fn_2_35D0(lbl_803C66B0.teamForPort[port]) == 0 && g_d_GameSettings.GameModeSelected != 5) {
+                if (TeamSelectClosePopup(lbl_803C66B0.teamForPort[port]) == 0 && g_d_GameSettings.GameModeSelected != 5) {
                     lbl_803297E0.pause._25[lbl_803C66B0.teamForPort[port]] = 1;
                 }
             } else if (trg & 0x10) {
-                if (fn_2_35D0(lbl_803C66B0.teamForPort[port]) == 0) {
+                if (TeamSelectClosePopup(lbl_803C66B0.teamForPort[port]) == 0) {
                                 if (lbl_2_bss_100B8._10[lbl_803C66B0.teamForPort[port]] == 0) {
                         lbl_2_bss_F468._45[lbl_803C66B0.teamForPort[port]] = 1;
                         lbl_2_bss_F468._4B[lbl_803C66B0.teamForPort[port]] = 1;
@@ -421,7 +421,7 @@ void fn_2_15AFC(s32 port, u16 hold, u16 trg, u16 rep) {
 }
 
 // .text:0x00015A90 size:0x6C
-void fn_2_15A90(s32* value, u8 port, s32 max) {
+void MenuCursorWrapInput(s32* value, u8 port, s32 max) {
     u16 buttons = lbl_8034E9A0.pads[port].repeat;
 
     if (buttons & 1) {
@@ -438,7 +438,7 @@ void fn_2_15A90(s32* value, u8 port, s32 max) {
 }
 
 // .text:0x0001560C size:0x484
-void fn_2_1560C(u8 port) {
+void CaptainSelectConfirm(u8 port) {
     s32 player;
 
     if (g_d_GameSettings.GameModeSelected == 5) {
@@ -449,7 +449,7 @@ void fn_2_1560C(u8 port) {
         lbl_2_bss_100B8._10[0] = 1;
         lbl_2_bss_100B8._12[0] = 1;
         fn_8004D4F0(lbl_8034E9A0.ports[0], lbl_8034E9A0.captains[0], 1);
-        fn_2_14BB8(0, 0);
+        CaptainSelectPlayCharAnim(0, 0);
         lbl_803CBBCC->substep = 4;
     } else {
         if (lbl_2_bss_100B8._1C[port] != 0 || lbl_2_bss_100B8._42[port] != 0) {
@@ -458,25 +458,25 @@ void fn_2_1560C(u8 port) {
         if (g_d_GameSettings._10 == 0 && lbl_8036E548._2C50[port]->_25D == 0 && port != 0) {
             return;
         }
-        fn_2_14BB8(port, 0);
+        CaptainSelectPlayCharAnim(port, 0);
         if (lbl_2_bss_100B8._10[port] != 0) {
             return;
         }
         lbl_8034E9A0.captains[port] = lbl_800FE5D4[lbl_2_bss_F410._10[(u8)port]];
         if (g_d_GameSettings._10 == 0 && port != 0) {
             if (lbl_8034E9A0.ports[0] == 0) {
-                fn_8004E5B4(1, lbl_8034E9A0.captains[port], 1);
+                CaptainSelectSetCellOwner(1, lbl_8034E9A0.captains[port], 1);
             } else {
-                fn_8004E5B4(0, lbl_8034E9A0.captains[port], 1);
+                CaptainSelectSetCellOwner(0, lbl_8034E9A0.captains[port], 1);
             }
         } else {
-            fn_8004E5B4(lbl_8034E9A0.ports[port], lbl_8034E9A0.captains[port], 1);
+            CaptainSelectSetCellOwner(lbl_8034E9A0.ports[port], lbl_8034E9A0.captains[port], 1);
         }
         lbl_2_bss_100B8._10[port] = 1;
         lbl_2_bss_100B8._12[port] = 1;
         lbl_8034E9A0._4757[lbl_800FE5D4[lbl_2_bss_F410._10[(u8)port]]] = 1;
         if (port == 0 && g_d_GameSettings._10 == 0 && g_d_GameSettings.GameModeSelected != 5) {
-            fn_800625A4(1, 6);
+            RequestMovie(1, 6);
             lbl_803C66B0.teamForPort[port] = 1;
             player = lbl_8034E9A0.ports[0] == 0;
             lbl_803C6028._74[player] = 1;
@@ -487,49 +487,49 @@ void fn_2_1560C(u8 port) {
             }
             switch (player) {
             case 0:
-                fn_8004E504(0, lbl_2_bss_F410._10[1], -1, -1, -1);
+                CaptainSelectSetCursors(0, lbl_2_bss_F410._10[1], -1, -1, -1);
                 break;
             case 1:
-                fn_8004E504(0, -1, lbl_2_bss_F410._10[1], -1, -1);
+                CaptainSelectSetCursors(0, -1, lbl_2_bss_F410._10[1], -1, -1);
                 break;
             case 2:
-                fn_8004E504(0, -1, -1, lbl_2_bss_F410._10[1], -1);
+                CaptainSelectSetCursors(0, -1, -1, lbl_2_bss_F410._10[1], -1);
                 break;
             case 3:
-                fn_8004E504(0, -1, -1, -1, lbl_2_bss_F410._10[1]);
+                CaptainSelectSetCursors(0, -1, -1, -1, lbl_2_bss_F410._10[1]);
                 break;
             }
             lbl_803C6724._00[1] = lbl_2_bss_F410._10[1];
-            fn_2_15104(lbl_2_bss_F410._10[1], -1, 1, 1);
+            CaptainSelectHoldToConfirm(lbl_2_bss_F410._10[1], -1, 1, 1);
         }
     }
 }
 
 // .text:0x000151BC size:0x450
-void fn_2_151BC(u8 port) {
+void CaptainSelectCancel(u8 port) {
     s32 i;
 
     if (lbl_2_bss_100B8._10[port] != 0) {
         lbl_2_bss_100B8._10[port] = 0;
         lbl_2_bss_100B8._12[port] = 0;
         lbl_8034E9A0._4757[lbl_8034E9A0.captains[port]] = 0;
-        fn_8004E5B4(port, lbl_8034E9A0.captains[port], 0);
+        CaptainSelectSetCellOwner(port, lbl_8034E9A0.captains[port], 0);
     } else if (port != 0) {
         if (lbl_803297E0.pause._25[port] != 0) {
             lbl_803297E0.pause._25[port] = 0;
         }
         if (g_d_GameSettings._10 == 0) {
-            fn_2_16A74(port, 0);
+            MenuModelSetEnabled(port, 0);
             lbl_803C6028._7F[lbl_8034E9A0.ports[lbl_803C66B0.teamForPort[0]]] = -1;
             lbl_2_bss_100B8._10[0] = 0;
             lbl_2_bss_100B8._12[0] = 0;
             lbl_803C66B0.teamForPort[0] = 0;
             lbl_8034E9A0._4757[lbl_8034E9A0.captains[0]] = 0;
-            fn_8004E5B4(0, lbl_8034E9A0.captains[0], 0);
+            CaptainSelectSetCellOwner(0, lbl_8034E9A0.captains[0], 0);
             lbl_8034E9A0.captains[0] = -1;
             lbl_8034E9A0.captains[1] = -1;
-            fn_800625A4(0, 4);
-            fn_2_14BB8(port ^ 1, 1);
+            RequestMovie(0, 4);
+            CaptainSelectPlayCharAnim(port ^ 1, 1);
         } else {
             lbl_8034E9A0._46FC[lbl_8034E9A0.ports[1]] = 1;
             if (lbl_2_bss_100B8._10[0] != 0) {
@@ -543,7 +543,7 @@ void fn_2_151BC(u8 port) {
             lbl_803C6028._7F[lbl_8034E9A0.ports[lbl_803C66B0.teamForPort[port]]] = -1;
             if (lbl_803CBBCC->previousStep == 10 && lbl_2_bss_100B8._10[0] == 0) {
                 lbl_8034E9A0._4757[lbl_8034E9A0.captains[0]] = 0;
-                fn_8004E5B4(0, lbl_8034E9A0.captains[0], 0);
+                CaptainSelectSetCellOwner(0, lbl_8034E9A0.captains[0], 0);
                 lbl_8034E9A0.captains[0] = -1;
                 lbl_8034E9A0.captains[1] = -1;
             }
@@ -551,9 +551,9 @@ void fn_2_151BC(u8 port) {
             lbl_2_bss_100B8._12[port] = 0;
             lbl_803C66B0.teamForPort[port] = 0;
             if (lbl_2_bss_100B8._10[0] != 0) {
-                fn_800625A4(port, 5);
+                RequestMovie(port, 5);
             } else {
-                fn_800625A4(port, 4);
+                RequestMovie(port, 4);
             }
         }
     } else {
@@ -565,17 +565,17 @@ void fn_2_151BC(u8 port) {
         lbl_803297E0.pause._25[0] = 0;
         lbl_2_bss_100B4[0] = 1;
         for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
-            fn_2_16A74(i, 0);
+            MenuModelSetEnabled(i, 0);
         }
         if (g_d_GameSettings.GameModeSelected == 5) {
             lbl_803CBBC4.step = 2;
         } else {
             if (g_d_GameSettings._10 == 0) {
-                fn_800625A4(0, 2);
-                fn_800625A4(1, 2);
+                RequestMovie(0, 2);
+                RequestMovie(1, 2);
             } else if (g_d_GameSettings._10 == 1) {
-                fn_800625A4(0, 2);
-                fn_800625A4(1, 2);
+                RequestMovie(0, 2);
+                RequestMovie(1, 2);
             }
             lbl_803CBCD8._2 = 20;
         }
@@ -584,13 +584,13 @@ void fn_2_151BC(u8 port) {
         lbl_803CBBCC->substep = 8;
     }
     if (g_d_GameSettings._10 == 1) {
-        fn_2_14BB8(port, 1);
+        CaptainSelectPlayCharAnim(port, 1);
     }
-    fn_2_1C34(0x200);
+    MenuPlayButtonSE(0x200);
 }
 
 // .text:0x00015104 size:0xB8
-BOOL fn_2_15104(s32 a, s32 b, u8 port, u8 value) {
+BOOL CaptainSelectHoldToConfirm(s32 a, s32 b, u8 port, u8 value) {
     if (b != a) {
         lbl_2_bss_100B8._1C[port] = 1;
     } else if (lbl_2_bss_100B8._1C[port] != 0) {
@@ -604,7 +604,7 @@ BOOL fn_2_15104(s32 a, s32 b, u8 port, u8 value) {
 }
 
 // .text:0x000150D0 size:0x34
-void fn_2_150D0(u8 port) {
+void CaptainSelectMarkPicked(u8 port) {
     if (lbl_2_bss_100B8._14[port] == 0) {
         lbl_2_bss_100B8._14[port] = 1;
         lbl_2_bss_100B8._1C[port] = 0;
@@ -612,14 +612,14 @@ void fn_2_150D0(u8 port) {
 }
 
 // .text:0x00014FB8 size:0x118
-void fn_2_14FB8(s32 team) {
+void CaptainSelectPickRandom(s32 team) {
     s32 ids[2];
     s32 i;
 
     ids[0] = lbl_80108EC4[lbl_2_bss_F410._10[0]];
     ids[1] = lbl_80108EC4[lbl_2_bss_F410._10[1]];
     do {
-        ids[team] = fn_2_14F8(0, 19);
+        ids[team] = MenuRandRange(0, 19);
         for (i = 0; i < 12; i++) {
             if (lbl_80108EC4[i] == ids[team]) {
                 break;
@@ -630,7 +630,7 @@ void fn_2_14FB8(s32 team) {
 }
 
 // .text:0x00014CA0 size:0x318
-void fn_2_14CA0(u8 port, PadButtons* pad) {
+void CaptainSelectStickMove(u8 port, PadButtons* pad) {
     s32 player;
     s32 id;
     s32 i;
@@ -645,19 +645,19 @@ void fn_2_14CA0(u8 port, PadButtons* pad) {
         }
         switch (player) {
         case 0:
-            fn_8004E504(0, lbl_2_bss_F410._10[port], -1, -1, -1);
+            CaptainSelectSetCursors(0, lbl_2_bss_F410._10[port], -1, -1, -1);
             break;
         case 1:
-            fn_8004E504(0, -1, lbl_2_bss_F410._10[port], -1, -1);
+            CaptainSelectSetCursors(0, -1, lbl_2_bss_F410._10[port], -1, -1);
             break;
         case 2:
-            fn_8004E504(0, -1, -1, lbl_2_bss_F410._10[port], -1);
+            CaptainSelectSetCursors(0, -1, -1, lbl_2_bss_F410._10[port], -1);
             break;
         case 3:
-            fn_8004E504(0, -1, -1, -1, lbl_2_bss_F410._10[port]);
+            CaptainSelectSetCursors(0, -1, -1, -1, lbl_2_bss_F410._10[port]);
             break;
         }
-        id = fn_8004E62C(player, pad->held, pad->pressed, pad->repeat);
+        id = CaptainSelectMoveCursor(player, pad->held, pad->pressed, pad->repeat);
         for (i = 0; i < 12; i++) {
             if (lbl_800FE5D4[i] == id) {
                 id = i;
@@ -666,7 +666,7 @@ void fn_2_14CA0(u8 port, PadButtons* pad) {
         }
         lbl_2_bss_F410._10[port] = id;
     } else {
-        id = fn_8004D57C(pad->held, pad->pressed, pad->repeat);
+        id = CaptainSelectStepCursor(pad->held, pad->pressed, pad->repeat);
         for (i = 0; i < 6; i++) {
             if (id == lbl_800FE930[lbl_80361B20[0xF4]][i]) {
                 id = i;
@@ -678,7 +678,7 @@ void fn_2_14CA0(u8 port, PadButtons* pad) {
 }
 
 // .text:0x00014BB8 size:0xE8
-void fn_2_14BB8(u8 port, s32 mode) {
+void CaptainSelectPlayCharAnim(u8 port, s32 mode) {
     switch (mode) {
     case 0:
         AnimateCharacter(port, 0x6A, 0, 1, 1, 0, 0, -1);
@@ -693,7 +693,7 @@ void fn_2_14BB8(u8 port, s32 mode) {
 }
 
 // .text:0x00014790 size:0x428
-void fn_2_14790(void) {
+void CaptainSelectGuestPadInput(void) {
     s8 port = -1;
     s32 i;
     s32 prev;
@@ -714,7 +714,7 @@ void fn_2_14790(void) {
         if (lbl_2_bss_100B8._10[1] != 0) {
             lbl_2_bss_100B8._10[1] = 0;
             lbl_2_bss_100B8._12[1] = 0;
-            fn_8004E5B4(1, lbl_8034E9A0.captains[1], 0);
+            CaptainSelectSetCellOwner(1, lbl_8034E9A0.captains[1], 0);
             lbl_8034E9A0._4757[lbl_8034E9A0.captains[1]] = 0;
             lbl_8034E9A0.captains[1] = -1;
         }
@@ -730,7 +730,7 @@ void fn_2_14790(void) {
             lbl_803C6724._00[1] = 0;
         }
         lbl_803C6028._74[lbl_8034E9A0.ports[1]] = 0;
-        fn_800625A4(1, 1);
+        RequestMovie(1, 1);
         g_d_GameSettings._10 = 1;
         lbl_803297E0.pause._25[1] = 0;
         lbl_803C6028._7F[1] = -1;
@@ -742,20 +742,20 @@ void fn_2_14790(void) {
         lbl_803C6028._74[lbl_8034E9A0.ports[1]] = 0;
         switch (lbl_8034E9A0.ports[1]) {
         case 0:
-            fn_8004E504(0, lbl_2_bss_F410._10[1], -1, -1, -1);
+            CaptainSelectSetCursors(0, lbl_2_bss_F410._10[1], -1, -1, -1);
             break;
         case 1:
-            fn_8004E504(0, -1, lbl_2_bss_F410._10[1], -1, -1);
+            CaptainSelectSetCursors(0, -1, lbl_2_bss_F410._10[1], -1, -1);
             break;
         case 2:
-            fn_8004E504(0, -1, -1, lbl_2_bss_F410._10[1], -1);
+            CaptainSelectSetCursors(0, -1, -1, lbl_2_bss_F410._10[1], -1);
             break;
         case 3:
-            fn_8004E504(0, -1, -1, -1, lbl_2_bss_F410._10[1]);
+            CaptainSelectSetCursors(0, -1, -1, -1, lbl_2_bss_F410._10[1]);
             break;
         }
         prev = -1;
-        while (!fn_2_15104(lbl_2_bss_F410._10[1], prev, 1, 1)) {
+        while (!CaptainSelectHoldToConfirm(lbl_2_bss_F410._10[1], prev, 1, 1)) {
             prev = lbl_2_bss_F410._10[1];
         }
         lbl_8034E9A0.setupFlags[4] = 0;
@@ -769,7 +769,7 @@ void fn_2_14790(void) {
 }
 
 // .text:0x00014574 size:0x21C
-void fn_2_14574(PadButtons* pad) {
+void TeamSelectDebugCamInput(PadButtons* pad) {
     f32 pos;
 
     if (pad->repeat & 8) {
@@ -812,28 +812,28 @@ void fn_2_14574(PadButtons* pad) {
 }
 
 // .text:0x00014220 size:0x354
-void fn_2_14220(PadButtons* pad) {
+void CaptainSelectDebugInput(PadButtons* pad) {
     switch (lbl_2_bss_100B8._50) {
     case 0:
-        fn_2_14164(pad);
+        CaptainSelectDebugMenuInput(pad);
         break;
     case 1:
-        fn_2_1406C(pad);
+        CaptainSelectDebugSettingsInput(pad);
         break;
     case 2:
-        fn_2_13D70(pad);
+        CaptainSelectDebugUnlockCharsInput(pad);
         break;
     case 3:
-        fn_2_13CA0(pad);
+        CaptainSelectDebugSaveFlagInput(pad);
         break;
     case 4:
-        fn_2_13BA4(pad);
+        CaptainSelectDebugSaveFlagsInput(pad);
         break;
     }
 }
 
 // .text:0x00014164 size:0xBC
-void fn_2_14164(PadButtons* pad) {
+void CaptainSelectDebugMenuInput(PadButtons* pad) {
     if (pad->repeat & 8) {
         lbl_2_bss_100B8._51--;
         if (lbl_2_bss_100B8._51 == 0) {
@@ -855,7 +855,7 @@ void fn_2_14164(PadButtons* pad) {
 }
 
 // .text:0x0001406C size:0xF8
-void fn_2_1406C(PadButtons* pad) {
+void CaptainSelectDebugSettingsInput(PadButtons* pad) {
     if (pad->repeat & 8) {
         lbl_2_bss_100B8._4C--;
         if (lbl_2_bss_100B8._4C < 0) {
@@ -876,7 +876,7 @@ void fn_2_1406C(PadButtons* pad) {
 }
 
 // .text:0x00013D70 size:0x2FC
-void fn_2_13D70(PadButtons* pad) {
+void CaptainSelectDebugUnlockCharsInput(PadButtons* pad) {
     s32 i;
 
     if (pad->repeat & 8) {
@@ -907,7 +907,7 @@ void fn_2_13D70(PadButtons* pad) {
 }
 
 // .text:0x00013CA0 size:0xD0
-void fn_2_13CA0(PadButtons* pad) {
+void CaptainSelectDebugSaveFlagInput(PadButtons* pad) {
     if (pad->repeat & 8) {
         lbl_2_bss_100B8._4E--;
         if (lbl_2_bss_100B8._4E < 0) {
@@ -928,7 +928,7 @@ void fn_2_13CA0(PadButtons* pad) {
 }
 
 // .text:0x00013BA4 size:0xFC
-void fn_2_13BA4(PadButtons* pad) {
+void CaptainSelectDebugSaveFlagsInput(PadButtons* pad) {
     if (pad->repeat & 8) {
         lbl_2_bss_100B8._4F--;
         if (lbl_2_bss_100B8._4F < 0) {

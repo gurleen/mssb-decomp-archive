@@ -22,7 +22,7 @@ def main():
     # stack saves/restores. The stfd/lfd pairs still preserve all scalar FPRs.
     for offset, opcode in ((0x14, 0x1001000E), (0x420, 0x1001000C)):
         for i in range(8):
-            pc = game.address["fn_8000E2D4"] + offset + 12 * i
+            pc = game.address["DrawSpriteDisc"] + offset + 12 * i
             assert game.cpu.mem_read(pc, 4) == struct.pack(">I", opcode | ((31 - i) << 21))
             game.cpu.mem_write(pc, bytes.fromhex("60000000"))
 
@@ -34,7 +34,7 @@ def main():
         draws.append([xyz, rgba])
         cpu.reg_write(UC_PPC_REG_PC, cpu.reg_read(UC_PPC_REG_LR))
 
-    pc = game.address["fn_800B13C0"]
+    pc = game.address["DrawSpriteVerts"]
     game.cpu.hook_add(UC_HOOK_CODE, draw, begin=pc, end=pc)
     rng = random.Random(0xE2D4)
     samples = []
@@ -54,14 +54,14 @@ def main():
         for reg in (UC_PPC_REG_FPR26, UC_PPC_REG_FPR27):
             game.cpu.reg_write(reg, 0)
         draws.clear()
-        game.call("fn_8000E2D4", shape, matrix, style)
+        game.call("DrawSpriteDisc", shape, matrix, style)
         assert len(draws) == int(not hidden)
         if draws:
             assert len(draws[0][1]) == extent + 2
         samples.append([segments, extent, hidden, offsets, colors, transform, draws.copy()])
 
     with TemporaryDirectory() as folder:
-        module = compile_wasm(Path(folder), ["static_8000BA3C"], ["fn_8000E2D4", "__heap_base"], imports=True)
+        module = compile_wasm(Path(folder), ["static_8000BA3C"], ["DrawSpriteDisc", "__heap_base"], imports=True)
         subprocess.run(["node", Path(__file__).with_suffix(".mjs"), module],
                        input=json.dumps(samples), text=True, check=True)
 

@@ -27,7 +27,7 @@ typedef struct UnkModelSet3880 {
     /* 0x18 */ UnkModel3880** _18;
 } UnkModelSet3880;
 
-// What fn_3_151710's caller passes: the model set field of an actor
+// What WallBallOwnedFxSpawn's caller passes: the model set field of an actor
 typedef struct UnkModelRef3880 {
     /* 0x00 */ UnkModelSet3880* set;
     /* 0x04 */ u8 _04[0x6C - 0x4];
@@ -270,24 +270,24 @@ s32 lbl_3_data_26E9C[25] = {
     6, 30, 4, 5, 0, 250000, 350000, 0, 255, 0, 5, 20, 7, 2, 0, 250000, 350000, 0, 120, 0, 0, 0x00410045, 0x004D0049, 0x003F0000, 0,
 };
 
-extern BOOL fn_8001B728(s32, s32, Vec*);
-extern void fn_800B24D4(s32 id);
-extern void fn_800B27DC(Mtx44 proj, GXProjectionType type);
-extern void fn_800B2160(s32 mode);
-extern void fn_800B1468(Vec* corners, u32 color, TexInfo3880* tex);
-extern void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
-extern void fn_80030470(Vec* pos, Vec* dir, Vec* back, UnkBurst3880* burst, s32 n);
-extern Particle3880* fn_80031F34(Particle3880* particles, s32 count);
-extern void fn_80033794(void* particles);
-extern void fn_80033B58(void* texture, s32 index, s32, s32);
+extern BOOL ModelPartTransformPoint(s32, s32, Vec*);
+extern void SprtSetLayer(s32 id);
+extern void SprtSetProjection(Mtx44 proj, GXProjectionType type);
+extern void SprtSetBlendMode(s32 mode);
+extern void DrawSpriteQuadVerts(Vec* corners, u32 color, TexInfo3880* tex);
+extern void ParticleSpawnIntoKind(Vec* pos, Vec* dir, void* effect, s32 id);
+extern void ParticleSpawnSwirl(Vec* pos, Vec* dir, Vec* back, UnkBurst3880* burst, s32 n);
+extern Particle3880* ZSortList(Particle3880* particles, s32 count);
+extern void ParticleNodesFree(void* particles);
+extern void ParticleSetTexture(void* texture, s32 index, s32, s32);
 extern void pitchingMachinePitching(u8 id);
-extern void fn_80033620(Emitter3880* emitter);
-extern void fn_80033CC8(Particle3880* p, void* texture);
-extern void fn_80033F64(f32 width, f32 height, f32 angle);
-extern void fn_8003403C(f32 width, f32 height);
-extern Emitter3880* fn_800339F0(Emitter3880* start, u8 id);
-extern Emitter3880* fn_800337CC(Emitter3880* emitter, s32 count, s32 exact);
-extern Emitter3880* fn_80033A24(BOOL (*update)(Emitter3880*), u8, s32, s32, s32, u8);
+extern void ParticleListSortDepth(Emitter3880* emitter);
+extern void ParticleDrawQuad(Particle3880* p, void* texture);
+extern void ParticleSetQuadSizeRot(f32 width, f32 height, f32 angle);
+extern void ParticleSetQuadSize(f32 width, f32 height);
+extern Emitter3880* ParticleGroupFindKind(Emitter3880* start, u8 id);
+extern Emitter3880* ParticleNodesAlloc(Emitter3880* emitter, s32 count, s32 exact);
+extern Emitter3880* ParticleGroupCreate(BOOL (*update)(Emitter3880*), u8, s32, s32, s32, u8);
 
 // rep_3310.h declares these as void(void) placeholders
 
@@ -302,7 +302,7 @@ static TrailEmitter3880* lbl_3_bss_B850;
 
 // .text:0x00157DB8 size:0x70 mapped:0x80796E4C
 void fn_3_157DB8(s32 end) {
-    FrameEmitter3880* emitter = (FrameEmitter3880*)fn_80033A24(fn_3_157AC4, 0x80, 0, 1, 1, 0x16);
+    FrameEmitter3880* emitter = (FrameEmitter3880*)ParticleGroupCreate(fn_3_157AC4, 0x80, 0, 1, 1, 0x16);
 
     if (emitter != NULL) {
         emitter->frame = 0;
@@ -325,8 +325,8 @@ BOOL fn_3_157AC4(Emitter3880* emitter) {
     p->pos.x = g_Minigame._1AE0 + offset.x + p->_38 * lbl_3_data_266A8[0];
     p->pos.y = g_Minigame._1AE4 + offset.y + p->_3C * lbl_3_data_266A8[1];
     p->pos.z = g_Minigame._1AE8 + offset.z;
-    fn_8003403C(p->_38, p->_3C);
-    fn_80033CC8(emitter->particles, lbl_3_common_bss_32724.textures[0]);
+    ParticleSetQuadSize(p->_38, p->_3C);
+    ParticleDrawQuad(emitter->particles, lbl_3_common_bss_32724.textures[0]);
     if (lbl_80366158._28 == 0) {
         self->frame++;
     }
@@ -359,12 +359,12 @@ f32 fn_3_15791C(s32 frame) {
 }
 
 // .text:0x001578F8 size:0x24 mapped:0x8079698C
-void fn_3_1578F8(void) {
+void ChainChompSprintFreeFx(void) {
     pitchingMachinePitching(0x16);
 }
 
 // .text:0x0015767C size:0x27C mapped:0x80796710
-BOOL fn_3_15767C(Emitter3880* emitter) {
+BOOL PiranhaPanicLineFxUpdate(Emitter3880* emitter) {
     Vec pos;
     Vec dir;
     Vec back;
@@ -382,7 +382,7 @@ BOOL fn_3_15767C(Emitter3880* emitter) {
                 pos.x = piranha->pos.x;
                 pos.y = -piranha->pos.y;
                 pos.z = piranha->pos.z;
-                point = fn_3_1575F0(i);
+                point = MinigameLineFxGetPoint(i);
                 PSVECSubtract(point, &pos, &dir);
                 if (PSVECMag(&dir)) {
                     lbl_3_data_266B0[0]._00 = lbl_3_data_266B0[1]._00 = lbl_3_data_266B0[2]._00 =
@@ -392,13 +392,13 @@ BOOL fn_3_15767C(Emitter3880* emitter) {
                         ids = lbl_3_data_267E4[piranha->kind];
                         lbl_3_data_266B0[0]._04 = ids[0];
                         lbl_3_data_266B0[1]._04 = ids[1];
-                        fn_8002F5F4(&pos, &dir, &lbl_3_data_267A0);
+                        SpawnParticleLine(&pos, &dir, &lbl_3_data_267A0);
                         if (lbl_80366158._28 == 0) {
-                            fn_80030D88(&pos, &dir, &lbl_3_data_266B0[1], 41);
-                            fn_80030D88(&pos, &dir, &lbl_3_data_266B0[2], 41);
+                            ParticleSpawnIntoKind(&pos, &dir, &lbl_3_data_266B0[1], 41);
+                            ParticleSpawnIntoKind(&pos, &dir, &lbl_3_data_266B0[2], 41);
                             PSVECNormalize(&dir, &dir);
                             PSVECSubtract(&pos, point, &back);
-                            fn_80030470(&pos, &dir, &back, &lbl_3_data_266B0[0], 41);
+                            ParticleSpawnSwirl(&pos, &dir, &back, &lbl_3_data_266B0[0], 41);
                         }
                     }
                 }
@@ -414,7 +414,7 @@ BOOL fn_3_15767C(Emitter3880* emitter) {
 }
 
 // .text:0x001575F0 size:0x8C mapped:0x80796684
-Vec* fn_3_1575F0(u32 index) {
+Vec* MinigameLineFxGetPoint(u32 index) {
     TrailNode3880* node;
 
     if (lbl_3_bss_B850 != NULL) {
@@ -429,18 +429,18 @@ Vec* fn_3_1575F0(u32 index) {
 }
 
 // .text:0x00157588 size:0x68 mapped:0x8079661C
-void fn_3_157588(s32 count) {
-    lbl_3_bss_B850 = (TrailEmitter3880*)fn_80033A24(fn_3_15767C, 0x80, 0, (count + 6) / 7, 1, 0x28);
+void PiranhaPanicLineFxCreate(s32 count) {
+    lbl_3_bss_B850 = (TrailEmitter3880*)ParticleGroupCreate(PiranhaPanicLineFxUpdate, 0x80, 0, (count + 6) / 7, 1, 0x28);
     lbl_3_bss_B850->_18 = 0;
 }
 
 // .text:0x00157570 size:0x18 mapped:0x80796604
-void fn_3_157570(void) {
+void MinigameLineFxStop(void) {
     lbl_3_bss_B850->_18 = 1;
 }
 
 // .text:0x001573AC size:0x1C4 mapped:0x80796440
-void fn_3_1573AC(UnkPlayer3880* player) {
+void PiranhaPanicSpawnPlayerFx(UnkPlayer3880* player) {
     Vec pos;
     Vec dir;
     Mtx mtx;
@@ -449,7 +449,7 @@ void fn_3_1573AC(UnkPlayer3880* player) {
     pos.x = lbl_3_data_268FC[player->_252][0] / 100000.0f;
     pos.y = lbl_3_data_268FC[player->_252][1] / 100000.0f;
     pos.z = lbl_3_data_268FC[player->_252][2] / 100000.0f;
-    fn_8001B728(player->_255, 4, &pos);
+    ModelPartTransformPoint(player->_255, 4, &pos);
     control.type = 0;
     CTRLSetRotation(&control, player->rot.x, player->rot.y, player->rot.z);
     CTRLBuildMatrix(&control, mtx);
@@ -459,14 +459,14 @@ void fn_3_1573AC(UnkPlayer3880* player) {
     PSMTXMultVec(mtx, &dir, &dir);
     lbl_3_data_268E4[0]->_00 = lbl_3_data_268E4[1]->_00 = lbl_3_data_268E4[2]->_00 = lbl_3_common_bss_32724.textures[2];
     lbl_3_data_268E4[0]->_04 = lbl_3_data_268E4[1]->_04 = lbl_3_data_267E4[player->_254][1];
-    fn_80030D88(&pos, &dir, lbl_3_data_268E4[0], 41);
-    fn_80030D88(&pos, &dir, lbl_3_data_268E4[1], 41);
-    fn_80030D88(&pos, &dir, lbl_3_data_268E4[2], 41);
+    ParticleSpawnIntoKind(&pos, &dir, lbl_3_data_268E4[0], 41);
+    ParticleSpawnIntoKind(&pos, &dir, lbl_3_data_268E4[1], 41);
+    ParticleSpawnIntoKind(&pos, &dir, lbl_3_data_268E4[2], 41);
 }
 
 // .text:0x0015730C size:0xA0 mapped:0x807963A0
-void fn_3_15730C(u32 index, f32 x, f32 y, f32 z) {
-    Vec* point = fn_3_1575F0(index);
+void MinigameLineFxSetPoint(u32 index, f32 x, f32 y, f32 z) {
+    Vec* point = MinigameLineFxGetPoint(index);
 
     if (point != NULL) {
         point->x = x;
@@ -497,16 +497,16 @@ void fn_3_156D04(u32 index, f32 x, f32 y, f32 z) {
     color = &lbl_3_data_26B84[((UnkMinigame3880*)&g_Minigame)->piranhas[index].kind];
     zoom = fn_80052768_getCamera(0)->zoom;
     scale = 1.0f / zoom;
-    fn_800B24D4(13);
-    point = fn_3_1575F0(index);
+    SprtSetLayer(13);
+    point = MinigameLineFxGetPoint(index);
     if (point != NULL) {
         C_MTXFrustum(proj, -0.175f * scale, 0.175f * scale, 0.25f * scale, -0.25f * scale, 1.0f, 512.0f);
         GXSetProjection(proj, GX_PERSPECTIVE);
-        PSMTXMultVec(fn_80052734(0)->view, point, &a);
+        PSMTXMultVec(GetCameraSnapshot(0)->view, point, &a);
         point->x = x;
         point->y = y;
         point->z = z;
-        PSMTXMultVec(fn_80052734(0)->view, point, &b);
+        PSMTXMultVec(GetCameraSnapshot(0)->view, point, &b);
         PSVECSubtract(&a, &b, &a);
         c = a;
         angle = 0.017453292f * (f32)((rand() % 15000) / 1000.0);
@@ -544,7 +544,7 @@ void fn_3_156D04(u32 index, f32 x, f32 y, f32 z) {
                 quad[3].z = d.z;
                 GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
                 if (lbl_3_bss_B858 != 0) {
-                    fn_3_156970(quad, 0xFFFFFFFF,
+                    FxDrawTexturedQuad(quad, 0xFFFFFFFF,
                                 &lbl_3_common_bss_32724.textures[1]->tex[lbl_3_common_bss_32724.textures[1]->tex[0]._1C]);
                 }
                 if (i >= 4) {
@@ -563,7 +563,7 @@ void fn_3_156D04(u32 index, f32 x, f32 y, f32 z) {
                 quad[3].y = d.y - half;
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
                 n = i + 10;
-                fn_3_156970(quad, *color,
+                FxDrawTexturedQuad(quad, *color,
                             &lbl_3_common_bss_32724.textures[2]->tex[lbl_3_common_bss_32724.textures[2]->tex[n]._1C]);
                 break;
             }
@@ -572,7 +572,7 @@ void fn_3_156D04(u32 index, f32 x, f32 y, f32 z) {
 }
 
 // .text:0x00156970 size:0x394 mapped:0x80795A04
-void fn_3_156970(Vec* corners, u32 color, TexInfo3880* tex) {
+void FxDrawTexturedQuad(Vec* corners, u32 color, TexInfo3880* tex) {
     TexVertex3880 verts[4];
     Mtx mv;
     GXTexObj obj;
@@ -640,18 +640,18 @@ void fn_3_156548(u32 index, f32 x, f32 y, f32 z) {
     s32 n;
 
     scale = 1.0f / fn_80052768_getCamera(0)->zoom;
-    fn_800B24D4(13);
-    point = fn_3_1575F0(index);
+    SprtSetLayer(13);
+    point = MinigameLineFxGetPoint(index);
     if (point != NULL) {
         C_MTXFrustum(proj, -0.175f * scale, 0.175f * scale, 0.25f * scale, -0.25f * scale, 1.0f, 512.0f);
-        fn_800B27DC(proj, GX_PERSPECTIVE);
-        PSMTXMultVec(fn_80052734(0)->view, point, &a);
+        SprtSetProjection(proj, GX_PERSPECTIVE);
+        PSMTXMultVec(GetCameraSnapshot(0)->view, point, &a);
         point->x = x;
         point->y = y;
         point->z = z;
-        PSMTXMultVec(fn_80052734(0)->view, point, &b);
+        PSMTXMultVec(GetCameraSnapshot(0)->view, point, &b);
         PSVECSubtract(&a, &b, &a);
-        fn_800B2160(2);
+        SprtSetBlendMode(2);
         i = 7;
         do {
             switch (i) {
@@ -678,8 +678,8 @@ void fn_3_156548(u32 index, f32 x, f32 y, f32 z) {
                 quad[1].z = d.z;
                 quad[2].z = d.z;
                 quad[3].z = d.z;
-                fn_800B2160(3);
-                fn_800B1468(quad, 0xFFFFFFFF,
+                SprtSetBlendMode(3);
+                DrawSpriteQuadVerts(quad, 0xFFFFFFFF,
                             &lbl_3_common_bss_32724.textures[1]->tex[lbl_3_common_bss_32724.textures[1]->tex[0]._1C]);
                 if (i >= 4) {
                     w = size * (7 - i) / 4.0f + size;
@@ -695,9 +695,9 @@ void fn_3_156548(u32 index, f32 x, f32 y, f32 z) {
                 quad[2].y = d.y + half;
                 quad[3].x = d.x + half;
                 quad[3].y = d.y - half;
-                fn_800B2160(2);
+                SprtSetBlendMode(2);
                 n = i + 1;
-                fn_800B1468(quad, 0xFFFFFFFF,
+                DrawSpriteQuadVerts(quad, 0xFFFFFFFF,
                             &lbl_3_common_bss_32724.textures[1]->tex[lbl_3_common_bss_32724.textures[1]->tex[n]._1C]);
                 break;
             }
@@ -744,16 +744,16 @@ static inline void fn_3_SpawnAtBall(Particle3880* p) {
 }
 
 // .text:0x00156218 size:0x330 mapped:0x807952AC
-void fn_3_156218(void) {
+void ParticleSpawnChargePitch(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES &&
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
-        fn_3_155F08();
+        ParticleChargePitchCreate();
     }
 }
 
 // .text:0x00155F08 size:0x310 mapped:0x80794F9C
-void fn_3_155F08(void) {
-    Emitter3880* emitter = fn_80033A24(fn_3_1552AC, 0x80, 0, lbl_3_data_26BC0[1], 1, 0x1B);
+void ParticleChargePitchCreate(void) {
+    Emitter3880* emitter = ParticleGroupCreate(ParticleChargePitchDraw, 0x80, 0, lbl_3_data_26BC0[1], 1, 0x1B);
 
     if (emitter != NULL) {
         fn_3_155C28(emitter);
@@ -780,7 +780,7 @@ void fn_3_155C28(Emitter3880* emitter) {
 }
 
 // .text:0x001559E4 size:0x244 mapped:0x80794A78
-void fn_3_1559E4(Particle27_3880* p, Vec* pos, Vec* rot) {
+void PiranhaPanicObjFxInitNode(Particle27_3880* p, Vec* pos, Vec* rot) {
     Control control;
     Mtx mtx;
     Vec v;
@@ -812,7 +812,7 @@ void fn_3_1559E4(Particle27_3880* p, Vec* pos, Vec* rot) {
 }
 
 // .text:0x001552AC size:0x738 mapped:0x80794340
-BOOL fn_3_1552AC(Emitter3880* emitter) {
+BOOL ParticleChargePitchDraw(Emitter3880* emitter) {
     Particle3880* p;
     s32 alpha;
     s32 grey;
@@ -820,7 +820,7 @@ BOOL fn_3_1552AC(Emitter3880* emitter) {
     if (lbl_80366158._28 != 0) {
         return FALSE;
     }
-    fn_80033620(emitter);
+    ParticleListSortDepth(emitter);
     p = emitter->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
@@ -831,8 +831,8 @@ BOOL fn_3_1552AC(Emitter3880* emitter) {
                 fn_3_SpawnAtBall(p);
             }
         } else if (p->_4A != 0) {
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, emitter->_10);
+            ParticleSetQuadSize(p->_38, p->_3C);
+            ParticleDrawQuad(p, emitter->_10);
             if (lbl_3_data_26BC0[6] / p->_4A < 2) {
                 alpha = p->color[3];
                 alpha += lbl_3_data_26BC0[5] / (lbl_3_data_26BC0[6] / 2);
@@ -865,7 +865,7 @@ BOOL fn_3_1552AC(Emitter3880* emitter) {
 }
 
 // .text:0x00155288 size:0x24 mapped:0x8079431C
-void fn_3_155288(void) {
+void ParticleChargePitchFree(void) {
     pitchingMachinePitching(0x1B);
 }
 
@@ -875,27 +875,27 @@ void fn_3_155264(void) {
 }
 
 // .text:0x0015521C size:0x48 mapped:0x807942B0
-void fn_3_15521C(s16 id, Vec* pos, Vec* rot) {
+void PiranhaPanicSpawnObjFx(s16 id, Vec* pos, Vec* rot) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES || pos == NULL || rot == NULL) {
         return;
     }
-    fn_3_154C7C(id, pos, rot);
+    PiranhaPanicObjFxCreate(id, pos, rot);
 }
 
 // .text:0x00154C7C size:0x5A0 mapped:0x80793D10
-void fn_3_154C7C(s16 id, Vec* pos, Vec* rot) {
+void PiranhaPanicObjFxCreate(s16 id, Vec* pos, Vec* rot) {
     EmitterSlot3880 tmp;
     Emitter3880* emitter;
     Emitter3880* added;
     Particle3880* last;
 
-    emitter = fn_800339F0(NULL, 0x27);
+    emitter = ParticleGroupFindKind(NULL, 0x27);
     if (emitter != NULL) {
-        added = fn_800337CC(&tmp.base, lbl_3_data_26BC0[1], 1);
+        added = ParticleNodesAlloc(&tmp.base, lbl_3_data_26BC0[1], 1);
         if (added == NULL) {
             return;
         }
-        fn_3_1549F0(added, id, pos, rot);
+        PiranhaPanicObjFxFillNodes(added, id, pos, rot);
         last = emitter->particles;
         if (last != NULL) {
             for (; last->next != NULL; last = last->next) {}
@@ -905,15 +905,15 @@ void fn_3_154C7C(s16 id, Vec* pos, Vec* rot) {
         }
         emitter->count += added->count;
     } else {
-        emitter = fn_80033A24(fn_3_1542F4, 0x80, 0, lbl_3_data_26BC0[1], 1, 0x27);
+        emitter = ParticleGroupCreate(PiranhaPanicObjFxUpdate, 0x80, 0, lbl_3_data_26BC0[1], 1, 0x27);
         if (emitter != NULL) {
-            fn_3_1549F0(emitter, id, pos, rot);
+            PiranhaPanicObjFxFillNodes(emitter, id, pos, rot);
         }
     }
 }
 
 // .text:0x001549F0 size:0x28C mapped:0x80793A84
-void fn_3_1549F0(Emitter3880* emitter, s16 id, Vec* pos, Vec* rot) {
+void PiranhaPanicObjFxFillNodes(Emitter3880* emitter, s16 id, Vec* pos, Vec* rot) {
     Particle27_3880* p;
     u32 i;
 
@@ -931,14 +931,14 @@ void fn_3_1549F0(Emitter3880* emitter, s16 id, Vec* pos, Vec* rot) {
         p->_4D = lbl_3_data_26BC0[0];
         p->_4E = 0;
         if (p->_48 == 0) {
-            fn_3_1559E4(p, pos, rot);
+            PiranhaPanicObjFxInitNode(p, pos, rot);
         }
         p = p->next;
     } while (p != NULL);
 }
 
 // .text:0x001542F4 size:0x6FC mapped:0x80793388
-BOOL fn_3_1542F4(Emitter3880* emitter) {
+BOOL PiranhaPanicObjFxUpdate(Emitter3880* emitter) {
     Particle27_3880* p;
     s32 alpha;
     s32 grey;
@@ -950,7 +950,7 @@ BOOL fn_3_1542F4(Emitter3880* emitter) {
     if (emitter->particles == NULL) {
         return FALSE;
     }
-    p = (Particle27_3880*)(emitter->particles = fn_80031F34(emitter->particles, emitter->count));
+    p = (Particle27_3880*)(emitter->particles = ZSortList(emitter->particles, emitter->count));
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
     do {
@@ -960,11 +960,11 @@ BOOL fn_3_1542F4(Emitter3880* emitter) {
                 deg.x = 57.29578f * p->rotation->x;
                 deg.y = 57.29578f * p->rotation->y;
                 deg.z = 57.29578f * p->rotation->z;
-                fn_3_1559E4(p, p->origin, &deg);
+                PiranhaPanicObjFxInitNode(p, p->origin, &deg);
             }
         } else if (p->_4A != 0) {
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8((Particle3880*)p, emitter->_10);
+            ParticleSetQuadSize(p->_38, p->_3C);
+            ParticleDrawQuad((Particle3880*)p, emitter->_10);
             if (lbl_3_data_26BC0[6] / p->_4A < 2) {
                 alpha = p->color[3];
                 alpha += lbl_3_data_26BC0[5] / (lbl_3_data_26BC0[6] / 2);
@@ -992,7 +992,7 @@ BOOL fn_3_1542F4(Emitter3880* emitter) {
             deg.x = 57.29578f * p->rotation->x;
             deg.y = 57.29578f * p->rotation->y;
             deg.z = 57.29578f * p->rotation->z;
-            fn_3_1559E4(p, p->origin, &deg);
+            PiranhaPanicObjFxInitNode(p, p->origin, &deg);
         }
         p = p->next;
     } while (p != NULL);
@@ -1000,8 +1000,8 @@ BOOL fn_3_1542F4(Emitter3880* emitter) {
 }
 
 // .text:0x00154238 size:0xBC mapped:0x807932CC
-void fn_3_154238(s16 id) {
-    Emitter3880* emitter = fn_800339F0(NULL, 0x27);
+void PiranhaPanicObjFxFree(s16 id) {
+    Emitter3880* emitter = ParticleGroupFindKind(NULL, 0x27);
     Particle27_3880** link;
     Particle27_3880* p;
     Particle27_3880* removed;
@@ -1028,28 +1028,28 @@ void fn_3_154238(s16 id) {
             }
         } while ((p = *link) != NULL);
         if (removed != NULL) {
-            fn_80033794(removed);
+            ParticleNodesFree(removed);
         }
     }
 }
 
 // .text:0x00154214 size:0x24 mapped:0x807932A8
-void fn_3_154214(void) {
+void ParticleFreeKind27(void) {
     pitchingMachinePitching(0x27);
 }
 
 // .text:0x001541C4 size:0x50 mapped:0x80793258
-void fn_3_1541C4(u8 index, u8 kind, Vec* pos) {
+void ChainChompSprintSpawnItemFx(u8 index, u8 kind, Vec* pos) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES &&
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_CHAINCHOMP_SPRINT && pos != NULL) {
-        fn_3_1540E4(index, kind, pos);
+        ChainChompSprintItemFxCreate(index, kind, pos);
     }
 }
 
 // .text:0x001540E4 size:0xE0 mapped:0x80793178
 // The dead blocks stand in for code the original compiled to nothing: without them MWCC
-// inlines this function into fn_3_1541C4, which the target calls it from with bl.
-void fn_3_1540E4(u8 index, u8 kind, Vec* pos) {
+// inlines this function into ChainChompSprintSpawnItemFx, which the target calls it from with bl.
+void ChainChompSprintItemFxCreate(u8 index, u8 kind, Vec* pos) {
     Emitter3880* emitter;
     Particle3880* p;
 
@@ -1069,12 +1069,12 @@ void fn_3_1540E4(u8 index, u8 kind, Vec* pos) {
     { int d; d = 1; }
     { int d; d = 1; }
     { int d; d = 1; }
-    emitter = fn_800339F0(NULL, 0x1C);
+    emitter = ParticleGroupFindKind(NULL, 0x1C);
     if (emitter != NULL) {
-        fn_3_153F8C(emitter, index, kind, pos);
+        ChainChompSprintItemFxFillNodes(emitter, index, kind, pos);
         return;
     }
-    emitter = fn_80033A24(fn_3_151F2C, 0x80, 0, lbl_3_data_26BDC[0] * 15, 1, 0x1C);
+    emitter = ParticleGroupCreate(ChainChompSprintItemFxUpdate, 0x80, 0, lbl_3_data_26BDC[0] * 15, 1, 0x1C);
     if (emitter != NULL) {
         p = emitter->particles;
         do {
@@ -1083,15 +1083,15 @@ void fn_3_1540E4(u8 index, u8 kind, Vec* pos) {
             p->_4F = 0xFF;
             p = p->next;
         } while (p != NULL);
-        fn_3_153F8C(emitter, index, kind, pos);
+        ChainChompSprintItemFxFillNodes(emitter, index, kind, pos);
         memset(lbl_3_bss_B894, 0, 0xF);
     }
 }
 
 // .text:0x00153F8C size:0x158 mapped:0x80793020
 // The dead blocks stand in for code the original compiled to nothing: without them MWCC
-// inlines this function at fn_3_1540E4's two calls, which the target makes with bl.
-void fn_3_153F8C(Emitter3880* emitter, u8 index, u8 kind, Vec* pos) {
+// inlines this function at ChainChompSprintItemFxCreate's two calls, which the target makes with bl.
+void ChainChompSprintItemFxFillNodes(Emitter3880* emitter, u8 index, u8 kind, Vec* pos) {
     Particle3880* p = emitter->particles;
     u8 i = 0;
     u8 flag;
@@ -1114,9 +1114,9 @@ void fn_3_153F8C(Emitter3880* emitter, u8 index, u8 kind, Vec* pos) {
             p->color[3] = lbl_3_data_26BDC[1];
             p->_1C.x = pos->x;
             if (p->_4D) {
-                height = fn_3_119854(2);
+                height = GetMinigameMarkerScale(2);
             } else {
-                height = fn_3_119854(0);
+                height = GetMinigameMarkerScale(0);
             }
             p->_1C.y = -pos->y - 0.1435f * height;
             p->_1C.z = pos->z;
@@ -1130,7 +1130,7 @@ void fn_3_153F8C(Emitter3880* emitter, u8 index, u8 kind, Vec* pos) {
 }
 
 // .text:0x00153E8C size:0x100 mapped:0x80792F20
-void fn_3_153E8C(Particle3880* p, Vec* pos, u8 arg2, u8 arg3, u8 arg4) {
+void ChainChompSprintItemFxInitNode(Particle3880* p, Vec* pos, u8 arg2, u8 arg3, u8 arg4) {
     p->_48 = (arg4 != 0) * lbl_3_data_26BEC[3] + arg4 * lbl_3_data_26BDC[3] / lbl_3_data_26BDC[0];
     p->_4D = arg3 == 4;
     p->_4E = 0;
@@ -1138,7 +1138,7 @@ void fn_3_153E8C(Particle3880* p, Vec* pos, u8 arg2, u8 arg3, u8 arg4) {
     p->color[0] = p->color[1] = p->color[2] = 0xFF;
     p->color[3] = lbl_3_data_26BDC[1];
     p->_1C.x = pos->x;
-    p->_1C.y = -pos->y - 0.1435f * (p->_4D ? fn_3_119854(2) : fn_3_119854(0));
+    p->_1C.y = -pos->y - 0.1435f * (p->_4D ? GetMinigameMarkerScale(2) : GetMinigameMarkerScale(0));
     p->_1C.z = pos->z;
     p->_44 = p->_45 = 0;
 }
@@ -1152,8 +1152,8 @@ void fn_3_1536A8(Particle3880* p, u8 kind) {
     switch (kind) {
     case 1: {
         Mtx rot;
-        camera_803c639c_s* camera = fn_80052734(fn_8005268C());
-        f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
+        camera_803c639c_s* camera = GetCameraSnapshot(GetCurrentCamera());
+        f32 height = p->_4D ? GetMinigameMarkerScale(2) : GetMinigameMarkerScale(0);
         Vec forward = lbl_3_rodata_38DC;
         Vec axis;
         Vec dir;
@@ -1186,8 +1186,8 @@ void fn_3_1536A8(Particle3880* p, u8 kind) {
     }
     case 2: {
         Mtx rot;
-        camera_803c639c_s* camera = fn_80052734(fn_8005268C());
-        f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
+        camera_803c639c_s* camera = GetCameraSnapshot(GetCurrentCamera());
+        f32 height = p->_4D ? GetMinigameMarkerScale(2) : GetMinigameMarkerScale(0);
         Vec forward = lbl_3_rodata_38DC;
         Vec axis;
         Vec dir;
@@ -1223,8 +1223,8 @@ void fn_3_1536A8(Particle3880* p, u8 kind) {
     }
     case 3: {
         Mtx rot;
-        camera_803c639c_s* camera = fn_80052734(fn_8005268C());
-        f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
+        camera_803c639c_s* camera = GetCameraSnapshot(GetCurrentCamera());
+        f32 height = p->_4D ? GetMinigameMarkerScale(2) : GetMinigameMarkerScale(0);
         Vec forward = lbl_3_rodata_38DC;
         Vec axis;
         Vec dir;
@@ -1264,8 +1264,8 @@ void fn_3_1536A8(Particle3880* p, u8 kind) {
 // .text:0x001534C0 size:0x1E8 mapped:0x80792554
 void fn_3_1534C0(Particle3880* p) {
     Mtx rot;
-    camera_803c639c_s* camera = fn_80052734(fn_8005268C());
-    f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
+    camera_803c639c_s* camera = GetCameraSnapshot(GetCurrentCamera());
+    f32 height = p->_4D ? GetMinigameMarkerScale(2) : GetMinigameMarkerScale(0);
     Vec forward = lbl_3_rodata_38DC;
     Vec axis;
     Vec dir;
@@ -1299,8 +1299,8 @@ void fn_3_1534C0(Particle3880* p) {
 // .text:0x001531A4 size:0x31C mapped:0x80792238
 void fn_3_1531A4(Particle3880* p) {
     Mtx rot;
-    camera_803c639c_s* camera = fn_80052734(fn_8005268C());
-    f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
+    camera_803c639c_s* camera = GetCameraSnapshot(GetCurrentCamera());
+    f32 height = p->_4D ? GetMinigameMarkerScale(2) : GetMinigameMarkerScale(0);
     Vec forward = lbl_3_rodata_38DC;
     Vec axis;
     Vec dir;
@@ -1335,7 +1335,7 @@ void fn_3_1531A4(Particle3880* p) {
 }
 
 // .text:0x00152AB4 size:0x6F0 mapped:0x80791B48
-void fn_3_152AB4(u8 index, u8 target) {
+void ChainChompSprintCollectFx(u8 index, u8 target) {
     Emitter3880* emitter;
     Particle3880* p;
     camera_803c639c_s* camera;
@@ -1349,7 +1349,7 @@ void fn_3_152AB4(u8 index, u8 target) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES &&
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_CHAINCHOMP_SPRINT) {
-        emitter = fn_800339F0(NULL, 0x1C);
+        emitter = ParticleGroupFindKind(NULL, 0x1C);
         if (emitter != NULL) {
             p = emitter->particles;
             do {
@@ -1357,7 +1357,7 @@ void fn_3_152AB4(u8 index, u8 target) {
                     p->_48 = 0;
                     p->_4F = 0xFF;
                     fn_3_1524E8(p, TRUE);
-                    camera = fn_80052734(fn_8005268C());
+                    camera = GetCameraSnapshot(GetCurrentCamera());
                     v.x = p->pos.x;
                     v.y = p->pos.y;
                     v.z = p->pos.z;
@@ -1413,8 +1413,8 @@ void fn_3_152AB4(u8 index, u8 target) {
 // .text:0x00152794 size:0x320 mapped:0x80791828
 void fn_3_152794(Particle3880* p) {
     Mtx rot;
-    camera_803c639c_s* camera = fn_80052734(fn_8005268C());
-    f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
+    camera_803c639c_s* camera = GetCameraSnapshot(GetCurrentCamera());
+    f32 height = p->_4D ? GetMinigameMarkerScale(2) : GetMinigameMarkerScale(0);
     Vec forward = lbl_3_rodata_38DC;
     Vec axis;
     Vec dir;
@@ -1454,8 +1454,8 @@ void fn_3_1524E8(Particle3880* p, u8 jitter) {
     Vec offset;
     Vec dir;
     Vec axis;
-    camera_803c639c_s* camera = fn_80052734(fn_8005268C());
-    f32 height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
+    camera_803c639c_s* camera = GetCameraSnapshot(GetCurrentCamera());
+    f32 height = p->_4D ? GetMinigameMarkerScale(2) : GetMinigameMarkerScale(0);
     Vec forward = lbl_3_rodata_38DC;
     f32 angle;
 
@@ -1484,14 +1484,14 @@ void fn_3_1524E8(Particle3880* p, u8 jitter) {
 }
 
 // .text:0x00151F2C size:0x5BC mapped:0x80790FC0
-BOOL fn_3_151F2C(Emitter3880* emitter) {
+BOOL ChainChompSprintItemFxUpdate(Emitter3880* emitter) {
     Particle3880* p;
     f32 height;
 
     if (lbl_80366158._28 != 0) {
         return FALSE;
     }
-    fn_80033620(emitter);
+    ParticleListSortDepth(emitter);
     p = emitter->particles;
     if (p->_4C != 3) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
@@ -1501,7 +1501,7 @@ BOOL fn_3_151F2C(Emitter3880* emitter) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
     do {
         if (p->_48 <= 0 && p->_4A != 0) {
-            height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
+            height = p->_4D ? GetMinigameMarkerScale(2) : GetMinigameMarkerScale(0);
             switch (p->_4C) {
             case 1:
                 fn_3_151D6C(emitter, p);
@@ -1510,7 +1510,7 @@ BOOL fn_3_151F2C(Emitter3880* emitter) {
                 fn_3_151BAC(emitter, p);
                 break;
             case 3:
-                fn_3_1519F8(emitter, p);
+                ChainChompSprintItemFxFlyToTarget(emitter, p);
                 break;
             }
         } else if (p->_48 != 0) {
@@ -1531,9 +1531,9 @@ void fn_3_151D6C(Emitter3880* emitter, Particle3880* p) {
     s32 step;
     f32 grow;
 
-    fn_8003403C(p->_38, p->_3C);
-    fn_80033CC8(p, emitter->_10);
-    height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
+    ParticleSetQuadSize(p->_38, p->_3C);
+    ParticleDrawQuad(p, emitter->_10);
+    height = p->_4D ? GetMinigameMarkerScale(2) : GetMinigameMarkerScale(0);
     alpha = p->color[3];
     if (lbl_3_data_26BEC[3] / p->_4A < 2) {
         step = lbl_3_data_26BDC[2] / (lbl_3_data_26BEC[3] / 2);
@@ -1562,9 +1562,9 @@ void fn_3_151BAC(Emitter3880* emitter, Particle3880* p) {
     s32 step;
     f32 grow;
 
-    fn_8003403C(p->_38, p->_3C);
-    fn_80033CC8(p, emitter->_10);
-    height = p->_4D ? fn_3_119854(2) : fn_3_119854(0);
+    ParticleSetQuadSize(p->_38, p->_3C);
+    ParticleDrawQuad(p, emitter->_10);
+    height = p->_4D ? GetMinigameMarkerScale(2) : GetMinigameMarkerScale(0);
     alpha = p->color[3];
     if (lbl_3_data_26BFC[3] / p->_4A < 2) {
         step = lbl_3_data_26BDC[2] / (lbl_3_data_26BFC[3] / 2);
@@ -1587,13 +1587,13 @@ void fn_3_151BAC(Emitter3880* emitter, Particle3880* p) {
 }
 
 // .text:0x001519F8 size:0x1B4 mapped:0x80790A8C
-void fn_3_1519F8(Emitter3880* emitter, Particle3880* p) {
+void ChainChompSprintItemFxFlyToTarget(Emitter3880* emitter, Particle3880* p) {
     Vec pull;
     Vec dir;
     Vec target;
     f32 dist;
 
-    fn_3_1517D0(p, emitter);
+    ChainChompSprintItemFxDrawQuad(p, emitter);
     if (lbl_80366158._28 == 0) {
         PSVECAdd(&p->pos, &p->vel, &p->pos);
         memcpy(&pull, &p->pos, sizeof(Vec));
@@ -1612,14 +1612,14 @@ void fn_3_1519F8(Emitter3880* emitter, Particle3880* p) {
             p->_4A = 0;
         }
         if (p->_4A == 0 && p->_45 != 0) {
-            fn_3_11F4B4(p->_44, p->_4D == 1);
+            ChainChompSprintAddShownScore(p->_44, p->_4D == 1);
             p->_45 = 0;
         }
     }
 }
 
 // .text:0x001517D0 size:0x228 mapped:0x80790864
-void fn_3_1517D0(Particle3880* p, Emitter3880* emitter) {
+void ChainChompSprintItemFxDrawQuad(Particle3880* p, Emitter3880* emitter) {
     f32 halfW = p->_38 / 2;
     f32 halfH = p->_3C / 2;
     Mtx mv;
@@ -1645,7 +1645,7 @@ void fn_3_1517D0(Particle3880* p, Emitter3880* emitter) {
     GXLoadPosMtxImm(mv, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_80033B58(emitter->_10, p->_4D, 0, 0);
+    ParticleSetTexture(emitter->_10, p->_4D, 0, 0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (i = 0; i < 4; i++) {
         GXPosition3f32(p->pos.x + quad[i].x, p->pos.y + quad[i].y, -1.0f);
@@ -1658,7 +1658,7 @@ void fn_3_1517D0(Particle3880* p, Emitter3880* emitter) {
 }
 
 // .text:0x00151798 size:0x38 mapped:0x8079082C
-void fn_3_151798(void) {
+void ChainChompSprintItemFxFree(void) {
     memset(lbl_3_bss_B894, 0, 0xF);
     pitchingMachinePitching(0x1C);
 }
@@ -1670,25 +1670,25 @@ void fn_3_151760(void) {
 }
 
 // .text:0x00151710 size:0x50 mapped:0x807907A4
-void fn_3_151710(UnkModelRef3880* models, Vec* pos) {
+void WallBallOwnedFxSpawn(UnkModelRef3880* models, Vec* pos) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES &&
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && models != NULL) {
-        fn_3_151694(models, pos);
+        WallBallOwnedFxCreate(models, pos);
     }
 }
 
 // .text:0x00151694 size:0x7C mapped:0x80790728
-void fn_3_151694(UnkModelRef3880* models, Vec* pos) {
+void WallBallOwnedFxCreate(UnkModelRef3880* models, Vec* pos) {
     Emitter3880* emitter =
-        fn_80033A24(fn_3_150940, 0x80, 0, lbl_3_data_26C3C[1] + lbl_3_data_26C3C[9], 1, 0x1D);
+        ParticleGroupCreate(WallBallOwnedFxUpdate, 0x80, 0, lbl_3_data_26C3C[1] + lbl_3_data_26C3C[9], 1, 0x1D);
 
     if (emitter != NULL) {
-        fn_3_151204((ModelEmitter3880*)emitter, models, pos);
+        WallBallOwnedFxFillNodes((ModelEmitter3880*)emitter, models, pos);
     }
 }
 
 // .text:0x00151204 size:0x490 mapped:0x80790298
-void fn_3_151204(ModelEmitter3880* emitter, UnkModelRef3880* models, Vec* pos) {
+void WallBallOwnedFxFillNodes(ModelEmitter3880* emitter, UnkModelRef3880* models, Vec* pos) {
     Particle3880* p;
     u32 i = 0;
     s16 k = 0;
@@ -1704,7 +1704,7 @@ void fn_3_151204(ModelEmitter3880* emitter, UnkModelRef3880* models, Vec* pos) {
             p->_4C = 1;
             p->_4A = lbl_3_data_26C3C[6];
             if (p->_48 == 0) {
-                fn_3_151068(emitter, p);
+                WallBallOwnedFxRespawnNode(emitter, p);
             }
         } else {
             p->_48 = k++;
@@ -1718,7 +1718,7 @@ void fn_3_151204(ModelEmitter3880* emitter, UnkModelRef3880* models, Vec* pos) {
 }
 
 // .text:0x00151068 size:0x19C mapped:0x807900FC
-void fn_3_151068(ModelEmitter3880* emitter, Particle3880* p) {
+void WallBallOwnedFxRespawnNode(ModelEmitter3880* emitter, Particle3880* p) {
     UnkModel3880* model;
     Mtx mtx;
     Vec v;
@@ -1765,7 +1765,7 @@ void fn_3_150D84(ModelEmitter3880* emitter, Particle3880* p) {
 }
 
 // .text:0x00150940 size:0x444 mapped:0x8078F9D4
-BOOL fn_3_150940(Emitter3880* emitter) {
+BOOL WallBallOwnedFxUpdate(Emitter3880* emitter) {
     ModelEmitter3880* self = (ModelEmitter3880*)emitter;
     Particle3880* p;
 
@@ -1775,14 +1775,14 @@ BOOL fn_3_150940(Emitter3880* emitter) {
     if (self->models->_6C == 0) {
         return FALSE;
     }
-    fn_80033620(&self->base);
+    ParticleListSortDepth(&self->base);
     p = self->base.particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
     do {
         if (p->_4A != 0) {
             if (p->_4C == 1) {
-                fn_3_1504EC(self, p);
+                WallBallOwnedFxDrawNode(self, p);
             } else if (p->_4C == 2) {
                 fn_3_150120(self, p);
             }
@@ -1793,7 +1793,7 @@ BOOL fn_3_150940(Emitter3880* emitter) {
 }
 
 // .text:0x001504EC size:0x454 mapped:0x8078F580
-void fn_3_1504EC(ModelEmitter3880* emitter, Particle3880* p) {
+void WallBallOwnedFxDrawNode(ModelEmitter3880* emitter, Particle3880* p) {
     s32 alpha;
     s32 step;
     f32 grow;
@@ -1801,11 +1801,11 @@ void fn_3_1504EC(ModelEmitter3880* emitter, Particle3880* p) {
     if (p->_48 != 0) {
         p->_48--;
         if (p->_48 == 0) {
-            fn_3_151068(emitter, p);
+            WallBallOwnedFxRespawnNode(emitter, p);
         }
     } else {
-        fn_8003403C(p->_38, p->_3C);
-        fn_80033CC8(p, emitter->base._10);
+        ParticleSetQuadSize(p->_38, p->_3C);
+        ParticleDrawQuad(p, emitter->base._10);
         alpha = p->color[3];
         if (lbl_3_data_26C3C[6] / p->_4A < 2) {
             grow = lbl_3_data_26C3C[3] / 100000.0f / (lbl_3_data_26C3C[6] / 2);
@@ -1825,7 +1825,7 @@ void fn_3_1504EC(ModelEmitter3880* emitter, Particle3880* p) {
         p->_3C = p->_38;
         p->_4A--;
         if (p->_4A == 0) {
-            fn_3_151068(emitter, p);
+            WallBallOwnedFxRespawnNode(emitter, p);
         }
     }
 }
@@ -1836,8 +1836,8 @@ void fn_3_150120(ModelEmitter3880* emitter, Particle3880* p) {
         p->_48--;
         return;
     }
-    fn_80033F64(p->_38, p->_3C, p->_1C.x);
-    fn_80033CC8(p, emitter->base._10);
+    ParticleSetQuadSizeRot(p->_38, p->_3C, p->_1C.x);
+    ParticleDrawQuad(p, emitter->base._10);
     p->pos.x += p->vel.x;
     p->pos.y -= p->vel.y;
     p->pos.z += p->vel.z;
@@ -1851,8 +1851,8 @@ void fn_3_150120(ModelEmitter3880* emitter, Particle3880* p) {
 }
 
 // .text:0x001500C8 size:0x58 mapped:0x8078F15C
-void fn_3_1500C8(void) {
-    Emitter3880* emitter = fn_800339F0(NULL, 0x1D);
+void WallBallOwnedFxClear(void) {
+    Emitter3880* emitter = ParticleGroupFindKind(NULL, 0x1D);
     Particle3880* p;
 
     if (emitter != NULL) {
@@ -1869,7 +1869,7 @@ void fn_3_1500C8(void) {
 
 // .text:0x00150070 size:0x58 mapped:0x8078F104
 void fn_3_150070(void) {
-    Emitter3880* emitter = fn_800339F0(NULL, 0x1D);
+    Emitter3880* emitter = ParticleGroupFindKind(NULL, 0x1D);
     Particle3880* p;
 
     if (emitter != NULL) {
@@ -1885,31 +1885,31 @@ void fn_3_150070(void) {
 }
 
 // .text:0x00150010 size:0x60 mapped:0x8078F0A4
-void fn_3_150010(s8 index) {
+void StarDashFxStart(s8 index) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES ||
         g_Minigame.GameMode_MiniGame != MINI_GAME_ID_STAR_DASH || index > 4 || index < 0) {
         return;
     }
-    fn_3_14F930(index);
+    StarDashFxCreate(index);
 }
 
 // .text:0x0014F930 size:0x6E0 mapped:0x8078E9C4
-void fn_3_14F930(s8 index) {
-    Emitter3880* emitter = fn_800339F0(NULL, 0x1E);
+void StarDashFxCreate(s8 index) {
+    Emitter3880* emitter = ParticleGroupFindKind(NULL, 0x1E);
 
     if (emitter != NULL) {
-        fn_3_14F5A4(emitter, index);
+        StarDashFxResetNodes(emitter, index);
     } else {
-        emitter = fn_80033A24(fn_3_14ED24, 0x80, 0, lbl_3_data_26C94[1], 1, 0x1E);
+        emitter = ParticleGroupCreate(StarDashFxUpdate, 0x80, 0, lbl_3_data_26C94[1], 1, 0x1E);
         if (emitter != NULL) {
-            fn_3_14F8D0(emitter);
-            fn_3_14F5A4(emitter, index);
+            StarDashFxInitNodes(emitter);
+            StarDashFxResetNodes(emitter, index);
         }
     }
 }
 
 // .text:0x0014F8D0 size:0x60 mapped:0x8078E964
-void fn_3_14F8D0(Emitter3880* emitter) {
+void StarDashFxInitNodes(Emitter3880* emitter) {
     Particle3880* p;
     u32 i;
 
@@ -1926,7 +1926,7 @@ void fn_3_14F8D0(Emitter3880* emitter) {
 }
 
 // .text:0x0014F5A4 size:0x32C mapped:0x8078E638
-void fn_3_14F5A4(Emitter3880* emitter, s8 index) {
+void StarDashFxResetNodes(Emitter3880* emitter, s8 index) {
     Particle3880* p;
     u32 i;
 
@@ -1939,7 +1939,7 @@ void fn_3_14F5A4(Emitter3880* emitter, s8 index) {
             p->_38 = p->_3C = lbl_3_data_26C94[2] / 100000.0f;
             p->_48 = p->_4A / 18.0f * i;
             if (p->_48 == 0) {
-                fn_3_14EAF4(p);
+                StarDashFxPlaceNode(p);
             }
             p->color[0] = p->color[1] = p->color[2] = 0xFF;
             i++;
@@ -1950,7 +1950,7 @@ void fn_3_14F5A4(Emitter3880* emitter, s8 index) {
 }
 
 // .text:0x0014F544 size:0x60 mapped:0x8078E5D8
-void fn_3_14F544(Particle3880* p) {
+void StarDashFxResetNode(Particle3880* p) {
     p->_4A = lbl_3_data_26C94[7];
     p->color[3] = lbl_3_data_26C94[5];
     p->_38 = p->_3C = lbl_3_data_26C94[2] / 100000.0f;
@@ -1971,19 +1971,19 @@ void fn_3_14F3CC(Particle3880* p) {
 }
 
 // .text:0x0014ED24 size:0x6A8 mapped:0x8078DDB8
-BOOL fn_3_14ED24(Emitter3880* emitter) {
+BOOL StarDashFxUpdate(Emitter3880* emitter) {
     Particle3880* p;
     s32 alpha;
 
-    fn_80033620(emitter);
+    ParticleListSortDepth(emitter);
     p = emitter->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     do {
         if (p->_4A != 0) {
             if (p->_48 <= 0) {
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
-                fn_8003403C(p->_38, p->_3C);
-                fn_80033CC8(p, emitter->_10);
+                ParticleSetQuadSize(p->_38, p->_3C);
+                ParticleDrawQuad(p, emitter->_10);
                 if (lbl_3_data_26C94[7] / p->_4A < 2) {
                     alpha = p->color[3];
                     alpha += lbl_3_data_26C94[6] / (lbl_3_data_26C94[7] / 2);
@@ -2005,13 +2005,13 @@ BOOL fn_3_14ED24(Emitter3880* emitter) {
                 }
                 p->_4A--;
                 if (p->_4A == 0) {
-                    fn_3_14F544(p);
-                    fn_3_14EAF4(p);
+                    StarDashFxResetNode(p);
+                    StarDashFxPlaceNode(p);
                 }
             } else {
                 p->_48--;
                 if (p->_48 == 0) {
-                    fn_3_14EAF4(p);
+                    StarDashFxPlaceNode(p);
                 }
             }
         }
@@ -2021,7 +2021,7 @@ BOOL fn_3_14ED24(Emitter3880* emitter) {
 }
 
 // .text:0x0014EAF4 size:0x230 mapped:0x8078DB88
-void fn_3_14EAF4(Particle3880* p) {
+void StarDashFxPlaceNode(Particle3880* p) {
     Vec offset = { 0.0f, 0.0f, 0.0f };
 
     if (p->_4C == 5) {
@@ -2033,20 +2033,20 @@ void fn_3_14EAF4(Particle3880* p) {
     } else {
         p->pos.x = p->pos.y = p->pos.z = 0.0f;
     }
-    fn_3_14E9F0(p);
+    StarDashFxPlaceOnPlayer(p);
 }
 
 // .text:0x0014E9F0 size:0x104 mapped:0x8078DA84
-void fn_3_14E9F0(Particle3880* p) {
+void StarDashFxPlaceOnPlayer(Particle3880* p) {
     Vec offset;
     u8 kind;
 
     if (p->_4C < 5) {
         kind = lbl_3_data_26CB8[(u32)rand() % 23];
         offset.x = offset.y = offset.z = 0.0f;
-        if (!fn_8001B728(p->_4C - 1, kind, &offset)) {
+        if (!ModelPartTransformPoint(p->_4C - 1, kind, &offset)) {
             memset(&offset, 0, sizeof(Vec));
-            fn_8001B728(p->_4C - 1, 4, &offset);
+            ModelPartTransformPoint(p->_4C - 1, 4, &offset);
         }
     } else {
         offset.x = g_Minigame._6E8;
@@ -2059,8 +2059,8 @@ void fn_3_14E9F0(Particle3880* p) {
 }
 
 // .text:0x0014E988 size:0x68 mapped:0x8078DA1C
-void fn_3_14E988(s8 index) {
-    Emitter3880* emitter = fn_800339F0(NULL, 0x1E);
+void StarDashFxStop(s8 index) {
+    Emitter3880* emitter = ParticleGroupFindKind(NULL, 0x1E);
     Particle3880* p;
 
     if (emitter != NULL) {
@@ -2076,7 +2076,7 @@ void fn_3_14E988(s8 index) {
 
 // .text:0x0014E920 size:0x68 mapped:0x8078D9B4
 void fn_3_14E920(s8 index) {
-    Emitter3880* emitter = fn_800339F0(NULL, 0x1E);
+    Emitter3880* emitter = ParticleGroupFindKind(NULL, 0x1E);
     Particle3880* p;
 
     if (emitter != NULL) {
@@ -2094,12 +2094,12 @@ static inline void clearPlayerParticles(void) {
     u32 i;
 
     for (i = 0; i < 4; i++) {
-        fn_3_14E988(i);
+        StarDashFxStop(i);
     }
 }
 
 // .text:0x0014E894 size:0x8C mapped:0x8078D928
-void fn_3_14E894(void) {
+void StarDashFxFreeAll(void) {
     clearPlayerParticles();
     pitchingMachinePitching(0x1E);
 }
@@ -2115,40 +2115,40 @@ void fn_3_14E810(void) {
 }
 
 // .text:0x0014E7C0 size:0x50 mapped:0x8078D854
-void fn_3_14E7C0(Vec* pos) {
+void StarDashSmokeFxSpawn(Vec* pos) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES &&
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH && pos != NULL) {
-        fn_3_14E234(pos);
+        FxSmokeSpawn(pos);
     }
 }
 
 // .text:0x0014E234 size:0x58C mapped:0x8078D2C8
-void fn_3_14E234(Vec* pos) {
+void FxSmokeSpawn(Vec* pos) {
     EmitterSlot3880 tmp;
     Emitter3880* emitter;
     Emitter3880* added;
     Particle3880* last;
 
-    emitter = fn_800339F0(NULL, 0x1F);
+    emitter = ParticleGroupFindKind(NULL, 0x1F);
     if (emitter != NULL) {
-        added = fn_800337CC(&tmp.base, lbl_3_data_26CD0[1], 1);
+        added = ParticleNodesAlloc(&tmp.base, lbl_3_data_26CD0[1], 1);
         if (added == NULL) {
             return;
         }
-        fn_3_14DF6C(added, pos);
+        FxSmokeFillNodes(added, pos);
         for (last = emitter->particles; last->next != NULL; last = last->next) {}
         last->next = added->particles;
         emitter->count += added->count;
     } else {
-        emitter = fn_80033A24(fn_3_14DD04, 0x80, 0, lbl_3_data_26CD0[1], 1, 0x1F);
+        emitter = ParticleGroupCreate(FxSmokeListUpdate, 0x80, 0, lbl_3_data_26CD0[1], 1, 0x1F);
         if (emitter != NULL) {
-            fn_3_14DF6C(emitter, pos);
+            FxSmokeFillNodes(emitter, pos);
         }
     }
 }
 
 // .text:0x0014DF6C size:0x2C8 mapped:0x8078D000
-void fn_3_14DF6C(Emitter3880* emitter, Vec* pos) {
+void FxSmokeFillNodes(Emitter3880* emitter, Vec* pos) {
     Particle3880* p;
 
     p = emitter->particles;
@@ -2176,7 +2176,7 @@ void fn_3_14DF6C(Emitter3880* emitter, Vec* pos) {
 }
 
 // .text:0x0014DD04 size:0x268 mapped:0x8078CD98
-BOOL fn_3_14DD04(Emitter3880* emitter) {
+BOOL FxSmokeListUpdate(Emitter3880* emitter) {
     Particle3880* p;
     Particle3880** link;
     Particle3880* last;
@@ -2185,15 +2185,15 @@ BOOL fn_3_14DD04(Emitter3880* emitter) {
     s32 step;
     f32 grow;
 
-    p = emitter->particles = fn_80031F34(emitter->particles, emitter->count);
+    p = emitter->particles = ZSortList(emitter->particles, emitter->count);
     link = &emitter->particles;
     last = NULL;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
     do {
         if (p->_4A != 0) {
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, emitter->_10);
+            ParticleSetQuadSize(p->_38, p->_3C);
+            ParticleDrawQuad(p, emitter->_10);
             p->pos.y -= p->vel.y;
             p->vel.y -= lbl_3_data_26CD0[10] / 100000.0f;
             alpha = p->color[3];
@@ -2232,35 +2232,35 @@ BOOL fn_3_14DD04(Emitter3880* emitter) {
 }
 
 // .text:0x0014DCE0 size:0x24 mapped:0x8078CD74
-void fn_3_14DCE0(void) {
+void FxSmokeFree(void) {
     pitchingMachinePitching(0x1F);
 }
 
 // .text:0x0014DC80 size:0x60 mapped:0x8078CD14
-void fn_3_14DC80(s8 barrel) {
+void BarrelBatterBarrelFxStart(s8 barrel) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES ||
         g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER || barrel >= 15 || barrel < 0) {
         return;
     }
-    fn_3_14D710(barrel);
+    BarrelBatterBarrelFxCreate(barrel);
 }
 
 // .text:0x0014D710 size:0x570 mapped:0x8078C7A4
-// The else branch writes fn_3_14D44C's body out: called there, that copy swaps its particle
+// The else branch writes BarrelBatterBarrelFxFillNodes's body out: called there, that copy swaps its particle
 // and count registers.
-void fn_3_14D710(s8 barrel) {
-    Emitter3880* emitter = fn_800339F0(NULL, 0x20);
+void BarrelBatterBarrelFxCreate(s8 barrel) {
+    Emitter3880* emitter = ParticleGroupFindKind(NULL, 0x20);
 
     if (emitter != NULL) {
-        fn_3_14D44C(emitter, barrel);
+        BarrelBatterBarrelFxFillNodes(emitter, barrel);
     } else {
-        emitter = fn_80033A24(fn_3_14CECC, 0xF0, 0, lbl_3_data_26D00[2], 1, 0x20);
+        emitter = ParticleGroupCreate(BarrelBatterBarrelFxUpdate, 0xF0, 0, lbl_3_data_26D00[2], 1, 0x20);
         if (emitter != NULL) {
             u8 index;
             s32 n;
             Particle3880* p;
 
-            fn_3_14D6D4(emitter);
+            BarrelBatterBarrelFxInitNodes(emitter);
             index = barrel;
             n = 0;
             p = emitter->particles;
@@ -2273,7 +2273,7 @@ void fn_3_14D710(s8 barrel) {
                         p->_4D = lbl_3_data_26D00[0];
                         p->_38 = p->_3C = lbl_3_data_26D00[4];
                         p->color[3] = lbl_3_data_26D00[7];
-                        fn_3_14D318(p);
+                        BarrelBatterBarrelFxPlaceAtBarrel(p);
                         p->_4A = lbl_3_data_26D00[17];
                         p->_48 = 0;
                     } else {
@@ -2296,7 +2296,7 @@ void fn_3_14D710(s8 barrel) {
 }
 
 // .text:0x0014D6D4 size:0x3C mapped:0x8078C768
-void fn_3_14D6D4(Emitter3880* emitter) {
+void BarrelBatterBarrelFxInitNodes(Emitter3880* emitter) {
     Particle3880* p;
 
     emitter->_10 = lbl_3_common_bss_32724.textures[2];
@@ -2312,7 +2312,7 @@ void fn_3_14D6D4(Emitter3880* emitter) {
 }
 
 // .text:0x0014D44C size:0x288 mapped:0x8078C4E0
-void fn_3_14D44C(Emitter3880* emitter, s32 barrel) {
+void BarrelBatterBarrelFxFillNodes(Emitter3880* emitter, s32 barrel) {
     u8 index = barrel;
     Particle3880* p;
     s32 n;
@@ -2328,7 +2328,7 @@ void fn_3_14D44C(Emitter3880* emitter, s32 barrel) {
                 p->_4D = lbl_3_data_26D00[0];
                 p->_38 = p->_3C = lbl_3_data_26D00[4];
                 p->color[3] = lbl_3_data_26D00[7];
-                fn_3_14D318(p);
+                BarrelBatterBarrelFxPlaceAtBarrel(p);
                 p->_4A = lbl_3_data_26D00[17];
                 p->_48 = 0;
             } else {
@@ -2349,7 +2349,7 @@ void fn_3_14D44C(Emitter3880* emitter, s32 barrel) {
 }
 
 // .text:0x0014D318 size:0x134 mapped:0x8078C3AC
-void fn_3_14D318(Particle3880* p) {
+void BarrelBatterBarrelFxPlaceAtBarrel(Particle3880* p) {
     VecXYZ* barrel = &g_Minigame.barrels[p->_45].currentPos;
 
     p->pos.x = barrel->x;
@@ -2360,7 +2360,7 @@ void fn_3_14D318(Particle3880* p) {
 }
 
 // .text:0x0014D2C0 size:0x58 mapped:0x8078C354
-void fn_3_14D2C0(Particle3880* p) {
+void BarrelBatterBarrelFxFollowBone(Particle3880* p) {
     UnkActor3880* actor = &lbl_8036E548._0068[p->_45 + 16];
     UnkModel3880* model = actor->_34->_18[p->_46];
 
@@ -2370,29 +2370,29 @@ void fn_3_14D2C0(Particle3880* p) {
 }
 
 // .text:0x0014CECC size:0x3F4 mapped:0x8078BF60
-BOOL fn_3_14CECC(Emitter3880* emitter) {
+BOOL BarrelBatterBarrelFxUpdate(Emitter3880* emitter) {
     Particle3880* p;
 
     if (lbl_80366158._28 != 0) {
         return FALSE;
     }
-    fn_80033620(emitter);
+    ParticleListSortDepth(emitter);
     p = emitter->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     do {
         if (p->_44 != 0 && p->_4A != 0) {
             if (p->_48 <= 0) {
                 if (p->_44 == 1) {
-                    fn_3_14CD40(emitter, p);
+                    BarrelBatterBarrelFxDrawGlow(emitter, p);
                 } else {
                     if (p->_48 == 0) {
-                        fn_3_14D2C0(p);
+                        BarrelBatterBarrelFxFollowBone(p);
                     }
-                    fn_3_14CBB4(emitter, p);
+                    BarrelBatterBarrelFxDrawSmoke(emitter, p);
                 }
                 p->_4A--;
                 if (p->_4A == 0) {
-                    fn_3_14CA98(p);
+                    BarrelBatterBarrelFxResetNode(p);
                 }
             }
             p->_48--;
@@ -2403,14 +2403,14 @@ BOOL fn_3_14CECC(Emitter3880* emitter) {
 }
 
 // .text:0x0014CD40 size:0x18C mapped:0x8078BDD4
-void fn_3_14CD40(Emitter3880* emitter, Particle3880* p) {
+void BarrelBatterBarrelFxDrawGlow(Emitter3880* emitter, Particle3880* p) {
     s32 alpha;
     s32 step;
     f32 grow;
 
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
-    fn_8003403C(p->_38, p->_3C);
-    fn_80033CC8(p, emitter->_10);
+    ParticleSetQuadSize(p->_38, p->_3C);
+    ParticleDrawQuad(p, emitter->_10);
     alpha = p->color[3];
     if (-p->_48 < lbl_3_data_26D00[3]) {
         grow = lbl_3_data_26D00[5] / 100000.0f / lbl_3_data_26D00[3];
@@ -2432,14 +2432,14 @@ void fn_3_14CD40(Emitter3880* emitter, Particle3880* p) {
 }
 
 // .text:0x0014CBB4 size:0x18C mapped:0x8078BC48
-void fn_3_14CBB4(Emitter3880* emitter, Particle3880* p) {
+void BarrelBatterBarrelFxDrawSmoke(Emitter3880* emitter, Particle3880* p) {
     s32 alpha;
     s32 step;
     f32 grow;
 
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    fn_8003403C(p->_38, p->_3C);
-    fn_80033CC8(p, emitter->_10);
+    ParticleSetQuadSize(p->_38, p->_3C);
+    ParticleDrawQuad(p, emitter->_10);
     alpha = p->color[3];
     if (-p->_48 < lbl_3_data_26D00[10]) {
         grow = lbl_3_data_26D00[12] / 100000.0f / lbl_3_data_26D00[10];
@@ -2461,23 +2461,23 @@ void fn_3_14CBB4(Emitter3880* emitter, Particle3880* p) {
 }
 
 // .text:0x0014CB28 size:0x8C mapped:0x8078BBBC
-void fn_3_14CB28(s8 index) {
+void BarrelBatterBarrelFxStop(s8 index) {
     if (index >= 15 || index < 0) {
         return;
     }
-    fn_3_14CAB4(index);
+    BarrelBatterBarrelFxClearId(index);
 }
 
 // .text:0x0014CAB4 size:0x74 mapped:0x8078BB48
-void fn_3_14CAB4(s8 index) {
-    Emitter3880* emitter = fn_800339F0(NULL, 0x20);
+void BarrelBatterBarrelFxClearId(s8 index) {
+    Emitter3880* emitter = ParticleGroupFindKind(NULL, 0x20);
     Particle3880* p;
 
     if (emitter != NULL) {
         p = emitter->particles;
         do {
             if (p->_45 == index) {
-                fn_3_14CA98(p);
+                BarrelBatterBarrelFxResetNode(p);
             }
             p = p->next;
         } while (p != NULL);
@@ -2485,7 +2485,7 @@ void fn_3_14CAB4(s8 index) {
 }
 
 // .text:0x0014CA98 size:0x1C mapped:0x8078BB2C
-void fn_3_14CA98(Particle3880* p) {
+void BarrelBatterBarrelFxResetNode(Particle3880* p) {
     p->_44 = 0;
     p->_45 = 0xFF;
     p->_4A = 0;
@@ -2493,17 +2493,17 @@ void fn_3_14CA98(Particle3880* p) {
 }
 
 // .text:0x0014CA00 size:0x98 mapped:0x8078BA94
-void fn_3_14CA00(void) {
+void BarrelBatterBarrelFxFreeAll(void) {
     u32 i;
 
     for (i = 0; i < 15; i++) {
-        fn_3_14CAB4(i);
+        BarrelBatterBarrelFxClearId(i);
     }
     pitchingMachinePitching(0x20);
 }
 
 // .text:0x0014C904 size:0xFC mapped:0x8078B998
-void fn_3_14C904(void) {
+void ChainChompSprintChompFxCreate(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES &&
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_CHAINCHOMP_SPRINT) {
         fn_3_14C830();
@@ -2512,15 +2512,15 @@ void fn_3_14C904(void) {
 
 // .text:0x0014C830 size:0xD4 mapped:0x8078B8C4
 void fn_3_14C830(void) {
-    Emitter3880* emitter = fn_80033A24(fn_3_14C4C8, 0x80, 0, lbl_3_data_26D5C[1], 1, 0xA);
+    Emitter3880* emitter = ParticleGroupCreate(ChainChompSprintChompFxUpdate, 0x80, 0, lbl_3_data_26D5C[1], 1, 0xA);
 
     if (emitter != NULL) {
-        fn_3_14C79C(emitter);
+        ChainChompSprintChompFxInitNode(emitter);
     }
 }
 
 // .text:0x0014C79C size:0x94 mapped:0x8078B830
-void fn_3_14C79C(Emitter3880* emitter) {
+void ChainChompSprintChompFxInitNode(Emitter3880* emitter) {
     Particle3880* p;
 
     emitter->_10 = lbl_3_common_bss_32724.textures[2];
@@ -2534,7 +2534,7 @@ void fn_3_14C79C(Emitter3880* emitter) {
 }
 
 // .text:0x0014C4C8 size:0x2D4 mapped:0x8078B55C
-BOOL fn_3_14C4C8(Emitter3880* emitter) {
+BOOL ChainChompSprintChompFxUpdate(Emitter3880* emitter) {
     Particle3880* p;
     s32 alpha;
     s32 step;
@@ -2547,9 +2547,9 @@ BOOL fn_3_14C4C8(Emitter3880* emitter) {
     if (p->_4A != 0) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
-        fn_3_14C3BC(p);
-        fn_8003403C(p->_38, p->_3C);
-        fn_80033CC8(p, emitter->_10);
+        ChainChompSprintChompFxPlaceNode(p);
+        ParticleSetQuadSize(p->_38, p->_3C);
+        ParticleDrawQuad(p, emitter->_10);
         alpha = p->color[3];
         if (lbl_3_data_26D5C[2] - lbl_3_data_26D5C[3] < p->_4A) {
             grow = (lbl_3_data_26D5C[5] - lbl_3_data_26D5C[4]) / 100000.0f / lbl_3_data_26D5C[3];
@@ -2577,7 +2577,7 @@ BOOL fn_3_14C4C8(Emitter3880* emitter) {
 }
 
 // .text:0x0014C3BC size:0x10C mapped:0x8078B450
-void fn_3_14C3BC(Particle3880* p) {
+void ChainChompSprintChompFxPlaceNode(Particle3880* p) {
     Vec offset;
     Mtx rot;
 
@@ -2595,37 +2595,37 @@ void fn_3_14C398(void) {
 }
 
 // .text:0x0014C348 size:0x50 mapped:0x8078B3DC
-void fn_3_14C348(Vec* pos, u8 big) {
+void WallBallPosFxSpawn(Vec* pos, u8 big) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES &&
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL && pos != NULL) {
-        fn_3_14BECC(pos, big);
+        WallBallPosFxCreate(pos, big);
     }
 }
 
 // .text:0x0014BECC size:0x47C mapped:0x8078AF60
-void fn_3_14BECC(Vec* pos, u8 big) {
+void WallBallPosFxCreate(Vec* pos, u8 big) {
     EmitterSlot3880 tmp;
     Emitter3880* emitter;
     Emitter3880* added;
     Particle3880* last;
 
-    emitter = fn_800339F0(NULL, 0x22);
+    emitter = ParticleGroupFindKind(NULL, 0x22);
     if (emitter != NULL) {
-        added = fn_800337CC(&tmp.base, lbl_3_data_26D88[1], 1);
-        fn_3_14BCB0(added, pos, big);
+        added = ParticleNodesAlloc(&tmp.base, lbl_3_data_26D88[1], 1);
+        WallBallPosFxFillNodes(added, pos, big);
         for (last = emitter->particles; last->next != NULL; last = last->next) {}
         last->next = added->particles;
         emitter->count += added->count;
     } else {
-        emitter = fn_80033A24(fn_3_14BA40, 0x80, 0, lbl_3_data_26D88[1], 1, 0x22);
+        emitter = ParticleGroupCreate(WallBallPosFxUpdate, 0x80, 0, lbl_3_data_26D88[1], 1, 0x22);
         if (emitter != NULL) {
-            fn_3_14BCB0(emitter, pos, big);
+            WallBallPosFxFillNodes(emitter, pos, big);
         }
     }
 }
 
 // .text:0x0014BCB0 size:0x21C mapped:0x8078AD44
-void fn_3_14BCB0(Emitter3880* emitter, Vec* pos, u8 big) {
+void WallBallPosFxFillNodes(Emitter3880* emitter, Vec* pos, u8 big) {
     Particle3880* p;
     s32* cfg;
     u32 count;
@@ -2668,7 +2668,7 @@ void fn_3_14BCB0(Emitter3880* emitter, Vec* pos, u8 big) {
 }
 
 // .text:0x0014BA40 size:0x270 mapped:0x8078AAD4
-BOOL fn_3_14BA40(Emitter3880* emitter) {
+BOOL WallBallPosFxUpdate(Emitter3880* emitter) {
     Particle3880* p;
     Particle3880** link;
     Particle3880* removed;
@@ -2684,7 +2684,7 @@ BOOL fn_3_14BA40(Emitter3880* emitter) {
     if (lbl_80366158._28 != 0) {
         return FALSE;
     }
-    p = emitter->particles = fn_80031F34(emitter->particles, emitter->count);
+    p = emitter->particles = ZSortList(emitter->particles, emitter->count);
     link = &emitter->particles;
     last = NULL;
     removed = NULL;
@@ -2695,8 +2695,8 @@ BOOL fn_3_14BA40(Emitter3880* emitter) {
             cfg = !p->_4F ? lbl_3_data_26D88 : lbl_3_data_26DC4;
             total = cfg[2];
             fade = cfg[3];
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, emitter->_10);
+            ParticleSetQuadSize(p->_38, p->_3C);
+            ParticleDrawQuad(p, emitter->_10);
             alpha = p->color[3];
             if (total - p->_4A < fade) {
                 grow = (cfg[5] - cfg[4]) / fade / 100000.0f;
@@ -2738,14 +2738,14 @@ BOOL fn_3_14BA40(Emitter3880* emitter) {
             p->_4C = 0;
             p->_48 = 0;
         } while ((p = p->next) != NULL);
-        fn_80033794(removed);
+        ParticleNodesFree(removed);
     }
     return alive == 0;
 }
 
 // .text:0x0014B9F0 size:0x50 mapped:0x8078AA84
-void fn_3_14B9F0(void) {
-    Emitter3880* emitter = fn_800339F0(NULL, 0x22);
+void WallBallPosFxFree(void) {
+    Emitter3880* emitter = ParticleGroupFindKind(NULL, 0x22);
     Particle3880* p;
 
     if (emitter != NULL) {
@@ -2759,24 +2759,24 @@ void fn_3_14B9F0(void) {
 }
 
 // .text:0x0014B9A0 size:0x50 mapped:0x8078AA34
-void fn_3_14B9A0(u32 duration, Vec* pos) {
+void BarrelBatterLauncherChargeFx(u32 duration, Vec* pos) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES &&
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER && pos != NULL) {
-        fn_3_14B92C(duration, pos);
+        BarrelBatterLauncherChargeFxCreate(duration, pos);
     }
 }
 
 // .text:0x0014B92C size:0x74 mapped:0x8078A9C0
-void fn_3_14B92C(u32 duration, Vec* pos) {
-    Emitter3880* emitter = fn_80033A24(fn_3_14AC40, 0x80, 0, lbl_3_data_26E24[2], 1, 0x23);
+void BarrelBatterLauncherChargeFxCreate(u32 duration, Vec* pos) {
+    Emitter3880* emitter = ParticleGroupCreate(BarrelBatterChargeFxUpdate, 0x80, 0, lbl_3_data_26E24[2], 1, 0x23);
 
     if (emitter != NULL) {
-        fn_3_14B53C((PathEmitter3880*)emitter, duration, pos);
+        BarrelBatterChargeFxInit((PathEmitter3880*)emitter, duration, pos);
     }
 }
 
 // .text:0x0014B53C size:0x3F0 mapped:0x8078A5D0
-void fn_3_14B53C(PathEmitter3880* emitter, u32 duration, Vec* pos) {
+void BarrelBatterChargeFxInit(PathEmitter3880* emitter, u32 duration, Vec* pos) {
     Vec diff;
     f32 dist;
     f32 dist2;
@@ -2792,7 +2792,7 @@ void fn_3_14B53C(PathEmitter3880* emitter, u32 duration, Vec* pos) {
     PSVECSubtract(&lbl_3_data_26E00[1], &lbl_3_data_26E00[2], &diff);
     dist2 = PSVECMag(&diff);
     emitter->_30 = dist / ((dist2 + dist) / duration);
-    fn_3_14B3F4(emitter);
+    BarrelBatterChargeFxMove(emitter);
     p = emitter->base.particles;
     do {
         p->_4D = lbl_3_data_26E24[0];
@@ -2801,7 +2801,7 @@ void fn_3_14B53C(PathEmitter3880* emitter, u32 duration, Vec* pos) {
         p->color[0] = p->color[1] = p->color[2] = 0xFF;
         p->_4A = lbl_3_data_26E24[1];
         if (p->_48 == 0) {
-            fn_3_14B248(emitter, p);
+            BarrelBatterChargeFxInitNode(emitter, p);
         }
         p = p->next;
         i++;
@@ -2809,7 +2809,7 @@ void fn_3_14B53C(PathEmitter3880* emitter, u32 duration, Vec* pos) {
 }
 
 // .text:0x0014B3F4 size:0x148 mapped:0x8078A488
-void fn_3_14B3F4(PathEmitter3880* emitter) {
+void BarrelBatterChargeFxMove(PathEmitter3880* emitter) {
     Vec* from;
     Vec* to;
     f32 t;
@@ -2824,14 +2824,14 @@ void fn_3_14B3F4(PathEmitter3880* emitter) {
         to = &lbl_3_data_26E00[2];
         t = (emitter->_34 - emitter->_36) / (emitter->_34 - emitter->_30);
     }
-    height = fn_3_119D28();
+    height = GetMinigameModelScale();
     emitter->_24.x = emitter->_18.x + height * (from->x * (1.0f - t) + to->x * t);
     emitter->_24.y = emitter->_18.y + height * (from->y * (1.0f - t) + to->y * t);
     emitter->_24.z = emitter->_18.z + height * (from->z * (1.0f - t) + to->z * t);
 }
 
 // .text:0x0014B248 size:0x1AC mapped:0x8078A2DC
-void fn_3_14B248(PathEmitter3880* emitter, Particle3880* p) {
+void BarrelBatterChargeFxInitNode(PathEmitter3880* emitter, Particle3880* p) {
     f32 angle;
     f32 dist;
     Vec offset;
@@ -2851,7 +2851,7 @@ void fn_3_14B248(PathEmitter3880* emitter, Particle3880* p) {
 }
 
 // .text:0x0014AC40 size:0x608 mapped:0x80789CD4
-BOOL fn_3_14AC40(Emitter3880* emitter) {
+BOOL BarrelBatterChargeFxUpdate(Emitter3880* emitter) {
     PathEmitter3880* self = (PathEmitter3880*)emitter;
     Particle3880* p;
     s32 step;
@@ -2861,12 +2861,12 @@ BOOL fn_3_14AC40(Emitter3880* emitter) {
     if (lbl_80366158._28 != 0) {
         return FALSE;
     }
-    fn_80033620(&self->base);
+    ParticleListSortDepth(&self->base);
     p = self->base.particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
     if (lbl_80366158._28 == 0) {
-        fn_3_14B3F4(self);
+        BarrelBatterChargeFxMove(self);
         self->_36--;
     }
     step = (lbl_3_data_26E24[6] - lbl_3_data_26E24[5]) / lbl_3_data_26E24[1] * 2;
@@ -2876,11 +2876,11 @@ BOOL fn_3_14AC40(Emitter3880* emitter) {
             if (p->_48 > 0) {
                 p->_48--;
                 if (p->_48 == 0) {
-                    fn_3_14B248(self, p);
+                    BarrelBatterChargeFxInitNode(self, p);
                 }
             } else {
-                fn_8003403C(p->_38, p->_3C);
-                fn_80033CC8(p, self->base._10);
+                ParticleSetQuadSize(p->_38, p->_3C);
+                ParticleDrawQuad(p, self->base._10);
                 alpha = p->color[3];
                 if (lbl_3_data_26E24[1] / p->_4A < 2) {
                     grow = fabs(grow);
@@ -2901,7 +2901,7 @@ BOOL fn_3_14AC40(Emitter3880* emitter) {
                 p->color[3] = alpha;
                 p->_4A--;
                 if (p->_4A == 0) {
-                    fn_3_14B248(self, p);
+                    BarrelBatterChargeFxInitNode(self, p);
                 }
             }
         }
@@ -2911,29 +2911,29 @@ BOOL fn_3_14AC40(Emitter3880* emitter) {
 }
 
 // .text:0x0014AC1C size:0x24 mapped:0x80789CB0
-void fn_3_14AC1C(void) {
+void BarrelBatterChargeFxFree(void) {
     pitchingMachinePitching(0x23);
 }
 
 // .text:0x0014A90C size:0x310 mapped:0x807899A0
-void fn_3_14A90C(Vec* pos) {
+void BarrelBatterLauncherBurstFx(Vec* pos) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES &&
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER && pos != NULL) {
-        fn_3_14A62C(pos);
+        BarrelBatterBurstFxCreate(pos);
     }
 }
 
 // .text:0x0014A62C size:0x2E0 mapped:0x807896C0
-void fn_3_14A62C(Vec* pos) {
-    Emitter3880* emitter = fn_80033A24(fn_3_14A188, 0x80, 0, lbl_3_data_26E40[1], 1, 0x24);
+void BarrelBatterBurstFxCreate(Vec* pos) {
+    Emitter3880* emitter = ParticleGroupCreate(BarrelBatterBurstFxUpdate, 0x80, 0, lbl_3_data_26E40[1], 1, 0x24);
 
     if (emitter != NULL) {
-        fn_3_14A37C(emitter, pos);
+        BarrelBatterBurstFxFillNodes(emitter, pos);
     }
 }
 
 // .text:0x0014A37C size:0x2B0 mapped:0x80789410
-void fn_3_14A37C(Emitter3880* emitter, Vec* pos) {
+void BarrelBatterBurstFxFillNodes(Emitter3880* emitter, Vec* pos) {
     Particle3880* p;
     u32 i;
     f32 angle;
@@ -2968,7 +2968,7 @@ void fn_3_14A37C(Emitter3880* emitter, Vec* pos) {
 }
 
 // .text:0x0014A188 size:0x1F4 mapped:0x8078921C
-BOOL fn_3_14A188(Emitter3880* emitter) {
+BOOL BarrelBatterBurstFxUpdate(Emitter3880* emitter) {
     Particle3880* p;
     s32 alpha;
     s32 alive = 0;
@@ -2978,15 +2978,15 @@ BOOL fn_3_14A188(Emitter3880* emitter) {
     if (lbl_80366158._28 != 0) {
         return FALSE;
     }
-    fn_80033620(emitter);
+    ParticleListSortDepth(emitter);
     p = emitter->particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
         if (p->_4A != 0) {
             alpha = p->color[3];
-            fn_80033F64(p->_38, p->_3C, p->vel.x);
-            fn_80033CC8(p, emitter->_10);
+            ParticleSetQuadSizeRot(p->_38, p->_3C, p->vel.x);
+            ParticleDrawQuad(p, emitter->_10);
             if (lbl_3_data_26E40[2] - p->_4A < lbl_3_data_26E40[4]) {
                 grow = (p->vel.z - lbl_3_data_26E40[5] / 100000.0f) / lbl_3_data_26E40[4];
                 step = (lbl_3_data_26E40[10] - lbl_3_data_26E40[9]) / lbl_3_data_26E40[4];
@@ -3015,7 +3015,7 @@ BOOL fn_3_14A188(Emitter3880* emitter) {
 }
 
 // .text:0x0014A164 size:0x24 mapped:0x807891F8
-void fn_3_14A164(void) {
+void BarrelBatterBurstFxFree(void) {
     pitchingMachinePitching(0x24);
 }
 
@@ -3050,7 +3050,7 @@ void fn_3_149BA8(void) {
     for (i = 0; i < 4; i++) {
         player = lbl_3_bss_B85C[i];
         if (player > -1) {
-            emitter = (PlayerEmitter3880*)fn_80033A24(fn_3_14841C, 0x80, 0, lbl_3_data_26E7C[0], 1, 0x25);
+            emitter = (PlayerEmitter3880*)ParticleGroupCreate(fn_3_14841C, 0x80, 0, lbl_3_data_26E7C[0], 1, 0x25);
             if (emitter != NULL) {
                 emitter->player = player;
                 fn_3_149340(emitter);
@@ -3061,7 +3061,7 @@ void fn_3_149BA8(void) {
 
 // .text:0x0014975C size:0x44C mapped:0x807887F0
 void fn_3_14975C(s8 player) {
-    PlayerEmitter3880* emitter = (PlayerEmitter3880*)fn_80033A24(fn_3_14841C, 0x80, 0, lbl_3_data_26E7C[0], 1, 0x25);
+    PlayerEmitter3880* emitter = (PlayerEmitter3880*)ParticleGroupCreate(fn_3_14841C, 0x80, 0, lbl_3_data_26E7C[0], 1, 0x25);
 
     if (emitter != NULL) {
         emitter->player = player;
@@ -3133,10 +3133,10 @@ BOOL fn_3_14841C(Emitter3880* emitter) {
     do {
         if (p->_48 <= 0) {
             fn_3_148254(self, p);
-            fn_3_1480E0(p);
+            DrawTwoSidedQuad(p);
             PSVECAdd(&p->vel, &p->pos, &p->pos);
             PSVECAdd((Vec*)&p->_28, &p->_1C, &p->_1C);
-            if (fn_3_1483D4() != 0) {
+            if (RandOneInFive() != 0) {
                 Vec up = { 0.0f, 1.0f, 0.0f };
                 Vec dir;
                 f32 angle;
@@ -3170,7 +3170,7 @@ BOOL fn_3_14841C(Emitter3880* emitter) {
 }
 
 // .text:0x001483D4 size:0x48 mapped:0x80787468
-u8 fn_3_1483D4(void) {
+u8 RandOneInFive(void) {
     return rand() % 5 == 0;
 }
 
@@ -3208,7 +3208,7 @@ void fn_3_148254(PlayerEmitter3880* emitter, Particle3880* p) {
 }
 
 // .text:0x001480E0 size:0x174 mapped:0x80787174
-void fn_3_1480E0(Particle3880* p) {
+void DrawTwoSidedQuad(Particle3880* p) {
     s32 i;
 
     GXSetCullMode(GX_CULL_BACK);
@@ -3271,12 +3271,12 @@ void fn_3_147E20(void) {
 }
 
 // .text:0x00147DFC size:0x24 mapped:0x80786E90
-void fn_3_147DFC(void) {
+void ParticleFreeKind25(void) {
     pitchingMachinePitching(0x25);
 }
 
 // .text:0x00147CFC size:0x100 mapped:0x80786D90
-void fn_3_147CFC(Vec* pos) {
+void ThrownBallTrailSpawn(Vec* pos) {
     EmitterSlot3880 tmp;
     Emitter3880* emitter;
     Emitter3880* added;
@@ -3285,20 +3285,20 @@ void fn_3_147CFC(Vec* pos) {
     if (pos == NULL) {
         return;
     }
-    emitter = fn_800339F0(NULL, 0x26);
+    emitter = ParticleGroupFindKind(NULL, 0x26);
     if (emitter != NULL) {
-        added = fn_800337CC(&tmp.base, lbl_3_data_26E9C[2] + lbl_3_data_26E9C[12], 1);
+        added = ParticleNodesAlloc(&tmp.base, lbl_3_data_26E9C[2] + lbl_3_data_26E9C[12], 1);
         if (added == NULL) {
             return;
         }
-        fn_3_147778(added, pos);
+        ThrownBallTrailInit(added, pos);
         for (last = emitter->particles; last->next != NULL; last = last->next) {}
         last->next = added->particles;
         emitter->count += added->count;
     } else {
-        emitter = fn_80033A24(fn_3_14737C, 0x80, 0, lbl_3_data_26E9C[2] + lbl_3_data_26E9C[12], 1, 0x26);
+        emitter = ParticleGroupCreate(ThrownBallTrailDraw, 0x80, 0, lbl_3_data_26E9C[2] + lbl_3_data_26E9C[12], 1, 0x26);
         if (emitter != NULL) {
-            fn_3_147778(emitter, pos);
+            ThrownBallTrailInit(emitter, pos);
         }
     }
 }
@@ -3310,26 +3310,26 @@ void fn_3_147C00(Vec* pos) {
     Emitter3880* added;
     Particle3880* last;
 
-    emitter = fn_800339F0(NULL, 0x26);
+    emitter = ParticleGroupFindKind(NULL, 0x26);
     if (emitter != NULL) {
-        added = fn_800337CC(&tmp.base, lbl_3_data_26E9C[2] + lbl_3_data_26E9C[12], 1);
+        added = ParticleNodesAlloc(&tmp.base, lbl_3_data_26E9C[2] + lbl_3_data_26E9C[12], 1);
         if (added == NULL) {
             return;
         }
-        fn_3_147778(added, pos);
+        ThrownBallTrailInit(added, pos);
         for (last = emitter->particles; last->next != NULL; last = last->next) {}
         last->next = added->particles;
         emitter->count += added->count;
     } else {
-        emitter = fn_80033A24(fn_3_14737C, 0x80, 0, lbl_3_data_26E9C[2] + lbl_3_data_26E9C[12], 1, 0x26);
+        emitter = ParticleGroupCreate(ThrownBallTrailDraw, 0x80, 0, lbl_3_data_26E9C[2] + lbl_3_data_26E9C[12], 1, 0x26);
         if (emitter != NULL) {
-            fn_3_147778(emitter, pos);
+            ThrownBallTrailInit(emitter, pos);
         }
     }
 }
 
 // .text:0x00147778 size:0x488 mapped:0x8078680C
-void fn_3_147778(Emitter3880* emitter, Vec* pos) {
+void ThrownBallTrailInit(Emitter3880* emitter, Vec* pos) {
     s16 frame;
     Particle3880* p;
     u32 i = 0;
@@ -3396,7 +3396,7 @@ static inline s32 fn_3_ParamBase(u8 kind) {
 #pragma opt_dead_assignments off
 #pragma opt_lifetimes off
 #endif
-BOOL fn_3_14737C(Emitter3880* emitter) {
+BOOL ThrownBallTrailDraw(Emitter3880* emitter) {
     Particle3880* p;
     Particle3880** link;
     Particle3880* last;
@@ -3409,7 +3409,7 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
     f32 scale;
     f32 size;
 
-    p = emitter->particles = fn_80031F34(emitter->particles, emitter->count);
+    p = emitter->particles = ZSortList(emitter->particles, emitter->count);
     link = &emitter->particles;
     last = NULL;
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
@@ -3426,8 +3426,8 @@ BOOL fn_3_14737C(Emitter3880* emitter) {
                 } else {
                     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
                 }
-                fn_8003403C(p->_38, p->_3C);
-                fn_80033CC8(p, emitter->_10);
+                ParticleSetQuadSize(p->_38, p->_3C);
+                ParticleDrawQuad(p, emitter->_10);
                 alpha = p->color[3];
                 scale = p->_4C == 1 ? p->vel.x : 1.0f;
                 if (grow > life - p->_4A) {

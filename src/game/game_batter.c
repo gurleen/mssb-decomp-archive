@@ -556,7 +556,7 @@ void batterPreSwing_unused(void) {
 }
 
 // UNUSED .text:0x00013614 size:0x188 mapped:0x806526a8
-static void fn_3_13614(void) {
+static void UpdateChargeUp(void) {
     // TODO: pitcher enum and define for charging floats
     if (g_Batter.swingInd) {
         g_Batter.chargeStatus = CHARGE_SWING_STAGE_SWING;
@@ -653,16 +653,16 @@ void ifSwing(void) {
                 starSwingSpendStars();
                 if (g_Minigame.GameMode_MiniGame == SECONDARY_GAME_MODE_TOY_FIELD) {
                     if (g_Ball.bODQualifyingHitInd) {
-                        fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[g_Minigame.rosterID], 2);
+                        RumblePlayer(g_Minigame.minigameControlStruct.characterIndex[g_Minigame.rosterID], 2);
                     }
                 } else if (g_Minigame.GameMode_MiniGame != SECONDARY_GAME_MODE_BOBOMB_DERBY &&
                            !g_Batter.aiControlledInd && !g_Batter.captainStarSwingActivated && !g_Batter.moonShotInd &&
                            (((g_Batter.isFullyCharged && g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT)) ||
                             (g_Pitcher.starPitchType && !g_Batter.chargeStatus))) {
                     if (g_d_GameSettings.minigamesEnabled) {
-                        fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[g_Minigame.rosterID], 2);
+                        RumblePlayer(g_Minigame.minigameControlStruct.characterIndex[g_Minigame.rosterID], 2);
                     } else {
-                        fn_3_6C854(g_GameLogic.teamBatting, 2);
+                        RumblePlayer(g_GameLogic.teamBatting, 2);
                     }
                 }
             }
@@ -717,7 +717,7 @@ void starSwingSpendStars(void) {
             }
             g_Batter.starSwing_starsHaveBeenSpent = TRUE;
             if (!miniGamesEnabled && g_Batter.aiControlledInd == 0) {
-                fn_3_6C854(g_GameLogic.teamBatting, 2);
+                RumblePlayer(g_GameLogic.teamBatting, 2);
             }
 
             if (g_Batter.aiControlledInd) {
@@ -731,7 +731,7 @@ void starSwingSpendStars(void) {
                 c = g_Minigame.minigameControlStruct.characterIndex[g_Minigame.rosterID];
             }
             getAnimRelatedCoordinates(c, 26, &a);
-            fn_3_C0CE8(g_Batter.captainStarHitPitch, a.x, a.y, a.z);
+            StadiumFxStartStarSwing(g_Batter.captainStarHitPitch, a.x, a.y, a.z);
         }
     }
 }
@@ -1002,14 +1002,14 @@ void calculateHitVariables(void) {
         }
     }
 
-    fn_3_5ED98();
+    GameStartLiveBall();
     g_Ball.AtBat_Contact_BallPos.x = g_Batter.batterHand == BATTING_HAND_RIGHT ? g_Batter.hitContactPos.x : -g_Batter.hitContactPos.x;
     g_Ball.AtBat_Contact_BallPos.y = g_Batter.hitContactPos.y;
     g_Ball.AtBat_Contact_BallPos.z = g_Batter.hitContactPos.z;    
 
-    fn_3_EE4C();
-    fn_3_8911C();
-    fn_3_88F98();
+    BallStartHitFlight();
+    RunnersClearLeadOff();
+    RunnersStartOnHit();
 }
 
 // UNUSED .text:0x000124DC size:0x78 mapped:0x80650f64

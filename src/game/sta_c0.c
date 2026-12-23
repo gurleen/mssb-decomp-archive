@@ -142,12 +142,12 @@ StaC0Prop lbl_3_data_17B98[11] = {
 u8 lbl_3_data_17CF8[9] = { 1, 2, 4, 4, 4, 4, 2, 8, 9 };
 
 extern StaC0Actor* ActorObjectInitTable(u16 count);
-extern void fn_800BDC88(StaC0Actor* actors, u16 first, u16 last, void* model, void* anim, s32 arg5);
-extern void fn_800BD548(void* model, s32 count, ...);
-extern void fn_80025C58(void* anim, void* model);
-extern void fn_80025DDC(void* anim);
-extern void fn_80025FFC(void* anim, StaC0Anim* state);
-extern void fn_80025EEC(StaC0Anim* state, s32, s32);
+extern void ActorObjectCreate(StaC0Actor* actors, u16 first, u16 last, void* model, void* anim, s32 arg5);
+extern void ActorObjectSetDrawArgs(void* model, s32 count, ...);
+extern void AnimHdr_Bind(void* anim, void* model);
+extern void AnimHdr_Relocate(void* anim);
+extern void AnimInst_Init(void* anim, StaC0Anim* state);
+extern void AnimInst_SetClip(StaC0Anim* state, s32, s32);
 
 extern void AnimateActorBones(void* bones);
 
@@ -166,7 +166,7 @@ static u32 lbl_3_bss_9F3C;
 static s32 lbl_3_bss_9F38;
 
 // .text:0x000C9DB4 size:0xE00 mapped:0x80708E48
-void fn_3_C9DB4(void** files) {
+void StaC0Setup(void** files) {
     StaC0Draw* draw;
     StaC0Draw* entry;
     StaC0Swaps* swaps;
@@ -181,11 +181,11 @@ void fn_3_C9DB4(void** files) {
     s32 j;
 
     end = FALSE;
-    lbl_3_common_bss_350E4._18 = fn_3_B939C;
-    lbl_3_common_bss_350E4._1C = fn_3_C9744;
+    lbl_3_common_bss_350E4._18 = StadiumObjSetSorted;
+    lbl_3_common_bss_350E4._1C = StaC0AmbientSoundUpdate;
     lbl_3_bss_9F6C = 1;
     indices = lbl_3_common_bss_350E4._34 = _OSAllocFromHeap(4, 9 * sizeof(s32));
-    fn_3_B9D68(lbl_3_data_17CF8, 9, files, indices);
+    RelocateStadiumResources(lbl_3_data_17CF8, 9, files, indices);
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
         fn_3_16E338(files[0], 11);
     }
@@ -199,36 +199,36 @@ void fn_3_C9DB4(void** files) {
     lbl_3_common_bss_350E4._6D = n + 3;
     lbl_8036E548._6C = ActorObjectInitTable(n + 3);
     j = 0;
-    fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[1]], NULL, 0);
+    ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[1]], NULL, 0);
     j++;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-        fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[4]], files[indices[4] + 2], 0);
-        fn_3_B97DC(&lbl_8036E548._6C[j]._34, files[indices[4] + 2]);
+        ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[4]], files[indices[4] + 2], 0);
+        AnimCtrlSetBank(&lbl_8036E548._6C[j]._34, files[indices[4] + 2]);
     } else {
-        fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[2]], files[indices[2] + 2], 0);
-        fn_3_B97DC(&lbl_8036E548._6C[j]._34, files[indices[2] + 2]);
+        ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[2]], files[indices[2] + 2], 0);
+        AnimCtrlSetBank(&lbl_8036E548._6C[j]._34, files[indices[2] + 2]);
     }
     j++;
     for (i = 0; i < n; j++, i++) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-            fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[5]], files[indices[5] + 2], 0);
-            fn_3_B97DC(&lbl_8036E548._6C[j]._34, files[indices[5] + 2]);
+            ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[5]], files[indices[5] + 2], 0);
+            AnimCtrlSetBank(&lbl_8036E548._6C[j]._34, files[indices[5] + 2]);
         } else {
-            fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[3]], files[indices[3] + 2], 0);
-            fn_3_B97DC(&lbl_8036E548._6C[j]._34, files[indices[3] + 2]);
+            ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[3]], files[indices[3] + 2], 0);
+            AnimCtrlSetBank(&lbl_8036E548._6C[j]._34, files[indices[3] + 2]);
         }
     }
-    fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[6]], NULL, 0);
+    ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[6]], NULL, 0);
     for (i = 0; i < lbl_3_common_bss_350E4._6D; i++) {
-        fn_800BD548(&lbl_8036E548._6C[i]._34, 4, lbl_3_common_bss_350E4._20, lbl_3_common_bss_350E4._24,
+        ActorObjectSetDrawArgs(&lbl_8036E548._6C[i]._34, 4, lbl_3_common_bss_350E4._20, lbl_3_common_bss_350E4._24,
                     lbl_3_common_bss_350E4._28, lbl_3_common_bss_350E4._2C);
     }
     if (files[indices[7]] != NULL) {
-        fn_80025DDC(files[indices[7]]);
-        fn_80025C58(files[indices[7]], &lbl_8036E548._6C->_34);
+        AnimHdr_Relocate(files[indices[7]]);
+        AnimHdr_Bind(files[indices[7]], &lbl_8036E548._6C->_34);
         lbl_3_bss_9F70._00 = files[indices[8]];
-        fn_80025FFC(files[indices[7]], &lbl_3_bss_9F70);
-        fn_80025EEC(&lbl_3_bss_9F70, 0, 0);
+        AnimInst_Init(files[indices[7]], &lbl_3_bss_9F70);
+        AnimInst_SetClip(&lbl_3_bss_9F70, 0, 0);
     }
 
     size = (20 * sizeof(StaC0Draw)) + (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ? 0xEC : 0);
@@ -254,7 +254,7 @@ void fn_3_C9DB4(void** files) {
     draw->_A2 = 1;
     draw->obj._74 = &lbl_8036E548._6C[1]._34;
     draw->obj._78 = NULL;
-    draw->obj._7C = fn_3_C9A60;
+    draw->obj._7C = StaC0PlayAnimUpdate;
     draw->obj._80 = NULL;
     draw->obj._90_7 = 1;
     draw->obj._90_6 = draw->obj._90_7 && draw->obj._78 != NULL;
@@ -274,7 +274,7 @@ void fn_3_C9DB4(void** files) {
     draw->_A2 = 0;
     draw->obj._74 = &lbl_8036E548._6C->_34;
     draw->obj._78 = NULL;
-    draw->obj._7C = fn_3_C9B5C;
+    draw->obj._7C = StaC0ScrollTextureUpdate;
     draw->obj._80 = NULL;
     draw->obj._90_7 = 1;
     draw->obj._90_6 = draw->obj._90_7 && draw->obj._78 != NULL;
@@ -284,7 +284,7 @@ void fn_3_C9DB4(void** files) {
     draw->obj._90_5 = 1;
     draw->obj._92 = 0xFF;
     draw->obj._8C = &lbl_3_bss_9F70;
-    draw->obj._84 = fn_3_C9AC8;
+    draw->obj._84 = StaC0WarpTevSetup;
     draw->obj._94 = 0;
     draw->obj._96 = -1;
     draw->obj._98 = 1;
@@ -309,7 +309,7 @@ void fn_3_C9DB4(void** files) {
         entry->_A4 = i * 100;
         draw->obj._74 = &lbl_8036E548._6C[i + 2]._34;
         draw->obj._78 = NULL;
-        draw->obj._7C = fn_3_C99F8;
+        draw->obj._7C = StaC0LiveAnimUpdate;
         draw->obj._80 = NULL;
         draw->obj._90_7 = 1;
         draw->obj._90_6 = draw->obj._90_7 && draw->obj._78 != NULL;
@@ -396,7 +396,7 @@ void fn_3_C9DB4(void** files) {
             }
         }
 
-        fn_3_35E4(fn_3_C9878);
+        StadiumSetDrawCallback(StaC0CrowdUpdate);
         swaps = lbl_3_common_bss_350E4._10;
         swaps->_18 = g_UNK_StadiumDetails._00;
         swaps->_20 = 2;
@@ -451,11 +451,11 @@ void fn_3_C9DB4(void** files) {
     }
 
     lbl_3_common_bss_350E4._48 = 0;
-    fn_3_C9C94();
+    StaC0BuildWarpTexture();
 }
 
 // .text:0x000C9C94 size:0x120 mapped:0x80708D28
-void fn_3_C9C94(void) {
+void StaC0BuildWarpTexture(void) {
     Mtx23 mtx;
     u32 x;
     u32 y;
@@ -468,20 +468,20 @@ void fn_3_C9C94(void) {
     mtx[1][1] = 0.0f;
     mtx[1][2] = 0.0f;
     GXSetIndTexMtx(GX_ITM_0, mtx, 2);
-    lbl_3_bss_9F48 = fn_3_B9534(0x80, 0x40, &lbl_3_bss_9F4C);
+    lbl_3_bss_9F48 = StadiumClaimScratchTexture(0x80, 0x40, &lbl_3_bss_9F4C);
     if (lbl_3_bss_9F48 == NULL) {
         OSErrorLine(671, "error\n");
     }
     for (y = 0; y < 0x40; y++) {
         for (x = 0; x < 0x80; x++) {
-            offset = fn_800247E4(x, y, 0x80, 2);
+            offset = TexelOffset4x4(x, y, 0x80, 2);
             lbl_3_bss_9F48[offset] = (u8)(rand() % 4) + 0x7E;
         }
     }
 }
 
 // .text:0x000C9B5C size:0x138 mapped:0x80708BF0
-void fn_3_C9B5C(StaC0Obj* obj) {
+void StaC0ScrollTextureUpdate(StaC0Obj* obj) {
     u32 x;
     u32 y;
     s8 prev;
@@ -500,10 +500,10 @@ void fn_3_C9B5C(StaC0Obj* obj) {
     for (x = 0; x < 0x80; x++) {
         for (y = 0; y < 0x40; y++) {
             if (y == 0) {
-                offset = fn_800247E4(x, 0x3F, 0x80, 2);
+                offset = TexelOffset4x4(x, 0x3F, 0x80, 2);
                 prev = lbl_3_bss_9F48[offset];
             }
-            offset = fn_800247E4(x, y, 0x80, 2);
+            offset = TexelOffset4x4(x, y, 0x80, 2);
             next = lbl_3_bss_9F48[offset];
             lbl_3_bss_9F48[offset] = prev;
             prev = next;
@@ -514,9 +514,9 @@ void fn_3_C9B5C(StaC0Obj* obj) {
 }
 
 // .text:0x000C9AC8 size:0x94 mapped:0x80708B5C
-void fn_3_C9AC8(void) {
-    fn_3_B9510(0);
-    fn_3_B9510(1);
+void StaC0WarpTevSetup(void) {
+    StadiumQueueTevDirectReset(0);
+    StadiumQueueTevDirectReset(1);
     GXLoadTexObj(&lbl_3_bss_9F4C, GX_TEXMAP7);
     GXSetIndTexOrder(GX_IND_TEX_STAGE_0, GX_TEXCOORD0, GX_TEXMAP7);
     GXSetNumIndStages(1);
@@ -526,7 +526,7 @@ void fn_3_C9AC8(void) {
 }
 
 // .text:0x000C9A60 size:0x68 mapped:0x80708AF4
-void fn_3_C9A60(StaC0Obj* obj) {
+void StaC0PlayAnimUpdate(StaC0Obj* obj) {
     if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
         obj->_90_7 = 0;
     } else {
@@ -536,7 +536,7 @@ void fn_3_C9A60(StaC0Obj* obj) {
 }
 
 // .text:0x000C99F8 size:0x68 mapped:0x80708A8C
-void fn_3_C99F8(StaC0Obj* obj) {
+void StaC0LiveAnimUpdate(StaC0Obj* obj) {
     if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
         obj->_90_7 = 0;
     } else {
@@ -546,7 +546,7 @@ void fn_3_C99F8(StaC0Obj* obj) {
 }
 
 // .text:0x000C9878 size:0x180 mapped:0x8070890C
-void fn_3_C9878(void) {
+void StaC0CrowdUpdate(void) {
     StaC0Swaps* swaps = lbl_3_common_bss_350E4._10;
     Vec dir;
     Vec up = { 0.0f, 0.0f, 1.0f };
@@ -560,11 +560,11 @@ void fn_3_C9878(void) {
         return;
     }
     GXSetZCompLoc(GX_FALSE);
-    cam = fn_8005268C();
+    cam = GetCurrentCamera();
     switch (g_GameLogic.gameStatus) {
     default:
         if (g_Stats.replayInd == 0) {
-            camera = fn_80052734(cam);
+            camera = GetCameraSnapshot(cam);
             PSVECSubtract(&camera->target, &camera->eye, &dir);
             dir.y = 0.0f;
             limit = swaps->_1C * PSVECMag(&dir);
@@ -588,7 +588,7 @@ void fn_3_C9878(void) {
 }
 
 // .text:0x000C9744 size:0x134 mapped:0x807087D8
-void fn_3_C9744(void) {
+void StaC0AmbientSoundUpdate(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         return;
     }
@@ -597,22 +597,22 @@ void fn_3_C9744(void) {
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
         if (lbl_3_bss_9F6C == 0) {
-            fn_3_8B890(lbl_3_bss_9F40);
+            SoundRemoveEmitter(lbl_3_bss_9F40);
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-                fn_3_8B890(lbl_3_bss_9F44);
+                SoundRemoveEmitter(lbl_3_bss_9F44);
             }
             lbl_3_bss_9F6C = 1;
         }
     } else if (lbl_3_bss_9F6C != 0) {
-        lbl_3_bss_9F40 = fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 1, NULL, NULL, 1);
+        lbl_3_bss_9F40 = SoundAddEmitter(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 1, NULL, NULL, 1);
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-            lbl_3_bss_9F44 = fn_3_B7FC8(lbl_3_data_81DC[g_d_GameSettings.StadiumID], 0);
+            lbl_3_bss_9F44 = StadiumPlaySoundAtRandomAngle(lbl_3_data_81DC[g_d_GameSettings.StadiumID], 0);
         }
         lbl_3_bss_9F6C = 0;
     } else {
-        fn_3_8BA60(lbl_3_bss_9F40, NULL, NULL);
+        SoundUpdateEmitter(lbl_3_bss_9F40, NULL, NULL);
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-            fn_3_8BA60(lbl_3_bss_9F44, NULL, NULL);
+            SoundUpdateEmitter(lbl_3_bss_9F44, NULL, NULL);
         }
     }
 }

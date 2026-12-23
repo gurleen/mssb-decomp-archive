@@ -6,7 +6,7 @@
 #include "game/rep_D0.h"
 
 // .text:0x000B7F18 size:0x58 mapped:0x806F6FAC
-void fn_3_B7F18(Vec* out, Vec* a, Vec* b) {
+void VecCrossProduct(Vec* out, Vec* a, Vec* b) {
     out->x = a->y * b->z - a->z * b->y;
     out->y = a->z * b->x - a->x * b->z;
     out->z = a->x * b->y - a->y * b->x;
@@ -18,7 +18,7 @@ f32 vecDotProduct(VecXYZ* a, VecXYZ* b) {
 }
 
 // .text:0x000B7E44 size:0xAC mapped:0x806F6ED8
-int fn_3_B7E44(f32 dist, s16 angle) {
+int ClassifyBallDistance(f32 dist, s16 angle) {
     int diff;
     s16 angleOffset;
     f32 offset;
@@ -39,7 +39,7 @@ int fn_3_B7E44(f32 dist, s16 angle) {
 }
 
 // .text:0x000B7E10 size:0x34 mapped:0x806F6EA4
-BOOL fn_3_B7E10(f32 x, f32 z) {
+BOOL IsFoulGround(f32 x, f32 z) {
     if (z < x - 0.15f) {
         return TRUE;
     }
@@ -47,7 +47,7 @@ BOOL fn_3_B7E10(f32 x, f32 z) {
 }
 
 // .text:0x000B7DD8 size:0x38 mapped:0x806F6E6C
-BOOL fn_3_B7DD8(f32 x, f32 z) {
+BOOL IsBeyondBasepaths(f32 x, f32 z) {
     if (z > x + lbl_3_data_4444[2].z) {
         return TRUE;
     }
@@ -55,7 +55,7 @@ BOOL fn_3_B7DD8(f32 x, f32 z) {
 }
 
 // .text:0x000B7D6C size:0x6C mapped:0x806F6E00
-BOOL fn_3_B7D6C(f32 x, f32 z) {
+BOOL IsNearFoulLine(f32 x, f32 z) {
     if (x > 0.0f) {
         if (z > x - 3.0f && z < 3.0f + x) {
             return TRUE;
@@ -69,7 +69,7 @@ BOOL fn_3_B7D6C(f32 x, f32 z) {
 }
 
 // .text:0x000B7CDC size:0x90 mapped:0x806F6D70
-BOOL fn_3_B7CDC(f32 x, f32 z) {
+BOOL CollideVerticalAt(f32 x, f32 z) {
     VecSrcDst line;
     CollisionStruct hit;
     u8 type;
@@ -89,7 +89,7 @@ BOOL fn_3_B7CDC(f32 x, f32 z) {
 }
 
 // .text:0x000B7C2C size:0xB0 mapped:0x806F6CC0
-BOOL fn_3_B7C2C(Vec* from, Vec* to) {
+BOOL SegmentHitsCollision(Vec* from, Vec* to) {
     VecSrcDst line;
     CollisionStruct hit;
     u8 type;
@@ -111,7 +111,7 @@ BOOL fn_3_B7C2C(Vec* from, Vec* to) {
 }
 
 // .text:0x000B79AC size:0x280 mapped:0x806F6A40
-f32 fn_3_B79AC(f32 x, f32 z) {
+f32 FieldDistanceToWall(f32 x, f32 z) {
     VecSrcDst line;
     CollisionStruct hit;
     f32 dist;

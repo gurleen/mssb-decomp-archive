@@ -4,8 +4,8 @@
 #include "mssbTypes.h"
 
 void fn_3_CB3AC(void);
-void fn_3_CB538(s32 type);
-void fn_3_CB6B4(u32* file);
-void fn_3_CB6EC(f32 x, f32 y, f32 z);
+void PitchFxSpawnLine(s32 type);
+void RebaseBlockPointer(u32* file);
+void StadiumFxSpawnSpinAt(f32 x, f32 y, f32 z);
 
 #endif // !__GAME_rep_2390_H_

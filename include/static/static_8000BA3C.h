@@ -194,15 +194,15 @@ typedef struct SpriteVerts {
 
 s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, SpriteNest* nest);
 s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex);
-void fn_8000CC4C(SabFile* file, AnimFrame* f, u8* src, u32 offset, u32 size);
-u32 fn_8000CEF0(SabFile* file, s32 idx, u32 frame, s32 skip, u32* dst);
+void SpaniSetKeyField(SabFile* file, AnimFrame* f, u8* src, u32 offset, u32 size);
+u32 SpaniGetKey(SabFile* file, s32 idx, u32 frame, s32 skip, u32* dst);
 s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex);
 s32 fn_8000D838(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color, u16** outKey, TexFile* tex);
-void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style);
-void fn_8000DC9C(SpriteShape* shape, Mtx mtx, ShapeStyle* style);
+void DrawSpriteRaisedRing(SpriteShape* shape, Mtx mtx, ShapeStyle* style);
+void DrawSpriteRing(SpriteShape* shape, Mtx mtx, ShapeStyle* style);
 void fn_8000E030(SpriteShape* shape, Mtx mtx, ShapeStyle* style);
-void fn_8000E2D4(SpriteShape* shape, Mtx mtx, ShapeStyle* style);
-void fn_8000E764(f32 angle, f32* out);
+void DrawSpriteDisc(SpriteShape* shape, Mtx mtx, ShapeStyle* style);
+void SinCos(f32 angle, f32* out);
 void fn_8000E7BC(SpriteDesc* spr, Mtx mtx, SpriteVerts* verts, s32 arg3);
 void SetSpriteRect(SpriteRect* spr, TexFile* tex, Mtx mtx, SpriteVerts* verts, s32 arg4);
 void fn_8000EC0C(SpriteDesc* spr, TexFile* tex, Mtx mtx, SpriteVerts* verts, s32 arg4);

@@ -10,9 +10,9 @@ function draw(vertices, colors, count) {
     ]);
 }
 const { instance } = await WebAssembly.instantiate(readFileSync(process.argv[2]), {
-    env: { sin: Math.sin, cos: Math.cos, fn_800B13C0: draw },
+    env: { sin: Math.sin, cos: Math.cos, DrawSpriteVerts: draw },
 });
-const { memory, fn_8000E2D4, __heap_base } = instance.exports;
+const { memory, DrawSpriteDisc, __heap_base } = instance.exports;
 const shape = __heap_base.value, matrix = shape + 0x100, style = shape + 0x200;
 memory.grow(1);
 const view = new DataView(memory.buffer);
@@ -24,7 +24,7 @@ for (const [i, [segments, extent, hidden, offsets, colors, transform, expected]]
     view.setUint8(style + 0x36, extent);
     new Float32Array(memory.buffer, matrix, 12).set(transform);
     draws.length = 0;
-    fn_8000E2D4(shape, matrix, style);
+    DrawSpriteDisc(shape, matrix, style);
     assert.deepEqual(draws, expected, "Sprite fan case " + i);
 }
 console.log(samples.length + " sprite fans matched the PowerPC draw calls");

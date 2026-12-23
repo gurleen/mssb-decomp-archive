@@ -42,12 +42,12 @@ typedef struct SpriteLayer {
     /* 0x4 */ SpriteDesc entries[1];
 } SpriteLayer;
 
-extern void fn_800B2160(s32 mode);
+extern void SprtSetBlendMode(s32 mode);
 extern void fn_800B1188(void);
 extern void fn_800B117C(s32 on);
-extern void fn_800B1388(SpriteBuffer* buf);
+extern void DrawSpriteQuad(SpriteBuffer* buf);
 extern void DrawSprite_TexObj(SpriteBuffer* buf, struct TexImage* img);
-extern void fn_800B13C0(Vec* verts, u32* colors, s32 count);
+extern void DrawSpriteVerts(Vec* verts, u32* colors, s32 count);
 extern void DrawNullSprite(SpriteVertex* verts, u32 count);
 
 static inline void setVertexPos(SpriteVertex* v, f32* p) {
@@ -254,7 +254,7 @@ void fn_8000E7BC(SpriteDesc* spr, Mtx mtx, SpriteVerts* verts, s32 arg3) {
 }
 
 // .text:0x8000E764 size:0x58
-void fn_8000E764(f32 angle, f32* out) {
+void SinCos(f32 angle, f32* out) {
     out[0] = sin(angle);
     out[1] = cos(angle);
 }
@@ -288,7 +288,7 @@ static inline void MultVecRound(Mtx m, Vec* src, s32* x, s32* y, s32* z) {
 }
 
 // .text:0x8000E2D4 size:0x490
-void fn_8000E2D4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
+void DrawSpriteDisc(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec verts[257];
     u32 colors[257];
     Vec center;
@@ -354,7 +354,7 @@ void fn_8000E2D4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
         verts[style->_36 + 1].z = verts[1].z;
         colors[style->_36 + 1] = style->_24;
     }
-    fn_800B13C0(verts, colors, style->_36 + 2);
+    DrawSpriteVerts(verts, colors, style->_36 + 2);
 }
 
 // .text:0x8000E030 size:0x2A4
@@ -421,7 +421,7 @@ void fn_8000E030(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
 #endif
 
 // .text:0x8000DC9C size:0x394
-void fn_8000DC9C(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
+void DrawSpriteRing(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec out;
     Vec pt;
     f32 radius[2];
@@ -534,7 +534,7 @@ void fn_8000DC9C(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
 }
 
 // .text:0x8000D8A4 size:0x3F8
-void fn_8000D8A4(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
+void DrawSpriteRaisedRing(SpriteShape* shape, Mtx mtx, ShapeStyle* style) {
     Vec out;
     Vec pt;
     f32 radius[2];
@@ -796,18 +796,18 @@ s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                         interpolatePointsBezier_Vec2s(&pt, (BezierVec2s*)e, (BezierVec2s*)(e + 1), (BezierVec2s*)(e + 2), (BezierVec2s*)(e + 2), 0, f);
                     }
                 }
-                flags |= fn_8000AF1C(m, &verts, e, next, arg, &pt, f);
+                flags |= BlendSpriteKey(m, &verts, e, next, arg, &pt, f);
                 PSMTXConcat(mtx, m, m);
                 tintSpriteVertices(&verts, color);
                 switch (e->_00_b7) {
                 case 0:
-                    fn_800B2160(1);
+                    SprtSetBlendMode(1);
                     break;
                 case 1:
-                    fn_800B2160(2);
+                    SprtSetBlendMode(2);
                     break;
                 case 2:
-                    fn_800B2160(3);
+                    SprtSetBlendMode(3);
                     break;
                 }
                 switch (e->type) {
@@ -819,7 +819,7 @@ s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                         t = lbl_80366188.callback(&lbl_80366188);
                     }
                     if (t) {
-                        fn_800B1388(&lbl_80366188);
+                        DrawSpriteQuad(&lbl_80366188);
                     }
                     break;
                 case 3:
@@ -842,9 +842,9 @@ s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                     }
                     if (t) {
                         if (verts._30 == 0.0f) {
-                            fn_8000E2D4((SpriteShape*)e, m, (ShapeStyle*)&verts);
+                            DrawSpriteDisc((SpriteShape*)e, m, (ShapeStyle*)&verts);
                         } else {
-                            fn_8000DC9C((SpriteShape*)e, m, (ShapeStyle*)&verts);
+                            DrawSpriteRing((SpriteShape*)e, m, (ShapeStyle*)&verts);
                         }
                     }
                     break;
@@ -889,7 +889,7 @@ static inline void applyAnimWords(u32* body, u32* p) {
 }
 
 // .text:0x8000CEF0 size:0x274
-u32 fn_8000CEF0(SabFile* file, s32 idx, u32 frame, s32 skip, u32* dst) {
+u32 SpaniGetKey(SabFile* file, s32 idx, u32 frame, s32 skip, u32* dst) {
     AnimTrack* track = ((AnimTrack**)file->tracks)[idx + 2];
     AnimFrame* f;
     u32* p;
@@ -969,7 +969,7 @@ u32 fn_8000CEF0(SabFile* file, s32 idx, u32 frame, s32 skip, u32* dst) {
 }
 
 // .text:0x8000CC4C size:0x2A4
-void fn_8000CC4C(SabFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
+void SpaniSetKeyField(SabFile* file, AnimFrame* f, u8* src, u32 offset, u32 size) {
     u16* ids;
     u16 spanSize;
     u32* vals;
@@ -1257,7 +1257,7 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                 if (keys[0]._08_b4) {
                     fn_8000A0AC(&pt, (BezierKey*)cur, (BezierKey*)next, f);
                 }
-                flags |= fn_8000A3EC(m, &verts, cur, next, &pt, f, next->z);
+                flags |= BlendSpriteKey2(m, &verts, cur, next, &pt, f, next->z);
                 PSMTXConcat(mtx, m, m);
                 if (cur->_09_b7) {
                     fn_800B1188();
@@ -1279,16 +1279,16 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                 if (keys[0].type != 3) {
                     switch (keys[0].blend) {
                     case 0:
-                        fn_800B2160(1);
+                        SprtSetBlendMode(1);
                         if (keys[0].type != 3 && cur->_09_b7) {
                             fn_800B1188();
                         }
                         break;
                     case 1:
-                        fn_800B2160(2);
+                        SprtSetBlendMode(2);
                         break;
                     case 2:
-                        fn_800B2160(3);
+                        SprtSetBlendMode(3);
                         break;
                     }
                 }
@@ -1328,7 +1328,7 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                         t = lbl_80366188.callback(&lbl_80366188);
                     }
                     if (t) {
-                        fn_800B1388(&lbl_80366188);
+                        DrawSpriteQuad(&lbl_80366188);
                     }
                     break;
                 }
@@ -1353,7 +1353,7 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                         if (v->_30 == 0.0f) {
                             fn_8000E030((SpriteShape*)cur, m, (ShapeStyle*)&verts);
                         } else {
-                            fn_8000D8A4((SpriteShape*)cur, m, (ShapeStyle*)&verts);
+                            DrawSpriteRaisedRing((SpriteShape*)cur, m, (ShapeStyle*)&verts);
                         }
                     }
                     break;
@@ -1556,7 +1556,7 @@ s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                 if (keys[0]._08_b4) {
                     fn_8000A0AC(&pt, (BezierKey*)cur, (BezierKey*)next, f);
                 }
-                flags |= fn_8000A3EC(m, &verts, cur, next, &pt, f, next->z);
+                flags |= BlendSpriteKey2(m, &verts, cur, next, &pt, f, next->z);
                 PSMTXConcat(mtx, m, m);
                 tintSpriteVertices(&verts, color);
                 switch (keys[0].type) {

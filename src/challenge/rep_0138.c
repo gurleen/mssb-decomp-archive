@@ -21,14 +21,14 @@
 extern void LITXForm(void* light, Mtx view);
 extern void SetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GXColor color);
 extern void SetFogNoneAgain(void);
-extern void fn_800B49E4(void* layout);
-extern void fn_800BCE38(void* geo);
-extern void fn_800BD190(void* geo, void* tex);
+extern void ActorLayoutRelocate(void* layout);
+extern void LoadResidentPalette(void* geo);
+extern void GEOSetTexPalette(void* geo, void* tex);
 extern void convertTextureHeader(void* tex);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
-extern void fn_800B472C(void* arg0);
+extern void ACTDrawLayoutScene(void* arg0);
 extern void* ARAMTransfer(void* entry, s32 arg1, s32 arg2, u32 aram);
-extern void fn_800B9AA8(void* light);
+extern void DOSetLight(void* light);
 extern void LITAlloc(void** light);
 extern void LITInitAttn(void* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
 extern void LITInitColor(void* light, GXColor color);
@@ -37,7 +37,7 @@ extern void LITInitPos(void* light, f32 x, f32 y, f32 z);
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 extern void fn_800B9950(s32 arg0, f32 arg1, f32 arg2);
 extern void DOVARender(struct DObj0138* obj, MtxPtr camera, u8 numLights, va_list* list);
-extern void fn_800B996C(void (*callback)(GXTevStageID, GXIndTexStageID, GXIndTexMtxID, GXTexCoordID, GXTexMapID));
+extern void DOSetEnvHook(void (*callback)(GXTevStageID, GXIndTexStageID, GXIndTexMtxID, GXTexCoordID, GXTexMapID));
 extern u8 lbl_803CBBC0;
 
 typedef struct Task0138 {
@@ -301,12 +301,12 @@ static void* lbl_1_data_848[3] = { 0 };
 static s32 lbl_1_data_854 = 0x40;
 static GXColor lbl_1_data_858 = { 0xFF, 0x80, 0x80, 0x00 };
 static u8 lbl_1_data_85C = 1;
-static void (*lbl_1_data_860[7])(void) = { fn_1_85A8, fn_1_8368, fn_1_7FF8, fn_1_85A8, NULL, fn_1_7EF8, NULL };
+static void (*lbl_1_data_860[7])(void) = { StageTestStepNode, DebugPickNode, StageTestTagPage, StageTestStepNode, NULL, StageTestPerfPage, NULL };
 static f32 lbl_1_data_87C[4] = { 0.0f, 1.0f, 0.0f, 0.0f };
-static Callback0138 lbl_1_data_88C[2] = { { 0, fn_1_78E4 }, { 0, fn_1_78E4 } };
+static Callback0138 lbl_1_data_88C[2] = { { 0, StageTestDrawSetup }, { 0, StageTestDrawSetup } };
 static s32 lbl_1_data_89C[2] = { 0, 0xFFFFFF0A };
-static Callback0138 lbl_1_data_8A4[2] = { { 0, fn_1_786C }, { 0, fn_1_786C } };
-static Callback0138 lbl_1_data_8B4[2] = { { 0, fn_1_7848 }, { 0, fn_1_7848 } };
+static Callback0138 lbl_1_data_8A4[2] = { { 0, StageTestPerfBegin }, { 0, StageTestPerfBegin } };
+static Callback0138 lbl_1_data_8B4[2] = { { 0, StageTestPerfEnd }, { 0, StageTestPerfEnd } };
 static GXCullMode lbl_1_data_8C4 = GX_CULL_BACK;
 static u8 lbl_1_data_8C8 = 1;
 static s32 lbl_1_data_8CC = 7;
@@ -361,7 +361,7 @@ static u8 lbl_1_bss_C1;
 static u8 lbl_1_bss_C0;
 
 // .text:0x3710 size:0x7C
-void fn_1_85A8(void) {
+void StageTestStepNode(void) {
     if (lbl_803C77B8[0].repeat & 1) {
         if (--lbl_1_common_bss_472B4._22E < -1) {
             lbl_1_common_bss_472B4._22E = lbl_1_common_bss_472B4._22A - 1;
@@ -374,7 +374,7 @@ void fn_1_85A8(void) {
 }
 
 // .text:0x34D0 size:0x240
-void fn_1_8368(void) {
+void DebugPickNode(void) {
     if (lbl_803C77B8[0].repeat & 1) {
         if (--lbl_1_common_bss_472B4._22E < -1) {
             lbl_1_common_bss_472B4._22E = lbl_1_common_bss_472B4._228 - 1;
@@ -402,7 +402,7 @@ void fn_1_8368(void) {
 }
 
 // .text:0x3160 size:0x370
-void fn_1_7FF8(void) {
+void StageTestTagPage(void) {
     switch (lbl_803C77B8[0].repeat) {
     case 8:
         if (--lbl_1_common_bss_472B4._23C < 0) {
@@ -490,41 +490,41 @@ void fn_1_7FF8(void) {
 }
 
 // .text:0x3060 size:0x100
-void fn_1_7EF8(void) {
+void StageTestPerfPage(void) {
     switch (lbl_803C77B8[0].repeat) {
     case 4:
     case 8:
         lbl_1_bss_C2 = !lbl_1_bss_C2;
         break;
     case 1:
-        fn_80048E00(lbl_1_bss_C2, fn_80048EA8(lbl_1_bss_C2) - 1);
+        PerfMeterSelectCounter(lbl_1_bss_C2, PerfMeterGetCounter(lbl_1_bss_C2) - 1);
         break;
     case 2:
-        fn_80048E00(lbl_1_bss_C2, fn_80048EA8(lbl_1_bss_C2) + 1);
+        PerfMeterSelectCounter(lbl_1_bss_C2, PerfMeterGetCounter(lbl_1_bss_C2) + 1);
         break;
     case 0x100:
         lbl_1_data_85C = !lbl_1_data_85C;
         if (lbl_1_data_85C) {
-            fn_80048C14(0x3F);
+            PerfMeterEnable(0x3F);
         } else {
-            fn_80048C14(0);
+            PerfMeterEnable(0);
         }
         break;
     }
 }
 
 // .text:0x2F6C size:0xF4
-void fn_1_7E04(f32 zoom) {
+void StageTestSetZoom(f32 zoom) {
     Mtx44 proj;
 
     zoom = 1.0f / zoom;
     C_MTXFrustum(proj, -0.175f * zoom, 0.175f * zoom, 0.25f * zoom, -0.25f * zoom, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_800B806C(0, -240.0f * zoom, 240.0f * zoom, -320.0f * zoom, 320.0f * zoom, -512.0f, -1.0f, 1280.0f);
+    CullViewSetFrustum(0, -240.0f * zoom, 240.0f * zoom, -320.0f * zoom, 320.0f * zoom, -512.0f, -1.0f, 1280.0f);
 }
 
 // .text:0x2AC8 size:0x4A4
-void fn_1_7960(void) {
+void StageTestCamera(void) {
     Vec rot;
     Vec target = { 0.0f, 0.0f, 100.0f };
     f32 cosY;
@@ -560,9 +560,9 @@ void fn_1_7960(void) {
     lbl_1_common_bss_472B4._03C.y += lbl_1_common_bss_472B4._048.y;
     lbl_1_common_bss_472B4._03C.z += lbl_1_common_bss_472B4._048.z;
     makeLookAtMatrix(lbl_1_common_bss_472B4._000, &lbl_1_common_bss_472B4._048, (Vec*)lbl_1_data_87C, &lbl_1_common_bss_472B4._03C);
-    fn_1_7E04(lbl_1_common_bss_472B4._054);
-    fn_1_54E0(lbl_1_common_bss_472B4._000);
-    fn_80011640(lbl_1_common_bss_472B4._000, lbl_1_common_bss_472B4._000);
+    StageTestSetZoom(lbl_1_common_bss_472B4._054);
+    StageTestTransformLights(lbl_1_common_bss_472B4._000);
+    ViewMtxApplyAspect(lbl_1_common_bss_472B4._000, lbl_1_common_bss_472B4._000);
     if (lbl_1_bss_C0 != 0) {
         fn_800B9950(3, (0xFFFF - lbl_1_common_bss_472B4._032) / 32768.0f, (s16)lbl_1_common_bss_472B4._030 / 32768.0f);
     } else {
@@ -571,7 +571,7 @@ void fn_1_7960(void) {
 }
 
 // .text:0x2A4C size:0x7C
-void fn_1_78E4(void) {
+void StageTestDrawSetup(void) {
     GXSetCopyClear(lbl_1_data_858, 0xFFFFFF);
     if (lbl_1_bss_C4 != 0) {
         GXSetCullMode(GX_CULL_NONE);
@@ -583,22 +583,22 @@ void fn_1_78E4(void) {
 }
 
 // .text:0x29D4 size:0x78
-void fn_1_786C(void) {
-    fn_80048D4C();
+void StageTestPerfBegin(void) {
+    PerfMeterBeginFrame();
     GXSetCopyClear(lbl_1_data_858, 0xFFFFFF);
     SetFog(lbl_1_bss_4E0->color.a, lbl_1_bss_4E0->start, lbl_1_bss_4E0->end, 1.0f, 512.0f, lbl_1_bss_4E0->color);
 }
 
 // .text:0x29B0 size:0x24
-void fn_1_7848(void) {
-    fn_80048C28();
-    fn_80048C1C();
+void StageTestPerfEnd(void) {
+    PerfMeterEndFrame();
+    PerfMeterDraw();
 }
 
 // .text:0x2954 size:0x5C
-void fn_1_77EC(void* arg0) {
+void StageTestDrawLit(void* arg0) {
     GXSetCullMode(lbl_1_data_8C4);
-    fn_1_73B8(arg0, 3, lbl_1_data_848[0], lbl_1_data_848[1], lbl_1_data_848[2]);
+    StageTestDrawScene(arg0, 3, lbl_1_data_848[0], lbl_1_data_848[1], lbl_1_data_848[2]);
 }
 
 // .text:0x2520 size:0x434
@@ -606,7 +606,7 @@ void fn_1_77EC(void* arg0) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_1_73B8(void* arg0, u8 count, ...) {
+void StageTestDrawScene(void* arg0, u8 count, ...) {
     MtxPtr world;
     MtxPtr camera;
     Draw0138* draw = arg0;
@@ -692,7 +692,7 @@ void fn_1_73B8(void* arg0, u8 count, ...) {
             corners[7].x = visible->_58;
             corners[7].y = visible->_5C;
             corners[7].z = visible->_68;
-            if (fn_800B7D3C(0, corners, mtx) != 0) {
+            if (CullViewTestBox(0, corners, mtx) != 0) {
                 lbl_1_common_bss_472B4._22C++;
                 va_start(args, count);
                 DOVARender(visible, camera, count, &args);
@@ -743,8 +743,8 @@ void fn_1_73B8(void* arg0, u8 count, ...) {
                 corners[7].x = obj->_58;
                 corners[7].y = obj->_5C;
                 corners[7].z = obj->_68;
-                if (fn_800B7D3C(0, corners, mtx) != 0) {
-                    fn_1_4E98(obj, camera);
+                if (CullViewTestBox(0, corners, mtx) != 0) {
+                    DrawModelNormals(obj, camera);
                 }
             }
         }
@@ -755,23 +755,23 @@ void fn_1_73B8(void* arg0, u8 count, ...) {
 #endif
 
 // .text:0x23E8 size:0x138
-void fn_1_7280(void) {
+void StageTestDraw(void) {
     Draw0138* draw;
 
     draw = &lbl_1_common_bss_472B4._05C[lbl_803CBBC0];
     PSMTXCopy(lbl_1_common_bss_472B4._000, draw->_38);
-    fn_800A7D4C(0, &lbl_1_data_8B4[lbl_803CBBC0]);
-    fn_800A7D4C(0, draw);
-    fn_800A7D4C(0, &lbl_1_data_8A4[lbl_803CBBC0]);
+    GraphicAddToDrawList(0, &lbl_1_data_8B4[lbl_803CBBC0]);
+    GraphicAddToDrawList(0, draw);
+    GraphicAddToDrawList(0, &lbl_1_data_8A4[lbl_803CBBC0]);
     draw = &lbl_1_common_bss_472B4._05C[lbl_803CBBC0] + 2;
     PSMTXRotRad(draw->_08, 'Y', 0.0000958738f * lbl_1_common_bss_472B4._23A);
     PSMTXCopy(lbl_1_common_bss_472B4._000, draw->_38);
-    fn_800A7D4C(0, draw);
-    fn_800A7D4C(0, &lbl_1_data_88C[lbl_803CBBC0]);
+    GraphicAddToDrawList(0, draw);
+    GraphicAddToDrawList(0, &lbl_1_data_88C[lbl_803CBBC0]);
 }
 
 // .text:0x22E4 size:0x104
-void fn_1_717C(File0138* file) {
+void StageTestRelocate(File0138* file) {
     void* geo;
     u8* tex;
     Layout0138* layout;
@@ -780,37 +780,37 @@ void fn_1_717C(File0138* file) {
     geo = (u8*)file + file->_0C;
     tex = (u8*)file + file->_14;
 
-    fn_1_4DD8((u16*)((u8*)file + file->_08));
-    fn_800B49E4(layout);
-    fn_800BCE38(geo);
+    RelocateHeaderTable((u16*)((u8*)file + file->_08));
+    ActorLayoutRelocate(layout);
+    LoadResidentPalette(geo);
     convertTextureHeader(tex);
     lbl_1_common_bss_472B4._058 = tex + 4;
-    fn_800BD190(geo, tex);
+    GEOSetTexPalette(geo, tex);
     haveActLayoutPointToGeoHeader(layout, geo);
     lbl_1_common_bss_472B4._22A = layout->_6;
     lbl_1_common_bss_472B4._05C[1]._68 = layout;
     lbl_1_common_bss_472B4._05C[0]._68 = layout;
     layout = (Layout0138*)((u8*)file + file->_04);
     geo = (u8*)file + file->_10;
-    fn_800B49E4(layout);
-    fn_800BCE38(geo);
-    fn_800BD190(geo, tex);
+    ActorLayoutRelocate(layout);
+    LoadResidentPalette(geo);
+    GEOSetTexPalette(geo, tex);
     haveActLayoutPointToGeoHeader(layout, geo);
     lbl_1_common_bss_472B4._05C[3]._68 = layout;
     lbl_1_common_bss_472B4._05C[2]._68 = layout;
 }
 
 // .text:0x1F7C size:0x368
-void fn_1_6E14(void) {
-    fn_1_7960();
+void StageTestFrame(void) {
+    StageTestCamera();
     if (lbl_1_common_bss_472B4._238 == 0) {
-        fn_1_7280();
+        StageTestDraw();
     } else {
-        fn_1_196C();
+        StageTestAddCollisionDraw();
     }
     if (lbl_803C77B8[0].pressed & 0x1000) {
         SetFogNoneAgain();
-        lbl_803CC1B8->_00 = fn_1_66C4;
+        lbl_803CC1B8->_00 = StageTestEnter;
     } else if (lbl_803C77B8[0].pressed & 0x200) {
         lbl_1_common_bss_472B4._235 = 0;
         lbl_1_common_bss_472B4._238 = 0;
@@ -869,22 +869,22 @@ void fn_1_6E14(void) {
         lbl_1_data_860[lbl_1_common_bss_472B4._233]();
     }
     if (lbl_1_bss_C0 != 0) {
-        fn_800B996C(fn_1_5544);
+        DOSetEnvHook(IndBumpEnvHook);
     } else {
-        fn_800B996C(NULL);
+        DOSetEnvHook(NULL);
     }
 }
 
 // .text:0x19B0 size:0x5CC
-void fn_1_6848(void) {
+void StageTestLoad(void) {
     Task0138* task;
     const u32* entry;
 
     switch ((task = lbl_803CC1B8)->_10) {
     case 0:
-        fn_800B9AA8(NULL);
-        fn_1_6578(&lbl_1_bss_4E4, lbl_1_bss_520, lbl_1_data_854, lbl_1_data_854);
-        fn_800B996C(fn_1_5544);
+        DOSetLight(NULL);
+        BuildNormalMapMips(&lbl_1_bss_4E4, lbl_1_bss_520, lbl_1_data_854, lbl_1_data_854);
+        DOSetEnvHook(IndBumpEnvHook);
         LITAlloc(&lbl_1_data_848[0]);
         LITAlloc(&lbl_1_data_848[1]);
         LITAlloc(&lbl_1_data_848[2]);
@@ -925,7 +925,7 @@ void fn_1_6848(void) {
             task->_10 = 2;
             break;
         case 0x1000:
-            fn_800B996C(NULL);
+            DOSetEnvHook(NULL);
             task->_0C->_10 = 1;
             break;
         }
@@ -938,22 +938,22 @@ void fn_1_6848(void) {
         break;
     case 3:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_1_717C(task->_14);
+            StageTestRelocate(task->_14);
             entry = &lbl_1_data_8D0[task->_18 * 4];
             DCFlushRangeNoSync(task->_14, entry[1] & 0x0FFFFFFF);
-            lbl_803CC1B8->_00 = fn_1_6E14;
+            lbl_803CC1B8->_00 = StageTestFrame;
         }
         break;
     }
 }
 
 // .text:0x182C size:0x184
-void fn_1_66C4(void) {
+void StageTestEnter(void) {
     Task0138* task = lbl_803CC1B8;
     s32 save230;
     s32 save231;
 
-    fn_800AD038(lbl_80366158.moduleHeapLo);
+    HeapSetLow(lbl_80366158.moduleHeapLo);
     task->_10 = 0;
     save230 = lbl_1_common_bss_472B4._230;
     save231 = lbl_1_common_bss_472B4._231;
@@ -968,15 +968,15 @@ void fn_1_66C4(void) {
     lbl_1_common_bss_472B4._22E = -1;
     lbl_1_common_bss_472B4._234 = 0;
     PSMTXIdentity(lbl_1_common_bss_472B4._05C[0]._08);
-    lbl_1_common_bss_472B4._05C[0]._04 = fn_1_77EC;
+    lbl_1_common_bss_472B4._05C[0]._04 = StageTestDrawLit;
     lbl_1_common_bss_472B4._05C[1] = lbl_1_common_bss_472B4._05C[0];
-    lbl_1_common_bss_472B4._05C[2]._04 = fn_800B472C;
+    lbl_1_common_bss_472B4._05C[2]._04 = ACTDrawLayoutScene;
     lbl_1_common_bss_472B4._05C[3] = lbl_1_common_bss_472B4._05C[2];
-    lbl_803CC1B8->_00 = fn_1_6848;
+    lbl_803CC1B8->_00 = StageTestLoad;
 }
 
 // .text:0x16E0 size:0x14C
-void fn_1_6578(GXTexObj* obj, u16* image, s32 width, s32 height) {
+void BuildNormalMapMips(GXTexObj* obj, u16* image, s32 width, s32 height) {
     GXTexFilter filter;
     f32* scale;
     s32 w = width;
@@ -987,12 +987,12 @@ void fn_1_6578(GXTexObj* obj, u16* image, s32 width, s32 height) {
     if (lbl_1_data_A20 == 0) {
         width /= 4;
         height /= 4;
-        fn_1_6050(image, width, height, 1.0f);
+        BuildNormalMapToward(image, width, height, 1.0f);
         filter = GX_LINEAR;
     } else {
         scale = lbl_1_data_A24;
         for (i = 0; i <= lbl_1_data_A20; i++) {
-            fn_1_6050(image + offset, w, h, scale[i]);
+            BuildNormalMapToward(image + offset, w, h, scale[i]);
             offset += w * h;
             w /= 2;
             h /= 2;
@@ -1004,7 +1004,7 @@ void fn_1_6578(GXTexObj* obj, u16* image, s32 width, s32 height) {
 }
 
 // .text:0x11B8 size:0x528
-void fn_1_6050(u16* image, s32 width, s32 height, f32 scale) {
+void BuildNormalMapToward(u16* image, s32 width, s32 height, f32 scale) {
     f32 a;
     s32 size;
     u8 hi;
@@ -1109,7 +1109,7 @@ void fn_1_6050(u16* image, s32 width, s32 height, f32 scale) {
 }
 
 // .text:0xC28 size:0x590
-void fn_1_5AC0(u16* image, s32 width, s32 height, f32 scale) {
+void BuildNormalMap(u16* image, s32 width, s32 height, f32 scale) {
     f32 a;
     s32 y;
     f32 b;
@@ -1216,7 +1216,7 @@ void fn_1_5AC0(u16* image, s32 width, s32 height, f32 scale) {
 }
 
 // .text:0xA8C size:0x19C
-s32 fn_1_5924(s32 width, s32 x, s32 y, s32 bpp, s32 arg4) {
+s32 TexelTileOffset(s32 width, s32 x, s32 y, s32 bpp, s32 arg4) {
     s32 offset = width; // Unsupported formats return the original value of r3.
     s32 tileX;
     s32 tileY;
@@ -1259,7 +1259,7 @@ s32 fn_1_5924(s32 width, s32 x, s32 y, s32 bpp, s32 arg4) {
 }
 
 // .text:0x800 size:0x28C
-void fn_1_5698(void) {
+void DrawIndTexOverlay(void) {
     Mtx44 proj;
     Mtx view;
 
@@ -1301,7 +1301,7 @@ void fn_1_5698(void) {
 }
 
 // .text:0x6AC size:0x154
-void fn_1_5544(GXTevStageID stage, GXIndTexStageID indStage, GXIndTexMtxID mtx, GXTexCoordID coord, GXTexMapID map) {
+void IndBumpEnvHook(GXTevStageID stage, GXIndTexStageID indStage, GXIndTexMtxID mtx, GXTexCoordID coord, GXTexMapID map) {
     GXLoadTexObj(&lbl_1_bss_4E4, map);
     if (lbl_1_bss_DC != 0) {
         if (lbl_1_bss_DC & 2) {
@@ -1329,7 +1329,7 @@ void fn_1_5540(void) {
 }
 
 // .text:0x648 size:0x60
-void fn_1_54E0(MtxPtr view) {
+void StageTestTransformLights(MtxPtr view) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -1338,7 +1338,7 @@ void fn_1_54E0(MtxPtr view) {
 }
 
 // .text:0x0 size:0x648
-void fn_1_4E98(DObj0138* obj, MtxPtr camera) {
+void DrawModelNormals(DObj0138* obj, MtxPtr camera) {
     s32 nrmIdx;
     s32 handled;
     s32 posIdx;

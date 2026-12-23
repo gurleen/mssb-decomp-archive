@@ -20,7 +20,7 @@ static inline void fn_1_7978_frustum(Camera7978* cam) {
 }
 
 // .text:0x6B0 size:0x188
-void fn_1_273D8(Camera7978* cam) {
+void DebugCamInit(Camera7978* cam) {
     cam->_AC = 5.0f;
     cam->_B0 = 120.0f;
     cam->_D8 = NULL;
@@ -46,27 +46,27 @@ void fn_1_273D8(Camera7978* cam) {
 }
 
 // .text:0x608 size:0xA8
-void fn_1_27330(Camera7978* cam) {
+void DebugCamBuildMatrices(Camera7978* cam) {
     fn_1_7978_lookAt(cam);
     fn_1_7978_frustum(cam);
 }
 
 // .text:0x5B4 size:0x54
-void fn_1_272DC(Camera7978* cam, s32 id) {
+void DebugCamLoad(Camera7978* cam, s32 id) {
     GXSetProjection(cam->_30, GX_PERSPECTIVE);
     GXLoadPosMtxImm(cam->_00, id);
     GXSetCurrentMtx(id);
 }
 
 // .text:0x0 size:0x5B4
-void fn_1_26D28(Camera7978* cam, u16 held, u16 pressed, u16 repeat, s8* stick) {
+void DebugCamUpdate(Camera7978* cam, u16 held, u16 pressed, u16 repeat, s8* stick) {
     Mtx m;
     Quaternion q;
     Vec v;
 
-    if (cam->_D8 == NULL || cam->_D8 == fn_1_26D28) {
+    if (cam->_D8 == NULL || cam->_D8 == DebugCamUpdate) {
         if (pressed & PAD_TRIGGER_Z) {
-            fn_1_273D8(cam);
+            DebugCamInit(cam);
         } else {
             cam->_A4 -= 3.1415927f * cam->_B0 / 180.0f * stick[2] / 128.0f / 60.0f;
             cam->_A8 -= 3.1415927f * cam->_B0 / 180.0f * stick[3] / 128.0f / 60.0f;

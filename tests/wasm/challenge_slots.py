@@ -30,7 +30,7 @@ def cases(game):
         a, b, c, d = (cpu.reg_read(UC_PPC_REG_3 + i) for i in range(4))
         if name == "fn_800B0A14_removeQueue":
             events.append(["remove"])
-        elif name == "fn_80024D2C":
+        elif name == "AnimCursor_KeyFlags":
             index = timers.index(a)
             events.append(["timer", index])
             cpu.reg_write(UC_PPC_REG_3, 0x20000000 if states[index] == 2 else 0)
@@ -39,7 +39,7 @@ def cases(game):
             events.append(["bind", b, lists.index(c) if c else -1, d])
         cpu.reg_write(UC_PPC_REG_PC, cpu.reg_read(UC_PPC_REG_LR))
 
-    for fn in ("fn_800B0A14_removeQueue", "fn_80024D2C", "fn_800B2BA8"):
+    for fn in ("fn_800B0A14_removeQueue", "AnimCursor_KeyFlags", "ACTSetBoneGeo"):
         cpu.hook_add(UC_HOOK_CODE, callback, fn, begin=symbols[fn], end=symbols[fn])
 
     write_pointer(world + 0x60, destination)
@@ -72,7 +72,7 @@ def cases(game):
         cpu.mem_write(symbols["lbl_1_bss_6940"] + 0x44, bytes([mode]))
         cpu.mem_write(actor + 0x25A, b"\xff")
         events.clear()
-        game.call("fn_1_CDC8")
+        game.call("HeldPropsHitTask")
         side = cpu.mem_read(actor + 0x25A, 1)[0]
         assert side in (0, 1) and not cpu.mem_read(cancel, 1)[0]
         yield [character, hand, mode, first, second, masks, 0], side, events.copy()
@@ -80,7 +80,7 @@ def cases(game):
     cpu.mem_write(cancel, b"\x01")
     cpu.mem_write(actor + 0x25A, b"\xff")
     events.clear()
-    game.call("fn_1_CDC8")
+    game.call("HeldPropsHitTask")
     assert events == [["remove"]] and not cpu.mem_read(cancel, 1)[0]
     yield [18, 0, 0, 0, 0, 0, 1], cpu.mem_read(actor + 0x25A, 1)[0], events
 
@@ -92,7 +92,7 @@ def main():
     samples = list(cases(game))
     with TemporaryDirectory() as folder:
         unit = Path(__file__).with_suffix(".c").resolve()
-        exports = ["fn_1_CDC8", "setup", "side", "cancelled", "listAddress", "timerAddress"]
+        exports = ["HeldPropsHitTask", "setup", "side", "cancelled", "listAddress", "timerAddress"]
         module = compile_wasm(Path(folder), [unit], exports, imports=True)
         subprocess.run(["node", unit.with_suffix(".mjs"), module],
                        input=json.dumps(samples), text=True, check=True)

@@ -26,7 +26,7 @@ typedef struct _GameInitVariables {
             /*0x13*/ u8 _13;
             /*0x14*/ u8 minigameLevels[6]; // IDs 1 through 6
         };
-        /*0x13*/ u8 _13_arr[7]; // indexed by MINI_GAME_ID in fn_3_10F1D4
+        /*0x13*/ u8 _13_arr[7]; // indexed by MINI_GAME_ID in MinigameSelectStep
     };
     /*0x1A*/ u8 characterSetUnlocked[6];
     /*0x20*/ s16 _20[4][2];
@@ -65,9 +65,9 @@ typedef struct {
     /*0xA4*/ f32 zoom; // unsure
 } camera_803c639c_s; // size: 0xA8
 
-typedef void (*fn_800528AC_parameter)(camera_803c639c_s*);
+typedef void (*SetCameraSetupHook_parameter)(camera_803c639c_s*);
 
-extern void fn_800528AC(fn_800528AC_parameter);
+extern void SetCameraSetupHook(SetCameraSetupHook_parameter);
 extern camera_803c639c_s* fn_80052768_getCamera(int);
 extern int fn_8001C67C_animation(int, int);
 extern f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax);

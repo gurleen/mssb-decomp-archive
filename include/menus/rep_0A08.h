@@ -3,17 +3,17 @@
 
 #include "mssbTypes.h"
 
-void fn_2_5163C(void);
-void fn_2_51890(void);
+void ChallengeLoadTeamFromSave(void);
+void ChallengeSaveFileMenuSetOptions(void);
 void fn_2_519F0(void);
-void fn_2_51A1C(void);
-void fn_2_51C58(void);
-void fn_2_520A4(void);
-void fn_2_52198(void);
-void fn_2_52260(void);
-void fn_2_52648(s32 priority);
+void ChallengeSaveDeleteConfirm(void);
+void ChallengeSaveFileMenuInput(void);
+void ChallengeSaveFileMenuTask(void);
+void ChallengeSaveBannerInit(void);
+void ChallengeSaveSlotPadInput(void);
+void ChallengeSaveSpawnTask(s32 priority);
 void fn_2_5268C(void);
-void fn_2_52690(void);
-void fn_2_53408(void);
+void ChallengeSaveTask(void);
+void ChallengeSaveStep(void);
 
 #endif // !__MENUS_rep_0A08_H_

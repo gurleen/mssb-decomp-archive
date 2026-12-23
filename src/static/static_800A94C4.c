@@ -17,13 +17,13 @@ typedef struct PadConfig {
 PadConfig lbl_80110080 = { 0, 12, 2, 0, 32, -50, 50 };
 
 // .text:0x800A983C size:0x28
-void fn_800A983C(void) {
+void InitControllers(void) {
     PADInit();
     SISetSamplingRate(0);
 }
 
 // .text:0x800A97EC size:0x50
-void fn_800A97EC(s32 chan, u32 time, u8 cmd) {
+void PadStartRumble(s32 chan, u32 time, u8 cmd) {
     PadState* pad;
 
     pad = &lbl_803C77B8[chan];
@@ -38,14 +38,14 @@ void fn_800A97EC(s32 chan, u32 time, u8 cmd) {
 }
 
 // .text:0x800A97D0 size:0x1C
-void fn_800A97D0(s8 shift, s8 threshold) {
+void PadSetStickThreshold(s8 shift, s8 threshold) {
     lbl_80110080.dirShift = shift;
     lbl_80110080.lo = -threshold;
     lbl_80110080.hi = threshold;
 }
 
 // .text:0x800A9520 size:0x2B0
-void fn_800A9520(void) {
+void PadRead(void) {
     u32 i;
     PadState* pad;
     PADStatus* st;
@@ -111,7 +111,7 @@ void fn_800A9520(void) {
 }
 
 // .text:0x800A94C4 size:0x5C
-void fn_800A94C4(void) {
+void PadRecalibrateConnected(void) {
     u32 mask = 0;
     PadState* pad = lbl_803C77B8;
     s32 i = 0;

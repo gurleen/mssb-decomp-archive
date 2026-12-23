@@ -41,9 +41,9 @@ struct {
     { 0, fn_3_16DFC4 },
 };
 
-extern void fn_80033B58(void*, s32, s32, s32);
-extern s32 fn_8005268C(void);
-extern void fn_800A7D4C(s32, void*);
+extern void ParticleSetTexture(void*, s32, s32, s32);
+extern s32 GetCurrentCamera(void);
+extern void GraphicAddToDrawList(s32, void*);
 extern void fn_800B0A14_removeQueue(void);
 extern void fn_800B0A5C_insertQueue(void (*)(void), s32);
 
@@ -95,7 +95,7 @@ void fn_3_16E1EC(void) {
     if ((g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_END) & (g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_LAP)) {
         fn_3_16E1A0();
     }
-    fn_800A7D4C(1, &lbl_3_data_2A498[lbl_803CBBC0]);
+    GraphicAddToDrawList(1, &lbl_3_data_2A498[lbl_803CBBC0]);
 }
 
 // .text:0x0016E1A0 size:0x4C mapped:0x807AD234
@@ -188,10 +188,10 @@ void fn_3_16D9B0(void) {
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO, GX_CA_ZERO);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    GXLoadPosMtxImm(fn_80052768_getCamera(fn_8005268C())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(fn_80052768_getCamera(GetCurrentCamera())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(fn_80052768_getCamera(fn_8005268C())->proj, GX_PERSPECTIVE);
-    fn_80033B58(lbl_3_bss_D6E4, lbl_3_bss_D6E8, 0, 0);
+    GXSetProjection(fn_80052768_getCamera(GetCurrentCamera())->proj, GX_PERSPECTIVE);
+    ParticleSetTexture(lbl_3_bss_D6E4, lbl_3_bss_D6E8, 0, 0);
 }
 
 // .text:0x0016D810 size:0x1A0 mapped:0x807AC8A4

@@ -26,7 +26,7 @@ for (const [id, hand, x, z, mode, expected] of cases) {
     data.setInt16(batter + 0x66, mode === 4, true);
     data.setUint8(pitcher + 0x156, mode === 5);
     data.setUint8(batter + 0x93, 0);
-    wasm.fn_3_70280();
+    wasm.CheckHitByPitch();
     assert.equal(data.getUint8(batter + 0x93), expected, JSON.stringify({ id, hand, x, z, mode }));
 }
 console.log(Object.keys(tables).length + " player tables and " + cases.length + " hit-by-pitch cases matched PowerPC");

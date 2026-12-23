@@ -30,21 +30,21 @@ extern struct {
     /* 0x2C74 */ Unk1330Actor* _2C74;
 } lbl_8036E548;
 
-static inline BOOL fn_3_7C194(void);
-void fn_8001B2D0(void);
-void fn_8001B224(void);
+static inline BOOL ReplayCheckSkip(void);
+void ReplaySaveModelSlots(void);
+void ReplayRestoreModelSlots(void);
 
 static SND_VOICEID lbl_3_bss_1748[6];
 
 // .text:0x0007D780 size:0x1C mapped:0x806BC814
-void fn_3_7D780(void) {
+void ReplayClearFlags(void) {
     g_Stats.replayInd = 0;
     g_Stats._37 = 0;
     g_Stats._38 = 0;
 }
 
 // .text:0x0007D458 size:0x328 mapped:0x806BC4EC
-void fn_3_7D458(void) {
+void ReplayTick(void) {
     GameInitVariables* settings = &g_d_GameSettings;
     g_Stats_s* stats = &g_Stats;
 
@@ -55,7 +55,7 @@ void fn_3_7D458(void) {
         if (stats->playFrameCounter + 1 >= stats->_28 && stats->_3A != 0) {
             stats->_3A = 2;
             stats->_39 = 0xFF;
-            fn_3_7C9D8(FALSE);
+            ReplayBeginPlayback(FALSE);
             stats->_39 = 3;
             changeScene(1, 6);
             return;
@@ -63,41 +63,41 @@ void fn_3_7D458(void) {
         if (stats->_39 == 4) {
             if (lbl_8037169C._13 != 0) {
                 stats->_39 = 0;
-                fn_3_7C1FC(TRUE);
+                ReplayRestoreState(TRUE);
             }
         } else if (stats->_39 == 5) {
             stats->playFrameCounter = stats->_28 - 7;
             stats->_39 = 0;
             changeScene(3, 6);
-        } else if (fn_3_7C194() && settings->GameModeSelected != 4) {
+        } else if (ReplayCheckSkip() && settings->GameModeSelected != 4) {
             stats->_39 = 4;
             changeScene(3, 6);
         }
-        fn_3_7C4E4();
+        ReplayRecordedFrame();
         if (stats->replayInd == 0) {
             if (stats->_3C == 2 || stats->_3C == 13) {
-                fn_3_5A6D4(0x13);
+                SetGameStatus(0x13);
             } else if (stats->_3C == 4 || (stats->_3C == 1 && stats->_3D == 4)) {
-                fn_3_5A6D4(0x15);
+                SetGameStatus(0x15);
             }
         }
     } else if (stats->_37 != 0) {
-        fn_3_7D2E0();
+        ReplayRecordPads();
         fn_3_7C190();
     } else if (stats->_39 == 2) {
-        fn_3_7C9D8(FALSE);
+        ReplayBeginPlayback(FALSE);
         changeScene(1, 6);
         stats->_39 = 3;
         fn_3_15D64();
     } else if (stats->_38 == 1) {
-        fn_3_7CF88();
+        ReplaySnapshotPlay();
         stats->_38 = 2;
     }
     if (g_pCamera->_120[0]._09A0[5] != 0) {
         fn_3_15D7C(0);
         fn_3_15D64();
         if (stats->_3C != 12 && stats->_3C != 1) {
-            fn_3_15D28();
+            ReplayCameraUpdate();
         }
     }
 }
@@ -121,7 +121,7 @@ void fn_3_7D39C(void) {
 }
 
 // .text:0x0007D2E0 size:0xBC mapped:0x806BC374
-void fn_3_7D2E0(void) {
+void ReplayRecordPads(void) {
     int i;
 
     if (g_Stats.playFrameCounter >= REPLAY_FRAMES) {
@@ -139,7 +139,7 @@ void fn_3_7D2E0(void) {
 }
 
 // .text:0x0007CF88 size:0x358 mapped:0x806BC01C
-void fn_3_7CF88(void) {
+void ReplaySnapshotPlay(void) {
     memcpy(&g_Stats._44.gameLogic, &g_GameLogic, sizeof(g_Stats._44.gameLogic));
     memcpy(&g_Stats._44.strikes, &g_Strikes, sizeof(g_Stats._44.strikes));
     memcpy(&g_Stats._44.scores, &g_Scores, sizeof(g_Stats._44.scores));
@@ -171,17 +171,17 @@ void fn_3_7CF88(void) {
     g_Stats._32 = 0;
     g_Stats._3F[0] = g_GameLogic.teams[0];
     g_Stats._3F[1] = g_GameLogic.teams[1];
-    fn_3_7D2E0();
-    fn_8001B2D0();
+    ReplayRecordPads();
+    ReplaySaveModelSlots();
     if (lbl_8036E548._2C74 != NULL) {
         g_Stats._34 = lbl_8036E548._2C74->_68;
     }
-    fn_3_B9124();
+    StadiumObjsSnapshot();
     fn_3_15D90();
 }
 
 // .text:0x0007CE90 size:0xF8 mapped:0x806BBF24
-void fn_3_7CE90(void) {
+void ReplayRecordPlayResult(void) {
     if (g_Stats._37 != 0) {
         g_Stats._37 = 0;
         g_Stats._28 = g_Stats.playFrameCounter;
@@ -207,11 +207,11 @@ void fn_3_7CE90(void) {
 }
 
 // .text:0x0007C9D8 size:0x4B8 mapped:0x806BBA6C
-void fn_3_7C9D8(BOOL keepCopies) {
+void ReplayBeginPlayback(BOOL keepCopies) {
     int i;
 
     if (!keepCopies) {
-        fn_3_7C7AC();
+        ReplaySaveState();
     }
     memcpy(&g_GameLogic, &g_Stats._44.gameLogic, sizeof(g_Stats._44.gameLogic));
     memcpy(&g_Strikes, &g_Stats._44.strikes, sizeof(g_Stats._44.strikes));
@@ -234,20 +234,20 @@ void fn_3_7C9D8(BOOL keepCopies) {
     memcpy(lbl_3_common_bss_321A0, g_Stats._44.runnerAnimations, sizeof(g_Stats._44.runnerAnimations));
     g_Stats.replayInd = 1;
     g_Stats.playFrameCounter = 0;
-    fn_3_7C4E4();
-    fn_3_1CBCC();
-    fn_3_8FC0C();
+    ReplayRecordedFrame();
+    CameraEnterAtBatScene();
+    CrowdVoiceStop();
     lbl_3_common_bss_32724._C8 = 0;
-    fn_8001B224();
-    fn_3_B908C();
+    ReplayRestoreModelSlots();
+    StadiumObjsSave();
     for (i = 0; i < 13; i++) {
-        fn_3_21C7C(i, 1);
+        CutsceneSetActorFlag(i, 1);
     }
     lbl_3_common_bss_34C58._34 = 0;
 }
 
 // .text:0x0007C7AC size:0x22C mapped:0x806BB840
-void fn_3_7C7AC(void) {
+void ReplaySaveState(void) {
     memcpy(&g_ReplayCopies.gameLogic, &g_GameLogic, sizeof(g_ReplayCopies.gameLogic));
     memcpy(&g_ReplayCopies.strikes, &g_Strikes, sizeof(g_ReplayCopies.strikes));
     memcpy(&g_ReplayCopies.scores, &g_Scores, sizeof(g_ReplayCopies.scores));
@@ -272,14 +272,14 @@ void fn_3_7C7AC(void) {
 // .text:0x0007C4E4 size:0x2C8 mapped:0x806BB578
 // The stats pointer and the split magnitude statements compile the same as plain g_Stats
 // and one expression, but keep this function above -inline auto's size limit, so
-// fn_3_7C9D8 calls it instead of inlining it.
-void fn_3_7C4E4(void) {
+// ReplayBeginPlayback calls it instead of inlining it.
+void ReplayRecordedFrame(void) {
     g_Stats_s* stats = &g_Stats;
     int i;
     f32 magnitude;
 
     if (stats->playFrameCounter >= stats->_28) {
-        fn_3_7C1FC(TRUE);
+        ReplayRestoreState(TRUE);
         return;
     }
     if (stats->playFrameCounter + 7 == stats->_28 && stats->_3C != 2 && stats->_3C != 13) {
@@ -305,7 +305,7 @@ void fn_3_7C4E4(void) {
 }
 
 // .text:0x0007C1FC size:0x2E8 mapped:0x806BB290
-void fn_3_7C1FC(BOOL arg0) {
+void ReplayRestoreState(BOOL arg0) {
     g_Stats_s* stats = &g_Stats;
 
     stats->replayInd = 0;
@@ -331,36 +331,36 @@ void fn_3_7C1FC(BOOL arg0) {
     memcpy(lbl_3_common_bss_321A0, g_ReplayCopies.runnerAnimations, sizeof(g_ReplayCopies.runnerAnimations));
     // _3C is loaded twice, once from a fresh g_Stats address and once through stats
     if (g_Stats._3C != 2 && stats->_3C != 13) {
-        fn_3_FBD70();
+        CameraScriptStop();
         if (arg0) {
-            fn_3_FBD58();
-            fn_3_1CBCC();
+            CameraScriptClearFov();
+            CameraEnterAtBatScene();
         }
     }
-    fn_80052798(1);
+    SetNumScreenViews(1);
     lbl_3_common_bss_34C58._2A = 1;
     lbl_3_common_bss_34C58._24 = 1;
-    fn_3_8C07C();
+    QueueStreamStop();
     lbl_3_common_bss_34C58._33 = 2;
-    fn_3_675B8(0);
-    fn_3_BF1AC();
-    fn_3_BF158();
-    fn_3_B902C();
+    SetScreenWipeFade(0);
+    ResetStadiumEffects();
+    SpawnStadiumEffects();
+    StadiumObjsRestore();
     if (lbl_3_bss_1748[0] != 0) {
         sndFXKeyOff(lbl_3_bss_1748[0]);
     }
 }
 
 // .text:0x0007C194 size:0x68 mapped:0x806BB228
-// Outside this unit's split (rep_12D0's range), but inlined into fn_3_7D458
-static inline BOOL fn_3_7C194(void) {
+// Outside this unit's split (rep_12D0's range), but inlined into ReplayTick
+static inline BOOL ReplayCheckSkip(void) {
     if (g_Stats.playFrameCounter < 90) {
         return FALSE;
     }
     if (g_Stats.playFrameCounter > g_Stats._28 - 60) {
         return FALSE;
     }
-    if (fn_3_6C938(1, 0x1100)) {
+    if (FindPadPressed(1, 0x1100)) {
         return TRUE;
     }
     return FALSE;

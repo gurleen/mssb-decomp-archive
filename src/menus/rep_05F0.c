@@ -37,12 +37,12 @@ GXColor lbl_2_data_2E3C = { 0 };
 s32 lbl_2_bss_1598;
 
 // .text:0x0001A1B4 size:0xF8
-void fn_2_1A1B4(void) {
+void ReturnFromGameStep(void) {
     MenuTask05F0* task = lbl_803CC1B8;
 
     switch (lbl_2_bss_1598) {
     case 0:
-        fn_2_19F2C();
+        MenuResetModelSystem();
         task->_10 = 0;
         GXSetCopyClear(lbl_2_data_2E3C, 0xFFFFFF);
         lbl_2_bss_1598 = 1;
@@ -57,9 +57,9 @@ void fn_2_1A1B4(void) {
     case 4:
         changeScene(3, 6);
         if (g_d_GameSettings.GameModeSelected != 5) {
-            fn_2_11A0(5);
+            MenuSetState_menus(5);
         } else {
-            fn_2_11A0(16);
+            MenuSetState_menus(16);
         }
         break;
     }

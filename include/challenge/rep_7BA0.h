@@ -3,8 +3,8 @@
 
 #include "mssbTypes.h"
 
-void fn_1_282F4(void);
-void fn_1_284A8(void);
-void fn_1_2852C(void);
+void MovieTestPlay(void);
+void MovieTestMenu(void);
+void MovieTestEnter(void);
 
 #endif // !__CHALLENGE_rep_7BA0_H_

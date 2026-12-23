@@ -10,7 +10,7 @@
 #include "static/static_8004C9FC.h"
 #include "string.h"
 
-extern void fn_80053FE8(void);
+extern void ScreenBannerTaskInit(void);
 extern void fn_800486E0(int, s8, u8);
 
 #define SET_SCREEN(id)                                                                                                 \
@@ -34,7 +34,7 @@ void fn_3_99064(void) {
         fn_800B0A5C_insertQueue(fn_3_983B8, 2);
     }
     if ((lbl_3_common_bss_34C90._1D1 == 12 || lbl_3_common_bss_34C90._1D1 == 5) && lbl_3_common_bss_34C90._1D2 == 1) {
-        fn_800B0A5C_insertQueue(fn_80053FE8, 0);
+        fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 0);
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             SET_SCREEN(9);
         } else {
@@ -47,7 +47,7 @@ void fn_3_99064(void) {
 // .text:0x00098EA8 size:0x1BC mapped:0x806D7F3C
 void fn_3_98EA8(void) {
     if (lbl_3_common_bss_34C90._1D2 == 2) {
-        fn_800B0A5C_insertQueue(fn_80053FE8, 2);
+        fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 2);
         memset(&lbl_8034E978, 0, sizeof(lbl_8034E978));
         switch (lbl_803297E0.pause.playerMode[lbl_3_common_bss_34C90._000]) {
         case 0:
@@ -74,7 +74,7 @@ void fn_3_98EA8(void) {
 void fn_3_98DE0(void) {
     UnkTask1770* task = lbl_803CC1B8;
 
-    fn_80034E20(&task->sprites, lbl_3_data_D7A8);
+    SlotTaskCreate(&task->sprites, lbl_3_data_D7A8);
     if (g_d_GameSettings.minigamesEnabled) {
         lbl_80371C30[task->sprites._14].obj->_67 = 5;
     } else if (g_d_GameSettings.GameModeSelected == 2) {
@@ -136,7 +136,7 @@ void fn_3_98C20(void) {
     return;
 
 kill:
-    fn_80034CEC(&task->sprites);
+    SlotTaskRelease(&task->sprites);
     fn_800B0A14_removeQueue();
     lbl_3_common_bss_32724._AA = 0;
 }
@@ -149,7 +149,7 @@ void fn_3_9894C(void) {
     u16 count;
     s32 icon;
 
-    fn_80034E20(&task->sprites, lbl_3_data_D648);
+    SlotTaskCreate(&task->sprites, lbl_3_data_D648);
     if ((!g_d_GameSettings.minigamesEnabled && g_GameLogic.gameStatus == 11) ||
         (g_d_GameSettings.GameModeSelected == 6 && g_GameLogic.gameStatus == 11) ||
         (g_d_GameSettings.GameModeSelected == 7 && g_Minigame.pauseInd != 0))
@@ -169,7 +169,7 @@ void fn_3_9894C(void) {
         if (!g_d_GameSettings.exhibitionMatchInd && icon == 3) {
             icon = 18;
         }
-        fn_800363D8(&task->sprites, i + 3, 1, 0xCF, icon);
+        SlotObjSetLayerCell(&task->sprites, i + 3, 1, 0xCF, icon);
     }
     if (g_d_GameSettings.GameModeSelected == 2) {
         if (g_Practice._19F) {
@@ -302,16 +302,16 @@ void fn_3_98434(void) {
     }
     if (sel == 1 && lbl_3_common_bss_34C90._012 == 1) {
         if (!g_d_GameSettings.exhibitionMatchInd) {
-            fn_8004CC4C(1, 0, 1, 0, 138);
+            MessageWindowOpen(1, 0, 1, 0, 138);
         } else {
-            fn_8004CC4C(1, 0, 1, 0, 137);
+            MessageWindowOpen(1, 0, 1, 0, 137);
         }
-        fn_800B0A5C_insertQueue(fn_8004D0F0, 2);
+        fn_800B0A5C_insertQueue(MessageWindowCreate, 2);
     }
     return;
 
 kill:
-    fn_80034CEC(&task->sprites);
+    SlotTaskRelease(&task->sprites);
     fn_800B0A14_removeQueue();
     lbl_3_common_bss_34C90._1D9 = 3;
     lbl_3_common_bss_32724._AB = 0;
@@ -321,7 +321,7 @@ kill:
 void fn_3_983B8(void) {
     UnkTask1770* task = lbl_803CC1B8;
 
-    fn_80034E20(&task->sprites, lbl_3_data_D9E4);
+    SlotTaskCreate(&task->sprites, lbl_3_data_D9E4);
     lbl_3_common_bss_32724._C3 = 0;
     task->_1C[0] = 0;
     task->_1C[1] = lbl_3_common_bss_34C90._221;
@@ -407,7 +407,7 @@ void fn_3_98028(void) {
     return;
 
 kill:
-    fn_80034CEC(&task->sprites);
+    SlotTaskRelease(&task->sprites);
     fn_800B0A14_removeQueue();
     lbl_3_common_bss_32724._C3 = 0;
 }
@@ -419,7 +419,7 @@ void fn_3_97CEC(void) {
     s32 base;
     u32 logo;
 
-    fn_80034E20(&task->sprites, lbl_3_data_DA50);
+    SlotTaskCreate(&task->sprites, lbl_3_data_DA50);
     for (i = 0; i < 2; i++) {
         if (g_GameLogic._13E[i] != 0) {
             logo = g_GameLogic.teams[i] + 4;
@@ -427,14 +427,14 @@ void fn_3_97CEC(void) {
             logo = g_GameLogic.teams[i];
         }
         if (i == 0) {
-            fn_800363D8(&task->sprites, 4, 1, 70, logo);
+            SlotObjSetLayerCell(&task->sprites, 4, 1, 70, logo);
         } else {
-            fn_800363D8(&task->sprites, 28, 1, 70, logo);
+            SlotObjSetLayerCell(&task->sprites, 28, 1, 70, logo);
         }
     }
     for (i = 0; i < 4; i++) {
-        fn_800363D8(&task->sprites, i + 5, 1, 282, i);
-        fn_800363D8(&task->sprites, i + 29, 1, 282, i);
+        SlotObjSetLayerCell(&task->sprites, i + 5, 1, 282, i);
+        SlotObjSetLayerCell(&task->sprites, i + 29, 1, 282, i);
     }
     for (i = 0; i < 2; i++) {
         if (i == 0) {
@@ -442,23 +442,23 @@ void fn_3_97CEC(void) {
         } else {
             base = 33;
         }
-        fn_800363D8(&task->sprites, base, 1, 278, lbl_3_data_E0D0[0]);
-        fn_800363D8(&task->sprites, base, 2, 278, lbl_3_data_E0D0[1]);
+        SlotObjSetLayerCell(&task->sprites, base, 1, 278, lbl_3_data_E0D0[0]);
+        SlotObjSetLayerCell(&task->sprites, base, 2, 278, lbl_3_data_E0D0[1]);
         if (gameInitOptions.controlOptions[g_GameLogic.teams[i]].easyBatting) {
             lbl_80371C30[task->sprites._14 + base].obj->_5C = 10 << 16;
         }
-        fn_800363D8(&task->sprites, base + 1, 1, 278, lbl_3_data_E0D0[2]);
-        fn_800363D8(&task->sprites, base + 1, 2, 278, lbl_3_data_E0D0[3]);
+        SlotObjSetLayerCell(&task->sprites, base + 1, 1, 278, lbl_3_data_E0D0[2]);
+        SlotObjSetLayerCell(&task->sprites, base + 1, 2, 278, lbl_3_data_E0D0[3]);
         if (gameInitOptions.controlOptions[g_GameLogic.teams[i]].autoFielding) {
             lbl_80371C30[base + 1 + task->sprites._14].obj->_5C = 10 << 16;
         }
-        fn_800363D8(&task->sprites, base + 2, 1, 278, lbl_3_data_E0D0[4]);
-        fn_800363D8(&task->sprites, base + 2, 2, 278, lbl_3_data_E0D0[5]);
+        SlotObjSetLayerCell(&task->sprites, base + 2, 1, 278, lbl_3_data_E0D0[4]);
+        SlotObjSetLayerCell(&task->sprites, base + 2, 2, 278, lbl_3_data_E0D0[5]);
         if (gameInitOptions.controlOptions[g_GameLogic.teams[i]].autoRunning) {
             lbl_80371C30[base + 2 + task->sprites._14].obj->_5C = 10 << 16;
         }
-        fn_800363D8(&task->sprites, base + 3, 1, 278, lbl_3_data_E0D0[7]);
-        fn_800363D8(&task->sprites, base + 3, 2, 278, lbl_3_data_E0D0[6]);
+        SlotObjSetLayerCell(&task->sprites, base + 3, 1, 278, lbl_3_data_E0D0[7]);
+        SlotObjSetLayerCell(&task->sprites, base + 3, 2, 278, lbl_3_data_E0D0[6]);
         if (!gameInitOptions.controlOptions[g_GameLogic.teams[i]].dropSpot) {
             lbl_80371C30[base + 3 + task->sprites._14].obj->_5C = 10 << 16;
         }
@@ -572,6 +572,6 @@ void fn_3_978DC(void) {
     return;
 
 kill:
-    fn_80034CEC(&task->sprites);
+    SlotTaskRelease(&task->sprites);
     fn_800B0A14_removeQueue();
 }

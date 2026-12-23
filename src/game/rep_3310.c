@@ -112,9 +112,9 @@ extern struct {
     /* 0x307E */ u8 _307E;
 } lbl_8036E548;
 
-extern f32 fn_800B4A94(UnkModelSet3310* model);
-extern void fn_800BDC88(UnkActorTable3310* actors, u16 first, u16 last, void* model, void* anim, struct sHdr* skin);
-extern void fn_800BD548(UnkActor3310* actor, s32 count, ...);
+extern f32 ACTGetAnimTimeLeft(UnkModelSet3310* model);
+extern void ActorObjectCreate(UnkActorTable3310* actors, u16 first, u16 last, void* model, void* anim, struct sHdr* skin);
+extern void ActorObjectSetDrawArgs(UnkActor3310* actor, s32 count, ...);
 
 typedef struct {
     /* 0x00 */ void (*_00)(void);
@@ -137,17 +137,17 @@ typedef struct {
 
 extern UnkSpriteRef3310 lbl_80371C30[];
 extern void* lbl_803CC1B8;
-extern void fn_80034CEC(UnkTask3310* task);
-extern void fn_80034E20(UnkTask3310* task, SpaniDesc* desc);
+extern void SlotTaskRelease(UnkTask3310* task);
+extern void SlotTaskCreate(UnkTask3310* task, SpaniDesc* desc);
 extern void fn_800B0A14_removeQueue(void);
 extern UnkActorTable3310* ActorObjectInitTable(u16 count);
-extern void fn_80025C58(void* anim, UnkActor3310* actor);
-extern void fn_800B4CDC(UnkModelSet3310* model);
+extern void AnimHdr_Bind(void* anim, UnkActor3310* actor);
+extern void ACTFreeAnims(UnkModelSet3310* model);
 extern void fn_800B4278(UnkModelSet3310* model);
-extern void fn_800B993C(void);
-extern void fn_80033B58(void* texture, s32 index, s32, s32);
-extern int fn_80024DB0(AnimSub* state);
-extern void fn_80024FA4(UnkActor3310* actor, void* anim, AnimSub* state, s32 arg3);
+extern void DOClearTevHook(void);
+extern void ParticleSetTexture(void* texture, s32 index, s32, s32);
+extern int AnimCursor_Advance(AnimSub* state);
+extern void AnimApplyKeys(UnkActor3310* actor, void* anim, AnimSub* state, s32 arg3);
 
 // .data outside this unit's split
 extern s16 lbl_3_data_217A4[12];
@@ -168,8 +168,8 @@ extern struct {
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void minigamesSetSomePointers2(void);
-extern void fn_80035B50(s32);
-extern void fn_80018B38(void);
+extern void SpaniFree(s32);
+extern void ModelFreeSceneBuffer(void);
 
 typedef struct {
     /* 0x00 */ u32 _00[4];
@@ -245,12 +245,12 @@ static inline void showPipes(void) {
 }
 
 // .text:0x0011D2C8 size:0xE4 mapped:0x8075C35C
-void fn_3_11D2C8(s32 model, s32 first, s32 count, void* anim, struct sHdr* skin) {
+void GameSceneCreateActorRange(s32 model, s32 first, s32 count, void* anim, struct sHdr* skin) {
     s32 i;
 
     for (i = first; i < first + count; i++) {
-        fn_800BDC88(lbl_8036E548._0068, i, i, lbl_8036E548._2DA0[model][0], anim, skin);
-        fn_800BD548(&lbl_8036E548._0068->_34[i], 4, lbl_8036E548._00AC[0], lbl_8036E548._00AC[1],
+        ActorObjectCreate(lbl_8036E548._0068, i, i, lbl_8036E548._2DA0[model][0], anim, skin);
+        ActorObjectSetDrawArgs(&lbl_8036E548._0068->_34[i], 4, lbl_8036E548._00AC[0], lbl_8036E548._00AC[1],
                     lbl_8036E548._00AC[2], lbl_8036E548._00AC[3]);
         CTRLSetTranslation(&lbl_8036E548._0068->_34[i]._10, 0.0f, 0.0f, 0.0f);
         CTRLSetRotation(&lbl_8036E548._0068->_34[i]._10, 0.0f, 0.0f, 0.0f);
@@ -258,27 +258,27 @@ void fn_3_11D2C8(s32 model, s32 first, s32 count, void* anim, struct sHdr* skin)
 }
 
 // .text:0x0011D1B0 size:0x118 mapped:0x8075C244
-void fn_3_11D1B0(void) {
+void MinigamePropModelsCreate(void) {
     s32 i;
 
     switch (g_Minigame.GameMode_MiniGame) {
     case MINI_GAME_ID_BOBOMB_DERBY:
-        fn_3_11CD00();
+        BobombDerbyPropModelsCreate();
         break;
     case MINI_GAME_ID_WALLBALL:
-        fn_3_11C5F8();
+        WallBallPropModelsCreate();
         break;
     case MINI_GAME_ID_BARREL_BATTER:
-        fn_3_11C2CC();
+        BarrelBatterPropModelsCreate();
         break;
     case MINI_GAME_ID_CHAINCHOMP_SPRINT:
-        fn_3_11C02C();
+        ChainChompSprintPropModelsCreate();
         break;
     case MINI_GAME_ID_STAR_DASH:
-        fn_3_11BBA4();
+        StarDashPropModelsCreate();
         break;
     case MINI_GAME_ID_PIRANHA_PANIC:
-        fn_3_11B75C();
+        PiranhaPanicPropModelsCreate();
         break;
     }
     for (i = 0; i < lbl_8036E548._3078; i++) {
@@ -294,36 +294,36 @@ void fn_3_11D1B0(void) {
 }
 
 // .text:0x0011CF84 size:0x22C mapped:0x8075C018
-void fn_3_11CF84(void) {
+void MinigameFreeScene(void) {
     s32 i;
 
     if ((g_Minigame._1A3C == 0 || g_Minigame._1E2A >= 6) && g_Minigame._1A38 == 0) {
         for (i = 0; i < 4; i++) {
-            fn_80011B64(i);
+            ModelSlotReleaseAnims(i);
         }
     }
     for (i = lbl_8036E548._3078 - 1; i >= 0; i--) {
         lbl_8036E548._0068->_34[i]._6C = 0;
     }
     for (i = lbl_8036E548._3078 - 1; i >= 0; i--) {
-        fn_800B4CDC(lbl_8036E548._0068->_34[i]._00);
+        ACTFreeAnims(lbl_8036E548._0068->_34[i]._00);
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         for (i = lbl_8036E548._3078 - 1; i >= 0; i--) {
             fn_800B4278(lbl_8036E548._0068->_34[i]._00);
         }
-        fn_800ACFB0(lbl_8036E548._0068);
-        fn_800ACFB0(lbl_8036E548._2D94);
+        HeapFreeLow(lbl_8036E548._0068);
+        HeapFreeLow(lbl_8036E548._2D94);
     }
-    fn_800B993C();
-    fn_3_90CB0();
+    DOClearTevHook();
+    FreeCharSoundGroups();
     if (g_Minigame._1A38 == 0 || g_Minigame._1A3C != 0) {
-        fn_3_11CF04();
+        MinigameFreeStadiumAndSound();
     }
 }
 
 // .text:0x0011CF04 size:0x80 mapped:0x8075BF98
-void fn_3_11CF04(void) {
+void MinigameFreeStadiumAndSound(void) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
         lbl_8036E548._3078 = 0;
     }
@@ -331,19 +331,19 @@ void fn_3_11CF04(void) {
     minigamesSetSomePointers();
     minigamesGXStuff();
     minigamesSetSomePointers2();
-    fn_80035B50(0xD);
-    fn_3_B95EC();
-    fn_3_5E60();
-    fn_80018B38();
-    fn_3_909B0();
-    fn_3_9081C();
-    fn_80035B50(0x11);
+    SpaniFree(0xD);
+    MinigameStadiumFree();
+    StadiumFileFree();
+    ModelFreeSceneBuffer();
+    SoundPushStadiumGroup();
+    SoundFreeFile1();
+    SpaniFree(0x11);
 }
 
 // .text:0x0011CD00 size:0x204 mapped:0x8075BD94
 // The dead stores stand in for code the original compiled to nothing: without them MWCC
-// inlines this function into fn_3_11D1B0, which the target calls it from with bl.
-void fn_3_11CD00(void) {
+// inlines this function into MinigamePropModelsCreate, which the target calls it from with bl.
+void BobombDerbyPropModelsCreate(void) {
     int d;
 
     d = 0;
@@ -371,29 +371,29 @@ void fn_3_11CD00(void) {
     lbl_8036E548._3078 = 3;
     lbl_8036E548._2D94 = _OSAllocFromHeap(0x20, lbl_8036E548._3078 * 0x28);
     lbl_8036E548._0068 = ActorObjectInitTable(lbl_8036E548._3078);
-    fn_3_11D2C8(13, 0, 1, NULL, 0);
-    fn_3_11D2C8(14, 1, 1, NULL, 0);
-    fn_3_11D2C8(15, 2, 1, NULL, 0);
+    GameSceneCreateActorRange(13, 0, 1, NULL, 0);
+    GameSceneCreateActorRange(14, 1, 1, NULL, 0);
+    GameSceneCreateActorRange(15, 2, 1, NULL, 0);
     lbl_3_common_bss_32724.states[0].sub.speed = 0.5f;
-    fn_80025C58(lbl_3_common_bss_32724.files[0], &lbl_8036E548._0068->_34[2]);
+    AnimHdr_Bind(lbl_3_common_bss_32724.files[0], &lbl_8036E548._0068->_34[2]);
 }
 
 // .text:0x0011C5F8 size:0x708 mapped:0x8075B68C
-void fn_3_11C5F8(void) {
+void WallBallPropModelsCreate(void) {
     u16 i;
 
     lbl_8036E548._3078 = 0x111;
     lbl_8036E548._2D94 = _OSAllocFromHeap(0x20, lbl_8036E548._3078 * 0x28);
     lbl_8036E548._0068 = ActorObjectInitTable(lbl_8036E548._3078);
-    fn_3_11D2C8(0, 0, 0x82, NULL, 0);
-    fn_3_11D2C8(21, 0x82, 0x64, NULL, 0);
-    fn_3_11D2C8(1, 0xE6, 7, NULL, 0);
-    fn_3_11D2C8(2, 0xED, 7, NULL, 0);
-    fn_3_11D2C8(3, 0xF4, 7, NULL, 0);
-    fn_3_11D2C8(5, 0xFB, 1, NULL, 0);
-    fn_3_11D2C8(6, 0xFC, 7, NULL, 0);
-    fn_3_11D2C8(7, 0x103, 7, NULL, 0);
-    fn_3_11D2C8(4, 0x10A, 7, NULL, 0);
+    GameSceneCreateActorRange(0, 0, 0x82, NULL, 0);
+    GameSceneCreateActorRange(21, 0x82, 0x64, NULL, 0);
+    GameSceneCreateActorRange(1, 0xE6, 7, NULL, 0);
+    GameSceneCreateActorRange(2, 0xED, 7, NULL, 0);
+    GameSceneCreateActorRange(3, 0xF4, 7, NULL, 0);
+    GameSceneCreateActorRange(5, 0xFB, 1, NULL, 0);
+    GameSceneCreateActorRange(6, 0xFC, 7, NULL, 0);
+    GameSceneCreateActorRange(7, 0x103, 7, NULL, 0);
+    GameSceneCreateActorRange(4, 0x10A, 7, NULL, 0);
     for (i = 0; i < 7; i++) {
         setAnim(&lbl_8036E548._0068->_34[i + 0xFC], lbl_3_common_bss_32724.animations[0], 0);
         setAnim(&lbl_8036E548._0068->_34[i + 0x103], lbl_3_common_bss_32724.animations[0], 2);
@@ -401,16 +401,16 @@ void fn_3_11C5F8(void) {
 }
 
 // .text:0x0011C2CC size:0x32C mapped:0x8075B360
-void fn_3_11C2CC(void) {
+void BarrelBatterPropModelsCreate(void) {
     s32 i;
 
     lbl_8036E548._3078 = 0x20;
     lbl_8036E548._2D94 = _OSAllocFromHeap(0x20, lbl_8036E548._3078 * 0x28);
     lbl_8036E548._0068 = ActorObjectInitTable(lbl_8036E548._3078);
-    fn_3_11D2C8(8, 0, 0xF, NULL, 0);
-    fn_3_11D2C8(9, 0xF, 1, NULL, 0);
-    fn_3_11D2C8(10, 0x10, 0xF, NULL, 0);
-    fn_3_11D2C8(16, 0x1F, 1, NULL, 0);
+    GameSceneCreateActorRange(8, 0, 0xF, NULL, 0);
+    GameSceneCreateActorRange(9, 0xF, 1, NULL, 0);
+    GameSceneCreateActorRange(10, 0x10, 0xF, NULL, 0);
+    GameSceneCreateActorRange(16, 0x1F, 1, NULL, 0);
     for (i = 0; i < 15; i++) {
         setAnim(&lbl_8036E548._0068->_34[i + 0x10], lbl_3_common_bss_32724.animations[1], 0);
     }
@@ -418,8 +418,8 @@ void fn_3_11C2CC(void) {
 
 // .text:0x0011C02C size:0x2A0 mapped:0x8075B0C0
 // The dead stores stand in for code the original compiled to nothing: without them MWCC
-// inlines this function into fn_3_11D1B0, which the target calls it from with bl.
-void fn_3_11C02C(void) {
+// inlines this function into MinigamePropModelsCreate, which the target calls it from with bl.
+void ChainChompSprintPropModelsCreate(void) {
     int d;
 
     d = 0;
@@ -427,41 +427,41 @@ void fn_3_11C02C(void) {
     lbl_8036E548._3078 = 0xA7;
     lbl_8036E548._2D94 = _OSAllocFromHeap(0x20, lbl_8036E548._3078 * 0x28);
     lbl_8036E548._0068 = ActorObjectInitTable(lbl_8036E548._3078);
-    fn_3_11D2C8(0, 0, 0x82, NULL, 0);
-    fn_3_11D2C8(11, 0x82, 0x23, NULL, 0);
-    fn_3_11D2C8(12, 0xA5, 1, NULL, 0);
-    fn_3_11D2C8(26, 0xA6, 1, NULL, 0);
+    GameSceneCreateActorRange(0, 0, 0x82, NULL, 0);
+    GameSceneCreateActorRange(11, 0x82, 0x23, NULL, 0);
+    GameSceneCreateActorRange(12, 0xA5, 1, NULL, 0);
+    GameSceneCreateActorRange(26, 0xA6, 1, NULL, 0);
 }
 
 // .text:0x0011BBA4 size:0x488 mapped:0x8075AC38
-void fn_3_11BBA4(void) {
+void StarDashPropModelsCreate(void) {
     lbl_8036E548._3078 = 0xEE;
     lbl_8036E548._2D94 = _OSAllocFromHeap(0x20, lbl_8036E548._3078 * 0x28);
     lbl_8036E548._0068 = ActorObjectInitTable(lbl_8036E548._3078);
-    fn_3_11D2C8(0, 0, 0x82, NULL, 0);
-    fn_3_11D2C8(21, 0x82, 0x64, NULL, 0);
-    fn_3_11D2C8(22, 0xE6, 1, NULL, 0);
-    fn_3_11D2C8(23, 0xE7, 1, NULL, 0);
-    fn_3_11D2C8(24, 0xE8, 1, NULL, 0);
-    fn_3_11D2C8(25, 0xE9, 4, NULL, 0);
-    fn_3_11D2C8(26, 0xED, 1, NULL, 0);
+    GameSceneCreateActorRange(0, 0, 0x82, NULL, 0);
+    GameSceneCreateActorRange(21, 0x82, 0x64, NULL, 0);
+    GameSceneCreateActorRange(22, 0xE6, 1, NULL, 0);
+    GameSceneCreateActorRange(23, 0xE7, 1, NULL, 0);
+    GameSceneCreateActorRange(24, 0xE8, 1, NULL, 0);
+    GameSceneCreateActorRange(25, 0xE9, 4, NULL, 0);
+    GameSceneCreateActorRange(26, 0xED, 1, NULL, 0);
 }
 
 // .text:0x0011B75C size:0x448 mapped:0x8075A7F0
-void fn_3_11B75C(void) {
+void PiranhaPanicPropModelsCreate(void) {
     lbl_8036E548._3078 = 0xF4;
     lbl_8036E548._2D94 = _OSAllocFromHeap(0x20, lbl_8036E548._3078 * 0x28);
     lbl_8036E548._0068 = ActorObjectInitTable(lbl_8036E548._3078);
-    fn_3_11D2C8(0, 0, 0x82, NULL, 0);
-    fn_3_11D2C8(17, 0x82, 3, lbl_3_common_bss_32724.animations[2], lbl_3_common_bss_32724.skin);
-    fn_3_11D2C8(18, 0x85, 0x32, NULL, 0);
-    fn_3_11D2C8(13, 0xB7, 0x32, NULL, 0);
-    fn_3_11D2C8(19, 0xE9, 7, NULL, 0);
-    fn_3_11D2C8(20, 0xF0, 4, NULL, 0);
+    GameSceneCreateActorRange(0, 0, 0x82, NULL, 0);
+    GameSceneCreateActorRange(17, 0x82, 3, lbl_3_common_bss_32724.animations[2], lbl_3_common_bss_32724.skin);
+    GameSceneCreateActorRange(18, 0x85, 0x32, NULL, 0);
+    GameSceneCreateActorRange(13, 0xB7, 0x32, NULL, 0);
+    GameSceneCreateActorRange(19, 0xE9, 7, NULL, 0);
+    GameSceneCreateActorRange(20, 0xF0, 4, NULL, 0);
 }
 
 // .text:0x0011AC6C size:0xAF0 mapped:0x80759D00
-void fn_3_11AC6C(void) {
+void MinigamePropModelsUpdate(void) {
     UnkObj3310* obj;
     s32 i;
 
@@ -478,33 +478,33 @@ void fn_3_11AC6C(void) {
     }
     switch (g_Minigame.GameMode_MiniGame) {
     case MINI_GAME_ID_BOBOMB_DERBY:
-        fn_3_11AB2C();
+        PitchLauncherUpdate();
         break;
     case MINI_GAME_ID_WALLBALL:
-        fn_3_11A408();
-        fn_3_11A210();
+        WallBallObjModelsUpdate();
+        WallBallPickupModelsUpdate();
         break;
     case MINI_GAME_ID_BARREL_BATTER:
-        fn_3_119F6C();
-        fn_3_119D34();
+        BarrelBatterBarrelModelsUpdate();
+        BarrelBatterLauncherUpdate();
         break;
     case MINI_GAME_ID_CHAINCHOMP_SPRINT:
-        fn_3_119934();
+        ChainChompSprintItemModelsUpdate();
         fn_3_119878();
         break;
     case MINI_GAME_ID_STAR_DASH:
-        fn_3_118164();
+        StarDashStarModelsUpdate();
         fn_3_1180A4();
-        fn_3_117FC8();
-        fn_3_11874C();
-        fn_3_117AE4();
-        fn_3_1179EC();
+        StarDashHazardModelUpdate();
+        MinigameGroundMarkerModelsUpdate();
+        StarDashCentreModelUpdate();
+        StarDashLightModelsUpdate();
         fn_3_117494();
         break;
     case MINI_GAME_ID_PIRANHA_PANIC:
-        fn_3_1194FC();
-        fn_3_1192B8();
-        fn_3_11874C();
+        PiranhaPanicObjModelsUpdate();
+        PiranhaPanicPlantModelsUpdate();
+        MinigameGroundMarkerModelsUpdate();
         fn_3_11887C();
         fn_3_1183FC();
         break;
@@ -512,7 +512,7 @@ void fn_3_11AC6C(void) {
 }
 
 // .text:0x0011AB2C size:0x140 mapped:0x80759BC0
-void fn_3_11AB2C(void) {
+void PitchLauncherUpdate(void) {
     s32 id = 2;
     UnkObj3310* obj;
     AnimSub* state;
@@ -523,14 +523,14 @@ void fn_3_11AB2C(void) {
     obj = &lbl_8036E548._2D94[id];
     if (obj != NULL) {
         obj->_26 = 1;
-        fn_3_11A92C(obj, id);
+        PitchLauncherApplyRecoil(obj, id);
         if (g_Pitcher.pitcherActionState >= 2 && lbl_80366158._28 == 0) {
             state = &lbl_3_common_bss_32724.states[0].sub;
             if (state != NULL) {
                 lbl_3_common_bss_32724.states[0].sub.active = 1;
             }
-            fn_80024DB0(state);
-            fn_80024FA4(&lbl_8036E548._0068->_34[id], lbl_3_common_bss_32724.states[0].file, state, -1);
+            AnimCursor_Advance(state);
+            AnimApplyKeys(&lbl_8036E548._0068->_34[id], lbl_3_common_bss_32724.states[0].file, state, -1);
         } else if (g_Pitcher.pitcherActionState < 2 && lbl_3_common_bss_32724.states[0].sub.loops == 0) {
             lbl_3_common_bss_32724.states[0].sub.key = 0;
             lbl_3_common_bss_32724.states[0].sub.frame = lbl_3_common_bss_32724.states[0].sub.key;
@@ -540,7 +540,7 @@ void fn_3_11AB2C(void) {
 }
 
 // .text:0x0011A92C size:0x200 mapped:0x807599C0
-void fn_3_11A92C(UnkObj3310* obj, s32 id) {
+void PitchLauncherApplyRecoil(UnkObj3310* obj, s32 id) {
     Vec pos;
 
     obj->_04.x = lbl_3_data_22620.x;
@@ -549,7 +549,7 @@ void fn_3_11A92C(UnkObj3310* obj, s32 id) {
     obj->_10.x = 0.0f;
     obj->_10.y = 0.0f;
     obj->_10.z = 0.0f;
-    fn_8001D0D0(id, lbl_3_data_2262C);
+    ModelSetScale(id, lbl_3_data_2262C);
     if (g_Minigame.pauseInd == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
             if (g_Pitcher.pitcherActionState >= 3) {
@@ -559,7 +559,7 @@ void fn_3_11A92C(UnkObj3310* obj, s32 id) {
                     pos.y = -lbl_3_data_21380.y;
                     pos.z = lbl_3_data_21380.z - 0.5f;
                     fn_80062C24(&pos);
-                    fn_3_90064(0x2D6);
+                    PlayMinigameSE(0x2D6);
                 }
                 obj->_04.z += lbl_3_bss_B6BC;
                 lbl_3_bss_B6BC -= 0.2 * (obj->_04.z - lbl_3_data_22620.z);
@@ -567,13 +567,13 @@ void fn_3_11A92C(UnkObj3310* obj, s32 id) {
         } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
             if (g_Pitcher.currentStateFrameCounter == 1) {
                 if (g_Pitcher.pitcherActionState == 1) {
-                    fn_3_14B9A0(lbl_3_data_217A4[6] + lbl_3_data_217A4[7], &lbl_3_data_22620);
-                    fn_3_90064(0x30E);
+                    BarrelBatterLauncherChargeFx(lbl_3_data_217A4[6] + lbl_3_data_217A4[7], &lbl_3_data_22620);
+                    PlayMinigameSE(0x30E);
                 } else if (g_Pitcher.pitcherActionState == 3) {
                     pos.x = lbl_3_data_21380.x;
                     pos.y = 0.4f + lbl_3_data_21380.y;
                     pos.z = lbl_3_data_21380.z - 0.5f;
-                    fn_3_14A90C(&pos);
+                    BarrelBatterLauncherBurstFx(&pos);
                 }
             }
         }
@@ -581,7 +581,7 @@ void fn_3_11A92C(UnkObj3310* obj, s32 id) {
 }
 
 // .text:0x0011A408 size:0x524 mapped:0x8075949C
-void fn_3_11A408(void) {
+void WallBallObjModelsUpdate(void) {
     UnkObj3310* obj;
     UnkObj3310* shadow;
     UnkModelSet3310* model;
@@ -612,23 +612,23 @@ void fn_3_11A408(void) {
                     pos.x = wall->_0.x;
                     pos.y = g_Ball.AtBat_Contact_BallPos.y;
                     pos.z = wall->_0.z;
-                    fn_3_11A38C(id, 3);
-                    fn_3_151710((struct UnkModelRef3880*)&lbl_8036E548._0068->_34[id], &pos);
-                    fn_3_90064(0x2EB);
+                    WallBallObjSetAnim(id, 3);
+                    WallBallOwnedFxSpawn((struct UnkModelRef3880*)&lbl_8036E548._0068->_34[id], &pos);
+                    PlayMinigameSE(0x2EB);
                 } else {
                     setAnim(&lbl_8036E548._0068->_34[id], lbl_3_common_bss_32724.animations[0], wall->coinGenerationCategory);
-                    fn_3_90064(0x2EC);
+                    PlayMinigameSE(0x2EC);
                 }
             } else if (wall->coinGenerationCategory == 0) {
                 setAnim(&lbl_8036E548._0068->_34[id], lbl_3_common_bss_32724.animations[0], wall->coinGenerationCategory);
-                fn_3_90064(0x2E2);
+                PlayMinigameSE(0x2E2);
             } else {
                 if (wall->coinGenerationCategory == 1) {
                     big = TRUE;
                 }
-                fn_3_90064(0x2FF);
+                PlayMinigameSE(0x2FF);
             }
-            fn_3_14C348((Vec*)&wall->_0, big);
+            WallBallPosFxSpawn((Vec*)&wall->_0, big);
             if (big) {
                 wall->_28 = 0;
                 continue;
@@ -636,7 +636,7 @@ void fn_3_11A408(void) {
             wall->_28 = 5;
         } else if (g_Minigame.wallBallWalls[i]._28 == 5) {
             id = i + 0xFC + (wall->coinGenerationCategory == 2) * 7;
-            frame = fn_3_11A350(id);
+            frame = ModelAnimFramesLeft(id);
             if (frame < lbl_3_data_22634[wall->coinGenerationCategory] / 2 && frame % 2 == 0) {
                 model = lbl_8036E548._0068->_34[id]._00;
                 for (j = 0; j < model->_06; j++) {
@@ -658,7 +658,7 @@ void fn_3_11A408(void) {
                 id = i + 0xF4;
             } else {
                 id = i + 0x10A;
-                fn_3_1666B0((Vec*)&wall->_0);
+                WallBallSpawnFlowFx((Vec*)&wall->_0);
             }
         }
         obj = &lbl_8036E548._2D94[id];
@@ -670,7 +670,7 @@ void fn_3_11A408(void) {
         obj->_10.y = 0.0f;
         obj->_10.z = 0.0f;
         obj->_10.x = wall->_18;
-        fn_8001D0D0(id, 1.75f);
+        ModelSetScale(id, 1.75f);
         if (-obj->_04.y <= lbl_3_data_21520[1][0].y && wall->_28 < 4) {
             shadow = &lbl_8036E548._2D94[i + 0xE6];
             shadow->_26 = 1;
@@ -681,13 +681,13 @@ void fn_3_11A408(void) {
             shadow->_10.x = 0.0f;
             shadow->_10.y = 0.0f;
             shadow->_10.z = 0.0f;
-            fn_8001D0D0(i + 0xE6, 1.75f * (1.0f - -obj->_04.y / lbl_3_data_21520[1][0].y));
+            ModelSetScale(i + 0xE6, 1.75f * (1.0f - -obj->_04.y / lbl_3_data_21520[1][0].y));
         }
     }
 }
 
 // .text:0x0011A38C size:0x7C mapped:0x80759420
-void fn_3_11A38C(s32 i, u16 frame) {
+void WallBallObjSetAnim(s32 i, u16 frame) {
     void* anim;
     UnkActor3310* actor = &lbl_8036E548._0068->_34[i];
 
@@ -696,12 +696,12 @@ void fn_3_11A38C(s32 i, u16 frame) {
 }
 
 // .text:0x0011A350 size:0x3C mapped:0x807593E4
-u32 fn_3_11A350(s32 i) {
-    return fn_800B4A94(lbl_8036E548._0068->_34[i]._00);
+u32 ModelAnimFramesLeft(s32 i) {
+    return ACTGetAnimTimeLeft(lbl_8036E548._0068->_34[i]._00);
 }
 
 // .text:0x0011A210 size:0x140 mapped:0x807592A4
-void fn_3_11A210(void) {
+void WallBallPickupModelsUpdate(void) {
     UnkObj3310* coin;
     UnkObj3310* shadow;
     s32 i;
@@ -718,17 +718,17 @@ void fn_3_11A210(void) {
             coin->_04.x = g_Minigame.wallBall_coinCoordinates[i].x;
             coin->_04.y = -g_Minigame.wallBall_coinCoordinates[i].y;
             coin->_04.z = g_Minigame.wallBall_coinCoordinates[i].z;
-            fn_8001D0D0(i + 0x82, 1.75f);
+            ModelSetScale(i + 0x82, 1.75f);
             if (g_Minigame.wallBall_coinsVisibleFrameCounter[i] <= 1) {
                 coin->_10.y = RandomF32_Game_Range(-3.1415927f, 3.1415927f);
             } else {
-                coin->_10.y = fn_3_9FEA8(0.05f + coin->_10.y);
+                coin->_10.y = NormalizeAngleRad(0.05f + coin->_10.y);
             }
             shadow->_26 = 1;
             shadow->_04.x = g_Minigame.wallBall_coinCoordinates[i].x;
             shadow->_04.y = -0.05f;
             shadow->_04.z = g_Minigame.wallBall_coinCoordinates[i].z;
-            fn_8001D0D0(i, 4.325f);
+            ModelSetScale(i, 4.325f);
         }
     }
 }
@@ -739,7 +739,7 @@ void fn_3_11A20C(void) {
 }
 
 // .text:0x00119F6C size:0x2A0 mapped:0x80759000
-void fn_3_119F6C(void) {
+void BarrelBatterBarrelModelsUpdate(void) {
     UnkObj3310* obj;
     UnkObj3310* exploded;
     UnkObj3310* bombObj;
@@ -767,11 +767,11 @@ void fn_3_119F6C(void) {
             obj = exploded;
             if (barrel->animationCounter == 0) {
                 setAnim(&lbl_8036E548._0068->_34[i + 0x10], lbl_3_common_bss_32724.animations[1], 0);
-                fn_3_14DC80(i);
-                fn_3_90064(0x2E3);
+                BarrelBatterBarrelFxStart(i);
+                PlayMinigameSE(0x2E3);
             }
             actor = &lbl_8036E548._0068->_34[i + 0x10];
-            frame = fn_800B4A94(actor->_00);
+            frame = ACTGetAnimTimeLeft(actor->_00);
             if (frame <= lbl_3_data_2263F) {
                 if (!(frame & 1)) {
                     model = lbl_8036E548._0068->_34[i + 0x10]._00;
@@ -784,7 +784,7 @@ void fn_3_119F6C(void) {
                     exploded->_26 = 0;
                     continue;
                 } else if (frame == 0) {
-                    fn_3_14CB28(i);
+                    BarrelBatterBarrelFxStop(i);
                 }
             }
         } else if (barrel->barrelColour == 3 && i == g_Minigame.bB_bombBarrelID) {
@@ -799,15 +799,15 @@ void fn_3_119F6C(void) {
         obj->_10.y = 0.0f;
         obj->_10.z = 0.0f;
         if (bomb) {
-            fn_8001D0D0(0xF, 0.75f);
+            ModelSetScale(0xF, 0.75f);
         } else {
-            fn_8001D0D0(i, 0.75f);
+            ModelSetScale(i, 0.75f);
         }
         if (bomb) {
             bomb = FALSE;
-            obj->_00 = fn_3_119E30;
+            obj->_00 = BarrelBatterBarrelBlinkTexture;
         } else if (barrel->barrelState != 4) {
-            obj->_00 = fn_3_119EE0;
+            obj->_00 = BarrelBatterBarrelApplyTexture;
         } else {
             obj->_00 = NULL;
         }
@@ -819,7 +819,7 @@ void fn_3_119F6C(void) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_3_119EE0(s32 i) {
+void BarrelBatterBarrelApplyTexture(s32 i) {
     u8* colour = &g_Minigame.barrels[i].barrelColour;
     UnkAnimCtrl3310* ctrl;
 
@@ -833,7 +833,7 @@ void fn_3_119EE0(s32 i) {
 #endif
 
 // .text:0x00119E30 size:0xB0 mapped:0x80758EC4
-void fn_3_119E30(s32 i) {
+void BarrelBatterBarrelBlinkTexture(s32 i) {
     UnkModelSet3310* model;
     UnkAnimCtrl3310* ctrl;
 
@@ -847,25 +847,25 @@ void fn_3_119E30(s32 i) {
 }
 
 // .text:0x00119D34 size:0xFC mapped:0x80758DC8
-void fn_3_119D34(void) {
+void BarrelBatterLauncherUpdate(void) {
     UnkObj3310* obj = &lbl_8036E548._2D94[0x1F];
 
     obj->_26 = 1;
-    fn_3_11A92C(obj, 0x1F);
+    PitchLauncherApplyRecoil(obj, 0x1F);
     if (lbl_80366158._28 == 0 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
         g_Pitcher.pitchTotalTimeCounter == lbl_3_data_217A4[7]) {
-        fn_3_119C34();
-        fn_3_90064(0x2E6);
+        BarrelBatterLauncherSetAnim();
+        PlayMinigameSE(0x2E6);
     }
 }
 
 // .text:0x00119D28 size:0xC mapped:0x80758DBC
-f32 fn_3_119D28(void) {
+f32 GetMinigameModelScale(void) {
     return lbl_3_data_2262C;
 }
 
 // .text:0x00119CA8 size:0x80 mapped:0x80758D3C
-void fn_3_119CA8(s32 i) {
+void BarrelBatterModelResetAnim(s32 i) {
     UnkActor3310* actor = &lbl_8036E548._0068->_34[i];
     void* anim = lbl_3_common_bss_32724.animations[1];
 
@@ -873,7 +873,7 @@ void fn_3_119CA8(s32 i) {
 }
 
 // .text:0x00119C34 size:0x74 mapped:0x80758CC8
-void fn_3_119C34(void) {
+void BarrelBatterLauncherSetAnim(void) {
     UnkActor3310* actor = &lbl_8036E548._0068->_34[31];
     void* anim = lbl_3_common_bss_32724.animations[1];
 
@@ -881,7 +881,7 @@ void fn_3_119C34(void) {
 }
 
 // .text:0x00119934 size:0x300 mapped:0x807589C8
-void fn_3_119934(void) {
+void ChainChompSprintItemModelsUpdate(void) {
     UnkObj3310* obj;
     s32 i;
     UnkObj3310* special;
@@ -903,7 +903,7 @@ void fn_3_119934(void) {
                 special->_04.x = g_Minigame.wallBall_coinCoordinates[i].x;
                 special->_04.y = g_Minigame.wallBall_coinCoordinates[i].y;
                 special->_04.z = g_Minigame.wallBall_coinCoordinates[i].z;
-                fn_8001D0D0(0xA5, lbl_3_data_22650[kind]);
+                ModelSetScale(0xA5, lbl_3_data_22650[kind]);
                 special->_10.y += 0.005f;
                 if (special->_10.y > 3.1415927f) {
                     special->_10.y -= 6.2831855f;
@@ -914,7 +914,7 @@ void fn_3_119934(void) {
             obj->_04.x = g_Minigame.wallBall_coinCoordinates[i].x;
             obj->_04.y = g_Minigame.wallBall_coinCoordinates[i].y;
             obj->_04.z = g_Minigame.wallBall_coinCoordinates[i].z;
-            fn_8001D0D0(i + 0x82, lbl_3_data_22650[kind]);
+            ModelSetScale(i + 0x82, lbl_3_data_22650[kind]);
             obj->_10.y += 0.005f;
             if (obj->_10.y > 3.1415927f) {
                 obj->_10.y -= 6.2831855f;
@@ -929,7 +929,7 @@ void fn_3_119934(void) {
             obj->_04.x = g_Minigame.wallBall_coinCoordinates[i].x;
             obj->_04.y = -g_Minigame.wallBall_coinCoordinates[i].y;
             obj->_04.z = g_Minigame.wallBall_coinCoordinates[i].z;
-            fn_8001D0D0(i + 0x82, 5.0f);
+            ModelSetScale(i + 0x82, 5.0f);
             if (g_Minigame.wallBall_coinsVisibleFrameCounter[i] == 0) {
                 obj->_10.x = RandomF32_Game_Range(-3.1415927f, 3.1415927f);
                 memcpy(&dir, &g_Minigame.wallBall_coinVelocity[i], sizeof(Vec));
@@ -962,12 +962,12 @@ void fn_3_119878(void) {
         obj->_04.x = mg->_CB0;
         obj->_04.y = -mg->_CB4;
         obj->_04.z = mg->_CB8;
-        fn_8001D0D0(0xA6, 3.5f);
+        ModelSetScale(0xA6, 3.5f);
     }
 }
 
 // .text:0x00119854 size:0x24 mapped:0x807588E8
-f32 fn_3_119854(u8 index) {
+f32 GetMinigameMarkerScale(u8 index) {
     if (index > 2) {
         index = 2;
     }
@@ -975,7 +975,7 @@ f32 fn_3_119854(u8 index) {
 }
 
 // .text:0x001194FC size:0x358 mapped:0x80758590
-void fn_3_1194FC(void) {
+void PiranhaPanicObjModelsUpdate(void) {
     Vec dir;
     Vec fwd = { 0.0f, 0.0f, 1.0f };
     UnkObj3310* obj;
@@ -1005,7 +1005,7 @@ void fn_3_1194FC(void) {
                 base = 0xB7;
             } else {
                 base = 0x85;
-                obj->_00 = fn_3_1194AC;
+                obj->_00 = PiranhaPanicObjApplyTexture;
             }
             obj->_26 = 1;
             obj->_04.x = g_Minigame.wallBall_coinCoordinates[i].x;
@@ -1027,7 +1027,7 @@ void fn_3_1194FC(void) {
                     obj->_04.y -= 0.5f;
                 }
             } else {
-                fn_8001D0D0(base + i, lbl_3_data_22660[0]);
+                ModelSetScale(base + i, lbl_3_data_22660[0]);
                 if (g_Minigame.piranhaPanic._193A[i] != 6) {
                     dir.x = g_Minigame.wallBall_coinVelocity[i].x;
                     dir.y = 0.0f;
@@ -1043,16 +1043,16 @@ void fn_3_1194FC(void) {
                     }
                 }
                 if (g_Minigame.piranhaPanic._1B84[i] == 5 && g_Minigame.piranhaPanic._17C8[i] == 1) {
-                    fn_3_15521C(i, &obj->_04, &obj->_10);
+                    PiranhaPanicSpawnObjFx(i, &obj->_04, &obj->_10);
                 }
                 if (g_Minigame.piranhaPanic._1B84[i] == 5) {
-                    obj->_00 = fn_3_119468;
+                    obj->_00 = PiranhaPanicObjApplyTevHook;
                 }
                 shadow->_26 = 1;
                 shadow->_04.x = g_Minigame.wallBall_coinCoordinates[i].x;
                 shadow->_04.y = -0.05f;
                 shadow->_04.z = g_Minigame.wallBall_coinCoordinates[i].z;
-                fn_8001D0D0(i + 0x28, lbl_3_data_22660[1]);
+                ModelSetScale(i + 0x28, lbl_3_data_22660[1]);
             }
         }
     }
@@ -1063,7 +1063,7 @@ void fn_3_1194FC(void) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_3_1194AC(s32 i) {
+void PiranhaPanicObjApplyTexture(s32 i) {
     u8 frame = lbl_3_data_2265C[g_Minigame.piranhaPanic._1B84[i - 0x85]];
     size_t offset = i * sizeof(UnkActor3310);
     UnkActorTable3310* table = lbl_8036E548._0068;
@@ -1075,10 +1075,10 @@ void fn_3_1194AC(s32 i) {
 #endif
 
 // .text:0x00119468 size:0x44 mapped:0x807584FC
-void fn_3_119468(s32 i) {
+void PiranhaPanicObjApplyTevHook(s32 i) {
     UnkModelSet3310* model = lbl_8036E548._0068->_34[i]._00;
     if (model->_98 & 9) {
-        fn_3_14225C();
+        PiranhaPanicSetTevHook();
     }
 }
 
@@ -1087,7 +1087,7 @@ static inline f32 lerp3310(f32 a, f32 b, f32 t) {
 }
 
 // .text:0x001192B8 size:0x1B0 mapped:0x8075834C
-void fn_3_1192B8(void) {
+void PiranhaPanicPlantModelsUpdate(void) {
     UnkObj3310* obj;
     s32 i;
     s32 id;
@@ -1106,11 +1106,11 @@ void fn_3_1192B8(void) {
             obj->_04.y = -entry->pos.y;
             obj->_04.z = entry->pos.z;
             if (entry->_2A != 3) {
-                fn_8001D0D0(id, lbl_3_data_22678[0][entry->_2B]);
+                ModelSetScale(id, lbl_3_data_22678[0][entry->_2B]);
             } else {
                 t = (f32)entry->_1A / (f32)lbl_3_data_21E68[6];
                 scale = lerp3310(lbl_3_data_22678[0][entry->_2B], lbl_3_data_22678[1][entry->_2B], t);
-                fn_8001D0D0(id, scale);
+                ModelSetScale(id, scale);
             }
             if (entry->_2B == 0) {
                 obj->_10.y = entry->rot.y;
@@ -1122,8 +1122,8 @@ void fn_3_1192B8(void) {
             if (entry->_2A == 4 && entry->_1C <= 0 && (entry->_1A & 1)) {
                 obj->_26 = 0;
             }
-            obj->_00 = fn_3_11897C;
-            fn_3_118B18(i);
+            obj->_00 = PiranhaPanicPlantApplyTexture;
+            PiranhaPanicPlantAnimStep(i);
         }
     }
 }
@@ -1131,47 +1131,47 @@ void fn_3_1192B8(void) {
 // .text:0x00118B18 size:0x7A0 mapped:0x80757BAC
 // The final rot stores go through piranhaPanic, not the entry: the target addresses the
 // entry again from i * 0x38 there, which a second spelling of the same address gives.
-void fn_3_118B18(s32 i) {
+void PiranhaPanicPlantAnimStep(s32 i) {
     Unk37A8Entry* entry = &g_Minigame.piranhaPanic._0000[i];
     s32 frame;
 
     entry->_28++;
     if (entry->_2A == 1) {
         if (entry->_1A <= 1) {
-            fn_3_1189C8(i, 2, 0, 0, 0);
-            fn_8001D0D0(i + 0x82, 0.01f);
+            PiranhaPanicPlantSetAnim(i, 2, 0, 0, 0);
+            ModelSetScale(i + 0x82, 0.01f);
         } else {
-            fn_8001D0D0(i + 0x82, LinearInterpolateToNewRange(entry->_1A, 0.0f, lbl_3_data_21E68[5],
+            ModelSetScale(i + 0x82, LinearInterpolateToNewRange(entry->_1A, 0.0f, lbl_3_data_21E68[5],
                                                               lbl_3_data_22678[1][entry->_2B],
                                                               lbl_3_data_22678[0][entry->_2B]));
         }
         if (entry->_1C == 1) {
-            fn_3_1189C8(i, 0, 0, 6, 1);
+            PiranhaPanicPlantSetAnim(i, 0, 0, 6, 1);
         }
     } else if (entry->_2A == 4) {
         if (entry->_1A <= 1) {
-            fn_3_1189C8(i, 4, 0, 0, 0);
+            PiranhaPanicPlantSetAnim(i, 4, 0, 0, 0);
         }
     } else if (entry->_1E == 2) {
         if (entry->_2B == 0) {
-            fn_3_1189C8(i, 1, 0, 0, 0);
+            PiranhaPanicPlantSetAnim(i, 1, 0, 0, 0);
         } else {
-            fn_3_1189C8(i, 5, 0, 0, 0);
+            PiranhaPanicPlantSetAnim(i, 5, 0, 0, 0);
         }
     } else if (entry->_1E == lbl_3_data_21E68[7]) {
         if (entry->_33 != 0) {
-            fn_3_1189C8(i, 0, 0, 6, 1);
+            PiranhaPanicPlantSetAnim(i, 0, 0, 6, 1);
         }
     } else {
         if (entry->_2E != 0 && (entry->_26 == 1 || entry->_2B != 0)) {
             frame = lbl_3_data_226B8[0] - lbl_3_data_21E68[13] - 1;
             if (entry->_2B == 0) {
-                fn_3_143770(entry);
+                PiranhaPanicPlantPickTarget(entry);
             }
-            fn_3_1189C8(i, 3, frame, 2, 0);
+            PiranhaPanicPlantSetAnim(i, 3, frame, 2, 0);
         }
         if (entry->_33 == 3 && entry->_28 == lbl_3_data_226B8[1] - lbl_3_data_226AC[3]) {
-            fn_3_1189C8(i, 0, 0, 6, 1);
+            PiranhaPanicPlantSetAnim(i, 0, 0, 6, 1);
             g_Minigame.piranhaPanic._0000[i].rot.z = 0.0f;
             g_Minigame.piranhaPanic._0000[i].rot.x = 0.0f;
             g_Minigame.piranhaPanic._0000[i].rot.y = lbl_3_data_22688[i];
@@ -1180,7 +1180,7 @@ void fn_3_118B18(s32 i) {
 }
 
 // .text:0x001189C8 size:0x150 mapped:0x80757A5C
-void fn_3_1189C8(s32 i, s32 anim, s32 frame, s32 duration, u8 loop) {
+void PiranhaPanicPlantSetAnim(s32 i, s32 anim, s32 frame, s32 duration, u8 loop) {
     void* data;
     Unk37A8Entry* entry = &g_Minigame.piranhaPanic._0000[i];
     UnkActor3310* actor = &lbl_8036E548._0068->_34[i + 0x82];
@@ -1215,7 +1215,7 @@ void fn_3_1189C8(s32 i, s32 anim, s32 frame, s32 duration, u8 loop) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_3_11897C(s32 i) {
+void PiranhaPanicPlantApplyTexture(s32 i) {
     u8 frame = lbl_3_data_22670[g_Minigame.piranhaPanic._0000[i - 0x82]._2C];
 
     actorModel(i)->_14->_08->_0C->_20 = frame;
@@ -1265,7 +1265,7 @@ void fn_3_11881C(s32 i) {
 }
 
 // .text:0x0011874C size:0xD0 mapped:0x807577E0
-void fn_3_11874C(void) {
+void MinigameGroundMarkerModelsUpdate(void) {
     s32 i;
     UnkObj3310* obj;
     Vec* pos;
@@ -1292,7 +1292,7 @@ void fn_3_118614(void) {
     UnkTask3310* task = lbl_803CC1B8;
     s32 i;
 
-    fn_80034E20(task, lbl_3_data_69D0);
+    SlotTaskCreate(task, lbl_3_data_69D0);
     for (i = 0; i < 40; i++) {
         lbl_80371C30[task->_14 + i]._00->_5C = 0x20000;
     }
@@ -1305,7 +1305,7 @@ void fn_3_118508(void) {
     s32 i;
 
     if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_MINIGAME_POSTGAME) {
-        fn_80034CEC(task);
+        SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
         return;
     }
@@ -1338,7 +1338,7 @@ void fn_3_1183FC(void) {
 }
 
 // .text:0x00118358 size:0xA4 mapped:0x807573EC
-void fn_3_118358(s32 i, Vec* out) {
+void PiranhaPanicPlantMouthPos(s32 i, Vec* out) {
     UnkActor3310* actor = &lbl_8036E548._0068->_34[i + 0x82];
     UnkModel3310* model = actor->_00->_18[17];
     if (i < 0 || i > 2) {
@@ -1352,7 +1352,7 @@ void fn_3_118358(s32 i, Vec* out) {
 }
 
 // .text:0x00118164 size:0x1F4 mapped:0x807571F8
-void fn_3_118164(void) {
+void StarDashStarModelsUpdate(void) {
     UnkObj3310* coin;
     UnkObj3310* shadow;
     s32 i;
@@ -1371,20 +1371,20 @@ void fn_3_118164(void) {
             coin->_04.z = g_Minigame.wallBall_coinCoordinates[i].z;
             coin->_10.x = 0.0f;
             coin->_10.z = 0.0f;
-            fn_8001D0D0(id, 2.0f);
+            ModelSetScale(id, 2.0f);
             if (g_Minigame.wallBall_coinsVisibleFrameCounter[i] <= 1) {
                 coin->_10.y = RandomF32_Game_Range(-3.1415927f, 3.1415927f);
             } else if (g_Minigame.wallBall_coinsVisibleInd[i] == 1) {
-                coin->_10.y = fn_3_9FEA8(0.05f + coin->_10.y);
+                coin->_10.y = NormalizeAngleRad(0.05f + coin->_10.y);
             } else {
-                coin->_10.y = fn_3_9FEA8(10.0f + coin->_10.y);
+                coin->_10.y = NormalizeAngleRad(10.0f + coin->_10.y);
             }
             shadow->_26 = 1;
             shadow->_00 = NULL;
             shadow->_04.x = g_Minigame.wallBall_coinCoordinates[i].x;
             shadow->_04.y = -0.05f;
             shadow->_04.z = g_Minigame.wallBall_coinCoordinates[i].z;
-            fn_8001D0D0(i, 5.0f);
+            ModelSetScale(i, 5.0f);
             if (g_Minigame.wallBall_coinsVisibleFrameCounter[i] > lbl_3_data_21A04[3] - 180 &&
                 g_Minigame.wallBall_coinsVisibleInd[i] == 1 && (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1)) {
                 coin->_26 = 0;
@@ -1417,12 +1417,12 @@ void fn_3_1180A4(void) {
         objs[0x64]._04.x = g_Minigame._B6C._0.x;
         objs[0x64]._04.y = -0.05f;
         objs[0x64]._04.z = g_Minigame._B6C._0.z;
-        fn_8001D0D0(0x64, 10.0f);
+        ModelSetScale(0x64, 10.0f);
     }
 }
 
 // .text:0x00117FC8 size:0xDC mapped:0x8075705C
-void fn_3_117FC8(void) {
+void StarDashHazardModelUpdate(void) {
     UnkObj3310* obj = &lbl_8036E548._2D94[0xE8];
 
     obj->_26 = 0;
@@ -1432,18 +1432,18 @@ void fn_3_117FC8(void) {
         obj->_04.x = g_Minigame._6E8;
         obj->_04.y = -g_Minigame._6EC;
         obj->_04.z = g_Minigame._6F0;
-        fn_8001D0D0(0xE8, 3.0f);
+        ModelSetScale(0xE8, 3.0f);
         if (g_Minigame._724 == 0) {
             obj->_10.y = RandomF32_Game_Range(-3.1415927f, 3.1415927f);
         } else {
-            obj->_10.y = fn_3_9FEA8(0.1f + obj->_10.y);
+            obj->_10.y = NormalizeAngleRad(0.1f + obj->_10.y);
         }
-        obj->_00 = fn_3_117B78;
+        obj->_00 = StarDashHazardDraw;
     }
 }
 
 // .text:0x00117B78 size:0x450 mapped:0x80756C0C
-void fn_3_117B78(s32 i) {
+void StarDashHazardDraw(s32 i) {
     UnkObj3310* obj = &lbl_8036E548._2D94[i];
     u32 j;
     f32 size = 1.5f;
@@ -1487,10 +1487,10 @@ void fn_3_117B78(s32 i) {
     quad[0].y = quad[1].y = quad[2].y = quad[3].y = -0.060000002f;
     color.r = color.g = color.b = 0;
     color.a = 155;
-    GXLoadPosMtxImm(fn_80052768_getCamera(fn_8005268C())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(fn_80052768_getCamera(GetCurrentCamera())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(fn_80052768_getCamera(fn_8005268C())->proj, GX_PERSPECTIVE);
-    fn_80033B58(lbl_3_common_bss_32724.textures[2], 0x14, 0, 0);
+    GXSetProjection(fn_80052768_getCamera(GetCurrentCamera())->proj, GX_PERSPECTIVE);
+    ParticleSetTexture(lbl_3_common_bss_32724.textures[2], 0x14, 0, 0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (j = 0; j < 4; j++) {
         GXPosition3f32(quad[j].x, quad[j].y, quad[j].z);
@@ -1500,7 +1500,7 @@ void fn_3_117B78(s32 i) {
 }
 
 // .text:0x00117AE4 size:0x94 mapped:0x80756B78
-void fn_3_117AE4(void) {
+void StarDashCentreModelUpdate(void) {
     UnkObj3310* obj = &lbl_8036E548._2D94[0xE7];
 
     obj->_26 = 1;
@@ -1510,11 +1510,11 @@ void fn_3_117AE4(void) {
     obj->_10.x = 0.0f;
     obj->_10.z = 0.0f;
     obj->_10.y = shortAngleToRad(0x1000 - g_Minigame._1D64[0]);
-    fn_8001D0D0(0xE7, 3.0f);
+    ModelSetScale(0xE7, 3.0f);
 }
 
 // .text:0x001179EC size:0xF8 mapped:0x80756A80
-void fn_3_1179EC(void) {
+void StarDashLightModelsUpdate(void) {
     UnkObj3310* obj;
     Unk3520Obj* marker;
     s32 id;
@@ -1534,14 +1534,14 @@ void fn_3_1179EC(void) {
             obj->_10.x = 0.017453292f * marker->_18.x;
             obj->_10.y = 0.017453292f * marker->_18.y;
             obj->_10.z = 0.017453292f * marker->_18.z;
-            fn_8001D0D0(id, 2.5f);
-            obj->_00 = fn_3_117588;
+            ModelSetScale(id, 2.5f);
+            obj->_00 = StarDashLightDraw;
         }
     }
 }
 
 // .text:0x00117588 size:0x464 mapped:0x8075661C
-void fn_3_117588(s32 i) {
+void StarDashLightDraw(s32 i) {
     GXColor color;
     f32 uv[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
     Vec quad[4];
@@ -1584,10 +1584,10 @@ void fn_3_117588(s32 i) {
     quad[0].y = quad[1].y = quad[2].y = quad[3].y = -0.060000002f;
     color.r = color.g = color.b = 0;
     color.a = 155;
-    GXLoadPosMtxImm(fn_80052768_getCamera(fn_8005268C())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(fn_80052768_getCamera(GetCurrentCamera())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(fn_80052768_getCamera(fn_8005268C())->proj, GX_PERSPECTIVE);
-    fn_80033B58(lbl_3_common_bss_32724.textures[2], 0x13, 0, 0);
+    GXSetProjection(fn_80052768_getCamera(GetCurrentCamera())->proj, GX_PERSPECTIVE);
+    ParticleSetTexture(lbl_3_common_bss_32724.textures[2], 0x13, 0, 0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (j = 0; j < 4; j++) {
         GXPosition3f32(quad[j].x, quad[j].y, quad[j].z);
@@ -1620,12 +1620,12 @@ void fn_3_117494(void) {
         objs[0xED]._04.x = mg->_CB0;
         objs[0xED]._04.y = -mg->_CB4;
         objs[0xED]._04.z = mg->_CB8;
-        fn_8001D0D0(0xED, 2.5f);
+        ModelSetScale(0xED, 2.5f);
         objs[0x65]._26 = 1;
         objs[0x65]._04.x = mg->_CB0;
         objs[0x65]._04.y = -0.05f;
         objs[0x65]._04.z = mg->_CB8;
-        fn_8001D0D0(0x65, 12.5f);
+        ModelSetScale(0x65, 12.5f);
     }
 }
 
@@ -1641,32 +1641,32 @@ void fn_3_11741C(s32 i) {
 }
 
 // .text:0x00116B74 size:0x8A8 mapped:0x80755C08
-void fn_3_116B74(void) {
+void MinigamePropModelsResultUpdate(void) {
     switch (g_Minigame.GameMode_MiniGame) {
     case MINI_GAME_ID_BOBOMB_DERBY:
-        fn_3_116B38();
+        PitchLauncherHide();
         break;
     case MINI_GAME_ID_WALLBALL:
-        fn_3_1169D0();
+        WallBallHideProps();
         break;
     case MINI_GAME_ID_BARREL_BATTER:
-        fn_3_116B38();
-        fn_3_119F6C();
+        PitchLauncherHide();
+        BarrelBatterBarrelModelsUpdate();
         break;
     case MINI_GAME_ID_CHAINCHOMP_SPRINT:
-        fn_3_119934();
+        ChainChompSprintItemModelsUpdate();
         fn_3_117494();
         break;
     case MINI_GAME_ID_STAR_DASH:
-        fn_3_118164();
-        fn_3_117FC8();
+        StarDashStarModelsUpdate();
+        StarDashHazardModelUpdate();
         fn_3_1166CC();
-        fn_3_1179EC();
+        StarDashLightModelsUpdate();
         fn_3_117494();
         break;
     case MINI_GAME_ID_PIRANHA_PANIC:
-        fn_3_1194FC();
-        fn_3_116840();
+        PiranhaPanicObjModelsUpdate();
+        PiranhaPanicPlantModelsInit();
         fn_3_1166CC();
         showPipes();
         break;
@@ -1674,7 +1674,7 @@ void fn_3_116B74(void) {
 }
 
 // .text:0x00116B38 size:0x3C mapped:0x80755BCC
-void fn_3_116B38(void) {
+void PitchLauncherHide(void) {
     UnkObj3310* obj;
     s32 i = 2;
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
@@ -1685,7 +1685,7 @@ void fn_3_116B38(void) {
 }
 
 // .text:0x001169D0 size:0x168 mapped:0x80755A64
-void fn_3_1169D0(void) {
+void WallBallHideProps(void) {
     s32 i;
 
     lbl_8036E548._2D94[0xFB]._26 = 0;
@@ -1700,7 +1700,7 @@ void fn_3_1169D0(void) {
 }
 
 // .text:0x00116840 size:0x190 mapped:0x807558D4
-void fn_3_116840(void) {
+void PiranhaPanicPlantModelsInit(void) {
     s32 i;
     UnkObj3310* obj;
 
@@ -1714,11 +1714,11 @@ void fn_3_116840(void) {
             obj->_04.x = entry->pos.x;
             obj->_04.y = -entry->pos.y;
             obj->_04.z = entry->pos.z;
-            fn_8001D0D0(i + 0x82, lbl_3_data_22678[0][entry->_2B]);
+            ModelSetScale(i + 0x82, lbl_3_data_22678[0][entry->_2B]);
             obj->_10.y = lbl_3_data_22688[i];
-            obj->_00 = fn_3_11897C;
+            obj->_00 = PiranhaPanicPlantApplyTexture;
             if (entry->_1C == 1) {
-                fn_3_1189C8(i, 0, 0, 6, 1);
+                PiranhaPanicPlantSetAnim(i, 0, 0, 6, 1);
                 entry->_1C++;
             }
         }

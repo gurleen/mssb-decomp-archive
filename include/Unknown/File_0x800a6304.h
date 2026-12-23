@@ -18,10 +18,10 @@ typedef struct AramHeap {
 
 extern AramHeap gAramHeap;
 
-void fn_800A6304(void);
-u32 fn_800A6354(u32 size);
-void fn_800A63C8(void);
-u32 fn_800A6418(u32 size);
-void fn_800A648C(void);
+void AramStackFreeHigh(void);
+u32 AramStackAllocHigh(u32 size);
+void AramStackFreeLow(void);
+u32 AramStackAllocLow(u32 size);
+void AramStackInit(void);
 
 #endif

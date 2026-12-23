@@ -18,7 +18,7 @@ env.getAnimRelatedCoordinates = (id, bone, dst) => {
     assert.deepEqual([id, bone, dst], [actor, 4, selected + 4]);
     events.push("position");
 };
-env.fn_80027674 = (dst, src, params, scale, channel) => {
+env.SpawnSpray = (dst, src, params, scale, channel) => {
     assert.deepEqual([dst, src, scale], [selected + 16, selected + 4, 2.5]);
     events.push(channel);
 };
@@ -44,7 +44,7 @@ for (const [i, row] of cases.entries()) {
     memory.fill(0xa5, texture, texture + 64);
     memory.fill(0xa5, task, task + 36);
     events = [];
-    wasm.fn_3_C1344(id, up, down, full);
+    wasm.StadiumFxStarSwingUpdate(id, up, down, full);
     const context = "charge case " + i;
     assert.equal(memory.toString("hex", texture, texture + 64), pixels, context);
     assert.equal(memory.readInt16LE(selected + 2), time, context);

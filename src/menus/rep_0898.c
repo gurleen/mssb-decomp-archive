@@ -97,9 +97,9 @@ extern struct {
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 
-extern void fn_2_37F04(void);
-extern void fn_2_38538(void);
-extern void fn_2_38A40(void);
+extern void ChallengeMapClearPickedCharTask(void);
+extern void MenuDialogSpeakersHideTask(void);
+extern void MenuDialogSpeakersShowTask(void);
 
 // .data:0x000124A8 size:0xB0
 u32 lbl_2_data_124A8[44] = {
@@ -495,7 +495,7 @@ void* lbl_2_data_12CE8[1] = {
 s32 lbl_2_bss_15B8[0x1000];
 
 // .text:0x00042638 size:0xD0
-void fn_2_42638(void) {
+void ChallengeShopSnapshotOwned(void) {
     s32 i;
 
     for (i = 0; i < 20; i++) {
@@ -504,7 +504,7 @@ void fn_2_42638(void) {
 }
 
 // .text:0x00042490 size:0x1A8
-void fn_2_42490(void) {
+void ChallengeShopBuildOwnedList(void) {
     s32 i;
     s32 count;
 
@@ -526,7 +526,7 @@ void fn_2_42474(void) {
 }
 
 // .text:0x00042388 size:0xEC
-void fn_2_42388(void) {
+void MenuScriptTask(void) {
     MenuTask0898* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -535,7 +535,7 @@ void fn_2_42388(void) {
         task->_28 = 1;
         break;
     case 1:
-        if (fn_2_40CB8() != 0) {
+        if (MenuScriptStep() != 0) {
             task->_28 = 2;
         }
         break;
@@ -553,7 +553,7 @@ void fn_2_42388(void) {
 }
 
 // .text:0x000422FC size:0x8C
-void fn_2_422FC(s32 index) {
+void MenuScriptLoad(s32 index) {
     lbl_2_bss_1A824C->_197694 = 0;
     lbl_2_bss_1A824C->_19768C = 0;
     lbl_2_bss_1A824C->_197690 = 0;
@@ -562,7 +562,7 @@ void fn_2_422FC(s32 index) {
 }
 
 // .text:0x00042270 size:0x8C
-void fn_2_42270(s32 index) {
+void MenuScriptLoadBuffer(s32 index) {
     lbl_2_bss_1A824C->_197694 = 0;
     lbl_2_bss_1A824C->_19768C = 0;
     lbl_2_bss_1A824C->_197690 = 0;
@@ -571,7 +571,7 @@ void fn_2_42270(s32 index) {
 }
 
 // .text:0x00040CB8 size:0x15B8
-s32 fn_2_40CB8(void) {
+s32 MenuScriptStep(void) {
     MenuTask0898* task = lbl_803CC1B8;
     MenuTask0898* child;
     s32 id;
@@ -594,7 +594,7 @@ s32 fn_2_40CB8(void) {
             lbl_2_bss_1A824C->_197684 += 2;
             break;
         case 0x5:
-            fn_2_50CC0(lbl_2_bss_1A824C->_197684[1]);
+            StartMenuDialogScript(lbl_2_bss_1A824C->_197684[1]);
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684 += 2;
             continue;
@@ -614,17 +614,17 @@ s32 fn_2_40CB8(void) {
             } else {
                 id = 557;
             }
-            fn_2_50CC0(id);
+            StartMenuDialogScript(id);
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x1C:
-            if (fn_2_45938(lbl_2_bss_1A8248->_16C2) == 1) {
+            if (MapNodeCharNotOnTeam(lbl_2_bss_1A8248->_16C2) == 1) {
                 id = lbl_2_bss_1A8248->_441E + lbl_2_bss_1A8248->_441C * 6 + 292;
             } else {
                 id = lbl_2_bss_1A8248->_441E + lbl_2_bss_1A8248->_441C * 6 + 328;
             }
-            fn_2_50CC0(id);
+            StartMenuDialogScript(id);
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
             continue;
@@ -634,7 +634,7 @@ s32 fn_2_40CB8(void) {
             } else {
                 id = 562;
             }
-            fn_2_50CC0(id);
+            StartMenuDialogScript(id);
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
             continue;
@@ -644,7 +644,7 @@ s32 fn_2_40CB8(void) {
             } else {
                 id = 561;
             }
-            fn_2_50CC0(id);
+            StartMenuDialogScript(id);
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
             continue;
@@ -654,22 +654,22 @@ s32 fn_2_40CB8(void) {
             } else {
                 id = lbl_2_bss_1A8248->_441C + lbl_2_bss_1A8248->_442D * 6 + 460;
             }
-            fn_2_50CC0(id);
+            StartMenuDialogScript(id);
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x1F:
-            fn_2_50CC0((lbl_2_bss_1A8248->_441C + lbl_2_bss_1A8248->_442C * 6 + 484));
+            StartMenuDialogScript((lbl_2_bss_1A8248->_441C + lbl_2_bss_1A8248->_442C * 6 + 484));
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x20:
-            fn_2_50CC0((lbl_2_bss_1A8248->_441C + lbl_2_bss_1A8248->_442D * 6 + 508));
+            StartMenuDialogScript((lbl_2_bss_1A8248->_441C + lbl_2_bss_1A8248->_442D * 6 + 508));
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x49:
-            fn_2_50CC0((lbl_2_bss_1A8248->_441C + lbl_2_bss_1A8248->_442E * 6 + 532));
+            StartMenuDialogScript((lbl_2_bss_1A8248->_441C + lbl_2_bss_1A8248->_442E * 6 + 532));
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
             continue;
@@ -681,20 +681,20 @@ s32 fn_2_40CB8(void) {
         case 0x7:
             lbl_2_bss_1A824C->_19783D = 1;
             if (lbl_2_bss_1A823C->_30 == 4) {
-                fn_2_72054(0, 0xC);
+                SetMapWalkerState(0, 0xC);
                 lbl_2_bss_1A8248->_16C0 = lbl_2_bss_1A8248->_16BE;
             } else {
-                fn_2_6AF80(0, 1);
+                MapWalkerSetEvent(0, 1);
             }
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x8:
-            if (fn_2_6AFD4(0) == 1) {
+            if (MapWalkerTakeEvent(0) == 1) {
                 lbl_2_bss_1A824C->_197684++;
             }
             break;
         case 0x9:
-            child = fn_800B0A5C_insertQueue(fn_2_405B4, 2);
+            child = fn_800B0A5C_insertQueue(ChallengeMapNodeCharRevealPropsTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
@@ -705,7 +705,7 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0xF:
-            child = fn_800B0A5C_insertQueue(fn_2_4041C, 2);
+            child = fn_800B0A5C_insertQueue(ChallengeMapNodeCharRevealTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
@@ -729,7 +729,7 @@ s32 fn_2_40CB8(void) {
             break;
         case 0x21:
             if (lbl_2_bss_1A8248->_43BE < 0x3E7) {
-                child = fn_800B0A5C_insertQueue(fn_2_3FA14, 2);
+                child = fn_800B0A5C_insertQueue(ChallengeCoinCountUpTask, 2);
             child->_28 = 0;
                 task->_10 = 0;
             } else {
@@ -745,7 +745,7 @@ s32 fn_2_40CB8(void) {
             break;
         case 0x23:
             if (lbl_2_bss_1A8248->_43BE > 0) {
-                child = fn_800B0A5C_insertQueue(fn_2_3F66C, 2);
+                child = fn_800B0A5C_insertQueue(ChallengeCoinCountDownTask, 2);
             child->_28 = 0;
                 task->_10 = 0;
             } else {
@@ -793,11 +793,11 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x13:
-            fn_2_72054(1, 0xE);
+            SetMapWalkerState(1, 0xE);
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x14:
-            if (fn_2_6AFD4(1) == 1) {
+            if (MapWalkerTakeEvent(1) == 1) {
                 lbl_2_bss_1A824C->_197684++;
             }
             break;
@@ -808,16 +808,16 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x15:
-            fn_2_72054(0, 2);
+            SetMapWalkerState(0, 2);
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x16:
-            if (fn_2_6AFD4(0) == 1) {
+            if (MapWalkerTakeEvent(0) == 1) {
                 lbl_2_bss_1A824C->_197684++;
             }
             break;
         case 0x17:
-            child = fn_800B0A5C_insertQueue(fn_2_38A40, 2);
+            child = fn_800B0A5C_insertQueue(MenuDialogSpeakersShowTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197688 = *lbl_2_bss_1A824C->_197684;
@@ -833,7 +833,7 @@ s32 fn_2_40CB8(void) {
             lbl_2_bss_1A824C->_197844 = 2;
             lbl_2_bss_1A8234->_162871 = 1;
             lbl_2_bss_1A8234->_162872 = 1;
-            child = fn_800B0A5C_insertQueue(fn_2_38538, 2);
+            child = fn_800B0A5C_insertQueue(MenuDialogSpeakersHideTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197688 = *lbl_2_bss_1A824C->_197684;
@@ -846,7 +846,7 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x29:
-            child = fn_800B0A5C_insertQueue(fn_2_3F29C, 2);
+            child = fn_800B0A5C_insertQueue(ChallengeMapRevealPropTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197688 = *lbl_2_bss_1A824C->_197684;
@@ -1020,20 +1020,20 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x4A:
-            fn_2_72054(0, 3);
+            SetMapWalkerState(0, 3);
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x4B:
-            fn_2_72054(0, 3);
+            SetMapWalkerState(0, 3);
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x4C:
-            fn_2_72054(0, 3);
-            fn_2_72054(lbl_2_bss_1A8248->_441E, 7);
+            SetMapWalkerState(0, 3);
+            SetMapWalkerState(lbl_2_bss_1A8248->_441E, 7);
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x4D:
-            fn_2_72054(0, 3);
+            SetMapWalkerState(0, 3);
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x4E:
@@ -1048,7 +1048,7 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x50:
-            child = fn_800B0A5C_insertQueue(fn_2_3C168, 2);
+            child = fn_800B0A5C_insertQueue(MapCamFocusNextNodeTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
@@ -1059,7 +1059,7 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x52:
-            child = fn_800B0A5C_insertQueue(fn_2_3C03C, 2);
+            child = fn_800B0A5C_insertQueue(MapCamFocusPlayerTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
@@ -1070,12 +1070,12 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x54:
-            fn_2_50CC0( (lbl_2_bss_1A8248->_441C + 0x23A));
+            StartMenuDialogScript( (lbl_2_bss_1A8248->_441C + 0x23A));
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x56:
-            child = fn_800B0A5C_insertQueue(fn_2_3E38C, 2);
+            child = fn_800B0A5C_insertQueue(ChallengeMapRouteCutsceneTask, 2);
             child->_28 = 0;
             child->_16 = 0;
             task->_10 = 0;
@@ -1087,7 +1087,7 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x60:
-            child = fn_800B0A5C_insertQueue(fn_2_3E058, 2);
+            child = fn_800B0A5C_insertQueue(ChallengeMapBossRouteCutsceneTask, 2);
             child->_28 = 0;
             child->_16 = 0;
             task->_10 = 0;
@@ -1110,7 +1110,7 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x5A:
-            child = fn_800B0A5C_insertQueue(fn_2_3DF28, 2);
+            child = fn_800B0A5C_insertQueue(MenuScriptWaitButtonTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
@@ -1121,7 +1121,7 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x5E:
-            child = fn_800B0A5C_insertQueue(fn_2_3CD34, 2);
+            child = fn_800B0A5C_insertQueue(ChallengeShopTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
@@ -1132,7 +1132,7 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x62:
-            child = fn_800B0A5C_insertQueue(fn_2_3BD88, 2);
+            child = fn_800B0A5C_insertQueue(MapWarpEnterTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
@@ -1143,7 +1143,7 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x64:
-            child = fn_800B0A5C_insertQueue(fn_2_3BD88, 2);
+            child = fn_800B0A5C_insertQueue(MapWarpEnterTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
@@ -1154,7 +1154,7 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x66:
-            child = fn_800B0A5C_insertQueue(fn_2_3BC24, 2);
+            child = fn_800B0A5C_insertQueue(MapWarpPropsAppearTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
@@ -1165,7 +1165,7 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x68:
-            child = fn_800B0A5C_insertQueue(fn_2_399C0, 2);
+            child = fn_800B0A5C_insertQueue(ChallengeTeamRosterScreenTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;
@@ -1176,13 +1176,13 @@ s32 fn_2_40CB8(void) {
             }
             break;
         case 0x6A:
-            fn_2_43404();
-            fn_2_42708();
-            fn_2_432EC();
+            StarMissionEvalCoinGoals();
+            StarMissionEvalGoals();
+            StarMissionUpdateUnlocks();
             lbl_2_bss_1A824C->_197684++;
             continue;
         case 0x6C:
-            child = fn_800B0A5C_insertQueue(fn_2_37F04, 2);
+            child = fn_800B0A5C_insertQueue(ChallengeMapClearPickedCharTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_197684++;

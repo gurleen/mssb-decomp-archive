@@ -117,7 +117,7 @@ typedef enum _BALL_COLLISION_TYPE {
     BALL_COLLISION_TYPE_FOUL = 0x80,
 } BALL_COLLISION_TYPE;
 
-BALL_COLLISION_TYPE fn_3_8D4(VecSrcDst* inVec, CollisionStruct* outCollision);
+BALL_COLLISION_TYPE CheckStadiumCollision(VecSrcDst* inVec, CollisionStruct* outCollision);
 BALL_COLLISION_TYPE checkCollision(VecSrcDst* inVec, CollisionStruct* outCollision, int collisionCheckType, BOOL useBallCoords);
 BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStruct* outCollision, s32* hitObject);
 BALL_COLLISION_TYPE didCollideWithBoundingBoxes(VecSrcDst* inVec, CollisionStruct* outCollision, CollisionBox* boxes,

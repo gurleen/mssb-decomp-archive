@@ -42,14 +42,14 @@ typedef struct Unk3520Line {
 // g_Minigame as this minigame lays it out (UnknownHomes_Game.h)
 #define MG g_Minigame.starDash
 
-// Another player as a target, sorted by fn_3_134918 (distance) or fn_3_134908 (points)
+// Another player as a target, sorted by CompareFloat (distance) or StarDashAiCompareDist (points)
 typedef struct Unk3520Target {
     /* 0x0 */ f32 dist;
     /* 0x4 */ s16 points;
     /* 0x6 */ u8 player;
 } Unk3520Target; // size: 0x8
 
-// A coin a CPU player could go for, scored by fn_3_1350BC and sorted by fn_3_135698
+// A coin a CPU player could go for, scored by StarDashAiRankStars and sorted by StarDashAiCompareStars
 typedef struct Unk3520Coin {
     /* 0x00 */ f32 score;
     /* 0x04 */ s32 coin;
@@ -93,13 +93,13 @@ typedef struct Unk3520Fielder {
 
 extern Unk3520Fielder g_Fielders[9];
 
-extern void fn_80011604(s8, void*);
+extern void ModelSlotSetTevHook(s8, void*);
 extern void minigamesSetSomePointers(void);
 extern void minigamesGXStuff(void);
 extern void minigamesSetSomePointers2(void);
-extern void fn_800528B4(void);
-extern void fn_800115C8(s8);
-extern void fn_80011578(void);
+extern void ClearCameraSetupHook(void);
+extern void ModelSlotClearTevHook(s8);
+extern void ModelClearAllTevHooks(void);
 extern u8 lbl_803CBBC0;
 extern u16 lbl_3_data_81FC[0x39];
 
@@ -167,19 +167,19 @@ static inline void Unk3520Obj_SetDelay(Unk3520Obj* obj, u32 t) {
 }
 
 // .text:0x0013C468 size:0x328 mapped:0x8077B4FC
-void fn_3_13C468(void) {
+void StarDashTick(void) {
     switch (g_GameLogic.gameStatus) {
     case GAME_STATUS_LOAD_GAME:
-        fn_3_13BCB8();
+        StarDashLoad();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING:
-        fn_3_13BBF4();
+        StarDashStartBannerStep();
         break;
     case GAME_STATUS_DEFAULT:
-        fn_3_13BB30();
+        StarDashPlayInit();
         break;
     case GAME_STATUS_LIVE_BALL:
-        fn_3_13B284();
+        StarDashUpdate();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_POSTGAME:
         fn_3_13B9C4();
@@ -196,14 +196,14 @@ void fn_3_13C464(void) {
 }
 
 // .text:0x0013BCB8 size:0x7AC mapped:0x8077AD4C
-void fn_3_13BCB8(void) {
+void StarDashLoad(void) {
     s32 i;
     Unk3520Fielder* fielder;
     int n;
     u8 strength;
 
     if (g_GameLogic._125 == 0) {
-        fn_3_59A90();
+        ResetPlayCallQueue();
         g_GameLogic.secondaryGameMode = 8;
         g_Minigame._17C0 = 0;
         g_Minigame.turnOverStatus = 0;
@@ -237,12 +237,12 @@ void fn_3_13BCB8(void) {
             }
             g_Minigame._17C4 = lbl_3_data_21984[4] * 60;
         }
-        fn_3_58870();
+        FieldingResetState();
         for (i = 0, n = 0; i < 4; i++) {
             if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0) {
                 g_Minigame.minigameControlStruct._28[n] = i;
                 g_Minigame.minigameFielderIndex[g_Minigame.minigameControlStruct._28[n]] = n + 2;
-                fn_3_6E24C(i, g_Minigame.minigameFielderIndex[g_Minigame.minigameControlStruct._28[n]]);
+                setInMemFielderConstants(i, g_Minigame.minigameFielderIndex[g_Minigame.minigameControlStruct._28[n]]);
                 fielder = &g_Fielders[g_Minigame.minigameFielderIndex[g_Minigame.minigameControlStruct._28[n]]];
                 g_Minigame.starDashStunType[i] = 0;
                 fielder->_20D = i;
@@ -304,23 +304,23 @@ void fn_3_13BCB8(void) {
         MG.box._1C = lbl_3_data_21B10[0];
         MG.box._1E = 0;
         g_Minigame.playerIDWithPowerup[0] = -1;
-        fn_3_133200();
-        fn_3_169600();
+        StarDashHazardTexInit();
+        KinokoBuildTextures();
         minigamesSetSomePointers();
         minigamesGXStuff();
         minigamesSetSomePointers2();
-        fn_3_C39C8();
+        SpawnSmokeEmitters();
         g_GameLogic._125++;
     } else {
-        fn_3_5A6D4(GAME_STATUS_GAME_START_MOVIE);
+        SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
     }
 }
 
 // .text:0x0013BBF4 size:0xC4 mapped:0x8077AC88
-void fn_3_13BBF4(void) {
+void StarDashStartBannerStep(void) {
     switch (g_GameLogic._125) {
     case 0:
-        fn_3_10F550(2, lbl_3_data_21278[0]);
+        MinigameQueueBanner(2, lbl_3_data_21278[0]);
         changeScene(1, 6);
         g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
         g_GameLogic._125 = 1;
@@ -331,27 +331,27 @@ void fn_3_13BBF4(void) {
         }
         break;
     case 2:
-        fn_3_5A6D4(GAME_STATUS_DEFAULT);
+        SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }
 }
 
 // .text:0x0013BB30 size:0xC4 mapped:0x8077ABC4
-void fn_3_13BB30(void) {
-    fn_3_F1DC();
-    fn_3_1356F8();
+void StarDashPlayInit(void) {
+    BallInit();
+    StarDashInitAi();
     changeScene(1, 6);
-    fn_3_5A6D4(GAME_STATUS_LIVE_BALL);
+    SetGameStatus(GAME_STATUS_LIVE_BALL);
 }
 
 // .text:0x0013B9C4 size:0x16C mapped:0x8077AA58
 void fn_3_13B9C4(void) {
     u32 i;
 
-    fn_3_157570();
-    fn_3_DE4FC();
-    fn_3_5A6D4(GAME_STATUS_MVP_END_GAME);
-    fn_80011578();
+    MinigameLineFxStop();
+    MinigameRankPlayers();
+    SetGameStatus(GAME_STATUS_MVP_END_GAME);
+    ModelClearAllTevHooks();
     for (i = 0; i < 100; i++) {
         g_Minigame.wallBall_coinsVisibleInd[i] = 0;
     }
@@ -364,60 +364,60 @@ void fn_3_13B9C4(void) {
 }
 
 // .text:0x0013B284 size:0x740 mapped:0x8077A318
-void fn_3_13B284(void) {
-    if (fn_3_108854() == 0) {
+void StarDashUpdate(void) {
+    if (MinigameCheckPause() == 0) {
         if (g_Minigame.turnOverStatus == 0) {
             g_Minigame._17C0++;
         }
         if (g_Minigame._17C4 != 0) {
             g_Minigame._17C4--;
             if (g_Minigame._17C4 < 600 && g_Minigame._17C4 != 0 && g_Minigame._17C4 % 60 == 0) {
-                fn_3_90064(lbl_3_data_81FC[40]);
+                PlayMinigameSE(lbl_3_data_81FC[40]);
             }
         }
-        fn_3_13334C();
-        fn_3_2F484();
-        fn_3_133320();
-        fn_3_136220();
-        fn_3_139F84();
-        fn_3_139700();
-        fn_3_13AA78();
-        fn_3_136048();
-        fn_3_138AA4();
-        fn_3_136EA4();
-        fn_3_135924();
-        fn_3_13AFE4();
+        StarDashAiUpdate();
+        FieldersUpdateMinigameSlots();
+        StarDashAiClearFlags();
+        StarDashPlayerCollide();
+        StarDashStarsTick();
+        StarDashBigObjTick();
+        StarDashHazardTick();
+        StarDashRaysRotate();
+        StarDashBlockStatesUpdate();
+        SharedRollStep();
+        StarDashClearCentreStars();
+        StarDashTimeUpStep();
     }
 }
 
 // .text:0x0013AFE4 size:0x2A0 mapped:0x8077A078
-void fn_3_13AFE4(void) {
+void StarDashTimeUpStep(void) {
     if (g_Minigame.turnOverStatus == 0) {
         if (g_Minigame._17C4 == 0) {
             g_Minigame.turnOverStatus = 1;
-            fn_3_10F550(3, 0);
+            MinigameQueueBanner(3, 0);
             sndFXStart(0x1BE, lbl_800EFBA4[7], 0x3F);
         }
     } else {
         if (g_Minigame.turnOverStatus == 1) {
             g_Minigame.turnOverStatus = 2;
             g_GameLogic.CountdownUntilFade = lbl_3_data_21B20[0];
-            fn_3_14E894();
+            StarDashFxFreeAll();
         }
         if (--g_GameLogic.CountdownUntilFade == 7) {
             changeScene(3, 6);
         }
         if (g_GameLogic.CountdownUntilFade <= 0) {
-            fn_3_13AE1C();
+            StarDashEndRound();
         }
     }
 }
 
 // .text:0x0013AE1C size:0x1C8 mapped:0x80779EB0
-void fn_3_13AE1C(void) {
+void StarDashEndRound(void) {
     u32 i;
 
-    fn_3_DE4FC();
+    MinigameRankPlayers();
     if (g_Minigame.soloMinigameDifficulty <= MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_HARD && g_Minigame.multiPlayerInd == 0) {
         if (g_Minigame.minigameControlStruct._1C[g_Minigame._1908] == 1 &&
             g_Minigame.challenge_minigame_haven_tWonYetIndicator == 0) {
@@ -426,8 +426,8 @@ void fn_3_13AE1C(void) {
             g_Minigame._1A37 = 2;
         }
     }
-    fn_3_5A6D4(GAME_STATUS_MVP_END_GAME);
-    fn_80011578();
+    SetGameStatus(GAME_STATUS_MVP_END_GAME);
+    ModelClearAllTevHooks();
     for (i = 0; i < 100; i++) {
         g_Minigame.wallBall_coinsVisibleInd[i] = 0;
     }
@@ -440,7 +440,7 @@ void fn_3_13AE1C(void) {
 }
 
 // .text:0x0013ADC0 size:0x5C mapped:0x80779E54
-void fn_3_13ADC0(Vec* out, Vec* v, Vec* n) {
+void VecReflect(Vec* out, Vec* v, Vec* n) {
     f32 d = v->x * n->x + v->y * n->y + v->z * n->z;
 
     d *= 2.0f;
@@ -450,7 +450,7 @@ void fn_3_13ADC0(Vec* out, Vec* v, Vec* n) {
 }
 
 // .text:0x0013ACB4 size:0x10C mapped:0x80779D48
-void fn_3_13ACB4(Unk3520Line* line) {
+void StarDashHazardReflect(Unk3520Line* line) {
     Vec n;
     Vec d;
     Vec r;
@@ -465,14 +465,14 @@ void fn_3_13ACB4(Unk3520Line* line) {
         n.x *= -1.0f;
         n.z *= -1.0f;
     }
-    fn_3_13ADC0(&r, &d, &n);
+    VecReflect(&r, &d, &n);
     g_Minigame._6F4 = line->pos.x + r.x;
     g_Minigame._6FC = line->pos.z + r.z;
     d.x = line->pos.x - g_Minigame._70C;
     d.z = line->pos.z - g_Minigame._714;
     n.x *= -1.0f;
     n.z *= -1.0f;
-    fn_3_13ADC0(&r, &d, &n);
+    VecReflect(&r, &d, &n);
     g_Minigame._70C = line->pos.x + r.x;
     g_Minigame._714 = line->pos.z + r.z;
     g_Minigame._700 = 0.5f * (g_Minigame._70C + g_Minigame._6F4);
@@ -480,23 +480,23 @@ void fn_3_13ACB4(Unk3520Line* line) {
 }
 
 // .text:0x0013AA78 size:0x23C mapped:0x80779B0C
-void fn_3_13AA78(void) {
+void StarDashHazardTick(void) {
     if (g_Minigame._72A != 0) {
-        fn_3_13A0AC();
+        StarDashHazardUpdate();
     } else {
-        fn_3_13A89C();
+        StarDashHazardTrySpawn();
     }
     if (g_Minigame._1D6D >= 0) {
         if (--g_Minigame._1D56 < 0 || g_Minigame.turnOverStatus != 0) {
-            fn_3_14E988(g_Minigame._1D6D);
-            fn_800115C8(g_Minigame._1D6D);
+            StarDashFxStop(g_Minigame._1D6D);
+            ModelSlotClearTevHook(g_Minigame._1D6D);
             g_Minigame._1D6D = -1;
         }
     }
 }
 
 // .text:0x0013A89C size:0x1DC mapped:0x80779930
-void fn_3_13A89C(void) {
+void StarDashHazardTrySpawn(void) {
     if (g_Minigame.turnOverStatus == 0) {
         if (--g_Minigame._1D52 <= 0) {
             g_Minigame._6E8 = lbl_3_data_219AC.x;
@@ -507,8 +507,8 @@ void fn_3_13A89C(void) {
             g_Minigame._72A = 1;
             g_Minigame._724 = 0;
             g_Minigame._1D52 = lbl_3_data_21A30[2];
-            fn_3_150010(4);
-            fn_3_106EB0();
+            StarDashFxStart(4);
+            PlayMinigameSE_30B();
         }
     }
 }
@@ -539,7 +539,7 @@ void fn_3_13A724(void) {
 }
 
 // .text:0x0013A0AC size:0x678 mapped:0x80779140
-void fn_3_13A0AC(void) {
+void StarDashHazardUpdate(void) {
     VecSrcDst seg;
     union {
         CollisionStruct hit;
@@ -565,7 +565,7 @@ void fn_3_13A0AC(void) {
     }
     if (g_Minigame._724 > lbl_3_data_21A30[0]) {
         g_Minigame._72A = 0;
-        fn_3_14E988(4);
+        StarDashFxStop(4);
         return;
     }
     t = (f32)g_Minigame._726 / (f32)g_Minigame._728;
@@ -578,7 +578,7 @@ void fn_3_13A0AC(void) {
     seg.dst.z = g_Minigame._6F0;
     type = checkCollision(&seg, &col.hit, 0, FALSE);
     if (type == 5) {
-        fn_3_13ACB4(&col.line);
+        StarDashHazardReflect(&col.line);
         g_Minigame._6E8 = col.line.pos.x;
 #ifdef __MWERKS__
         // The GameCube stack places seg immediately after col. Accessing
@@ -617,23 +617,23 @@ void fn_3_13A0AC(void) {
         g_Minigame._72A = 0;
         g_Minigame._1D6D = who;
         g_Minigame._1D56 = lbl_3_data_21A30[1];
-        fn_3_14E988(4);
+        StarDashFxStop(4);
         if (g_Minigame.playerIDWithPowerup[0] == who) {
-            fn_800115C8(who);
+            ModelSlotClearTevHook(who);
             if (g_Minigame.starDashRelated_0_5Or1_5 == &lbl_3_data_21AF8[5]) {
                 g_Minigame.playerIDWithPowerup[0] = -1;
             }
         }
-        fn_3_150010(who);
-        fn_80011604(who, fn_3_132EDC);
+        StarDashFxStart(who);
+        ModelSlotSetTevHook(who, StarDashHazardTevHook);
         if (!g_d_GameSettings.exhibitionMatchInd && who == lbl_3_common_bss_37400._40) {
-            fn_3_1608F0(3, 0, 0);
+            StarMissionCheckEvent(3, 0, 0);
         }
     }
 }
 
 // .text:0x0013A048 size:0x64 mapped:0x807790DC
-void fn_3_13A048(s32 to, s32 from) {
+void StarDashStealStars(s32 to, s32 from) {
     s16* points = g_Minigame.miniGameCurrentPoints;
 
     if (points[from] < lbl_3_data_21A04[7]) {
@@ -646,14 +646,14 @@ void fn_3_13A048(s32 to, s32 from) {
 }
 
 // .text:0x00139F84 size:0xC4 mapped:0x80779018
-void fn_3_139F84(void) {
-    fn_3_139CA0();
-    fn_3_139808();
-    fn_3_13974C();
+void StarDashStarsTick(void) {
+    StarDashSpawnStars();
+    StarDashStarsUpdate();
+    StarDashDroppedStarsUpdate();
 }
 
 // .text:0x00139CA0 size:0x2E4 mapped:0x80778D34
-void fn_3_139CA0(void) {
+void StarDashSpawnStars(void) {
     Unk3520Bag* bag = NULL;
     int i;
     u8 filling = FALSE;
@@ -716,7 +716,7 @@ void fn_3_139CA0(void) {
             g_Minigame._1D54++;
             left = --count;
             if (left <= 0) {
-                fn_3_90064(0x2E8);
+                PlayMinigameSE(0x2E8);
                 break;
             }
         }
@@ -725,7 +725,7 @@ void fn_3_139CA0(void) {
 }
 
 // .text:0x00139808 size:0x498 mapped:0x8077889C
-void fn_3_139808(void) {
+void StarDashStarsUpdate(void) {
     int i;
     int j;
     int who;
@@ -768,7 +768,7 @@ void fn_3_139808(void) {
         type = checkCollision(&seg, &col, 0, FALSE);
         if (type == 5) {
             col.normal.y *= -1.0f;
-            fn_3_13ADC0(&MG.coinVel[i], &MG.coinVel[i], &col.normal);
+            VecReflect(&MG.coinVel[i], &MG.coinVel[i], &col.normal);
             g_Minigame.wallBall_coinCoordinates[i].x = col.position.x;
             g_Minigame.wallBall_coinCoordinates[i].y = -col.position.y;
             g_Minigame.wallBall_coinCoordinates[i].z = col.position.z;
@@ -776,7 +776,7 @@ void fn_3_139808(void) {
         seg.dst.x = g_Minigame.wallBall_coinCoordinates[i].x;
         seg.dst.y = -g_Minigame.wallBall_coinCoordinates[i].y;
         seg.dst.z = g_Minigame.wallBall_coinCoordinates[i].z;
-        if (fn_3_1373E0(&seg, &MG.coinVel[i], (VecSrcDst*)&col, lbl_3_data_219B8[15])) {
+        if (StarDashSegmentVsBlocks(&seg, &MG.coinVel[i], (VecSrcDst*)&col, lbl_3_data_219B8[15])) {
             g_Minigame.wallBall_coinCoordinates[i].x = col.position.x;
             g_Minigame.wallBall_coinCoordinates[i].y = col.position.y;
             g_Minigame.wallBall_coinCoordinates[i].z = col.position.z;
@@ -787,7 +787,7 @@ void fn_3_139808(void) {
             type = checkCollision(&seg, &col, 0, FALSE);
             if (type == 5) {
                 col.normal.y *= -1.0f;
-                fn_3_13ADC0(&MG.coinVel[i], &MG.coinVel[i], &col.normal);
+                VecReflect(&MG.coinVel[i], &MG.coinVel[i], &col.normal);
                 g_Minigame.wallBall_coinCoordinates[i].x = col.position.x;
                 g_Minigame.wallBall_coinCoordinates[i].y = -col.position.y;
                 g_Minigame.wallBall_coinCoordinates[i].z = col.position.z;
@@ -829,7 +829,7 @@ void fn_3_139808(void) {
             g_Minigame.wallBall_coinVelocity[i].y = RandomF32_Game_Range(lbl_3_data_219B8[0], lbl_3_data_219B8[1]);
             g_Minigame.wallBall_coinsVisibleFrameCounter[i] = 0;
             if (lbl_3_common_bss_34C58._30 == 0) {
-                fn_3_90064(0x2E9);
+                PlayMinigameSE(0x2E9);
                 lbl_3_common_bss_34C58._30 = lbl_3_data_88DC[1];
             }
         }
@@ -837,7 +837,7 @@ void fn_3_139808(void) {
 }
 
 // .text:0x0013974C size:0xBC mapped:0x807787E0
-void fn_3_13974C(void) {
+void StarDashDroppedStarsUpdate(void) {
     u32 i;
 
     for (i = 0; i < 100; i++) {
@@ -855,18 +855,18 @@ void fn_3_13974C(void) {
 }
 
 // .text:0x00139700 size:0x4C mapped:0x80778794
-void fn_3_139700(void) {
+void StarDashBigObjTick(void) {
     if (MG.bag.active != 0) {
         if (g_Minigame.turnOverStatus != 0) {
             MG.bag.active = 0;
         } else {
-            fn_3_1391C0();
+            StarDashBigObjUpdate();
         }
     }
 }
 
 // .text:0x001391C0 size:0x540 mapped:0x80778254
-void fn_3_1391C0(void) {
+void StarDashBigObjUpdate(void) {
     Unk3520Bag* bag = &MG.bag;
     VecSrcDst seg;
     CollisionStruct col;
@@ -898,7 +898,7 @@ void fn_3_1391C0(void) {
     type = checkCollision(&seg, &col, 0, FALSE);
     if (type == 5) {
         col.normal.y *= -1.0f;
-        fn_3_13ADC0(&bag->vel, &bag->vel, &col.normal);
+        VecReflect(&bag->vel, &bag->vel, &col.normal);
         bag->pos.x = col.position.x;
         bag->pos.y = -col.position.y;
         bag->pos.z = col.position.z;
@@ -906,7 +906,7 @@ void fn_3_1391C0(void) {
     seg.dst.x = bag->pos.x;
     seg.dst.y = -bag->pos.y;
     seg.dst.z = bag->pos.z;
-    if (fn_3_1373E0(&seg, &bag->vel, (VecSrcDst*)&col, lbl_3_data_219B8[15])) {
+    if (StarDashSegmentVsBlocks(&seg, &bag->vel, (VecSrcDst*)&col, lbl_3_data_219B8[15])) {
         bag->pos.x = col.position.x;
         bag->pos.y = col.position.y;
         bag->pos.z = col.position.z;
@@ -917,7 +917,7 @@ void fn_3_1391C0(void) {
         type = checkCollision(&seg, &col, 0, FALSE);
         if (type == 5) {
             col.normal.y *= -1.0f;
-            fn_3_13ADC0(&bag->vel, &bag->vel, &col.normal);
+            VecReflect(&bag->vel, &bag->vel, &col.normal);
             bag->pos.x = col.position.x;
             bag->pos.y = -col.position.y;
             bag->pos.z = col.position.z;
@@ -984,14 +984,14 @@ void fn_3_1391C0(void) {
             g_Minigame.wallBall_coinVelocity[coin].y = RandomF32_Game_Range(lbl_3_data_219B8[0], lbl_3_data_219B8[1]);
             g_Minigame.wallBall_coinsVisibleFrameCounter[coin] = 0;
         }
-        fn_3_90064(0x30A);
+        PlayMinigameSE(0x30A);
         lbl_3_common_bss_34C58._30 = lbl_3_data_88DC[1];
         bag->active = FALSE;
     }
 }
 
 // .text:0x00138AA4 size:0x71C mapped:0x80777B38
-void fn_3_138AA4(void) {
+void StarDashBlockStatesUpdate(void) {
     u32 i;
 
     if (g_Minigame.turnOverStatus != 0) {
@@ -1003,13 +1003,13 @@ void fn_3_138AA4(void) {
         }
         switch (g_Minigame.starDashObjs[i]._3D) {
         case 0:
-            fn_3_138448(&g_Minigame.starDashObjs[i]);
+            StarDashBlockWaitStep(&g_Minigame.starDashObjs[i]);
             break;
         case 1:
             fn_3_1382E0(&g_Minigame.starDashObjs[i]);
             break;
         case 2:
-            fn_3_13802C(&g_Minigame.starDashObjs[i]);
+            StarDashBlockDropStep(&g_Minigame.starDashObjs[i]);
             break;
         case 3:
             fn_3_137F14(&g_Minigame.starDashObjs[i]);
@@ -1025,7 +1025,7 @@ void fn_3_138AA4(void) {
 }
 
 // .text:0x001384B4 size:0x5F0 mapped:0x80777548
-void fn_3_1384B4(Unk3520Obj* obj) {
+void StarDashBlockAimAtStars(Unk3520Obj* obj) {
     s32 coins[100];
     Vec center = { 0.0f, 0.0f, 20.0f };
     Vec d;
@@ -1136,7 +1136,7 @@ void fn_3_1384B4(Unk3520Obj* obj) {
 }
 
 // .text:0x00138448 size:0x6C mapped:0x807774DC
-void fn_3_138448(Unk3520Obj* obj) {
+void StarDashBlockWaitStep(Unk3520Obj* obj) {
     if (g_Minigame._72A == 0) {
         if (obj->_3A < 0x7FFE) {
             obj->_3A++;
@@ -1145,7 +1145,7 @@ void fn_3_138448(Unk3520Obj* obj) {
         }
         if (obj->_3A >= obj->_38) {
             obj->_3E = 0;
-            fn_3_1384B4(obj);
+            StarDashBlockAimAtStars(obj);
         }
     }
 }
@@ -1178,7 +1178,7 @@ void fn_3_1382E0(Unk3520Obj* obj) {
 }
 
 // .text:0x0013802C size:0x2B4 mapped:0x807770C0
-void fn_3_13802C(Unk3520Obj* obj) {
+void StarDashBlockDropStep(Unk3520Obj* obj) {
     if (g_Minigame._72A != 0) {
         obj->_C.y = lbl_3_data_21A64[5];
         obj->_3D = 5;
@@ -1186,18 +1186,18 @@ void fn_3_13802C(Unk3520Obj* obj) {
         return;
     }
     PSVECAdd(&obj->_0, &obj->_C, &obj->_0);
-    if (fn_3_137B10(obj)) {
+    if (StarDashBlockHitPlayers(obj)) {
         g_Minigame._1D78[obj->_3C] = 0;
-        fn_3_90064(0x30D);
+        PlayMinigameSE(0x30D);
     } else if (obj->_0.y <= 0.0f) {
         obj->_0.y = 0.0f;
         memset(&obj->_C, 0, sizeof(Vec));
         obj->_3A = 0;
         obj->_3D = 3;
-        fn_3_1371E8();
-        fn_3_137224(&obj->_0);
+        StarDashCameraShakeStart();
+        StarDashBlockPushStars(&obj->_0);
         g_Minigame._1D78[obj->_3C] = 0;
-        fn_3_90064(0x2F7);
+        PlayMinigameSE(0x2F7);
     }
 }
 
@@ -1211,7 +1211,7 @@ void fn_3_137F14(Unk3520Obj* obj) {
         if (obj->_3E != 0) {
             obj->_3F++;
             if (obj->_3F >= 10) {
-                fn_3_90064(0x303);
+                PlayMinigameSE(0x303);
                 obj->_3E = 0;
             }
         }
@@ -1220,7 +1220,7 @@ void fn_3_137F14(Unk3520Obj* obj) {
         } else {
             obj->_3A = 0x7FFF;
         }
-        if (!fn_3_137B10(obj) && obj->_3A >= lbl_3_data_21A64[6]) {
+        if (!StarDashBlockHitPlayers(obj) && obj->_3A >= lbl_3_data_21A64[6]) {
             obj->_C.y = lbl_3_data_21A64[5];
             obj->_3D = 5;
             obj->_3A = 0;
@@ -1253,7 +1253,7 @@ void fn_3_137CF8(Unk3520Obj* obj) {
     u32 t;
 
     PSVECAdd(&obj->_0, &obj->_C, &obj->_0);
-    if (!fn_3_137B10(obj) && obj->_0.y >= lbl_3_data_21A64[0]) {
+    if (!StarDashBlockHitPlayers(obj) && obj->_0.y >= lbl_3_data_21A64[0]) {
         t = g_Minigame._17C0 / 60 / 20;
         if (t > 3) {
             t = 3;
@@ -1263,7 +1263,7 @@ void fn_3_137CF8(Unk3520Obj* obj) {
 }
 
 // .text:0x00137B10 size:0x1E8 mapped:0x80776BA4
-u8 fn_3_137B10(Unk3520Obj* obj) {
+u8 StarDashBlockHitPlayers(Unk3520Obj* obj) {
     int i;
     u8 hit = FALSE;
     Unk3520Fielder* fielder;
@@ -1322,7 +1322,7 @@ u8 fn_3_137B10(Unk3520Obj* obj) {
 }
 
 // .text:0x001379A0 size:0x170 mapped:0x80776A34
-u8 fn_3_1379A0(int fielderIdx) {
+u8 StarDashFielderBlockedByObject(int fielderIdx) {
     Unk3520Fielder* fielder = &g_Fielders[fielderIdx];
     u32 player;
     u32 i;
@@ -1368,7 +1368,7 @@ u8 fn_3_1379A0(int fielderIdx) {
 }
 
 // .text:0x001373E0 size:0x5C0 mapped:0x80776474
-u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
+u8 StarDashSegmentVsBlocks(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
     f32 planes[4][3] = { { -1.0f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, -1.0f, 0.0f } };
     Vec d1;
     Vec d3;
@@ -1491,7 +1491,7 @@ u8 fn_3_1373E0(VecSrcDst* seg, Vec* vel, VecSrcDst* out, f32 radius) {
 }
 
 // .text:0x00137224 size:0x1BC mapped:0x807762B8
-void fn_3_137224(Vec* center) {
+void StarDashBlockPushStars(Vec* center) {
     u32 i;
     Vec pos;
     Vec d;
@@ -1527,13 +1527,13 @@ void fn_3_137224(Vec* center) {
 }
 
 // .text:0x001371E8 size:0x3C mapped:0x8077627C
-void fn_3_1371E8(void) {
+void StarDashCameraShakeStart(void) {
     lbl_3_bss_B702 = lbl_3_data_21AF0[0];
-    fn_800528AC(fn_3_1370A0);
+    SetCameraSetupHook(StarDashCameraShakeHook);
 }
 
 // .text:0x001370A0 size:0x148 mapped:0x80776134
-void fn_3_1370A0(camera_803c639c_s* camera) {
+void StarDashCameraShakeHook(camera_803c639c_s* camera) {
     Vec shake;
     Mtx inv;
 
@@ -1549,24 +1549,24 @@ void fn_3_1370A0(camera_803c639c_s* camera) {
     camera->target.z += shake.z;
     if (--lbl_3_bss_B702 <= 0) {
         lbl_3_bss_B702 = 0;
-        fn_800528B4();
+        ClearCameraSetupHook();
     }
 }
 
 // .text:0x00136EA4 size:0x1FC mapped:0x80775F38
-void fn_3_136EA4(void) {
+void SharedRollStep(void) {
     if (g_Minigame.turnOverStatus != 0) {
         g_Minigame.playerIDWithPowerup[0] = -1;
         MG.box._1E = 0;
     } else if (MG.box._1E != 0) {
-        fn_3_13688C(&MG.box);
+        StarDashRollObjHitCheck(&MG.box);
     } else {
-        fn_3_136CF4(&MG.box);
+        ObjRollTimerStep(&MG.box);
     }
 }
 
 // .text:0x00136CF4 size:0x1B0 mapped:0x80775D88
-void fn_3_136CF4(Unk3520Box* box) {
+void ObjRollTimerStep(Unk3520Box* box) {
     s8 chance;
     f32 degrees;
     f32 angle;
@@ -1574,7 +1574,7 @@ void fn_3_136CF4(Unk3520Box* box) {
     if (g_Minigame.playerIDWithPowerup[0] != -1) {
         if (--g_Minigame._1D58 <= 0) {
             if (g_Minigame._1D6D != g_Minigame.playerIDWithPowerup[0]) {
-                fn_800115C8(g_Minigame.playerIDWithPowerup[0]);
+                ModelSlotClearTevHook(g_Minigame.playerIDWithPowerup[0]);
             }
             g_Minigame.playerIDWithPowerup[0] = -1;
         }
@@ -1601,7 +1601,7 @@ void fn_3_136CF4(Unk3520Box* box) {
 }
 
 // .text:0x0013688C size:0x468 mapped:0x80775920
-void fn_3_13688C(Unk3520Box* box) {
+void StarDashRollObjHitCheck(Unk3520Box* box) {
     VecSrcDst seg;
     CollisionStruct col;
     u32 type;
@@ -1632,7 +1632,7 @@ void fn_3_13688C(Unk3520Box* box) {
     type = checkCollision(&seg, &col, 0, FALSE);
     if (type == 5) {
         col.normal.y *= -1.0f;
-        fn_3_13ADC0(&box->vel, &box->vel, &col.normal);
+        VecReflect(&box->vel, &box->vel, &col.normal);
         box->pos.x = col.position.x;
         box->pos.y = -col.position.y;
         box->pos.z = col.position.z;
@@ -1640,7 +1640,7 @@ void fn_3_13688C(Unk3520Box* box) {
     seg.dst.x = box->pos.x;
     seg.dst.y = -box->pos.y;
     seg.dst.z = box->pos.z;
-    if (fn_3_1373E0(&seg, &box->vel, (VecSrcDst*)&col, lbl_3_data_21AF8[3])) {
+    if (StarDashSegmentVsBlocks(&seg, &box->vel, (VecSrcDst*)&col, lbl_3_data_21AF8[3])) {
         box->pos.x = col.position.x;
         box->pos.y = col.position.y;
         box->pos.z = col.position.z;
@@ -1651,7 +1651,7 @@ void fn_3_13688C(Unk3520Box* box) {
         type = checkCollision(&seg, &col, 0, FALSE);
         if (type == 5) {
             col.normal.y *= -1.0f;
-            fn_3_13ADC0(&box->vel, &box->vel, &col.normal);
+            VecReflect(&box->vel, &box->vel, &col.normal);
             box->pos.x = col.position.x;
             box->pos.y = -col.position.y;
             box->pos.z = col.position.z;
@@ -1688,17 +1688,17 @@ void fn_3_13688C(Unk3520Box* box) {
         g_Minigame._1D58 = lbl_3_data_21B10[2];
         if (MG.box._1E == 2) {
             if (g_Minigame._1D6D == who) {
-                fn_3_14E988(g_Minigame._1D6D);
-                fn_800115C8(who);
+                StarDashFxStop(g_Minigame._1D6D);
+                ModelSlotClearTevHook(who);
                 g_Minigame._1D6D = -1;
             }
             g_Minigame.starDashRelated_0_5Or1_5 = &lbl_3_data_21AF8[5];
-            fn_3_90064(0x2F5);
-            fn_3_1695A4(who, 0);
+            PlayMinigameSE(0x2F5);
+            KinokoApplyTevHook(who, 0);
         } else {
             g_Minigame.starDashRelated_0_5Or1_5 = &lbl_3_data_21AF8[4];
-            fn_3_90064(0x2F6);
-            fn_3_16C394(who);
+            PlayMinigameSE(0x2F6);
+            KinokoRibbonsStart(who);
         }
         box->_1E = 0;
         box->_1C = lbl_3_data_21B10[0];
@@ -1712,7 +1712,7 @@ void fn_3_13688C(Unk3520Box* box) {
 }
 
 // .text:0x00136220 size:0x66C mapped:0x807752B4
-void fn_3_136220(void) {
+void StarDashPlayerCollide(void) {
     Unk3520Fielder* fielder;
     int i;
     VecSrcDst seg;
@@ -1741,13 +1741,13 @@ void fn_3_136220(void) {
                 g_Minigame._1D5A[i] = 0;
                 g_Minigame.starDashStunType[i] = 2;
                 if (g_Minigame.playerIDWithPowerup[0] == i) {
-                    fn_800115C8(g_Minigame.playerIDWithPowerup[0]);
+                    ModelSlotClearTevHook(g_Minigame.playerIDWithPowerup[0]);
                     g_Minigame.playerIDWithPowerup[0] = -1;
                 }
-                fn_3_1360BC(i);
-                fn_3_90064(0x2E7);
-                fn_3_90220(fielder->_17A, 10);
-                fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[i], 2);
+                StarDashDropStars(i);
+                PlayMinigameSE(0x2E7);
+                PlayCharVoice(fielder->_17A, 10);
+                RumblePlayer(g_Minigame.minigameControlStruct.characterIndex[i], 2);
             } else if (g_Minigame.starDashStunType[i] == 2) {
                 g_Minigame._1D5A[i]++;
                 len = dolsqrtf2(g_Minigame._1CB8[i].x * g_Minigame._1CB8[i].x + g_Minigame._1CB8[i].z * g_Minigame._1CB8[i].z);
@@ -1812,7 +1812,7 @@ void fn_3_136220(void) {
 }
 
 // .text:0x001360BC size:0x164 mapped:0x80775150
-void fn_3_1360BC(int player) {
+void StarDashDropStars(int player) {
     Unk3520Fielder* fielder;
     int count;
     int i;
@@ -1850,12 +1850,12 @@ void fn_3_1360BC(int player) {
             }
         }
     }
-    fn_3_90064(0x2E8);
+    PlayMinigameSE(0x2E8);
     g_Minigame.miniGameCurrentPoints[player] -= count;
 }
 
 // .text:0x00136048 size:0x74 mapped:0x807750DC
-void fn_3_136048(void) {
+void StarDashRaysRotate(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -1865,7 +1865,7 @@ void fn_3_136048(void) {
 }
 
 // .text:0x00135FF4 size:0x54 mapped:0x80775088
-void fn_3_135FF4(void) {
+void StarDashRaysIdleStep(void) {
     u32 frame = lbl_3_data_21A3C[g_Minigame._1D73][0] * 60;
 
     if (frame == g_Minigame._17C0) {
@@ -1877,30 +1877,30 @@ void fn_3_135FF4(void) {
 }
 
 // .text:0x00135F4C size:0xA8 mapped:0x80774FE0
-void fn_3_135F4C(void) {
+void StarDashRaysGrowStep(void) {
     g_Minigame._1D62++;
     g_Minigame._1D48 = (f32)g_Minigame._1D62 / (f32)lbl_3_data_21A60._0;
-    fn_3_135C18();
+    StarDashRaysUpdate();
     if (g_Minigame._1D62 >= lbl_3_data_21A60._0) {
         g_Minigame._1D72 = 2;
     }
 }
 
 // .text:0x00135E98 size:0xB4 mapped:0x80774F2C
-void fn_3_135E98(void) {
+void StarDashRaysShrinkStep(void) {
     g_Minigame._1D62++;
     g_Minigame._1D48 = 1.0f - (f32)g_Minigame._1D62 / (f32)lbl_3_data_21A60._0;
-    fn_3_135C18();
+    StarDashRaysUpdate();
     if (g_Minigame._1D62 >= lbl_3_data_21A60._0) {
         g_Minigame._1D72 = 0;
     }
 }
 
 // .text:0x00135E38 size:0x60 mapped:0x80774ECC
-void fn_3_135E38(void) {
+void StarDashRaysHoldStep(void) {
     u32 frame;
 
-    fn_3_135C18();
+    StarDashRaysUpdate();
     frame = lbl_3_data_21A3C[g_Minigame._1D73 - 1][1] * 60;
     if (frame == g_Minigame._17C0) {
         g_Minigame._1D72 = 3;
@@ -1909,7 +1909,7 @@ void fn_3_135E38(void) {
 }
 
 // .text:0x00135C18 size:0x220 mapped:0x80774CAC
-void fn_3_135C18(void) {
+void StarDashRaysUpdate(void) {
     f32 inner;
     f32 outer;
     f32 step;
@@ -1942,7 +1942,7 @@ void fn_3_135C18(void) {
                 if (MG.pieces[k]._26 != 0) {
                     fn_3_156548(k, MG.pieces[k].pos.x, -MG.pieces[k].pos.y, MG.pieces[k].pos.z);
                 } else {
-                    fn_3_15730C(k, MG.pieces[k].pos.x, -MG.pieces[k].pos.y, MG.pieces[k].pos.z);
+                    MinigameLineFxSetPoint(k, MG.pieces[k].pos.x, -MG.pieces[k].pos.y, MG.pieces[k].pos.z);
                     MG.pieces[k]._26 = 1;
                 }
             }
@@ -1951,7 +1951,7 @@ void fn_3_135C18(void) {
 }
 
 // .text:0x00135A64 size:0x1B4 mapped:0x80774AF8
-void fn_3_135A64(void) {
+void StarDashSweepHit(void) {
     Unk3520Fielder* fielder;
     int i;
     int j;
@@ -1974,19 +1974,19 @@ void fn_3_135A64(void) {
             if (fielder->_203 != 0 && fielder->_204 > 3) {
                 continue;
             }
-            angle = fn_3_9FB8C(fielder->pos.x - lbl_3_data_219AC.x, fielder->pos.z - lbl_3_data_219AC.z);
+            angle = Atan2Angle(fielder->pos.x - lbl_3_data_219AC.x, fielder->pos.z - lbl_3_data_219AC.z);
             for (j = 0; j < 4; j++) {
-                diff = fn_3_9FCF8(angle, g_Minigame._1D64[j]);
+                diff = AngleDiff(angle, g_Minigame._1D64[j]);
                 if (diff > 0x200) {
                     continue;
                 }
-                dist = fn_3_9EFD0(&g_Minigame.starDashSpokes[j][0], &g_Minigame.starDashSpokes[j][1], (VecXYZ*)&fielder->pos, NULL);
+                dist = DistPointToSegment(&g_Minigame.starDashSpokes[j][0], &g_Minigame.starDashSpokes[j][1], (VecXYZ*)&fielder->pos, NULL);
                 if (dist < lbl_3_data_21A54[2] + lbl_3_data_47BC[fielder->_1C9] && dist >= 0.0f) {
-                    fn_3_1360BC(i);
+                    StarDashDropStars(i);
                     g_Minigame.starDashStunType[i] = 3;
                     g_Minigame._1D5A[i] = 0;
-                    fn_3_25844(g_Minigame.minigameFielderIndex[i], 2);
-                    fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[i], 2);
+                    FielderStartBobbleSpin(g_Minigame.minigameFielderIndex[i], 2);
+                    RumblePlayer(g_Minigame.minigameControlStruct.characterIndex[i], 2);
                     break;
                 }
             }
@@ -1995,18 +1995,18 @@ void fn_3_135A64(void) {
 }
 
 // .text:0x00135924 size:0x140 mapped:0x807749B8
-void fn_3_135924(void) {
+void StarDashClearCentreStars(void) {
     u32 i;
 
     for (i = 0; i < 100; i++) {
         if (g_Minigame.wallBall_coinsVisibleInd[i] == 1 && g_Minigame.wallBall_coinCoordinates[i].y < 3.0f) {
-            fn_3_13583C((Vec*)&g_Minigame.wallBall_coinCoordinates[i]);
+            StarDashPushOutOfCentre((Vec*)&g_Minigame.wallBall_coinCoordinates[i]);
         }
     }
 }
 
 // .text:0x0013583C size:0xE8 mapped:0x807748D0
-void fn_3_13583C(Vec* pos) {
+void StarDashPushOutOfCentre(Vec* pos) {
     Vec center = { 0.0f, 0.0f, 20.0f };
     Vec d;
 
@@ -2014,13 +2014,13 @@ void fn_3_13583C(Vec* pos) {
         PSVECSubtract(pos, &center, &d);
         d.y = 0.0f;
         if (PSVECMag(&d) <= 3.5f) {
-            fn_3_1357A4(pos, &d);
+            StarDashCentreEdgePoint(pos, &d);
         }
     }
 }
 
 // .text:0x001357A4 size:0x98 mapped:0x80774838
-void fn_3_1357A4(Vec* pos, Vec* dir) {
+void StarDashCentreEdgePoint(Vec* pos, Vec* dir) {
     Vec base = { 0.0f, 0.0f, 20.0f };
     Vec n;
 
@@ -2034,8 +2034,8 @@ void fn_3_1357A4(Vec* pos, Vec* dir) {
 }
 
 // .text:0x001356F8 size:0xAC mapped:0x8077478C
-// The cursor keeps the CPU pointer in r27 here and r25 in the inlined copy in fn_3_13BB30.
-void fn_3_1356F8(void) {
+// The cursor keeps the CPU pointer in r27 here and r25 in the inlined copy in StarDashPlayInit.
+void StarDashInitAi(void) {
     struct {
         Unk3520Cpu* cpu;
     } cursor;
@@ -2052,7 +2052,7 @@ void fn_3_1356F8(void) {
 }
 
 // .text:0x00135698 size:0x60 mapped:0x8077472C
-int fn_3_135698(const void* a, const void* b) {
+int StarDashAiCompareStars(const void* a, const void* b) {
     if (((Unk3520Coin*)a)->valid != 0 && ((Unk3520Coin*)b)->valid == 0) {
         return -1;
     }
@@ -2066,7 +2066,7 @@ int fn_3_135698(const void* a, const void* b) {
 }
 
 // .text:0x0013564C size:0x4C mapped:0x807746E0
-int fn_3_13564C(f32 x, f32 z) {
+int StarDashAiQuadrant(f32 x, f32 z) {
     if (x >= 0.0f) {
         if (z >= 0.0f) {
             return 0;
@@ -2080,7 +2080,7 @@ int fn_3_13564C(f32 x, f32 z) {
 }
 
 // .text:0x00135600 size:0x4C mapped:0x80774694
-void fn_3_135600(f32* outX, f32* outZ, f32 x, f32 z) {
+void StarDashAiToLocal(f32* outX, f32* outZ, f32 x, f32 z) {
     Unk3520Ai* ai = &MG.ai;
 
     x -= lbl_3_data_21A48.x;
@@ -2091,7 +2091,7 @@ void fn_3_135600(f32* outX, f32* outZ, f32 x, f32 z) {
 
 // .text:0x00135520 size:0xE0 mapped:0x807745B4
 // Written with the else-ifs and gotos, it is long enough by MWCC's measure to stay a
-// call in fn_3_1350BC and fn_3_13334C, as in the target.
+// call in StarDashAiRankStars and StarDashAiUpdate, as in the target.
 u32 fn_3_135520(f32 x, f32 z, f32 r) {
     if (x >= 0.0f) {
         if (z >= 0.0f) {
@@ -2131,7 +2131,7 @@ out:
 }
 
 // .text:0x001354BC size:0x64 mapped:0x80774550
-BOOL fn_3_1354BC(u32 i, f32 x, f32 z) {
+BOOL StarDashAiNearBlock(u32 i, f32 x, f32 z) {
     BOOL ret = FALSE;
     f64 az;
     f64 ax;
@@ -2150,7 +2150,7 @@ BOOL fn_3_1354BC(u32 i, f32 x, f32 z) {
 }
 
 // .text:0x001350BC size:0x400 mapped:0x80774150
-Unk3520Coin* fn_3_1350BC(u32 player, u32 quadrant, u32 count, Unk3520Coin* coins) {
+Unk3520Coin* StarDashAiRankStars(u32 player, u32 quadrant, u32 count, Unk3520Coin* coins) {
     u32 strength = g_Minigame.minigameControlStruct.aIStrength[player];
     u32 k;
     u32 j;
@@ -2184,7 +2184,7 @@ Unk3520Coin* fn_3_1350BC(u32 player, u32 quadrant, u32 count, Unk3520Coin* coins
                 if (coins[i].valid) {
                     j = 0;
                     do {
-                        if (g_Minigame.starDashObjs[j]._3D >= 1 && g_Minigame.starDashObjs[j]._3D <= 3 && fn_3_1354BC(j, x, z)) {
+                        if (g_Minigame.starDashObjs[j]._3D >= 1 && g_Minigame.starDashObjs[j]._3D <= 3 && StarDashAiNearBlock(j, x, z)) {
                             coins[i].valid = FALSE;
                             break;
                         }
@@ -2223,14 +2223,14 @@ Unk3520Coin* fn_3_1350BC(u32 player, u32 quadrant, u32 count, Unk3520Coin* coins
                 }
             }
         } while (++i < count);
-        fn_800246D4(fn_3_135698, coins, coins, sizeof(Unk3520Coin), count);
+        InsertionSort(StarDashAiCompareStars, coins, coins, sizeof(Unk3520Coin), count);
         return coins;
     }
     return NULL;
 }
 
 // .text:0x00134D4C size:0x370 mapped:0x80773DE0
-u32 fn_3_134D4C(f32 cx, f32 cz, f32 radius, f32 px, f32 pz, f32 qx, f32 qz) {
+u32 CircleRayIntersect(f32 cx, f32 cz, f32 radius, f32 px, f32 pz, f32 qx, f32 qz) {
     VecXZ d;
     VecXZ u;
     VecXZ n;
@@ -2272,13 +2272,13 @@ u32 fn_3_134D4C(f32 cx, f32 cz, f32 radius, f32 px, f32 pz, f32 qx, f32 qz) {
 }
 
 // .text:0x00134C80 size:0xCC mapped:0x80773D14
-u32 fn_3_134C80(u32 player, u32 quadrant, u32 target, f32 x, f32 z) {
+u32 StarDashAiRayBlocked(u32 player, u32 quadrant, u32 target, f32 x, f32 z) {
     if (g_Minigame._1D72 != 0 && player != g_Minigame._1D6D) {
         if (target == ((quadrant + 1) & 3) || target == ((quadrant + 2) & 3)) {
             return TRUE;
         }
     }
-    return !!fn_3_134D4C(lbl_3_data_21A48.x, lbl_3_data_21A48.z, 4.5f, g_Fielders[g_Minigame.minigameFielderIndex[player]].pos.x,
+    return !!CircleRayIntersect(lbl_3_data_21A48.x, lbl_3_data_21A48.z, 4.5f, g_Fielders[g_Minigame.minigameFielderIndex[player]].pos.x,
                        g_Fielders[g_Minigame.minigameFielderIndex[player]].pos.z, x, z);
 }
 
@@ -2301,19 +2301,19 @@ int fn_3_13493C(u32 player, f32* x, f32* z, u32 depth) {
     angle = atan2(dz, dx);
     if (g_Minigame._1D72 != 0 && player != g_Minigame._1D6D) {
         angle += 1.5707964f;
-        angle = fn_3_9FEA8(angle);
+        angle = NormalizeAngleRad(angle);
         *x = 8.0f * cosf_kludge(angle) + lbl_3_data_21A48.x;
         *z = 8.0f * sinf_kludge(angle) + lbl_3_data_21A48.z;
     } else {
         angle -= 1.5707964f;
-        angle = fn_3_9FEA8(angle);
+        angle = NormalizeAngleRad(angle);
         x1 = 8.0f * cosf_kludge(angle) + lbl_3_data_21A48.x;
         z1 = 8.0f * sinf_kludge(angle) + lbl_3_data_21A48.z;
         dx = x1 - g_Fielders[g_Minigame.minigameFielderIndex[player]].pos.x;
         dz = z1 - g_Fielders[g_Minigame.minigameFielderIndex[player]].pos.z;
         d1 = dz + (dx * dx + dz);
         angle += 3.1415927f;
-        angle = fn_3_9FEA8(angle);
+        angle = NormalizeAngleRad(angle);
         x2 = 8.0f * cosf_kludge(angle) + lbl_3_data_21A48.x;
         z2 = 8.0f * sinf_kludge(angle) + lbl_3_data_21A48.z;
         dx = x2 - g_Fielders[g_Minigame.minigameFielderIndex[player]].pos.x;
@@ -2327,16 +2327,16 @@ int fn_3_13493C(u32 player, f32* x, f32* z, u32 depth) {
             *z = z2;
         }
     }
-    if (depth != 0 && fn_3_134D4C(lbl_3_data_21A48.x, lbl_3_data_21A48.z, 4.5f, g_Fielders[g_Minigame.minigameFielderIndex[player]].pos.x,
+    if (depth != 0 && CircleRayIntersect(lbl_3_data_21A48.x, lbl_3_data_21A48.z, 4.5f, g_Fielders[g_Minigame.minigameFielderIndex[player]].pos.x,
                                   g_Fielders[g_Minigame.minigameFielderIndex[player]].pos.z, *x, *z)) {
         fn_3_13493C(player, x, z, depth - 1);
     }
-    fn_3_135600(&rx, &rz, *x, *z);
-    return fn_3_13564C(rx, rz);
+    StarDashAiToLocal(&rx, &rz, *x, *z);
+    return StarDashAiQuadrant(rx, rz);
 }
 
 // .text:0x00134918 size:0x24 mapped:0x807739AC
-int fn_3_134918(const void* a, const void* b) {
+int CompareFloat(const void* a, const void* b) {
     if (((Unk3520Target*)a)->dist < ((Unk3520Target*)b)->dist) {
         return -1;
     }
@@ -2344,12 +2344,12 @@ int fn_3_134918(const void* a, const void* b) {
 }
 
 // .text:0x00134908 size:0x10 mapped:0x8077399C
-int fn_3_134908(const void* a, const void* b) {
+int StarDashAiCompareDist(const void* a, const void* b) {
     return ((Unk3520Target*)b)->points - ((Unk3520Target*)a)->points;
 }
 
 // .text:0x00134658 size:0x2B0 mapped:0x807736EC
-void fn_3_134658(u32 self, f32* x, f32* z, u32* quadrant) {
+void StarDashAiNearestPlayers(u32 self, f32* x, f32* z, u32* quadrant) {
     Unk3520Target targets[4];
     Unk3520Target* best = targets;
     u32 i;
@@ -2371,33 +2371,33 @@ void fn_3_134658(u32 self, f32* x, f32* z, u32* quadrant) {
     if (n == 0) {
         return;
     }
-    fn_800246D4(fn_3_134918, targets, targets, sizeof(Unk3520Target), n);
+    InsertionSort(CompareFloat, targets, targets, sizeof(Unk3520Target), n);
     i = 0;
     do {
         if (best->dist <= 4.0f && best->points > 0) {
             *x = g_Fielders[g_Minigame.minigameFielderIndex[targets[i].player]].pos.x;
             *z = g_Fielders[g_Minigame.minigameFielderIndex[targets[i].player]].pos.z;
-            *quadrant = fn_3_13564C(*x, *z);
+            *quadrant = StarDashAiQuadrant(*x, *z);
             return;
         }
         best++;
     } while (++i < n);
-    fn_800246D4(fn_3_134908, targets, targets, sizeof(Unk3520Target), n);
+    InsertionSort(StarDashAiCompareDist, targets, targets, sizeof(Unk3520Target), n);
     if (targets[0].points > 0) {
         *x = g_Fielders[g_Minigame.minigameFielderIndex[targets[0].player]].pos.x;
         *z = g_Fielders[g_Minigame.minigameFielderIndex[targets[0].player]].pos.z;
-        *quadrant = fn_3_13564C(*x, *z);
+        *quadrant = StarDashAiQuadrant(*x, *z);
     }
 }
 
 // .text:0x001345AC size:0xAC mapped:0x80773640
-s16 fn_3_1345AC(s16 angle, s16 target, int speed) {
+s16 StarDashAiSmoothAngle(s16 angle, s16 target, int speed) {
     s16 step;
 
     if (angle < 0 || target < 0) {
         return target;
     }
-    step = fn_3_9FCA4(target, angle) / lbl_3_data_21B8C[speed];
+    step = AngleDiffSigned(target, angle) / lbl_3_data_21B8C[speed];
     if (step == 0 || __abs(step) > 1500) {
         return target;
     }
@@ -2405,7 +2405,7 @@ s16 fn_3_1345AC(s16 angle, s16 target, int speed) {
 }
 
 // .text:0x001344BC size:0xF0 mapped:0x80773550
-BOOL fn_3_1344BC(u32 a, u32 b) {
+BOOL StarDashAiAngleBetween(u32 a, u32 b) {
     f32 ax = g_Fielders[g_Minigame.minigameFielderIndex[a]].pos.x - lbl_3_data_21A48.x;
     f32 az = g_Fielders[g_Minigame.minigameFielderIndex[a]].pos.z - lbl_3_data_21A48.z;
     f32 bx = g_Fielders[g_Minigame.minigameFielderIndex[b]].pos.x - lbl_3_data_21A48.x;
@@ -2413,7 +2413,7 @@ BOOL fn_3_1344BC(u32 a, u32 b) {
     f32 angA = atan2(az, ax);
     f32 angB = atan2(bz, bx);
 
-    return fn_3_9FCA4(radToShortAngle(angA), radToShortAngle(angB)) >= 0;
+    return AngleDiffSigned(radToShortAngle(angA), radToShortAngle(angB)) >= 0;
 }
 
 // The angle around the center from player i's fielder, turned by offset
@@ -2426,7 +2426,7 @@ static inline s16 Unk3520_CircleAngle(s32 i, int offset) {
 }
 
 // .text:0x0013334C size:0x1170 mapped:0x807723E0
-void fn_3_13334C(void) {
+void StarDashAiUpdate(void) {
     Unk3520Ai* ai = &MG.ai;
     Unk3520Coin* coins;
     Unk3520Coin* coin;
@@ -2466,8 +2466,8 @@ void fn_3_13334C(void) {
     } while (++i < 4);
 
     rotation = &MG.ai;
-    ai->sin = sin(-fn_3_9FDD8(g_Minigame._1D64[0]));
-    cosAngle = cos(-fn_3_9FDD8(g_Minigame._1D64[0]));
+    ai->sin = sin(-Angle4096ToRad(g_Minigame._1D64[0]));
+    cosAngle = cos(-Angle4096ToRad(g_Minigame._1D64[0]));
     ai->cos = cosAngle;
     if (g_Minigame._72A != 0) {
         star.x = g_Minigame._6E8;
@@ -2477,19 +2477,19 @@ void fn_3_13334C(void) {
         sinAngle = rotation->sin;
         x = star.x * cosAngle - star.z * sinAngle;
         star.z = star.x * sinAngle + star.z * cosAngle;
-        starQuadrant = fn_3_13564C(x, star.z);
+        starQuadrant = StarDashAiQuadrant(x, star.z);
     } else {
         starQuadrant = 4;
     }
     if (MG.bag.active != 0) {
-        fn_3_135600(&x, &z, MG.bag.pos.x, MG.bag.pos.z);
-        bagQuadrant = fn_3_13564C(x, z);
+        StarDashAiToLocal(&x, &z, MG.bag.pos.x, MG.bag.pos.z);
+        bagQuadrant = StarDashAiQuadrant(x, z);
     } else {
         bagQuadrant = 4;
     }
     if (MG.box._1E == 1) {
-        fn_3_135600(&x, &z, MG.box.pos.x, MG.box.pos.z);
-        boxQuadrant = fn_3_13564C(x, z);
+        StarDashAiToLocal(&x, &z, MG.box.pos.x, MG.box.pos.z);
+        boxQuadrant = StarDashAiQuadrant(x, z);
     } else {
         boxQuadrant = 4;
     }
@@ -2499,9 +2499,9 @@ void fn_3_13334C(void) {
     do {
         if (g_Minigame.wallBall_coinsVisibleInd[i] == 1) {
             coins[count].coin = i;
-            fn_3_135600(&coins[count].x, &coins[count].z, g_Minigame.wallBall_coinCoordinates[i].x,
+            StarDashAiToLocal(&coins[count].x, &coins[count].z, g_Minigame.wallBall_coinCoordinates[i].x,
                         g_Minigame.wallBall_coinCoordinates[i].z);
-            coins[count].quadrant = fn_3_13564C(coins[count].x, coins[count].z);
+            coins[count].quadrant = StarDashAiQuadrant(coins[count].x, coins[count].z);
             count++;
         }
     } while (++i < 100);
@@ -2522,8 +2522,8 @@ void fn_3_13334C(void) {
         angle = &g_Minigame._1D7C[character].controlStickAngle;
         strength = g_Minigame.minigameControlStruct.aIStrength[i];
         fielder = &g_Fielders[g_Minigame.minigameFielderIndex[i]];
-        fn_3_135600(&px, &pz, fielder->pos.x, fielder->pos.z);
-        quadrant = fn_3_13564C(px, pz);
+        StarDashAiToLocal(&px, &pz, fielder->pos.x, fielder->pos.z);
+        quadrant = StarDashAiQuadrant(px, pz);
         switch (ai->cpu[i]._6) {
         case 0:
             if (lbl_803CBBC0 != 0 && g_FieldingLogic._000[i]._08 <= lbl_3_data_21B28[strength] &&
@@ -2532,7 +2532,7 @@ void fn_3_13334C(void) {
             }
             target = 4;
             if (i == g_Minigame._1D6D) {
-                fn_3_134658(i, &tx, &tz, &target);
+                StarDashAiNearestPlayers(i, &tx, &tz, &target);
             }
             if (target == 4 && g_Minigame._72A != 0) {
                 tx = g_Minigame._6E8;
@@ -2545,7 +2545,7 @@ void fn_3_13334C(void) {
                 if (dx * dx + dz * dz <= lbl_3_data_21B78[strength] * lbl_3_data_21B78[strength]) {
                     j = 0;
                     do {
-                        if (g_Minigame.starDashObjs[j]._3D >= 1 && g_Minigame.starDashObjs[j]._3D <= 3 && fn_3_1354BC(j, MG.bag.pos.x, MG.bag.pos.z)) {
+                        if (g_Minigame.starDashObjs[j]._3D >= 1 && g_Minigame.starDashObjs[j]._3D <= 3 && StarDashAiNearBlock(j, MG.bag.pos.x, MG.bag.pos.z)) {
                             break;
                         }
                     } while (++j < lbl_3_data_21A88[g_Minigame.soloMinigameDifficulty]);
@@ -2562,7 +2562,7 @@ void fn_3_13334C(void) {
                 if (dx * dx + dz * dz <= lbl_3_data_21B68[strength] * lbl_3_data_21B68[strength]) {
                     j = 0;
                     do {
-                        if (g_Minigame.starDashObjs[j]._3D >= 1 && g_Minigame.starDashObjs[j]._3D <= 3 && fn_3_1354BC(j, MG.box.pos.x, MG.box.pos.z)) {
+                        if (g_Minigame.starDashObjs[j]._3D >= 1 && g_Minigame.starDashObjs[j]._3D <= 3 && StarDashAiNearBlock(j, MG.box.pos.x, MG.box.pos.z)) {
                             break;
                         }
                     } while (++j < lbl_3_data_21A88[g_Minigame.soloMinigameDifficulty]);
@@ -2574,7 +2574,7 @@ void fn_3_13334C(void) {
                 }
             }
             if (target == 4 && g_Minigame._17C4 != 0) {
-                coin = fn_3_1350BC(i, quadrant, count, coins);
+                coin = StarDashAiRankStars(i, quadrant, count, coins);
                 if (coin != NULL && coin->valid) {
                     tx = g_Minigame.wallBall_coinCoordinates[coin->coin].x;
                     tz = g_Minigame.wallBall_coinCoordinates[coin->coin].z;
@@ -2582,10 +2582,10 @@ void fn_3_13334C(void) {
                 }
             }
             if (target != 4) {
-                if (fn_3_134C80(i, quadrant, target, tx, tz)) {
+                if (StarDashAiRayBlocked(i, quadrant, target, tx, tz)) {
                     target = fn_3_13493C(i, &tx, &tz, 2);
                 }
-                *angle = fn_3_1345AC(ai->cpu[i]._4,
+                *angle = StarDashAiSmoothAngle(ai->cpu[i]._4,
                     radToShortAngle(atan2(tz - g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z,
                                           tx - g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.x)),
                     strength);
@@ -2594,10 +2594,10 @@ void fn_3_13334C(void) {
                 dx = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.x - g_Fielders[g_Minigame.minigameFielderIndex[g_Minigame._1D6D]].pos.x;
                 dz = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - g_Fielders[g_Minigame.minigameFielderIndex[g_Minigame._1D6D]].pos.z;
                 if (dx * dx + dz * dz <= lbl_3_data_21B38[strength] * lbl_3_data_21B38[strength]) {
-                    offset = fn_3_1344BC(g_Minigame._1D6D, i) ? 0 : 0x800;
+                    offset = StarDashAiAngleBetween(g_Minigame._1D6D, i) ? 0 : 0x800;
                     away = radToShortAngle(atan2(dz, dx));
                     tangent = Unk3520_CircleAngle(i, offset);
-                    *angle = fn_3_9FE6C_normalizeAngle(radToShortAngle(atan2(dz, dx)) + fn_3_9FCA4(tangent, away) / 2);
+                    *angle = fn_3_9FE6C_normalizeAngle(radToShortAngle(atan2(dz, dx)) + AngleDiffSigned(tangent, away) / 2);
                 }
             }
             if (i != g_Minigame._1D6D) {
@@ -2608,8 +2608,8 @@ void fn_3_13334C(void) {
                         dz = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - g_Minigame.starDashObjs[j]._0.z;
                         if (dx * dx + dz * dz <= lbl_3_data_21B48[strength] * lbl_3_data_21B48[strength]) {
                             away = radToShortAngle(atan2(dz, dx));
-                            *angle = fn_3_1345AC(*angle,
-                                fn_3_9FE6C_normalizeAngle(*angle + fn_3_9FCA4(away, *angle) / 2),
+                            *angle = StarDashAiSmoothAngle(*angle,
+                                fn_3_9FE6C_normalizeAngle(*angle + AngleDiffSigned(away, *angle) / 2),
                                 strength);
                         }
                     }
@@ -2620,8 +2620,8 @@ void fn_3_13334C(void) {
                 dz = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos.z - MG.box.pos.z;
                 if (dx * dx + dz * dz <= lbl_3_data_21B58[strength] * lbl_3_data_21B58[strength]) {
                     away = radToShortAngle(atan2(dz, dx));
-                    *angle = fn_3_1345AC(*angle,
-                        fn_3_9FE6C_normalizeAngle(*angle + fn_3_9FCA4(away, *angle) / 2),
+                    *angle = StarDashAiSmoothAngle(*angle,
+                        fn_3_9FE6C_normalizeAngle(*angle + AngleDiffSigned(away, *angle) / 2),
                         (u32)strength);
                 }
             }
@@ -2652,11 +2652,11 @@ void fn_3_13334C(void) {
         }
         ai->cpu[i]._4 = *angle;
     } while (++i < 4);
-    fn_800ACFB0(coins);
+    HeapFreeLow(coins);
 }
 
 // .text:0x00133320 size:0x2C mapped:0x807723B4
-void fn_3_133320(void) {
+void StarDashAiClearFlags(void) {
     s8 i;
 
     i = 0;
@@ -2666,14 +2666,14 @@ void fn_3_133320(void) {
 }
 
 // .text:0x00133200 size:0x120 mapped:0x80772294
-void fn_3_133200(void) {
+void StarDashHazardTexInit(void) {
     u32 y;
     u32 x;
     u32 offset;
 
     for (y = 0; y < 4; y++) {
         for (x = 0; x < 4; x++) {
-            offset = fn_800247E4(x, y, 4, 4);
+            offset = TexelOffset4x4(x, y, 4, 4);
             if (offset < 32) {
                 lbl_3_bss_B740[offset + 0] = lbl_3_bss_B740[offset + 2] = 255;
                 lbl_3_bss_B740[offset + 1] = lbl_3_bss_B740[offset + 3] = 150;
@@ -2690,13 +2690,13 @@ void fn_3_133200(void) {
 }
 
 // .text:0x001330E4 size:0x11C mapped:0x80772178
-void fn_3_1330E4(void) {
+void StarDashHazardTexAnimate(void) {
     int value;
     int i;
 
     lbl_3_bss_B704 += (lbl_80366158._28 == 0);
     if ((lbl_3_bss_B704 & 1) == 0) {
-        value = lbl_3_bss_B740[fn_800247E4(0, 0, 4, 4)];
+        value = lbl_3_bss_B740[TexelOffset4x4(0, 0, 4, 4)];
         value += lbl_3_data_26580 * 2;
         if (value > 255) {
             value = 255;
@@ -2714,13 +2714,13 @@ void fn_3_1330E4(void) {
 }
 
 // .text:0x00132EDC size:0x208 mapped:0x80771F70
-void fn_3_132EDC(void* arg0, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, u8* arg4, u8* arg5) {
+void StarDashHazardTevHook(void* arg0, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, u8* arg4, u8* arg5) {
     int value;
     int i;
 
     lbl_3_bss_B704 += (lbl_80366158._28 == 0);
     if ((lbl_3_bss_B704 & 1) == 0) {
-        value = lbl_3_bss_B740[fn_800247E4(0, 0, 4, 4)];
+        value = lbl_3_bss_B740[TexelOffset4x4(0, 0, 4, 4)];
         value += lbl_3_data_26580 * 2;
         if (value > 255) {
             value = 255;

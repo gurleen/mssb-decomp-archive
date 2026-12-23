@@ -30,8 +30,8 @@ REGIONS = [
     ("lbl_800EFBA4", 3, 1, 1),
     ("scene", 4, 2, 2),
 ]
-CALLS = {"fn_800625A4": 2, "sndFXStartEx": 4, "fn_800506E8": 3,
-         "fn_80067B40": 3, "fn_2_1C34": 1}
+CALLS = {"RequestMovie": 2, "sndFXStartEx": 4, "CharSelectSetCellOwner": 3,
+         "MarkCharVariantGroup": 3, "MenuPlayButtonSE": 1}
 
 
 def scenarios():
@@ -99,8 +99,8 @@ def cases(game):
             cpu.mem_write(symbols[name] + offset, bytes(data))
         initial = snapshot()
         events.clear()
-        game.call("fn_2_CE44", port)
-        changed = any(event[0] == "fn_800506E8" for event in events)
+        game.call("BattingOrderButtonB", port)
+        changed = any(event[0] == "CharSelectSetCellOwner" for event in events)
         if cursor < 9:
             assert changed == (roster not in (None, 255))
             single_removals[port] += changed
@@ -122,7 +122,7 @@ def main():
     samples = list(cases(game))
     with TemporaryDirectory() as folder:
         unit = Path(__file__).with_suffix(".c").resolve()
-        exports = ["fn_2_CE44", *dict.fromkeys(name for name, *_ in REGIONS)]
+        exports = ["BattingOrderButtonB", *dict.fromkeys(name for name, *_ in REGIONS)]
         module = compile_wasm(Path(folder), [unit], exports, imports=True)
         subprocess.run(["node", unit.with_suffix(".mjs"), module],
                        input=json.dumps([REGIONS, samples]), text=True, check=True)

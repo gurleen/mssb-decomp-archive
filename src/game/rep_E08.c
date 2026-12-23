@@ -178,11 +178,11 @@ extern u8 lbl_803CBC3C[];
 
 extern UnkE08Fielder g_Fielders[9];
 
-void fn_8001B4D8(int actor);
+void ModelApplyRootOffset(int actor);
 s16 fn_8001B35C(int actor, int which);
-void** fn_800111D8(UnkE08Actor* actor);
-f32 fn_800B4A44(void* model, u16 anim);
-void fn_8001C528(void);
+void** ModelGetActorRef(UnkE08Actor* actor);
+f32 ACTGetBoneAnimTimeLeft(void* model, u16 anim);
+void ModelResetMotionState(void);
 void fn_8001B5EC(int actor, int flag);
 void QueueCharacterAnimation(int actor, int anim, u8, u8, s16, u8, int);
 void AnimateCharacter(int actor, int anim, u8, u8, u8, s16, u8, int);
@@ -249,13 +249,13 @@ void fn_3_674E0(void) {
 }
 
 // .text:0x0006714C size:0x394 mapped:0x806A61E0
-void fn_3_6714C(BOOL arg0) {
+void ResetPlayMotionState(BOOL arg0) {
     s32 i;
     s32 slot;
     FielderAnimationState* anim;
     UnkE08Actor* actor;
 
-    fn_8001C528();
+    ModelResetMotionState();
     lbl_3_common_bss_32230._0 = 0;
     lbl_3_common_bss_32220._6 = 0;
     lbl_3_common_bss_32220._9 = 0;
@@ -292,7 +292,7 @@ void fn_3_6714C(BOOL arg0) {
         anim->_51 = 0;
         anim->_00 = 0.0f;
         if (actor != NULL && ACTOR_HAS_NO_MODEL(actor)) {
-            fn_3_60804(i, FALSE);
+            FielderSetRootMotion(i, FALSE);
         }
     }
     if (lbl_8036E548._307D == 0) {
@@ -308,13 +308,13 @@ void fn_3_6714C(BOOL arg0) {
     fn_3_67130();
     if (!arg0) {
         lbl_3_common_bss_32234[0] = 1;
-        fn_3_64BDC();
-        fn_3_63AF8();
+        PickCrowdVoiceCue();
+        AnimateBatter();
     }
     if (g_d_GameSettings.minigamesEnabled) {
-        fn_3_62E70();
+        PlayMotionUpdateFielders();
     } else {
-        fn_3_62E70();
+        PlayMotionUpdateFielders();
         fn_3_63A38();
     }
 }
@@ -357,7 +357,7 @@ void fn_3_668BC(void) {
             length = 1.0f;
             player = getActorAnim(actor);
             if (player != 0xFFFF) {
-                length = fn_800B4A44(*fn_800111D8(actor), player);
+                length = ACTGetBoneAnimTimeLeft(*ModelGetActorRef(actor), player);
             }
             actor->_68 = length / actor->_4C;
         }
@@ -513,7 +513,7 @@ void fn_3_668BC(void) {
 }
 
 // .text:0x000664FC size:0x3C0 mapped:0x806A5590
-void fn_3_664FC(void) {
+void PlayMotionUpdate(void) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
@@ -532,26 +532,26 @@ void fn_3_664FC(void) {
         }
     } else if (g_GameLogic.gameStatus == 0xE) {
         if (g_GameLogic._125 > 2) {
-            fn_3_657E4();
+            PlayMotionUpdateBatter();
         }
     } else if (lbl_3_common_bss_1323C->active != 0) {
         fn_3_22C10();
     } else if (lbl_3_common_bss_32234[1] != 0) {
-        fn_3_6714C(FALSE);
+        ResetPlayMotionState(FALSE);
         lbl_3_common_bss_32234[1] = 0;
     } else if (g_GameLogic.minigameLastTurnSuccessInd != 0 && g_Ball.totalFramesAtPlay == 0) {
-        fn_3_6714C(FALSE);
+        ResetPlayMotionState(FALSE);
     } else {
         lbl_3_common_bss_32234[0] = 0;
-        fn_3_64BDC();
-        fn_3_63AF8();
-        fn_3_62E70();
+        PickCrowdVoiceCue();
+        AnimateBatter();
+        PlayMotionUpdateFielders();
         fn_3_63A38();
     }
 }
 
 // .text:0x00066140 size:0x3BC mapped:0x806A51D4
-void fn_3_66140(void) {
+void PlayMotionUpdateMinigame(void) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
@@ -559,7 +559,7 @@ void fn_3_66140(void) {
     }
     if (g_Minigame._19A9 != 0 || g_GameLogic.gameStatus == 0x22 || g_GameLogic.gameStatus == 0x26 ||
         g_GameLogic.gameStatus == 0x27) {
-        fn_3_657E4();
+        PlayMotionUpdateBatter();
     } else if (g_GameLogic.gameStatus >= 0x1B && g_GameLogic.gameStatus <= 0x29) {
         fn_3_65FE0();
     } else if ((g_GameLogic.gameStatus == 3 || g_GameLogic.gameStatus == 4 || g_GameLogic.gameStatus == 5 ||
@@ -571,22 +571,22 @@ void fn_3_66140(void) {
         }
     } else if (lbl_803CBC3C[0] == 0) {
         if (lbl_3_common_bss_32234[1] != 0) {
-            fn_3_6714C(FALSE);
+            ResetPlayMotionState(FALSE);
             lbl_3_common_bss_32234[1] = 0;
         } else {
             if (g_GameLogic.minigameLastTurnSuccessInd != 0 && g_Ball.totalFramesAtPlay == 0) {
                 if (g_Minigame.GameMode_MiniGame == 2 && g_Minigame.soloMinigameDifficulty == 3) {
                     lbl_3_common_bss_32234[0] = 0;
                 } else {
-                    fn_3_6714C(FALSE);
+                    ResetPlayMotionState(FALSE);
                     return;
                 }
             } else {
                 lbl_3_common_bss_32234[0] = 0;
             }
-            fn_3_64BDC();
-            fn_3_63AF8();
-            fn_3_62E70();
+            PickCrowdVoiceCue();
+            AnimateBatter();
+            PlayMotionUpdateFielders();
             fn_3_63A38();
         }
     }
@@ -630,7 +630,7 @@ void fn_3_65FE0(void) {
 }
 
 // .text:0x000657E4 size:0x7FC mapped:0x806A4878
-void fn_3_657E4(void) {
+void PlayMotionUpdateBatter(void) {
     BOOL ended;
     BOOL flag;
     s32 i;
@@ -765,14 +765,14 @@ void fn_3_657E4(void) {
             if (lbl_3_common_bss_32234[2 + i] == 0) {
                 AnimateCharacter(actor, 0x6D, 0, 1, 1, 0, flag, -1);
                 QueueCharacterAnimation(actor, 0x6B, 1, 1, 0, flag, -1);
-                fn_3_90220(charID, 7);
+                PlayCharVoice(charID, 7);
             } else if (lbl_3_common_bss_32234[2 + i] == 1) {
                 AnimateCharacter(actor, 0x70, 0, 1, 1, 0, flag, -1);
                 QueueCharacterAnimation(actor, 0x71, 1, 1, 0, flag, -1);
                 if (g_Minigame.miniGameNumberOfParticipants > 1) {
-                    fn_3_90150(charID, 9);
+                    PlayCharVoiceScaled(charID, 9);
                 } else {
-                    fn_3_90220(charID, 9);
+                    PlayCharVoice(charID, 9);
                 }
             } else {
                 AnimateCharacter(actor, 0x73, 0, 1, 1, 0, flag, -1);
@@ -786,7 +786,7 @@ void fn_3_657E4(void) {
 }
 
 // .text:0x00064BDC size:0xC08 mapped:0x806A3C70
-void fn_3_64BDC(void) {
+void PickCrowdVoiceCue(void) {
     VecSrcDst line;
     CollisionStruct hit;
     s32 kind;
@@ -811,9 +811,9 @@ void fn_3_64BDC(void) {
     actor = lbl_8036E548._2C50[player];
     if (actor != NULL) {
         if (actor->_62 == 0x44 && actor->_6A == 1) {
-            fn_3_90220(actor->_252, 4);
+            PlayCharVoice(actor->_252, 4);
         } else if (actor->_62 == 0x45 && actor->_6A == 1) {
-            fn_3_90220(actor->_252, 3);
+            PlayCharVoice(actor->_252, 3);
         }
     }
     if (g_GameLogic.gameStatus != 0 && (u8)(g_GameLogic.gameStatus - 1) > 1 && g_GameLogic.gameStatus != 0x16 &&
@@ -849,11 +849,11 @@ void fn_3_64BDC(void) {
             if (g_Pitcher.playStartOfGameAnimation != 0) {
                 g_Pitcher.playStartOfGameAnimation = 0;
                 kind = 1;
-                if (fn_3_6D564(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < lbl_3_data_5EDC[3]) {
+                if (AdjustPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < lbl_3_data_5EDC[3]) {
                     kind = 2;
                 }
             } else if (g_Pitcher.nPitchesThisAB == 0 && g_Pitcher.nPickoffAttempts == 0 &&
-                       fn_3_6D564(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < lbl_3_data_5EDC[3]) {
+                       AdjustPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, 0) < lbl_3_data_5EDC[3]) {
                 kind = 2;
             }
         }
@@ -1007,7 +1007,7 @@ void fn_3_64BDC(void) {
 }
 
 // .text:0x00063AF8 size:0x10E4 mapped:0x806A2B8C
-void fn_3_63AF8(void) {
+void AnimateBatter(void) {
     UnkE08Actor* actor;
     s32 i;
     s32 player;
@@ -1033,7 +1033,7 @@ void fn_3_63AF8(void) {
         return;
     }
     if ((actor->_62 == 0x5D || actor->_62 == 0x5E || actor->_62 == 0x5F || actor->_62 == 0x60) && actor->_6A == 1) {
-        fn_3_90220(actor->_252, 0xA);
+        PlayCharVoice(actor->_252, 0xA);
     }
     if (actor->_62 == 0x52 || actor->_62 == 0x65) {
         lbl_3_common_bss_32220._8 = 4;
@@ -1235,7 +1235,7 @@ void fn_3_63AF8(void) {
                     if (lbl_3_common_bss_32220._8 == 0 || lbl_3_common_bss_32220._8 == 5) {
                         AnimateCharacter(player, 0x62, 0, 1, 1, 0, lefty, -1);
                         lbl_3_common_bss_32220._8 = 3;
-                        fn_3_90220(g_Batter.charID, 0xA);
+                        PlayCharVoice(g_Batter.charID, 0xA);
                     }
                 } else {
                     ended = FALSE;
@@ -1308,7 +1308,7 @@ void fn_3_63A38(void) {
             state->_00 = runner->groundVelocity[0];
             state->_1D = runner->runningDirectionCode;
             fn_3_63874(i);
-            fn_3_631AC(i);
+            PlayMotionRunnerStep(i);
         }
     }
 }
@@ -1361,7 +1361,7 @@ void fn_3_63874(s32 i) {
 }
 
 // .text:0x000631AC size:0x6C8 mapped:0x806A2240
-void fn_3_631AC(s32 i) {
+void PlayMotionRunnerStep(s32 i) {
     InMemRunnerType* runner = &g_Runners[i];
     BOOL slides;
     s32 player = i + 9;
@@ -1475,7 +1475,7 @@ void fn_3_631AC(s32 i) {
         break;
     case 17:
         if (actorAnim != 0x24) {
-            fn_3_90220(runner->charID, 10);
+            PlayCharVoice(runner->charID, 10);
         }
         AnimateCharacter(player, 0x24, 0, 1, 1, 0, 0, 0x14);
         break;
@@ -1483,7 +1483,7 @@ void fn_3_631AC(s32 i) {
 }
 
 // .text:0x00062E70 size:0x33C mapped:0x806A1F04
-void fn_3_62E70(void) {
+void PlayMotionUpdateFielders(void) {
     s32 i;
 
     g_UnkThrowing_31ACC[0].fielderIndex = g_Ball.fielderWBallIndex;
@@ -1491,8 +1491,8 @@ void fn_3_62E70(void) {
         g_UnkThrowing_31ACC[0].fielderIndex = -1;
     }
     if (g_Minigame.GameMode_MiniGame == 0) {
-        fn_3_62B50();
-        fn_3_62904();
+        SetupPickoffThrow();
+        PlayMotionSetupThrow();
     }
     for (i = 0; i < 9; i++) {
         UnkE08Fielder* fielder = &g_Fielders[i];
@@ -1537,7 +1537,7 @@ void fn_3_62E70(void) {
             }
             fn_3_62E04(i);
             fn_3_62D44(i);
-            fn_3_61B64(i);
+            PlayMotionFielderStep(i);
         }
     }
 }
@@ -1597,7 +1597,7 @@ void fn_3_62CA8(s32 i) {
 }
 
 // .text:0x00062B50 size:0x158 mapped:0x806A1BE4
-void fn_3_62B50(void) {
+void SetupPickoffThrow(void) {
     s16 holder = g_Ball.fielderWBallIndex;
 
     if (holder < 0) {
@@ -1636,7 +1636,7 @@ void fn_3_62B50(void) {
 }
 
 // .text:0x00062904 size:0x24C mapped:0x806A1998
-void fn_3_62904(void) {
+void PlayMotionSetupThrow(void) {
     s32 i;
     s16 holder;
     FielderAnimationState* anim;
@@ -1668,9 +1668,9 @@ void fn_3_62904(void) {
     if (g_FieldingLogic._111 == 1) {
         state = 1;
         if (g_FieldingLogic._0E8 >= 0) {
-            int angle = fn_3_9FB8C(g_FieldingLogic._090.x - fielder->_000.x, g_FieldingLogic._090.z - fielder->_000.z);
+            int angle = Atan2Angle(g_FieldingLogic._090.x - fielder->_000.x, g_FieldingLogic._090.z - fielder->_000.z);
             int facing = radToShortAngle(fielder->_048);
-            int diff = fn_3_9FCA4(angle, facing);
+            int diff = AngleDiffSigned(angle, facing);
             if (diff < -0x280) {
                 state = 2;
             } else if (diff > 0x280) {
@@ -1685,9 +1685,9 @@ void fn_3_62904(void) {
         runner = g_FieldingLogic._0E8;
         if (runner >= 0) {
             InMemRunnerType* target = &g_Runners[runner];
-            int angle = fn_3_9FB8C(target->position.x - fielder->_000.x, target->position.z - fielder->_000.z);
+            int angle = Atan2Angle(target->position.x - fielder->_000.x, target->position.z - fielder->_000.z);
             int facing = radToShortAngle(fielder->_048);
-            int diff = fn_3_9FCA4(angle, facing);
+            int diff = AngleDiffSigned(angle, facing);
             if (diff < -0x1C0) {
                 state = 7;
             } else if (diff > 0x1C0) {
@@ -1699,7 +1699,7 @@ void fn_3_62904(void) {
 }
 
 // .text:0x00061B64 size:0xDA0 mapped:0x806A0BF8
-void fn_3_61B64(s32 i) {
+void PlayMotionFielderStep(s32 i) {
     s32 player = i;
     FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
     UnkE08Actor* actor;
@@ -1728,7 +1728,7 @@ void fn_3_61B64(s32 i) {
         if (g_Minigame.GameMode_MiniGame == 5) {
             if (g_Minigame._1C9A_arr[fielder->_20D] == 1) {
                 if (actorAnim != 0x24) {
-                    fn_3_90220(fielder->_17A, 10);
+                    PlayCharVoice(fielder->_17A, 10);
                 }
                 AnimateCharacter(player, 0x24, 1, 1, 0, 0, 0, -1);
                 anim->_43 = 0;
@@ -1744,7 +1744,7 @@ void fn_3_61B64(s32 i) {
         }
         if (g_Minigame.GameMode_MiniGame == 6 && g_Minigame.starDashStunType[fielder->_20D] == 2) {
             if (actorAnim != 0x24 && actorAnim != 0x25) {
-                fn_3_90220(fielder->_17A, 10);
+                PlayCharVoice(fielder->_17A, 10);
                 AnimateCharacter(player, 0x24, 0, 1, 0, 0, 0, -1);
                 QueueCharacterAnimation(player, 0x25, 0, 0, 0, 0, 0);
             }
@@ -1753,20 +1753,20 @@ void fn_3_61B64(s32 i) {
         if (fielder->_210 != 0) {
             if (fielder->_210 == 1) {
                 if (fielder->_1BE == 1) {
-                    fn_3_60804(i, FALSE);
+                    FielderSetRootMotion(i, FALSE);
                     if (actorAnim != 0x24) {
-                        fn_3_90220(fielder->_17A, 10);
+                        PlayCharVoice(fielder->_17A, 10);
                     }
                     AnimateCharacter(player, 0x24, 0, 1, 0, 0, anim->_40, -1);
                 }
             } else {
                 if (fielder->_1BE == 1) {
                     AnimateCharacter(player, 0x25, 0, 1, 1, 0, anim->_40, 0);
-                    fn_3_60804(i, TRUE);
+                    FielderSetRootMotion(i, TRUE);
                 }
                 if (fielder->_1C0 == 1) {
                     AnimateCharacter(player, 0, 1, 1, 0, 0, anim->_40, -1);
-                    fn_3_60804(i, FALSE);
+                    FielderSetRootMotion(i, FALSE);
                 }
             }
             anim->_43 = 0;
@@ -1780,11 +1780,11 @@ void fn_3_61B64(s32 i) {
         }
         if (fielder->_20F != 0) {
             if (fielder->_1B8 == 0) {
-                fn_3_60804(i, FALSE);
+                FielderSetRootMotion(i, FALSE);
             }
             AnimateCharacter(player, 0x10, 1, 1, 0, 0, anim->_40, 0);
             if (actorAnim != 0x10) {
-                fn_3_90220(fielder->_17A, 11);
+                PlayCharVoice(fielder->_17A, 11);
             }
             anim->_43 = 0;
             goto end;
@@ -1824,7 +1824,7 @@ void fn_3_61B64(s32 i) {
     }
     if (fielder->_211 != 0 && fielder->_212 == 3) {
         if (g_FieldingLogic._0F6 <= 1) {
-            fn_3_60804(player, FALSE);
+            FielderSetRootMotion(player, FALSE);
             anim->_44 = 0;
             anim->_51 = 0;
         }
@@ -1838,13 +1838,13 @@ void fn_3_61B64(s32 i) {
             actor->_26F = 1;
         } else if (fielder->_207 == 3) {
             if (fielder->_1B4 == 1) {
-                fn_3_60804(player, TRUE);
+                FielderSetRootMotion(player, TRUE);
             }
         } else if (fielder->_207 == 4) {
             actor->_26F = 0;
             if (fielder->_1B4 == 1) {
                 AnimateCharacter(player, 0, 1, 1, 0, 0, anim->_40, -1);
-                fn_3_60804(player, FALSE);
+                FielderSetRootMotion(player, FALSE);
             }
         }
     } else if (fielder->_205 != 0) {
@@ -1875,8 +1875,8 @@ void fn_3_61B64(s32 i) {
     } else if (anim->_00 > 0.01f) {
         if (fielder->_256 != 0) {
             int facing = radToShortAngle(fielder->_048);
-            int target = fn_3_9FB8C(fielder->_030, fielder->_034);
-            int diff = fn_3_9FCA4(facing, target);
+            int target = Atan2Angle(fielder->_030, fielder->_034);
+            int diff = AngleDiffSigned(facing, target);
 
             if (fielder->_256 == 1) {
                 animId = 8;
@@ -1947,7 +1947,7 @@ end:
         anim->_42 = 0;
     }
     if (fielder->_1CB == 1 && actorAnim == 0x28 && (actor->_68 <= 1 || actor->_25E == 1)) {
-        fn_3_60804(player, FALSE);
+        FielderSetRootMotion(player, FALSE);
     }
 }
 
@@ -2045,9 +2045,9 @@ BOOL fn_3_61544(s32 i) {
         if (fielder->_200 != 0) {
             actor->_26F = 1;
             if (g_d_GameSettings.minigamesEnabled) {
-                fn_8004AE18(fielder->_20D);
+                SpawnPlayerDust(fielder->_20D);
             } else {
-                fn_8004AE18(i);
+                SpawnPlayerDust(i);
             }
         }
         if (anim->_50 != 0) {
@@ -2067,9 +2067,9 @@ BOOL fn_3_61544(s32 i) {
             actor->_62 != 0x29) {
             if (fielder->_258 == 3 && anim->_4C != 3) {
                 AnimateCharacter(player, 0x1C, 0, 1, 1, 0, anim->_40, 10);
-                fn_3_60804(i, TRUE);
+                FielderSetRootMotion(i, TRUE);
             } else {
-                fn_3_60804(i, TRUE);
+                FielderSetRootMotion(i, TRUE);
             }
         }
         if (actor->_62 == 0x1B && g_Ball.timeSinceBallPickedUp >= lbl_3_data_6630[0] &&
@@ -2079,7 +2079,7 @@ BOOL fn_3_61544(s32 i) {
             !checkFieldingStat(g_GameLogic.teamFielding, fielder->_178, 9) &&
             (g_FieldingLogic._0C4 >= 0 || g_FieldingLogic._0C6 >= 0) && anim->_42 != 0) {
             AnimateCharacter(player, 0x1A, 0, 1, 1, 0, anim->_40, -1);
-            fn_3_60804(i, TRUE);
+            FielderSetRootMotion(i, TRUE);
         }
         if (anim->_4C == 7 || anim->_4C == 8) {
             if (fielder->_262 == 0 && fielder->_252 == 0 && fielder->_1EE == 0) {
@@ -2095,7 +2095,7 @@ BOOL fn_3_61544(s32 i) {
             anim->_47 = 0;
             anim->_46 = 0;
             anim->_50 = 0;
-            fn_3_60804(i, FALSE);
+            FielderSetRootMotion(i, FALSE);
             return FALSE;
         }
         return TRUE;
@@ -2133,13 +2133,13 @@ BOOL fn_3_61228(s32 i) {
     if (anim->_43 != 0) {
         if (fielder->_1D3 == 0x11) {
             anim->_43 = 0;
-            fn_3_60804(i, FALSE);
+            FielderSetRootMotion(i, FALSE);
             return FALSE;
         }
         timer = actor->_6A;
         if (timer > 0 && actor->_68 <= 0) {
             anim->_43 = 0;
-            fn_3_60804(i, FALSE);
+            FielderSetRootMotion(i, FALSE);
             return FALSE;
         }
         step = actor->_62 - 0x1D;
@@ -2176,8 +2176,8 @@ BOOL fn_3_61228(s32 i) {
         if (turn) {
             int adjust;
             int facing = radToShortAngle(fielder->_048);
-            int target = fn_3_9FB8C(throwInfo->destination.x - fielder->_000.x, throwInfo->destination.z - fielder->_000.z);
-            int diff = fn_3_9FCA4(facing, target);
+            int target = Atan2Angle(throwInfo->destination.x - fielder->_000.x, throwInfo->destination.z - fielder->_000.z);
+            int diff = AngleDiffSigned(facing, target);
 
             adjust = -diff;
 
@@ -2205,7 +2205,7 @@ BOOL fn_3_61228(s32 i) {
         anim->_47 = 0;
         anim->_46 = 0;
         anim->_50 = 0;
-        fn_3_60804(i, TRUE);
+        FielderSetRootMotion(i, TRUE);
         return TRUE;
     }
     return FALSE;
@@ -2231,7 +2231,7 @@ BOOL fn_3_61148(s32 i) {
     if (anim->_43 != 0) {
         if (actor->_68 <= 0) {
             anim->_43 = 0;
-            fn_3_60804(i, FALSE);
+            FielderSetRootMotion(i, FALSE);
             return FALSE;
         }
         return TRUE;
@@ -2268,18 +2268,18 @@ BOOL fn_3_60E90(s32 i) {
     if (anim->_44 != 0 && g_UnkThrowing_31ACC[0]._10 == 0) {
         if (state == 8 && fielder->_212 == 3) {
             if (actorAnim != 0x24) {
-                fn_3_90220(fielder->_17A, 10);
+                PlayCharVoice(fielder->_17A, 10);
             }
             anim->_51 = 9;
             AnimateCharacter(player, 0x24, 0, 1, 0, 0, anim->_40, 0);
             QueueCharacterAnimation(player, 0x25, 0, 1, 0, anim->_40, 0);
-            fn_3_60804(i, FALSE);
+            FielderSetRootMotion(i, FALSE);
             return TRUE;
         }
         if (actor->_68 <= 0) {
             anim->_44 = 0;
             anim->_51 = 0;
-            fn_3_60804(i, FALSE);
+            FielderSetRootMotion(i, FALSE);
             return FALSE;
         }
         return TRUE;
@@ -2295,7 +2295,7 @@ BOOL fn_3_60E90(s32 i) {
             AnimateCharacter(player, 0x21, 0, 1, 0, lbl_3_data_7E34[actor->_252][0], anim->_40, -1);
             anim->_44 = 1;
         }
-        fn_3_60804(i, FALSE);
+        FielderSetRootMotion(i, FALSE);
         return TRUE;
     }
 fail:
@@ -2346,7 +2346,7 @@ void fn_3_60A98(s32 i, UnkE08Actor* actor) {
     if (actor == NULL) {
         return;
     }
-    if (fielder->_0A8 < 60.0f && !fn_3_B7E10(fielder->_000.x, fielder->_000.z)) {
+    if (fielder->_0A8 < 60.0f && !IsFoulGround(fielder->_000.x, fielder->_000.z)) {
         return;
     }
     dx = fielder->_000.x - anim->_10.x;
@@ -2367,8 +2367,8 @@ void fn_3_60A98(s32 i, UnkE08Actor* actor) {
     }
     nx += fielder->_000.x;
     nz += fielder->_000.z;
-    if (fn_3_B7CDC(nx, nz)) {
-        fn_3_60804(i, FALSE);
+    if (CollideVerticalAt(nx, nz)) {
+        FielderSetRootMotion(i, FALSE);
         if (g_d_GameSettings.minigamesEnabled) {
             if (i == 0) {
                 player = g_Minigame.minigameControlStruct.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
@@ -2384,7 +2384,7 @@ void fn_3_60A98(s32 i, UnkE08Actor* actor) {
 }
 
 // .text:0x00060804 size:0x294 mapped:0x8069F898
-void fn_3_60804(s32 i, BOOL mode) {
+void FielderSetRootMotion(s32 i, BOOL mode) {
     FielderAnimationState* anim = &g_UnkAnimation_31EAC[i];
     UnkE08Fielder* fielder = &g_Fielders[i];
     UnkE08Actor* actor;
@@ -2413,7 +2413,7 @@ void fn_3_60804(s32 i, BOOL mode) {
             anim->_48 = 1;
         }
     } else if (anim->_42 == 0) {
-        fn_8001B4D8(i);
+        ModelApplyRootOffset(i);
         if (anim->_48 == 1) {
             anim->_10.x = anim->_2C.x;
             anim->_10.z = anim->_2C.z;

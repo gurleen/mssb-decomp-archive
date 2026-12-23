@@ -93,19 +93,19 @@ extern struct {
 
 extern void* ARAMTransfer(AramEntryD18* entry, int arg1, int arg2, u32 aram);
 extern void changeScene(u8, s16);
-extern void fn_8001A3FC(int arg);
-extern void fn_8001CE74(void);
-extern int fn_80035838(AramEntryD18* entry, int count);
-extern void fn_8001E474(void);
-extern void fn_8001F228(void);
+extern void SetupModelsAllSlots(int arg);
+extern void ModelListBindLights(void);
+extern int SpaniLoad(AramEntryD18* entry, int count);
+extern void ClearModelFrameCallbacks(void);
+extern void ModelSystemReset(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
-extern void fn_8003BF54(u8, int, int, int, int, int, int, int, int);
-extern int fn_8004CA6C(u16 buttons);
-extern void fn_8004CC2C(void);
+extern void McardTaskStart(u8, int, int, int, int, int, int, int, int);
+extern int MessageWindowPollYesNo(u16 buttons);
+extern void MessageWindowRequestClose(void);
 extern u8 calledWhenStartingMatch(void);
 extern int fn_80020218(void);
-extern int fn_80020278(u8 arg);
-extern int fn_80069B68(void);
+extern int ScreenFadeLoadTexture(u8 arg);
+extern int LoadingSpriteStart(void);
 
 static AramEntryD18 lbl_3_data_3D60 = { { 0x0000040B, 0x400098A0, 0x0773D800, 0x00003C88 } };
 static AramEntryD18 lbl_3_data_3D70 = { { 0x0000040B, 0x40000970, 0x07741800, 0x00000368 } };
@@ -182,23 +182,23 @@ static AramEntryD18 lbl_3_data_4160[5] = {
 };
 
 // .text:0x0005B408 size:0x14 mapped:0x8069A49C
-void fn_3_5B408(void) {
+void ResetExitMenuTimer(void) {
     g_GameLogic.frame_exitMenuShowing = 0;
 }
 
 // .text:0x0005B380 size:0x88 mapped:0x8069A414
-int fn_3_5B380(u16 buttons) {
+int ExitMenuPollYesNo(u16 buttons) {
     if (g_GameLogic.frame_exitMenuShowing < 0x7FFE) {
         g_GameLogic.frame_exitMenuShowing++;
     } else {
         g_GameLogic.frame_exitMenuShowing = 0x7FFF;
     }
     if (g_GameLogic.frame_exitMenuShowing > 20) {
-        int result = fn_8004CA6C(buttons);
+        int result = MessageWindowPollYesNo(buttons);
         if (result == 1) {
             return 1;
         } else if (result == 2) {
-            fn_8004CC2C();
+            MessageWindowRequestClose();
         } else if (result == 4) {
             return 2;
         }
@@ -207,13 +207,13 @@ int fn_3_5B380(u16 buttons) {
 }
 
 // .text:0x0005B368 size:0x18 mapped:0x8069A3FC
-void fn_3_5B368(void) {
+void ResetEndGameStage(void) {
     g_GameLogic.frames_memoryCardWriteOnMVP = 0;
     g_GameLogic.endGameStage = 0;
 }
 
 // .text:0x0005B220 size:0x148 mapped:0x8069A2B4
-int fn_3_5B220(int arg) {
+int GameEndSaveStep(int arg) {
     if (g_GameLogic.frames_memoryCardWriteOnMVP < 0x7FFE) {
         g_GameLogic.frames_memoryCardWriteOnMVP++;
     } else {
@@ -224,7 +224,7 @@ int fn_3_5B220(int arg) {
         if (arg == 1 && g_Minigame._1A3C == 0 && g_Minigame._1A44 == 0 && g_Minigame._1A45 == 0 && g_Minigame._1A43 == 0) {
             return 1;
         }
-        fn_8003BF54(lbl_80366158._27, 0, 0, 1, 0, 4, 5, 0, 0);
+        McardTaskStart(lbl_80366158._27, 0, 0, 1, 0, 4, 5, 0, 0);
         g_GameLogic.endGameStage++;
         break;
     case 1:
@@ -239,11 +239,11 @@ int fn_3_5B220(int arg) {
 }
 
 // .text:0x0005B0C4 size:0x15C mapped:0x8069A158
-void fn_3_5B0C4(void) {
+void GameUpdatePause(void) {
     g_d_GameSettings.FrameCountWhileNotAtMainMenu++;
     lbl_80366158._28 = 0;
     lbl_80366158._28 = 0;
-    fn_3_10007C();
+    CameraScriptHoldsPause();
     if (g_UnkSimulation_31AC0.delaySimulation != 0) {
         if (g_UnkSimulation_31AC0.delayFrames == 0) {
             g_UnkSimulation_31AC0.delaySimulation = 0;
@@ -262,26 +262,26 @@ void fn_3_5B0C4(void) {
         }
         if (lbl_80366158._28 == 0) {
             lbl_3_data_228._00++;
-            fn_3_5ACA0();
+            GameFrameTick();
         }
     }
     if (g_d_GameSettings.minigamesEnabled) {
-        fn_3_E19E8();
+        MinigameSceneUpdate();
     } else {
-        fn_3_6C1D8();
+        GameSceneFrameUpdate();
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            fn_3_1663AC();
+            PracticeLauncherModelUpdate();
         }
     }
-    fn_3_1CE90();
-    fn_3_8DA80();
+    CameraFrameUpdate();
+    MusicUpdate();
     lbl_3_data_228._08 = g_Ball.StaticRandomInt1;
     lbl_3_data_228._0C = g_Ball.StaticRandomInt2;
     lbl_3_data_228._04++;
 }
 
 // .text:0x0005AE9C size:0x228 mapped:0x80699F30
-void fn_3_5AE9C(void) {
+void GameSceneBeginLoad(void) {
     changeScene(4, 0);
     g_GameLogic.framesOfExitingToMenu = 0;
     g_UnkSimulation_31AC0.loadingState = 0;
@@ -319,35 +319,35 @@ void fn_3_5AE9C(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD || g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         lbl_8036E548._2D7D = 0;
         lbl_3_common_bss_32724._D7 = 0;
-        lbl_803CC1B8->callback = fn_3_59F40;
+        lbl_803CC1B8->callback = MinigameSceneLoadTask;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        lbl_803CC1B8->callback = fn_3_59C2C;
+        lbl_803CC1B8->callback = PracticeSceneLoadTask;
     } else {
-        lbl_803CC1B8->callback = fn_3_5A28C;
+        lbl_803CC1B8->callback = GameSceneLoadTask;
     }
 }
 
 // .text:0x0005AE0C size:0x90 mapped:0x80699EA0
-void fn_3_5AE0C(void) {
-    fn_3_6D4A0();
+void GameSceneFinishLoad(void) {
+    ControlsResetPads();
     g_UnkSimulation_31AC0._08 = 0;
     g_UnkSimulation_31AC0._07 = 0;
-    fn_3_5A87C();
+    GameInitMatchState();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        fn_3_DFA20();
+        ToyFieldEnter();
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-        fn_3_10FBE4();
+        MinigameMenuEnter();
     }
     g_Minigame._19AB = 0;
-    fn_3_6C150();
-    fn_3_8F1C8();
-    lbl_803CC1B8->callback = fn_3_5B0C4;
+    GameSceneInitRuntime();
+    MusicInitForScene();
+    lbl_803CC1B8->callback = GameUpdatePause;
 }
 
 // .text:0x0005ACA0 size:0x16C mapped:0x80699D34
-void fn_3_5ACA0(void) {
+void GameFrameTick(void) {
     if (g_GameLogic.framesOfExitingToMenu != 0) {
-        fn_3_5A6FC();
+        GameExitCleanup();
         return;
     }
     if (g_GameLogic.FrameCountOfCurrentPitch < 0xFFFE) {
@@ -360,29 +360,29 @@ void fn_3_5ACA0(void) {
     } else {
         g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0xFFFF;
     }
-    fn_3_FF4C();
-    fn_3_6D304();
+    StepBallRandomSeeds();
+    ControlsReadPads();
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD && g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        fn_3_7D458();
+        ReplayTick();
     }
     fn_3_668BC();
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        fn_3_B482C();
+        PracticeTick();
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        fn_3_DFBAC();
+        ToyFieldTick();
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-        fn_3_10FDC8();
+        MinigameTick();
     } else if (g_GameLogic.secondaryGameMode == 0) {
-        fn_3_6011C();
+        GameTickMatch();
     }
     if (g_d_GameSettings.minigamesEnabled) {
-        fn_3_66140();
+        PlayMotionUpdateMinigame();
     } else {
-        fn_3_664FC();
+        PlayMotionUpdate();
     }
-    fn_3_BBF94();
+    StadiumEffectsTick();
     if (lbl_8036E548._3088 != 0) {
-        fn_3_B93CC();
+        StadiumObjsTick();
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && lbl_80366158._2A == 0) {
         lbl_80366158._2A = 1;
@@ -390,7 +390,7 @@ void fn_3_5ACA0(void) {
 }
 
 // .text:0x0005A87C size:0x424 mapped:0x80699910
-void fn_3_5A87C(void) {
+void GameInitMatchState(void) {
     int i;
     int home;
     u8 mode;
@@ -425,7 +425,7 @@ void fn_3_5A87C(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         g_GameLogic.secondaryGameMode = 0x12;
     }
-    fn_3_1CCC8();
+    CameraInitForMatch();
     mode = g_d_GameSettings.GameModeSelected;
     g_Scores._AA = gameInitOptions.inningSetting;
     g_Scores._AB = gameInitOptions.inningSetting + 3;
@@ -507,32 +507,32 @@ void fn_3_5A87C(void) {
         }
     }
     fn_3_1658F0();
-    fn_3_5FF10();
+    GameResetMatchState();
 }
 
 // .text:0x0005A6FC size:0x180 mapped:0x80699790
-void fn_3_5A6FC(void) {
+void GameExitCleanup(void) {
     switch (g_GameLogic.framesOfExitingToMenu) {
     case 1:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_d_GameSettings.bJMatchInd == 1) {
             g_d_GameSettings.home_AwaySetting ^= 1;
         }
-        fn_3_BF1AC();
+        ResetStadiumEffects();
         lbl_3_common_bss_32724._96 = 1;
         if (g_d_GameSettings.minigamesEnabled) {
-            fn_3_90CB0();
+            FreeCharSoundGroups();
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-                fn_3_B95EC();
+                MinigameStadiumFree();
             }
         } else {
-            fn_3_B95EC();
+            MinigameStadiumFree();
         }
-        fn_8001E474();
-        fn_3_BC224();
-        fn_3_972C8();
-        fn_8001F228();
-        fn_3_902FC();
-        fn_3_8C07C();
+        ClearModelFrameCallbacks();
+        StadiumFxReleaseTask();
+        GameExitUnregisterSpani();
+        ModelSystemReset();
+        FadeOutAllVolume();
+        QueueStreamStop();
         g_GameLogic.framesOfExitingToMenu++;
         g_d_GameSettings._55 = 1;
         break;
@@ -540,7 +540,7 @@ void fn_3_5A6FC(void) {
         g_GameLogic.framesOfExitingToMenu++;
         break;
     case 29:
-        fn_3_90434();
+        StopAllSound();
         g_GameLogic.framesOfExitingToMenu++;
         break;
     case 30:
@@ -558,7 +558,7 @@ void fn_3_5A6FC(void) {
 }
 
 // .text:0x0005A6D4 size:0x28 mapped:0x80699768
-void fn_3_5A6D4(u8 status) {
+void SetGameStatus(u8 status) {
     g_GameLogic.gameStatus_prev = g_GameLogic.gameStatus;
     g_GameLogic.FrameCountOfCurrentPitch = 0;
     g_GameLogic.gameStatus = status;
@@ -567,7 +567,7 @@ void fn_3_5A6D4(u8 status) {
 }
 
 // .text:0x0005A6A0 size:0x34 mapped:0x80699734
-void fn_3_5A6A0(int battingInd, int homeTeam, int arg2, int arg3) {
+void SetBattingTeams(int battingInd, int homeTeam, int arg2, int arg3) {
     g_GameLogic.homeTeamBattingInd_fieldingTeam = battingInd;
     g_GameLogic.awayTeamBattingInd_battingTeam = battingInd ^ 1;
     g_GameLogic.homeTeamInd = homeTeam;
@@ -578,7 +578,7 @@ void fn_3_5A6A0(int battingInd, int homeTeam, int arg2, int arg3) {
 }
 
 // .text:0x0005A684 size:0x1C mapped:0x80699718
-void fn_3_5A684(void) {
+void ResetCountAndOuts(void) {
     g_Strikes.strikes = 0;
     g_Strikes.balls = 0;
     g_Strikes.outs = 0;
@@ -590,7 +590,7 @@ static inline s16 getSlotCharID(u8 slot) {
 }
 
 // .text:0x0005A28C size:0x3F8 mapped:0x80699320
-void fn_3_5A28C(void) {
+void GameSceneLoadTask(void) {
     UnkTaskD18* task = lbl_803CC1B8;
     s16 group;
 
@@ -601,7 +601,7 @@ void fn_3_5A28C(void) {
     case 1:
         lbl_3_common_bss_32724._A4 = 0;
         if (fn_80020218() != 0) {
-            if (fn_80020278(lbl_8037169C._1B) != 0) {
+            if (ScreenFadeLoadTexture(lbl_8037169C._1B) != 0) {
                 lbl_3_common_bss_32724._A4 = 1;
                 g_UnkSimulation_31AC0.loadingState++;
             }
@@ -611,7 +611,7 @@ void fn_3_5A28C(void) {
         break;
     case 2:
         task->_10 = 0;
-        fn_800216F8(1, fn_3_910AC);
+        QueueSoundFileLoad(1, PushGameSoundGroups);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 3:
@@ -621,8 +621,8 @@ void fn_3_5A28C(void) {
         }
         break;
     case 4:
-        group = fn_800698F8(getSlotCharID(lbl_800EF808._39A));
-        fn_800216F8(group + 5, fn_3_90F48);
+        group = CharSoundGroupIndex(getSlotCharID(lbl_800EF808._39A));
+        QueueSoundFileLoad(group + 5, PushCharVoiceSoundGroup);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 5:
@@ -638,7 +638,7 @@ void fn_3_5A28C(void) {
         }
         break;
     case 6:
-        fn_800216F8(g_d_GameSettings.StadiumID + 39, fn_3_90798);
+        QueueSoundFileLoad(g_d_GameSettings.StadiumID + 39, PushStadiumSoundGroup);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 7:
@@ -658,28 +658,28 @@ void fn_3_5A28C(void) {
         }
         break;
     case 10:
-        if (fn_80035838(lbl_3_data_3D80, 2) != 0) {
+        if (SpaniLoad(lbl_3_data_3D80, 2) != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 11:
-        if (fn_80035838(&lbl_3_data_3D80[g_GameLogic.logo[0].ID / 4 + 17], 15) != 0) {
+        if (SpaniLoad(&lbl_3_data_3D80[g_GameLogic.logo[0].ID / 4 + 17], 15) != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 12:
-        if (fn_80035838(&lbl_3_data_3D80[g_GameLogic.logo[1].ID / 4 + 17], 16) != 0) {
+        if (SpaniLoad(&lbl_3_data_3D80[g_GameLogic.logo[1].ID / 4 + 17], 16) != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 13:
-        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && fn_80069B68() == 0) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && LoadingSpriteStart() == 0) {
             break;
         }
         g_UnkSimulation_31AC0.loadingState++;
     case 14:
-        fn_8001CE74();
-        fn_8001A3FC(0);
+        ModelListBindLights();
+        SetupModelsAllSlots(0);
         g_UnkSimulation_31AC0.loadingState = 17;
         break;
     case 17:
@@ -688,12 +688,12 @@ void fn_3_5A28C(void) {
         break;
     case 18:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_3_906FC();
+            MusicFixupBgmTable();
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     default:
-        task->callback = fn_3_5AE0C;
+        task->callback = GameSceneFinishLoad;
         break;
     }
 }
@@ -702,7 +702,7 @@ void fn_3_5A28C(void) {
 // 62-entry table with the entry at 0x4160 (one addi of 0x400) and what follows,
 // which need their own statics before the base and branches match (92%).
 // .text:0x00059F40 size:0x34C mapped:0x80698FD4
-void fn_3_59F40(void) {
+void MinigameSceneLoadTask(void) {
     UnkTaskD18* task = lbl_803CC1B8;
 
     switch (g_UnkSimulation_31AC0.loadingState) {
@@ -713,9 +713,9 @@ void fn_3_59F40(void) {
         break;
     case 1:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            fn_800216F8(45, fn_3_90798);
+            QueueSoundFileLoad(45, PushStadiumSoundGroup);
         } else {
-            fn_800216F8(46, fn_3_90764);
+            QueueSoundFileLoad(46, PushMinigameSoundGroup);
         }
         g_UnkSimulation_31AC0.loadingState++;
         break;
@@ -731,14 +731,14 @@ void fn_3_59F40(void) {
         break;
     case 4:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_3_906FC();
+            MusicFixupBgmTable();
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 5:
-        fn_8001CE74();
+        ModelListBindLights();
         lbl_8036E548._2D7D = 0;
-        fn_8001A25C(&lbl_8036E548);
+        MinigameSetupLights(&lbl_8036E548);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 6:
@@ -747,7 +747,7 @@ void fn_3_59F40(void) {
         }
         break;
     case 7:
-        if (fn_3_BF878() != 0) {
+        if (StadiumFxLoadResources() != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
@@ -757,17 +757,17 @@ void fn_3_59F40(void) {
         }
         break;
     case 9:
-        if (fn_3_11D6A0() != 0) {
+        if (GameScene_LoadResources() != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 10:
-        fn_3_106E50();
+        CameraLoadResources();
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 11:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_3_106DFC();
+            CameraAllocBuffers();
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
@@ -777,17 +777,17 @@ void fn_3_59F40(void) {
         break;
     case 13:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_800111B4(lbl_80366B18.fonts[6]);
+            FixupOffsetTable(lbl_80366B18.fonts[6]);
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 14:
-        if (fn_80035838(&lbl_3_data_3D80[0], 2) != 0) {
+        if (SpaniLoad(&lbl_3_data_3D80[0], 2) != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 15:
-        if (fn_80035838(&lbl_3_data_3D80[3], 3) != 0) {
+        if (SpaniLoad(&lbl_3_data_3D80[3], 3) != 0) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 g_UnkSimulation_31AC0.loadingState = 16;
             } else {
@@ -796,29 +796,29 @@ void fn_3_59F40(void) {
         }
         break;
     case 16:
-        if (fn_80035838(&lbl_3_data_3D80[4], 14) != 0) {
+        if (SpaniLoad(&lbl_3_data_3D80[4], 14) != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 17:
-        if (fn_80035838(&lbl_3_data_3D80[5], 20) != 0) {
+        if (SpaniLoad(&lbl_3_data_3D80[5], 20) != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 18:
-        task->callback = fn_3_5AE0C;
+        task->callback = GameSceneFinishLoad;
         break;
     }
 }
 
 // .text:0x00059C2C size:0x314 mapped:0x80698CC0
-void fn_3_59C2C(void) {
+void PracticeSceneLoadTask(void) {
     UnkTaskD18* task = lbl_803CC1B8;
 
     switch (g_UnkSimulation_31AC0.loadingState) {
     case 0:
         task->_10 = 0;
-        fn_800216F8(3, fn_3_91064);
+        QueueSoundFileLoad(3, PushPracticeSoundGroups);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 1:
@@ -828,7 +828,7 @@ void fn_3_59C2C(void) {
         }
         break;
     case 2:
-        fn_800216F8(g_d_GameSettings.StadiumID + 39, fn_3_90798);
+        QueueSoundFileLoad(g_d_GameSettings.StadiumID + 39, PushStadiumSoundGroup);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 3:
@@ -848,17 +848,17 @@ void fn_3_59C2C(void) {
         }
         break;
     case 6:
-        if (fn_80035838(lbl_3_data_3D80, 2) != 0) {
+        if (SpaniLoad(lbl_3_data_3D80, 2) != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 7:
-        if (fn_80035838(&lbl_3_data_3D80[14], 11) != 0) {
+        if (SpaniLoad(&lbl_3_data_3D80[14], 11) != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 8:
-        if (fn_80035838(&lbl_3_data_3D80[29], 9) != 0) {
+        if (SpaniLoad(&lbl_3_data_3D80[29], 9) != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
@@ -868,7 +868,7 @@ void fn_3_59C2C(void) {
         break;
     case 10:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_3_906FC();
+            MusicFixupBgmTable();
             lbl_3_common_bss_34C58._2C = 0;
             g_UnkSimulation_31AC0.loadingState++;
         }
@@ -880,11 +880,11 @@ void fn_3_59C2C(void) {
         }
         break;
     case 12:
-        fn_8001CE74();
-        fn_3_B42A8();
-        fn_8001A3FC(2);
+        ModelListBindLights();
+        PracticeSetupTeams();
+        SetupModelsAllSlots(2);
         lbl_8036E548._2D7D = 0;
-        fn_80019A60(&lbl_8036E548);
+        PracticeSetupLights(&lbl_8036E548);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 13:
@@ -893,22 +893,22 @@ void fn_3_59C2C(void) {
         }
         break;
     case 14:
-        if (fn_3_1665E4() != 0) {
+        if (PracticeLoadModelArchive() != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 15:
-        fn_3_106E50();
+        CameraLoadResources();
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 16:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_3_106DFC();
+            CameraAllocBuffers();
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     default:
-        task->callback = fn_3_5AE0C;
+        task->callback = GameSceneFinishLoad;
         break;
     }
 }

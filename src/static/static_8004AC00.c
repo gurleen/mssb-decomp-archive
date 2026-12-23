@@ -148,14 +148,14 @@ s32 lbl_803CBCFC;
 s32 lbl_803CBCF8;
 
 // .text:0x8004B270 size:0x14
-void fn_8004B270(void) {
+void EffectsReset(void) {
     lbl_803CBD0C = 0;
     lbl_803CBD08 = 0;
     lbl_803CBD04 = 0;
 }
 
 // .text:0x8004B208 size:0x68
-void fn_8004B208(void* actor, s32 action, s32 b, f32 t) {
+void ModelDispatchEvent(void* actor, s32 action, s32 b, f32 t) {
     if (lbl_803CB848 != 0 && action >= 0 && action < 0x75) {
         s8 kind = lbl_800FBDEC[action];
         if (kind != 11) {
@@ -165,14 +165,14 @@ void fn_8004B208(void* actor, s32 action, s32 b, f32 t) {
 }
 
 // .text:0x8004B1C0 size:0x48
-void fn_8004B1C0(s32 kind, void* actor, s32 a, s32 b, f32 t) {
+void ModelRunEventHandler(s32 kind, void* actor, s32 a, s32 b, f32 t) {
     if (kind != 11) {
         lbl_800FBE64[kind](actor, a, b, t);
     }
 }
 
 // .text:0x8004B1B8 size:0x8
-void fn_8004B1B8(s32 v) {
+void EffectSetTexFile(s32 v) {
     lbl_803CBD0C = v;
 }
 
@@ -186,47 +186,47 @@ void fn_8004AFA8(s32 player) {
     if (actor->_252 == 14 || actor->_252 == 37) {
         return;
     }
-    fn_8004AE18(player);
+    SpawnPlayerDust(player);
     if (actor->_276 & 2) {
         getAnimRelatedCoordinates(player, 30, &pos);
-        fn_8002F258(&pos, player * 2, (struct FlareParams*)lbl_800FBE90);
+        SpawnTrail(&pos, player * 2, (struct FlareParams*)lbl_800FBE90);
     }
     if (actor->_276 & 4) {
         getAnimRelatedCoordinates(player, 34, &pos);
-        fn_8002F258(&pos, player * 2 + 1, (struct FlareParams*)lbl_800FBE90);
+        SpawnTrail(&pos, player * 2 + 1, (struct FlareParams*)lbl_800FBE90);
     }
 }
 
 // .text:0x8004AE18 size:0x190
-void fn_8004AE18(s32 player) {
+void SpawnPlayerDust(s32 player) {
     EffectActor* actor = lbl_8036E548._2C50[player];
     Mtx m;
     Vec v;
 
-    lbl_800FBEA4._40 = (lbl_800FC0FC[fn_8004AD54(g_d_GameSettings.StadiumID, actor->_275)][0] << 24) |
-                       ((lbl_800FC0FC[fn_8004AD54(g_d_GameSettings.StadiumID, actor->_275)][1] << 16) & 0xFF0000) |
-                       ((lbl_800FC0FC[fn_8004AD54(g_d_GameSettings.StadiumID, actor->_275)][2] << 8) & 0xFF00);
+    lbl_800FBEA4._40 = (lbl_800FC0FC[StadiumImpactFxKind(g_d_GameSettings.StadiumID, actor->_275)][0] << 24) |
+                       ((lbl_800FC0FC[StadiumImpactFxKind(g_d_GameSettings.StadiumID, actor->_275)][1] << 16) & 0xFF0000) |
+                       ((lbl_800FC0FC[StadiumImpactFxKind(g_d_GameSettings.StadiumID, actor->_275)][2] << 8) & 0xFF00);
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 1.0f;
     PSMTXRotRad(m, 'Y', actor->angle);
     PSMTXMultVec(m, &v, &v);
-    fn_80030D88(&actor->pos, &v, lbl_803CB84C, 5);
+    ParticleSpawnIntoKind(&actor->pos, &v, lbl_803CB84C, 5);
     if (actor->_252 == 14 || actor->_252 == 37) {
         return;
     }
     if (actor->_276 & 2) {
         getAnimRelatedCoordinates(player, 30, &v);
-        fn_8002F1AC(&v, player * 2);
+        SpawnTrailPoint(&v, player * 2);
     }
     if (actor->_276 & 4) {
         getAnimRelatedCoordinates(player, 34, &v);
-        fn_8002F1AC(&v, player * 2 + 1);
+        SpawnTrailPoint(&v, player * 2 + 1);
     }
 }
 
 // .text:0x8004AD54 size:0xC4
-s32 fn_8004AD54(s32 stadium, s32 flags) {
+s32 StadiumImpactFxKind(s32 stadium, s32 flags) {
     s32 kind = flags & 0x7F;
     s32 ret;
 

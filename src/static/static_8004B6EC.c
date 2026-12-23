@@ -84,11 +84,11 @@ EffectParams lbl_800FC438 = {
 EffectParams* lbl_800FC488[3] = { &lbl_800FC398, &lbl_800FC3E8, &lbl_800FC438 };
 EffectOffset lbl_800FC494[54] = { 0 };
 
-extern BOOL fn_8001B728(s32 idx, s32 kind, Vec* pos);
-extern void fn_8001D180(s32 idx, s32 arg1, s32 arg2);
-extern void fn_800B2B74(void* actor, u16 id);
-extern void fn_800B2BA8(void* dst, u16 id, void* src, u16 index);
-extern void fn_800B2BE4(void* actor, u16 id);
+extern BOOL ModelPartTransformPoint(s32 idx, s32 kind, Vec* pos);
+extern void ModelSetPartVisible(s32 idx, s32 arg1, s32 arg2);
+extern void ACTAppendBoneToDrawList(void* actor, u16 id);
+extern void ACTSetBoneGeo(void* dst, u16 id, void* src, u16 index);
+extern void ACTResetBoneGeo(void* actor, u16 id);
 
 // .text:0x8004BEB0 size:0x1E4
 void fn_8004BEB0(void* actor, s32 a, s32 b, f32 t) {
@@ -109,7 +109,7 @@ void fn_8004BEB0(void* actor, s32 a, s32 b, f32 t) {
     ofs = &lbl_800FC494[p->_252];
     pos.y = ofs->y / 100000.0f;
     pos.z = ofs->z / 100000.0f;
-    fn_8001B728(p->_254, 4, &pos);
+    ModelPartTransformPoint(p->_254, 4, &pos);
     ctrl.type = 0;
     CTRLSetRotation(&ctrl, p->rot.x, p->rot.y, p->rot.z);
     CTRLBuildMatrix(&ctrl, m);
@@ -118,13 +118,13 @@ void fn_8004BEB0(void* actor, s32 a, s32 b, f32 t) {
     dir.z = 1.0f;
     PSMTXMultVec(m, &dir, &dir);
     lbl_800FC488[0]->_00 = lbl_800FC488[1]->_00 = lbl_800FC488[2]->_00 = lbl_803CBD0C;
-    fn_80030D88(&pos, &dir, (struct EffectParams*)lbl_800FC488[0], 5);
-    fn_80030D88(&pos, &dir, (struct EffectParams*)lbl_800FC488[1], 5);
-    fn_80030D88(&pos, &dir, (struct EffectParams*)lbl_800FC488[2], 5);
+    ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)lbl_800FC488[0], 5);
+    ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)lbl_800FC488[1], 5);
+    ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)lbl_800FC488[2], 5);
 }
 
 // .text:0x8004BD6C size:0x144
-s32 fn_8004BD6C(EffectPlayer* player, EffectActorRef* ref) {
+s32 ModelBindCharExtraParts(EffectPlayer* player, EffectActorRef* ref) {
     u16 a;
     u16 b;
     s32 i;
@@ -158,15 +158,15 @@ s32 fn_8004BD6C(EffectPlayer* player, EffectActorRef* ref) {
     default:
         return 0;
     }
-    fn_8001D180(player->_254, 0, 0);
-    fn_8001D180(player->_254, 1, 0);
-    fn_8001D180(player->_254, i, 0);
-    fn_8001D180(player->_254, j, 0);
+    ModelSetPartVisible(player->_254, 0, 0);
+    ModelSetPartVisible(player->_254, 1, 0);
+    ModelSetPartVisible(player->_254, i, 0);
+    ModelSetPartVisible(player->_254, j, 0);
     if (a != 0xFFFF) {
-        fn_800B2B74(ref->_00, a);
+        ACTAppendBoneToDrawList(ref->_00, a);
     }
     if (b != 0xFFFF) {
-        fn_800B2B74(ref->_00, b);
+        ACTAppendBoneToDrawList(ref->_00, b);
     }
     return 0;
 }
@@ -180,8 +180,8 @@ void fn_8004BAEC(EffectPlayer* player) {
     u8* model;
 
     if (player != NULL) {
-        fn_8001D180(player->_254, 0, 0);
-        fn_8001D180(player->_254, 1, 0);
+        ModelSetPartVisible(player->_254, 0, 0);
+        ModelSetPartVisible(player->_254, 1, 0);
         switch (player->_252) {
         case 38:
             i = 0;
@@ -191,8 +191,8 @@ void fn_8004BAEC(EffectPlayer* player) {
             break;
         }
         if ((player->_62 >= 0x69 && player->_62 < 0x75) || player->_62 == -1) {
-            fn_8001D180(player->_254, lbl_800FC388[i][0], 0);
-            fn_8001D180(player->_254, lbl_800FC388[i][1], 0);
+            ModelSetPartVisible(player->_254, lbl_800FC388[i][0], 0);
+            ModelSetPartVisible(player->_254, lbl_800FC388[i][1], 0);
             return;
         }
         model = player->_30;
@@ -213,11 +213,11 @@ void fn_8004BAEC(EffectPlayer* player) {
             ids[side] = lbl_800FC388[i][0];
             ids[!side] = lbl_800FC388[i][1];
             for (i = 0; i < 2; i++) {
-                if (((anims[i] != NULL ? fn_80024D2C(anims[i]) : 0) & 0x20000000) &&
+                if (((anims[i] != NULL ? AnimCursor_KeyFlags(anims[i]) : 0) & 0x20000000) &&
                     (player->_274 != 0 || player->_278 != 0)) {
-                    fn_8001D180(player->_254, ids[i], 1);
+                    ModelSetPartVisible(player->_254, ids[i], 1);
                 } else {
-                    fn_8001D180(player->_254, ids[i], 0);
+                    ModelSetPartVisible(player->_254, ids[i], 0);
                 }
             }
         }
@@ -241,48 +241,48 @@ void fn_8004B7F4(EffectPlayer* player) {
         break;
     }
     if ((player->_62 >= 0x69 && player->_62 < 0x75) || player->_62 == -1) {
-        fn_8001D180(player->_254, lbl_800FC388[i][0], 0);
-        fn_8001D180(player->_254, lbl_800FC388[i][1], 0);
-        fn_8001D180(player->_254, 0, 0);
-        fn_8001D180(player->_254, 1, 0);
+        ModelSetPartVisible(player->_254, lbl_800FC388[i][0], 0);
+        ModelSetPartVisible(player->_254, lbl_800FC388[i][1], 0);
+        ModelSetPartVisible(player->_254, 0, 0);
+        ModelSetPartVisible(player->_254, 1, 0);
         return;
     }
     if (g_d_GameSettings.GameModeSelected == 6) {
         if (player->_278 != 0) {
             side = !player->_25B;
-            fn_8001D180(player->_254, !side, 0);
+            ModelSetPartVisible(player->_254, !side, 0);
         } else {
             side = !player->_25A;
-            fn_8001D180(player->_254, !side, 1);
+            ModelSetPartVisible(player->_254, !side, 1);
         }
     } else if (g_d_GameSettings.GameModeSelected == 7) {
         side = !player->_25B;
-        fn_8001D180(player->_254, !side, 0);
+        ModelSetPartVisible(player->_254, !side, 0);
     } else if (player->_254 >= 9) {
         side = !player->_25B;
-        fn_8001D180(player->_254, !side, 0);
+        ModelSetPartVisible(player->_254, !side, 0);
     } else {
         side = !player->_25A;
-        fn_8001D180(player->_254, !side, 1);
+        ModelSetPartVisible(player->_254, !side, 1);
     }
-    fn_8001D180(player->_254, side, 0);
+    ModelSetPartVisible(player->_254, side, 0);
     model = player->_30;
     ids[side] = lbl_800FC388[i][0];
     ids[!side] = lbl_800FC388[i][1];
     if (model != NULL) {
         if (player->_278 == 0) {
-            fn_8001D180(player->_254, ids[0], 0);
-            fn_8001D180(player->_254, ids[1], 0);
+            ModelSetPartVisible(player->_254, ids[0], 0);
+            ModelSetPartVisible(player->_254, ids[1], 0);
             return;
         }
         anims[side] = (struct AnimSub*)(model + 0x10);
         anims[!side] = (struct AnimSub*)(model + 0x74);
         i = 1;
         do {
-            if (fn_80024D2C(anims[i]) & 0x20000000) {
-                fn_8001D180(player->_254, ids[i], 1);
+            if (AnimCursor_KeyFlags(anims[i]) & 0x20000000) {
+                ModelSetPartVisible(player->_254, ids[i], 1);
             } else {
-                fn_8001D180(player->_254, ids[i], 0);
+                ModelSetPartVisible(player->_254, ids[i], 0);
             }
         } while (i-- != 0);
     }
@@ -291,7 +291,7 @@ void fn_8004B7F4(EffectPlayer* player) {
 // .text:0x8004B7B4 size:0x40
 s32 fn_8004B7B4(EffectPlayer* player, EffectActorRef* ref) {
     if (player->_1FA != 0xFFFF) {
-        fn_800B2BA8(ref->_00, player->_1FA, NULL, 0);
+        ACTSetBoneGeo(ref->_00, player->_1FA, NULL, 0);
     }
     return 0;
 }
@@ -303,21 +303,21 @@ void fn_8004B6EC(EffectPlayer* player, EffectActorRef* ref) {
     if (player == NULL || player->_2C == NULL) {
         done = TRUE;
     } else {
-        done = ((fn_80024D2C((struct AnimSub*)(player->_2C + 0x10)) >> 28) & 1) ^ 1;
+        done = ((AnimCursor_KeyFlags((struct AnimSub*)(player->_2C + 0x10)) >> 28) & 1) ^ 1;
     }
     if (done) {
         if (player->_1F8 != 0xFFFF) {
-            fn_800B2BE4(ref->_00, player->_1F8);
+            ACTResetBoneGeo(ref->_00, player->_1F8);
         }
         if (player->_1FA != 0xFFFF) {
-            fn_800B2BA8(ref->_00, player->_1FA, NULL, 0);
+            ACTSetBoneGeo(ref->_00, player->_1FA, NULL, 0);
         }
     } else {
         if (player->_1F8 != 0xFFFF) {
-            fn_800B2BA8(ref->_00, player->_1F8, NULL, 0);
+            ACTSetBoneGeo(ref->_00, player->_1F8, NULL, 0);
         }
         if (player->_1FA != 0xFFFF) {
-            fn_800B2BE4(ref->_00, player->_1FA);
+            ACTResetBoneGeo(ref->_00, player->_1FA);
         }
     }
 }

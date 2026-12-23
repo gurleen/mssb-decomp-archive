@@ -17,7 +17,7 @@ extern void ARQSetChunkSize(u32 size);
 extern void ARQFlushQueue(void);
 
 // .text:0x800B05E4 size:0x140
-void fn_800B05E4(s32 aramSize, u32 size) {
+void MovieRingInit(s32 aramSize, u32 size) {
     MovieRing* ring = &lbl_803C79D4;
     MovieBuffer* buf = &lbl_803C7A00;
 
@@ -29,7 +29,7 @@ void fn_800B05E4(s32 aramSize, u32 size) {
         ring->size = lbl_803CC1AC < aramSize ? lbl_803CC1AC : aramSize;
     }
     ring->size = ALIGN32(ring->size);
-    ring->readPos = ring->writePos = ring->start = fn_800A6418(ring->size);
+    ring->readPos = ring->writePos = ring->start = AramStackAllocLow(ring->size);
     ring->end = ring->start + ring->size;
     ARQSetChunkSize(0x1000);
     ARQFlushQueue();
@@ -47,7 +47,7 @@ void fn_800B05E4(s32 aramSize, u32 size) {
 }
 
 // .text:0x800B0580 size:0x64
-void fn_800B0580(u32 request) {
+void MovieRingWriteDone(u32 request) {
     MovieRing* ring = &lbl_803C79D4;
 
     ring->writePos += ring->writeSize;
@@ -60,7 +60,7 @@ void fn_800B0580(u32 request) {
 }
 
 // .text:0x800B03F4 size:0x18C
-void fn_800B03F4(u8* src, u32 size) {
+void MovieRingWriteAram(u8* src, u32 size) {
     MovieRing* ring = &lbl_803C79D4;
     u32 first;
     u32 second;
@@ -92,19 +92,19 @@ void fn_800B03F4(u8* src, u32 size) {
     ring->transfer = 1;
     DCFlushRangeNoSync(src, first);
     ARQPostRequest(&lbl_803C7994[0], 0, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (u32)src, ring->writePos, first,
-                   fn_800B0580);
+                   MovieRingWriteDone);
     if (second != 0) {
         while (ring->transfer != 0) {
         }
         ring->transfer = 1;
         DCFlushRangeNoSync(src + first, second);
         ARQPostRequest(&lbl_803C7994[1], 0, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (u32)src + first, ring->start,
-                       second, fn_800B0580);
+                       second, MovieRingWriteDone);
     }
 }
 
 // .text:0x800B0390 size:0x64
-void fn_800B0390(u32 request) {
+void MovieRingReadDone(u32 request) {
     MovieRing* ring = &lbl_803C79D4;
 
     ring->readPos += ring->readSize;
@@ -117,7 +117,7 @@ void fn_800B0390(u32 request) {
 }
 
 // .text:0x800B0230 size:0x160
-void fn_800B0230(u8* dest, u32 size) {
+void MovieRingReadAram(u8* dest, u32 size) {
     MovieRing* ring = &lbl_803C79D4;
     u32 first;
     u32 second;
@@ -144,7 +144,7 @@ void fn_800B0230(u8* dest, u32 size) {
         ring->transfer = 2;
         DCInvalidateRange(dest, first);
         ARQPostRequest(&lbl_803C78C4.requests[0], 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, ring->readPos, (u32)dest, first,
-                       fn_800B0390);
+                       MovieRingReadDone);
         DCInvalidateRange(dest, first);
         if (second != 0) {
             while (ring->transfer != 0) {
@@ -152,14 +152,14 @@ void fn_800B0230(u8* dest, u32 size) {
             ring->transfer = 2;
             DCInvalidateRange(dest + first, second);
             ARQPostRequest(&lbl_803C78C4.requests[1], 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, ring->start, (u32)dest + first,
-                           second, fn_800B0390);
+                           second, MovieRingReadDone);
             DCInvalidateRange(dest + first, second);
         }
     }
 }
 
 // .text:0x800B0134 size:0xFC
-s32 fn_800B0134(u32 size) {
+s32 MovieRingStoreFromDvd(u32 size) {
     BOOL enabled;
     u32 first;
     u32 second;
@@ -182,23 +182,23 @@ s32 fn_800B0134(u32 size) {
     }
     OSRestoreInterrupts(enabled);
     if (size >= first) {
-        fn_800B03F4(src, size);
+        MovieRingWriteAram(src, size);
     } else {
-        fn_800B03F4(src, first);
+        MovieRingWriteAram(src, first);
         while (lbl_803C79D4.transfer != 0) {
         }
-        fn_800B03F4(wrap, second);
+        MovieRingWriteAram(wrap, second);
     }
     while (lbl_803C79D4.transfer != 0) {
     }
     if (size != 0) {
-        fn_800A6D10(size);
+        DvdStreamConsume(size);
     }
     return 1;
 }
 
 // .text:0x800B0008 size:0x12C
-s32 fn_800B0008(u32 size) {
+s32 MovieRingRefill(u32 size) {
     MovieBuffer* buf = &lbl_803C7A00;
     u32 aligned = ALIGN32(size);
     u32 first;
@@ -217,11 +217,11 @@ s32 fn_800B0008(u32 size) {
         wrap = NULL;
         second = 0;
     }
-    fn_800B0230((u8*)buf->writePos, first);
+    MovieRingReadAram((u8*)buf->writePos, first);
     while (lbl_803C79D4.transfer != 0) {
     }
     if (second != 0) {
-        fn_800B0230(wrap, second);
+        MovieRingReadAram(wrap, second);
         while (lbl_803C79D4.transfer != 0) {
         }
     }
@@ -238,7 +238,7 @@ s32 fn_800B0008(u32 size) {
 }
 
 // .text:0x800AFFC0 size:0x48
-void fn_800AFFC0(u32 n) {
+void MovieRingConsume(u32 n) {
     MovieBuffer* buf = &lbl_803C7A00;
 
     buf->readPos += n;
@@ -250,11 +250,11 @@ void fn_800AFFC0(u32 n) {
 }
 
 // .text:0x800AFFB0 size:0x10
-BOOL fn_800AFFB0(void) {
+BOOL MovieRingBusy(void) {
     return lbl_803C79D4.primed;
 }
 
-// fn_800B0134 with the stream pointer read once; fn_800AFD4C inlines this form.
+// MovieRingStoreFromDvd with the stream pointer read once; MovieRingFill inlines this form.
 static inline s32 streamToAram(u32 size) {
     BOOL enabled;
     u32 first;
@@ -277,23 +277,23 @@ static inline s32 streamToAram(u32 size) {
     }
     OSRestoreInterrupts(enabled);
     if (size >= first) {
-        fn_800B03F4(src, size);
+        MovieRingWriteAram(src, size);
     } else {
-        fn_800B03F4(src, first);
+        MovieRingWriteAram(src, first);
         while (lbl_803C79D4.transfer != 0) {
         }
-        fn_800B03F4(wrap, second);
+        MovieRingWriteAram(wrap, second);
     }
     while (lbl_803C79D4.transfer != 0) {
     }
     if (size != 0) {
-        fn_800A6D10(size);
+        DvdStreamConsume(size);
     }
     return 1;
 }
 
 // .text:0x800AFD4C size:0x264
-s32 fn_800AFD4C(void) {
+s32 MovieRingFill(void) {
     MovieRing* ring = &lbl_803C79D4;
     u32 size;
 
@@ -307,10 +307,10 @@ s32 fn_800AFD4C(void) {
     }
     streamToAram(size);
     if (lbl_803C79D4.bytesWritten >= ring->size) {
-        fn_800B0008(lbl_803C7A00.size);
+        MovieRingRefill(lbl_803C7A00.size);
         // A discarded read of the volatile counter; the target loads it here.
         lbl_803C79D4.bytesWritten;
-        fn_800A6C80();
+        DvdStreamStop();
         while (lbl_803C6CF8.transfer.idle != 1) {
         }
         ring->primed = 1;
@@ -320,7 +320,7 @@ s32 fn_800AFD4C(void) {
 }
 
 // .text:0x800AFC10 size:0x13C
-void fn_800AFC10(void) {
+void MovieRingReset(void) {
     MovieBuffer* buf = &lbl_803C7A00;
     MovieRing* ring = &lbl_803C79D4;
 
@@ -331,10 +331,10 @@ void fn_800AFC10(void) {
     buf->readPos = (u32)buf->data;
     buf->available = 0;
     buf->consumed = 0;
-    fn_800B0008(buf->size);
+    MovieRingRefill(buf->size);
 }
 
 // .text:0x800AFBF0 size:0x20
-void fn_800AFBF0(void) {
-    fn_800A63C8();
+void MovieRingFreeAram(void) {
+    AramStackFreeLow();
 }

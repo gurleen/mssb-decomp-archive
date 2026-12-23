@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void fn_2_1A1B4(void);
+void ReturnFromGameStep(void);
 
 #endif // !__MENUS_rep_05F0_H_

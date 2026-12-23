@@ -43,7 +43,7 @@ static inline void PrepareCurrent(void) {
     AISetStreamVolLeft(0);
     AISetStreamVolRight(0);
     AISetStreamPlayState(0);
-    DVDPrepareStreamAsync(&lbl_803CC154->fileInfo, 0, 0, fn_800A9424);
+    DVDPrepareStreamAsync(&lbl_803CC154->fileInfo, 0, 0, StreamStartPlayback);
 }
 
 static inline void CloseAll(void) {
@@ -74,7 +74,7 @@ void fn_800A94A8(s32 result, DVDCommandBlock* block) {
 }
 
 // .text:0x800A9424 size:0x84
-void fn_800A9424(s32 result, DVDFileInfo* fileInfo) {
+void StreamStartPlayback(s32 result, DVDFileInfo* fileInfo) {
     AISetStreamVolLeft(lbl_803CC135);
     AISetStreamVolRight(lbl_803CC134);
     AIResetStreamSampleCount();
@@ -86,7 +86,7 @@ void fn_800A9424(s32 result, DVDFileInfo* fileInfo) {
 }
 
 // .text:0x800A93AC size:0x78
-void fn_800A93AC(s32 result, DVDFileInfo* fileInfo) {
+void StreamStopPlayback(s32 result, DVDFileInfo* fileInfo) {
     AISetStreamVolLeft(0);
     AISetStreamVolRight(0);
     AISetStreamPlayState(0);
@@ -96,7 +96,7 @@ void fn_800A93AC(s32 result, DVDFileInfo* fileInfo) {
 }
 
 // .text:0x800A91B0 size:0x1FC
-void fn_800A91B0(s32 result, DVDCommandBlock* block) {
+void StreamPlayAddrCallback(s32 result, DVDCommandBlock* block) {
     lbl_803CC13C = result;
     if (lbl_803CC12C) {
         lbl_803CC12C = 0;
@@ -140,20 +140,20 @@ void fn_800A91B0(s32 result, DVDCommandBlock* block) {
 }
 
 // .text:0x800A9168 size:0x48
-void fn_800A9168(u32 count) {
+void StreamAiCallback(u32 count) {
     AISetStreamTrigger(count + lbl_803CC138);
     if (lbl_803CC154 != NULL) {
-        DVDGetStreamPlayAddrAsync(&lbl_802EF200, fn_800A91B0);
+        DVDGetStreamPlayAddrAsync(&lbl_802EF200, StreamPlayAddrCallback);
     }
 }
 
 // .text:0x800A90E4 size:0x84
-void fn_800A90E4(s32 result, DVDCommandBlock* block) {
+void StreamStopAllDone(s32 result, DVDCommandBlock* block) {
     CloseAll();
 }
 
 // .text:0x800A908C size:0x58
-void fn_800A908C(s32 result, DVDCommandBlock* block) {
+void StreamStopCurrent(s32 result, DVDCommandBlock* block) {
     AISetStreamPlayState(0);
     Notify(lbl_803CC154, 2);
     lbl_803CC148 = 0;
@@ -176,23 +176,23 @@ static inline void AdvancePrev(void) {
 }
 
 // .text:0x800A9034 size:0x58
-void fn_800A9034(s32 result, DVDCommandBlock* block) {
+void StreamSkipNext(s32 result, DVDCommandBlock* block) {
     AISetStreamPlayState(0);
     AdvanceNext();
     lbl_803CC148 = 0;
-    fn_800A88D8(lbl_803CC144);
+    StreamSetState(lbl_803CC144);
 }
 
 // .text:0x800A8FDC size:0x58
-void fn_800A8FDC(s32 result, DVDCommandBlock* block) {
+void StreamSkipPrev(s32 result, DVDCommandBlock* block) {
     AISetStreamPlayState(0);
     AdvancePrev();
     lbl_803CC148 = 0;
-    fn_800A88D8(lbl_803CC144);
+    StreamSetState(lbl_803CC144);
 }
 
 // .text:0x800A8F68 size:0x74
-void fn_800A8F68(void) {
+void StreamInit(void) {
     lbl_803CC148 = 0;
     lbl_803CC140 = 0;
     lbl_803CC13C = 0;
@@ -204,20 +204,20 @@ void fn_800A8F68(void) {
     lbl_803CC134 = 0xFF;
     AISetStreamVolLeft(0);
     AISetStreamVolRight(0);
-    AIRegisterStreamCallback(fn_800A9168);
+    AIRegisterStreamCallback(StreamAiCallback);
     AIResetStreamSampleCount();
     AISetStreamPlayState(0);
 }
 
 // .text:0x800A8E30 size:0x138
-s32 fn_800A8E30(FileEntry* file, StreamEntry* entry, u32 flags, void (*callback)(u32 event)) {
+s32 StreamAdd(FileEntry* file, StreamEntry* entry, u32 flags, void (*callback)(u32 event)) {
     BOOL start = FALSE;
     s32 savedEntryNum;
     BOOL enabled;
 
     savedEntryNum = lbl_803C6CF8.entryNum;
     lbl_803C6CF8.entryNum = ConvertPathToEntryNum(file);
-    if (fn_800A750C(file, &entry->fileInfo) == 0) {
+    if (DvdSysFastOpen(file, &entry->fileInfo) == 0) {
         return 1;
     }
     lbl_803C6CF8.entryNum = savedEntryNum;
@@ -246,7 +246,7 @@ s32 fn_800A8E30(FileEntry* file, StreamEntry* entry, u32 flags, void (*callback)
     Notify(entry, 8);
     if (start) {
         lbl_803CC148 = 3;
-        DVDPrepareStreamAsync(&lbl_803CC154->fileInfo, 0, 0, fn_800A9424);
+        DVDPrepareStreamAsync(&lbl_803CC154->fileInfo, 0, 0, StreamStartPlayback);
     }
     return 0;
 }
@@ -262,11 +262,11 @@ s32 LoadFile(FileEntry* file, StreamEntry* entry, u32 flags, void (*callback)(u3
             }
         }
     }
-    return fn_800A8E30(file, entry, flags, callback);
+    return StreamAdd(file, entry, flags, callback);
 }
 
 // .text:0x800A8B78 size:0x144
-s32 fn_800A8B78(StreamEntry* entry) {
+s32 StreamRemove(StreamEntry* entry) {
     BOOL enabled;
 
     if (entry == lbl_803CC154) {
@@ -307,7 +307,7 @@ s32 fn_800A8B78(StreamEntry* entry) {
 }
 
 // .text:0x800A8AB8 size:0xC0
-void fn_800A8AB8(void (*callback)(void)) {
+void StreamStopAll(void (*callback)(void)) {
     u32 state;
 
     if (lbl_803CC148 != 3) {
@@ -315,7 +315,7 @@ void fn_800A8AB8(void (*callback)(void)) {
         lbl_803CC128 = callback;
         lbl_803CC148 = 3;
         if (state == 1) {
-            DVDCancelStreamAsync(&lbl_802EF1D0, fn_800A90E4);
+            DVDCancelStreamAsync(&lbl_802EF1D0, StreamStopAllDone);
         } else {
             CloseAll();
         }
@@ -323,12 +323,12 @@ void fn_800A8AB8(void (*callback)(void)) {
 }
 
 // .text:0x800A8AB0 size:0x8
-void fn_800A8AB0(u32 mode) {
+void StreamSetLoop(u32 mode) {
     lbl_803CC140 = mode;
 }
 
 // .text:0x800A88D8 size:0x1D8
-void fn_800A88D8(s32 cmd) {
+void StreamSetState(s32 cmd) {
     if (lbl_803CC148 == cmd || lbl_803CC148 == 3) {
         return;
     }
@@ -338,7 +338,7 @@ void fn_800A88D8(s32 cmd) {
             lbl_803CC148 = 3;
             AISetStreamVolLeft(0);
             AISetStreamVolRight(0);
-            DVDCancelStreamAsync(&lbl_802EF1A0, fn_800A908C);
+            DVDCancelStreamAsync(&lbl_802EF1A0, StreamStopCurrent);
         }
         break;
     case 1:
@@ -354,7 +354,7 @@ void fn_800A88D8(s32 cmd) {
             }
         } else if (lbl_803CC154 != NULL) {
             lbl_803CC148 = 3;
-            DVDPrepareStreamAsync(&lbl_803CC154->fileInfo, 0, 0, fn_800A9424);
+            DVDPrepareStreamAsync(&lbl_803CC154->fileInfo, 0, 0, StreamStartPlayback);
         } else {
             lbl_803CC148 = 1;
         }
@@ -364,7 +364,7 @@ void fn_800A88D8(s32 cmd) {
         if (lbl_803CC148 == 0) {
             if (lbl_803CC154 != NULL) {
                 lbl_803CC148 = 3;
-                DVDPrepareStreamAsync(&lbl_803CC154->fileInfo, 0, 0, fn_800A93AC);
+                DVDPrepareStreamAsync(&lbl_803CC154->fileInfo, 0, 0, StreamStopPlayback);
             }
             lbl_803CC12C = 0;
         }
@@ -380,22 +380,22 @@ void fn_800A88D8(s32 cmd) {
 }
 
 // .text:0x800A88D0 size:0x8
-u32 fn_800A88D0(void) {
+u32 StreamGetLoop(void) {
     return lbl_803CC140;
 }
 
 // .text:0x800A88C8 size:0x8
-u32 fn_800A88C8(void) {
+u32 StreamGetState(void) {
     return lbl_803CC148;
 }
 
 // .text:0x800A88C0 size:0x8
-StreamEntry* fn_800A88C0(void) {
+StreamEntry* StreamGetCurrent(void) {
     return lbl_803CC154;
 }
 
 // .text:0x800A8878 size:0x48
-void fn_800A8878(u8 left, u8 right) {
+void SetStreamVolume(u8 left, u8 right) {
     lbl_803CC135 = left;
     lbl_803CC134 = right;
     if (lbl_803CC148 == 1) {
@@ -405,7 +405,7 @@ void fn_800A8878(u8 left, u8 right) {
 }
 
 // .text:0x800A8864 size:0x14
-u32 fn_800A8864(void) {
+u32 GetStreamVolume(void) {
     return (u16)((lbl_803CC135 << 8) | lbl_803CC134);
 }
 
@@ -418,13 +418,13 @@ static inline BOOL StreamCommand(s32 cmd) {
         }
         switch (cmd) {
         case 1:
-            fn_800A88D8(1);
+            StreamSetState(1);
             break;
         case 2:
-            fn_800A88D8(2);
+            StreamSetState(2);
             break;
         case 3:
-            fn_800A88D8(0);
+            StreamSetState(0);
             break;
         case 4:
             if (lbl_803CC148 != 3 && lbl_803CC154 != NULL) {
@@ -433,7 +433,7 @@ static inline BOOL StreamCommand(s32 cmd) {
                 if (lbl_803CC144 == 1) {
                     AISetStreamVolLeft(0);
                     AISetStreamVolRight(0);
-                    DVDCancelStreamAsync(&lbl_802EF170, fn_800A9034);
+                    DVDCancelStreamAsync(&lbl_802EF170, StreamSkipNext);
                 } else {
                     AdvanceNext();
                     lbl_803CC148 = lbl_803CC144;
@@ -447,7 +447,7 @@ static inline BOOL StreamCommand(s32 cmd) {
                 if (lbl_803CC144 == 1) {
                     AISetStreamVolLeft(0);
                     AISetStreamVolRight(0);
-                    DVDCancelStreamAsync(&lbl_802EF140, fn_800A8FDC);
+                    DVDCancelStreamAsync(&lbl_802EF140, StreamSkipPrev);
                 } else {
                     AdvancePrev();
                     lbl_803CC148 = lbl_803CC144;
@@ -460,12 +460,12 @@ static inline BOOL StreamCommand(s32 cmd) {
 }
 
 // .text:0x800A86B4 size:0x1B0
-void fn_800A86B4(s32 cmd) {
+void StreamCommandSync(s32 cmd) {
     while (!StreamCommand(cmd)) {
     }
 }
 
 // .text:0x800A8518 size:0x19C
-BOOL fn_800A8518(s32 cmd) {
+BOOL StreamControl(s32 cmd) {
     return StreamCommand(cmd);
 }

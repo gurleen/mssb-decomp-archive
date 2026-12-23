@@ -327,7 +327,7 @@ static SoundFile lbl_1_data_196C[50] = {
     { 0x00000000, 0x001622E0, 0x08C28800, 0x001622E0 },
 };
 
-static void (*lbl_1_data_1C8C[5])(void) = { fn_1_C188, fn_1_BDD8, fn_1_A634, fn_1_BA64, fn_1_B4A4 };
+static void (*lbl_1_data_1C8C[5])(void) = { SndVoiceTestLoad, SndVoiceTest2Load, SndTrainingSeTestLoad, SndSeTestLoad, SndSurroundTestLoad };
 
 static u8 lbl_1_data_1CA0 = 0x12;
 
@@ -376,19 +376,19 @@ static inline s32 ListVisible02A8(List02A8* list) {
 }
 
 // .text:0x0000C2A4 size:0x38
-void fn_1_C2A4(void) {
+void SndTestExit(void) {
     ((Task02A8*)lbl_803CC1B8)->_0C->_10 = 1;
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x0000C188 size:0x11C
-void fn_1_C188(void) {
+void SndVoiceTestLoad(void) {
     Task02A8* task = lbl_803CC1B8;
 
     switch (lbl_1_bss_2FDD) {
     case 0:
         task->_10 = 0;
-        fn_1_9EA0(lbl_1_bss_2FD9 + 5, fn_1_A908);
+        SndTestStartLoad(lbl_1_bss_2FD9 + 5, SndVoiceTestPushGroup);
         lbl_1_bss_2FDD++;
         break;
     case 1:
@@ -403,23 +403,23 @@ void fn_1_C188(void) {
         }
         break;
     case 2:
-        task->_00 = fn_1_BFB0;
+        task->_00 = SndVoiceTest;
         lbl_1_bss_2FDD = 0;
         break;
     }
 }
 
 // .text:0x0000BFB0 size:0x1D8
-void fn_1_BFB0(void) {
+void SndVoiceTest(void) {
     u16 trg = lbl_803C77B8[0].pressed;
     u16 rep = lbl_803C77B8[0].repeat;
     s16 n;
 
     if (trg & 0x100) {
-        fn_1_BF34((u16)(lbl_1_bss_3056 % 13 + lbl_1_data_17C4[lbl_1_bss_3056 / 13]));
+        SndTestStartVoice((u16)(lbl_1_bss_3056 % 13 + lbl_1_data_17C4[lbl_1_bss_3056 / 13]));
     } else if (trg & 0x1200) {
-        fn_1_A718();
-        ((Task02A8*)lbl_803CC1B8)->_00 = fn_1_A348;
+        SndTestPopGroups();
+        ((Task02A8*)lbl_803CC1B8)->_00 = SndTestMenu;
     } else if (rep & 1) {
         if (rep & 0x800) {
             lbl_1_bss_3056 -= 10;
@@ -442,27 +442,27 @@ void fn_1_BFB0(void) {
 }
 
 // .text:0x0000BF34 size:0x7C
-s32 fn_1_BF34(s16 fx) {
+s32 SndTestStartVoice(s16 fx) {
     SND_VOICEID vid = sndFXStartEx(fx, 0x7F, 0x3F, 0);
 
-    OSReport("sndFXReverb was %s.\n", sndFXCtrl(vid, 0x5B, fn_800211F0()) ? "succeed" : "failed");
+    OSReport("sndFXReverb was %s.\n", sndFXCtrl(vid, 0x5B, SoundGetReverbSend()) ? "succeed" : "failed");
     return vid;
 }
 
 // .text:0x0000BEF4 size:0x40
-void fn_1_BEF4(s16 vid) {
+void SndTestStopVoice(s16 vid) {
     sndFXKeyOff(vid);
     sndFXCtrl(vid, 7, 0);
 }
 
 // .text:0x0000BDD8 size:0x11C
-void fn_1_BDD8(void) {
+void SndVoiceTest2Load(void) {
     Task02A8* task = lbl_803CC1B8;
 
     switch (lbl_1_bss_2FDE) {
     case 0:
         task->_10 = 0;
-        fn_1_9EA0(lbl_1_data_1CA0 + 5, fn_1_A8B4);
+        SndTestStartLoad(lbl_1_data_1CA0 + 5, SndVoiceTest2PushGroup);
         lbl_1_bss_2FDE++;
         break;
     case 1:
@@ -477,23 +477,23 @@ void fn_1_BDD8(void) {
         }
         break;
     case 2:
-        task->_00 = fn_1_BC00;
+        task->_00 = SndVoiceTest2;
         lbl_1_bss_2FDE = 0;
         break;
     }
 }
 
 // .text:0x0000BC00 size:0x1D8
-void fn_1_BC00(void) {
+void SndVoiceTest2(void) {
     u16 trg = lbl_803C77B8[0].pressed;
     u16 rep = lbl_803C77B8[0].repeat;
     s16 n;
 
     if (trg & 0x100) {
-        fn_1_BF34((u16)(lbl_1_bss_3054 % 13 + lbl_1_data_17E8[lbl_1_bss_3054 / 13]));
+        SndTestStartVoice((u16)(lbl_1_bss_3054 % 13 + lbl_1_data_17E8[lbl_1_bss_3054 / 13]));
     } else if (trg & 0x1200) {
-        fn_1_A718();
-        ((Task02A8*)lbl_803CC1B8)->_00 = fn_1_A348;
+        SndTestPopGroups();
+        ((Task02A8*)lbl_803CC1B8)->_00 = SndTestMenu;
     } else if (rep & 1) {
         if (rep & 0x800) {
             lbl_1_bss_3054 -= 10;
@@ -516,13 +516,13 @@ void fn_1_BC00(void) {
 }
 
 // .text:0x0000BA64 size:0x19C
-void fn_1_BA64(void) {
+void SndSeTestLoad(void) {
     Task02A8* task = lbl_803CC1B8;
 
     switch (lbl_1_bss_2FDF) {
     case 0:
         task->_10 = 0;
-        fn_1_9EA0(1, fn_1_A880);
+        SndTestStartLoad(1, SndSeTestPushGroup);
         lbl_1_bss_2FDF++;
         break;
     case 1:
@@ -547,7 +547,7 @@ void fn_1_BA64(void) {
         break;
     case 6:
         task->_10 = 0;
-        fn_1_9EA0(41, fn_1_A77C);
+        SndTestStartLoad(41, SndSeTestPushExtraGroup);
         lbl_1_bss_2FDF++;
         break;
     case 7:
@@ -557,14 +557,14 @@ void fn_1_BA64(void) {
         }
         break;
     case 8:
-        task->_00 = fn_1_B5B8;
+        task->_00 = SndSeTest;
         lbl_1_bss_2FDF = 0;
         break;
     }
 }
 
 // .text:0x0000B5B8 size:0x4AC
-void fn_1_B5B8(void) {
+void SndSeTest(void) {
     u16 rep = lbl_803C77B8[0].repeat;
     u16 trg = lbl_803C77B8[0].pressed;
     s16 n;
@@ -577,24 +577,24 @@ void fn_1_B5B8(void) {
     } else if (lbl_1_bss_2FE0 == 0) {
         if (trg & 0x100) {
             if (lbl_1_bss_2FE1 == 0) {
-                fn_1_BEF4(lbl_1_bss_3050);
-                lbl_1_bss_3050 = fn_1_BF34(lbl_1_data_1CA2);
+                SndTestStopVoice(lbl_1_bss_3050);
+                lbl_1_bss_3050 = SndTestStartVoice(lbl_1_data_1CA2);
             } else if (lbl_1_bss_2FE1 == 1) {
                 fx = lbl_1_data_188C[lbl_1_bss_2FE2];
-                fn_1_BEF4(lbl_1_bss_304C);
-                lbl_1_bss_304C = fn_1_BF34(fx);
+                SndTestStopVoice(lbl_1_bss_304C);
+                lbl_1_bss_304C = SndTestStartVoice(fx);
             } else if (lbl_1_bss_2FE1 == 2) {
                 fx = lbl_1_data_18EC[lbl_1_bss_2FE4];
-                fn_1_BEF4(lbl_1_bss_3048);
-                lbl_1_bss_3048 = fn_1_BF34(fx);
+                SndTestStopVoice(lbl_1_bss_3048);
+                lbl_1_bss_3048 = SndTestStartVoice(fx);
             } else if (lbl_1_bss_2FE1 == 3) {
-                lbl_1_bss_3044 = fn_80062890(lbl_1_bss_2FE6);
+                lbl_1_bss_3044 = StartSoundEffect(lbl_1_bss_2FE6);
             }
         } else if (lbl_803C77B8[0].pressed & 0x1200) {
-            fn_1_A718();
-            fn_800ACFB0(lbl_800EF808.challengeGroups[0x29]);
-            fn_800ACFB0(lbl_800EF808.challengeGroups[1]);
-            ((Task02A8*)lbl_803CC1B8)->_00 = fn_1_A348;
+            SndTestPopGroups();
+            HeapFreeLow(lbl_800EF808.challengeGroups[0x29]);
+            HeapFreeLow(lbl_800EF808.challengeGroups[1]);
+            ((Task02A8*)lbl_803CC1B8)->_00 = SndTestMenu;
         } else if (rep & 1) {
             if (lbl_1_bss_2FE1 == 0) {
                 if (rep & 0x800) {
@@ -654,13 +654,13 @@ void fn_1_B5B8(void) {
 }
 
 // .text:0x0000B4A4 size:0x114
-void fn_1_B4A4(void) {
+void SndSurroundTestLoad(void) {
     Task02A8* task = lbl_803CC1B8;
 
     switch (lbl_1_bss_2FE8) {
     case 0:
         task->_10 = 0;
-        fn_1_9EA0(42, fn_1_A7E4);
+        SndTestStartLoad(42, SndSurroundTestPushGroup);
         lbl_1_bss_2FE8++;
         break;
     case 1:
@@ -672,7 +672,7 @@ void fn_1_B4A4(void) {
         }
         break;
     case 2:
-        task->_00 = fn_1_A95C;
+        task->_00 = SndSurroundTest;
         lbl_1_common_bss_49994.active = 0;
         lbl_1_bss_2FE8 = 0;
         break;
@@ -681,11 +681,11 @@ void fn_1_B4A4(void) {
 
 // Loads a sound group into its slot of the bank table; the slot is computed by the caller
 static inline void LoadGroup02A8(u16 group, s32 slot) {
-    fn_80021518(group, lbl_800EF808.challengeGroups[slot]);
+    PushSoundGroup(group, lbl_800EF808.challengeGroups[slot]);
 }
 
 // .text:0x0000A95C size:0xB48
-void fn_1_A95C(void) {
+void SndSurroundTest(void) {
     u16 hold = lbl_803C77B8[0].held;
     u16 trg = lbl_803C77B8[0].pressed;
     u16 rep = lbl_803C77B8[0].repeat;
@@ -725,8 +725,8 @@ void fn_1_A95C(void) {
         lbl_1_common_bss_49994.active = 1;
     } else if (trg & 0x1200) {
         lbl_1_common_bss_49994.active = 0;
-        fn_1_A718();
-        ((Task02A8*)lbl_803CC1B8)->_00 = fn_1_A348;
+        SndTestPopGroups();
+        ((Task02A8*)lbl_803CC1B8)->_00 = SndTestMenu;
     } else if (hold & 0x800) {
         if (rep & 1) {
             switch (lbl_1_bss_2FEC) {
@@ -970,54 +970,54 @@ void fn_1_A95C(void) {
 }
 
 // .text:0x0000A908 size:0x54
-s32 fn_1_A908(u8* arg0) {
+s32 SndVoiceTestPushGroup(u8* arg0) {
     LoadGroup02A8(lbl_1_data_17A4[lbl_1_bss_2FD9], lbl_1_bss_2FD9 + 5);
     return 0;
 }
 
 // .text:0x0000A8B4 size:0x54
-s32 fn_1_A8B4(u8* arg0) {
+s32 SndVoiceTest2PushGroup(u8* arg0) {
     LoadGroup02A8(lbl_1_data_17A4[lbl_1_data_1CA0], lbl_1_data_1CA0 + 5);
     return 0;
 }
 
 // .text:0x0000A880 size:0x34
-s32 fn_1_A880(u8* arg0) {
-    fn_80021518(0x1C, lbl_800EF808.challengeGroups[1]);
+s32 SndSeTestPushGroup(u8* arg0) {
+    PushSoundGroup(0x1C, lbl_800EF808.challengeGroups[1]);
     return 0;
 }
 
 // .text:0x0000A838 size:0x48
-s32 fn_1_A838(u8* arg0) {
-    fn_80021518(0x1C, lbl_800EF808.challengeGroups[3]);
-    fn_80021518(0x36, lbl_800EF808.challengeGroups[3]);
+s32 SndTrainingSeTestPushGroups(u8* arg0) {
+    PushSoundGroup(0x1C, lbl_800EF808.challengeGroups[3]);
+    PushSoundGroup(0x36, lbl_800EF808.challengeGroups[3]);
     return 0;
 }
 
 // .text:0x0000A7E4 size:0x54
-s32 fn_1_A7E4(u8* arg0) {
+s32 SndSurroundTestPushGroup(u8* arg0) {
     LoadGroup02A8(lbl_1_data_1884[lbl_1_bss_2FDB], lbl_1_bss_2FDB + 42);
     return 0;
 }
 
 // .text:0x0000A7B0 size:0x34
 s32 fn_1_A7B0(u8* arg0) {
-    fn_80021518(0x33, lbl_800EF808.challengeGroups[49]);
+    PushSoundGroup(0x33, lbl_800EF808.challengeGroups[49]);
     return 0;
 }
 
 // .text:0x0000A77C size:0x34
-s32 fn_1_A77C(u8* arg0) {
-    fn_80021518(0x31, lbl_800EF808.challengeGroups[41]);
+s32 SndSeTestPushExtraGroup(u8* arg0) {
+    PushSoundGroup(0x31, lbl_800EF808.challengeGroups[41]);
     return 0;
 }
 
 // .text:0x0000A718 size:0x64
-BOOL fn_1_A718(void) {
+BOOL SndTestPopGroups(void) {
     s8 i;
 
     for (i = (s8)lbl_800EF808.groupCount - 1; i > 0; i--) {
-        if (!fn_800214D0()) {
+        if (!PopSoundGroup()) {
             return FALSE;
         }
     }
@@ -1029,13 +1029,13 @@ void fn_1_A714(void) {
 }
 
 // .text:0x0000A634 size:0xE0
-void fn_1_A634(void) {
+void SndTrainingSeTestLoad(void) {
     Task02A8* task = lbl_803CC1B8;
 
     switch (lbl_1_bss_2FEE) {
     case 0:
         task->_10 = 0;
-        fn_1_9EA0(3, fn_1_A838);
+        SndTestStartLoad(3, SndTrainingSeTestPushGroups);
         lbl_1_bss_2FEE++;
         break;
     case 1:
@@ -1045,25 +1045,25 @@ void fn_1_A634(void) {
         }
         break;
     case 2:
-        task->_00 = fn_1_A464;
+        task->_00 = SndTrainingSeTest;
         lbl_1_bss_2FEE = 0;
         break;
     }
 }
 
 // .text:0x0000A464 size:0x1D0
-void fn_1_A464(void) {
+void SndTrainingSeTest(void) {
     u16 trg = lbl_803C77B8[0].pressed;
     u16 rep = lbl_803C77B8[0].repeat;
     s16 n;
 
     if (trg & 0x100) {
-        fn_1_BEF4(lbl_1_data_1CA8);
-        lbl_1_data_1CA8 = fn_1_BF34(lbl_1_data_1CA4);
+        SndTestStopVoice(lbl_1_data_1CA8);
+        lbl_1_data_1CA8 = SndTestStartVoice(lbl_1_data_1CA4);
     } else if (trg & 0x1200) {
-        fn_1_A718();
-        fn_800ACFB0(lbl_800EF808.challengeGroups[3]);
-        ((Task02A8*)lbl_803CC1B8)->_00 = fn_1_A348;
+        SndTestPopGroups();
+        HeapFreeLow(lbl_800EF808.challengeGroups[3]);
+        ((Task02A8*)lbl_803CC1B8)->_00 = SndTestMenu;
     } else if (rep & 1) {
         if (rep & 0x800) {
             lbl_1_data_1CA4 -= 10;
@@ -1086,7 +1086,7 @@ void fn_1_A464(void) {
 }
 
 // .text:0x0000A348 size:0x11C
-void fn_1_A348(void) {
+void SndTestMenu(void) {
     u16 rep = lbl_803C77B8[0].repeat;
     u16 trg = lbl_803C77B8[0].pressed;
 
@@ -1100,12 +1100,12 @@ void fn_1_A348(void) {
     } else if (trg & 0x1200) {
         lbl_1_bss_2FDA = 0;
         lbl_1_bss_2FD9 = 0;
-        ((Task02A8*)lbl_803CC1B8)->_00 = fn_1_C2A4;
+        ((Task02A8*)lbl_803CC1B8)->_00 = SndTestExit;
     }
 }
 
 // .text:0x0000A2E4 size:0x64
-void fn_1_A2E4(void) {
+void SndTestEnter(void) {
     switch (lbl_1_bss_2FDA) {
     case 0:
         lbl_1_bss_2FDA++;
@@ -1114,24 +1114,24 @@ void fn_1_A2E4(void) {
         lbl_1_bss_2FDA++;
         break;
     case 2:
-        ((Task02A8*)lbl_803CC1B8)->_00 = fn_1_A250;
+        ((Task02A8*)lbl_803CC1B8)->_00 = SndTestReset;
         break;
     }
 }
 
 // .text:0x0000A250 size:0x94
-void fn_1_A250(void) {
+void SndTestReset(void) {
     s32 i;
 
     for (i = 0; i < 11; i++) {
         lbl_1_common_bss_49A78._24[i] = -1;
     }
     lbl_1_common_bss_49A78._0C = -1;
-    ((Task02A8*)lbl_803CC1B8)->_00 = fn_1_A348;
+    ((Task02A8*)lbl_803CC1B8)->_00 = SndTestMenu;
 }
 
 // .text:0x0000A210 size:0x40
-char* fn_1_A210(char* path) {
+char* PathBaseName(char* path) {
     char c;
     char* name = path;
 
@@ -1147,7 +1147,7 @@ char* fn_1_A210(char* path) {
 }
 
 // .text:0x0000A1F4 size:0x1C
-void fn_1_A1F4(List02A8* list, ListEntry02A8* entries, s32 count, s32 page) {
+void ListCursorInit(List02A8* list, ListEntry02A8* entries, s32 count, s32 page) {
     list->_00 = entries;
     list->_10 = count;
     list->_0C = page;
@@ -1158,7 +1158,7 @@ void fn_1_A1F4(List02A8* list, ListEntry02A8* entries, s32 count, s32 page) {
 // .text:0x0000A184 size:0x70
 // Differs only in registers: the entry pointer takes r3 and the string r4, the
 // target the reverse (r5/r3). Declaration orders and loop forms did not change it.
-void fn_1_A184(List02A8* list) {
+void ListCursorWalkPage(List02A8* list) {
     char* p;
     s32 n;
     s32 i;
@@ -1175,7 +1175,7 @@ void fn_1_A184(List02A8* list) {
 }
 
 // .text:0x0000A024 size:0x160
-void fn_1_A024(List02A8* list, s32 dir) {
+void ListCursorMove(List02A8* list, s32 dir) {
     s32 top = list->_08;
     s32 page = list->_0C;
     s32 count = list->_10;
@@ -1232,7 +1232,7 @@ void fn_1_A024(List02A8* list, s32 dir) {
 }
 
 // .text:0x00009F04 size:0x120
-void fn_1_9F04(void) {
+void SndTestLoadTask(void) {
     Task02A8* task = lbl_803CC1B8;
 
     switch (task->_18) {
@@ -1244,12 +1244,12 @@ void fn_1_9F04(void) {
         if (lbl_803C6CF8.transfer.idle != 1) {
             break;
         }
-        fn_80021980(lbl_800EF808.challengeGroups[task->_19]);
+        FixupRelocHeader(lbl_800EF808.challengeGroups[task->_19]);
         task->_18 = 2;
         task->_1A = 0;
     case 2:
         if (task->_14(&task->_1A) == 0) {
-            fn_80021954(&lbl_800EF808.challengeGroups[task->_19]);
+            SoundFileTrimBuffer(&lbl_800EF808.challengeGroups[task->_19]);
             task->_0C->_10 = 1;
             fn_800B0A14_removeQueue();
         }
@@ -1258,8 +1258,8 @@ void fn_1_9F04(void) {
 }
 
 // .text:0x00009EA0 size:0x64
-void fn_1_9EA0(s32 index, s32 (*callback)(u8* arg0)) {
-    Task02A8* task = fn_800B0A5C_insertQueue(fn_1_9F04, 1);
+void SndTestStartLoad(s32 index, s32 (*callback)(u8* arg0)) {
+    Task02A8* task = fn_800B0A5C_insertQueue(SndTestLoadTask, 1);
 
     task->_18 = 0;
     task->_19 = index;

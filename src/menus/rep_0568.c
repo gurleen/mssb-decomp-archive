@@ -383,51 +383,51 @@ extern void convertTextureHeader(void* tex);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void* skn);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
-extern void fn_800BD190(void* geo, void* tex);
+extern void GEOSetTexPalette(void* geo, void* tex);
 extern void ANIMGet(void* bank);
-extern void fn_800BD548(void* model, s32 count, ...);
-extern void fn_800B2C08(Actor0568* actor, u16 id);
-extern void fn_8001FC4C(Player0568* player);
-extern void fn_800B2B74(Actor0568* actor, u16 id);
-extern void fn_800B2BA8(Actor0568* dst, u16 id, Actor0568* src, u16 index);
-extern void fn_800126EC(void* pose, void* tex, u8* arg2);
-extern void fn_8001D180(s32 index, s32 arg1, s32 arg2);
-extern void fn_80025DDC(void* anim);
-extern void fn_80014990(s32 index, void* arg1, void* arg2);
-extern void fn_80025C58(void* anim, ActorRef0568* ref);
-extern void fn_800638B4(Player0568* player, ActorRef0568* ref);
+extern void ActorObjectSetDrawArgs(void* model, s32 count, ...);
+extern void ACTSetCullBone(Actor0568* actor, u16 id);
+extern void ModelBuildBoneMirror(Player0568* player);
+extern void ACTAppendBoneToDrawList(Actor0568* actor, u16 id);
+extern void ACTSetBoneGeo(Actor0568* dst, u16 id, Actor0568* src, u16 index);
+extern void FixupAnimSetActor(void* pose, void* tex, u8* arg2);
+extern void ModelSetPartVisible(s32 index, s32 arg1, s32 arg2);
+extern void AnimHdr_Relocate(void* anim);
+extern void ModelSlotInitAnimInst(s32 index, void* arg1, void* arg2);
+extern void AnimHdr_Bind(void* anim, ActorRef0568* ref);
+extern void InstallBoneCallback(Player0568* player, ActorRef0568* ref);
 extern s32 fn_8004B7B4(Player0568* player, ActorRef0568* ref);
-extern void fn_80014204(s32);
+extern void ModelAllocPlayerBuffers(s32);
 extern void* ARAMTransfer(AramEntry0568* entry, void* dst, s32 arg2, u32 aram);
-extern ActorRef0568* fn_800111D8(Player0568* player);
-extern void fn_800B2B54(void* actor, u16 id, s32 mode);
-extern void fn_80025EEC(void* state, s32, s32);
-extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void fn_800B9AA8(void* arg0);
+extern ActorRef0568* ModelGetActorRef(Player0568* player);
+extern void ACTSetBoneFlags(void* actor, u16 id, s32 mode);
+extern void AnimInst_SetClip(void* state, s32, s32);
+extern void McardTaskStart(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void DOSetLight(void* arg0);
 extern void ACTSetAnimation(Actor0568* actor, void* animBank, char* sequenceName, u16 seqNum, f32 time, f32 speed);
-extern void fn_800B4CA0(Actor0568* actor, f32 frame);
-extern void fn_800B4C04(Actor0568* actor, f32 speed);
-extern void fn_800B4AFC(Actor0568* actor, u8 flag);
+extern void ACTSetAnimTime(Actor0568* actor, f32 frame);
+extern void ACTSetAnimSpeed(Actor0568* actor, f32 speed);
+extern void ACTSetAnimFlag(Actor0568* actor, u8 flag);
 extern void Set_FUN_800b2b6c(Actor0568* actor, void* arg1);
-extern void fn_800BDA24(ActorRef0568* ref);
-extern void fn_800BDA94(ActorRef0568* ref, Mtx view);
-extern void fn_80021204(void);
-extern void fn_80021228(u8 arg0);
-extern void fn_800A97EC(s32 arg0, s32 arg1, s32 arg2);
-extern s32 fn_8003AE70(s32 index);
+extern void ActorObjectUpdateBones(ActorRef0568* ref);
+extern void ActorObjectDraw(ActorRef0568* ref, Mtx view);
+extern void SoundStoreSettings(void);
+extern void SetSoundOutputMode(u8 arg0);
+extern void PadStartRumble(s32 arg0, s32 arg1, s32 arg2);
+extern s32 SaveGetOption(s32 index);
 
 static inline s32 settingsChanged(void) {
     s32 changed = 0;
 
-    if (lbl_800EF808._398 != fn_8003AE70(0) || lbl_800EF808.channelMode != fn_8003AE70(1) ||
-        lbl_80366158.rumble != fn_8003AE70(2)) {
+    if (lbl_800EF808._398 != SaveGetOption(0) || lbl_800EF808.channelMode != SaveGetOption(1) ||
+        lbl_80366158.rumble != SaveGetOption(2)) {
         changed = 1;
     }
     return changed;
 }
 
 // .text:0x00019F2C size:0x288
-void fn_2_19F2C(void) {
+void MenuResetModelSystem(void) {
     s32 i;
 
     lbl_8036E548._0000 = NULL;
@@ -470,7 +470,7 @@ void fn_2_19F2C(void) {
 }
 
 // .text:0x00019D04 size:0x228
-void fn_2_19D04(void) {
+void OptionsMenuStep(void) {
     switch (lbl_2_bss_1033C._0) {
     case 0:
         if (lbl_8037169C._13 == 0) {
@@ -481,12 +481,12 @@ void fn_2_19D04(void) {
         changeScene(1, 6);
         lbl_2_bss_F410._08 = 0;
         lbl_2_bss_F410._0C = 0;
-        fn_2_96D20();
-        fn_800625A4(0, 0x59);
+        OptionsBannerShow();
+        RequestMovie(0, 0x59);
         lbl_2_bss_1033C._4 = 0;
         lbl_2_bss_1033C._2 = 0;
         lbl_2_bss_1033C._B = 0;
-        fn_2_19520();
+        OptionsInitSettings();
         lbl_2_bss_1033C._D = lbl_2_bss_1033C._6 != 0;
         lbl_2_bss_1033C._0 = 2;
         break;
@@ -496,11 +496,11 @@ void fn_2_19D04(void) {
         }
         break;
     case 3:
-        fn_2_197AC(lbl_8034E9A0.ports[0]);
+        OptionsMenuInput(lbl_8034E9A0.ports[0]);
         break;
     case 5:
-        fn_2_194E8();
-        fn_8003BF54(0, 0, 0, 0, 1, 4, 1, 0, 4);
+        OptionsStoreSettings();
+        McardTaskStart(0, 0, 0, 0, 1, 4, 1, 0, 4);
         ((Task0568*)lbl_803CC1B8)->_10 = 0;
         lbl_2_bss_1033C._0 = 6;
         break;
@@ -511,7 +511,7 @@ void fn_2_19D04(void) {
         switch (((Task0568*)lbl_803CC1B8)->_10) {
         case 1:
         case 11:
-            fn_800625A4(0, 0x5A);
+            RequestMovie(0, 0x5A);
             lbl_2_bss_1033C._0 = 4;
             break;
         default:
@@ -524,7 +524,7 @@ void fn_2_19D04(void) {
             lbl_2_bss_1033C._F = 1;
             lbl_2_bss_1033C._0 = 0;
             lbl_8034E978._26 = 1;
-            fn_2_11A0(5);
+            MenuSetState_menus(5);
         }
         break;
     }
@@ -538,7 +538,7 @@ static inline u8 enableOption(s8* option) {
 }
 
 // .text:0x000197AC size:0x558
-void fn_2_197AC(u8 index) {
+void OptionsMenuInput(u8 index) {
     u8 changed = 0;
     PadButtons pad;
     u8 old;
@@ -552,21 +552,21 @@ void fn_2_197AC(u8 index) {
     pad.repeat = lbl_8034E9A0.pads[index].repeat;
     if (pad.pressed & 0x100) {
         if (lbl_2_bss_1033C._B != 0) {
-            fn_2_195DC();
+            OptionsApplySelection();
         } else {
             lbl_2_bss_1033C._B = 1;
         }
-        fn_800625A4(0, 0x5C);
+        RequestMovie(0, 0x5C);
         sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
     } else if (pad.pressed & 0x200) {
         if (lbl_2_bss_1033C._B != 0) {
             lbl_2_bss_1033C._B = 0;
-            fn_800625A4(0, 0x5C);
-            fn_2_19520();
+            RequestMovie(0, 0x5C);
+            OptionsInitSettings();
         } else {
             if (lbl_803C50E8._47 != 0) {
-                fn_2_194E8();
-                fn_800625A4(0, 0x5A);
+                OptionsStoreSettings();
+                RequestMovie(0, 0x5A);
                 lbl_2_bss_1033C._0 = 4;
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
                 return;
@@ -574,7 +574,7 @@ void fn_2_197AC(u8 index) {
             if (settingsChanged()) {
                 lbl_2_bss_1033C._0 = 5;
             } else {
-                fn_800625A4(0, 0x5A);
+                RequestMovie(0, 0x5A);
                 lbl_2_bss_1033C._0 = 4;
             }
         }
@@ -588,7 +588,7 @@ void fn_2_197AC(u8 index) {
             } else if (lbl_2_bss_1033C._6 == 0 && lbl_2_bss_1033C._2 == 1) {
                 lbl_2_bss_1033C._2--;
             }
-            fn_800625A4(0, 0x5B);
+            RequestMovie(0, 0x5B);
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
     } else if (pad.repeat & 4) {
@@ -600,7 +600,7 @@ void fn_2_197AC(u8 index) {
             } else if (lbl_2_bss_1033C._6 == 0 && lbl_2_bss_1033C._2 == 1) {
                 lbl_2_bss_1033C._2++;
             }
-            fn_800625A4(0, 0x5B);
+            RequestMovie(0, 0x5B);
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
     } else if (pad.pressed & 1) {
@@ -622,7 +622,7 @@ void fn_2_197AC(u8 index) {
                 break;
             }
             if (changed) {
-                fn_800625A4(0, 0x5B);
+                RequestMovie(0, 0x5B);
             }
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
@@ -661,7 +661,7 @@ void fn_2_197AC(u8 index) {
                 break;
             }
             if (changed) {
-                fn_800625A4(0, 0x5B);
+                RequestMovie(0, 0x5B);
             }
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
@@ -669,7 +669,7 @@ void fn_2_197AC(u8 index) {
 }
 
 // .text:0x00019778 size:0x34
-void fn_2_19778(void) {
+void OptionsReadSettings(void) {
     s8 a = lbl_800EF808._398;
     s8 b = lbl_80366158.rumble;
     s8 c = lbl_800EF808.outputMode;
@@ -680,21 +680,21 @@ void fn_2_19778(void) {
 }
 
 // .text:0x000195DC size:0x19C
-void fn_2_195DC(void) {
+void OptionsApplySelection(void) {
     switch (lbl_2_bss_1033C._2) {
     case 0:
         if (lbl_2_bss_1033C._6 != 0 && lbl_800EF808._398 == 0) {
             initializeUnknown();
-            fn_800B0A5C_insertQueue(fn_80062A94, 0x1000);
+            fn_800B0A5C_insertQueue(LoopSound0Task, 0x1000);
         } else if (lbl_2_bss_1033C._6 == 0 && lbl_800EF808._398 != 0) {
-            fn_80062A74();
+            LoopSound0Stop();
         }
         lbl_800EF808._398 = lbl_2_bss_1033C._6;
         lbl_2_bss_1033C._D = lbl_2_bss_1033C._6;
         break;
     case 1:
         if (lbl_2_bss_1033C._7 != lbl_800EF808.outputMode) {
-            fn_80062A74();
+            LoopSound0Stop();
             if (lbl_2_bss_1033C._7 == 1) {
                 lbl_800EF808.outputMode = 1;
             } else if (lbl_2_bss_1033C._7 == 0) {
@@ -702,15 +702,15 @@ void fn_2_195DC(void) {
             } else {
                 lbl_800EF808.outputMode = 2;
             }
-            fn_80021228(lbl_800EF808.outputMode);
-            fn_800B0A5C_insertQueue(fn_80062A94, 0x1000);
+            SetSoundOutputMode(lbl_800EF808.outputMode);
+            fn_800B0A5C_insertQueue(LoopSound0Task, 0x1000);
             lbl_800EF808.outputMode = lbl_2_bss_1033C._7;
         }
         break;
     case 2:
         if (lbl_2_bss_1033C._8 != 0) {
             lbl_80366158.rumble = 1;
-            fn_800A97EC(0, 50, 1);
+            PadStartRumble(0, 50, 1);
         } else {
             lbl_80366158.rumble = 0;
         }
@@ -724,12 +724,12 @@ void fn_2_195D8(void) {
 }
 
 // .text:0x00019554 size:0x84
-s8 fn_2_19554(void) {
+s8 OptionsSettingsChanged(void) {
     return settingsChanged();
 }
 
 // .text:0x00019520 size:0x34
-void fn_2_19520(void) {
+void OptionsInitSettings(void) {
     s8 a = lbl_800EF808._398;
     s8 b = lbl_80366158.rumble;
     s8 c = lbl_800EF808.outputMode;
@@ -740,20 +740,20 @@ void fn_2_19520(void) {
 }
 
 // .text:0x000194E8 size:0x38
-void fn_2_194E8(void) {
-    fn_80021204();
+void OptionsStoreSettings(void) {
+    SoundStoreSettings();
     gameInitOptions.rumble = lbl_80366158.rumble;
 }
 
 // .text:0x000194BC size:0x2C
-void fn_2_194BC(Obj0568* obj) {
+void MenuObjApplyLight(Obj0568* obj) {
     if (obj->_70 != NULL) {
-        fn_800B9AA8(obj->_70);
+        DOSetLight(obj->_70);
     }
 }
 
 // .text:0x0001937C size:0x140
-void fn_2_1937C(ModelList0568* list, Mtx view) {
+void TeamSelectModelsDraw(ModelList0568* list, Mtx view) {
     Mtx44 proj;
     u16 i;
     Player0568* player;
@@ -775,13 +775,13 @@ void fn_2_1937C(ModelList0568* list, Mtx view) {
             y = player->_038 / 1280.0f;
             C_MTXFrustum(proj, -0.175f + y, 0.175f + y, 0.25f + x, -0.25f + x, 1.0f, 512.0f);
             GXSetProjection(proj, GX_PERSPECTIVE);
-            fn_800BDA94(ref, view);
+            ActorObjectDraw(ref, view);
         }
     }
 }
 
 // .text:0x00019224 size:0x158
-void fn_2_19224(ModelList0568* list) {
+void TeamSelectModelsUpdate(ModelList0568* list) {
     u16 i;
     Player0568* player;
     ActorRef0568* ref;
@@ -799,17 +799,17 @@ void fn_2_19224(ModelList0568* list) {
             ACTSetAnimation(ref->_00, ref->_04, NULL, ref->_0E, 0.0f, ref->_60);
         }
         if (ref->_59 != 0) {
-            fn_800B4CA0(ref->_00, ref->_5C);
+            ACTSetAnimTime(ref->_00, ref->_5C);
         }
         if (ref->_5A != 0) {
-            fn_800B4C04(ref->_00, ref->_54);
+            ACTSetAnimSpeed(ref->_00, ref->_54);
         }
         if (ref->_5B & 2) {
-            fn_800B4AFC(ref->_00, ref->_5B & 1);
+            ACTSetAnimFlag(ref->_00, ref->_5B & 1);
         }
         Set_FUN_800b2b6c(ref->_00, ref->_68);
         if (ref->_6C != 0) {
-            fn_800BDA24(ref);
+            ActorObjectUpdateBones(ref);
         }
         ref->_00->_98 = 1;
         ref->_58 = 0;
@@ -820,7 +820,7 @@ void fn_2_19224(ModelList0568* list) {
 }
 
 // .text:0x000190DC size:0x148
-void fn_2_190DC(ModelList0568* list, Mtx view) {
+void TeamSelectModelsAnimate(ModelList0568* list, Mtx view) {
     u16 i;
     ActorRef0568* ref;
 
@@ -836,17 +836,17 @@ void fn_2_190DC(ModelList0568* list, Mtx view) {
             ACTSetAnimation(ref->_00, ref->_04, NULL, ref->_0E, 0.0f, ref->_60);
         }
         if (ref->_59 != 0) {
-            fn_800B4CA0(ref->_00, ref->_5C);
+            ACTSetAnimTime(ref->_00, ref->_5C);
         }
         if (ref->_5A != 0) {
-            fn_800B4C04(ref->_00, ref->_54);
+            ACTSetAnimSpeed(ref->_00, ref->_54);
         }
         if (ref->_5B & 2) {
-            fn_800B4AFC(ref->_00, ref->_5B & 1);
+            ACTSetAnimFlag(ref->_00, ref->_5B & 1);
         }
         Set_FUN_800b2b6c(ref->_00, ref->_68);
         if (ref->_6C != 0) {
-            fn_800BDA24(ref);
+            ActorObjectUpdateBones(ref);
         }
         ref->_00->_98 = 1;
         ref->_58 = 0;
@@ -857,13 +857,13 @@ void fn_2_190DC(ModelList0568* list, Mtx view) {
 }
 
 // .text:0x000190B8 size:0x24
-void fn_2_190B8(Obj0568* obj) {
-    fn_800B9AA8(obj->_70);
+void TeamSelectModelSetLight(Obj0568* obj) {
+    DOSetLight(obj->_70);
 }
 
 // .text:0x00018FBC size:0xFC
-void fn_2_18FBC(void) {
-    Task0568* task = fn_800B0A5C_insertQueue(fn_2_188EC, 0x6000);
+void TeamSelectModelsStartLoadTask(void) {
+    Task0568* task = fn_800B0A5C_insertQueue(TeamSelectModelsTask, 0x6000);
     s32 i;
 
     lbl_2_bss_100B8._19 = 0;
@@ -887,7 +887,7 @@ void fn_2_18FBC(void) {
 }
 
 // .text:0x000188EC size:0x6D0
-void fn_2_188EC(void) {
+void TeamSelectModelsTask(void) {
     Task0568* task = lbl_803CC1B8;
     Task0568* child;
     s32 i;
@@ -896,14 +896,14 @@ void fn_2_188EC(void) {
     lbl_8036E548._307C = 0;
     switch (task->_1C) {
     case 0:
-        fn_2_166CC();
-        fn_2_16724();
-        fn_2_17ED8();
-        fn_2_16DA8();
+        TeamSelectSetupLights();
+        CaptainSelectSetupProjection();
+        TeamSelectModelsAllocBuffers();
+        TeamSelectModelsInitSlots();
         task->_1C++;
         break;
     case 1:
-        child = fn_800B0A5C_insertQueue(fn_2_18748, 0);
+        child = fn_800B0A5C_insertQueue(TeamSelectModelLoadTask, 0);
         child->_1D = 0;
         child->_1F = 0;
         child->_1E = 0;
@@ -924,14 +924,14 @@ void fn_2_188EC(void) {
         }
     notLoaded:
         if (lbl_2_bss_100B8._19 != 0) {
-            fn_2_16870();
+            TeamSelectModelsFrameUpdate();
         }
         break;
     }
 }
 
 // .text:0x00018748 size:0x1A4
-void fn_2_18748(void) {
+void TeamSelectModelLoadTask(void) {
     Task0568* task = lbl_803CC1B8;
     s32 i;
 
@@ -951,7 +951,7 @@ void fn_2_18748(void) {
         task->_21 = 0;
         task->_1D++;
     case 1:
-        fn_2_18148(task);
+        TeamSelectModelLoadStep(task);
         if (lbl_2_bss_100B8._18 != 0) {
             lbl_2_bss_100B8._18 = 0;
             lbl_2_bss_100B8._32 = 0;
@@ -976,12 +976,12 @@ void fn_2_18748(void) {
 }
 
 // .text:0x00018650 size:0xF8
-s32 fn_2_18650(s32 index) {
+s32 TeamSelectModelEnqueue(s32 index) {
     s32 next = (lbl_2_bss_100B8._00 + 1) % 10;
 
     if (next != lbl_2_bss_100B8._01) {
         if (lbl_2_bss_1224 == NULL) {
-            lbl_2_bss_1224 = fn_800B0A5C_insertQueue(fn_2_18398, 0xFFFF);
+            lbl_2_bss_1224 = fn_800B0A5C_insertQueue(TeamSelectModelQueueTask, 0xFFFF);
             if (lbl_2_bss_1224 != NULL) {
                 lbl_2_bss_1224->_1C = 0;
                 lbl_2_bss_1224->_1D = 0;
@@ -998,7 +998,7 @@ s32 fn_2_18650(s32 index) {
 }
 
 // .text:0x00018398 size:0x2B8
-void fn_2_18398(void) {
+void TeamSelectModelQueueTask(void) {
     Task0568* task = lbl_803CC1B8;
     s8 id;
     s32 idx;
@@ -1050,7 +1050,7 @@ void fn_2_18398(void) {
             }
         }
     case 1:
-        fn_2_18148(task);
+        TeamSelectModelLoadStep(task);
         if (lbl_2_bss_100B4[0] != 0 && lbl_2_bss_100B4[1] == 0) {
             lbl_2_bss_100B8._18 = 0;
             lbl_2_bss_100B8._1B = 1;
@@ -1069,7 +1069,7 @@ void fn_2_18398(void) {
 }
 
 // .text:0x00018148 size:0x250
-void fn_2_18148(Task0568* task) {
+void TeamSelectModelLoadStep(Task0568* task) {
     switch (task->_21) {
     case 0:
         task->_14 = &lbl_8036E548._0C04[task->_1E];
@@ -1086,16 +1086,16 @@ void fn_2_18148(Task0568* task) {
         break;
     case 2:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_2_16F78(task->_1E);
+            TeamSelectBuildCharModel(task->_1E);
             if (g_d_GameSettings._10 == 0 && lbl_803C66B0.teamForPort[0] == 0 && task->_1E == 1) {
                 lbl_8036E548._0C04[task->_1E]._25D = 0;
             } else {
                 lbl_8036E548._0C04[task->_1E]._25D = task->_20 != 0;
             }
             if (g_d_GameSettings.GameModeSelected == 5 || g_d_GameSettings._10 != 0 || lbl_803CBBCC->previousStep == 5) {
-                fn_2_14BB8(task->_1E, 1);
+                CaptainSelectPlayCharAnim(task->_1E, 1);
             } else if (lbl_2_bss_100B8._10[0] != 0) {
-                fn_2_14BB8(task->_1E, task->_1E != 0);
+                CaptainSelectPlayCharAnim(task->_1E, task->_1E != 0);
             }
             task->_21 = 0;
             lbl_2_bss_100B8._32 = 1;
@@ -1108,15 +1108,15 @@ void fn_2_18148(Task0568* task) {
 }
 
 // .text:0x00017ED8 size:0x270
-void fn_2_17ED8(void) {
-    fn_2_17C88();
-    fn_80014204(lbl_2_bss_100B8._2D);
-    lbl_8036E548._013C = fn_80023AA4();
-    fn_80023B04(4);
+void TeamSelectModelsAllocBuffers(void) {
+    TeamSelectModelsAllocSlotBuffers();
+    ModelAllocPlayerBuffers(lbl_2_bss_100B8._2D);
+    lbl_8036E548._013C = AllocSmallActorBuffers();
+    AllocActorBuffers(4);
 }
 
 // .text:0x00017C88 size:0x250
-void fn_2_17C88(void) {
+void TeamSelectModelsAllocSlotBuffers(void) {
     s32 i;
     s32 j;
     u32 max = 0;
@@ -1142,7 +1142,7 @@ done:
 }
 
 // .text:0x00017AB8 size:0x1D0
-void fn_2_17AB8(void) {
+void TeamSelectModelsAllocEntryBuffers(void) {
     s32 size = ((lbl_2_data_2780._0->_0[1] & 0x0FFFFFFF) + 0x1F) & ~0x1F;
     s32 i;
 
@@ -1155,7 +1155,7 @@ void fn_2_17AB8(void) {
 }
 
 // .text:0x00017648 size:0x470
-void fn_2_17648(void) {
+void TeamSelectModelsAllocCharBuffers(void) {
     s32 i;
     s32 j;
     s32 k;
@@ -1196,7 +1196,7 @@ done:
 }
 
 // .text:0x00016F78 size:0x6D0
-void fn_2_16F78(u8 index) {
+void TeamSelectBuildCharModel(u8 index) {
     Player0568* player = &lbl_8036E548._0C04[index];
     void* tex;
     void* layout;
@@ -1233,11 +1233,11 @@ void fn_2_16F78(u8 index) {
     LoadActorLayout(layout);
     convertGeometryAndSknHeader(geo, skn);
     haveActLayoutPointToGeoHeader(layout, geo);
-    fn_800BD190(geo, tex);
+    GEOSetTexPalette(geo, tex);
     anim = player->_010[5] = (AnimBank0568*)player->_008[4];
     ANIMGet(player->_010[5]);
-    ref = fn_800111D8(player);
-    fn_8002399C((struct ObjInst*)ref, index, index, layout, anim, skn);
+    ref = ModelGetActorRef(player);
+    ActorSlotInit((struct ObjInst*)ref, index, index, layout, anim, skn);
     setRefAnim(&lbl_8036E548._0060->_34[index], player->_010[5], 0, 0.0f);
     count = lbl_8036E548._0060->_34[index]._00->_06;
     memset(player->_162, 0xFF, sizeof(player->_162));
@@ -1247,7 +1247,7 @@ void fn_2_16F78(u8 index) {
             player->_162[bone] = i;
         }
     }
-    fn_800BD548(&lbl_8036E548._0060->_34[index], 4, lbl_8036E548._00AC[0], lbl_8036E548._00AC[1],
+    ActorObjectSetDrawArgs(&lbl_8036E548._0060->_34[index], 4, lbl_8036E548._00AC[0], lbl_8036E548._00AC[1],
                 lbl_8036E548._00AC[2], lbl_8036E548._00AC[3]);
     player->_040 = player->_044 = player->_048 = 0.0f;
     CTRLSetTranslation(&lbl_8036E548._0060->_34[index]._10, 0.0f, 0.0f, 0.0f);
@@ -1255,66 +1255,66 @@ void fn_2_16F78(u8 index) {
     elem = &lbl_8036E548._0060->_34[index];
     elem->_54 = 0.5f;
     elem->_5A = 1;
-    fn_800B2C08(lbl_8036E548._0060->_34[index]._00, GET_MODEL_ID(index));
-    fn_8001FC4C(lbl_8036E548._2C50[index]);
+    ACTSetCullBone(lbl_8036E548._0060->_34[index]._00, GET_MODEL_ID(index));
+    ModelBuildBoneMirror(lbl_8036E548._2C50[index]);
     pos = &lbl_2_data_20F8[index];
     player->_034 = pos->x;
     player->_038 = pos->y;
     player->_03C = pos->z;
     player->_04C = 0.5f;
     player->_25D = 0;
-    getRef(index)->_08 = fn_2_190B8;
+    getRef(index)->_08 = TeamSelectModelSetLight;
     player->_000 = ref->_00;
     id = player->_162[19];
-    fn_800B2B74(ref->_00, id);
+    ACTAppendBoneToDrawList(ref->_00, id);
     id = player->_162[25];
-    fn_800B2B74(ref->_00, id);
+    ACTAppendBoneToDrawList(ref->_00, id);
     id = player->_162[3];
     if (id != 0xFFFF) {
-        fn_800B2B54(player->_000, id, 13);
+        ACTSetBoneFlags(player->_000, id, 13);
     }
     id = player->_162[3];
     if (id != 0xFFFF) {
-        fn_800B2BA8(ref->_00, id, NULL, 0);
+        ACTSetBoneGeo(ref->_00, id, NULL, 0);
         ref->_00->_18[(u16)id]->_136 = 1;
     }
     id = player->_162[2];
     if (id != 0xFFFF) {
-        fn_800B2BA8(ref->_00, id, NULL, 0);
+        ACTSetBoneGeo(ref->_00, id, NULL, 0);
         ref->_00->_18[(u16)id]->_136 = 1;
     }
     id = player->_162[1];
     if (id != 0xFFFF) {
-        fn_800B2BA8(ref->_00, id, NULL, 0);
+        ACTSetBoneGeo(ref->_00, id, NULL, 0);
         ref->_00->_18[(u16)id]->_136 = 1;
     }
     id = player->_162[36];
     if (id != 0xFFFF) {
-        fn_800B2BA8(ref->_00, id, NULL, 0);
+        ACTSetBoneGeo(ref->_00, id, NULL, 0);
     }
     id = player->_162[46];
     if (id != 0xFFFF) {
-        fn_800B2BA8(ref->_00, id, NULL, 0);
+        ACTSetBoneGeo(ref->_00, id, NULL, 0);
         ref->_00->_18[(u16)id]->_136 = 1;
     }
     pose = &lbl_8036E548._0140[player->_255];
     if (player->_008[5] != 0) {
         player->_030 = &lbl_8036E548._0140[index];
         pose->_00 = (u8*)player->_008;
-        fn_800126EC(pose, tex, lbl_2_data_278C[0]);
+        FixupAnimSetActor(pose, tex, lbl_2_data_278C[0]);
         pose->_64 = (u8*)player->_008;
-        fn_800126EC(&pose->_64, tex, lbl_2_data_278C[1]);
+        FixupAnimSetActor(&pose->_64, tex, lbl_2_data_278C[1]);
     }
     GetMenuModelParts(&player->_252, &first, &second);
-    fn_8001D180(index, first, 1);
-    fn_8001D180(index, second, 1);
+    ModelSetPartVisible(index, first, 1);
+    ModelSetPartVisible(index, second, 1);
     animA = (void*)player->_008[13];
     if (animA != NULL) {
         animB = (void*)player->_008[14];
         if (animB != NULL) {
-            fn_80025DDC(animA);
-            fn_80014990(index, animA, animB);
-            fn_80025C58(animA, ref);
+            AnimHdr_Relocate(animA);
+            ModelSlotInitAnimInst(index, animA, animB);
+            AnimHdr_Bind(animA, ref);
         }
     }
     player->_030->_CC = 1;
@@ -1322,18 +1322,18 @@ void fn_2_16F78(u8 index) {
     player->_030->_04._10 = 0.5f;
     switch (player->_252) {
     case 2:
-        fn_800638B4(player, ref);
+        InstallBoneCallback(player, ref);
         break;
     case 0x13:
         player->_25C = 1;
         fn_8004B7B4(player, ref);
         break;
     }
-    fn_2_16A98(index, 0, 1, 0, 0, 0, 0);
+    TeamSelectModelSetMotion(index, 0, 1, 0, 0, 0, 0);
 }
 
 // .text:0x00016F0C size:0x6C
-void fn_2_16F0C(u8 index) {
+void TeamSelectModelLinkCharEntry(u8 index) {
     Player0568* player;
     u8 slot;
     s8 kind;
@@ -1352,7 +1352,7 @@ void fn_2_16F0C(u8 index) {
 }
 
 // .text:0x00016DA8 size:0x164
-void fn_2_16DA8(void) {
+void TeamSelectModelsInitSlots(void) {
     s32 i;
 
     lbl_8036E548._3078 = 0;
@@ -1373,7 +1373,7 @@ void fn_2_16DA8(void) {
 }
 
 // .text:0x00016D38 size:0x70
-void fn_2_16D38(void) {
+void TeamSelectModelsClearBuffers(void) {
     s32 i;
 
     for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
@@ -1395,7 +1395,7 @@ void fn_2_16CE0(void) {
 }
 
 // .text:0x00016A98 size:0x248
-void fn_2_16A98(s32 index, s32 anim, u8 loop, s8 arg3, s16 frame, s32 arg5, u8 frames) {
+void TeamSelectModelSetMotion(s32 index, s32 anim, u8 loop, s8 arg3, s16 frame, s32 arg5, u8 frames) {
     f32 speed = 0.0f;
     Player0568* player = lbl_8036E548._2C50[index];
     ActorRef0568* ref;
@@ -1408,14 +1408,14 @@ void fn_2_16A98(s32 index, s32 anim, u8 loop, s8 arg3, s16 frame, s32 arg5, u8 f
     if (player == NULL) {
         return;
     }
-    ref = fn_800111D8(player);
+    ref = ModelGetActorRef(player);
     if (frames != 0) {
         speed = 1.0f / frames;
     }
     if (player->_26C == 0) {
-        fn_800B2B54(player->_000, GET_MODEL_ID(index), 13);
+        ACTSetBoneFlags(player->_000, GET_MODEL_ID(index), 13);
     } else {
-        fn_800B2B54(player->_000, GET_MODEL_ID(index), 1);
+        ACTSetBoneFlags(player->_000, GET_MODEL_ID(index), 1);
     }
     if (anim < 3) {
         slot = 5;
@@ -1423,13 +1423,13 @@ void fn_2_16A98(s32 index, s32 anim, u8 loop, s8 arg3, s16 frame, s32 arg5, u8 f
     }
     value = lbl_2_data_2794[seq];
     if (player->_02C != NULL) {
-        fn_80025EEC(player->_02C + 4, 5, value);
+        AnimInst_SetClip(player->_02C + 4, 5, value);
     }
     pose = player->_030;
     if (pose != NULL && ((Pose0568*)pose)->_CC != 0) {
         pose = &((Pose0568*)pose)->_68;
-        fn_80025EEC(pose, 5, value);
-        fn_80025EEC(&player->_030->_04, 5, value);
+        AnimInst_SetClip(pose, 5, value);
+        AnimInst_SetClip(&player->_030->_04, 5, value);
     }
     if (index < lbl_2_bss_100B8._2D && (bank = player->_010[slot]) != NULL) {
         if (seq >= bank->_0A) {
@@ -1448,12 +1448,12 @@ void fn_2_16A98(s32 index, s32 anim, u8 loop, s8 arg3, s16 frame, s32 arg5, u8 f
 }
 
 // .text:0x00016A74 size:0x24
-void fn_2_16A74(s32 index, s32 flag) {
+void MenuModelSetEnabled(s32 index, s32 flag) {
     lbl_8036E548._0C04[index]._25D = flag != 0;
 }
 
 // .text:0x00016A5C size:0x18
-u8 fn_2_16A5C(s32 index) {
+u8 MenuModelGetEnabled(s32 index) {
     return lbl_8036E548._0C04[index]._25D;
 }
 
@@ -1468,17 +1468,17 @@ u8 fn_2_16A34(s32 index) {
 }
 
 // .text:0x00016870 size:0x1C4
-void fn_2_16870(void) {
+void TeamSelectModelsFrameUpdate(void) {
     s32 i;
 
     for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
-        if (lbl_2_bss_100B8._14[i] != 0 && fn_2_18650(i)) {
+        if (lbl_2_bss_100B8._14[i] != 0 && TeamSelectModelEnqueue(i)) {
             lbl_2_bss_100B8._14[i] = 0;
         }
     }
     lbl_8036E548._307A = 5;
     lbl_8036E548._307C = 1;
-    fn_2_16460();
+    TeamSelectCameraUpdate();
     PSMTXCopy(lbl_2_bss_1010C.mtx, fn_80052768_getCamera(0)->view);
     fn_2_16CE0();
 }

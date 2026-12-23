@@ -18,22 +18,22 @@ typedef struct VecRing {
     /* 0x18 */ int step; // 0 until the first push
 } VecRing; // size: 0x1C
 
-void fn_80023CF4(s32 progressive);
-s32 fn_80023D3C(void);
-void fn_80023D44(s32 progressive);
-BOOL fn_80023D4C(VecRing* ring, Vec* out);
-BOOL fn_80023D98(VecRing* ring, Vec* out);
-BOOL fn_80023DFC(VecRing* ring, Vec* out);
-void fn_80023E48(VecRing* ring, Vec* v);
-void fn_80023EEC(VecRing* ring, Vec* buf, int capacity);
-int fn_80023F0C(TextureDesc* src, TextureDesc* dst, int srcX, int srcY, int w, int h, int dstX, int dstY);
+void SetProgressiveScan(s32 progressive);
+s32 GetProgressiveScan(void);
+void SetProgressiveScanFlag(s32 progressive);
+BOOL RingBufferPeekOldest(VecRing* ring, Vec* out);
+BOOL RingBufferStepBack(VecRing* ring, Vec* out);
+BOOL RingBufferPeekNewest(VecRing* ring, Vec* out);
+void RingBufferPush(VecRing* ring, Vec* v);
+void RingBufferInit(VecRing* ring, Vec* buf, int capacity);
+int CopyTexelBlock(TextureDesc* src, TextureDesc* dst, int srcX, int srcY, int w, int h, int dstX, int dstY);
 void gOz_GXSetTexture(GXTevMode mode, s32 frac, s32 useNormal);
 
-void fn_80024390(camera_803c639c_s* camera, f32* p, s32 type);
+void MtxToProjectionv(camera_803c639c_s* camera, f32* p, s32 type);
 void SetDisplayStateTexture(TextureDesc* tex, GXTexMapID map, u32 tlutName);
-void fn_800245EC(camera_803c639c_s* camera, Mtx view, Vec* points, f32* out, s32 count, s32 arg5);
-void fn_800246D4(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count);
-s32 fn_800247E4(s32 x, s32 y, s32 width, s32 bytes);
+void ProjectToTexCoords(camera_803c639c_s* camera, Mtx view, Vec* points, f32* out, s32 count, s32 arg5);
+void InsertionSort(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count);
+s32 TexelOffset4x4(s32 x, s32 y, s32 width, s32 bytes);
 int multBottomBits_asFloat(int color, int factor);
 int byteWiseMultiply(int value, int factors);
 int LERPToNewRange_Float(int value, int inMin, int inMax, int outMin, int outMax);

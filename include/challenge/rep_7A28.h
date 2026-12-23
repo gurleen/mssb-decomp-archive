@@ -3,16 +3,16 @@
 
 #include "mssbTypes.h"
 
-void fn_1_27560(void* tex);
-void fn_1_27594(void);
-void fn_1_276CC(void);
+void FxEditorSetTexFile(void* tex);
+void FxEditorSpawn(void);
+void FxEditorParamMenu(void);
 void fn_1_27AD0(void);
-void fn_1_27AD4(void);
-void fn_1_27BB8(void);
-void fn_1_27D6C(void);
-void fn_1_27E50(void);
-void fn_1_27E98(void);
-void fn_1_28118(void);
-void fn_1_28200(void);
+void FxEditorModeMenu(void);
+void FxEditorDrawEmitter(void);
+void FxEditorUpdate(void);
+void FxEditorExit(void);
+void FxEditorFrame(void);
+void FxEditorLoad(void);
+void FxEditorEnter(void);
 
 #endif // !__CHALLENGE_rep_7A28_H_

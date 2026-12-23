@@ -3,8 +3,8 @@
 
 #include "mssbTypes.h"
 
-void fn_800521B0(void);
+void FadeTaskUpdate(void);
 void fn_8005240C(struct FadeActor* actor, struct FadeAnim* anim);
-void* fn_80052634(struct FadeActor* actor, struct FadeAnim* anim);
+void* StartFadeTask(struct FadeActor* actor, struct FadeAnim* anim);
 
 #endif // !__STATIC_STATIC_800521B0_H_

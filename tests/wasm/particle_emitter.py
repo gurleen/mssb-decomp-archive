@@ -34,7 +34,7 @@ def cases(game):
 
     def callback(cpu, address, size, name):
         a, b, c, d = (cpu.reg_read(UC_PPC_REG_3 + j) for j in range(4))
-        if name == "fn_80031F34":
+        if name == "ZSortList":
             assert 0 < b <= count
             events.append(["sort", index(a), b])
             if reverse:
@@ -49,14 +49,14 @@ def cases(game):
             events.append(["depth", a, b, c])
         elif name == "GXSetBlendMode":
             events.append(["blend", a, b, c, d])
-        elif name == "fn_8003403C":
+        elif name == "ParticleSetQuadSize":
             events.append(["size", float_bits(0), float_bits(1)])
         else:
             assert b == emitter
             events.append(["draw", index(a)])
         cpu.reg_write(UC_PPC_REG_PC, cpu.reg_read(UC_PPC_REG_LR))
 
-    for fn in ("fn_80031F34", "GXSetZMode", "GXSetBlendMode", "fn_8003403C", "fn_80033CC8"):
+    for fn in ("ZSortList", "GXSetZMode", "GXSetBlendMode", "ParticleSetQuadSize", "ParticleDrawQuad"):
         pc = game.address[fn]
         cpu.hook_add(UC_HOOK_CODE, callback, fn, begin=pc, end=pc)
 
@@ -85,7 +85,7 @@ def cases(game):
             count = 2
         cpu.mem_write(emitter + 12, struct.pack(">IIH", pool, emitter, 0xA000 | count))
         for i in range(count):
-            # The two groups in fn_3_147778 have four and seven particles.
+            # The two groups in ThrownBallTrailInit have four and seven particles.
             kind = (1 if i < 4 else 2) if full else 1 + (case + i) % 2
             life, grow = (30, 5) if kind == 1 else (20, 2)
             delay = 2 * i if kind == 1 else 5
@@ -110,7 +110,7 @@ def cases(game):
             # Control the sort order on both sides, including a changed list head.
             reverse = (case + frame) % 2
             events.clear()
-            done = game.call("fn_3_14737C", emitter)
+            done = game.call("ThrownBallTrailDraw", emitter)
             head, state = struct.unpack(">I4xH", cpu.mem_read(emitter + 12, 10))
             frames.append([reverse, done, index(head), state, snapshot(), events.copy()])
             if full:
@@ -124,7 +124,7 @@ def main():
     samples = list(cases(game))
     with TemporaryDirectory() as folder:
         unit = Path(__file__).with_suffix(".c").resolve()
-        exports = ["fn_3_14737C", "setup", "countWord", "lbl_3_data_26E9C"]
+        exports = ["ThrownBallTrailDraw", "setup", "countWord", "lbl_3_data_26E9C"]
         module = compile_wasm(Path(folder), [unit], exports, imports=True)
         subprocess.run(["node", unit.with_suffix(".mjs"), module],
                        input=json.dumps(samples), text=True, check=True)

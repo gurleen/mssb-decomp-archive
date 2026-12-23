@@ -16,7 +16,7 @@ typedef struct ActorLayoutFile {
     /* 0x20 */ ActorBone bones[1];
 } ActorLayoutFile;
 
-// What fn_800B472C draws: a layout placed by two matrices.
+// What ACTDrawLayoutScene draws: a layout placed by two matrices.
 typedef struct ActorDraw {
     /* 0x00 */ u8 _00[0x8];
     /* 0x08 */ Mtx world;
@@ -24,8 +24,8 @@ typedef struct ActorDraw {
     /* 0x68 */ ActorLayout *layout;
 } ActorDraw;
 
-extern UnkBF068 *fn_800BF068(void);
-extern void fn_800BEA04(Vec pos);
+extern UnkBF068 *GetShadowState(void);
+extern void AddShadowBoundsPoint(Vec pos);
 
 static inline f32 getBoneWeight(s16 flags, f32 weight) {
     switch (flags & 3) {
@@ -46,31 +46,31 @@ Mtx lbl_80111640 = {
     { 0.0f, 1.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, -1.0f, 0.0f },
 };
-extern void fn_800BF2A8(sBone **bones, sHdr *hdr, char *positionArray);
+extern void SKNItLockedCache(sBone **bones, sHdr *hdr, char *positionArray);
 extern void fn_800BC824(DODisplayLayout *layout, void *data);
-extern void fn_800B4CDC(Actor *actor);
+extern void ACTFreeAnims(Actor *actor);
 
 static inline void freeDisplayObj(struct DODisplayObj *dispObj) {
     if (dispObj->displayData) {
-        fn_800ACFB0(dispObj->displayData);
+        HeapFreeLow(dispObj->displayData);
     }
     if (dispObj->lightingData) {
-        fn_800ACFB0(dispObj->lightingData);
+        HeapFreeLow(dispObj->lightingData);
     }
     if (dispObj->textureData) {
-        fn_800ACFB0(dispObj->textureData);
+        HeapFreeLow(dispObj->textureData);
     }
     if (dispObj->colorData) {
-        fn_800ACFB0(dispObj->colorData);
+        HeapFreeLow(dispObj->colorData);
     }
     if (dispObj->positionData) {
-        fn_800ACFB0(dispObj->positionData);
+        HeapFreeLow(dispObj->positionData);
     }
-    fn_800ACFB0(dispObj);
+    HeapFreeLow(dispObj);
 }
 
 // .text:0x800B49E4 size:0x60
-void fn_800B49E4(ActorLayout *layout) {
+void ActorLayoutRelocate(ActorLayout *layout) {
     int i;
 
     layout->hierarchy.Offset = (u32)layout + layout->hierarchy.Offset;
@@ -122,7 +122,7 @@ void haveActLayoutPointToGeoHeader(ActorLayout *layout, char *geoPalette) {
 }
 
 // .text:0x800B472C size:0x1DC
-void fn_800B472C(struct ActorDraw *draw) {
+void ACTDrawLayoutScene(struct ActorDraw *draw) {
     MtxPtr world = draw->world;
     MtxPtr camera = draw->camera;
     int i;
@@ -164,7 +164,7 @@ void fn_800B472C(struct ActorDraw *draw) {
             corners[7].x = obj->xMax;
             corners[7].y = obj->yMin;
             corners[7].z = obj->zMax;
-            if (fn_800B7D3C(0, corners, mtx) != 0) {
+            if (CullViewTestBox(0, corners, mtx) != 0) {
                 if (((ActorLayoutFile *)layout)->bones[i].pad16 & 1) {
                     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
                 } else {
@@ -188,12 +188,12 @@ void fn_800B472C(struct ActorDraw *draw) {
 }
 
 // .text:0x800B4724 size:0x8
-void fn_800B4724(Actor *actor, sHdr *skHeader) {
+void ACTSetSkinFile(Actor *actor, sHdr *skHeader) {
     actor->skHeader = skHeader;
 }
 
 // .text:0x800B43A0 size:0x384
-Actor *fn_800B43A0(ActorLayout *layout) {
+Actor *CreateActor(ActorLayout *layout) {
     Actor *actor;
     u32 boneArraySize;
     u32 forwardSize;
@@ -279,7 +279,7 @@ Actor *fn_800B43A0(ActorLayout *layout) {
     bones = (sBone *)((u8 *)actor->forwardMtxArray + forwardSize + skinSize + orientSize + vertSize + invTransposeSize);
     actor->worldControl.type = 0;
     if (layout->hierarchy.Root != NULL) {
-        fn_800B4084(NULL, (ActorBone *)layout->hierarchy.Root, actor, &boneCount, bones);
+        CreateBone(NULL, (ActorBone *)layout->hierarchy.Root, actor, &boneCount, bones);
     }
     if (boneCount != actor->totalBones) {
         OSPanic("act.c", 496, "Incorrect number of bones in actor");
@@ -307,21 +307,21 @@ void fn_800B4278(Actor *actor) {
     struct DODisplayObj *skin;
 
     skin = actor->skinObject;
-    fn_800B4CDC(actor);
+    ACTFreeAnims(actor);
     for (i = actor->totalBones - 1; i >= 0; i--) {
         dispObj = actor->boneArray[i]->dispObj;
         if (dispObj != NULL) {
             freeDisplayObj(dispObj);
         }
     }
-    fn_800ACFB0(actor);
+    HeapFreeLow(actor);
     if (skin != NULL) {
         freeDisplayObj(actor->skinObject);
     }
 }
 
 // .text:0x800B4084 size:0x1F4
-void fn_800B4084(sBone *parent, ActorBone *layoutBone, Actor *actor, u16 *index, sBone *boneMem) {
+void CreateBone(sBone *parent, ActorBone *layoutBone, Actor *actor, u16 *index, sBone *boneMem) {
     sBone *bone;
 
     while (layoutBone != NULL) {
@@ -367,21 +367,21 @@ void fn_800B4084(sBone *parent, ActorBone *layoutBone, Actor *actor, u16 *index,
         }
         (*index)++;
         if (layoutBone->branch.Children != NULL) {
-            fn_800B4084(bone, (ActorBone *)layoutBone->branch.Children, actor, index, boneMem);
+            CreateBone(bone, (ActorBone *)layoutBone->branch.Children, actor, index, boneMem);
         }
         layoutBone = (ActorBone *)layoutBone->branch.Next;
     }
 }
 
 // .text:0x800B4048 size:0x3C
-BOOL fn_800B4048(Actor **actor, ActorLayout *layout, u16 actorID) {
+BOOL ACTGetFromLayout(Actor **actor, ActorLayout *layout, u16 actorID) {
     layout->actorID = actorID;
-    *actor = fn_800B43A0(layout);
+    *actor = CreateActor(layout);
     return TRUE;
 }
 
 // .text:0x800B3F20 size:0x128
-void fn_800B3F20(Actor *actor) {
+void ACTBuildBoneRange(Actor *actor) {
     Mtx m;
     Vec b;
     Vec a;
@@ -391,10 +391,10 @@ void fn_800B3F20(Actor *actor) {
         if (actor->_88 != NULL) {
             PSMTXConcat(m, lbl_80111640, m);
         }
-        fn_800B34B4(actor, actor->boneArray[actor->_80], m);
-        fn_800B34B4(actor, actor->boneArray[actor->_82], m);
-        fn_800B2C44(actor, actor->_82, &a);
-        fn_800B2C44(actor, actor->_80, &b);
+        ACTBuildBoneMatricesFrom(actor, actor->boneArray[actor->_80], m);
+        ACTBuildBoneMatricesFrom(actor, actor->boneArray[actor->_82], m);
+        ACTGetBonePosition(actor, actor->_82, &a);
+        ACTGetBonePosition(actor, actor->_80, &b);
         b.x = b.x - (a.x - b.x);
         b.z = b.z - (a.z - b.z);
         CTRLSetTranslation(&actor->worldControl, b.x, b.y, b.z);
@@ -402,7 +402,7 @@ void fn_800B3F20(Actor *actor) {
 }
 
 // .text:0x800B3C04 size:0x31C
-u8 fn_800B3C04(s32 arg, Actor *actor, Mtx camera) {
+u8 ACTCullTest(s32 arg, Actor *actor, Mtx camera) {
     sBone *bone = (sBone *)actor->drawPriorityList.Head;
     u8 result = 0;
     struct DODisplayObj *obj;
@@ -439,9 +439,9 @@ u8 fn_800B3C04(s32 arg, Actor *actor, Mtx camera) {
         corners[7].x = 1.2f * obj->xMax;
         corners[7].y = obj->yMin - center.y;
         corners[7].z = 1.2f * obj->zMax;
-        if (fn_800B7D3C(arg, corners, m) != 0) {
+        if (CullViewTestBox(arg, corners, m) != 0) {
             if (actor->_98 & 0x24) {
-                fn_800BEA04(center);
+                AddShadowBoundsPoint(center);
             }
             return 3;
         }
@@ -461,7 +461,7 @@ u8 fn_800B3C04(s32 arg, Actor *actor, Mtx camera) {
         corners[6].z = -2.0f;
         corners[7].x = -2.0f;
         corners[7].z = -2.0f;
-        if (fn_800B7D3C(arg, corners, m) != 0) {
+        if (CullViewTestBox(arg, corners, m) != 0) {
             result = 2;
         }
     }
@@ -493,17 +493,17 @@ u8 fn_800B3C04(s32 arg, Actor *actor, Mtx camera) {
             corners[7].y = obj->yMin;
             corners[7].z = obj->zMax;
             PSMTXConcat(camera, obj->worldMatrix, m);
-            if (fn_800B7D3C(arg, corners, m) != 0) {
+            if (CullViewTestBox(arg, corners, m) != 0) {
                 if (actor->_98 & 0x24) {
                     PSMTXMultVec(obj->worldMatrix, &center, &center);
-                    fn_800BEA04(center);
+                    AddShadowBoundsPoint(center);
                 }
                 return 3;
             }
         }
     }
     if (result != 0 && (actor->_98 & 4)) {
-        fn_800BEA04(center);
+        AddShadowBoundsPoint(center);
     }
     return result;
 }
@@ -515,7 +515,7 @@ void fn_800B3A78(Actor *actor, MtxPtr camera, u8 numLights, ...) {
 
     if (actor->_98 & 9) {
         if (actor->skinObject != NULL) {
-            fn_800B2D5C(actor);
+            ACTApplySkin(actor);
             GXInvalidateVtxCache();
             va_start(list, numLights);
             if (actor->skHeader != NULL) {
@@ -556,7 +556,7 @@ void f_BuildBoneSkinOrientationMatrix(sBone *bone, MtxPtr parent) {
 }
 
 // .text:0x800B34B4 size:0x2F0
-void fn_800B34B4(Actor *actor, sBone *bone, MtxPtr parentMtx) {
+void ACTBuildBoneMatricesFrom(Actor *actor, sBone *bone, MtxPtr parentMtx) {
     f32 weight;
     sBone *parent;
     u16 i;
@@ -570,7 +570,7 @@ void fn_800B34B4(Actor *actor, sBone *bone, MtxPtr parentMtx) {
     }
     parent = (sBone *)bone->branch.Parent;
     if (parent != NULL) {
-        fn_800B34B4(actor, parent, parentMtx);
+        ACTBuildBoneMatricesFrom(actor, parent, parentMtx);
     }
     if (bone->_134 & 0x20) {
         if (bone->_134 & 4) {
@@ -585,11 +585,11 @@ void fn_800B34B4(Actor *actor, sBone *bone, MtxPtr parentMtx) {
     }
     if (bone->animationCtrl.type != 0) {
         if (actor->_88 == NULL) {
-            fn_800B84AC(&bone->animationCtrl, &bone->_A4, &bone->animationCtrl, weight);
+            CTRLInterpolate(&bone->animationCtrl, &bone->_A4, &bone->animationCtrl, weight);
             CTRLBuildMatrix(&bone->animationCtrl, m);
         } else if (actor->_94 == NULL || !actor->_94(bone, actor->boneArray[actor->_88[i]], m, weight)) {
             other = actor->boneArray[actor->_88[i]];
-            fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+            CTRLInterpolate(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
             if (bone->branch.Parent != NULL) {
                 CTRLBuildMatrix_FlipY(&other->animationCtrl, m);
             } else {
@@ -658,11 +658,11 @@ void fn_800B313C(Actor *actor) {
         }
         if (bone->animationCtrl.type != 0) {
             if (actor->_88 == NULL) {
-                fn_800B84AC(&bone->animationCtrl, &bone->_A4, &bone->animationCtrl, weight);
+                CTRLInterpolate(&bone->animationCtrl, &bone->_A4, &bone->animationCtrl, weight);
                 CTRLBuildMatrix(&bone->animationCtrl, m);
             } else if (actor->_94 == NULL || !actor->_94(bone, actor->boneArray[actor->_88[i]], m, weight)) {
                 other = actor->boneArray[actor->_88[i]];
-                fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+                CTRLInterpolate(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
                 if (bone->branch.Parent != NULL) {
                     CTRLBuildMatrix_FlipY(&other->animationCtrl, m);
                 } else {
@@ -688,7 +688,7 @@ void fn_800B313C(Actor *actor) {
                 PSMTXConcat(orient, m, m);
             }
         } else {
-            fn_800B84AC(&ctrl, &bone->_A4, &bone->orientationCtrl, weight);
+            CTRLInterpolate(&ctrl, &bone->_A4, &bone->orientationCtrl, weight);
             CTRLBuildMatrix(&ctrl, m);
         }
         parent = (sBone *)bone->branch.Parent;
@@ -712,7 +712,7 @@ void fn_800B313C(Actor *actor) {
 
 // .text:0x800B2DD0 size:0x36C
 // The target also reads parentMtx before initialization.
-void fn_800B2DD0(Actor *actor, sBone *bone) {
+void ACTBuildBoneMatrices(Actor *actor, sBone *bone) {
     f32 weight;
     u16 i;
     sBone *other;
@@ -738,7 +738,7 @@ void fn_800B2DD0(Actor *actor, sBone *bone) {
     }
     if (bone->animationCtrl.type != 0) {
         if (actor->_88 == NULL) {
-            fn_800B84AC(&bone->animationCtrl, &bone->_A4, &bone->animationCtrl, weight);
+            CTRLInterpolate(&bone->animationCtrl, &bone->_A4, &bone->animationCtrl, weight);
             CTRLBuildMatrix(&bone->animationCtrl, m);
         } else if (actor->_94 == NULL || !actor->_94(bone, actor->boneArray[actor->_88[0]], m, weight)) {
             for (i = 0; i < actor->totalBones; i++) {
@@ -747,7 +747,7 @@ void fn_800B2DD0(Actor *actor, sBone *bone) {
                     break;
                 }
             }
-            fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+            CTRLInterpolate(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
             if (bone->branch.Parent != NULL) {
                 CTRLBuildMatrix_FlipY(&other->animationCtrl, m);
             } else {
@@ -773,7 +773,7 @@ void fn_800B2DD0(Actor *actor, sBone *bone) {
             PSMTXConcat(orient, m, m);
         }
     } else {
-        fn_800B84AC(&ctrl, &bone->_A4, &bone->orientationCtrl, weight);
+        CTRLInterpolate(&ctrl, &bone->_A4, &bone->orientationCtrl, weight);
         CTRLBuildMatrix(&ctrl, m);
     }
     parent = (sBone *)bone->branch.Parent;
@@ -793,17 +793,17 @@ void fn_800B2DD0(Actor *actor, sBone *bone) {
         }
     }
     for (child = (sBone *)bone->branch.Children; child != NULL; child = (sBone *)child->branch.Next) {
-        fn_800B2DD0(actor, child);
+        ACTBuildBoneMatrices(actor, child);
     }
 }
 
 // .text:0x800B2D5C size:0x74
-void fn_800B2D5C(Actor *actor) {
+void ACTApplySkin(Actor *actor) {
     GQRSetup5(8, 4, 8, 4);
     if (actor->skinObject->positionData->quantizeInfo == 0x40) {
         SKNIt(actor->boneArray, actor->skHeader, actor->skinObject->positionData->positionArray);
     } else {
-        fn_800BF2A8(actor->boneArray, actor->skHeader, actor->skinObject->positionData->positionArray);
+        SKNItLockedCache(actor->boneArray, actor->skHeader, actor->skinObject->positionData->positionArray);
     }
 }
 
@@ -831,12 +831,12 @@ void ACTSort(Actor *actor) {
 }
 
 // .text:0x800B2C88 size:0x34
-void fn_800B2C88(Actor *actor, u16 boneIndex, Mtx m) {
+void ACTGetBoneMtx(Actor *actor, u16 boneIndex, Mtx m) {
     PSMTXCopy(actor->forwardMtxArray + boneIndex * 3, m);
 }
 
 // .text:0x800B2C44 size:0x44
-void fn_800B2C44(Actor *actor, u16 boneIndex, Vec *v) {
+void ACTGetBonePosition(Actor *actor, u16 boneIndex, Vec *v) {
     v->x = 0.0f;
     v->y = 0.0f;
     v->z = 0.0f;
@@ -844,29 +844,29 @@ void fn_800B2C44(Actor *actor, u16 boneIndex, Vec *v) {
 }
 
 // .text:0x800B2C10 size:0x34
-void fn_800B2C10(Actor *actor, u16 boneIndex, Vec *v) {
+void ACTTransformByBoneMtx(Actor *actor, u16 boneIndex, Vec *v) {
     PSMTXMultVec(actor->forwardMtxArray + boneIndex * 3, v, v);
 }
 
 // .text:0x800B2C08 size:0x8
-void fn_800B2C08(Actor *actor, u16 value) {
+void ACTSetCullBone(Actor *actor, u16 value) {
     actor->_84 = value;
 }
 
 // .text:0x800B2BFC size:0xC
-void fn_800B2BFC(Actor *actor, u16 a, u16 b) {
+void ACTSetBoneRange(Actor *actor, u16 a, u16 b) {
     actor->_80 = a;
     actor->_82 = b;
 }
 
 // .text:0x800B2BE4 size:0x18
-void fn_800B2BE4(Actor *actor, u16 boneIndex) {
+void ACTResetBoneGeo(Actor *actor, u16 boneIndex) {
     sBone *bone = actor->boneArray[boneIndex];
     bone->dispObj = bone->_18;
 }
 
 // .text:0x800B2BA8 size:0x3C
-struct DODisplayObj *fn_800B2BA8(Actor *actor, u16 boneIndex, Actor *src, u16 srcIndex) {
+struct DODisplayObj *ACTSetBoneGeo(Actor *actor, u16 boneIndex, Actor *src, u16 srcIndex) {
     sBone *bone = actor->boneArray[boneIndex];
     struct DODisplayObj *old = bone->dispObj;
     if (src != NULL) {
@@ -878,7 +878,7 @@ struct DODisplayObj *fn_800B2BA8(Actor *actor, u16 boneIndex, Actor *src, u16 sr
 }
 
 // .text:0x800B2B74 size:0x34
-void fn_800B2B74(Actor *actor, u16 boneIndex) {
+void ACTAppendBoneToDrawList(Actor *actor, u16 boneIndex) {
     DSInsertListObject(&actor->drawPriorityList, actor->drawPriorityList.Tail, (Ptr)actor->boneArray[boneIndex]);
 }
 
@@ -888,7 +888,7 @@ void Set_FUN_800b2b6c(Actor *actor, u16 *value) {
 }
 
 // .text:0x800B2B54 size:0x18
-void fn_800B2B54(Actor *actor, u16 boneIndex, u8 value) {
+void ACTSetBoneFlags(Actor *actor, u16 boneIndex, u8 value) {
     actor->boneArray[boneIndex]->_134 = value;
 }
 
@@ -908,7 +908,7 @@ void fn_800B2AC8(ActorLayout *layout) {
         if (((ActorLayoutFile *)layout)->bones[i].pad16 & 0x18) {
             if (((ActorLayoutFile *)layout)->bones[i].geoFileID != 0xFFFF) {
                 dispLayout = pal->descriptorArray[((ActorLayoutFile *)layout)->bones[i].geoFileID].layout;
-                fn_800BC824(dispLayout, fn_800BF068()->_08);
+                fn_800BC824(dispLayout, GetShadowState()->_08);
             }
         }
     }

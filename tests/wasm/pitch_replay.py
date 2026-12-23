@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from harness import GameCube, compile_wasm
 
 
-ACTIONS = ("fn_3_219A0", "fn_3_21768", "fn_3_20EEC", "fn_3_212A0", "fn_3_20FB0")
+ACTIONS = ("PitcherAIReset", "PitcherAIPlanPitchCurve", "PitcherAIPickMoundLocation", "PitcherAIChoosePitchType", "PitcherAIPickPitchLocation")
 SOURCES = ("../game/rep_940", "../game/rep_1838", "../game/ai_parameters", "../game/rep_D68",
            "../game/play_state", "../game/mode_state", "game_defaults", "../Dolphin/MSL_C/MSL_Common/rand")
 

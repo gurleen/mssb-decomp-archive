@@ -125,20 +125,20 @@ extern struct {
 
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_800363D8(MenuTask0AB0* task, s32, s32, s32, s32);
-extern void fn_8001F228(void);
-extern s32 fn_80035838(AramEntry0AB0* entry, s32 count);
-extern void fn_80035B50(s32);
+extern void SlotObjSetLayerCell(MenuTask0AB0* task, s32, s32, s32, s32);
+extern void ModelSystemReset(void);
+extern s32 SpaniLoad(AramEntry0AB0* entry, s32 count);
+extern void SpaniFree(s32);
 extern void* ARAMTransfer(AramEntry0AB0* entry, s32 arg1, s32 arg2, u32 aram);
 
-extern void fn_8000FE54(void);
-extern void fn_8000F8F4(MenuTask0AB0* task);
-extern u16 fn_8000F988(MenuTask0AB0* task, s32, u16, s32, s32, s32);
-extern void fn_8000FE08(s32 id, s32, s32);
-extern void fn_80053FE8(void);
-extern u8 fn_8006C100(s16);
-extern s32 fn_8006C268(s16* totals);
-extern void fn_8006C2B4(s16* totals, Unk1A8240Entry* stats);
+extern void TextClearAllSlots(void);
+extern void TextReleaseTaskRefs(MenuTask0AB0* task);
+extern u16 TextCreateForObject(MenuTask0AB0* task, s32, u16, s32, s32, s32);
+extern void TextSetString(s32 id, s32, s32);
+extern void ScreenBannerTaskInit(void);
+extern u8 FindThresholdIndex(s16);
+extern s32 StatsTotal(s16* totals);
+extern void ComputeRecordScores(s16* totals, Unk1A8240Entry* stats);
 
 extern u8 lbl_800EFBA4[0x10];
 
@@ -149,15 +149,15 @@ extern struct {
 
 // rep_0788
 
-extern void fn_2_54474(void);
-extern void fn_8000F4B8(s32, s32, s32, s32);
+extern void MenuClearGridCells(void);
+extern void TextSetPadMask(s32, s32, s32, s32);
 
 // rep_0A58
-extern s16 fn_2_53BC8(MenuItem0AB0* item);
-extern void fn_2_53DF8(MenuTask0AB0* task);
-extern void fn_2_53F88(MenuTask0AB0* task);
-extern void fn_2_54120(void);
-extern void fn_2_54354(MenuEntry0AB0* entries, s32 count);
+extern s16 GridCellRequestedState(MenuItem0AB0* item);
+extern void GridResetCellSlots(MenuTask0AB0* task);
+extern void GridRunCellCallbacks(MenuTask0AB0* task);
+extern void GridClearFlags(void);
+extern void GridSpawnCells(MenuEntry0AB0* entries, s32 count);
 
 AramEntry0AB0 lbl_2_data_20BF0 = { 0x0000040B, 0x40076AE0, 0x18ED7000, 0x00036BC8 };
 
@@ -928,180 +928,180 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_67D48, { 0x00060002, 0x00010007, 0x00000000 } },
     { fn_2_67D48, { 0x00070003, 0x00010008, 0x00000000 } },
     { fn_2_67B94, { 0x00080000, 0x00020009, 0x00000000 } },
-    { fn_2_67780, { 0x00090000, 0x0002000C, 0x00000000 } },
+    { RecordCellShowSelectedModeIcon, { 0x00090000, 0x0002000C, 0x00000000 } },
     { fn_2_67588, { 0x000A0000, 0x0002000A, 0x00000000 } },
     { fn_2_67390, { 0x000B0000, 0x0002000B, 0x00000000 } },
     { fn_2_671DC, { 0x000C0000, 0x0004000D, 0x00000000 } },
     { fn_2_671DC, { 0x000D0000, 0x0004000E, 0x00000000 } },
-    { fn_2_66FC8, { 0x000E0000, 0x0004000F, 0x00000000 } },
-    { fn_2_66FC8, { 0x000F0001, 0x00040010, 0x00000000 } },
-    { fn_2_66FC8, { 0x00100002, 0x00040011, 0x00000000 } },
-    { fn_2_66FC8, { 0x00110003, 0x00040012, 0x00000000 } },
+    { RecordCellShowSubTab, { 0x000E0000, 0x0004000F, 0x00000000 } },
+    { RecordCellShowSubTab, { 0x000F0001, 0x00040010, 0x00000000 } },
+    { RecordCellShowSubTab, { 0x00100002, 0x00040011, 0x00000000 } },
+    { RecordCellShowSubTab, { 0x00110003, 0x00040012, 0x00000000 } },
     { fn_2_66188, { 0x00120000, 0x00090013, 0x00000000 } },
     { fn_2_66038, { 0x00130000, 0x00090014, 0x00000000 } },
-    { fn_2_65E50, { 0x00140000, 0x00090015, 0x00000000 } },
-    { fn_2_65C84, { 0x00150001, 0x00090016, 0x00000000 } },
-    { fn_2_65A00, { 0x00160002, 0x00090017, 0x00000000 } },
-    { fn_2_65850, { 0x00170003, 0x00090018, 0x00000000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00140000, 0x00090015, 0x00000000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00150001, 0x00090016, 0x00000000 } },
+    { RecordCellHighlightSelected, { 0x00160002, 0x00090017, 0x00000000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00170003, 0x00090018, 0x00000000 } },
     { fn_2_66038, { 0x00180000, 0x00090019, 0x00010000 } },
-    { fn_2_65E50, { 0x00190000, 0x0009001A, 0x00010000 } },
-    { fn_2_65C84, { 0x001A0001, 0x0009001B, 0x00010000 } },
-    { fn_2_65A00, { 0x001B0002, 0x0009001C, 0x00010000 } },
-    { fn_2_65850, { 0x001C0003, 0x0009001D, 0x00010000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00190000, 0x0009001A, 0x00010000 } },
+    { RecordCellShowSavedFlagFrame, { 0x001A0001, 0x0009001B, 0x00010000 } },
+    { RecordCellHighlightSelected, { 0x001B0002, 0x0009001C, 0x00010000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x001C0003, 0x0009001D, 0x00010000 } },
     { fn_2_66038, { 0x001D0000, 0x0009001E, 0x00020000 } },
-    { fn_2_65E50, { 0x001E0000, 0x0009001F, 0x00020000 } },
-    { fn_2_65C84, { 0x001F0001, 0x00090020, 0x00020000 } },
-    { fn_2_65A00, { 0x00200002, 0x00090021, 0x00020000 } },
-    { fn_2_65850, { 0x00210003, 0x00090022, 0x00020000 } },
+    { RecordCellShowSavedFlagIcon, { 0x001E0000, 0x0009001F, 0x00020000 } },
+    { RecordCellShowSavedFlagFrame, { 0x001F0001, 0x00090020, 0x00020000 } },
+    { RecordCellHighlightSelected, { 0x00200002, 0x00090021, 0x00020000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00210003, 0x00090022, 0x00020000 } },
     { fn_2_66038, { 0x00220000, 0x00090023, 0x00030000 } },
-    { fn_2_65E50, { 0x00230000, 0x00090024, 0x00030000 } },
-    { fn_2_65C84, { 0x00240001, 0x00090025, 0x00030000 } },
-    { fn_2_65A00, { 0x00250002, 0x00090026, 0x00030000 } },
-    { fn_2_65850, { 0x00260003, 0x00090027, 0x00030000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00230000, 0x00090024, 0x00030000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00240001, 0x00090025, 0x00030000 } },
+    { RecordCellHighlightSelected, { 0x00250002, 0x00090026, 0x00030000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00260003, 0x00090027, 0x00030000 } },
     { fn_2_66038, { 0x00270000, 0x00090028, 0x00040000 } },
-    { fn_2_65E50, { 0x00280000, 0x00090029, 0x00040000 } },
-    { fn_2_65C84, { 0x00290001, 0x0009002A, 0x00040000 } },
-    { fn_2_65A00, { 0x002A0002, 0x0009002B, 0x00040000 } },
-    { fn_2_65850, { 0x002B0003, 0x0009002C, 0x00040000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00280000, 0x00090029, 0x00040000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00290001, 0x0009002A, 0x00040000 } },
+    { RecordCellHighlightSelected, { 0x002A0002, 0x0009002B, 0x00040000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x002B0003, 0x0009002C, 0x00040000 } },
     { fn_2_66038, { 0x002C0000, 0x0009002D, 0x00050000 } },
-    { fn_2_65E50, { 0x002D0000, 0x0009002E, 0x00050000 } },
-    { fn_2_65C84, { 0x002E0001, 0x0009002F, 0x00050000 } },
-    { fn_2_65A00, { 0x002F0002, 0x00090030, 0x00050000 } },
-    { fn_2_65850, { 0x00300003, 0x00090031, 0x00050000 } },
+    { RecordCellShowSavedFlagIcon, { 0x002D0000, 0x0009002E, 0x00050000 } },
+    { RecordCellShowSavedFlagFrame, { 0x002E0001, 0x0009002F, 0x00050000 } },
+    { RecordCellHighlightSelected, { 0x002F0002, 0x00090030, 0x00050000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00300003, 0x00090031, 0x00050000 } },
     { fn_2_66038, { 0x00310000, 0x00090032, 0x00060000 } },
-    { fn_2_65E50, { 0x00320000, 0x00090033, 0x00060000 } },
-    { fn_2_65C84, { 0x00330001, 0x00090034, 0x00060000 } },
-    { fn_2_65A00, { 0x00340002, 0x00090035, 0x00060000 } },
-    { fn_2_65850, { 0x00350003, 0x00090036, 0x00060000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00320000, 0x00090033, 0x00060000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00330001, 0x00090034, 0x00060000 } },
+    { RecordCellHighlightSelected, { 0x00340002, 0x00090035, 0x00060000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00350003, 0x00090036, 0x00060000 } },
     { fn_2_66038, { 0x00360000, 0x00090037, 0x00070000 } },
-    { fn_2_65E50, { 0x00370000, 0x00090038, 0x00070000 } },
-    { fn_2_65C84, { 0x00380001, 0x00090039, 0x00070000 } },
-    { fn_2_65A00, { 0x00390002, 0x0009003A, 0x00070000 } },
-    { fn_2_65850, { 0x003A0003, 0x0009003B, 0x00070000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00370000, 0x00090038, 0x00070000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00380001, 0x00090039, 0x00070000 } },
+    { RecordCellHighlightSelected, { 0x00390002, 0x0009003A, 0x00070000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x003A0003, 0x0009003B, 0x00070000 } },
     { fn_2_66038, { 0x003B0000, 0x0009003C, 0x00080000 } },
-    { fn_2_65E50, { 0x003C0000, 0x0009003D, 0x00080000 } },
-    { fn_2_65C84, { 0x003D0001, 0x0009003E, 0x00080000 } },
-    { fn_2_65A00, { 0x003E0002, 0x0009003F, 0x00080000 } },
-    { fn_2_65850, { 0x003F0003, 0x00090040, 0x00080000 } },
+    { RecordCellShowSavedFlagIcon, { 0x003C0000, 0x0009003D, 0x00080000 } },
+    { RecordCellShowSavedFlagFrame, { 0x003D0001, 0x0009003E, 0x00080000 } },
+    { RecordCellHighlightSelected, { 0x003E0002, 0x0009003F, 0x00080000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x003F0003, 0x00090040, 0x00080000 } },
     { fn_2_66038, { 0x00400000, 0x00090041, 0x00090000 } },
-    { fn_2_65E50, { 0x00410000, 0x00090042, 0x00090000 } },
-    { fn_2_65C84, { 0x00420001, 0x00090043, 0x00090000 } },
-    { fn_2_65A00, { 0x00430002, 0x00090044, 0x00090000 } },
-    { fn_2_65850, { 0x00440003, 0x00090045, 0x00090000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00410000, 0x00090042, 0x00090000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00420001, 0x00090043, 0x00090000 } },
+    { RecordCellHighlightSelected, { 0x00430002, 0x00090044, 0x00090000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00440003, 0x00090045, 0x00090000 } },
     { fn_2_66038, { 0x00450000, 0x00090046, 0x000A0000 } },
-    { fn_2_65E50, { 0x00460000, 0x00090047, 0x000A0000 } },
-    { fn_2_65C84, { 0x00470001, 0x00090048, 0x000A0000 } },
-    { fn_2_65A00, { 0x00480002, 0x00090049, 0x000A0000 } },
-    { fn_2_65850, { 0x00490003, 0x0009004A, 0x000A0000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00460000, 0x00090047, 0x000A0000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00470001, 0x00090048, 0x000A0000 } },
+    { RecordCellHighlightSelected, { 0x00480002, 0x00090049, 0x000A0000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00490003, 0x0009004A, 0x000A0000 } },
     { fn_2_66038, { 0x004A0000, 0x0009004B, 0x000B0000 } },
-    { fn_2_65E50, { 0x004B0000, 0x0009004C, 0x000B0000 } },
-    { fn_2_65C84, { 0x004C0001, 0x0009004D, 0x000B0000 } },
-    { fn_2_65A00, { 0x004D0002, 0x0009004E, 0x000B0000 } },
-    { fn_2_65850, { 0x004E0003, 0x0009004F, 0x000B0000 } },
+    { RecordCellShowSavedFlagIcon, { 0x004B0000, 0x0009004C, 0x000B0000 } },
+    { RecordCellShowSavedFlagFrame, { 0x004C0001, 0x0009004D, 0x000B0000 } },
+    { RecordCellHighlightSelected, { 0x004D0002, 0x0009004E, 0x000B0000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x004E0003, 0x0009004F, 0x000B0000 } },
     { fn_2_66038, { 0x004F0000, 0x00090050, 0x000C0000 } },
-    { fn_2_65E50, { 0x00500000, 0x00090051, 0x000C0000 } },
-    { fn_2_65C84, { 0x00510001, 0x00090052, 0x000C0000 } },
-    { fn_2_65A00, { 0x00520002, 0x00090053, 0x000C0000 } },
-    { fn_2_65850, { 0x00530003, 0x00090054, 0x000C0000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00500000, 0x00090051, 0x000C0000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00510001, 0x00090052, 0x000C0000 } },
+    { RecordCellHighlightSelected, { 0x00520002, 0x00090053, 0x000C0000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00530003, 0x00090054, 0x000C0000 } },
     { fn_2_66038, { 0x00540000, 0x00090055, 0x000D0000 } },
-    { fn_2_65E50, { 0x00550000, 0x00090056, 0x000D0000 } },
-    { fn_2_65C84, { 0x00560001, 0x00090057, 0x000D0000 } },
-    { fn_2_65A00, { 0x00570002, 0x00090058, 0x000D0000 } },
-    { fn_2_65850, { 0x00580003, 0x00090059, 0x000D0000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00550000, 0x00090056, 0x000D0000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00560001, 0x00090057, 0x000D0000 } },
+    { RecordCellHighlightSelected, { 0x00570002, 0x00090058, 0x000D0000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00580003, 0x00090059, 0x000D0000 } },
     { fn_2_66038, { 0x00590000, 0x0009005A, 0x000E0000 } },
-    { fn_2_65E50, { 0x005A0000, 0x0009005B, 0x000E0000 } },
-    { fn_2_65C84, { 0x005B0001, 0x0009005C, 0x000E0000 } },
-    { fn_2_65A00, { 0x005C0002, 0x0009005D, 0x000E0000 } },
-    { fn_2_65850, { 0x005D0003, 0x0009005E, 0x000E0000 } },
+    { RecordCellShowSavedFlagIcon, { 0x005A0000, 0x0009005B, 0x000E0000 } },
+    { RecordCellShowSavedFlagFrame, { 0x005B0001, 0x0009005C, 0x000E0000 } },
+    { RecordCellHighlightSelected, { 0x005C0002, 0x0009005D, 0x000E0000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x005D0003, 0x0009005E, 0x000E0000 } },
     { fn_2_66038, { 0x005E0000, 0x0009005F, 0x000F0000 } },
-    { fn_2_65E50, { 0x005F0000, 0x00090060, 0x000F0000 } },
-    { fn_2_65C84, { 0x00600001, 0x00090061, 0x000F0000 } },
-    { fn_2_65A00, { 0x00610002, 0x00090062, 0x000F0000 } },
-    { fn_2_65850, { 0x00620003, 0x00090063, 0x000F0000 } },
+    { RecordCellShowSavedFlagIcon, { 0x005F0000, 0x00090060, 0x000F0000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00600001, 0x00090061, 0x000F0000 } },
+    { RecordCellHighlightSelected, { 0x00610002, 0x00090062, 0x000F0000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00620003, 0x00090063, 0x000F0000 } },
     { fn_2_66038, { 0x00630000, 0x00090064, 0x00100000 } },
-    { fn_2_65E50, { 0x00640000, 0x00090065, 0x00100000 } },
-    { fn_2_65C84, { 0x00650001, 0x00090066, 0x00100000 } },
-    { fn_2_65A00, { 0x00660002, 0x00090067, 0x00100000 } },
-    { fn_2_65850, { 0x00670003, 0x00090068, 0x00100000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00640000, 0x00090065, 0x00100000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00650001, 0x00090066, 0x00100000 } },
+    { RecordCellHighlightSelected, { 0x00660002, 0x00090067, 0x00100000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00670003, 0x00090068, 0x00100000 } },
     { fn_2_66038, { 0x00680000, 0x00090069, 0x00110000 } },
-    { fn_2_65E50, { 0x00690000, 0x0009006A, 0x00110000 } },
-    { fn_2_65C84, { 0x006A0001, 0x0009006B, 0x00110000 } },
-    { fn_2_65A00, { 0x006B0002, 0x0009006C, 0x00110000 } },
-    { fn_2_65850, { 0x006C0003, 0x0009006D, 0x00110000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00690000, 0x0009006A, 0x00110000 } },
+    { RecordCellShowSavedFlagFrame, { 0x006A0001, 0x0009006B, 0x00110000 } },
+    { RecordCellHighlightSelected, { 0x006B0002, 0x0009006C, 0x00110000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x006C0003, 0x0009006D, 0x00110000 } },
     { fn_2_66038, { 0x006D0000, 0x0009006E, 0x00120000 } },
-    { fn_2_65E50, { 0x006E0000, 0x0009006F, 0x00120000 } },
-    { fn_2_65C84, { 0x006F0001, 0x00090070, 0x00120000 } },
-    { fn_2_65A00, { 0x00700002, 0x00090071, 0x00120000 } },
-    { fn_2_65850, { 0x00710003, 0x00090072, 0x00120000 } },
+    { RecordCellShowSavedFlagIcon, { 0x006E0000, 0x0009006F, 0x00120000 } },
+    { RecordCellShowSavedFlagFrame, { 0x006F0001, 0x00090070, 0x00120000 } },
+    { RecordCellHighlightSelected, { 0x00700002, 0x00090071, 0x00120000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00710003, 0x00090072, 0x00120000 } },
     { fn_2_66038, { 0x00720000, 0x00090073, 0x00130000 } },
-    { fn_2_65E50, { 0x00730000, 0x00090074, 0x00130000 } },
-    { fn_2_65C84, { 0x00740001, 0x00090075, 0x00130000 } },
-    { fn_2_65A00, { 0x00750002, 0x00090076, 0x00130000 } },
-    { fn_2_65850, { 0x00760003, 0x00090077, 0x00130000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00730000, 0x00090074, 0x00130000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00740001, 0x00090075, 0x00130000 } },
+    { RecordCellHighlightSelected, { 0x00750002, 0x00090076, 0x00130000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00760003, 0x00090077, 0x00130000 } },
     { fn_2_66038, { 0x00770000, 0x00090078, 0x00140000 } },
-    { fn_2_65E50, { 0x00780000, 0x00090079, 0x00140000 } },
-    { fn_2_65C84, { 0x00790001, 0x0009007A, 0x00140000 } },
-    { fn_2_65A00, { 0x007A0002, 0x0009007B, 0x00140000 } },
-    { fn_2_65850, { 0x007B0003, 0x0009007C, 0x00140000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00780000, 0x00090079, 0x00140000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00790001, 0x0009007A, 0x00140000 } },
+    { RecordCellHighlightSelected, { 0x007A0002, 0x0009007B, 0x00140000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x007B0003, 0x0009007C, 0x00140000 } },
     { fn_2_66038, { 0x007C0000, 0x0009007D, 0x00150000 } },
-    { fn_2_65E50, { 0x007D0000, 0x0009007E, 0x00150000 } },
-    { fn_2_65C84, { 0x007E0001, 0x0009007F, 0x00150000 } },
-    { fn_2_65A00, { 0x007F0002, 0x00090080, 0x00150000 } },
-    { fn_2_65850, { 0x00800003, 0x00090081, 0x00150000 } },
+    { RecordCellShowSavedFlagIcon, { 0x007D0000, 0x0009007E, 0x00150000 } },
+    { RecordCellShowSavedFlagFrame, { 0x007E0001, 0x0009007F, 0x00150000 } },
+    { RecordCellHighlightSelected, { 0x007F0002, 0x00090080, 0x00150000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00800003, 0x00090081, 0x00150000 } },
     { fn_2_66038, { 0x00810000, 0x00090082, 0x00160000 } },
-    { fn_2_65E50, { 0x00820000, 0x00090083, 0x00160000 } },
-    { fn_2_65C84, { 0x00830001, 0x00090084, 0x00160000 } },
-    { fn_2_65A00, { 0x00840002, 0x00090085, 0x00160000 } },
-    { fn_2_65850, { 0x00850003, 0x00090086, 0x00160000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00820000, 0x00090083, 0x00160000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00830001, 0x00090084, 0x00160000 } },
+    { RecordCellHighlightSelected, { 0x00840002, 0x00090085, 0x00160000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00850003, 0x00090086, 0x00160000 } },
     { fn_2_66038, { 0x00860000, 0x00090087, 0x00170000 } },
-    { fn_2_65E50, { 0x00870000, 0x00090088, 0x00170000 } },
-    { fn_2_65C84, { 0x00880001, 0x00090089, 0x00170000 } },
-    { fn_2_65A00, { 0x00890002, 0x0009008A, 0x00170000 } },
-    { fn_2_65850, { 0x008A0003, 0x0009008B, 0x00170000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00870000, 0x00090088, 0x00170000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00880001, 0x00090089, 0x00170000 } },
+    { RecordCellHighlightSelected, { 0x00890002, 0x0009008A, 0x00170000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x008A0003, 0x0009008B, 0x00170000 } },
     { fn_2_66038, { 0x008B0000, 0x0009008C, 0x00180000 } },
-    { fn_2_65E50, { 0x008C0000, 0x0009008D, 0x00180000 } },
-    { fn_2_65C84, { 0x008D0001, 0x0009008E, 0x00180000 } },
-    { fn_2_65A00, { 0x008E0002, 0x0009008F, 0x00180000 } },
-    { fn_2_65850, { 0x008F0003, 0x00090090, 0x00180000 } },
+    { RecordCellShowSavedFlagIcon, { 0x008C0000, 0x0009008D, 0x00180000 } },
+    { RecordCellShowSavedFlagFrame, { 0x008D0001, 0x0009008E, 0x00180000 } },
+    { RecordCellHighlightSelected, { 0x008E0002, 0x0009008F, 0x00180000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x008F0003, 0x00090090, 0x00180000 } },
     { fn_2_66038, { 0x00900000, 0x00090091, 0x00190000 } },
-    { fn_2_65E50, { 0x00910000, 0x00090092, 0x00190000 } },
-    { fn_2_65C84, { 0x00920001, 0x00090093, 0x00190000 } },
-    { fn_2_65A00, { 0x00930002, 0x00090094, 0x00190000 } },
-    { fn_2_65850, { 0x00940003, 0x00090095, 0x00190000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00910000, 0x00090092, 0x00190000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00920001, 0x00090093, 0x00190000 } },
+    { RecordCellHighlightSelected, { 0x00930002, 0x00090094, 0x00190000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00940003, 0x00090095, 0x00190000 } },
     { fn_2_66038, { 0x00950000, 0x00090096, 0x001A0000 } },
-    { fn_2_65E50, { 0x00960000, 0x00090097, 0x001A0000 } },
-    { fn_2_65C84, { 0x00970001, 0x00090098, 0x001A0000 } },
-    { fn_2_65A00, { 0x00980002, 0x00090099, 0x001A0000 } },
-    { fn_2_65850, { 0x00990003, 0x0009009A, 0x001A0000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00960000, 0x00090097, 0x001A0000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00970001, 0x00090098, 0x001A0000 } },
+    { RecordCellHighlightSelected, { 0x00980002, 0x00090099, 0x001A0000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00990003, 0x0009009A, 0x001A0000 } },
     { fn_2_66038, { 0x009A0000, 0x0009009B, 0x001B0000 } },
-    { fn_2_65E50, { 0x009B0000, 0x0009009C, 0x001B0000 } },
-    { fn_2_65C84, { 0x009C0001, 0x0009009D, 0x001B0000 } },
-    { fn_2_65A00, { 0x009D0002, 0x0009009E, 0x001B0000 } },
-    { fn_2_65850, { 0x009E0003, 0x0009009F, 0x001B0000 } },
+    { RecordCellShowSavedFlagIcon, { 0x009B0000, 0x0009009C, 0x001B0000 } },
+    { RecordCellShowSavedFlagFrame, { 0x009C0001, 0x0009009D, 0x001B0000 } },
+    { RecordCellHighlightSelected, { 0x009D0002, 0x0009009E, 0x001B0000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x009E0003, 0x0009009F, 0x001B0000 } },
     { fn_2_66038, { 0x009F0000, 0x000900A0, 0x001C0000 } },
-    { fn_2_65E50, { 0x00A00000, 0x000900A1, 0x001C0000 } },
-    { fn_2_65C84, { 0x00A10001, 0x000900A2, 0x001C0000 } },
-    { fn_2_65A00, { 0x00A20002, 0x000900A3, 0x001C0000 } },
-    { fn_2_65850, { 0x00A30003, 0x000900A4, 0x001C0000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00A00000, 0x000900A1, 0x001C0000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00A10001, 0x000900A2, 0x001C0000 } },
+    { RecordCellHighlightSelected, { 0x00A20002, 0x000900A3, 0x001C0000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00A30003, 0x000900A4, 0x001C0000 } },
     { fn_2_66038, { 0x00A40000, 0x000900A5, 0x001D0000 } },
-    { fn_2_65E50, { 0x00A50000, 0x000900A6, 0x001D0000 } },
-    { fn_2_65C84, { 0x00A60001, 0x000900A7, 0x001D0000 } },
-    { fn_2_65A00, { 0x00A70002, 0x000900A8, 0x001D0000 } },
-    { fn_2_65850, { 0x00A80003, 0x000900A9, 0x001D0000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00A50000, 0x000900A6, 0x001D0000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00A60001, 0x000900A7, 0x001D0000 } },
+    { RecordCellHighlightSelected, { 0x00A70002, 0x000900A8, 0x001D0000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00A80003, 0x000900A9, 0x001D0000 } },
     { fn_2_66038, { 0x00A90000, 0x000900AA, 0x001E0000 } },
-    { fn_2_65E50, { 0x00AA0000, 0x000900AB, 0x001E0000 } },
-    { fn_2_65C84, { 0x00AB0001, 0x000900AC, 0x001E0000 } },
-    { fn_2_65A00, { 0x00AC0002, 0x000900AD, 0x001E0000 } },
-    { fn_2_65850, { 0x00AD0003, 0x000900AE, 0x001E0000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00AA0000, 0x000900AB, 0x001E0000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00AB0001, 0x000900AC, 0x001E0000 } },
+    { RecordCellHighlightSelected, { 0x00AC0002, 0x000900AD, 0x001E0000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00AD0003, 0x000900AE, 0x001E0000 } },
     { fn_2_66038, { 0x00AE0000, 0x000900AF, 0x001F0000 } },
-    { fn_2_65E50, { 0x00AF0000, 0x000900B0, 0x001F0000 } },
-    { fn_2_65C84, { 0x00B00001, 0x000900B1, 0x001F0000 } },
-    { fn_2_65A00, { 0x00B10002, 0x000900B2, 0x001F0000 } },
-    { fn_2_65850, { 0x00B20003, 0x000900B3, 0x001F0000 } },
+    { RecordCellShowSavedFlagIcon, { 0x00AF0000, 0x000900B0, 0x001F0000 } },
+    { RecordCellShowSavedFlagFrame, { 0x00B00001, 0x000900B1, 0x001F0000 } },
+    { RecordCellHighlightSelected, { 0x00B10002, 0x000900B2, 0x001F0000 } },
+    { RecordCellShowIfSavedFlagSet, { 0x00B20003, 0x000900B3, 0x001F0000 } },
     { fn_2_65648, { 0x00B30000, 0x000A00B4, 0x00000000 } },
-    { fn_2_653D4, { 0x00B40000, 0x000A00B5, 0x00000000 } },
+    { RecordCellShowCategoryText, { 0x00B40000, 0x000A00B5, 0x00000000 } },
     { fn_2_64C50, { 0x00B50000, 0x000600B6, 0x00000000 } },
-    { fn_2_648CC, { 0x00B60000, 0x000600B7, 0x00000000 } },
+    { RecordCellShowModeTabLabel, { 0x00B60000, 0x000600B7, 0x00000000 } },
     { fn_2_646FC, { 0x00B70000, 0x000600B8, 0x00000000 } },
     { fn_2_6452C, { 0x00B80000, 0x000600B9, 0x00000000 } },
     { fn_2_64128, { 0x00B90000, 0x000600BA, 0x00000000 } },
@@ -1109,14 +1109,14 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_63BEC, { 0x00BB0000, 0x000600BC, 0x00000000 } },
     { fn_2_63874, { 0x00BC0000, 0x000600BD, 0x00000000 } },
     { fn_2_636A4, { 0x00BD0000, 0x000600BE, 0x00000000 } },
-    { fn_2_642F8, { 0x00BE0000, 0x000600C3, 0x00000000 } },
+    { RecordCellShowRosterSlotFrame, { 0x00BE0000, 0x000600C3, 0x00000000 } },
     { fn_2_63DBC, { 0x00BF0000, 0x000600C4, 0x00000000 } },
     { fn_2_63570, { 0x00C00000, 0x000600C5, 0x00000000 } },
-    { fn_2_62D18, { 0x00C10000, 0x000600BF, 0x00000000 } },
-    { fn_2_62D18, { 0x00C20000, 0x000600C0, 0x00010000 } },
-    { fn_2_62D18, { 0x00C30000, 0x000600C1, 0x00020000 } },
-    { fn_2_62D18, { 0x00C40000, 0x000600C2, 0x00030000 } },
-    { fn_2_648CC, { 0x00C50001, 0x000600C6, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x00C10000, 0x000600BF, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x00C20000, 0x000600C0, 0x00010000 } },
+    { RecordCellShowRankDigits, { 0x00C30000, 0x000600C1, 0x00020000 } },
+    { RecordCellShowRankDigits, { 0x00C40000, 0x000600C2, 0x00030000 } },
+    { RecordCellShowModeTabLabel, { 0x00C50001, 0x000600C6, 0x00000000 } },
     { fn_2_646FC, { 0x00C60001, 0x000600C7, 0x00000000 } },
     { fn_2_6452C, { 0x00C70001, 0x000600C8, 0x00000000 } },
     { fn_2_64128, { 0x00C80001, 0x000600C9, 0x00000000 } },
@@ -1124,14 +1124,14 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_63BEC, { 0x00CA0001, 0x000600CB, 0x00000000 } },
     { fn_2_63874, { 0x00CB0001, 0x000600CC, 0x00000000 } },
     { fn_2_636A4, { 0x00CC0001, 0x000600CD, 0x00000000 } },
-    { fn_2_642F8, { 0x00CD0001, 0x000600D2, 0x00000000 } },
+    { RecordCellShowRosterSlotFrame, { 0x00CD0001, 0x000600D2, 0x00000000 } },
     { fn_2_63DBC, { 0x00CE0001, 0x000600D3, 0x00000000 } },
     { fn_2_63570, { 0x00CF0001, 0x000600D4, 0x00000000 } },
-    { fn_2_62D18, { 0x00D00001, 0x000600CE, 0x00000000 } },
-    { fn_2_62D18, { 0x00D10001, 0x000600CF, 0x00010000 } },
-    { fn_2_62D18, { 0x00D20001, 0x000600D0, 0x00020000 } },
-    { fn_2_62D18, { 0x00D30001, 0x000600D1, 0x00030000 } },
-    { fn_2_648CC, { 0x00D40002, 0x000600D5, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x00D00001, 0x000600CE, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x00D10001, 0x000600CF, 0x00010000 } },
+    { RecordCellShowRankDigits, { 0x00D20001, 0x000600D0, 0x00020000 } },
+    { RecordCellShowRankDigits, { 0x00D30001, 0x000600D1, 0x00030000 } },
+    { RecordCellShowModeTabLabel, { 0x00D40002, 0x000600D5, 0x00000000 } },
     { fn_2_646FC, { 0x00D50002, 0x000600D6, 0x00000000 } },
     { fn_2_6452C, { 0x00D60002, 0x000600D7, 0x00000000 } },
     { fn_2_64128, { 0x00D70002, 0x000600D8, 0x00000000 } },
@@ -1139,14 +1139,14 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_63BEC, { 0x00D90002, 0x000600DA, 0x00000000 } },
     { fn_2_63874, { 0x00DA0002, 0x000600DB, 0x00000000 } },
     { fn_2_636A4, { 0x00DB0002, 0x000600DC, 0x00000000 } },
-    { fn_2_642F8, { 0x00DC0002, 0x000600E1, 0x00000000 } },
+    { RecordCellShowRosterSlotFrame, { 0x00DC0002, 0x000600E1, 0x00000000 } },
     { fn_2_63DBC, { 0x00DD0002, 0x000600E2, 0x00000000 } },
     { fn_2_63570, { 0x00DE0002, 0x000600E3, 0x00000000 } },
-    { fn_2_62D18, { 0x00DF0002, 0x000600DD, 0x00000000 } },
-    { fn_2_62D18, { 0x00E00002, 0x000600DE, 0x00010000 } },
-    { fn_2_62D18, { 0x00E10002, 0x000600DF, 0x00020000 } },
-    { fn_2_62D18, { 0x00E20002, 0x000600E0, 0x00030000 } },
-    { fn_2_648CC, { 0x00E30003, 0x000600E4, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x00DF0002, 0x000600DD, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x00E00002, 0x000600DE, 0x00010000 } },
+    { RecordCellShowRankDigits, { 0x00E10002, 0x000600DF, 0x00020000 } },
+    { RecordCellShowRankDigits, { 0x00E20002, 0x000600E0, 0x00030000 } },
+    { RecordCellShowModeTabLabel, { 0x00E30003, 0x000600E4, 0x00000000 } },
     { fn_2_646FC, { 0x00E40003, 0x000600E5, 0x00000000 } },
     { fn_2_6452C, { 0x00E50003, 0x000600E6, 0x00000000 } },
     { fn_2_64128, { 0x00E60003, 0x000600E7, 0x00000000 } },
@@ -1154,14 +1154,14 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_63BEC, { 0x00E80003, 0x000600E9, 0x00000000 } },
     { fn_2_63874, { 0x00E90003, 0x000600EA, 0x00000000 } },
     { fn_2_636A4, { 0x00EA0003, 0x000600EB, 0x00000000 } },
-    { fn_2_642F8, { 0x00EB0003, 0x000600F0, 0x00000000 } },
+    { RecordCellShowRosterSlotFrame, { 0x00EB0003, 0x000600F0, 0x00000000 } },
     { fn_2_63DBC, { 0x00EC0003, 0x000600F1, 0x00000000 } },
     { fn_2_63570, { 0x00ED0003, 0x000600F2, 0x00000000 } },
-    { fn_2_62D18, { 0x00EE0003, 0x000600EC, 0x00000000 } },
-    { fn_2_62D18, { 0x00EF0003, 0x000600ED, 0x00010000 } },
-    { fn_2_62D18, { 0x00F00003, 0x000600EE, 0x00020000 } },
-    { fn_2_62D18, { 0x00F10003, 0x000600EF, 0x00030000 } },
-    { fn_2_648CC, { 0x00F20004, 0x000600F3, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x00EE0003, 0x000600EC, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x00EF0003, 0x000600ED, 0x00010000 } },
+    { RecordCellShowRankDigits, { 0x00F00003, 0x000600EE, 0x00020000 } },
+    { RecordCellShowRankDigits, { 0x00F10003, 0x000600EF, 0x00030000 } },
+    { RecordCellShowModeTabLabel, { 0x00F20004, 0x000600F3, 0x00000000 } },
     { fn_2_646FC, { 0x00F30004, 0x000600F4, 0x00000000 } },
     { fn_2_6452C, { 0x00F40004, 0x000600F5, 0x00000000 } },
     { fn_2_64128, { 0x00F50004, 0x000600F6, 0x00000000 } },
@@ -1169,13 +1169,13 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_63BEC, { 0x00F70004, 0x000600F8, 0x00000000 } },
     { fn_2_63874, { 0x00F80004, 0x000600F9, 0x00000000 } },
     { fn_2_636A4, { 0x00F90004, 0x000600FA, 0x00000000 } },
-    { fn_2_642F8, { 0x00FA0004, 0x000600FF, 0x00000000 } },
+    { RecordCellShowRosterSlotFrame, { 0x00FA0004, 0x000600FF, 0x00000000 } },
     { fn_2_63DBC, { 0x00FB0004, 0x00060100, 0x00000000 } },
     { fn_2_63570, { 0x00FC0004, 0x00060101, 0x00000000 } },
-    { fn_2_62D18, { 0x00FD0004, 0x000600FB, 0x00000000 } },
-    { fn_2_62D18, { 0x00FE0004, 0x000600FC, 0x00010000 } },
-    { fn_2_62D18, { 0x00FF0004, 0x000600FD, 0x00020000 } },
-    { fn_2_62D18, { 0x01000004, 0x000600FE, 0x00030000 } },
+    { RecordCellShowRankDigits, { 0x00FD0004, 0x000600FB, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x00FE0004, 0x000600FC, 0x00010000 } },
+    { RecordCellShowRankDigits, { 0x00FF0004, 0x000600FD, 0x00020000 } },
+    { RecordCellShowRankDigits, { 0x01000004, 0x000600FE, 0x00030000 } },
     { fn_2_61F5C, { 0x01010000, 0x00030102, 0x00000000 } },
     { fn_2_61D90, { 0x01020000, 0x0003010E, 0x00000000 } },
     { fn_2_61D90, { 0x01030001, 0x0003010D, 0x00000000 } },
@@ -1191,144 +1191,144 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_61948, { 0x010D0003, 0x00030107, 0x00000000 } },
     { fn_2_61794, { 0x010E0000, 0x000B010F, 0x00000000 } },
     { fn_2_61644, { 0x010F0000, 0x000B0110, 0x00000000 } },
-    { fn_2_61468, { 0x01100000, 0x000B0111, 0x00000000 } },
-    { fn_2_612A8, { 0x01110001, 0x000B0112, 0x00000000 } },
-    { fn_2_61104, { 0x01120003, 0x000B0113, 0x00000000 } },
+    { RecordCellShowFlagIcon, { 0x01100000, 0x000B0111, 0x00000000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01110001, 0x000B0112, 0x00000000 } },
+    { RecordCellShowIfFlagSet, { 0x01120003, 0x000B0113, 0x00000000 } },
     { fn_2_61644, { 0x01130000, 0x000B0114, 0x00010000 } },
-    { fn_2_61468, { 0x01140000, 0x000B0115, 0x00010000 } },
-    { fn_2_612A8, { 0x01150001, 0x000B0116, 0x00010000 } },
-    { fn_2_61104, { 0x01160003, 0x000B0117, 0x00010000 } },
+    { RecordCellShowFlagIcon, { 0x01140000, 0x000B0115, 0x00010000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01150001, 0x000B0116, 0x00010000 } },
+    { RecordCellShowIfFlagSet, { 0x01160003, 0x000B0117, 0x00010000 } },
     { fn_2_61644, { 0x01170000, 0x000B0118, 0x00020000 } },
-    { fn_2_61468, { 0x01180000, 0x000B0119, 0x00020000 } },
-    { fn_2_612A8, { 0x01190001, 0x000B011A, 0x00020000 } },
-    { fn_2_61104, { 0x011A0003, 0x000B011B, 0x00020000 } },
+    { RecordCellShowFlagIcon, { 0x01180000, 0x000B0119, 0x00020000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01190001, 0x000B011A, 0x00020000 } },
+    { RecordCellShowIfFlagSet, { 0x011A0003, 0x000B011B, 0x00020000 } },
     { fn_2_61644, { 0x011B0000, 0x000B011C, 0x00030000 } },
-    { fn_2_61468, { 0x011C0000, 0x000B011D, 0x00030000 } },
-    { fn_2_612A8, { 0x011D0001, 0x000B011E, 0x00030000 } },
-    { fn_2_61104, { 0x011E0003, 0x000B011F, 0x00030000 } },
+    { RecordCellShowFlagIcon, { 0x011C0000, 0x000B011D, 0x00030000 } },
+    { RecordCellAnimateIfFlagSet, { 0x011D0001, 0x000B011E, 0x00030000 } },
+    { RecordCellShowIfFlagSet, { 0x011E0003, 0x000B011F, 0x00030000 } },
     { fn_2_61644, { 0x011F0000, 0x000B0120, 0x00040000 } },
-    { fn_2_61468, { 0x01200000, 0x000B0121, 0x00040000 } },
-    { fn_2_612A8, { 0x01210001, 0x000B0122, 0x00040000 } },
-    { fn_2_61104, { 0x01220003, 0x000B0123, 0x00040000 } },
+    { RecordCellShowFlagIcon, { 0x01200000, 0x000B0121, 0x00040000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01210001, 0x000B0122, 0x00040000 } },
+    { RecordCellShowIfFlagSet, { 0x01220003, 0x000B0123, 0x00040000 } },
     { fn_2_61644, { 0x01230000, 0x000B0124, 0x00050000 } },
-    { fn_2_61468, { 0x01240000, 0x000B0125, 0x00050000 } },
-    { fn_2_612A8, { 0x01250001, 0x000B0126, 0x00050000 } },
-    { fn_2_61104, { 0x01260003, 0x000B0127, 0x00050000 } },
+    { RecordCellShowFlagIcon, { 0x01240000, 0x000B0125, 0x00050000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01250001, 0x000B0126, 0x00050000 } },
+    { RecordCellShowIfFlagSet, { 0x01260003, 0x000B0127, 0x00050000 } },
     { fn_2_61644, { 0x01270000, 0x000B0128, 0x00060000 } },
-    { fn_2_61468, { 0x01280000, 0x000B0129, 0x00060000 } },
-    { fn_2_612A8, { 0x01290001, 0x000B012A, 0x00060000 } },
-    { fn_2_61104, { 0x012A0003, 0x000B012B, 0x00060000 } },
+    { RecordCellShowFlagIcon, { 0x01280000, 0x000B0129, 0x00060000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01290001, 0x000B012A, 0x00060000 } },
+    { RecordCellShowIfFlagSet, { 0x012A0003, 0x000B012B, 0x00060000 } },
     { fn_2_61644, { 0x012B0000, 0x000B012C, 0x00070000 } },
-    { fn_2_61468, { 0x012C0000, 0x000B012D, 0x00070000 } },
-    { fn_2_612A8, { 0x012D0001, 0x000B012E, 0x00070000 } },
-    { fn_2_61104, { 0x012E0003, 0x000B012F, 0x00070000 } },
+    { RecordCellShowFlagIcon, { 0x012C0000, 0x000B012D, 0x00070000 } },
+    { RecordCellAnimateIfFlagSet, { 0x012D0001, 0x000B012E, 0x00070000 } },
+    { RecordCellShowIfFlagSet, { 0x012E0003, 0x000B012F, 0x00070000 } },
     { fn_2_61644, { 0x012F0000, 0x000B0130, 0x00080000 } },
-    { fn_2_61468, { 0x01300000, 0x000B0131, 0x00080000 } },
-    { fn_2_612A8, { 0x01310001, 0x000B0132, 0x00080000 } },
-    { fn_2_61104, { 0x01320003, 0x000B0133, 0x00080000 } },
+    { RecordCellShowFlagIcon, { 0x01300000, 0x000B0131, 0x00080000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01310001, 0x000B0132, 0x00080000 } },
+    { RecordCellShowIfFlagSet, { 0x01320003, 0x000B0133, 0x00080000 } },
     { fn_2_61644, { 0x01330000, 0x000B0134, 0x00090000 } },
-    { fn_2_61468, { 0x01340000, 0x000B0135, 0x00090000 } },
-    { fn_2_612A8, { 0x01350001, 0x000B0136, 0x00090000 } },
-    { fn_2_61104, { 0x01360003, 0x000B0137, 0x00090000 } },
+    { RecordCellShowFlagIcon, { 0x01340000, 0x000B0135, 0x00090000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01350001, 0x000B0136, 0x00090000 } },
+    { RecordCellShowIfFlagSet, { 0x01360003, 0x000B0137, 0x00090000 } },
     { fn_2_61644, { 0x01370000, 0x000B0138, 0x000A0000 } },
-    { fn_2_61468, { 0x01380000, 0x000B0139, 0x000A0000 } },
-    { fn_2_612A8, { 0x01390001, 0x000B013A, 0x000A0000 } },
-    { fn_2_61104, { 0x013A0003, 0x000B013B, 0x000A0000 } },
+    { RecordCellShowFlagIcon, { 0x01380000, 0x000B0139, 0x000A0000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01390001, 0x000B013A, 0x000A0000 } },
+    { RecordCellShowIfFlagSet, { 0x013A0003, 0x000B013B, 0x000A0000 } },
     { fn_2_61644, { 0x013B0000, 0x000B013C, 0x000B0000 } },
-    { fn_2_61468, { 0x013C0000, 0x000B013D, 0x000B0000 } },
-    { fn_2_612A8, { 0x013D0001, 0x000B013E, 0x000B0000 } },
-    { fn_2_61104, { 0x013E0003, 0x000B013F, 0x000B0000 } },
+    { RecordCellShowFlagIcon, { 0x013C0000, 0x000B013D, 0x000B0000 } },
+    { RecordCellAnimateIfFlagSet, { 0x013D0001, 0x000B013E, 0x000B0000 } },
+    { RecordCellShowIfFlagSet, { 0x013E0003, 0x000B013F, 0x000B0000 } },
     { fn_2_61644, { 0x013F0000, 0x000B0140, 0x000C0000 } },
-    { fn_2_61468, { 0x01400000, 0x000B0141, 0x000C0000 } },
-    { fn_2_612A8, { 0x01410001, 0x000B0142, 0x000C0000 } },
-    { fn_2_61104, { 0x01420003, 0x000B0143, 0x000C0000 } },
+    { RecordCellShowFlagIcon, { 0x01400000, 0x000B0141, 0x000C0000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01410001, 0x000B0142, 0x000C0000 } },
+    { RecordCellShowIfFlagSet, { 0x01420003, 0x000B0143, 0x000C0000 } },
     { fn_2_61644, { 0x01430000, 0x000B0144, 0x000D0000 } },
-    { fn_2_61468, { 0x01440000, 0x000B0145, 0x000D0000 } },
-    { fn_2_612A8, { 0x01450001, 0x000B0146, 0x000D0000 } },
-    { fn_2_61104, { 0x01460003, 0x000B0147, 0x000D0000 } },
+    { RecordCellShowFlagIcon, { 0x01440000, 0x000B0145, 0x000D0000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01450001, 0x000B0146, 0x000D0000 } },
+    { RecordCellShowIfFlagSet, { 0x01460003, 0x000B0147, 0x000D0000 } },
     { fn_2_61644, { 0x01470000, 0x000B0148, 0x000E0000 } },
-    { fn_2_61468, { 0x01480000, 0x000B0149, 0x000E0000 } },
-    { fn_2_612A8, { 0x01490001, 0x000B014A, 0x000E0000 } },
-    { fn_2_61104, { 0x014A0003, 0x000B014B, 0x000E0000 } },
+    { RecordCellShowFlagIcon, { 0x01480000, 0x000B0149, 0x000E0000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01490001, 0x000B014A, 0x000E0000 } },
+    { RecordCellShowIfFlagSet, { 0x014A0003, 0x000B014B, 0x000E0000 } },
     { fn_2_61644, { 0x014B0000, 0x000B014C, 0x000F0000 } },
-    { fn_2_61468, { 0x014C0000, 0x000B014D, 0x000F0000 } },
-    { fn_2_612A8, { 0x014D0001, 0x000B014E, 0x000F0000 } },
-    { fn_2_61104, { 0x014E0003, 0x000B014F, 0x000F0000 } },
+    { RecordCellShowFlagIcon, { 0x014C0000, 0x000B014D, 0x000F0000 } },
+    { RecordCellAnimateIfFlagSet, { 0x014D0001, 0x000B014E, 0x000F0000 } },
+    { RecordCellShowIfFlagSet, { 0x014E0003, 0x000B014F, 0x000F0000 } },
     { fn_2_61644, { 0x014F0000, 0x000B0150, 0x00100000 } },
-    { fn_2_61468, { 0x01500000, 0x000B0151, 0x00100000 } },
-    { fn_2_612A8, { 0x01510001, 0x000B0152, 0x00100000 } },
-    { fn_2_61104, { 0x01520003, 0x000B0153, 0x00100000 } },
+    { RecordCellShowFlagIcon, { 0x01500000, 0x000B0151, 0x00100000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01510001, 0x000B0152, 0x00100000 } },
+    { RecordCellShowIfFlagSet, { 0x01520003, 0x000B0153, 0x00100000 } },
     { fn_2_61644, { 0x01530000, 0x000B0154, 0x00110000 } },
-    { fn_2_61468, { 0x01540000, 0x000B0155, 0x00110000 } },
-    { fn_2_612A8, { 0x01550001, 0x000B0156, 0x00110000 } },
-    { fn_2_61104, { 0x01560003, 0x000B0157, 0x00110000 } },
+    { RecordCellShowFlagIcon, { 0x01540000, 0x000B0155, 0x00110000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01550001, 0x000B0156, 0x00110000 } },
+    { RecordCellShowIfFlagSet, { 0x01560003, 0x000B0157, 0x00110000 } },
     { fn_2_61644, { 0x01570000, 0x000B0158, 0x00120000 } },
-    { fn_2_61468, { 0x01580000, 0x000B0159, 0x00120000 } },
-    { fn_2_612A8, { 0x01590001, 0x000B015A, 0x00120000 } },
-    { fn_2_61104, { 0x015A0003, 0x000B015B, 0x00120000 } },
+    { RecordCellShowFlagIcon, { 0x01580000, 0x000B0159, 0x00120000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01590001, 0x000B015A, 0x00120000 } },
+    { RecordCellShowIfFlagSet, { 0x015A0003, 0x000B015B, 0x00120000 } },
     { fn_2_61644, { 0x015B0000, 0x000B015C, 0x00130000 } },
-    { fn_2_61468, { 0x015C0000, 0x000B015D, 0x00130000 } },
-    { fn_2_612A8, { 0x015D0001, 0x000B015E, 0x00130000 } },
-    { fn_2_61104, { 0x015E0003, 0x000B015F, 0x00130000 } },
+    { RecordCellShowFlagIcon, { 0x015C0000, 0x000B015D, 0x00130000 } },
+    { RecordCellAnimateIfFlagSet, { 0x015D0001, 0x000B015E, 0x00130000 } },
+    { RecordCellShowIfFlagSet, { 0x015E0003, 0x000B015F, 0x00130000 } },
     { fn_2_61644, { 0x015F0000, 0x000B0160, 0x00140000 } },
-    { fn_2_61468, { 0x01600000, 0x000B0161, 0x00140000 } },
-    { fn_2_612A8, { 0x01610001, 0x000B0162, 0x00140000 } },
-    { fn_2_61104, { 0x01620003, 0x000B0163, 0x00140000 } },
+    { RecordCellShowFlagIcon, { 0x01600000, 0x000B0161, 0x00140000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01610001, 0x000B0162, 0x00140000 } },
+    { RecordCellShowIfFlagSet, { 0x01620003, 0x000B0163, 0x00140000 } },
     { fn_2_61644, { 0x01630000, 0x000B0164, 0x00150000 } },
-    { fn_2_61468, { 0x01640000, 0x000B0165, 0x00150000 } },
-    { fn_2_612A8, { 0x01650001, 0x000B0166, 0x00150000 } },
-    { fn_2_61104, { 0x01660003, 0x000B0167, 0x00150000 } },
+    { RecordCellShowFlagIcon, { 0x01640000, 0x000B0165, 0x00150000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01650001, 0x000B0166, 0x00150000 } },
+    { RecordCellShowIfFlagSet, { 0x01660003, 0x000B0167, 0x00150000 } },
     { fn_2_61644, { 0x01670000, 0x000B0168, 0x00160000 } },
-    { fn_2_61468, { 0x01680000, 0x000B0169, 0x00160000 } },
-    { fn_2_612A8, { 0x01690001, 0x000B016A, 0x00160000 } },
-    { fn_2_61104, { 0x016A0003, 0x000B016B, 0x00160000 } },
+    { RecordCellShowFlagIcon, { 0x01680000, 0x000B0169, 0x00160000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01690001, 0x000B016A, 0x00160000 } },
+    { RecordCellShowIfFlagSet, { 0x016A0003, 0x000B016B, 0x00160000 } },
     { fn_2_61644, { 0x016B0000, 0x000B016C, 0x00170000 } },
-    { fn_2_61468, { 0x016C0000, 0x000B016D, 0x00170000 } },
-    { fn_2_612A8, { 0x016D0001, 0x000B016E, 0x00170000 } },
-    { fn_2_61104, { 0x016E0003, 0x000B016F, 0x00170000 } },
+    { RecordCellShowFlagIcon, { 0x016C0000, 0x000B016D, 0x00170000 } },
+    { RecordCellAnimateIfFlagSet, { 0x016D0001, 0x000B016E, 0x00170000 } },
+    { RecordCellShowIfFlagSet, { 0x016E0003, 0x000B016F, 0x00170000 } },
     { fn_2_61644, { 0x016F0000, 0x000B0170, 0x00180000 } },
-    { fn_2_61468, { 0x01700000, 0x000B0171, 0x00180000 } },
-    { fn_2_612A8, { 0x01710001, 0x000B0172, 0x00180000 } },
-    { fn_2_61104, { 0x01720003, 0x000B0173, 0x00180000 } },
+    { RecordCellShowFlagIcon, { 0x01700000, 0x000B0171, 0x00180000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01710001, 0x000B0172, 0x00180000 } },
+    { RecordCellShowIfFlagSet, { 0x01720003, 0x000B0173, 0x00180000 } },
     { fn_2_61644, { 0x01730000, 0x000B0174, 0x00190000 } },
-    { fn_2_61468, { 0x01740000, 0x000B0175, 0x00190000 } },
-    { fn_2_612A8, { 0x01750001, 0x000B0176, 0x00190000 } },
-    { fn_2_61104, { 0x01760003, 0x000B0177, 0x00190000 } },
+    { RecordCellShowFlagIcon, { 0x01740000, 0x000B0175, 0x00190000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01750001, 0x000B0176, 0x00190000 } },
+    { RecordCellShowIfFlagSet, { 0x01760003, 0x000B0177, 0x00190000 } },
     { fn_2_61644, { 0x01770000, 0x000B0178, 0x001A0000 } },
-    { fn_2_61468, { 0x01780000, 0x000B0179, 0x001A0000 } },
-    { fn_2_612A8, { 0x01790001, 0x000B017A, 0x001A0000 } },
-    { fn_2_61104, { 0x017A0003, 0x000B017B, 0x001A0000 } },
+    { RecordCellShowFlagIcon, { 0x01780000, 0x000B0179, 0x001A0000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01790001, 0x000B017A, 0x001A0000 } },
+    { RecordCellShowIfFlagSet, { 0x017A0003, 0x000B017B, 0x001A0000 } },
     { fn_2_61644, { 0x017B0000, 0x000B017C, 0x001B0000 } },
-    { fn_2_61468, { 0x017C0000, 0x000B017D, 0x001B0000 } },
-    { fn_2_612A8, { 0x017D0001, 0x000B017E, 0x001B0000 } },
-    { fn_2_61104, { 0x017E0003, 0x000B017F, 0x001B0000 } },
+    { RecordCellShowFlagIcon, { 0x017C0000, 0x000B017D, 0x001B0000 } },
+    { RecordCellAnimateIfFlagSet, { 0x017D0001, 0x000B017E, 0x001B0000 } },
+    { RecordCellShowIfFlagSet, { 0x017E0003, 0x000B017F, 0x001B0000 } },
     { fn_2_61644, { 0x017F0000, 0x000B0180, 0x001C0000 } },
-    { fn_2_61468, { 0x01800000, 0x000B0181, 0x001C0000 } },
-    { fn_2_612A8, { 0x01810001, 0x000B0182, 0x001C0000 } },
-    { fn_2_61104, { 0x01820003, 0x000B0183, 0x001C0000 } },
+    { RecordCellShowFlagIcon, { 0x01800000, 0x000B0181, 0x001C0000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01810001, 0x000B0182, 0x001C0000 } },
+    { RecordCellShowIfFlagSet, { 0x01820003, 0x000B0183, 0x001C0000 } },
     { fn_2_61644, { 0x01830000, 0x000B0184, 0x001D0000 } },
-    { fn_2_61468, { 0x01840000, 0x000B0185, 0x001D0000 } },
-    { fn_2_612A8, { 0x01850001, 0x000B0186, 0x001D0000 } },
-    { fn_2_61104, { 0x01860003, 0x000B0187, 0x001D0000 } },
+    { RecordCellShowFlagIcon, { 0x01840000, 0x000B0185, 0x001D0000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01850001, 0x000B0186, 0x001D0000 } },
+    { RecordCellShowIfFlagSet, { 0x01860003, 0x000B0187, 0x001D0000 } },
     { fn_2_61644, { 0x01870000, 0x000B0188, 0x001E0000 } },
-    { fn_2_61468, { 0x01880000, 0x000B0189, 0x001E0000 } },
-    { fn_2_612A8, { 0x01890001, 0x000B018A, 0x001E0000 } },
-    { fn_2_61104, { 0x018A0003, 0x000B018B, 0x001E0000 } },
+    { RecordCellShowFlagIcon, { 0x01880000, 0x000B0189, 0x001E0000 } },
+    { RecordCellAnimateIfFlagSet, { 0x01890001, 0x000B018A, 0x001E0000 } },
+    { RecordCellShowIfFlagSet, { 0x018A0003, 0x000B018B, 0x001E0000 } },
     { fn_2_61644, { 0x018B0000, 0x000B018C, 0x001F0000 } },
-    { fn_2_61468, { 0x018C0000, 0x000B018D, 0x001F0000 } },
-    { fn_2_612A8, { 0x018D0001, 0x000B018E, 0x001F0000 } },
-    { fn_2_61104, { 0x018E0003, 0x000B018F, 0x001F0000 } },
+    { RecordCellShowFlagIcon, { 0x018C0000, 0x000B018D, 0x001F0000 } },
+    { RecordCellAnimateIfFlagSet, { 0x018D0001, 0x000B018E, 0x001F0000 } },
+    { RecordCellShowIfFlagSet, { 0x018E0003, 0x000B018F, 0x001F0000 } },
     { fn_2_65258, { 0x018F0000, 0x00070190, 0x00000000 } },
     { fn_2_650A4, { 0x01900000, 0x00080191, 0x00000000 } },
-    { fn_2_64E20, { 0x01910000, 0x00080192, 0x00000000 } },
-    { fn_2_64E20, { 0x01920001, 0x00080193, 0x00000000 } },
-    { fn_2_64E20, { 0x01930002, 0x00080194, 0x00000000 } },
-    { fn_2_64E20, { 0x01940003, 0x00080195, 0x00000000 } },
-    { fn_2_64E20, { 0x01950004, 0x00080196, 0x00000000 } },
-    { fn_2_64E20, { 0x01960005, 0x00080197, 0x00000000 } },
-    { fn_2_64E20, { 0x01970006, 0x00080198, 0x00000000 } },
+    { RecordCellShowModeTabIcon, { 0x01910000, 0x00080192, 0x00000000 } },
+    { RecordCellShowModeTabIcon, { 0x01920001, 0x00080193, 0x00000000 } },
+    { RecordCellShowModeTabIcon, { 0x01930002, 0x00080194, 0x00000000 } },
+    { RecordCellShowModeTabIcon, { 0x01940003, 0x00080195, 0x00000000 } },
+    { RecordCellShowModeTabIcon, { 0x01950004, 0x00080196, 0x00000000 } },
+    { RecordCellShowModeTabIcon, { 0x01960005, 0x00080197, 0x00000000 } },
+    { RecordCellShowModeTabIcon, { 0x01970006, 0x00080198, 0x00000000 } },
     { fn_2_64C50, { 0x01980000, 0x00070199, 0x00000000 } },
-    { fn_2_648CC, { 0x01990000, 0x0007019A, 0x00000000 } },
+    { RecordCellShowModeTabLabel, { 0x01990000, 0x0007019A, 0x00000000 } },
     { fn_2_646FC, { 0x019A0000, 0x0007019B, 0x00000000 } },
     { fn_2_6452C, { 0x019B0000, 0x0007019C, 0x00000000 } },
     { fn_2_64128, { 0x019C0000, 0x0007019D, 0x00000000 } },
@@ -1337,18 +1337,18 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_63A64, { 0x019F0000, 0x000701A0, 0x00000000 } },
     { fn_2_63874, { 0x01A00000, 0x000701A1, 0x00000000 } },
     { fn_2_636A4, { 0x01A10000, 0x000701A2, 0x00000000 } },
-    { fn_2_642F8, { 0x01A20000, 0x000701A7, 0x00000000 } },
+    { RecordCellShowRosterSlotFrame, { 0x01A20000, 0x000701A7, 0x00000000 } },
     { fn_2_63DBC, { 0x01A30000, 0x000701A8, 0x00000000 } },
     { fn_2_63570, { 0x01A40000, 0x000701A9, 0x00000000 } },
-    { fn_2_62D18, { 0x01A50000, 0x000701A3, 0x00000000 } },
-    { fn_2_62D18, { 0x01A60000, 0x000701A4, 0x00010000 } },
-    { fn_2_62D18, { 0x01A70000, 0x000701A5, 0x00020000 } },
-    { fn_2_62D18, { 0x01A80000, 0x000701A6, 0x00030000 } },
-    { fn_2_62A38, { 0x01A90000, 0x000701AA, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x01A50000, 0x000701A3, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x01A60000, 0x000701A4, 0x00010000 } },
+    { RecordCellShowRankDigits, { 0x01A70000, 0x000701A5, 0x00020000 } },
+    { RecordCellShowRankDigits, { 0x01A80000, 0x000701A6, 0x00030000 } },
+    { RecordCellShowRosterSlotDigits, { 0x01A90000, 0x000701AA, 0x00000000 } },
     { fn_2_627F4, { 0x01AA0000, 0x000701AB, 0x00000000 } },
     { fn_2_625B0, { 0x01AB0000, 0x000701AC, 0x00000000 } },
-    { fn_2_623AC, { 0x01AC0000, 0x000701AD, 0x00000000 } },
-    { fn_2_648CC, { 0x01AD0001, 0x000701AE, 0x00000000 } },
+    { RecordCellShowRowRank, { 0x01AC0000, 0x000701AD, 0x00000000 } },
+    { RecordCellShowModeTabLabel, { 0x01AD0001, 0x000701AE, 0x00000000 } },
     { fn_2_646FC, { 0x01AE0001, 0x000701AF, 0x00000000 } },
     { fn_2_6452C, { 0x01AF0001, 0x000701B0, 0x00000000 } },
     { fn_2_64128, { 0x01B00001, 0x000701B1, 0x00000000 } },
@@ -1357,18 +1357,18 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_63A64, { 0x01B30001, 0x000701B4, 0x00000000 } },
     { fn_2_63874, { 0x01B40001, 0x000701B5, 0x00000000 } },
     { fn_2_636A4, { 0x01B50001, 0x000701B6, 0x00000000 } },
-    { fn_2_642F8, { 0x01B60001, 0x000701BB, 0x00000000 } },
+    { RecordCellShowRosterSlotFrame, { 0x01B60001, 0x000701BB, 0x00000000 } },
     { fn_2_63DBC, { 0x01B70001, 0x000701BC, 0x00000000 } },
     { fn_2_63570, { 0x01B80001, 0x000701BD, 0x00000000 } },
-    { fn_2_62D18, { 0x01B90001, 0x000701B7, 0x00000000 } },
-    { fn_2_62D18, { 0x01BA0001, 0x000701B8, 0x00010000 } },
-    { fn_2_62D18, { 0x01BB0001, 0x000701B9, 0x00020000 } },
-    { fn_2_62D18, { 0x01BC0001, 0x000701BA, 0x00030000 } },
-    { fn_2_62A38, { 0x01BD0001, 0x000701BE, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x01B90001, 0x000701B7, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x01BA0001, 0x000701B8, 0x00010000 } },
+    { RecordCellShowRankDigits, { 0x01BB0001, 0x000701B9, 0x00020000 } },
+    { RecordCellShowRankDigits, { 0x01BC0001, 0x000701BA, 0x00030000 } },
+    { RecordCellShowRosterSlotDigits, { 0x01BD0001, 0x000701BE, 0x00000000 } },
     { fn_2_627F4, { 0x01BE0001, 0x000701BF, 0x00000000 } },
     { fn_2_625B0, { 0x01BF0001, 0x000701C0, 0x00000000 } },
-    { fn_2_623AC, { 0x01C00001, 0x000701C1, 0x00000000 } },
-    { fn_2_648CC, { 0x01C10002, 0x000701C2, 0x00000000 } },
+    { RecordCellShowRowRank, { 0x01C00001, 0x000701C1, 0x00000000 } },
+    { RecordCellShowModeTabLabel, { 0x01C10002, 0x000701C2, 0x00000000 } },
     { fn_2_646FC, { 0x01C20002, 0x000701C3, 0x00000000 } },
     { fn_2_6452C, { 0x01C30002, 0x000701C4, 0x00000000 } },
     { fn_2_64128, { 0x01C40002, 0x000701C5, 0x00000000 } },
@@ -1377,18 +1377,18 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_63A64, { 0x01C70002, 0x000701C8, 0x00000000 } },
     { fn_2_63874, { 0x01C80002, 0x000701C9, 0x00000000 } },
     { fn_2_636A4, { 0x01C90002, 0x000701CA, 0x00000000 } },
-    { fn_2_642F8, { 0x01CA0002, 0x000701CF, 0x00000000 } },
+    { RecordCellShowRosterSlotFrame, { 0x01CA0002, 0x000701CF, 0x00000000 } },
     { fn_2_63DBC, { 0x01CB0002, 0x000701D0, 0x00000000 } },
     { fn_2_63570, { 0x01CC0002, 0x000701D1, 0x00000000 } },
-    { fn_2_62D18, { 0x01CD0002, 0x000701CB, 0x00000000 } },
-    { fn_2_62D18, { 0x01CE0002, 0x000701CC, 0x00010000 } },
-    { fn_2_62D18, { 0x01CF0002, 0x000701CD, 0x00020000 } },
-    { fn_2_62D18, { 0x01D00002, 0x000701CE, 0x00030000 } },
-    { fn_2_62A38, { 0x01D10002, 0x000701D2, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x01CD0002, 0x000701CB, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x01CE0002, 0x000701CC, 0x00010000 } },
+    { RecordCellShowRankDigits, { 0x01CF0002, 0x000701CD, 0x00020000 } },
+    { RecordCellShowRankDigits, { 0x01D00002, 0x000701CE, 0x00030000 } },
+    { RecordCellShowRosterSlotDigits, { 0x01D10002, 0x000701D2, 0x00000000 } },
     { fn_2_627F4, { 0x01D20002, 0x000701D3, 0x00000000 } },
     { fn_2_625B0, { 0x01D30002, 0x000701D4, 0x00000000 } },
-    { fn_2_623AC, { 0x01D40002, 0x000701D5, 0x00000000 } },
-    { fn_2_648CC, { 0x01D50003, 0x000701D6, 0x00000000 } },
+    { RecordCellShowRowRank, { 0x01D40002, 0x000701D5, 0x00000000 } },
+    { RecordCellShowModeTabLabel, { 0x01D50003, 0x000701D6, 0x00000000 } },
     { fn_2_646FC, { 0x01D60003, 0x000701D7, 0x00000000 } },
     { fn_2_6452C, { 0x01D70003, 0x000701D8, 0x00000000 } },
     { fn_2_64128, { 0x01D80003, 0x000701D9, 0x00000000 } },
@@ -1397,18 +1397,18 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_63A64, { 0x01DB0003, 0x000701DC, 0x00000000 } },
     { fn_2_63874, { 0x01DC0003, 0x000701DD, 0x00000000 } },
     { fn_2_636A4, { 0x01DD0003, 0x000701DE, 0x00000000 } },
-    { fn_2_642F8, { 0x01DE0003, 0x000701E3, 0x00000000 } },
+    { RecordCellShowRosterSlotFrame, { 0x01DE0003, 0x000701E3, 0x00000000 } },
     { fn_2_63DBC, { 0x01DF0003, 0x000701E4, 0x00000000 } },
     { fn_2_63570, { 0x01E00003, 0x000701E5, 0x00000000 } },
-    { fn_2_62D18, { 0x01E10003, 0x000701DF, 0x00000000 } },
-    { fn_2_62D18, { 0x01E20003, 0x000701E0, 0x00010000 } },
-    { fn_2_62D18, { 0x01E30003, 0x000701E1, 0x00020000 } },
-    { fn_2_62D18, { 0x01E40003, 0x000701E2, 0x00030000 } },
-    { fn_2_62A38, { 0x01E50003, 0x000701E6, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x01E10003, 0x000701DF, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x01E20003, 0x000701E0, 0x00010000 } },
+    { RecordCellShowRankDigits, { 0x01E30003, 0x000701E1, 0x00020000 } },
+    { RecordCellShowRankDigits, { 0x01E40003, 0x000701E2, 0x00030000 } },
+    { RecordCellShowRosterSlotDigits, { 0x01E50003, 0x000701E6, 0x00000000 } },
     { fn_2_627F4, { 0x01E60003, 0x000701E7, 0x00000000 } },
     { fn_2_625B0, { 0x01E70003, 0x000701E8, 0x00000000 } },
-    { fn_2_623AC, { 0x01E80003, 0x000701E9, 0x00000000 } },
-    { fn_2_648CC, { 0x01E90004, 0x000701EA, 0x00000000 } },
+    { RecordCellShowRowRank, { 0x01E80003, 0x000701E9, 0x00000000 } },
+    { RecordCellShowModeTabLabel, { 0x01E90004, 0x000701EA, 0x00000000 } },
     { fn_2_646FC, { 0x01EA0004, 0x000701EB, 0x00000000 } },
     { fn_2_6452C, { 0x01EB0004, 0x000701EC, 0x00000000 } },
     { fn_2_64128, { 0x01EC0004, 0x000701ED, 0x00000000 } },
@@ -1417,217 +1417,217 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_63A64, { 0x01EF0004, 0x000701F0, 0x00000000 } },
     { fn_2_63874, { 0x01F00004, 0x000701F1, 0x00000000 } },
     { fn_2_636A4, { 0x01F10004, 0x000701F2, 0x00000000 } },
-    { fn_2_642F8, { 0x01F20004, 0x000701F7, 0x00000000 } },
+    { RecordCellShowRosterSlotFrame, { 0x01F20004, 0x000701F7, 0x00000000 } },
     { fn_2_63DBC, { 0x01F30004, 0x000701F8, 0x00000000 } },
     { fn_2_63570, { 0x01F40004, 0x000701F9, 0x00000000 } },
-    { fn_2_62D18, { 0x01F50004, 0x000701F3, 0x00000000 } },
-    { fn_2_62D18, { 0x01F60004, 0x000701F4, 0x00010000 } },
-    { fn_2_62D18, { 0x01F70004, 0x000701F5, 0x00020000 } },
-    { fn_2_62D18, { 0x01F80004, 0x000701F6, 0x00030000 } },
-    { fn_2_62A38, { 0x01F90004, 0x000701FA, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x01F50004, 0x000701F3, 0x00000000 } },
+    { RecordCellShowRankDigits, { 0x01F60004, 0x000701F4, 0x00010000 } },
+    { RecordCellShowRankDigits, { 0x01F70004, 0x000701F5, 0x00020000 } },
+    { RecordCellShowRankDigits, { 0x01F80004, 0x000701F6, 0x00030000 } },
+    { RecordCellShowRosterSlotDigits, { 0x01F90004, 0x000701FA, 0x00000000 } },
     { fn_2_627F4, { 0x01FA0004, 0x000701FB, 0x00000000 } },
     { fn_2_625B0, { 0x01FB0004, 0x000701FC, 0x00000000 } },
-    { fn_2_623AC, { 0x01FC0004, 0x000701FD, 0x00000000 } },
+    { RecordCellShowRowRank, { 0x01FC0004, 0x000701FD, 0x00000000 } },
     { fn_2_62110, { 0x01FD0000, 0x000701FE, 0x00000000 } },
     { fn_2_66E14, { 0x01FE0000, 0x000501FF, 0x00000000 } },
     { fn_2_66CC4, { 0x01FF0000, 0x00050200, 0x00000000 } },
-    { fn_2_66AEC, { 0x02000000, 0x00050202, 0x00000000 } },
-    { fn_2_66884, { 0x02010001, 0x00050203, 0x00000000 } },
+    { RecordCellShowIconIfPositive, { 0x02000000, 0x00050202, 0x00000000 } },
+    { RecordCellShowStatusFrame, { 0x02010001, 0x00050203, 0x00000000 } },
     { fn_2_6675C, { 0x02020002, 0x00050204, 0x00000000 } },
-    { fn_2_665C0, { 0x02030003, 0x00050205, 0x00000000 } },
-    { fn_2_6633C, { 0x02040004, 0x00050201, 0x00000000 } },
+    { RecordCellShowIfStatusDone, { 0x02030003, 0x00050205, 0x00000000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02040004, 0x00050201, 0x00000000 } },
     { fn_2_66CC4, { 0x02050000, 0x00050206, 0x00010000 } },
-    { fn_2_66AEC, { 0x02060000, 0x00050208, 0x00010000 } },
-    { fn_2_66884, { 0x02070001, 0x00050209, 0x00010000 } },
+    { RecordCellShowIconIfPositive, { 0x02060000, 0x00050208, 0x00010000 } },
+    { RecordCellShowStatusFrame, { 0x02070001, 0x00050209, 0x00010000 } },
     { fn_2_6675C, { 0x02080002, 0x0005020A, 0x00010000 } },
-    { fn_2_665C0, { 0x02090003, 0x0005020B, 0x00010000 } },
-    { fn_2_6633C, { 0x020A0004, 0x00050207, 0x00010000 } },
+    { RecordCellShowIfStatusDone, { 0x02090003, 0x0005020B, 0x00010000 } },
+    { RecordCellHighlightSelectedAlt, { 0x020A0004, 0x00050207, 0x00010000 } },
     { fn_2_66CC4, { 0x020B0000, 0x0005020C, 0x00020000 } },
-    { fn_2_66AEC, { 0x020C0000, 0x0005020E, 0x00020000 } },
-    { fn_2_66884, { 0x020D0001, 0x0005020F, 0x00020000 } },
+    { RecordCellShowIconIfPositive, { 0x020C0000, 0x0005020E, 0x00020000 } },
+    { RecordCellShowStatusFrame, { 0x020D0001, 0x0005020F, 0x00020000 } },
     { fn_2_6675C, { 0x020E0002, 0x00050210, 0x00020000 } },
-    { fn_2_665C0, { 0x020F0003, 0x00050211, 0x00020000 } },
-    { fn_2_6633C, { 0x02100004, 0x0005020D, 0x00020000 } },
+    { RecordCellShowIfStatusDone, { 0x020F0003, 0x00050211, 0x00020000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02100004, 0x0005020D, 0x00020000 } },
     { fn_2_66CC4, { 0x02110000, 0x00050212, 0x00030000 } },
-    { fn_2_66AEC, { 0x02120000, 0x00050214, 0x00030000 } },
-    { fn_2_66884, { 0x02130001, 0x00050215, 0x00030000 } },
+    { RecordCellShowIconIfPositive, { 0x02120000, 0x00050214, 0x00030000 } },
+    { RecordCellShowStatusFrame, { 0x02130001, 0x00050215, 0x00030000 } },
     { fn_2_6675C, { 0x02140002, 0x00050216, 0x00030000 } },
-    { fn_2_665C0, { 0x02150003, 0x00050217, 0x00030000 } },
-    { fn_2_6633C, { 0x02160004, 0x00050213, 0x00030000 } },
+    { RecordCellShowIfStatusDone, { 0x02150003, 0x00050217, 0x00030000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02160004, 0x00050213, 0x00030000 } },
     { fn_2_66CC4, { 0x02170000, 0x00050218, 0x00040000 } },
-    { fn_2_66AEC, { 0x02180000, 0x0005021A, 0x00040000 } },
-    { fn_2_66884, { 0x02190001, 0x0005021B, 0x00040000 } },
+    { RecordCellShowIconIfPositive, { 0x02180000, 0x0005021A, 0x00040000 } },
+    { RecordCellShowStatusFrame, { 0x02190001, 0x0005021B, 0x00040000 } },
     { fn_2_6675C, { 0x021A0002, 0x0005021C, 0x00040000 } },
-    { fn_2_665C0, { 0x021B0003, 0x0005021D, 0x00040000 } },
-    { fn_2_6633C, { 0x021C0004, 0x00050219, 0x00040000 } },
+    { RecordCellShowIfStatusDone, { 0x021B0003, 0x0005021D, 0x00040000 } },
+    { RecordCellHighlightSelectedAlt, { 0x021C0004, 0x00050219, 0x00040000 } },
     { fn_2_66CC4, { 0x021D0000, 0x0005021E, 0x00050000 } },
-    { fn_2_66AEC, { 0x021E0000, 0x00050220, 0x00050000 } },
-    { fn_2_66884, { 0x021F0001, 0x00050221, 0x00050000 } },
+    { RecordCellShowIconIfPositive, { 0x021E0000, 0x00050220, 0x00050000 } },
+    { RecordCellShowStatusFrame, { 0x021F0001, 0x00050221, 0x00050000 } },
     { fn_2_6675C, { 0x02200002, 0x00050222, 0x00050000 } },
-    { fn_2_665C0, { 0x02210003, 0x00050223, 0x00050000 } },
-    { fn_2_6633C, { 0x02220004, 0x0005021F, 0x00050000 } },
+    { RecordCellShowIfStatusDone, { 0x02210003, 0x00050223, 0x00050000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02220004, 0x0005021F, 0x00050000 } },
     { fn_2_66CC4, { 0x02230000, 0x00050224, 0x00060000 } },
-    { fn_2_66AEC, { 0x02240000, 0x00050226, 0x00060000 } },
-    { fn_2_66884, { 0x02250001, 0x00050227, 0x00060000 } },
+    { RecordCellShowIconIfPositive, { 0x02240000, 0x00050226, 0x00060000 } },
+    { RecordCellShowStatusFrame, { 0x02250001, 0x00050227, 0x00060000 } },
     { fn_2_6675C, { 0x02260002, 0x00050228, 0x00060000 } },
-    { fn_2_665C0, { 0x02270003, 0x00050229, 0x00060000 } },
-    { fn_2_6633C, { 0x02280004, 0x00050225, 0x00060000 } },
+    { RecordCellShowIfStatusDone, { 0x02270003, 0x00050229, 0x00060000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02280004, 0x00050225, 0x00060000 } },
     { fn_2_66CC4, { 0x02290000, 0x0005022A, 0x00070000 } },
-    { fn_2_66AEC, { 0x022A0000, 0x0005022C, 0x00070000 } },
-    { fn_2_66884, { 0x022B0001, 0x0005022D, 0x00070000 } },
+    { RecordCellShowIconIfPositive, { 0x022A0000, 0x0005022C, 0x00070000 } },
+    { RecordCellShowStatusFrame, { 0x022B0001, 0x0005022D, 0x00070000 } },
     { fn_2_6675C, { 0x022C0002, 0x0005022E, 0x00070000 } },
-    { fn_2_665C0, { 0x022D0003, 0x0005022F, 0x00070000 } },
-    { fn_2_6633C, { 0x022E0004, 0x0005022B, 0x00070000 } },
+    { RecordCellShowIfStatusDone, { 0x022D0003, 0x0005022F, 0x00070000 } },
+    { RecordCellHighlightSelectedAlt, { 0x022E0004, 0x0005022B, 0x00070000 } },
     { fn_2_66CC4, { 0x022F0000, 0x00050230, 0x00080000 } },
-    { fn_2_66AEC, { 0x02300000, 0x00050232, 0x00080000 } },
-    { fn_2_66884, { 0x02310001, 0x00050233, 0x00080000 } },
+    { RecordCellShowIconIfPositive, { 0x02300000, 0x00050232, 0x00080000 } },
+    { RecordCellShowStatusFrame, { 0x02310001, 0x00050233, 0x00080000 } },
     { fn_2_6675C, { 0x02320002, 0x00050234, 0x00080000 } },
-    { fn_2_665C0, { 0x02330003, 0x00050235, 0x00080000 } },
-    { fn_2_6633C, { 0x02340004, 0x00050231, 0x00080000 } },
+    { RecordCellShowIfStatusDone, { 0x02330003, 0x00050235, 0x00080000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02340004, 0x00050231, 0x00080000 } },
     { fn_2_66CC4, { 0x02350000, 0x00050236, 0x00090000 } },
-    { fn_2_66AEC, { 0x02360000, 0x00050238, 0x00090000 } },
-    { fn_2_66884, { 0x02370001, 0x00050239, 0x00090000 } },
+    { RecordCellShowIconIfPositive, { 0x02360000, 0x00050238, 0x00090000 } },
+    { RecordCellShowStatusFrame, { 0x02370001, 0x00050239, 0x00090000 } },
     { fn_2_6675C, { 0x02380002, 0x0005023A, 0x00090000 } },
-    { fn_2_665C0, { 0x02390003, 0x0005023B, 0x00090000 } },
-    { fn_2_6633C, { 0x023A0004, 0x00050237, 0x00090000 } },
+    { RecordCellShowIfStatusDone, { 0x02390003, 0x0005023B, 0x00090000 } },
+    { RecordCellHighlightSelectedAlt, { 0x023A0004, 0x00050237, 0x00090000 } },
     { fn_2_66CC4, { 0x023B0000, 0x0005023C, 0x000A0000 } },
-    { fn_2_66AEC, { 0x023C0000, 0x0005023E, 0x000A0000 } },
-    { fn_2_66884, { 0x023D0001, 0x0005023F, 0x000A0000 } },
+    { RecordCellShowIconIfPositive, { 0x023C0000, 0x0005023E, 0x000A0000 } },
+    { RecordCellShowStatusFrame, { 0x023D0001, 0x0005023F, 0x000A0000 } },
     { fn_2_6675C, { 0x023E0002, 0x00050240, 0x000A0000 } },
-    { fn_2_665C0, { 0x023F0003, 0x00050241, 0x000A0000 } },
-    { fn_2_6633C, { 0x02400004, 0x0005023D, 0x000A0000 } },
+    { RecordCellShowIfStatusDone, { 0x023F0003, 0x00050241, 0x000A0000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02400004, 0x0005023D, 0x000A0000 } },
     { fn_2_66CC4, { 0x02410000, 0x00050242, 0x000B0000 } },
-    { fn_2_66AEC, { 0x02420000, 0x00050244, 0x000B0000 } },
-    { fn_2_66884, { 0x02430001, 0x00050245, 0x000B0000 } },
+    { RecordCellShowIconIfPositive, { 0x02420000, 0x00050244, 0x000B0000 } },
+    { RecordCellShowStatusFrame, { 0x02430001, 0x00050245, 0x000B0000 } },
     { fn_2_6675C, { 0x02440002, 0x00050246, 0x000B0000 } },
-    { fn_2_665C0, { 0x02450003, 0x00050247, 0x000B0000 } },
-    { fn_2_6633C, { 0x02460004, 0x00050243, 0x000B0000 } },
+    { RecordCellShowIfStatusDone, { 0x02450003, 0x00050247, 0x000B0000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02460004, 0x00050243, 0x000B0000 } },
     { fn_2_66CC4, { 0x02470000, 0x00050248, 0x000C0000 } },
-    { fn_2_66AEC, { 0x02480000, 0x0005024A, 0x000C0000 } },
-    { fn_2_66884, { 0x02490001, 0x0005024B, 0x000C0000 } },
+    { RecordCellShowIconIfPositive, { 0x02480000, 0x0005024A, 0x000C0000 } },
+    { RecordCellShowStatusFrame, { 0x02490001, 0x0005024B, 0x000C0000 } },
     { fn_2_6675C, { 0x024A0002, 0x0005024C, 0x000C0000 } },
-    { fn_2_665C0, { 0x024B0003, 0x0005024D, 0x000C0000 } },
-    { fn_2_6633C, { 0x024C0004, 0x00050249, 0x000C0000 } },
+    { RecordCellShowIfStatusDone, { 0x024B0003, 0x0005024D, 0x000C0000 } },
+    { RecordCellHighlightSelectedAlt, { 0x024C0004, 0x00050249, 0x000C0000 } },
     { fn_2_66CC4, { 0x024D0000, 0x0005024E, 0x000D0000 } },
-    { fn_2_66AEC, { 0x024E0000, 0x00050250, 0x000D0000 } },
-    { fn_2_66884, { 0x024F0001, 0x00050251, 0x000D0000 } },
+    { RecordCellShowIconIfPositive, { 0x024E0000, 0x00050250, 0x000D0000 } },
+    { RecordCellShowStatusFrame, { 0x024F0001, 0x00050251, 0x000D0000 } },
     { fn_2_6675C, { 0x02500002, 0x00050252, 0x000D0000 } },
-    { fn_2_665C0, { 0x02510003, 0x00050253, 0x000D0000 } },
-    { fn_2_6633C, { 0x02520004, 0x0005024F, 0x000D0000 } },
+    { RecordCellShowIfStatusDone, { 0x02510003, 0x00050253, 0x000D0000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02520004, 0x0005024F, 0x000D0000 } },
     { fn_2_66CC4, { 0x02530000, 0x00050254, 0x000E0000 } },
-    { fn_2_66AEC, { 0x02540000, 0x00050256, 0x000E0000 } },
-    { fn_2_66884, { 0x02550001, 0x00050257, 0x000E0000 } },
+    { RecordCellShowIconIfPositive, { 0x02540000, 0x00050256, 0x000E0000 } },
+    { RecordCellShowStatusFrame, { 0x02550001, 0x00050257, 0x000E0000 } },
     { fn_2_6675C, { 0x02560002, 0x00050258, 0x000E0000 } },
-    { fn_2_665C0, { 0x02570003, 0x00050259, 0x000E0000 } },
-    { fn_2_6633C, { 0x02580004, 0x00050255, 0x000E0000 } },
+    { RecordCellShowIfStatusDone, { 0x02570003, 0x00050259, 0x000E0000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02580004, 0x00050255, 0x000E0000 } },
     { fn_2_66CC4, { 0x02590000, 0x0005025A, 0x000F0000 } },
-    { fn_2_66AEC, { 0x025A0000, 0x0005025C, 0x000F0000 } },
-    { fn_2_66884, { 0x025B0001, 0x0005025D, 0x000F0000 } },
+    { RecordCellShowIconIfPositive, { 0x025A0000, 0x0005025C, 0x000F0000 } },
+    { RecordCellShowStatusFrame, { 0x025B0001, 0x0005025D, 0x000F0000 } },
     { fn_2_6675C, { 0x025C0002, 0x0005025E, 0x000F0000 } },
-    { fn_2_665C0, { 0x025D0003, 0x0005025F, 0x000F0000 } },
-    { fn_2_6633C, { 0x025E0004, 0x0005025B, 0x000F0000 } },
+    { RecordCellShowIfStatusDone, { 0x025D0003, 0x0005025F, 0x000F0000 } },
+    { RecordCellHighlightSelectedAlt, { 0x025E0004, 0x0005025B, 0x000F0000 } },
     { fn_2_66CC4, { 0x025F0000, 0x00050260, 0x00100000 } },
-    { fn_2_66AEC, { 0x02600000, 0x00050262, 0x00100000 } },
-    { fn_2_66884, { 0x02610001, 0x00050263, 0x00100000 } },
+    { RecordCellShowIconIfPositive, { 0x02600000, 0x00050262, 0x00100000 } },
+    { RecordCellShowStatusFrame, { 0x02610001, 0x00050263, 0x00100000 } },
     { fn_2_6675C, { 0x02620002, 0x00050264, 0x00100000 } },
-    { fn_2_665C0, { 0x02630003, 0x00050265, 0x00100000 } },
-    { fn_2_6633C, { 0x02640004, 0x00050261, 0x00100000 } },
+    { RecordCellShowIfStatusDone, { 0x02630003, 0x00050265, 0x00100000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02640004, 0x00050261, 0x00100000 } },
     { fn_2_66CC4, { 0x02650000, 0x00050266, 0x00110000 } },
-    { fn_2_66AEC, { 0x02660000, 0x00050268, 0x00110000 } },
-    { fn_2_66884, { 0x02670001, 0x00050269, 0x00110000 } },
+    { RecordCellShowIconIfPositive, { 0x02660000, 0x00050268, 0x00110000 } },
+    { RecordCellShowStatusFrame, { 0x02670001, 0x00050269, 0x00110000 } },
     { fn_2_6675C, { 0x02680002, 0x0005026A, 0x00110000 } },
-    { fn_2_665C0, { 0x02690003, 0x0005026B, 0x00110000 } },
-    { fn_2_6633C, { 0x026A0004, 0x00050267, 0x00110000 } },
+    { RecordCellShowIfStatusDone, { 0x02690003, 0x0005026B, 0x00110000 } },
+    { RecordCellHighlightSelectedAlt, { 0x026A0004, 0x00050267, 0x00110000 } },
     { fn_2_66CC4, { 0x026B0000, 0x0005026C, 0x00120000 } },
-    { fn_2_66AEC, { 0x026C0000, 0x0005026E, 0x00120000 } },
-    { fn_2_66884, { 0x026D0001, 0x0005026F, 0x00120000 } },
+    { RecordCellShowIconIfPositive, { 0x026C0000, 0x0005026E, 0x00120000 } },
+    { RecordCellShowStatusFrame, { 0x026D0001, 0x0005026F, 0x00120000 } },
     { fn_2_6675C, { 0x026E0002, 0x00050270, 0x00120000 } },
-    { fn_2_665C0, { 0x026F0003, 0x00050271, 0x00120000 } },
-    { fn_2_6633C, { 0x02700004, 0x0005026D, 0x00120000 } },
+    { RecordCellShowIfStatusDone, { 0x026F0003, 0x00050271, 0x00120000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02700004, 0x0005026D, 0x00120000 } },
     { fn_2_66CC4, { 0x02710000, 0x00050272, 0x00130000 } },
-    { fn_2_66AEC, { 0x02720000, 0x00050274, 0x00130000 } },
-    { fn_2_66884, { 0x02730001, 0x00050275, 0x00130000 } },
+    { RecordCellShowIconIfPositive, { 0x02720000, 0x00050274, 0x00130000 } },
+    { RecordCellShowStatusFrame, { 0x02730001, 0x00050275, 0x00130000 } },
     { fn_2_6675C, { 0x02740002, 0x00050276, 0x00130000 } },
-    { fn_2_665C0, { 0x02750003, 0x00050277, 0x00130000 } },
-    { fn_2_6633C, { 0x02760004, 0x00050273, 0x00130000 } },
+    { RecordCellShowIfStatusDone, { 0x02750003, 0x00050277, 0x00130000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02760004, 0x00050273, 0x00130000 } },
     { fn_2_66CC4, { 0x02770000, 0x00050278, 0x00140000 } },
-    { fn_2_66AEC, { 0x02780000, 0x0005027A, 0x00140000 } },
-    { fn_2_66884, { 0x02790001, 0x0005027B, 0x00140000 } },
+    { RecordCellShowIconIfPositive, { 0x02780000, 0x0005027A, 0x00140000 } },
+    { RecordCellShowStatusFrame, { 0x02790001, 0x0005027B, 0x00140000 } },
     { fn_2_6675C, { 0x027A0002, 0x0005027C, 0x00140000 } },
-    { fn_2_665C0, { 0x027B0003, 0x0005027D, 0x00140000 } },
-    { fn_2_6633C, { 0x027C0004, 0x00050279, 0x00140000 } },
+    { RecordCellShowIfStatusDone, { 0x027B0003, 0x0005027D, 0x00140000 } },
+    { RecordCellHighlightSelectedAlt, { 0x027C0004, 0x00050279, 0x00140000 } },
     { fn_2_66CC4, { 0x027D0000, 0x0005027E, 0x00150000 } },
-    { fn_2_66AEC, { 0x027E0000, 0x00050280, 0x00150000 } },
-    { fn_2_66884, { 0x027F0001, 0x00050281, 0x00150000 } },
+    { RecordCellShowIconIfPositive, { 0x027E0000, 0x00050280, 0x00150000 } },
+    { RecordCellShowStatusFrame, { 0x027F0001, 0x00050281, 0x00150000 } },
     { fn_2_6675C, { 0x02800002, 0x00050282, 0x00150000 } },
-    { fn_2_665C0, { 0x02810003, 0x00050283, 0x00150000 } },
-    { fn_2_6633C, { 0x02820004, 0x0005027F, 0x00150000 } },
+    { RecordCellShowIfStatusDone, { 0x02810003, 0x00050283, 0x00150000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02820004, 0x0005027F, 0x00150000 } },
     { fn_2_66CC4, { 0x02830000, 0x00050284, 0x00160000 } },
-    { fn_2_66AEC, { 0x02840000, 0x00050286, 0x00160000 } },
-    { fn_2_66884, { 0x02850001, 0x00050287, 0x00160000 } },
+    { RecordCellShowIconIfPositive, { 0x02840000, 0x00050286, 0x00160000 } },
+    { RecordCellShowStatusFrame, { 0x02850001, 0x00050287, 0x00160000 } },
     { fn_2_6675C, { 0x02860002, 0x00050288, 0x00160000 } },
-    { fn_2_665C0, { 0x02870003, 0x00050289, 0x00160000 } },
-    { fn_2_6633C, { 0x02880004, 0x00050285, 0x00160000 } },
+    { RecordCellShowIfStatusDone, { 0x02870003, 0x00050289, 0x00160000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02880004, 0x00050285, 0x00160000 } },
     { fn_2_66CC4, { 0x02890000, 0x0005028A, 0x00170000 } },
-    { fn_2_66AEC, { 0x028A0000, 0x0005028C, 0x00170000 } },
-    { fn_2_66884, { 0x028B0001, 0x0005028D, 0x00170000 } },
+    { RecordCellShowIconIfPositive, { 0x028A0000, 0x0005028C, 0x00170000 } },
+    { RecordCellShowStatusFrame, { 0x028B0001, 0x0005028D, 0x00170000 } },
     { fn_2_6675C, { 0x028C0002, 0x0005028E, 0x00170000 } },
-    { fn_2_665C0, { 0x028D0003, 0x0005028F, 0x00170000 } },
-    { fn_2_6633C, { 0x028E0004, 0x0005028B, 0x00170000 } },
+    { RecordCellShowIfStatusDone, { 0x028D0003, 0x0005028F, 0x00170000 } },
+    { RecordCellHighlightSelectedAlt, { 0x028E0004, 0x0005028B, 0x00170000 } },
     { fn_2_66CC4, { 0x028F0000, 0x00050290, 0x00180000 } },
-    { fn_2_66AEC, { 0x02900000, 0x00050292, 0x00180000 } },
-    { fn_2_66884, { 0x02910001, 0x00050293, 0x00180000 } },
+    { RecordCellShowIconIfPositive, { 0x02900000, 0x00050292, 0x00180000 } },
+    { RecordCellShowStatusFrame, { 0x02910001, 0x00050293, 0x00180000 } },
     { fn_2_6675C, { 0x02920002, 0x00050294, 0x00180000 } },
-    { fn_2_665C0, { 0x02930003, 0x00050295, 0x00180000 } },
-    { fn_2_6633C, { 0x02940004, 0x00050291, 0x00180000 } },
+    { RecordCellShowIfStatusDone, { 0x02930003, 0x00050295, 0x00180000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02940004, 0x00050291, 0x00180000 } },
     { fn_2_66CC4, { 0x02950000, 0x00050296, 0x00190000 } },
-    { fn_2_66AEC, { 0x02960000, 0x00050298, 0x00190000 } },
-    { fn_2_66884, { 0x02970001, 0x00050299, 0x00190000 } },
+    { RecordCellShowIconIfPositive, { 0x02960000, 0x00050298, 0x00190000 } },
+    { RecordCellShowStatusFrame, { 0x02970001, 0x00050299, 0x00190000 } },
     { fn_2_6675C, { 0x02980002, 0x0005029A, 0x00190000 } },
-    { fn_2_665C0, { 0x02990003, 0x0005029B, 0x00190000 } },
-    { fn_2_6633C, { 0x029A0004, 0x00050297, 0x00190000 } },
+    { RecordCellShowIfStatusDone, { 0x02990003, 0x0005029B, 0x00190000 } },
+    { RecordCellHighlightSelectedAlt, { 0x029A0004, 0x00050297, 0x00190000 } },
     { fn_2_66CC4, { 0x029B0000, 0x0005029C, 0x001A0000 } },
-    { fn_2_66AEC, { 0x029C0000, 0x0005029E, 0x001A0000 } },
-    { fn_2_66884, { 0x029D0001, 0x0005029F, 0x001A0000 } },
+    { RecordCellShowIconIfPositive, { 0x029C0000, 0x0005029E, 0x001A0000 } },
+    { RecordCellShowStatusFrame, { 0x029D0001, 0x0005029F, 0x001A0000 } },
     { fn_2_6675C, { 0x029E0002, 0x000502A0, 0x001A0000 } },
-    { fn_2_665C0, { 0x029F0003, 0x000502A1, 0x001A0000 } },
-    { fn_2_6633C, { 0x02A00004, 0x0005029D, 0x001A0000 } },
+    { RecordCellShowIfStatusDone, { 0x029F0003, 0x000502A1, 0x001A0000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02A00004, 0x0005029D, 0x001A0000 } },
     { fn_2_66CC4, { 0x02A10000, 0x000502A2, 0x001B0000 } },
-    { fn_2_66AEC, { 0x02A20000, 0x000502A4, 0x001B0000 } },
-    { fn_2_66884, { 0x02A30001, 0x000502A5, 0x001B0000 } },
+    { RecordCellShowIconIfPositive, { 0x02A20000, 0x000502A4, 0x001B0000 } },
+    { RecordCellShowStatusFrame, { 0x02A30001, 0x000502A5, 0x001B0000 } },
     { fn_2_6675C, { 0x02A40002, 0x000502A6, 0x001B0000 } },
-    { fn_2_665C0, { 0x02A50003, 0x000502A7, 0x001B0000 } },
-    { fn_2_6633C, { 0x02A60004, 0x000502A3, 0x001B0000 } },
+    { RecordCellShowIfStatusDone, { 0x02A50003, 0x000502A7, 0x001B0000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02A60004, 0x000502A3, 0x001B0000 } },
     { fn_2_66CC4, { 0x02A70000, 0x000502A8, 0x001C0000 } },
-    { fn_2_66AEC, { 0x02A80000, 0x000502AA, 0x001C0000 } },
-    { fn_2_66884, { 0x02A90001, 0x000502AB, 0x001C0000 } },
+    { RecordCellShowIconIfPositive, { 0x02A80000, 0x000502AA, 0x001C0000 } },
+    { RecordCellShowStatusFrame, { 0x02A90001, 0x000502AB, 0x001C0000 } },
     { fn_2_6675C, { 0x02AA0002, 0x000502AC, 0x001C0000 } },
-    { fn_2_665C0, { 0x02AB0003, 0x000502AD, 0x001C0000 } },
-    { fn_2_6633C, { 0x02AC0004, 0x000502A9, 0x001C0000 } },
+    { RecordCellShowIfStatusDone, { 0x02AB0003, 0x000502AD, 0x001C0000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02AC0004, 0x000502A9, 0x001C0000 } },
     { fn_2_66CC4, { 0x02AD0000, 0x000502AE, 0x001D0000 } },
-    { fn_2_66AEC, { 0x02AE0000, 0x000502B0, 0x001D0000 } },
-    { fn_2_66884, { 0x02AF0001, 0x000502B1, 0x001D0000 } },
+    { RecordCellShowIconIfPositive, { 0x02AE0000, 0x000502B0, 0x001D0000 } },
+    { RecordCellShowStatusFrame, { 0x02AF0001, 0x000502B1, 0x001D0000 } },
     { fn_2_6675C, { 0x02B00002, 0x000502B2, 0x001D0000 } },
-    { fn_2_665C0, { 0x02B10003, 0x000502B3, 0x001D0000 } },
-    { fn_2_6633C, { 0x02B20004, 0x000502AF, 0x001D0000 } },
+    { RecordCellShowIfStatusDone, { 0x02B10003, 0x000502B3, 0x001D0000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02B20004, 0x000502AF, 0x001D0000 } },
     { fn_2_66CC4, { 0x02B30000, 0x000502B4, 0x001E0000 } },
-    { fn_2_66AEC, { 0x02B40000, 0x000502B6, 0x001E0000 } },
-    { fn_2_66884, { 0x02B50001, 0x000502B7, 0x001E0000 } },
+    { RecordCellShowIconIfPositive, { 0x02B40000, 0x000502B6, 0x001E0000 } },
+    { RecordCellShowStatusFrame, { 0x02B50001, 0x000502B7, 0x001E0000 } },
     { fn_2_6675C, { 0x02B60002, 0x000502B8, 0x001E0000 } },
-    { fn_2_665C0, { 0x02B70003, 0x000502B9, 0x001E0000 } },
-    { fn_2_6633C, { 0x02B80004, 0x000502B5, 0x001E0000 } },
+    { RecordCellShowIfStatusDone, { 0x02B70003, 0x000502B9, 0x001E0000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02B80004, 0x000502B5, 0x001E0000 } },
     { fn_2_66CC4, { 0x02B90000, 0x000502BA, 0x001F0000 } },
-    { fn_2_66AEC, { 0x02BA0000, 0x000502BC, 0x001F0000 } },
-    { fn_2_66884, { 0x02BB0001, 0x000502BD, 0x001F0000 } },
+    { RecordCellShowIconIfPositive, { 0x02BA0000, 0x000502BC, 0x001F0000 } },
+    { RecordCellShowStatusFrame, { 0x02BB0001, 0x000502BD, 0x001F0000 } },
     { fn_2_6675C, { 0x02BC0002, 0x000502BE, 0x001F0000 } },
-    { fn_2_665C0, { 0x02BD0003, 0x000502BF, 0x001F0000 } },
-    { fn_2_6633C, { 0x02BE0004, 0x000502BB, 0x001F0000 } },
+    { RecordCellShowIfStatusDone, { 0x02BD0003, 0x000502BF, 0x001F0000 } },
+    { RecordCellHighlightSelectedAlt, { 0x02BE0004, 0x000502BB, 0x001F0000 } },
     { fn_2_60F7C, { 0x02BF0000, 0x000C02DA, 0x00000000 } },
     { fn_2_60DF4, { 0x02C00000, 0x000C02DB, 0x00000000 } },
-    { fn_2_60C78, { 0x02C10000, 0x000C02DC, 0x00000000 } },
+    { RecordCellShowSceneFrame, { 0x02C10000, 0x000C02DC, 0x00000000 } },
     { fn_2_60AF0, { 0x02C20000, 0x000C02DD, 0x00000000 } },
-    { fn_2_607DC, { 0x02C40000, 0x000C02DE, 0x00000000 } },
-    { fn_2_6051C, { 0x02C50000, 0x000C02DF, 0x00000000 } },
+    { RecordCellShowTotalRank, { 0x02C40000, 0x000C02DE, 0x00000000 } },
+    { RecordCellShowTotalCount, { 0x02C50000, 0x000C02DF, 0x00000000 } },
     { fn_2_60394, { 0x02C60000, 0x000C02E0, 0x00000000 } },
     { fn_2_6020C, { 0x02C70000, 0x000C02C1, 0x00000000 } },
     { fn_2_60084, { 0x02C80000, 0x000C02C2, 0x00000000 } },
@@ -1638,22 +1638,22 @@ MenuEntry0AB0 lbl_2_data_268A8[736] = {
     { fn_2_60084, { 0x02CD0005, 0x000C02C7, 0x00000000 } },
     { fn_2_60084, { 0x02CE0006, 0x000C02C8, 0x00000000 } },
     { fn_2_60084, { 0x02CF0007, 0x000C02C9, 0x00000000 } },
-    { fn_2_5FDC4, { 0x02D00000, 0x000C02CA, 0x00000000 } },
-    { fn_2_5FDC4, { 0x02D10001, 0x000C02CB, 0x00000000 } },
-    { fn_2_5FDC4, { 0x02D20002, 0x000C02CC, 0x00000000 } },
-    { fn_2_5FDC4, { 0x02D30003, 0x000C02CD, 0x00000000 } },
-    { fn_2_5FDC4, { 0x02D40004, 0x000C02CE, 0x00000000 } },
-    { fn_2_5FDC4, { 0x02D50005, 0x000C02CF, 0x00000000 } },
-    { fn_2_5FDC4, { 0x02D60006, 0x000C02D0, 0x00000000 } },
-    { fn_2_5FDC4, { 0x02D70007, 0x000C02D1, 0x00000000 } },
-    { fn_2_5F458, { 0x02D80000, 0x000C02D2, 0x00000000 } },
-    { fn_2_5F458, { 0x02D90001, 0x000C02D3, 0x00000000 } },
-    { fn_2_5F458, { 0x02DA0002, 0x000C02D4, 0x00000000 } },
-    { fn_2_5F458, { 0x02DB0003, 0x000C02D5, 0x00000000 } },
-    { fn_2_5F458, { 0x02DC0004, 0x000C02D6, 0x00000000 } },
-    { fn_2_5F458, { 0x02DD0005, 0x000C02D7, 0x00000000 } },
-    { fn_2_5F2A8, { 0x02DE0000, 0x000C02D8, 0x00000000 } },
-    { fn_2_5F08C, { 0x02DF0000, 0x000C02D9, 0x00000000 } },
+    { RecordCellShowCountDigits3, { 0x02D00000, 0x000C02CA, 0x00000000 } },
+    { RecordCellShowCountDigits3, { 0x02D10001, 0x000C02CB, 0x00000000 } },
+    { RecordCellShowCountDigits3, { 0x02D20002, 0x000C02CC, 0x00000000 } },
+    { RecordCellShowCountDigits3, { 0x02D30003, 0x000C02CD, 0x00000000 } },
+    { RecordCellShowCountDigits3, { 0x02D40004, 0x000C02CE, 0x00000000 } },
+    { RecordCellShowCountDigits3, { 0x02D50005, 0x000C02CF, 0x00000000 } },
+    { RecordCellShowCountDigits3, { 0x02D60006, 0x000C02D0, 0x00000000 } },
+    { RecordCellShowCountDigits3, { 0x02D70007, 0x000C02D1, 0x00000000 } },
+    { RecordCellShowCountDigits4, { 0x02D80000, 0x000C02D2, 0x00000000 } },
+    { RecordCellShowCountDigits4, { 0x02D90001, 0x000C02D3, 0x00000000 } },
+    { RecordCellShowCountDigits4, { 0x02DA0002, 0x000C02D4, 0x00000000 } },
+    { RecordCellShowCountDigits4, { 0x02DB0003, 0x000C02D5, 0x00000000 } },
+    { RecordCellShowCountDigits4, { 0x02DC0004, 0x000C02D6, 0x00000000 } },
+    { RecordCellShowCountDigits4, { 0x02DD0005, 0x000C02D7, 0x00000000 } },
+    { RecordCellShowSceneIconCell, { 0x02DE0000, 0x000C02D8, 0x00000000 } },
+    { RecordCellShowTwoDigitCount, { 0x02DF0000, 0x000C02D9, 0x00000000 } },
     { fn_2_5EEBC, { 0x02E00000, 0x000C02C0, 0x00000000 } },
 };
 
@@ -1683,7 +1683,7 @@ void fn_2_68234(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x000681A0 size:0x94
 void fn_2_681A0(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -1704,7 +1704,7 @@ void fn_2_681A0(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00067FEC size:0x1B4
 void fn_2_67FEC(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -1741,7 +1741,7 @@ void fn_2_67FEC(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00067D48 size:0x2A4
 void fn_2_67D48(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -1788,12 +1788,12 @@ void fn_2_67D48(MenuTask0AB0* task, MenuItem0AB0* item) {
         break;
     case 1:
         break;
-    }    fn_800363D8(task, item->_0E, 2, 0x3A, item->_0A);
+    }    SlotObjSetLayerCell(task, item->_0E, 2, 0x3A, item->_0A);
 }
 
 // .text:0x00067B94 size:0x1B4
 void fn_2_67B94(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -1829,8 +1829,8 @@ void fn_2_67B94(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00067780 size:0x414
-void fn_2_67780(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellShowSelectedModeIcon(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -1843,7 +1843,7 @@ void fn_2_67780(MenuTask0AB0* task, MenuItem0AB0* item) {
     case 2:
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0x50000;
-        fn_800363D8(task, item->_0E, 1, 0x41, lbl_2_bss_1A824C->_197730);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x41, lbl_2_bss_1A824C->_197730);
         item->_04 = 0x25;
         break;
     case 0x1E:
@@ -1853,7 +1853,7 @@ void fn_2_67780(MenuTask0AB0* task, MenuItem0AB0* item) {
         break;
     case 0x1F:
         if ((lbl_80371C30[task->_14 + item->_0E]._00->_5C >> 16) == 0) {
-            fn_800363D8(task, item->_0E, 1, 0x41, lbl_2_bss_1A824C->_197730);
+            SlotObjSetLayerCell(task, item->_0E, 1, 0x41, lbl_2_bss_1A824C->_197730);
             lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0xA0000;
             lbl_80371C30[task->_14 + item->_0E]._00->_68 = 4;
             item->_04 = 0x20;
@@ -1873,7 +1873,7 @@ void fn_2_67780(MenuTask0AB0* task, MenuItem0AB0* item) {
         break;
     case 0x22:
         if ((lbl_80371C30[task->_14 + item->_0E]._00->_5C >> 16) >= 10) {
-            fn_800363D8(task, item->_0E, 1, 0x41, lbl_2_bss_1A824C->_197730);
+            SlotObjSetLayerCell(task, item->_0E, 1, 0x41, lbl_2_bss_1A824C->_197730);
             lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0;
             lbl_80371C30[task->_14 + item->_0E]._00->_68 = 1;
             item->_04 = 0x23;
@@ -1887,7 +1887,7 @@ void fn_2_67780(MenuTask0AB0* task, MenuItem0AB0* item) {
         }
         break;
     case 8:
-        fn_800363D8(task, item->_0E, 1, 0x41, lbl_2_bss_1A824C->_197730);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x41, lbl_2_bss_1A824C->_197730);
         lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0x50000;
         item->_04 = 0x26;
         break;
@@ -1902,7 +1902,7 @@ void fn_2_67780(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00067588 size:0x1F8
 void fn_2_67588(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -1947,7 +1947,7 @@ void fn_2_67588(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00067390 size:0x1F8
 void fn_2_67390(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -1992,7 +1992,7 @@ void fn_2_67390(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x000671DC size:0x1B4
 void fn_2_671DC(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2028,8 +2028,8 @@ void fn_2_671DC(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00066FC8 size:0x214
-void fn_2_66FC8(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellShowSubTab(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2040,7 +2040,7 @@ void fn_2_66FC8(MenuTask0AB0* task, MenuItem0AB0* item) {
         item->_04 = 0x26;
         break;
     case 2:
-        fn_800363D8(task, item->_0E, 2, 0x3A, item->_0A);
+        SlotObjSetLayerCell(task, item->_0E, 2, 0x3A, item->_0A);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0;
         item->_04 = 0x25;
@@ -2061,7 +2061,7 @@ void fn_2_66FC8(MenuTask0AB0* task, MenuItem0AB0* item) {
                 lbl_80371C30[task->_14 + item->_0E]._00->_68 = 4;
             }
         }
-        fn_800363D8(task, item->_0E, 2, 0x3A, item->_0A);
+        SlotObjSetLayerCell(task, item->_0E, 2, 0x3A, item->_0A);
         break;
     case 1:
     case 5:
@@ -2071,7 +2071,7 @@ void fn_2_66FC8(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00066E14 size:0x1B4
 void fn_2_66E14(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2108,7 +2108,7 @@ void fn_2_66E14(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00066CC4 size:0x150
 void fn_2_66CC4(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2138,8 +2138,8 @@ void fn_2_66CC4(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00066AEC size:0x1D8
-void fn_2_66AEC(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellShowIconIfPositive(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2150,7 +2150,7 @@ void fn_2_66AEC(MenuTask0AB0* task, MenuItem0AB0* item) {
         item->_04 = 0x26;
         break;
     case 2:
-        fn_800363D8(task, item->_0E, 1, 0x43, item->_10);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x43, item->_10);
         if ((s32)lbl_2_bss_1A8240->_140[item->_10]._13 > 0) {
             lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0;
         } else {
@@ -2175,8 +2175,8 @@ void fn_2_66AEC(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00066884 size:0x268
-void fn_2_66884(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellShowStatusFrame(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2223,7 +2223,7 @@ void fn_2_66884(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x0006675C size:0x128
 void fn_2_6675C(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2252,8 +2252,8 @@ void fn_2_6675C(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x000665C0 size:0x19C
-void fn_2_665C0(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellShowIfStatusDone(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2287,8 +2287,8 @@ void fn_2_665C0(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x0006633C size:0x284
-void fn_2_6633C(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellHighlightSelectedAlt(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2333,7 +2333,7 @@ void fn_2_6633C(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00066188 size:0x1B4
 void fn_2_66188(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2370,7 +2370,7 @@ void fn_2_66188(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00066038 size:0x150
 void fn_2_66038(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2400,9 +2400,9 @@ void fn_2_66038(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00065E50 size:0x1E8
-void fn_2_65E50(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowSavedFlagIcon(MenuTask0AB0* task, MenuItem0AB0* item) {
     SaveData* p = &lbl_80354768;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2413,7 +2413,7 @@ void fn_2_65E50(MenuTask0AB0* task, MenuItem0AB0* item) {
         item->_04 = 0x26;
         break;
     case 2:
-        fn_800363D8(task, item->_0E, 1, 0x43, item->_10);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x43, item->_10);
         if ((s32)p->_CF18[lbl_800E869C[item->_10]] == 1) {
             lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0;
         } else {
@@ -2438,9 +2438,9 @@ void fn_2_65E50(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00065C84 size:0x1CC
-void fn_2_65C84(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowSavedFlagFrame(MenuTask0AB0* task, MenuItem0AB0* item) {
     SaveData* p = &lbl_80354768;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2475,8 +2475,8 @@ void fn_2_65C84(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00065A00 size:0x284
-void fn_2_65A00(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellHighlightSelected(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2520,9 +2520,9 @@ void fn_2_65A00(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00065850 size:0x1B0
-void fn_2_65850(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowIfSavedFlagSet(MenuTask0AB0* task, MenuItem0AB0* item) {
     SaveData* p = &lbl_80354768;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2557,7 +2557,7 @@ void fn_2_65850(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00065648 size:0x208
 void fn_2_65648(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2597,8 +2597,8 @@ void fn_2_65648(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x000653D4 size:0x274
-void fn_2_653D4(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellShowCategoryText(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2607,11 +2607,11 @@ void fn_2_653D4(MenuTask0AB0* task, MenuItem0AB0* item) {
     case 0:
         lbl_80371C30[task->_14 + item->_0E]._00->_54 &= ~2;
         item->_12 = 0;
-        item->_14 = fn_8000F988(task, item->_0E, item->_10, 2, 0x217, 0);
+        item->_14 = TextCreateForObject(task, item->_0E, item->_10, 2, 0x217, 0);
         item->_04 = 0x26;
         break;
     case 2:
-        fn_8000FE08(item->_14, 2, lbl_2_bss_1A824C->_197706 + 0x217);
+        TextSetString(item->_14, 2, lbl_2_bss_1A824C->_197706 + 0x217);
         item->_06 = 8;
         item->_04 = 3;
         break;
@@ -2652,7 +2652,7 @@ void fn_2_653D4(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00065258 size:0x17C
 void fn_2_65258(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2683,7 +2683,7 @@ void fn_2_65258(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x000650A4 size:0x1B4
 void fn_2_650A4(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2719,10 +2719,10 @@ void fn_2_650A4(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00064E20 size:0x284
-void fn_2_64E20(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowModeTabIcon(MenuTask0AB0* task, MenuItem0AB0* item) {
     GameInitVariables* settings = &g_d_GameSettings;
     s32 v;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2739,7 +2739,7 @@ void fn_2_64E20(MenuTask0AB0* task, MenuItem0AB0* item) {
         } else if (item->_0A == 6 && settings->_12 <= 1) {
             v = 7;
         }
-        fn_800363D8(task, item->_0E, 1, 0x1D, v);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x1D, v);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         if (lbl_2_bss_1A824C->_1976FA == item->_0A) {
             lbl_80371C30[task->_14 + item->_0E]._00->_68 = 1;
@@ -2774,7 +2774,7 @@ void fn_2_64E20(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00064C50 size:0x1D0
 void fn_2_64C50(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2811,9 +2811,9 @@ void fn_2_64C50(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x000648CC size:0x384
-void fn_2_648CC(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowModeTabLabel(MenuTask0AB0* task, MenuItem0AB0* item) {
     GameInitVariables* settings = &g_d_GameSettings;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2878,7 +2878,7 @@ void fn_2_648CC(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x000646FC size:0x1D0
 void fn_2_646FC(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2916,7 +2916,7 @@ void fn_2_646FC(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x0006452C size:0x1D0
 void fn_2_6452C(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -2953,9 +2953,9 @@ void fn_2_6452C(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x000642F8 size:0x234
-void fn_2_642F8(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowRosterSlotFrame(MenuTask0AB0* task, MenuItem0AB0* item) {
     s32 value;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3001,7 +3001,7 @@ void fn_2_642F8(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00064128 size:0x1D0
 void fn_2_64128(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3039,7 +3039,7 @@ void fn_2_64128(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00063F58 size:0x1D0
 void fn_2_63F58(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3077,7 +3077,7 @@ void fn_2_63F58(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00063DBC size:0x19C
 void fn_2_63DBC(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3117,7 +3117,7 @@ void fn_2_63DBC(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00063BEC size:0x1D0
 void fn_2_63BEC(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3155,7 +3155,7 @@ void fn_2_63BEC(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00063A64 size:0x188
 void fn_2_63A64(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3188,7 +3188,7 @@ void fn_2_63A64(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00063874 size:0x1F0
 void fn_2_63874(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3202,7 +3202,7 @@ void fn_2_63874(MenuTask0AB0* task, MenuItem0AB0* item) {
         break;
     case 2:
         lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0;
-        fn_800363D8(task, item->_0E, 1, 0x12, item->_0A);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x12, item->_0A);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         lbl_80371C30[task->_14 + item->_0E]._00->_68 = 1;
         item->_04 = 0x25;
@@ -3227,7 +3227,7 @@ void fn_2_63874(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x000636A4 size:0x1D0
 void fn_2_636A4(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3265,7 +3265,7 @@ void fn_2_636A4(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00063570 size:0x134
 void fn_2_63570(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3298,9 +3298,9 @@ void fn_2_63570(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00062D18 size:0x858
-void fn_2_62D18(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowRankDigits(MenuTask0AB0* task, MenuItem0AB0* item) {
     s32 digit;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3344,7 +3344,7 @@ void fn_2_62D18(MenuTask0AB0* task, MenuItem0AB0* item) {
                 break;
             }
         }
-        fn_800363D8(task, item->_0E, 1, 0x16, digit);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x16, digit);
         lbl_80371C30[task->_14 + item->_0E]._00->_68 = 1;
         item->_04 = 0x25;
         break;
@@ -3381,7 +3381,7 @@ void fn_2_62D18(MenuTask0AB0* task, MenuItem0AB0* item) {
                 break;
             }
         }
-        fn_800363D8(task, item->_0E, 1, 0x16, digit);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x16, digit);
         item->_04 = 0x25;
         break;
     case 5:
@@ -3404,10 +3404,10 @@ void fn_2_62D18(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00062A38 size:0x2E0
-void fn_2_62A38(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowRosterSlotDigits(MenuTask0AB0* task, MenuItem0AB0* item) {
     s32 value;
     s32 hundreds;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3425,9 +3425,9 @@ void fn_2_62A38(MenuTask0AB0* task, MenuItem0AB0* item) {
             lbl_80371C30[task->_14 + item->_0E]._00->_68 = 1;
             hundreds = (lbl_2_bss_1A824C->_1972EC[lbl_2_bss_1A824C->_1976FA][item->_0A]._4 / 100) % 10;
             value = lbl_2_bss_1A824C->_1972EC[lbl_2_bss_1A824C->_1976FA][item->_0A]._4;
-            fn_800363D8(task, item->_0E, 3, 6, value % 10);
-            fn_800363D8(task, item->_0E, 4, 6, (value / 10) % 10);
-            fn_800363D8(task, item->_0E, 5, 6, hundreds);
+            SlotObjSetLayerCell(task, item->_0E, 3, 6, value % 10);
+            SlotObjSetLayerCell(task, item->_0E, 4, 6, (value / 10) % 10);
+            SlotObjSetLayerCell(task, item->_0E, 5, 6, hundreds);
         } else {
             lbl_80371C30[task->_14 + item->_0E]._00->_54 &= ~2;
         }
@@ -3455,7 +3455,7 @@ void fn_2_62A38(MenuTask0AB0* task, MenuItem0AB0* item) {
 // .text:0x000627F4 size:0x244
 void fn_2_627F4(MenuTask0AB0* task, MenuItem0AB0* item) {
     GameInitVariables* settings = &g_d_GameSettings;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3503,7 +3503,7 @@ void fn_2_627F4(MenuTask0AB0* task, MenuItem0AB0* item) {
 // .text:0x000625B0 size:0x244
 void fn_2_625B0(MenuTask0AB0* task, MenuItem0AB0* item) {
     GameInitVariables* settings = &g_d_GameSettings;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3549,9 +3549,9 @@ void fn_2_625B0(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x000623AC size:0x204
-void fn_2_623AC(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowRowRank(MenuTask0AB0* task, MenuItem0AB0* item) {
     GameInitVariables* settings = &g_d_GameSettings;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3568,7 +3568,7 @@ void fn_2_623AC(MenuTask0AB0* task, MenuItem0AB0* item) {
             item->_04 = 0x25;
         } else {
             if (lbl_2_bss_1A824C->_1976FA == 6) {
-                lbl_80371C30[task->_14 + item->_0E]._00->_5C = fn_8006C100(lbl_2_bss_1A824C->_1972EC[lbl_2_bss_1A824C->_1976FA][item->_0A]._0) << 16;
+                lbl_80371C30[task->_14 + item->_0E]._00->_5C = FindThresholdIndex(lbl_2_bss_1A824C->_1972EC[lbl_2_bss_1A824C->_1976FA][item->_0A]._0) << 16;
                 lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
             } else {
                 lbl_80371C30[task->_14 + item->_0E]._00->_54 &= ~2;
@@ -3594,7 +3594,7 @@ void fn_2_623AC(MenuTask0AB0* task, MenuItem0AB0* item) {
 // .text:0x00062110 size:0x29C
 void fn_2_62110(MenuTask0AB0* task, MenuItem0AB0* item) {
     GameInitVariables* settings = &g_d_GameSettings;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3641,7 +3641,7 @@ void fn_2_62110(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00061F5C size:0x1B4
 void fn_2_61F5C(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3678,7 +3678,7 @@ void fn_2_61F5C(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00061D90 size:0x1CC
 void fn_2_61D90(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3691,7 +3691,7 @@ void fn_2_61D90(MenuTask0AB0* task, MenuItem0AB0* item) {
     case 1:
         break;
     case 2:
-        fn_800363D8(task, item->_0E, 1, 0x5F, item->_0A);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x5F, item->_0A);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         lbl_80371C30[task->_14 + item->_0E]._00->_68 = 1;
         item->_04 = 0x25;
@@ -3716,7 +3716,7 @@ void fn_2_61D90(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00061B6C size:0x224
 void fn_2_61B6C(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3762,7 +3762,7 @@ void fn_2_61B6C(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00061948 size:0x224
 void fn_2_61948(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3808,7 +3808,7 @@ void fn_2_61948(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00061794 size:0x1B4
 void fn_2_61794(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3845,7 +3845,7 @@ void fn_2_61794(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00061644 size:0x150
 void fn_2_61644(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3875,8 +3875,8 @@ void fn_2_61644(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00061468 size:0x1DC
-void fn_2_61468(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellShowFlagIcon(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3887,7 +3887,7 @@ void fn_2_61468(MenuTask0AB0* task, MenuItem0AB0* item) {
         item->_04 = 0x26;
         break;
     case 2:
-        fn_800363D8(task, item->_0E, 1, 0x43, item->_10);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x43, item->_10);
         if ((s32)lbl_2_bss_1A8244->_00[lbl_800E869C[item->_10]] == 1) {
             lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0;
         } else {
@@ -3912,8 +3912,8 @@ void fn_2_61468(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x000612A8 size:0x1C0
-void fn_2_612A8(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellAnimateIfFlagSet(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3948,8 +3948,8 @@ void fn_2_612A8(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00061104 size:0x1A4
-void fn_2_61104(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellShowIfFlagSet(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -3984,7 +3984,7 @@ void fn_2_61104(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00060F7C size:0x188
 void fn_2_60F7C(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4017,7 +4017,7 @@ void fn_2_60F7C(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00060DF4 size:0x188
 void fn_2_60DF4(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4049,8 +4049,8 @@ void fn_2_60DF4(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x00060C78 size:0x17C
-void fn_2_60C78(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellShowSceneFrame(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4082,7 +4082,7 @@ void fn_2_60C78(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00060AF0 size:0x188
 void fn_2_60AF0(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4115,7 +4115,7 @@ void fn_2_60AF0(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00060968 size:0x188
 void fn_2_60968(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4147,8 +4147,8 @@ void fn_2_60968(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x000607DC size:0x18C
-void fn_2_607DC(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellShowTotalRank(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4159,7 +4159,7 @@ void fn_2_607DC(MenuTask0AB0* task, MenuItem0AB0* item) {
         item->_04 = 0x26;
         break;
     case 2:
-        lbl_80371C30[task->_14 + item->_0E]._00->_5C = fn_8006C100(fn_8006C268(lbl_2_bss_1A824C->_197430)) << 16;
+        lbl_80371C30[task->_14 + item->_0E]._00->_5C = FindThresholdIndex(StatsTotal(lbl_2_bss_1A824C->_197430)) << 16;
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         item->_04 = 0x25;
         break;
@@ -4179,13 +4179,13 @@ void fn_2_607DC(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x0006051C size:0x2C0
-void fn_2_6051C(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowTotalCount(MenuTask0AB0* task, MenuItem0AB0* item) {
     s16 value;
     s32 thousands;
     s32 hundreds;
     s32 tens;
     s32 ones;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4196,7 +4196,7 @@ void fn_2_6051C(MenuTask0AB0* task, MenuItem0AB0* item) {
         item->_04 = 0x26;
         break;
     case 2:
-        value = fn_8006C268(lbl_2_bss_1A824C->_197430);
+        value = StatsTotal(lbl_2_bss_1A824C->_197430);
         thousands = (value / 1000) % 10;
         hundreds = (value / 100) % 10;
         tens = (value / 10) % 10;
@@ -4210,10 +4210,10 @@ void fn_2_6051C(MenuTask0AB0* task, MenuItem0AB0* item) {
         if (value < 10) {
             tens = 10;
         }
-        fn_800363D8(task, item->_0E, 1, 0x74, ones);
-        fn_800363D8(task, item->_0E, 2, 0x74, tens);
-        fn_800363D8(task, item->_0E, 3, 0x74, hundreds);
-        fn_800363D8(task, item->_0E, 4, 0x74, thousands);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x74, ones);
+        SlotObjSetLayerCell(task, item->_0E, 2, 0x74, tens);
+        SlotObjSetLayerCell(task, item->_0E, 3, 0x74, hundreds);
+        SlotObjSetLayerCell(task, item->_0E, 4, 0x74, thousands);
         lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0;
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         lbl_80371C30[task->_14 + item->_0E]._00->_68 = 1;
@@ -4236,7 +4236,7 @@ void fn_2_6051C(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00060394 size:0x188
 void fn_2_60394(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4269,7 +4269,7 @@ void fn_2_60394(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x0006020C size:0x188
 void fn_2_6020C(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4302,7 +4302,7 @@ void fn_2_6020C(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x00060084 size:0x188
 void fn_2_60084(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4334,12 +4334,12 @@ void fn_2_60084(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x0005FDC4 size:0x2C0
-void fn_2_5FDC4(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowCountDigits3(MenuTask0AB0* task, MenuItem0AB0* item) {
     s32 value;
     s32 hundreds;
     s32 tens;
     s32 ones;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4366,9 +4366,9 @@ void fn_2_5FDC4(MenuTask0AB0* task, MenuItem0AB0* item) {
         if (value < 10) {
             tens = 10;
         }
-        fn_800363D8(task, item->_0E, 1, 0x74, ones);
-        fn_800363D8(task, item->_0E, 2, 0x74, tens);
-        fn_800363D8(task, item->_0E, 3, 0x74, hundreds);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x74, ones);
+        SlotObjSetLayerCell(task, item->_0E, 2, 0x74, tens);
+        SlotObjSetLayerCell(task, item->_0E, 3, 0x74, hundreds);
         lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0;
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         lbl_80371C30[task->_14 + item->_0E]._00->_68 = 1;
@@ -4391,13 +4391,13 @@ void fn_2_5FDC4(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x0005F458 size:0x96C
 // d0 to d2 hold different digits in each case, as the original's registers show
-void fn_2_5F458(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowCountDigits4(MenuTask0AB0* task, MenuItem0AB0* item) {
     s32 value;
     s32 d0;
     s32 d1;
     s32 d2;
     s32 ones;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4426,10 +4426,10 @@ void fn_2_5F458(MenuTask0AB0* task, MenuItem0AB0* item) {
                 if (value < 10) {
                     d0 = 10;
                 }
-                fn_800363D8(task, item->_0E, 1, 6, ones);
-                fn_800363D8(task, item->_0E, 2, 6, d0);
-                fn_800363D8(task, item->_0E, 3, 6, d1);
-                fn_800363D8(task, item->_0E, 4, 6, d2);
+                SlotObjSetLayerCell(task, item->_0E, 1, 6, ones);
+                SlotObjSetLayerCell(task, item->_0E, 2, 6, d0);
+                SlotObjSetLayerCell(task, item->_0E, 3, 6, d1);
+                SlotObjSetLayerCell(task, item->_0E, 4, 6, d2);
                 break;
             case 1:
                 if (value < 10) {
@@ -4441,10 +4441,10 @@ void fn_2_5F458(MenuTask0AB0* task, MenuItem0AB0* item) {
                 } else if (value < 10000) {
                     lbl_80371C30[task->_14 + item->_0E]._00->_64 = 0x76;
                 }
-                fn_800363D8(task, item->_0E, 1, 6, value % 10);
-                fn_800363D8(task, item->_0E, 2, 6, (value / 10) % 10);
-                fn_800363D8(task, item->_0E, 3, 6, (value / 100) % 10);
-                fn_800363D8(task, item->_0E, 4, 6, (value / 1000) % 10);
+                SlotObjSetLayerCell(task, item->_0E, 1, 6, value % 10);
+                SlotObjSetLayerCell(task, item->_0E, 2, 6, (value / 10) % 10);
+                SlotObjSetLayerCell(task, item->_0E, 3, 6, (value / 100) % 10);
+                SlotObjSetLayerCell(task, item->_0E, 4, 6, (value / 1000) % 10);
                 break;
             case 2:
                 if (value < 10) {
@@ -4452,8 +4452,8 @@ void fn_2_5F458(MenuTask0AB0* task, MenuItem0AB0* item) {
                 } else if (value < 100) {
                     lbl_80371C30[task->_14 + item->_0E]._00->_64 = 0x7C;
                 }
-                fn_800363D8(task, item->_0E, 1, 6, value % 10);
-                fn_800363D8(task, item->_0E, 2, 6, (value / 10) % 10);
+                SlotObjSetLayerCell(task, item->_0E, 1, 6, value % 10);
+                SlotObjSetLayerCell(task, item->_0E, 2, 6, (value / 10) % 10);
                 break;
             case 3:
                 lbl_80371C30[task->_14 + item->_0E]._00->_64 = 0x7B;
@@ -4466,9 +4466,9 @@ void fn_2_5F458(MenuTask0AB0* task, MenuItem0AB0* item) {
                 if (value < 10) {
                     d1 = 10;
                 }
-                fn_800363D8(task, item->_0E, 1, 6, ones);
-                fn_800363D8(task, item->_0E, 2, 6, d1);
-                fn_800363D8(task, item->_0E, 3, 6, d0);
+                SlotObjSetLayerCell(task, item->_0E, 1, 6, ones);
+                SlotObjSetLayerCell(task, item->_0E, 2, 6, d1);
+                SlotObjSetLayerCell(task, item->_0E, 3, 6, d0);
                 break;
             case 4:
                 lbl_80371C30[task->_14 + item->_0E]._00->_64 = 0x7A;
@@ -4485,10 +4485,10 @@ void fn_2_5F458(MenuTask0AB0* task, MenuItem0AB0* item) {
                 if (value < 10) {
                     d2 = 10;
                 }
-                fn_800363D8(task, item->_0E, 1, 6, ones);
-                fn_800363D8(task, item->_0E, 2, 6, d2);
-                fn_800363D8(task, item->_0E, 3, 6, d1);
-                fn_800363D8(task, item->_0E, 4, 6, d0);
+                SlotObjSetLayerCell(task, item->_0E, 1, 6, ones);
+                SlotObjSetLayerCell(task, item->_0E, 2, 6, d2);
+                SlotObjSetLayerCell(task, item->_0E, 3, 6, d1);
+                SlotObjSetLayerCell(task, item->_0E, 4, 6, d0);
                 break;
             case 5:
                 if (value < 10) {
@@ -4498,9 +4498,9 @@ void fn_2_5F458(MenuTask0AB0* task, MenuItem0AB0* item) {
                 } else if (value < 1000) {
                     lbl_80371C30[task->_14 + item->_0E]._00->_64 = 0x7E;
                 }
-                fn_800363D8(task, item->_0E, 1, 6, value % 10);
-                fn_800363D8(task, item->_0E, 2, 6, (value / 10) % 10);
-                fn_800363D8(task, item->_0E, 3, 6, (value / 100) % 10);
+                SlotObjSetLayerCell(task, item->_0E, 1, 6, value % 10);
+                SlotObjSetLayerCell(task, item->_0E, 2, 6, (value / 10) % 10);
+                SlotObjSetLayerCell(task, item->_0E, 3, 6, (value / 100) % 10);
                 break;
             }
         }
@@ -4525,8 +4525,8 @@ void fn_2_5F458(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x0005F2A8 size:0x1B0
-void fn_2_5F2A8(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+void RecordCellShowSceneIconCell(MenuTask0AB0* task, MenuItem0AB0* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4537,7 +4537,7 @@ void fn_2_5F2A8(MenuTask0AB0* task, MenuItem0AB0* item) {
         item->_04 = 0x26;
         break;
     case 2:
-        fn_800363D8(task, item->_0E, 1, 0x71, lbl_2_bss_1A824C->_197404._12);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x71, lbl_2_bss_1A824C->_197404._12);
         lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0;
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         lbl_80371C30[task->_14 + item->_0E]._00->_68 = 1;
@@ -4559,9 +4559,9 @@ void fn_2_5F2A8(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x0005F08C size:0x21C
-void fn_2_5F08C(MenuTask0AB0* task, MenuItem0AB0* item) {
+void RecordCellShowTwoDigitCount(MenuTask0AB0* task, MenuItem0AB0* item) {
     s32 value;
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4573,8 +4573,8 @@ void fn_2_5F08C(MenuTask0AB0* task, MenuItem0AB0* item) {
         break;
     case 2:
         value = lbl_2_bss_1A824C->_197404._13;
-        fn_800363D8(task, item->_0E, 1, 6, value % 10);
-        fn_800363D8(task, item->_0E, 2, 6, (value / 10) % 10);
+        SlotObjSetLayerCell(task, item->_0E, 1, 6, value % 10);
+        SlotObjSetLayerCell(task, item->_0E, 2, 6, (value / 10) % 10);
         lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0;
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         lbl_80371C30[task->_14 + item->_0E]._00->_68 = 1;
@@ -4597,7 +4597,7 @@ void fn_2_5F08C(MenuTask0AB0* task, MenuItem0AB0* item) {
 
 // .text:0x0005EEBC size:0x1D0
 void fn_2_5EEBC(MenuTask0AB0* task, MenuItem0AB0* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -4634,20 +4634,20 @@ void fn_2_5EEBC(MenuTask0AB0* task, MenuItem0AB0* item) {
 }
 
 // .text:0x0005EE34 size:0x88
-void fn_2_5EE34(void) {
+void RecordReleaseAssets(void) {
     lbl_2_bss_1A824C->_1972BC = 1;
     lbl_2_bss_1A824C->selection._02 = 1;
-    fn_8001F228();
-    fn_80035B50(10);
+    ModelSystemReset();
+    SpaniFree(10);
     if (lbl_80366B18.fonts[2] != NULL) {
-        fn_800ACFB0(lbl_80366B18.fonts[2]);
+        HeapFreeLow(lbl_80366B18.fonts[2]);
         lbl_80366B18.fonts[2] = NULL;
     }
     lbl_2_bss_1A823C->_34 = 0;
 }
 
 // .text:0x0005ED3C size:0xF8
-void fn_2_5ED3C(void) {
+void RecordAssetsLoadTask(void) {
     MenuTask0AB0* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -4657,12 +4657,12 @@ void fn_2_5ED3C(void) {
         break;
     case 1:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_800111B4(lbl_80366B18.fonts[2]);
+            FixupOffsetTable(lbl_80366B18.fonts[2]);
             task->_28 = 2;
         }
         break;
     case 2:
-        if (fn_80035838(&lbl_2_data_20BF0, 10) != 0) {
+        if (SpaniLoad(&lbl_2_data_20BF0, 10) != 0) {
             task->_28 = 3;
         }
         break;
@@ -4675,7 +4675,7 @@ void fn_2_5ED3C(void) {
 }
 
 // .text:0x0005EB78 size:0x1C4
-void fn_2_5EB78(void) {
+void RecordScanCleared(void) {
     u8 flags[4];
     s32 i;
     s32 j;
@@ -4719,7 +4719,7 @@ void fn_2_5EB78(void) {
 }
 
 // .text:0x0005E84C size:0x32C
-void fn_2_5E84C(void) {
+void RecordCopyRankTables(void) {
     s32 i;
     s32 j;
 
@@ -4745,7 +4745,7 @@ void fn_2_5E84C(void) {
 }
 
 // .text:0x0005E104 size:0x748
-void fn_2_5E104(void) {
+void RecordMenuStep(void) {
     TeamSetup* data = &lbl_8034E9A0;
     MenuTask0AB0* task = lbl_803CC1B8;
     MenuTask0AB0* child;
@@ -4763,19 +4763,19 @@ void fn_2_5E104(void) {
     lbl_2_bss_3401BC = &lbl_2_bss_3401C0;
     switch (lbl_803CBBCC->substep) {
     case 0:
-        fn_8001F228();
+        ModelSystemReset();
         memset(&lbl_2_bss_1A8250, 0, sizeof(lbl_2_bss_1A8250));
-        fn_2_54474();
+        MenuClearGridCells();
         lbl_803CBBCC->substep = 1;
-        fn_2_5EB78();
-        fn_2_5E84C();
+        RecordScanCleared();
+        RecordCopyRankTables();
         g_d_GameSettings.StadiumID = 0;
         lbl_2_bss_1A824C->_197863 = data->ports[0];
-        fn_8000F4B8(0, -1, -1, -1);
+        TextSetPadMask(0, -1, -1, -1);
         lbl_2_bss_1A823C->_32 = 0;
         break;
     case 1:
-        child = fn_800B0A5C_insertQueue(fn_2_5ED3C, 2);
+        child = fn_800B0A5C_insertQueue(RecordAssetsLoadTask, 2);
         child->_28 = 0;
         task->_10 = 0;
         lbl_803CBBCC->substep = 2;
@@ -4787,19 +4787,19 @@ void fn_2_5E104(void) {
         break;
     case 3:
         lbl_2_bss_1A8234->_162992 = 0;
-        fn_2_5AF24();
-        fn_2_6ACF4();
-        fn_800B0A5C_insertQueue(fn_2_71F60, 2);
+        RecordSpawnGrid();
+        InitMapWalkers();
+        fn_800B0A5C_insertQueue(UpdateMapWalkers, 2);
         pos.x = pos.y = pos.z = 0.0f;
-        fn_2_6AB3C(0, &pos, 0.0f);
-        fn_2_72054(0, 0);
-        fn_2_904A8();
-        fn_800B0A5C_insertQueue(fn_2_9257C, 2);
+        MapWalkerPlaceAt(0, &pos, 0.0f);
+        SetMapWalkerState(0, 0);
+        InitMapProps();
+        fn_800B0A5C_insertQueue(UpdateMapProps, 2);
         for (i = 0; i < lbl_2_bss_340140->_3078; i++) {
-            fn_2_903A8(i);
-            fn_2_92654(i, 0);
+            MapPropResetPos(i);
+            SetMapPropState(i, 0);
         }
-        fn_800B0A5C_insertQueue(fn_2_5DC5C, 2);
+        fn_800B0A5C_insertQueue(RecordTopMenuTask, 2);
         task->_10 = 0;
         lbl_2_bss_1A824C->_197730 = 0;
         lbl_2_bss_1A824C->_197732 = 0;
@@ -4826,16 +4826,16 @@ void fn_2_5E104(void) {
         }
         break;
     case 8:
-        fn_2_5EE34();
+        RecordReleaseAssets();
         lbl_803CBBCC->substep = 0;
-        fn_2_11A0(5);
+        MenuSetState_menus(5);
         lbl_2_bss_1A823C->_32 = 0;
         break;
     }
 }
 
 // .text:0x0005DC5C size:0x4A8
-void fn_2_5DC5C(void) {
+void RecordTopMenuTask(void) {
     MenuTask0AB0* task = lbl_803CC1B8;
     MenuTask0AB0* child;
 
@@ -4885,19 +4885,19 @@ void fn_2_5DC5C(void) {
             switch (lbl_2_bss_1A824C->_1976FE) {
             case 0:
                 lbl_2_bss_1A824C->_197730 = 5;
-                ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5A224;
+                ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordCharViewTask;
                 break;
             case 1:
                 lbl_2_bss_1A824C->_197730 = 0;
-                ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5D26C;
+                ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordTrophiesTask;
                 break;
             case 2:
                 lbl_2_bss_1A824C->_197730 = 2;
-                ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5C5B8;
+                ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordStaticPageTask;
                 break;
             case 3:
                 lbl_2_bss_1A824C->_197730 = 3;
-                ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5AFB0;
+                ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordStatPagesTask;
                 break;
             }
             lbl_2_bss_1A823C->_32 = 0;
@@ -4926,7 +4926,7 @@ void fn_2_5DC5C(void) {
         lbl_2_bss_1A823C->_32 = 0;
         break;
     case 10:
-        child = fn_800B0A5C_insertQueue(fn_2_587F8, 2);
+        child = fn_800B0A5C_insertQueue(RecordDebugMenuTask, 2);
         child->_28 = 0;
         task->_10 = 0;
         lbl_2_bss_1A823C->_32 = 0xB;
@@ -4940,17 +4940,17 @@ void fn_2_5DC5C(void) {
 }
 
 // .text:0x0005D26C size:0x9F0
-void fn_2_5D26C(void) {
+void RecordTrophiesTask(void) {
     MenuTask0AB0* task = lbl_803CC1B8;
     MenuTask0AB0* child;
     s32 i;
 
     switch (lbl_2_bss_1A823C->_32) {
     case 0:
-        fn_8001F228();
+        ModelSystemReset();
         lbl_2_bss_1A824C->_197848 = 2;
         lbl_2_bss_1A824C->_197702 = 0;
-        child = fn_800B0A5C_insertQueue(fn_2_8DFB0, 2);
+        child = fn_800B0A5C_insertQueue(RecordTrophyModelsLoadTask, 2);
         child->_28 = 0;
         child->_16 = 0;
         task->_10 = 0;
@@ -4958,10 +4958,10 @@ void fn_2_5D26C(void) {
         break;
     case 1:
         if (task->_10 == 1) {
-            fn_2_94854(1);
-            fn_2_9461C(-1);
-            fn_2_94604(0);
-            fn_2_93C64();
+            MenuCamSetEyePreset(1);
+            MenuCamSetFollowTarget(-1);
+            MenuCamSetFollowMode(0);
+            MenuCamUpdate();
             lbl_2_bss_1A823C->_32 = 2;
         }
         break;
@@ -4981,7 +4981,7 @@ void fn_2_5D26C(void) {
         break;
     case 5:
         lbl_2_bss_1A824C->_197702 = 0;
-        child = fn_800B0A5C_insertQueue(fn_2_8DFB0, 2);
+        child = fn_800B0A5C_insertQueue(RecordTrophyModelsLoadTask, 2);
         child->_28 = 0;
         child->_16 = 0;
         task->_10 = 0;
@@ -4989,10 +4989,10 @@ void fn_2_5D26C(void) {
         break;
     case 6:
         if (task->_10 == 1) {
-            fn_2_94854(1);
-            fn_2_9461C(-1);
-            fn_2_94604(0);
-            fn_2_93C64();
+            MenuCamSetEyePreset(1);
+            MenuCamSetFollowTarget(-1);
+            MenuCamSetFollowMode(0);
+            MenuCamUpdate();
             lbl_2_bss_1A823C->_32 = 7;
         }
         break;
@@ -5008,8 +5008,8 @@ void fn_2_5D26C(void) {
         if (lbl_2_bss_1A8234->_162600 == 0xE) {
             for (i = 0; i < lbl_2_bss_340140->_3078; i++) {
                 if (lbl_2_bss_33FBF0[i] == 1) {
-                    fn_2_903A8(i);
-                    fn_2_92654(i, 0xD);
+                    MapPropResetPos(i);
+                    SetMapPropState(i, 0xD);
                 }
             }
         }
@@ -5038,13 +5038,13 @@ void fn_2_5D26C(void) {
         break;
     case 10:
         for (i = 0; i < lbl_2_bss_340140->_3078; i++) {
-            fn_2_92654(i, 0);
+            SetMapPropState(i, 0);
         }
         lbl_2_bss_1A823C->_32 = 0xB;
         break;
     case 11:
-        fn_2_4E7EC();
-        ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5CB5C;
+        MenuRestoreHeapBounds();
+        ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordTrophyDetailTask;
         lbl_2_bss_1A823C->_32 = 1;
         break;
     case 12:
@@ -5081,14 +5081,14 @@ void fn_2_5D26C(void) {
         lbl_2_bss_1A8234->flags[8][3] = 1;
         lbl_2_bss_1A8234->flags[8][4] = 1;
         for (i = 0; i < lbl_2_bss_340140->_3078; i++) {
-            fn_2_92654(i, 0);
+            SetMapPropState(i, 0);
         }
         lbl_2_bss_1A8234->_162600 = 0x10;
         lbl_2_bss_1A823C->_32 = 0x10;
         break;
     case 16:
         if (lbl_2_bss_1A8234->_162600-- == 0) {
-            fn_2_4E7EC();
+            MenuRestoreHeapBounds();
             lbl_2_bss_1A823C->_32 = 0x11;
         }
         break;
@@ -5097,15 +5097,15 @@ void fn_2_5D26C(void) {
         switch (lbl_2_bss_1A824C->_1976FE) {
         case 0:
             lbl_2_bss_1A824C->_197730 = 5;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5A224;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordCharViewTask;
             break;
         case 2:
             lbl_2_bss_1A824C->_197730 = 2;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5C5B8;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordStaticPageTask;
             break;
         case 3:
             lbl_2_bss_1A824C->_197730 = 3;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5AFB0;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordStatPagesTask;
             break;
         }
         lbl_2_bss_1A823C->_32 = 0;
@@ -5123,7 +5123,7 @@ void fn_2_5D26C(void) {
     case 20:
         changeScene(3, 6);
         for (i = 0; i < lbl_2_bss_340140->_3078; i++) {
-            fn_2_92654(i, 0);
+            SetMapPropState(i, 0);
         }
         lbl_2_bss_1A8234->flags[8][2] = 1;
         lbl_2_bss_1A8234->flags[8][3] = 1;
@@ -5135,14 +5135,14 @@ void fn_2_5D26C(void) {
         break;
     case 21:
         if (lbl_2_bss_1A8234->_162600-- == 0) {
-            fn_2_4E7EC();
+            MenuRestoreHeapBounds();
             ((MenuTask0AB0*)lbl_803CC1B8)->_0C->_10 = 1;
             fn_800B0A14_removeQueue();
             lbl_2_bss_1A823C->_32 = 0;
         }
         break;
     case 22:
-        child = fn_800B0A5C_insertQueue(fn_2_5979C, 2);
+        child = fn_800B0A5C_insertQueue(RecordTrophyDebugMenuTask, 2);
         child->_28 = 0;
         task->_10 = 0;
         lbl_2_bss_1A823C->_32 = 0x17;
@@ -5154,15 +5154,15 @@ void fn_2_5D26C(void) {
         break;
     }
     if (lbl_2_bss_340140->_307A == 3) {
-        fn_2_8FD14();
-        fn_2_8AEE0();
-        fn_2_47FF8();
-        fn_2_47CFC();
+        MapPropsSyncModels();
+        MenuModelsAnimateFrame();
+        MenuApplyCamera();
+        MenuUpdateModels();
     }
 }
 
 // .text:0x0005CB5C size:0x710
-void fn_2_5CB5C(void) {
+void RecordTrophyDetailTask(void) {
     switch (lbl_2_bss_1A823C->_32) {
     case 0:
         lbl_2_bss_1A8234->flags[1][11] = 1;
@@ -5210,7 +5210,7 @@ void fn_2_5CB5C(void) {
         lbl_2_bss_1A823C->_32 = 6;
         break;
     case 6:
-        ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5D26C;
+        ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordTrophiesTask;
         lbl_2_bss_1A823C->_32 = 5;
         break;
     case 7:
@@ -5259,15 +5259,15 @@ void fn_2_5CB5C(void) {
         switch (lbl_2_bss_1A824C->_1976FE) {
         case 0:
             lbl_2_bss_1A824C->_197730 = 5;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5A224;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordCharViewTask;
             break;
         case 2:
             lbl_2_bss_1A824C->_197730 = 2;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5C5B8;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordStaticPageTask;
             break;
         case 3:
             lbl_2_bss_1A824C->_197730 = 3;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5AFB0;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordStatPagesTask;
             break;
         }
         lbl_2_bss_1A823C->_32 = 0;
@@ -5303,7 +5303,7 @@ void fn_2_5CB5C(void) {
 }
 
 // .text:0x0005C5B8 size:0x5A4
-void fn_2_5C5B8(void) {
+void RecordStaticPageTask(void) {
     switch (lbl_2_bss_1A823C->_32) {
     case 0:
         lbl_2_bss_1A8234->flags[1][6] = 1;
@@ -5369,11 +5369,11 @@ void fn_2_5C5B8(void) {
         switch (lbl_2_bss_1A824C->_1976FE) {
         case 0:
             lbl_2_bss_1A824C->_197730 = 5;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5A224;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordCharViewTask;
             break;
         case 1:
             lbl_2_bss_1A824C->_197730 = 0;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5D26C;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordTrophiesTask;
             break;
         case 2:
             lbl_2_bss_1A824C->_197730 = 2;
@@ -5381,7 +5381,7 @@ void fn_2_5C5B8(void) {
             break;
         case 3:
             lbl_2_bss_1A824C->_197730 = 3;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5AFB0;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordStatPagesTask;
             break;
         }
         lbl_2_bss_1A823C->_32 = 0;
@@ -5417,7 +5417,7 @@ void fn_2_5C5B8(void) {
 }
 
 // .text:0x0005B7DC size:0xDDC
-void fn_2_5B7DC(void) {
+void RecordCharStatsTask(void) {
     switch (lbl_2_bss_1A823C->_32) {
     case 0:
         lbl_2_bss_1A824C->_197706 = 0;
@@ -5484,7 +5484,7 @@ void fn_2_5B7DC(void) {
             if ((s32)lbl_2_bss_1A8240->_140[lbl_2_bss_1A824C->_197706]._13 > 0) {
                 lbl_2_bss_1A8234->_162600 = 0xA;
                 lbl_2_bss_1A8234->flags[1][12] = 1;
-                fn_2_5853C();
+                RecordMenuLoadCurrentEntry();
                 lbl_2_bss_1A823C->_32 = 0xD;
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
             } else {
@@ -5502,7 +5502,7 @@ void fn_2_5B7DC(void) {
         break;
     case 4:
         if (lbl_2_bss_1A8234->_162600-- == 0) {
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5AFB0;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordStatPagesTask;
             lbl_2_bss_1A823C->_32 = 0;
         }
         break;
@@ -5552,15 +5552,15 @@ void fn_2_5B7DC(void) {
         switch (lbl_2_bss_1A824C->_1976FE) {
         case 0:
             lbl_2_bss_1A824C->_197730 = 5;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5A224;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordCharViewTask;
             break;
         case 1:
             lbl_2_bss_1A824C->_197730 = 0;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5D26C;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordTrophiesTask;
             break;
         case 2:
             lbl_2_bss_1A824C->_197730 = 2;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5C5B8;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordStaticPageTask;
             break;
         case 3:
             lbl_2_bss_1A824C->_197730 = 4;
@@ -5623,7 +5623,7 @@ void fn_2_5B7DC(void) {
 }
 
 // .text:0x0005AFB0 size:0x82C
-void fn_2_5AFB0(void) {
+void RecordStatPagesTask(void) {
     switch (lbl_2_bss_1A823C->_32) {
     case 0:
         lbl_2_bss_1A8234->flags[1][7] = 1;
@@ -5682,7 +5682,7 @@ void fn_2_5AFB0(void) {
         lbl_2_bss_1A823C->_32 = 6;
         break;
     case 6:
-        ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5B7DC;
+        ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordCharStatsTask;
         lbl_2_bss_1A823C->_32 = 0;
         break;
     case 7:
@@ -5732,15 +5732,15 @@ void fn_2_5AFB0(void) {
         switch (lbl_2_bss_1A824C->_1976FE) {
         case 0:
             lbl_2_bss_1A824C->_197730 = 5;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5A224;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordCharViewTask;
             break;
         case 1:
             lbl_2_bss_1A824C->_197730 = 0;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5D26C;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordTrophiesTask;
             break;
         case 2:
             lbl_2_bss_1A824C->_197730 = 2;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5C5B8;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordStaticPageTask;
             break;
         case 3:
             lbl_2_bss_1A824C->_197730 = 4;
@@ -5781,39 +5781,39 @@ void fn_2_5AFB0(void) {
 }
 
 // .text:0x0005AF24 size:0x8C
-void fn_2_5AF24(void) {
+void RecordSpawnGrid(void) {
     MenuTask0AB0* task;
 
     lbl_8034E978._00 = 0x53;
-    fn_800B0A5C_insertQueue(fn_80053FE8, 0);
-    task = fn_800B0A5C_insertQueue(fn_2_5AE54, 0);
+    fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 0);
+    task = fn_800B0A5C_insertQueue(RecordGridTask, 0);
     task->_1C = 0;
     task->_1E = 0;
-    fn_2_54354(lbl_2_data_268A8, 0x2E0);
+    GridSpawnCells(lbl_2_data_268A8, 0x2E0);
     lbl_2_bss_1A8234->flags[0][0] = 1;
     lbl_2_bss_1A8234->flags[0][1] = 1;
 }
 
 // .text:0x0005AE54 size:0xD0
-void fn_2_5AE54(void) {
+void RecordGridTask(void) {
     MenuTask0AB0* task = lbl_803CC1B8;
 
     switch (task->_1C) {
     case 0:
-        fn_2_4E878(task, lbl_2_data_20C68);
+        MenuSlotTaskCreate(task, lbl_2_data_20C68);
         task->_1C = 1;
         task->_18 = 0;
         break;
     case 1:
         break;
     }
-    fn_2_53F88(task);
-    fn_2_54120();
+    GridRunCellCallbacks(task);
+    GridClearFlags();
     if (lbl_2_bss_1A8234->_162992 != 0) {
-        fn_2_53DF8(task);
-        fn_8000F8F4(task);
-        fn_8000FE54();
-        fn_2_4E858(task);
+        GridResetCellSlots(task);
+        TextReleaseTaskRefs(task);
+        TextClearAllSlots();
+        MenuSlotTaskRelease(task);
         fn_800B0A14_removeQueue();
         task->_1C = 0;
         task->_1E = 0;
@@ -5822,7 +5822,7 @@ void fn_2_5AE54(void) {
 }
 
 // .text:0x0005A224 size:0xC30
-void fn_2_5A224(void) {
+void RecordCharViewTask(void) {
     MenuTask0AB0* task = lbl_803CC1B8;
     SaveData* p = &lbl_80354768;
     MenuTask0AB0* child;
@@ -5840,10 +5840,10 @@ void fn_2_5A224(void) {
         lbl_2_bss_1A824C->_197706 = 0;
         lbl_2_bss_1A824C->_197708 = 1;
         lbl_2_bss_1A824C->_19770A = 0;
-        fn_2_94854(lbl_2_data_35A0[lbl_2_bss_1A824C->_197706] + 2);
-        fn_2_9461C(-1);
-        fn_2_94604(0);
-        fn_2_93C64();
+        MenuCamSetEyePreset(lbl_2_data_35A0[lbl_2_bss_1A824C->_197706] + 2);
+        MenuCamSetFollowTarget(-1);
+        MenuCamSetFollowMode(0);
+        MenuCamUpdate();
         lbl_2_bss_1A823C->_32 = 2;
         break;
     case 2:
@@ -5946,15 +5946,15 @@ void fn_2_5A224(void) {
             break;
         case 1:
             lbl_2_bss_1A824C->_197730 = 0;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5D26C;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordTrophiesTask;
             break;
         case 2:
             lbl_2_bss_1A824C->_197730 = 2;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5C5B8;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordStaticPageTask;
             break;
         case 3:
             lbl_2_bss_1A824C->_197730 = 3;
-            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = fn_2_5AFB0;
+            ((MenuTask0AB0*)lbl_803CC1B8)->_00 = RecordStatPagesTask;
             break;
         }
         lbl_2_bss_1A823C->_32 = 0;
@@ -5974,7 +5974,7 @@ void fn_2_5A224(void) {
         break;
     case 14:
         lbl_2_bss_1A824C->_197746 = 1;
-        child = fn_800B0A5C_insertQueue(fn_2_8E6A4, 2);
+        child = fn_800B0A5C_insertQueue(RecordCharModelLoadTask, 2);
         child->_28 = 0;
         child->_16 = lbl_2_bss_1A824C->_197706;
         task->_10 = 0;
@@ -5988,12 +5988,12 @@ void fn_2_5A224(void) {
     case 16:
         lbl_2_bss_1A8234->_162600 = 0x14;
         lbl_2_bss_1A8234->flags[1][10] = 1;
-        fn_2_94854(lbl_2_data_35A0[lbl_2_bss_1A824C->_197706] + 2);
+        MenuCamSetEyePreset(lbl_2_data_35A0[lbl_2_bss_1A824C->_197706] + 2);
         lbl_2_bss_1A823C->_32 = 0x11;
         break;
     case 17:
         if (lbl_2_bss_1A8234->_162600 == 0x10) {
-            fn_2_72054(0, 0x11);
+            SetMapWalkerState(0, 0x11);
         }
         if (lbl_2_bss_1A8234->_162600-- == 0) {
             lbl_2_bss_1A823C->_32 = 0x12;
@@ -6003,20 +6003,20 @@ void fn_2_5A224(void) {
         if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x100) {
             lbl_2_bss_1A8234->_162600 = 0x14;
             lbl_2_bss_1A8234->flags[8][10] = 1;
-            fn_2_72054(0, 0x12);
+            SetMapWalkerState(0, 0x12);
             lbl_2_bss_1A823C->_32 = 0x13;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x200) {
             lbl_2_bss_1A8234->_162600 = 0x14;
             lbl_2_bss_1A8234->flags[8][10] = 1;
-            fn_2_72054(0, 0x12);
+            SetMapWalkerState(0, 0x12);
             lbl_2_bss_1A823C->_32 = 0x13;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
         break;
     case 19:
         if (lbl_2_bss_1A8234->_162600-- == 0) {
-            fn_2_4E7EC();
+            MenuRestoreHeapBounds();
             lbl_2_bss_1A823C->_32 = 0x14;
         }
         break;
@@ -6024,7 +6024,7 @@ void fn_2_5A224(void) {
         lbl_2_bss_1A823C->_32 = 0x15;
         break;
     case 21:
-        fn_2_4E7EC();
+        MenuRestoreHeapBounds();
         lbl_2_bss_1A823C->_32 = 2;
         break;
     case 22:
@@ -6045,7 +6045,7 @@ void fn_2_5A224(void) {
         }
         break;
     case 24:
-        child = fn_800B0A5C_insertQueue(fn_2_59CF8, 2);
+        child = fn_800B0A5C_insertQueue(RecordCharDebugMenuTask, 2);
         child->_28 = 0;
         task->_10 = 0;
         lbl_2_bss_1A823C->_32 = 0x19;
@@ -6057,15 +6057,15 @@ void fn_2_5A224(void) {
         break;
     }
     if (lbl_8036E548._307A == 2) {
-        fn_2_68E68();
-        fn_2_47FF8();
-        fn_2_47CFC();
+        MapWalkersSyncModels();
+        MenuApplyCamera();
+        MenuUpdateModels();
     }
     GXSetZCompLoc(GX_FALSE);
 }
 
 // .text:0x00059CF8 size:0x52C
-void fn_2_59CF8(void) {
+void RecordCharDebugMenuTask(void) {
     MenuTask0AB0* task = lbl_803CC1B8;
     SaveData* p = &lbl_80354768;
     s32 i;
@@ -6078,7 +6078,7 @@ void fn_2_59CF8(void) {
         task->_28 = 1;
         break;
     case 1:
-        fn_2_1FFC4(3);
+        DebugMenuCursorInput(3);
         for (i = 0; i < 3; i++) {
             fn_2_1FF10(i);
             switch (i) {
@@ -6117,7 +6117,7 @@ void fn_2_59CF8(void) {
         }
         break;
     case 2:
-        fn_2_1FF14(1);
+        DebugSubMenuCursorInput(1);
         for (i = 0; i < 1; i++) {
             fn_2_1FF0C(i);
             switch (i) {
@@ -6132,10 +6132,10 @@ void fn_2_59CF8(void) {
                     } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x100) {
                         lbl_2_bss_A168 ^= 1;
                     } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x1000) {
-                        fn_2_93C64();
+                        MenuCamUpdate();
                     }
                     if (lbl_2_bss_A168 != 0) {
-                        fn_2_489DC();
+                        MenuDebugGridQueueDraw();
                     }
                 }
                 break;
@@ -6151,7 +6151,7 @@ void fn_2_59CF8(void) {
 }
 
 // .text:0x0005979C size:0x55C
-void fn_2_5979C(void) {
+void RecordTrophyDebugMenuTask(void) {
     MenuTask0AB0* task = lbl_803CC1B8;
     s32 i;
 
@@ -6162,7 +6162,7 @@ void fn_2_5979C(void) {
         task->_28 = 1;
         break;
     case 1:
-        fn_2_1FFC4(4);
+        DebugMenuCursorInput(4);
         for (i = 0; i < 4; i++) {
             fn_2_1FF10(i);
             switch (i) {
@@ -6191,7 +6191,7 @@ void fn_2_5979C(void) {
             case 3:
                 if (lbl_2_bss_1A824C->_1976A0 == i && (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x102)) {
                     lbl_2_bss_1A8244->_F4 ^= 1;
-                    fn_2_5EB78();
+                    RecordScanCleared();
                 }
                 break;
             case 4:
@@ -6203,7 +6203,7 @@ void fn_2_5979C(void) {
         }
         break;
     case 2:
-        fn_2_1FF14(1);
+        DebugSubMenuCursorInput(1);
         for (i = 0; i < 1; i++) {
             fn_2_1FF0C(i);
             switch (i) {
@@ -6218,10 +6218,10 @@ void fn_2_5979C(void) {
                     } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x100) {
                         lbl_2_bss_A169 ^= 1;
                     } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x1000) {
-                        fn_2_93C64();
+                        MenuCamUpdate();
                     }
                     if (lbl_2_bss_A169 != 0) {
-                        fn_2_489DC();
+                        MenuDebugGridQueueDraw();
                     }
                 }
                 break;
@@ -6229,7 +6229,7 @@ void fn_2_5979C(void) {
         }
         break;
     case 3:
-        fn_2_1FF14(1);
+        DebugSubMenuCursorInput(1);
         for (i = 0; i < 1; i++) {
             fn_2_1FF0C(i);
             switch (i) {
@@ -6265,7 +6265,7 @@ void fn_2_5979C(void) {
 }
 
 // .text:0x000587F8 size:0xFA4
-void fn_2_587F8(void) {
+void RecordDebugMenuTask(void) {
     MenuTask0AB0* task = lbl_803CC1B8;
     GameInitVariables* settings = &g_d_GameSettings;
     SaveData* p = &lbl_80354768;
@@ -6279,7 +6279,7 @@ void fn_2_587F8(void) {
         task->_28 = 1;
         break;
     case 1:
-        fn_2_1FFC4(8);
+        DebugMenuCursorInput(8);
         for (i = 0; i < 8; i++) {
             fn_2_1FF10(i);
             switch (i) {
@@ -6292,7 +6292,7 @@ void fn_2_587F8(void) {
             case 1:
                 if (lbl_2_bss_1A824C->_1976A0 == i && (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x102)) {
                     lbl_2_bss_1A8244->_F4 ^= 1;
-                    fn_2_5EB78();
+                    RecordScanCleared();
                 }
                 break;
             case 2:
@@ -6321,7 +6321,7 @@ void fn_2_587F8(void) {
             case 3:
                 if (lbl_2_bss_1A824C->_1976A0 == i && (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x102)) {
                     lbl_2_bss_1A824C->_19785E = (lbl_2_bss_1A824C->_19785E + 1) % 5;
-                    fn_2_5EB78();
+                    RecordScanCleared();
                 }
                 break;
             case 4:
@@ -6335,18 +6335,18 @@ void fn_2_587F8(void) {
                 if (lbl_2_bss_1A824C->_1976A0 == i) {
                     if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 1) {
                         settings->_12 = (settings->_12 + 2) % 3;
-                        fn_2_5EB78();
+                        RecordScanCleared();
                     } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 2) {
                         settings->_12 = (settings->_12 + 1) % 3;
-                        fn_2_5EB78();
+                        RecordScanCleared();
                     }
                 }
                 break;
             case 6:
                 if (lbl_2_bss_1A824C->_1976A0 == i && (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x102)) {
                     lbl_2_bss_1A824C->_197862 ^= 1;
-                    fn_2_5EB78();
-                    fn_2_5E84C();
+                    RecordScanCleared();
+                    RecordCopyRankTables();
                 }
                 break;
             case 7:
@@ -6373,7 +6373,7 @@ void fn_2_587F8(void) {
 }
 
 // .text:0x0005853C size:0x2BC
-void fn_2_5853C(void) {
+void RecordMenuLoadCurrentEntry(void) {
     s32 i;
     s32 j;
 
@@ -6385,7 +6385,7 @@ void fn_2_5853C(void) {
     lbl_2_bss_1A824C->_197404._13 = lbl_2_bss_1A8240->_140[i]._13;
     lbl_2_bss_1A824C->_197404._14 = lbl_2_bss_1A8240->_140[i]._14;
     lbl_2_bss_1A824C->_197404._12 = lbl_2_bss_1A8240->_140[i]._12;
-    fn_8006C2B4(lbl_2_bss_1A824C->_197430, &lbl_2_bss_1A824C->_197404);
+    ComputeRecordScores(lbl_2_bss_1A824C->_197430, &lbl_2_bss_1A824C->_197404);
     memcpy(&lbl_2_bss_1A824C->_19741A, &lbl_2_bss_1A824C->_197404, sizeof(Unk1A8240Entry));
     memcpy(lbl_2_bss_1A824C->_197440, lbl_2_bss_1A824C->_197430, sizeof(lbl_2_bss_1A824C->_197430));
     lbl_2_bss_1A824C->_197404._00[0] = lbl_2_bss_1A824C->_19741A._00[0];

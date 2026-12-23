@@ -5,32 +5,32 @@
 #include "static/static_800ACF14.h"
 #include "static/sound_bank.h"
 
-s32 fn_80021188(void);
-s32 fn_800211BC(void);
-u8 fn_800211F0(void);
-void fn_80021204(void);
-void fn_80021228(u8 mode);
-void fn_8002128C(u8 mode);
-void fn_80021308(void);
-void fn_800213F4(void* addr);
-void* fn_800213F8(u32 len);
-BOOL fn_80021410(void);
-void fn_8002149C(s32 group);
-BOOL fn_800214D0(void);
-void fn_800215F8(struct SoundBankLoad* task);
-void fn_80021650(void* file, void* dst, void* user);
-void fn_80021758(void);
-void fn_80021954(struct SoundGroupData** group);
-void fn_80021980(struct SoundGroupData* data);
+s32 UnmuteSound(void);
+s32 MuteSound(void);
+u8 SoundGetReverbSend(void);
+void SoundStoreSettings(void);
+void SetSoundOutputMode(u8 mode);
+void SetSoundOutputModeFromOS(u8 mode);
+void SetupMusyX(void);
+void SoundHeapFree(void* addr);
+void* SoundHeapAlloc(u32 len);
+BOOL PopSoundGroupsToBase(void);
+void FreeSoundFile(s32 group);
+BOOL PopSoundGroup(void);
+void LoadSoundFile(struct SoundBankLoad* task);
+void OnSoundFileLoaded(void* file, void* dst, void* user);
+void SoundFileLoadTask(void);
+void SoundFileTrimBuffer(struct SoundGroupData** group);
+void FixupRelocHeader(struct SoundGroupData* data);
 void f_initSound(void);
-void fn_80021AA0(void);
+void InitMemoryCard(void);
 void fn_80021AC0(void);
 void fn_80021AC4(void);
 
 // Defined in units not yet split
-void fn_800A8F68(void);
-void fn_800A648C(void);
-void fn_800ACD44(void);
+void StreamInit(void);
+void AramStackInit(void);
+void MCInit(void);
 void* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
 void fn_800B0A14_removeQueue(void);
 u32 sndPushGroup(void* prj_data, u16 gid, void* samples, void* sdir, void* pool);

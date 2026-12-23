@@ -90,38 +90,38 @@ extern Unk2308Task* lbl_803CC1B8;
 extern u8 lbl_803CBBC0;
 
 extern void ACTSetAnimation(Unk2308Actor* actor, void* animBank, char* sequenceName, u16 seqNum, f32 time, f32 speed);
-extern int fn_80024DB0(Unk2308Anim*);
-extern void fn_80024FA4(Unk2308Model*, u32, Unk2308Anim*, s32);
-extern s32 fn_8005268C(void);
-extern Unk2308Camera* fn_80052734(s32);
-extern void fn_800A7D4C(s32, void*);
+extern int AnimCursor_Advance(Unk2308Anim*);
+extern void AnimApplyKeys(Unk2308Model*, u32, Unk2308Anim*, s32);
+extern s32 GetCurrentCamera(void);
+extern Unk2308Camera* GetCameraSnapshot(s32);
+extern void GraphicAddToDrawList(s32, void*);
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
-extern void fn_800B4C04(Unk2308Actor*, f32);
-extern void fn_800B4CA0(Unk2308Actor*, f32);
-extern void fn_800BDA24(Unk2308Model*);
-extern void fn_800BDA94(Unk2308Model*, Mtx);
+extern void ACTSetAnimSpeed(Unk2308Actor*, f32);
+extern void ACTSetAnimTime(Unk2308Actor*, f32);
+extern void ActorObjectUpdateBones(Unk2308Model*);
+extern void ActorObjectDraw(Unk2308Model*, Mtx);
 
 s32 lbl_3_data_17D08[2] = { 23000, 8 };
 Unk2308Task* lbl_3_data_17D10[2] = { NULL, NULL };
 Unk2308Draw lbl_3_data_17D18[2][2] = {
-    { { 0, fn_3_CABF0 }, { 0, fn_3_CABF0 } },
-    { { 0, fn_3_CABF0 }, { 0, fn_3_CABF0 } },
+    { { 0, ChargePitchFxDraw }, { 0, ChargePitchFxDraw } },
+    { { 0, ChargePitchFxDraw }, { 0, ChargePitchFxDraw } },
 };
 s32 lbl_3_data_17DB8[2] = { 3, 0 };
 
 // .text:0x000CB344 size:0x68 mapped:0x8070A3D8
-void fn_3_CB344(s32 idx, u8 starPitchType) {
+void StadiumFxStarSwingClaimGuarded(s32 idx, u8 starPitchType) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES ||
         (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY &&
          g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
-        fn_3_C1770(idx);
+        StadiumFxStarSwingClaimSlot(idx);
     }
     lbl_3_common_bss_35154._467 = starPitchType;
 }
 
 // .text:0x000CB284 size:0xC0 mapped:0x8070A318
-void fn_3_CB284(s32 idx, s32 windup, f32 proportion) {
+void StadiumFxStarSwingUpdateGuarded(s32 idx, s32 windup, f32 proportion) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES ||
         (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY &&
          g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
@@ -131,16 +131,16 @@ void fn_3_CB284(s32 idx, s32 windup, f32 proportion) {
             lbl_3_common_bss_35154._428.z = lbl_8036E548._2C50[idx]->_34.z;
             lbl_3_common_bss_35154._3AC |= 0x10;
         }
-        fn_3_C1344(idx, 100.0f * proportion, 100.0f, windup == 30);
+        StadiumFxStarSwingUpdate(idx, 100.0f * proportion, 100.0f, windup == 30);
     }
 }
 
 // .text:0x000CB234 size:0x50 mapped:0x8070A2C8
-void fn_3_CB234(s32 idx, s32 arg1) {
+void StadiumFxStarSwingStopGuarded(s32 idx, s32 arg1) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES ||
         (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY &&
          g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
-        fn_3_C11CC(idx, arg1);
+        StadiumFxStarSwingStop(idx, arg1);
     }
 }
 
@@ -159,7 +159,7 @@ void fn_3_CB1B0(s32 idx, u8 starPitchType, s32 windup) {
 }
 
 // .text:0x000CAF9C size:0x214 mapped:0x8070A030
-void fn_3_CAF9C(void) {
+void ChargePitchFxStart(void) {
     Vec pos;
     Vec vel;
     Vec accel;
@@ -167,7 +167,7 @@ void fn_3_CAF9C(void) {
     s32 n;
     s32 i;
 
-    task = fn_800B0A5C_insertQueue(fn_3_CAE00, 1);
+    task = fn_800B0A5C_insertQueue(ChargePitchFxTask, 1);
     task->_30 = 0;
     task->_33 = g_Pitcher.rosterID;
     memcpy(&pos, &g_Pitcher.ballCurrentPosition, sizeof(Vec));
@@ -176,7 +176,7 @@ void fn_3_CAF9C(void) {
 
     n = lbl_3_data_17D08[1];
     while (n--) {
-        fn_3_15C024(&pos, &vel, &accel, 0);
+        PitchPathApplyCurve(&pos, &vel, &accel, 0);
     }
 
     task->_14.x = pos.x;
@@ -211,12 +211,12 @@ void fn_3_CAF9C(void) {
 }
 
 // .text:0x000CAE00 size:0x19C mapped:0x80709E94
-void fn_3_CAE00(void) {
+void ChargePitchFxTask(void) {
     Unk2308Task* task = lbl_803CC1B8;
     Unk2308Player* player = lbl_8036E548._2C50[task->_33];
 
     if (task->_34 == 0 && player != NULL) {
-        fn_800A7D4C(0, &lbl_3_data_17D18[task->_32][lbl_803CBBC0]);
+        GraphicAddToDrawList(0, &lbl_3_data_17D18[task->_32][lbl_803CBBC0]);
         lbl_3_data_17D18[task->_32][lbl_803CBBC0]._24 = task->_30;
         lbl_3_data_17D18[task->_32][lbl_803CBBC0]._08.x = task->_14.x;
         lbl_3_data_17D18[task->_32][lbl_803CBBC0]._08.y = task->_14.y;
@@ -237,7 +237,7 @@ void fn_3_CAE00(void) {
 }
 
 // .text:0x000CABF0 size:0x210 mapped:0x80709C84
-void fn_3_CABF0(Unk2308Draw* draw) {
+void ChargePitchFxDraw(Unk2308Draw* draw) {
     u32 ids[3];
     Unk2308Anim* anims[3];
     Mtx mtx;
@@ -257,28 +257,28 @@ void fn_3_CABF0(Unk2308Draw* draw) {
     PSMTXQuat(mtx, &draw->_14);
     PSMTXScaleApply(mtx, mtx, scale, scale, scale);
     PSMTXTransApply(mtx, mtx, draw->_08.x, draw->_08.y, draw->_08.z);
-    PSMTXConcat(fn_80052734(fn_8005268C())->_40, mtx, mtx);
+    PSMTXConcat(GetCameraSnapshot(GetCurrentCamera())->_40, mtx, mtx);
 
     i = 2;
     do {
         anims[i]->_00 = 0.0f;
         anims[i]->_0C = 0;
         anims[i]->_04 = draw->_24;
-        fn_80024DB0(anims[i]);
-        fn_80024FA4(model, ids[i], anims[i], -1);
+        AnimCursor_Advance(anims[i]);
+        AnimApplyKeys(model, ids[i], anims[i], -1);
     } while (i--);
 
     model->_00->_99 = 1;
     ACTSetAnimation(model->_00, model->_04, NULL, model->_0E, 0.0f, model->_60);
-    fn_800B4CA0(model->_00, draw->_24);
-    fn_800B4C04(model->_00, 1.0f);
-    fn_800BDA24(model);
+    ACTSetAnimTime(model->_00, draw->_24);
+    ACTSetAnimSpeed(model->_00, 1.0f);
+    ActorObjectUpdateBones(model);
     model->_00->_98 = 0xFF;
-    fn_800BDA94(model, mtx);
+    ActorObjectDraw(model, mtx);
 }
 
 // .text:0x000CABB4 size:0x3C mapped:0x80709C48
-void fn_3_CABB4(void) {
+void ChargePitchFxStopAll(void) {
     if (lbl_3_data_17D10[0] != NULL) {
         lbl_3_data_17D10[0]->_34 = 1;
     }

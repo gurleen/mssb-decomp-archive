@@ -79,7 +79,7 @@ extern PhysTask* lbl_803CC1B8;
 
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*func)(void), u16 priority);
-extern u32 fn_80024D2C(void* anim);
+extern u32 AnimCursor_KeyFlags(void* anim);
 extern BOOL getAnimRelatedCoordinates(int, int, Vec*);
 
 typedef struct PhysState {
@@ -131,7 +131,7 @@ void fn_80039A4C(void)
 }
 
 // .text:0x80039310 size:0x73C
-void fn_80039310(PhysState* st, f32 floor, f32 restEnergy)
+void RodStep(PhysState* st, f32 floor, f32 restEnergy)
 {
     Mtx m3;
     Mtx m2;
@@ -300,7 +300,7 @@ void fn_80039310(PhysState* st, f32 floor, f32 restEnergy)
 }
 
 // .text:0x80038F08 size:0x408
-void fn_80038F08(PhysActor* actor, PhysModel* model, u8 index)
+void RodUpdateHeld(PhysActor* actor, PhysModel* model, u8 index)
 {
     Mtx rate;
     Mtx m;
@@ -373,7 +373,7 @@ void fn_80038F08(PhysActor* actor, PhysModel* model, u8 index)
     } else {
         PSMTXTrans(m, lbl_8036E548._C38.x, lbl_8036E548._C38.y, lbl_8036E548._C38.z);
         PSMTXInverse(m, m);
-        fn_80039310(st, -0.12675f, 1.8f);
+        RodStep(st, -0.12675f, 1.8f);
         child = model->bones[actor->bones[st->_80]];
         PSMTXCopy(st->mtx, child->mtx);
         PSVECScale(&st->offset, -1.0f, &p);
@@ -391,11 +391,11 @@ void fn_80038EC4(PhysActor* actor, PhysModel** ref, s32 index)
     if (lbl_800F79B8.state < 0) {
         lbl_800F79B8.state = 0;
     }
-    fn_80038F08(actor, *ref, index);
+    RodUpdateHeld(actor, *ref, index);
 }
 
 // .text:0x80038E2C size:0x98
-void fn_80038E2C(RopeParams* params)
+void ChainParamsDefaults(RopeParams* params)
 {
     params->_00 = 0.8f;
     params->_04 = 0.5f;
@@ -410,7 +410,7 @@ void fn_80038E2C(RopeParams* params)
 }
 
 // .text:0x80038CD0 size:0x15C
-RopeNode* fn_80038CD0(s32 count, RopeParams* params, RopeNode* nodes, f32 height, f32 mass)
+RopeNode* ChainInit(s32 count, RopeParams* params, RopeNode* nodes, f32 height, f32 mass)
 {
     RopeNode* node;
     s32 i;
@@ -438,7 +438,7 @@ RopeNode* fn_80038CD0(s32 count, RopeParams* params, RopeNode* nodes, f32 height
 }
 
 // .text:0x80038B48 size:0x188
-void fn_80038B48(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
+void ChainStep(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
 {
     Vec accel;
     Vec scaled;
@@ -454,7 +454,7 @@ void fn_80038B48(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
 
     PSVECScale(force, params->dt, &scaled);
     for (i = 0; i < params->steps; i++) {
-        fn_800387B0(params, nodes, count, &scaled);
+        ChainSolve(params, nodes, count, &scaled);
         node = nodes;
         for (j = 0; j < count; j++) {
             PSVECScale(&node->force, node->invMass, &accel);
@@ -484,7 +484,7 @@ void fn_80038B48(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
 }
 
 // .text:0x800387B0 size:0x398
-void fn_800387B0(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
+void ChainSolve(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
 {
     struct {
         RopeNode* spring;
@@ -585,7 +585,7 @@ void fn_800387B0(RopeParams* params, RopeNode* nodes, s32 count, Vec* force)
 }
 
 // .text:0x800385F0 size:0x1C0
-void fn_800385F0(RigidBody* body, f32 length, f32 center, f32 radius, f32 mass)
+void RodBodyInit(RigidBody* body, f32 length, f32 center, f32 radius, f32 mass)
 {
     f32 inertia;
     f32 inv;
@@ -641,7 +641,7 @@ void fn_800385F0(RigidBody* body, f32 length, f32 center, f32 radius, f32 mass)
 }
 
 // .text:0x80038418 size:0x1D8
-void fn_80038418(RigidBody* body, Vec* pos, Quaternion* rot, Vec* prevPos, Quaternion* prevRot)
+void RodSyncToJoint(RigidBody* body, Vec* pos, Quaternion* rot, Vec* prevPos, Quaternion* prevRot)
 {
     Mtx m2;
     Mtx m1;
@@ -692,7 +692,7 @@ MtxPtr fn_800383BC(RigidBody* body)
 }
 
 // .text:0x8003819C size:0x220
-void fn_8003819C(RigidBody* body)
+void BodyApplyGravity(RigidBody* body)
 {
     Vec point;
     Vec f;
@@ -735,7 +735,7 @@ void fn_8003819C(RigidBody* body)
 }
 
 // .text:0x80037BAC size:0x5F0
-s32 fn_80037BAC(RigidBody* p)
+s32 BodyStepCollide(RigidBody* p)
 {
     RigidBody trial;
     Vec worldPts[2];
@@ -764,7 +764,7 @@ s32 fn_80037BAC(RigidBody* p)
     p->timeLeft = p->dt;
     do {
         PSMTXMultVec(p->invRot, &p->vel, &p->localVel);
-        fn_8003819C(p);
+        BodyApplyGravity(p);
         PSVECScale(&p->force, p->invMass * p->timeLeft, &v);
         PSMTXMultVec(p->rot, &v, &v);
         PSVECAdd(&p->vel, &v, &p->vel);
@@ -864,7 +864,7 @@ s32 fn_80037BAC(RigidBody* p)
 }
 
 // .text:0x80037B18 size:0x94
-void fn_80037B18(RigidBody* body, Vec* force, f32 scale)
+void BodyApplyForce(RigidBody* body, Vec* force, f32 scale)
 {
     Vec local;
     Vec arm;
@@ -879,12 +879,12 @@ void fn_80037B18(RigidBody* body, Vec* force, f32 scale)
 }
 
 // .text:0x80037AA0 size:0x78
-void fn_80037AA0(RigidBody* body, s32 fielder, void (*callback)(s32), u16 bone, void* anim)
+void RodAttachToJoint(RigidBody* body, s32 fielder, void (*callback)(s32), u16 bone, void* anim)
 {
     PhysTask* task;
 
     if (lbl_8036E548.fielders[fielder] != NULL) {
-        task = fn_800B0A5C_insertQueue(fn_80037984, 0x6001);
+        task = fn_800B0A5C_insertQueue(RodFollowJointTask, 0x6001);
         task->body = body;
         task->fielder = fielder;
         task->bone = bone;
@@ -894,7 +894,7 @@ void fn_80037AA0(RigidBody* body, s32 fielder, void (*callback)(s32), u16 bone, 
 }
 
 // .text:0x80037984 size:0x11C
-void fn_80037984(void)
+void RodFollowJointTask(void)
 {
     Mtx m;
     Vec pos;
@@ -909,9 +909,9 @@ void fn_80037984(void)
     m[0][3] = 0.0f;
     C_QUATMtx(&q, m);
     getAnimRelatedCoordinates(task->fielder, task->bone, &pos);
-    if (fn_80024D2C(task->anim) & 0x10000000) {
-        fn_80038418(task->body, &pos, &q, &task->pos, &task->rot);
-        lbl_803CC1B8->func = fn_80037964;
+    if (AnimCursor_KeyFlags(task->anim) & 0x10000000) {
+        RodSyncToJoint(task->body, &pos, &q, &task->pos, &task->rot);
+        lbl_803CC1B8->func = RodFollowJointEnd;
         return;
     }
     memcpy(&task->pos, &pos, sizeof(Vec));
@@ -919,13 +919,13 @@ void fn_80037984(void)
 }
 
 // .text:0x80037964 size:0x20
-void fn_80037964(void)
+void RodFollowJointEnd(void)
 {
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x80037768 size:0x1FC
-void fn_80037768(RigidBody* body, s32 axis, f32 length, f32 center, f32 radius, f32 mass, s32 steps)
+void BodyInitAlongAxis(RigidBody* body, s32 axis, f32 length, f32 center, f32 radius, f32 mass, s32 steps)
 {
     f32 inertia;
 
@@ -984,7 +984,7 @@ void fn_80037768(RigidBody* body, s32 axis, f32 length, f32 center, f32 radius, 
 }
 
 // .text:0x8003731C size:0x44C
-s32 fn_8003731C(RigidBody* body, PhysEnv* env)
+s32 BodyAccumulateForces(RigidBody* body, PhysEnv* env)
 {
     Vec world[2];
     Vec local[2];
@@ -1060,7 +1060,7 @@ s32 fn_8003731C(RigidBody* body, PhysEnv* env)
 }
 
 // .text:0x80037054 size:0x2C8
-s32 fn_80037054(RigidBody* body, PhysEnv* env)
+s32 BodySimulate(RigidBody* body, PhysEnv* env)
 {
     RigidBody b;
     Vec dv;
@@ -1074,7 +1074,7 @@ s32 fn_80037054(RigidBody* body, PhysEnv* env)
     body->timeLeft = body->dt;
     memcpy(&b, body, sizeof(RigidBody));
     do {
-        fn_8003731C(&b, env);
+        BodyAccumulateForces(&b, env);
         PSVECScale(&b.worldForce, b.invMass * b.timeLeft, &dp);
         PSVECAdd(&b.vel, &dp, &b.vel);
         PSVECScale(&b.vel, b.timeLeft, &dv);

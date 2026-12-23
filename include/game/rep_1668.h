@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void fn_3_9143C(void);
+void HudSpawnLiveBallElements(void);
 
 #endif // !__GAME_rep_1668_H_

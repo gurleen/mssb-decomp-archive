@@ -11,7 +11,7 @@
 #include "game/rep_1838.h"
 
 // .text:0x000219A0 size:0x2C mapped:0x80660A34
-void fn_3_219A0(void) {
+void PitcherAIReset(void) {
     g_AiLogic.nStarPitchesThrownThisAB = 0;
     g_AiLogic.aIMoundLocationX = 0.0f;
     g_AiLogic.aIMoundLocationIndex = 2;
@@ -19,7 +19,7 @@ void fn_3_219A0(void) {
 }
 
 // .text:0x00021768 size:0x238 mapped:0x806607FC
-void fn_3_21768(void) {
+void PitcherAIPlanPitchCurve(void) {
     int chance;
 
     g_AiLogic.pitcherAIPitchDownTheMiddleInd = 0;
@@ -66,22 +66,22 @@ void fn_3_21768(void) {
 }
 
 // .text:0x000215AC size:0x1BC mapped:0x80660640
-void fn_3_215AC(void) {
+void PitcherAIPlanPitch(void) {
     if (g_Pitcher.currentStateFrameCounter == 1) {
-        fn_3_20EEC();
+        PitcherAIPickMoundLocation();
     }
-    fn_3_20E50();
+    PitcherAIMoveOnMound();
     if (g_Pitcher.currentStateFrameCounter >= g_AiLogic.AIFrameToBeginPitch &&
         !g_Batter.beginningOfABAnimationOccuring) {
-        fn_3_212A0();
-        fn_3_20FB0();
-        fn_3_750C4(PITCHER_ACTION_STATE_WINDUP);
+        PitcherAIChoosePitchType();
+        PitcherAIPickPitchLocation();
+        SetPitcherActionState(PITCHER_ACTION_STATE_WINDUP);
         g_Stats._38 = 1;
     }
 }
 
 // .text:0x000212A0 size:0x30C mapped:0x80660334
-void fn_3_212A0(void) {
+void PitcherAIChoosePitchType(void) {
     BOOL useStar;
     int chance;
 
@@ -137,7 +137,7 @@ void fn_3_212A0(void) {
 }
 
 // .text:0x00020FB0 size:0x2F0 mapped:0x80660044
-void fn_3_20FB0(void) {
+void PitcherAIPickPitchLocation(void) {
     int tries;
     int loc;
     int n;
@@ -195,7 +195,7 @@ void fn_3_20FB0(void) {
 }
 
 // .text:0x00020EEC size:0xC4 mapped:0x8065FF80
-void fn_3_20EEC(void) {
+void PitcherAIPickMoundLocation(void) {
     int index;
     f32 width;
 
@@ -213,7 +213,7 @@ void fn_3_20EEC(void) {
 }
 
 // .text:0x00020E50 size:0x9C mapped:0x8065FEE4
-void fn_3_20E50(void) {
+void PitcherAIMoveOnMound(void) {
     f32 diff;
 
     if (g_Pitcher.currentStateFrameCounter < 30) {

@@ -52,12 +52,12 @@ extern void characterSelectScreen(s32 team);
 extern void unsure_FillRosterPositions(s32 team);
 extern void SetMenuNumber(void);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_8004CC2C(void);
-extern s32 fn_8004CA6C(u16 buttons);
-extern void fn_8004D0F0(void);
-extern void fn_800671FC(void);
-extern void fn_80069854(void);
-extern void fn_80021410(void);
+extern void MessageWindowRequestClose(void);
+extern s32 MessageWindowPollYesNo(u16 buttons);
+extern void MessageWindowCreate(void);
+extern void PickRandomStadium(void);
+extern void TeamLocateCaptains(void);
+extern void PopSoundGroupsToBase(void);
 extern void changeScene(s32 arg0, s32 arg1);
 
 u8 lbl_803CBCE0;
@@ -70,7 +70,7 @@ u8 lbl_803CBCC8;
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 
 // .text:0x80048BEC size:0x28
-void fn_80048BEC(DebugMenu* menu) {
+void DebugValueMenuDraw(DebugMenu* menu) {
     s32 n = menu->rows;
     s32 i;
 
@@ -82,7 +82,7 @@ void fn_80048BEC(DebugMenu* menu) {
 }
 
 // .text:0x80048820 size:0x3CC
-s32 fn_80048820(DebugMenu* menu, u16 held, u16 pressed, u16 repeat, u8 trigger) {
+s32 DebugValueMenuInput(DebugMenu* menu, u16 held, u16 pressed, u16 repeat, u8 trigger) {
     s32 step = 0;
     s32 speed;
     s32 rows;
@@ -274,7 +274,7 @@ void pauseMenuSelection(void) {
         break;
     case 2:
         for (i = 0; i < 2; i++) {
-            fn_8004617C(i);
+            OrderChangeInput(i);
         }
         break;
     case 3:
@@ -299,20 +299,20 @@ void pauseMenuSelection(void) {
     case 6:
         switch (lbl_803CBCC9) {
         case 0:
-            fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
+            fn_800B0A5C_insertQueue(MessageWindowCreate, 0x3000);
             lbl_803CBCC9++;
             break;
         case 1:
-            switch (fn_8004CA6C(lbl_8034E9A0.pads[lbl_8034E9A0.ports[lbl_803CBD24._4]].pressed)) {
+            switch (MessageWindowPollYesNo(lbl_8034E9A0.pads[lbl_8034E9A0.ports[lbl_803CBD24._4]].pressed)) {
             case 0:
                 break;
             case 1:
-                fn_8004CC2C();
+                MessageWindowRequestClose();
                 break;
             case 3:
                 characterSelectScreen(0);
                 characterSelectScreen(1);
-                fn_800671FC();
+                PickRandomStadium();
                 lbl_8034E978._26 = 1;
                 changeScene(0xF, 6);
                 lbl_803CBD24._4 = 0;
@@ -320,7 +320,7 @@ void pauseMenuSelection(void) {
                 lbl_803297E0.pause.state = 10;
                 break;
             case 2:
-                fn_8004CC2C();
+                MessageWindowRequestClose();
                 break;
             case 4:
                 lbl_803CBD24._4 = 0;
@@ -338,16 +338,16 @@ void pauseMenuSelection(void) {
             lbl_803C66B0.mode = 0;
             memset(lbl_803C66B0.rows[0].port, 0, sizeof(lbl_803C66B0.rows[0].port));
             lbl_803297E0.pause._16[0] = lbl_803297E0.pause._16[1] = lbl_803297E0.pause._18[0] = lbl_803297E0.pause._18[1] = 0;
-            fn_80062A74();
-            fn_80021410();
-            fn_80035CA4(0xF);
-            fn_80035CA4(0x12);
-            fn_80035CA4(9);
-            fn_80035CA4(6);
+            LoopSound0Stop();
+            PopSoundGroupsToBase();
+            SpaniUnregister(0xF);
+            SpaniUnregister(0x12);
+            SpaniUnregister(9);
+            SpaniUnregister(6);
             lbl_8034E9A0._48AF = 1;
             lbl_8034E9A0._48B1 = 1;
             lbl_803297E0.pause._27 = 0;
-            fn_80042D38(4);
+            MenuSetState(4);
         } else {
             if (lbl_8034E978._24 != 0) {
                 break;
@@ -373,9 +373,9 @@ void pauseMenuSelection(void) {
             lbl_803297E0.pause._08[0] = 0;
             lbl_803297E0.pause._04[0] = lbl_803297E0.pause._04[1] = 0;
             lbl_803297E0.pause._16[0] = lbl_803297E0.pause._16[1] = lbl_803297E0.pause._18[0] = lbl_803297E0.pause._18[1] = 0;
-            fn_80069854();
+            TeamLocateCaptains();
             if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == 5) {
-                fn_80042D38(0xD);
+                MenuSetState(0xD);
             } else if (g_d_GameSettings._06 == 2) {
                 if (lbl_803297E0.pause.playerMode[lbl_803297E0.pause.player] == 2 ||
                     lbl_803297E0.pause.playerMode[lbl_803297E0.pause.player] == 3 ||
@@ -386,7 +386,7 @@ void pauseMenuSelection(void) {
                     break;
                 }
             } else {
-                fn_80042D38(0xC);
+                MenuSetState(0xC);
             }
         }
         kind = lbl_803297E0.pause.playerMode[lbl_803297E0.pause.player];
@@ -411,7 +411,7 @@ void pauseMenuSelection(void) {
         lbl_803C5EA4._36 = 1;
         lbl_803C5EA4._37 = lbl_803C5EA4._38;
         lbl_803C5EA4._38 = 0;
-        fn_80042D38(10);
+        MenuSetState(10);
         fn_800B0A14_removeQueue();
         break;
     case 14:
@@ -450,7 +450,7 @@ void fn_80047CE0(void) {
             characterSelectScreen(0);
             characterSelectScreen(1);
         } else if (g_d_GameSettings.GameModeSelected == 5 && starMissionCompletionTracker._4445 == 0) {
-            fn_800415A8();
+            FillEmptyRosterSlots();
             unsure_FillRosterPositions(1);
             characterSelectScreen(1);
         }
@@ -469,18 +469,18 @@ void fn_80047CE0(void) {
         g_d_GameSettings.GameModeSelected != 5) {
         lbl_803297E0.pause._0B = 1;
         lbl_803297E0.pause._16[0] = 1;
-        fn_800625A4(0, 0x39);
-        fn_800625A4(1, 0x39);
+        RequestMovie(0, 0x39);
+        RequestMovie(1, 0x39);
         lbl_803297E0.pause.state = 1;
         return;
     }
     kind = lbl_803297E0.pause.playerMode[lbl_803297E0.pause.player];
     if (kind != 2 && kind != 3) {
-        fn_800625A4(0, 0x38);
+        RequestMovie(0, 0x38);
         if (g_d_GameSettings._06 != 2) {
-            fn_800625A4(1, 0x38);
+            RequestMovie(1, 0x38);
         } else if (g_d_GameSettings._06 == 2) {
-            fn_800625A4(1, 0x38);
+            RequestMovie(1, 0x38);
         }
         lbl_803297E0.pause.state = 1;
     } else if (kind == 2) {
@@ -493,7 +493,7 @@ void fn_80047CE0(void) {
 }
 
 // .text:0x800471F4 size:0xAEC
-u8 fn_800471F4(u8 mode, u8 player) {
+u8 OrderChangeSwapBatter(u8 mode, u8 player) {
     s32 i;
     u8 tmp;
 
@@ -539,7 +539,7 @@ u8 fn_800471F4(u8 mode, u8 player) {
 }
 
 // .text:0x8004617C size:0x1078
-void fn_8004617C(s32 team) {
+void OrderChangeInput(s32 team) {
     PadButtons pad;
     s32 i;
     s32 player;
@@ -590,12 +590,12 @@ void fn_8004617C(s32 team) {
         }
     } else if (pad.repeat & 8) {
         if (lbl_803297E0.pause._29[player] == 0 && (g_d_GameSettings.GameModeSelected != 5 || lbl_803297E0.pause._38 == 0) && locked == 0) {
-            fn_80044C98(0, player);
+            OrderChangeCursorVertical(0, player);
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
     } else if (pad.repeat & 4) {
         if (lbl_803297E0.pause._29[player] == 0 && (g_d_GameSettings.GameModeSelected != 5 || lbl_803297E0.pause._38 == 0) && locked == 0) {
-            fn_80044C98(1, player);
+            OrderChangeCursorVertical(1, player);
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
     } else if (pad.repeat & 1) {
@@ -606,7 +606,7 @@ void fn_8004617C(s32 team) {
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
         } else if ((g_d_GameSettings.GameModeSelected != 5 || lbl_803297E0.pause._38 == 0) && locked == 0) {
-            fn_80043880(0, player);
+            OrderChangeCursorPosition(0, player);
         }
     } else if (pad.repeat & 2) {
         if (lbl_803297E0.pause._29[player] != 0) {
@@ -616,7 +616,7 @@ void fn_8004617C(s32 team) {
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
         } else if ((g_d_GameSettings.GameModeSelected != 5 || lbl_803297E0.pause._38 == 0) && locked == 0) {
-            fn_80043880(1, player);
+            OrderChangeCursorPosition(1, player);
         }
     } else if (pad.pressed & 0x20) {
         if (lbl_803297E0.pause._29[player] != 0) {
@@ -635,7 +635,7 @@ void fn_8004617C(s32 team) {
                 if (lbl_803297E0.pause._1A[(u8)player] != 1) {
                     lbl_803297E0.pause._1A[(u8)player] = 1;
                 }
-                fn_800625A4((u8)player, 0x3C);
+                RequestMovie((u8)player, 0x3C);
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
                 return;
             }
@@ -658,7 +658,7 @@ void fn_8004617C(s32 team) {
                 if (lbl_803297E0.pause._1A[(u8)player] != 0) {
                     lbl_803297E0.pause._1A[(u8)player] = 0;
                 }
-                fn_800625A4((u8)player, 0x3C);
+                RequestMovie((u8)player, 0x3C);
                 sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
                 return;
             }
@@ -715,7 +715,7 @@ void fn_8004617C(s32 team) {
         if (g_d_GameSettings.GameModeSelected == 5 && lbl_803297E0.pause._38 != 0 && lbl_80361B20[0xE4] == 0) {
             lbl_803297E0.pause._38 = 0;
             lbl_803297E0.pause._33 = 1;
-            fn_800625A4(0, 0x46);
+            RequestMovie(0, 0x46);
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             return;
         }
@@ -729,28 +729,28 @@ void fn_8004617C(s32 team) {
                 return;
             }
             if (g_d_GameSettings._06 == 2) {
-                fn_800625A4(player, 0x43);
+                RequestMovie(player, 0x43);
                 lbl_803297E0.pause.state = 14;
             } else if (g_d_GameSettings.GameModeSelected == 5) {
-                fn_800625A4(0, 0x43);
+                RequestMovie(0, 0x43);
                 lbl_803297E0.pause.state = 14;
             } else if (g_d_GameSettings._10 == 0 && lbl_803297E0.pause._16[0] == 0) {
                 if (g_d_GameSettings._06 == 2) {
                     lbl_803297E0.pause.state = 10;
-                    fn_800625A4(player, 0x33);
+                    RequestMovie(player, 0x33);
                 } else {
                     lbl_803297E0.pause._08[0] = 1;
                     lbl_803297E0.pause._04[player] = 0;
                     lbl_803297E0.pause._0B = 1;
                     lbl_803297E0.pause._16[0] = 1;
-                    fn_800625A4(player, 0x3F);
+                    RequestMovie(player, 0x3F);
                 }
                 lbl_803297E0.pause._16[0] = 1;
             } else if (g_d_GameSettings._10 == 0 && lbl_803297E0.pause._16[1] == 0) {
                 lbl_803297E0.pause._16[1] = 1;
                 if (lbl_803297E0.pause._16[0] != 0 && lbl_803297E0.pause._16[1] != 0) {
-                    fn_800625A4(0, 0x43);
-                    fn_800625A4(1, 0x43);
+                    RequestMovie(0, 0x43);
+                    RequestMovie(1, 0x43);
                     lbl_803297E0.pause.state = 14;
                 }
             } else if (g_d_GameSettings._10 == 1) {
@@ -760,25 +760,25 @@ void fn_8004617C(s32 team) {
                         lbl_803297E0.pause._16[player] = 0;
                         return;
                     }
-                    fn_800625A4(0, 0x43);
-                    fn_800625A4(1, 0x43);
+                    RequestMovie(0, 0x43);
+                    RequestMovie(1, 0x43);
                     lbl_803297E0.pause.state = 14;
                 } else {
                     lbl_803297E0.pause._18[player] = 1;
-                    fn_800625A4(player, 0x41);
+                    RequestMovie(player, 0x41);
                 }
             }
         } else if (lbl_803297E0.pause._04[player] == 0) {
             lbl_803297E0.pause.prevSlot[player] = slot;
-            lbl_803297E0.pause._06[player] = fn_800471F4(lbl_803297E0.pause._04[player], player);
+            lbl_803297E0.pause._06[player] = OrderChangeSwapBatter(lbl_803297E0.pause._04[player], player);
             lbl_803297E0.pause._04[player] = 1;
-            fn_800625A4(player, 0x3B);
+            RequestMovie(player, 0x3B);
             lbl_803CBCC8 = 1;
         } else {
             lbl_803297E0.pause.prevSlot[player] = slot;
-            lbl_803297E0.pause._06[player] = fn_800471F4(lbl_803297E0.pause._04[player], player);
+            lbl_803297E0.pause._06[player] = OrderChangeSwapBatter(lbl_803297E0.pause._04[player], player);
             lbl_803297E0.pause._04[player] = 0;
-            fn_800625A4(player, 0x3B);
+            RequestMovie(player, 0x3B);
             lbl_803297E0.pause._1E[player] = 1;
         }
         sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
@@ -791,7 +791,7 @@ void fn_8004617C(s32 team) {
         if (g_d_GameSettings.GameModeSelected == 5 && lbl_803297E0.pause._38 != 0) {
             lbl_803297E0.pause._38 = 0;
             lbl_803297E0.pause._33 = 1;
-            fn_800625A4(0, 0x46);
+            RequestMovie(0, 0x46);
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             return;
         }
@@ -799,18 +799,18 @@ void fn_8004617C(s32 team) {
             lbl_803297E0.pause._16[player] = 0;
             lbl_803297E0.pause._04[player] = 0;
             if (lbl_803297E0.pause.slot[player] != lbl_803297E0.pause.prevSlot[player]) {
-                fn_800625A4(player, 0x44);
+                RequestMovie(player, 0x44);
             } else {
                 lbl_803297E0.pause._06[player] = 0xFF;
             }
         } else if (lbl_803297E0.pause.slot[player] == 0) {
             if (lbl_803297E0.pause._04[player] != 0) {
                 lbl_803297E0.pause._04[player] = 0;
-                fn_800625A4(player, 0x3B);
+                RequestMovie(player, 0x3B);
             } else if (lbl_803297E0.pause.slot[player] != 0) {
                 lbl_803297E0.pause._14[player] = lbl_803297E0.pause._12[player];
                 lbl_803297E0.pause.slot[player] = 0;
-                fn_800625A4(player, 0x3C);
+                RequestMovie(player, 0x3C);
             } else if (g_d_GameSettings._10 == 0 && lbl_803297E0.pause._0B != 0) {
                 lbl_803297E0.pause._16[0] = 0;
                 lbl_803297E0.pause._12[lbl_803297E0.pause._0B] = 0;
@@ -819,9 +819,9 @@ void fn_8004617C(s32 team) {
                 lbl_803297E0.pause._08[0] = 0;
                 lbl_803297E0.pause._12[lbl_803297E0.pause._0B] = 0;
                 lbl_803297E0.pause.slot[lbl_803297E0.pause._0B] = 0;
-                fn_800625A4(player, 0x40);
+                RequestMovie(player, 0x40);
             } else if (locked != 0) {
-                fn_800625A4(player, 0x42);
+                RequestMovie(player, 0x42);
                 lbl_803297E0.pause._16[player] = 0;
                 lbl_803297E0.pause._18[player] = 0;
             } else {
@@ -831,29 +831,29 @@ void fn_8004617C(s32 team) {
                 }
                 lbl_803297E0.pause._0B = 0;
                 if (g_d_GameSettings._06 != 2) {
-                    fn_800625A4(0, 0x3A);
-                    fn_800625A4(1, 0x3A);
+                    RequestMovie(0, 0x3A);
+                    RequestMovie(1, 0x3A);
                     lbl_803297E0.pause.state = 12;
                 } else {
-                    fn_800625A4(player, 0x43);
+                    RequestMovie(player, 0x43);
                     lbl_803297E0.pause.state = 14;
                 }
             }
         } else if (lbl_803297E0.pause.slot[player] != 0) {
             lbl_803297E0.pause.prevSlot[player] = lbl_803297E0.pause.slot[player];
             lbl_803297E0.pause.slot[player] = 0;
-            fn_800625A4(player, 0x3E);
+            RequestMovie(player, 0x3E);
         } else if (lbl_803297E0.pause._08[0] != 0) {
             lbl_803297E0.pause._08[0] = 0;
             lbl_803297E0.pause.slot[player] = 0;
             lbl_803297E0.pause._16[player] = 0;
         } else if (g_d_GameSettings._06 == 2) {
             lbl_803297E0.pause.state = 10;
-            fn_800625A4(0, 0x33);
+            RequestMovie(0, 0x33);
         } else {
             lbl_803297E0.pause._16[player] = 0;
             lbl_803297E0.pause.state = 12;
-            fn_800625A4(player, 0x33);
+            RequestMovie(player, 0x33);
         }
         sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
     }
@@ -872,117 +872,117 @@ static inline s8 FindEmptySlot(u8 team) {
 }
 
 // .text:0x80044C98 size:0x14E4
-void fn_80044C98(u8 dir, u8 player) {
+void OrderChangeCursorVertical(u8 dir, u8 player) {
     lbl_803297E0.pause.prevSlot[player] = lbl_803297E0.pause.slot[player];
     if (dir == 0) {
         if (lbl_803297E0.pause._1A[player] == 0) {
             lbl_803297E0.pause.slot[player]--;
             if (lbl_803297E0.pause._04[player] != 0 && lbl_803297E0.pause.slot[player] < 1) {
                 lbl_803297E0.pause.slot[player] = 9;
-                fn_800625A4(player, 0x3B);
+                RequestMovie(player, 0x3B);
                 return;
             }
             if (lbl_803297E0.pause.prevSlot[player] == 0) {
                 lbl_803297E0.pause.slot[player] = 9;
-                fn_800625A4(player, 0x3D);
+                RequestMovie(player, 0x3D);
                 return;
             }
             if (lbl_803297E0.pause.slot[player] == 0) {
-                fn_800625A4(player, 0x3E);
+                RequestMovie(player, 0x3E);
                 return;
             }
-            fn_800625A4(player, 0x3B);
+            RequestMovie(player, 0x3B);
             return;
         }
         if (lbl_803297E0.pause.prevSlot[player] == 0) {
-            lbl_803297E0.pause.slot[player] = fn_80042598(player, 1);
-            fn_800625A4(player, 0x3D);
+            lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 1);
+            RequestMovie(player, 0x3D);
             return;
         }
         switch (lbl_80354720[player][lbl_803297E0.pause.slot[player] - 1].position) {
             case 0:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 5);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 5);
                 break;
             case 1:
                 lbl_803297E0.pause.slot[player] = FindEmptySlot(player);
                 break;
             case 2:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 8);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 8);
                 break;
             case 3:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 7);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 7);
                 break;
             case 4:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 6);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 6);
                 break;
             case 5:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 7);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 7);
                 break;
             case 6:
                 if (lbl_803297E0.pause._04[player] != 0) {
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 4);
-                    fn_800625A4(player, 0x3B);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 4);
+                    RequestMovie(player, 0x3B);
                 } else {
                     lbl_803297E0.pause.slot[player] = 0;
-                    fn_800625A4(player, 0x3E);
+                    RequestMovie(player, 0x3E);
                 }
                 break;
             case 8:
                 if (lbl_803297E0.pause._04[player] != 0) {
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 2);
-                    fn_800625A4(player, 0x3B);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 2);
+                    RequestMovie(player, 0x3B);
                 } else {
                     lbl_803297E0.pause.slot[player] = 0;
-                    fn_800625A4(player, 0x3E);
+                    RequestMovie(player, 0x3E);
                 }
                 break;
             case 7:
                 if (lbl_803297E0.pause._04[player] != 0) {
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 1);
-                    fn_800625A4(player, 0x3B);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 1);
+                    RequestMovie(player, 0x3B);
                 } else {
                     lbl_803297E0.pause.slot[player] = 0;
-                    fn_800625A4(player, 0x3E);
+                    RequestMovie(player, 0x3E);
                 }
                 break;
         }
         if (lbl_803297E0.pause.slot[player] != 0 && lbl_803297E0.pause.prevSlot[player] != lbl_803297E0.pause.slot[player]) {
-            fn_800625A4(player, 0x3B);
+            RequestMovie(player, 0x3B);
         }
     } else {
         if (lbl_803297E0.pause._1A[player] == 0) {
             lbl_803297E0.pause.slot[player]++;
             if (lbl_803297E0.pause._04[player] != 0 && lbl_803297E0.pause.slot[player] == 10) {
                 lbl_803297E0.pause.slot[player] = 1;
-                fn_800625A4(player, 0x3B);
+                RequestMovie(player, 0x3B);
                 return;
             }
             if (lbl_803297E0.pause.slot[player] == 10) {
                 lbl_803297E0.pause.slot[player] = 0;
-                fn_800625A4(player, 0x3E);
+                RequestMovie(player, 0x3E);
                 return;
             }
             if (lbl_803297E0.pause.prevSlot[player] == 0) {
-                fn_800625A4(player, 0x3D);
+                RequestMovie(player, 0x3D);
                 return;
             }
-            fn_800625A4(player, 0x3B);
+            RequestMovie(player, 0x3B);
             return;
         }
         if (lbl_803297E0.pause.prevSlot[player] == 0) {
-            lbl_803297E0.pause.slot[player] = fn_80042598(player, 7);
-            fn_800625A4(player, 0x3D);
+            lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 7);
+            RequestMovie(player, 0x3D);
             return;
         }
         switch (lbl_80354720[player][lbl_803297E0.pause.slot[player] - 1].position) {
             case 0:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 1);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 1);
                 break;
             case 2:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 1);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 1);
                 break;
             case 4:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 1);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 1);
                 break;
             case 3:
                 lbl_803297E0.pause.slot[player] = FindEmptySlot(player);
@@ -991,32 +991,32 @@ void fn_80044C98(u8 dir, u8 player) {
                 lbl_803297E0.pause.slot[player] = FindEmptySlot(player);
                 break;
             case 7:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 5);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 5);
                 break;
             case 6:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 4);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 4);
                 break;
             case 8:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 2);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 2);
                 break;
             case 1:
                 if (lbl_803297E0.pause._04[player] != 0) {
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 7);
-                    fn_800625A4(player, 0x3B);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 7);
+                    RequestMovie(player, 0x3B);
                 } else {
                     lbl_803297E0.pause.slot[player] = 0;
-                    fn_800625A4(player, 0x3E);
+                    RequestMovie(player, 0x3E);
                 }
                 break;
         }
         if (lbl_803297E0.pause.slot[player] != 0 && lbl_803297E0.pause.prevSlot[player] != lbl_803297E0.pause.slot[player]) {
-            fn_800625A4(player, 0x3B);
+            RequestMovie(player, 0x3B);
         }
     }
 }
 
 // .text:0x80043880 size:0x1418
-void fn_80043880(u8 dir, u8 player) {
+void OrderChangeCursorPosition(u8 dir, u8 player) {
     if (lbl_803297E0.pause.slot[player] != 0 && (g_d_GameSettings._06 != 2 || lbl_803297E0.pause._1A[player] == 1) &&
         (lbl_803297E0.pause._1A[player] == 1 || g_d_GameSettings._06 == 2)) {
         lbl_803297E0.pause._14[player] = lbl_803297E0.pause._12[player];
@@ -1025,35 +1025,35 @@ void fn_80043880(u8 dir, u8 player) {
                 lbl_803297E0.pause.prevSlot[player] = lbl_803297E0.pause.slot[player];
                 switch (lbl_80354720[player][lbl_803297E0.pause.slot[player] - 1].position) {
                 case 0:
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 4);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 4);
                     break;
                 case 1:
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 4);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 4);
                     break;
                 case 2:
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 3);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 3);
                     break;
                 case 3:
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 5);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 5);
                     break;
                 case 7:
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 6);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 6);
                     break;
                 case 8:
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 7);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 7);
                     break;
                 case 4:
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 2);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 2);
                     break;
                 case 5:
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 4);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 4);
                     break;
                 case 6:
-                    lbl_803297E0.pause.slot[player] = fn_80042598(player, 8);
+                    lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 8);
                     break;
                 }
                 if (lbl_803297E0.pause.prevSlot[player] != lbl_803297E0.pause.slot[player]) {
-                    fn_800625A4(player, 0x3B);
+                    RequestMovie(player, 0x3B);
                 }
             }
         } else if (lbl_803297E0.pause.slot[player] == 0) {
@@ -1070,7 +1070,7 @@ void fn_80043880(u8 dir, u8 player) {
                     lbl_803297E0.pause._1A[player] = 1;
                     break;
                 }
-                fn_800625A4(player, 0x3C);
+                RequestMovie(player, 0x3C);
             } else {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                 return;
@@ -1079,35 +1079,35 @@ void fn_80043880(u8 dir, u8 player) {
             lbl_803297E0.pause.prevSlot[player] = lbl_803297E0.pause.slot[player];
             switch (lbl_80354720[player][lbl_803297E0.pause.slot[player] - 1].position) {
             case 0:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 2);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 2);
                 break;
             case 1:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 2);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 2);
                 break;
             case 4:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 5);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 5);
                 break;
             case 5:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 3);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 3);
                 break;
             case 6:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 7);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 7);
                 break;
             case 7:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 8);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 8);
                 break;
             case 8:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 6);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 6);
                 break;
             case 2:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 4);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 4);
                 break;
             case 3:
-                lbl_803297E0.pause.slot[player] = fn_80042598(player, 2);
+                lbl_803297E0.pause.slot[player] = FindBattingSlotByPosition(player, 2);
                 break;
             }
             if (lbl_803297E0.pause.prevSlot[player] != lbl_803297E0.pause.slot[player]) {
-                fn_800625A4(player, 0x3B);
+                RequestMovie(player, 0x3B);
             }
         }
         if (dir == 0) {
@@ -1345,7 +1345,7 @@ void challengeStarMenu(void) {
 }
 
 // .text:0x80042DA8 size:0x40
-s32 fn_80042DA8(SpaniTask* group, s32 index, s32 frame) {
+s32 SlotObjStopAtFrame(SpaniTask* group, s32 index, s32 frame) {
     SpaniObj* sprite = lbl_80371C30[group->_14 + index].obj;
 
     if ((s32)(sprite->_5C >> 16) == frame) {
@@ -1356,7 +1356,7 @@ s32 fn_80042DA8(SpaniTask* group, s32 index, s32 frame) {
 }
 
 // .text:0x80042D68 size:0x40
-s32 fn_80042D68(SpaniTask* group, s32 index, s32 frame) {
+s32 SlotObjStopPastFrame(SpaniTask* group, s32 index, s32 frame) {
     SpaniObj* sprite = lbl_80371C30[group->_14 + index].obj;
 
     if ((s32)(sprite->_5C >> 16) >= frame) {
@@ -1367,7 +1367,7 @@ s32 fn_80042D68(SpaniTask* group, s32 index, s32 frame) {
 }
 
 // .text:0x80042D38 size:0x30
-void fn_80042D38(u16 scene) {
+void MenuSetState(u16 scene) {
     lbl_803CBBCC->previousStep = lbl_803CBBCC->step;
     lbl_803CBBCC->previousSubstep = lbl_803CBBCC->substep;
     lbl_803CBBCC->step = scene;
@@ -1478,7 +1478,7 @@ void transferStatsToInMemRoster(u8 team) {
 }
 
 // .text:0x80042598 size:0x144
-s32 fn_80042598(u8 team, s32 charId) {
+s32 FindBattingSlotByPosition(u8 team, s32 charId) {
     s32 i;
 
     for (i = 0; i < 9; i++) {

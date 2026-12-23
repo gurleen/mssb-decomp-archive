@@ -33,7 +33,7 @@ extern struct {
 extern Unk868Fielder g_Fielders[9];
 
 // .text:0x0001E328 size:0xC4 mapped:0x8065D3BC
-void fn_3_1E328(void) {
+void AiInitForMatch(void) {
     g_AiLogic._46 = g_GameLogic.AIDifficulty0Special3Weak[0] * 255 / 4;
     g_AiLogic._47 = g_GameLogic.AIDifficulty0Special3Weak[1] * 255 / 4;
     fn_3_20AE0();
@@ -56,7 +56,7 @@ void fn_3_1E178(void) {
     int t;
     s32 j;
 
-    fn_3_20AB0();
+    AiResetLastPitchMemory();
     for (i = 0; i < 10; i++) {
         lbl_3_common_bss_34C90._168[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][0] =
             g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][0];
@@ -71,20 +71,20 @@ void fn_3_1E178(void) {
 }
 
 // .text:0x0001E154 size:0x24 mapped:0x8065D1E8
-void fn_3_1E154(void) {
-    fn_3_219A0();
-    fn_3_20A60();
+void AiResetPitcherAndBatter(void) {
+    PitcherAIReset();
+    BatterAIReset();
 }
 
 // .text:0x0001DEB8 size:0x29C mapped:0x8065CF4C
-void fn_3_1DEB8(void) {
+void AiResetForNewPlay(void) {
     s32 i;
 
     g_AiLogic.aIDifficultyMultiplierArray[0] = g_AiLogic._46 / 255.0f;
     g_AiLogic.aIDifficultyMultiplierArray[1] = g_AiLogic._47 / 255.0f;
     fn_3_1DD68();
-    fn_3_21768();
-    fn_3_20224();
+    PitcherAIPlanPitchCurve();
+    BatterAIChooseSwingType();
     if (g_d_GameSettings.minigamesEnabled) {
         for (i = 0; i < 4; i++) {
             g_FieldingLogic._074[i]._4 = 0;
@@ -140,8 +140,8 @@ void fn_3_1DD68(void) {
 }
 
 // .text:0x0001DD48 size:0x20 mapped:0x8065CDDC
-void fn_3_1DD48(void) {
-    fn_3_1FF48();
+void AiRecordPitch(void) {
+    AiRecordPitchInfo();
 }
 
 // .text:0x0001DC30 size:0x118 mapped:0x8065CCC4
@@ -188,13 +188,13 @@ BOOL fn_3_1D86C(void) {
     s32 pick;
     s32 playerClass;
 
-    if (fn_3_6D564(team, pitcher, 0) >= lbl_3_data_5EDC[3]) {
+    if (AdjustPitcherStamina(team, pitcher, 0) >= lbl_3_data_5EDC[3]) {
         return FALSE;
     }
     i = 0;
     count = 0;
     for (; i < 9; i++) {
-        if (fn_3_6D564(g_GameLogic.teamFielding, i, 0) >= lbl_3_data_5EDC[3]) {
+        if (AdjustPitcherStamina(g_GameLogic.teamFielding, i, 0) >= lbl_3_data_5EDC[3]) {
             candidates[count].id = i;
             count++;
         }

@@ -20,9 +20,9 @@
 extern void* lbl_803CC1B8;
 
 extern void convertTextureHeader(void* tex);
-extern s32 fn_80035838(void* entry, s32 arg1);
-extern s32 fn_80035DD4(s32 arg0);
-extern void fn_80034E20(struct SpriteTask7730* task, struct SpriteDesc7730* desc);
+extern s32 SpaniLoad(void* entry, s32 arg1);
+extern s32 SpaniFindBank(s32 arg0);
+extern void SlotTaskCreate(struct SpriteTask7730* task, struct SpriteDesc7730* desc);
 
 typedef struct AnimFrame7730 {
     /* 0x00 */ u8 _00[0xC];
@@ -77,47 +77,47 @@ typedef struct AnimKey7730 {
     /* 0x08 */ u8 _08[0x50 - 0x8];
 } AnimKey7730;
 
-extern void fn_80034CEC(SpriteTask7730* task);
-extern void fn_8000CEF0(void* anim, u8 frame, s32 arg2, u8 arg3, AnimKey7730* key);
+extern void SlotTaskRelease(SpriteTask7730* task);
+extern void SpaniGetKey(void* anim, u8 frame, s32 arg2, u8 arg3, AnimKey7730* key);
 
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_80037B18(void* arg0, Vec* arg1, f32 arg2);
-extern void fn_800385F0(void* arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
-extern void fn_80035A00(void);
-extern void fn_80048C14(s32 arg0);
-extern void fn_80048E00(s32 arg0, s32 arg1);
-extern s32 fn_80048EA8(s32 arg0);
-extern void fn_80048C1C(void);
-extern void fn_80048C28(void);
-extern void fn_80048D4C(void);
+extern void BodyApplyForce(void* arg0, Vec* arg1, f32 arg2);
+extern void RodBodyInit(void* arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+extern void SpaniUnregisterAll(void);
+extern void PerfMeterEnable(s32 arg0);
+extern void PerfMeterSelectCounter(s32 arg0, s32 arg1);
+extern s32 PerfMeterGetCounter(s32 arg0);
+extern void PerfMeterDraw(void);
+extern void PerfMeterEndFrame(void);
+extern void PerfMeterBeginFrame(void);
 
 extern void fn_800B1188(void);
-extern void fn_800B24D4(s32 id);
-extern void fn_800A7D4C(s32, void*);
-extern void fn_80038CD0(u8 count, void* arg1, struct RopeNode7730* nodes, f32 arg3, f32 arg4);
-extern void fn_80038B48(void* arg0, struct RopeNode7730* nodes, u8 count, Vec* force);
-extern void fn_80038E2C(void* arg0);
-extern void fn_1_121D4(void* arg0);
-extern void fn_80037BAC(void* arg0);
+extern void SprtSetLayer(s32 id);
+extern void GraphicAddToDrawList(s32, void*);
+extern void ChainInit(u8 count, void* arg1, struct RopeNode7730* nodes, f32 arg3, f32 arg4);
+extern void ChainStep(void* arg0, struct RopeNode7730* nodes, u8 count, Vec* force);
+extern void ChainParamsDefaults(void* arg0);
+extern void ViewerCamUpdate(void* arg0);
+extern void BodyStepCollide(void* arg0);
 extern void LITAlloc(void** light);
 extern void LITInitAttn(void* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
 extern void LITInitPos(void* light, f32 x, f32 y, f32 z);
 extern void LITInitDir(void* light, f32 nx, f32 ny, f32 nz);
 extern void LITInitColor(void* light, GXColor color);
 extern struct ModelTable7730* ActorObjectInitTable(u16 count);
-extern void fn_800BDC88(struct ModelTable7730* table, u16 first, u16 last, void* model, void* anim, void* arg5);
+extern void ActorObjectCreate(struct ModelTable7730* table, u16 first, u16 last, void* model, void* anim, void* arg5);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void* skn);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
-extern void fn_800B2C08(void* actor, s32 arg1);
-extern void fn_800BD548(void* model, s32 count, ...);
-extern void fn_800BDA24(struct Model7730* model);
-extern int fn_80023F0C(void* src, struct Tex7730* dst, s32 srcX, s32 srcY, s32 w, s32 h, s32 dstX, s32 dstY);
+extern void ACTSetCullBone(void* actor, s32 arg1);
+extern void ActorObjectSetDrawArgs(void* model, s32 count, ...);
+extern void ActorObjectUpdateBones(struct Model7730* model);
+extern int CopyTexelBlock(void* src, struct Tex7730* dst, s32 srcX, s32 srcY, s32 w, s32 h, s32 dstX, s32 dstY);
 extern void gOz_GXSetTexture(s32, s32, s32);
 extern void SetDisplayStateTexture(void* tex, s32, s32);
-extern void fn_800BD670(struct ModelTable7730* table, MtxPtr mtx);
+extern void ActorObjectDrawAll(struct ModelTable7730* table, MtxPtr mtx);
 
 extern u8 lbl_803CBBC0;
 
@@ -485,7 +485,7 @@ static char lbl_1_data_FF98[47][20] = {
     "fade06",
 };
 
-// Read by fn_80034E20; a _00 of 3 ends the list.
+// Read by SlotTaskCreate; a _00 of 3 ends the list.
 static SpriteDesc7730 lbl_1_data_10344[2] = {
     { 0, 0, 0.0f, 0.0f, -1, { 1, 4 }, 0xFF, { 0, 0, 0 } },
     { 3 },
@@ -514,7 +514,7 @@ static Vec lbl_1_data_10498 = { 0.0f, 0.0f, 0.0f };
 
 static f32 lbl_1_data_104A4 = 50.0f;
 
-static void (*lbl_1_data_104A8[4])(void) = { fn_1_1F2D8, fn_1_24410, fn_1_22644, fn_1_2040C };
+static void (*lbl_1_data_104A8[4])(void) = { RodTestInit, WaveScreenInit, ChainTestInit, TexFillTestInit };
 static f32 lbl_1_data_104B8 = 0.3f;
 static f32 lbl_1_data_104BC = 0.031496063f;
 static f32 lbl_1_data_104C0 = 1.0f;
@@ -531,9 +531,9 @@ static u32 lbl_1_data_104F4[5] = {
     0x3E000000,
 };
 
-static void (*lbl_1_data_10508[2])(GameTask7730*) = { fn_1_1FD78, fn_1_1F418 };
+static void (*lbl_1_data_10508[2])(GameTask7730*) = { TexFillTestTiledPage, TexFillTestStackedPage };
 
-static void (*lbl_1_data_10510[2])(GameTask7730*) = { fn_1_1F900, fn_1_1F618 };
+static void (*lbl_1_data_10510[2])(GameTask7730*) = { TexFillTestDrawTiled, TexFillTestDrawStacked };
 
 static AramEntry7730 lbl_1_data_10518[21] = {
     { 0x0000040B, 0x40168A6C, 0x06CFD000, 0x000C69A8 },
@@ -559,7 +559,7 @@ static AramEntry7730 lbl_1_data_10518[21] = {
     { 0x0000040B, 0x400D04E0, 0x075FD000, 0x00087390 },
 };
 
-static s16 (*lbl_1_data_10668[1])(s16, u16, u16, u16) = { fn_1_1DE60 };
+static s16 (*lbl_1_data_10668[1])(s16, u16, u16, u16) = { RodTestForcePage };
 
 static void (*lbl_1_data_1066C[1])(s16) = { fn_1_1DE5C };
 
@@ -597,8 +597,8 @@ static u8 lbl_1_data_107C4[32] = {
 };
 
 static DrawEntry7730 lbl_1_data_107E4[2] = {
-    { 0, fn_1_1D694 },
-    { 0, fn_1_1D694 },
+    { 0, TileAnimDraw },
+    { 0, TileAnimDraw },
 };
 
 // .bss statics, declared in reverse address order (MWCC lays them out in reverse)
@@ -641,7 +641,7 @@ static s32 lbl_1_bss_6BDC;
 static s32 lbl_1_bss_6BD8;
 
 // .text:0x00026AF8 size:0x84
-void fn_1_26AF8(void) {
+void SpriteViewerEnter(void) {
     LoadTask7730* task = lbl_803CC1B8;
 
     task->_1E = 0;
@@ -652,12 +652,12 @@ void fn_1_26AF8(void) {
     while (lbl_1_data_FB98[task->_1F]._0[0] != 0) {
         task->_1F++;
     }
-    fn_80035A00();
-    ((LoadTask7730*)lbl_803CC1B8)->_00 = fn_1_26928;
+    SpaniUnregisterAll();
+    ((LoadTask7730*)lbl_803CC1B8)->_00 = SpriteViewerPick;
 }
 
 // .text:0x00026A34 size:0xC4
-void fn_1_26A34(void) {
+void SprSetupFlatColorDraw(void) {
     GXSetProjection(lbl_1_bss_47010, GX_PERSPECTIVE);
     GXClearVtxDesc();
     GXSetCullMode(GX_CULL_NONE);
@@ -673,7 +673,7 @@ void fn_1_26A34(void) {
 }
 
 // .text:0x00026928 size:0x10C
-void fn_1_26928(void) {
+void SpriteViewerPick(void) {
     LoadTask7730* task = lbl_803CC1B8;
 
     if (lbl_803C77B8[0].repeat & 2) {
@@ -688,50 +688,50 @@ void fn_1_26928(void) {
         task->_20--;
     } else if (lbl_803C77B8[0].pressed & 0x100) {
         task->_1E = 0;
-        ((LoadTask7730*)lbl_803CC1B8)->_00 = fn_1_267F4;
+        ((LoadTask7730*)lbl_803CC1B8)->_00 = SpriteViewerLoad;
     } else if (lbl_803C77B8[0].pressed & 0x200) {
-        fn_800AD038(lbl_80366158.moduleHeapLo);
+        HeapSetLow(lbl_80366158.moduleHeapLo);
         ((LoadTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
     } else if (lbl_803C77B8[0].pressed & 0x1000) {
-        task->_00 = fn_1_25C68;
+        task->_00 = SpringChainScreenInit;
     }
-    fn_800B24D4(4);
+    SprtSetLayer(4);
     fn_800B1188();
 }
 
 // .text:0x000267F4 size:0x134
-void fn_1_267F4(void) {
+void SpriteViewerLoad(void) {
     LoadTask7730* task = lbl_803CC1B8;
     s32 id;
 
     switch (task->_1E) {
     case 0:
-        if (fn_80035838(&lbl_1_data_FB98[task->_20], 0) != 0) {
+        if (SpaniLoad(&lbl_1_data_FB98[task->_20], 0) != 0) {
             task->_1E++;
         }
         break;
     case 1:
-        task->_14 = fn_800B0A5C_insertQueue(fn_1_267BC, 1);
+        task->_14 = fn_800B0A5C_insertQueue(SpriteViewerHolderTask, 1);
         task->_14->_10 = 0;
-        id = fn_80035DD4(0);
+        id = SpaniFindBank(0);
         if (id == -1) {
             OSPanic("spr.c", 245, "It is a number not registered. \n");
         }
         task->_18 = lbl_803C4BE0[id]._38->_08->_00;
-        fn_80034E20(task->_14, lbl_1_data_10344);
+        SlotTaskCreate(task->_14, lbl_1_data_10344);
         task->_21 = 0;
         task->_22 = 0;
         task->_24 = 0;
         task->_1A = 0;
         task->_1C = 0;
-        ((LoadTask7730*)lbl_803CC1B8)->_00 = fn_1_25F98;
+        ((LoadTask7730*)lbl_803CC1B8)->_00 = SpriteViewerFrame;
         break;
     }
 }
 
 // .text:0x000267BC size:0x38
-void fn_1_267BC(void) {
+void SpriteViewerHolderTask(void) {
     if (((SprTask7730*)lbl_803CC1B8)->_10 != 0) {
         fn_800B0A14_removeQueue();
     }
@@ -743,7 +743,7 @@ void fn_1_267BC(void) {
 #pragma push
 #pragma opt_propagation off
 #endif
-void fn_1_25F98(void) {
+void SpriteViewerFrame(void) {
     LoadTask7730* task = lbl_803CC1B8;
     AnimKey7730 key;
     s32 i;
@@ -753,23 +753,23 @@ void fn_1_25F98(void) {
         case 0:
             if (i == task->_22) {
                 if (lbl_803C77B8[0].repeat & 2) {
-                    fn_80034CEC(task->_14);
+                    SlotTaskRelease(task->_14);
                     task->_21++;
                     if (task->_21 == task->_18) {
                         task->_21 = 0;
                     }
                     task->_24 = 0;
                     lbl_1_data_10344[0]._02 = task->_21;
-                    fn_80034E20(task->_14, lbl_1_data_10344);
+                    SlotTaskCreate(task->_14, lbl_1_data_10344);
                 } else if (lbl_803C77B8[0].repeat & 1) {
-                    fn_80034CEC(task->_14);
+                    SlotTaskRelease(task->_14);
                     if (task->_21 == 0) {
                         task->_21 = task->_18;
                     }
                     task->_21--;
                     task->_24 = 0;
                     lbl_1_data_10344[0]._02 = task->_21;
-                    fn_80034E20(task->_14, lbl_1_data_10344);
+                    SlotTaskCreate(task->_14, lbl_1_data_10344);
                 } else if (lbl_803C77B8[0].pressed & 0x100) {
                     lbl_80371C30[task->_14->_14]._00->_68 = 1;
                 } else if (lbl_803C77B8[0].pressed & 0x200) {
@@ -808,7 +808,7 @@ void fn_1_25F98(void) {
                     task->_24--;
                 }
             }
-            fn_8000CEF0(lbl_803C4BE0[lbl_80371C30[task->_14->_14]._00->_66]._38, task->_21, 0, task->_24, &key);
+            SpaniGetKey(lbl_803C4BE0[lbl_80371C30[task->_14->_14]._00->_66]._38, task->_21, 0, task->_24, &key);
             break;
         case 3:
             if (i == task->_22) {
@@ -867,10 +867,10 @@ void fn_1_25F98(void) {
         task->_22--;
     }
     if (lbl_803C77B8[0].pressed & 0x1000) {
-        fn_80034CEC(task->_14);
+        SlotTaskRelease(task->_14);
         task->_14->_10 = 1;
-        ((LoadTask7730*)lbl_803CC1B8)->_00 = fn_1_26928;
-        fn_80035A00();
+        ((LoadTask7730*)lbl_803CC1B8)->_00 = SpriteViewerPick;
+        SpaniUnregisterAll();
     }
     {
         Mtx m = {
@@ -917,7 +917,7 @@ static const f32 lbl_1_rodata_78C4 = 1.0f / 64.0f;
 static inline void initChainParams(ChainTask7730* task) {
     f32 dt;
 
-    fn_80038E2C(&lbl_1_bss_45868);
+    ChainParamsDefaults(&lbl_1_bss_45868);
     lbl_1_bss_45868._0000._00 = task->_1A;
     lbl_1_bss_45868._0000._04 = task->_14;
     lbl_1_bss_45868._0000._08 = task->_18 * CHAIN_SCALE;
@@ -935,15 +935,15 @@ static inline void initChainParams(ChainTask7730* task) {
 }
 
 // The inlined callers multiply the final argument directly.
-static inline void fn_1_24A8C_copy(void) {
+static inline void SpringChainInitParams_copy(void) {
     ChainTask7730* task = lbl_803CC1B8;
 
     initChainParams(task);
-    fn_80038CD0(task->_2B, &lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, task->_24 * CHAIN_SCALE);
+    ChainInit(task->_2B, &lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, task->_24 * CHAIN_SCALE);
 }
 
 // .text:0x00025C68 size:0x330
-void fn_1_25C68(void) {
+void SpringChainScreenInit(void) {
     ChainTask7730* task = lbl_803CC1B8;
     u32 color;
 
@@ -963,13 +963,13 @@ void fn_1_25C68(void) {
     task->_14 = 0.5f;
     task->_26 = 100;
     task->_28 = 10;
-    fn_1_24A8C_copy();
-    ((ChainTask7730*)lbl_803CC1B8)->_00 = fn_1_25064;
+    SpringChainInitParams_copy();
+    ((ChainTask7730*)lbl_803CC1B8)->_00 = SpringChainTuner;
     task->_2C = 0;
 }
 
 // .text:0x00025064 size:0xC04
-void fn_1_25064(void) {
+void SpringChainTuner(void) {
     ChainTask7730* task = lbl_803CC1B8;
     s32 i;
     u32 color;
@@ -989,10 +989,10 @@ void fn_1_25064(void) {
             if (i == task->_2C) {
                 if (lbl_803C77B8[0].repeat & 1) {
                     task->_2B--;
-                    fn_1_24A8C_copy();
+                    SpringChainInitParams_copy();
                 } else if (lbl_803C77B8[0].repeat & 2) {
                     task->_2B++;
-                    fn_1_24A8C_copy();
+                    SpringChainInitParams_copy();
                 }
             }
             break;
@@ -1102,23 +1102,23 @@ void fn_1_25064(void) {
             task->_2C = 0;
         }
     } else if (lbl_803C77B8[0].pressed & 0x100) {
-        fn_1_24A8C_copy();
+        SpringChainInitParams_copy();
     } else if (lbl_803C77B8[0].pressed & 0x200) {
         color = 0x11775500;
         GXSetCopyClear(*(GXColor*)&color, 0xFFFFFF);
         ((MenuTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
     }
-    fn_1_247A0();
-    fn_1_26A34();
+    SpringChainStep();
+    SprSetupFlatColorDraw();
     GXLoadPosMtxImm(lbl_1_bss_43F38, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    fn_1_AF4(11, 11, 50.0f);
-    fn_1_248BC(task->_2B);
+    DrawGroundGrid(11, 11, 50.0f);
+    DrawSpringChain(task->_2B);
 }
 
 // .text:0x00024C4C size:0x418
-void fn_1_24C4C(PhysNode7730* nodes, s32 count, Vec* external, f32 k, f32 damping, f32 rest, f32 drag) {
+void SpringChainAccumulateForces(PhysNode7730* nodes, s32 count, Vec* external, f32 k, f32 damping, f32 rest, f32 drag) {
     ChainTask7730* task = lbl_803CC1B8;
     Vec d;
     Vec dv;
@@ -1199,7 +1199,7 @@ void fn_1_24C4C(PhysNode7730* nodes, s32 count, Vec* external, f32 k, f32 dampin
 }
 
 // .text:0x00024A8C size:0x1C0
-void fn_1_24A8C(void) {
+void SpringChainInitParams(void) {
     ChainTask7730* task = lbl_803CC1B8;
     f32 value;
     f32 scaled;
@@ -1208,13 +1208,13 @@ void fn_1_24A8C(void) {
     // This entry point converts the task value before loading the scale.
     value = *(const volatile u16*)&task->_24;
     scaled = value * *(const volatile f32*)&lbl_1_rodata_78C4;
-    fn_80038CD0(task->_2B, &lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, scaled);
+    ChainInit(task->_2B, &lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, scaled);
 }
 
 #undef CHAIN_SCALE
 
 // .text:0x000248BC size:0x1D0
-void fn_1_248BC(s32 count) {
+void DrawSpringChain(s32 count) {
     u8 width;
     GXTexOffset texOffsets;
     s32 i;
@@ -1247,24 +1247,24 @@ void fn_1_248BC(s32 count) {
 }
 
 // .text:0x000247A0 size:0x11C
-void fn_1_247A0(void) {
+void SpringChainStep(void) {
     ChainTask7730* task = lbl_803CC1B8;
     Vec force;
 
     force.x = task->_22 * (lbl_803C77B8[0].sticks.stickX * lbl_1_bss_43F68[task->_2B - 1]._00);
     force.y = task->_22 * (lbl_803C77B8[0].sticks.substickY * lbl_1_bss_43F68[task->_2B - 1]._00);
     force.z = task->_22 * (lbl_803C77B8[0].sticks.stickY * lbl_1_bss_43F68[task->_2B - 1]._00);
-    fn_80038B48(&lbl_1_bss_45868, lbl_1_bss_43F68, task->_2B, &force);
+    ChainStep(&lbl_1_bss_45868, lbl_1_bss_43F68, task->_2B, &force);
 }
 
 // .text:0x00024778 size:0x28
-void fn_1_24778(void) {
+void SimTestEnter(void) {
     ((MenuTask7730*)lbl_803CC1B8)->_14 = 0;
-    ((MenuTask7730*)lbl_803CC1B8)->_00 = fn_1_246AC;
+    ((MenuTask7730*)lbl_803CC1B8)->_00 = SimTestMenu;
 }
 
 // .text:0x000246AC size:0xCC
-void fn_1_246AC(void) {
+void SimTestMenu(void) {
     MenuTask7730* task = lbl_803CC1B8;
 
     if (lbl_803C77B8[0].repeat & 8) {
@@ -1286,13 +1286,13 @@ void fn_1_246AC(void) {
 }
 
 // .text:0x00024410 size:0x29C
-void fn_1_24410(void) {
+void WaveScreenInit(void) {
     WaveTask7730* task = lbl_803CC1B8;
     s32 i;
     s32 j;
     s32 idx;
 
-    fn_1_23AD8(lbl_1_bss_47010, &lbl_1_bss_43EE0._48, &lbl_1_bss_43EE0._3C);
+    SimCamDefaults(lbl_1_bss_47010, &lbl_1_bss_43EE0._48, &lbl_1_bss_43EE0._3C);
     lbl_1_bss_43EE0._30 = 0;
     lbl_1_bss_43EE0._38 = 0.0f;
     lbl_1_bss_43EE0._32 = 0;
@@ -1316,7 +1316,7 @@ void fn_1_24410(void) {
         idx += rand() % 128;
         lbl_1_bss_76E0[0][idx] = 1.0f;
     }
-    ((WaveTask7730*)lbl_803CC1B8)->_00 = fn_1_23B54;
+    ((WaveTask7730*)lbl_803CC1B8)->_00 = WaveDebugScreen;
 }
 
 
@@ -1327,7 +1327,7 @@ void fn_1_24410(void) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_1_23B54(void) {
+void WaveDebugScreen(void) {
     WaveTask7730* task = lbl_803CC1B8;
 #ifdef __MWERKS__
     BOOL sameIndex;
@@ -1454,7 +1454,7 @@ void fn_1_23B54(void) {
             task->_26 = 0;
         }
     } else if (lbl_803C77B8[0].pressed & 0x200) {
-        ((WaveTask7730*)lbl_803CC1B8)->_00 = fn_1_24778;
+        ((WaveTask7730*)lbl_803CC1B8)->_00 = SimTestEnter;
     } else if (lbl_803C77B8[0].repeat & 0x100) {
         for (j = 0; j < 16; j++) {
             idx = (rand() % 32) * 128;
@@ -1462,12 +1462,12 @@ void fn_1_23B54(void) {
             lbl_1_bss_76E0[0][idx] += task->_1C;
         }
     }
-    fn_1_121D4(&lbl_1_bss_43EE0);
+    ViewerCamUpdate(&lbl_1_bss_43EE0);
     if (task->_2A == 0) {
-        task->_29 = fn_1_23098(lbl_1_bss_47010, lbl_1_bss_43EE0._00, task->_27, task->_28, task->_18, task->_14);
+        task->_29 = WaveProjectGrid(lbl_1_bss_47010, lbl_1_bss_43EE0._00, task->_27, task->_28, task->_18, task->_14);
         if (task->_2B != 0) {
             frame = task->_2C++;
-            fn_1_22F4C(32, 128, lbl_1_bss_76E0[1 - (frame & 1)], lbl_1_bss_76E0[frame & 1],
+            WaveEquationStep(32, 128, lbl_1_bss_76E0[1 - (frame & 1)], lbl_1_bss_76E0[frame & 1],
                        lbl_1_bss_76E0[1 - (frame & 1)]);
             max = -100.0f;
             min = 100.0f;
@@ -1528,7 +1528,7 @@ void fn_1_23B54(void) {
             }
         }
     }
-    fn_1_23804(10, 10, task->_29, task->_28, max, min);
+    WaveDrawGrid(10, 10, task->_29, task->_28, max, min);
     task->_24++;
 }
 #ifdef __MWERKS__
@@ -1536,7 +1536,7 @@ void fn_1_23B54(void) {
 #endif
 
 // .text:0x00023AD8 size:0x7C
-void fn_1_23AD8(Mtx44 m, Vec* eye, Vec* at) {
+void SimCamDefaults(Mtx44 m, Vec* eye, Vec* at) {
     eye->x = 0.0f;
     eye->y = 0.0f;
     eye->z = -10.0f;
@@ -1547,10 +1547,10 @@ void fn_1_23AD8(Mtx44 m, Vec* eye, Vec* at) {
 }
 
 // .text:0x00023804 size:0x2D4
-void fn_1_23804(s32 arg0, s32 arg1, s32 rows, s32 cols, f32 arg4, f32 arg5) {
+void WaveDrawGrid(s32 arg0, s32 arg1, s32 rows, s32 cols, f32 arg4, f32 arg5) {
     s32 n;
 
-    fn_1_26A34();
+    SprSetupFlatColorDraw();
     GXLoadPosMtxImm(lbl_1_bss_43EE0._00, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     n = cols;
@@ -1594,7 +1594,7 @@ void fn_1_23804(s32 arg0, s32 arg1, s32 rows, s32 cols, f32 arg4, f32 arg5) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-s32 fn_1_23098(Mtx44 proj, Mtx view, s32 rows, s32 cols, f32 near, f32 far) {
+s32 WaveProjectGrid(Mtx44 proj, Mtx view, s32 rows, s32 cols, f32 near, f32 far) {
     Mtx44 m;
     Mtx inv;
     Vec hit[4];
@@ -1774,7 +1774,7 @@ s32 fn_1_23098(Mtx44 proj, Mtx view, s32 rows, s32 cols, f32 near, f32 far) {
 #endif
 
 // .text:0x00022F4C size:0x14C
-void fn_1_22F4C(s32 rows, s32 cols, f32* out, f32* cur, f32* prev) {
+void WaveEquationStep(s32 rows, s32 cols, f32* out, f32* cur, f32* prev) {
     s32 y;
     s32 x;
     s32 i;
@@ -1799,7 +1799,7 @@ void fn_1_22F4C(s32 rows, s32 cols, f32* out, f32* cur, f32* prev) {
 }
 
 // .text:0x00022DF4 size:0x158
-void fn_1_22DF4(RopeParams7730* params) {
+void ChainTestDefaults(RopeParams7730* params) {
     params->_18 = 0.01f;
     params->_1C = 20.0f;
     params->_25 = 0;
@@ -1808,12 +1808,12 @@ void fn_1_22DF4(RopeParams7730* params) {
     params->_22 = 1;
     params->_23 = 0;
     params->_24 = 0;
-    fn_80038E2C(&lbl_1_bss_6FB8);
-    fn_1_21180(params);
+    ChainParamsDefaults(&lbl_1_bss_6FB8);
+    ChainTestRestart(params);
 }
 
 // .text:0x00022874 size:0x580
-s32 fn_1_22874(RopeParams7730* params) {
+s32 ChainTestParamInput(RopeParams7730* params) {
     RopeParams7730* task = lbl_803CC1B8;
     s32 step;
     s32 i;
@@ -1970,46 +1970,46 @@ s32 fn_1_22874(RopeParams7730* params) {
 }
 
 // .text:0x00022644 size:0x230
-void fn_1_22644(void) {
+void ChainTestInit(void) {
     SprTask7730* task = lbl_803CC1B8;
 
-    fn_800AD038(lbl_80366158.moduleHeapLo);
+    HeapSetLow(lbl_80366158.moduleHeapLo);
     task->_25 = 0;
-    fn_1_22DF4(lbl_803CC1B8);
-    fn_1_23AD8(lbl_1_bss_47010, &lbl_1_bss_43EE0._48, &lbl_1_bss_43EE0._3C);
-    ((SprTask7730*)lbl_803CC1B8)->_00 = fn_1_225B8;
+    ChainTestDefaults(lbl_803CC1B8);
+    SimCamDefaults(lbl_1_bss_47010, &lbl_1_bss_43EE0._48, &lbl_1_bss_43EE0._3C);
+    ((SprTask7730*)lbl_803CC1B8)->_00 = ChainTestLoad;
 }
 
 // .text:0x000225B8 size:0x8C
-void fn_1_225B8(void) {
+void ChainTestLoad(void) {
     SprTask7730* task = lbl_803CC1B8;
     SprTask7730* child;
 
     switch (task->_25) {
     case 0:
-        child = fn_800B0A5C_insertQueue(fn_1_20BD8, 1);
+        child = fn_800B0A5C_insertQueue(ChainModelLoadStep, 1);
         child->_25 = 0;
         child->_10 = 0;
         task->_25++;
         break;
     case 1:
         if (task->_10 != 0) {
-            task->_00 = fn_1_21408;
+            task->_00 = SpringChainCameraScreen;
         }
         break;
     }
 }
 
 // .text:0x00021CE8 size:0x8D0
-void fn_1_21CE8(void) {
+void SpringChainDebugScreen(void) {
     RopeParams7730* task = lbl_803CC1B8;
     Vec force;
     f32 scale;
 
-    if (fn_1_22874(task) || (lbl_803C77B8[0].pressed & 0x100)) {
-        fn_1_21180(task);
+    if (ChainTestParamInput(task) || (lbl_803C77B8[0].pressed & 0x100)) {
+        ChainTestRestart(task);
     } else if (lbl_803C77B8[0].pressed & 0x200) {
-        ((SprTask7730*)lbl_803CC1B8)->_00 = fn_1_21408;
+        ((SprTask7730*)lbl_803CC1B8)->_00 = SpringChainCameraScreen;
     }
     if (task->_23 != 0) {
         if (lbl_803C77B8[3].analog.triggerRight >= 0x50) {
@@ -2029,30 +2029,30 @@ void fn_1_21CE8(void) {
         force.y = task->_1C * (lbl_803C77B8[3].sticks.substickY * lbl_1_bss_6FE0[task->_21 - 1]._00);
         force.z = task->_1C * (lbl_803C77B8[3].sticks.stickY * lbl_1_bss_6FE0[task->_21 - 1]._00);
     }
-    fn_80038B48(&lbl_1_bss_6FB8, lbl_1_bss_6FE0, task->_21, &force);
-    fn_1_26A34();
+    ChainStep(&lbl_1_bss_6FB8, lbl_1_bss_6FE0, task->_21, &force);
+    SprSetupFlatColorDraw();
     GXLoadPosMtxImm(lbl_1_bss_43EE0._00, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    fn_1_21040();
-    fn_1_21298(task);
-    fn_1_20950(lbl_1_bss_6FE0, task->_21 - 1, lbl_1_bss_43EE0._00);
+    DrawFloorGrid11();
+    ChainTestDrawLines(task);
+    ChainTestDrawLinks(lbl_1_bss_6FE0, task->_21 - 1, lbl_1_bss_43EE0._00);
 }
 
 // .text:0x00021408 size:0x8E0
-void fn_1_21408(void) {
+void SpringChainCameraScreen(void) {
     RopeParams7730* task = lbl_803CC1B8;
     Vec force;
     f32 scale;
 
     if (lbl_803C77B8[0].pressed & 0x1000) {
-        task->_00 = fn_1_21CE8;
+        task->_00 = SpringChainDebugScreen;
     } else if (lbl_803C77B8[0].pressed & 0x100) {
-        fn_1_21180(task);
+        ChainTestRestart(task);
     } else if (lbl_803C77B8[0].pressed & 0x200) {
         lbl_1_bss_6BE0 = NULL;
-        task->_00 = fn_1_24778;
+        task->_00 = SimTestEnter;
     }
-    fn_1_121D4(&lbl_1_bss_43EE0);
+    ViewerCamUpdate(&lbl_1_bss_43EE0);
     if (task->_23 != 0) {
         if (lbl_803C77B8[3].analog.triggerRight >= 0x50) {
             scale = 0.0001f * task->_1C;
@@ -2071,19 +2071,19 @@ void fn_1_21408(void) {
         force.y = task->_1C * (lbl_803C77B8[3].sticks.substickY * lbl_1_bss_6FE0[task->_21 - 1]._00);
         force.z = task->_1C * (lbl_803C77B8[3].sticks.stickY * lbl_1_bss_6FE0[task->_21 - 1]._00);
     }
-    fn_80038B48(&lbl_1_bss_6FB8, lbl_1_bss_6FE0, task->_21, &force);
-    fn_1_26A34();
+    ChainStep(&lbl_1_bss_6FB8, lbl_1_bss_6FE0, task->_21, &force);
+    SprSetupFlatColorDraw();
     GXLoadPosMtxImm(lbl_1_bss_43EE0._00, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    fn_1_21040();
-    fn_1_21298(task);
+    DrawFloorGrid11();
+    ChainTestDrawLines(task);
     if (lbl_1_bss_6BE0 != NULL) {
-        fn_1_20950(lbl_1_bss_6FE0, task->_21 - 1, lbl_1_bss_43EE0._00);
+        ChainTestDrawLinks(lbl_1_bss_6FE0, task->_21 - 1, lbl_1_bss_43EE0._00);
     }
 }
 
 // .text:0x00021298 size:0x170
-void fn_1_21298(RopeParams7730* params) {
+void ChainTestDrawLines(RopeParams7730* params) {
     s32 i;
 
     if (params->_22 != 0) {
@@ -2109,7 +2109,7 @@ void fn_1_21298(RopeParams7730* params) {
 }
 
 // .text:0x00021180 size:0x118
-void fn_1_21180(RopeParams7730* params) {
+void ChainTestRestart(RopeParams7730* params) {
     f32 dt;
     s32 last;
 
@@ -2121,7 +2121,7 @@ void fn_1_21180(RopeParams7730* params) {
     if (lbl_803C77B8[0].held & 0x400) {
         lbl_1_bss_6FB8._20 = 1;
     }
-    fn_80038CD0(params->_21, &lbl_1_bss_6FB8, lbl_1_bss_6FE0, 0.2f, params->_18);
+    ChainInit(params->_21, &lbl_1_bss_6FB8, lbl_1_bss_6FE0, 0.2f, params->_18);
     last = params->_21 - 1;
     lbl_1_bss_6FA8.x = lbl_1_bss_6FE0[last]._0C.x;
     lbl_1_bss_6FA8.y = lbl_1_bss_6FE0[last]._0C.y;
@@ -2130,7 +2130,7 @@ void fn_1_21180(RopeParams7730* params) {
 }
 
 // .text:0x00021040 size:0x140
-void fn_1_21040(void) {
+void DrawFloorGrid11(void) {
     s32 i;
     u32 color;
 
@@ -2155,7 +2155,7 @@ void fn_1_21040(void) {
 }
 
 // .text:0x00020F8C size:0xB4
-void fn_1_20F8C(void) {
+void ChainModelReadTask(void) {
     SprTask7730* parent = ((SprTask7730*)lbl_803CC1B8)->_0C;
 
     switch (((SprTask7730*)lbl_803CC1B8)->_10) {
@@ -2174,7 +2174,7 @@ void fn_1_20F8C(void) {
 }
 
 // .text:0x00020E00 size:0x18C
-void fn_1_20E00(SprTask7730* task) {
+void ChainModelBuild(SprTask7730* task) {
     GXColor color = { 0x80, 0x80, 0xFF, 0xFF };
     u16 i;
     u8* layout;
@@ -2192,33 +2192,33 @@ void fn_1_20E00(SprTask7730* task) {
     convertGeometryAndSknHeader(geo, NULL);
     haveActLayoutPointToGeoHeader(layout, geo);
     for (i = 0; i < 20; i++) {
-        fn_800BDC88(lbl_1_bss_6BE0, i, i, layout, NULL, NULL);
-        fn_800B2C08(lbl_1_bss_6BE0->models[i]._00, 0);
-        fn_800BD548(&lbl_1_bss_6BE0->models[i], 1, lbl_1_bss_6FA4);
+        ActorObjectCreate(lbl_1_bss_6BE0, i, i, layout, NULL, NULL);
+        ACTSetCullBone(lbl_1_bss_6BE0->models[i]._00, 0);
+        ActorObjectSetDrawArgs(&lbl_1_bss_6BE0->models[i], 1, lbl_1_bss_6FA4);
     }
 }
 
 // .text:0x00020DC8 size:0x38
-void fn_1_20DC8(void) {
-    SprTask7730* task = fn_800B0A5C_insertQueue(fn_1_20BD8, 1);
+void ChainModelStartLoad(void) {
+    SprTask7730* task = fn_800B0A5C_insertQueue(ChainModelLoadStep, 1);
     task->_25 = 0;
     task->_10 = 0;
 }
 
 // .text:0x00020BD8 size:0x1F0
-void fn_1_20BD8(void) {
+void ChainModelLoadStep(void) {
     SprTask7730* task = lbl_803CC1B8;
     SprTask7730* child;
 
     switch (task->_25) {
     case 0:
-        child = fn_800B0A5C_insertQueue(fn_1_20F8C, 1);
+        child = fn_800B0A5C_insertQueue(ChainModelReadTask, 1);
         child->_10 = 0;
         task->_25++;
         break;
     case 1:
         if (task->_10 != 0) {
-            fn_1_20E00(task);
+            ChainModelBuild(task);
             task->_0C->_10 = 1;
             fn_800B0A14_removeQueue();
         }
@@ -2227,7 +2227,7 @@ void fn_1_20BD8(void) {
 }
 
 // .text:0x00020950 size:0x288
-void fn_1_20950(RopeNode7730* nodes, s32 count, Mtx mtx) {
+void ChainTestDrawLinks(RopeNode7730* nodes, s32 count, Mtx mtx) {
     Vec dir;
     Vec v;
     Quaternion q;
@@ -2262,17 +2262,17 @@ void fn_1_20950(RopeNode7730* nodes, s32 count, Mtx mtx) {
                 CTRLSetQuat(&model->_10, q.x, q.y, q.z, q.w);
             }
             CTRLSetScale(&model->_10, lbl_1_data_104D0[0], lbl_1_data_104D0[1], lbl_1_data_104D0[2]);
-            fn_800BDA24(model);
+            ActorObjectUpdateBones(model);
         }
         PSMTXTrans(m, 0.0f, 0.0f, 0.0f);
         PSMTXConcat(mtx, m, m);
         model->_00->_98 |= 3;
     }
-    fn_800BD670(lbl_1_bss_6BE0, mtx);
+    ActorObjectDrawAll(lbl_1_bss_6BE0, mtx);
 }
 
 // .text:0x00020890 size:0xC0
-void fn_1_20890(void) {
+void TexFillTestInitMatrices(void) {
     Mtx m;
 
     C_MTXOrtho(lbl_1_bss_47010, 0.0f, 448.0f, 0.0f, 640.0f, 0.5f, -1.0f);
@@ -2281,13 +2281,13 @@ void fn_1_20890(void) {
     GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX2x4);
-    fn_80048C14(3);
-    fn_80048E00(0, 32);
-    fn_80048E00(1, 0);
+    PerfMeterEnable(3);
+    PerfMeterSelectCounter(0, 32);
+    PerfMeterSelectCounter(1, 0);
 }
 
 // .text:0x000207D4 size:0xBC
-void fn_1_207D4(void) {
+void TexFillTestSetupVtx(void) {
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
@@ -2301,7 +2301,7 @@ void fn_1_207D4(void) {
 }
 
 // .text:0x00020640 size:0x194
-void fn_1_20640(GameTask7730* task, u32* ids) {
+void TexFillTestSetupTev(GameTask7730* task, u32* ids) {
     s32 i;
     u32 id;
     u32 tlut;
@@ -2331,7 +2331,7 @@ void fn_1_20640(GameTask7730* task, u32* ids) {
 }
 
 // .text:0x0002051C size:0x124
-GXBool fn_1_2051C(Tex7730* tex, GXTexObj* obj, GXTlutObj* tlutObj, GXTlut tlutName) {
+GXBool InitTexObjFromDesc(Tex7730* tex, GXTexObj* obj, GXTlutObj* tlutObj, GXTlut tlutName) {
     GXBool mipmap = tex->minLOD != tex->maxLOD;
 
     if (tex->tlut != NULL) {
@@ -2347,7 +2347,7 @@ GXBool fn_1_2051C(Tex7730* tex, GXTexObj* obj, GXTlutObj* tlutObj, GXTlut tlutNa
 }
 
 // .text:0x0002040C size:0x110
-void fn_1_2040C(void) {
+void TexFillTestInit(void) {
     GameTask7730* task = lbl_803CC1B8;
     Mtx m;
 
@@ -2363,19 +2363,19 @@ void fn_1_2040C(void) {
     GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX2x4);
-    fn_80048C14(3);
-    fn_80048E00(0, 32);
-    fn_80048E00(1, 0);
-    fn_800AD038(lbl_80366158.moduleHeapLo);
-    ((GameTask7730*)lbl_803CC1B8)->_00 = fn_1_2004C;
+    PerfMeterEnable(3);
+    PerfMeterSelectCounter(0, 32);
+    PerfMeterSelectCounter(1, 0);
+    HeapSetLow(lbl_80366158.moduleHeapLo);
+    ((GameTask7730*)lbl_803CC1B8)->_00 = TexFillTestLoad;
 }
 
 // .text:0x000202A4 size:0x168
-void fn_1_202A4(void) {
+void TexFillTestFrame(void) {
     GameTask7730* task = lbl_803CC1B8;
     u32 color;
 
-    fn_80048C1C();
+    PerfMeterDraw();
     lbl_1_data_10508[task->_20](task);
     if (lbl_803C77B8[0].pressed & 0x200) {
         color = 0x11775500;
@@ -2383,14 +2383,14 @@ void fn_1_202A4(void) {
         ((GameTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
     }
-    fn_80048D4C();
-    fn_1_207D4();
+    PerfMeterBeginFrame();
+    TexFillTestSetupVtx();
     lbl_1_data_10510[task->_20](task);
-    fn_80048C28();
+    PerfMeterEndFrame();
 }
 
 // .text:0x0002004C size:0x258
-void fn_1_2004C(void) {
+void TexFillTestLoad(void) {
     u32 i;
     GameTask7730* task = lbl_803CC1B8;
     s32 ids[9] = { 5, 6, 7, 8, 9, 13, 0x60, 0x61, 0x55 };
@@ -2406,19 +2406,19 @@ void fn_1_2004C(void) {
             convertTextureHeader(task->_14);
             for (i = 0; i < 8; i++) {
                 lbl_1_bss_6E24[i] = i;
-                if (fn_1_2051C((Tex7730*)(task->_14 + ids[i] * 32 + 4), &lbl_1_bss_6EA4[i], &lbl_1_bss_6E44[i], i)) {
+                if (InitTexObjFromDesc((Tex7730*)(task->_14 + ids[i] * 32 + 4), &lbl_1_bss_6EA4[i], &lbl_1_bss_6E44[i], i)) {
                     lbl_1_bss_6E24[i] |= 0x80000000;
                 }
             }
             task->_21 = 0;
-            ((GameTask7730*)lbl_803CC1B8)->_00 = fn_1_202A4;
+            ((GameTask7730*)lbl_803CC1B8)->_00 = TexFillTestFrame;
         }
         break;
     }
 }
 
 // .text:0x0001FD78 size:0x2D4
-void fn_1_1FD78(GameTask7730* task) {
+void TexFillTestTiledPage(GameTask7730* task) {
     s32 value;
     u8 sel;
     u32 step;
@@ -2447,25 +2447,25 @@ void fn_1_1FD78(GameTask7730* task) {
             }
             break;
         case 1:
-            value = fn_80048EA8(0);
+            value = PerfMeterGetCounter(0);
             if (i == task->_21) {
                 if (lbl_803C77B8[0].repeat & 1) {
                     value--;
                 } else if (lbl_803C77B8[0].repeat & 2) {
                     value++;
                 }
-                fn_80048E00(0, value);
+                PerfMeterSelectCounter(0, value);
             }
             break;
         case 2:
-            value = fn_80048EA8(1);
+            value = PerfMeterGetCounter(1);
             if (i == task->_21) {
                 if (lbl_803C77B8[0].repeat & 1) {
                     value--;
                 } else if (lbl_803C77B8[0].repeat & 2) {
                     value++;
                 }
-                fn_80048E00(1, value);
+                PerfMeterSelectCounter(1, value);
             }
             break;
         case 3:
@@ -2522,7 +2522,7 @@ void fn_1_1FD78(GameTask7730* task) {
 }
 
 // .text:0x0001F900 size:0x478
-void fn_1_1F900(GameTask7730* task) {
+void TexFillTestDrawTiled(GameTask7730* task) {
     u32 ids[4];
     s32 i;
     s32 j;
@@ -2575,10 +2575,10 @@ void fn_1_1F900(GameTask7730* task) {
     }
 }
 
-// The target's copy inlined in fn_1_1F618 reads ids[i] again after GXLoadTexObj, which no
-// body that keeps fn_1_20640's id across that call can compile to, so the original had a
+// The target's copy inlined in TexFillTestDrawStacked reads ids[i] again after GXLoadTexObj, which no
+// body that keeps TexFillTestSetupTev's id across that call can compile to, so the original had a
 // second helper.
-static inline void fn_1_20640_copy(GameTask7730* task, u32* ids) {
+static inline void TexFillTestSetupTev_copy(GameTask7730* task, u32* ids) {
     s32 i;
     u32 tlut;
 
@@ -2606,14 +2606,14 @@ static inline void fn_1_20640_copy(GameTask7730* task, u32* ids) {
 }
 
 // .text:0x0001F618 size:0x2E8
-void fn_1_1F618(GameTask7730* task) {
+void TexFillTestDrawStacked(GameTask7730* task) {
     s32 i;
     u32 ids[1];
 
     i = task->_1C;
     while (i-- != 0) {
         ids[0] = i % 4;
-        fn_1_20640_copy(task, ids);
+        TexFillTestSetupTev_copy(task, ids);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         GXPosition3f32(0.0f, 0.0f, 0.5f - 0.0001f * i);
         GXColor1u32(0xFFFFFF80);
@@ -2631,7 +2631,7 @@ void fn_1_1F618(GameTask7730* task) {
 }
 
 // .text:0x0001F418 size:0x200
-void fn_1_1F418(GameTask7730* task) {
+void TexFillTestStackedPage(GameTask7730* task) {
     s32 i;
     s32 value;
     u8 sel;
@@ -2655,25 +2655,25 @@ void fn_1_1F418(GameTask7730* task) {
             }
             break;
         case 1:
-            value = fn_80048EA8(0);
+            value = PerfMeterGetCounter(0);
             if (i == task->_21) {
                 if (lbl_803C77B8[0].repeat & 1) {
                     value--;
                 } else if (lbl_803C77B8[0].repeat & 2) {
                     value++;
                 }
-                fn_80048E00(0, value);
+                PerfMeterSelectCounter(0, value);
             }
             break;
         case 2:
-            value = fn_80048EA8(1);
+            value = PerfMeterGetCounter(1);
             if (i == task->_21) {
                 if (lbl_803C77B8[0].repeat & 1) {
                     value--;
                 } else if (lbl_803C77B8[0].repeat & 2) {
                     value++;
                 }
-                fn_80048E00(1, value);
+                PerfMeterSelectCounter(1, value);
             }
             break;
         case 3:
@@ -2703,9 +2703,9 @@ void fn_1_1F418(GameTask7730* task) {
 }
 
 // .text:0x0001F2D8 size:0x140
-void fn_1_1F2D8(void) {
-    fn_1_273D8(&lbl_1_bss_6D48);
-    ((CameraTask7730*)lbl_803CC1B8)->_00 = fn_1_1F05C;
+void RodTestInit(void) {
+    DebugCamInit(&lbl_1_bss_6D48);
+    ((CameraTask7730*)lbl_803CC1B8)->_00 = RodTestFrame;
     ((CameraTask7730*)lbl_803CC1B8)->_2C = 0;
     ((CameraTask7730*)lbl_803CC1B8)->_28 = 0;
     ((CameraTask7730*)lbl_803CC1B8)->_14 = 2.0f;
@@ -2713,7 +2713,7 @@ void fn_1_1F2D8(void) {
     ((CameraTask7730*)lbl_803CC1B8)->_1C = 0.2f;
     ((CameraTask7730*)lbl_803CC1B8)->_20 = 1.0f;
     ((CameraTask7730*)lbl_803CC1B8)->_24 = 1.0f;
-    fn_1_1F23C(&lbl_1_bss_6BF4);
+    RodTestRebuild(&lbl_1_bss_6BF4);
     ((CameraTask7730*)lbl_803CC1B8)->_10 = 0;
     lbl_1_bss_6BE4._0 = 0.0f;
     lbl_1_bss_6BE4._4.x = 0.0f;
@@ -2722,8 +2722,8 @@ void fn_1_1F2D8(void) {
 }
 
 // .text:0x0001F23C size:0x9C
-void fn_1_1F23C(Actor7730* actor) {
-    fn_800385F0(&lbl_1_bss_6BF4, ((CameraTask7730*)lbl_803CC1B8)->_14, ((CameraTask7730*)lbl_803CC1B8)->_18,
+void RodTestRebuild(Actor7730* actor) {
+    RodBodyInit(&lbl_1_bss_6BF4, ((CameraTask7730*)lbl_803CC1B8)->_14, ((CameraTask7730*)lbl_803CC1B8)->_18,
                 ((CameraTask7730*)lbl_803CC1B8)->_1C, ((CameraTask7730*)lbl_803CC1B8)->_20);
     actor->_050 = -((CameraTask7730*)lbl_803CC1B8)->_24;
     actor->_0E8.y += 2.0f;
@@ -2732,55 +2732,55 @@ void fn_1_1F23C(Actor7730* actor) {
 }
 
 // .text:0x0001F05C size:0x1E0
-void fn_1_1F05C(void) {
+void RodTestFrame(void) {
     CameraTask7730* task;
 
     if (((CameraTask7730*)lbl_803CC1B8)->_2C & 1) {
-        ((CameraTask7730*)lbl_803CC1B8)->_10 = fn_1_1E90C(((CameraTask7730*)lbl_803CC1B8)->_10, lbl_803C77B8[0].held,
+        ((CameraTask7730*)lbl_803CC1B8)->_10 = RodTestParamPage(((CameraTask7730*)lbl_803CC1B8)->_10, lbl_803C77B8[0].held,
                                                           lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat);
     } else {
-        fn_1_26D28(&lbl_1_bss_6D48, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat,
+        DebugCamUpdate(&lbl_1_bss_6D48, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat,
                    &lbl_803C77B8[0].sticks.stickX);
     }
     if (lbl_803C77B8[0].pressed & 0x200) {
         task = lbl_803CC1B8;
         if (task->_2C & 1) {
-            task->_00 = fn_1_24778;
+            task->_00 = SimTestEnter;
         } else {
             task->_2C ^= 1;
         }
     } else if (lbl_803C77B8[0].pressed & 0x1000) {
         ((CameraTask7730*)lbl_803CC1B8)->_2C ^= 1;
     }
-    fn_1_27330(&lbl_1_bss_6D48);
+    DebugCamBuildMatrices(&lbl_1_bss_6D48);
     task = lbl_803CC1B8;
     switch (task->_28) {
     case 0:
         if (task->_2C & 4) {
             task->_2C ^= 4;
-            fn_1_1DD94();
+            RodTestPushBody();
         }
-        fn_80037BAC(&lbl_1_bss_6BF4);
+        BodyStepCollide(&lbl_1_bss_6BF4);
         break;
     }
     task = lbl_803CC1B8;
     if (task->_2C & 1) {
-        fn_1_1E8C0(task->_10);
+        RodTestDrawExtraPage(task->_10);
     }
-    fn_1_1EFF4();
+    RodTestDraw();
 }
 
 // .text:0x0001EFF4 size:0x68
-void fn_1_1EFF4(void) {
-    fn_1_272DC(&lbl_1_bss_6D48, 0);
-    fn_1_AF4(20, 20, 1.0f);
+void RodTestDraw(void) {
+    DebugCamLoad(&lbl_1_bss_6D48, 0);
+    DrawGroundGrid(20, 20, 1.0f);
     if (((CameraTask7730*)lbl_803CC1B8)->_2C & 2) {
-        fn_1_1E5D0(&lbl_1_bss_6BF4);
+        DrawRodTestBody(&lbl_1_bss_6BF4);
     }
 }
 
 // .text:0x0001E90C size:0x6E8
-s16 fn_1_1E90C(s16 sel, u16 held, u16 pressed, u16 repeat) {
+s16 RodTestParamPage(s16 sel, u16 held, u16 pressed, u16 repeat) {
     f32 a = ((CameraTask7730*)lbl_803CC1B8)->_14;
     f32 b = ((CameraTask7730*)lbl_803CC1B8)->_18;
     f32 c = ((CameraTask7730*)lbl_803CC1B8)->_1C;
@@ -2798,7 +2798,7 @@ s16 fn_1_1E90C(s16 sel, u16 held, u16 pressed, u16 repeat) {
         case 0:
             break;
         case 1:
-            fn_1_1F23C(&lbl_1_bss_6BF4);
+            RodTestRebuild(&lbl_1_bss_6BF4);
             break;
         case 2:
             ((CameraTask7730*)lbl_803CC1B8)->_2C ^= 4;
@@ -2811,16 +2811,16 @@ s16 fn_1_1E90C(s16 sel, u16 held, u16 pressed, u16 repeat) {
             ((CameraTask7730*)lbl_803CC1B8)->_28 = (((CameraTask7730*)lbl_803CC1B8)->_28 + 7) % 8;
             break;
         case 3:
-            a = fn_1_1DD48(held, 1, a, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
+            a = StepClampedValue(held, 1, a, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
         case 4:
-            b = fn_1_1DD48(held, 1, b, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
+            b = StepClampedValue(held, 1, b, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
             break;
         case 5:
-            c = fn_1_1DD48(held, 1, c, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
+            c = StepClampedValue(held, 1, c, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
         case 7:
-            e = fn_1_1DD48(held, 1, e, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
+            e = StepClampedValue(held, 1, e, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
             break;
         }
     } else if (repeat & 2) {
@@ -2829,19 +2829,19 @@ s16 fn_1_1E90C(s16 sel, u16 held, u16 pressed, u16 repeat) {
             ((CameraTask7730*)lbl_803CC1B8)->_28 = (((CameraTask7730*)lbl_803CC1B8)->_28 + 1) % 8;
             break;
         case 3:
-            a = fn_1_1DD48(held, 0, a, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
+            a = StepClampedValue(held, 0, a, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
         case 4:
-            b = fn_1_1DD48(held, 0, b, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
+            b = StepClampedValue(held, 0, b, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
             break;
         case 5:
-            c = fn_1_1DD48(held, 0, c, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
+            c = StepClampedValue(held, 0, c, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
             break;
         case 6:
-            d = fn_1_1DD48(held, 0, d, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
+            d = StepClampedValue(held, 0, d, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
             break;
         case 7:
-            e = fn_1_1DD48(held, 0, e, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
+            e = StepClampedValue(held, 0, e, 0.0001f, 0.01f, 0.1f, 0.0f, 10.0f);
             break;
         }
     } else if (repeat & 8) {
@@ -2863,15 +2863,15 @@ s16 fn_1_1E90C(s16 sel, u16 held, u16 pressed, u16 repeat) {
 }
 
 // .text:0x0001E8C0 size:0x4C
-void fn_1_1E8C0(s32 arg0) {
+void RodTestDrawExtraPage(s32 arg0) {
     lbl_1_data_1066C[((SprTask7730*)lbl_803CC1B8)->_28](arg0 - 8);
 }
 
 // .text:0x0001E5D0 size:0x2F0
-void fn_1_1E5D0(Actor7730* actor) {
+void DrawRodTestBody(Actor7730* actor) {
     Vec v[2];
 
-    fn_1_F2C(4, 0, 0);
+    SetDirectDrawMode(4, 0, 0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
     PSMTXMultVec(actor->_058, &actor->_00C, &v[0]);
     PSMTXMultVec(actor->_058, &actor->_000, &v[1]);
@@ -2919,25 +2919,25 @@ s16 fn_1_1E290(s16 sel, u16 held, u16 pressed, u16 repeat) {
         if (repeat & 1) {
             switch (sel) {
             case 0:
-                lbl_1_bss_6BF4._140.x = fn_1_1DD48(held, 1, lbl_1_bss_6BF4._140.x, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
+                lbl_1_bss_6BF4._140.x = StepClampedValue(held, 1, lbl_1_bss_6BF4._140.x, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
                 break;
             case 1:
-                lbl_1_bss_6BF4._140.y = fn_1_1DD48(held, 1, lbl_1_bss_6BF4._140.y, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
+                lbl_1_bss_6BF4._140.y = StepClampedValue(held, 1, lbl_1_bss_6BF4._140.y, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
                 break;
             case 2:
-                lbl_1_bss_6BF4._140.z = fn_1_1DD48(held, 1, lbl_1_bss_6BF4._140.z, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
+                lbl_1_bss_6BF4._140.z = StepClampedValue(held, 1, lbl_1_bss_6BF4._140.z, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
                 break;
             }
         } else if (repeat & 2) {
             switch (sel) {
             case 0:
-                lbl_1_bss_6BF4._140.x = fn_1_1DD48(held, 0, lbl_1_bss_6BF4._140.x, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
+                lbl_1_bss_6BF4._140.x = StepClampedValue(held, 0, lbl_1_bss_6BF4._140.x, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
                 break;
             case 1:
-                lbl_1_bss_6BF4._140.y = fn_1_1DD48(held, 0, lbl_1_bss_6BF4._140.y, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
+                lbl_1_bss_6BF4._140.y = StepClampedValue(held, 0, lbl_1_bss_6BF4._140.y, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
                 break;
             case 2:
-                lbl_1_bss_6BF4._140.z = fn_1_1DD48(held, 0, lbl_1_bss_6BF4._140.z, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
+                lbl_1_bss_6BF4._140.z = StepClampedValue(held, 0, lbl_1_bss_6BF4._140.z, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
                 break;
             }
         } else if (repeat & 8) {
@@ -2953,7 +2953,7 @@ s16 fn_1_1E290(s16 sel, u16 held, u16 pressed, u16 repeat) {
 void fn_1_1E28C(void) {}
 
 // .text:0x0001DE60 size:0x42C
-s16 fn_1_1DE60(s16 sel, u16 held, u16 pressed, u16 repeat) {
+s16 RodTestForcePage(s16 sel, u16 held, u16 pressed, u16 repeat) {
     if (sel < 0 || sel >= 4) {
         return sel;
     }
@@ -2961,31 +2961,31 @@ s16 fn_1_1DE60(s16 sel, u16 held, u16 pressed, u16 repeat) {
         if (repeat & 1) {
             switch (sel) {
             case 0:
-                lbl_1_bss_6BE4._0 = fn_1_1DD48(held, 1, lbl_1_bss_6BE4._0, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
+                lbl_1_bss_6BE4._0 = StepClampedValue(held, 1, lbl_1_bss_6BE4._0, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
                 break;
             case 1:
-                lbl_1_bss_6BE4._4.x = fn_1_1DD48(held, 1, lbl_1_bss_6BE4._4.x, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
+                lbl_1_bss_6BE4._4.x = StepClampedValue(held, 1, lbl_1_bss_6BE4._4.x, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
                 break;
             case 2:
-                lbl_1_bss_6BE4._4.y = fn_1_1DD48(held, 1, lbl_1_bss_6BE4._4.y, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
+                lbl_1_bss_6BE4._4.y = StepClampedValue(held, 1, lbl_1_bss_6BE4._4.y, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
                 break;
             case 3:
-                lbl_1_bss_6BE4._4.z = fn_1_1DD48(held, 1, lbl_1_bss_6BE4._4.z, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
+                lbl_1_bss_6BE4._4.z = StepClampedValue(held, 1, lbl_1_bss_6BE4._4.z, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
                 break;
             }
         } else if (repeat & 2) {
             switch (sel) {
             case 0:
-                lbl_1_bss_6BE4._0 = fn_1_1DD48(held, 0, lbl_1_bss_6BE4._0, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
+                lbl_1_bss_6BE4._0 = StepClampedValue(held, 0, lbl_1_bss_6BE4._0, 0.0001f, 0.01f, 0.1f, 0.0f, 1.0f);
                 break;
             case 1:
-                lbl_1_bss_6BE4._4.x = fn_1_1DD48(held, 0, lbl_1_bss_6BE4._4.x, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
+                lbl_1_bss_6BE4._4.x = StepClampedValue(held, 0, lbl_1_bss_6BE4._4.x, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
                 break;
             case 2:
-                lbl_1_bss_6BE4._4.y = fn_1_1DD48(held, 0, lbl_1_bss_6BE4._4.y, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
+                lbl_1_bss_6BE4._4.y = StepClampedValue(held, 0, lbl_1_bss_6BE4._4.y, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
                 break;
             case 3:
-                lbl_1_bss_6BE4._4.z = fn_1_1DD48(held, 0, lbl_1_bss_6BE4._4.z, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
+                lbl_1_bss_6BE4._4.z = StepClampedValue(held, 0, lbl_1_bss_6BE4._4.z, 0.0001f, 0.01f, 0.1f, -10.0f, 10.0f);
                 break;
             }
         } else if (repeat & 8) {
@@ -3001,41 +3001,41 @@ s16 fn_1_1DE60(s16 sel, u16 held, u16 pressed, u16 repeat) {
 void fn_1_1DE5C(s16 arg0) {}
 
 // .text:0x0001DE50 size:0xC
-f32 fn_1_1DE50(void) { return lbl_1_bss_6BE4._0; }
+f32 RodTestGetPushScale(void) { return lbl_1_bss_6BE4._0; }
 
 // .text:0x0001DE40 size:0x10
-f32 fn_1_1DE40(void) { return lbl_1_bss_6BE4._4.x; }
+f32 RodTestGetPushX(void) { return lbl_1_bss_6BE4._4.x; }
 
 // .text:0x0001DE30 size:0x10
-f32 fn_1_1DE30(void) { return lbl_1_bss_6BE4._4.y; }
+f32 RodTestGetPushY(void) { return lbl_1_bss_6BE4._4.y; }
 
 // .text:0x0001DE20 size:0x10
-f32 fn_1_1DE20(void) { return lbl_1_bss_6BE4._4.z; }
+f32 RodTestGetPushZ(void) { return lbl_1_bss_6BE4._4.z; }
 
 // .text:0x0001DE14 size:0xC
-void fn_1_1DE14(f32 v) { lbl_1_bss_6BE4._0 = v; }
+void RodTestSetPushScale(f32 v) { lbl_1_bss_6BE4._0 = v; }
 
 // .text:0x0001DE04 size:0x10
-void fn_1_1DE04(f32 v) { lbl_1_bss_6BE4._4.x = v; }
+void RodTestSetPushX(f32 v) { lbl_1_bss_6BE4._4.x = v; }
 
 // .text:0x0001DDF4 size:0x10
-void fn_1_1DDF4(f32 v) { lbl_1_bss_6BE4._4.y = v; }
+void RodTestSetPushY(f32 v) { lbl_1_bss_6BE4._4.y = v; }
 
 // .text:0x0001DDE4 size:0x10
-void fn_1_1DDE4(f32 v) { lbl_1_bss_6BE4._4.z = v; }
+void RodTestSetPushZ(f32 v) { lbl_1_bss_6BE4._4.z = v; }
 
 // .text:0x0001DD94 size:0x50
-void fn_1_1DD94(void) {
+void RodTestPushBody(void) {
     Vec v;
 
     v.x = lbl_1_bss_6BE4._4.x;
     v.y = lbl_1_bss_6BE4._4.y;
     v.z = lbl_1_bss_6BE4._4.z;
-    fn_80037B18(&lbl_1_bss_6BF4, &v, lbl_1_bss_6BE4._0);
+    BodyApplyForce(&lbl_1_bss_6BF4, &v, lbl_1_bss_6BE4._0);
 }
 
 // .text:0x0001DD48 size:0x4C
-f32 fn_1_1DD48(u16 buttons, s32 negate, f32 value, f32 step, f32 normal, f32 fast, f32 min, f32 max) {
+f32 StepClampedValue(u16 buttons, s32 negate, f32 value, f32 step, f32 normal, f32 fast, f32 min, f32 max) {
     if (buttons & 0x40) {
         normal = step;
     } else if (buttons & 0x20) {
@@ -3055,15 +3055,15 @@ f32 fn_1_1DD48(u16 buttons, s32 negate, f32 value, f32 step, f32 normal, f32 fas
 }
 
 // .text:0x0001DCE4 size:0x64
-void fn_1_1DCE4(void) {
+void TileAnimLoad(void) {
     SprTask7730* task = lbl_803CC1B8;
 
     task->_14 = ARAMTransfer(lbl_1_data_10674, 0, 0, 0);
-    ((SprTask7730*)lbl_803CC1B8)->_00 = fn_1_1DA54;
+    ((SprTask7730*)lbl_803CC1B8)->_00 = TileAnimInit;
 }
 
 // .text:0x0001DA54 size:0x290
-void fn_1_1DA54(void) {
+void TileAnimInit(void) {
     AnimTask7730* task = lbl_803CC1B8;
     u32 size;
 
@@ -3098,7 +3098,7 @@ void fn_1_1DA54(void) {
                 size = ((task->_2C->width + 7) / 8 * 8) * ((task->_2C->height + 3) / 4 * 4);
                 break;
             default:
-                fn_800AD038(lbl_80366158.moduleHeapLo);
+                HeapSetLow(lbl_80366158.moduleHeapLo);
                 ((AnimTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
                 fn_800B0A14_removeQueue();
                 return;
@@ -3109,7 +3109,7 @@ void fn_1_1DA54(void) {
                 size = ((task->_2C->width + 7) / 8 * 8) * ((task->_2C->height + 7) / 8 * 8);
                 break;
             default:
-                fn_800AD038(lbl_80366158.moduleHeapLo);
+                HeapSetLow(lbl_80366158.moduleHeapLo);
                 ((AnimTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
                 fn_800B0A14_removeQueue();
                 return;
@@ -3119,16 +3119,16 @@ void fn_1_1DA54(void) {
         memcpy(task->_2C->image, ((Tex7730*)(task->_18 + 0x44))->image, size);
         DCStoreRangeNoSync(task->_2C->image, size);
         PPCSync();
-        ((AnimTask7730*)lbl_803CC1B8)->_00 = fn_1_1D944;
+        ((AnimTask7730*)lbl_803CC1B8)->_00 = TileAnimFrame;
     }
 }
 
 // .text:0x0001D944 size:0x110
-void fn_1_1D944(void) {
+void TileAnimFrame(void) {
     AnimTask7730* task = lbl_803CC1B8;
 
     if (lbl_803C77B8[0].pressed & 0x200) {
-        fn_800AD038(lbl_80366158.moduleHeapLo);
+        HeapSetLow(lbl_80366158.moduleHeapLo);
         ((AnimTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         return;
@@ -3143,16 +3143,16 @@ void fn_1_1D944(void) {
     lbl_1_data_107E4[lbl_803CBBC0]._18 = 1;
     lbl_1_data_107E4[lbl_803CBBC0]._10 = lbl_1_data_107C4;
     lbl_1_data_107E4[lbl_803CBBC0]._08 = task->_2C;
-    fn_800A7D4C(0, &lbl_1_data_107E4[lbl_803CBBC0]);
+    GraphicAddToDrawList(0, &lbl_1_data_107E4[lbl_803CBBC0]);
 }
 
 // .text:0x0001D694 size:0x2B0
-void fn_1_1D694(DrawEntry7730* entry) {
+void TileAnimDraw(DrawEntry7730* entry) {
     Mtx proj; // a 3x4 matrix in the original (its frame), though C_MTXOrtho writes 4x4
     Mtx m;
 
     if (entry->_18 != 0) {
-        fn_1_1D590(entry->_0C, entry->_08, entry->_10, 32, 64);
+        TileImageBuild(entry->_0C, entry->_08, entry->_10, 32, 64);
     }
     C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 1.0f);
     PSMTXIdentity(m);
@@ -3177,7 +3177,7 @@ void fn_1_1D694(DrawEntry7730* entry) {
 }
 
 // .text:0x0001D590 size:0x104
-void fn_1_1D590(void* src, Tex7730* tex, u8* map, s32 tileW, s32 tileH) {
+void TileImageBuild(void* src, Tex7730* tex, u8* map, s32 tileW, s32 tileH) {
     s32 y;
     s32 x;
     s32 rows;
@@ -3189,7 +3189,7 @@ void fn_1_1D590(void* src, Tex7730* tex, u8* map, s32 tileW, s32 tileH) {
     for (y = 0; y < rows; y++) {
         for (x = 0; x < cols; x++) {
             if (x & lbl_803CBBC0) {
-                fn_80023F0C(src, tex, tileW * (map[y * cols + x] % cols), tileH * (map[y * cols + x] / cols), tileW,
+                CopyTexelBlock(src, tex, tileW * (map[y * cols + x] % cols), tileH * (map[y * cols + x] / cols), tileW,
                             tileH, x * tileW, y * tileH);
             }
         }

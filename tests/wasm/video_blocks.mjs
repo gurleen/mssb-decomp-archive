@@ -15,7 +15,7 @@ for (const [hex, srcStride, dstStride, results] of cases) {
     const output = memory.subarray(dst - 8, dst + 4 * dstStride + 8);
     for (const [mode, expected] of results.entries()) {
         output.fill(0xa5);
-        wasm.fn_800E2C18(dst, dstStride, src, srcStride, mode & 1, mode >> 1);
+        wasm.MCCopyHalfPel4x4(dst, dstStride, src, srcStride, mode & 1, mode >> 1);
         assert.equal(output.toString("hex"), expected, "Video block " + checked);
         assert.equal(memory.subarray(src, src + samples.length).toString("hex"), hex);
         checked++;

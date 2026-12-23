@@ -43,11 +43,11 @@ static u8 lbl_802FEBB8[0x40]; // gap between the projections and the state banks
 static SprtProj lbl_802FE918[SPRT_BANK_SIZE];
 static u32 lbl_802FE8B8[SPRT_BANK_SIZE];
 
-extern void fn_800A7D4C(s32 slot, void* node);
+extern void GraphicAddToDrawList(s32 slot, void* node);
 
 SprtLayer lbl_80111340[2][SPRT_BANK_SIZE] = {
-    { { 0, fn_800B2240, NULL } },
-    { { 0, fn_800B2240, NULL } },
+    { { 0, SprtDrawQueue, NULL } },
+    { { 0, SprtDrawQueue, NULL } },
 };
 u32 lbl_80111580[8] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF };
 s16 lbl_801115A0[4][2] = { { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 } };
@@ -233,7 +233,7 @@ static inline void SetLayerPointers(s32 index) {
 }
 
 // .text:0x800B2854 size:0x274
-void fn_800B2854(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32* handles, u32* sizes) {
+void SprtInitLayers(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32* handles, u32* sizes) {
     s32 i;
     u8* front;
     u8* back;
@@ -276,7 +276,7 @@ void fn_800B2854(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32* ha
 }
 
 // .text:0x800B27DC size:0x78
-void fn_800B27DC(Mtx44 m, GXProjectionType type) {
+void SprtSetProjection(Mtx44 m, GXProjectionType type) {
     SetProjection(&lbl_803CBB34->proj, m, type);
 }
 
@@ -295,7 +295,7 @@ void fn_800B27A4(s32 shift) {
 }
 
 // .text:0x800B251C size:0x288
-void fn_800B251C(void) {
+void SprtFlushFrame(void) {
     s32 i;
     u32 len;
 
@@ -311,8 +311,8 @@ void fn_800B251C(void) {
                 }
                 DCStoreRangeNoSync(lbl_803CC1C0->begin, len);
                 lbl_80111340[lbl_803CC1C4][i].dl = lbl_803CC1C0;
-                lbl_80111340[lbl_803CC1C4][i].draw = fn_800B2240;
-                fn_800A7D4C(lbl_802FE8B8[i], &lbl_80111340[lbl_803CC1C4][i]);
+                lbl_80111340[lbl_803CC1C4][i].draw = SprtDrawQueue;
+                GraphicAddToDrawList(lbl_802FE8B8[i], &lbl_80111340[lbl_803CC1C4][i]);
             }
             lbl_803CC1C0++;
         }
@@ -347,13 +347,13 @@ void fn_800B251C(void) {
 }
 
 // .text:0x800B24D4 size:0x48
-void fn_800B24D4(s32 index) {
+void SprtSetLayer(s32 index) {
     lbl_803CC1D4 = index;
     SetLayerPointers(index);
 }
 
 // .text:0x800B2240 size:0x294
-void fn_800B2240(SprtLayer* layer) {
+void SprtDrawQueue(SprtLayer* layer) {
     GDCurrentDL* dl = layer->dl;
     GXColor fogColor;
     GXTexObj texObj;
@@ -398,23 +398,23 @@ void fn_800B2240(SprtLayer* layer) {
 
 
 // .text:0x800B21A8 size:0x98
-void fn_800B21A8(s32 mode) {
+void SprtOverrideZMode(s32 mode) {
     u32 zmode;
 
     if (mode == 2) {
         zmode = lbl_803CBB34->zmode;
-        if (fn_800B216C(1, GX_LESS, 1)) {
+        if (SprtSetZMode(1, GX_LESS, 1)) {
             lbl_803CBB34->_7C = zmode;
         }
     } else if (mode != 0) {
-        fn_800B216C(1, GX_LEQUAL, 1);
+        SprtSetZMode(1, GX_LEQUAL, 1);
     } else {
-        fn_800B216C(1, GX_ALWAYS, 1);
+        SprtSetZMode(1, GX_ALWAYS, 1);
     }
 }
 
 // .text:0x800B216C size:0x3C
-s32 fn_800B216C(u8 enable, s32 func, u8 update) {
+s32 SprtSetZMode(u8 enable, s32 func, u8 update) {
     u32 zmode = (enable | (func << 1) | (update << 4)) | 0x40000000;
 
     if (lbl_803CBB34->zmode == zmode) {
@@ -425,12 +425,12 @@ s32 fn_800B216C(u8 enable, s32 func, u8 update) {
 }
 
 // .text:0x800B2160 size:0xC
-void fn_800B2160(u8 value) {
+void SprtSetBlendMode(u8 value) {
     lbl_803CBB34->_8A = value;
 }
 
 // .text:0x800B1EBC size:0x2A4
-s32 fn_800B1EBC(TextureDesc* tex, s32 id, u32 width, u32 height) {
+s32 SprtLoadTexture(TextureDesc* tex, s32 id, u32 width, u32 height) {
     u16 v;
     GXTexMapID map = id + 1;
     GXTexCoordID coord = id;
@@ -514,7 +514,7 @@ void DrawSprite(s32 prim, SprtVtx* verts, s32 count, TextureDesc* tex, u32 width
     dirty = 0;
     if (tex != NULL) {
         __GDCurrentDL = lbl_803CC1C0;
-        dirty = fn_800B1EBC(tex, 0, width, height);
+        dirty = SprtLoadTexture(tex, 0, width, height);
         __GDCurrentDL = NULL;
     }
     dirty |= UpdateProjection();
@@ -600,7 +600,7 @@ static f32 ProjectionTypeValue(s32 type) {
 }
 
 // .text:0x800B1468 size:0x98
-void fn_800B1468(Vec* pos, u32 color, TextureDesc* tex) {
+void DrawSpriteQuadVerts(Vec* pos, u32 color, TextureDesc* tex) {
     SprtVtx verts[4];
     s32 i;
 
@@ -613,7 +613,7 @@ void fn_800B1468(Vec* pos, u32 color, TextureDesc* tex) {
 }
 
 // .text:0x800B13C0 size:0xA8
-void fn_800B13C0(Vec* pos, u32* colors, s32 count) {
+void DrawSpriteVerts(Vec* pos, u32* colors, s32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -625,7 +625,7 @@ void fn_800B13C0(Vec* pos, u32* colors, s32 count) {
 }
 
 // .text:0x800B1388 size:0x38
-void fn_800B1388(SprtVtx* verts) {
+void DrawSpriteQuad(SprtVtx* verts) {
     DrawSprite(GX_QUADS, verts, 4, NULL, 0, 0);
 }
 
@@ -635,7 +635,7 @@ void DrawSprite_TexObj(SprtVtx* verts, TextureDesc* tex) {
 }
 
 // .text:0x800B1314 size:0x3C
-void fn_800B1314(SprtVtx* verts, TextureDesc* tex, u32 width, u32 height) {
+void DrawSpriteGlyph(SprtVtx* verts, TextureDesc* tex, u32 width, u32 height) {
     DrawSprite(GX_QUADS, verts, 4, tex, width, height);
 }
 
@@ -664,9 +664,9 @@ void fn_800B1188(void) {
     lbl_801115F0[2].st[0] = one;
     lbl_801115F0[2].st[1] = one;
     lbl_801115F0[1].st[1] = one;
-    fn_800B27DC(lbl_801115B0, GX_ORTHOGRAPHIC);
+    SprtSetProjection(lbl_801115B0, GX_ORTHOGRAPHIC);
     fn_800B117C(1);
-    fn_800B21A8(0);
+    SprtOverrideZMode(0);
     DrawSprite(GX_QUADS, lbl_801115F0, 4, NULL, 0, 0);
     memcpy(&lbl_803CBB34->proj, &proj, sizeof(SprtProj));
     lbl_803CBB34->_8C = c;

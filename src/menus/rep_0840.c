@@ -204,23 +204,23 @@ extern struct {
     /* 0xE8 */ u8 _E8[0xF4 - 0xE8];
 } *lbl_2_bss_1A8244;
 
-extern void fn_8000FF04(s32, s32, s32, s32, s32, s32, s32);
+extern void TextCreate(s32, s32, s32, s32, s32, s32, s32);
 
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
 extern void* ARAMTransfer(AramEntry0840* entry, int arg1, int arg2, u32 aram);
-extern void fn_80053FE8(void);
-extern u8 fn_80068514(s32, s32);
-extern u8 fn_8006862C(s32, s32);
-extern void fn_8006C6C4(void);
-extern BOOL fn_8006C79C(s32 index);
+extern void ScreenBannerTaskInit(void);
+extern u8 StreamFadeInStep(s32, s32);
+extern u8 StreamFadeOutStep(s32, s32);
+extern void ChallengeCountOwned(void);
+extern BOOL ChallengeCharOwned(s32 index);
 
 extern u8 lbl_800EFBA4[0x10];
 extern s16 lbl_2_data_1056C[4][6];
 extern s16 lbl_2_data_296B8[36];
 extern s16 lbl_2_data_29700[36];
 
-extern void fn_8006877C(s32);
+extern void PlayStreamTrack(s32);
 
 AramEntry0840 lbl_2_data_12298 = { { 0x00000000, 0x000150CE, 0x08E98800, 0x000150D0 } };
 s16 lbl_2_data_122A8[4][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
@@ -232,7 +232,7 @@ static inline void setScreen(u8 id) {
 }
 
 // .text:0x00040B90 size:0x128
-void fn_2_40B90(void) {
+void ChallengeMapExitTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -251,7 +251,7 @@ void fn_2_40B90(void) {
         task->_28 = 3;
         break;
     case 3:
-        fn_2_1BFD0();
+        MapSceneRelease();
         task->_28 = 4;
         break;
     case 4:
@@ -295,7 +295,7 @@ void fn_2_40A9C(void) {
 }
 
 // .text:0x000409CC size:0xD0
-void fn_2_409CC(void) {
+void MenuAramDataLoadTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -305,7 +305,7 @@ void fn_2_409CC(void) {
         break;
     case 1:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_800111B4(lbl_80366B18.fonts[4]);
+            FixupOffsetTable(lbl_80366B18.fonts[4]);
             task->_28 = 2;
         }
         break;
@@ -325,8 +325,8 @@ void fn_2_408BC(void) {
     case 0:
         task->_14 = 60;
         lbl_2_bss_1A824C->_19782C = 1;
-        fn_2_72054(1, 13);
-        fn_80062890(9);
+        SetMapWalkerState(1, 13);
+        StartSoundEffect(9);
         task->_28 = 1;
         break;
     case 1:
@@ -348,7 +348,7 @@ void fn_2_408BC(void) {
 }
 
 // .text:0x0004078C size:0x130
-void fn_2_4078C(void) {
+void MenuScriptWaitConfirmTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -376,18 +376,18 @@ void fn_2_4078C(void) {
 }
 
 // .text:0x000405B4 size:0x1D8
-void fn_2_405B4(void) {
+void ChallengeMapNodeCharRevealPropsTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
     case 0:
-        if (fn_2_45938(lbl_2_bss_1A8248->_16C2) == 0) {
+        if (MapNodeCharNotOnTeam(lbl_2_bss_1A8248->_16C2) == 0) {
             task->_14 = 180;
             lbl_2_bss_1A8248->_40EE[lbl_2_bss_1A8248->_16C2]._3 = 2;
             lbl_2_bss_1A824C->_197854 = lbl_2_bss_1A8248->_40EE[lbl_2_bss_1A8248->_16C2]._5;
-            fn_2_90428(lbl_2_bss_1A824C->_197854 + 10);
-            fn_2_90428(lbl_2_bss_1A824C->_197854 + 16);
-            fn_2_92654(lbl_2_bss_1A824C->_197854 + 10, 12);
+            PlaceMapProp(lbl_2_bss_1A824C->_197854 + 10);
+            PlaceMapProp(lbl_2_bss_1A824C->_197854 + 16);
+            SetMapPropState(lbl_2_bss_1A824C->_197854 + 10, 12);
             lbl_2_bss_1A8234->_162604[6][25] = 1;
             task->_28 = 1;
         } else {
@@ -396,7 +396,7 @@ void fn_2_405B4(void) {
         break;
     case 1:
         if (task->_14 == 150) {
-            fn_80062890(65);
+            StartSoundEffect(65);
         }
         if (task->_14-- == 0) {
             task->_28 = 2;
@@ -416,17 +416,17 @@ void fn_2_405B4(void) {
 }
 
 // .text:0x0004041C size:0x198
-void fn_2_4041C(void) {
+void ChallengeMapNodeCharRevealTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
     case 0:
-        if (fn_2_45938(lbl_2_bss_1A8248->_16C2) == 0) {
+        if (MapNodeCharNotOnTeam(lbl_2_bss_1A8248->_16C2) == 0) {
             task->_14 = 180;
             lbl_2_bss_1A8248->_40EE[lbl_2_bss_1A8248->_16C2]._3 = 2;
             lbl_2_bss_1A824C->_197854 = lbl_2_bss_1A8248->_40EE[lbl_2_bss_1A8248->_16C2]._5;
             lbl_2_bss_1A8234->_162604[6][25] = 1;
-            fn_80062890(3);
+            StartSoundEffect(3);
             task->_28 = 1;
         } else {
             task->_28 = 2;
@@ -504,7 +504,7 @@ void fn_2_3FDE0(void) {
                 break;
             }
             lbl_2_bss_1A8234->_162604[3][15] = 1;
-            fn_80062890(4);
+            StartSoundEffect(4);
             task->_28 = 1;
         } else {
             task->_28 = 4;
@@ -512,9 +512,9 @@ void fn_2_3FDE0(void) {
         break;
     case 1:
         if (task->_14-- == 0) {
-            fn_2_92654(lbl_2_bss_1A824C->_197851 + 1, 7);
+            SetMapPropState(lbl_2_bss_1A824C->_197851 + 1, 7);
             if (lbl_2_bss_1A824C->_197851 == 2) {
-                fn_2_92654(7, 7);
+                SetMapPropState(7, 7);
             }
             task->_14 = 60;
             task->_28 = 2;
@@ -551,7 +551,7 @@ void fn_2_3FDE0(void) {
 }
 
 // .text:0x0003FA14 size:0x3CC
-void fn_2_3FA14(void) {
+void ChallengeCoinCountUpTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -571,7 +571,7 @@ void fn_2_3FA14(void) {
         lbl_2_bss_1A824C->_197736 += lbl_2_bss_1A824C->_19773A;
         lbl_2_bss_1A824C->_19773A++;
         lbl_2_bss_1A8234->_162604[6][45] = 1;
-        lbl_2_bss_1A824C->_1976A8 = fn_80062890(55);
+        lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(55);
         if (lbl_2_bss_1A824C->_197736 >= lbl_2_bss_1A824C->_197738 || lbl_2_bss_1A824C->_197736 >= lbl_2_bss_1A824C->_197734) {
             if (lbl_2_bss_1A824C->_197736 >= lbl_2_bss_1A824C->_197734) {
                 lbl_2_bss_1A824C->_197736 -= lbl_2_bss_1A824C->_19773A;
@@ -594,7 +594,7 @@ void fn_2_3FA14(void) {
             lbl_2_bss_1A824C->_197736 += (lbl_2_bss_1A824C->_197734 - lbl_2_bss_1A824C->_197736) / 20;
             lbl_2_bss_1A824C->_197736++;
             lbl_2_bss_1A8234->_162604[6][45] = 1;
-            lbl_2_bss_1A824C->_1976A8 = fn_80062890(55);
+            lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(55);
             if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x100) {
                 lbl_2_bss_1A824C->_197736 = lbl_2_bss_1A824C->_197734;
                 task->_28 = 4;
@@ -625,7 +625,7 @@ void fn_2_3FA14(void) {
 }
 
 // .text:0x0003F66C size:0x3A8
-void fn_2_3F66C(void) {
+void ChallengeCoinCountDownTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -645,7 +645,7 @@ void fn_2_3F66C(void) {
         lbl_2_bss_1A824C->_197736 -= lbl_2_bss_1A824C->_19773A;
         lbl_2_bss_1A824C->_19773A++;
         lbl_2_bss_1A8234->_162604[7][45] = 1;
-        lbl_2_bss_1A824C->_1976A8 = fn_80062890(55);
+        lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(55);
         if (lbl_2_bss_1A824C->_197736 <= lbl_2_bss_1A824C->_197734) {
             lbl_2_bss_1A824C->_197736 = lbl_2_bss_1A824C->_197734;
             task->_28 = 4;
@@ -661,7 +661,7 @@ void fn_2_3F66C(void) {
     case 2:
         lbl_2_bss_1A824C->_197736 += (lbl_2_bss_1A824C->_197734 - lbl_2_bss_1A824C->_197736) / 20;
         lbl_2_bss_1A824C->_197736--;
-        lbl_2_bss_1A824C->_1976A8 = fn_80062890(55);
+        lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(55);
         lbl_2_bss_1A8234->_162604[7][45] = 1;
         if (lbl_2_bss_1A824C->_197736 <= lbl_2_bss_1A824C->_197734) {
             lbl_2_bss_1A824C->_197736 = lbl_2_bss_1A824C->_197734;
@@ -702,7 +702,7 @@ void fn_2_3F55C(void) {
     case 0:
         task->_14 = 40;
         if (lbl_2_bss_1A8248->_4418 < 5) {
-            fn_80062890(7);
+            StartSoundEffect(7);
             task->_28 = 1;
         } else {
             task->_28 = 2;
@@ -734,7 +734,7 @@ void fn_2_3F44C(void) {
     case 0:
         task->_14 = 40;
         if (lbl_2_bss_1A8248->_4418 != 0) {
-            fn_80062890(8);
+            StartSoundEffect(8);
             task->_28 = 1;
         } else {
             task->_28 = 2;
@@ -759,7 +759,7 @@ void fn_2_3F44C(void) {
 }
 
 // .text:0x0003F29C size:0x1B0
-void fn_2_3F29C(void) {
+void ChallengeMapRevealPropTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -771,20 +771,20 @@ void fn_2_3F29C(void) {
     case 1:
         if (task->_14-- == 0) {
             lbl_2_bss_1A8248->_4439 = 0;
-            fn_2_92654(8, 0);
-            fn_2_90428(9);
-            fn_2_92654(9, 11);
-            fn_2_46C2C(0, &lbl_2_data_3198[9]._00);
+            SetMapPropState(8, 0);
+            PlaceMapProp(9);
+            SetMapPropState(9, 11);
+            MapSpawnParticleAt(0, &lbl_2_data_3198[9]._00);
             lbl_2_bss_1A8248->_441A = 0;
             lbl_2_bss_1A8248->_40EE[41]._6 = 0;
-            fn_80062890(5);
+            StartSoundEffect(5);
             task->_14 = 80;
             task->_28 = 2;
         }
         break;
     case 2:
         if (task->_14 == 70) {
-            fn_2_46C2C(0, &lbl_2_data_3198[9]._00);
+            MapSpawnParticleAt(0, &lbl_2_data_3198[9]._00);
         }
         if (task->_14-- == 0) {
             task->_28 = 3;
@@ -815,7 +815,7 @@ void fn_2_3F188(void) {
     case 1:
         if (task->_14-- == 0) {
             task->_14 = 60;
-            fn_2_72054(0, 9);
+            SetMapWalkerState(0, 9);
             task->_28 = 2;
         }
         break;
@@ -849,7 +849,7 @@ void fn_2_3F004(void) {
     case 1:
         if (task->_14-- == 0) {
             task->_14 = 80;
-            fn_2_72054(0, 10);
+            SetMapWalkerState(0, 10);
             task->_28 = 2;
         }
         break;
@@ -888,7 +888,7 @@ void fn_2_3EEF0(void) {
     case 1:
         if (task->_14-- == 0) {
             task->_14 = 60;
-            fn_2_72054(0, 11);
+            SetMapWalkerState(0, 11);
             task->_28 = 2;
         }
         break;
@@ -922,7 +922,7 @@ void fn_2_3EDD8(void) {
     case 1:
         if (task->_14-- == 0) {
             task->_14 = 60;
-            fn_2_72054(0, 9);
+            SetMapWalkerState(0, 9);
             task->_28 = 2;
         }
         break;
@@ -956,7 +956,7 @@ void fn_2_3ECC0(void) {
     case 1:
         if (task->_14-- == 0) {
             task->_14 = 60;
-            fn_2_72054(0, 10);
+            SetMapWalkerState(0, 10);
             task->_28 = 2;
         }
         break;
@@ -990,7 +990,7 @@ void fn_2_3EBA8(void) {
     case 1:
         if (task->_14-- == 0) {
             task->_14 = 60;
-            fn_2_72054(0, 10);
+            SetMapWalkerState(0, 10);
             task->_28 = 2;
         }
         break;
@@ -1024,8 +1024,8 @@ void fn_2_3EA44(void) {
     case 1:
         if (task->_14-- == 0) {
             task->_14 = 360;
-            fn_2_72054(0, 9);
-            fn_2_72054(lbl_2_bss_1A8248->_441E, 10);
+            SetMapWalkerState(0, 9);
+            SetMapWalkerState(lbl_2_bss_1A8248->_441E, 10);
             task->_28 = 2;
         }
         break;
@@ -1062,8 +1062,8 @@ void fn_2_3E918(void) {
     case 1:
         if (task->_14-- == 0) {
             task->_14 = 60;
-            fn_2_72054(0, 11);
-            fn_2_72054(lbl_2_bss_1A8248->_441E, 11);
+            SetMapWalkerState(0, 11);
+            SetMapWalkerState(lbl_2_bss_1A8248->_441E, 11);
             task->_28 = 2;
         }
         break;
@@ -1097,8 +1097,8 @@ void fn_2_3E7EC(void) {
     case 1:
         if (task->_14-- == 0) {
             task->_14 = 60;
-            fn_2_72054(0, 10);
-            fn_2_72054(lbl_2_bss_1A8248->_441E, 9);
+            SetMapWalkerState(0, 10);
+            SetMapWalkerState(lbl_2_bss_1A8248->_441E, 9);
             task->_28 = 2;
         }
         break;
@@ -1121,12 +1121,12 @@ void fn_2_3E7EC(void) {
 }
 
 // .text:0x0003E38C size:0x460
-void fn_2_3E38C(void) {
+void ChallengeMapRouteCutsceneTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
     case 0:
-        fn_2_1C490();
+        MapHudHide();
         task->_14 = 30;
         if (lbl_2_bss_1A8248->_4422 >= 4 && lbl_2_bss_1A8248->_4446 == 0 && lbl_2_bss_1A8248->_441C != 5) {
             lbl_2_bss_1A8248->_4446 = 1;
@@ -1136,15 +1136,15 @@ void fn_2_3E38C(void) {
         }
         break;
     case 1:
-        if (fn_8006862C(120, 0) == 0) {
+        if (StreamFadeOutStep(120, 0) == 0) {
             lbl_2_bss_1A8248->_44F2 = 4;
-            fn_2_94854(11);
-            fn_2_9461C(12);
-            fn_2_94604(1);
-            fn_2_94634(1);
+            MenuCamSetEyePreset(11);
+            MenuCamSetFollowTarget(12);
+            MenuCamSetFollowMode(1);
+            MenuCamLoadPreset(1);
             task->_14 = 60;
             task->_28 = 2;
-            fn_2_8F758(24, 2);
+            MapPropSetAnimRestartMode(24, 2);
         }
         break;
     case 2:
@@ -1173,26 +1173,26 @@ void fn_2_3E38C(void) {
         break;
     case 7:
         lbl_2_bss_1A8248->_4439 = 0;
-        fn_2_92654(8, 0);
-        fn_2_90428(9);
-        fn_2_92654(9, 11);
-        fn_2_46C2C(0, &lbl_2_data_3198[9]._00);
+        SetMapPropState(8, 0);
+        PlaceMapProp(9);
+        SetMapPropState(9, 11);
+        MapSpawnParticleAt(0, &lbl_2_data_3198[9]._00);
         lbl_2_bss_1A8248->_441A = 0;
         lbl_2_bss_1A8248->_40EE[41]._6 = 0;
-        fn_80062890(5);
+        StartSoundEffect(5);
         task->_14 = 80;
         task->_28 = 8;
         break;
     case 8:
         if (task->_14 == 70) {
-            fn_2_46C2C(0, &lbl_2_data_3198[9]._00);
+            MapSpawnParticleAt(0, &lbl_2_data_3198[9]._00);
         }
         if (task->_14-- == 0) {
             task->_28 = 9;
         }
         break;
     case 9:
-        fn_2_92654(24, 15);
+        SetMapPropState(24, 15);
         task->_14 = 200;
         task->_28 = 10;
         break;
@@ -1202,15 +1202,15 @@ void fn_2_3E38C(void) {
         }
         break;
     case 11:
-        if (fn_80068514(120, 127) == 0) {
+        if (StreamFadeInStep(120, 127) == 0) {
             task->_28 = 12;
         }
         break;
     case 12:
-        fn_2_94854(11);
-        fn_2_9461C(0);
-        fn_2_94604(1);
-        fn_2_94634(1);
+        MenuCamSetEyePreset(11);
+        MenuCamSetFollowTarget(0);
+        MenuCamSetFollowMode(1);
+        MenuCamLoadPreset(1);
         task->_14 = 60;
         task->_28 = 13;
         break;
@@ -1221,7 +1221,7 @@ void fn_2_3E38C(void) {
         }
         break;
     case 14:
-        fn_2_1C41C();
+        MapHudShow();
         ((MenuTask0840*)lbl_803CC1B8)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
@@ -1229,15 +1229,15 @@ void fn_2_3E38C(void) {
     }
     task->_16++;
     if (task->_16 == 166) {
-        lbl_2_bss_1A824C->_1976A8 = fn_80062890(58);
+        lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(58);
     } else if (task->_16 == 246) {
-        lbl_2_bss_1A824C->_1976A8 = fn_80062890(59);
+        lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(59);
     } else if (task->_16 == 326) {
-        lbl_2_bss_1A824C->_1976A8 = fn_80062890(62);
+        lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(62);
     } else if (task->_16 == 336) {
     } else if (task->_16 == 516) {
     } else if (task->_16 == 316) {
-        lbl_2_bss_1A824C->_1976A8 = fn_80062890(60);
+        lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(60);
     }
     if (lbl_2_bss_1A824C->_19783F == 1) {
         ((MenuTask0840*)lbl_803CC1B8)->_0C->_10 = 1;
@@ -1247,12 +1247,12 @@ void fn_2_3E38C(void) {
 }
 
 // .text:0x0003E058 size:0x334
-void fn_2_3E058(void) {
+void ChallengeMapBossRouteCutsceneTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
     case 0:
-        fn_2_1C490();
+        MapHudHide();
         task->_14 = 30;
         if (lbl_2_bss_1A8248->_4422 >= 5 && lbl_2_bss_1A8248->_4447 == 0 && lbl_2_bss_1A8248->_441C == 5) {
             lbl_2_bss_1A8248->_4447 = 1;
@@ -1262,12 +1262,12 @@ void fn_2_3E058(void) {
         }
         break;
     case 1:
-        if (fn_8006862C(120, 0) == 0) {
+        if (StreamFadeOutStep(120, 0) == 0) {
             lbl_2_bss_1A8248->_44F2 = 4;
-            fn_2_94854(11);
-            fn_2_9461C(12);
-            fn_2_94604(1);
-            fn_2_94634(1);
+            MenuCamSetEyePreset(11);
+            MenuCamSetFollowTarget(12);
+            MenuCamSetFollowMode(1);
+            MenuCamLoadPreset(1);
             task->_14 = 60;
             task->_28 = 2;
         }
@@ -1297,15 +1297,15 @@ void fn_2_3E058(void) {
         }
         break;
     case 7:
-        if (fn_80068514(120, 127) == 0) {
+        if (StreamFadeInStep(120, 127) == 0) {
             task->_28 = 12;
         }
         break;
     case 12:
-        fn_2_94854(11);
-        fn_2_9461C(0);
-        fn_2_94604(1);
-        fn_2_94634(1);
+        MenuCamSetEyePreset(11);
+        MenuCamSetFollowTarget(0);
+        MenuCamSetFollowMode(1);
+        MenuCamLoadPreset(1);
         task->_14 = 60;
         task->_28 = 13;
         break;
@@ -1316,7 +1316,7 @@ void fn_2_3E058(void) {
         }
         break;
     case 14:
-        fn_2_1C41C();
+        MapHudShow();
         ((MenuTask0840*)lbl_803CC1B8)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
@@ -1324,14 +1324,14 @@ void fn_2_3E058(void) {
     }
     task->_16++;
     if (task->_16 == 166) {
-        lbl_2_bss_1A824C->_1976A8 = fn_80062890(58);
+        lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(58);
     } else if (task->_16 == 246) {
-        lbl_2_bss_1A824C->_1976A8 = fn_80062890(59);
+        lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(59);
     } else if (task->_16 == 326) {
     } else if (task->_16 == 266) {
     } else if (task->_16 == 366) {
     } else if (task->_16 == 316) {
-        lbl_2_bss_1A824C->_1976A8 = fn_80062890(60);
+        lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(60);
     }
     if (lbl_2_bss_1A824C->_19783F == 1) {
         ((MenuTask0840*)lbl_803CC1B8)->_0C->_10 = 1;
@@ -1341,7 +1341,7 @@ void fn_2_3E058(void) {
 }
 
 // .text:0x0003DF28 size:0x130
-void fn_2_3DF28(void) {
+void MenuScriptWaitButtonTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -1381,7 +1381,7 @@ void fn_2_3DDC4(void) {
     case 0:
         lbl_2_bss_1A8234->_162604[1][2] = 1;
         task->_14 = 16;
-        fn_80062890(56);
+        StartSoundEffect(56);
         task->_28 = 1;
         break;
     case 1:
@@ -1417,7 +1417,7 @@ void fn_2_3DC60(void) {
     case 0:
         lbl_2_bss_1A8234->_162604[1][1] = 1;
         task->_14 = 16;
-        fn_80062890(56);
+        StartSoundEffect(56);
         task->_28 = 1;
         break;
     case 1:
@@ -1446,7 +1446,7 @@ void fn_2_3DC60(void) {
 }
 
 // .text:0x0003DAB8 size:0x1A8
-void fn_2_3DAB8(void) {
+void ChallengeMapWorldUnlockNotice(void) {
     MenuTask0840* task = lbl_803CC1B8;
     GameInitVariables* settings = &g_d_GameSettings;
 
@@ -1456,7 +1456,7 @@ void fn_2_3DAB8(void) {
             settings->characterSetUnlocked[lbl_2_data_3CC8[lbl_2_bss_1A8248->_441C]] = 1;
             lbl_2_bss_1A8234->_162604[1][3] = 1;
             task->_14 = 16;
-            fn_80062890(56);
+            StartSoundEffect(56);
             task->_28 = 1;
         } else {
             task->_28 = 3;
@@ -1488,19 +1488,19 @@ void fn_2_3DAB8(void) {
 }
 
 // .text:0x0003D878 size:0x240
-void fn_2_3D878(void) {
+void ChallengeCreditsTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
     case 0:
-        fn_2_44504();
+        ChallengeCreditsBuildList();
         lbl_2_bss_1A8234->_162604[1][6] = 1;
         task->_14 = 300;
         task->_28 = 1;
         break;
     case 1:
         if (task->_14 == 280) {
-            fn_80062890(68);
+            StartSoundEffect(68);
         }
         if (task->_14-- == 0) {
             task->_14 = 100;
@@ -1517,10 +1517,10 @@ void fn_2_3D878(void) {
         break;
     case 3:
         if (task->_14 == 50) {
-            fn_80062890(lbl_2_data_3C40[lbl_2_bss_1A8248->_441C]);
+            StartSoundEffect(lbl_2_data_3C40[lbl_2_bss_1A8248->_441C]);
         }
         if (task->_14 == 50) {
-            fn_8006877C(12);
+            PlayStreamTrack(12);
         }
         if (task->_14-- == 0) {
             task->_14 = 180;
@@ -1557,7 +1557,7 @@ void fn_2_3D5C4(void) {
 
     switch (task->_28) {
     case 0:
-        fn_2_45354();
+        ChallengeBuildFlaggedCharList();
         lbl_2_bss_1A824C->_197867 = 0;
         task->_14 = 1;
         if (lbl_2_bss_1A824C->_197866 == 0) {
@@ -1578,7 +1578,7 @@ void fn_2_3D5C4(void) {
             lbl_2_bss_1A8234->_162604[1][42] = 1;
         }
         task->_14 = 12;
-        fn_80062890(56);
+        StartSoundEffect(56);
         task->_28 = 3;
         break;
     case 3:
@@ -1607,7 +1607,7 @@ void fn_2_3D5C4(void) {
         }
         break;
     case 6:
-        fn_2_450E4();
+        ChallengeMarkListedChars();
         ((MenuTask0840*)lbl_803CC1B8)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
@@ -1621,15 +1621,15 @@ void fn_2_3D5C4(void) {
 }
 
 // .text:0x0003CD34 size:0x890
-void fn_2_3CD34(void) {
+void ChallengeShopTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
     MenuTask0840* child;
 
     switch (task->_28) {
     case 0:
-        fn_2_42638();
-        fn_2_45E48();
-        fn_2_3C7DC();
+        ChallengeShopSnapshotOwned();
+        StarMissionSaveGoalStates();
+        ChallengeShopRefreshStock();
         lbl_2_bss_1A824C->_197726 = 0;
         lbl_2_bss_1A824C->_19772A = 0;
         lbl_2_bss_1A824C->_197728 = 0;
@@ -1641,9 +1641,9 @@ void fn_2_3CD34(void) {
     case 1:
         if (task->_14-- == 0) {
             if (lbl_2_bss_1A824C->_19789F[lbl_2_bss_1A824C->_197726] == 2) {
-                fn_2_50B0C(620, 0);
+                RunMenuDialogScript(620, 0);
             } else {
-                fn_2_50B0C(lbl_2_bss_1A824C->_197726 + 621, 0);
+                RunMenuDialogScript(lbl_2_bss_1A824C->_197726 + 621, 0);
             }
             task->_28 = 2;
         }
@@ -1651,28 +1651,28 @@ void fn_2_3CD34(void) {
     case 2:
         if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat == 8 || lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat == 4) {
             lbl_2_bss_1A8234->_162604[6][43] = 1;
-            fn_2_46D94(&lbl_2_bss_1A824C->_197728, &lbl_2_bss_1A824C->_19772A, lbl_2_bss_1A824C->_19772C, 6, 9);
+            MenuListCursorInput(&lbl_2_bss_1A824C->_197728, &lbl_2_bss_1A824C->_19772A, lbl_2_bss_1A824C->_19772C, 6, 9);
             lbl_2_bss_1A824C->_197726 = lbl_2_bss_1A824C->_197728 + lbl_2_bss_1A824C->_19772A;
             if (lbl_2_bss_1A824C->_19789F[lbl_2_bss_1A824C->_197726] == 2) {
-                fn_2_50B0C(620, 0);
+                RunMenuDialogScript(620, 0);
             } else {
-                fn_2_50B0C(lbl_2_bss_1A824C->_197726 + 621, 0);
+                RunMenuDialogScript(lbl_2_bss_1A824C->_197726 + 621, 0);
             }
             task->_28 = 3;
         } else {
             lbl_2_bss_1A824C->_197726 = lbl_2_bss_1A824C->_197728 + lbl_2_bss_1A824C->_19772A;
             if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x100) {
                 if (lbl_2_bss_1A824C->_19789F[lbl_2_bss_1A824C->_197726] == 2) {
-                    fn_2_50B0C(615, 0);
+                    RunMenuDialogScript(615, 0);
                     sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                 } else if (lbl_2_bss_1A824C->_19789F[lbl_2_bss_1A824C->_197726] == 1) {
-                    fn_2_50B0C(617, 0);
+                    RunMenuDialogScript(617, 0);
                     sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                 } else if (lbl_2_bss_1A824C->_19789F[lbl_2_bss_1A824C->_197726] == 0 && lbl_2_data_3764[lbl_2_bss_1A824C->_197726][lbl_2_bss_1A8248->_4415] > lbl_2_bss_1A8248->_43BC) {
-                    fn_2_50B0C(616, 0);
+                    RunMenuDialogScript(616, 0);
                     sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                 } else if (lbl_2_bss_1A8248->_444B == lbl_2_bss_1A824C->_197726 && lbl_2_data_373C[lbl_2_bss_1A824C->_197726] == 1) {
-                    fn_2_50B0C(617, 0);
+                    RunMenuDialogScript(617, 0);
                     sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                 } else {
                     task->_28 = 7;
@@ -1686,9 +1686,9 @@ void fn_2_3CD34(void) {
         break;
     case 7:
         if (lbl_2_bss_1A8248->_444B == -1 || lbl_2_data_373C[lbl_2_bss_1A824C->_197726] == 0) {
-            fn_2_50CC0(612);
+            StartMenuDialogScript(612);
         } else {
-            fn_2_50CC0(613);
+            StartMenuDialogScript(613);
         }
         task->_10 = 0;
         task->_28 = 8;
@@ -1696,27 +1696,27 @@ void fn_2_3CD34(void) {
     case 8:
         if (task->_10 == 1 && lbl_2_bss_1A824C->_1972B0 == 0) {
             lbl_2_bss_1A8234->_162604[3][43] = 1;
-            fn_2_50B0C(618, 0);
+            RunMenuDialogScript(618, 0);
             if (lbl_2_data_373C[lbl_2_bss_1A824C->_197726] == 1) {
                 lbl_2_bss_1A8234->_162604[3][46] = 1;
                 lbl_2_bss_1A8248->_444A = 1;
                 lbl_2_bss_1A8248->_444B = lbl_2_bss_1A824C->_197726;
             }
             lbl_2_bss_1A8248->_43C2[lbl_2_bss_1A824C->_197726] = 1;
-            fn_2_3C7DC();
+            ChallengeShopRefreshStock();
             if (lbl_2_bss_1A824C->_197726 == 18) {
                 lbl_2_bss_1A824C->_19789E = 1;
             }
             lbl_2_bss_1A824C->_1978F4 = 1;
             lbl_2_bss_1A824C->_1978F5 = lbl_2_bss_1A824C->_197726;
-            lbl_2_bss_1A824C->_1976A8 = fn_80062890(12);
+            lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(12);
             task->_14 = 16;
             task->_28 = 4;
         } else if (task->_10 == 1 && lbl_2_bss_1A824C->_1972B0 == 1) {
             if (lbl_2_bss_1A824C->_19789F[lbl_2_bss_1A824C->_197726] == 2) {
-                fn_2_50B0C(620, 0);
+                RunMenuDialogScript(620, 0);
             } else {
-                fn_2_50B0C(lbl_2_bss_1A824C->_197726 + 621, 0);
+                RunMenuDialogScript(lbl_2_bss_1A824C->_197726 + 621, 0);
             }
             task->_28 = 2;
         }
@@ -1730,9 +1730,9 @@ void fn_2_3CD34(void) {
         }
         break;
     case 5:
-        fn_2_46D34(-lbl_2_data_3764[lbl_2_bss_1A824C->_197726][lbl_2_bss_1A8248->_4415]);
+        ChallengeAddCoins(-lbl_2_data_3764[lbl_2_bss_1A824C->_197726][lbl_2_bss_1A8248->_4415]);
         if (lbl_2_bss_1A8248->_43BE > 0) {
-            child = fn_800B0A5C_insertQueue(fn_2_3F66C, 2);
+            child = fn_800B0A5C_insertQueue(ChallengeCoinCountDownTask, 2);
             child->_28 = 0;
             task->_10 = 0;
         } else {
@@ -1749,10 +1749,10 @@ void fn_2_3CD34(void) {
         }
         break;
     case 9:
-        fn_2_44014();
-        fn_2_43E8C();
-        fn_2_432EC();
-        fn_2_50CC0(619);
+        StarMissionEvalShopItemGoals();
+        StarMissionEvalShopBuyGoals();
+        StarMissionUpdateUnlocks();
+        StartMenuDialogScript(619);
         task->_10 = 0;
         task->_28 = 10;
         break;
@@ -1766,7 +1766,7 @@ void fn_2_3CD34(void) {
             lbl_2_bss_1A8234->_162604[8][14] = 1;
             lbl_2_bss_1A8234->_162604[8][61] = 1;
             lbl_2_bss_1A8234->_162604[8][62] = 1;
-            child = fn_800B0A5C_insertQueue(fn_2_38538, 2);
+            child = fn_800B0A5C_insertQueue(MenuDialogSpeakersHideTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             task->_28 = 11;
@@ -1796,13 +1796,13 @@ void fn_2_3CD34(void) {
 }
 
 // .text:0x0003C7DC size:0x558
-void fn_2_3C7DC(void) {
+void ChallengeShopRefreshStock(void) {
     s32 i;
 
     for (i = 0; i < 20; i++) {
         lbl_2_bss_1A824C->_19789F[i] = 0;
     }
-    fn_8006C6C4();
+    ChallengeCountOwned();
     for (i = 0; i < 20; i++) {
         if (lbl_2_data_373C[i] == 1) {
             if (i == 5 && lbl_2_bss_1A8248->_442C == 0) {
@@ -1833,62 +1833,62 @@ void fn_2_3C7DC(void) {
         } else if (lbl_2_data_373C[i] == 0 && lbl_2_bss_1A8248->_43C2[i] == 0) {
             switch (i) {
             case 6:
-                if (fn_8006C79C(0) == 0) {
+                if (ChallengeCharOwned(0) == 0) {
                     lbl_2_bss_1A824C->_19789F[i] = 2;
                 }
                 break;
             case 8:
-                if (fn_8006C79C(4) == 0) {
+                if (ChallengeCharOwned(4) == 0) {
                     lbl_2_bss_1A824C->_19789F[i] = 2;
                 }
                 break;
             case 10:
-                if (fn_8006C79C(10) == 0) {
+                if (ChallengeCharOwned(10) == 0) {
                     lbl_2_bss_1A824C->_19789F[i] = 2;
                 }
                 break;
             case 12:
-                if (fn_8006C79C(6) == 0) {
+                if (ChallengeCharOwned(6) == 0) {
                     lbl_2_bss_1A824C->_19789F[i] = 2;
                 }
                 break;
             case 14:
-                if (fn_8006C79C(2) == 0) {
+                if (ChallengeCharOwned(2) == 0) {
                     lbl_2_bss_1A824C->_19789F[i] = 2;
                 }
                 break;
             case 16:
-                if (fn_8006C79C(9) == 0) {
+                if (ChallengeCharOwned(9) == 0) {
                     lbl_2_bss_1A824C->_19789F[i] = 2;
                 }
                 break;
             case 7:
-                if (fn_8006C79C(1) == 0) {
+                if (ChallengeCharOwned(1) == 0) {
                     lbl_2_bss_1A824C->_19789F[i] = 2;
                 }
                 break;
             case 9:
-                if (fn_8006C79C(5) == 0) {
+                if (ChallengeCharOwned(5) == 0) {
                     lbl_2_bss_1A824C->_19789F[i] = 2;
                 }
                 break;
             case 11:
-                if (fn_8006C79C(11) == 0) {
+                if (ChallengeCharOwned(11) == 0) {
                     lbl_2_bss_1A824C->_19789F[i] = 2;
                 }
                 break;
             case 13:
-                if (fn_8006C79C(17) == 0) {
+                if (ChallengeCharOwned(17) == 0) {
                     lbl_2_bss_1A824C->_19789F[i] = 2;
                 }
                 break;
             case 15:
-                if (fn_8006C79C(3) == 0) {
+                if (ChallengeCharOwned(3) == 0) {
                     lbl_2_bss_1A824C->_19789F[i] = 2;
                 }
                 break;
             case 17:
-                if (fn_8006C79C(19) == 0) {
+                if (ChallengeCharOwned(19) == 0) {
                     lbl_2_bss_1A824C->_19789F[i] = 2;
                 }
                 break;
@@ -1909,7 +1909,7 @@ void fn_2_3C53C(void) {
     switch (task->_28) {
     case 0:
         lbl_2_bss_1A824C->_1978F0 = 0;
-        fn_2_42490();
+        ChallengeShopBuildOwnedList();
         if (lbl_2_bss_1A824C->_1978EF > 0) {
             task->_14 = 1;
             task->_28 = 1;
@@ -1924,7 +1924,7 @@ void fn_2_3C53C(void) {
         break;
     case 2:
         lbl_2_bss_1A8234->_162604[1][60] = 1;
-        fn_80062890(56);
+        StartSoundEffect(56);
         task->_14 = 10;
         task->_28 = 3;
         break;
@@ -1985,7 +1985,7 @@ void fn_2_3C3EC(void) {
             if (lbl_2_bss_1A8248->_4431[lbl_2_bss_1A8248->_4420] == 0) {
                 lbl_2_bss_1A8248->_4431[lbl_2_bss_1A8248->_4420] = 1;
                 task->_14 = 60;
-                fn_2_72054(lbl_2_bss_1A8248->_441E, 15);
+                SetMapWalkerState(lbl_2_bss_1A8248->_441E, 15);
                 task->_28 = 2;
             } else {
                 task->_28 = 3;
@@ -2011,7 +2011,7 @@ void fn_2_3C3EC(void) {
 }
 
 // .text:0x0003C168 size:0x284
-void fn_2_3C168(void) {
+void MapCamFocusNextNodeTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
     s16 id;
     s32 i;
@@ -2033,10 +2033,10 @@ void fn_2_3C168(void) {
                 }
             }
             if (lbl_2_bss_1A824C->_197851 != -1) {
-                fn_2_94854(11);
-                fn_2_9461C(lbl_2_bss_1A824C->_197851 + 7);
-                fn_2_94604(1);
-                fn_2_94634(1);
+                MenuCamSetEyePreset(11);
+                MenuCamSetFollowTarget(lbl_2_bss_1A824C->_197851 + 7);
+                MenuCamSetFollowMode(1);
+                MenuCamLoadPreset(1);
                 task->_14 = 60;
                 task->_28 = 2;
             } else {
@@ -2063,7 +2063,7 @@ void fn_2_3C168(void) {
 }
 
 // .text:0x0003C03C size:0x12C
-void fn_2_3C03C(void) {
+void MapCamFocusPlayerTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -2073,10 +2073,10 @@ void fn_2_3C03C(void) {
         break;
     case 1:
         if (task->_14-- == 0) {
-            fn_2_94854(11);
-            fn_2_9461C(0);
-            fn_2_94604(1);
-            fn_2_94634(1);
+            MenuCamSetEyePreset(11);
+            MenuCamSetFollowTarget(0);
+            MenuCamSetFollowMode(1);
+            MenuCamLoadPreset(1);
             task->_14 = 20;
             task->_28 = 2;
         }
@@ -2100,7 +2100,7 @@ void fn_2_3C03C(void) {
 }
 
 // .text:0x0003BD88 size:0x2B4
-void fn_2_3BD88(void) {
+void MapWarpEnterTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
     Vec pos;
 
@@ -2111,7 +2111,7 @@ void fn_2_3BD88(void) {
         break;
     case 1:
         if (task->_14-- == 0) {
-            fn_2_72054(0, 19);
+            SetMapWalkerState(0, 19);
             task->_14 = 50;
             task->_28 = 2;
         }
@@ -2119,16 +2119,16 @@ void fn_2_3BD88(void) {
     case 2:
         if (task->_14 == 12) {
             if (lbl_2_bss_1A8248->_16C2 == 18) {
-                fn_2_92654(25, 9);
+                SetMapPropState(25, 9);
             } else {
-                fn_2_92654(26, 9);
+                SetMapPropState(26, 9);
             }
         }
         if (task->_14-- == 0) {
-            fn_80062890(11);
+            StartSoundEffect(11);
         }
-        if (fn_2_6AF9C(0) == 1) {
-            fn_2_6AF80(0, 0);
+        if (MapWalkerArrived(0) == 1) {
+            MapWalkerSetEvent(0, 0);
             task->_28 = 3;
         }
         break;
@@ -2139,24 +2139,24 @@ void fn_2_3BD88(void) {
         if (lbl_2_bss_1A8248->_16C0 == 48) {
             memcpy(&pos, &lbl_2_data_3198[26]._00, sizeof(Vec));
             PSVECScale(&pos, 0.5f, &pos);
-            fn_2_6AABC(0, &pos);
-            fn_2_92654(26, 9);
+            MapWalkerSetPos(0, &pos);
+            SetMapPropState(26, 9);
         } else {
             memcpy(&pos, &lbl_2_data_3198[25]._00, sizeof(Vec));
             PSVECScale(&pos, 0.5f, &pos);
-            fn_2_6AABC(0, &pos);
-            fn_2_92654(25, 9);
+            MapWalkerSetPos(0, &pos);
+            SetMapPropState(25, 9);
         }
         task->_28 = 5;
         break;
     case 5:
-        fn_2_72054(0, 20);
+        SetMapWalkerState(0, 20);
         task->_28 = 6;
         break;
     case 6:
-        if (fn_2_6AF9C(0) == 1) {
-            fn_2_6AF80(0, 0);
-            fn_2_72054(0, 4);
+        if (MapWalkerArrived(0) == 1) {
+            MapWalkerSetEvent(0, 0);
+            SetMapWalkerState(0, 4);
             if (lbl_2_bss_1A8248->_16C0 == 48) {
                 lbl_2_bss_1A8248->_16C2 = 50;
                 lbl_2_bss_1A8248->_16C0 = 50;
@@ -2181,7 +2181,7 @@ void fn_2_3BD88(void) {
 }
 
 // .text:0x0003BC24 size:0x164
-void fn_2_3BC24(void) {
+void MapWarpPropsAppearTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -2192,13 +2192,13 @@ void fn_2_3BC24(void) {
         break;
     case 1:
         if (task->_14-- == 0) {
-            fn_2_90428(25);
-            fn_2_92654(25, 8);
-            fn_2_90428(26);
-            fn_2_92654(26, 1);
-            fn_2_90428(27);
-            fn_2_92654(27, 2);
-            fn_80062890(66);
+            PlaceMapProp(25);
+            SetMapPropState(25, 8);
+            PlaceMapProp(26);
+            SetMapPropState(26, 1);
+            PlaceMapProp(27);
+            SetMapPropState(27, 2);
+            StartSoundEffect(66);
             task->_14 = 180;
             task->_28 = 2;
         }
@@ -2271,7 +2271,7 @@ void fn_2_3BA40(void) {
 }
 
 // .text:0x0003AF08 size:0xB38
-void fn_2_3AF08(void) {
+void ChallengeItemsScreenTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
     MenuTask0840* child;
     s32 i;
@@ -2304,7 +2304,7 @@ void fn_2_3AF08(void) {
         lbl_2_bss_1A8234->_162604[1][49] = 1;
         lbl_2_bss_1A8234->_162604[1][52] = 1;
         lbl_8034E978._03 = lbl_2_bss_1A8248->_4415;
-        fn_800B0A5C_insertQueue(fn_80053FE8, 0);
+        fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 0);
         lbl_8034E978._00 = 14;
         setScreen(14);
         changeScene(1, 6);
@@ -2377,12 +2377,12 @@ void fn_2_3AF08(void) {
             task->_14 = 50;
             task->_28 = 7;
         } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x100) {
-            if (fn_8006C79C(lbl_800E869C[lbl_2_bss_1A824C->_197706]) == 1) {
+            if (ChallengeCharOwned(lbl_800E869C[lbl_2_bss_1A824C->_197706]) == 1) {
                 lbl_2_bss_1A824C->_197712 = 0;
                 lbl_2_bss_1A824C->_197710 = 0;
                 lbl_2_bss_1A824C->_19770C = 0;
                 lbl_2_bss_1A824C->_19770E = 0;
-                lbl_2_bss_1A824C->_197714 = lbl_8010B438[fn_2_44F14(lbl_800E869C[lbl_2_bss_1A824C->_197706])];
+                lbl_2_bss_1A824C->_197714 = lbl_8010B438[StarMissionCharGoalCount(lbl_800E869C[lbl_2_bss_1A824C->_197706])];
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 task->_28 = 8;
             } else {
@@ -2606,7 +2606,7 @@ void fn_2_3A8FC(void) {
 }
 
 // .text:0x000399C0 size:0xF3C
-void fn_2_399C0(void) {
+void ChallengeTeamRosterScreenTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
     GameInitVariables* settings = &g_d_GameSettings;
     MenuTask0840* child;
@@ -2615,7 +2615,7 @@ void fn_2_399C0(void) {
     switch (task->_28) {
     case 0:
         fn_2_45204();
-        fn_2_45A84();
+        StarMissionFindNewCompletions();
         for (i = 0; i < 54; i++) {
             if (lbl_2_bss_1A8248->_444D[i] == 1) {
                 lbl_2_bss_1A824C->_1978F8 = 1;
@@ -2667,7 +2667,7 @@ void fn_2_399C0(void) {
         task->_14 = 40;
         if (lbl_2_bss_1A824C->_1978F7 == 0) {
             lbl_8034E978._03 = lbl_2_bss_1A8248->_4415;
-            fn_800B0A5C_insertQueue(fn_80053FE8, 0);
+            fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 0);
             if (lbl_2_bss_1A824C->_1978F8 == 1) {
                 if (lbl_2_bss_1A824C->_197843 == 0) {
                     if (settings->someChallengeModeFlag == 1) {
@@ -2676,7 +2676,7 @@ void fn_2_399C0(void) {
                         setScreen(39);
                     }
                 }
-                fn_80062890(57);
+                StartSoundEffect(57);
             } else if (lbl_2_bss_1A824C->_197843 == 0) {
                 setScreen(41);
             } else if (lbl_2_bss_1A824C->_197843 == 1) {
@@ -2687,10 +2687,10 @@ void fn_2_399C0(void) {
             lbl_2_bss_1A824C->_1978F6 = 0;
         } else {
             lbl_8034E978._03 = lbl_2_bss_1A8248->_4415;
-            fn_800B0A5C_insertQueue(fn_80053FE8, 0);
+            fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 0);
             if (lbl_2_bss_1A824C->_1978F9 == 1) {
                 setScreen(43);
-                fn_80062890(63);
+                StartSoundEffect(63);
             } else {
                 setScreen(44);
             }
@@ -2731,7 +2731,7 @@ void fn_2_399C0(void) {
             lbl_2_bss_1A824C->_1978F6 = 1;
             if (lbl_2_bss_1A824C->_1978F9 == 1) {
                 setScreen(43);
-                fn_80062890(63);
+                StartSoundEffect(63);
             } else {
                 setScreen(44);
             }
@@ -2802,12 +2802,12 @@ void fn_2_399C0(void) {
             if (lbl_2_bss_1A824C->_19770A == 0 && lbl_2_bss_1A824C->_197708 == 5) {
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 task->_28 = 12;
-            } else if (fn_8006C79C(lbl_800E869C[lbl_2_bss_1A824C->_197706]) == 1) {
+            } else if (ChallengeCharOwned(lbl_800E869C[lbl_2_bss_1A824C->_197706]) == 1) {
                 lbl_2_bss_1A824C->_197712 = 0;
                 lbl_2_bss_1A824C->_197710 = 0;
                 lbl_2_bss_1A824C->_19770C = 0;
                 lbl_2_bss_1A824C->_19770E = 0;
-                lbl_2_bss_1A824C->_197714 = lbl_8010B438[fn_2_44F14(lbl_800E869C[lbl_2_bss_1A824C->_197706])];
+                lbl_2_bss_1A824C->_197714 = lbl_8010B438[StarMissionCharGoalCount(lbl_800E869C[lbl_2_bss_1A824C->_197706])];
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 task->_28 = 10;
             } else {
@@ -2873,7 +2873,7 @@ void fn_2_399C0(void) {
             task->_14 = 1;
         }
         changeScene(1, 6);
-        fn_2_72054(0, 4);
+        SetMapWalkerState(0, 4);
         task->_28 = 16;
         break;
     case 16:
@@ -2933,7 +2933,7 @@ void fn_2_397AC(void) {
                 task->_28 = 3;
             }
         }
-        fn_8000FF04(4, 0x2DF, 100, 200, 9, -1, 0);
+        TextCreate(4, 0x2DF, 100, 200, 9, -1, 0);
         break;
     case 3:
         task->_14 = 16;
@@ -2954,7 +2954,7 @@ void fn_2_397AC(void) {
 }
 
 // .text:0x00039408 size:0x3A4
-void fn_2_39408(void) {
+void MapYesNoPromptTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
     u16 buttons;
 
@@ -3069,9 +3069,9 @@ void fn_2_391B4(void) {
             }
         }
         if (task->_16 == 0) {
-            fn_8000FF04(4, 0x2E0, 100, 200, 9, -1, 0);
+            TextCreate(4, 0x2E0, 100, 200, 9, -1, 0);
         } else {
-            fn_8000FF04(4, lbl_2_bss_1A8248->_4420 + 0x2ED, 100, 200, 9, -1, 0);
+            TextCreate(4, lbl_2_bss_1A8248->_4420 + 0x2ED, 100, 200, 9, -1, 0);
         }
         break;
     case 3:
@@ -3093,7 +3093,7 @@ void fn_2_391B4(void) {
 }
 
 // .text:0x00038F48 size:0x26C
-void fn_2_38F48(void) {
+void ChallengeLevelClearedTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
     s32 flag;
 
@@ -3103,11 +3103,11 @@ void fn_2_38F48(void) {
         if (lbl_2_bss_1A8244->_E4[lbl_2_bss_1A8248->_4415] == 0 && lbl_2_bss_1A8248->_4415 < 3) {
             flag = 1;
         }
-        fn_2_38EA8();
+        ChallengeAdvanceLevel();
         if (flag != 0) {
             task->_14 = 18;
             lbl_2_bss_1A8234->_162604[1][5] = 1;
-            fn_80062890(0x38);
+            StartSoundEffect(0x38);
             task->_28 = 1;
         } else {
             task->_28 = 4;
@@ -3144,7 +3144,7 @@ void fn_2_38F48(void) {
 }
 
 // .text:0x00038EA8 size:0xA0
-void fn_2_38EA8(void) {
+void ChallengeAdvanceLevel(void) {
     lbl_2_bss_1A8248->_4416 = lbl_2_bss_1A8248->_4415;
     lbl_2_bss_1A8244->_E4[lbl_2_bss_1A8248->_4415] = 1;
     if (lbl_2_bss_1A8248->_4415 < 3) {
@@ -3157,12 +3157,12 @@ void fn_2_38EA8(void) {
 }
 
 // .text:0x00038D44 size:0x164
-void fn_2_38D44(void) {
+void StarMissionCompletedPopupTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
     case 0:
-        if (fn_2_45A84() == 1) {
+        if (StarMissionFindNewCompletions() == 1) {
             task->_14 = 1;
             task->_28 = 1;
         } else {
@@ -3234,7 +3234,7 @@ void fn_2_38C14(void) {
 }
 
 // .text:0x00038A40 size:0x1D4
-void fn_2_38A40(void) {
+void MenuDialogSpeakersShowTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -3251,7 +3251,7 @@ void fn_2_38A40(void) {
             lbl_2_bss_1A8234->_162604[1][9] = 1;
         }
         if (lbl_2_bss_1A824C->_1978FA == 0) {
-            lbl_2_bss_1A824C->_1976A8 = fn_80062890(0x11);
+            lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(0x11);
         }
         lbl_2_bss_1A824C->_1978FA = 0;
         task->_28 = 1;
@@ -3275,7 +3275,7 @@ void fn_2_38A40(void) {
 }
 
 // .text:0x00038824 size:0x21C
-void fn_2_38824(void) {
+void MenuDialogSpeakerPortraitTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -3332,7 +3332,7 @@ void fn_2_38824(void) {
 }
 
 // .text:0x00038538 size:0x2EC
-void fn_2_38538(void) {
+void MenuDialogSpeakersHideTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -3375,7 +3375,7 @@ void fn_2_38538(void) {
                 break;
             }
         }
-        lbl_2_bss_1A824C->_1976A8 = fn_80062890(0x11);
+        lbl_2_bss_1A824C->_1976A8 = StartSoundEffect(0x11);
         task->_28 = 1;
         break;
     case 1:
@@ -3400,7 +3400,7 @@ void fn_2_38538(void) {
 }
 
 // .text:0x000382A0 size:0x298
-void fn_2_382A0(void) {
+void MenuDialogSpeakerPortraitHideTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -3517,7 +3517,7 @@ void fn_2_380B0(void) {
 }
 
 // .text:0x00037F04 size:0x1AC
-void fn_2_37F04(void) {
+void ChallengeMapClearPickedCharTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
     GameInitVariables* settings = &g_d_GameSettings;
 
@@ -3532,7 +3532,7 @@ void fn_2_37F04(void) {
         break;
     case 1:
         if (task->_14 == 4) {
-            fn_80062890(0x43);
+            StartSoundEffect(0x43);
         }
         if (task->_14-- == 0) {
             task->_28 = 2;
@@ -3565,7 +3565,7 @@ void fn_2_37F04(void) {
 }
 
 // .text:0x00037D98 size:0x16C
-void fn_2_37D98(void) {
+void ChallengeMapIntroTask(void) {
     MenuTask0840* task = lbl_803CC1B8;
 
     switch (task->_28) {
@@ -3583,7 +3583,7 @@ void fn_2_37D98(void) {
         task->_16++;
         break;
     case 2:
-        if (fn_8006862C(0x1A4, 0) == 0) {
+        if (StreamFadeOutStep(0x1A4, 0) == 0) {
             task->_28 = 3;
         }
         break;

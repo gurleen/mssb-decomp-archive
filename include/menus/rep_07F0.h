@@ -4,9 +4,9 @@
 #include "mssbTypes.h"
 
 void fn_2_3745C(void);
-void fn_2_37460(void);
-void fn_2_37630(void);
-void fn_2_379D0(void);
+void MenuMovieOpenTask(void);
+void MenuMovieLoadTask(void);
+void MenuMoviePlayTask(void);
 void fn_2_37D70(void);
 void fn_2_37D74(void);
 void fn_2_37D78(void);

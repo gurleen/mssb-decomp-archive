@@ -3,15 +3,15 @@
 
 #include "mssbTypes.h"
 
-void fn_3_7C1FC(BOOL arg0);
-void fn_3_7C4E4(void);
-void fn_3_7C7AC(void);
-void fn_3_7C9D8(BOOL keepCopies);
-void fn_3_7CE90(void);
-void fn_3_7CF88(void);
-void fn_3_7D2E0(void);
+void ReplayRestoreState(BOOL arg0);
+void ReplayRecordedFrame(void);
+void ReplaySaveState(void);
+void ReplayBeginPlayback(BOOL keepCopies);
+void ReplayRecordPlayResult(void);
+void ReplaySnapshotPlay(void);
+void ReplayRecordPads(void);
 void fn_3_7D39C(void);
-void fn_3_7D458(void);
-void fn_3_7D780(void);
+void ReplayTick(void);
+void ReplayClearFlags(void);
 
 #endif // !__GAME_rep_1330_H_

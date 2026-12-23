@@ -9,13 +9,13 @@
 
 // Stadium setup callbacks and compressed file records use the same stadium order.
 void (*lbl_3_data_10AB0[7])(void** files) = {
-    fn_3_C9DB4,
-    fn_3_C8650,
-    fn_3_D67CC,
-    fn_3_E4FC4,
-    fn_3_FA58C,
-    fn_3_F6FDC,
-    fn_3_E8B24,
+    StaC0Setup,
+    StaC1Setup,
+    StaC2Setup,
+    StaC3Setup,
+    StaC4Setup,
+    StaC5Setup,
+    StaC6Setup,
 };
 
 AssetLoadInstructions lbl_3_data_10ACC[7] = {

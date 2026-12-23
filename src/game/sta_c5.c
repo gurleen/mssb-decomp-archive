@@ -188,13 +188,13 @@ extern struct {
 } lbl_8036E548;
 
 extern u8 lbl_803CBBC0;
-extern void fn_800A7D4C(s32, void*);
+extern void GraphicAddToDrawList(s32, void*);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_800BDA24(StaC5Model* model);
+extern void ActorObjectUpdateBones(StaC5Model* model);
 
 extern void AnimateActorBones(StaC5Actor* actor);
-extern void fn_800B4CA0(StaC5Actor* actor, f32 frame);
-extern f32 fn_800B4A94(StaC5Actor* actor);
+extern void ACTSetAnimTime(StaC5Actor* actor, f32 frame);
+extern f32 ACTGetAnimTimeLeft(StaC5Actor* actor);
 
 typedef struct StaC5Particle {
     /* 0x00 */ struct StaC5Particle* next;
@@ -234,20 +234,20 @@ typedef struct {
 } StaC5Anim; // size: 0x5C
 
 extern StaC5ModelTable* ActorObjectInitTable(u16 count);
-extern void fn_800BDC88(StaC5ModelTable* table, u16 first, u16 last, void* model, void* anim, s32 arg5);
-extern void fn_800BD548(void* model, s32 count, ...);
-extern void fn_80025C58(void* anim, void* model);
-extern void fn_80025DDC(void* anim);
-extern void fn_80025FFC(void* anim, StaC5Anim* state);
-extern void fn_80025EEC(StaC5Anim* state, s32, s32);
-extern void fn_800B4AFC(StaC5Actor* actor, s32 flag);
+extern void ActorObjectCreate(StaC5ModelTable* table, u16 first, u16 last, void* model, void* anim, s32 arg5);
+extern void ActorObjectSetDrawArgs(void* model, s32 count, ...);
+extern void AnimHdr_Bind(void* anim, void* model);
+extern void AnimHdr_Relocate(void* anim);
+extern void AnimInst_Init(void* anim, StaC5Anim* state);
+extern void AnimInst_SetClip(StaC5Anim* state, s32, s32);
+extern void ACTSetAnimFlag(StaC5Actor* actor, s32 flag);
 extern void fn_800B0A5C_insertQueue(void (*func)(void), s32 arg);
 
-extern void fn_80033620(StaC5Emitter* emitter);
-extern void fn_80033964(StaC5Emitter* emitter);
-extern StaC5Emitter* fn_80033A24(BOOL (*update)(StaC5Emitter*), u8, s32, s32, s32, u8);
-extern void fn_80033F64(f32, f32, f32);
-extern void fn_80033CC8(StaC5Particle* particle, void* arg1);
+extern void ParticleListSortDepth(StaC5Emitter* emitter);
+extern void ParticleGroupFree(StaC5Emitter* emitter);
+extern StaC5Emitter* ParticleGroupCreate(BOOL (*update)(StaC5Emitter*), u8, s32, s32, s32, u8);
+extern void ParticleSetQuadSizeRot(f32, f32, f32);
+extern void ParticleDrawQuad(StaC5Particle* particle, void* arg1);
 
 typedef struct StadiumSort1D58 {
     /* 0x00 */ f32 depth;
@@ -319,13 +319,13 @@ typedef struct {
 } StaC5Fielder; // size: 0x268
 
 extern StaC5Fielder g_Fielders[9];
-extern s32 fn_800247E4(s32 x, s32 y, s32 width, s32 bytes);
-extern bool fn_800527C4(Vec* pos);
-extern void fn_80064430(Vec* pos, s32 type, f32 arg2, f32 arg3);
-extern BOOL fn_8001B728(s32, s32, Vec*);
-extern s32 fn_8005268C(void);
-extern void fn_8003A144(void);
-extern void* fn_80039AB4(void);
+extern s32 TexelOffset4x4(s32 x, s32 y, s32 width, s32 bytes);
+extern bool IsPointInView(Vec* pos);
+extern void SpawnBallImpactEffect(Vec* pos, s32 type, f32 arg2, f32 arg3);
+extern BOOL ModelPartTransformPoint(s32, s32, Vec*);
+extern s32 GetCurrentCamera(void);
+extern void CopyScreenToTexture(void);
+extern void* GetScreenCopyDesc(void);
 extern void SetDisplayStateTexture(void* tex, s32, s32);
 extern void DOSetWorldMatrix(StaC5Shape* shape, MtxPtr m);
 
@@ -333,7 +333,7 @@ extern struct {
     /* 0x00 */ u8 _00[0x1D];
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
-extern camera_803c639c_s* fn_80052734(s32 idx);
+extern camera_803c639c_s* GetCameraSnapshot(s32 idx);
 
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
@@ -378,8 +378,8 @@ static u8 lbl_3_data_1BA34[18] = { 1, 4, 4, 2, 3, 2, 2, 2, 2, 6, 6, 6, 8, 9, 8, 
 static f32 lbl_3_data_1BA48 = 48.0f;
 static f32 lbl_3_data_1BA4C[2][2] = { { 3.0f, 0.0f }, { -3.0f, 0.0f } };
 static StaC5View lbl_3_data_1BA5C[2] = {
-    { 0, fn_3_EEE3C },
-    { 0, fn_3_EEE3C },
+    { 0, StaC5ScreenWarpDraw },
+    { 0, StaC5ScreenWarpDraw },
 };
 static u8 lbl_3_data_1BA6C = 1;
 static u8 lbl_3_data_1BA6D = 1;
@@ -455,21 +455,21 @@ static inline void playStadiumSound(s32 sound) {
 }
 
 static inline void spawnDrawEffect(StaC5Draw* draw) {
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && fn_800527C4(&draw->_A0)) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && IsPointInView(&draw->_A0)) {
         switch (draw->_C6) {
         case 0:
             if (draw->_C7 % lbl_3_data_1B974 == 0) {
-                fn_80064430(&draw->_A0, 0, lbl_3_data_1B980, 0.0f);
+                SpawnBallImpactEffect(&draw->_A0, 0, lbl_3_data_1B980, 0.0f);
             }
             break;
         case 1:
             if (draw->_C7 % lbl_3_data_1B978 == 0) {
-                fn_80064430(&draw->_A0, 0, lbl_3_data_1B984, 0.0f);
+                SpawnBallImpactEffect(&draw->_A0, 0, lbl_3_data_1B984, 0.0f);
             }
             break;
         case 2:
             if (draw->_C7 % lbl_3_data_1B97C == 0) {
-                fn_80064430(&draw->_A0, 1, lbl_3_data_1B988, lbl_3_data_1B994);
+                SpawnBallImpactEffect(&draw->_A0, 1, lbl_3_data_1B988, lbl_3_data_1B994);
                 playStadiumSound(8);
             }
             break;
@@ -495,7 +495,7 @@ static inline void linkBallToPitcher(StaC5Ball* ball, s32 i) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_3_F6FDC(void** files) {
+void StaC5Setup(void** files) {
     StaC5Prop* prop;
     StaC5Prop2* fieldCursor;
     s32 n1;
@@ -530,15 +530,15 @@ void fn_3_F6FDC(void** files) {
 #endif
     count = 0;
     end = FALSE;
-    lbl_3_common_bss_350E4._18 = fn_3_B939C;
-    lbl_3_common_bss_350E4._1C = fn_3_EDFAC;
+    lbl_3_common_bss_350E4._18 = StadiumObjSetSorted;
+    lbl_3_common_bss_350E4._1C = StadiumSoundUpdate;
     lbl_3_bss_B15C = 1;
     if (g_d_GameSettings.GameModeSelected != 7) {
-        fn_3_B97C8(fn_3_F6FCC);
+        StadiumSetFreeHook(StaC5OnFree);
     }
     lbl_3_bss_AEE8 = 0;
     indices = lbl_3_common_bss_350E4._34 = _OSAllocFromHeap(4, 18 * sizeof(s32));
-    fn_3_B9D68(lbl_3_data_1BA34, 18, files, indices);
+    RelocateStadiumResources(lbl_3_data_1BA34, 18, files, indices);
     lbl_3_bss_B560[0] = files[0];
 
     prop = lbl_3_data_1B8FC;
@@ -569,51 +569,51 @@ void fn_3_F6FDC(void** files) {
     }
 #endif
     for (; i < (u8)n1; j++, i++) {
-        fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[1]], NULL, 0);
-        fn_3_B97DC(&lbl_8036E548._6C->models[j], files[indices[1] + 2]);
+        ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[1]], NULL, 0);
+        AnimCtrlSetBank(&lbl_8036E548._6C->models[j], files[indices[1] + 2]);
     }
     lbl_3_bss_B218 = j;
     pitcherModel = j;
-    fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[2]], NULL, 0);
-    fn_3_B97DC(&lbl_8036E548._6C->models[j], files[indices[2] + 2]);
+    ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[2]], NULL, 0);
+    AnimCtrlSetBank(&lbl_8036E548._6C->models[j], files[indices[2] + 2]);
 #ifdef __MWERKS__
     ((StaC5Model*)((u8*)lbl_8036E548._6C + (u32)j * sizeof(StaC5Model) +
                    OFFSET_OF(StaC5ModelTable, models)))->_5B = 2;
 #else
     getModel(j)->_5B = 2;
 #endif
-    fn_800B4AFC(lbl_8036E548._6C->models[j]._00, lbl_8036E548._6C->models[j]._5B & 1);
+    ACTSetAnimFlag(lbl_8036E548._6C->models[j]._00, lbl_8036E548._6C->models[j]._5B & 1);
     ballModel = j + 1;
-    fn_800BDC88(lbl_8036E548._6C, (u8)(j + 1), (u8)(j + 1), files[indices[3]], NULL, 0);
+    ActorObjectCreate(lbl_8036E548._6C, (u8)(j + 1), (u8)(j + 1), files[indices[3]], NULL, 0);
     j += 2;
     fieldModel = j;
     for (i = 0; i < (u8)n2; j++, i++) {
-        fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[4]], NULL, (s32)files[indices[4] + 2]);
-        fn_3_B98E8((struct StadiumModel1D58*)&lbl_8036E548._6C->models[j]);
+        ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[4]], NULL, (s32)files[indices[4] + 2]);
+        StadiumAllocNodeExtras((struct StadiumModel1D58*)&lbl_8036E548._6C->models[j]);
     }
-    fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[5]], NULL, 0);
+    ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[5]], NULL, 0);
     extraModel = j + 1;
-    fn_800BDC88(lbl_8036E548._6C, extraModel, extraModel, files[indices[6]], NULL, 0);
-    fn_800BDC88(lbl_8036E548._6C, (u8)(j + 2), (u8)(j + 2), files[indices[7]], NULL, 0);
+    ActorObjectCreate(lbl_8036E548._6C, extraModel, extraModel, files[indices[6]], NULL, 0);
+    ActorObjectCreate(lbl_8036E548._6C, (u8)(j + 2), (u8)(j + 2), files[indices[7]], NULL, 0);
     lbl_3_bss_B55C = &lbl_8036E548._6C->models[(u8)(j + 2)];
-    fn_800BDC88(lbl_8036E548._6C, (u8)(j + 3), (u8)(j + 3), files[indices[8]], NULL, 0);
+    ActorObjectCreate(lbl_8036E548._6C, (u8)(j + 3), (u8)(j + 3), files[indices[8]], NULL, 0);
     lbl_3_bss_B154[0] = files[indices[16]];
     lbl_3_bss_B154[1] = files[indices[17]];
     for (i = 0; i < (u8)(numModels + 4); i++) {
-        fn_800BD548(&lbl_8036E548._6C->models[i], 4, lbl_3_common_bss_350E4._20, lbl_3_common_bss_350E4._24,
+        ActorObjectSetDrawArgs(&lbl_8036E548._6C->models[i], 4, lbl_3_common_bss_350E4._20, lbl_3_common_bss_350E4._24,
                     lbl_3_common_bss_350E4._28, lbl_3_common_bss_350E4._2C);
     }
-    fn_80025DDC(files[indices[14]]);
-    fn_80025C58(files[indices[14]], &lbl_8036E548._6C->models[extraModel]);
+    AnimHdr_Relocate(files[indices[14]]);
+    AnimHdr_Bind(files[indices[14]], &lbl_8036E548._6C->models[extraModel]);
     lbl_3_bss_B1BC._00 = files[indices[15]];
-    fn_80025FFC(files[indices[14]], &lbl_3_bss_B1BC);
-    fn_80025EEC(&lbl_3_bss_B1BC, 0, 0);
+    AnimInst_Init(files[indices[14]], &lbl_3_bss_B1BC);
+    AnimInst_SetClip(&lbl_3_bss_B1BC, 0, 0);
     lbl_3_bss_B1BC._10 = 0.3f;
-    fn_80025DDC(files[indices[12]]);
-    fn_80025C58(files[indices[12]], &lbl_8036E548._6C->models[j]);
+    AnimHdr_Relocate(files[indices[12]]);
+    AnimHdr_Bind(files[indices[12]], &lbl_8036E548._6C->models[j]);
     lbl_3_bss_B160._00 = files[indices[13]];
-    fn_80025FFC(files[indices[12]], &lbl_3_bss_B160);
-    fn_80025EEC(&lbl_3_bss_B160, 0, 0);
+    AnimInst_Init(files[indices[12]], &lbl_3_bss_B160);
+    AnimInst_SetClip(&lbl_3_bss_B160, 0, 0);
 
     lbl_3_common_bss_350E4._30 = 25;
     lbl_3_common_bss_350E4._00 = _OSAllocFromHeap(0x20, 25 * sizeof(StaC5Draw));
@@ -658,11 +658,11 @@ void fn_3_F6FDC(void** files) {
 #endif
             draw->_78 = files[indices[9]];
             draw->_7C = NULL;
-            draw->_80 = fn_3_F1674;
+            draw->_80 = StaC5PropTakeBall;
             draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
             entry->_9C = i;
             entry->_C5 = count;
-            fn_3_F3BB0(entry);
+            StaC5BezierObjReset(entry);
             draw->_90_5 = 1;
             draw->_92 = 0xFF;
             draw->_8C = NULL;
@@ -676,7 +676,7 @@ void fn_3_F6FDC(void** files) {
             lbl_3_bss_B21E++;
         }
         end = FALSE;
-        fn_3_F38D4();
+        StaC5BinomialTableInit();
     }
 
     lbl_3_bss_B21F = count;
@@ -697,11 +697,11 @@ void fn_3_F6FDC(void** files) {
         entry->_C4 = 0;
         draw->_74 = &lbl_8036E548._6C->models[ballModel];
         draw->_78 = files[indices[10]];
-        draw->_7C = fn_3_F56CC;
-        draw->_80 = fn_3_F466C;
+        draw->_7C = StaC5BezierObjTick;
+        draw->_80 = StaC5BallPathChanged;
         draw->_90_7 = 1;
         draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
-        fn_3_F5C30((StaC5Ball*)entry);
+        StaC5BezierObjStop((StaC5Ball*)entry);
         draw->_90_5 = 1;
         draw->_92 = 0xFF;
         draw->_8C = NULL;
@@ -732,12 +732,12 @@ void fn_3_F6FDC(void** files) {
             entry->_9D = 2;
             draw->_74 = &lbl_8036E548._6C->models[i + fieldModel];
             draw->_78 = files[indices[11]];
-            draw->_7C = fn_3_F0FA4;
-            draw->_80 = fn_3_EEFD4;
+            draw->_7C = StaC5RollingObjTick;
+            draw->_80 = StaC5PropBallHit;
             draw->_90_7 = 1;
             draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
             entry->_9C = i;
-            fn_3_F1518(entry);
+            StaC5RollingObjReset(entry);
             draw->_90_5 = 1;
             draw->_92 = 0xFF;
             draw->_8C = NULL;
@@ -789,7 +789,7 @@ void fn_3_F6FDC(void** files) {
     draw[1]._94 = 0;
     draw[1]._96 = -1;
     draw[1]._98 = 1;
-    fn_800B0A5C_insertQueue(fn_3_EEF24, 5);
+    fn_800B0A5C_insertQueue(StaC5ScreenWarpTask, 5);
 
     draw[2]._9D = 5;
     draw[2]._74 = &lbl_8036E548._6C->models[(u8)(j + 3)];
@@ -838,7 +838,7 @@ void fn_3_F6FDC(void** files) {
 
     lbl_3_common_bss_350E4._48 = NULL;
     if (g_d_GameSettings.GameModeSelected != 7) {
-        fn_3_F6C60();
+        RebuildSlotGroups();
     }
     lbl_3_bss_B11C[0][0] = 0.01f;
     lbl_3_bss_B11C[0][1] = 0.0f;
@@ -847,13 +847,13 @@ void fn_3_F6FDC(void** files) {
     lbl_3_bss_B11C[1][1] = 0.01f;
     lbl_3_bss_B11C[1][2] = 0.0f;
     GXSetIndTexMtx(GX_ITM_0, lbl_3_bss_B11C, 2);
-    lbl_3_bss_B118 = fn_3_B9534(16, 16, &lbl_3_bss_B134);
+    lbl_3_bss_B118 = StadiumClaimScratchTexture(16, 16, &lbl_3_bss_B134);
     if (lbl_3_bss_B118 == NULL) {
         OSPanic("sta_c5.c", 4136, "error\n");
     }
     for (y = 0; y < 16U; y++) {
         for (x = 0; x < 16U; x++) {
-            off = fn_800247E4(x, y, 16, 2);
+            off = TexelOffset4x4(x, y, 16, 2);
             lbl_3_bss_B118[off] = (u8)(rand() % 200) + 27;
             lbl_3_bss_B118[off + 1] = (u8)(rand() % 200) + 27;
         }
@@ -865,12 +865,12 @@ void fn_3_F6FDC(void** files) {
 #endif
 
 // .text:0x000F6FCC size:0x10 mapped:0x80736060
-void fn_3_F6FCC(void) {
+void StaC5OnFree(void) {
     lbl_3_bss_AEE8 = 1;
 }
 
 // .text:0x000F6C60 size:0x36C mapped:0x80735CF4
-void fn_3_F6C60(void) {
+void RebuildSlotGroups(void) {
     s32 n;
     u32 size;
 
@@ -885,19 +885,19 @@ void fn_3_F6C60(void) {
     memset(lbl_3_common_bss_350E4._48, 0, size);
     n = 0;
     if (lbl_3_bss_B21E) {
-        fn_3_F6A94(&n);
+        AddOffsetSlotGroup(&n);
     }
     if (lbl_3_bss_B220) {
-        fn_3_F6938(&n);
+        AddPlacedSlotGroups(&n);
     }
     if (lbl_3_bss_B21C) {
-        fn_3_F66C8(&n);
+        AddSlotGroups(&n);
     }
     lbl_3_common_bss_350E4._64 = n;
 }
 
 // .text:0x000F6A94 size:0x1CC mapped:0x80735B28
-void fn_3_F6A94(s32* n) {
+void AddOffsetSlotGroup(s32* n) {
     Mtx m;
     Control control;
     struct StadiumObjectCollision* collision;
@@ -909,24 +909,24 @@ void fn_3_F6A94(s32* n) {
         lbl_3_common_bss_350E4._44[index] = lbl_3_bss_B21D + i;
         lbl_3_common_bss_350E4._3C[*n]++;
     }
-    fn_3_B8574();
+    BoundsReset();
     collision = lbl_3_common_bss_350E4._00[lbl_3_bss_B21D]._78;
     control.type = 0;
     CTRLSetTranslation(&control, -50.0f, 0.0f, 40.0f);
     CTRLBuildMatrix(&control, m);
-    fn_3_B8464(m, collision);
+    BoundsAddModel(m, collision);
     control.type = 0;
     CTRLSetTranslation(&control, 50.0f, -20.0f, 95.0f);
     CTRLBuildMatrix(&control, m);
-    fn_3_B8464(m, collision);
+    BoundsAddModel(m, collision);
     if (lbl_3_common_bss_350E4._3C[*n] != 0) {
-        fn_3_B8414(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
+        BoundsGet(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
         (*n)++;
     }
 }
 
 // .text:0x000F6938 size:0x15C mapped:0x807359CC
-void fn_3_F6938(s32* n) {
+void AddPlacedSlotGroups(s32* n) {
     Mtx m;
     Control control;
     s32 i;
@@ -947,15 +947,15 @@ void fn_3_F6938(s32* n) {
                            lbl_3_data_1B884[draw->_9C].pos.z);
         CTRLSetScale(&control, 1.5f, 1.5f, 1.5f);
         CTRLBuildMatrix(&control, m);
-        fn_3_B8574();
-        fn_3_B8464(m, collision);
-        fn_3_B8414(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
+        BoundsReset();
+        BoundsAddModel(m, collision);
+        BoundsGet(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
         (*n)++;
     }
 }
 
 // .text:0x000F66C8 size:0x270 mapped:0x8073575C
-void fn_3_F66C8(s32* n) {
+void AddSlotGroups(s32* n) {
     Mtx m;
     Control control;
     s32 i;
@@ -969,7 +969,7 @@ void fn_3_F66C8(s32* n) {
     struct StadiumObjectCollision* collision;
     StaC5Draw* draw;
 
-    fn_3_B8574();
+    BoundsReset();
     for (i = 0; i < lbl_3_bss_B21C; i++) {
         start = lbl_3_common_bss_350E4._40[*n] = lbl_3_common_bss_350E4._40[*n - 1] + lbl_3_common_bss_350E4._3C[*n - 1];
         idx = lbl_3_bss_B21B + i;
@@ -995,18 +995,18 @@ void fn_3_F66C8(s32* n) {
         collision = lbl_3_common_bss_350E4._00[lbl_3_bss_B21B]._78;
         CTRLSetTranslation(&control, minX, 0.0f, maxZ);
         CTRLBuildMatrix(&control, m);
-        fn_3_B8464(m, collision);
+        BoundsAddModel(m, collision);
         CTRLSetTranslation(&control, maxX, -5.0f, minZ);
         CTRLBuildMatrix(&control, m);
-        fn_3_B8464(m, collision);
-        fn_3_B8414(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
+        BoundsAddModel(m, collision);
+        BoundsGet(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
         (*n)++;
-        fn_3_B8574();
+        BoundsReset();
     }
 }
 
 // .text:0x000F65C8 size:0x100 mapped:0x8073565C
-void fn_3_F65C8(s32* n) {
+void StaC5AddObjBoundsGroup(s32* n) {
     Mtx m;
     Control control;
     StaC5Draw* draw;
@@ -1020,13 +1020,13 @@ void fn_3_F65C8(s32* n) {
     collision = draw->_78;
     control.type = 0;
     CTRLBuildMatrix(&control, m);
-    fn_3_B8464(m, collision);
-    fn_3_B8414(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
+    BoundsAddModel(m, collision);
+    BoundsGet(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
     (*n)++;
 }
 
 // .text:0x000F6504 size:0xC4 mapped:0x80735598
-struct StadiumObjectCollision* fn_3_F6504(s32 idx, MtxPtr mtx) {
+struct StadiumObjectCollision* StaC5HazardMatrix(s32 idx, MtxPtr mtx) {
     if (lbl_3_common_bss_350E4._00[idx]._9D == 2) {
         if (lbl_3_common_bss_350E4._00[idx]._C6 < 3 && g_Ball.ballState != BALL_STATE_HELD) {
             CTRLBuildMatrix(&lbl_3_common_bss_350E4._00[idx].control, mtx);
@@ -1052,7 +1052,7 @@ struct StadiumObjectCollision* fn_3_F6504(s32 idx, MtxPtr mtx) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
+void BuildSlotEntryList(MtxPtr view, StadiumSort1D58* sort) {
     Vec pos;
     int partnerId;
     StaC5Draw* obj;
@@ -1081,7 +1081,7 @@ void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
         obj = &lbl_3_common_bss_350E4._00[lbl_3_common_bss_350E4._30 - 1];
         i = lbl_3_common_bss_350E4._30 - 1;
         m = lbl_3_common_bss_350E4._30 - 1;
-        // fn_3_F6FDC leaves the last slots inactive, so the first pass
+        // StaC5Setup leaves the last slots inactive, so the first pass
         // assigns draw before the type check can use it.
         do {
             if (obj->_90_7) {
@@ -1102,12 +1102,12 @@ void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
             }
             draw = --obj;
         } while (i-- != 0);
-        buf = fn_800ACF34(0x20, (lbl_3_common_bss_350E4._30 - m) * sizeof(StadiumSort1D58));
-        fn_800C07BC(&sort[m], buf, lbl_3_common_bss_350E4._30 - m, sizeof(StadiumSort1D58), fn_3_F5F28);
-        fn_800ACF14(buf);
+        buf = HeapAllocHigh(0x20, (lbl_3_common_bss_350E4._30 - m) * sizeof(StadiumSort1D58));
+        MergeSort(&sort[m], buf, lbl_3_common_bss_350E4._30 - m, sizeof(StadiumSort1D58), StaC5DepthCompare);
+        HeapFreeHigh(buf);
         for (i = 0; i < lbl_3_bss_B220; i++) {
             ball = (StaC5Ball*)&lbl_3_common_bss_350E4._00[lbl_3_bss_B21F + i];
-            a = fn_3_F5E78(ball->_C5);
+            a = StaC5FindObjByKey(ball->_C5);
 #ifdef __MWERKS__
             // Keep the sort table in a separate register for the inlined partner lookup.
             {
@@ -1116,14 +1116,14 @@ void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
             }
 #endif
             partnerId = ball->_A0->_C5;
-            b = fn_3_F5E78(partnerId);
+            b = StaC5FindObjByKey(partnerId);
             if (a > b) {
                 tmp = sort[a];
                 sort[a] = sort[b];
                 sort[b] = tmp;
             }
         }
-        fn_3_F5F4C(view);
+        FadeSlotEntriesByDepth(view);
     } else {
         obj = lbl_3_common_bss_350E4._00;
         for (i = 0; i < lbl_3_common_bss_350E4._30; i++) {
@@ -1138,7 +1138,7 @@ void fn_3_F6084(MtxPtr view, StadiumSort1D58* sort) {
 #endif
 
 // .text:0x000F5F4C size:0x138 mapped:0x80734FE0
-void fn_3_F5F4C(MtxPtr mtx) {
+void FadeSlotEntriesByDepth(MtxPtr mtx) {
     Vec pos;
     StaC5Draw* draw;
     StadiumSort1D58* sort;
@@ -1164,7 +1164,7 @@ void fn_3_F5F4C(MtxPtr mtx) {
 }
 
 // .text:0x000F5F28 size:0x24 mapped:0x80734FBC
-s32 fn_3_F5F28(const void* a, const void* b) {
+s32 StaC5DepthCompare(const void* a, const void* b) {
     f32 da = *(const f32*)a;
     f32 db = *(const f32*)b;
 
@@ -1175,7 +1175,7 @@ s32 fn_3_F5F28(const void* a, const void* b) {
 }
 
 // .text:0x000F5EFC size:0x2C mapped:0x80734F90
-s32 fn_3_F5EFC(const void* a, const void* b) {
+s32 StaC5CompareU32(const void* a, const void* b) {
     u32 da = *(const u32*)a;
     u32 db = *(const u32*)b;
 
@@ -1186,7 +1186,7 @@ s32 fn_3_F5EFC(const void* a, const void* b) {
 }
 
 // .text:0x000F5E78 size:0x84 mapped:0x80734F0C
-s32 fn_3_F5E78(u8 id) {
+s32 StaC5FindObjByKey(u8 id) {
     u32 i;
     StadiumSort1D58* sort = &lbl_3_common_bss_350E4._14[lbl_3_common_bss_350E4._30];
 
@@ -1201,7 +1201,7 @@ s32 fn_3_F5E78(u8 id) {
 }
 
 // .text:0x000F5C30 size:0x248 mapped:0x80734CC4
-void fn_3_F5C30(StaC5Ball* obj) {
+void StaC5BezierObjStop(StaC5Ball* obj) {
     obj->pos.x = lbl_3_data_1B884[obj->_9C].pos.x;
     obj->pos.y = lbl_3_data_1B884[obj->_9C].pos.y;
     obj->pos.z = lbl_3_data_1B884[obj->_9C].pos.z;
@@ -1212,36 +1212,36 @@ void fn_3_F5C30(StaC5Ball* obj) {
     obj->vel.x = obj->vel.y = obj->vel.z = 0.0f;
     if (obj->_A4 != NULL) {
         if (obj->_A4->_08 != NULL) {
-            fn_80033964(obj->_A4);
+            ParticleGroupFree(obj->_A4);
             obj->_A4 = NULL;
         } else {
             obj->_A4 = NULL;
         }
     }
     if (obj->_A0 != NULL) {
-        fn_3_F3BB0(obj->_A0);
+        StaC5BezierObjReset(obj->_A0);
     }
     obj->_99 = 1;
     obj->_C4 = 0;
     if (lbl_3_data_1B820 != -1) {
-        fn_3_8B890(lbl_3_data_1B820);
+        SoundRemoveEmitter(lbl_3_data_1B820);
         lbl_3_data_1B820 = -1;
     }
 }
 
 // .text:0x000F56CC size:0x564 mapped:0x80734760
-void fn_3_F56CC(void* arg) {
+void StaC5BezierObjTick(void* arg) {
     StaC5Ball* obj = arg;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         return;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
-        fn_3_F5C30(obj);
+        StaC5BezierObjStop(obj);
         obj->_7C = fn_3_F46A0;
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
-            fn_3_F5C30(obj);
+            StaC5BezierObjStop(obj);
         }
         if (lbl_3_bss_AEE1) {
             lbl_3_bss_AEE1 = 0;
@@ -1254,13 +1254,13 @@ void fn_3_F56CC(void* arg) {
             obj->_99 = 0;
         }
         if (obj->_A0 != NULL) {
-            fn_3_F193C(obj->_A0);
+            StaC5BezierObjUpdate(obj->_A0);
         }
         switch (obj->_C4) {
         case 0:
         case 1:
         case 2:
-            fn_3_F4FBC(obj);
+            StaC5BezierObjAimAtBall(obj);
             break;
         case 3:
             fn_3_F4BA0(obj);
@@ -1270,7 +1270,7 @@ void fn_3_F56CC(void* arg) {
 }
 
 // .text:0x000F4FBC size:0x710 mapped:0x80734050
-void fn_3_F4FBC(StaC5Ball* obj) {
+void StaC5BezierObjAimAtBall(StaC5Ball* obj) {
     Vec dir;
     Vec unit;
     Vec fwd = { 0.0f, 0.0f, -1.0f };
@@ -1306,12 +1306,12 @@ void fn_3_F4FBC(StaC5Ball* obj) {
         }
         if (!lbl_3_bss_AEE2) {
             lbl_3_bss_AEE2 = 1;
-            if (fn_3_B7F70(100) + 1 > 63) {
+            if (RandomIntBelow(100) + 1 > 63) {
                 lbl_3_bss_AEE1 = 1;
             }
         }
         if (!lbl_3_bss_AEE1) {
-            fn_3_F4DAC();
+            StaC5PickObjForBall();
             lbl_3_bss_AEE1 = 1;
         }
         break;
@@ -1332,7 +1332,7 @@ void fn_3_F4FBC(StaC5Ball* obj) {
                 PSVECNormalize(&dir, &unit);
                 PSVECScale(&unit, 52.0f, &dir);
             }
-            fn_3_F31E0(obj->_A0, dir.x, dir.z);
+            StaC5BezierObjStartPath(obj->_A0, dir.x, dir.z);
             playStadiumSound(0);
         }
         break;
@@ -1348,7 +1348,7 @@ void fn_3_F4FBC(StaC5Ball* obj) {
             if (dir.z < 45.0f) {
                 dir.z = 45.0f;
             }
-            fn_3_F31E0(obj->_A0, dir.x, dir.z);
+            StaC5BezierObjStartPath(obj->_A0, dir.x, dir.z);
             fn_3_F4C4C(obj);
             obj->_A0->_C1 = 1;
             obj->_C4 = 3;
@@ -1359,7 +1359,7 @@ void fn_3_F4FBC(StaC5Ball* obj) {
 }
 
 // .text:0x000F4DAC size:0x210 mapped:0x80733E40
-void fn_3_F4DAC(void) {
+void StaC5PickObjForBall(void) {
     Vec vel;
     Vec dir;
     Vec forward = { 0.0f, 0.0f, 1.0f };
@@ -1378,7 +1378,7 @@ void fn_3_F4DAC(void) {
     speed = PSVECMag(&vel);
     angle = 57.29578f * (f32)acos(PSVECDotProduct(&dir, &forward));
     if (angle < 18.0f) {
-        roll = fn_3_B7F70(100);
+        roll = RandomIntBelow(100);
         while (roll / step != 0) {
             step += 100 / lbl_3_bss_B220;
             n++;
@@ -1461,15 +1461,15 @@ void fn_3_F46A0(void* arg) {
     obj->_C0 = -angle;
     CTRLSetRotation(&obj->control, 0.0f, obj->_C0, 0.0f);
     if (g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION) {
-        fn_3_F5C30(obj);
-        obj->_7C = fn_3_F56CC;
+        StaC5BezierObjStop(obj);
+        obj->_7C = StaC5BezierObjTick;
         return;
     }
-    fn_3_F193C(obj->_A0);
+    StaC5BezierObjUpdate(obj->_A0);
     switch (obj->_C4) {
     case 0:
         if (!lbl_3_bss_AEE1) {
-            fn_3_F31E0(obj->_A0, lbl_3_bss_AEEC, lbl_3_data_1BA48);
+            StaC5BezierObjStartPath(obj->_A0, lbl_3_bss_AEEC, lbl_3_data_1BA48);
             fn_3_F4C4C(obj);
             obj->_A0->_C1 = 1;
             obj->_C4 = 3;
@@ -1492,22 +1492,22 @@ void fn_3_F469C(void) {
 }
 
 // .text:0x000F466C size:0x30 mapped:0x80733700
-void fn_3_F466C(void) {
-    fn_3_27648();
+void StaC5BallPathChanged(void) {
+    EndFielderCatchActions();
     g_FieldingLogic._13B = 1;
 }
 
 // .text:0x000F42A0 size:0x3CC mapped:0x80733334
-void fn_3_F42A0(void) {
-    StaC5Emitter* emitter = fn_80033A24(fn_3_F3CD0, 0x80, 0, 8, 1, 0);
+void StaC5PathFxCreate(void) {
+    StaC5Emitter* emitter = ParticleGroupCreate(StaC5PathFxUpdate, 0x80, 0, 8, 1, 0);
 
     if (emitter != NULL) {
-        fn_3_F3EFC(emitter);
+        StaC5PathFxFillNodes(emitter);
     }
 }
 
 // .text:0x000F3EFC size:0x3A4 mapped:0x80732F90
-void fn_3_F3EFC(StaC5Emitter* emitter) {
+void StaC5PathFxFillNodes(StaC5Emitter* emitter) {
     StaC5Particle* p = emitter->particles;
     u32 i = 0;
 
@@ -1537,15 +1537,15 @@ void fn_3_F3EFC(StaC5Emitter* emitter) {
 }
 
 // .text:0x000F3CD0 size:0x22C mapped:0x80732D64
-BOOL fn_3_F3CD0(StaC5Emitter* emitter) {
+BOOL StaC5PathFxUpdate(StaC5Emitter* emitter) {
     StaC5Particle* p = emitter->particles;
     u32 alive = 0;
 
-    fn_80033620(emitter);
+    ParticleListSortDepth(emitter);
     do {
         if (p->delay <= 0 && p->life != 0) {
-            fn_80033F64(p->_38, p->_3C, p->_20);
-            fn_80033CC8(p, emitter->_10);
+            ParticleSetQuadSizeRot(p->_38, p->_3C, p->_20);
+            ParticleDrawQuad(p, emitter->_10);
             if (-p->delay < 5) {
                 p->_38 += (p->_28 - 10.0) / 5.0;
                 p->_3C = p->_38;
@@ -1573,7 +1573,7 @@ BOOL fn_3_F3CD0(StaC5Emitter* emitter) {
 }
 
 // .text:0x000F3BB0 size:0x120 mapped:0x80732C44
-void fn_3_F3BB0(StaC5Draw* draw) {
+void StaC5BezierObjReset(StaC5Draw* draw) {
     fn_3_F3AE0(draw);
     draw->_C1 = 0;
     draw->_90_7 = 1;
@@ -1593,11 +1593,11 @@ void fn_3_F3AE0(StaC5Draw* draw) {
     z = draw->_B0;
     x = draw->_AC;
     angle = lbl_3_data_1B884[draw->_9C].rotY;
-    fn_3_F3A5C(draw, x, 10.0f, z, -angle);
+    StaC5ObjSetPose(draw, x, 10.0f, z, -angle);
 }
 
 // .text:0x000F3A5C size:0x84 mapped:0x80732AF0
-void fn_3_F3A5C(StaC5Draw* draw, f32 x, f32 y, f32 z, f32 rotY) {
+void StaC5ObjSetPose(StaC5Draw* draw, f32 x, f32 y, f32 z, f32 rotY) {
     draw->_A0.x = x;
     draw->_A0.y = y;
     draw->_A0.z = z;
@@ -1617,16 +1617,16 @@ void fn_3_F3A04(StaC5Draw* draw) {
 }
 
 // .text:0x000F38D4 size:0x130 mapped:0x80732968
-void fn_3_F38D4(void) {
+void StaC5BinomialTableInit(void) {
     u32 i;
 
     for (i = 0; i < 7; i++) {
-        lbl_3_bss_B244[i] = fn_3_F37BC(6, i);
+        lbl_3_bss_B244[i] = StaC5Binomial(6, i);
     }
 }
 
 // .text:0x000F37BC size:0x118 mapped:0x80732850
-u32 fn_3_F37BC(u32 n, u32 k) {
+u32 StaC5Binomial(u32 n, u32 k) {
     u32 result = 1;
     u32 i;
 
@@ -1637,17 +1637,17 @@ u32 fn_3_F37BC(u32 n, u32 k) {
 }
 
 // .text:0x000F31E0 size:0x5DC mapped:0x80732274
-void fn_3_F31E0(StaC5Draw* draw, f32 x, f32 z) {
+void StaC5BezierObjStartPath(StaC5Draw* draw, f32 x, f32 z) {
     lbl_3_bss_B224 = 0.01f;
     draw->_B8 = 0.7f;
-    fn_3_F2FFC(draw, x, z);
-    fn_3_F42A0();
-    fn_3_F3A5C(draw, lbl_3_bss_B260.pts[0].x, 16.5f, lbl_3_bss_B260.pts[0].z, *draw->_BCp);
+    LayoutPathControlPoints(draw, x, z);
+    StaC5PathFxCreate();
+    StaC5ObjSetPose(draw, lbl_3_bss_B260.pts[0].x, 16.5f, lbl_3_bss_B260.pts[0].z, *draw->_BCp);
     lbl_3_bss_AEE4 = 0;
 }
 
 // .text:0x000F2FFC size:0x1E4 mapped:0x80732090
-void fn_3_F2FFC(StaC5Draw* draw, f32 x, f32 z) {
+void LayoutPathControlPoints(StaC5Draw* draw, f32 x, f32 z) {
     Vec dir;
     s8 side;
 
@@ -1683,7 +1683,7 @@ void fn_3_F2FFC(StaC5Draw* draw, f32 x, f32 z) {
 }
 
 // .text:0x000F2938 size:0x6C4 mapped:0x807319CC
-void fn_3_F2938(StaC5Draw* draw) {
+void MoveBallAlongBezier(StaC5Draw* draw) {
     Vec pos;
     Vec dir;
     Vec fwd = { 0.0f, 0.0f, -1.0f };
@@ -1713,9 +1713,9 @@ void fn_3_F2938(StaC5Draw* draw) {
         if (draw->_B8 > 0.022f) {
             playStadiumSound(1);
         } else if (lbl_3_data_1B820 == -1) {
-            lbl_3_data_1B820 = fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 2, &pos, &dir, 3);
+            lbl_3_data_1B820 = SoundAddEmitter(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 2, &pos, &dir, 3);
         } else {
-            fn_3_8BA60(lbl_3_data_1B820, &pos, &dir);
+            SoundUpdateEmitter(lbl_3_data_1B820, &pos, &dir);
         }
     }
     draw->_B8 -= 0.044f;
@@ -1730,7 +1730,7 @@ void fn_3_F2938(StaC5Draw* draw) {
     } else {
         angle = -draw->_B4;
     }
-    fn_3_F3A5C(draw, pos.x, pos.y, pos.z, -angle);
+    StaC5ObjSetPose(draw, pos.x, pos.y, pos.z, -angle);
     if (draw->_A0.y < 0.5 && draw->_B8 <= 0.0f) {
         for (i = 0; i < lbl_3_bss_B21C; i++) {
             other = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21B + i];
@@ -1739,7 +1739,7 @@ void fn_3_F2938(StaC5Draw* draw) {
             }
         }
     }
-    fn_3_F1E2C(draw);
+    StaC5BezierObjGroundFx(draw);
     lbl_3_bss_AEE4++;
 }
 
@@ -1772,7 +1772,7 @@ void fn_3_F2724(StaC5Draw* draw, StaC5Draw* target) {
 }
 
 // .text:0x000F2448 size:0x2DC mapped:0x807314DC
-s32 fn_3_F2448(StaC5Draw* draw) {
+s32 StaC5BezierObjFindHitFielder(StaC5Draw* draw) {
     Vec d;
     Vec pos;
     u8 fielders[7] = { 2, 3, 4, 5, 6, 7, 8 };
@@ -1793,7 +1793,7 @@ s32 fn_3_F2448(StaC5Draw* draw) {
     for (i = 0; i < 7; i++) {
         fielder = &g_Fielders[fielders[i]];
         memset(&pos, 0, sizeof(Vec));
-        fn_8001B728(fielders[i], 4, &pos);
+        ModelPartTransformPoint(fielders[i], 4, &pos);
         pos.y *= -1.0f;
         if (pos.y < draw->_A0.y) {
             range = fielder->_16C;
@@ -1821,7 +1821,7 @@ s32 fn_3_F2448(StaC5Draw* draw) {
 }
 
 // .text:0x000F22FC size:0x14C mapped:0x80731390
-void fn_3_F22FC(StaC5Draw* draw, s8 idx) {
+void StaC5KnockFielder(StaC5Draw* draw, s8 idx) {
     Vec dir;
     StaC5Draw* other;
     u32 i;
@@ -1830,9 +1830,9 @@ void fn_3_F22FC(StaC5Draw* draw, s8 idx) {
     PSVECSubtract(&g_Fielders[idx].pos, &draw->_A0, &dir);
     dir.y = 0.0f;
     PSVECNormalize(&dir, &dir);
-    angle = fn_3_9FB8C(dir.x, dir.z);
-    fn_3_253A4(idx, angle);
-    fn_800527C4(&draw->_A0);
+    angle = Atan2Angle(dir.x, dir.z);
+    FielderStartKnockback(idx, angle);
+    IsPointInView(&draw->_A0);
     for (i = 0; i < lbl_3_bss_B21C; i++) {
         other = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21B + i];
         if (other->_C6 == 3 && other->_C1 == idx) {
@@ -1845,7 +1845,7 @@ void fn_3_F22FC(StaC5Draw* draw, s8 idx) {
 }
 
 // .text:0x000F1E2C size:0x4D0 mapped:0x80730EC0
-void fn_3_F1E2C(StaC5Draw* draw) {
+void StaC5BezierObjGroundFx(StaC5Draw* draw) {
     VecSrcDst line;
     CollisionStruct hit;
     Vec mid0;
@@ -1875,7 +1875,7 @@ void fn_3_F1E2C(StaC5Draw* draw) {
             draw->_C4++;
             return;
         }
-        fn_80064430(&line.src, 1, 0.0f, lbl_3_data_1B99C);
+        SpawnBallImpactEffect(&line.src, 1, 0.0f, lbl_3_data_1B99C);
     }
     line.src.x = lbl_3_data_1BA4C[0][0] * cosf_kludge(angle) + lbl_3_data_1BA4C[0][1] * -sinf_kludge(angle);
     line.src.z = lbl_3_data_1BA4C[0][0] * sinf_kludge(angle) + lbl_3_data_1BA4C[0][1] * cosf_kludge(angle);
@@ -1890,7 +1890,7 @@ void fn_3_F1E2C(StaC5Draw* draw) {
             draw->_C4++;
             return;
         }
-        fn_80064430(&line.src, 1, 0.0f, lbl_3_data_1B99C);
+        SpawnBallImpactEffect(&line.src, 1, 0.0f, lbl_3_data_1B99C);
     }
     line.src.x = lbl_3_data_1BA4C[1][0] * cosf_kludge(angle) + lbl_3_data_1BA4C[1][1] * -sinf_kludge(angle);
     line.src.z = lbl_3_data_1BA4C[1][0] * sinf_kludge(angle) + lbl_3_data_1BA4C[1][1] * cosf_kludge(angle);
@@ -1905,7 +1905,7 @@ void fn_3_F1E2C(StaC5Draw* draw) {
             draw->_C4++;
             return;
         }
-        fn_80064430(&line.src, 1, 0.0f, lbl_3_data_1B99C);
+        SpawnBallImpactEffect(&line.src, 1, 0.0f, lbl_3_data_1B99C);
     }
     if (hitFront == BALL_COLLISION_TYPE_WATER) {
         if (hitLeft == BALL_COLLISION_TYPE_WATER) {
@@ -1913,21 +1913,21 @@ void fn_3_F1E2C(StaC5Draw* draw) {
             mid0.x *= 0.5f;
             mid0.z *= 0.5f;
             PSVECAdd(&mid0, &front, &mid0);
-            fn_80064430(&mid0, 1, 0.0f, lbl_3_data_1B99C);
+            SpawnBallImpactEffect(&mid0, 1, 0.0f, lbl_3_data_1B99C);
         }
         if (hitRight == BALL_COLLISION_TYPE_WATER) {
             PSVECSubtract(&line.src, &front, &mid1);
             mid1.x *= 0.5f;
             mid1.z *= 0.5f;
             PSVECAdd(&mid1, &front, &mid1);
-            fn_80064430(&mid1, 1, 0.0f, lbl_3_data_1B99C);
+            SpawnBallImpactEffect(&mid1, 1, 0.0f, lbl_3_data_1B99C);
         }
     }
     draw->_C4 += ((hitFront | hitLeft | hitRight) & BALL_COLLISION_TYPE_WATER) != 0;
 }
 
 // .text:0x000F193C size:0x4F0 mapped:0x807309D0
-void fn_3_F193C(StaC5Draw* draw) {
+void StaC5BezierObjUpdate(StaC5Draw* draw) {
     VecSrcDst line;
     CollisionStruct hit;
     StaC5Model* model = draw->_74;
@@ -1949,27 +1949,27 @@ void fn_3_F193C(StaC5Draw* draw) {
         }
         memcpy(&line.src, &draw->_A0, sizeof(Vec));
         line.src.y *= -1.0f;
-        fn_3_F2938(draw);
+        MoveBallAlongBezier(draw);
         memcpy(&line.dst, &draw->_A0, sizeof(Vec));
         line.dst.y *= -1.0f;
         AnimateActorBones(model->_00);
         type = checkCollision(&line, &hit, 0, FALSE) & 0xF;
         if (type == BALL_COLLISION_TYPE_WALL || type == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
             draw->_C1 = 2;
-            fn_3_8B890(lbl_3_data_1B820);
+            SoundRemoveEmitter(lbl_3_data_1B820);
             lbl_3_data_1B820 = -1;
             playStadiumSound(3);
             fn_3_F3A04(draw);
             fn_3_F18A4(draw);
         } else if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-            idx = fn_3_F2448(draw);
+            idx = StaC5BezierObjFindHitFielder(draw);
             if ((s8)idx > -1) {
-                fn_3_F22FC(draw, idx);
+                StaC5KnockFielder(draw, idx);
             }
         }
         break;
     case 2:
-        fn_3_F1750(draw);
+        StaC5BezierObjFinishAnim(draw);
         break;
     }
 }
@@ -1981,31 +1981,31 @@ void fn_3_F18A4(StaC5Draw* draw) {
     draw->_74 = model;
     model->_5C = 0.0f;
     model->_59 = 1;
-    fn_800B4CA0(model->_00, model->_5C);
+    ACTSetAnimTime(model->_00, model->_5C);
     draw->_B4 += 180.0;
     AnimateActorBones(model->_00);
 }
 
 // .text:0x000F1750 size:0x154 mapped:0x807307E4
-void fn_3_F1750(StaC5Draw* draw) {
+void StaC5BezierObjFinishAnim(StaC5Draw* draw) {
     StaC5Model* model = draw->_74;
 
-    if (!fn_800B4A94(model->_00)) {
-        fn_3_F3BB0(draw);
+    if (!ACTGetAnimTimeLeft(model->_00)) {
+        StaC5BezierObjReset(draw);
     } else {
         AnimateActorBones(model->_00);
     }
 }
 
 // .text:0x000F1674 size:0xDC mapped:0x80730708
-void fn_3_F1674(void) {
+void StaC5PropTakeBall(void) {
     playStadiumSound(5);
-    fn_3_65A8();
-    fn_3_F466C();
+    SetBallHeldIfThrown();
+    StaC5BallPathChanged();
 }
 
 // .text:0x000F1518 size:0x15C mapped:0x807305AC
-void fn_3_F1518(StaC5Draw* draw) {
+void StaC5RollingObjReset(StaC5Draw* draw) {
     draw->_C5 = lbl_3_data_1B9A4[draw->_9C]._14;
     draw->_C6 = 1;
     draw->_C7 = 0;
@@ -2015,14 +2015,14 @@ void fn_3_F1518(StaC5Draw* draw) {
     }
     draw->_99 = 1;
     draw->_B0 = 0.0f;
-    fn_3_F1448(draw);
-    fn_3_B97DC(draw->_74, lbl_3_bss_B154[0]);
+    StaC5RollingObjInitPose(draw);
+    AnimCtrlSetBank(draw->_74, lbl_3_bss_B154[0]);
     draw->_74->_58 = 1;
     draw->_C0 = 0;
 }
 
 // .text:0x000F1448 size:0xD0 mapped:0x807304DC
-void fn_3_F1448(StaC5Draw* draw) {
+void StaC5RollingObjInitPose(StaC5Draw* draw) {
     draw->_A0.x = lbl_3_data_1B9A4[draw->_9C].pos.x;
     draw->_A0.y = lbl_3_data_1B9A4[draw->_9C].pos.y;
     draw->_A0.z = lbl_3_data_1B9A4[draw->_9C].pos.z;
@@ -2034,7 +2034,7 @@ void fn_3_F1448(StaC5Draw* draw) {
 }
 
 // .text:0x000F13F8 size:0x50 mapped:0x8073048C
-void fn_3_F13F8(StaC5Draw* draw) {
+void StaC5ClearBoneCtrlFlags(StaC5Draw* draw) {
     StaC5Actor* actor = draw->_74->_00;
     u32 i;
 
@@ -2047,7 +2047,7 @@ void fn_3_F13F8(StaC5Draw* draw) {
 }
 
 // .text:0x000F0FA4 size:0x454 mapped:0x80730038
-void fn_3_F0FA4(void* arg) {
+void StaC5RollingObjTick(void* arg) {
     StaC5Draw* draw = arg;
     StaC5Model* model = draw->_74;
 
@@ -2056,7 +2056,7 @@ void fn_3_F0FA4(void* arg) {
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
         if (!draw->_99) {
-            fn_3_F1518(draw);
+            StaC5RollingObjReset(draw);
         }
         return;
     }
@@ -2065,7 +2065,7 @@ void fn_3_F0FA4(void* arg) {
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
         if (draw->_C6 >= 4) {
-            fn_3_F1518(draw);
+            StaC5RollingObjReset(draw);
         }
         return;
     }
@@ -2075,19 +2075,19 @@ void fn_3_F0FA4(void* arg) {
     switch (draw->_C6) {
     case 0:
     case 1:
-        fn_3_F082C(draw);
+        StaC5RollingObjFindFielder(draw);
         break;
     case 2:
-        fn_3_F0224(draw);
+        StaC5RollingObjFollowFielder(draw);
         break;
     case 4:
-        fn_3_EF930(draw);
+        StaC5RollingObjUpdate(draw);
         break;
     case 5:
-        fn_3_EF890(draw);
+        StaC5RollingObjSquash(draw);
         break;
     case 6:
-        fn_3_EF800(draw);
+        StaC5RollingObjBlinkOut(draw);
         break;
     }
 }
@@ -2128,7 +2128,7 @@ static inline void turnTowardHome(StaC5Draw* draw) {
 }
 
 // .text:0x000F082C size:0x778 mapped:0x8072F8C0
-void fn_3_F082C(StaC5Draw* draw) {
+void StaC5RollingObjFindFielder(StaC5Draw* draw) {
     Vec next;
     StaC5Fielder* fielder;
     u32 i;
@@ -2141,10 +2141,10 @@ void fn_3_F082C(StaC5Draw* draw) {
         if (fielder == NULL) {
             break;
         }
-        if (!fn_3_EF55C(fielder->pos, draw->_C5) && fielder->_15C <= 0.0f) {
+        if (!StaC5PointInQuad(fielder->pos, draw->_C5) && fielder->_15C <= 0.0f) {
             draw->_C1 = i;
             draw->_C6 = 2;
-            fn_3_B97DC(draw->_74, lbl_3_bss_B154[1]);
+            AnimCtrlSetBank(draw->_74, lbl_3_bss_B154[1]);
             return;
         }
     }
@@ -2173,7 +2173,7 @@ void fn_3_F082C(StaC5Draw* draw) {
             x = cos(angle);
             z = sin(angle);
             offsetPos(&next, &draw->_A0, 0.08 * x, 0.0f, 0.08 * z);
-            if (fn_3_EF7B4(next, draw->_C5) != FALSE) {
+            if (StaC5PointInQuadByValue(next, draw->_C5) != FALSE) {
                 turnTowardHome(draw);
                 draw->_C6 = 0;
             } else {
@@ -2182,10 +2182,10 @@ void fn_3_F082C(StaC5Draw* draw) {
                 draw->_A0.z = next.z;
             }
         } else {
-            if (fn_3_B7F70(10) < 8) {
+            if (RandomIntBelow(10) < 8) {
                 draw->_C6 = 0;
-                draw->_B4 = fn_3_B7F70(60) + 1;
-                draw->_C4 = fn_3_B7F70(2) * -1 + 1;
+                draw->_B4 = RandomIntBelow(60) + 1;
+                draw->_C4 = RandomIntBelow(2) * -1 + 1;
             }
             draw->_C7 = 0;
         }
@@ -2197,7 +2197,7 @@ void fn_3_F082C(StaC5Draw* draw) {
 }
 
 // .text:0x000F0224 size:0x608 mapped:0x8072F2B8
-void fn_3_F0224(StaC5Draw* draw) {
+void StaC5RollingObjFollowFielder(StaC5Draw* draw) {
     Vec next;
     Vec diff;
     Vec dir;
@@ -2210,10 +2210,10 @@ void fn_3_F0224(StaC5Draw* draw) {
 
     player = lbl_8036E548._2C50[draw->_C1];
     fielder = &g_Fielders[draw->_C1];
-    if (fn_3_EF55C(fielder->pos, draw->_C5)) {
+    if (StaC5PointInQuad(fielder->pos, draw->_C5)) {
         draw->_C6 = 1;
         draw->_C1 = -1;
-        fn_3_B97DC(draw->_74, lbl_3_bss_B154[0]);
+        AnimCtrlSetBank(draw->_74, lbl_3_bss_B154[0]);
         draw->_C7 = 0;
         return;
     }
@@ -2224,7 +2224,7 @@ void fn_3_F0224(StaC5Draw* draw) {
     next.x = draw->_A0.x + 0.12 * dir.x;
     next.y = draw->_A0.y;
     next.z = draw->_A0.z + 0.12 * dir.z;
-    if (fn_3_EF7B4(next, draw->_C5) == FALSE) {
+    if (StaC5PointInQuadByValue(next, draw->_C5) == FALSE) {
         draw->_A0.x = next.x;
         draw->_A0.y = next.y;
         draw->_A0.z = next.z;
@@ -2236,12 +2236,12 @@ void fn_3_F0224(StaC5Draw* draw) {
     }
     draw->_AC = -angle;
     memset(&diff, 0, sizeof(Vec));
-    fn_8001B728(draw->_C1, 0x23, &diff);
+    ModelPartTransformPoint(draw->_C1, 0x23, &diff);
     diff.y *= -1.0f;
     if ((f32)sqrt(pow(fielder->pos.x - draw->_A0.x, 2.0) + pow(fielder->pos.z - draw->_A0.z, 2.0)) < 1.25f &&
         fabs_inline(diff.y) <= 0.5)
     {
-        fn_3_F13F8(draw);
+        StaC5ClearBoneCtrlFlags(draw);
         for (i = 0; i < lbl_3_bss_B21C; i++) {
             if (i != draw->_9C) {
                 other = &lbl_3_common_bss_350E4._00[i + lbl_3_bss_B21B];
@@ -2252,7 +2252,7 @@ void fn_3_F0224(StaC5Draw* draw) {
         }
         draw->_C7 = 0;
         draw->_C6 = 3;
-        if (fn_800527C4(&fielder->pos)) {
+        if (IsPointInView(&fielder->pos)) {
             playStadiumSound(10);
         }
         g_Fielders[draw->_C1]._217++;
@@ -2320,10 +2320,10 @@ void fn_3_EFB54(StaC5Draw* draw) {
     }
     memset(&pos, 0, sizeof(Vec));
     if (!player->_25A) {
-        fn_8001B728(player->_254, 0x22, &pos);
+        ModelPartTransformPoint(player->_254, 0x22, &pos);
         side = -1;
     } else {
-        fn_8001B728(player->_254, 0x1E, &pos);
+        ModelPartTransformPoint(player->_254, 0x1E, &pos);
         side = 1;
     }
     switch (draw->_C0) {
@@ -2398,7 +2398,7 @@ void fn_3_EFB54(StaC5Draw* draw) {
 }
 
 // .text:0x000EF930 size:0x224 mapped:0x8072E9C4
-void fn_3_EF930(StaC5Draw* draw) {
+void StaC5RollingObjUpdate(StaC5Draw* draw) {
     Quaternion q;
     Quaternion rot;
     Vec cross;
@@ -2439,15 +2439,15 @@ void fn_3_EF930(StaC5Draw* draw) {
 }
 
 // .text:0x000EF890 size:0xA0 mapped:0x8072E924
-void fn_3_EF890(StaC5Draw* draw) {
-    fn_3_F13F8(draw);
+void StaC5RollingObjSquash(StaC5Draw* draw) {
+    StaC5ClearBoneCtrlFlags(draw);
     CTRLSetScale(&draw->control, 2.0f, 0.1f, 2.0f);
     draw->_C6 = 6;
     draw->_C7 = 75;
 }
 
 // .text:0x000EF800 size:0x90 mapped:0x8072E894
-void fn_3_EF800(StaC5Draw* draw) {
+void StaC5RollingObjBlinkOut(StaC5Draw* draw) {
     if (draw->_C7 == 0) {
         CTRLSetTranslation(&draw->control, draw->_A0.x, 100.0f, draw->_A0.z);
     } else {
@@ -2461,12 +2461,12 @@ void fn_3_EF800(StaC5Draw* draw) {
 }
 
 // .text:0x000EF7B4 size:0x4C mapped:0x8072E848
-BOOL fn_3_EF7B4(Vec pos, u8 block) {
-    return fn_3_EF55C(pos, block) != 0;
+BOOL StaC5PointInQuadByValue(Vec pos, u8 block) {
+    return StaC5PointInQuad(pos, block) != 0;
 }
 
 // .text:0x000EF55C size:0x258 mapped:0x8072E5F0
-u8 fn_3_EF55C(Vec pos, u8 block) {
+u8 StaC5PointInQuad(Vec pos, u8 block) {
     Vec to;
     Vec edge;
     Vec cross;
@@ -2516,7 +2516,7 @@ u8 fn_3_EF55C(Vec pos, u8 block) {
 }
 
 // .text:0x000EF408 size:0x154 mapped:0x8072E49C
-void fn_3_EF408(StaC5Draw* draw) {
+void StaC5RollingObjFaceHome(StaC5Draw* draw) {
     Vec to;
     Vec facing;
     Vec cross;
@@ -2547,27 +2547,27 @@ void fn_3_EF408(StaC5Draw* draw) {
 }
 
 // .text:0x000EF3D4 size:0x34 mapped:0x8072E468
-void fn_3_EF3D4(StaC5Draw* draw, u8 idx) {
-    fn_3_B97DC(draw->_74, lbl_3_bss_B154[idx]);
+void StaC5RollingObjSetBank(StaC5Draw* draw, u8 idx) {
+    AnimCtrlSetBank(draw->_74, lbl_3_bss_B154[idx]);
 }
 
 // .text:0x000EF21C size:0x1B8 mapped:0x8072E2B0
-void fn_3_EF21C(StaC5Draw* draw) {
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && fn_800527C4(&draw->_A0)) {
+void StaC5RollingObjDustFx(StaC5Draw* draw) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && IsPointInView(&draw->_A0)) {
         switch (draw->_C6) {
         case 0:
             if (draw->_C7 % lbl_3_data_1B974 == 0) {
-                fn_80064430(&draw->_A0, 0, lbl_3_data_1B980, 0.0f);
+                SpawnBallImpactEffect(&draw->_A0, 0, lbl_3_data_1B980, 0.0f);
             }
             break;
         case 1:
             if (draw->_C7 % lbl_3_data_1B978 == 0) {
-                fn_80064430(&draw->_A0, 0, lbl_3_data_1B984, 0.0f);
+                SpawnBallImpactEffect(&draw->_A0, 0, lbl_3_data_1B984, 0.0f);
             }
             break;
         case 2:
             if (draw->_C7 % lbl_3_data_1B97C == 0) {
-                fn_80064430(&draw->_A0, 1, lbl_3_data_1B988, lbl_3_data_1B994);
+                SpawnBallImpactEffect(&draw->_A0, 1, lbl_3_data_1B988, lbl_3_data_1B994);
                 playStadiumSound(8);
             }
             break;
@@ -2581,7 +2581,7 @@ void fn_3_EF218(void) {
 }
 
 // .text:0x000EEFD4 size:0x244 mapped:0x8072E068
-void fn_3_EEFD4(s32 idx) {
+void StaC5PropBallHit(s32 idx) {
     StaC5Draw* draw = &lbl_3_common_bss_350E4._00[idx];
     Vec dir;
     Vec ref = { 1.0f, 0.0f, 0.0f };
@@ -2600,14 +2600,14 @@ void fn_3_EEFD4(s32 idx) {
         draw->_B8 = angle;
         draw->_BC = 0.5f;
         draw->_C6 = 4;
-        fn_3_F13F8(draw);
+        StaC5ClearBoneCtrlFlags(draw);
         if (g_Ball.AtBat_ContactResult != 2 && gameInitOptions.starSkillsSetting) {
             CTRLGetTranslation(&draw->control, &pos.x, &pos.y, &pos.z);
-            fn_3_CB7E8(pos.x, pos.y - 5.0f, pos.z);
+            StadiumFxSetPropPosition(pos.x, pos.y - 5.0f, pos.z);
             draw->_C8 = 1;
         }
         playStadiumSound(9);
-        fn_3_F466C();
+        StaC5BallPathChanged();
     }
 }
 
@@ -2622,26 +2622,26 @@ void fn_3_EEFA4(void) {
 }
 
 // .text:0x000EEF24 size:0x80 mapped:0x8072DFB8
-void fn_3_EEF24(void) {
+void StaC5ScreenWarpTask(void) {
     if (!lbl_8036E548._3088) {
         fn_800B0A14_removeQueue();
     } else if (lbl_8036E548._307E) {
-        fn_800BDA24(lbl_3_bss_B55C);
-        fn_3_EE388();
-        fn_3_EEB94();
-        fn_800A7D4C(1, &lbl_3_data_1BA5C[lbl_803CBBC0]);
+        ActorObjectUpdateBones(lbl_3_bss_B55C);
+        StaC5ScreenWarpDrift();
+        StaC5NoiseTextureUpdate();
+        GraphicAddToDrawList(1, &lbl_3_data_1BA5C[lbl_803CBBC0]);
     }
 }
 
 // .text:0x000EEE3C size:0xE8 mapped:0x8072DED0
-void fn_3_EEE3C(void) {
+void StaC5ScreenWarpDraw(void) {
     StaC5Actor* actor = lbl_3_bss_B55C->_00;
     StaC5Bone* bone;
     Vec pos;
 
     lbl_803C5090._1D = 1;
-    fn_8003A144();
-    SetDisplayStateTexture(fn_80039AB4(), 0, 0);
+    CopyScreenToTexture();
+    SetDisplayStateTexture(GetScreenCopyDesc(), 0, 0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     bone = actor->_74;
@@ -2649,10 +2649,10 @@ void fn_3_EEE3C(void) {
         pos.x = bone->_EC[0][3];
         pos.y = bone->_EC[1][3];
         pos.z = bone->_EC[2][3];
-        fn_3_EE96C(&pos);
+        StaC5ScreenWarpSetupTev(&pos);
         if (bone->_14 != NULL) {
             DOSetWorldMatrix(bone->_14, bone->_EC);
-            fn_3_EE67C(bone->_14, fn_80052734(fn_8005268C())->view);
+            StaC5ScreenWarpDrawModel(bone->_14, GetCameraSnapshot(GetCurrentCamera())->view);
         }
         bone = bone->_100;
         GXSetTevDirect(GX_TEVSTAGE0);
@@ -2660,7 +2660,7 @@ void fn_3_EEE3C(void) {
 }
 
 // .text:0x000EECF4 size:0x148 mapped:0x8072DD88
-void fn_3_EECF4(void) {
+void StaC5BuildNoiseTexture(void) {
     u32 x;
     u32 y;
     s32 offset;
@@ -2672,13 +2672,13 @@ void fn_3_EECF4(void) {
     lbl_3_bss_B11C[1][1] = 0.01f;
     lbl_3_bss_B11C[1][2] = 0.0f;
     GXSetIndTexMtx(GX_ITM_0, lbl_3_bss_B11C, 2);
-    lbl_3_bss_B118 = fn_3_B9534(0x10, 0x10, &lbl_3_bss_B134);
+    lbl_3_bss_B118 = StadiumClaimScratchTexture(0x10, 0x10, &lbl_3_bss_B134);
     if (lbl_3_bss_B118 == NULL) {
         OSErrorLine(4136, "error\n");
     }
     for (y = 0; y < 0x10; y++) {
         for (x = 0; x < 0x10; x++) {
-            offset = fn_800247E4(x, y, 0x10, 2);
+            offset = TexelOffset4x4(x, y, 0x10, 2);
             lbl_3_bss_B118[offset] = (u8)(rand() % 200) + 27;
             lbl_3_bss_B118[offset + 1] = (u8)(rand() % 200) + 27;
         }
@@ -2687,7 +2687,7 @@ void fn_3_EECF4(void) {
 }
 
 // .text:0x000EEB94 size:0x160 mapped:0x8072DC28
-void fn_3_EEB94(void) {
+void StaC5NoiseTextureUpdate(void) {
     u32 x;
     u32 y;
     s32 offset;
@@ -2697,7 +2697,7 @@ void fn_3_EEB94(void) {
 
     for (y = 0; y < 0x10; y++) {
         for (x = 0; x < 0x10; x++) {
-            offset = fn_800247E4(x, y, 0x10, 2);
+            offset = TexelOffset4x4(x, y, 0x10, 2);
             s = lbl_3_bss_B118[offset];
             t = lbl_3_bss_B118[offset + 1];
             r = rand() % 14 + 8;
@@ -2725,7 +2725,7 @@ void fn_3_EEB94(void) {
 }
 
 // .text:0x000EE96C size:0x228 mapped:0x8072DA00
-void fn_3_EE96C(Vec* pos) {
+void StaC5ScreenWarpSetupTev(Vec* pos) {
     Mtx view;
     Vec dir;
     Vec down = { 0.0f, -1.0f, 0.0f };
@@ -2737,7 +2737,7 @@ void fn_3_EE96C(Vec* pos) {
     s32 scaleT;
     f32 tilt;
 
-    camera = fn_80052768_getCamera(fn_8005268C());
+    camera = fn_80052768_getCamera(GetCurrentCamera());
     PSVECSubtract(&camera->eye, &camera->target, &dir);
     if (PSVECMag(&dir)) {
         PSVECNormalize(&dir, &dir);
@@ -2778,7 +2778,7 @@ void fn_3_EE96C(Vec* pos) {
 }
 
 // .text:0x000EE67C size:0x2F0 mapped:0x8072D710
-void fn_3_EE67C(StaC5Shape* shape, MtxPtr view) {
+void StaC5ScreenWarpDrawModel(StaC5Shape* shape, MtxPtr view) {
     Mtx mv;
     GXVtxDescList desc[27];
     StaC5DispEntry* entry;
@@ -2791,7 +2791,7 @@ void fn_3_EE67C(StaC5Shape* shape, MtxPtr view) {
     PSMTXConcat(view, shape->_18, mv);
     GXLoadPosMtxImm(mv, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetArray(GX_VA_POS, shape->_00->data, shape->_00->count * fn_3_EE0BC(shape->_00->format));
+    GXSetArray(GX_VA_POS, shape->_00->data, shape->_00->count * VertexComponentSize(shape->_00->format));
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, shape->_00->format >> 4, shape->_00->format & 0xF);
     GXSetNumTexGens(1);
     entry = shape->_10->entries;
@@ -2826,7 +2826,7 @@ void fn_3_EE67C(StaC5Shape* shape, MtxPtr view) {
             break;
         case 3:
             GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-            fn_3_EE100(shape, view);
+            StaC5ScreenWarpModelTev(shape, view);
             break;
         case 4:
             break;
@@ -2838,7 +2838,7 @@ void fn_3_EE67C(StaC5Shape* shape, MtxPtr view) {
 }
 
 // .text:0x000EE388 size:0x2F4 mapped:0x8072D41C
-void fn_3_EE388(void) {
+void StaC5ScreenWarpDrift(void) {
     f32 angle;
     f32 limit;
 
@@ -2880,7 +2880,7 @@ void fn_3_EE388(void) {
 }
 
 // .text:0x000EE100 size:0x288 mapped:0x8072D194
-void fn_3_EE100(StaC5Shape* shape, MtxPtr view) {
+void StaC5ScreenWarpModelTev(StaC5Shape* shape, MtxPtr view) {
     Mtx world;
     Mtx tex;
     Mtx m;
@@ -2909,7 +2909,7 @@ void fn_3_EE100(StaC5Shape* shape, MtxPtr view) {
     world[1][2] *= scale;
     PSMTXConcat(world, tex, tex);
     PSMTXIdentity(m);
-    PSMTX44Copy(fn_80052734(fn_8005268C())->proj, proj);
+    PSMTX44Copy(GetCameraSnapshot(GetCurrentCamera())->proj, proj);
     m[0][0] = proj[0][0];
     m[0][2] = proj[0][2];
     m[1][1] = proj[1][1];
@@ -2937,7 +2937,7 @@ void fn_3_EE100(StaC5Shape* shape, MtxPtr view) {
 }
 
 // .text:0x000EE0BC size:0x44 mapped:0x8072D150
-s32 fn_3_EE0BC(u8 format) {
+s32 VertexComponentSize(u8 format) {
     switch ((u8)(format >> 4)) {
     case 0:
     case 1:
@@ -2953,24 +2953,24 @@ s32 fn_3_EE0BC(u8 format) {
 }
 
 // .text:0x000EDFAC size:0x110 mapped:0x8072D040
-void fn_3_EDFAC(void) {
+void StadiumSoundUpdate(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_READY) {
         return;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
         if (!lbl_3_bss_B15C) {
-            fn_3_8B890(lbl_3_bss_AEFC);
-            fn_3_8B890(lbl_3_bss_AEF8);
+            SoundRemoveEmitter(lbl_3_bss_AEFC);
+            SoundRemoveEmitter(lbl_3_bss_AEF8);
             lbl_3_bss_B15C = 1;
         }
         return;
     }
     if (lbl_3_bss_B15C) {
-        lbl_3_bss_AEFC = fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 6, NULL, NULL, 4);
-        lbl_3_bss_AEF8 = fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 7, NULL, NULL, 5);
+        lbl_3_bss_AEFC = SoundAddEmitter(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 6, NULL, NULL, 4);
+        lbl_3_bss_AEF8 = SoundAddEmitter(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 7, NULL, NULL, 5);
         lbl_3_bss_B15C = 0;
     } else {
-        fn_3_8BA60(lbl_3_bss_AEFC, NULL, NULL);
-        fn_3_8BA60(lbl_3_bss_AEF8, NULL, NULL);
+        SoundUpdateEmitter(lbl_3_bss_AEFC, NULL, NULL);
+        SoundUpdateEmitter(lbl_3_bss_AEF8, NULL, NULL);
     }
 }

@@ -35,15 +35,15 @@ extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void*);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
 extern void convertTextureHeader(void* tex);
-extern void fn_800BD190(void* geo, void* tex);
+extern void GEOSetTexPalette(void* geo, void* tex);
 extern UnkActor3E00* ActorObjectInitTable(u16 count);
-extern void fn_80025C58(void* anim, void*);
-extern void fn_80025DDC(void* anim);
-extern void fn_80025FFC(void* anim, AnimState* state);
-extern void fn_80025EEC(AnimState* state, s32, s32);
+extern void AnimHdr_Bind(void* anim, void*);
+extern void AnimHdr_Relocate(void* anim);
+extern void AnimInst_Init(void* anim, AnimState* state);
+extern void AnimInst_SetClip(AnimState* state, s32, s32);
 
 // .text:0x001665E4 size:0xCC mapped:0x807A5678
-BOOL fn_3_1665E4(void) {
+BOOL PracticeLoadModelArchive(void) {
     switch (lbl_3_common_bss_32724._D8) {
         case 0:
             lbl_8036E548._2D9C = ARAMTransfer(&lbl_3_data_284E8[1], NULL, 0, 0);
@@ -55,7 +55,7 @@ BOOL fn_3_1665E4(void) {
             }
             break;
         case 2:
-            fn_3_166448();
+            PracticeBindModelArchive();
             lbl_3_common_bss_32724._D8++;
             break;
         default:
@@ -65,7 +65,7 @@ BOOL fn_3_1665E4(void) {
 }
 
 // .text:0x00166448 size:0x19C mapped:0x807A54DC
-void fn_3_166448(void) {
+void PracticeBindModelArchive(void) {
     u32* entry;
     u32* file;
     void* layout;
@@ -97,13 +97,13 @@ void fn_3_166448(void) {
         convertGeometryAndSknHeader(geo, NULL);
         haveActLayoutPointToGeoHeader(layout, geo);
         convertTextureHeader(tex);
-        fn_800BD190(geo, tex);
+        GEOSetTexPalette(geo, tex);
     }
 
     for (i = 0; i < 1; i++) {
-        fn_80025DDC(lbl_3_common_bss_32724.files[i]);
-        fn_80025FFC(lbl_3_common_bss_32724.files[i], &lbl_3_common_bss_32724.states[i]);
-        fn_80025EEC(&lbl_3_common_bss_32724.states[i], 0, 0);
+        AnimHdr_Relocate(lbl_3_common_bss_32724.files[i]);
+        AnimInst_Init(lbl_3_common_bss_32724.files[i], &lbl_3_common_bss_32724.states[i]);
+        AnimInst_SetClip(&lbl_3_common_bss_32724.states[i], 0, 0);
         if (i == 0) {
             lbl_3_common_bss_32724.states[i].sub.loops = 1;
         }
@@ -113,7 +113,7 @@ void fn_3_166448(void) {
     lbl_8036E548._2D94 = _OSAllocFromHeap(0x20, lbl_8036E548._3078 * 0x28);
     memset(lbl_8036E548._2D94, 0, lbl_8036E548._3078 * 0x28);
     lbl_8036E548._0068 = ActorObjectInitTable(lbl_8036E548._3078);
-    fn_3_11D2C8(0, 0, 1, 0, 0);
+    GameSceneCreateActorRange(0, 0, 1, 0, 0);
     lbl_3_common_bss_32724.states[0].sub.speed = 0.5f;
-    fn_80025C58(lbl_3_common_bss_32724.files[0], lbl_8036E548._0068->_34);
+    AnimHdr_Bind(lbl_3_common_bss_32724.files[0], lbl_8036E548._0068->_34);
 }

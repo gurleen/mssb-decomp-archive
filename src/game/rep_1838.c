@@ -37,7 +37,7 @@ s16 radToShortAngle(f32 v) {
 }
 
 // .text:0x0009FF04 size:0x5C mapped:0x806DEF98
-s16 fn_3_9FF04(f32 v) {
+s16 radToAngle4096(f32 v) {
     s16 ret = radToShortAngle(v);
     if (ret >= SANG_ANG_180) {
         ret -= SANG_ANG_360;
@@ -46,7 +46,7 @@ s16 fn_3_9FF04(f32 v) {
 }
 
 // .text:0x0009FEA8 size:0x5C mapped:0x806DEF3C
-f32 fn_3_9FEA8(f32 v) {
+f32 NormalizeAngleRad(f32 v) {
     if (v >= PI) {
         while (v >= PI) {
             v = v - TAU;
@@ -76,7 +76,7 @@ s16 fn_3_9FE6C_normalizeAngle(s16 ang) {
 }
 
 // .text:0x0009FDD8 size:0x94 mapped:0x806DEE6C
-f32 fn_3_9FDD8(f32 ang) {
+f32 Angle4096ToRad(f32 ang) {
     f32 v;
     if (ang < 0) {
         while (ang < 0) {
@@ -96,7 +96,7 @@ f32 fn_3_9FDD8(f32 ang) {
 }
 
 // .text:0x0009FD6C size:0x6C mapped:0x806DEE00
-s16 fn_3_9FD6C(s16 ang) {
+s16 WrapAngle4096(s16 ang) {
     ang = fn_3_9FE6C_normalizeAngle(ang);
 
     if (ang > SANG_ANG_180) {
@@ -112,7 +112,7 @@ s16 fn_3_9FD6C(s16 ang) {
 }
 
 // .text:0x0009FD28 size:0x44 mapped:0x806DEDBC
-s16 fn_3_9FD28(s16 ang) {
+s16 WrapAngleSigned(s16 ang) {
     if (ang < -SANG_ANG_180) {
         while (ang < -SANG_ANG_180) {
             ang += SANG_ANG_360;
@@ -127,7 +127,7 @@ s16 fn_3_9FD28(s16 ang) {
 }
 
 // .text:0x0009FCF8 size:0x30 mapped:0x806DED8C
-s16 fn_3_9FCF8(s16 a, s16 b) {
+s16 AngleDiff(s16 a, s16 b) {
     int diff = a - b;
     diff = (s16)ABS(diff);
     if (diff > SANG_ANG_180) {
@@ -137,7 +137,7 @@ s16 fn_3_9FCF8(s16 a, s16 b) {
 }
 
 // .text:0x0009FCA4 size:0x54 mapped:0x806DED38
-s16 fn_3_9FCA4(s16 a, s16 b) {
+s16 AngleDiffSigned(s16 a, s16 b) {
     s16 diff;
     if (a > SANG_ANG_180) {
         a = a - SANG_ANG_360;
@@ -156,7 +156,7 @@ s16 fn_3_9FCA4(s16 a, s16 b) {
 }
 
 // .text:0x0009FC1C size:0x88 mapped:0x806DECB0
-s16 fn_3_9FC1C(f32 x, f32 y) {
+s16 AbsAngleDiff(f32 x, f32 y) {
     f32 diff = x - y;
     int ang;
     if (diff < 0) {
@@ -178,7 +178,7 @@ s16 fn_3_9FC1C(f32 x, f32 y) {
 }
 
 // .text:0x0009FB8C size:0x90 mapped:0x806DEC20
-s16 fn_3_9FB8C(f32 x, f32 y) {
+s16 Atan2Angle(f32 x, f32 y) {
     s16 v;
     if (x == 0) {
         if (y >= 0.f) {
@@ -203,7 +203,7 @@ f32 game_atan2(f32 x, f32 y) {
 }
 
 // .text:0x0009FAA4 size:0x9C mapped:0x806DEB38
-f32 fn_3_9FAA4(f32 x, f32 y) {
+f32 Atan2Angle4096(f32 x, f32 y) {
     f32 v;
     if (x == 0) {
         if (y >= 0.f) {
@@ -233,7 +233,7 @@ void getComponentsFromRad(f32 v, f32* x, f32* y) {
 }
 
 // .text:0x0009F79C size:0x1C8 mapped:0x806DE830
-void fn_3_9F79C(f32 a, f32 x, f32 y, f32* outX, f32* outY) {
+void Rotate2D(f32 a, f32 x, f32 y, f32* outX, f32* outY) {
     f32 angle, length;
     VecXZ dir;
 
@@ -274,7 +274,7 @@ bool calculateLineIntersection(VecXZ* out, VecXZ* a, VecXZ* b) {
 }
 
 // .text:0x0009EFD0 size:0x5E8 mapped:0x806DE064
-f32 fn_3_9EFD0(VecXYZ* l_start, VecXYZ* l_end, VecXYZ* point, VecXYZ* outClosest) {
+f32 DistPointToSegment(VecXYZ* l_start, VecXYZ* l_end, VecXYZ* point, VecXYZ* outClosest) {
     // r6 = r31
     // r5 = r30
     // r4 = r29
@@ -449,7 +449,7 @@ BOOL fn_3_9E834(void) {
 }
 
 // .text:0x0009E7D4 size:0x60 mapped:0x806DD868
-void fn_3_9E7D4(int team) {
+void AdvanceToNextBatter(int team) {
     if (g_d_GameSettings.GameModeSelected != 2 || g_GameLogic.secondaryGameMode != 0xF) {
         if (g_GameLogic.currentBatterPerTeam[team] == 9) {
             g_GameLogic.currentBatterPerTeam[team] = 1;
@@ -481,7 +481,7 @@ int RandomIndexFromWeights(u8* weights, int count) {
 }
 
 // .text:0x0009E368 size:0x238 mapped:0x806DD3FC
-int fn_3_9E368(int* weights, int count) {
+int PickWeightedIndex(int* weights, int count) {
     int local[10];
     int i;
     int total = 0;
@@ -502,7 +502,7 @@ int fn_3_9E368(int* weights, int count) {
 }
 
 // .text:0x0009E078 size:0x2F0 mapped:0x806DD10C
-void fn_3_9E078(int* order, int count, BOOL useGameRandom) {
+void ShuffleList(int* order, int count, BOOL useGameRandom) {
     int src[20];
     int used[20];
     int i;
@@ -533,14 +533,14 @@ void fn_3_9E078(int* order, int count, BOOL useGameRandom) {
 }
 
 // .text:0x0009DC18 size:0x460 mapped:0x806DCCAC
-void fn_3_9DC18(u8* list, int count, BOOL useGameRandom) {
+void ShuffleBytes(u8* list, int count, BOOL useGameRandom) {
     int order[10];
     u32 i;
 
     for (i = 0; i < count; i++) {
         order[i] = list[i];
     }
-    fn_3_9E078(order, count, useGameRandom);
+    ShuffleList(order, count, useGameRandom);
     for (i = 0; i < count; i++) {
         list[i] = order[i];
     }

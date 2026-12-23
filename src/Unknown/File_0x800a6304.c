@@ -2,7 +2,7 @@
 #include "string.h"
 
 // .text:0x800A6304 size:0x50
-void fn_800A6304(void) {
+void AramStackFreeHigh(void) {
     if (gAramHeap.highCount != 0) {
         gAramHeap.free += gAramHeap.high[gAramHeap.highCount].size;
         gAramHeap.high[gAramHeap.highCount].address = 0;
@@ -11,7 +11,7 @@ void fn_800A6304(void) {
 }
 
 // .text:0x800A6354 size:0x74
-u32 fn_800A6354(u32 size) {
+u32 AramStackAllocHigh(u32 size) {
     AramHeap* heap = &gAramHeap;
     u32 previous;
     u32 address;
@@ -26,7 +26,7 @@ u32 fn_800A6354(u32 size) {
 }
 
 // .text:0x800A63C8 size:0x50
-void fn_800A63C8(void) {
+void AramStackFreeLow(void) {
     if (gAramHeap.lowCount != 0) {
         gAramHeap.free += gAramHeap.low[gAramHeap.lowCount].size;
         gAramHeap.low[gAramHeap.lowCount].address = 0;
@@ -35,7 +35,7 @@ void fn_800A63C8(void) {
 }
 
 // .text:0x800A6418 size:0x74
-u32 fn_800A6418(u32 size) {
+u32 AramStackAllocLow(u32 size) {
     AramHeap* heap = &gAramHeap;
     u32 previous;
     u32 address;
@@ -50,7 +50,7 @@ u32 fn_800A6418(u32 size) {
 }
 
 // .text:0x800A648C size:0x54
-void fn_800A648C(void) {
+void AramStackInit(void) {
     memset(&gAramHeap, 0, sizeof(gAramHeap));
     gAramHeap.low[0].address = 0x804000;
     gAramHeap.high[0].address = 0x1000000;

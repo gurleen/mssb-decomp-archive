@@ -32,12 +32,12 @@ static inline void ResetMetrics(void) {
 }
 
 // .text:0x80048EA8 size:0x10
-s32 fn_80048EA8(s32 which) {
+s32 PerfMeterGetCounter(s32 which) {
     return lbl_803CB83C[which];
 }
 
 // .text:0x80048E00 size:0xA8
-s32 fn_80048E00(s32 which, s32 value) {
+s32 PerfMeterSelectCounter(s32 which, s32 value) {
     s32 count = 35;
 
     if (which != 0) {
@@ -56,7 +56,7 @@ s32 fn_80048E00(s32 which, s32 value) {
 }
 
 // .text:0x80048D4C size:0xB4
-void fn_80048D4C(void) {
+void PerfMeterBeginFrame(void) {
     if (lbl_803CBCE8 != 0) {
         GXSetGPMetric(lbl_800FB4C8[lbl_803CB83C[0]], lbl_800FB554[lbl_803CB83C[1]]);
         GXClearGPMetric();
@@ -73,7 +73,7 @@ void fn_80048D4C(void) {
 }
 
 // .text:0x80048C28 size:0x124
-void fn_80048C28(void) {
+void PerfMeterEndFrame(void) {
     s32 i;
 
     if (lbl_803CBCE8 != 0) {
@@ -101,13 +101,13 @@ void fn_80048C28(void) {
 
 // .text:0x80048C1C size:0xC
 // Only the early return is left; whatever followed it compiled to nothing
-void fn_80048C1C(void) {
+void PerfMeterDraw(void) {
     if (lbl_803CBCE8 == 0) {
         return;
     }
 }
 
 // .text:0x80048C14 size:0x8
-void fn_80048C14(u32 enable) {
+void PerfMeterEnable(u32 enable) {
     lbl_803CBCE8 = enable;
 }

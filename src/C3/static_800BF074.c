@@ -116,7 +116,7 @@ static inline void skinSingle(SK1List* list, u8 buffer, char* positions, u32 byt
     if (floatVertices) {
         SKN1Vecs16Norms16(list->m, data, data, list->count);
     } else {
-        fn_800BFF9C(list->m, data, data, list->count);
+        SKN1Vecs16Norms16NoTouch(list->m, data, data, list->count);
     }
     LCStoreData((void*)((u32)list->vertDst + (u32)positions), lbl_803CB724[buffer], bytes);
 }
@@ -133,7 +133,7 @@ static inline void skinPair(SK2List* list, u8 buffer, char* positions, u32 block
 }
 
 // .text:0x800BF2A8 size:0x5F4
-void fn_800BF2A8(sBone** bones, sHdr* hdr, char* positionArray) {
+void SKNItLockedCache(sBone** bones, sHdr* hdr, char* positionArray) {
     u32 i;
     u16 size[2]; // Bytes for the one-bone lists, 32-byte blocks for the two-bone lists
     SK1List* sk1;
@@ -372,7 +372,7 @@ L_800BFF20:
 }
 
 // .text:0x800BFF9C size:0x10C
-asm void fn_800BFF9C(register Mtx34 m, register s16* srcBase, register s16* dstBase, register u32 count) {
+asm void SKN1Vecs16Norms16NoTouch(register Mtx34 m, register s16* srcBase, register s16* dstBase, register u32 count) {
     nofralloc
     stwu r1, -0x40(r1)
     stfd f14, 0x8(r1)
@@ -919,7 +919,7 @@ void convertTextureHeader(void* tex) {
 }
 
 // .text:0x800C07BC size:0x2D0
-void fn_800C07BC(void* base, void* tmp, u32 count, u32 size, s32 (*compare)(const void* a, const void* b)) {
+void MergeSort(void* base, void* tmp, u32 count, u32 size, s32 (*compare)(const void* a, const void* b)) {
     u32 i;
     u32 j;
     void* src;
@@ -935,8 +935,8 @@ void fn_800C07BC(void* base, void* tmp, u32 count, u32 size, s32 (*compare)(cons
         base2 += half * size;
         halfSize = half * size;
         tmp2 = (u8*)tmp + halfSize;
-        fn_800C07BC(base, tmp, half, size, compare);
-        fn_800C07BC(base2, tmp2, count - half, size, compare);
+        MergeSort(base, tmp, half, size, compare);
+        MergeSort(base2, tmp2, count - half, size, compare);
         memcpy(tmp, base, halfSize);
         i = k = 0;
         j = half;

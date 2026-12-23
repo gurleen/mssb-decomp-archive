@@ -12,7 +12,7 @@ function floatBits(value) {
 }
 
 const env = {
-    fn_80031F34(head, count) {
+    ZSortList(head, count) {
         assert.ok(count > 0 && count <= 11);
         events.push(["sort", index(head), count]);
         if (!reverse) return head;
@@ -28,10 +28,10 @@ const env = {
     },
     GXSetZMode(...args) { events.push(["depth", ...args]); },
     GXSetBlendMode(...args) { events.push(["blend", ...args]); },
-    fn_8003403C(width, height) {
+    ParticleSetQuadSize(width, height) {
         events.push(["size", floatBits(width), floatBits(height)]);
     },
-    fn_80033CC8(p, texture) {
+    ParticleDrawQuad(p, texture) {
         assert.equal(texture, emitter);
         events.push(["draw", index(p)]);
     },
@@ -64,7 +64,7 @@ for (const [initial, frames, sizes] of cases) {
         reverse = reorder;
         events = [];
         const label = "emitter update " + tested++;
-        assert.equal(wasm.fn_3_14737C(emitter), done, label);
+        assert.equal(wasm.ThrownBallTrailDraw(emitter), done, label);
         assert.equal(index(memory.readUInt32LE(emitter + 12)), head, label);
         assert.equal(wasm.countWord(), state, label);
         assert.deepEqual(events, expected, label);

@@ -11,7 +11,7 @@ from harness import GameCube, compile_wasm
 
 
 SCRIPT = 0x81604000
-STEP = "fn_3_B1DD0"
+STEP = "PracticeRunInstructionScript"
 
 
 def trace(game, batting, attack, defense):

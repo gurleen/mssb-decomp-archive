@@ -74,17 +74,17 @@ typedef struct DOLayout {
     /* 0x30 */ u8 _30[4];
 } DOLayout; // size: 0x34
 
-void fn_800B993C(void);
-void fn_800B9948(DOTevCallback arg0);
+void DOClearTevHook(void);
+void DOSetTevHook(DOTevCallback arg0);
 void fn_800B9950(u32 flags, f32 arg1, f32 arg2);
-void fn_800B996C(DOEnvCallback arg0);
+void DOSetEnvHook(DOEnvCallback arg0);
 void SetFogNone(void);
 void SetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor color);
 void SetFogNoneAgain(void);
-void fn_800B9A9C(u32 arg0, f32 arg1);
-void fn_800B9AA8(Light* light);
+void DOSetShineOverride(u32 arg0, f32 arg1);
+void DOSetLight(Light* light);
 s32 fn_800B9AB0(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, GXChannelID* chan, MtxPtr camera);
-s32 fn_800B9EA8(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, GXChannelID* chan, MtxPtr camera);
+s32 DOSetupEnvMapTev(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, GXChannelID* chan, MtxPtr camera);
 void DODefaultUserTevMode(s32 mode, struct DODisplayObj* dispObj, MtxPtr camera, u8* numTexGens, u8* numStages);
 void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera);
 void SetState(DisplayStateList* state, struct DODisplayObj* dispObj, MtxPtr camera);
@@ -96,19 +96,19 @@ void DOSetWorldMatrix(struct DODisplayObj *dispObj, MtxPtr m);
 void InitDisplayObjWithLayout(struct DODisplayObj* dispObj, DOLayout* layout);
 void* LoadGeoPalette(DODisplayDataPtr pal);
 void convertGeometryAndSknHeader(DODisplayDataPtr pal, void* skn);
-void fn_800BCDBC(DODisplayDataPtr pal);
-void fn_800BCE38(DODisplayDataPtr pal);
-void* fn_800BCEF8(DOLayout* layout, struct DODisplayObj* dispObj);
-void fn_800BD190(DODisplayDataPtr pal, TEXPalettePtr tex);
-void fn_800BD1E8(DOShadowCallback arg0);
+void FreeResidentPalette(DODisplayDataPtr pal);
+void LoadResidentPalette(DODisplayDataPtr pal);
+void* BuildResidentDisplayObject(DOLayout* layout, struct DODisplayObj* dispObj);
+void GEOSetTexPalette(DODisplayDataPtr pal, TEXPalettePtr tex);
+void DOSetLightMapHook(DOShadowCallback arg0);
 void __MTGQR5(register u32 val);
 void __MTGQR6(register u32 val);
 void __MTGQR7(register u32 val);
 void GQRSetup7(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType);
 void GQRSetup6(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType);
 void GQRSetup5(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType);
-u8 fn_800BD2B0(GXColor* color);
-void fn_800BD2CC(u8 enable, GXColor color);
-void fn_800BD2DC(void);
+u8 LITGetAmbientOverride(GXColor* color);
+void LITSetAmbientOverride(u8 enable, GXColor color);
+void LITClearAmbientOverride(void);
 
 #endif // _C3_DISPLAYOBJECT_H_

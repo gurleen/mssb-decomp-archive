@@ -58,13 +58,13 @@ static inline SpaniObj* getSpaniObj(SpaniTask* task, s32 id) {
     return lbl_80371C30[task->_14 + id].obj;
 }
 
-extern s32 fn_80042DA8(void* task, s32 index, s32 value);
+extern s32 SlotObjStopAtFrame(void* task, s32 index, s32 value);
 
-extern s32 fn_8000FA9C(s32 id);
-extern s32 fn_8000F988(SpaniTask* task, s32 i, u16 arg2, s32 font, s32 str, BOOL flag);
-extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
-extern void fn_8000FEE8(s32 id);
-extern void fn_8000F8F4(SpaniTask* task);
+extern s32 TextMeasureWidth(s32 id);
+extern s32 TextCreateForObject(SpaniTask* task, s32 i, u16 arg2, s32 font, s32 str, BOOL flag);
+extern void TextSetString(s32 id, s32 arg1, s32 arg2);
+extern void TextClearSlot(s32 id);
+extern void TextReleaseTaskRefs(SpaniTask* task);
 extern SpaniTask* lbl_803CC1B8;
 
 u8 lbl_802E4BB0[16];
@@ -74,7 +74,7 @@ static inline BOOL isLockState(s32 lock, s32 state) {
 }
 
 static inline BOOL isAnimDone(void* task, s32 id, s32 frame) {
-    return fn_80042DA8(task, id, frame) != 0;
+    return SlotObjStopAtFrame(task, id, frame) != 0;
 }
 
 static inline u8 stopAtEnd(SpaniTask* task, s32 id, s32 frame) {
@@ -114,7 +114,7 @@ static inline void setScreen(s16 id) {
 // .text:0x800569C8 size:0x11C
 void fn_800569C8(void) {
     if (g_d_GameSettings._06 == 2) {
-        fn_800B0A5C_insertQueue(fn_80053FE8, 0);
+        fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 0);
         if (g_d_GameSettings.GameModeSelected == 5) {
             setScreen(0x15);
         } else {
@@ -148,9 +148,9 @@ void fn_80056120(void) {
     for (i = 0; i < 4; i++) {
         lbl_803C5EE0.cursor[i] = lbl_803C5F04.cursor[i];
     }
-    fn_80034E20(task, lbl_800FF540);
+    SlotTaskCreate(task, lbl_800FF540);
     for (i = 1; i < 5; i++) {
-        fn_800363D8(task, i + 1, 1, 0x110, i - 1);
+        SlotObjSetLayerCell(task, i + 1, 1, 0x110, i - 1);
         if (i > 1) {
             lbl_80371C30[task->_14 + 0x1D + i - 2].obj->_5C = (i - 2) << 16;
             lbl_80371C30[task->_14 + 0x1D + i - 2].obj->_54 &= ~2;
@@ -158,22 +158,22 @@ void fn_80056120(void) {
     }
     lbl_80371C30[task->_14 + 0xC + lbl_803C5F04.option[1]].obj->_64 = 0x107;
     lbl_80371C30[task->_14 + 0xE + (lbl_803C5F04.option[2] ^ 1)].obj->_64 = 0x107;
-    fn_800363D8(task, 0x20, 1, 0xF9, lbl_803C5F04.option[2] ^ 1);
+    SlotObjSetLayerCell(task, 0x20, 1, 0xF9, lbl_803C5F04.option[2] ^ 1);
     lbl_80371C30[task->_14 + 0x10 + lbl_803C5F04.option[3]].obj->_64 = 0x109;
-    fn_800363D8(task, 0x21, 1, 0xF9, lbl_803C5F04.option[3] + 2);
+    SlotObjSetLayerCell(task, 0x21, 1, 0xF9, lbl_803C5F04.option[3] + 2);
     lbl_80371C30[task->_14 + 0x15 + (lbl_803C5F04.option[4] ^ 1)].obj->_64 = 0x107;
-    fn_800363D8(task, 0x22, 1, 0xF9, lbl_803C5F04.option[4] ^ 1);
+    SlotObjSetLayerCell(task, 0x22, 1, 0xF9, lbl_803C5F04.option[4] ^ 1);
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings._10 == 0 && i != 0) {
-            fn_800363D8(task, i + 0xC, 1, 0x116, 0xD);
+            SlotObjSetLayerCell(task, i + 0xC, 1, 0x116, 0xD);
         } else {
-            fn_800363D8(task, i + 0xC, 1, 0x116, lbl_8034E9A0.ports[i] + 9);
+            SlotObjSetLayerCell(task, i + 0xC, 1, 0x116, lbl_8034E9A0.ports[i] + 9);
         }
-        fn_800363D8(task, i + 0xE, 1, 0x116, i + 2);
-        fn_800363D8(task, i + 0x15, 1, 0x116, i + 2);
+        SlotObjSetLayerCell(task, i + 0xE, 1, 0x116, i + 2);
+        SlotObjSetLayerCell(task, i + 0x15, 1, 0x116, i + 2);
     }
     for (i = 0; i < 5; i++) {
-        fn_800363D8(task, i + 0x10, 1, 0x116, i + 4);
+        SlotObjSetLayerCell(task, i + 0x10, 1, 0x116, i + 4);
     }
     for (i = 0; i < 2; i++) {
         lbl_80371C30[task->_14 + 0x18 + i].obj->_5C = lbl_8034E9A0.logos[i] << 16;
@@ -181,12 +181,12 @@ void fn_80056120(void) {
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings._10 == 0 && i != 0) {
             if (lbl_8034E9A0.ports[0] == 0) {
-                fn_800363D8(task, i + 0x27, 1, 0x46, 5);
+                SlotObjSetLayerCell(task, i + 0x27, 1, 0x46, 5);
             } else {
-                fn_800363D8(task, i + 0x27, 1, 0x46, 4);
+                SlotObjSetLayerCell(task, i + 0x27, 1, 0x46, 4);
             }
         } else {
-            fn_800363D8(task, i + 0x27, 1, 0x46, lbl_8034E9A0.ports[i]);
+            SlotObjSetLayerCell(task, i + 0x27, 1, 0x46, lbl_8034E9A0.ports[i]);
         }
         star = FALSE;
         if (g_d_GameSettings.GameModeSelected == 5 && i != 0) {
@@ -198,22 +198,22 @@ void fn_80056120(void) {
             captain = lbl_8034E9A0.captains[i];
         }
         lbl_80371C30[task->_14 + 0x3D + i].obj->_5C = (u32)captain << 16;
-        fn_800363D8(task, i * 4 + 0x2B, 1, 0x11A, 0);
-        fn_800363D8(task, i * 4 + 0x2C, 1, 0x11A, 1);
-        fn_800363D8(task, i * 4 + 0x2D, 1, 0x11A, 2);
-        fn_800363D8(task, i * 4 + 0x2E, 1, 0x11A, 3);
+        SlotObjSetLayerCell(task, i * 4 + 0x2B, 1, 0x11A, 0);
+        SlotObjSetLayerCell(task, i * 4 + 0x2C, 1, 0x11A, 1);
+        SlotObjSetLayerCell(task, i * 4 + 0x2D, 1, 0x11A, 2);
+        SlotObjSetLayerCell(task, i * 4 + 0x2E, 1, 0x11A, 3);
         for (j = 0; j < 4; j++) {
             if (j == 0) {
-                fn_800363D8(task, j + 0x33 + i * 4, 1, 0x116, 1);
-                fn_800363D8(task, j + 0x33 + i * 4, 2, 0x116, 0);
+                SlotObjSetLayerCell(task, j + 0x33 + i * 4, 1, 0x116, 1);
+                SlotObjSetLayerCell(task, j + 0x33 + i * 4, 2, 0x116, 0);
                 lbl_80371C30[task->_14 + 0x33 + j + i * 4].obj->_5C = lbl_803C5F04.toggle[i][j] * (10 << 16);
             } else if (j == 3) {
-                fn_800363D8(task, j + 0x33 + i * 4, 1, 0x116, 2);
-                fn_800363D8(task, j + 0x33 + i * 4, 2, 0x116, 3);
+                SlotObjSetLayerCell(task, j + 0x33 + i * 4, 1, 0x116, 2);
+                SlotObjSetLayerCell(task, j + 0x33 + i * 4, 2, 0x116, 3);
                 lbl_80371C30[task->_14 + 0x33 + j + i * 4].obj->_5C = (lbl_803C5F04.toggle[i][j] ^ 1) * (10 << 16);
             } else {
-                fn_800363D8(task, j + 0x33 + i * 4, 1, 0x116, 1);
-                fn_800363D8(task, j + 0x33 + i * 4, 2, 0x116, 0xE);
+                SlotObjSetLayerCell(task, j + 0x33 + i * 4, 1, 0x116, 1);
+                SlotObjSetLayerCell(task, j + 0x33 + i * 4, 2, 0x116, 0xE);
                 lbl_80371C30[task->_14 + 0x33 + j + i * 4].obj->_5C = lbl_803C5F04.toggle[i][j] * (10 << 16);
             }
             if (lbl_803C5F04.toggle[i][j] != 0) {
@@ -234,7 +234,7 @@ void fn_80056120(void) {
         }
     }
     if (g_d_GameSettings.GameModeSelected == 5) {
-        fn_800363D8(task, 0x57, 1, 0x20, g_d_GameSettings.StadiumID);
+        SlotObjSetLayerCell(task, 0x57, 1, 0x20, g_d_GameSettings.StadiumID);
     } else {
         getSpaniObj(task, 0x57)->_54 &= ~2;
     }
@@ -244,7 +244,7 @@ void fn_80056120(void) {
 
 static inline s32 countAnimDone(void* task, s32 id, s32 frame, s32* count) {
     (*count)++;
-    return fn_80042DA8(task, id, frame) != 0;
+    return SlotObjStopAtFrame(task, id, frame) != 0;
 }
 
 static inline void checkOptionEntry(SpaniTask* task, s32 port) {
@@ -257,10 +257,10 @@ static inline void checkOptionEntry(SpaniTask* task, s32 port) {
         if (lbl_803C5F04._36 == 0) {
             if (lbl_803C5F04.option[1] == 1) {
                 count++;
-                done += (fn_80042DA8(task, 0x1A, 5) != 0);
+                done += (SlotObjStopAtFrame(task, 0x1A, 5) != 0);
             } else {
                 count++;
-                done += (fn_80042DA8(task, 0x1A, 0x19) != 0);
+                done += (SlotObjStopAtFrame(task, 0x1A, 0x19) != 0);
             }
             if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == 5) {
                 done += countAnimDone(task, 0x57, 0x14, &count);
@@ -269,7 +269,7 @@ static inline void checkOptionEntry(SpaniTask* task, s32 port) {
         done += countAnimDone(task, 0x1B, 0x21, &count);
         done += countAnimDone(task, 0x58, 10, &count);
         if (done == count) {
-            fn_80062674(port);
+            PadUnlock(port);
             lbl_803C66B0.rows[8].port[port] = 2;
         }
     }
@@ -295,7 +295,7 @@ static inline void checkOptionExit(SpaniTask* task, s32 port) {
         }
         if (done == count) {
             lbl_803C5EE0._15 = 1;
-            fn_80062674(port);
+            PadUnlock(port);
             lbl_803C66B0.rows[8].port[port] = 2;
         }
     }
@@ -331,7 +331,7 @@ static inline void resetOptionCursors(SpaniTask* task) {
         lbl_803C66B0.rows[8].port[0] = 1;
     }
     if (lbl_803C66B0.rows[8].port[0] == 1 && isAnimDone(task, 0x58, 10) == TRUE) {
-        fn_80062674(0);
+        PadUnlock(0);
         lbl_803C66B0.rows[8].port[0] = 2;
     }
 }
@@ -375,7 +375,7 @@ void fn_800559EC(void) {
         case 43:
             fn_80055374(task, port);
             if (lbl_803C66B0.rows[8].port[port] == 1 && isAnimDone(task, 0x58, 0x14) == TRUE) {
-                fn_80062674(port);
+                PadUnlock(port);
                 lbl_803C66B0.rows[8].port[port] = 2;
             }
             break;
@@ -402,7 +402,7 @@ void fn_800559EC(void) {
                 lbl_803C66B0.rows[8].port[port] = 1;
             }
             if (lbl_803C66B0.rows[8].port[port] == 1 && g_d_GameSettings.GameModeSelected != 0) {
-                fn_80062674(port);
+                PadUnlock(port);
                 lbl_803C66B0.rows[8].port[port] = 2;
             }
             break;
@@ -410,7 +410,7 @@ void fn_800559EC(void) {
     }
     if (lbl_803C5EE0._15 != 0) {
         lbl_803C5EE0._15 = 0;
-        fn_80034CEC(task);
+        SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
     }
 }
@@ -638,7 +638,7 @@ void fn_80054910(void* task, s32 port) {
             }
         }
         if (done == waited) {
-            fn_80062674(port);
+            PadUnlock(port);
             lbl_803C66B0.rows[8].port[port] = 2;
         }
     }
@@ -683,8 +683,8 @@ void fn_800542C4(u8 row, u8 cur, SpaniTask* task) {
         }
         getSpaniObj(task, 0x20)->_5C = 0;
         getSpaniObj(task, 0x23)->_5C = 10 << 16;
-        fn_800363D8(task, 0x20, 1, 0xF9, lbl_803C5F04.option[2] ^ 1);
-        fn_800363D8(task, 0x23, 1, 0xF9, lbl_803C5F04.prevOption[2] ^ 1);
+        SlotObjSetLayerCell(task, 0x20, 1, 0xF9, lbl_803C5F04.option[2] ^ 1);
+        SlotObjSetLayerCell(task, 0x23, 1, 0xF9, lbl_803C5F04.prevOption[2] ^ 1);
         getSpaniObj(task, 0x20)->_68 = 1;
         getSpaniObj(task, 0x23)->_68 = 4;
         break;
@@ -701,8 +701,8 @@ void fn_800542C4(u8 row, u8 cur, SpaniTask* task) {
         }
         getSpaniObj(task, 0x21)->_5C = 0;
         getSpaniObj(task, 0x24)->_5C = 10 << 16;
-        fn_800363D8(task, 0x21, 1, 0xF9, lbl_803C5F04.option[3] + 2);
-        fn_800363D8(task, 0x24, 1, 0xF9, lbl_803C5F04.prevOption[3] + 2);
+        SlotObjSetLayerCell(task, 0x21, 1, 0xF9, lbl_803C5F04.option[3] + 2);
+        SlotObjSetLayerCell(task, 0x24, 1, 0xF9, lbl_803C5F04.prevOption[3] + 2);
         getSpaniObj(task, 0x21)->_68 = 1;
         getSpaniObj(task, 0x24)->_68 = 4;
         break;
@@ -718,8 +718,8 @@ void fn_800542C4(u8 row, u8 cur, SpaniTask* task) {
         }
         getSpaniObj(task, 0x22)->_5C = 0;
         getSpaniObj(task, 0x25)->_5C = 10 << 16;
-        fn_800363D8(task, 0x22, 1, 0xF9, lbl_803C5F04.option[4] ^ 1);
-        fn_800363D8(task, 0x25, 1, 0xF9, lbl_803C5F04.prevOption[4] ^ 1);
+        SlotObjSetLayerCell(task, 0x22, 1, 0xF9, lbl_803C5F04.option[4] ^ 1);
+        SlotObjSetLayerCell(task, 0x25, 1, 0xF9, lbl_803C5F04.prevOption[4] ^ 1);
         getSpaniObj(task, 0x22)->_68 = 1;
         getSpaniObj(task, 0x25)->_68 = 4;
         break;
@@ -739,15 +739,15 @@ static inline void resetMenuText(void) {
 }
 
 // .text:0x80053FE8 size:0x2DC
-void fn_80053FE8(void) {
+void ScreenBannerTaskInit(void) {
     SpaniTask* task = lbl_803CC1B8;
     s32 i;
 
     resetMenuText();
-    fn_80034E20(task, lbl_800FEB30);
+    SlotTaskCreate(task, lbl_800FEB30);
     getSpaniObj(task, 6)->_5C = (lbl_8034E978._03 + lbl_800FEF70[lbl_8034E978._00]._00) << 16;
     getSpaniObj(task, 5)->_5C = lbl_800FEF70[lbl_8034E978._00]._06 << 16;
-    fn_800363D8(task, 5, 1, 0xEF, lbl_800FEF70[lbl_8034E978._00]._02);
+    SlotObjSetLayerCell(task, 5, 1, 0xEF, lbl_800FEF70[lbl_8034E978._00]._02);
     getSpaniObj(task, 4)->_5C = lbl_800FEF70[lbl_8034E978._00]._04 << 16;
     getSpaniObj(task, 3)->_5C = lbl_800FEF70[lbl_8034E978._00]._06 << 16;
     lbl_8034E978._27 = 1;
@@ -757,20 +757,20 @@ void fn_80053FE8(void) {
         lbl_8034E978._14 = lbl_800FEF70[lbl_8034E978._00].textEnd - lbl_800FEF70[lbl_8034E978._00].textBegin;
         for (i = 0; i < 10; i++) {
             if (i < lbl_8034E978._14) {
-                lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, i + lbl_800FEF70[lbl_8034E978._00].textBegin, 0);
+                lbl_8034E978._0A[i] = TextCreateForObject(task, i + 0x16, 0, 0, i + lbl_800FEF70[lbl_8034E978._00].textBegin, 0);
             } else {
-                lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, lbl_800FEF70[lbl_8034E978._00].textBegin, 0);
+                lbl_8034E978._0A[i] = TextCreateForObject(task, i + 0x16, 0, 0, lbl_800FEF70[lbl_8034E978._00].textBegin, 0);
             }
         }
     } else {
         getSpaniObj(task, 9)->_54 &= ~2;
     }
     lbl_8034E978._26 = 0;
-    lbl_803CC1B8->func = fn_80053810;
+    lbl_803CC1B8->func = ScreenBannerTaskUpdate;
 }
 
 // .text:0x80053810 size:0x7D8
-void fn_80053810(void) {
+void ScreenBannerTaskUpdate(void) {
     SpaniTask* task = lbl_803CC1B8;
     s32 i;
     s32 done;
@@ -801,7 +801,7 @@ void fn_80053810(void) {
             }
             if (lbl_8034E978._01 != lbl_8034E978._00 || lbl_8034E978._02 != lbl_8034E978._03) {
                 getSpaniObj(task, 6)->_5C = (lbl_8034E978._03 + lbl_800FEF70[lbl_8034E978._00]._00) << 16;
-                fn_800363D8(task, 5, 1, 0xEF, lbl_800FEF70[lbl_8034E978._00]._02);
+                SlotObjSetLayerCell(task, 5, 1, 0xEF, lbl_800FEF70[lbl_8034E978._00]._02);
                 getSpaniObj(task, 5)->_5C = lbl_800FEF70[lbl_8034E978._00]._06 << 16;
                 getSpaniObj(task, 6)->_5C = lbl_800FEF70[lbl_8034E978._00]._04 << 16;
                 getSpaniObj(task, 1)->_5C = 0;
@@ -823,9 +823,9 @@ void fn_80053810(void) {
                     if (i < lbl_8034E978._14) {
                         lbl_80371C30[task->_14 + 0x16 + i].obj->_54 |= 2;
                         if (lbl_8034E978._0A[i] != -1) {
-                            fn_8000FE08(lbl_8034E978._0A[i], 0, i + lbl_800FEF70[lbl_8034E978._00].textBegin);
+                            TextSetString(lbl_8034E978._0A[i], 0, i + lbl_800FEF70[lbl_8034E978._00].textBegin);
                         } else {
-                            lbl_8034E978._0A[i] = fn_8000F988(task, i + 0x16, 0, 0, i + lbl_800FEF70[lbl_8034E978._00].textBegin, 0);
+                            lbl_8034E978._0A[i] = TextCreateForObject(task, i + 0x16, 0, 0, i + lbl_800FEF70[lbl_8034E978._00].textBegin, 0);
                         }
                     } else {
                         lbl_80371C30[task->_14 + 0x16 + i].obj->_54 &= ~2;
@@ -845,7 +845,7 @@ void fn_80053810(void) {
                 lbl_8034E978._20 = 0;
                 lbl_8034E978._23 = 0;
             }
-            fn_800531D0(task);
+            ScreenBannerUpdateLines(task);
             break;
         case 1:
             if (lbl_8034E978._07 == 0) {
@@ -887,15 +887,15 @@ void fn_80053810(void) {
     lbl_8034E978._22 = 0;
     lbl_8034E978._03 = 0;
     for (i = 0; i < 10; i++) {
-        fn_8000FEE8(lbl_8034E978._0A[i]);
+        TextClearSlot(lbl_8034E978._0A[i]);
     }
-    fn_8000F8F4(task);
-    fn_80034CEC(task);
+    TextReleaseTaskRefs(task);
+    SlotTaskRelease(task);
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x800531D0 size:0x640
-void fn_800531D0(SpaniTask* task) {
+void ScreenBannerUpdateLines(SpaniTask* task) {
     s32 i;
     s32 len;
 
@@ -907,7 +907,7 @@ void fn_800531D0(SpaniTask* task) {
             getSpaniObj(task, 9)->_54 |= 2;
             if ((getSpaniObj(task, 9)->_5C >> 16) == 0xF) {
                 if (lbl_8034E978._23 == 0) {
-                    len = fn_8000FA9C(lbl_8034E978._0A[0]);
+                    len = TextMeasureWidth(lbl_8034E978._0A[0]);
                     for (i = 0; i < 10; i++) {
                         lbl_8034E978._16[i] = 0xFF;
                     }
@@ -934,8 +934,8 @@ void fn_800531D0(SpaniTask* task) {
                 getSpaniObj(task, 10)->_68 = 1;
             }
         } else if (lbl_8034E978._20 == 2) {
-            fn_8000FA9C(lbl_8034E978._0A[lbl_8034E978._15]);
-            len = fn_8000FA9C(lbl_8034E978._0A[lbl_8034E978._15]);
+            TextMeasureWidth(lbl_8034E978._0A[lbl_8034E978._15]);
+            len = TextMeasureWidth(lbl_8034E978._0A[lbl_8034E978._15]);
             if ((lbl_80371C30[task->_14 + 10 + lbl_8034E978._15].obj->_5C >> 16) > len) {
                 lbl_8034E978._16[lbl_8034E978._15] = lbl_8034E978._15;
                 lbl_8034E978._15++;

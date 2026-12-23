@@ -94,11 +94,11 @@ typedef struct Rep1FD8SpawnerTask {
     /* 0x14 */ Rep1FD8Spawner* spawners[6];
 } Rep1FD8SpawnerTask;
 
-extern u32 fn_8005268C(void);
-extern camera_803c639c_s* fn_80052734(s32 idx);
-extern void fn_80033CC8(Rep1FD8Particle* p, void* texture);
-extern void fn_8003403C(f32 width, f32 height);
-extern void fn_80033620(Rep1FD8Spawner* emitter);
+extern u32 GetCurrentCamera(void);
+extern camera_803c639c_s* GetCameraSnapshot(s32 idx);
+extern void ParticleDrawQuad(Rep1FD8Particle* p, void* texture);
+extern void ParticleSetQuadSize(f32 width, f32 height);
+extern void ParticleListSortDepth(Rep1FD8Spawner* emitter);
 typedef struct Rep1FD8TexRegs {
     /* 0x00 */ u8 _00;
     /* 0x01 */ u8 _01[0x4 - 0x1];
@@ -228,20 +228,20 @@ typedef struct Rep1FD8CameraTask {
 } Rep1FD8CameraTask;
 
 extern u8 lbl_803CBBC0;
-extern void fn_800A7D4C(s32, void*);
+extern void GraphicAddToDrawList(s32, void*);
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
-extern BOOL fn_8001B728(s32, s32, Vec*);
-extern Rep1FD8Spawner* fn_80033A24(BOOL (*update)(Rep1FD8Spawner*), s32, s32, s32, s32, u8);
+extern BOOL ModelPartTransformPoint(s32, s32, Vec*);
+extern Rep1FD8Spawner* ParticleGroupCreate(BOOL (*update)(Rep1FD8Spawner*), s32, s32, s32, s32, u8);
 extern void pitchingMachinePitching(u8 id);
 extern Rep1FD8Task* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
-extern void fn_800528C0(f32 x, f32 y, f32 z, s16* screenX, s16* screenY);
+extern void WorldToScreen(f32 x, f32 y, f32 z, s16* screenX, s16* screenY);
 extern Rep1FD8SpriteRef lbl_80371C30[];
 extern void* lbl_803CC1B8;
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_80034CEC(Rep1FD8Task* task);
-extern void fn_8003A8A0(struct DODisplayObj* obj, MtxPtr view, s32 arg2);
+extern void SlotTaskRelease(Rep1FD8Task* task);
+extern void DrawDecalModel(struct DODisplayObj* obj, MtxPtr view, s32 arg2);
 
 typedef struct Rep1FD8StadiumFile {
     /* 0x00 */ u8 _00[0x14];
@@ -275,19 +275,19 @@ extern struct {
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
 struct Rep1FD8Anim;
-extern void fn_800528B4(void);
+extern void ClearCameraSetupHook(void);
 extern Rep1FD8ModelTable* ActorObjectInitTable(u16 count);
-extern void fn_800BDC88(Rep1FD8ModelTable* table, u16 first, u16 last, void* model, void* anim, s32 arg5);
-extern void fn_800BD548(Rep1FD8Model* model, s32 count, ...);
-extern void fn_80025DDC(void* anim);
-extern void fn_80025C58(void* anim, Rep1FD8Model* model);
-extern void fn_80025FFC(void* anim, struct Rep1FD8Anim* state);
-extern void fn_80025EEC(struct Rep1FD8Anim* anim, s32, s32);
-extern void fn_80035750(void* arg0, void* arg1, s32 arg2);
-extern void fn_80034E20(Rep1FD8Task* task, SpaniDesc* desc);
-extern BOOL fn_80033928(u8 id);
+extern void ActorObjectCreate(Rep1FD8ModelTable* table, u16 first, u16 last, void* model, void* anim, s32 arg5);
+extern void ActorObjectSetDrawArgs(Rep1FD8Model* model, s32 count, ...);
+extern void AnimHdr_Relocate(void* anim);
+extern void AnimHdr_Bind(void* anim, Rep1FD8Model* model);
+extern void AnimInst_Init(void* anim, struct Rep1FD8Anim* state);
+extern void AnimInst_SetClip(struct Rep1FD8Anim* anim, s32, s32);
+extern void SpaniRegister(void* arg0, void* arg1, s32 arg2);
+extern void SlotTaskCreate(Rep1FD8Task* task, SpaniDesc* desc);
+extern BOOL ParticleGroupKindActive(u8 id);
 extern void SetDisplayStateTexture(void* tex, s32, s32);
-extern Rep1FD8Spawner* fn_800339F0(Rep1FD8Spawner* start, u8 id);
+extern Rep1FD8Spawner* ParticleGroupFindKind(Rep1FD8Spawner* start, u8 id);
 
 static const u8 lbl_3_rodata_2028[3] = { 0xA0, 0x46, 0x00 };
 static const Vec lbl_3_rodata_202C[6] = {
@@ -319,7 +319,7 @@ typedef struct Rep1FD8Prop2 {
     /* 0x16 */ u16 _16;
 } Rep1FD8Prop2; // size: 0x18
 
-// fn_3_C8650 reads 17508, 17514, 175FC, 17704 and 177E0 from one pool base, so they are static
+// StaC1Setup reads 17508, 17514, 175FC, 17704 and 177E0 from one pool base, so they are static
 static f32 lbl_3_data_17508[3] = { 1.0f, 3.0f, 5.0f };
 static Rep1FD8Prop lbl_3_data_17514[11] = {
     { { -51.592f, -18.0f, 68.051f }, 306.0f, 2, 1, 1, 2 },
@@ -356,8 +356,8 @@ u16 lbl_3_data_177F0 = 4;
 s32 lbl_3_data_177F4 = 2;
 LightDesc lbl_3_data_177F8 = { 200, 1426, 2152, 0xFF, 0xFF, 0xFF };
 Rep1FD8CameraSlot lbl_3_data_17804[2] = {
-    { 0, fn_3_C1C18 },
-    { 0, fn_3_C1C18 },
+    { 0, TimedLightLayersDraw },
+    { 0, TimedLightLayersDraw },
 };
 f32 lbl_3_data_1787C = 0.7f;
 s16 lbl_3_data_17880[3][3] = {
@@ -403,7 +403,7 @@ static u8 lbl_3_bss_9D80;
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_3_C8650(void** files) {
+void StaC1Setup(void** files) {
     struct {
         Rep1FD8Prop2* second;
         Rep1FD8Prop* first;
@@ -423,9 +423,9 @@ void fn_3_C8650(void** files) {
     u32 nextModel;
     u8 end;
 
-    lbl_3_common_bss_350E4._18 = fn_3_B939C;
+    lbl_3_common_bss_350E4._18 = StadiumObjSetSorted;
     indices = lbl_3_common_bss_350E4._34 = _OSAllocFromHeap(4, 16 * sizeof(s32));
-    fn_3_B9D68(lbl_3_data_177E0, 16, files, indices);
+    RelocateStadiumResources(lbl_3_data_177E0, 16, files, indices);
     lbl_3_bss_9F0C[0] = files[0];
     for (n = 0; n < 10; n++) {
         if (lbl_3_data_175FC[n].type == 7) {
@@ -435,33 +435,33 @@ void fn_3_C8650(void** files) {
     modelCount = n + 5;
     lbl_3_common_bss_350E4._6D = modelCount;
     lbl_8036E548._6C = ActorObjectInitTable(modelCount);
-    fn_800BDC88(lbl_8036E548._6C, 0, 0, files[indices[1]], NULL, 0);
-    fn_800BDC88(lbl_8036E548._6C, 1, 1, files[indices[2]], NULL, 0);
-    fn_800BDC88(lbl_8036E548._6C, 2, 2, files[indices[3]], NULL, 0);
+    ActorObjectCreate(lbl_8036E548._6C, 0, 0, files[indices[1]], NULL, 0);
+    ActorObjectCreate(lbl_8036E548._6C, 1, 1, files[indices[2]], NULL, 0);
+    ActorObjectCreate(lbl_8036E548._6C, 2, 2, files[indices[3]], NULL, 0);
     for (modelIndex = 3, i = 0; (u32)i < n; modelIndex++, i++) {
-        fn_800BDC88(lbl_8036E548._6C, modelIndex, modelIndex, files[indices[4]], NULL, 0);
+        ActorObjectCreate(lbl_8036E548._6C, modelIndex, modelIndex, files[indices[4]], NULL, 0);
     }
-    fn_800BDC88(lbl_8036E548._6C, modelIndex, modelIndex, files[indices[5]], NULL, 0);
+    ActorObjectCreate(lbl_8036E548._6C, modelIndex, modelIndex, files[indices[5]], NULL, 0);
     nextModel = modelIndex + 1;
-    fn_800BDC88(lbl_8036E548._6C, nextModel, nextModel, files[indices[6]], NULL, 0);
+    ActorObjectCreate(lbl_8036E548._6C, nextModel, nextModel, files[indices[6]], NULL, 0);
     for (i = 0; (u32)i < modelCount; i++) {
-        fn_800BD548(&lbl_8036E548._6C->models[i], 4, lbl_3_common_bss_350E4._20, lbl_3_common_bss_350E4._24,
+        ActorObjectSetDrawArgs(&lbl_8036E548._6C->models[i], 4, lbl_3_common_bss_350E4._20, lbl_3_common_bss_350E4._24,
                     lbl_3_common_bss_350E4._28, lbl_3_common_bss_350E4._2C);
     }
-    fn_80025DDC(files[indices[10]]);
+    AnimHdr_Relocate(files[indices[10]]);
     for (i = 0; (u32)i < n; i++) {
-        fn_80025C58(files[indices[10]], &lbl_8036E548._6C->models[i + 3]);
+        AnimHdr_Bind(files[indices[10]], &lbl_8036E548._6C->models[i + 3]);
     }
     lbl_3_bss_9EB0.file = files[indices[11]];
-    fn_80025FFC(files[indices[10]], &lbl_3_bss_9EB0);
-    fn_80025EEC(&lbl_3_bss_9EB0, 0, 0);
-    fn_80025DDC(files[indices[12]]);
-    fn_80025C58(files[indices[12]], &lbl_8036E548._6C->models[1]);
+    AnimInst_Init(files[indices[10]], &lbl_3_bss_9EB0);
+    AnimInst_SetClip(&lbl_3_bss_9EB0, 0, 0);
+    AnimHdr_Relocate(files[indices[12]]);
+    AnimHdr_Bind(files[indices[12]], &lbl_8036E548._6C->models[1]);
     lbl_3_bss_9E54.file = files[indices[13]];
-    fn_80025FFC(files[indices[12]], &lbl_3_bss_9E54);
-    fn_80025EEC(&lbl_3_bss_9E54, 0, 0);
-    fn_80035750(files[indices[15]], files[indices[14]], 5);
-    fn_80034E20(lbl_3_bss_9E50 = fn_800B0A5C_insertQueue(fn_3_C3C2C, 2), lbl_3_data_10C1C);
+    AnimInst_Init(files[indices[12]], &lbl_3_bss_9E54);
+    AnimInst_SetClip(&lbl_3_bss_9E54, 0, 0);
+    SpaniRegister(files[indices[15]], files[indices[14]], 5);
+    SlotTaskCreate(lbl_3_bss_9E50 = fn_800B0A5C_insertQueue(StaC1ScreenMarkersTask, 2), lbl_3_data_10C1C);
 
     lbl_3_common_bss_350E4._30 = 32;
     lbl_3_common_bss_350E4.draws = _OSAllocFromHeap(32, 32 * sizeof(Rep1FD8Draw));
@@ -528,8 +528,8 @@ void fn_3_C8650(void** files) {
             draw->_A9 = props.first->type;
             draw->_74 = &lbl_8036E548._6C->models[2];
             draw->_78 = files[indices[7]];
-            draw->_7C = fn_3_C7A0C;
-            draw->_80 = (void (*)(s32))fn_3_C749C;
+            draw->_7C = StaC1FallingBlockUpdate;
+            draw->_80 = (void (*)(s32))StaC1MarkerAtBall;
             draw->_90_7 = props.first->_11;
             draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
             draw->control.type = 0;
@@ -572,11 +572,11 @@ void fn_3_C8650(void** files) {
             slot->_A9 = props.second->type;
             slot->_74 = &lbl_8036E548._6C->models[i + 3];
             slot->_78 = NULL;
-            slot->_7C = fn_3_C63D0;
+            slot->_7C = StaC1LaunchObjUpdate;
             slot->_80 = NULL;
             slot->_90_7 = props.second->_11;
             slot->_90_6 = slot->_90_7 && slot->_78 != NULL;
-            slot->_BC = fn_3_B7F70(240) + 1;
+            slot->_BC = RandomIntBelow(240) + 1;
             slot->_BD = 0;
             slot->vel.x = slot->vel.y = slot->vel.z = 0.0f;
             slot->_B8 = props.second->_14;
@@ -592,7 +592,7 @@ void fn_3_C8650(void** files) {
             slot->_92 = 0xFF;
             slot->_8C = &lbl_3_bss_9EB0;
             slot->_84 = fn_3_C56E8;
-            slot->_88 = fn_3_C54D0;
+            slot->_88 = StaC1LaunchObjFlameDraw;
             slot->_94 = 1;
             slot->_96 = 4;
             slot->_98 = 1;
@@ -601,7 +601,7 @@ void fn_3_C8650(void** files) {
             lbl_3_bss_9DE3++;
         }
         lbl_3_bss_9D82 = 0;
-        fn_800B0A5C_insertQueue(fn_3_C5DDC, 0x6001);
+        fn_800B0A5C_insertQueue(SparkRangeUpdate, 0x6001);
         end = FALSE;
         lbl_3_bss_9DE1 = 0;
         lbl_3_bss_9DE0 = drawCount;
@@ -633,7 +633,7 @@ void fn_3_C8650(void** files) {
                 props.selected->_78 = files[indices[9]];
             }
             props.selected->_7C = NULL;
-            props.selected->_80 = fn_3_C414C;
+            props.selected->_80 = StaC1PropBallHit;
             props.selected->_90_7 = props.third->_11;
             props.selected->_90_6 = props.selected->_90_7 && props.selected->_78 != NULL;
             props.selected->control.type = 0;
@@ -672,19 +672,19 @@ void fn_3_C8650(void** files) {
     }
     lbl_3_common_bss_350E4._48 = NULL;
     if (g_d_GameSettings.GameModeSelected != 7) {
-        fn_3_C82B4();
+        StaC1ObjsAllocBounds();
     }
-    fn_800528AC(fn_3_C3A38);
-    fn_3_C39C8();
-    fn_3_C1974(files[indices[0]]);
-    fn_3_B97C8(fn_3_C2974);
+    SetCameraSetupHook(StaC1CameraShakeHook);
+    SpawnSmokeEmitters();
+    StartTextureScrollTask(files[indices[0]]);
+    StadiumSetFreeHook(StaC1OnFree);
 }
 #ifdef __MWERKS__
 #pragma pop
 #endif
 
 // .text:0x000C82B4 size:0x39C mapped:0x80707348
-void fn_3_C82B4(void) {
+void StaC1ObjsAllocBounds(void) {
     u32 n;
     s32 count;
     s32 size;
@@ -699,13 +699,13 @@ void fn_3_C82B4(void) {
     memset(lbl_3_common_bss_350E4._48, 0, size);
     n = 0;
     count = 0;
-    fn_3_C805C(&n, &count);
-    fn_3_C42A4(&n, &count);
+    StaC1BuildGroupBounds(&n, &count);
+    StaC1BuildPropBounds(&n, &count);
     lbl_3_common_bss_350E4._64 = n;
 }
 
 // .text:0x000C823C size:0x78 mapped:0x807072D0
-struct StadiumObjectCollision* fn_3_C823C(s32 idx, MtxPtr mtx) {
+struct StadiumObjectCollision* StaC1HazardMatrix(s32 idx, MtxPtr mtx) {
     Rep1FD8Draw* draw = &lbl_3_common_bss_350E4.draws[idx];
 
     CTRLBuildMatrix(&draw->control, mtx);
@@ -716,7 +716,7 @@ struct StadiumObjectCollision* fn_3_C823C(s32 idx, MtxPtr mtx) {
 }
 
 // .text:0x000C805C size:0x1E0 mapped:0x807070F0
-void fn_3_C805C(u32* n, s32* count) {
+void StaC1BuildGroupBounds(u32* n, s32* count) {
     Mtx m;
     Control control;
     StadiumObject1D58* obj;
@@ -726,7 +726,7 @@ void fn_3_C805C(u32* n, s32* count) {
 
     for (group = 0; group < 5; group++) {
         next = lbl_3_common_bss_350E4._40[*n] = lbl_3_common_bss_350E4._40[*n - 1] + lbl_3_common_bss_350E4._3C[*n - 1];
-        fn_3_B8574();
+        BoundsReset();
         for (i = 0; i < 10; i++) {
             if (group == lbl_3_data_17514[i]._12 && lbl_3_data_17514[i].type != 7) {
                 if (lbl_3_common_bss_350E4._00[i + lbl_3_bss_9DE4]._90_6) {
@@ -736,23 +736,23 @@ void fn_3_C805C(u32* n, s32* count) {
                     obj = &lbl_3_common_bss_350E4._00[i + lbl_3_bss_9DE4];
                     control = obj->control;
                     CTRLBuildMatrix(&obj->control, m);
-                    fn_3_B8464(m, obj->_78);
+                    BoundsAddModel(m, obj->_78);
                     CTRLSetTranslation(&control, lbl_3_data_17514[i].pos.x, -5.0f, lbl_3_data_17514[i].pos.z);
                     CTRLBuildMatrix(&control, m);
-                    fn_3_B8464(m, obj->_78);
+                    BoundsAddModel(m, obj->_78);
                     (*count)++;
                 }
             }
         }
         if (lbl_3_common_bss_350E4._3C[*n] != 0) {
-            fn_3_B8414(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
+            BoundsGet(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
             (*n)++;
         }
     }
 }
 
 // .text:0x000C7A0C size:0x650 mapped:0x80706AA0
-void fn_3_C7A0C(Rep1FD8Draw* draw) {
+void StaC1FallingBlockUpdate(Rep1FD8Draw* draw) {
     Vec pos;
     Rep1FD8Spawner* spawner;
     f32 x;
@@ -768,7 +768,7 @@ void fn_3_C7A0C(Rep1FD8Draw* draw) {
             draw->_99 = 1;
         }
         if (g_GameLogic.gameStatus == 0) {
-            draw->_AC = lbl_3_data_17508[fn_3_B7F70(3)];
+            draw->_AC = lbl_3_data_17508[RandomIntBelow(3)];
         }
     } else {
         draw->_99 = 0;
@@ -814,13 +814,13 @@ void fn_3_C7A0C(Rep1FD8Draw* draw) {
                 draw->_B0 = 3;
                 draw->_B1 = 0;
                 lbl_3_bss_9D81 = 1;
-                fn_800528AC(fn_3_C3A38);
-                fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 5, &pos, NULL, 9);
+                SetCameraSetupHook(StaC1CameraShakeHook);
+                SoundAddEmitter(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 5, &pos, NULL, 9);
             }
             if (4.0f * draw->_AC + draw->_9C.y >= -5.0) {
-                spawner = fn_80033A24(fn_3_C75B8, 128, 0, 12, 1, draw->_A8 + 62);
+                spawner = ParticleGroupCreate(StaC1FallingBlockDustDraw, 128, 0, 12, 1, draw->_A8 + 62);
                 if (spawner != NULL) {
-                    fn_3_C77AC(spawner, draw);
+                    StaC1FallingBlockDustInit(spawner, draw);
                 }
             }
             break;
@@ -844,7 +844,7 @@ void fn_3_C7A0C(Rep1FD8Draw* draw) {
 }
 
 // .text:0x000C77AC size:0x260 mapped:0x80706840
-void fn_3_C77AC(Rep1FD8Spawner* spawner, Rep1FD8Draw* draw) {
+void StaC1FallingBlockDustInit(Rep1FD8Spawner* spawner, Rep1FD8Draw* draw) {
     Rep1FD8Particle* p = spawner->particles;
     u32 i;
     f32 rad;
@@ -875,11 +875,11 @@ void fn_3_C77AC(Rep1FD8Spawner* spawner, Rep1FD8Draw* draw) {
 }
 
 // .text:0x000C75B8 size:0x1F4 mapped:0x8070664C
-BOOL fn_3_C75B8(Rep1FD8Spawner* spawner) {
+BOOL StaC1FallingBlockDustDraw(Rep1FD8Spawner* spawner) {
     Rep1FD8Particle* p;
     s32 exp = -spawner->timer;
 
-    fn_80033620(spawner);
+    ParticleListSortDepth(spawner);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     p = spawner->particles;
@@ -887,8 +887,8 @@ BOOL fn_3_C75B8(Rep1FD8Spawner* spawner) {
         if (p->delay != 0) {
             p->delay -= lbl_80366158._28 == 0;
         } else if (p->life != 0) {
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, spawner->_10);
+            ParticleSetQuadSize(p->_38, p->_3C);
+            ParticleDrawQuad(p, spawner->_10);
             if (lbl_80366158._28 == 0) {
                 if (p->_38 < p->grow) {
                     p->_38 += p->grow / 12.0f;
@@ -938,7 +938,7 @@ static inline void playStadiumSound(s32 sound) {
 }
 
 // .text:0x000C749C size:0x11C mapped:0x80706530
-void fn_3_C749C(void) {
+void StaC1MarkerAtBall(void) {
     startBallEffect(2);
     playStadiumSound(4);
 }
@@ -973,7 +973,7 @@ void fn_3_C71CC(u32* n, s32* idx) {
 
     for (group = 0; group < 5; group++) {
         next = lbl_3_common_bss_350E4._40[*n] = lbl_3_common_bss_350E4._40[*n - 1] + lbl_3_common_bss_350E4._3C[*n - 1];
-        fn_3_B8574();
+        BoundsReset();
         for (i = 0; i < 10; i++) {
             if (group == lbl_3_data_175FC[i]._12 && lbl_3_data_175FC[i].type != 7) {
                 if (lbl_3_common_bss_350E4._00[*idx]._90_6) {
@@ -983,30 +983,30 @@ void fn_3_C71CC(u32* n, s32* idx) {
                     obj = &lbl_3_common_bss_350E4._00[*idx];
                     control = obj->control;
                     CTRLBuildMatrix(&obj->control, m);
-                    fn_3_B8464(m, obj->_78);
+                    BoundsAddModel(m, obj->_78);
                     dy = -0.3 * scale + base;
                     d = lbl_3_data_175F0[2] * (2.0f * scale);
                     CTRLSetTranslation(&control, d + lbl_3_data_175FC[i].pos.x, dy + lbl_3_data_175FC[i].pos.y,
                                        d + lbl_3_data_175FC[i].pos.z);
                     CTRLBuildMatrix(&control, m);
-                    fn_3_B8464(m, obj->_78);
+                    BoundsAddModel(m, obj->_78);
                     CTRLSetTranslation(&control, lbl_3_data_175FC[i].pos.x - d, dy + lbl_3_data_175FC[i].pos.y,
                                        lbl_3_data_175FC[i].pos.z - d);
                     CTRLBuildMatrix(&control, m);
-                    fn_3_B8464(m, obj->_78);
+                    BoundsAddModel(m, obj->_78);
                     (*idx)++;
                 }
             }
         }
         if (lbl_3_common_bss_350E4._3C[*n] != 0) {
-            fn_3_B8414(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
+            BoundsGet(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
             (*n)++;
         }
     }
 }
 
 // .text:0x000C63D0 size:0xDFC mapped:0x80705464
-void fn_3_C63D0(Rep1FD8Draw* draw) {
+void StaC1LaunchObjUpdate(Rep1FD8Draw* draw) {
     Vec pos;
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec axis;
@@ -1051,17 +1051,17 @@ void fn_3_C63D0(Rep1FD8Draw* draw) {
             }
             draw->_BD = 1;
             draw->_90_7 = 1;
-            angle = 3.1415927f * (draw->_B8 + fn_3_B7F70(draw->_BA)) / 180.0f;
-            speed = lbl_3_data_175F0[fn_3_B7F70(3)];
+            angle = 3.1415927f * (draw->_B8 + RandomIntBelow(draw->_BA)) / 180.0f;
+            speed = lbl_3_data_175F0[RandomIntBelow(3)];
             draw->vel.x = speed * cos(angle);
             draw->vel.y = 0.37f;
             draw->vel.z = speed * sin(angle);
-            spawner = fn_80033A24(fn_3_C4F00, 128, 0, 7, 1, draw->_A8 + 42);
+            spawner = ParticleGroupCreate(StaC1LaunchFlameDraw, 128, 0, 7, 1, draw->_A8 + 42);
             if (spawner != NULL) {
-                fn_3_C5304(spawner, draw);
+                StaC1LaunchFlameInit(spawner, draw);
                 spawner->_10 = lbl_3_bss_9F0C[0];
             }
-            draw->_BC = fn_3_B7F70(240) + 1;
+            draw->_BC = RandomIntBelow(240) + 1;
             playStadiumSound(3);
         } else {
             draw->_BC--;
@@ -1084,22 +1084,22 @@ void fn_3_C63D0(Rep1FD8Draw* draw) {
                 hit = 1;
             }
         }
-        if (fn_3_C625C(draw)) {
+        if (StaC1LaunchObjBallInRange(draw)) {
             hit = 2;
         }
         if (hit != 0) {
             pitchingMachinePitching(draw->_A8 + 42);
             if (hit == 1) {
-                spawner = fn_80033A24(fn_3_C4724, 128, 0, 24, 1, draw->_A8 + 52);
+                spawner = ParticleGroupCreate(SparkEmitterDraw, 128, 0, 24, 1, draw->_A8 + 52);
                 if (spawner != NULL) {
-                    fn_3_C48D0(spawner, draw->_9C);
+                    SparkEmitterInitAt(spawner, draw->_9C);
                     spawner->_10 = lbl_3_bss_9F0C[0];
                     spawner->timer = 30;
                 }
             } else if (hit == 2) {
-                spawner = fn_80033A24(fn_3_C4724, 128, 0, 24, 1, draw->_A8 + 52);
+                spawner = ParticleGroupCreate(SparkEmitterDraw, 128, 0, 24, 1, draw->_A8 + 52);
                 if (spawner != NULL) {
-                    fn_3_C444C(spawner, draw);
+                    SparkEmitterInitFromOwner(spawner, draw);
                     spawner->_10 = lbl_3_bss_9F0C[0];
                     spawner->timer = 30;
                 }
@@ -1110,7 +1110,7 @@ void fn_3_C63D0(Rep1FD8Draw* draw) {
         }
         break;
     case 2:
-        if (fn_80033928(draw->_A8 + 52) == 0) {
+        if (ParticleGroupKindActive(draw->_A8 + 52) == 0) {
             draw->_BD = 3;
         }
         break;
@@ -1121,7 +1121,7 @@ void fn_3_C63D0(Rep1FD8Draw* draw) {
         draw->_9C.z = lbl_3_data_175FC[draw->_A8].pos.z;
         draw->vel.y = 0.37f;
         draw->_90_7 = 0;
-        draw->_BC = fn_3_B7F70(240) + 1;
+        draw->_BC = RandomIntBelow(240) + 1;
         CTRLSetRotation(&draw->control, 0.0f, lbl_3_data_175FC[draw->_A8].rotY, 0.0f);
         break;
     }
@@ -1129,7 +1129,7 @@ void fn_3_C63D0(Rep1FD8Draw* draw) {
 }
 
 // .text:0x000C625C size:0x174 mapped:0x807052F0
-u8 fn_3_C625C(Rep1FD8Draw* draw) {
+u8 StaC1LaunchObjBallInRange(Rep1FD8Draw* draw) {
     Vec pos = draw->_9C;
     Vec diff;
 
@@ -1149,7 +1149,7 @@ u8 fn_3_C625C(Rep1FD8Draw* draw) {
 }
 
 // .text:0x000C5DDC size:0x480 mapped:0x80704E70
-void fn_3_C5DDC(void) {
+void SparkRangeUpdate(void) {
     Rep1FD8Draw* draw;
     Rep1FD8Spawner* spawner;
     u32 i;
@@ -1161,10 +1161,10 @@ void fn_3_C5DDC(void) {
     }
     for (i = 0; i < lbl_3_bss_9DE3; i++) {
         draw = &lbl_3_common_bss_350E4.draws[lbl_3_bss_9DE2 + i];
-        if (draw->_BD == 1 && fn_3_C5CE0(draw)) {
-            spawner = fn_80033A24(fn_3_C4724, 128, 0, 24, 1, draw->_A8 + 52);
+        if (draw->_BD == 1 && SparkHitFielders(draw)) {
+            spawner = ParticleGroupCreate(SparkEmitterDraw, 128, 0, 24, 1, draw->_A8 + 52);
             if (spawner != NULL) {
-                fn_3_C48D0(spawner, draw->_9C);
+                SparkEmitterInitAt(spawner, draw->_9C);
                 spawner->_10 = lbl_3_bss_9F0C[0];
                 spawner->timer = 30;
             }
@@ -1175,11 +1175,11 @@ void fn_3_C5DDC(void) {
     }
 }
 
-// The zero vector follows the up vector from fn_3_C63D0 in .rodata.
+// The zero vector follows the up vector from StaC1LaunchObjUpdate in .rodata.
 static const Vec lbl_3_rodata_2080 = { 0.0f, 0.0f, 0.0f };
 
 // .text:0x000C5CE0 size:0xFC mapped:0x80704D74
-u8 fn_3_C5CE0(Rep1FD8Draw* draw) {
+u8 SparkHitFielders(Rep1FD8Draw* draw) {
     Vec pos = lbl_3_rodata_2080;
     Vec diff;
     u32 i;
@@ -1189,10 +1189,10 @@ u8 fn_3_C5CE0(Rep1FD8Draw* draw) {
     }
     for (i = 0; i < 9; i++) {
         memset(&pos, 0, sizeof(Vec));
-        fn_8001B728(i, 4, &pos);
+        ModelPartTransformPoint(i, 4, &pos);
         PSVECSubtract(&pos, &draw->_9C, &diff);
         if (PSVECMag(&diff) <= 2.6f) {
-            fn_3_25844(i, 1);
+            FielderStartBobbleSpin(i, 1);
             return TRUE;
         }
     }
@@ -1200,14 +1200,14 @@ u8 fn_3_C5CE0(Rep1FD8Draw* draw) {
 }
 
 // .text:0x000C597C size:0x364 mapped:0x80704A10
-void fn_3_C597C(s32 idx) {
+void StartSparkBurst(s32 idx) {
     Rep1FD8Draw* draw = &lbl_3_common_bss_350E4.draws[idx];
     Rep1FD8Spawner* spawner;
 
     pitchingMachinePitching(draw->_A8 + 42);
-    spawner = fn_80033A24(fn_3_C4724, 128, 0, 24, 1, draw->_A8 + 52);
+    spawner = ParticleGroupCreate(SparkEmitterDraw, 128, 0, 24, 1, draw->_A8 + 52);
     if (spawner != NULL) {
-        fn_3_C444C(spawner, draw);
+        SparkEmitterInitFromOwner(spawner, draw);
         spawner->_10 = lbl_3_bss_9F0C[0];
         spawner->timer = 30;
     }
@@ -1223,32 +1223,32 @@ void fn_3_C56E8(Rep1FD8Draw* draw) {
     Rep1FD8Spawner* spawner;
     Rep1FD8Particle* p;
 
-    PSMTXMultVec(fn_80052734(fn_8005268C())->view, &draw->_9C, &center);
-    spawner = fn_800339F0(NULL, draw->_A8 + 42);
+    PSMTXMultVec(GetCameraSnapshot(GetCurrentCamera())->view, &draw->_9C, &center);
+    spawner = ParticleGroupFindKind(NULL, draw->_A8 + 42);
     if (spawner != NULL) {
         for (p = spawner->particles; p != NULL; p = p->next) {
-            PSMTXMultVec(fn_80052734(fn_8005268C())->view, &p->pos, &pos);
+            PSMTXMultVec(GetCameraSnapshot(GetCurrentCamera())->view, &p->pos, &pos);
             if (center.z >= pos.z) {
                 p->_50 = 0;
             } else {
                 p->_50 = 1;
             }
         }
-        fn_3_C4CF4(spawner, 0);
+        StaC1LaunchFlameDrawKind(spawner, 0);
     }
 }
 
 // .text:0x000C54D0 size:0x218 mapped:0x80704564
-void fn_3_C54D0(Rep1FD8Draw* draw) {
-    Rep1FD8Spawner* spawner = fn_800339F0(NULL, draw->_A8 + 42);
+void StaC1LaunchObjFlameDraw(Rep1FD8Draw* draw) {
+    Rep1FD8Spawner* spawner = ParticleGroupFindKind(NULL, draw->_A8 + 42);
 
     if (spawner != NULL) {
-        fn_3_C4CF4(spawner, 1);
+        StaC1LaunchFlameDrawKind(spawner, 1);
     }
 }
 
 // .text:0x000C5304 size:0x1CC mapped:0x80704398
-void fn_3_C5304(Rep1FD8Spawner* spawner, Rep1FD8Draw* draw) {
+void StaC1LaunchFlameInit(Rep1FD8Spawner* spawner, Rep1FD8Draw* draw) {
     Rep1FD8Particle* p = spawner->particles;
     s16 delay = 0;
 
@@ -1276,14 +1276,14 @@ void fn_3_C5304(Rep1FD8Spawner* spawner, Rep1FD8Draw* draw) {
 }
 
 // .text:0x000C4F00 size:0x404 mapped:0x80703F94
-BOOL fn_3_C4F00(Rep1FD8Spawner* spawner) {
+BOOL StaC1LaunchFlameDraw(Rep1FD8Spawner* spawner) {
     Rep1FD8Particle* p;
     Mtx m;
     Vec offset;
     f32 angle;
     f32 radius;
 
-    fn_80033620(spawner);
+    ParticleListSortDepth(spawner);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     p = spawner->particles;
@@ -1336,7 +1336,7 @@ BOOL fn_3_C4F00(Rep1FD8Spawner* spawner) {
 }
 
 // .text:0x000C4CF4 size:0x20C mapped:0x80703D88
-void fn_3_C4CF4(Rep1FD8Spawner* spawner, u8 layer) {
+void StaC1LaunchFlameDrawKind(Rep1FD8Spawner* spawner, u8 layer) {
     Rep1FD8Particle* p = spawner->particles;
 
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
@@ -1344,8 +1344,8 @@ void fn_3_C4CF4(Rep1FD8Spawner* spawner, u8 layer) {
     fn_3_C4B80();
     while (p != NULL) {
         if (p->delay <= 0 && p->life > 0 && layer == p->_50) {
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, spawner->_10);
+            ParticleSetQuadSize(p->_38, p->_3C);
+            ParticleDrawQuad(p, spawner->_10);
         }
         p = p->next;
     }
@@ -1370,13 +1370,13 @@ void fn_3_C4B80(void) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    GXSetProjection(fn_80052734(fn_8005268C())->proj, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(fn_80052734(fn_8005268C())->view, GX_PNMTX0);
+    GXSetProjection(GetCameraSnapshot(GetCurrentCamera())->proj, GX_PERSPECTIVE);
+    GXLoadPosMtxImm(GetCameraSnapshot(GetCurrentCamera())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 }
 
 // .text:0x000C48D0 size:0x2B0 mapped:0x80703964
-void fn_3_C48D0(Rep1FD8Spawner* spawner, Vec pos) {
+void SparkEmitterInitAt(Rep1FD8Spawner* spawner, Vec pos) {
     Rep1FD8Particle* p;
     u32 i;
     f32 theta;
@@ -1406,11 +1406,11 @@ void fn_3_C48D0(Rep1FD8Spawner* spawner, Vec pos) {
 }
 
 // .text:0x000C4724 size:0x1AC mapped:0x807037B8
-BOOL fn_3_C4724(Rep1FD8Spawner* spawner) {
+BOOL SparkEmitterDraw(Rep1FD8Spawner* spawner) {
     Rep1FD8Particle* p = spawner->particles;
     u32 i = 0;
 
-    fn_80033620(spawner);
+    ParticleListSortDepth(spawner);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
@@ -1420,8 +1420,8 @@ BOOL fn_3_C4724(Rep1FD8Spawner* spawner) {
             if (p->life == 0) {
                 continue;
             }
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, spawner->_10);
+            ParticleSetQuadSize(p->_38, p->_3C);
+            ParticleDrawQuad(p, spawner->_10);
             if (lbl_80366158._28 == 0) {
                 p->pos.x += p->vel.x;
                 p->pos.y += p->vel.y;
@@ -1444,7 +1444,7 @@ BOOL fn_3_C4724(Rep1FD8Spawner* spawner) {
 }
 
 // .text:0x000C444C size:0x2D8 mapped:0x807034E0
-void fn_3_C444C(Rep1FD8Spawner* spawner, Rep1FD8Draw* draw) {
+void SparkEmitterInitFromOwner(Rep1FD8Spawner* spawner, Rep1FD8Draw* draw) {
     Rep1FD8Particle* p = spawner->particles;
     u32 i;
     Vec pos;
@@ -1478,7 +1478,7 @@ void fn_3_C444C(Rep1FD8Spawner* spawner, Rep1FD8Draw* draw) {
 }
 
 // .text:0x000C42A4 size:0x1A8 mapped:0x80703338
-void fn_3_C42A4(u32* n, s32* count) {
+void StaC1BuildPropBounds(u32* n, s32* count) {
     Mtx m;
     StadiumObject1D58* obj;
     s32 next;
@@ -1487,7 +1487,7 @@ void fn_3_C42A4(u32* n, s32* count) {
 
     for (group = 0; group < 5; group++) {
         next = lbl_3_common_bss_350E4._40[*n] = lbl_3_common_bss_350E4._40[*n - 1] + lbl_3_common_bss_350E4._3C[*n - 1];
-        fn_3_B8574();
+        BoundsReset();
         for (i = 0; i < 10; i++) {
             if (group == lbl_3_data_17704[i]._12 && lbl_3_data_17704[i].type != 7) {
                 if (lbl_3_common_bss_350E4._00[i + lbl_3_bss_9DE0]._90_6) {
@@ -1496,22 +1496,22 @@ void fn_3_C42A4(u32* n, s32* count) {
                     lbl_3_common_bss_350E4._3C[*n]++;
                     obj = &lbl_3_common_bss_350E4._00[i + lbl_3_bss_9DE0];
                     CTRLBuildMatrix(&obj->control, m);
-                    fn_3_B8464(m, obj->_78);
+                    BoundsAddModel(m, obj->_78);
                     m[1][3] *= -100.0f;
-                    fn_3_B8464(m, obj->_78);
+                    BoundsAddModel(m, obj->_78);
                     (*count)++;
                 }
             }
         }
         if (lbl_3_common_bss_350E4._3C[*n] != 0) {
-            fn_3_B8414(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
+            BoundsGet(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
             (*n)++;
         }
     }
 }
 
 // .text:0x000C414C size:0x158 mapped:0x807031E0
-void fn_3_C414C(s32 idx) {
+void StaC1PropBallHit(s32 idx) {
     Rep1FD8Draw* draw = &lbl_3_common_bss_350E4.draws[idx];
     Vec pos;
     u8 hit = FALSE;
@@ -1519,11 +1519,11 @@ void fn_3_C414C(s32 idx) {
     CTRLGetTranslation(&draw->control, &pos.x, &pos.y, &pos.z);
     if (g_Ball.AtBat_ContactResult != 2) {
         if (draw->_A9 == 5 && gameInitOptions.starSkillsSetting != 0) {
-            fn_3_CB7E8(pos.x, pos.y - 5.0f, pos.z);
+            StadiumFxSetPropPosition(pos.x, pos.y - 5.0f, pos.z);
             hit = TRUE;
             draw->_A9 = 6;
         } else if (draw->_A9 == 4 && gameInitOptions.starSkillsSetting != 0) {
-            fn_3_CB7E8(pos.x, pos.y, pos.z - 5.0f);
+            StadiumFxSetPropPosition(pos.x, pos.y, pos.z - 5.0f);
             hit = TRUE;
             draw->_A9 = 6;
         }
@@ -1593,11 +1593,11 @@ void fn_3_C3F70(Rep1FD8Draw* draw) {
 }
 
 // .text:0x000C3E94 size:0xDC mapped:0x80702F28
-void fn_3_C3E94(Vec* pos, s32 i) {
+void StaC1MarkerSetScreenPos(Vec* pos, s32 i) {
     s16 x;
     s16 y;
 
-    fn_800528C0(pos->x, pos->y, pos->z, &x, &y);
+    WorldToScreen(pos->x, pos->y, pos->z, &x, &y);
     lbl_80371C30[lbl_3_bss_9E50->_14 + i]._00->_48.x = x;
     lbl_80371C30[lbl_3_bss_9E50->_14 + i]._00->_48.y = y;
     lbl_80371C30[lbl_3_bss_9E50->_14 + i]._00->_48.z = 0.0f;
@@ -1608,20 +1608,20 @@ static inline BOOL isSpriteDone(Rep1FD8Task* task, s32 i) {
 }
 
 // .text:0x000C3C2C size:0x268 mapped:0x80702CC0
-void fn_3_C3C2C(void) {
+void StaC1ScreenMarkersTask(void) {
     Rep1FD8Task* task = lbl_803CC1B8;
     s32 i;
 
     for (i = 0; i < 8; i++) {
         switch (lbl_3_bss_9E48[i]) {
         case 1:
-            fn_3_C3E94(&lbl_3_bss_9DE8[i], i);
+            StaC1MarkerSetScreenPos(&lbl_3_bss_9DE8[i], i);
             lbl_80371C30[task->_14 + i]._00->_5C = 0;
             lbl_80371C30[task->_14 + i]._00->_54 |= 2;
             lbl_3_bss_9E48[i] = 2;
             break;
         case 2:
-            fn_3_C3E94(&lbl_3_bss_9DE8[i], i);
+            StaC1MarkerSetScreenPos(&lbl_3_bss_9DE8[i], i);
             if (isSpriteDone(task, i)) {
                 lbl_80371C30[task->_14 + i]._00->_54 &= ~2;
                 lbl_3_bss_9E48[i] = 0;
@@ -1631,20 +1631,20 @@ void fn_3_C3C2C(void) {
     }
     if (lbl_3_bss_9DE7) {
         fn_800B0A14_removeQueue();
-        fn_80034CEC(lbl_3_bss_9E50);
+        SlotTaskRelease(lbl_3_bss_9E50);
         lbl_3_bss_9DE7 = 0;
     }
 }
 
 // .text:0x000C3A38 size:0x1F4 mapped:0x80702ACC
-void fn_3_C3A38(camera_803c639c_s* camera) {
+void StaC1CameraShakeHook(camera_803c639c_s* camera) {
     Vec shake;
     Mtx inv;
 
     if (g_GameLogic.gameStatus != 2 || camera == NULL) {
         lbl_3_bss_9D8C = 0;
         lbl_3_bss_9D81 = 0;
-        fn_800528B4();
+        ClearCameraSetupHook();
         return;
     }
     if (lbl_3_bss_9D81 != 0) {
@@ -1668,20 +1668,20 @@ void fn_3_C3A38(camera_803c639c_s* camera) {
 }
 
 // .text:0x000C39C8 size:0x70 mapped:0x80702A5C
-void fn_3_C39C8(void) {
+void SpawnSmokeEmitters(void) {
     Rep1FD8Spawner* spawner;
     u32 i;
 
     for (i = 0; i < 6; i++) {
-        spawner = fn_80033A24(fn_3_C30F0, 128, 0, 21, 1, 0);
+        spawner = ParticleGroupCreate(SmokeEmitterDraw, 128, 0, 21, 1, 0);
         if (spawner != NULL) {
-            fn_3_C366C(spawner, i);
+            SmokeEmitterInit(spawner, i);
         }
     }
 }
 
 // .text:0x000C366C size:0x35C mapped:0x80702700
-void fn_3_C366C(Rep1FD8Spawner* spawner, u8 idx) {
+void SmokeEmitterInit(Rep1FD8Spawner* spawner, u8 idx) {
     Rep1FD8Particle* p = spawner->particles;
     s32 i;
     f32 angle;
@@ -1718,7 +1718,7 @@ void fn_3_C366C(Rep1FD8Spawner* spawner, u8 idx) {
 }
 
 // .text:0x000C30F0 size:0x57C mapped:0x80702184
-BOOL fn_3_C30F0(Rep1FD8Spawner* spawner) {
+BOOL SmokeEmitterDraw(Rep1FD8Spawner* spawner) {
     Rep1FD8Particle* p = spawner->particles;
     Vec pos;
 
@@ -1727,24 +1727,24 @@ BOOL fn_3_C30F0(Rep1FD8Spawner* spawner) {
     }
     if (g_GameLogic.gameStatus == 2 || g_GameLogic.gameStatus == 1) {
         pos = spawner->pos;
-        if (!fn_3_C2AA0(&pos, 4.0f, 4.0f)) {
+        if (!IsRectOnScreen(&pos, 4.0f, 4.0f)) {
             return FALSE;
         }
     }
-    fn_80033620(spawner);
+    ParticleListSortDepth(spawner);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
     do {
         if (p->delay <= 0 && p->life != 0) {
-            fn_8003403C(p->_38, p->_3C);
-            fn_80033CC8(p, spawner->_10);
-            if (fn_8005268C() == 0) {
-                fn_3_C2EDC(p);
+            ParticleSetQuadSize(p->_38, p->_3C);
+            ParticleDrawQuad(p, spawner->_10);
+            if (GetCurrentCamera() == 0) {
+                StepSmokeParticle(p);
             }
         }
-        p->delay -= fn_8005268C() == 0;
+        p->delay -= GetCurrentCamera() == 0;
         if (p->life == 0) {
-            fn_3_C2C80(p, spawner);
+            SmokeParticleInit(p, spawner);
         }
         p = p->next;
     } while (p != NULL);
@@ -1752,7 +1752,7 @@ BOOL fn_3_C30F0(Rep1FD8Spawner* spawner) {
 }
 
 // .text:0x000C2EDC size:0x214 mapped:0x80701F70
-void fn_3_C2EDC(Rep1FD8Particle* p) {
+void StepSmokeParticle(Rep1FD8Particle* p) {
     p->_38 += p->growScale * (3.0 * p->grow / p->duration);
     p->_3C += p->growScale * (2.0 * p->grow / p->duration);
     p->alpha += -255.0f / p->duration;
@@ -1770,7 +1770,7 @@ void fn_3_C2EDC(Rep1FD8Particle* p) {
 }
 
 // .text:0x000C2C80 size:0x25C mapped:0x80701D14
-void fn_3_C2C80(Rep1FD8Particle* p, Rep1FD8Spawner* spawner) {
+void SmokeParticleInit(Rep1FD8Particle* p, Rep1FD8Spawner* spawner) {
     f32 angle = 0.017453292f * (rand() % 360);
 
     p->vel.x = 0.01 * cosf_kludge(angle);
@@ -1794,7 +1794,7 @@ void fn_3_C2C80(Rep1FD8Particle* p, Rep1FD8Spawner* spawner) {
 }
 
 // .text:0x000C2AA0 size:0x1E0 mapped:0x80701B34
-u8 fn_3_C2AA0(Vec* __restrict pos, f32 width, f32 height) {
+u8 IsRectOnScreen(Vec* __restrict pos, f32 width, f32 height) {
     Vec out;
     Vec corners[4];
     camera_803c639c_s* camera;
@@ -1813,7 +1813,7 @@ u8 fn_3_C2AA0(Vec* __restrict pos, f32 width, f32 height) {
     f32 halfWidth;
     f32 halfHeight;
 
-    camera = fn_80052734(fn_8005268C());
+    camera = GetCameraSnapshot(GetCurrentCamera());
     PSMTXMultVec(camera->view, pos, pos);
     if (pos->z > -1.0f || pos->z < -512.0f) {
         return FALSE;
@@ -1862,7 +1862,7 @@ u8 fn_3_C2AA0(Vec* __restrict pos, f32 width, f32 height) {
 }
 
 // .text:0x000C298C size:0x114 mapped:0x80701A20
-void fn_3_C298C(void) {
+void SmokeEmitterStartTask(void) {
     Rep1FD8SpawnerTask* task = lbl_803CC1B8;
     u32 i;
 
@@ -1877,22 +1877,22 @@ void fn_3_C298C(void) {
     }
     for (i = 0; i < 6; i++) {
         if (task->spawners[i] == NULL || task->spawners[i]->_08 == NULL) {
-            task->spawners[i] = fn_80033A24(fn_3_C30F0, 128, 0, 21, 1, 0);
+            task->spawners[i] = ParticleGroupCreate(SmokeEmitterDraw, 128, 0, 21, 1, 0);
             if (task->spawners[i] != NULL) {
-                fn_3_C366C(task->spawners[i], i);
+                SmokeEmitterInit(task->spawners[i], i);
             }
         }
     }
 }
 
 // .text:0x000C2974 size:0x18 mapped:0x80701A08
-void fn_3_C2974(void) {
+void StaC1OnFree(void) {
     lbl_3_bss_9DE7 = 1;
     lbl_3_bss_9D82 = 1;
 }
 
 // .text:0x000C2644 size:0x330 mapped:0x807016D8
-void fn_3_C2644(void) {
+void TimedLightShake(void) {
     Rep1FD8Task* task;
 
     if (g_d_GameSettings.minigamesEnabled != 0 && g_GameLogic.gameStatus >= 27 && g_GameLogic.gameStatus <= 41) {
@@ -1910,15 +1910,15 @@ void fn_3_C2644(void) {
     case 300:
     case 310:
     case 1200:
-        task = fn_800B0A5C_insertQueue(fn_3_C24A0, 5);
+        task = fn_800B0A5C_insertQueue(TimedLightFadeTask, 5);
         task->_10 = 16;
-        fn_3_C19C8();
+        TimedLightEventStart();
         break;
     }
 }
 
 // .text:0x000C24A0 size:0x1A4 mapped:0x80701534
-void fn_3_C24A0(void) {
+void TimedLightFadeTask(void) {
     Vec dir;
     Vec light;
     s16 timer;
@@ -1928,7 +1928,7 @@ void fn_3_C24A0(void) {
     timer = ((Rep1FD8Task*)lbl_803CC1B8)->_10;
     if (timer == 0) {
         fn_800B0A14_removeQueue();
-        fn_80023B90(lbl_800F7478[g_d_GameSettings._54].lights, lbl_80367318);
+        LightPolarToWorld(lbl_800F7478[g_d_GameSettings._54].lights, lbl_80367318);
         if (lbl_8036E548._04 != NULL) {
             *(u16*)((u8*)lbl_8036E548._04 + lbl_8036E548._04->tex + 0x60) = 2;
         }
@@ -1938,7 +1938,7 @@ void fn_3_C24A0(void) {
         } else {
             alpha = 128;
         }
-        fn_80023B90(&lbl_3_data_177F8, lbl_80367318);
+        LightPolarToWorld(&lbl_3_data_177F8, lbl_80367318);
         if (lbl_8036E548._04 != NULL) {
             *(u16*)((u8*)lbl_8036E548._04 + lbl_8036E548._04->tex + 0x60) = 3;
         }
@@ -1954,27 +1954,27 @@ void fn_3_C24A0(void) {
     dir.z = -lbl_80367318[0].pos.z;
     PSVECNormalize(&dir, &dir);
     light = dir;
-    fn_800BEBCC(0, &light);
+    ShadowSetLightDir(0, &light);
 }
 
 // .text:0x000C23E0 size:0xC0 mapped:0x80701474
-void fn_3_C23E0(void) {
+void StaC1DrawObjShadows(void) {
     StadiumObject1D58* obj;
     s32 i;
 
-    fn_800BF058(fn_3_B8184);
+    ShadowSetDrawCallback(StadiumObjDrawDecalSkin);
     for (i = 0; i < lbl_3_common_bss_350E4._30; i++) {
         obj = &lbl_3_common_bss_350E4._00[i];
-        fn_3_B828C(obj);
+        StadiumSetDecalCtrl(obj);
         if (i >= 1 && i < 11 && obj->_90_7 && obj->_74 != NULL) {
             obj->_74->actor->_98 = obj->_93 | 6;
-            fn_800BDF70(obj->_74);
+            ShadowDrawEntry(obj->_74);
         }
     }
 }
 
 // .text:0x000C2310 size:0xD0 mapped:0x807013A4
-void fn_3_C2310(StadiumModel1D58* model, Mtx view) {
+void StaC1DrawDecalSkin(StadiumModel1D58* model, Mtx view) {
     Mtx mv;
     Mtx m;
     ModelActor1D58* actor;
@@ -1986,7 +1986,7 @@ void fn_3_C2310(StadiumModel1D58* model, Mtx view) {
     bone = actor->drawHead;
     if (actor->skinObject != NULL) {
         if (actor->_7C != NULL) {
-            fn_8003A8A0(actor->skinObject, mv, 1);
+            DrawDecalModel(actor->skinObject, mv, 1);
         } else {
             DOVARenderSkin(actor->skinObject, mv, actor->skinMtxArray, actor->skinInvTransposeMtxArray, 0, NULL);
         }
@@ -1994,28 +1994,28 @@ void fn_3_C2310(StadiumModel1D58* model, Mtx view) {
     while (bone != NULL) {
         if (bone->_014 != NULL) {
             DOSetWorldMatrix(bone->_014, bone->_0EC);
-            fn_8003A8A0(bone->_014, mv, 0);
+            DrawDecalModel(bone->_014, mv, 0);
         }
         bone = bone->_100;
     }
 }
 
 // .text:0x000C2244 size:0xCC mapped:0x807012D8
-void fn_3_C2244(void) {
+void TimedLightDrawTask(void) {
     Rep1FD8CameraTask* task = lbl_803CC1B8;
 
     if (lbl_3_bss_9D9C != 0) {
         lbl_3_bss_9D90 = NULL;
         fn_800B0A14_removeQueue();
     } else if (task->_2A != 0) {
-        fn_800A7D4C(1, &lbl_3_data_17804[lbl_803CBBC0]);
+        GraphicAddToDrawList(1, &lbl_3_data_17804[lbl_803CBBC0]);
         PSMTXCopy(fn_80052768_getCamera(0)->view, lbl_3_data_17804[lbl_803CBBC0].view);
         lbl_3_data_17804[lbl_803CBBC0].task = task;
     }
 }
 
 // .text:0x000C1C18 size:0x62C mapped:0x80700CAC
-void fn_3_C1C18(Rep1FD8CameraSlot* slot) {
+void TimedLightLayersDraw(Rep1FD8CameraSlot* slot) {
     Vec pos;
     Mtx m = {
         { 1.0f, 0.0f, 0.0f, 0.0f },
@@ -2100,14 +2100,14 @@ void fn_3_C1C18(Rep1FD8CameraSlot* slot) {
 }
 
 // .text:0x000C19C8 size:0x250 mapped:0x80700A5C
-void fn_3_C19C8(void) {
+void TimedLightEventStart(void) {
     s32 i;
 
     if (lbl_3_bss_9D90 == NULL) {
-        lbl_3_bss_9D90 = (Rep1FD8CameraTask*)fn_800B0A5C_insertQueue(fn_3_C2244, 5);
+        lbl_3_bss_9D90 = (Rep1FD8CameraTask*)fn_800B0A5C_insertQueue(TimedLightDrawTask, 5);
     }
     if (((Rep1FD8Task*)lbl_803CC1B8)->_10 != 0x136) {
-        fn_3_B7FC8(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 6, 8);
+        StadiumPlaySoundAtRandomAngle(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 6, 8);
     }
     lbl_3_bss_9D90->_2A = 0xFF;
     lbl_3_bss_9D90->_29 = 2;
@@ -2125,8 +2125,8 @@ void fn_3_C19C8(void) {
 }
 
 // .text:0x000C1974 size:0x54 mapped:0x80700A08
-void fn_3_C1974(u8* stadium) {
-    Rep1FD8Task* task = fn_800B0A5C_insertQueue(fn_3_C2644, 4);
+void StartTextureScrollTask(u8* stadium) {
+    Rep1FD8Task* task = fn_800B0A5C_insertQueue(TimedLightShake, 4);
 
     task->_10 = 0;
     lbl_3_bss_9D98 = stadium + 0x3C4;
@@ -2134,6 +2134,6 @@ void fn_3_C1974(u8* stadium) {
 }
 
 // .text:0x000C1964 size:0x10 mapped:0x807009F8
-void fn_3_C1964(void) {
+void TextureScrollTaskStop(void) {
     lbl_3_bss_9D9C = 1;
 }

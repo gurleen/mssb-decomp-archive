@@ -61,7 +61,7 @@ extern struct {
 } g_RunningLogic;
 
 // .text:0x001663AC size:0x9C mapped:0x807A5440
-void fn_3_1663AC(void) {
+void PracticeLauncherModelUpdate(void) {
     int i;
 
     if (g_GameLogic.secondaryGameMode == 10 || g_GameLogic.secondaryGameMode == 18) {
@@ -73,7 +73,7 @@ void fn_3_1663AC(void) {
             }
         }
     } else if (g_Practice.practiceLevel == 4) {
-        fn_3_11AB2C();
+        PitchLauncherUpdate();
     }
 }
 
@@ -307,7 +307,7 @@ void fn_3_1658F0(void) {
 }
 
 // .text:0x00164A74 size:0xE7C mapped:0x807A3B08
-void fn_3_164A74(void) {
+void StarMissionCheckPlayEnd(void) {
     StarMissionCompletionTracker* tracker = &starMissionCompletionTracker;
     UnkBss37400* bss = &lbl_3_common_bss_37400;
     u8 mission = tracker->_441C;
@@ -848,7 +848,7 @@ BOOL fn_3_163948(void) {
 }
 
 // .text:0x001637EC size:0x15C mapped:0x807A2880
-void fn_3_1637EC(void) {
+void StarMissionRaiseRosterBests(void) {
     StarMissionCompletionTracker* tracker = &starMissionCompletionTracker;
     u8 mission = tracker->_441C;
     u8 level = tracker->_4415;
@@ -871,7 +871,7 @@ void fn_3_1637EC(void) {
 }
 
 // .text:0x00162D54 size:0xA98 mapped:0x807A1DE8
-void fn_3_162D54(void) {
+void StarMissionCheckGameEndEvents(void) {
     s32 i;
     s32 k;
     s32 side = lbl_3_common_bss_37400._40 ^ g_GameLogic.homeTeamInd;
@@ -1000,7 +1000,7 @@ void fn_3_162D54(void) {
 }
 
 // .text:0x0016230C size:0xA48 mapped:0x807A13A0
-void fn_3_16230C(s32 result, s32 streak) {
+void StarMissionCheckAtBatEvents(s32 result, s32 streak) {
     UnkBss37400* bss = &lbl_3_common_bss_37400;
     s32 i;
     s32 fielder;
@@ -1255,7 +1255,7 @@ void fn_3_16230C(s32 result, s32 streak) {
 }
 
 // .text:0x00162080 size:0x28C mapped:0x807A1114
-void fn_3_162080(void) {
+void StarMissionCheckPitchEvents(void) {
     UnkBss37400* bss = &lbl_3_common_bss_37400;
     s32 i;
     s32 j;
@@ -1331,7 +1331,7 @@ void fn_3_162080(void) {
 }
 
 // .text:0x00161588 size:0xAF8 mapped:0x807A061C
-void fn_3_161588(s32 event, s32 player) {
+void StarMissionEvent(s32 event, s32 player) {
     s32 i;
     s32 id;
     s32 set;

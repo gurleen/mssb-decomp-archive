@@ -309,7 +309,7 @@ u8 lbl_3_data_11380[0x10] = {
 };
 
 void (*lbl_3_data_11390[0x37])(s32) = {
-    (void (*)(s32))fn_3_CB6B4, NULL, NULL, NULL,
+    (void (*)(s32))RebaseBlockPointer, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL,
@@ -351,7 +351,7 @@ s32 lbl_3_data_115FC[9] = {
 
 UnkSpark1E08 lbl_3_data_11620[4] = {
     {
-        0.0f, fn_3_BD8FC, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, StadiumFxTrailElemDraw, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -380,7 +380,7 @@ UnkSpark1E08 lbl_3_data_11620[4] = {
         0.0f, 0.0f, 0.0f,
     },
     {
-        0.0f, fn_3_BD8FC, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, StadiumFxTrailElemDraw, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -409,7 +409,7 @@ UnkSpark1E08 lbl_3_data_11620[4] = {
         0.0f, 0.0f, 0.0f,
     },
     {
-        0.0f, fn_3_BD8FC, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, StadiumFxTrailElemDraw, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -438,7 +438,7 @@ UnkSpark1E08 lbl_3_data_11620[4] = {
         0.0f, 0.0f, 0.0f,
     },
     {
-        0.0f, fn_3_BD8FC, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, StadiumFxTrailElemDraw, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -1826,73 +1826,73 @@ static u8 lbl_3_bss_9950;
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 arg1);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_80034CEC(UnkTask1E08* task);
-extern void fn_80034E20(UnkTask1E08* task, void* desc);
-extern void fn_8003A688(void* arg0, f32 x, f32 y);
-extern BOOL fn_80033928(u8 id);
-extern void* fn_80033A24(BOOL (*update)(void*), u8, s32, s32, s32, u8);
-extern void fn_800BD670(UnkActor1E08* actor, MtxPtr mtx);
-extern void fn_800BD8C4(UnkActor1E08* actor, s32 arg1);
-extern void fn_800BD548(void* model, s32 count, ...);
+extern void SlotTaskRelease(UnkTask1E08* task);
+extern void SlotTaskCreate(UnkTask1E08* task, void* desc);
+extern void SetDecalSize(void* arg0, f32 x, f32 y);
+extern BOOL ParticleGroupKindActive(u8 id);
+extern void* ParticleGroupCreate(BOOL (*update)(void*), u8, s32, s32, s32, u8);
+extern void ActorObjectDrawAll(UnkActor1E08* actor, MtxPtr mtx);
+extern void ActorObjectUpdateAll(UnkActor1E08* actor, s32 arg1);
+extern void ActorObjectSetDrawArgs(void* model, s32 count, ...);
 extern void fn_8006C43C(void (*callback)(struct UnkPlayer3F60*, u16, s32, f32));
 extern void fn_8006C3F0(void (*callback)(struct UnkPlayer3F60*, u16, s32, f32));
 extern void pitchingMachinePitching(u8 id);
 extern void minigamesSetSomePointers(void);
-extern void fn_800A7D4C(s32, void*);
-extern void fn_8003A85C(u8 arg0);
+extern void GraphicAddToDrawList(s32, void*);
+extern void InitDecals(u8 arg0);
 extern void fn_8003A848(u8 r, u8 g, u8 b);
-extern void fn_8003A6B0(s32 idx, void* arg1, f32 x, f32 y);
+extern void SetDecalTexture(s32 idx, void* arg1, f32 x, f32 y);
 extern UnkModelTable1E08* ActorObjectInitTable(u16 count);
-extern void fn_800BDC88(UnkModelTable1E08* table, u16 first, u16 last, void* model, void* anim, void* arg5);
+extern void ActorObjectCreate(UnkModelTable1E08* table, u16 first, u16 last, void* model, void* anim, void* arg5);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void* skn);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
 extern void convertTextureHeader(void* tex);
-extern void fn_800BD190(void* geo, void* tex);
-extern void fn_80025DDC(void* anim);
-extern void fn_80025C58(void* anim, UnkModel1E08* model);
-extern void fn_80025FFC(void* anim, UnkAnimEntry1E08* entry, void* file);
-extern void fn_80025EEC(UnkAnimEntry1E08* entry, s32, s32);
-extern void fn_80033B58(void* texture, s32 index, s32, s32);
-extern void fn_80028628(Vec* pos, Vec* eye, UnkFxParams1E08* params, u16* shape, u32* color, UnkFxShape1E08* arg5, BOOL flag);
-extern void fn_80035750(void* arg0, void* arg1, s32 arg2);
-extern UnkSkeleton1E08** fn_800111D8(UnkPlayer1E08* player);
-extern s32 fn_8005268C(void);
-extern camera_803c639c_s* fn_80052734(s32 index);
-extern void fn_8003A550(s32 idx, VecXYZ* pos, Vec* dir, BOOL flag);
-extern void fn_800363D8(UnkTask1E08* task, s32 id, s32 part, s32 kind, s32 value);
+extern void GEOSetTexPalette(void* geo, void* tex);
+extern void AnimHdr_Relocate(void* anim);
+extern void AnimHdr_Bind(void* anim, UnkModel1E08* model);
+extern void AnimInst_Init(void* anim, UnkAnimEntry1E08* entry, void* file);
+extern void AnimInst_SetClip(UnkAnimEntry1E08* entry, s32, s32);
+extern void ParticleSetTexture(void* texture, s32 index, s32, s32);
+extern void SpawnStreak(Vec* pos, Vec* eye, UnkFxParams1E08* params, u16* shape, u32* color, UnkFxShape1E08* arg5, BOOL flag);
+extern void SpaniRegister(void* arg0, void* arg1, s32 arg2);
+extern UnkSkeleton1E08** ModelGetActorRef(UnkPlayer1E08* player);
+extern s32 GetCurrentCamera(void);
+extern camera_803c639c_s* GetCameraSnapshot(s32 index);
+extern void AddDecal(s32 idx, VecXYZ* pos, Vec* dir, BOOL flag);
+extern void SlotObjSetLayerCell(UnkTask1E08* task, s32 id, s32 part, s32 kind, s32 value);
 extern void fn_8003656C(UnkTask1E08* task, s32 id, s32 part, s32 kind, s32 value);
 
 // .text:0x000C0824 size:0x30 mapped:0x806FF8B8
 void fn_3_C0824(void) {
-    fn_800B0A5C_insertQueue(fn_3_C0810, 0xFFFF);
+    fn_800B0A5C_insertQueue(StadiumFxResume, 0xFFFF);
 }
 
 // .text:0x000C0810 size:0x14 mapped:0x806FF8A4
-void fn_3_C0810(void) {
+void StadiumFxResume(void) {
     lbl_3_common_bss_35154._479 = 0;
 }
 
 // .text:0x000C07B0 size:0x60 mapped:0x806FF844
-void fn_3_C07B0(void) {
-    if (fn_80033928(0x10) || fn_80033A24(fn_3_C0134, 0x80, 0, 0, 0, 0x10) != NULL) {
+void BatTrailStart(void) {
+    if (ParticleGroupKindActive(0x10) || ParticleGroupCreate(BatTrailEffect, 0x80, 0, 0, 0, 0x10) != NULL) {
         lbl_3_bss_995C = 0;
     }
 }
 
 // .text:0x000C07A0 size:0x10 mapped:0x806FF834
-void fn_3_C07A0(void) {
+void BatTrailQueueStart(void) {
     lbl_3_bss_995C = 3;
 }
 
 // .text:0x000C0770 size:0x30 mapped:0x806FF804
-void fn_3_C0770(void) {
+void BatTrailStop(void) {
     pitchingMachinePitching(0x10);
     lbl_3_bss_9952 = 0;
 }
 
 // .text:0x000C0134 size:0x63C mapped:0x806FF1C8
-BOOL fn_3_C0134(void* arg) {
+BOOL BatTrailEffect(void* arg) {
     Vec tmp;
     Vec offs[2];
     Vec pts[2][48];
@@ -1915,7 +1915,7 @@ BOOL fn_3_C0134(void* arg) {
     if (i >= 13) {
         return TRUE;
     }
-    skel = fn_800111D8(player);
+    skel = ModelGetActorRef(player);
     switch (lbl_3_bss_995C) {
     case 0:
         lbl_3_bss_9958 = 0;
@@ -1988,10 +1988,10 @@ BOOL fn_3_C0134(void* arg) {
         lbl_3_bss_9954 = (lbl_3_bss_9954 + (lbl_80366158._28 == 0)) % 16;
     }
     if (lbl_3_bss_9952 >= 3) {
-        fn_3_310C(pts[0], lbl_3_bss_9B34[0], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
-        fn_3_310C(pts[1], lbl_3_bss_9B34[1], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
-        GXLoadPosMtxImm(fn_80052734(fn_8005268C())->view, GX_PNMTX0);
-        fn_80033B58(lbl_3_common_bss_35154._004, 1, 0, 0);
+        SplineSample3D(pts[0], lbl_3_bss_9B34[0], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
+        SplineSample3D(pts[1], lbl_3_bss_9B34[1], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
+        GXLoadPosMtxImm(GetCameraSnapshot(GetCurrentCamera())->view, GX_PNMTX0);
+        ParticleSetTexture(lbl_3_common_bss_35154._004, 1, 0, 0);
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
         GXSetCullMode(GX_CULL_NONE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
@@ -2016,7 +2016,7 @@ BOOL fn_3_C0134(void* arg) {
 }
 
 // .text:0x000BFDA4 size:0x390 mapped:0x806FEE38
-f32 fn_3_BFDA4(struct UnkKey21F8* keys, int count, int frame, u8 current, u8* currentOut, f32 t) {
+f32 EvalKeyframeChannel(struct UnkKey21F8* keys, int count, int frame, u8 current, u8* currentOut, f32 t) {
     s32 dir;
     UnkKey21F8* next;
     f32 span;
@@ -2074,26 +2074,26 @@ f32 fn_3_BFDA4(struct UnkKey21F8* keys, int count, int frame, u8 current, u8* cu
 }
 
 // .text:0x000BFB3C size:0x268 mapped:0x806FEBD0
-f32 fn_3_BFB3C(UnkAnim21F8* anim, int frame, Mtx m, f32 t) {
+f32 StadiumFxSpriteChannelMatrix(UnkAnim21F8* anim, int frame, Mtx m, f32 t) {
     Mtx tmp;
     f32 value;
 
     PSMTXIdentity(m);
     PSMTXIdentity(tmp);
     if (anim->keys[0] != NULL) {
-        value = fn_3_BFDA4(anim->keys[0], anim->counts[0], frame, anim->current[0], &anim->current[0], t);
+        value = EvalKeyframeChannel(anim->keys[0], anim->counts[0], frame, anim->current[0], &anim->current[0], t);
     } else {
         value = 1.0f;
     }
     m[0][0] = value;
     if (anim->keys[1] != NULL) {
-        value = fn_3_BFDA4(anim->keys[1], anim->counts[1], frame, anim->current[1], &anim->current[1], t);
+        value = EvalKeyframeChannel(anim->keys[1], anim->counts[1], frame, anim->current[1], &anim->current[1], t);
     } else {
         value = 1.0f;
     }
     m[1][1] = value;
     if (anim->keys[6] != NULL) {
-        value = fn_3_BFDA4(anim->keys[6], anim->counts[6], frame, anim->current[6], &anim->current[6], t);
+        value = EvalKeyframeChannel(anim->keys[6], anim->counts[6], frame, anim->current[6], &anim->current[6], t);
     } else {
         value = 0.0f;
     }
@@ -2102,7 +2102,7 @@ f32 fn_3_BFB3C(UnkAnim21F8* anim, int frame, Mtx m, f32 t) {
         PSMTXConcat(tmp, m, m);
     }
     if (anim->keys[5] != NULL) {
-        value = fn_3_BFDA4(anim->keys[5], anim->counts[5], frame, anim->current[5], &anim->current[5], t);
+        value = EvalKeyframeChannel(anim->keys[5], anim->counts[5], frame, anim->current[5], &anim->current[5], t);
     } else {
         value = 0.0f;
     }
@@ -2112,32 +2112,32 @@ f32 fn_3_BFB3C(UnkAnim21F8* anim, int frame, Mtx m, f32 t) {
     }
     PSMTXIdentity(tmp);
     if (anim->keys[2] != NULL) {
-        value = fn_3_BFDA4(anim->keys[2], anim->counts[2], frame, anim->current[2], &anim->current[2], t);
+        value = EvalKeyframeChannel(anim->keys[2], anim->counts[2], frame, anim->current[2], &anim->current[2], t);
     } else {
         value = 0.0f;
     }
     tmp[0][3] = value;
     if (anim->keys[3] != NULL) {
-        value = fn_3_BFDA4(anim->keys[3], anim->counts[3], frame, anim->current[3], &anim->current[3], t);
+        value = EvalKeyframeChannel(anim->keys[3], anim->counts[3], frame, anim->current[3], &anim->current[3], t);
     } else {
         value = 0.0f;
     }
     tmp[1][3] = value;
     if (anim->keys[4] != NULL) {
-        value = fn_3_BFDA4(anim->keys[4], anim->counts[4], frame, anim->current[4], &anim->current[4], t);
+        value = EvalKeyframeChannel(anim->keys[4], anim->counts[4], frame, anim->current[4], &anim->current[4], t);
     } else {
         value = 0.0f;
     }
     tmp[2][3] = value;
     PSMTXConcat(tmp, m, m);
     if (anim->keys[7] != NULL) {
-        return fn_3_BFDA4(anim->keys[7], anim->counts[7], frame, anim->current[7], &anim->current[7], t);
+        return EvalKeyframeChannel(anim->keys[7], anim->counts[7], frame, anim->current[7], &anim->current[7], t);
     }
     return 1.0f;
 }
 
 // .text:0x000BF8F8 size:0x244 mapped:0x806FE98C
-void fn_3_BF8F8(struct UnkEffect21F8* effect, Mtx m, Vec* pos,
+void StadiumFxDrawSprite(struct UnkEffect21F8* effect, Mtx m, Vec* pos,
                  f32 (*callback)(struct UnkAnim21F8*, int, Mtx, f32)) {
     Mtx mtx;
     Mtx inv;
@@ -2148,7 +2148,7 @@ void fn_3_BF8F8(struct UnkEffect21F8* effect, Mtx m, Vec* pos,
     s32 j;
 
     if (callback == NULL) {
-        callback = fn_3_BFB3C;
+        callback = StadiumFxSpriteChannelMatrix;
     }
     PSMTXInverse(m, inv);
     inv[2][3] = inv[1][3] = inv[0][3] = 0.0f;
@@ -2165,7 +2165,7 @@ void fn_3_BF8F8(struct UnkEffect21F8* effect, Mtx m, Vec* pos,
             quad[3].x = effect->anims[i]._00[0];
             quad[3].y = effect->anims[i]._00[1] + effect->anims[i]._00[3];
             PSMTXConcat(inv, mtx, mtx);
-            fn_80033B58(effect->_04[effect->anims[i]._10], effect->anims[i]._12, 0, 0);
+            ParticleSetTexture(effect->_04[effect->anims[i]._10], effect->anims[i]._12, 0, 0);
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             for (j = 0; j < 4; j++) {
                 PSMTXMultVec(mtx, &quad[j], &out);
@@ -2178,10 +2178,10 @@ void fn_3_BF8F8(struct UnkEffect21F8* effect, Mtx m, Vec* pos,
 }
 
 // .text:0x000BF878 size:0x80 mapped:0x806FE90C
-BOOL fn_3_BF878(void) {
+BOOL StadiumFxLoadResources(void) {
     if (lbl_803C6CF8.transfer.idle == 1) {
         lbl_3_common_bss_35154._008 = ARAMTransfer(lbl_3_data_11380, 0, 0, 0);
-        fn_800B0A5C_insertQueue(fn_3_BF6C0, 0);
+        fn_800B0A5C_insertQueue(StadiumDecalsLoad, 0);
         lbl_3_common_bss_35154._3B0 = 1;
         return TRUE;
     }
@@ -2189,31 +2189,31 @@ BOOL fn_3_BF878(void) {
 }
 
 // .text:0x000BF6C0 size:0x1B8 mapped:0x806FE754
-void fn_3_BF6C0(void) {
+void StadiumDecalsLoad(void) {
     s32 indices[8];
     UnkModelTable1E08* table;
     u8* file;
     s32 i;
 
     if (lbl_803C6CF8.transfer.idle == 1) {
-        fn_3_B9D68(lbl_3_data_11378, 6, lbl_3_common_bss_35154._008->files, indices);
+        RelocateStadiumResources(lbl_3_data_11378, 6, lbl_3_common_bss_35154._008->files, indices);
         lbl_3_common_bss_35154._004 = lbl_3_common_bss_35154._008->files[0];
-        fn_8004B1B8((s32)lbl_3_common_bss_35154._004);
-        fn_80035750(lbl_3_common_bss_35154._008->files[1], lbl_3_common_bss_35154._008->files[2], 4);
+        EffectSetTexFile((s32)lbl_3_common_bss_35154._004);
+        SpaniRegister(lbl_3_common_bss_35154._008->files[1], lbl_3_common_bss_35154._008->files[2], 4);
         table = ActorObjectInitTable(1);
         lbl_8036E548._0070 = (UnkActor1E08*)table;
-        fn_800BDC88(table, 0, 0, lbl_3_common_bss_35154._008->files[indices[4]], NULL, NULL);
-        fn_8003A85C(lbl_3_data_111A8[g_d_GameSettings.StadiumID]);
+        ActorObjectCreate(table, 0, 0, lbl_3_common_bss_35154._008->files[indices[4]], NULL, NULL);
+        InitDecals(lbl_3_data_111A8[g_d_GameSettings.StadiumID]);
         fn_8003A848(lbl_3_data_111B0[g_d_GameSettings.StadiumID][0], lbl_3_data_111B0[g_d_GameSettings.StadiumID][1],
                     lbl_3_data_111B0[g_d_GameSettings.StadiumID][2]);
         file = lbl_3_common_bss_35154._008->_18;
         lbl_3_common_bss_35154._3B1 = 1;
         for (i = 0; i < 13; i++) {
             if (lbl_8036E548._2C50[i] != NULL) {
-                fn_8003A6B0(i, file + 4, lbl_3_data_111C8[lbl_8036E548._2C50[i]->_252]._00,
+                SetDecalTexture(i, file + 4, lbl_3_data_111C8[lbl_8036E548._2C50[i]->_252]._00,
                             lbl_3_data_111C8[lbl_8036E548._2C50[i]->_252]._04);
             } else {
-                fn_8003A6B0(i, file + 4, lbl_3_data_111C8[0]._00, lbl_3_data_111C8[0]._04);
+                SetDecalTexture(i, file + 4, lbl_3_data_111C8[0]._00, lbl_3_data_111C8[0]._04);
             }
         }
         fn_3_6750C(lbl_3_common_bss_35154._004);
@@ -2275,9 +2275,9 @@ void fn_3_BF238(void) {
                 case 39:
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     ANIMGet(anim);
-                    fn_800BD190(geo, tex);
+                    GEOSetTexPalette(geo, tex);
                     haveActLayoutPointToGeoHeader(layout, geo);
-                    fn_800BDC88(lbl_3_common_bss_35154._010, n, n, layout, anim, NULL);
+                    ActorObjectCreate(lbl_3_common_bss_35154._010, n, n, layout, anim, NULL);
                     model = &lbl_3_common_bss_35154._010->models[n];
                     ACTSetAnimation(model->actor, model->anim, NULL, model->_0E, 0.0f, model->_60);
                     n++;
@@ -2287,8 +2287,8 @@ void fn_3_BF238(void) {
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     entry = &lbl_3_common_bss_35154._014[i - 4];
                     entry->_2C = anim;
-                    fn_80025DDC(anim);
-                    fn_80025C58(anim, &lbl_3_common_bss_35154._010->models[0]);
+                    AnimHdr_Relocate(anim);
+                    AnimHdr_Bind(anim, &lbl_3_common_bss_35154._010->models[0]);
                     break;
                 case 12:
                 case 13:
@@ -2296,45 +2296,45 @@ void fn_3_BF238(void) {
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     entry = &lbl_3_common_bss_35154._014[i - 10];
                     entry->_2C = anim;
-                    fn_80025DDC(anim);
-                    fn_80025C58(anim, &lbl_3_common_bss_35154._010->models[1]);
+                    AnimHdr_Relocate(anim);
+                    AnimHdr_Bind(anim, &lbl_3_common_bss_35154._010->models[1]);
                     break;
                 case 22:
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     entry = &lbl_3_common_bss_35154._014[i - 17];
                     entry->_2C = anim;
-                    fn_80025DDC(anim);
-                    fn_80025C58(anim, &lbl_3_common_bss_35154._010->models[2]);
+                    AnimHdr_Relocate(anim);
+                    AnimHdr_Bind(anim, &lbl_3_common_bss_35154._010->models[2]);
                     break;
                 case 28:
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     entry = &lbl_3_common_bss_35154._014[i - 22];
                     entry->_2C = anim;
-                    fn_80025DDC(anim);
-                    fn_80025C58(anim, &lbl_3_common_bss_35154._010->models[3]);
+                    AnimHdr_Relocate(anim);
+                    AnimHdr_Bind(anim, &lbl_3_common_bss_35154._010->models[3]);
                     break;
                 case 34:
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     entry = &lbl_3_common_bss_35154._014[i - 27];
                     entry->_2C = anim;
-                    fn_80025DDC(anim);
-                    fn_80025C58(anim, &lbl_3_common_bss_35154._010->models[4]);
+                    AnimHdr_Relocate(anim);
+                    AnimHdr_Bind(anim, &lbl_3_common_bss_35154._010->models[4]);
                     break;
                 case 40:
                 case 41:
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     entry = &lbl_3_common_bss_35154._014[i - 32];
                     entry->_2C = anim;
-                    fn_80025DDC(anim);
-                    fn_80025C58(anim, &lbl_3_common_bss_35154._010->models[5]);
+                    AnimHdr_Relocate(anim);
+                    AnimHdr_Bind(anim, &lbl_3_common_bss_35154._010->models[5]);
                     break;
                 case 6:
                 case 7:
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     entry = &lbl_3_common_bss_35154._014[i - 6];
                     entry->_00 = anim;
-                    fn_80025FFC(entry->_2C, entry, anim);
-                    fn_80025EEC(entry, 0, 0);
+                    AnimInst_Init(entry->_2C, entry, anim);
+                    AnimInst_SetClip(entry, 0, 0);
                     break;
                 case 15:
                 case 16:
@@ -2342,37 +2342,37 @@ void fn_3_BF238(void) {
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     entry = &lbl_3_common_bss_35154._014[i - 13];
                     entry->_00 = anim;
-                    fn_80025FFC(entry->_2C, entry, anim);
-                    fn_80025EEC(entry, 0, 0);
+                    AnimInst_Init(entry->_2C, entry, anim);
+                    AnimInst_SetClip(entry, 0, 0);
                     break;
                 case 23:
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     entry = &lbl_3_common_bss_35154._014[i - 18];
                     entry->_00 = anim;
-                    fn_80025FFC(entry->_2C, entry, anim);
-                    fn_80025EEC(entry, 0, 0);
+                    AnimInst_Init(entry->_2C, entry, anim);
+                    AnimInst_SetClip(entry, 0, 0);
                     break;
                 case 29:
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     entry = &lbl_3_common_bss_35154._014[i - 23];
                     entry->_00 = anim;
-                    fn_80025FFC(entry->_2C, entry, anim);
-                    fn_80025EEC(entry, 0, 0);
+                    AnimInst_Init(entry->_2C, entry, anim);
+                    AnimInst_SetClip(entry, 0, 0);
                     break;
                 case 35:
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     entry = &lbl_3_common_bss_35154._014[i - 28];
                     entry->_00 = anim;
-                    fn_80025FFC(entry->_2C, entry, anim);
-                    fn_80025EEC(entry, 0, 0);
+                    AnimInst_Init(entry->_2C, entry, anim);
+                    AnimInst_SetClip(entry, 0, 0);
                     break;
                 case 42:
                 case 43:
                     anim = (void*)lbl_3_common_bss_35154._00C[i];
                     entry = &lbl_3_common_bss_35154._014[i - 34];
                     entry->_00 = anim;
-                    fn_80025FFC(entry->_2C, entry, anim);
-                    fn_80025EEC(entry, 0, 0);
+                    AnimInst_Init(entry->_2C, entry, anim);
+                    AnimInst_SetClip(entry, 0, 0);
                     break;
                 }
             }
@@ -2390,12 +2390,12 @@ void fn_3_BF20C(void) {
 }
 
 // .text:0x000BF1AC size:0x60 mapped:0x806FE240
-void fn_3_BF1AC(void) {
+void ResetStadiumEffects(void) {
     s32 i;
 
     minigamesSetSomePointers();
-    fn_3_C0854();
-    fn_3_CABB4();
+    StadiumFxStarSwingReset();
+    ChargePitchFxStopAll();
     i = 12;
     do {
         lbl_8036E548._0C04[i]._05C = 0;
@@ -2404,34 +2404,34 @@ void fn_3_BF1AC(void) {
 }
 
 // .text:0x000BF158 size:0x54 mapped:0x806FE1EC
-void fn_3_BF158(void) {
+void SpawnStadiumEffects(void) {
     u8 stadium = g_d_GameSettings.StadiumID;
 
     if (stadium == 1) {
-        fn_3_C39C8();
+        SpawnSmokeEmitters();
     } else if (stadium == 2) {
-        fn_3_CE8E4();
+        StaC2SpawnSparks();
     } else if (stadium == 4) {
-        fn_3_F8ABC();
+        StaC4SpawnAmbientParticles();
     }
 }
 
 // .text:0x000BF070 size:0xE8 mapped:0x806FE104
-void fn_3_BF070(void) {
+void StadiumFxInitDecals(void) {
     u8* file;
     s32 i;
 
-    fn_8003A85C(lbl_3_data_111A8[g_d_GameSettings.StadiumID]);
+    InitDecals(lbl_3_data_111A8[g_d_GameSettings.StadiumID]);
     fn_8003A848(lbl_3_data_111B0[g_d_GameSettings.StadiumID][0], lbl_3_data_111B0[g_d_GameSettings.StadiumID][1],
                 lbl_3_data_111B0[g_d_GameSettings.StadiumID][2]);
     file = lbl_3_common_bss_35154._008->_18;
     lbl_3_common_bss_35154._3B1 = 1;
     for (i = 0; i < 13; i++) {
         if (lbl_8036E548._2C50[i] != NULL) {
-            fn_8003A6B0(i, file + 4, lbl_3_data_111C8[lbl_8036E548._2C50[i]->_252]._00,
+            SetDecalTexture(i, file + 4, lbl_3_data_111C8[lbl_8036E548._2C50[i]->_252]._00,
                         lbl_3_data_111C8[lbl_8036E548._2C50[i]->_252]._04);
         } else {
-            fn_8003A6B0(i, file + 4, lbl_3_data_111C8[0]._00, lbl_3_data_111C8[0]._04);
+            SetDecalTexture(i, file + 4, lbl_3_data_111C8[0]._00, lbl_3_data_111C8[0]._04);
         }
     }
 }
@@ -2441,7 +2441,7 @@ void fn_3_BEFF8(void) {
     UnkTask1E08* task = lbl_803CC1B8;
 
     lbl_3_common_bss_35154._000 = task;
-    fn_80034E20(task, lbl_3_data_1146C);
+    SlotTaskCreate(task, lbl_3_data_1146C);
     task->_18 = 0;
     lbl_803CC1B8->_00 = fn_3_BE1D4;
     lbl_3_common_bss_35154._3AC = 0;
@@ -2503,7 +2503,7 @@ void fn_3_BE1D4(void) {
             for (i = 0; i < 9; i++) {
                 player = lbl_8036E548._2C50[i];
                 if (player != NULL && player->_252 == g_Pitcher.charID) {
-                    skel = fn_800111D8(player);
+                    skel = ModelGetActorRef(player);
                     break;
                 }
             }
@@ -2512,15 +2512,15 @@ void fn_3_BE1D4(void) {
             } else {
                 alpha = 0xFF;
             }
-            PSMTXMultVec(fn_80052734(0)->view, &lbl_3_common_bss_35154._428[0], &pos);
-            PSMTX44MultVec(fn_80052734(0)->proj, &pos, &pos);
+            PSMTXMultVec(GetCameraSnapshot(0)->view, &lbl_3_common_bss_35154._428[0], &pos);
+            PSMTX44MultVec(GetCameraSnapshot(0)->proj, &pos, &pos);
             if (g_Stats.replayInd) {
                 pos.y = 0.0f;
             }
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             for (i = 4; i < 10; i++) {
-                fn_800363D8(task, 8, i, 13, (s8)lbl_3_common_bss_35154._467[0] - 1);
+                SlotObjSetLayerCell(task, 8, i, 13, (s8)lbl_3_common_bss_35154._467[0] - 1);
             }
             for (i = 1; i < 5; i++) {
                 fn_8003656C(task, 6, i, 17, (s8)lbl_3_common_bss_35154._467[0] - 1);
@@ -2548,7 +2548,7 @@ void fn_3_BE1D4(void) {
                     lbl_80371C30[task->_14 + 9]._00->_54 |= 2;
                     lbl_80371C30[task->_14 + 8]._00->_58 = (lbl_80371C30[task->_14 + 8]._00->_58 & 0xFFFFFF00) | (alpha & 0xFF);
                     lbl_80371C30[task->_14 + 9]._00->_58 = (lbl_80371C30[task->_14 + 9]._00->_58 & 0xFFFFFF00) | (alpha & 0xFF);
-                    fn_3_BDE14();
+                    StadiumFxTrailSpawnRing();
                     playSoundEffect(0x1A6);
                 } else {
                     lbl_3_common_bss_35154._3AC &= ~0x30;
@@ -2570,12 +2570,12 @@ void fn_3_BE1D4(void) {
             lbl_80371C30[task->_14 + 6]._00->_5C = 0;
             lbl_3_common_bss_35154._3AC &= ~0xC0;
         } else if ((s8)lbl_3_common_bss_35154._467[0] != 0) {
-            PSMTXMultVec(fn_80052734(0)->view, &lbl_3_common_bss_35154._428[1], &pos);
-            PSMTX44MultVec(fn_80052734(0)->proj, &pos, &pos);
+            PSMTXMultVec(GetCameraSnapshot(0)->view, &lbl_3_common_bss_35154._428[1], &pos);
+            PSMTX44MultVec(GetCameraSnapshot(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             for (i = 4; i < 10; i++) {
-                fn_800363D8(task, 5, i, 13, (s8)lbl_3_common_bss_35154._467[0] - 1);
+                SlotObjSetLayerCell(task, 5, i, 13, (s8)lbl_3_common_bss_35154._467[0] - 1);
             }
             for (i = 1; i < 5; i++) {
                 fn_8003656C(task, 6, i, 17, (s8)lbl_3_common_bss_35154._467[0] - 1);
@@ -2608,8 +2608,8 @@ void fn_3_BE1D4(void) {
             lbl_80371C30[task->_14 + 4]._00->_5C = 0;
             lbl_3_common_bss_35154._3AC &= ~0x300;
         } else {
-            PSMTXMultVec(fn_80052734(0)->view, &lbl_3_common_bss_35154._428[1], &pos);
-            PSMTX44MultVec(fn_80052734(0)->proj, &pos, &pos);
+            PSMTXMultVec(GetCameraSnapshot(0)->view, &lbl_3_common_bss_35154._428[1], &pos);
+            PSMTX44MultVec(GetCameraSnapshot(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             lbl_80371C30[task->_14 + 4]._00->_48.x = 320.0f + pos.x;
@@ -2653,25 +2653,25 @@ void fn_3_BE1D4(void) {
 }
 
 // .text:0x000BE174 size:0x60 mapped:0x806FD208
-void fn_3_BE174(s32 type, f32 x, f32 y, f32 z) {
+void StadiumFxSetMode(s32 type, f32 x, f32 y, f32 z) {
     lbl_3_common_bss_35154._3AC |= 1;
     lbl_3_common_bss_35154._41C.x = x;
     lbl_3_common_bss_35154._41C.y = y;
     lbl_3_common_bss_35154._41C.z = z;
     lbl_3_common_bss_35154._419 = type;
     if (type == 4) {
-        fn_3_BE140();
+        StadiumFxTrailStart();
     }
 }
 
 // .text:0x000BE140 size:0x34 mapped:0x806FD1D4
-void fn_3_BE140(void) {
-    UnkTask1E08* task = fn_800B0A5C_insertQueue(fn_3_BDF74, 3);
+void StadiumFxTrailStart(void) {
+    UnkTask1E08* task = fn_800B0A5C_insertQueue(StadiumFxTrailStartTask, 3);
     task->_10 = 2;
 }
 
 // .text:0x000BDF74 size:0x1CC mapped:0x806FD008
-void fn_3_BDF74(void) {
+void StadiumFxTrailStartTask(void) {
     UnkSparkTask1E08* task = (UnkSparkTask1E08*)lbl_803CC1B8;
     s32 i;
     f32 angle;
@@ -2695,16 +2695,16 @@ void fn_3_BDF74(void) {
         lbl_3_data_11620[2]._04C[i][1] = 400.0 * sin(angle);
     }
     memcpy(lbl_3_data_11620[3]._04C, lbl_3_data_11620[2]._04C, sizeof(lbl_3_data_11620[2]._04C));
-    lbl_803CC1B8->_00 = fn_3_BDCA4;
+    lbl_803CC1B8->_00 = StadiumFxTrailTask;
 }
 
 // .text:0x000BDE14 size:0x160 mapped:0x806FCEA8
-void fn_3_BDE14(void) {
+void StadiumFxTrailSpawnRing(void) {
     UnkSparkTask1E08* task;
     s32 i;
     f32 angle;
 
-    task = fn_800B0A5C_insertQueue(fn_3_BDCA4, 3);
+    task = fn_800B0A5C_insertQueue(StadiumFxTrailTask, 3);
     getAnimRelatedCoordinates(0, 7, &task->_14);
     task->_20 = lbl_3_data_A3C[1] - 2;
     task->_24 = lbl_3_data_11620;
@@ -2717,7 +2717,7 @@ void fn_3_BDE14(void) {
 }
 
 // .text:0x000BDCA4 size:0x170 mapped:0x806FCD38
-void fn_3_BDCA4(void) {
+void StadiumFxTrailTask(void) {
     UnkSparkTask1E08* task = (UnkSparkTask1E08*)lbl_803CC1B8;
 
     if (g_d_GameSettings._55 || lbl_3_common_bss_35154._479) {
@@ -2731,14 +2731,14 @@ void fn_3_BDCA4(void) {
     task->_24[lbl_803CBBC0]._038.z = task->_14.z;
     task->_24[lbl_803CBBC0]._044 = task->_20;
     PSMTXCopy(fn_80052768_getCamera(0)->view, task->_24[lbl_803CBBC0]._008);
-    fn_800A7D4C(0, &task->_24[lbl_803CBBC0]);
+    GraphicAddToDrawList(0, &task->_24[lbl_803CBBC0]);
     if (task->_20 == 0) {
         fn_800B0A14_removeQueue();
     }
 }
 
 // .text:0x000BD8FC size:0x3A8 mapped:0x806FC990
-void fn_3_BD8FC(UnkSpark1E08* spark) {
+void StadiumFxTrailElemDraw(UnkSpark1E08* spark) {
     Mtx m;
     Vec dir;
     Vec perp;
@@ -2772,7 +2772,7 @@ void fn_3_BD8FC(UnkSpark1E08* spark) {
         }
     }
     scale = 0.00078125f * spark->_048;
-    fn_800245EC(fn_80052768_getCamera(0), spark->_008, &spark->_038, screen, 1, lbl_3_data_12350);
+    ProjectToTexCoords(fn_80052768_getCamera(0), spark->_008, &spark->_038, screen, 1, lbl_3_data_12350);
     cx = -(640.0f * screen[0] + -320.0f) * scale;
     cy = -(448.0f * screen[1] + -224.0f) * scale;
     GXClearVtxDesc();
@@ -2815,13 +2815,13 @@ void fn_3_BD8FC(UnkSpark1E08* spark) {
 }
 
 // .text:0x000BD8D8 size:0x24 mapped:0x806FC96C
-void fn_3_BD8D8(void) {
-    lbl_8036E548._3070 = fn_3_BD80C;
-    lbl_8036E548._3074 = fn_3_BD7DC;
+void StadiumFxPropInstallHooks(void) {
+    lbl_8036E548._3070 = StadiumFxPropUpdate;
+    lbl_8036E548._3074 = StadiumFxPropDraw;
 }
 
 // .text:0x000BD80C size:0xCC mapped:0x806FC8A0
-void fn_3_BD80C(s32 arg0) {
+void StadiumFxPropUpdate(s32 arg0) {
     UnkEffects1E08* effects = &lbl_3_common_bss_35154.effects;
     Unk8036E548* scene = &lbl_8036E548;
     const UnkMarker1E08* marker = &effects->marker;
@@ -2836,14 +2836,14 @@ void fn_3_BD80C(s32 arg0) {
             CTRLSetRotation(&self->control, scale * marker->rot.x, scale * marker->rot.y,
                             scale * marker->rot.z);
         }
-        fn_800BD548(scene->_0070->_34, 4, scene->_00AC, scene->_00B0, scene->_00B4, scene->_00B8);
+        ActorObjectSetDrawArgs(scene->_0070->_34, 4, scene->_00AC, scene->_00B0, scene->_00B4, scene->_00B8);
     }
-    fn_800BD8C4(scene->_0070, arg0);
+    ActorObjectUpdateAll(scene->_0070, arg0);
 }
 
 // .text:0x000BD7DC size:0x30 mapped:0x806FC870
-void fn_3_BD7DC(MtxPtr mtx) {
-    fn_800BD670(lbl_8036E548._0070, mtx);
+void StadiumFxPropDraw(MtxPtr mtx) {
+    ActorObjectDrawAll(lbl_8036E548._0070, mtx);
 }
 
 // .text:0x000BD7D8 size:0x4 mapped:0x806FC86C
@@ -2868,7 +2868,7 @@ void fn_3_BD758(void) {
 }
 
 // .text:0x000BD6AC size:0xAC mapped:0x806FC740
-void fn_3_BD6AC(s32 arg0, f32 x, f32 y, f32 z) {
+void PitchFxStartAt(s32 arg0, f32 x, f32 y, f32 z) {
     lbl_3_common_bss_35154._466 = 1;
     lbl_3_common_bss_35154._440.x = x;
     lbl_3_common_bss_35154._440.y = y;
@@ -2878,21 +2878,21 @@ void fn_3_BD6AC(s32 arg0, f32 x, f32 y, f32 z) {
         switch (g_Ball.currentStarSwing) {
         case 11:
         case 12:
-            fn_3_15BAA0(g_Ball.currentStarSwing == 12);
+            PitchFxSpawn(g_Ball.currentStarSwing == 12);
             break;
         }
     } else {
         switch (g_Pitcher.starPitchType) {
         case 11:
         case 12:
-            fn_3_15BAA0(g_Pitcher.starPitchType == 12);
+            PitchFxSpawn(g_Pitcher.starPitchType == 12);
             break;
         }
     }
 }
 
 // .text:0x000BD504 size:0x1A8 mapped:0x806FC598
-void fn_3_BD504(f32 x, f32 y, f32 z, BOOL arg3) {
+void PitchFxUpdateAt(f32 x, f32 y, f32 z, BOOL arg3) {
     if (!lbl_80366158._28) {
         memcpy(&lbl_3_common_bss_35154._44C, &lbl_3_common_bss_35154._440, sizeof(Vec));
         lbl_3_common_bss_35154._440.x = x;
@@ -2907,7 +2907,7 @@ void fn_3_BD504(f32 x, f32 y, f32 z, BOOL arg3) {
                 break;
             case 1:
             case 2:
-                fn_3_CB538(g_Ball.currentStarSwing);
+                PitchFxSpawnLine(g_Ball.currentStarSwing);
                 break;
             case 7:
             case 8:
@@ -2922,7 +2922,7 @@ void fn_3_BD504(f32 x, f32 y, f32 z, BOOL arg3) {
             switch (g_Pitcher.starPitchType) {
             case 1:
             case 2:
-                fn_3_CB538(g_Pitcher.starPitchType);
+                PitchFxSpawnLine(g_Pitcher.starPitchType);
                 break;
             case 7:
             case 8:
@@ -2930,7 +2930,7 @@ void fn_3_BD504(f32 x, f32 y, f32 z, BOOL arg3) {
                 break;
             case 11:
             case 12:
-                fn_3_15B79C(g_Pitcher.starPitchType == 12);
+                PitchFxUpdateTargets(g_Pitcher.starPitchType == 12);
                 break;
             }
         }
@@ -2941,12 +2941,12 @@ void fn_3_BD504(f32 x, f32 y, f32 z, BOOL arg3) {
 }
 
 // .text:0x000BD4F0 size:0x14 mapped:0x806FC584
-void fn_3_BD4F0(void) {
+void StadiumSunDisable(void) {
     lbl_3_common_bss_35154._466 = 0;
 }
 
 // .text:0x000BD434 size:0xBC mapped:0x806FC4C8
-void fn_3_BD434(s32 stadium, s32 mode) {
+void StadiumSunSetup(s32 stadium, s32 mode) {
     s32 i;
     UnkKey1E08* keys = lbl_3_data_12354[stadium + mode * 7];
 
@@ -2966,7 +2966,7 @@ void fn_3_BD434(s32 stadium, s32 mode) {
 }
 
 // .text:0x000BD1D8 size:0x25C mapped:0x806FC26C
-void fn_3_BD1D8(Mtx view) {
+void StadiumSunUpdate(Mtx view) {
     VecSrcDst seg;
     CollisionStruct col;
     Vec v;
@@ -3006,11 +3006,11 @@ void fn_3_BD1D8(Mtx view) {
             if (g_UNK_StadiumDetails._77C != 0) {
                 memcpy(&seg.src, &fn_80052768_getCamera(0)->eye, sizeof(Vec));
                 memcpy(&seg.dst, &lbl_3_common_bss_35154.effects.pos, sizeof(Vec));
-                lbl_3_common_bss_35154.effects._2E = fn_3_8D4(&seg, &col);
+                lbl_3_common_bss_35154.effects._2E = CheckStadiumCollision(&seg, &col);
                 if (!lbl_3_common_bss_35154.effects._2E) {
                     memcpy(&seg.dst, &fn_80052768_getCamera(0)->eye, sizeof(Vec));
                     memcpy(&seg.src, &lbl_3_common_bss_35154.effects.pos, sizeof(Vec));
-                    lbl_3_common_bss_35154.effects._2E = fn_3_8D4(&seg, &col);
+                    lbl_3_common_bss_35154.effects._2E = CheckStadiumCollision(&seg, &col);
                 }
             }
         }
@@ -3033,7 +3033,7 @@ static inline f64 scaleAngle(f64 scale, f64 value) {
 }
 
 // .text:0x000BCA20 size:0x7B4 mapped:0x806FBAB4
-void fn_3_BCA20(void) {
+void StadiumDrawLensFlares(void) {
     SprtVtx vtx[4];
     const volatile camera_803c639c_s* camera;
     Mtx m;
@@ -3066,9 +3066,9 @@ void fn_3_BCA20(void) {
     depth = -lbl_3_bss_9978._000.z / 1280.0f;
     if (lbl_3_common_bss_35154.effects.visible) {
         keys = lbl_3_common_bss_35154.effects.keys;
-        fn_800B24D4(10);
-        fn_800B27DC(fn_80052768_getCamera(0)->proj, GX_PERSPECTIVE);
-        fn_800B2160(2);
+        SprtSetLayer(10);
+        SprtSetProjection(fn_80052768_getCamera(0)->proj, GX_PERSPECTIVE);
+        SprtSetBlendMode(2);
         pos.x = lbl_3_bss_9978._000.x;
         pos.y = lbl_3_bss_9978._000.y;
         pos.z = 0.0f;
@@ -3090,7 +3090,7 @@ void fn_3_BCA20(void) {
                 i++;
                 continue;
             }
-            fn_800B21A8(key->depthMode);
+            SprtOverrideZMode(key->depthMode);
             PSVECScale(&lbl_3_bss_996C, key->pos.x, &pos);
             PSVECAdd(&lbl_3_bss_9978._000, &pos, &pos);
             size = lbl_3_common_bss_35154.effects._28 * key->pos.z / 100.0f;
@@ -3224,7 +3224,7 @@ void fn_3_BCA20(void) {
 }
 
 // .text:0x000BC888 size:0x198 mapped:0x806FB91C
-void fn_3_BC888(void) {
+void StadiumAddPlayerDecals(void) {
     UnkPlayer1E08* player;
     s32 i;
     s32 bits;
@@ -3247,14 +3247,14 @@ void fn_3_BC888(void) {
                 if (bits == 0x10 && (player->_275 & 0x7F) == 6) {
                     getAnimRelatedCoordinates(i, 0x22, &pos);
                     pos.y = 0.0f;
-                    fn_8003A550(i, &pos, &dir, !player->_25A);
+                    AddDecal(i, &pos, &dir, !player->_25A);
                 }
                 player->_279 = bits == 4;
                 bits = player->_276 & 0xA;
                 if (bits == 8 && (player->_275 & 0x7F) == 6) {
                     getAnimRelatedCoordinates(i, 0x1E, &pos);
                     pos.y = 0.0f;
-                    fn_8003A550(i, &pos, &dir, player->_25A);
+                    AddDecal(i, &pos, &dir, player->_25A);
                 }
                 player->_279 |= (bits == 2) << 1;
             }
@@ -3263,12 +3263,12 @@ void fn_3_BC888(void) {
 }
 
 // .text:0x000BC850 size:0x38 mapped:0x806FB8E4
-void fn_3_BC850(void* arg0, s32 index) {
-    fn_8003A688(arg0, lbl_3_data_111C8[index]._00, lbl_3_data_111C8[index]._04);
+void StadiumSetDecalSizeByKind(void* arg0, s32 index) {
+    SetDecalSize(arg0, lbl_3_data_111C8[index]._00, lbl_3_data_111C8[index]._04);
 }
 
 // .text:0x000BC6D8 size:0x178 mapped:0x806FB76C
-void fn_3_BC6D8(Vec* pos, Vec* eye, int type, BOOL flag) {
+void StadiumSpawnStreakBurst(Vec* pos, Vec* eye, int type, BOOL flag) {
     s32 saved;
     u32* color;
 
@@ -3277,15 +3277,15 @@ void fn_3_BC6D8(Vec* pos, Vec* eye, int type, BOOL flag) {
     lbl_3_data_16FAC._00 = g_UNK_StadiumDetails._04;
     lbl_3_data_16F64._0C = saved * (lbl_3_data_16E88[type % 14] / 100000.0f);
     color = lbl_3_data_16ECC[type] != NULL ? lbl_3_data_16ECC[type] : &lbl_3_data_16F04[lbl_3_bss_9968 & 0xF];
-    fn_80028628(pos, eye, &lbl_3_data_16F64, lbl_3_data_16E50[type % 14], color, &lbl_3_data_16FAC, flag);
+    SpawnStreak(pos, eye, &lbl_3_data_16F64, lbl_3_data_16E50[type % 14], color, &lbl_3_data_16FAC, flag);
     lbl_3_bss_9968 += rand();
     lbl_3_data_16F64._0C = saved;
     if (type == 13) {
-        fn_3_90064(0x2D9);
+        PlayMinigameSE(0x2D9);
     } else if (type >= 4 && type <= 7) {
-        fn_3_90064(0x2D7);
+        PlayMinigameSE(0x2D7);
     } else {
-        fn_3_90064(0x2D8);
+        PlayMinigameSE(0x2D8);
     }
 }
 
@@ -3337,13 +3337,13 @@ void fn_3_BC25C(void) {
 }
 
 // .text:0x000BC224 size:0x38 mapped:0x806FB2B8
-void fn_3_BC224(void) {
-    fn_80034CEC(lbl_3_common_bss_35154._000);
+void StadiumFxReleaseTask(void) {
+    SlotTaskRelease(lbl_3_common_bss_35154._000);
     lbl_3_common_bss_35154._000 = NULL;
 }
 
 // .text:0x000BBF94 size:0x290 mapped:0x806FB028
-void fn_3_BBF94(void) {
+void StadiumEffectsTick(void) {
     switch (g_GameLogic.gameStatus) {
     case 0:
     case 3:
@@ -3386,10 +3386,10 @@ void fn_3_BBF94(void) {
     if (g_GameLogic.gameStatus == 1 || g_GameLogic.gameStatus == 2 || g_GameLogic.gameStatus == 3 ||
         g_GameLogic.gameStatus == 19 || g_GameLogic.gameStatus == 20 || g_GameLogic.gameStatus == 22 ||
         g_GameLogic.gameStatus == 23) {
-        fn_3_BC888();
+        StadiumAddPlayerDecals();
     }
     if (lbl_3_common_bss_35154._470) {
-        fn_3_15FB84(lbl_3_common_bss_35154._472[0], lbl_3_common_bss_35154._472[1], lbl_3_common_bss_35154._472[2],
+        HitSparkQueueFrame(lbl_3_common_bss_35154._472[0], lbl_3_common_bss_35154._472[1], lbl_3_common_bss_35154._472[2],
                     lbl_3_common_bss_35154._472[3], lbl_3_common_bss_35154._472[4]);
     }
     fn_3_169150();
@@ -3404,25 +3404,25 @@ void fn_3_BBF94(void) {
 }
 
 // .text:0x000BBBC4 size:0x3D0 mapped:0x806FAC58
-void fn_3_BBBC4(void) {
-    UnkPanelList1E08* list = fn_80033A24(fn_3_BA7F4, 0x80, 0, lbl_3_data_170D8[0], 1, 0x19);
+void ConfettiStart(void) {
+    UnkPanelList1E08* list = ParticleGroupCreate(ConfettiDraw, 0x80, 0, lbl_3_data_170D8[0], 1, 0x19);
 
     if (list != NULL) {
-        fn_3_BB454(list);
+        ConfettiSeed(list);
     }
 }
 
 // .text:0x000BB7F4 size:0x3D0 mapped:0x806FA888
-void fn_3_BB7F4(void) {
-    UnkPanelList1E08* list = fn_80033A24(fn_3_BA7F4, 0x80, 0, lbl_3_data_170D8[0], 1, 0x19);
+void CreateSeededEmitterB(void) {
+    UnkPanelList1E08* list = ParticleGroupCreate(ConfettiDraw, 0x80, 0, lbl_3_data_170D8[0], 1, 0x19);
 
     if (list != NULL) {
-        fn_3_BB454(list);
+        ConfettiSeed(list);
     }
 }
 
 // .text:0x000BB454 size:0x3A0 mapped:0x806FA4E8
-void fn_3_BB454(UnkPanelList1E08* list) {
+void ConfettiSeed(UnkPanelList1E08* list) {
     UnkPanel1E08* panel;
     u32 i;
     s32 per;
@@ -3433,7 +3433,7 @@ void fn_3_BB454(UnkPanelList1E08* list) {
         panel->_4A = i;
         panel->width = lbl_3_data_170D8[3] / 100000.0f;
         panel->height = lbl_3_data_170D8[4] / 100000.0f;
-        fn_3_BB15C(panel);
+        ConfettiParticleRespawn(panel);
         per = lbl_3_data_170D8[0] / 5;
         panel->_48 = ((i % 5) * per + rand() % per) * 2;
         i++;
@@ -3442,7 +3442,7 @@ void fn_3_BB454(UnkPanelList1E08* list) {
 }
 
 // .text:0x000BB15C size:0x2F8 mapped:0x806FA1F0
-void fn_3_BB15C(UnkPanel1E08* panel) {
+void ConfettiParticleRespawn(UnkPanel1E08* panel) {
     s32 min;
     u8 lo;
     u8 range;
@@ -3452,7 +3452,7 @@ void fn_3_BB15C(UnkPanel1E08* panel) {
     panel->pos.x = panel->_4A * 2 / (f32)lbl_3_data_170D8[0] - 1.0f;
     panel->pos.y = -1.0f;
     panel->pos.z = 50.0f * (rand() / 32767.0f) + 50.0f;
-    fn_3_BB07C(panel, 0.0f);
+    ConfettiSetVelocity(panel, 0.0f);
     panel->rot.x = panel->rot.y = panel->rot.z = 0.0f;
     spin = lbl_3_data_170D8[2] / 100000.0f;
     panel->spin.x = spin * (rand() / 32767.0f);
@@ -3468,7 +3468,7 @@ void fn_3_BB15C(UnkPanel1E08* panel) {
 }
 
 // .text:0x000BB07C size:0xE0 mapped:0x806FA110
-void fn_3_BB07C(UnkPanel1E08* obj, f32 angle) {
+void ConfettiSetVelocity(UnkPanel1E08* obj, f32 angle) {
     f32 s;
     f32 c;
     f32 rad;
@@ -3482,7 +3482,7 @@ void fn_3_BB07C(UnkPanel1E08* obj, f32 angle) {
 }
 
 // .text:0x000BA7F4 size:0x888 mapped:0x806F9888
-BOOL fn_3_BA7F4(void* arg) {
+BOOL ConfettiDraw(void* arg) {
     UnkPanelList1E08* list = arg;
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec dir;
@@ -3492,11 +3492,11 @@ BOOL fn_3_BA7F4(void* arg) {
     f64 ax;
 
     fn_3_BA3EC();
-    panel = fn_3_BA1A0(list->head, list->count);
+    panel = SortListByKey(list->head, list->count);
     list->head = panel;
     do {
         if (panel->_48 <= 0) {
-            fn_3_BA538(panel);
+            ParticleDrawOrthoQuad(panel);
             PSVECAdd(&panel->_10, &panel->pos, &panel->pos);
             PSVECAdd(&panel->spin, &panel->rot, &panel->rot);
             ax = fabs(panel->pos.x);
@@ -3516,10 +3516,10 @@ BOOL fn_3_BA7F4(void* arg) {
                 } else {
                     angle += delta;
                 }
-                fn_3_BB07C(panel, angle);
+                ConfettiSetVelocity(panel, angle);
             }
             if (panel->pos.y > 1.0f) {
-                fn_3_BB15C(panel);
+                ConfettiParticleRespawn(panel);
             }
         } else {
             panel->_48--;
@@ -3531,7 +3531,7 @@ BOOL fn_3_BA7F4(void* arg) {
 }
 
 // .text:0x000BA538 size:0x2BC mapped:0x806F95CC
-void fn_3_BA538(UnkPanel1E08* panel) {
+void ParticleDrawOrthoQuad(UnkPanel1E08* panel) {
     Control ctrl;
     Vec quad[4];
     Mtx m;
@@ -3620,7 +3620,7 @@ void fn_3_BA268(void) {
 }
 
 // .text:0x000BA1A0 size:0xC8 mapped:0x806F9234
-UnkPanel1E08* fn_3_BA1A0(UnkPanel1E08* head, s32 count) {
+UnkPanel1E08* SortListByKey(UnkPanel1E08* head, s32 count) {
     UnkPanelSort1E08* sort;
     UnkPanelSort1E08* entry;
     UnkPanel1E08* panel;
@@ -3634,7 +3634,7 @@ UnkPanel1E08* fn_3_BA1A0(UnkPanel1E08* head, s32 count) {
         entry++;
         panel = panel->next;
     }
-    fn_800246D4(fn_3_BA174, sort, sort, sizeof(UnkPanelSort1E08), count);
+    InsertionSort(SortEntryCompare, sort, sort, sizeof(UnkPanelSort1E08), count);
     head = sort[0].panel;
     entry = sort;
     while (--count != 0) {
@@ -3642,12 +3642,12 @@ UnkPanel1E08* fn_3_BA1A0(UnkPanel1E08* head, s32 count) {
         entry++;
     }
     entry->panel->next = NULL;
-    fn_800ACFB0(sort);
+    HeapFreeLow(sort);
     return head;
 }
 
 // .text:0x000BA174 size:0x2C mapped:0x806F9208
-int fn_3_BA174(const void* a, const void* b) {
+int SortEntryCompare(const void* a, const void* b) {
     if (((UnkPanelSort1E08*)a)->depth < ((UnkPanelSort1E08*)b)->depth) {
         return 1;
     }
@@ -3658,6 +3658,6 @@ int fn_3_BA174(const void* a, const void* b) {
 }
 
 // .text:0x000BA150 size:0x24 mapped:0x806F91E4
-void fn_3_BA150(void) {
+void ConfettiStop(void) {
     pitchingMachinePitching(0x19);
 }

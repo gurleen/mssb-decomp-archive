@@ -11,7 +11,7 @@ typedef struct MbTrack {
     /* 0x1C */ u8 _1C;
 } MbTrack; // size: 0x20
 
-// fn_8002B7F8's parameter block (static/particle.c names its fields differently)
+// SpawnRing's parameter block (static/particle.c names its fields differently)
 typedef struct MbSpark {
     /* 0x00 */ s32 _00;
     /* 0x04 */ s32 glowTex;
@@ -55,9 +55,9 @@ static struct {
 extern MbFielders lbl_8036E548;
 extern s32 lbl_803CBD0C;
 
-extern BOOL fn_8001B728(s32 fielder, s32 bone, Vec* out);
-extern void fn_8002B7F8(Vec* pos, MbSpark* params, u8 glow);
-extern u8 fn_800527C4(Vec* pos);
+extern BOOL ModelPartTransformPoint(s32 fielder, s32 bone, Vec* out);
+extern void SpawnRing(Vec* pos, MbSpark* params, u8 glow);
+extern u8 IsPointInView(Vec* pos);
 
 s8 lbl_80108D30[10] = { -1, 7, 8, 13, 15, 28, 29, 30, 31, 32 };
 s8 lbl_80108D3C[10] = { -1, 7, 8, 13, 15, 28, 29, 30, 31, 32 };
@@ -79,7 +79,7 @@ s8 lbl_803CB8C4[1] = { -1 };
 s8 lbl_803CB8C8[3] = { -1, 14, 37 };
 
 // .text:0x80064430 size:0x104
-void fn_80064430(Vec* pos, u8 glow, f32 size, f32 spread) {
+void SpawnBallImpactEffect(Vec* pos, u8 glow, f32 size, f32 spread) {
     MbSpark params;
 
     memcpy(&params, &lbl_80108D48, sizeof(MbSpark));
@@ -94,11 +94,11 @@ void fn_80064430(Vec* pos, u8 glow, f32 size, f32 spread) {
     params.size[0] *= size;
     params.size[1] *= size;
     params.size[2] *= size;
-    fn_8002B7F8(pos, &params, glow);
+    SpawnRing(pos, &params, glow);
 }
 
 // .text:0x80064344 size:0xEC
-void fn_80064344(Vec* pos, Vec* vel) {
+void SpawnBallImpactRing(Vec* pos, Vec* vel) {
     MbSpark params;
     f32 scale = 3.0f * PSVECMag(vel);
 
@@ -114,11 +114,11 @@ void fn_80064344(Vec* pos, Vec* vel) {
     params.size[0] *= scale;
     params.size[1] *= scale;
     params.size[2] *= scale;
-    fn_8002B7F8(pos, &params, 1);
+    SpawnRing(pos, &params, 1);
 }
 
 // .text:0x800639BC size:0x988
-s32 fn_800639BC(s8 fielder, Vec* pos, Vec* prev) {
+s32 ContactTestPlayer(s8 fielder, Vec* pos, Vec* prev) {
     Vec diff;
     Vec bone;
     MbTrack* t;
@@ -138,7 +138,7 @@ s32 fn_800639BC(s8 fielder, Vec* pos, Vec* prev) {
             return 0;
         }
     }
-    if (!fn_800527C4(&f->_034)) {
+    if (!IsPointInView(&f->_034)) {
         return 0;
     }
     size = lbl_803CB898;
@@ -159,14 +159,14 @@ s32 fn_800639BC(s8 fielder, Vec* pos, Vec* prev) {
     if (!PSVECMag(&diff)) {
         if (t->_18 == 0) {
             bone.x = bone.y = bone.z = 0.0f;
-            if (fn_8001B728(fielder, 0x23, &bone)) {
+            if (ModelPartTransformPoint(fielder, 0x23, &bone)) {
                 bone.y = 0.0f;
-                fn_80064430(&bone, 0, size, 0.0f);
+                SpawnBallImpactEffect(&bone, 0, size, 0.0f);
             }
             bone.x = bone.y = bone.z = 0.0f;
-            if (fn_8001B728(fielder, 0x1F, &bone)) {
+            if (ModelPartTransformPoint(fielder, 0x1F, &bone)) {
                 bone.y = 0.0f;
-                fn_80064430(&bone, 0, size, 0.0f);
+                SpawnBallImpactEffect(&bone, 0, size, 0.0f);
             }
             ret = 1;
             t->_18++;
@@ -192,19 +192,19 @@ s32 fn_800639BC(s8 fielder, Vec* pos, Vec* prev) {
             }
             t->_18 = 0;
             bone.x = bone.y = bone.z = 0.0f;
-            if (fn_8001B728(fielder, 0x23, &bone)) {
+            if (ModelPartTransformPoint(fielder, 0x23, &bone)) {
                 if (bone.y >= -depth && t->pos.y < -depth) {
                     bone.y = 0.0f;
-                    fn_80064430(&bone, 1, size, spread);
+                    SpawnBallImpactEffect(&bone, 1, size, spread);
                     ret = 3;
                 }
                 t->pos = bone;
             }
             bone.x = bone.y = bone.z = 0.0f;
-            if (fn_8001B728(fielder, 0x1F, &bone)) {
+            if (ModelPartTransformPoint(fielder, 0x1F, &bone)) {
                 if (bone.y >= -depth && t->prev.y < -depth) {
                     bone.y = 0.0f;
-                    fn_80064430(&bone, 1, size, spread);
+                    SpawnBallImpactEffect(&bone, 1, size, spread);
                     ret = 3;
                 }
                 t->prev = bone;
@@ -212,16 +212,16 @@ s32 fn_800639BC(s8 fielder, Vec* pos, Vec* prev) {
         } else {
             bone.x = bone.y = bone.z = 0.0f;
             if ((t->_1C & 4) && !(f->_276 & 4)) {
-                fn_8001B728(fielder, 0x23, &bone);
+                ModelPartTransformPoint(fielder, 0x23, &bone);
                 bone.y = 0.0f;
-                fn_80064430(&bone, 1, size, spread);
+                SpawnBallImpactEffect(&bone, 1, size, spread);
                 ret = 3;
             }
             bone.x = bone.y = bone.z = 0.0f;
             if ((t->_1C & 2) && !(f->_276 & 2)) {
-                fn_8001B728(fielder, 0x1F, &bone);
+                ModelPartTransformPoint(fielder, 0x1F, &bone);
                 bone.y = 0.0f;
-                fn_80064430(&bone, 1, size, spread);
+                SpawnBallImpactEffect(&bone, 1, size, spread);
                 ret = 3;
             }
             t->_1C = f->_276;
@@ -231,7 +231,7 @@ s32 fn_800639BC(s8 fielder, Vec* pos, Vec* prev) {
 }
 
 // .text:0x80063958 size:0x64
-void fn_80063958(s8 index) {
+void ClearContactSlot(s8 index) {
     MbTrack* t = &lbl_802E4BC0.tracks[index];
 
     memset(&t->pos, 0, sizeof(Vec));
@@ -241,10 +241,10 @@ void fn_80063958(s8 index) {
 }
 
 // .text:0x800638CC size:0x8C
-void fn_800638CC(void) {
+void ClearAllContactSlots(void) {
     u32 i;
 
     for (i = 0; i < 9; i++) {
-        fn_80063958(i);
+        ClearContactSlot(i);
     }
 }

@@ -190,7 +190,7 @@ void fn_3_6EF1C(void) {
 }
 
 // .text:0x0006EBB4 size:0x368 mapped:0x806ADC48
-void fn_3_6EBB4(int rosterID) {
+void setInMemPitcherConstants(int rosterID) {
     int index;
 
     CharacterStats* char_stats = &inMemRoster[g_GameLogic.teamFielding][rosterID];
@@ -271,7 +271,7 @@ static inline u32 getFieldingStats(int rosterID) {
 }
 
 // .text:0x0006E24C size:0x968 mapped:0x806AD2E0
-void fn_3_6E24C(int rosterID, int fielderIdx) {
+void setInMemFielderConstants(int rosterID, int fielderIdx) {
     GameControlsStruct* logic = &g_GameLogic;
     UnkFielder1188* fielder = &g_Fielders[fielderIdx];
     CharacterStats* char_stats = &inMemRoster[logic->teamFielding][rosterID];
@@ -351,7 +351,7 @@ void fn_3_6E24C(int rosterID, int fielderIdx) {
     fielder->_05C = fielder->_058 / fielder->_1D1;
 
     fielder->throwingArm = char_stats->stats.ThrowingArm;
-    fielder->_1CD = fn_3_6E1D4(fielder->throwingArm);
+    fielder->_1CD = StatCurveLookup(fielder->throwingArm);
     if (fielder->_1CD > 200) {
         fielder->_1CD = 200;
     }
@@ -403,7 +403,7 @@ void fn_3_6E24C(int rosterID, int fielderIdx) {
 }
 
 // .text:0x0006E1D4 size:0x78 mapped:0x806AD268
-u8 fn_3_6E1D4(u8 value) {
+u8 StatCurveLookup(u8 value) {
     int lo = value / 10 * 10;
     int hi = lo + 10;
     return LERPToNewRange_Float(value, lo, hi, lbl_3_data_4744[lo / 10], lbl_3_data_4744[hi / 10]);
@@ -483,7 +483,7 @@ void setInMemBatterConstants(int rosterID) {
 }
 
 // .text:0x0006D964 size:0x4FC mapped:0x806AC9F8
-void fn_3_6D964(int rosterID, int runnerIdx) {
+void setInMemRunnerConstants(int rosterID, int runnerIdx) {
     int index;
 
     CharacterStats* char_stats = &inMemRoster[g_GameLogic.teamBatting][rosterID];
@@ -528,11 +528,11 @@ void fn_3_6D964(int rosterID, int runnerIdx) {
         }
     }
 
-    fn_3_6D6D4(runnerIdx);
+    setRunnerSpeedConstants(runnerIdx);
 }
 
 // .text:0x0006D6D4 size:0x290 mapped:0x806AC768
-void fn_3_6D6D4(int runnerIdx) {
+void setRunnerSpeedConstants(int runnerIdx) {
     InMemRunnerType* runner = &g_Runners[runnerIdx];
     int lo = runner->speed / 10 * 10;
     int hi = lo + 10;
@@ -554,7 +554,7 @@ void fn_3_6D6D4(int runnerIdx) {
 }
 
 // .text:0x0006D658 size:0x7C mapped:0x806AC6EC
-int fn_3_6D658(int team, int charID, int otherCharID) {
+int GetCharChemistry(int team, int charID, int otherCharID) {
     int chemistry = lbl_8034E9A0.characters[charID].stats.chemistryById[otherCharID];
 
     if (!g_d_GameSettings.exhibitionMatchInd && g_d_GameSettings.humanTeamNumber == team &&
@@ -579,7 +579,7 @@ BOOL checkFieldingStat(int team, int rosterID, E(int, FIELDING_ABILITY) ability)
 }
 
 // .text:0x0006D564 size:0xA0 mapped:0x806AC5F8
-int fn_3_6D564(int team, int rosterID, int delta) {
+int AdjustPitcherStamina(int team, int rosterID, int delta) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_EXHIBITION_GAME ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         if (delta < 0 && lbl_803535C8[team][rosterID]._10 < -delta) {

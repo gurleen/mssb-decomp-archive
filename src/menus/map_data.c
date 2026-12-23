@@ -411,7 +411,7 @@ u8 lbl_2_data_3F60[6][9] = {
     { 1, 1, 1, 1, 1, 1, 1, 1, 1 },
 };
 
-// fn_2_207FC copies one 51-slot layout for the selected captain.
+// ChallengeNewGameInit copies one 51-slot layout for the selected captain.
 // Only slots 40 and 41 differ for the sixth captain.
 #define MAP_SLOT(index, region, kind, team, flag) \
     { { 0, index }, region, 0, kind, { team, flag }, 0xFF, 0, 0 }

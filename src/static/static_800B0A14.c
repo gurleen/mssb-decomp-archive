@@ -30,7 +30,7 @@ void nop_function(void* arg) {
 }
 
 // .text:0x800B0C80 size:0x34
-void fn_800B0C80(void (*func)(void*)) {
+void TaskPoolSetFunc(void (*func)(void*)) {
     s32 i;
     QueueTask* task;
 

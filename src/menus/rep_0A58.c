@@ -86,20 +86,20 @@ extern u8 lbl_800EFBA4[0x10];
 
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_80053FE8(void);
-extern void fn_8001F228(void);
-extern void fn_80021410(void);
-extern void fn_80035B50(s32);
+extern void ScreenBannerTaskInit(void);
+extern void ModelSystemReset(void);
+extern void PopSoundGroupsToBase(void);
+extern void SpaniFree(s32);
 extern void* ARAMTransfer(AramEntry0A58* entry, int arg1, int arg2, u32 aram);
-extern int fn_80035838(AramEntry0A58* entry, int count);
+extern int SpaniLoad(AramEntry0A58* entry, int count);
 extern void fn_80036134(MenuTask0A58* task, s32, s32, s32);
-extern void fn_8000FE54(void);
-extern void fn_8000F4B8(s32, s32, s32, s32);
-extern u16 fn_8000F988(MenuTask0A58* task, s32, u16, s32, s32, s32);
-extern void fn_8000FE08(s32 id, s32, s32);
-extern void fn_800363D8(MenuTask0A58* task, s32, s32, s32, s32);
-extern u32 fn_80036214(MenuTask0A58* task, s32, s32, s32);
-extern void fn_8000F8F4(MenuTask0A58* task);
+extern void TextClearAllSlots(void);
+extern void TextSetPadMask(s32, s32, s32, s32);
+extern u16 TextCreateForObject(MenuTask0A58* task, s32, u16, s32, s32, s32);
+extern void TextSetString(s32 id, s32, s32);
+extern void SlotObjSetLayerCell(MenuTask0A58* task, s32, s32, s32, s32);
+extern u32 SlotObjGetKeyValue(MenuTask0A58* task, s32, s32, s32);
+extern void TextReleaseTaskRefs(MenuTask0A58* task);
 
 // rep_0788's header declares these two stubs void(void); the callers here pass an index
 
@@ -264,22 +264,22 @@ static MenuEntry0A58 lbl_2_data_205D4[43] = {
     { fn_2_57294, 0x0018, 0x0009, 0x0000, 0x0018, 0x0000, 0x0000 },
     { fn_2_57294, 0x0019, 0x000A, 0x0000, 0x0019, 0x0000, 0x0000 },
     { fn_2_570E4, 0x001A, 0x0000, 0x0004, 0x001A, 0x0000, 0x0000 },
-    { fn_2_56E8C, 0x001B, 0x0000, 0x0002, 0x0020, 0x0006, 0x0000 },
-    { fn_2_56E8C, 0x001C, 0x0001, 0x0002, 0x0021, 0x0007, 0x0000 },
-    { fn_2_56C34, 0x001D, 0x0000, 0x0002, 0x0022, 0x0000, 0x0000 },
-    { fn_2_56C34, 0x001E, 0x0001, 0x0002, 0x0023, 0x0001, 0x0000 },
-    { fn_2_5699C, 0x001F, 0x0000, 0x0003, 0x0024, 0x0002, 0x0000 },
-    { fn_2_56688, 0x0020, 0x0000, 0x0003, 0x0025, 0x0000, 0x0000 },
-    { fn_2_56688, 0x0021, 0x0001, 0x0003, 0x0026, 0x0001, 0x0000 },
-    { fn_2_56688, 0x0022, 0x0002, 0x0003, 0x0027, 0x0002, 0x0000 },
-    { fn_2_56688, 0x0023, 0x0003, 0x0003, 0x0028, 0x0003, 0x0000 },
-    { fn_2_56688, 0x0024, 0x0004, 0x0003, 0x0029, 0x0004, 0x0000 },
-    { fn_2_563C0, 0x0025, 0x0000, 0x0003, 0x002A, 0x0008, 0x0000 },
+    { GridCellTextId215, 0x001B, 0x0000, 0x0002, 0x0020, 0x0006, 0x0000 },
+    { GridCellTextId215, 0x001C, 0x0001, 0x0002, 0x0021, 0x0007, 0x0000 },
+    { GridCellTextId213, 0x001D, 0x0000, 0x0002, 0x0022, 0x0000, 0x0000 },
+    { GridCellTextId213, 0x001E, 0x0001, 0x0002, 0x0023, 0x0001, 0x0000 },
+    { GridCellTextPageNumber, 0x001F, 0x0000, 0x0003, 0x0024, 0x0002, 0x0000 },
+    { GridCellTextWrappedNumber, 0x0020, 0x0000, 0x0003, 0x0025, 0x0000, 0x0000 },
+    { GridCellTextWrappedNumber, 0x0021, 0x0001, 0x0003, 0x0026, 0x0001, 0x0000 },
+    { GridCellTextWrappedNumber, 0x0022, 0x0002, 0x0003, 0x0027, 0x0002, 0x0000 },
+    { GridCellTextWrappedNumber, 0x0023, 0x0003, 0x0003, 0x0028, 0x0003, 0x0000 },
+    { GridCellTextWrappedNumber, 0x0024, 0x0004, 0x0003, 0x0029, 0x0004, 0x0000 },
+    { GridCellTextTableNumber, 0x0025, 0x0000, 0x0003, 0x002A, 0x0008, 0x0000 },
     { fn_2_56160, 0x0026, 0x0000, 0x0006, 0x002B, 0x0000, 0x0000 },
     { fn_2_55FD8, 0x0027, 0x0000, 0x0006, 0x002C, 0x0000, 0x0000 },
     { fn_2_55DD8, 0x0028, 0x0000, 0x0006, 0x002D, 0x0000, 0x0000 },
-    { fn_2_55C5C, 0x0029, 0x0000, 0x0006, 0x002E, 0x0000, 0x0000 },
-    { fn_2_55AD4, 0x002A, 0x0000, 0x0006, 0x002F, 0x0000, 0x0000 },
+    { GridCellPageCountFrame, 0x0029, 0x0000, 0x0006, 0x002E, 0x0000, 0x0000 },
+    { GridCellPageIndexFrame, 0x002A, 0x0000, 0x0006, 0x002F, 0x0000, 0x0000 },
 };
 
 // Nothing reads it; it fills the unit's .bss range after lbl_2_bss_9E10
@@ -293,7 +293,7 @@ void fn_2_58510(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x00058470 size:0xA0
 void fn_2_58470(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -316,7 +316,7 @@ void fn_2_58470(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x00058328 size:0x148
 void fn_2_58328(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -345,7 +345,7 @@ void fn_2_58328(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x000581E0 size:0x148
 void fn_2_581E0(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -374,7 +374,7 @@ void fn_2_581E0(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x00058098 size:0x148
 void fn_2_58098(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -403,7 +403,7 @@ void fn_2_58098(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x00057F50 size:0x148
 void fn_2_57F50(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -432,7 +432,7 @@ void fn_2_57F50(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x00057BF8 size:0x358
 void fn_2_57BF8(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -494,7 +494,7 @@ void fn_2_57BF8(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x000579B4 size:0x244
 void fn_2_579B4(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -532,7 +532,7 @@ void fn_2_579B4(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x0005786C size:0x148
 void fn_2_5786C(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -561,7 +561,7 @@ void fn_2_5786C(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x00057724 size:0x148
 void fn_2_57724(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -590,7 +590,7 @@ void fn_2_57724(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x0005754C size:0x1D8
 void fn_2_5754C(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -623,7 +623,7 @@ void fn_2_5754C(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x00057294 size:0x2B8
 void fn_2_57294(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -633,7 +633,7 @@ void fn_2_57294(MenuTask0A58* task, MenuItem0A58* item) {
         lbl_80371C30[task->_14 + item->_0E]._00->_54 &= ~2;
         fn_80036134(task, 0x1B, item->_0A, item->_0A + 0xF);
         lbl_80371C30[task->_14 + item->_0E]._00->_5C = 0;
-        fn_800363D8(task, item->_0E, 1, 0x15, item->_0A);
+        SlotObjSetLayerCell(task, item->_0E, 1, 0x15, item->_0A);
         item->_06 = item->_0A;
         item->_04 = 0x26;
         break;
@@ -678,7 +678,7 @@ void fn_2_57294(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x000570E4 size:0x1B0
 void fn_2_570E4(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -708,8 +708,8 @@ void fn_2_570E4(MenuTask0A58* task, MenuItem0A58* item) {
 }
 
 // .text:0x00056E8C size:0x258
-void fn_2_56E8C(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+void GridCellTextId215(MenuTask0A58* task, MenuItem0A58* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -718,11 +718,11 @@ void fn_2_56E8C(MenuTask0A58* task, MenuItem0A58* item) {
     case 0:
         lbl_80371C30[task->_14 + item->_0E]._00->_54 &= ~2;
         item->_12 = 0;
-        item->_14 = fn_8000F988(task, item->_0E, item->_10, 2, 0x215, 0);
+        item->_14 = TextCreateForObject(task, item->_0E, item->_10, 2, 0x215, 0);
         item->_04 = 0x26;
         break;
     case 2:
-        fn_8000FE08(item->_14, 2, item->_0A + 0x215);
+        TextSetString(item->_14, 2, item->_0A + 0x215);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         item->_04 = 3;
         break;
@@ -759,8 +759,8 @@ void fn_2_56E8C(MenuTask0A58* task, MenuItem0A58* item) {
 }
 
 // .text:0x00056C34 size:0x258
-void fn_2_56C34(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+void GridCellTextId213(MenuTask0A58* task, MenuItem0A58* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -769,11 +769,11 @@ void fn_2_56C34(MenuTask0A58* task, MenuItem0A58* item) {
     case 0:
         lbl_80371C30[task->_14 + item->_0E]._00->_54 &= ~2;
         item->_12 = 0;
-        item->_14 = fn_8000F988(task, item->_0E, item->_10, 2, 0x213, 0);
+        item->_14 = TextCreateForObject(task, item->_0E, item->_10, 2, 0x213, 0);
         item->_04 = 0x26;
         break;
     case 2:
-        fn_8000FE08(item->_14, 2, item->_0A + 0x213);
+        TextSetString(item->_14, 2, item->_0A + 0x213);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
         item->_04 = 3;
         break;
@@ -810,8 +810,8 @@ void fn_2_56C34(MenuTask0A58* task, MenuItem0A58* item) {
 }
 
 // .text:0x0005699C size:0x298
-void fn_2_5699C(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+void GridCellTextPageNumber(MenuTask0A58* task, MenuItem0A58* item) {
+    s16 state = GridCellRequestedState(item);
     s16 n;
 
     if (state != -1) {
@@ -822,13 +822,13 @@ void fn_2_5699C(MenuTask0A58* task, MenuItem0A58* item) {
     case 0:
         lbl_80371C30[task->_14 + item->_0E]._00->_54 &= ~2;
         item->_12 = 0;
-        item->_14 = fn_8000F988(task, item->_0E, item->_10, 2, 0, 0);
+        item->_14 = TextCreateForObject(task, item->_0E, item->_10, 2, 0, 0);
         item->_04 = 0x26;
         break;
     case 2:
-        fn_8000FE08(item->_14, 2, n);
+        TextSetString(item->_14, 2, n);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
-        fn_8000FE08(item->_14, 2, n);
+        TextSetString(item->_14, 2, n);
         item->_04 = 3;
         break;
     case 3:
@@ -842,7 +842,7 @@ void fn_2_5699C(MenuTask0A58* task, MenuItem0A58* item) {
         }
         break;
     case 0x25:
-        fn_8000FE08(item->_14, 2, n);
+        TextSetString(item->_14, 2, n);
         item->_04 = 0x25;
         break;
     case 5:
@@ -865,8 +865,8 @@ void fn_2_5699C(MenuTask0A58* task, MenuItem0A58* item) {
 }
 
 // .text:0x00056688 size:0x314
-void fn_2_56688(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+void GridCellTextWrappedNumber(MenuTask0A58* task, MenuItem0A58* item) {
+    s16 state = GridCellRequestedState(item);
     s16 n;
     u32 color;
 
@@ -878,13 +878,13 @@ void fn_2_56688(MenuTask0A58* task, MenuItem0A58* item) {
     case 0:
         lbl_80371C30[task->_14 + item->_0E]._00->_54 &= ~2;
         item->_12 = 0;
-        item->_14 = fn_8000F988(task, item->_0E, item->_10, 2, 0, 1);
+        item->_14 = TextCreateForObject(task, item->_0E, item->_10, 2, 0, 1);
         item->_04 = 0x26;
         break;
     case 2:
-        fn_8000FE08(item->_14, 2, n);
+        TextSetString(item->_14, 2, n);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
-        fn_8000FE08(item->_14, 2, n);
+        TextSetString(item->_14, 2, n);
         item->_04 = 3;
         break;
     case 3:
@@ -898,7 +898,7 @@ void fn_2_56688(MenuTask0A58* task, MenuItem0A58* item) {
         }
         break;
     case 0x25:
-        fn_8000FE08(item->_14, 2, n);
+        TextSetString(item->_14, 2, n);
         item->_04 = 0x25;
         break;
     case 5:
@@ -917,9 +917,9 @@ void fn_2_56688(MenuTask0A58* task, MenuItem0A58* item) {
         break;
     }
     if (item->_0A == lbl_2_bss_1A824C->_1976FA) {
-        color = fn_80036214(task, 0x25, 0, 1);
+        color = SlotObjGetKeyValue(task, 0x25, 0, 1);
     } else {
-        color = fn_80036214(task, 0x26, 0, 0);
+        color = SlotObjGetKeyValue(task, 0x26, 0, 0);
     }
     lbl_80371C30[task->_14 + item->_0E]._00->_58 = (lbl_80371C30[task->_14 + item->_0E]._00->_58 & 0xFF) | (color & 0xFFFFFF00);
     lbl_80366B18.boxes[item->_14].alignX = 0;
@@ -927,8 +927,8 @@ void fn_2_56688(MenuTask0A58* task, MenuItem0A58* item) {
 }
 
 // .text:0x000563C0 size:0x2C8
-void fn_2_563C0(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+void GridCellTextTableNumber(MenuTask0A58* task, MenuItem0A58* item) {
+    s16 state = GridCellRequestedState(item);
     s16 n;
 
     if (state != -1) {
@@ -939,13 +939,13 @@ void fn_2_563C0(MenuTask0A58* task, MenuItem0A58* item) {
     case 0:
         lbl_80371C30[task->_14 + item->_0E]._00->_54 &= ~2;
         item->_12 = 0;
-        item->_14 = fn_8000F988(task, item->_0E, item->_10, 2, lbl_2_data_1FBB4[0], 0);
+        item->_14 = TextCreateForObject(task, item->_0E, item->_10, 2, lbl_2_data_1FBB4[0], 0);
         item->_04 = 0x26;
         break;
     case 2:
-        fn_8000FE08(item->_14, 2, n);
+        TextSetString(item->_14, 2, n);
         lbl_80371C30[task->_14 + item->_0E]._00->_54 |= 2;
-        fn_8000FE08(item->_14, 2, n);
+        TextSetString(item->_14, 2, n);
         item->_04 = 3;
         break;
     case 3:
@@ -959,7 +959,7 @@ void fn_2_563C0(MenuTask0A58* task, MenuItem0A58* item) {
         }
         break;
     case 0x25:
-        fn_8000FE08(item->_14, 2, n);
+        TextSetString(item->_14, 2, n);
         item->_04 = 0x25;
         break;
     case 5:
@@ -984,7 +984,7 @@ void fn_2_563C0(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x00056160 size:0x260
 void fn_2_56160(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -1029,7 +1029,7 @@ void fn_2_56160(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x00055FD8 size:0x188
 void fn_2_55FD8(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -1064,7 +1064,7 @@ void fn_2_55FD8(MenuTask0A58* task, MenuItem0A58* item) {
 
 // .text:0x00055DD8 size:0x200
 void fn_2_55DD8(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -1105,8 +1105,8 @@ void fn_2_55DD8(MenuTask0A58* task, MenuItem0A58* item) {
 }
 
 // .text:0x00055C5C size:0x17C
-void fn_2_55C5C(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+void GridCellPageCountFrame(MenuTask0A58* task, MenuItem0A58* item) {
+    s16 state = GridCellRequestedState(item);
     s16 n;
 
     if (state != -1) {
@@ -1142,8 +1142,8 @@ void fn_2_55C5C(MenuTask0A58* task, MenuItem0A58* item) {
 }
 
 // .text:0x00055AD4 size:0x188
-void fn_2_55AD4(MenuTask0A58* task, MenuItem0A58* item) {
-    s16 state = fn_2_53BC8(item);
+void GridCellPageIndexFrame(MenuTask0A58* task, MenuItem0A58* item) {
+    s16 state = GridCellRequestedState(item);
 
     if (state != -1) {
         item->_04 = state;
@@ -1177,22 +1177,22 @@ void fn_2_55AD4(MenuTask0A58* task, MenuItem0A58* item) {
 }
 
 // .text:0x00055A40 size:0x94
-void fn_2_55A40(void) {
+void CatalogReleaseAssets(void) {
     lbl_2_bss_1A824C->_1972BC = 1;
-    fn_2_4E7EC();
-    fn_8001F228();
-    fn_80021410();
-    fn_800ACFB0(lbl_800EF808.groups[4]);
-    fn_80035B50(10);
+    MenuRestoreHeapBounds();
+    ModelSystemReset();
+    PopSoundGroupsToBase();
+    HeapFreeLow(lbl_800EF808.groups[4]);
+    SpaniFree(10);
     if (lbl_80366B18.fonts[2] != NULL) {
-        fn_800ACFB0(lbl_80366B18.fonts[2]);
+        HeapFreeLow(lbl_80366B18.fonts[2]);
         lbl_80366B18.fonts[2] = NULL;
     }
     lbl_2_bss_1A823C->_34 = 0;
 }
 
 // .text:0x0005597C size:0xC4
-s32 fn_2_5597C(void) {
+s32 CatalogTabOfEntry(void) {
     s32 result;
     s32 n = lbl_2_bss_1A824C->_1976FE + lbl_2_bss_1A824C->_1976FA;
 
@@ -1223,7 +1223,7 @@ s32 fn_2_5597C(void) {
 }
 
 // .text:0x00054BB0 size:0xDCC
-void fn_2_54BB0(void) {
+void CatalogMenuStep(void) {
     TeamSetup* save;
     Vec pos;
     MenuTask0A58* task = lbl_803CC1B8;
@@ -1242,18 +1242,18 @@ void fn_2_54BB0(void) {
     switch (lbl_803CBBCC->substep) {
     case 0:
         memset(&lbl_2_bss_1A8250, 0, sizeof(lbl_2_bss_1A8250));
-        fn_2_54474();
+        MenuClearGridCells();
         lbl_2_bss_1A824C->_197848 = 1;
-        fn_2_94854(0);
-        fn_2_9461C(-1);
-        fn_2_94604(0);
-        fn_2_93C64();
+        MenuCamSetEyePreset(0);
+        MenuCamSetFollowTarget(-1);
+        MenuCamSetFollowMode(0);
+        MenuCamUpdate();
         g_d_GameSettings.StadiumID = 0;
         lbl_2_bss_1A824C->_197863 = save->ports[0];
-        child = fn_800B0A5C_insertQueue(fn_2_549B4, 2);
+        child = fn_800B0A5C_insertQueue(CatalogAssetsLoadTask, 2);
         child->_28 = 0;
         task->_10 = 0;
-        fn_8000F4B8(0, -1, -1, -1);
+        TextSetPadMask(0, -1, -1, -1);
         lbl_803CBBCC->substep = 1;
         break;
     case 1:
@@ -1262,17 +1262,17 @@ void fn_2_54BB0(void) {
         }
         break;
     case 2:
-        fn_800B0A5C_insertQueue(fn_8006295C, 2);
+        fn_800B0A5C_insertQueue(LoopSound1Task, 2);
         changeScene(1, 6);
-        fn_2_6ACF4();
-        fn_800B0A5C_insertQueue(fn_2_71F60, 2);
+        InitMapWalkers();
+        fn_800B0A5C_insertQueue(UpdateMapWalkers, 2);
         pos.z = 0.0f;
         pos.y = 0.0f;
         pos.x = 0.0f;
-        fn_2_6AB3C(0, &pos, 0.0f);
-        fn_2_72054(0, 0);
+        MapWalkerPlaceAt(0, &pos, 0.0f);
+        SetMapWalkerState(0, 0);
         lbl_2_bss_1A8234->_162992 = 0;
-        fn_2_54890();
+        CatalogSpawnGrid();
         lbl_2_bss_1A824C->_1976F6 = 0;
         lbl_2_bss_1A824C->_1976F4 = 0;
         lbl_803CBBCC->substep = 3;
@@ -1331,7 +1331,7 @@ void fn_2_54BB0(void) {
         lbl_803CBBCC->substep = 16;
         break;
     case 9:
-        fn_2_72054(0, 17);
+        SetMapWalkerState(0, 17);
         lbl_2_bss_1A824C->_19772E = 231;
         lbl_2_bss_1A824C->_1976FE = lbl_2_bss_1A824C->_197700 = lbl_2_data_1FF54[lbl_2_bss_1A824C->_1976F4];
         lbl_2_bss_1A824C->_1976FA = lbl_2_bss_1A824C->_1976FC = 0;
@@ -1374,8 +1374,8 @@ void fn_2_54BB0(void) {
         } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat == 8 || lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat == 4) {
             lbl_2_bss_1A824C->_197700 = lbl_2_bss_1A824C->_1976FE;
             lbl_2_bss_1A824C->_1976FC = lbl_2_bss_1A824C->_1976FA;
-            fn_2_46D94(&lbl_2_bss_1A824C->_1976FA, &lbl_2_bss_1A824C->_1976FE, lbl_2_bss_1A824C->_19772E, 5, 9);
-            lbl_2_bss_1A824C->_1976F4 = fn_2_5597C();
+            MenuListCursorInput(&lbl_2_bss_1A824C->_1976FA, &lbl_2_bss_1A824C->_1976FE, lbl_2_bss_1A824C->_19772E, 5, 9);
+            lbl_2_bss_1A824C->_1976F4 = CatalogTabOfEntry();
             lbl_2_bss_1A824C->_197822 = 0;
             lbl_2_bss_1A8234->flags[3][6] = 1;
             lbl_803CBBCC->substep = 15;
@@ -1395,7 +1395,7 @@ void fn_2_54BB0(void) {
         lbl_2_bss_1A8234->flags[8][3] = 1;
         lbl_2_bss_1A8234->flags[8][5] = 1;
         lbl_2_bss_1A8234->flags[8][6] = 1;
-        fn_2_72054(0, 18);
+        SetMapWalkerState(0, 18);
         lbl_2_bss_1A8234->_162600 = 16;
         lbl_803CBBCC->substep = 14;
         break;
@@ -1412,7 +1412,7 @@ void fn_2_54BB0(void) {
         break;
     case 16:
         if (lbl_2_bss_1A8234->_162600-- == 0) {
-            fn_80062948();
+            LoopSound1Stop();
             changeScene(3, 6);
             lbl_803CBBCC->substep = 17;
         }
@@ -1426,11 +1426,11 @@ void fn_2_54BB0(void) {
         }
         break;
     case 18:
-        fn_2_55A40();
-        fn_2_11A0(5);
+        CatalogReleaseAssets();
+        MenuSetState_menus(5);
         break;
     case 19:
-        child = fn_800B0A5C_insertQueue(fn_2_535B0, 2);
+        child = fn_800B0A5C_insertQueue(CatalogDebugMenuTask, 2);
         child->_28 = 0;
         task->_10 = 0;
         lbl_803CBBCC->substep = 20;
@@ -1441,28 +1441,28 @@ void fn_2_54BB0(void) {
         }
         break;
     }
-    fn_2_54B38();
+    CatalogUpdateRender();
 }
 
 // .text:0x00054BAC size:0x4
 void fn_2_54BAC(void) {}
 
 // .text:0x00054B38 size:0x74
-void fn_2_54B38(void) {
+void CatalogUpdateRender(void) {
     if (lbl_8036E548._307A == 2) {
         if (lbl_2_bss_1A8248->_44F2 != 4) {
-            fn_2_68E68();
+            MapWalkersSyncModels();
         }
-        fn_2_47FF8();
+        MenuApplyCamera();
         if (lbl_2_bss_1A8248->_44F2 != 4) {
-            fn_2_47CFC();
+            MenuUpdateModels();
         }
     }
     GXSetZCompLoc(GX_FALSE);
 }
 
 // .text:0x000549B4 size:0x184
-void fn_2_549B4(void) {
+void CatalogAssetsLoadTask(void) {
     MenuTask0A58* task = lbl_803CC1B8;
     MenuTask0A58* child;
 
@@ -1473,18 +1473,18 @@ void fn_2_549B4(void) {
         break;
     case 1:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_800111B4(lbl_80366B18.fonts[2]);
+            FixupOffsetTable(lbl_80366B18.fonts[2]);
             task->_28 = 2;
         }
         break;
     case 2:
-        if (fn_80035838(&lbl_2_data_1FF84, 10) != 0) {
+        if (SpaniLoad(&lbl_2_data_1FF84, 10) != 0) {
             task->_28 = 3;
         }
         break;
     case 3:
         task->_10 = 0;
-        fn_800216F8(4, fn_800627C4);
+        QueueSoundFileLoad(4, CatalogPushSoundGroup);
         task->_28 = 4;
         break;
     case 4:
@@ -1495,7 +1495,7 @@ void fn_2_549B4(void) {
         break;
     case 5:
         lbl_2_bss_1A824C->_197746 = 1;
-        child = fn_800B0A5C_insertQueue(fn_2_8E8A4, 2);
+        child = fn_800B0A5C_insertQueue(CatalogModelLoadTask, 2);
         child->_28 = 0;
         child->_16 = 12;
         task->_10 = 0;
@@ -1512,17 +1512,17 @@ void fn_2_549B4(void) {
 }
 
 // .text:0x00054890 size:0x124
-void fn_2_54890(void) {
+void CatalogSpawnGrid(void) {
     MenuTask0A58* task;
 
     lbl_8034E978._00 = 0x5C;
     lbl_8034E978._09 = lbl_8034E978._08;
     lbl_8034E978._08 = lbl_800FEF70[0x5C].frame;
-    fn_800B0A5C_insertQueue(fn_80053FE8, 0);
-    task = fn_800B0A5C_insertQueue(fn_2_5389C, 0);
+    fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 0);
+    task = fn_800B0A5C_insertQueue(CatalogGridTask, 0);
     task->_1C = 0;
     task->_1E = 0;
-    fn_2_54354(lbl_2_data_205D4, 43);
+    GridSpawnCells(lbl_2_data_205D4, 43);
     lbl_2_bss_1A8234->flags[0][0] = 1;
     lbl_2_bss_1A8234->flags[0][1] = 1;
     lbl_2_bss_1A8234->flags[0][2] = 1;
@@ -1545,7 +1545,7 @@ void fn_2_54848(void) {
 void fn_2_54844(void) {}
 
 // .text:0x00054474 size:0x3D0
-void fn_2_54474(void) {
+void MenuClearGridCells(void) {
     MenuItem0A58* item;
     s32 i;
     s32 j;
@@ -1583,7 +1583,7 @@ void fn_2_54474(void) {
 }
 
 // .text:0x00054354 size:0x120
-void fn_2_54354(MenuEntry0A58* entries, s32 count) {
+void GridSpawnCells(MenuEntry0A58* entries, s32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -1598,7 +1598,7 @@ void fn_2_54354(MenuEntry0A58* entries, s32 count) {
 }
 
 // .text:0x00054234 size:0x120
-void fn_2_54234(MenuEntry0A58* entries, s32 count) {
+void GridInitCellsFromSpawnList(MenuEntry0A58* entries, s32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -1613,7 +1613,7 @@ void fn_2_54234(MenuEntry0A58* entries, s32 count) {
 }
 
 // .text:0x00054120 size:0x114
-void fn_2_54120(void) {
+void GridClearFlags(void) {
     s32 i;
 
     for (i = 0; i < 0x46; i++) {
@@ -1634,7 +1634,7 @@ void fn_2_54120(void) {
 }
 
 // .text:0x0005400C size:0x114
-void fn_2_5400C(void) {
+void GridClearAllFlagRows(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
@@ -1655,7 +1655,7 @@ void fn_2_5400C(void) {
 }
 
 // .text:0x00053F88 size:0x84
-void fn_2_53F88(MenuTask0A58* task) {
+void GridRunCellCallbacks(MenuTask0A58* task) {
     s32 i;
     s32 j;
 
@@ -1670,7 +1670,7 @@ void fn_2_53F88(MenuTask0A58* task) {
 }
 
 // .text:0x00053F04 size:0x84
-void fn_2_53F04(MenuTask0A58* task) {
+void GridUpdateAllCells(MenuTask0A58* task) {
     s32 i;
     s32 j;
 
@@ -1685,7 +1685,7 @@ void fn_2_53F04(MenuTask0A58* task) {
 }
 
 // .text:0x00053DF8 size:0x10C
-void fn_2_53DF8(MenuTask0A58* task) {
+void GridResetCellSlots(MenuTask0A58* task) {
     MenuItem0A58* item;
     s32 i;
     s32 j;
@@ -1702,7 +1702,7 @@ void fn_2_53DF8(MenuTask0A58* task) {
 }
 
 // .text:0x00053CEC size:0x10C
-void fn_2_53CEC(MenuTask0A58* task) {
+void GridHideAllCellObjs(MenuTask0A58* task) {
     MenuItem0A58* item;
     s32 i;
     s32 j;
@@ -1719,7 +1719,7 @@ void fn_2_53CEC(MenuTask0A58* task) {
 }
 
 // .text:0x00053BC8 size:0x124
-s16 fn_2_53BC8(MenuItem0A58* item) {
+s16 GridCellRequestedState(MenuItem0A58* item) {
     s32 state = -1;
 
     if (lbl_2_bss_1A8234->flags[0][item->_0C] != 0) {
@@ -1753,7 +1753,7 @@ s16 fn_2_53BC8(MenuItem0A58* item) {
 }
 
 // .text:0x00053AA4 size:0x124
-s16 fn_2_53AA4(MenuItem0A58* item) {
+s16 GridObjRequestedState(MenuItem0A58* item) {
     s32 state = -1;
 
     if (lbl_2_bss_1A8230->flags[0][item->_0C] != 0) {
@@ -1787,24 +1787,24 @@ s16 fn_2_53AA4(MenuItem0A58* item) {
 }
 
 // .text:0x0005389C size:0x208
-void fn_2_5389C(void) {
+void CatalogGridTask(void) {
     MenuTask0A58* task = lbl_803CC1B8;
 
     switch (task->_1C) {
     case 0:
-        fn_2_4E878(task, lbl_2_data_1FFB4);
+        MenuSlotTaskCreate(task, lbl_2_data_1FFB4);
         task->_1C = 1;
         task->_18 = 0;
         break;
     case 1:
         break;
     }
-    fn_2_53F88(task);
-    fn_2_54120();
+    GridRunCellCallbacks(task);
+    GridClearFlags();
     if (lbl_2_bss_1A8234->_162992 != 0) {
-        fn_8000F8F4(task);
-        fn_8000FE54();
-        fn_2_4E858(task);
+        TextReleaseTaskRefs(task);
+        TextClearAllSlots();
+        MenuSlotTaskRelease(task);
         fn_800B0A14_removeQueue();
         task->_1C = 0;
         task->_1E = 0;
@@ -1813,7 +1813,7 @@ void fn_2_5389C(void) {
 }
 
 // .text:0x000535B0 size:0x2EC
-void fn_2_535B0(void) {
+void CatalogDebugMenuTask(void) {
     MenuTask0A58* task = lbl_803CC1B8;
     s32 i;
 
@@ -1824,7 +1824,7 @@ void fn_2_535B0(void) {
         task->_28 = 1;
         break;
     case 1:
-        fn_2_1FFC4(2);
+        DebugMenuCursorInput(2);
         for (i = 0; i < 2; i++) {
             fn_2_1FF10(i);
             switch (i) {
@@ -1849,7 +1849,7 @@ void fn_2_535B0(void) {
         }
         break;
     case 2:
-        fn_2_1FF14(1);
+        DebugSubMenuCursorInput(1);
         for (i = 0; i < 1; i++) {
             fn_2_1FF0C(i);
             switch (i) {
@@ -1864,10 +1864,10 @@ void fn_2_535B0(void) {
                     } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x100) {
                         lbl_2_bss_9E10 ^= 1;
                     } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x1000) {
-                        fn_2_93C64();
+                        MenuCamUpdate();
                     }
                     if (lbl_2_bss_9E10 != 0) {
-                        fn_2_489DC();
+                        MenuDebugGridQueueDraw();
                     }
                 }
                 break;

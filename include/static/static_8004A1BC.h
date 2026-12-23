@@ -39,10 +39,10 @@ extern MsgWindow lbl_803C50E8;
 
 void fn_8004A1BC(void);
 void fn_8004A2BC(void);
-s32 fn_8004A328(MsgWindow* window);
-s32 fn_8004A34C(MsgWindow* window, u8 arg1, u8 msg, u8 arg3, u8 arg4);
-void fn_8004A5B8(void);
-void fn_8004A7D0(void);
-void fn_8004A9E0(void);
+s32 MessageBoxClaim(MsgWindow* window);
+s32 OpenMessageBox(MsgWindow* window, u8 arg1, u8 msg, u8 arg3, u8 arg4);
+void MessageBoxTask(void);
+void MessageBoxYesNoTask(void);
+void MessageBoxOkCancelTask(void);
 
 #endif // !__STATIC_STATIC_8004A1BC_H_

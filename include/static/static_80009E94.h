@@ -30,6 +30,6 @@ typedef struct BezierKey {
 
 void interpolatePointsUnknown(s32 i, InterpPoint* pts, u32 first, u32 last);
 void BezierInterpolate(InterpPoint* out, InterpPoint* p0, InterpPoint* p1, InterpPoint* p2, InterpPoint* p3, f32 t);
-SpriteNestCallback fn_8000A094(SpriteNestCallback callback);
+SpriteNestCallback SwapSpriteQuadWord88(SpriteNestCallback callback);
 
 #endif // !__STATIC_STATIC_80009E94_H_

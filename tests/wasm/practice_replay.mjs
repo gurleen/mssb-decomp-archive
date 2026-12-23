@@ -28,13 +28,13 @@ for (const [batting, port, commands, frames] of cases) {
             // Predict no input, then restore before applying the actual press.
             const saved = state.slice();
             const savedScene = memory.getUint8(scene);
-            wasm.fn_3_B1DD0();
+            wasm.PracticeRunInstructionScript();
             assert.equal(state[0x1cf], 1);
             state.set(saved);
             memory.setUint8(scene, savedScene);
             memory.setUint16(controls + port * 16 + 6, 0x100, true);
         }
-        wasm.fn_3_B1DD0();
+        wasm.PracticeRunInstructionScript();
         assert.equal(memory.getUint32(practice + 0x20, true), script);
         const actual = Buffer.from(state);
         actual.writeUInt32LE(0, 0x20);

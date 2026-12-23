@@ -132,7 +132,7 @@ LightSet lbl_800F7478[14] = {
 };
 
 // .text:0x80023B90 size:0x164
-void fn_80023B90(LightDesc* desc, LightPos* light) {
+void LightPolarToWorld(LightDesc* desc, LightPos* light) {
     Vec side = { 1.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 1.0f, 0.0f };
     Mtx m;

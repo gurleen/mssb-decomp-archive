@@ -36,12 +36,12 @@ extern u16 lbl_800F7AC0[16];
 extern TextureDesc lbl_800F7AE0;
 
 void* GetUITexture(void);
-TextureDesc* fn_80039AB4(void);
-void fn_80039AC0(void);
-void fn_80039FF8(ScreenEffectSlot* slot);
-void fn_8003A090(void);
-void fn_8003A144(void);
-void fn_8003A1D0(void);
-void fn_8003A2C0(void);
+TextureDesc* GetScreenCopyDesc(void);
+void ScreenCaptureDrawGrid(void);
+void ScreenCaptureDrawCopy(ScreenEffectSlot* slot);
+void ScreenCaptureCopyFrame(void);
+void CopyScreenToTexture(void);
+void ScreenCaptureTask(void);
+void StartScreenCaptureTask(void);
 
 #endif // !__STATIC_UITEXTURE_H_

@@ -18,7 +18,7 @@ typedef struct RelocList {
 } RelocList;
 
 // .text:0x8000B9C8 size:0x74
-void fn_8000B9C8(RelocHeader* hdr) {
+void FixupFileOffsets(RelocHeader* hdr) {
     u32* p;
     u32* q;
     s32 n;
@@ -48,7 +48,7 @@ void fn_8000B9C8(RelocHeader* hdr) {
 }
 
 // .text:0x8000AF1C size:0xAAC
-s32 fn_8000AF1C(Mtx out, SpriteVerts* verts, SpriteDesc* key, SpriteDesc* next, SpritePalette* pal, InterpPoint* pt, f32 t) {
+s32 BlendSpriteKey(Mtx out, SpriteVerts* verts, SpriteDesc* key, SpriteDesc* next, SpritePalette* pal, InterpPoint* pt, f32 t) {
     Mtx trans;
     Mtx scale;
     Mtx rot;
@@ -96,10 +96,10 @@ s32 fn_8000AF1C(Mtx out, SpriteVerts* verts, SpriteDesc* key, SpriteDesc* next, 
         angle *= 360.0f;
         if (key->_b1 != next->_b1) {
             angle *= 0.5f;
-            fn_8000E764(1.5707964f * t, sc);
+            SinCos(1.5707964f * t, sc);
             sa = sc[key->_b1];
             sb = sc[next->_b1];
-            fn_8000E764(0.017453292f * angle, sc);
+            SinCos(0.017453292f * angle, sc);
             q.x = 0.0f;
             q.y = sa * sc[0];
             q.z = sb * sc[0];
@@ -176,7 +176,7 @@ s32 fn_8000AF1C(Mtx out, SpriteVerts* verts, SpriteDesc* key, SpriteDesc* next, 
 }
 
 // .text:0x8000A3EC size:0xB30
-s32 fn_8000A3EC(Mtx out, SpriteVerts* verts, SpriteKey* key, SpriteKey* next, InterpPoint* pt, f32 t, f32 z) {
+s32 BlendSpriteKey2(Mtx out, SpriteVerts* verts, SpriteKey* key, SpriteKey* next, InterpPoint* pt, f32 t, f32 z) {
     Mtx trans;
     Mtx scale;
     Mtx rot;

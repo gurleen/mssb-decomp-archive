@@ -5,8 +5,8 @@ const [modulePath, name] = process.argv.slice(2);
 const cases = JSON.parse(readFileSync(0, "utf8"));
 let view, projected, corners;
 const env = {
-    fn_8005268C() { return 2; },
-    fn_80052734(index) {
+    GetCurrentCamera() { return 2; },
+    GetCameraSnapshot(index) {
         assert.equal(index, 2);
         return camera;
     },

@@ -16,7 +16,7 @@ const env = {
         events.push(["alloc", align, size]);
         return regions[allocated++];
     },
-    fn_3_B9D68(types, length, files, indices) {
+    RelocateStadiumResources(types, length, files, indices) {
         assert.equal(length, 18);
         events.push(["index", ram.toString("hex", types, types + length)]);
         order.forEach((n, i) => ram.writeInt32LE(n, indices + 4 * i));
@@ -27,20 +27,20 @@ const env = {
         ram.fill(0, table, table + 0x34 + 0x90 * count);
         return table;
     },
-    fn_800BDC88(ptr, first, last, file, anim, extra) {
+    ActorObjectCreate(ptr, first, last, file, anim, extra) {
         assert.equal(ptr, table);
         events.push(["load", first, last, file, anim, extra]);
     },
-    fn_3_B97DC(ptr, file) { events.push(["fn_3_B97DC", model(ptr), file]); },
-    fn_3_B98E8(ptr) { events.push(["fn_3_B98E8", model(ptr), 0]); },
-    fn_800BD548(ptr, n) { events.push(["fn_800BD548", model(ptr), n]); },
-    fn_80025C58(file, ptr) { events.push(["anim", file, model(ptr)]); },
+    AnimCtrlSetBank(ptr, file) { events.push(["AnimCtrlSetBank", model(ptr), file]); },
+    StadiumAllocNodeExtras(ptr) { events.push(["StadiumAllocNodeExtras", model(ptr), 0]); },
+    ActorObjectSetDrawArgs(ptr, n) { events.push(["ActorObjectSetDrawArgs", model(ptr), n]); },
+    AnimHdr_Bind(file, ptr) { events.push(["anim", file, model(ptr)]); },
     fn_800B0A5C_insertQueue(fn, priority) { events.push(["queue", priority]); },
-    fn_3_B9534(w, h) {
+    StadiumClaimScratchTexture(w, h) {
         assert.deepEqual([w, h], [16, 16]);
         return texture;
     },
-    fn_800247E4(x, y, width, stride) {
+    TexelOffset4x4(x, y, width, stride) {
         assert.equal(width, 16);
         assert.equal(stride, 2);
         return (y * width + x) * stride;
@@ -52,9 +52,9 @@ const env = {
     },
 };
 for (const name of [
-    "fn_3_B97C8", "fn_800B4AFC", "fn_80025DDC", "fn_80025FFC", "fn_80025EEC",
+    "StadiumSetFreeHook", "ACTSetAnimFlag", "AnimHdr_Relocate", "AnimInst_Init", "AnimInst_SetClip",
     "CTRLSetTranslation", "CTRLSetRotation", "CTRLSetScale", "CTRLBuildMatrix",
-    "fn_3_B8574", "fn_3_B8464", "fn_3_B8414", "GXSetIndTexMtx",
+    "BoundsReset", "BoundsAddModel", "BoundsGet", "GXSetIndTexMtx",
 ]) env[name] = () => {};
 for (const { name } of WebAssembly.Module.imports(module)) {
     env[name] ??= () => { throw Error("Unexpected stadium call to " + name); };
@@ -71,7 +71,7 @@ for (const [args, indices, expected, counters, flags, slots, pixels] of cases) {
     events = [];
     order = indices;
     count = allocated = randomCalls = 0;
-    game.fn_3_F6FDC(game.setup(...args));
+    game.StaC5Setup(game.setup(...args));
     assert.equal(randomCalls, 512);
     const context = "mode, pitchers, balls, obstacles = " + args.join(", ");
     assert.deepEqual(events, expected, context);

@@ -72,14 +72,14 @@ static inline int GetLineupPlayer(int slot) {
 }
 
 // .text:0x0007C194 size:0x68 mapped:0x806BB228
-BOOL fn_3_7C194(void) {
+BOOL ReplayCheckSkip(void) {
     if (g_Stats.playFrameCounter < 90) {
         return FALSE;
     }
     if (g_Stats.playFrameCounter > g_Stats._28 - 60) {
         return FALSE;
     }
-    return fn_3_6C938(1, 0x1100) != 0;
+    return FindPadPressed(1, 0x1100) != 0;
 }
 
 // .text:0x0007C190 size:0x4 mapped:0x806BB224
@@ -87,7 +87,7 @@ void fn_3_7C190(void) {
 }
 
 // .text:0x0007BC20 size:0x570 mapped:0x806BACB4
-void fn_3_7BC20(void) {
+void ReplayDecideKind(void) {
     int endOfGame;
     s32 type = 0;
     int sub = 0;
@@ -274,20 +274,20 @@ void fn_3_7BBF8(void) {
 }
 
 // .text:0x0007BBC0 size:0x38 mapped:0x806BAC54
-Unk12D0PitcherStats* fn_3_7BBC0(void) {
+Unk12D0PitcherStats* StatsCurrentPitcherEntry(void) {
     return &lbl_803535C8[g_GameLogic.teamFielding]
                         [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0]];
 }
 
 // .text:0x0007BB74 size:0x4C mapped:0x806BAC08
-Unk12D0PlayerStats* fn_3_7BB74(void) {
+Unk12D0PlayerStats* StatsCurrentBatterEntry(void) {
     return &lbl_803537E4[g_GameLogic.teamBatting]
                         [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam]
                                                                    [g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam]][0]];
 }
 
 // .text:0x0007B308 size:0x86C mapped:0x806BA39C
-void fn_3_7B308(void) {
+void StatsResetMatch(void) {
     int t;
     int i;
     Unk12D0Slot* slot;
@@ -461,7 +461,7 @@ void fn_3_7B308(void) {
 }
 
 // .text:0x0007B130 size:0x1D8 mapped:0x806BA1C4
-void fn_3_7B130(void) {
+void StatsBeginHalfInning(void) {
     s32 i;
     int team;
 
@@ -496,7 +496,7 @@ void fn_3_7B130(void) {
 }
 
 // .text:0x0007AFE4 size:0x14C mapped:0x806BA078
-void fn_3_7AFE4(void) {
+void StatsBeginAtBat(void) {
     int i;
     int team = g_Scores._AD;
     int batter = g_GameLogic.currentBatterPerTeam[team];
@@ -636,12 +636,12 @@ void fn_3_7AB78(int countAppearance) {
 }
 
 // .text:0x0007AB34 size:0x44 mapped:0x806B9BC8
-void fn_3_7AB34(void) {
-    fn_3_7BBC0()->_0E++;
+void StatsCountPitch(void) {
+    StatsCurrentPitcherEntry()->_0E++;
 }
 
 // .text:0x0007A154 size:0x9E0 mapped:0x806B91E8
-void fn_3_7A154(int arg0) {
+void StatsAdjustPitcherStamina(int arg0) {
     s32 i;
     s32 runs;
     int left;
@@ -649,7 +649,7 @@ void fn_3_7A154(int arg0) {
     int lead;
     int code;
     int scored[4];
-    Unk12D0PitcherStats* pitcherStats = fn_3_7BBC0();
+    Unk12D0PitcherStats* pitcherStats = StatsCurrentPitcherEntry();
 
     if (g_Stats.replayInd != 0) {
         return;
@@ -669,7 +669,7 @@ void fn_3_7A154(int arg0) {
     }
     if (g_FieldingLogic._107 == 0) {
         if (g_Pitcher.starPitchType != 0 || g_Pitcher.nonCaptainStarPitchTriggeredType != 0) {
-            fn_3_6D564(g_GameLogic.teamFielding, g_Pitcher.rosterID, lbl_3_data_5EDC[1]);
+            AdjustPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, lbl_3_data_5EDC[1]);
             if (lbl_803535C8[g_GameLogic.teamFielding]
                             [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0]]
                                 ._1D < 0xFE) {
@@ -683,9 +683,9 @@ void fn_3_7A154(int arg0) {
             }
         }
         if ((g_Pitcher.strikeOutOrWalk == 2 || g_Pitcher.strikeOutOrWalk == 3) && g_RunningLogic._12 >= 4) {
-            fn_3_6D564(g_GameLogic.teamFielding, g_Pitcher.rosterID, lbl_3_data_5EDC[2]);
+            AdjustPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, lbl_3_data_5EDC[2]);
         } else if (g_Scores._C2 != 0) {
-            fn_3_6D564(g_GameLogic.teamFielding, g_Pitcher.rosterID, lbl_3_data_5EDC[2] * g_Scores._C2);
+            AdjustPitcherStamina(g_GameLogic.teamFielding, g_Pitcher.rosterID, lbl_3_data_5EDC[2] * g_Scores._C2);
         }
     }
     for (i = 1; i < 10; i++) {
@@ -821,7 +821,7 @@ void fn_3_7A154(int arg0) {
     }
     fn_3_9C794();
     if (!g_d_GameSettings.exhibitionMatchInd) {
-        fn_3_162080();
+        StarMissionCheckPitchEvents();
     }
 }
 
@@ -926,7 +926,7 @@ save:
 }
 
 // .text:0x00079ACC size:0x308 mapped:0x806B8B60
-void fn_3_79ACC(void) {
+void StatsUpdateLivePlay(void) {
     if (lbl_3_common_bss_32A94._22 == -1) {
         fn_3_7976C();
     } else if (lbl_3_common_bss_32A94._22 >= 1) {
@@ -1177,7 +1177,7 @@ void fn_3_79040(void) {
         lbl_3_common_bss_32A94._20 = 0;
         return;
     }
-    frames = fn_3_A63E4(0, 1, &out0, &out1) + 10;
+    frames = AiEstimateThrowOut(0, 1, &out0, &out1) + 10;
     if (g_Fielders[g_Ball.fielderWBallIndex]._1E0 != 0) {
         frames += 20;
     }
@@ -1240,7 +1240,7 @@ void fn_3_78AC4(void) {
         lbl_3_common_bss_32A94._27 = 2;
         if ((g_Runners[0].forceOutCd != 0 || g_Runners[0].runnerOnFieldOrOutOrScored != 1) &&
             g_Ball.AtBat_ContactResult != 3 && g_Ball.ballZoneAwayFromHome < 2 &&
-            fn_3_A6810(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z, lbl_3_data_4444[1].x,
+            EstimateTravelFrames(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z, lbl_3_data_4444[1].x,
                        lbl_3_data_4444[1].z) + 75 < g_Runners[0].framesToNextBase) {
             lbl_3_common_bss_32A94._27 = 1;
         }
@@ -1485,7 +1485,7 @@ void fn_3_78574(s32 fielder) {
 }
 
 // .text:0x00077914 size:0xC60 mapped:0x806B69A8
-void fn_3_77914(void) {
+void StatsFinishAtBat(void) {
     s32 pitcher = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0];
     s16 result = 0;
     s16 fielder = -1;
@@ -1712,7 +1712,7 @@ void fn_3_77914(void) {
     } else {
         lbl_3_common_bss_32A94._50[g_GameLogic.awayTeamBattingInd_battingTeam][1] = 0x7FFF;
     }
-    fn_3_76D08(g_Batter.rosterID, result, fielder, streak);
+    StatsRecordAtBatResult(g_Batter.rosterID, result, fielder, streak);
     g_Stats._32 = result;
     if (g_RunningLogic._15 != 0) {
         lbl_3_common_bss_32A94._69[g_GameLogic.homeTeamBattingInd_fieldingTeam]
@@ -1771,12 +1771,12 @@ positions:
         }
     }
     if (!g_d_GameSettings.exhibitionMatchInd) {
-        fn_3_16230C(result, streak);
+        StarMissionCheckAtBatEvents(result, streak);
     }
 }
 
 // .text:0x00076D08 size:0xC0C mapped:0x806B5D9C
-void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
+void StatsRecordAtBatResult(s32 rosterID, s32 result, s16 fielder, s32 streak) {
     int runs;
     int atBat = 0;
     int runnerIndex;
@@ -1812,7 +1812,7 @@ void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
     lbl_803532A8[g_GameLogic.teamBatting][idx]._1b = streak;
     lbl_3_common_bss_32888[g_GameLogic.teamBatting][idx] = lbl_3_common_bss_32A94._0;
     if (result == 10) {
-        angle = fn_3_9FB8C(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
+        angle = Atan2Angle(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
         if (angle < 0x380) {
             lbl_803532A8[g_GameLogic.teamBatting][idx]._1 = 8;
         } else if (angle < 0x480) {
@@ -1974,7 +1974,7 @@ void fn_3_76D08(s32 rosterID, s32 result, s16 fielder, s32 streak) {
             }
             runs--;
             if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.teamBatting == lbl_3_common_bss_37400._40) {
-                fn_3_161588(11, g_Runners[runnerIndex].rosterID);
+                StarMissionEvent(11, g_Runners[runnerIndex].rosterID);
             }
         }
     }
@@ -2120,7 +2120,7 @@ void fn_3_76A9C(void) {
                 lbl_803537E4[g_GameLogic.teamBatting][runner->rosterID]._12 = 0xFF;
             }
             if (g_d_GameSettings.exhibitionMatchInd == 0 && lbl_3_common_bss_37400._40 == g_GameLogic.teamBatting) {
-                fn_3_161588(10, runner->rosterID);
+                StarMissionEvent(10, runner->rosterID);
             }
         }
     }
@@ -2138,14 +2138,14 @@ void fn_3_76A9C(void) {
             }
             runs--;
             if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.teamBatting == lbl_3_common_bss_37400._40) {
-                fn_3_161588(11, runner->rosterID);
+                StarMissionEvent(11, runner->rosterID);
             }
         }
     }
 }
 
 // .text:0x00076558 size:0x544 mapped:0x806B55EC
-void fn_3_76558(void) {
+void StatsRecordGameEnd(void) {
     int i;
     int team;
     s32 j;
@@ -2235,9 +2235,9 @@ void fn_3_76558(void) {
         lbl_803535C8[1][j]._19 += lbl_3_common_bss_32A38[1][j]._1;
     }
     lbl_80353A90._F6 = g_Scores._00;
-    fn_3_759BC();
+    StatsPickMvp();
     if (!g_d_GameSettings.exhibitionMatchInd) {
-        fn_3_162D54();
+        StarMissionCheckGameEndEvents();
     }
 }
 
@@ -2365,7 +2365,7 @@ void fn_3_76174(void) {
 }
 
 // .text:0x000759BC size:0x7B8 mapped:0x806B4A50
-void fn_3_759BC(void) {
+void StatsPickMvp(void) {
     int winner = -1;
     int team = -1;
     int mvpTeam;

@@ -45,10 +45,10 @@ extern struct {
     /* 0x2C50 */ LookActor* fielders[13];
 } lbl_8036E548;
 
-extern void fn_800B2DD0(LookModel* model, LookBone* bone);
+extern void ACTBuildBoneMatrices(LookModel* model, LookBone* bone);
 
 // .text:0x80026134 size:0x2C8
-void fn_80026134(s32 index, Vec* target)
+void TurnBoneToPoint(s32 index, Vec* target)
 {
     Control ctrl;
     Mtx m;
@@ -118,12 +118,12 @@ void fn_80026134(s32 index, Vec* target)
         q2.z = axis.z * s;
         PSQUATMultiply(&q, &q2, &q);
         CTRLSetQuat(&bone->ctrl, q.x, q.y, q.z, q.w);
-        fn_800B2DD0(model, bone);
+        ACTBuildBoneMatrices(model, bone);
     }
 }
 
 // .text:0x80026130 size:0x4
-// The challenge scene calls this after fn_80026134. The retail body is empty.
+// The challenge scene calls this after TurnBoneToPoint. The retail body is empty.
 void fn_80026130(s32 index, void* data, f32 arg2)
 {
 }

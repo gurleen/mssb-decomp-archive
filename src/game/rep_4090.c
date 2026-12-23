@@ -86,15 +86,15 @@ extern u8 lbl_3_data_84B8[30][2];
 
 extern void* lbl_803CBD0C;
 
-extern BOOL fn_8001B728(s32, s32, Vec*);
-extern Particle4090* fn_80031F34(Particle4090*, s32);
-extern void fn_80033794(Particle4090*);
-extern Emitter4090* fn_800337CC(Emitter4090*, s32, s32);
-extern Emitter4090* fn_800339F0(Emitter4090*, u8);
-extern Emitter4090* fn_80033A24(BOOL (*)(Emitter4090*), u8, s32, s32, s32, u8);
-extern void fn_80033CC8(Particle4090*, void*);
-extern void fn_80033F64(f32, f32, f32);
-extern bool fn_800527C4(Vec*);
+extern BOOL ModelPartTransformPoint(s32, s32, Vec*);
+extern Particle4090* ZSortList(Particle4090*, s32);
+extern void ParticleNodesFree(Particle4090*);
+extern Emitter4090* ParticleNodesAlloc(Emitter4090*, s32, s32);
+extern Emitter4090* ParticleGroupFindKind(Emitter4090*, u8);
+extern Emitter4090* ParticleGroupCreate(BOOL (*)(Emitter4090*), u8, s32, s32, s32, u8);
+extern void ParticleDrawQuad(Particle4090*, void*);
+extern void ParticleSetQuadSizeRot(f32, f32, f32);
+extern bool IsPointInView(Vec*);
 
 // .text:0x0016D5E4 size:0x22C mapped:0x807AC678
 void fn_3_16D5E4(u8 fielder) {
@@ -122,7 +122,7 @@ void fn_3_16D5E4(u8 fielder) {
             return;
         }
     }
-    if (fn_800527C4(&pos)) {
+    if (IsPointInView(&pos)) {
         fn_3_16CC2C(&pos, fielder);
     }
 }
@@ -135,10 +135,10 @@ bool fn_3_16D4D8(u8 player, f32 height) {
     if (lbl_8036E548._2C50[player]->_276 & 6) {
         return TRUE;
     }
-    fn_8001B728(player, 35, &pos);
+    ModelPartTransformPoint(player, 35, &pos);
     bottom = -pos.y;
     pos.x = pos.y = pos.z = 0.0f;
-    fn_8001B728(player, 31, &pos);
+    ModelPartTransformPoint(player, 31, &pos);
     if (height >= bottom | height >= -pos.y) {
         return TRUE;
     }
@@ -166,9 +166,9 @@ void fn_3_16CC2C(Vec* pos, u8 fielder) {
             n = 3;
         }
     }
-    emitter = fn_800339F0(NULL, 26);
+    emitter = ParticleGroupFindKind(NULL, 26);
     if (emitter != NULL) {
-        added = fn_800337CC(&tmp, n, 1);
+        added = ParticleNodesAlloc(&tmp, n, 1);
         if (added == NULL) {
             return;
         }
@@ -177,7 +177,7 @@ void fn_3_16CC2C(Vec* pos, u8 fielder) {
         last->next = added->particles;
         emitter->count += added->count;
     } else {
-        emitter = fn_80033A24(fn_3_16C548, 0x80, 0, n, 1, 26);
+        emitter = ParticleGroupCreate(fn_3_16C548, 0x80, 0, n, 1, 26);
         if (emitter != NULL) {
             emitter->count = n;
             fn_3_16C878(pos, emitter, n);
@@ -231,7 +231,7 @@ BOOL fn_3_16C548(Emitter4090* emitter) {
     s32 alive = 0;
     s32 alpha;
 
-    p = emitter->particles = fn_80031F34(emitter->particles, emitter->count);
+    p = emitter->particles = ZSortList(emitter->particles, emitter->count);
     link = &emitter->particles;
     last = NULL;
     dead = NULL;
@@ -239,8 +239,8 @@ BOOL fn_3_16C548(Emitter4090* emitter) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
         if (p->life != 0) {
-            fn_80033F64(p->_38, p->_3C, p->_20);
-            fn_80033CC8(p, emitter->_10);
+            ParticleSetQuadSizeRot(p->_38, p->_3C, p->_20);
+            ParticleDrawQuad(p, emitter->_10);
             if (p->life < lbl_3_data_2A408.fadeFrames) {
                 alpha = p->color[3];
                 alpha -= 255.0f / lbl_3_data_2A408.fadeFrames;
@@ -287,7 +287,7 @@ BOOL fn_3_16C548(Emitter4090* emitter) {
             p->_4C = 0;
             p->_48 = 0;
         } while ((p = p->next) != NULL);
-        fn_80033794(dead);
+        ParticleNodesFree(dead);
     }
     return alive == 0;
 }

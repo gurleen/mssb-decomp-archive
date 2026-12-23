@@ -13,7 +13,7 @@ static u8 faces[6][4] = {
 };
 
 // .text:0x800B81C0 size:0x29C
-s32 fn_800B81C0(Vec* face, Vec* box) {
+s32 QuadIntersectsBox(Vec* face, Vec* box) {
     Vec v[4];
     Vec cross[4];
     f32 distances[8];
@@ -88,7 +88,7 @@ s32 fn_800B81C0(Vec* face, Vec* box) {
 }
 
 // .text:0x800B806C size:0x154
-void fn_800B806C(s32 index, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ, f32 focal) {
+void CullViewSetFrustum(s32 index, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ, f32 focal) {
     f32 inv;
 
     lbl_803CB1FC[index].nearZ = nearZ;
@@ -149,7 +149,7 @@ static inline s32 testFrustumFaces(Vec* eye, s32 index) {
         face[2] = lbl_803CB1FC[index].corners[(*idx)[2]];
         face[3] = lbl_803CB1FC[index].corners[(*idx)[3]];
         idx++;
-        result = fn_800B81C0(face, eye);
+        result = QuadIntersectsBox(face, eye);
         if (result > 0) {
             return 1;
         }
@@ -168,7 +168,7 @@ static inline s32 testFrustumFaces(Vec* eye, s32 index) {
         face[2] = eye[(*idx)[2]];
         face[3] = eye[(*idx)[3]];
         idx++;
-        result = fn_800B81C0(face, lbl_803CB1FC[index].corners);
+        result = QuadIntersectsBox(face, lbl_803CB1FC[index].corners);
         if (result > 0) {
             return 1;
         }
@@ -181,7 +181,7 @@ static inline s32 testFrustumFaces(Vec* eye, s32 index) {
 }
 
 // .text:0x800B7D3C size:0x330
-s32 fn_800B7D3C(s32 index, Vec* corners, Mtx mtx) {
+s32 CullViewTestBox(s32 index, Vec* corners, Mtx mtx) {
     Vec eye[8];
     Vec screen[8];
     Frustum* f;

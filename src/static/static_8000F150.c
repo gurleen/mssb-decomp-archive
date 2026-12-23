@@ -50,8 +50,8 @@ typedef struct TextDisplayList {
 extern u8 lbl_803CBBC0;
 extern f32 lbl_803CBBDC;
 extern f32 lbl_803CBBE0;
-extern void fn_800B2160(s32 mode);
-extern void fn_800B1314(SpriteVtx* vtx, void* img, s32 ss, s32 ts);
+extern void SprtSetBlendMode(s32 mode);
+extern void DrawSpriteGlyph(SpriteVtx* vtx, void* img, s32 ss, s32 ts);
 extern void DrawSprite_TexObj(SpriteVtx* vtx, void* tex);
 extern void GXSetTexCoordScaleManually(GXTexCoordID coord, GXBool enable, u16 ss, u16 ts);
 extern TextModelEntry lbl_80371C30[];
@@ -1492,9 +1492,9 @@ static inline s32 getTextHeight(TextBox* box) {
 
 static inline void drawGlyph(TextBox* box, s32 x, s32 y, u16 u, u16 v, u16 w, u32 color, s32 font, s32 dy) {
     if (box->_0C != 0) {
-        fn_800100A4(x + box->_14, y + box->_16 + dy, u, v, w, box->_0C, font, box->_00);
+        TextDrawGlyph(x + box->_14, y + box->_16 + dy, u, v, w, box->_0C, font, box->_00);
     }
-    fn_800100A4(x, y + dy, u, v, w, color, font, box->_00);
+    TextDrawGlyph(x, y + dy, u, v, w, color, font, box->_00);
 }
 
 static inline void setTextBoxPosition(s32 index, s16 x, s16 y) {
@@ -1503,7 +1503,7 @@ static inline void setTextBoxPosition(s32 index, s16 x, s16 y) {
 }
 
 // .text:0x800111B4 size:0x24
-void fn_800111B4(RelocTable* table) {
+void FixupOffsetTable(RelocTable* table) {
     s32 n = table->count;
     u32* p = table->offsets;
 
@@ -1514,7 +1514,7 @@ void fn_800111B4(RelocTable* table) {
 }
 
 // .text:0x80011140 size:0x74
-void fn_80011140(void) {
+void TextInit(void) {
     s32 i;
 
     for (i = 0; i < 30; i++) {
@@ -1525,7 +1525,7 @@ void fn_80011140(void) {
 }
 
 // .text:0x80011000 size:0x140
-void fn_80011000(void) {
+void TextLoadTextures(void) {
     s32 i;
 
     lbl_80366B18.textures[0] = (TexFile*)((u8*)lbl_80366B18._780 + lbl_80366B18._780[0]);
@@ -1653,9 +1653,9 @@ void DrawText(s32 i) {
     x = x0;
     y = box->y;
     if (box->alignX == 1) {
-        x0 = x = x0 - fn_8000FA9C(i) / 2 + narrow;
+        x0 = x = x0 - TextMeasureWidth(i) / 2 + narrow;
     } else if (box->alignX == 2) {
-        x0 = x = wide + (x0 - fn_8000FA9C(i));
+        x0 = x = wide + (x0 - TextMeasureWidth(i));
     }
     if (box->alignY == 1) {
         total = getTextHeight(box);
@@ -1692,7 +1692,7 @@ void DrawText(s32 i) {
             if (code >= 75 && code <= 114) {
                 if (box->_35 == 0) {
                     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-                        fn_80062890(code - 57);
+                        StartSoundEffect(code - 57);
                     }
                     box->_35 = 1;
                 }
@@ -1806,7 +1806,7 @@ void DrawText(s32 i) {
             case 51:
             case 52:
             case 53:
-                fn_800100A4(x, y - 1, 0, 0, 0, color | 0xFFFFFF00, code - 35, box->_00);
+                TextDrawGlyph(x, y - 1, 0, 0, 0, color | 0xFFFFFF00, code - 35, box->_00);
                 x += 28;
                 count++;
                 x += box->spacing;
@@ -1902,7 +1902,7 @@ void DrawText(s32 i) {
                 box->charLimit = 32767;
             }
             if (visible && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && box->charLimit > 2) {
-                fn_80062890(2);
+                StartSoundEffect(2);
             }
         } else {
             box->timer++;
@@ -1911,7 +1911,7 @@ void DrawText(s32 i) {
 }
 
 // .text:0x800100A4 size:0x3F4
-void fn_800100A4(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 font, MtxPtr mtx) {
+void TextDrawGlyph(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 font, MtxPtr mtx) {
     Mtx trans;
     Mtx m;
     Quaternion v[4];
@@ -1920,7 +1920,7 @@ void fn_800100A4(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 font, MtxPtr 
     s32 h = 22;
     f32 zero;
 
-    fn_800B2160(1);
+    SprtSetBlendMode(1);
     if (font >= 10) {
         h = 20;
         w = 28;
@@ -1993,18 +1993,18 @@ void fn_800100A4(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 font, MtxPtr 
         quad[1].t = quad[2].t = 1024;
         DrawSprite_TexObj(quad, lbl_80366B18._7C8[font - 10]);
     } else if (font == 3) {
-        fn_800B1314(quad, lbl_80366B18._7B8[3], 1024, 1024);
+        DrawSpriteGlyph(quad, lbl_80366B18._7B8[3], 1024, 1024);
     } else if (font == 2) {
-        fn_800B1314(quad, lbl_80366B18._7B8[2], 1024, 1024);
+        DrawSpriteGlyph(quad, lbl_80366B18._7B8[2], 1024, 1024);
     } else if (font == 1) {
-        fn_800B1314(quad, lbl_80366B18._7B8[1], 1024, 1024);
+        DrawSpriteGlyph(quad, lbl_80366B18._7B8[1], 1024, 1024);
     } else {
-        fn_800B1314(quad, lbl_80366B18._7B8[0], 1024, 1024);
+        DrawSpriteGlyph(quad, lbl_80366B18._7B8[0], 1024, 1024);
     }
 }
 
 // .text:0x8000FF04 size:0x1A0
-s32 fn_8000FF04(s32 font, s32 str, s16 x, s16 y, s32 group, s32 arg5, u8 arg6) {
+s32 TextCreate(s32 font, s32 str, s16 x, s16 y, s32 group, s32 arg5, u8 arg6) {
     s32 i;
     TextBox* box;
 
@@ -2044,12 +2044,12 @@ s32 fn_8000FF04(s32 font, s32 str, s16 x, s16 y, s32 group, s32 arg5, u8 arg6) {
 }
 
 // .text:0x8000FEE8 size:0x1C
-void fn_8000FEE8(s32 i) {
+void TextClearSlot(s32 i) {
     lbl_80366B18.boxes[i].state = 0;
 }
 
 // .text:0x8000FE54 size:0x94
-void fn_8000FE54(void) {
+void TextClearAllSlots(void) {
     s32 i;
 
     for (i = 0; i < 30; i++) {
@@ -2058,7 +2058,7 @@ void fn_8000FE54(void) {
 }
 
 // .text:0x8000FE08 size:0x4C
-void fn_8000FE08(s32 i, s32 font, s32 str) {
+void TextSetString(s32 i, s32 font, s32 str) {
     TextBox* box;
 
     box = &lbl_80366B18.boxes[i];
@@ -2071,7 +2071,7 @@ void fn_8000FE08(s32 i, s32 font, s32 str) {
 }
 
 // .text:0x8000FD9C size:0x6C
-void fn_8000FD9C(s32 i, s32 mode, s32 arg2) {
+void TextSetRevealSpeed(s32 i, s32 mode, s32 arg2) {
     if (mode == 0) {
         lbl_80366B18.boxes[i].charLimit = -1;
         lbl_80366B18.boxes[i].delay = 0;
@@ -2086,7 +2086,7 @@ void fn_8000FD9C(s32 i, s32 mode, s32 arg2) {
 }
 
 // .text:0x8000FD78 size:0x24
-void fn_8000FD78(s32 i, s16 a, s16 b, s16 c, s16 d) {
+void TextSetNumberArgs(s32 i, s16 a, s16 b, s16 c, s16 d) {
     TextBox* box = &lbl_80366B18.boxes[i];
 
     box->_18[0] = a;
@@ -2096,7 +2096,7 @@ void fn_8000FD78(s32 i, s16 a, s16 b, s16 c, s16 d) {
 }
 
 // .text:0x8000FD54 size:0x24
-void fn_8000FD54(s32 i, s16 a, s16 b, s16 c, s16 d) {
+void TextSetStringArgs(s32 i, s16 a, s16 b, s16 c, s16 d) {
     TextBox* box = &lbl_80366B18.boxes[i];
 
     box->_20[0] = a;
@@ -2106,7 +2106,7 @@ void fn_8000FD54(s32 i, s16 a, s16 b, s16 c, s16 d) {
 }
 
 // .text:0x8000FA9C size:0x2B8
-s32 fn_8000FA9C(s32 i) {
+s32 TextMeasureWidth(s32 i) {
     u16** strings;
     const u16* firstGlyph;
     TextBox* box = &lbl_80366B18.boxes[i];
@@ -2237,7 +2237,7 @@ end:
 }
 
 // .text:0x8000F988 size:0x114
-s32 fn_8000F988(TextModelSet* set, s32 i, u16 arg2, s32 font, s32 str, BOOL flag) {
+s32 TextCreateForObject(TextModelSet* set, s32 i, u16 arg2, s32 font, s32 str, BOOL flag) {
     TextModel* model = lbl_80371C30[set->first + i].model;
     s32 j;
 
@@ -2249,7 +2249,7 @@ s32 fn_8000F988(TextModelSet* set, s32 i, u16 arg2, s32 font, s32 str, BOOL flag
         if (lbl_80366B18.slots[j].model == NULL) {
             lbl_80366B18.slots[j].model = model;
             lbl_80366B18.slots[j]._06 = arg2;
-            lbl_80366B18.slots[j].box = fn_8000FF04(font, str, 0, 0, model->_67, -1, 0);
+            lbl_80366B18.slots[j].box = TextCreate(font, str, 0, 0, model->_67, -1, 0);
             if (model->_00 != 0) {
                 lbl_80366B18.boxes[lbl_80366B18.slots[j].box]._00 = &model->_0C;
             } else {
@@ -2262,7 +2262,7 @@ s32 fn_8000F988(TextModelSet* set, s32 i, u16 arg2, s32 font, s32 str, BOOL flag
 }
 
 // .text:0x8000F8F4 size:0x94
-void fn_8000F8F4(TextModelSet* set) {
+void TextReleaseTaskRefs(TextModelSet* set) {
     s32 first;
     s32 i;
     s32 j;
@@ -2283,7 +2283,7 @@ void fn_8000F8F4(TextModelSet* set) {
 }
 
 // .text:0x8000F534 size:0x3C0
-void fn_8000F534(TextModel* model, BOOL active) {
+void TextDrawForSprite(TextModel* model, BOOL active) {
     AnimValues cur;
     AnimValues next;
     s32 anim;
@@ -2312,7 +2312,7 @@ void fn_8000F534(TextModel* model, BOOL active) {
     lbl_80366B18.boxes[slot->box].state = 2;
     frame = model->_64;
     anim = model->_66;
-    fn_8000CEF0(lbl_803C4BE0[anim].file, frame, 0, slot->_06, (u32*)&cur);
+    SpaniGetKey(lbl_803C4BE0[anim].file, frame, 0, slot->_06, (u32*)&cur);
     x = cur.x;
     y = cur.y;
     if (model->flags & 8) {
@@ -2330,7 +2330,7 @@ void fn_8000F534(TextModel* model, BOOL active) {
     } else if (v == 22) {
         lbl_80366B18.boxes[slot->box].font = 0;
     } else {
-        fn_8000CEF0(lbl_803C4BE0[anim].file, cur._06, 0, 0, (u32*)&next);
+        SpaniGetKey(lbl_803C4BE0[anim].file, cur._06, 0, 0, (u32*)&next);
         v = (next._0C << 8) / 1024;
         if (v < 17) {
             flag = TRUE;
@@ -2347,7 +2347,7 @@ void fn_8000F534(TextModel* model, BOOL active) {
     } else {
         setTextBoxPosition(slot->box, x, y);
     }
-    if (fn_8000CEF0(lbl_803C4BE0[anim].file, frame, 1, slot->_06, (u32*)&cur)) {
+    if (SpaniGetKey(lbl_803C4BE0[anim].file, frame, 1, slot->_06, (u32*)&cur)) {
         lbl_80366B18.boxes[slot->box]._0C = multBottomBits_asFloat(cur.color, model->_58);
         lbl_80366B18.boxes[slot->box]._14 = cur.x - lbl_80366B18.boxes[slot->box].x;
         lbl_80366B18.boxes[slot->box]._16 = cur.y - lbl_80366B18.boxes[slot->box].y;
@@ -2357,7 +2357,7 @@ void fn_8000F534(TextModel* model, BOOL active) {
 }
 
 // .text:0x8000F4B8 size:0x7C
-void fn_8000F4B8(s32 a, s32 b, s32 c, s32 d) {
+void TextSetPadMask(s32 a, s32 b, s32 c, s32 d) {
     lbl_80366B18.mask = 0;
     if (a >= 0) {
         lbl_80366B18.mask = 1 << a;
@@ -2380,7 +2380,7 @@ void somethingSetTexturePointer(void) {
 }
 
 // .text:0x8000F3E8 size:0xA4
-void fn_8000F3E8(s32 arg0) {
+void DrawDvdErrorScreen(s32 arg0) {
     TextOverlay* overlay = &lbl_800E9908[lbl_803CBBC0];
 
     switch (arg0) {
@@ -2400,7 +2400,7 @@ void fn_8000F3E8(s32 arg0) {
         overlay->index = lbl_803CB760[3];
         break;
     }
-    fn_800A7D4C(0, overlay);
+    GraphicAddToDrawList(0, overlay);
 }
 
 // .text:0x8000F150 size:0x298

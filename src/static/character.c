@@ -3,7 +3,7 @@
 #include "static/UnknownHomes_Static.h"
 
 // .text:0x80024C6C size:0xC0
-s32 fn_80024C6C(ModelActor* actor, s32 part) {
+s32 PickPoseAnimation(ModelActor* actor, s32 part) {
     if (actor->_274 == 0) {
         return -1;
     }

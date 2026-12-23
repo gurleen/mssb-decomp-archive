@@ -40,7 +40,7 @@ extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0A14_removeQueue(void);
 extern void changeScene(s32 arg0, s32 arg1);
 extern void fn_800569C8(void);
-extern void fn_80021410(void);
+extern void PopSoundGroupsToBase(void);
 
 u32 lbl_800FB5B0[4] = { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 };
 MsgEntry lbl_800FB5C0[0x4E] = {
@@ -125,7 +125,7 @@ MsgEntry lbl_800FB5C0[0x4E] = {
 };
 
 // .text:0x8004A9E0 size:0x1F8
-void fn_8004A9E0(void) {
+void MessageBoxOkCancelTask(void) {
     MsgTask* task = lbl_803CC1B8;
     u8 port = task->window->port;
     u16 pressed = lbl_803C77B8[port].pressed;
@@ -137,11 +137,11 @@ void fn_8004A9E0(void) {
         task->state++;
         break;
     case 1:
-        fn_8004CC4C(lbl_803C50E8._4C, 1, lbl_803C50E8._4E, lbl_803C50E8._4D, lbl_803C50E8._50);
+        MessageWindowOpen(lbl_803C50E8._4C, 1, lbl_803C50E8._4E, lbl_803C50E8._4D, lbl_803C50E8._50);
         if (lbl_803C50E8._4F != 0) {
             lbl_803C5F74._1E = 1;
         }
-        fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
+        fn_800B0A5C_insertQueue(MessageWindowCreate, 0x3000);
         task->state++;
         break;
     case 2:
@@ -179,7 +179,7 @@ void fn_8004A9E0(void) {
 }
 
 // .text:0x8004A7D0 size:0x210
-void fn_8004A7D0(void) {
+void MessageBoxYesNoTask(void) {
     MsgTask* task = lbl_803CC1B8;
     u8 port = task->window->port;
     u16 pressed = lbl_803C77B8[port].pressed;
@@ -193,33 +193,33 @@ void fn_8004A7D0(void) {
         task->state++;
         break;
     case 1:
-        fn_8004CC4C(lbl_803C50E8._4C, 1, lbl_803C50E8._4E, lbl_803C50E8._4D, lbl_803C50E8._50);
+        MessageWindowOpen(lbl_803C50E8._4C, 1, lbl_803C50E8._4E, lbl_803C50E8._4D, lbl_803C50E8._50);
         if (lbl_803C50E8._4F != 0) {
             lbl_803C5F74._1E = 1;
         }
-        fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
+        fn_800B0A5C_insertQueue(MessageWindowCreate, 0x3000);
         task->state++;
         break;
     case 2:
         if (lbl_803C50E8._46 != 0) {
-            fn_8004CC18();
+            MessageWindowClose();
             lbl_803C50E8._46 = 0;
             task->result = 0;
             task->state = 3;
         } else {
-            switch (fn_8004CA6C(pressed)) {
+            switch (MessageWindowPollYesNo(pressed)) {
             case 0:
                 task->result = 0;
                 break;
             case 1:
-                fn_8004CC2C();
+                MessageWindowRequestClose();
                 break;
             case 3:
                 task->result = 2;
                 task->state = 5;
                 break;
             case 2:
-                fn_8004CC2C();
+                MessageWindowRequestClose();
                 break;
             case 4:
                 task->result = 4;
@@ -246,7 +246,7 @@ void fn_8004A7D0(void) {
 }
 
 // .text:0x8004A5B8 size:0x218
-void fn_8004A5B8(void) {
+void MessageBoxTask(void) {
     MsgTask* task = lbl_803CC1B8;
     u8 port = task->window->port;
     u32 pressed = lbl_803C77B8[port].pressed & 0x100;
@@ -260,11 +260,11 @@ void fn_8004A5B8(void) {
         task->state++;
         break;
     case 1:
-        fn_8004CC4C(lbl_803C50E8._4C, 1, lbl_803C50E8._4E, lbl_803C50E8._4D, lbl_803C50E8._50);
+        MessageWindowOpen(lbl_803C50E8._4C, 1, lbl_803C50E8._4E, lbl_803C50E8._4D, lbl_803C50E8._50);
         if (lbl_803C50E8._4F != 0) {
             lbl_803C5F74._1E = 1;
         }
-        fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
+        fn_800B0A5C_insertQueue(MessageWindowCreate, 0x3000);
         task->state = 3;
         break;
     case 2:
@@ -273,24 +273,24 @@ void fn_8004A5B8(void) {
         break;
     case 3:
         if (lbl_803C50E8._46 != 0) {
-            fn_8004CC18();
+            MessageWindowClose();
             lbl_803C50E8._46 = 0;
             task->result = 0;
             task->state = 5;
         } else {
-            switch (fn_8004CA6C(pressed)) {
+            switch (MessageWindowPollYesNo(pressed)) {
             case 0:
                 task->result = 0;
                 break;
             case 1:
-                fn_8004CC2C();
+                MessageWindowRequestClose();
                 break;
             case 3:
                 task->result = 2;
                 task->state = 5;
                 break;
             case 2:
-                fn_8004CC2C();
+                MessageWindowRequestClose();
                 break;
             case 4:
                 task->result = 2;
@@ -314,7 +314,7 @@ void fn_8004A5B8(void) {
 }
 
 // .text:0x8004A34C size:0x26C
-s32 fn_8004A34C(MsgWindow* window, u8 arg1, u8 msg, u8 arg3, u8 arg4) {
+s32 OpenMessageBox(MsgWindow* window, u8 arg1, u8 msg, u8 arg3, u8 arg4) {
     MsgTask* task = NULL;
 
     window->msg = msg;
@@ -324,26 +324,26 @@ s32 fn_8004A34C(MsgWindow* window, u8 arg1, u8 msg, u8 arg3, u8 arg4) {
     if (lbl_800FB5C0[msg]._03 == 10) {
         if (lbl_803C50E8._49 != 0) {
             if (lbl_803C50E8._48 != 0) {
-                fn_8004CC18();
+                MessageWindowClose();
                 lbl_803C50E8._48 = 0;
                 lbl_803C50E8._49 = 0;
             } else if (lbl_803C50E8._4A != lbl_800FB5C0[msg].id) {
                 lbl_803C50E8._4A = lbl_800FB5C0[msg].id;
-                fn_8004CA14(0, lbl_800FB5C0[msg].id);
+                MessageWindowSetText(0, lbl_800FB5C0[msg].id);
             }
         } else {
-            fn_8004CC4C(lbl_800FB5C0[msg]._03, 1, lbl_800FB5C0[msg]._04, arg4, lbl_800FB5C0[msg].id);
+            MessageWindowOpen(lbl_800FB5C0[msg]._03, 1, lbl_800FB5C0[msg]._04, arg4, lbl_800FB5C0[msg].id);
             if (lbl_800FB5C0[msg]._05 != 0) {
                 lbl_803C5F74._1E = 1;
             }
-            fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
+            fn_800B0A5C_insertQueue(MessageWindowCreate, 0x3000);
             lbl_803C50E8._48 = 0;
             lbl_803C50E8._49 = 1;
             lbl_803C50E8._4A = lbl_800FB5C0[msg].id;
         }
     } else {
         if (lbl_803C50E8._49 != 0) {
-            fn_8004CC18();
+            MessageWindowClose();
             lbl_803C50E8._49 = 0;
             lbl_803C50E8._48 = 0;
         }
@@ -355,19 +355,19 @@ s32 fn_8004A34C(MsgWindow* window, u8 arg1, u8 msg, u8 arg3, u8 arg4) {
         lbl_803C50E8.result = 0;
         switch (lbl_800FB5C0[msg].kind) {
         case 0:
-            task = fn_800B0A5C_insertQueue(fn_8004A9E0, 0x8000);
+            task = fn_800B0A5C_insertQueue(MessageBoxOkCancelTask, 0x8000);
             task->_1B = 1;
             break;
         case 1:
-            task = fn_800B0A5C_insertQueue(fn_8004A7D0, 0x8000);
+            task = fn_800B0A5C_insertQueue(MessageBoxYesNoTask, 0x8000);
             task->_1B = 1;
             break;
         case 2:
-            task = fn_800B0A5C_insertQueue(fn_8004A5B8, 0x8000);
+            task = fn_800B0A5C_insertQueue(MessageBoxTask, 0x8000);
             task->_1B = 1;
             break;
         case 3:
-            task = fn_800B0A5C_insertQueue(fn_8004A7D0, 1);
+            task = fn_800B0A5C_insertQueue(MessageBoxYesNoTask, 1);
             task->_1B = 0;
             break;
         }
@@ -381,7 +381,7 @@ s32 fn_8004A34C(MsgWindow* window, u8 arg1, u8 msg, u8 arg3, u8 arg4) {
 }
 
 // .text:0x8004A328 size:0x24
-s32 fn_8004A328(MsgWindow* window) {
+s32 MessageBoxClaim(MsgWindow* window) {
     if (window->_3E != 0) {
         return 0;
     }
@@ -426,7 +426,7 @@ void fn_8004A1BC(void) {
         }
         break;
     case 4:
-        if (fn_80035838(lbl_800FB5B0, 6)) {
+        if (SpaniLoad(lbl_800FB5B0, 6)) {
             lbl_803C5F04._32 = 1;
             lbl_803C5F04._30 = 0;
         }

@@ -35,7 +35,7 @@ extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), u16);
 
 // .text:0x000CB7E8 size:0xC0 mapped:0x8070A87C
-void fn_3_CB7E8(f32 x, f32 y, f32 z) {
+void StadiumFxSetPropPosition(f32 x, f32 y, f32 z) {
     lbl_3_common_bss_35154._3E8 = x;
     lbl_3_common_bss_35154._3EC = y;
     lbl_3_common_bss_35154._3F0 = z;
@@ -43,7 +43,7 @@ void fn_3_CB7E8(f32 x, f32 y, f32 z) {
     lbl_3_common_bss_35154._404 = 80;
     lbl_3_common_bss_35154._40A = 1;
     lbl_3_common_bss_35154._3AC |= 4;
-    fn_800B0A5C_insertQueue(fn_3_CB738, lbl_803CC1B8->_12 + 1);
+    fn_800B0A5C_insertQueue(StadiumFxPropTask, lbl_803CC1B8->_12 + 1);
     playSoundEffect(0x19D);
     if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < 5) {
         g_GameLogic.TeamStars[g_GameLogic.teamBatting]++;
@@ -57,14 +57,14 @@ void fn_3_CB7D4(void) {
 }
 
 // .text:0x000CB738 size:0x9C mapped:0x8070A7CC
-void fn_3_CB738(void) {
+void StadiumFxPropTask(void) {
     Unk23E8State* state = &lbl_3_common_bss_35154;
 
     if (g_d_GameSettings._55 != 0 || state->_479 != 0 || state->_404-- == 0) {
         state->_40A = 0;
         fn_800B0A14_removeQueue();
     } else {
-        fn_3_BD8D8();
+        StadiumFxPropInstallHooks();
         state->_3EC += -0.03125f;
         state->_3F8 += 0.15707964f;
     }

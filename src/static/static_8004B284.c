@@ -91,7 +91,7 @@ static u16 lbl_800FC124[32][7] = {
 };
 
 extern BOOL getAnimRelatedCoordinates(int, int, Vec*);
-extern s32 fn_800698F8(s32 charID);
+extern s32 CharSoundGroupIndex(s32 charID);
 
 // .text:0x8004B284 size:0x468
 void fn_8004B284(void* actor, s32 action, s32 color, f32 t) {
@@ -145,7 +145,7 @@ void fn_8004B284(void* actor, s32 action, s32 color, f32 t) {
     dir.x = -sin(p->angle);
     dir.z = -cos(p->angle);
     dir.y = 0.0f;
-    group = fn_800698F8(p->_252);
+    group = CharSoundGroupIndex(p->_252);
     if (!getAnimRelatedCoordinates(p->_254, lbl_800FC124[group][slot], &pos)) {
         memcpy(&pos, &p->pos, sizeof(Vec));
     }
@@ -187,7 +187,7 @@ void fn_8004B284(void* actor, s32 action, s32 color, f32 t) {
     case 1:
     case 3:
     case 7:
-        fn_8002955C(&pos, &dir, (struct PuffParams*)puff);
+        ParticleSpawnSpin(&pos, &dir, (struct PuffParams*)puff);
     case 0:
     case 2:
     case 5:
@@ -196,7 +196,7 @@ void fn_8004B284(void* actor, s32 action, s32 color, f32 t) {
     case 10:
     case 11:
     case 12:
-        fn_80030D88(&pos, &dir, (struct EffectParams*)params, 5);
+        ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)params, 5);
         break;
     }
 }

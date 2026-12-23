@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from harness import GameCube, compile_wasm
 
 
-PREDICT = "fn_800E2C18"
+PREDICT = "MCCopyHalfPel4x4"
 SRC, DST = 0x80C00000, 0x80C08000
 
 

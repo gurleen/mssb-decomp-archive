@@ -15,7 +15,7 @@ struct ANIMAnimTrack {
     /* 0x0F */ u8 replaceHierarchyCtrl;
 };
 
-// This game's ANIMPipe (static/objinit.c's ObjBoneAnim): fn_800B4A44 reads the
+// This game's ANIMPipe (static/objinit.c's ObjBoneAnim): ACTGetBoneAnimTimeLeft reads the
 // current track at 0x0C and a flag at 0x17.
 struct ANIMPipe {
     /* 0x00 */ f32 time;

@@ -38,12 +38,12 @@ typedef struct ActorGroup {
 } ActorGroup;
 
 void fn_800BD478(Actor** actor, ActorLayoutBones* layout);
-void fn_800BD548(ActorSlot* slot, u8 count, ...);
-void fn_800BD670(ActorGroup* group, MtxPtr camera);
-void fn_800BD8C4(ActorGroup* group, MtxPtr camera);
-void fn_800BDA24(ActorSlot* slot);
-void fn_800BDA94(ActorSlot* slot, MtxPtr camera);
-void fn_800BDC88(ActorGroup* group, u16 index, s16 arg2, ActorLayout* layout, ANIMBank* bank, sHdr* skin);
+void ActorObjectSetDrawArgs(ActorSlot* slot, u8 count, ...);
+void ActorObjectDrawAll(ActorGroup* group, MtxPtr camera);
+void ActorObjectUpdateAll(ActorGroup* group, MtxPtr camera);
+void ActorObjectUpdateBones(ActorSlot* slot);
+void ActorObjectDraw(ActorSlot* slot, MtxPtr camera);
+void ActorObjectCreate(ActorGroup* group, u16 index, s16 arg2, ActorLayout* layout, ANIMBank* bank, sHdr* skin);
 ActorGroup* ActorObjectInitTable(u16 count);
 
 #endif // _C3_STATIC_800BD478_H_

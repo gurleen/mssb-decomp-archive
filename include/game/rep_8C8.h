@@ -3,25 +3,25 @@
 
 #include "mssbTypes.h"
 
-void fn_3_1E3EC(void);
-void fn_3_1E4B8(void);
+void BatterAIDecideBunt(void);
+void BatterAIDecideSteal(void);
 BOOL fn_3_1E724(void);
-BOOL fn_3_1E7F4(void);
-void fn_3_1EAA8(void);
-BOOL fn_3_1EFE4(void);
-void fn_3_1F1CC(void);
-void fn_3_1F350(void);
-void fn_3_1F478(void);
-void fn_3_1F998(void);
+BOOL BatterAITrackPitch(void);
+void BatterAIPlanSwing(void);
+BOOL BatterAIShouldSwing(void);
+void BatterAIPickBoxPosition(void);
+void BatterAIGuessPitchZone(void);
+void BatterAIUpdatePitchTracking(void);
+void BatterAIMoveInBox(void);
 void batterAIControlled(void);
-void fn_3_1FF48(void);
-void fn_3_20064(void);
-void fn_3_20188(void);
-void fn_3_20224(void);
-void fn_3_20A60(void);
-void fn_3_20AB0(void);
+void AiRecordPitchInfo(void);
+void BatterAICheckPitchGuess(void);
+void BatterAIGuessPitch(void);
+void BatterAIChooseSwingType(void);
+void BatterAIReset(void);
+void AiResetLastPitchMemory(void);
 void fn_3_20AE0(void);
-BOOL fn_3_20B30(void);
-void fn_3_20C34(void);
+BOOL PitcherAIChoosePickoffBase(void);
+void PitcherAIDecidePickoff(void);
 
 #endif // !__GAME_rep_8C8_H_

@@ -120,7 +120,7 @@ void fn_3_6B144(void) {
 f32 fn_3_6AF9C(int idx) {
     UnkFE0Fielder* fielder = &g_Fielders[idx];
     FielderAnimationState* anim = &g_UnkAnimation_31EAC[idx];
-    f32 angle = fn_3_9FEA8(-fielder->_048 - HALF_PI);
+    f32 angle = NormalizeAngleRad(-fielder->_048 - HALF_PI);
     int target;
     int cur;
     int diff;
@@ -130,7 +130,7 @@ f32 fn_3_6AF9C(int idx) {
     }
     target = radToShortAngle(angle);
     cur = radToShortAngle(anim->angle);
-    diff = fn_3_9FCA4(cur, target);
+    diff = AngleDiffSigned(cur, target);
     if (diff > 0x800) {
         diff -= 0x1000;
     } else if (diff <= -0x800) {

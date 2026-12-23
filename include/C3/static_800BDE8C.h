@@ -44,15 +44,15 @@ typedef struct ShadowState {
     /* 0x4D */ s8 _4D;
 } ShadowState; // size: 0x50
 
-void fn_800BDE8C(u32 arg0);
-void fn_800BE158(ShadowEntry* shadow, ShadowCamera* camera);
-void fn_800BE498(Mtx view, f32 width, f32 height, f32 nearZ, f32 farZ, f32 focal);
-void fn_800BEB3C(void);
-MtxPtr fn_800BEB80(u8 index);
-u8 fn_800BEBA0(void);
-void fn_800BEC30(u8 count);
-void fn_800BF008(void);
-void fn_800BF038(void (*arg0)(MtxPtr view, s32 arg1));
-ShadowState* fn_800BF068(void);
+void ShadowSetMode(u32 arg0);
+void ShadowSetupCamera(ShadowEntry* shadow, ShadowCamera* camera);
+void ComputeViewGroundBounds(Mtx view, f32 width, f32 height, f32 nearZ, f32 farZ, f32 focal);
+void ResetShadowBounds(void);
+MtxPtr GetShadowLightMtx(u8 index);
+u8 ShadowIsEnabled(void);
+void ShadowInitBuffers(u8 count);
+void LoadShadowTlut(void);
+void ShadowSetMatrixCallback(void (*arg0)(MtxPtr view, s32 arg1));
+ShadowState* GetShadowState(void);
 
 #endif // _C3_STATIC_800BDE8C_H_

@@ -5,10 +5,10 @@ extern void OSReport(const char* msg, ...);
 #include "stl/math.h"
 
 extern void SKNLoadFile(void* skn, void* hdr);
-extern MtxPtr fn_800BEB80(u8 index);
-extern u8 fn_800BEBA0(void);
-extern void fn_800BF008(void);
-extern struct { u8 _00[0x4C]; u8 _4C; }* fn_800BF068(void);
+extern MtxPtr GetShadowLightMtx(u8 index);
+extern u8 ShadowIsEnabled(void);
+extern void LoadShadowTlut(void);
+extern struct { u8 _00[0x4C]; u8 _4C; }* GetShadowState(void);
 
 typedef struct FogSettings {
     /* 0x00 */ GXFogType type;
@@ -56,12 +56,12 @@ static inline u32 GetQuantizeSize(u8 quantizeInfo) {
 }
 
 // .text:0x800B993C size:0xC
-void fn_800B993C(void) {
+void DOClearTevHook(void) {
     lbl_803CC200 = NULL;
 }
 
 // .text:0x800B9948 size:0x8
-void fn_800B9948(DOTevCallback arg0) {
+void DOSetTevHook(DOTevCallback arg0) {
     lbl_803CC200 = arg0;
 }
 
@@ -76,7 +76,7 @@ void fn_800B9950(u32 flags, f32 arg1, f32 arg2) {
 }
 
 // .text:0x800B996C size:0x8
-void fn_800B996C(DOEnvCallback arg0) {
+void DOSetEnvHook(DOEnvCallback arg0) {
     lbl_803CC1F4 = arg0;
 }
 
@@ -111,13 +111,13 @@ void SetFogNoneAgain(void) {
 }
 
 // .text:0x800B9A9C size:0xC
-void fn_800B9A9C(u32 arg0, f32 arg1) {
+void DOSetShineOverride(u32 arg0, f32 arg1) {
     lbl_803CC21C = arg0;
     lbl_803CC218 = arg1;
 }
 
 // .text:0x800B9AA8 size:0x8
-void fn_800B9AA8(Light* light) {
+void DOSetLight(Light* light) {
     lbl_803CC1F0 = light;
 }
 
@@ -204,7 +204,7 @@ s32 fn_800B9AB0(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXTevSta
 }
 
 // .text:0x800B9EA8 size:0x5A4
-s32 fn_800B9EA8(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, GXChannelID* chan, MtxPtr camera) {
+s32 DOSetupEnvMapTev(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, GXChannelID* chan, MtxPtr camera) {
     Mtx spF4;
     Mtx spC4;
     Mtx sp94;
@@ -661,7 +661,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
             }
         }
     } else if (state->_01 & 0x80) {
-        if (fn_800B9EA8(mode, dispObj, state, &stage, &coord, &map, &chan, camera) == 0) {
+        if (DOSetupEnvMapTev(mode, dispObj, state, &stage, &coord, &map, &chan, camera) == 0) {
             if (state->flags == 0) {
                 numTexGens++;
                 numStages++;
@@ -720,8 +720,8 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
         coord++;
         map++;
     }
-    if (dispObj->projTexObj != NULL && fn_800BEBA0() && (state->flags & fn_800BF068()->_4C)) {
-        PSMTXConcat(fn_800BEB80(fn_800BEBA0() - 1), dispObj->worldMatrix, sp38);
+    if (dispObj->projTexObj != NULL && ShadowIsEnabled() && (state->flags & GetShadowState()->_4C)) {
+        PSMTXConcat(GetShadowLightMtx(ShadowIsEnabled() - 1), dispObj->worldMatrix, sp38);
         if (lbl_803CC20C != NULL) {
             lbl_803CC20C(sp38, &stage, &coord, &map, &numStages, &numTexGens);
         } else {
@@ -731,7 +731,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
             GXSetTevAlphaIn(stage, GX_CA_APREV, GX_CA_APREV, GX_CA_ZERO, GX_CA_ZERO);
             GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTexCoordGen2(coord, GX_TG_MTX3X4, GX_TG_POS, GX_TEXMTX0 + numStages * 3, GX_FALSE, GX_PTIDENTITY);
-            fn_800BF008();
+            LoadShadowTlut();
             GXLoadTexObj(dispObj->projTexObj, map);
             GXLoadTexMtxImm(sp38, GX_TEXMTX0 + numStages * 3, GX_MTX3x4);
             numTexGens++;
@@ -929,7 +929,7 @@ static inline void setRenderLights(struct DODisplayObj* dispObj, GXColorSrc matS
 
     lightMask = 0;
     ambient = 0.01f * dispObj->lightingData->ambientPercentage;
-    if (fn_800BD2B0(&amb) == 0) {
+    if (LITGetAmbientOverride(&amb) == 0) {
         amb.a = 0xFF;
         amb.r = amb.g = amb.b = *(const f32*)&sFullIntensity * ambient;
     }
@@ -1223,19 +1223,19 @@ void convertGeometryAndSknHeader(DODisplayDataPtr pal, void* skn) {
 }
 
 // .text:0x800BCDBC size:0x7C
-void fn_800BCDBC(DODisplayDataPtr pal) {
+void FreeResidentPalette(DODisplayDataPtr pal) {
     s32 i;
 
     for (i = pal->numDescriptors - 1; i >= 0; i--) {
         if (pal->descriptorArray[i].layout->textureData != NULL) {
-            fn_800ACFB0(pal->descriptorArray[i].layout->textureData);
+            HeapFreeLow(pal->descriptorArray[i].layout->textureData);
         }
     }
-    fn_800ACFB0(pal->descriptorArray[0].layout);
+    HeapFreeLow(pal->descriptorArray[0].layout);
 }
 
 // .text:0x800BCE38 size:0xC0
-void fn_800BCE38(DODisplayDataPtr pal) {
+void LoadResidentPalette(DODisplayDataPtr pal) {
     struct DODisplayObj* objs;
     u32 i;
 
@@ -1243,14 +1243,14 @@ void fn_800BCE38(DODisplayDataPtr pal) {
     pal->descriptorArray = (DODescriptorPtr)((u32)pal + (u32)pal->descriptorArray);
     objs = _OSAllocFromHeap(0x20, pal->numDescriptors * sizeof(struct DODisplayObj));
     for (i = 0; i < pal->numDescriptors; i++) {
-        fn_800BCEF8((DOLayout*)((u32)pal + (u32)pal->descriptorArray[i].layout), &objs[i]);
+        BuildResidentDisplayObject((DOLayout*)((u32)pal + (u32)pal->descriptorArray[i].layout), &objs[i]);
         pal->descriptorArray[i].layout = (DODisplayLayout*)&objs[i];
         pal->descriptorArray[i].name = (char*)((u32)pal + (u32)pal->descriptorArray[i].name);
     }
 }
 
 // .text:0x800BCEF8 size:0x298
-void* fn_800BCEF8(DOLayout* layout, struct DODisplayObj* dispObj) {
+void* BuildResidentDisplayObject(DOLayout* layout, struct DODisplayObj* dispObj) {
     void* skin = NULL;
     s32 i;
 
@@ -1314,7 +1314,7 @@ void* fn_800BCEF8(DOLayout* layout, struct DODisplayObj* dispObj) {
 }
 
 // .text:0x800BD190 size:0x58
-void fn_800BD190(DODisplayDataPtr pal, TEXPalettePtr tex) {
+void GEOSetTexPalette(DODisplayDataPtr pal, TEXPalettePtr tex) {
     u32 i;
     s32 j;
 
@@ -1326,7 +1326,7 @@ void fn_800BD190(DODisplayDataPtr pal, TEXPalettePtr tex) {
 }
 
 // .text:0x800BD1E8 size:0x8
-void fn_800BD1E8(DOShadowCallback arg0) {
+void DOSetLightMapHook(DOShadowCallback arg0) {
     lbl_803CC20C = arg0;
 }
 
@@ -1367,7 +1367,7 @@ void GQRSetup5(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType) {
 }
 
 // .text:0x800BD2B0 size:0x1C
-u8 fn_800BD2B0(GXColor* color) {
+u8 LITGetAmbientOverride(GXColor* color) {
     if (lbl_803CC220) {
         *color = lbl_803CC224;
     }
@@ -1375,13 +1375,13 @@ u8 fn_800BD2B0(GXColor* color) {
 }
 
 // .text:0x800BD2CC size:0x10
-void fn_800BD2CC(u8 enable, GXColor color) {
+void LITSetAmbientOverride(u8 enable, GXColor color) {
     lbl_803CC220 = enable;
     lbl_803CC224 = color;
 }
 
 // .text:0x800BD2DC size:0x24
-void fn_800BD2DC(void) {
+void LITClearAmbientOverride(void) {
     lbl_803CC220 = 0;
     lbl_803CC224.r = 0;
     lbl_803CC224.b = 0;

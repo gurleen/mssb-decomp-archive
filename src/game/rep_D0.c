@@ -205,7 +205,7 @@ BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStru
     flag = outside;
     allOutside = TRUE;
     while (area--) {
-        fn_3_B85DC(area, &min, &max);
+        StadiumObjGetBounds(area, &min, &max);
         PSVECSubtract(&inVec->src, &min, &d[0]);
         PSVECSubtract(&max, &inVec->src, &d[1]);
         PSVECSubtract(&inVec->dst, &min, &d[2]);
@@ -233,9 +233,9 @@ BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStru
         if (*flag++ != 0) {
             continue;
         }
-        n = fn_3_B85A8(i, &objects);
+        n = StadiumObjGetIndexRange(i, &objects);
         while (n--) {
-            object = fn_3_B91C8(g_d_GameSettings.StadiumID, objects[n], col.mtx1);
+            object = StadiumHazardGetMatrix(g_d_GameSettings.StadiumID, objects[n], col.mtx1);
             if (object != NULL) {
                 PSMTXConcat(lookAt, col.mtx1, col.mtx1);
                 if (checkTriangleCollisions(&col, object->triangles)) {
@@ -294,7 +294,7 @@ end:
 }
 
 // .text:0x000008D4 size:0x40 mapped:0x8063F968
-BALL_COLLISION_TYPE fn_3_8D4(VecSrcDst* inVec, CollisionStruct* outCollision) {
+BALL_COLLISION_TYPE CheckStadiumCollision(VecSrcDst* inVec, CollisionStruct* outCollision) {
     if (g_UNK_StadiumDetails._778 != NULL) {
         return didCollideWithBoundingBoxes(inVec, outCollision, g_UNK_StadiumDetails._778, g_UNK_StadiumDetails._77C);
     }

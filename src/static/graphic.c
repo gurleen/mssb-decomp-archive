@@ -22,7 +22,7 @@ GXColor lbl_803CBAD0 = { 0, 0, 0, 0xFF };
 static void SetupCopy(void);
 
 // .text:0x800A84C4 size:0x54
-void fn_800A84C4(u32 retraceCount) {
+void GraphicRetraceCallback(u32 retraceCount) {
     if (lbl_803C7420.drawing == 0) {
         if (--lbl_803C7420.retraceCount < 0) {
             lbl_803C7420.retraceCount = lbl_803C7420.retraceInterval;
@@ -40,7 +40,7 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
 
     lbl_803C7420.retraceInterval = 0;
     lbl_803C7420.retraceCount = 0;
-    OSCreateThread(&lbl_803C7420.drawThread, (void* (*)(void*))fn_800A7C08, NULL, lbl_802ED140 + 0x2000, 0x2000, 12,
+    OSCreateThread(&lbl_803C7420.drawThread, (void* (*)(void*))GraphicDrawThread, NULL, lbl_802ED140 + 0x2000, 0x2000, 12,
                    OS_THREAD_ATTR_DETACH);
     OSInitThreadQueue(&lbl_803C7420.drawQueue);
     OSInitSemaphore(&lbl_803C7420.drawSem, 0);
@@ -75,13 +75,13 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
     lbl_803C7420.fifoBase = heapLo;
     lbl_803C7420.fifo = GXInit(heapLo, fifoSize);
     heapLo += fifoSize;
-    fn_800AD054(heapLo, arenaHi);
+    HeapSetBounds(heapLo, arenaHi);
     lbl_803C7420.heapLo = heapLo;
     lbl_803C7420.heapHi = arenaHi;
     lbl_803C7420.heapSize = (((u8*)arenaHi - heapLo) + 0x1F) & ~0x1F;
     OSSetArenaLo(arenaHi);
     VIConfigure(lbl_803C7420.rmode);
-    VISetPreRetraceCallback(fn_800A84C4);
+    VISetPreRetraceCallback(GraphicRetraceCallback);
     if (lbl_803C7420.rmode->aa) {
         GXSetPixelFmt(GX_PF_RGB565_Z16, GX_ZC_LINEAR);
     } else {
@@ -108,9 +108,9 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
 }
 
 // .text:0x800A7F10 size:0x1D8
-void fn_800A7F10(s32 arg0) {
+void GraphicApplyRenderMode(s32 arg0) {
     if (arg0) {
-        fn_800A7E00();
+        GraphicSetNtscOverscan();
         return;
     }
     VIConfigure(lbl_803C7420.rmode);
@@ -121,7 +121,7 @@ void fn_800A7F10(s32 arg0) {
 }
 
 // .text:0x800A7E00 size:0x110
-void fn_800A7E00(void) {
+void GraphicSetNtscOverscan(void) {
     GXAdjustForOverscan(&GXNtsc480Int, &lbl_803C7420.rmodeObj, 0, 16);
     lbl_803C7420.rmode = &lbl_803C7420.rmodeObj;
     VIConfigure(&lbl_803C7420.rmodeObj);
@@ -132,7 +132,7 @@ void fn_800A7E00(void) {
 }
 
 // .text:0x800A7DB0 size:0x50
-void fn_800A7DB0(void) {
+void GraphicCopyDisp(void) {
     OSSleepThread(&lbl_803C7420.retraceQueue);
     GXSetColorUpdate(GX_TRUE);
     VIFlush();
@@ -141,7 +141,7 @@ void fn_800A7DB0(void) {
 }
 
 // .text:0x800A7D7C size:0x34
-void fn_800A7D7C(u32* list, s32 count) {
+void GraphicInitDrawList(u32* list, s32 count) {
     s32 i = count - 1;
 
     lbl_803C7420.drawList = list;
@@ -153,13 +153,13 @@ void fn_800A7D7C(u32* list, s32 count) {
 }
 
 // .text:0x800A7D4C size:0x30
-void fn_800A7D4C(s32 index, void* entry) {
+void GraphicAddToDrawList(s32 index, void* entry) {
     ((DrawLink*)entry)->next = ((DrawLink*)lbl_803C7420.drawList)[index].next;
     lbl_803C7420.drawList[index] = (u32)entry | 1;
 }
 
 // .text:0x800A7C08 size:0x144
-void fn_800A7C08(void) {
+void GraphicDrawThread(void) {
     GXRenderModeObj* rmode;
     DrawNode* node;
     u32 link;
@@ -193,7 +193,7 @@ void fn_800A7C08(void) {
 }
 
 // .text:0x800A7BAC size:0x5C
-void fn_800A7BAC(u8 arg0) {
+void GraphicStartDraw(u8 arg0) {
     if (arg0) {
         lbl_803C7420.field = 2;
     } else {

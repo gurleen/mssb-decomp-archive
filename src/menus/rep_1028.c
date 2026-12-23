@@ -147,8 +147,8 @@ typedef struct {
 
 extern MenuTask1028* lbl_803CC1B8;
 
-extern void fn_800BD2CC(s32 arg0, GXColor color);
-extern f32 fn_800B4A94(void* actor);
+extern void LITSetAmbientOverride(s32 arg0, GXColor color);
+extern f32 ACTGetAnimTimeLeft(void* actor);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void fn_800B0A14_removeQueue(void);
 
@@ -222,48 +222,48 @@ u32 lbl_2_data_2FFF8[0x7F8 / 4] = {
     0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
 };
 
-Item1028Fn lbl_2_data_307F0[2] = { fn_2_924B0, fn_2_924A4 };
-Item1028Fn lbl_2_data_307F8[3] = { fn_2_923E4, fn_2_923D8, fn_2_923CC };
-Item1028Fn lbl_2_data_30804[3] = { fn_2_91D74, fn_2_91C4C, fn_2_91C40 };
-Item1028Fn lbl_2_data_30810[3] = { fn_2_91B80, fn_2_91B7C, fn_2_91B70 };
+Item1028Fn lbl_2_data_307F0[2] = { MenuModelObjHide, fn_2_924A4 };
+Item1028Fn lbl_2_data_307F8[3] = { MenuModelObjShow, fn_2_923D8, fn_2_923CC };
+Item1028Fn lbl_2_data_30804[3] = { MapPropIdleStart, MapPropIdleAnimRestart, fn_2_91C40 };
+Item1028Fn lbl_2_data_30810[3] = { MapPropShowStart, fn_2_91B7C, fn_2_91B70 };
 Item1028Fn lbl_2_data_3081C[3] = { fn_2_91B2C, fn_2_91B28, fn_2_91B1C };
-Item1028Fn lbl_2_data_30828[3] = { fn_2_919CC, fn_2_919C0, fn_2_919B4 };
-Item1028Fn lbl_2_data_30834[3] = { fn_2_918F4, fn_2_918E8, fn_2_918DC };
-Item1028Fn lbl_2_data_30840[3] = { fn_2_91788, fn_2_9177C, fn_2_916F8 };
-Item1028Fn lbl_2_data_3084C[3] = { fn_2_91518, fn_2_9150C, fn_2_91488 };
-Item1028Fn lbl_2_data_30858[3] = { fn_2_912A8, fn_2_9129C, fn_2_91218 };
-Item1028Fn lbl_2_data_30864[3] = { fn_2_91058, fn_2_90EC4, fn_2_90E98 };
-Item1028Fn lbl_2_data_30870[4] = { fn_2_90CD0, fn_2_90C4C, fn_2_90C14, fn_2_90C08 };
-Item1028Fn lbl_2_data_30880[3] = { fn_2_90ABC, fn_2_90AB0, fn_2_90A2C };
-Item1028Fn lbl_2_data_3088C[3] = { fn_2_9094C, fn_2_90940, fn_2_90934 };
-Item1028Fn lbl_2_data_30898[3] = { fn_2_90888, fn_2_90838, fn_2_9082C };
-Item1028Fn lbl_2_data_308A4[4] = { fn_2_90718, fn_2_90698, fn_2_90628, fn_2_9061C };
+Item1028Fn lbl_2_data_30828[3] = { MapPropShowResetAnimStart, fn_2_919C0, fn_2_919B4 };
+Item1028Fn lbl_2_data_30834[3] = { MapPropFadeInFixedStart, fn_2_918E8, fn_2_918DC };
+Item1028Fn lbl_2_data_30840[3] = { MapPropIdxAnimStart, fn_2_9177C, MapPropIdxAnimDone };
+Item1028Fn lbl_2_data_3084C[3] = { MapPropPipeAppearStart, fn_2_9150C, MapPropPipeAppearDone };
+Item1028Fn lbl_2_data_30858[3] = { MapPropPipeUseStart, fn_2_9129C, MapPropPipeUseDone };
+Item1028Fn lbl_2_data_30864[3] = { MapPropBounceStart, MapPropBounce, MapPropBounceEnd };
+Item1028Fn lbl_2_data_30870[4] = { MapPropHoldThenFadeStart, MapPropHoldThenFadeWait, MapPropHoldThenFadeEnd, fn_2_90C08 };
+Item1028Fn lbl_2_data_30880[3] = { MapPropAnim10Start, fn_2_90AB0, MapPropAnim10Done };
+Item1028Fn lbl_2_data_3088C[3] = { MapPropFadeInStepStart, fn_2_90940, fn_2_90934 };
+Item1028Fn lbl_2_data_30898[3] = { MapPropFadeOutReleaseStart, MapPropFadeOutReleaseHide, fn_2_9082C };
+Item1028Fn lbl_2_data_308A4[4] = { MapPropHoldThenFadeReleaseStart, MapPropHoldThenFadeReleaseWait, MapPropHoldThenFadeReleaseEnd, fn_2_9061C };
 Item1028Fn lbl_2_data_308B4[16] = {
     fn_2_92504, fn_2_9246C, fn_2_92394, fn_2_91C08, fn_2_91B38, fn_2_91AE4, fn_2_9197C, fn_2_918A4,
     fn_2_916C0, fn_2_91450, fn_2_911E0, fn_2_90DAC, fn_2_90BD0, fn_2_909F4, fn_2_908FC, fn_2_907F4,
 };
 Vec lbl_2_data_308F4 = { 0.0f, 0.0f, 0.0f };
-Item1028IndexFn lbl_2_data_30900[6] = { fn_2_8F688, fn_2_8F640, fn_2_8F528, fn_2_8F3D4, fn_2_8F27C, fn_2_8F0F4 };
+Item1028IndexFn lbl_2_data_30900[6] = { MapPropAmbientOverrideOff, MapPropAmbientOverrideOn, MapPropAmbientFadeInFixed, MapPropAmbientFadeOut, MapPropAmbientFadeInShow, MapPropAmbientFadeOutRelease };
 
 // The menu startup tick occupies the last word before work.c's 8-byte boundary.
 u32 lbl_2_bss_B644;
 f32 lbl_2_bss_B640;
 
 // .text:0x00092654 size:0x28
-void fn_2_92654(s32 index, u8 type) {
+void SetMapPropState(s32 index, u8 type) {
     Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
     item->_AB = type;
     item->_90 = 0;
 }
 
 // .text:0x0009257C size:0xD8
-void fn_2_9257C(void) {
+void UpdateMapProps(void) {
     s32 i;
     if (lbl_2_bss_1A8248->_44F2 == 1 || lbl_2_bss_1A8248->_44F2 == 2 || lbl_2_bss_1A8248->_44F2 == 3) {
         return;
     }
     for (i = 0; i < 29; i++) {
-        fn_2_9253C(&lbl_2_bss_1A8248->_21E0[i]);
+        RunMapProp(&lbl_2_bss_1A8248->_21E0[i]);
     }
     if (lbl_2_bss_1A824C->_1972C0 != 0) {
         lbl_2_bss_1A824C->_1972C0 = 0;
@@ -272,7 +272,7 @@ void fn_2_9257C(void) {
 }
 
 // .text:0x0009253C size:0x40
-void fn_2_9253C(Item1028* item) {
+void RunMapProp(Item1028* item) {
     item->_B8 = lbl_2_data_308B4[item->_AB];
     item->_B8(item);
 }
@@ -281,11 +281,11 @@ void fn_2_9253C(Item1028* item) {
 void fn_2_92504(Item1028* item) { lbl_2_data_307F0[item->_90](item); }
 
 // .text:0x000924B0 size:0x54
-void fn_2_924B0(Item1028* item) {
+void MenuModelObjHide(Item1028* item) {
     GXColor color = lbl_800F7478[0].ambient;
-    fn_2_8AC84(item->_78, 0);
+    MenuModelSetVisible(item->_78, 0);
     color.a = 0xFF;
-    fn_800BD2CC(0, color);
+    LITSetAmbientOverride(0, color);
 }
 
 // .text:0x000924A4 size:0xC
@@ -295,9 +295,9 @@ void fn_2_924A4(Item1028* item) { item->_90 = 1; }
 void fn_2_9246C(Item1028* item) { lbl_2_data_307F8[item->_90](item); }
 
 // .text:0x000923E4 size:0x88
-void fn_2_923E4(Item1028* item) {
-    fn_2_8AC84(item->_78, 1);
-    fn_2_8F6D0(item->_78, 0);
+void MenuModelObjShow(Item1028* item) {
+    MenuModelSetVisible(item->_78, 1);
+    MapPropSetAmbientMode(item->_78, 0);
     item->_90 = 1;
 }
 
@@ -311,33 +311,33 @@ void fn_2_923CC(Item1028* item) { item->_90 = 2; }
 void fn_2_92394(Item1028* item) { lbl_2_data_30804[item->_90](item); }
 
 // .text:0x00091D74 size:0x620
-void fn_2_91D74(Item1028* item) {
-    fn_2_8AC84(item->_78, 1);
+void MapPropIdleStart(Item1028* item) {
+    MenuModelSetVisible(item->_78, 1);
     if (item->_78 >= 1 && item->_78 <= 7) {
-        fn_2_8FB68(item->_78, 0);
+        MapPropSetAnimByIdx(item->_78, 0);
     } else if (item->_78 == 8) {
-        fn_2_8FBF8(item->_78, 0);
+        MapPropSetAnimByIdxCopy(item->_78, 0);
     } else if (item->_78 >= 10 && item->_78 <= 15) {
-        fn_2_8FAE0(item->_78, 0);
+        MapPropSetAnim10(item->_78, 0);
     } else if (item->_78 == 22) {
-        fn_2_8FA58(item->_78, 0);
+        MapPropSetAnim11(item->_78, 0);
     } else if (item->_78 == 24) {
-        fn_2_8F9D0(item->_78, 0);
+        MapPropSetAnim12(item->_78, 0);
     } else if (item->_78 == 27) {
-        fn_2_8F948(item->_78, 0);
+        MapPropSetAnim13(item->_78, 0);
     } else if (item->_78 == 25) {
-        fn_2_8F8C0(item->_78, 0);
+        MapPropSetAnim14(item->_78, 0);
     } else if (item->_78 == 26) {
-        fn_2_8F838(item->_78, 0);
+        MapPropSetAnim15(item->_78, 0);
     } else if (item->_78 == 28) {
-        fn_2_8F7B0(item->_78, 0);
+        MapPropSetAnim16(item->_78, 0);
     }
-    fn_2_8F6D0(item->_78, 0);
+    MapPropSetAmbientMode(item->_78, 0);
     item->_90 = 1;
 }
 
 // .text:0x00091C4C size:0x128
-void fn_2_91C4C(Item1028* item) {
+void MapPropIdleAnimRestart(Item1028* item) {
     s32 index = item->_78;
     Model1028* model;
     if (item->_A8 == 1) {
@@ -352,7 +352,7 @@ void fn_2_91C4C(Item1028* item) {
             item->_90 = 2;
         }
     } else if (item->_A8 == 2) {
-        if (fn_2_8F774(index) == 0.0f && lbl_2_bss_3401BC != NULL) {
+        if (MapPropGetAnimTimeLeft(index) == 0.0f && lbl_2_bss_3401BC != NULL) {
             model = &lbl_2_bss_340140->_68->_34[index];
             model->_54 = 0.0f;
             model->_5A = 1;
@@ -372,9 +372,9 @@ void fn_2_91C40(Item1028* item) { item->_90 = 2; }
 void fn_2_91C08(Item1028* item) { lbl_2_data_30810[item->_90](item); }
 
 // .text:0x00091B80 size:0x88
-void fn_2_91B80(Item1028* item) {
-    fn_2_8AC84(item->_78, 1);
-    fn_2_8F6D0(item->_78, 0);
+void MapPropShowStart(Item1028* item) {
+    MenuModelSetVisible(item->_78, 1);
+    MapPropSetAmbientMode(item->_78, 0);
     item->_90 = 1;
 }
 
@@ -400,10 +400,10 @@ void fn_2_91B1C(Item1028* item) { item->_90 = 2; }
 void fn_2_91AE4(Item1028* item) { lbl_2_data_30828[item->_90](item); }
 
 // .text:0x000919CC size:0x118
-void fn_2_919CC(Item1028* item) {
-    fn_2_8AC84(item->_78, 1);
-    fn_2_8FC88(item->_78);
-    fn_2_8F6D0(item->_78, 0);
+void MapPropShowResetAnimStart(Item1028* item) {
+    MenuModelSetVisible(item->_78, 1);
+    MapPropSetAnim0(item->_78);
+    MapPropSetAmbientMode(item->_78, 0);
     item->_90 = 1;
 }
 
@@ -417,9 +417,9 @@ void fn_2_919B4(Item1028* item) { item->_90 = 2; }
 void fn_2_9197C(Item1028* item) { lbl_2_data_30834[item->_90](item); }
 
 // .text:0x000918F4 size:0x88
-void fn_2_918F4(Item1028* item) {
-    fn_2_8AC84(item->_78, 1);
-    fn_2_8F6D0(item->_78, 2);
+void MapPropFadeInFixedStart(Item1028* item) {
+    MenuModelSetVisible(item->_78, 1);
+    MapPropSetAmbientMode(item->_78, 2);
     item->_90 = 1;
 }
 
@@ -433,10 +433,10 @@ void fn_2_918DC(Item1028* item) { item->_90 = 2; }
 void fn_2_918A4(Item1028* item) { lbl_2_data_30840[item->_90](item); }
 
 // .text:0x00091788 size:0x11C
-void fn_2_91788(Item1028* item) {
-    fn_2_8AC84(item->_78, 1);
-    fn_2_8FB68(item->_78, 1);
-    fn_2_8F6D0(item->_78, 0);
+void MapPropIdxAnimStart(Item1028* item) {
+    MenuModelSetVisible(item->_78, 1);
+    MapPropSetAnimByIdx(item->_78, 1);
+    MapPropSetAmbientMode(item->_78, 0);
     item->_90 = 1;
 }
 
@@ -444,9 +444,9 @@ void fn_2_91788(Item1028* item) {
 void fn_2_9177C(Item1028* item) { item->_90 = 2; }
 
 // .text:0x000916F8 size:0x84
-void fn_2_916F8(Item1028* item) {
-    if (fn_2_8F774(item->_78) == 0.0f) {
-        fn_2_92654(item->_78, 2);
+void MapPropIdxAnimDone(Item1028* item) {
+    if (MapPropGetAnimTimeLeft(item->_78) == 0.0f) {
+        SetMapPropState(item->_78, 2);
     }
 }
 
@@ -454,14 +454,14 @@ void fn_2_916F8(Item1028* item) {
 void fn_2_916C0(Item1028* item) { lbl_2_data_3084C[item->_90](item); }
 
 // .text:0x00091518 size:0x1A8
-void fn_2_91518(Item1028* item) {
-    fn_2_8AC84(item->_78, 1);
+void MapPropPipeAppearStart(Item1028* item) {
+    MenuModelSetVisible(item->_78, 1);
     if (item->_78 == 25) {
-        fn_2_8F8C0(item->_78, 1);
+        MapPropSetAnim14(item->_78, 1);
     } else {
-        fn_2_8F838(item->_78, 1);
+        MapPropSetAnim15(item->_78, 1);
     }
-    fn_2_8F6D0(item->_78, 0);
+    MapPropSetAmbientMode(item->_78, 0);
     item->_90 = 1;
 }
 
@@ -469,9 +469,9 @@ void fn_2_91518(Item1028* item) {
 void fn_2_9150C(Item1028* item) { item->_90 = 2; }
 
 // .text:0x00091488 size:0x84
-void fn_2_91488(Item1028* item) {
-    if (fn_2_8F774(item->_78) == 0.0f) {
-        fn_2_92654(item->_78, 2);
+void MapPropPipeAppearDone(Item1028* item) {
+    if (MapPropGetAnimTimeLeft(item->_78) == 0.0f) {
+        SetMapPropState(item->_78, 2);
     }
 }
 
@@ -479,14 +479,14 @@ void fn_2_91488(Item1028* item) {
 void fn_2_91450(Item1028* item) { lbl_2_data_30858[item->_90](item); }
 
 // .text:0x000912A8 size:0x1A8
-void fn_2_912A8(Item1028* item) {
-    fn_2_8AC84(item->_78, 1);
+void MapPropPipeUseStart(Item1028* item) {
+    MenuModelSetVisible(item->_78, 1);
     if (item->_78 == 25) {
-        fn_2_8F8C0(item->_78, 3);
+        MapPropSetAnim14(item->_78, 3);
     } else {
-        fn_2_8F838(item->_78, 3);
+        MapPropSetAnim15(item->_78, 3);
     }
-    fn_2_8F6D0(item->_78, 0);
+    MapPropSetAmbientMode(item->_78, 0);
     item->_90 = 1;
 }
 
@@ -494,9 +494,9 @@ void fn_2_912A8(Item1028* item) {
 void fn_2_9129C(Item1028* item) { item->_90 = 2; }
 
 // .text:0x00091218 size:0x84
-void fn_2_91218(Item1028* item) {
-    if (fn_2_8F774(item->_78) == 0.0f) {
-        fn_2_92654(item->_78, 2);
+void MapPropPipeUseDone(Item1028* item) {
+    if (MapPropGetAnimTimeLeft(item->_78) == 0.0f) {
+        SetMapPropState(item->_78, 2);
     }
 }
 
@@ -504,29 +504,29 @@ void fn_2_91218(Item1028* item) {
 void fn_2_911E0(Item1028* item) { lbl_2_data_30864[item->_90](item); }
 
 // .text:0x00091058 size:0x188
-void fn_2_91058(Item1028* item) {
+void MapPropBounceStart(Item1028* item) {
     Tracker1028* tracker = lbl_2_bss_1A8248;
-    fn_2_8AC84(item->_78, 1);
-    fn_2_8F7B0(item->_78, 1);
-    fn_2_8F6D0(item->_78, 0);
+    MenuModelSetVisible(item->_78, 1);
+    MapPropSetAnim16(item->_78, 1);
+    MapPropSetAmbientMode(item->_78, 0);
     item->_B5 = 1;
     item->_88 = 0.07f;
     item->_00.y = 0.0f;
     item->_28 = 0.0f;
     item->_28 = 0.0f;
-    fn_80062890(0x40);
+    StartSoundEffect(0x40);
     item->_2C = calcAngle(tracker->_1610[0]._00.x - tracker->_1610[1]._00.x,
                           tracker->_1610[0]._00.z - tracker->_1610[1]._00.z);
     item->_90 = 1;
 }
 
 // .text:0x00090EC4 size:0x194
-void fn_2_90EC4(Item1028* item) {
+void MapPropBounce(Item1028* item) {
     MenuTask1028* task = lbl_803CC1B8;
     MenuTask1028* sub;
     Mtx mtx;
     Vec step;
-    fn_2_90DE4(item, 0.0f);
+    MapPropHopArc(item, 0.0f);
     PSMTXRotRad(mtx, 'Y', item->_2C);
     step.x = 0.0f;
     step.y = 0.0f;
@@ -535,9 +535,9 @@ void fn_2_90EC4(Item1028* item) {
     item->_00.x -= step.x;
     item->_00.z -= step.z;
     if (item->_00.y >= 0.0f) {
-        fn_2_46D34(lbl_2_data_38BC[0]);
+        ChallengeAddCoins(lbl_2_data_38BC[0]);
         if (lbl_2_bss_1A8248->_43BE < 999) {
-            sub = fn_800B0A5C_insertQueue(fn_2_3FA14, 2);
+            sub = fn_800B0A5C_insertQueue(ChallengeCoinCountUpTask, 2);
             sub->_28 = 0;
             task->_10 = 0;
         } else {
@@ -548,10 +548,10 @@ void fn_2_90EC4(Item1028* item) {
 }
 
 // .text:0x00090E98 size:0x2C
-void fn_2_90E98(Item1028* item) { fn_2_92654(item->_78, 0); }
+void MapPropBounceEnd(Item1028* item) { SetMapPropState(item->_78, 0); }
 
 // .text:0x00090DE4 size:0xB4
-void fn_2_90DE4(Item1028* item, f32 floor) {
+void MapPropHopArc(Item1028* item, f32 floor) {
     f32 y;
     f32 s;
     if (item->_B5 != 0) {
@@ -573,27 +573,27 @@ void fn_2_90DE4(Item1028* item, f32 floor) {
 void fn_2_90DAC(Item1028* item) { lbl_2_data_30870[item->_90](item); }
 
 // .text:0x00090CD0 size:0xDC
-void fn_2_90CD0(Item1028* item) {
-    fn_2_8AC84(item->_78, 1);
-    fn_2_8FB68(item->_78, 0);
+void MapPropHoldThenFadeStart(Item1028* item) {
+    MenuModelSetVisible(item->_78, 1);
+    MapPropSetAnimByIdx(item->_78, 0);
     item->_9C = 28;
     item->_90 = 1;
 }
 
 // .text:0x00090C4C size:0x84
-void fn_2_90C4C(Item1028* item) {
+void MapPropHoldThenFadeWait(Item1028* item) {
     if (item->_9C-- == 0) {
         item->_8C = 0.06f;
         item->_A0 = 0;
-        fn_2_8F6D0(item->_78, 3);
+        MapPropSetAmbientMode(item->_78, 3);
         item->_90 = 2;
     }
 }
 
 // .text:0x00090C14 size:0x38
-void fn_2_90C14(Item1028* item) {
+void MapPropHoldThenFadeEnd(Item1028* item) {
     if (item->_A0 == 1) {
-        fn_2_92654(item->_78, 0);
+        SetMapPropState(item->_78, 0);
     }
 }
 
@@ -604,10 +604,10 @@ void fn_2_90C08(Item1028* item) { item->_90 = 3; }
 void fn_2_90BD0(Item1028* item) { lbl_2_data_30880[item->_90](item); }
 
 // .text:0x00090ABC size:0x114
-void fn_2_90ABC(Item1028* item) {
-    fn_2_8AC84(item->_78, 1);
-    fn_2_8FAE0(item->_78, 1);
-    fn_2_8F6D0(item->_78, 0);
+void MapPropAnim10Start(Item1028* item) {
+    MenuModelSetVisible(item->_78, 1);
+    MapPropSetAnim10(item->_78, 1);
+    MapPropSetAmbientMode(item->_78, 0);
     item->_90 = 1;
 }
 
@@ -615,9 +615,9 @@ void fn_2_90ABC(Item1028* item) {
 void fn_2_90AB0(Item1028* item) { item->_90 = 2; }
 
 // .text:0x00090A2C size:0x84
-void fn_2_90A2C(Item1028* item) {
-    if (fn_2_8F774(item->_78) == 0.0f) {
-        fn_2_92654(item->_78, 2);
+void MapPropAnim10Done(Item1028* item) {
+    if (MapPropGetAnimTimeLeft(item->_78) == 0.0f) {
+        SetMapPropState(item->_78, 2);
     }
 }
 
@@ -625,12 +625,12 @@ void fn_2_90A2C(Item1028* item) {
 void fn_2_909F4(Item1028* item) { lbl_2_data_3088C[item->_90](item); }
 
 // .text:0x0009094C size:0xA8
-void fn_2_9094C(Item1028* item) {
-    fn_2_8AC84(item->_78, 0);
+void MapPropFadeInStepStart(Item1028* item) {
+    MenuModelSetVisible(item->_78, 0);
     item->_8C = 0.08f;
     item->_A0 = 0;
-    fn_2_8AC84(item->_78, 1);
-    fn_2_8F6D0(item->_78, 4);
+    MenuModelSetVisible(item->_78, 1);
+    MapPropSetAmbientMode(item->_78, 4);
     item->_90 = 1;
 }
 
@@ -644,17 +644,17 @@ void fn_2_90934(Item1028* item) { item->_90 = 2; }
 void fn_2_908FC(Item1028* item) { lbl_2_data_30898[item->_90](item); }
 
 // .text:0x00090888 size:0x74
-void fn_2_90888(Item1028* item) {
+void MapPropFadeOutReleaseStart(Item1028* item) {
     item->_8C = 0.8f;
-    fn_2_8F6D0(item->_78, 5);
+    MapPropSetAmbientMode(item->_78, 5);
     item->_A0 = 0;
     item->_90 = 1;
 }
 
 // .text:0x00090838 size:0x50
-void fn_2_90838(Item1028* item) {
+void MapPropFadeOutReleaseHide(Item1028* item) {
     if (item->_A0 == 1) {
-        fn_2_8AC84(item->_78, 0);
+        MenuModelSetVisible(item->_78, 0);
         item->_A0 = 2;
     }
     item->_90 = 2;
@@ -667,29 +667,29 @@ void fn_2_9082C(Item1028* item) { item->_90 = 2; }
 void fn_2_907F4(Item1028* item) { lbl_2_data_308A4[item->_90](item); }
 
 // .text:0x00090718 size:0xDC
-void fn_2_90718(Item1028* item) {
-    fn_2_8AC84(item->_78, 1);
-    fn_2_8F9D0(item->_78, 2);
+void MapPropHoldThenFadeReleaseStart(Item1028* item) {
+    MenuModelSetVisible(item->_78, 1);
+    MapPropSetAnim12(item->_78, 2);
     item->_9C = 80;
     item->_A0 = 0;
     item->_90 = 1;
 }
 
 // .text:0x00090698 size:0x80
-void fn_2_90698(Item1028* item) {
+void MapPropHoldThenFadeReleaseWait(Item1028* item) {
     if (item->_9C-- == 0) {
         item->_8C = 0.02f;
-        fn_2_8F6D0(item->_78, 5);
+        MapPropSetAmbientMode(item->_78, 5);
         item->_90 = 2;
     }
 }
 
 // .text:0x00090628 size:0x70
-void fn_2_90628(Item1028* item) {
+void MapPropHoldThenFadeReleaseEnd(Item1028* item) {
     if (item->_A0 == 1) {
-        fn_2_8AC84(item->_78, 0);
+        MenuModelSetVisible(item->_78, 0);
         item->_A0 = 2;
-        fn_2_92654(item->_78, 0);
+        SetMapPropState(item->_78, 0);
     }
 }
 
@@ -697,7 +697,7 @@ void fn_2_90628(Item1028* item) {
 void fn_2_9061C(Item1028* item) { item->_90 = 3; }
 
 // .text:0x00090538 size:0xE4
-void fn_2_90538(void) {
+void MapPropsClear(void) {
     Item1028* item;
     s32 i;
     for (i = 0; i < 29; i++) {
@@ -725,7 +725,7 @@ void fn_2_90538(void) {
 }
 
 // .text:0x000904A8 size:0x90
-void fn_2_904A8(void) {
+void InitMapProps(void) {
     Item1028* item;
     s32 i;
     for (i = 0; i < 29; i++) {
@@ -752,7 +752,7 @@ void fn_2_904A8(void) {
 }
 
 // .text:0x00090428 size:0x80
-void fn_2_90428(s32 index) {
+void PlaceMapProp(s32 index) {
     Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
     memcpy(item, &lbl_2_data_3198[index]._00, sizeof(Vec));
     item->_30 = 0.0f;
@@ -760,7 +760,7 @@ void fn_2_90428(s32 index) {
 }
 
 // .text:0x000903A8 size:0x80
-void fn_2_903A8(s32 index) {
+void MapPropResetPos(s32 index) {
     Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
     memcpy(item, &lbl_2_data_369C[index]._00, sizeof(Vec));
     item->_30 = 0.0f;
@@ -768,7 +768,7 @@ void fn_2_903A8(s32 index) {
 }
 
 // .text:0x0009033C size:0x6C
-void fn_2_9033C(s32 index, Vec* pos, f32 arg2) {
+void SetMapPropPos(s32 index, Vec* pos, f32 arg2) {
     Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
     memcpy(item, pos, sizeof(Vec));
     item->_28 = arg2;
@@ -777,14 +777,14 @@ void fn_2_9033C(s32 index, Vec* pos, f32 arg2) {
 }
 
 // .text:0x0009007C size:0x2C0
-void fn_2_9007C(void) {
+void MapPropDebugPadMove(void) {
     s32 index = lbl_2_bss_1A824C->_1972BE;
-    fn_2_8FE9C(index);
-    fn_2_8FDB0(index);
+    MapPropPadMove(index);
+    MapPropStepForward(index);
 }
 
 // .text:0x0008FE9C size:0x1E0
-void fn_2_8FE9C(s32 index) {
+void MapPropPadMove(s32 index) {
     Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
     Vec pos;
     Vec diff;
@@ -795,7 +795,7 @@ void fn_2_8FE9C(s32 index) {
     pos.x += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickX / 768.0f;
     pos.z += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickY / 768.0f;
     if (diff.x != 0.0f || diff.z != 0.0f) {
-        lbl_2_bss_B640 = fn_2_4A1E8(diff.z, diff.x);
+        lbl_2_bss_B640 = MenuAtan2Safe(diff.z, diff.x);
     }
     if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & 0x40) {
         pos.y -= 0.05f;
@@ -810,7 +810,7 @@ void fn_2_8FE9C(s32 index) {
 }
 
 // .text:0x0008FDB0 size:0xEC
-void fn_2_8FDB0(s32 index) {
+void MapPropStepForward(s32 index) {
     Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
     Mtx mtx;
     Vec step;
@@ -834,7 +834,7 @@ void fn_2_8FDB0(s32 index) {
 }
 
 // .text:0x0008FD14 size:0x9C
-void fn_2_8FD14(void) {
+void MapPropsSyncModels(void) {
     Shadow1028* shadow;
     Item1028* item;
     s32 i;
@@ -850,7 +850,7 @@ void fn_2_8FD14(void) {
 }
 
 // .text:0x0008FC88 size:0x8C
-void fn_2_8FC88(s32 index) {
+void MapPropSetAnim0(s32 index) {
     s32 anim;
     Model1028* model;
     if (lbl_2_bss_3401BC != NULL) {
@@ -871,7 +871,7 @@ void fn_2_8FC88(s32 index) {
 }
 
 // .text:0x0008FBF8 size:0x90
-void fn_2_8FBF8(s32 index, s16 frame) {
+void MapPropSetAnimByIdxCopy(s32 index, s16 frame) {
     s32 anim;
     Model1028* model;
     if (lbl_2_bss_3401BC != NULL) {
@@ -892,7 +892,7 @@ void fn_2_8FBF8(s32 index, s16 frame) {
 }
 
 // .text:0x0008FB68 size:0x90
-void fn_2_8FB68(s32 index, s16 frame) {
+void MapPropSetAnimByIdx(s32 index, s16 frame) {
     s32 anim;
     Model1028* model;
     if (lbl_2_bss_3401BC != NULL) {
@@ -913,7 +913,7 @@ void fn_2_8FB68(s32 index, s16 frame) {
 }
 
 // .text:0x0008FAE0 size:0x88
-void fn_2_8FAE0(s32 index, s16 frame) {
+void MapPropSetAnim10(s32 index, s16 frame) {
     s32 anim;
     Model1028* model;
     if (lbl_2_bss_3401BC != NULL) {
@@ -934,7 +934,7 @@ void fn_2_8FAE0(s32 index, s16 frame) {
 }
 
 // .text:0x0008FA58 size:0x88
-void fn_2_8FA58(s32 index, s16 frame) {
+void MapPropSetAnim11(s32 index, s16 frame) {
     s32 anim;
     Model1028* model;
     if (lbl_2_bss_3401BC != NULL) {
@@ -955,7 +955,7 @@ void fn_2_8FA58(s32 index, s16 frame) {
 }
 
 // .text:0x0008F9D0 size:0x88
-void fn_2_8F9D0(s32 index, s16 frame) {
+void MapPropSetAnim12(s32 index, s16 frame) {
     s32 anim;
     Model1028* model;
     if (lbl_2_bss_3401BC != NULL) {
@@ -976,7 +976,7 @@ void fn_2_8F9D0(s32 index, s16 frame) {
 }
 
 // .text:0x0008F948 size:0x88
-void fn_2_8F948(s32 index, s16 frame) {
+void MapPropSetAnim13(s32 index, s16 frame) {
     s32 anim;
     Model1028* model;
     if (lbl_2_bss_3401BC != NULL) {
@@ -997,7 +997,7 @@ void fn_2_8F948(s32 index, s16 frame) {
 }
 
 // .text:0x0008F8C0 size:0x88
-void fn_2_8F8C0(s32 index, s16 frame) {
+void MapPropSetAnim14(s32 index, s16 frame) {
     s32 anim;
     Model1028* model;
     if (lbl_2_bss_3401BC != NULL) {
@@ -1018,7 +1018,7 @@ void fn_2_8F8C0(s32 index, s16 frame) {
 }
 
 // .text:0x0008F838 size:0x88
-void fn_2_8F838(s32 index, s16 frame) {
+void MapPropSetAnim15(s32 index, s16 frame) {
     s32 anim;
     Model1028* model;
     if (lbl_2_bss_3401BC != NULL) {
@@ -1039,7 +1039,7 @@ void fn_2_8F838(s32 index, s16 frame) {
 }
 
 // .text:0x0008F7B0 size:0x88
-void fn_2_8F7B0(s32 index, s16 frame) {
+void MapPropSetAnim16(s32 index, s16 frame) {
     s32 anim;
     Model1028* model;
     if (lbl_2_bss_3401BC != NULL) {
@@ -1060,13 +1060,13 @@ void fn_2_8F7B0(s32 index, s16 frame) {
 }
 
 // .text:0x0008F774 size:0x3C
-f32 fn_2_8F774(s32 index) {
+f32 MapPropGetAnimTimeLeft(s32 index) {
     Model1028* model = &lbl_2_bss_340140->_68->_34[index];
-    return fn_800B4A94(model->_00);
+    return ACTGetAnimTimeLeft(model->_00);
 }
 
 // .text:0x0008F758 size:0x1C
-void fn_2_8F758(s32 index, u8 value) {
+void MapPropSetAnimRestartMode(s32 index, u8 value) {
     Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
     item->_A8 = value;
 }
@@ -1084,7 +1084,7 @@ u8 fn_2_8F720(s32 index) {
 }
 
 // .text:0x0008F6D0 size:0x50
-void fn_2_8F6D0(s32 index, s32 kind) {
+void MapPropSetAmbientMode(s32 index, s32 kind) {
     Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
     Shadow1028* shadows = getShadows();
     if (shadows != NULL) {
@@ -1094,21 +1094,21 @@ void fn_2_8F6D0(s32 index, s32 kind) {
 }
 
 // .text:0x0008F688 size:0x48
-void fn_2_8F688(s32 index) {
+void MapPropAmbientOverrideOff(s32 index) {
     GXColor color = lbl_800F7478[0].ambient;
     color.a = 0xFF;
-    fn_800BD2CC(0, color);
+    LITSetAmbientOverride(0, color);
 }
 
 // .text:0x0008F640 size:0x48
-void fn_2_8F640(s32 index) {
+void MapPropAmbientOverrideOn(s32 index) {
     GXColor color = lbl_800F7478[0].ambient;
     color.a = 0xFF;
-    fn_800BD2CC(1, color);
+    LITSetAmbientOverride(1, color);
 }
 
 // .text:0x0008F528 size:0x118
-void fn_2_8F528(s32 index) {
+void MapPropAmbientFadeInFixed(s32 index) {
     Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
     GXColor color = lbl_800F7478[0].ambient;
     s32 alpha;
@@ -1122,10 +1122,10 @@ void fn_2_8F528(s32 index) {
         if (alpha < 0xFF) {
             color.a = 1;
             color.a = alpha;
-            fn_800BD2CC(1, color);
+            LITSetAmbientOverride(1, color);
         } else {
             color.a = 0xFF;
-            fn_800BD2CC(0, color);
+            LITSetAmbientOverride(0, color);
             item->_A6 = 2;
         }
         break;
@@ -1136,7 +1136,7 @@ void fn_2_8F528(s32 index) {
 }
 
 // .text:0x0008F3D4 size:0x154
-void fn_2_8F3D4(s32 index) {
+void MapPropAmbientFadeOut(s32 index) {
     Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
     GXColor color = lbl_800F7478[0].ambient;
     s32 alpha;
@@ -1145,7 +1145,7 @@ void fn_2_8F3D4(s32 index) {
         color.a = 0xFF;
         item->_84 = 1.0f;
         item->_A6 = 1;
-        fn_800BD2CC(1, color);
+        LITSetAmbientOverride(1, color);
     case 1:
         item->_A6 = 2;
     case 2:
@@ -1153,16 +1153,16 @@ void fn_2_8F3D4(s32 index) {
         alpha = 255.0f * item->_84;
         if (alpha > 1) {
             color.a = alpha;
-            fn_800BD2CC(1, color);
+            LITSetAmbientOverride(1, color);
         } else {
             color.a = 0;
-            fn_800BD2CC(1, color);
+            LITSetAmbientOverride(1, color);
             item->_A6 = 3;
         }
         break;
     case 3:
         color.a = 0;
-        fn_800BD2CC(1, color);
+        LITSetAmbientOverride(1, color);
         item->_A0 = 1;
         item->_84 = 0.0f;
         break;
@@ -1170,16 +1170,16 @@ void fn_2_8F3D4(s32 index) {
 }
 
 // .text:0x0008F27C size:0x158
-void fn_2_8F27C(s32 index) {
+void MapPropAmbientFadeInShow(s32 index) {
     Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
     GXColor color = lbl_800F7478[0].ambient;
     s32 alpha;
     switch (item->_A6) {
     case 0:
-        fn_2_8AC84(item->_78, 1);
+        MenuModelSetVisible(item->_78, 1);
         item->_84 = 0.0f;
         color.a = 256.0f * item->_84;
-        fn_800BD2CC(1, color);
+        LITSetAmbientOverride(1, color);
         item->_A6 = 1;
         break;
     case 1:
@@ -1188,10 +1188,10 @@ void fn_2_8F27C(s32 index) {
         if (alpha < 0xFF) {
             color.a = 1;
             color.a = alpha;
-            fn_800BD2CC(1, color);
+            LITSetAmbientOverride(1, color);
         } else {
             color.a = 0xFF;
-            fn_800BD2CC(0, color);
+            LITSetAmbientOverride(0, color);
             item->_A6 = 2;
         }
         break;
@@ -1202,7 +1202,7 @@ void fn_2_8F27C(s32 index) {
 }
 
 // .text:0x0008F0F4 size:0x188
-void fn_2_8F0F4(s32 index) {
+void MapPropAmbientFadeOutRelease(s32 index) {
     Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
     GXColor color = lbl_800F7478[0].ambient;
     s32 alpha;
@@ -1211,22 +1211,22 @@ void fn_2_8F0F4(s32 index) {
         color.a = 0xFF;
         item->_84 = 1.0f;
         item->_A6 = 1;
-        fn_800BD2CC(1, color);
+        LITSetAmbientOverride(1, color);
     case 1:
         item->_84 -= item->_8C;
         alpha = 255.0f * item->_84;
         if (alpha > 1) {
             color.a = alpha;
-            fn_800BD2CC(1, color);
+            LITSetAmbientOverride(1, color);
         } else {
             color.a = 0;
-            fn_800BD2CC(1, color);
+            LITSetAmbientOverride(1, color);
             item->_A6 = 2;
         }
         break;
     case 2:
         color.a = 0;
-        fn_800BD2CC(1, color);
+        LITSetAmbientOverride(1, color);
         item->_A0 = 1;
         item->_84 = 0.0f;
         item->_A6 = 3;
@@ -1234,7 +1234,7 @@ void fn_2_8F0F4(s32 index) {
     case 3:
         if (item->_A0 == 2) {
             color.a = 0xFF;
-            fn_800BD2CC(0, color);
+            LITSetAmbientOverride(0, color);
             item->_A6 = 4;
         }
         break;

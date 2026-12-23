@@ -4,23 +4,23 @@ The original game already records inputs during a play. These notes describe how
 
 ## From controller to simulation
 
-1. [The main loop](../src/static/static_80008E00.c) calls [`fn_800A9520`](../src/static/static_800A94C4.c) before dispatching the [frame tasks](../src/static/static_800B0A14.c). It runs `PADRead` and `PADClamp`, then updates four 32-byte [pad records](../include/static/pad_state.h) at DOL address `0x803C77B8`. Button edges and repeats depend on previous polls. Each record also holds stick and trigger values, connection status and motor state.
-2. [`fn_3_5AE0C`](../src/game/rep_D18.c) starts a match by calling [`fn_3_6D4A0`](../src/game/rep_10E8.c). This clears the button, stick and trigger fields of all four `g_Controls` entries. It calls `fn_800A97D0(16, 30)` to set direction handling.
-3. [`fn_3_5B0C4`](../src/game/rep_D18.c) increments the frame count even when a pause or delay skips `fn_3_5ACA0`. Within that simulation function, `fn_3_FF4C` precedes controller processing. Record both poll order and simulation step when tracing a game.
-4. [`fn_3_6D304`](../src/game/rep_10E8.c) translates the four ports into 16-byte [`InputStruct` records](../include/game/controls.h) at game REL `.bss` offset `0x32848`. The `repeatButtonInput` mask comes directly from the pad. The game modifies the held and pressed masks separately. It treats analog L/R values of at least 120 as presses and suppresses duplicate edges using the previous held mask. `fn_3_6CD88` computes stick angle and magnitude.
-5. `fn_3_6C938` returns zero in demo mode. Otherwise it returns the first matching team or minigame port, numbered from one. Its helper `fn_3_6CC30` filters inactive ports and selects held, newly pressed or repeating buttons. `fn_3_6C854` suppresses rumble during replay.
+1. [The main loop](../src/static/static_80008E00.c) calls [`PadRead`](../src/static/static_800A94C4.c) before dispatching the [frame tasks](../src/static/static_800B0A14.c). It runs `PADRead` and `PADClamp`, then updates four 32-byte [pad records](../include/static/pad_state.h) at DOL address `0x803C77B8`. Button edges and repeats depend on previous polls. Each record also holds stick and trigger values, connection status and motor state.
+2. [`GameSceneFinishLoad`](../src/game/rep_D18.c) starts a match by calling [`ControlsResetPads`](../src/game/rep_10E8.c). This clears the button, stick and trigger fields of all four `g_Controls` entries. It calls `PadSetStickThreshold(16, 30)` to set direction handling.
+3. [`GameUpdatePause`](../src/game/rep_D18.c) increments the frame count even when a pause or delay skips `GameFrameTick`. Within that simulation function, `StepBallRandomSeeds` precedes controller processing. Record both poll order and simulation step when tracing a game.
+4. [`ControlsReadPads`](../src/game/rep_10E8.c) translates the four ports into 16-byte [`InputStruct` records](../include/game/controls.h) at game REL `.bss` offset `0x32848`. The `repeatButtonInput` mask comes directly from the pad. The game modifies the held and pressed masks separately. It treats analog L/R values of at least 120 as presses and suppresses duplicate edges using the previous held mask. `PadStickToAngle` computes stick angle and magnitude.
+5. `FindPadPressed` returns zero in demo mode. Otherwise it returns the first matching team or minigame port, numbered from one. Its helper `PadTestButton` filters inactive ports and selects held, newly pressed or repeating buttons. `RumblePlayer` suppresses rumble during replay.
 
 Include the [match options](../include/static/game_options.h) when reproducing a play. The 40-byte record at `0x800E8754` ends just before the [menu state](../include/menus/scene.h) at `0x800E877C`. Each port has a seven-byte record at `0x07 + 7 * port`. Auto-running, auto-fielding, drop spots and easy batting use bytes 2, 3, 4 and 6 within that record. The [options screen](../src/static/static_80048EB8.c) can map a player's settings through `g_d_GameSettings.PlayerPorts`, so record that mapping too.
 
-[Minigames](../src/game/rep_31A0.c) select generated input by role and port. The four arrays in [`MiniGameStruct`](../include/game/UnknownHomes_Game.h) at 0x1DBC, 0x1DC0, 0x1DC4 and 0x1DC8 are the batting, running, pitching and fielding flags. [Chain Chomp Sprint](../src/game/rep_36D8.c) clears all four running flags in `fn_3_13C790`. [Wall Ball](../src/game/rep_3290.c) clears the pitching flags in `fn_3_113398`. Capture those flags and the generated input records at 0x1D7C when comparing a replay with CPU players.
+[Minigames](../src/game/rep_31A0.c) select generated input by role and port. The four arrays in [`MiniGameStruct`](../include/game/UnknownHomes_Game.h) at 0x1DBC, 0x1DC0, 0x1DC4 and 0x1DC8 are the batting, running, pitching and fielding flags. [Chain Chomp Sprint](../src/game/rep_36D8.c) clears all four running flags in `ChainChompSprintAiClearFlags`. [Wall Ball](../src/game/rep_3290.c) clears the pitching flags in `WallBallAiClearFlags`. Capture those flags and the generated input records at 0x1D7C when comparing a replay with CPU players.
 
 ### Menu and lineup input
 
 Menu animations can temporarily block input even when the pad readings agree. [The menu entry point](../src/menus/rep_0010.c) clears four lock counters at `0x803C663C`. [The lock handlers](../src/static/static_80062578.c) increment the counter on acquisition and clear the active flag and step when the last lock is released. With `g_d_GameSettings._10 == 0`, all ports share active flag zero while keeping separate counters and steps.
 
-The [team setup](../include/static/team_setup.h) at `0x8034E9A0` keeps four signed port assignments at offset `0x46F8`. On each call to [`fn_2_664`](../src/menus/rep_0010.c), a locked slot or an assignment of -1 clears that slot's held, pressed and repeating button masks. Otherwise the menu copies them from the assigned port. These four copies start at `0x472C` with six bytes per slot. The same setup record supplies both captain IDs at `0x46E0`, their roster slots at `0x4709`, team logos at `0x470D` and initial stars at `0x470F`.
+The [team setup](../include/static/team_setup.h) at `0x8034E9A0` keeps four signed port assignments at offset `0x46F8`. On each call to [`MenusMaskRefusedPads`](../src/menus/rep_0010.c), a locked slot or an assignment of -1 clears that slot's held, pressed and repeating button masks. Otherwise the menu copies them from the assigned port. These four copies start at `0x472C` with six bytes per slot. The same setup record supplies both captain IDs at `0x46E0`, their roster slots at `0x4709`, team logos at `0x470D` and initial stars at `0x470F`.
 
-For a trace that crosses team selection, capture the counters and [`PadLock`](../include/static/static_80062578.h) at `0x803C66B0`. The port-to-team mapping starts at offset 0x59. Starting a step clears one column of 14 animation states. [Menu initialization](../src/menus/rep_0278.c) clears all 84 states in `fn_2_1BAC`, while `fn_2_1F30` also has a path that clears just the first six. These are useful checkpoints for comparing two runs.
+For a trace that crosses team selection, capture the counters and [`PadLock`](../include/static/static_80062578.h) at `0x803C66B0`. The port-to-team mapping starts at offset 0x59. Starting a step clears one column of 14 animation states. [Menu initialization](../src/menus/rep_0278.c) clears all 84 states in `MenuInputStateClear`, while `ModeSelectMenuStep` also has a path that clears just the first six. These are useful checkpoints for comparing two runs.
 
 The [game options menu](../src/static/static_8004A1BC.c) polls both teams in order. In step 2, [`fn_800494CC`](../src/static/static_80048EB8.c) accepts a port assigned to either player and moves the shared cursor. In step 3, `fn_80049220` checks the same team's assignment and moves that team's cursor. Both handlers return while either animation step is pending. A vertical move starts animation 0x30, so the second handler call in the same frame can observe a new lock. Preserve the call order when replaying simultaneous input.
 
@@ -44,7 +44,7 @@ For live input, the destination is the active team’s slot. The source is `g_Co
 | 0x06   | s8   | Stick X                                  |
 | 0x07   | s8   | Stick Y                                  |
 
-Both recording functions mask buttons with `0xEFFF`. Playback in `fn_3_7C4E4` recomputes stick magnitude. The records omit analog trigger distances, repeat timing and controller connection changes. They cannot reproduce every input that reaches the menus or game.
+Both recording functions mask buttons with `0xEFFF`. Playback in `ReplayRecordedFrame` recomputes stick magnitude. The records omit analog trigger distances, repeat timing and controller connection changes. They cannot reproduce every input that reaches the menus or game.
 
 ### Playback and camera state
 
@@ -86,7 +86,7 @@ The eleven [live globals](../src/game/play_state.c) occupy 0x3D88 bytes beginnin
 
 The next live global, `g_UnkSimulation_31AC0`, contains the random seed and delay counters. The replay copy functions skip it. Capture those 12 bytes separately when testing a restore.
 
-The remaining eight copies complete the 0x45F0-byte snapshot. [The replay code](../src/game/rep_1330.c) uses the same 19 fields to save and restore both the start of a play (`fn_3_7CF88` and `fn_3_7C9D8`) and the live state preceding playback (`fn_3_7C7AC` and `fn_3_7C1FC`).
+The remaining eight copies complete the 0x45F0-byte snapshot. [The replay code](../src/game/rep_1330.c) uses the same 19 fields to save and restore both the start of a play (`ReplaySnapshotPlay` and `ReplayBeginPlayback`) and the live state preceding playback (`ReplaySaveState` and `ReplayRestoreState`).
 
 | Live address or offset | Live variable            | Replay offset | Snapshot member     | Bytes    |
 | ---------------------- | ------------------------ | ------------- | ------------------- | -------- |
@@ -103,11 +103,11 @@ Game offsets are relative to the game REL's `.bss`. DOL addresses are absolute. 
 
 The [HUD state](../include/game/hud_state.h) at 0x32724 contains both pointers and animation progress. The [match state](../src/game/match_state.c) at 0x32888 includes the history used by [rep_12D0](../src/game/rep_12D0.c). The [roster record](../include/game/roster_state.h) at 0x37400 has nine pairs and nine five-byte entries. The 19 snapshot copies omit these records. Their role in full-game replay needs testing.
 
-The [model code](../src/static/model.c) also keeps a separate 0x204C-byte backup at DOL address `0x8036C4FC`. The start-of-play path calls `fn_8001B2D0` to save all 13 [actor records](../include/static/model_work.h) from `lbl_8036E548.actorData` at `0x8036F14C`. On restore, `fn_8001B224` copies them back and restarts animations for eligible actors. The records contain pointers, so the raw bytes depend on the layout of the running game.
+The [model code](../src/static/model.c) also keeps a separate 0x204C-byte backup at DOL address `0x8036C4FC`. The start-of-play path calls `ReplaySaveModelSlots` to save all 13 [actor records](../include/static/model_work.h) from `lbl_8036E548.actorData` at `0x8036F14C`. On restore, `ReplayRestoreModelSlots` copies them back and restarts animations for eligible actors. The records contain pointers, so the raw bytes depend on the layout of the running game.
 
 ## Random state and frame order
 
-Before a match, [`fn_2_708`](../src/menus/rep_0010.c) adds `OSGetTick()` to the unsigned seed at `lbl_803CB750`. [`randRange_FUN_80042bf0`](../src/static/orderchange.c) and [`fn_2_14F8`](../src/menus/rep_0278.c) share [the same generator](../include/menus/random.h). Both use the high 16 bits of the next word to select an inclusive value and skip the draw when the bounds are equal. The [team and stadium selection routines](../src/static/mb_subfunc.c) can draw again to reject a duplicate or locked choice.
+Before a match, [`MenusEntryTask`](../src/menus/rep_0010.c) adds `OSGetTick()` to the unsigned seed at `lbl_803CB750`. [`randRange_FUN_80042bf0`](../src/static/orderchange.c) and [`MenuRandRange`](../src/menus/rep_0278.c) share [the same generator](../include/menus/random.h). Both use the high 16 bits of the next word to select an inclusive value and skip the draw when the bounds are equal. The [team and stadium selection routines](../src/static/mb_subfunc.c) can draw again to reject a duplicate or locked choice.
 
 [MusyX](../src/Musyx/snd_service.c) has a separate random stream. `sndRand` multiplies `last_rnd` at `0x803CBB70` by `2822053219` modulo 2³² and returns bits 6 through 21. [Sound macros](../src/Musyx/synthmacros.c) advance that stream. `mcmdRandomKey` takes one draw for random detuning when enabled, then always takes a draw for the key, even if the endpoints are equal. A replay that restores sound state should preserve this word separately from the game seed.
 
@@ -117,15 +117,15 @@ For a sound replay check, start from the same active macro list, wait queue and 
 
 The [scene dispatcher](../src/menus/rep_0200.c) saves the previous step and substep when switching scenes. The [menu tasks](../src/menus/rep_0010.c) accumulate pressed buttons on the first two ports and clear them after a consumer marks that port. A menu snapshot needs these [pending buttons and consumption flags](../include/menus/scene.h) along with the step counters. When replaying from the menus, capture the tick contribution at each call or restore the seed immediately after it. When starting from a match snapshot, check the resulting rosters, stadium and home team.
 
-[`fn_3_FF4C`](../src/game/rep_540.c) advances both ball random values before `fn_3_6D304` reads the controllers. Each update keeps the low 15 bits. At the end of `fn_3_5B0C4`, `lbl_3_data_228` receives the two current values at offsets 0x08 and 0x0C, even on a skipped simulation step. Trace these writes separately from the frame counter at offset 0x00, which increments only when `fn_3_5ACA0` runs.
+[`StepBallRandomSeeds`](../src/game/rep_540.c) advances both ball random values before `ControlsReadPads` reads the controllers. Each update keeps the low 15 bits. At the end of `GameUpdatePause`, `lbl_3_data_228` receives the two current values at offsets 0x08 and 0x0C, even on a skipped simulation step. Trace these writes separately from the frame counter at offset 0x00, which increments only when `GameFrameTick` runs.
 
-[`fn_3_5A87C`](../src/game/rep_D18.c) seeds `g_UnkSimulation_31AC0.randomState` from `FrameCountWhileNotAtMainMenu`. [`random_fn_3_9EE24`](../src/game/rep_1838.c) updates that unsigned word using the frame counter, both ball random values and the requested bound. Its division uses the previous word as an unsigned value. The simulation delay flag and countdown share this 12-byte object at game REL `.bss` offset 0x31AC0. The two input records alone carry none of this state.
+[`GameInitMatchState`](../src/game/rep_D18.c) seeds `g_UnkSimulation_31AC0.randomState` from `FrameCountWhileNotAtMainMenu`. [`random_fn_3_9EE24`](../src/game/rep_1838.c) updates that unsigned word using the frame counter, both ball random values and the requested bound. Its division uses the previous word as an unsigned value. The simulation delay flag and countdown share this 12-byte object at game REL `.bss` offset 0x31AC0. The two input records alone carry none of this state.
 
 [CPU pitcher changes](../src/game/rep_868.c) also consume this state. `fn_3_1D86C` checks the current pitcher against the stamina threshold and builds a list of eligible roster slots. It prefers players from a different character class. For a replay across a substitution, compare the eligible IDs in order, the random draw bound, the proposed positions and the change flag for the fielding team.
 
-[Minigame selection](../src/game/rep_31A0.c) can advance this same random state before the first pitch. `fn_3_10F684` draws once per CPU slot with a shrinking bound and marks each chosen entry unavailable. Other paths in `fn_3_10BE7C` call [`fn_3_9E078`](../src/game/rep_1838.c) with `useGameRandom` set to zero. This selects `random_fn_3_9EE24`. A bound of one returns zero without advancing the state. For a replay that includes team selection, compare the first draw's bound and result, the character IDs and CPU flags per port, and the random state after selection.
+[Minigame selection](../src/game/rep_31A0.c) can advance this same random state before the first pitch. `MinigameSetupChallengeOpponents` draws once per CPU slot with a shrinking bound and marks each chosen entry unavailable. Other paths in `MinigamePickCpuCharacters` call [`ShuffleList`](../src/game/rep_1838.c) with `useGameRandom` set to zero. This selects `random_fn_3_9EE24`. A bound of one returns zero without advancing the state. For a replay that includes team selection, compare the first draw's bound and result, the character IDs and CPU flags per port, and the random state after selection.
 
-The [stadium object system](../src/game/rep_1D58.c) starts its own generator from `rand()`. `fn_3_B7F70` updates the seed with `(5 * seed + 1) % 32768` and returns the remainder modulo the absolute range. `fn_3_B9124` saves the seed alongside the object copy and `fn_3_B908C` restores both. Track both the live and saved seeds at offsets 0x66 and 0x68 of `lbl_3_common_bss_350E4` when replaying a play that touches stadium objects.
+The [stadium object system](../src/game/rep_1D58.c) starts its own generator from `rand()`. `RandomIntBelow` updates the seed with `(5 * seed + 1) % 32768` and returns the remainder modulo the absolute range. `StadiumObjsSnapshot` saves the seed alongside the object copy and `StadiumObjsSave` restores both. Track both the live and saved seeds at offsets 0x66 and 0x68 of `lbl_3_common_bss_350E4` when replaying a play that touches stadium objects.
 
 ## State shared across modules
 
@@ -149,9 +149,9 @@ The first three words are heap boundaries. The [module loader](../src/static/sta
 
 ## Fielding during a throw
 
-In [the fielding update](../src/game/rep_AC8.c), `fn_3_39EB0` can call `fn_3_35E1C` when `framesSinceThrowStarted` reaches 2. The search takes the first two players in slots 0 through 5 who are neither the thrower nor covering a base (state 2). When the game assigns action 25, compare the chosen player in `g_FieldingLogic._0C2`, that player's action and the state in `_0F8`. Preserve the throw timer and the base assignments when restoring a play.
+In [the fielding update](../src/game/rep_AC8.c), `FieldersPickChaser` can call `fn_3_35E1C` when `framesSinceThrowStarted` reaches 2. The search takes the first two players in slots 0 through 5 who are neither the thrower nor covering a base (state 2). When the game assigns action 25, compare the chosen player in `g_FieldingLogic._0C2`, that player's action and the state in `_0F8`. Preserve the throw timer and the base assignments when restoring a play.
 
-**Native port hazard.** The original distance filter reads both entries even when the second index is -1. In the GYQE01 memory layout, that read at `fn_3_35E1C + 0x290` lands on `g_Runners[2]` at offset 0xB4. It can only set the missing index to -1 again. Skip negative indices before the array access in a native build. To reproduce this in the game module, let `fn_3_4C9C8` assign four bases from an empty fielding state with horizontal angle 0x300. On a throw from slot 0 to slot 2, the only remaining candidate is slot 3. The same setup with angle 0x500 leaves slot 5.
+**Native port hazard.** The original distance filter reads both entries even when the second index is -1. In the GYQE01 memory layout, that read at `fn_3_35E1C + 0x290` lands on `g_Runners[2]` at offset 0xB4. It can only set the missing index to -1 again. Skip negative indices before the array access in a native build. To reproduce this in the game module, let `AssignBaseCoverage` assign four bases from an empty fielding state with horizontal angle 0x300. On a throw from slot 0 to slot 2, the only remaining candidate is slot 3. The same setup with angle 0x500 leaves slot 5.
 
 ## Checking WebAssembly against the original game
 
@@ -179,13 +179,13 @@ python3 tests/wasm/roster_cancel.py
 
 ### Cancelling a team selection
 
-The [roster test](../tests/wasm/roster_cancel.py) compares 2,212 calls to [`fn_2_CE44`](../src/menus/rep_0318.c) with the original menus REL. It varies the input port, all 11 cursor values, controller locks, team readiness, game mode and roster contents. It compares the lineup, availability flags, menu state, and requests for audio, controller feedback and character updates. Those requests are recorded without running their handlers.
+The [roster test](../tests/wasm/roster_cancel.py) compares 2,212 calls to [`BattingOrderButtonB`](../src/menus/rep_0318.c) with the original menus REL. It varies the input port, all 11 cursor values, controller locks, team readiness, game mode and roster contents. It compares the lineup, availability flags, menu state, and requests for audio, controller feedback and character updates. Those requests are recorded without running their handlers.
 
 Rotating the position map makes each of the nine player cursors point to every roster slot. The test checks 432 individual removals and 18 full resets per port. During a full reset the PowerPC code clears the byte before the 54 availability flags for ID −1 and the byte after them for ID 54. Removing an individual entry skips ID −1 but still clears the byte for ID 54. The `availabilityWithSentinels` view in [`TeamSetup`](../include/static/team_setup.h) covers all 56 bytes.
 
 ### Challenge animation slots
 
-The [slot test](../tests/wasm/challenge_slots.py) compares [`fn_1_CDC8`](../src/challenge/rep_0610.c) with the original Challenge REL. It covers the four character IDs queued by the caller, both hands, seven modes, nine pairs of timer states and four patterns of available model nodes. A separate case checks removal of a cancelled callback. These 2,017 calls compare the selected side, timer order, animation IDs, source lists, node indices and cancellation flag. Timer queries return scripted values and the test records binding requests before the models are drawn.
+The [slot test](../tests/wasm/challenge_slots.py) compares [`HeldPropsHitTask`](../src/challenge/rep_0610.c) with the original Challenge REL. It covers the four character IDs queued by the caller, both hands, seven modes, nine pairs of timer states and four patterns of available model nodes. A separate case checks removal of a cancelled callback. These 2,017 calls compare the selected side, timer order, animation IDs, source lists, node indices and cancellation flag. Timer queries return scripted values and the test records binding requests before the models are drawn.
 
 ### Particle growth and removal
 
@@ -195,17 +195,17 @@ The sort callback alternates between keeping and reversing the list, which exerc
 
 ### Charge texture and trail
 
-The [charge test](../tests/wasm/charge_texture.py) compares [`fn_3_C1344`](../src/game/rep_1F58.c) from the original game REL with WebAssembly for 2,048 inputs. It checks both slots, all 64 texture bytes, the timer, charge level, effect flag, callback order and queued trail fields. Cases include missing actors, inactive slots and values around 95 and 100.
+The [charge test](../tests/wasm/charge_texture.py) compares [`StadiumFxStarSwingUpdate`](../src/game/rep_1F58.c) from the original game REL with WebAssembly for 2,048 inputs. It checks both slots, all 64 texture bytes, the timer, charge level, effect flag, callback order and queued trail fields. Cases include missing actors, inactive slots and values around 95 and 100.
 
 The PowerPC side runs the original sine routine and the WebAssembly side uses `Math.sin`. The test stubs the animation, particle, cache and queue calls on both sides. Unicorn skips the redundant paired-single register saves and restores. The test stops before the renderer draws the trail.
 
 ### Stadium models and draw slots
 
-The [stadium loader test](../tests/wasm/stadium_models.py) compares [`fn_3_F6FDC`](../src/game/sta_c5.c) with the original game REL in 336 configurations. It varies the number of pitchers, balls and obstacles, the file order and the mode. Mode 7 skips the pitcher and obstacle draws. The test checks model loads, animation bindings, all 25 draw slots, the links between balls and pitchers, and the 16 by 16 texture. The model and graphics calls use stubs. Both builds receive the same 512 scripted random values and a linear texture layout.
+The [stadium loader test](../tests/wasm/stadium_models.py) compares [`StaC5Setup`](../src/game/sta_c5.c) with the original game REL in 336 configurations. It varies the number of pitchers, balls and obstacles, the file order and the mode. Mode 7 skips the pitcher and obstacle draws. The test checks model loads, animation bindings, all 25 draw slots, the links between balls and pitchers, and the 16 by 16 texture. The model and graphics calls use stubs. Both builds receive the same 512 scripted random values and a linear texture layout.
 
 ### Stadium visibility
 
-The [visibility test](../tests/wasm/stadium_visibility.py) runs 1,024 cases each for `fn_3_CD968` and `fn_3_C2AA0`. Both versions receive the same scripted view and projection outputs. The test compares the transformed position, every corner passed to the projection routine by its exact float bits, and the visibility result. The camera callbacks replace the matrix math. Unicorn skips only the redundant paired-single saves and restores, leaving the scalar floating-point saves and restores in place.
+The [visibility test](../tests/wasm/stadium_visibility.py) runs 1,024 cases each for `StaC2QuadInView` and `IsRectOnScreen`. Both versions receive the same scripted view and projection outputs. The test compares the transformed position, every corner passed to the projection routine by its exact float bits, and the visibility result. The camera callbacks replace the matrix math. Unicorn skips only the redundant paired-single saves and restores, leaving the scalar floating-point saves and restores in place.
 
 The original routines accept both depth boundaries at -1 and -512. They also report visible when all four corners project outside the same edge at a valid depth. The accumulated clip mask starts at zero and stays zero under bitwise AND. Preserve this behavior for replay comparisons.
 
@@ -215,7 +215,7 @@ The [frame selection test](../tests/wasm/minigame_frames.py) runs three [animati
 
 ### Sprite fans
 
-The [sprite fan test](../tests/wasm/sprite_fans.py) compares the vertices, colors and draw count sent to `fn_800B13C0` by [`fn_8000E2D4`](../src/static/static_8000BA3C.c). Its 4,096 cases cover partial, closed and hidden fans with up to 255 segments. Unicorn skips the paired-single register saves and restores after verifying their opcodes. The scalar register saves and restores still run.
+The [sprite fan test](../tests/wasm/sprite_fans.py) compares the vertices, colors and draw count sent to `DrawSpriteVerts` by [`DrawSpriteDisc`](../src/static/static_8000BA3C.c). Its 4,096 cases cover partial, closed and hidden fans with up to 255 segments. Unicorn skips the paired-single register saves and restores after verifying their opcodes. The scalar register saves and restores still run.
 
 The original uses the incoming values of `f26` and `f27` for the two Z coordinates. The portable version and test use zero, consistent with the startup register values. A caller with different saved registers could produce a different fan. The transform rounds the Y product first and then adds the X and Z products using fused operations. Rounding the X product separately moves a vertex by one unit in case 766.
 

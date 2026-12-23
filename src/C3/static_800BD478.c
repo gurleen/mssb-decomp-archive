@@ -7,7 +7,7 @@
 extern void OSReport(const char* msg, ...);
 
 extern void fn_800BC824(struct DODisplayObj* dispObj, GXTexObj* texObj);
-extern struct { u8 _00[8]; GXTexObj* _08; }* fn_800BF068(void);
+extern struct { u8 _00[8]; GXTexObj* _08; }* GetShadowState(void);
 
 static inline void DrawSlot(ActorSlot* slot, MtxPtr camera) {
     Actor* actor = slot->actor;
@@ -50,9 +50,9 @@ static inline void ApplySlotControl(ActorSlot* slot) {
     Actor* actor = slot->actor;
 
     memcpy(&slot->actor->worldControl, &slot->control, sizeof(Control));
-    fn_800B2BFC(slot->actor, slot->_64, slot->_66);
+    ACTSetBoneRange(slot->actor, slot->_64, slot->_66);
     AnimateActorBones(actor);
-    fn_800B3F20(actor);
+    ACTBuildBoneRange(actor);
     fn_800B313C(actor);
 }
 
@@ -69,7 +69,7 @@ void fn_800BD478(Actor** actor, ActorLayoutBones* layout) {
                     if (layout->bones[i].geoFileID != 0xFFFF) {
                         dispObj = (*actor)->boneArray[j]->dispObj;
                         if (dispObj != NULL) {
-                            fn_800BC824(dispObj, fn_800BF068()->_08);
+                            fn_800BC824(dispObj, GetShadowState()->_08);
                         }
                     }
                     break;
@@ -80,7 +80,7 @@ void fn_800BD478(Actor** actor, ActorLayoutBones* layout) {
 }
 
 // .text:0x800BD548 size:0x128
-void fn_800BD548(ActorSlot* slot, u8 count, ...) {
+void ActorObjectSetDrawArgs(ActorSlot* slot, u8 count, ...) {
     va_list args;
     s32 value;
     s32 i;
@@ -120,7 +120,7 @@ void fn_800BD548(ActorSlot* slot, u8 count, ...) {
 }
 
 // .text:0x800BD670 size:0x254
-void fn_800BD670(ActorGroup* group, MtxPtr camera) {
+void ActorObjectDrawAll(ActorGroup* group, MtxPtr camera) {
     struct {
         ActorSlot* slot;
         u16 i;
@@ -138,7 +138,7 @@ void fn_800BD670(ActorGroup* group, MtxPtr camera) {
 }
 
 // .text:0x800BD8C4 size:0x160
-void fn_800BD8C4(ActorGroup* group, MtxPtr camera) {
+void ActorObjectUpdateAll(ActorGroup* group, MtxPtr camera) {
     u16 i;
 
     for (i = 0; i < group->count; i++) {
@@ -149,19 +149,19 @@ void fn_800BD8C4(ActorGroup* group, MtxPtr camera) {
                 ACTSetAnimation(slot->actor, slot->bank, NULL, slot->_0E, 0.0f, slot->_60);
             }
             if (slot->_59) {
-                fn_800B4CA0(slot->actor, slot->_5C);
+                ACTSetAnimTime(slot->actor, slot->_5C);
             }
             if (slot->_5A) {
-                fn_800B4C04(slot->actor, slot->_54);
+                ACTSetAnimSpeed(slot->actor, slot->_54);
             }
             if (slot->_5B & 2) {
-                fn_800B4AFC(slot->actor, slot->_5B & 1);
+                ACTSetAnimFlag(slot->actor, slot->_5B & 1);
             }
             Set_FUN_800b2b6c(slot->actor, slot->_68);
             if (group->slots[i]._6C) {
                 ApplySlotControl(&group->slots[i]);
             }
-            group->slots[i].actor->_98 = (group->slots[i].actor->_98 & 0xFC) | fn_800B3C04(0, group->slots[i].actor, camera);
+            group->slots[i].actor->_98 = (group->slots[i].actor->_98 & 0xFC) | ACTCullTest(0, group->slots[i].actor, camera);
             group->slots[i]._58 = 0;
             group->slots[i]._59 = 0;
             group->slots[i]._5A = 0;
@@ -171,25 +171,25 @@ void fn_800BD8C4(ActorGroup* group, MtxPtr camera) {
 }
 
 // .text:0x800BDA24 size:0x70
-void fn_800BDA24(ActorSlot* slot) {
+void ActorObjectUpdateBones(ActorSlot* slot) {
     Actor* actor = slot->actor;
 
     memcpy(&slot->actor->worldControl, &slot->control, sizeof(Control));
-    fn_800B2BFC(slot->actor, slot->_64, slot->_66);
+    ACTSetBoneRange(slot->actor, slot->_64, slot->_66);
     AnimateActorBones(actor);
-    fn_800B3F20(actor);
+    ACTBuildBoneRange(actor);
     fn_800B313C(actor);
 }
 
 // .text:0x800BDA94 size:0x1F4
-void fn_800BDA94(ActorSlot* slot, MtxPtr camera) {
+void ActorObjectDraw(ActorSlot* slot, MtxPtr camera) {
     DrawSlot(slot, camera);
 }
 
 // .text:0x800BDC88 size:0xEC
-void fn_800BDC88(ActorGroup* group, u16 index, s16 arg2, ActorLayout* layout, ANIMBank* bank, sHdr* skin) {
-    fn_800B4048(&group->slots[index].actor, layout, (s32)index);
-    fn_800B4724(group->slots[index].actor, skin);
+void ActorObjectCreate(ActorGroup* group, u16 index, s16 arg2, ActorLayout* layout, ANIMBank* bank, sHdr* skin) {
+    ACTGetFromLayout(&group->slots[index].actor, layout, (s32)index);
+    ACTSetSkinFile(group->slots[index].actor, skin);
     group->slots[index]._0E = 0;
     group->slots[index]._54 = 1.0f;
     group->slots[index]._64 = 0;

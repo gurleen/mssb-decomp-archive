@@ -8,7 +8,7 @@ void fn_3_15F998(void);
 void fn_3_15F9AC(void);
 void fn_3_15F9C0(void);
 void fn_3_15FA58(s32 count, s32* ids);
-void fn_3_15FB84(s32 count, ...);
-void fn_3_15FF28(void* arg);
+void HitSparkQueueFrame(s32 count, ...);
+void HitSparkFrameDraw(void* arg);
 
 #endif // !__GAME_rep_3CE0_H_

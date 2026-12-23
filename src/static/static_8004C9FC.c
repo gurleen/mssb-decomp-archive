@@ -10,7 +10,7 @@
 
 // Character voice and sound-effect sequencing
 
-// A fn_80034E20 descriptor (spani_default.c's SpaniDesc)
+// A SlotTaskCreate descriptor (spani_default.c's SpaniDesc)
 typedef struct CrowdDesc {
     /* 0x00 */ u16 _00;
     /* 0x02 */ u16 _02;
@@ -60,16 +60,16 @@ extern struct {
 } lbl_80371C30[];
 extern CrowdTask* lbl_803CC1B8;
 extern void fn_800B0A14_removeQueue(void);
-extern s32 fn_8000F988(CrowdTask* task, s32 kind, u16 anim, s32 voice, u16 arg4, s32 arg5);
-extern void fn_8000FD78(u16 id, s16 a, s16 b, s16 c, s16 d);
-extern void fn_8000FD54(u16 id, s16 a, s16 b, s16 c, s16 d);
-extern void fn_8000FEE8(u16 id);
-extern void fn_8000F8F4(CrowdTask* task);
-extern void fn_80034CEC(CrowdTask* task);
-extern void fn_80034E20(CrowdTask* task, CrowdDesc* desc);
-extern void fn_800363D8(CrowdTask* task, s32 id, u32 part, s32 kind, s32 value);
-extern void fn_8000FE08(s32 id, s32 arg1, s32 arg2);
-extern s32 fn_80036214(CrowdTask* task, s32 id, s32 arg2, s32 arg3);
+extern s32 TextCreateForObject(CrowdTask* task, s32 kind, u16 anim, s32 voice, u16 arg4, s32 arg5);
+extern void TextSetNumberArgs(u16 id, s16 a, s16 b, s16 c, s16 d);
+extern void TextSetStringArgs(u16 id, s16 a, s16 b, s16 c, s16 d);
+extern void TextClearSlot(u16 id);
+extern void TextReleaseTaskRefs(CrowdTask* task);
+extern void SlotTaskRelease(CrowdTask* task);
+extern void SlotTaskCreate(CrowdTask* task, CrowdDesc* desc);
+extern void SlotObjSetLayerCell(CrowdTask* task, s32 id, u32 part, s32 kind, s32 value);
+extern void TextSetString(s32 id, s32 arg1, s32 arg2);
+extern s32 SlotObjGetKeyValue(CrowdTask* task, s32 id, s32 arg2, s32 arg3);
 
 static CrowdDesc lbl_800FCA60[160] = {
     { 0, 6, 0.0f, 0.0f, { 255, 255, 255, 255 }, 2, 7, 255, 9, { 0, 0, 0 }, 0.0f, 0, 1, 0 },
@@ -419,7 +419,7 @@ static inline CrowdObj* getSlotObj(CrowdTask* task, s32 id) {
 }
 
 // .text:0x80052188 size:0x28
-void fn_80052188(void) {
+void CharSelectGridReset(void) {
     lbl_803C6028._8E = 0;
     lbl_803C6028._8F = 0;
     lbl_803C6028._90 = 0;
@@ -429,7 +429,7 @@ void fn_80052188(void) {
 }
 
 // .text:0x80051D00 size:0x488
-void fn_80051D00(void) {
+void CharSelectGridBuildSprites(void) {
     CrowdTask* task = lbl_803CC1B8;
     s32 i;
     s32 k;
@@ -439,7 +439,7 @@ void fn_80051D00(void) {
     if (lbl_803C6028._8E == 1) {
         return;
     }
-    fn_80034E20(task, lbl_800FCA60);
+    SlotTaskCreate(task, lbl_800FCA60);
     if (lbl_803C6028._8F == 1) {
         lbl_80371C30[task->_14 + 2].obj->_64 = 0x14;
     }
@@ -453,7 +453,7 @@ void fn_80051D00(void) {
             if (lbl_803C6028._4C[i] != 0) {
                 id = 54;
             }
-            fn_800363D8(task, i + 47, 1, 25, id);
+            SlotObjSetLayerCell(task, i + 47, 1, 25, id);
             lbl_80371C30[task->_14 + 47 + i].obj->_72 = lbl_800FDE60[i];
             if (lbl_803C6028._8F == 1) {
                 for (k = 0; k < 12; k++) {
@@ -486,28 +486,28 @@ void fn_80051D00(void) {
             lbl_80371C30[task->_14 + 119 + i].obj->_68 = 0;
             who = lbl_803C6028._28[i];
             if (lbl_803C6028._74[who] != 0) {
-                fn_800363D8(task, i + 119, 1, 26, who + 4);
+                SlotObjSetLayerCell(task, i + 119, 1, 26, who + 4);
             } else {
-                fn_800363D8(task, i + 119, 1, 26, who);
+                SlotObjSetLayerCell(task, i + 119, 1, 26, who);
             }
         }
     }
     for (i = 0; i < 4; i++) {
         lbl_80371C30[task->_14 + 43 + i].obj->_5C = i << 16;
         if (lbl_803C6028._74[i] != 0) {
-            fn_800363D8(task, i + 155, 1, 26, i + 4);
+            SlotObjSetLayerCell(task, i + 155, 1, 26, i + 4);
         } else {
-            fn_800363D8(task, i + 155, 1, 26, i);
+            SlotObjSetLayerCell(task, i + 155, 1, 26, i);
         }
     }
     lbl_803C6028._7C = 0;
     lbl_803C6028._92 = 0;
     task->_1C = 0;
-    lbl_803CC1B8->_00 = fn_8005138C;
+    lbl_803CC1B8->_00 = CharSelectGridTask;
 }
 
 // .text:0x8005138C size:0x974
-void fn_8005138C(void) {
+void CharSelectGridTask(void) {
     CrowdTask* task;
     CrowdObj* obj;
     s32 slotBase;
@@ -589,9 +589,9 @@ void fn_8005138C(void) {
                 }
                 who = lbl_803C6028._28[i];
                 if (lbl_803C6028._74[who] != 0) {
-                    fn_800363D8(task, c, 1, 26, who + 4);
+                    SlotObjSetLayerCell(task, c, 1, 26, who + 4);
                 } else {
-                    fn_800363D8(task, c, 1, 26, who);
+                    SlotObjSetLayerCell(task, c, 1, 26, who);
                 }
             } else {
                 obj = lbl_80371C30[task->_14 + c].obj;
@@ -648,9 +648,9 @@ void fn_8005138C(void) {
     for (i = 0; i < 4; i++) {
         if (lbl_803C6028._78[i] != 0 && task->_1C <= 1) {
             if (lbl_803C6028._74[i] != 0) {
-                fn_800363D8(task, i + 155, 1, 26, i + 4);
+                SlotObjSetLayerCell(task, i + 155, 1, 26, i + 4);
             } else {
-                fn_800363D8(task, i + 155, 1, 26, i);
+                SlotObjSetLayerCell(task, i + 155, 1, 26, i);
             }
             lbl_80371C30[task->_14 + i + 43].obj->_54 |= 2;
             lbl_80371C30[task->_14 + i + 39].obj->_54 |= 2;
@@ -681,12 +681,12 @@ void fn_8005138C(void) {
 finish:
     lbl_803C6028._8F = 0;
     lbl_803C6028._7C = 2;
-    fn_80034CEC(task);
+    SlotTaskRelease(task);
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x80050FE8 size:0x3A4
-void fn_80050FE8(s32 a, s32 b, s32 c, s32 d, s32 mode, s32 open) {
+void CharSelectGridOpen(s32 a, s32 b, s32 c, s32 d, s32 mode, s32 open) {
     s32 i;
 
     lbl_803C6028._91 = open;
@@ -748,7 +748,7 @@ void fn_80050FE8(s32 a, s32 b, s32 c, s32 d, s32 mode, s32 open) {
 }
 
 // .text:0x80050F78 size:0x70
-s32 fn_80050F78(s32 mode) {
+s32 CharSelectGridClose(s32 mode) {
     if (lbl_803C6028._7C == 0) {
         if (mode == 2) {
             lbl_803C6028._7C = 4;
@@ -767,7 +767,7 @@ s32 fn_80050F78(s32 mode) {
 }
 
 // .text:0x80050760 size:0x818
-s16 fn_80050760(s32 player, u16 held, u16 trig, u16 rep, s32 solo) {
+s16 CharSelectMoveCursor(s32 player, u16 held, u16 trig, u16 rep, s32 solo) {
     s32 taken[36];
     s32 count;
     s32 i;
@@ -902,7 +902,7 @@ s16 fn_80050760(s32 player, u16 held, u16 trig, u16 rep, s32 solo) {
 }
 
 // .text:0x800506E8 size:0x78
-void fn_800506E8(s8 v, s32 kind, s32 on) {
+void CharSelectSetCellOwner(s8 v, s32 kind, s32 on) {
     s32 i;
     s32 id = lbl_800E8558[kind].baseId;
 
@@ -919,7 +919,7 @@ void fn_800506E8(s8 v, s32 kind, s32 on) {
 }
 
 // .text:0x80050138 size:0x5B0
-void fn_80050138(s32 search, s32 a, s32 b, s32 c, s32 d, s32 force) {
+void CharSelectSetCursors(s32 search, s32 a, s32 b, s32 c, s32 d, s32 force) {
     s32 kinds[4];
     s32 seat[36];
     u8* order;
@@ -1097,7 +1097,7 @@ s32 fn_8004FDE8(s32 from, s32 to) {
 }
 
 // .text:0x8004FDA0 size:0x48
-void fn_8004FDA0(s32 id) {
+void CharSelectGridMarkTaken(s32 id) {
     s32 i;
 
     for (i = 0; i < 36; i++) {
@@ -1109,7 +1109,7 @@ void fn_8004FDA0(s32 id) {
 }
 
 // .text:0x8004FD64 size:0x3C
-s32 fn_8004FD64(s32 i) {
+s32 CharSelectGridPick(s32 i) {
     s16 slot = lbl_803C6028._18[i];
 
     if (lbl_803C6028._4C[slot] != 0) {
@@ -1119,13 +1119,13 @@ s32 fn_8004FD64(s32 i) {
 }
 
 // .text:0x8004F964 size:0x400
-void fn_8004F964(void) {
+void CaptainSelectBuildGrid(void) {
     CrowdTask* task;
     s32 i;
     s32 k;
     s8 who;
 
-    fn_80034E20(task = lbl_803CC1B8, lbl_800FDF48);
+    SlotTaskCreate(task = lbl_803CC1B8, lbl_800FDF48);
     if (lbl_803C6028._90 != 0) {
         lbl_80371C30[task->_14 + 2].obj->_5C = 0x370000;
         lbl_80371C30[task->_14 + 2].obj->_68 = 4;
@@ -1138,7 +1138,7 @@ void fn_8004F964(void) {
         lbl_80371C30[task->_14 + 1].obj->_68 = 1;
     }
     for (i = 0; i < 12; i++) {
-        fn_800363D8(task, i + 23, 1, 25, lbl_800FE5D4[i]);
+        SlotObjSetLayerCell(task, i + 23, 1, 25, lbl_800FE5D4[i]);
         lbl_80371C30[task->_14 + 23 + i].obj->_72 = lbl_800FE5C8[i];
         if (lbl_803C6028._90 != 0) {
             for (k = 0; k < 12; k++) {
@@ -1162,29 +1162,29 @@ void fn_8004F964(void) {
             lbl_80371C30[task->_14 + 35 + i].obj->_68 = 0;
             who = lbl_803C6028._28[i];
             if (lbl_803C6028._74[who] != 0) {
-                fn_800363D8(task, i + 35, 1, 26, who + 4);
+                SlotObjSetLayerCell(task, i + 35, 1, 26, who + 4);
             } else {
-                fn_800363D8(task, i + 35, 1, 26, who);
+                SlotObjSetLayerCell(task, i + 35, 1, 26, who);
             }
         }
     }
     for (i = 0; i < 4; i++) {
         lbl_80371C30[task->_14 + 19 + i].obj->_5C = i << 16;
         if (lbl_803C6028._74[i] != 0) {
-            fn_800363D8(task, i + 47, 1, 26, i + 4);
+            SlotObjSetLayerCell(task, i + 47, 1, 26, i + 4);
         } else {
-            fn_800363D8(task, i + 47, 1, 26, i);
+            SlotObjSetLayerCell(task, i + 47, 1, 26, i);
         }
     }
     lbl_803C6028._7D = 0;
     lbl_803C6028._92 = 0;
     task->_1C = 0;
     lbl_803C6028._8E = 1;
-    lbl_803CC1B8->_00 = fn_8004F10C;
+    lbl_803CC1B8->_00 = CaptainSelectGridTask;
 }
 
 // .text:0x8004F10C size:0x858
-void fn_8004F10C(void) {
+void CaptainSelectGridTask(void) {
     CrowdTask* task;
     CrowdObj* obj;
     s32 slotBase;
@@ -1278,9 +1278,9 @@ void fn_8004F10C(void) {
                 }
                 who = lbl_803C6028._28[i];
                 if (lbl_803C6028._74[who] != 0) {
-                    fn_800363D8(task, c, 1, 26, who + 4);
+                    SlotObjSetLayerCell(task, c, 1, 26, who + 4);
                 } else {
-                    fn_800363D8(task, c, 1, 26, who);
+                    SlotObjSetLayerCell(task, c, 1, 26, who);
                 }
             } else {
                 obj = lbl_80371C30[task->_14 + c].obj;
@@ -1330,9 +1330,9 @@ void fn_8004F10C(void) {
     for (i = 0; i < 4; i++) {
         if (lbl_803C6028._78[i] != 0 && task->_1C == 1) {
             if (lbl_803C6028._74[i] != 0) {
-                fn_800363D8(task, i + 47, 1, 26, i + 4);
+                SlotObjSetLayerCell(task, i + 47, 1, 26, i + 4);
             } else {
-                fn_800363D8(task, i + 47, 1, 26, i);
+                SlotObjSetLayerCell(task, i + 47, 1, 26, i);
             }
             lbl_80371C30[task->_14 + i + 19].obj->_54 |= 2;
             lbl_80371C30[task->_14 + i + 15].obj->_54 |= 2;
@@ -1363,7 +1363,7 @@ void fn_8004F10C(void) {
 finish:
     lbl_803C6028._7D = 2;
     lbl_803C6028._8E = 0;
-    fn_80034CEC(task);
+    SlotTaskRelease(task);
     fn_800B0A14_removeQueue();
 }
 
@@ -1426,7 +1426,7 @@ s32 fn_8004EE84(s32 mode) {
 }
 
 // .text:0x8004E62C size:0x858
-s16 fn_8004E62C(s32 player, u16 held, u16 trig, u16 rep) {
+s16 CaptainSelectMoveCursor(s32 player, u16 held, u16 trig, u16 rep) {
     s32 taken[12];
     s32 count;
     s32 i;
@@ -1546,7 +1546,7 @@ s16 fn_8004E62C(s32 player, u16 held, u16 trig, u16 rep) {
 }
 
 // .text:0x8004E5B4 size:0x78
-void fn_8004E5B4(s8 v, s32 kind, s32 on) {
+void CaptainSelectSetCellOwner(s8 v, s32 kind, s32 on) {
     s32 i;
     s32 id = lbl_800E8558[kind].baseId;
 
@@ -1563,7 +1563,7 @@ void fn_8004E5B4(s8 v, s32 kind, s32 on) {
 }
 
 // .text:0x8004E504 size:0xB0
-void fn_8004E504(s32 search, s32 a, s32 b, s32 c, s32 d) {
+void CaptainSelectSetCursors(s32 search, s32 a, s32 b, s32 c, s32 d) {
     s32 kinds[4];
     u8* order;
     s32 id;
@@ -1594,26 +1594,26 @@ void fn_8004E504(s32 search, s32 a, s32 b, s32 c, s32 d) {
 }
 
 // .text:0x8004E2EC size:0x218
-void fn_8004E2EC(void) {
+void CaptainSelectBuildPortrait(void) {
     CrowdTask* task;
     s32 sel = lbl_803C6028._8C;
     s32 i;
 
     lbl_800FE604[2]._02 = lbl_803CB870[sel];
-    fn_80034E20(task = lbl_803CC1B8, lbl_800FE604);
+    SlotTaskCreate(task = lbl_803CC1B8, lbl_800FE604);
     for (i = 0; i < 6; i++) {
         if (i == 5 && sel == 0) {
             continue;
         }
-        fn_800363D8(task, i + 11, 1, 25, lbl_800FE930[sel][i]);
+        SlotObjSetLayerCell(task, i + 11, 1, 25, lbl_800FE930[sel][i]);
         lbl_80371C30[task->_14 + 11 + i].obj->_72 = lbl_800FE924[sel][i];
         lbl_80371C30[task->_14 + 17 + i].obj->_54 &= ~2;
         lbl_80371C30[task->_14 + 17 + i].obj->_72 = lbl_800FE924[sel][i];
-        fn_800363D8(task, i + 17, 1, 26, lbl_803C6028._8D);
+        SlotObjSetLayerCell(task, i + 17, 1, 26, lbl_803C6028._8D);
         lbl_80371C30[task->_14 + 3 + i].obj->_72 = lbl_800FE924[sel][i];
     }
     getSlotObj(task, 10)->_5C = lbl_803C6028._8D << 16;
-    fn_800363D8(task, 23, 1, 26, lbl_803C6028._8D);
+    SlotObjSetLayerCell(task, 23, 1, 26, lbl_803C6028._8D);
     if (sel == 0) {
         getSlotObj(task, 8)->_54 &= ~2;
         getSlotObj(task, 16)->_54 &= ~2;
@@ -1622,11 +1622,11 @@ void fn_8004E2EC(void) {
     lbl_803C6028._7E = 0;
     lbl_803C6028._92 = 0;
     task->_1C = 0;
-    lbl_803CC1B8->_00 = fn_8004DB90;
+    lbl_803CC1B8->_00 = CaptainSelectPortraitTask;
 }
 
 // .text:0x8004DB90 size:0x75C
-void fn_8004DB90(void) {
+void CaptainSelectPortraitTask(void) {
     CrowdTask* task;
     CrowdObj* obj;
     s32 frame;
@@ -1674,7 +1674,7 @@ void fn_8004DB90(void) {
                 }
             } else if (lbl_803C6028._28[i] >= 0) {
                 lbl_80371C30[task->_14 + a].obj->_68 = 1;
-                color = fn_80036214(task, 0, 0, lbl_803C6028._8D);
+                color = SlotObjGetKeyValue(task, 0, 0, lbl_803C6028._8D);
                 obj = lbl_80371C30[task->_14 + 3 + i].obj;
                 obj->_58 = (color & 0xFFFFFF00) | (obj->_58 & 0xFF);
                 lbl_80371C30[task->_14 + b].obj->_68 = 1;
@@ -1689,7 +1689,7 @@ void fn_8004DB90(void) {
                         }
                     }
                 }
-                fn_800363D8(task, c, 1, 26, lbl_803C6028._28[i]);
+                SlotObjSetLayerCell(task, c, 1, 26, lbl_803C6028._28[i]);
             } else {
                 obj = lbl_80371C30[task->_14 + c].obj;
                 if ((obj->_5C >> 16) > 12) {
@@ -1763,7 +1763,7 @@ void fn_8004DB90(void) {
     return;
 finish:
     lbl_803C6028._7E = 2;
-    fn_80034CEC(task);
+    SlotTaskRelease(task);
     fn_800B0A14_removeQueue();
 }
 
@@ -1814,7 +1814,7 @@ s32 fn_8004D93C(s32 mode) {
 }
 
 // .text:0x8004D57C size:0x3C0
-s16 fn_8004D57C(s32 player, s32 trig, u16 rep) {
+s16 CaptainSelectStepCursor(s32 player, s32 trig, u16 rep) {
     s32 taken[36];
     s32 count;
     s32 i;
@@ -1937,7 +1937,7 @@ void fn_8004D460(s32 search, s32 kind) {
 }
 
 // .text:0x8004D0F0 size:0x370
-void fn_8004D0F0(void) {
+void MessageWindowCreate(void) {
     CrowdTask* task = lbl_803CC1B8;
 
     if (lbl_803C5F74._00 != 0) {
@@ -1945,7 +1945,7 @@ void fn_8004D0F0(void) {
         return;
     }
     lbl_803C5F74._00 = 1;
-    fn_80034E20(task, lbl_800FE96C);
+    SlotTaskCreate(task, lbl_800FE96C);
     if (lbl_803C5F74._04 == 0) {
         lbl_80371C30[task->_14].obj->_54 &= ~2;
     }
@@ -1969,7 +1969,7 @@ void fn_8004D0F0(void) {
         lbl_80371C30[task->_14 + 4].obj->_54 &= ~2;
         lbl_80371C30[task->_14 + 5].obj->_54 &= ~2;
     } else {
-        fn_800363D8(task, 4, 1, 0xCD, lbl_803C5F74._02);
+        SlotObjSetLayerCell(task, 4, 1, 0xCD, lbl_803C5F74._02);
         lbl_80371C30[task->_14 + 3].obj->_54 &= ~2;
     }
     if (lbl_803C5F74._01 != 10) {
@@ -1987,11 +1987,11 @@ void fn_8004D0F0(void) {
     }
     task->_18 = 0;
     task->_1A = 0;
-    lbl_803CC1B8->_00 = fn_8004CCC0;
+    lbl_803CC1B8->_00 = MessageWindowTask;
 }
 
 // .text:0x8004CCC0 size:0x430
-void fn_8004CCC0(void) {
+void MessageWindowTask(void) {
     CrowdTask* task = lbl_803CC1B8;
     CrowdObj* obj;
     u32 frame;
@@ -2001,14 +2001,14 @@ void fn_8004CCC0(void) {
     if (lbl_803C5F74._03 == 0) {
         lbl_803C5F74._03 = 1;
         if (lbl_803C5F74._1A >= 0) {
-            id = lbl_803C5F74._16 = fn_8000F988(task, 8, lbl_800FEAAC[lbl_803C5F74._01][2], lbl_803C5F74._1A, lbl_803C5F74._18, 0);
+            id = lbl_803C5F74._16 = TextCreateForObject(task, 8, lbl_800FEAAC[lbl_803C5F74._01][2], lbl_803C5F74._1A, lbl_803C5F74._18, 0);
             lbl_80366B18.boxes[id].alignX = 1;
             lbl_80366B18.boxes[id].alignY = 1;
             if (lbl_803C5F74._1B != 0) {
-                fn_8000FD78(id, lbl_803C5F74._06, lbl_803C5F74._08, lbl_803C5F74._0A, lbl_803C5F74._0C);
+                TextSetNumberArgs(id, lbl_803C5F74._06, lbl_803C5F74._08, lbl_803C5F74._0A, lbl_803C5F74._0C);
             }
             if (lbl_803C5F74._1C != 0) {
-                fn_8000FD54(lbl_803C5F74._16, lbl_803C5F74._0E, lbl_803C5F74._10, lbl_803C5F74._12, lbl_803C5F74._14);
+                TextSetStringArgs(lbl_803C5F74._16, lbl_803C5F74._0E, lbl_803C5F74._10, lbl_803C5F74._12, lbl_803C5F74._14);
             }
         }
     } else if (lbl_803C5F74._03 == 1) {
@@ -2090,18 +2090,18 @@ void fn_8004CCC0(void) {
     return;
 finish:
     if (lbl_803C5F74._1A >= 0) {
-        fn_8000FEE8(lbl_803C5F74._16);
-        fn_8000F8F4(task);
+        TextClearSlot(lbl_803C5F74._16);
+        TextReleaseTaskRefs(task);
     }
     lbl_803C5F74._03 = 4;
     lbl_803C5F74._00 = 0;
-    fn_80034CEC(task);
+    SlotTaskRelease(task);
     fn_800B0A14_removeQueue();
     lbl_80366158._20 = 1;
 }
 
 // .text:0x8004CC4C size:0x74
-void fn_8004CC4C(s32 a, s32 b, s32 c, s32 d, u16 e) {
+void MessageWindowOpen(s32 a, s32 b, s32 c, s32 d, u16 e) {
     VoiceState* v = &lbl_803C5F74;
 
     if (v->_00 != 0) {
@@ -2131,19 +2131,19 @@ void fn_8004CC4C(s32 a, s32 b, s32 c, s32 d, u16 e) {
 }
 
 // .text:0x8004CC2C size:0x20
-void fn_8004CC2C(void) {
+void MessageWindowRequestClose(void) {
     if (lbl_803C5F74._03 != 4) {
         lbl_803C5F74._03 = 3;
     }
 }
 
 // .text:0x8004CC18 size:0x14
-void fn_8004CC18(void) {
+void MessageWindowClose(void) {
     lbl_803C5F74._03 = 4;
 }
 
 // .text:0x8004CA6C size:0x1AC
-s32 fn_8004CA6C(u16 buttons) {
+s32 MessageWindowPollYesNo(u16 buttons) {
     BOOL expired;
 
     if (lbl_803C5F74._03 == 4) {
@@ -2188,7 +2188,7 @@ s32 fn_8004CA6C(u16 buttons) {
 }
 
 // .text:0x8004CA48 size:0x24
-void fn_8004CA48(s16 a, s16 b, s16 c, s16 d) {
+void MessageWindowSetStringArgs(s16 a, s16 b, s16 c, s16 d) {
     lbl_803C5F74._1C = 1;
     lbl_803C5F74._0E = a;
     lbl_803C5F74._10 = b;
@@ -2197,17 +2197,17 @@ void fn_8004CA48(s16 a, s16 b, s16 c, s16 d) {
 }
 
 // .text:0x8004CA14 size:0x34
-void fn_8004CA14(s32 arg1, s32 arg2) {
-    fn_8000FE08(lbl_803C5F74._16, arg1, arg2);
+void MessageWindowSetText(s32 arg1, s32 arg2) {
+    TextSetString(lbl_803C5F74._16, arg1, arg2);
 }
 
 // .text:0x8004CA08 size:0xC
-void fn_8004CA08(s32 v) {
+void MessageWindowSetAutoAdvance(s32 v) {
     lbl_803CB878[0] = v;
     lbl_803CB874 = v;
 }
 
 // .text:0x8004C9FC size:0xC
-void fn_8004C9FC(void) {
+void MessageWindowResetAutoAdvance(void) {
     lbl_803CB874 = lbl_803CB878[0];
 }

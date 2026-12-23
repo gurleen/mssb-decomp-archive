@@ -26,5 +26,5 @@ void setup(int id, int slot, int timer, int flagged, int mode) {
 }
 
 int flags(int slot) {
-    return lbl_3_common_bss_35154._477[slot] | ((actor._05C == fn_3_C0DD8) << 1);
+    return lbl_3_common_bss_35154._477[slot] | ((actor._05C == StadiumFxStarSwingTevHook) << 1);
 }

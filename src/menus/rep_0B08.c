@@ -159,7 +159,7 @@ extern struct {
     /* 0x1978F1 */ u8 _1978F1;
 } *lbl_2_bss_1A824C;
 
-extern void fn_800BD2CC(s32 arg0, GXColor color);
+extern void LITSetAmbientOverride(s32 arg0, GXColor color);
 extern void fn_800B0A14_removeQueue(void);
 
 // Points to starMissionCompletionTracker
@@ -173,26 +173,26 @@ static inline void scaleVec(Vec* src, Vec* dst, f32 scale) {
 
 static inline f32 calcAngle(f32 dx, f32 dz) { return atan2(-dx, -dz); }
 
-Obj0B08Fn lbl_2_data_2A1E8[3] = { fn_2_71C6C, fn_2_71B80, fn_2_71A70 };
-Obj0B08Fn lbl_2_data_2A1F4[3] = { fn_2_71098, fn_2_709A0, fn_2_705C0 };
-Obj0B08Fn lbl_2_data_2A200[2] = { fn_2_704AC, fn_2_704A0 };
-Obj0B08Fn lbl_2_data_2A208[2] = { fn_2_70110, fn_2_6FE6C };
-Obj0B08Fn lbl_2_data_2A210[4] = { fn_2_6FB0C, fn_2_6F88C, fn_2_6F78C, fn_2_6F72C };
-Obj0B08Fn lbl_2_data_2A220[5] = { fn_2_6F104, fn_2_6ED30, fn_2_6EA74, fn_2_6E88C, fn_2_6E880 };
-Obj0B08Fn lbl_2_data_2A234[5] = { fn_2_6E1D0, fn_2_6DE54, fn_2_6DB30, fn_2_6D968, fn_2_6D878 };
-Obj0B08Fn lbl_2_data_2A248[2] = { fn_2_6D754, fn_2_6D748 };
-Obj0B08Fn lbl_2_data_2A250[3] = { fn_2_6D5D4, fn_2_6D4F8, fn_2_6D4E8 };
-Obj0B08Fn lbl_2_data_2A25C[3] = { fn_2_6D374, fn_2_6D298, fn_2_6D288 };
-Obj0B08Fn lbl_2_data_2A268[3] = { fn_2_6D164, fn_2_6D088, fn_2_6D078 };
-Obj0B08Fn lbl_2_data_2A274[3] = { fn_2_6CDD4, fn_2_6CCB8, fn_2_6CBB0 };
-Obj0B08Fn lbl_2_data_2A280[3] = { fn_2_6C988, fn_2_6C97C, fn_2_6C970 };
-Obj0B08Fn lbl_2_data_2A28C[4] = { fn_2_6C5E0, fn_2_6C348, fn_2_6C2E8, fn_2_6C2C4 };
-Obj0B08Fn lbl_2_data_2A29C[4] = { fn_2_6C190, fn_2_6C120, fn_2_6C020, fn_2_6BFC0 };
-Obj0B08Fn lbl_2_data_2A2AC[3] = { fn_2_6BE80, fn_2_6BDE0, fn_2_6BDD4 };
-Obj0B08Fn lbl_2_data_2A2B8[3] = { fn_2_6BCAC, fn_2_6BC0C, fn_2_6BC00 };
-Obj0B08Fn lbl_2_data_2A2C4[4] = { fn_2_6BB7C, fn_2_6BAD8, fn_2_6BAAC, fn_2_6BA50 };
-Obj0B08Fn lbl_2_data_2A2D4[3] = { fn_2_6B744, fn_2_6B620, fn_2_6B4FC };
-Obj0B08Fn lbl_2_data_2A2E0[3] = { fn_2_6B238, fn_2_6B120, fn_2_6B024 };
+Obj0B08Fn lbl_2_data_2A1E8[3] = { MapWalkerWalkToNodeStart, MapWalkerWalkToNodeStep, MapWalkerWalkToNodeSettle };
+Obj0B08Fn lbl_2_data_2A1F4[3] = { MapPlayerWalkState, MapPlayerWalkStep, MapPlayerWalkSettle };
+Obj0B08Fn lbl_2_data_2A200[2] = { MapWalkerStandStart, fn_2_704A0 };
+Obj0B08Fn lbl_2_data_2A208[2] = { MapPlayerIdleStart, MapPlayerIdleStep };
+Obj0B08Fn lbl_2_data_2A210[4] = { MapWalkerIdleWatchStart, MapWalkerIdleWatchPoll, MapWalkerIdleWatchTurn, MapWalkerIdleWatchWaitAway };
+Obj0B08Fn lbl_2_data_2A220[5] = { MapWalkerRoamState, MapWalkerRoamWalk, MapWalkerRoamPause, MapWalkerTurnToPlayer, fn_2_6E880 };
+Obj0B08Fn lbl_2_data_2A234[5] = { MapWalkerPatrolStart, MapWalkerPatrolWalk, MapWalkerPatrolPause, MapWalkerPatrolTurnToPlayer, MapWalkerPatrolHeldWait };
+Obj0B08Fn lbl_2_data_2A248[2] = { MapWalkerStandResetFacingStart, fn_2_6D748 };
+Obj0B08Fn lbl_2_data_2A250[3] = { MapWalkerPlayMotion2Start, MapWalkerPlayMotion2Follow, MapWalkerPlayMotion2HoldTick };
+Obj0B08Fn lbl_2_data_2A25C[3] = { MapWalkerPlayMotion3Start, MapWalkerPlayMotion3Follow, MapWalkerPlayMotion3HoldTick };
+Obj0B08Fn lbl_2_data_2A268[3] = { MapWalkerPlayMotion4Start, MapWalkerPlayMotion4Follow, MapWalkerPlayMotion4HoldTick };
+Obj0B08Fn lbl_2_data_2A274[3] = { MapWalkerNodeArriveStart, MapWalkerNodeArriveStep, MapWalkerNodeArriveSettle };
+Obj0B08Fn lbl_2_data_2A280[3] = { MapWalkerAppearStart, fn_2_6C97C, fn_2_6C970 };
+Obj0B08Fn lbl_2_data_2A28C[4] = { MapWalkerWalkOffStart, MapWalkerWalkOffFirstLeg, MapWalkerWalkOffSecondLeg, MapWalkerWalkOffDone };
+Obj0B08Fn lbl_2_data_2A29C[4] = { MapWalkerFaceOnApproachStart, MapWalkerFaceOnApproachWaitNear, MapWalkerFaceOnApproachTurn, MapWalkerFaceOnApproachWaitAway };
+Obj0B08Fn lbl_2_data_2A2AC[3] = { MapWalkerFadeInIdleStart, MapWalkerFadeInIdleStep, fn_2_6BDD4 };
+Obj0B08Fn lbl_2_data_2A2B8[3] = { MapWalkerFadeInMotion9Start, MapWalkerFadeInMotion9Step, fn_2_6BC00 };
+Obj0B08Fn lbl_2_data_2A2C4[4] = { MapWalkerFadeOutStart, MapWalkerFadeOutStep, MapWalkerFadeOutRestoreAlpha, MapWalkerAmbientOverrideOff };
+Obj0B08Fn lbl_2_data_2A2D4[3] = { MapWalkerWarpEnterStart, MapWalkerWarpEnterWalk, MapWalkerWarpEnterFinish };
+Obj0B08Fn lbl_2_data_2A2E0[3] = { MapWalkerWarpExitStart, MapWalkerWarpExitWalk, MapWalkerWarpExitFinish };
 Obj0B08Fn lbl_2_data_2A2EC[21] = {
     fn_2_71EFC, fn_2_71EC4, fn_2_71A38, fn_2_70588, fn_2_7045C, fn_2_6FE34, fn_2_6F6F4,
     fn_2_6E848, fn_2_6D840, fn_2_6D710, fn_2_6D4B0, fn_2_6D250, fn_2_6D040, fn_2_6CB78,
@@ -204,7 +204,7 @@ u8 lbl_2_bss_A174[0x6CC];
 f32 lbl_2_bss_A170;
 
 // .text:0x00072054 size:0x28
-void fn_2_72054(s32 index, u8 type) {
+void SetMapWalkerState(s32 index, u8 type) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     obj->_C3 = type;
     obj->_94 = 0;
@@ -217,13 +217,13 @@ void fn_2_72038(s32 index, s16 value) {
 }
 
 // .text:0x00071F60 size:0xD8
-void fn_2_71F60(void) {
+void UpdateMapWalkers(void) {
     s32 i;
     if (lbl_2_bss_1A8248->_44F2 == 1 || lbl_2_bss_1A8248->_44F2 == 2 || lbl_2_bss_1A8248->_44F2 == 3) {
         return;
     }
     for (i = 0; i < 8; i++) {
-        fn_2_71F20(&lbl_2_bss_1A8248->_1610[i]);
+        RunMapWalker(&lbl_2_bss_1A8248->_1610[i]);
     }
     if (lbl_2_bss_1A824C->_1972BC != 0) {
         lbl_2_bss_1A824C->_1972BC = 0;
@@ -232,31 +232,31 @@ void fn_2_71F60(void) {
 }
 
 // .text:0x00071F20 size:0x40
-void fn_2_71F20(Obj0B08* obj) {
+void RunMapWalker(Obj0B08* obj) {
     obj->_D4 = lbl_2_data_2A2EC[obj->_C3];
     obj->_D4(obj);
 }
 
 // .text:0x00071EFC size:0x24
-void fn_2_71EFC(Obj0B08* obj) { fn_2_68F08(obj->_80, 0); }
+void fn_2_71EFC(Obj0B08* obj) { MapWalkerSetActive(obj->_80, 0); }
 
 // .text:0x00071EC4 size:0x38
 void fn_2_71EC4(Obj0B08* obj) { lbl_2_data_2A1E8[obj->_94](obj); }
 
 // .text:0x00071C6C size:0x258
-void fn_2_71C6C(Obj0B08* obj) {
+void MapWalkerWalkToNodeStart(Obj0B08* obj) {
     s32 index = obj->_80;
-    fn_2_68F08(index, 1);
+    MapWalkerSetActive(index, 1);
     memcpy(&obj->_74, &lbl_2_data_2EA4[lbl_2_bss_1A8248->_1610[0]._B0], sizeof(Vec));
-    fn_2_6A450(index, obj->_74.x, obj->_74.z);
+    MapWalkerSetWalkTarget(index, obj->_74.x, obj->_74.z);
     obj->_BA = 13;
-    fn_2_68FBC(index, 0);
+    MenuCharSetMotion(index, 0);
     obj->_94 = 1;
 }
 
 // .text:0x00071B80 size:0xEC
-void fn_2_71B80(Obj0B08* obj) {
-    fn_2_69E1C(obj->_80);
+void MapWalkerWalkToNodeStep(Obj0B08* obj) {
+    MapWalkerWalkStep(obj->_80);
     fn_2_68260(obj);
     if (obj->_50 <= 0.0f) {
         obj->_BA = 4;
@@ -266,13 +266,13 @@ void fn_2_71B80(Obj0B08* obj) {
 }
 
 // .text:0x00071A70 size:0x110
-void fn_2_71A70(Obj0B08* obj) {
+void MapWalkerWalkToNodeSettle(Obj0B08* obj) {
     s32 index = obj->_80;
-    fn_2_69E1C(index);
+    MapWalkerWalkStep(index);
     fn_2_68260(obj);
     if (obj->_38 <= 0.0f) {
         obj->_34 = obj->_4C;
-        fn_2_72054(index, 3);
+        SetMapWalkerState(index, 3);
     }
 }
 
@@ -280,47 +280,47 @@ void fn_2_71A70(Obj0B08* obj) {
 void fn_2_71A38(Obj0B08* obj) { lbl_2_data_2A1F4[obj->_94](obj); }
 
 // .text:0x00071098 size:0x9A0
-void fn_2_71098(Obj0B08* obj) {
+void MapPlayerWalkState(Obj0B08* obj) {
     s32 facing = 0;
     s32 index = obj->_80;
     Obj0B08* other;
     f32 diff;
     s32 hit;
     s32 i;
-    fn_2_68F08(obj->_80, 1);
+    MapWalkerSetActive(obj->_80, 1);
     memcpy(&obj->_74, &lbl_2_data_2EA4[lbl_2_bss_1A8248->_1610[0]._B0], sizeof(Vec));
-    fn_2_6A450(index, obj->_74.x, obj->_74.z);
+    MapWalkerSetWalkTarget(index, obj->_74.x, obj->_74.z);
     obj->_BA = 12;
     for (i = 1; i < 7; i++) {
-        if (fn_2_68C80(index, i)) {
+        if (MapWalkerTouching(index, i)) {
             obj->_CB = i;
             break;
         }
         obj->_CB = -1;
     }
     if (obj->_CB >= 2 && obj->_CB <= 6) {
-        fn_2_68940(index, obj->_CB);
-        facing = fn_2_687A4(index, obj->_CB, lbl_2_bss_1A8248->_1610[0]._B0);
+        MapWalkerFacingDiffToWalker(index, obj->_CB);
+        facing = MapWalkerHeadsTowardWalker(index, obj->_CB, lbl_2_bss_1A8248->_1610[0]._B0);
     }
     if (facing == 0) {
-        fn_2_69E1C(index);
+        MapWalkerWalkStep(index);
     } else {
-        fn_2_699D4(index);
+        MapWalkerTurnInPlaceStep(index);
     }
-    fn_2_68FBC(index, 0);
+    MenuCharSetMotion(index, 0);
     for (i = 1; i < 7; i++) {
-        hit = fn_2_68C80(index, i);
+        hit = MapWalkerTouching(index, i);
         if (hit && i == 1 && lbl_2_bss_1A8248->_44F3 == 0) {
             obj->_C4 = 2;
             obj->_CB = i;
-            fn_2_72054(index, 3);
+            SetMapWalkerState(index, 3);
             return;
         }
         if (hit && i >= 2 && i <= 6) {
             obj->_BA = 4;
             obj->_C4 = 1;
-            obj->_B2 = fn_2_689CC(0);
-            fn_2_72054(index, 4);
+            obj->_B2 = MapWalkerFindNearest(0);
+            SetMapWalkerState(index, 4);
             return;
         }
         obj->_CB = -1;
@@ -328,7 +328,7 @@ void fn_2_71098(Obj0B08* obj) {
     }
     if (obj->_CD == 1) {
         other = &lbl_2_bss_1A8248->_1610[obj->_CE];
-        diff = fn_2_68940(obj->_CE, index);
+        diff = MapWalkerFacingDiffToWalker(obj->_CE, index);
         if (other->_C3 == 7 && (obj->_94 == 0 || obj->_94 == 1)) {
             if ((f32)fabs(diff) < 1.5707964f) {
                 lbl_2_bss_1A824C->_1978F1 = 0;
@@ -340,8 +340,8 @@ void fn_2_71098(Obj0B08* obj) {
         }
         obj->_BA = 4;
         obj->_C4 = 1;
-        obj->_B2 = fn_2_689CC(0);
-        fn_2_72054(index, 4);
+        obj->_B2 = MapWalkerFindNearest(0);
+        SetMapWalkerState(index, 4);
     }
     if (obj->_50 <= 0.0f) {
         obj->_BA = 9;
@@ -351,15 +351,15 @@ void fn_2_71098(Obj0B08* obj) {
         } else {
             lbl_2_bss_1A8248->_1610[0]._B2 = lbl_2_bss_1A8248->_1610[0]._AE;
         }
-        fn_2_68FBC(index, 1);
+        MenuCharSetMotion(index, 1);
         obj->_C4 = 1;
-        obj->_B2 = fn_2_689CC(0);
-        fn_2_72054(index, 4);
+        obj->_B2 = MapWalkerFindNearest(0);
+        SetMapWalkerState(index, 4);
     }
 }
 
 // .text:0x000709A0 size:0x6F8
-void fn_2_709A0(Obj0B08* obj) {
+void MapPlayerWalkStep(Obj0B08* obj) {
     s32 index = obj->_80;
     Obj0B08* other;
     f32 diff;
@@ -367,37 +367,37 @@ void fn_2_709A0(Obj0B08* obj) {
     s32 i;
     s32 facing = 0;
     for (i = 1; i < 7; i++) {
-        if (fn_2_68C80(index, i)) {
+        if (MapWalkerTouching(index, i)) {
             obj->_CB = i;
             break;
         }
         obj->_CB = -1;
     }
     if (obj->_CB >= 2 && obj->_CB <= 6) {
-        fn_2_68940(index, obj->_CB);
-        facing = fn_2_687A4(index, obj->_CB, lbl_2_bss_1A8248->_1610[0]._B0);
+        MapWalkerFacingDiffToWalker(index, obj->_CB);
+        facing = MapWalkerHeadsTowardWalker(index, obj->_CB, lbl_2_bss_1A8248->_1610[0]._B0);
     }
     for (i = 1; i < 7; i++) {
-        hit = fn_2_68C80(index, i);
+        hit = MapWalkerTouching(index, i);
         if (hit && i == 1 && lbl_2_bss_1A8248->_44F3 == 0) {
             obj->_C4 = 2;
             obj->_CB = i;
-            fn_2_72054(index, 3);
+            SetMapWalkerState(index, 3);
             return;
         }
         if (hit && i >= 2 && i <= 6) {
             obj->_BA = 4;
             obj->_C4 = 1;
-            obj->_B2 = fn_2_689CC(0);
-            fn_2_72054(index, 4);
+            obj->_B2 = MapWalkerFindNearest(0);
+            SetMapWalkerState(index, 4);
             return;
         }
         obj->_CB = -1;
     }
     if (facing == 0) {
-        fn_2_69E1C(index);
+        MapWalkerWalkStep(index);
     } else {
-        fn_2_699D4(index);
+        MapWalkerTurnInPlaceStep(index);
     }
     fn_2_68260(obj);
     if (obj->_50 <= 0.0f) {
@@ -413,7 +413,7 @@ void fn_2_709A0(Obj0B08* obj) {
     }
     if (obj->_CD == 1) {
         other = &lbl_2_bss_1A8248->_1610[obj->_CE];
-        diff = fn_2_68940(obj->_CE, index);
+        diff = MapWalkerFacingDiffToWalker(obj->_CE, index);
         if (other->_C3 == 7 && (obj->_94 == 0 || obj->_94 == 1)) {
             if ((f32)fabs(diff) < 1.5707964f) {
                 lbl_2_bss_1A824C->_1978F1 = 0;
@@ -425,37 +425,37 @@ void fn_2_709A0(Obj0B08* obj) {
         }
         obj->_BA = 4;
         obj->_C4 = 1;
-        obj->_B2 = fn_2_689CC(0);
-        fn_2_72054(index, 4);
+        obj->_B2 = MapWalkerFindNearest(0);
+        SetMapWalkerState(index, 4);
     }
 }
 
 // .text:0x000705C0 size:0x3E0
-void fn_2_705C0(Obj0B08* obj) {
+void MapPlayerWalkSettle(Obj0B08* obj) {
     s32 index = obj->_80;
     Obj0B08* other;
     f32 diff;
     s32 hit;
     s32 i;
-    fn_2_69E1C(index);
+    MapWalkerWalkStep(index);
     fn_2_68260(obj);
     if (obj->_38 <= 0.0f) {
         obj->_34 = obj->_4C;
-        fn_2_72054(index, 4);
+        SetMapWalkerState(index, 4);
     }
     for (i = 1; i < 7; i++) {
-        hit = fn_2_68C80(index, i);
+        hit = MapWalkerTouching(index, i);
         if (hit && i == 1 && lbl_2_bss_1A8248->_44F3 == 0) {
             obj->_C4 = 2;
             obj->_CB = i;
-            fn_2_72054(index, 3);
+            SetMapWalkerState(index, 3);
             return;
         }
         obj->_CB = -1;
     }
     if (obj->_CD == 1) {
         other = &lbl_2_bss_1A8248->_1610[obj->_CE];
-        diff = fn_2_68940(obj->_CE, index);
+        diff = MapWalkerFacingDiffToWalker(obj->_CE, index);
         if (other->_C3 == 7 && (obj->_94 == 0 || obj->_94 == 1)) {
             if ((f32)fabs(diff) < 1.5707964f) {
                 lbl_2_bss_1A824C->_1978F1 = 0;
@@ -467,8 +467,8 @@ void fn_2_705C0(Obj0B08* obj) {
         }
         obj->_BA = 4;
         obj->_C4 = 1;
-        obj->_B2 = fn_2_689CC(0);
-        fn_2_72054(index, 4);
+        obj->_B2 = MapWalkerFindNearest(0);
+        SetMapWalkerState(index, 4);
     }
 }
 
@@ -476,9 +476,9 @@ void fn_2_705C0(Obj0B08* obj) {
 void fn_2_70588(Obj0B08* obj) { lbl_2_data_2A200[obj->_94](obj); }
 
 // .text:0x000704AC size:0xDC
-void fn_2_704AC(Obj0B08* obj) {
-    fn_2_68F08(obj->_80, 1);
-    fn_2_68FBC(obj->_80, 1);
+void MapWalkerStandStart(Obj0B08* obj) {
+    MapWalkerSetActive(obj->_80, 1);
+    MenuCharSetMotion(obj->_80, 1);
     obj->_94 = 1;
 }
 
@@ -492,17 +492,17 @@ void fn_2_70494(Obj0B08* obj) { obj->_94 = 2; }
 void fn_2_7045C(Obj0B08* obj) { lbl_2_data_2A208[obj->_94](obj); }
 
 // .text:0x00070110 size:0x34C
-void fn_2_70110(Obj0B08* obj) {
+void MapPlayerIdleStart(Obj0B08* obj) {
     s32 index = obj->_80;
     Obj0B08* other;
     f32 diff;
     s32 hit;
     s32 i;
-    fn_2_68F08(obj->_80, 1);
-    fn_2_68FBC(obj->_80, 1);
+    MapWalkerSetActive(obj->_80, 1);
+    MenuCharSetMotion(obj->_80, 1);
     if (obj->_CD == 1) {
         other = &lbl_2_bss_1A8248->_1610[obj->_CE];
-        diff = fn_2_68940(obj->_CE, index);
+        diff = MapWalkerFacingDiffToWalker(obj->_CE, index);
         if (other->_C3 == 7 && (obj->_94 == 0 || obj->_94 == 1)) {
             if ((f32)fabs(diff) < 1.5707964f) {
                 lbl_2_bss_1A824C->_1978F1 = 0;
@@ -514,16 +514,16 @@ void fn_2_70110(Obj0B08* obj) {
         }
     }
     for (i = 1; i < 7; i++) {
-        hit = fn_2_68C80(index, i);
+        hit = MapWalkerTouching(index, i);
         if (hit && i == 1 && lbl_2_bss_1A8248->_44F3 == 0) {
             obj->_C4 = 2;
             obj->_CB = i;
-            fn_2_72054(index, 3);
+            SetMapWalkerState(index, 3);
             return;
         }
         if (hit && i >= 2 && i <= 6) {
             obj->_CB = i;
-            fn_2_72054(index, 4);
+            SetMapWalkerState(index, 4);
             return;
         }
         obj->_CB = -1;
@@ -532,7 +532,7 @@ void fn_2_70110(Obj0B08* obj) {
 }
 
 // .text:0x0006FE6C size:0x2A4
-void fn_2_6FE6C(Obj0B08* obj) {
+void MapPlayerIdleStep(Obj0B08* obj) {
     s32 index = obj->_80;
     Obj0B08* other;
     f32 diff;
@@ -540,7 +540,7 @@ void fn_2_6FE6C(Obj0B08* obj) {
     s32 i;
     if (obj->_CD == 1) {
         other = &lbl_2_bss_1A8248->_1610[obj->_CE];
-        diff = fn_2_68940(obj->_CE, index);
+        diff = MapWalkerFacingDiffToWalker(obj->_CE, index);
         if (other->_C3 == 7 && (obj->_94 == 0 || obj->_94 == 1)) {
             if ((f32)fabs(diff) < 1.5707964f) {
                 lbl_2_bss_1A824C->_1978F1 = 0;
@@ -552,16 +552,16 @@ void fn_2_6FE6C(Obj0B08* obj) {
         }
     }
     for (i = 1; i < 7; i++) {
-        hit = fn_2_68C80(index, i);
+        hit = MapWalkerTouching(index, i);
         if (hit && i == 1 && lbl_2_bss_1A8248->_44F3 == 0) {
             obj->_C4 = 2;
             obj->_CB = i;
-            fn_2_72054(index, 3);
+            SetMapWalkerState(index, 3);
             break;
         }
         if (hit && i >= 2 && i <= 6) {
             obj->_CB = i;
-            fn_2_72054(index, 4);
+            SetMapWalkerState(index, 4);
             break;
         }
         obj->_CB = -1;
@@ -572,28 +572,28 @@ void fn_2_6FE6C(Obj0B08* obj) {
 void fn_2_6FE34(Obj0B08* obj) { lbl_2_data_2A210[obj->_94](obj); }
 
 // .text:0x0006FB0C size:0x328
-void fn_2_6FB0C(Obj0B08* obj) {
+void MapWalkerIdleWatchStart(Obj0B08* obj) {
     s32 index = obj->_80;
     s32 target = lbl_2_bss_1A8248->_1610[0]._80;
     s32 state;
     s32 slot;
-    fn_2_68F08(obj->_80, 1);
-    fn_2_68FBC(obj->_80, 1);
+    MapWalkerSetActive(obj->_80, 1);
+    MenuCharSetMotion(obj->_80, 1);
     obj->_34 = obj->_4C;
     if (index >= 2 && index <= 6) {
-        state = fn_2_68670(0);
-        slot = fn_2_68690(0);
+        state = MapWalkerGetHeld(0);
+        slot = MapWalkerGetHolder(0);
         if (state == 1 && slot == index) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 2;
             return;
         }
     }
-    if (fn_2_68C80(index, target)) {
+    if (MapWalkerTouching(index, target)) {
         if (index == 1) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 2;
@@ -608,25 +608,25 @@ void fn_2_6FB0C(Obj0B08* obj) {
 }
 
 // .text:0x0006F88C size:0x280
-void fn_2_6F88C(Obj0B08* obj) {
+void MapWalkerIdleWatchPoll(Obj0B08* obj) {
     s32 index = obj->_80;
     s32 target = lbl_2_bss_1A8248->_1610[0]._80;
     s32 state;
     s32 slot;
     if (index >= 2 && index <= 6) {
-        state = fn_2_68670(0);
-        slot = fn_2_68690(0);
+        state = MapWalkerGetHeld(0);
+        slot = MapWalkerGetHolder(0);
         if (state == 1 && slot == index) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 2;
             return;
         }
     }
-    if (fn_2_68C80(index, target)) {
+    if (MapWalkerTouching(index, target)) {
         if (index == 1) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 2;
@@ -639,10 +639,10 @@ void fn_2_6F88C(Obj0B08* obj) {
 }
 
 // .text:0x0006F78C size:0x100
-void fn_2_6F78C(Obj0B08* obj) {
+void MapWalkerIdleWatchTurn(Obj0B08* obj) {
     f32 diff;
     obj->_4C = atan2(-(lbl_2_bss_1A8248->_1610[0]._00.x - obj->_00.x), -(lbl_2_bss_1A8248->_1610[0]._00.z - obj->_00.z));
-    diff = fn_2_4A18C(obj->_34 - obj->_4C);
+    diff = MenuWrapAnglePi(obj->_34 - obj->_4C);
     if ((diff < 0.02 && diff > 0.0f) || (diff > -0.02 && diff < 0.0f)) {
         obj->_94 = 3;
     } else if (diff < 0.0f) {
@@ -654,7 +654,7 @@ void fn_2_6F78C(Obj0B08* obj) {
 }
 
 // .text:0x0006F72C size:0x60
-void fn_2_6F72C(Obj0B08* obj) {
+void MapWalkerIdleWatchWaitAway(Obj0B08* obj) {
     f32 dist = fabs(PSVECDistance(&lbl_2_bss_1A8248->_1610[0]._00, &obj->_00));
     if (dist > 1.6f) {
         obj->_94 = 1;
@@ -665,7 +665,7 @@ void fn_2_6F72C(Obj0B08* obj) {
 void fn_2_6F6F4(Obj0B08* obj) { lbl_2_data_2A220[obj->_94](obj); }
 
 // .text:0x0006F104 size:0x5F0
-void fn_2_6F104(Obj0B08* obj) {
+void MapWalkerRoamState(Obj0B08* obj) {
     s16 list[4];
     s32 count = 0;
     s32 index;
@@ -677,7 +677,7 @@ void fn_2_6F104(Obj0B08* obj) {
     s16 pick;
     list[0] = list[1] = list[2] = list[3] = 0;
     index = obj->_80;
-    fn_2_68F08(obj->_80, 1);
+    MapWalkerSetActive(obj->_80, 1);
     for (i = 0; i < 4; i++) {
         id = lbl_2_data_3D30[lbl_2_bss_1A8248->_1610[index]._B2][i];
         if (id != -1 && lbl_2_bss_1A8248->_40EE[id]._6 == 0 && lbl_2_bss_1A8248->_40EE[id]._4 != 7 &&
@@ -689,24 +689,24 @@ void fn_2_6F104(Obj0B08* obj) {
     pick = rand() % count;
     lbl_2_bss_1A8248->_1610[index]._B0 = list[pick];
     memcpy(&obj->_74, &lbl_2_data_2EA4[lbl_2_bss_1A8248->_1610[index]._B0], sizeof(Vec));
-    fn_2_6A450(index, obj->_74.x, obj->_74.z);
+    MapWalkerSetWalkTarget(index, obj->_74.x, obj->_74.z);
     obj->_BA = 13;
-    fn_2_69E1C(index);
-    fn_2_68FBC(index, 0);
+    MapWalkerWalkStep(index);
+    MenuCharSetMotion(index, 0);
     if (index >= 2 && index <= 6) {
-        state = fn_2_68670(0);
-        slot = fn_2_68690(0);
+        state = MapWalkerGetHeld(0);
+        slot = MapWalkerGetHolder(0);
         if (state == 1 && slot == index) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 3;
             return;
         }
     }
-    if (fn_2_68C80(index, target)) {
+    if (MapWalkerTouching(index, target)) {
         if (index == 1 && lbl_2_bss_1A8248->_44F3 == 0) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 3;
@@ -723,26 +723,26 @@ void fn_2_6F104(Obj0B08* obj) {
 }
 
 // .text:0x0006ED30 size:0x3D4
-void fn_2_6ED30(Obj0B08* obj) {
+void MapWalkerRoamWalk(Obj0B08* obj) {
     s32 index = obj->_80;
     s32 target = lbl_2_bss_1A8248->_1610[0]._80;
     s32 state;
     s32 slot;
-    fn_2_69E1C(index);
+    MapWalkerWalkStep(index);
     if (index >= 2 && index <= 6) {
-        state = fn_2_68670(0);
-        slot = fn_2_68690(0);
+        state = MapWalkerGetHeld(0);
+        slot = MapWalkerGetHolder(0);
         if (state == 1 && slot == index) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 3;
             return;
         }
     }
-    if (fn_2_68C80(index, target)) {
+    if (MapWalkerTouching(index, target)) {
         if (index == 1 && lbl_2_bss_1A8248->_44F3 == 0) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 3;
@@ -759,7 +759,7 @@ void fn_2_6ED30(Obj0B08* obj) {
         obj->_AE = obj->_B2;
         obj->_B2 = obj->_B0;
         if (rand() % 100 < 10) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_A2 = rand() % 180 + 60;
             obj->_94 = 2;
         } else {
@@ -769,25 +769,25 @@ void fn_2_6ED30(Obj0B08* obj) {
 }
 
 // .text:0x0006EA74 size:0x2BC
-void fn_2_6EA74(Obj0B08* obj) {
+void MapWalkerRoamPause(Obj0B08* obj) {
     s32 index = obj->_80;
     s32 target = lbl_2_bss_1A8248->_1610[0]._80;
     s32 state;
     s32 slot;
     if (index >= 2 && index <= 6) {
-        state = fn_2_68670(0);
-        slot = fn_2_68690(0);
+        state = MapWalkerGetHeld(0);
+        slot = MapWalkerGetHolder(0);
         if (state == 1 && slot == index) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 3;
             return;
         }
     }
-    if (fn_2_68C80(index, target)) {
+    if (MapWalkerTouching(index, target)) {
         if (index == 1 && lbl_2_bss_1A8248->_44F3 == 0) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 3;
@@ -806,12 +806,12 @@ void fn_2_6EA74(Obj0B08* obj) {
 }
 
 // .text:0x0006E88C size:0x1E8
-void fn_2_6E88C(Obj0B08* obj) {
+void MapWalkerTurnToPlayer(Obj0B08* obj) {
     f32 step;
     f32 diff;
     f32 absDiff;
     obj->_4C = atan2(-(lbl_2_bss_1A8248->_1610[0]._00.x - obj->_00.x), -(lbl_2_bss_1A8248->_1610[0]._00.z - obj->_00.z));
-    diff = fn_2_4A18C(obj->_34 - obj->_4C);
+    diff = MenuWrapAnglePi(obj->_34 - obj->_4C);
     absDiff = fabs(diff);
     if (absDiff > 2.268928f) {
         step = 1.5707964f;
@@ -848,7 +848,7 @@ void fn_2_6E880(Obj0B08* obj) { obj->_94 = 4; }
 void fn_2_6E848(Obj0B08* obj) { lbl_2_data_2A234[obj->_94](obj); }
 
 // .text:0x0006E1D0 size:0x678
-void fn_2_6E1D0(Obj0B08* obj) {
+void MapWalkerPatrolStart(Obj0B08* obj) {
     s32 index = obj->_80;
     s32 target = lbl_2_bss_1A8248->_1610[0]._80;
     s16 count;
@@ -857,7 +857,7 @@ void fn_2_6E1D0(Obj0B08* obj) {
     s16* list;
     s32 state;
     s32 slot;
-    fn_2_68F08(obj->_80, 1);
+    MapWalkerSetActive(obj->_80, 1);
     count = lbl_2_data_3C20[index - 2];
     list = lbl_2_data_3C2C[index - 2];
     pick = rand() % count;
@@ -873,24 +873,24 @@ void fn_2_6E1D0(Obj0B08* obj) {
     chosen = list[pick];
     lbl_2_bss_1A8248->_1610[index]._B0 = chosen;
     memcpy(&obj->_74, &lbl_2_data_2EA4[lbl_2_bss_1A8248->_1610[index]._B0], sizeof(Vec));
-    fn_2_6A450(index, obj->_74.x, obj->_74.z);
+    MapWalkerSetWalkTarget(index, obj->_74.x, obj->_74.z);
     obj->_BA = 13;
-    fn_2_69E1C(index);
-    fn_2_68FBC(index, 0);
+    MapWalkerWalkStep(index);
+    MenuCharSetMotion(index, 0);
     if (index >= 2 && index <= 6) {
-        state = fn_2_68670(0);
-        slot = fn_2_68690(0);
+        state = MapWalkerGetHeld(0);
+        slot = MapWalkerGetHolder(0);
         if (state == 1 && slot == index) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 4;
             return;
         }
     }
-    if (fn_2_68C80(index, target)) {
+    if (MapWalkerTouching(index, target)) {
         if (index == 1) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 3;
@@ -900,7 +900,7 @@ void fn_2_6E1D0(Obj0B08* obj) {
                   lbl_2_bss_1A8248->_1610[index]._B0 == lbl_2_data_3ED4[index - 2])) &&
                 obj->_50 <= 0.01f) {
                 obj->_A2 = 120;
-                fn_2_68FBC(index, 1);
+                MenuCharSetMotion(index, 1);
                 obj->_BA = 9;
                 obj->_38 = obj->_50 = 0.0f;
                 obj->_CF = 0;
@@ -918,26 +918,26 @@ void fn_2_6E1D0(Obj0B08* obj) {
 }
 
 // .text:0x0006DE54 size:0x37C
-void fn_2_6DE54(Obj0B08* obj) {
+void MapWalkerPatrolWalk(Obj0B08* obj) {
     s32 index = obj->_80;
     s32 target = lbl_2_bss_1A8248->_1610[0]._80;
     s32 state;
     s32 slot;
-    fn_2_69E1C(index);
+    MapWalkerWalkStep(index);
     if (index >= 2 && index <= 6) {
-        state = fn_2_68670(0);
-        slot = fn_2_68690(0);
+        state = MapWalkerGetHeld(0);
+        slot = MapWalkerGetHolder(0);
         if (state == 1 && slot == index) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 4;
             return;
         }
     }
-    if (fn_2_68C80(index, target)) {
+    if (MapWalkerTouching(index, target)) {
         if (index == 1) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 3;
@@ -954,7 +954,7 @@ void fn_2_6DE54(Obj0B08* obj) {
         obj->_AE = obj->_B2;
         obj->_B2 = obj->_B0;
         obj->_A2 = 120;
-        fn_2_68FBC(index, 1);
+        MenuCharSetMotion(index, 1);
         obj->_BA = 9;
         obj->_38 = obj->_50 = 0.0f;
         obj->_94 = 2;
@@ -962,29 +962,29 @@ void fn_2_6DE54(Obj0B08* obj) {
 }
 
 // .text:0x0006DB30 size:0x324
-void fn_2_6DB30(Obj0B08* obj) {
+void MapWalkerPatrolPause(Obj0B08* obj) {
     s32 index = obj->_80;
     s32 target = lbl_2_bss_1A8248->_1610[0]._80;
     s32 state;
     s32 slot;
-    fn_2_69E1C(index);
+    MapWalkerWalkStep(index);
     if (index >= 2 && index <= 6) {
         if (index == 2) {
             index = 2;
         }
-        state = fn_2_68670(0);
-        slot = fn_2_68690(0);
+        state = MapWalkerGetHeld(0);
+        slot = MapWalkerGetHolder(0);
         if (state == 1 && slot == index) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 4;
             return;
         }
     }
-    if (fn_2_68C80(index, target)) {
+    if (MapWalkerTouching(index, target)) {
         if (index == 1) {
-            fn_2_68FBC(index, 1);
+            MenuCharSetMotion(index, 1);
             obj->_C4 = 2;
             obj->_CB = 0;
             obj->_94 = 4;
@@ -1009,11 +1009,11 @@ void fn_2_6DB30(Obj0B08* obj) {
 }
 
 // .text:0x0006D968 size:0x1C8
-void fn_2_6D968(Obj0B08* obj) {
+void MapWalkerPatrolTurnToPlayer(Obj0B08* obj) {
     s32 index = obj->_80;
     f32 diff;
     obj->_4C = atan2(-(lbl_2_bss_1A8248->_1610[0]._00.x - obj->_00.x), -(lbl_2_bss_1A8248->_1610[0]._00.z - obj->_00.z));
-    diff = fn_2_4A18C(obj->_34 - obj->_4C);
+    diff = MenuWrapAnglePi(obj->_34 - obj->_4C);
     if ((diff < 0.02 && diff > 0.0f) || (diff > -0.02 && diff < 0.0f)) {
         obj->_94 = 4;
     } else if (diff < 0.0f) {
@@ -1022,9 +1022,9 @@ void fn_2_6D968(Obj0B08* obj) {
         obj->_34 -= 0.05235988f;
     }
     obj->_4C = obj->_34;
-    if (fn_2_68670(0) == 0) {
+    if (MapWalkerGetHeld(0) == 0) {
         obj->_A2 = 120;
-        fn_2_68FBC(index, 1);
+        MenuCharSetMotion(index, 1);
         obj->_BA = 9;
         obj->_38 = obj->_50 = 0.0f;
         obj->_94 = 2;
@@ -1032,11 +1032,11 @@ void fn_2_6D968(Obj0B08* obj) {
 }
 
 // .text:0x0006D878 size:0xF0
-void fn_2_6D878(Obj0B08* obj) {
+void MapWalkerPatrolHeldWait(Obj0B08* obj) {
     s32 index = obj->_80;
-    if (fn_2_68670(0) == 0) {
+    if (MapWalkerGetHeld(0) == 0) {
         obj->_A2 = 120;
-        fn_2_68FBC(index, 1);
+        MenuCharSetMotion(index, 1);
         obj->_BA = 9;
         obj->_38 = obj->_50 = 0.0f;
         obj->_94 = 2;
@@ -1047,9 +1047,9 @@ void fn_2_6D878(Obj0B08* obj) {
 void fn_2_6D840(Obj0B08* obj) { lbl_2_data_2A248[obj->_94](obj); }
 
 // .text:0x0006D754 size:0xEC
-void fn_2_6D754(Obj0B08* obj) {
-    fn_2_68F08(obj->_80, 1);
-    fn_2_68FBC(obj->_80, 1);
+void MapWalkerStandResetFacingStart(Obj0B08* obj) {
+    MapWalkerSetActive(obj->_80, 1);
+    MenuCharSetMotion(obj->_80, 1);
     obj->_34 = obj->_4C = 0.0f;
     obj->_94 = 1;
 }
@@ -1061,100 +1061,100 @@ void fn_2_6D748(Obj0B08* obj) { obj->_94 = 1; }
 void fn_2_6D710(Obj0B08* obj) { lbl_2_data_2A250[obj->_94](obj); }
 
 // .text:0x0006D5D4 size:0x13C
-void fn_2_6D5D4(Obj0B08* obj) {
-    fn_2_68F08(obj->_80, 1);
+void MapWalkerPlayMotion2Start(Obj0B08* obj) {
+    MapWalkerSetActive(obj->_80, 1);
     if (obj->_84 == 0) {
-        fn_80062890(lbl_2_data_3C40[lbl_2_bss_1A8248->_441C]);
+        StartSoundEffect(lbl_2_data_3C40[lbl_2_bss_1A8248->_441C]);
     } else if (obj->_84 == 1) {
-        fn_80062890(lbl_2_data_3C40[6]);
+        StartSoundEffect(lbl_2_data_3C40[6]);
     }
     obj->_4C = obj->_34 = 0.0f;
-    fn_2_68FBC(obj->_80, 2);
+    MenuCharSetMotion(obj->_80, 2);
     obj->_94 = 1;
 }
 
 // .text:0x0006D4F8 size:0xDC
-void fn_2_6D4F8(Obj0B08* obj) {
+void MapWalkerPlayMotion2Follow(Obj0B08* obj) {
     if (fn_2_8CC88(obj->_84) != 0) {
-        fn_2_68FBC(obj->_80, 5);
+        MenuCharSetMotion(obj->_80, 5);
         obj->_A2 = 30;
         obj->_94 = 2;
     }
 }
 
 // .text:0x0006D4E8 size:0x10
-void fn_2_6D4E8(Obj0B08* obj) { obj->_A2--; }
+void MapWalkerPlayMotion2HoldTick(Obj0B08* obj) { obj->_A2--; }
 
 // .text:0x0006D4B0 size:0x38
 void fn_2_6D4B0(Obj0B08* obj) { lbl_2_data_2A25C[obj->_94](obj); }
 
 // .text:0x0006D374 size:0x13C
-void fn_2_6D374(Obj0B08* obj) {
-    fn_2_68F08(obj->_80, 1);
+void MapWalkerPlayMotion3Start(Obj0B08* obj) {
+    MapWalkerSetActive(obj->_80, 1);
     if (obj->_84 == 0) {
-        fn_80062890(lbl_2_data_3C5C[lbl_2_bss_1A8248->_441C]);
+        StartSoundEffect(lbl_2_data_3C5C[lbl_2_bss_1A8248->_441C]);
     } else if (obj->_84 == 1) {
-        fn_80062890(lbl_2_data_3C5C[6]);
+        StartSoundEffect(lbl_2_data_3C5C[6]);
     }
     obj->_4C = obj->_34 = 0.0f;
-    fn_2_68FBC(obj->_80, 3);
+    MenuCharSetMotion(obj->_80, 3);
     obj->_94 = 1;
 }
 
 // .text:0x0006D298 size:0xDC
-void fn_2_6D298(Obj0B08* obj) {
+void MapWalkerPlayMotion3Follow(Obj0B08* obj) {
     if (fn_2_8CC88(obj->_84) != 0) {
-        fn_2_68FBC(obj->_80, 6);
+        MenuCharSetMotion(obj->_80, 6);
         obj->_A2 = 30;
         obj->_94 = 2;
     }
 }
 
 // .text:0x0006D288 size:0x10
-void fn_2_6D288(Obj0B08* obj) { obj->_A2--; }
+void MapWalkerPlayMotion3HoldTick(Obj0B08* obj) { obj->_A2--; }
 
 // .text:0x0006D250 size:0x38
 void fn_2_6D250(Obj0B08* obj) { lbl_2_data_2A268[obj->_94](obj); }
 
 // .text:0x0006D164 size:0xEC
-void fn_2_6D164(Obj0B08* obj) {
-    fn_2_68F08(obj->_80, 1);
+void MapWalkerPlayMotion4Start(Obj0B08* obj) {
+    MapWalkerSetActive(obj->_80, 1);
     obj->_4C = obj->_34 = 0.0f;
-    fn_2_68FBC(obj->_80, 4);
+    MenuCharSetMotion(obj->_80, 4);
     obj->_94 = 1;
 }
 
 // .text:0x0006D088 size:0xDC
-void fn_2_6D088(Obj0B08* obj) {
+void MapWalkerPlayMotion4Follow(Obj0B08* obj) {
     if (fn_2_8CC88(obj->_84) != 0) {
-        fn_2_68FBC(obj->_80, 7);
+        MenuCharSetMotion(obj->_80, 7);
         obj->_A2 = 30;
         obj->_94 = 2;
     }
 }
 
 // .text:0x0006D078 size:0x10
-void fn_2_6D078(Obj0B08* obj) { obj->_A2--; }
+void MapWalkerPlayMotion4HoldTick(Obj0B08* obj) { obj->_A2--; }
 
 // .text:0x0006D040 size:0x38
 void fn_2_6D040(Obj0B08* obj) { lbl_2_data_2A274[obj->_94](obj); }
 
 // .text:0x0006CDD4 size:0x26C
-void fn_2_6CDD4(Obj0B08* obj) {
+void MapWalkerNodeArriveStart(Obj0B08* obj) {
     s32 index = obj->_80;
-    fn_2_68F08(obj->_80, 1);
+    MapWalkerSetActive(obj->_80, 1);
     memcpy(&obj->_74, &lbl_2_data_2EA4[lbl_2_bss_1A8248->_1610[0]._B0], sizeof(Vec));
-    fn_2_6A450(index, obj->_74.x, obj->_74.z);
+    MapWalkerSetWalkTarget(index, obj->_74.x, obj->_74.z);
     obj->_BA = 12;
-    fn_2_69E1C(index);
-    fn_2_68FBC(index, 0);
+    MapWalkerWalkStep(index);
+    MenuCharSetMotion(index, 0);
     obj->_94 = 1;
 }
 
 // .text:0x0006CCB8 size:0x11C
-void fn_2_6CCB8(Obj0B08* obj) {
+void MapWalkerNodeArriveStep(Obj0B08* obj) {
     s32 i;
-    fn_2_69E1C(obj->_80);
+    MapWalkerWalkStep(obj->_80);
     if (obj->_50 <= 0.0f) {
         obj->_BA = 4;
         obj->_C4 = 1;
@@ -1169,12 +1169,12 @@ void fn_2_6CCB8(Obj0B08* obj) {
 }
 
 // .text:0x0006CBB0 size:0x108
-void fn_2_6CBB0(Obj0B08* obj) {
+void MapWalkerNodeArriveSettle(Obj0B08* obj) {
     s32 index = obj->_80;
-    fn_2_69E1C(index);
+    MapWalkerWalkStep(index);
     fn_2_68260(obj);
     if (obj->_38 <= 0.0f) {
-        fn_2_72054(index, 3);
+        SetMapWalkerState(index, 3);
     }
 }
 
@@ -1182,12 +1182,12 @@ void fn_2_6CBB0(Obj0B08* obj) {
 void fn_2_6CB78(Obj0B08* obj) { lbl_2_data_2A280[obj->_94](obj); }
 
 // .text:0x0006C988 size:0x1F0
-void fn_2_6C988(Obj0B08* obj) {
+void MapWalkerAppearStart(Obj0B08* obj) {
     Mtx m;
     Vec offset;
     Vec v;
     Tracker0B08* tracker;
-    fn_2_68F08(obj->_80, 1);
+    MapWalkerSetActive(obj->_80, 1);
     tracker = lbl_2_bss_1A8248;
     PSVECSubtract(&lbl_2_data_2EA4[tracker->_1610[0]._B0], &lbl_2_data_2EA4[tracker->_1610[0]._AE], &offset);
     PSVECScale(&offset, 0.5f, &offset);
@@ -1199,9 +1199,9 @@ void fn_2_6C988(Obj0B08* obj) {
     PSVECAdd(&offset, &v, &offset);
     memcpy(&obj->_00, &lbl_2_data_2EA4[lbl_2_bss_1A8248->_1610[0]._AE], sizeof(Vec));
     PSVECAdd(&obj->_00, &offset, &obj->_00);
-    fn_2_68FBC(obj->_80, 1);
+    MenuCharSetMotion(obj->_80, 1);
     obj->_4C = atan2(-(tracker->_1610[0]._00.x - obj->_00.x), -(tracker->_1610[0]._00.z - obj->_00.z));
-    fn_2_46C88(obj->_80, 0);
+    MapWalkerSpawnParticle(obj->_80, 0);
     obj->_94 = 1;
 }
 
@@ -1215,11 +1215,11 @@ void fn_2_6C970(Obj0B08* obj) { obj->_94 = 2; }
 void fn_2_6C938(Obj0B08* obj) { lbl_2_data_2A28C[obj->_94](obj); }
 
 // .text:0x0006C5E0 size:0x358
-void fn_2_6C5E0(Obj0B08* obj) {
+void MapWalkerWalkOffStart(Obj0B08* obj) {
     s32 index = obj->_80;
     s32 flag;
     Vec pos;
-    fn_2_68F08(index, 1);
+    MapWalkerSetActive(index, 1);
     obj->_BA = 11;
     if (lbl_2_bss_1A8248->_4439 == 1) {
         memcpy(&obj->_74, &lbl_2_data_2EA4[40], sizeof(Vec));
@@ -1231,14 +1231,14 @@ void fn_2_6C5E0(Obj0B08* obj) {
         memcpy(&obj->_74, &lbl_2_data_2EA4[40], sizeof(Vec));
         flag = 1;
     }
-    fn_2_6A450(index, obj->_74.x, obj->_74.z);
-    fn_2_68FBC(index, 0);
+    MapWalkerSetWalkTarget(index, obj->_74.x, obj->_74.z);
+    MenuCharSetMotion(index, 0);
     if (lbl_2_bss_1A824C->_197843 == 0) {
         pos.x = 2.0f * obj->_00.x;
         pos.y = 2.0f * (0.3f + obj->_00.y);
         pos.z = 2.0f * obj->_00.z;
-        fn_2_9033C(0x1C, &pos, 0.0f);
-        fn_2_92654(0x1C, 10);
+        SetMapPropPos(0x1C, &pos, 0.0f);
+        SetMapPropState(0x1C, 10);
         fn_2_8F73C(0x1C, 1);
     }
     if (flag == 1) {
@@ -1249,9 +1249,9 @@ void fn_2_6C5E0(Obj0B08* obj) {
 }
 
 // .text:0x0006C348 size:0x298
-void fn_2_6C348(Obj0B08* obj) {
+void MapWalkerWalkOffFirstLeg(Obj0B08* obj) {
     s32 index = obj->_80;
-    fn_2_69E1C(index);
+    MapWalkerWalkStep(index);
     if (obj->_50 <= 0.0f) {
         if (lbl_2_bss_1A8248->_4439 == 1) {
             obj->_BA = 4;
@@ -1259,16 +1259,16 @@ void fn_2_6C348(Obj0B08* obj) {
             obj->_94 = 3;
         } else {
             memcpy(&obj->_74, &lbl_2_data_2EA4[42], sizeof(Vec));
-            fn_2_6A450(index, 0.2f + obj->_74.x, 0.5f + obj->_74.z);
-            fn_2_68FBC(index, 0);
+            MapWalkerSetWalkTarget(index, 0.2f + obj->_74.x, 0.5f + obj->_74.z);
+            MenuCharSetMotion(index, 0);
             obj->_94 = 2;
         }
     }
 }
 
 // .text:0x0006C2E8 size:0x60
-void fn_2_6C2E8(Obj0B08* obj) {
-    fn_2_69E1C(obj->_80);
+void MapWalkerWalkOffSecondLeg(Obj0B08* obj) {
+    MapWalkerWalkStep(obj->_80);
     if (obj->_50 <= 0.0f) {
         obj->_BA = 4;
         obj->_C4 = 1;
@@ -1277,25 +1277,25 @@ void fn_2_6C2E8(Obj0B08* obj) {
 }
 
 // .text:0x0006C2C4 size:0x24
-void fn_2_6C2C4(Obj0B08* obj) {
+void MapWalkerWalkOffDone(Obj0B08* obj) {
     lbl_2_bss_1A8248->_442F = 0;
-    fn_2_72054(1, 0);
+    SetMapWalkerState(1, 0);
 }
 
 // .text:0x0006C28C size:0x38
 void fn_2_6C28C(Obj0B08* obj) { lbl_2_data_2A29C[obj->_94](obj); }
 
 // .text:0x0006C190 size:0xFC
-void fn_2_6C190(Obj0B08* obj) {
-    fn_2_68F08(obj->_80, 1);
-    fn_2_68FBC(obj->_80, 1);
+void MapWalkerFaceOnApproachStart(Obj0B08* obj) {
+    MapWalkerSetActive(obj->_80, 1);
+    MenuCharSetMotion(obj->_80, 1);
     obj->_34 = obj->_4C;
-    fn_2_46C88(lbl_2_bss_1A8248->_441E, 0);
+    MapWalkerSpawnParticle(lbl_2_bss_1A8248->_441E, 0);
     obj->_94 = 1;
 }
 
 // .text:0x0006C120 size:0x70
-void fn_2_6C120(Obj0B08* obj) {
+void MapWalkerFaceOnApproachWaitNear(Obj0B08* obj) {
     f32 dist = fabs(PSVECDistance(&lbl_2_bss_1A8248->_1610[0]._00, &obj->_00));
     if (dist < 1.6f && dist != 0.0f) {
         obj->_94 = 2;
@@ -1303,10 +1303,10 @@ void fn_2_6C120(Obj0B08* obj) {
 }
 
 // .text:0x0006C020 size:0x100
-void fn_2_6C020(Obj0B08* obj) {
+void MapWalkerFaceOnApproachTurn(Obj0B08* obj) {
     f32 diff;
     obj->_4C = atan2(-(lbl_2_bss_1A8248->_1610[0]._00.x - obj->_00.x), -(lbl_2_bss_1A8248->_1610[0]._00.z - obj->_00.z));
-    diff = fn_2_4A18C(obj->_34 - obj->_4C);
+    diff = MenuWrapAnglePi(obj->_34 - obj->_4C);
     if ((diff < 0.02 && diff > 0.0f) || (diff > -0.02 && diff < 0.0f)) {
         obj->_94 = 3;
     } else if (diff < 0.0f) {
@@ -1318,7 +1318,7 @@ void fn_2_6C020(Obj0B08* obj) {
 }
 
 // .text:0x0006BFC0 size:0x60
-void fn_2_6BFC0(Obj0B08* obj) {
+void MapWalkerFaceOnApproachWaitAway(Obj0B08* obj) {
     f32 dist = fabs(PSVECDistance(&lbl_2_bss_1A8248->_1610[0]._00, &obj->_00));
     if (dist > 1.6f) {
         obj->_94 = 1;
@@ -1329,24 +1329,24 @@ void fn_2_6BFC0(Obj0B08* obj) {
 void fn_2_6BF88(Obj0B08* obj) { lbl_2_data_2A2AC[obj->_94](obj); }
 
 // .text:0x0006BE80 size:0x108
-void fn_2_6BE80(Obj0B08* obj) {
-    fn_2_68F08(obj->_80, 0);
-    fn_2_68FBC(obj->_80, 1);
-    fn_2_68D90(obj->_80, 0xFF);
+void MapWalkerFadeInIdleStart(Obj0B08* obj) {
+    MapWalkerSetActive(obj->_80, 0);
+    MenuCharSetMotion(obj->_80, 1);
+    MapWalkerSetAlpha(obj->_80, 0xFF);
     obj->_8C = 0.0f;
     obj->_94 = 1;
 }
 
 // .text:0x0006BDE0 size:0xA0
-void fn_2_6BDE0(Obj0B08* obj) {
+void MapWalkerFadeInIdleStep(Obj0B08* obj) {
     s32 alpha;
-    fn_2_68F08(obj->_80, 1);
+    MapWalkerSetActive(obj->_80, 1);
     obj->_8C += 0.1;
     alpha = 256.0f * obj->_8C;
     if (alpha < 0xFF) {
-        fn_2_68D90(obj->_80, alpha);
+        MapWalkerSetAlpha(obj->_80, alpha);
     } else {
-        fn_2_68D90(obj->_80, 0xFF);
+        MapWalkerSetAlpha(obj->_80, 0xFF);
         obj->_94 = 2;
     }
 }
@@ -1358,25 +1358,25 @@ void fn_2_6BDD4(Obj0B08* obj) { obj->_94 = 2; }
 void fn_2_6BD9C(Obj0B08* obj) { lbl_2_data_2A2B8[obj->_94](obj); }
 
 // .text:0x0006BCAC size:0xF0
-void fn_2_6BCAC(Obj0B08* obj) {
-    fn_2_68F08(obj->_80, 0);
-    fn_2_68F24(obj->_80, 9);
+void MapWalkerFadeInMotion9Start(Obj0B08* obj) {
+    MapWalkerSetActive(obj->_80, 0);
+    MapWalkerForceMotion(obj->_80, 9);
     obj->_34 = obj->_4C = 0.0f;
-    fn_2_68D90(obj->_80, 0xFF);
+    MapWalkerSetAlpha(obj->_80, 0xFF);
     obj->_8C = 0.0f;
     obj->_94 = 1;
 }
 
 // .text:0x0006BC0C size:0xA0
-void fn_2_6BC0C(Obj0B08* obj) {
+void MapWalkerFadeInMotion9Step(Obj0B08* obj) {
     s32 alpha;
-    fn_2_68F08(obj->_80, 1);
+    MapWalkerSetActive(obj->_80, 1);
     obj->_8C += 0.1;
     alpha = 256.0f * obj->_8C;
     if (alpha < 0xFF) {
-        fn_2_68D90(obj->_80, alpha);
+        MapWalkerSetAlpha(obj->_80, alpha);
     } else {
-        fn_2_68D90(obj->_80, 0xFF);
+        MapWalkerSetAlpha(obj->_80, 0xFF);
         obj->_94 = 2;
     }
 }
@@ -1388,38 +1388,38 @@ void fn_2_6BC00(Obj0B08* obj) { obj->_94 = 2; }
 void fn_2_6BBC8(Obj0B08* obj) { lbl_2_data_2A2C4[obj->_94](obj); }
 
 // .text:0x0006BB7C size:0x4C
-void fn_2_6BB7C(Obj0B08* obj) {
-    fn_2_68F08(obj->_80, 1);
-    fn_2_68D90(obj->_80, 0xFF);
+void MapWalkerFadeOutStart(Obj0B08* obj) {
+    MapWalkerSetActive(obj->_80, 1);
+    MapWalkerSetAlpha(obj->_80, 0xFF);
     obj->_8C = 1.0f;
     obj->_94 = 1;
 }
 
 // .text:0x0006BAD8 size:0xA4
-void fn_2_6BAD8(Obj0B08* obj) {
+void MapWalkerFadeOutStep(Obj0B08* obj) {
     s32 alpha;
     obj->_8C -= 0.1;
     alpha = 255.0f * obj->_8C;
     if (alpha > 1) {
-        fn_2_68D90(obj->_80, alpha);
+        MapWalkerSetAlpha(obj->_80, alpha);
     } else {
-        fn_2_68D90(obj->_80, 0);
-        fn_2_68F08(obj->_80, 0);
+        MapWalkerSetAlpha(obj->_80, 0);
+        MapWalkerSetActive(obj->_80, 0);
         obj->_94 = 2;
     }
 }
 
 // .text:0x0006BAAC size:0x2C
-void fn_2_6BAAC(Obj0B08* obj) {
-    fn_2_68D90(obj->_80, 0xFF);
+void MapWalkerFadeOutRestoreAlpha(Obj0B08* obj) {
+    MapWalkerSetAlpha(obj->_80, 0xFF);
     obj->_94 = 3;
 }
 
 // .text:0x0006BA50 size:0x5C
-void fn_2_6BA50(Obj0B08* obj) {
+void MapWalkerAmbientOverrideOff(Obj0B08* obj) {
     GXColor color = lbl_800F7478[0].ambient;
     color.a = 0xFF;
-    fn_800BD2CC(0, color);
+    LITSetAmbientOverride(0, color);
     obj->_94 = 2;
 }
 
@@ -1427,10 +1427,10 @@ void fn_2_6BA50(Obj0B08* obj) {
 void fn_2_6BA18(Obj0B08* obj) { lbl_2_data_2A2D4[obj->_94](obj); }
 
 // .text:0x0006B744 size:0x2D4
-void fn_2_6B744(Obj0B08* obj) {
+void MapWalkerWarpEnterStart(Obj0B08* obj) {
     s32 index = obj->_80;
     Vec pos;
-    fn_2_68F08(index, 1);
+    MapWalkerSetActive(index, 1);
     obj->_BA = 12;
     obj->_D0 = 1;
     obj->_90 = 0.0f;
@@ -1444,16 +1444,16 @@ void fn_2_6B744(Obj0B08* obj) {
         PSVECScale(&pos, 0.5f, &pos);
         memcpy(&obj->_74, &pos, sizeof(Vec));
     }
-    fn_2_6A450(index, obj->_74.x, obj->_74.z);
-    fn_2_68FBC(index, 8);
+    MapWalkerSetWalkTarget(index, obj->_74.x, obj->_74.z);
+    MenuCharSetMotion(index, 8);
     obj->_94 = 1;
 }
 
 // .text:0x0006B620 size:0x124
-void fn_2_6B620(Obj0B08* obj) {
+void MapWalkerWarpEnterWalk(Obj0B08* obj) {
     s32 index = obj->_80;
-    fn_2_69E1C(index);
-    fn_2_698EC(index, 1.5f);
+    MapWalkerWalkStep(index);
+    MapWalkerHopArc(index, 1.5f);
     if (obj->_50 <= 0.0f) {
         obj->_BA = 4;
         obj->_C4 = 1;
@@ -1462,11 +1462,11 @@ void fn_2_6B620(Obj0B08* obj) {
 }
 
 // .text:0x0006B4FC size:0x124
-void fn_2_6B4FC(Obj0B08* obj) {
+void MapWalkerWarpEnterFinish(Obj0B08* obj) {
     s32 index = obj->_80;
-    fn_2_698EC(index, 1.5f);
+    MapWalkerHopArc(index, 1.5f);
     if (obj->_D0 == 0) {
-        fn_2_72054(index, 0);
+        SetMapWalkerState(index, 0);
     }
 }
 
@@ -1474,9 +1474,9 @@ void fn_2_6B4FC(Obj0B08* obj) {
 void fn_2_6B4C4(Obj0B08* obj) { lbl_2_data_2A2E0[obj->_94](obj); }
 
 // .text:0x0006B238 size:0x28C
-void fn_2_6B238(Obj0B08* obj) {
+void MapWalkerWarpExitStart(Obj0B08* obj) {
     s32 index = obj->_80;
-    fn_2_68F08(index, 1);
+    MapWalkerSetActive(index, 1);
     obj->_BA = 14;
     obj->_D0 = 1;
     obj->_90 = 0.0f;
@@ -1486,16 +1486,16 @@ void fn_2_6B238(Obj0B08* obj) {
     } else {
         memcpy(&obj->_74, &lbl_2_data_2EA4[18], sizeof(Vec));
     }
-    fn_2_6A450(index, obj->_74.x, obj->_74.z);
-    fn_2_68FBC(index, 8);
+    MapWalkerSetWalkTarget(index, obj->_74.x, obj->_74.z);
+    MenuCharSetMotion(index, 8);
     obj->_94 = 1;
 }
 
 // .text:0x0006B120 size:0x118
-void fn_2_6B120(Obj0B08* obj) {
+void MapWalkerWarpExitWalk(Obj0B08* obj) {
     s32 index = obj->_80;
-    fn_2_69E1C(index);
-    fn_2_698EC(index, 0.0f);
+    MapWalkerWalkStep(index);
+    MapWalkerHopArc(index, 0.0f);
     if (obj->_50 <= 0.0f) {
         obj->_BA = 4;
         obj->_94 = 2;
@@ -1503,15 +1503,15 @@ void fn_2_6B120(Obj0B08* obj) {
 }
 
 // .text:0x0006B024 size:0xFC
-void fn_2_6B024(Obj0B08* obj) {
-    fn_2_698EC(obj->_80, 0.0f);
+void MapWalkerWarpExitFinish(Obj0B08* obj) {
+    MapWalkerHopArc(obj->_80, 0.0f);
     if (obj->_D0 == 0) {
         obj->_C4 = 1;
     }
 }
 
 // .text:0x0006AFD4 size:0x50
-s32 fn_2_6AFD4(s32 index) {
+s32 MapWalkerTakeEvent(s32 index) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     if (obj->_C4 == 1) {
         obj->_C4 = 0;
@@ -1525,7 +1525,7 @@ s32 fn_2_6AFD4(s32 index) {
 }
 
 // .text:0x0006AF9C size:0x38
-s32 fn_2_6AF9C(s32 index) {
+s32 MapWalkerArrived(s32 index) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     if (obj->_D0 == 0) {
         obj->_D0 = 0;
@@ -1535,13 +1535,13 @@ s32 fn_2_6AF9C(s32 index) {
 }
 
 // .text:0x0006AF80 size:0x1C
-void fn_2_6AF80(s32 index, u8 value) {
+void MapWalkerSetEvent(s32 index, u8 value) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     obj->_C4 = value;
 }
 
 // .text:0x0006AE08 size:0x178
-void fn_2_6AE08(void) {
+void ClearMapWalkers(void) {
     Obj0B08* obj;
     s32 i;
     for (i = 0; i < 8; i++) {
@@ -1576,7 +1576,7 @@ void fn_2_6AE08(void) {
 }
 
 // .text:0x0006ACF4 size:0x114
-void fn_2_6ACF4(void) {
+void InitMapWalkers(void) {
     Obj0B08* obj;
     s32 i;
     for (i = 0; i < 8; i++) {
@@ -1612,7 +1612,7 @@ void fn_2_6ACF4(void) {
 void fn_2_6ACF0(void) {}
 
 // .text:0x0006ABFC size:0xF4
-void fn_2_6ABFC(s32 index, s32 point) {
+void MapWalkerResetPos(s32 index, s32 point) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     if (index < 2) {
         memcpy(&obj->_00, &lbl_2_data_2EA4[point], sizeof(Vec));
@@ -1635,7 +1635,7 @@ void fn_2_6ABFC(s32 index, s32 point) {
 }
 
 // .text:0x0006AB3C size:0xC0
-void fn_2_6AB3C(s32 index, Vec* pos, f32 angle) {
+void MapWalkerPlaceAt(s32 index, Vec* pos, f32 angle) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     memcpy(&obj->_00, pos, sizeof(Vec));
     obj->_0C.x = 0.0f;
@@ -1653,7 +1653,7 @@ void fn_2_6AB3C(s32 index, Vec* pos, f32 angle) {
 }
 
 // .text:0x0006AABC size:0x80
-void fn_2_6AABC(s32 index, Vec* pos) {
+void MapWalkerSetPos(s32 index, Vec* pos) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     memcpy(&obj->_00, pos, sizeof(Vec));
     obj->_0C.x = 0.0f;
@@ -1672,14 +1672,14 @@ void fn_2_6AABC(s32 index, Vec* pos) {
 void fn_2_6AAB8(void) {}
 
 // .text:0x0006A87C size:0x23C
-void fn_2_6A87C(void) {
+void MapPlayerFreeMoveUpdate(void) {
     lbl_2_bss_1A8248->_1610[0]._BB = 0;
-    fn_2_6A708();
-    fn_2_6A628();
+    MapPlayerPadMove();
+    MapPlayerStepForward();
 }
 
 // .text:0x0006A708 size:0x174
-void fn_2_6A708(void) {
+void MapPlayerPadMove(void) {
     Vec pos;
     Vec delta;
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[0];
@@ -1690,7 +1690,7 @@ void fn_2_6A708(void) {
     pos.x += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickX / 768.0f;
     pos.z += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickY / 768.0f;
     if (0.0f != delta.x || 0.0f != delta.z) {
-        lbl_2_bss_A170 = fn_2_4A1E8(delta.z, delta.x);
+        lbl_2_bss_A170 = MenuAtan2Safe(delta.z, delta.x);
     }
     memcpy(&lbl_2_data_2A340, &obj->_00, sizeof(Vec));
     obj->_00.x = pos.x;
@@ -1700,7 +1700,7 @@ void fn_2_6A708(void) {
 }
 
 // .text:0x0006A628 size:0xE0
-void fn_2_6A628(void) {
+void MapPlayerStepForward(void) {
     Mtx m;
     Vec v;
     Tracker0B08* tracker = lbl_2_bss_1A8248;
@@ -1724,7 +1724,7 @@ void fn_2_6A628(void) {
 }
 
 // .text:0x0006A5A8 size:0x80
-void fn_2_6A5A8(s32 index) {
+void MapWalkerHalt(s32 index) {
     lbl_2_bss_1A8248->_1610[index]._0C.x = lbl_2_bss_1A8248->_1610[index]._00.x;
     lbl_2_bss_1A8248->_1610[index]._0C.y = lbl_2_bss_1A8248->_1610[index]._00.y;
     lbl_2_bss_1A8248->_1610[index]._0C.z = lbl_2_bss_1A8248->_1610[index]._00.z;
@@ -1736,7 +1736,7 @@ void fn_2_6A5A8(s32 index) {
 }
 
 // .text:0x0006A450 size:0x158
-void fn_2_6A450(s32 index, f32 x, f32 z) {
+void MapWalkerSetWalkTarget(s32 index, f32 x, f32 z) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     f32 dx;
     f32 dz;
@@ -1753,7 +1753,7 @@ void fn_2_6A450(s32 index, f32 x, f32 z) {
 }
 
 // .text:0x00069E1C size:0x634
-void fn_2_69E1C(s32 index) {
+void MapWalkerWalkStep(s32 index) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     Mtx m;
     Vec v;
@@ -1768,9 +1768,9 @@ void fn_2_69E1C(s32 index) {
     f32 diff;
     f32 absDiff;
     if (obj->_50 > 0.0f) {
-        angle = fn_2_4A2C4(obj->_4C);
-        target = fn_2_4A2C4(obj->_54);
-        fn_2_4A310(angle, target);
+        angle = RadToAngle4096(obj->_4C);
+        target = RadToAngle4096(obj->_54);
+        AngleDiff4096(angle, target);
         obj->_BC = 0;
         obj->_BD = 0;
         if (obj->_9E < 0x7FFE) {
@@ -1789,7 +1789,7 @@ void fn_2_69E1C(s32 index) {
     }
     switch (obj->_BA) {
     case 0:
-        fn_2_69710(index);
+        MapWalkerClassifyMoveDir(index);
         break;
     case 1:
     case 5:
@@ -1861,7 +1861,7 @@ void fn_2_69E1C(s32 index) {
         obj->_00.z += obj->_18.z;
         if (obj->_BA != 4 && obj->_BA != 0x18 && obj->_50 > 0.0f) {
             obj->_4C = atan2(-(obj->_0C.x - obj->_00.x), -(obj->_0C.z - obj->_00.z));
-            diff = fn_2_4A18C(obj->_34 - obj->_4C);
+            diff = MenuWrapAnglePi(obj->_34 - obj->_4C);
             absDiff = fabs(diff);
             if (absDiff > 2.268928f) {
                 step = 1.5707964f;
@@ -1897,7 +1897,7 @@ void fn_2_69E1C(s32 index) {
 }
 
 // .text:0x000699D4 size:0x448
-void fn_2_699D4(s32 index) {
+void MapWalkerTurnInPlaceStep(s32 index) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     Mtx m;
     Vec v;
@@ -1935,7 +1935,7 @@ void fn_2_699D4(s32 index) {
     obj->_00.z += obj->_18.z;
     if (obj->_BA != 4 && obj->_BA != 0x18 && obj->_50 > 0.0f) {
         obj->_4C = atan2(-(obj->_0C.x - obj->_00.x), -(obj->_0C.z - obj->_00.z));
-        diff = fn_2_4A18C(obj->_34 - obj->_4C);
+        diff = MenuWrapAnglePi(obj->_34 - obj->_4C);
         absDiff = fabs(diff);
         if (absDiff > 2.268928f) {
             step = 1.5707964f;
@@ -1970,7 +1970,7 @@ void fn_2_699D4(s32 index) {
 }
 
 // .text:0x000698EC size:0xE8
-void fn_2_698EC(s32 index, f32 limit) {
+void MapWalkerHopArc(s32 index, f32 limit) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     f32 height;
     if (obj->_D0 != 0) {
@@ -1981,7 +1981,7 @@ void fn_2_698EC(s32 index, f32 limit) {
             height = 0.0f;
             obj->_D0 = 0;
             if (obj->_C3 == 0x13) {
-                fn_2_68F08(obj->_80, 0);
+                MapWalkerSetActive(obj->_80, 0);
             }
         }
         obj->_00.y = height;
@@ -1991,15 +1991,15 @@ void fn_2_698EC(s32 index, f32 limit) {
 }
 
 // .text:0x00069710 size:0x1DC
-void fn_2_69710(s32 index) {
+void MapWalkerClassifyMoveDir(s32 index) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     s16 angle;
     s16 target;
     s16 diff;
     if (obj->_9C == 0) {
-        angle = fn_2_4A2C4(obj->_4C);
-        target = fn_2_4A2C4(obj->_30);
-        diff = fn_2_4A150(angle - target);
+        angle = RadToAngle4096(obj->_4C);
+        target = RadToAngle4096(obj->_30);
+        diff = MenuWrapAngle4096(angle - target);
         if (diff < 0x200) {
             obj->_BE = 0;
         } else if (diff < 0x600) {
@@ -2044,7 +2044,7 @@ void fn_2_69710(s32 index) {
 }
 
 // .text:0x000696D4 size:0x3C
-void fn_2_696D4(s32 index) {
+void MapWalkerApplyMoveSpeed(s32 index) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     if (obj->_A0 != 0) {
         obj->_38 = obj->_3C;
@@ -2054,7 +2054,7 @@ void fn_2_696D4(s32 index) {
 }
 
 // .text:0x00069554 size:0x180
-s32 fn_2_69554(s32 index, f32 x, f32 z) {
+s32 MapWalkerFramesToReach(s32 index, f32 x, f32 z) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     f32 dz;
     f32 dx;
@@ -2081,7 +2081,7 @@ s32 fn_2_69554(s32 index, f32 x, f32 z) {
 }
 
 // .text:0x000692D0 size:0x284
-void fn_2_692D0(s32 index, f32 dx, f32 dz, s32 frames, f32* outX, f32* outZ, f32* outDist) {
+void MapWalkerPredictPos(s32 index, f32 dx, f32 dz, s32 frames, f32* outX, f32* outZ, f32* outDist) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     f32 dist = 0.0f;
     f32 speed = obj->_38;
@@ -2099,8 +2099,8 @@ void fn_2_692D0(s32 index, f32 dx, f32 dz, s32 frames, f32* outX, f32* outZ, f32
     len = dolsqrtf2(dx * dx + dz * dz);
     nx = dx / len;
     nz = dz / len;
-    angle = fn_2_4A234(nx, nz);
-    if (!(obj->_38 < 0.05f) && obj->_9A >= 0 && fn_2_4A310(angle, obj->_9A) > 0x2A8) {
+    angle = MenuAtan2ToAngle4096(nx, nz);
+    if (!(obj->_38 < 0.05f) && obj->_9A >= 0 && AngleDiff4096(angle, obj->_9A) > 0x2A8) {
         speed = 0.0f;
     }
     for (i = 0; i <= obj->_B7; i++) {
@@ -2119,7 +2119,7 @@ void fn_2_692D0(s32 index, f32 dx, f32 dz, s32 frames, f32* outX, f32* outZ, f32
 }
 
 // .text:0x00069070 size:0x260
-f32 fn_2_69070(s32 index, f32 x, f32 z) {
+f32 MapWalkerPathMissDistance(s32 index, f32 x, f32 z) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     f32 dz;
     f32 dx;
@@ -2145,31 +2145,31 @@ f32 fn_2_69070(s32 index, f32 x, f32 z) {
 }
 
 // .text:0x00068FBC size:0xB4
-void fn_2_68FBC(s32 index, s32 anim) {
+void MenuCharSetMotion(s32 index, s32 anim) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     AnimEntry0B08* entry = &lbl_2_data_3C84[anim];
     if (lbl_2_bss_1A824C->_197756[obj->_80] != anim) {
-        fn_2_8CD58(obj->_80, entry->_0, entry->_4, 1, entry->_2, 0, 0);
+        MenuModelSetMotion(obj->_80, entry->_0, entry->_4, 1, entry->_2, 0, 0);
         lbl_2_bss_1A824C->_197756[obj->_80] = anim;
     }
 }
 
 // .text:0x00068F24 size:0x98
-void fn_2_68F24(s32 index, s32 anim) {
+void MapWalkerForceMotion(s32 index, s32 anim) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     AnimEntry0B08* entry = &lbl_2_data_3C84[anim];
-    fn_2_8CD58(obj->_80, entry->_0, entry->_4, 1, entry->_2, 0, 0);
+    MenuModelSetMotion(obj->_80, entry->_0, entry->_4, 1, entry->_2, 0, 0);
     lbl_2_bss_1A824C->_197756[obj->_80] = anim;
 }
 
 // .text:0x00068F08 size:0x1C
-void fn_2_68F08(int index, s8 value) {
+void MapWalkerSetActive(int index, s8 value) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     obj->_C0 = value;
 }
 
 // .text:0x00068E68 size:0xA0
-void fn_2_68E68(void) {
+void MapWalkersSyncModels(void) {
     Obj0B08* obj;
     Player0B08* player;
     s32 i;
@@ -2184,7 +2184,7 @@ void fn_2_68E68(void) {
 }
 
 // .text:0x00068DE8 size:0x80
-void fn_2_68DE8(s32 index, Vec* out) {
+void MapWalkerGetWorldPos(s32 index, Vec* out) {
     if (index != -1) {
         memcpy(out, &lbl_2_bss_1A8248->_1610[index]._00, sizeof(Vec));
         PSVECScale(out, 2.0f, out);
@@ -2194,16 +2194,16 @@ void fn_2_68DE8(s32 index, Vec* out) {
 }
 
 // .text:0x00068DAC size:0x3C
-void fn_2_68DAC(s32 index, Vec* pos) { memcpy(pos, &lbl_2_bss_1A8248->_1610[index]._00, sizeof(Vec)); }
+void MapWalkerGetPos(s32 index, Vec* pos) { memcpy(pos, &lbl_2_bss_1A8248->_1610[index]._00, sizeof(Vec)); }
 
 // .text:0x00068D90 size:0x1C
-void fn_2_68D90(s32 index, u8 value) {
+void MapWalkerSetAlpha(s32 index, u8 value) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     obj->_CA = value;
 }
 
 // .text:0x00068C80 size:0x110
-u8 fn_2_68C80(s32 index, s32 target) {
+u8 MapWalkerTouching(s32 index, s32 target) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     Obj0B08* other = &lbl_2_bss_1A8248->_1610[target];
     f32 dist = PSVECDistance(&obj->_00, &other->_00);
@@ -2223,7 +2223,7 @@ u8 fn_2_68C80(s32 index, s32 target) {
 }
 
 // .text:0x00068B54 size:0x12C
-u8 fn_2_68B54(s32 index, s32 target) {
+u8 MapWalkerIsClose(s32 index, s32 target) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     Obj0B08* other = &lbl_2_bss_1A8248->_1610[target];
     f32 dist = PSVECDistance(&obj->_00, &other->_00);
@@ -2243,7 +2243,7 @@ u8 fn_2_68B54(s32 index, s32 target) {
 }
 
 // .text:0x00068A88 size:0xCC
-s32 fn_2_68A88(s32 index, s32 item) {
+s32 MapWalkerTouchesProp(s32 index, s32 item) {
     Vec pos;
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     Item0B08* it = &lbl_2_bss_1A8248->_21E0[item];
@@ -2261,7 +2261,7 @@ s32 fn_2_68A88(s32 index, s32 item) {
 }
 
 // .text:0x000689CC size:0xBC
-s16 fn_2_689CC(s32 index) {
+s16 MapWalkerFindNearest(s32 index) {
     Vec pos;
     Vec point;
     s32 i;
@@ -2281,25 +2281,25 @@ s16 fn_2_689CC(s32 index) {
 }
 
 // .text:0x00068940 size:0x8C
-f32 fn_2_68940(s32 index, s32 target) {
+f32 MapWalkerFacingDiffToWalker(s32 index, s32 target) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     Obj0B08* other = &lbl_2_bss_1A8248->_1610[target];
     f32 angle = atan2(-(other->_00.x - obj->_00.x), -(other->_00.z - obj->_00.z));
-    return fn_2_4A18C(obj->_4C) - angle;
+    return MenuWrapAnglePi(obj->_4C) - angle;
 }
 
 // .text:0x000688A4 size:0x9C
-f32 fn_2_688A4(s32 index, s32 point) {
+f32 MapWalkerFacingDiffToNode(s32 index, s32 point) {
     Vec pos;
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     f32 angle;
     memcpy(&pos, &lbl_2_data_2EA4[point], sizeof(Vec));
     angle = atan2(-(pos.x - obj->_00.x), -(pos.z - obj->_00.z));
-    return fn_2_4A18C(obj->_4C) - angle;
+    return MenuWrapAnglePi(obj->_4C) - angle;
 }
 
 // .text:0x000687A4 size:0x100
-u8 fn_2_687A4(s32 index, s32 target, s32 point) {
+u8 MapWalkerHeadsTowardWalker(s32 index, s32 target, s32 point) {
     Vec pos;
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     Obj0B08* other = &lbl_2_bss_1A8248->_1610[target];
@@ -2316,8 +2316,8 @@ u8 fn_2_687A4(s32 index, s32 target, s32 point) {
 }
 
 // .text:0x000686EC size:0xB8
-s32 fn_2_686EC(s32 index, s32 target) {
-    f32 diff = fn_2_68940(index, target);
+s32 MapWalkerFacesWalker(s32 index, s32 target) {
+    f32 diff = MapWalkerFacingDiffToWalker(index, target);
     if (diff < 1.2217306f && diff > -1.2217306f) {
         return 1;
     }
@@ -2325,48 +2325,48 @@ s32 fn_2_686EC(s32 index, s32 target) {
 }
 
 // .text:0x000686D0 size:0x1C
-void fn_2_686D0(s32 index, s8 value) {
+void MapWalkerSetPatrolRestart(s32 index, s8 value) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     obj->_CF = value;
 }
 
 // .text:0x000686B0 size:0x20
-s32 fn_2_686B0(s32 index) {
+s32 MapWalkerGetTouched(s32 index) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     return obj->_CB;
 }
 
 // .text:0x00068690 size:0x20
-s32 fn_2_68690(s32 index) {
+s32 MapWalkerGetHolder(s32 index) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     return obj->_CC;
 }
 
 // .text:0x00068670 size:0x20
-s32 fn_2_68670(s32 index) {
+s32 MapWalkerGetHeld(s32 index) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     return obj->_CD;
 }
 
 // .text:0x00068654 size:0x1C
-void fn_2_68654(s32 index, s8 value) {
+void MapWalkerSetHeld(s32 index, s8 value) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     obj->_CD = value;
 }
 
 // .text:0x00068638 size:0x1C
-void fn_2_68638(s32 index, s32 value) {
+void MapWalkerSetInteractTarget(s32 index, s32 value) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     obj->_CE = value;
 }
 
 // .text:0x000684D0 size:0x168
-s32 fn_2_684D0(s32 index) {
+s32 MapWalkerFindClose(s32 index) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[index];
     s32 i;
     obj->_CC = -1;
     for (i = 1; i < 7; i++) {
-        if (fn_2_68B54(index, i) && i >= 2 && i <= 6) {
+        if (MapWalkerIsClose(index, i) && i >= 2 && i <= 6) {
             obj->_CC = i;
             break;
         }
@@ -2376,33 +2376,33 @@ s32 fn_2_684D0(s32 index) {
 }
 
 // .text:0x000683EC size:0xE4
-void fn_2_683EC(void) {
+void MapWalkerPlaceWalker1AtCurrentNode(void) {
     Obj0B08* obj;
     Tracker0B08* tracker = lbl_2_bss_1A8248;
     tracker->_1610[1]._00.x = tracker->_1610[0]._00.x;
     tracker->_1610[1]._00.y = tracker->_1610[0]._00.y;
     tracker->_1610[1]._00.z = tracker->_1610[0]._00.z;
     obj = &lbl_2_bss_1A8248->_1610[1];
-    fn_2_6AABC(1, &lbl_2_data_2EA4[lbl_2_bss_1A8248->_1610[0]._B2]);
+    MapWalkerSetPos(1, &lbl_2_data_2EA4[lbl_2_bss_1A8248->_1610[0]._B2]);
     obj->_30 = obj->_34 = obj->_4C;
     lbl_2_bss_1A8248->_1610[1]._B2 = lbl_2_bss_1A8248->_1610[0]._B2;
-    fn_2_72054(1, 6);
+    SetMapWalkerState(1, 6);
     lbl_2_bss_1A8248->_442F = 1;
 }
 
 // .text:0x0006832C size:0xC0
-void fn_2_6832C(void) {
+void MapWalkerPlaceWalker1AtNode5(void) {
     Obj0B08* obj = &lbl_2_bss_1A8248->_1610[1];
-    fn_2_6AABC(1, &lbl_2_data_2EA4[5]);
+    MapWalkerSetPos(1, &lbl_2_data_2EA4[5]);
     obj->_30 = obj->_34 = obj->_4C;
     lbl_2_bss_1A8248->_1610[1]._B2 = 5;
-    fn_2_72054(1, 6);
+    SetMapWalkerState(1, 6);
     lbl_2_bss_1A8248->_442F = 1;
 }
 
 // .text:0x00068308 size:0x24
 void fn_2_68308(void) {
-    fn_2_72054(1, 0);
+    SetMapWalkerState(1, 0);
     lbl_2_bss_1A8248->_442F = 0;
 }
 
@@ -2416,9 +2416,9 @@ void fn_2_68260(Obj0B08* obj) {
     if (obj->_80 == 0 && (player = &lbl_8036E548._0C04[0]) != NULL) {
         if (player->_068 == a || player->_068 == b) {
             if (stage == 5) {
-                fn_80062890(1);
+                StartSoundEffect(1);
             } else {
-                fn_80062890(0);
+                StartSoundEffect(0);
             }
         }
     }

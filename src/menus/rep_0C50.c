@@ -61,23 +61,23 @@ extern u8 lbl_800FE5D4[];
 extern u8 lbl_80108EC4[];
 extern u8 lbl_803CB8D0[];
 
-extern s32 fn_80042DA8(UnkTask0C50* task, s32 index, s32 value);
-extern void fn_80034E20(UnkTask0C50* task, SpaniDesc* desc);
+extern s32 SlotObjStopAtFrame(UnkTask0C50* task, s32 index, s32 value);
+extern void SlotTaskCreate(UnkTask0C50* task, SpaniDesc* desc);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
-extern void fn_800363D8(UnkTask0C50* task, s32 id, s32 part, s32 kind, s32 value);
-extern s32 fn_80036214(UnkTask0C50* task, s32 id, s32 arg2, s32 arg3);
-extern void fn_80034CEC(UnkTask0C50* task);
+extern void SlotObjSetLayerCell(UnkTask0C50* task, s32 id, s32 part, s32 kind, s32 value);
+extern s32 SlotObjGetKeyValue(UnkTask0C50* task, s32 id, s32 arg2, s32 arg3);
+extern void SlotTaskRelease(UnkTask0C50* task);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_8004E2EC(void);
-extern void fn_8004F964(void);
-extern void fn_80053FE8(void);
-extern void fn_80051D00(void);
+extern void CaptainSelectBuildPortrait(void);
+extern void CaptainSelectBuildGrid(void);
+extern void ScreenBannerTaskInit(void);
+extern void CharSelectGridBuildSprites(void);
 extern s8 translateStarPitchHitIndex(u8 index);
 extern s16 translateStarPitch(u8 index);
 extern s16 translateStarSwing(u8 index);
 extern s32 fn_80064918(s16 id);
 extern u8 lbl_800EFBA4[0x10];
-extern u8 fn_80067B40(u8 team, u8 charID, s32 arg2);
+extern u8 MarkCharVariantGroup(u8 team, u8 charID, s32 arg2);
 extern u8 lbl_80108ED0[0xC];
 
 // The roster and team selection screens each carry this file table.
@@ -472,29 +472,29 @@ SpaniDesc lbl_2_data_2D33C[] = {
 #undef LINEUP_MENU_LABELS
 
 static inline BOOL isAnimDone(UnkTask0C50* task, s32 index, s32 value) {
-    return !!fn_80042DA8(task, index, value);
+    return !!SlotObjStopAtFrame(task, index, value);
 }
 
 // .text:0x00082E58 size:0x68
-void fn_2_82E58(void) {
+void PreGamePanelsShow(void) {
     if (lbl_803CBBCC->previousStep != 11 && g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        fn_800B0A5C_insertQueue(fn_2_82DE8, 0x3000);
+        fn_800B0A5C_insertQueue(MenuStepHeaderTaskInit, 0x3000);
     }
-    fn_800B0A5C_insertQueue(fn_2_8279C, 0x3000);
+    fn_800B0A5C_insertQueue(PreGameSidesPanelInit, 0x3000);
 }
 
 // .text:0x00082DE8 size:0x70
-void fn_2_82DE8(void) {
+void MenuStepHeaderTaskInit(void) {
     lbl_8034E9A0._4748 = lbl_803CC1B8;
     lbl_8034E9A0._48AF = 0;
     lbl_803C5EA4._37 = 0;
     lbl_803C5EA4._38 = 0;
-    fn_80034E20(lbl_803CC1B8, lbl_2_data_2B4DC);
-    ((UnkTask0C50*)lbl_803CC1B8)->_00 = fn_2_82CF0;
+    SlotTaskCreate(lbl_803CC1B8, lbl_2_data_2B4DC);
+    ((UnkTask0C50*)lbl_803CC1B8)->_00 = MenuStepHeaderTask;
 }
 
 // .text:0x00082CF0 size:0xF8
-void fn_2_82CF0(void) {
+void MenuStepHeaderTask(void) {
     UnkTask0C50* task = lbl_8034E9A0._4748;
 
     if (lbl_803C5EA4._36) {
@@ -508,13 +508,13 @@ void fn_2_82CF0(void) {
     }
     if (lbl_8034E9A0._48AF) {
         lbl_8034E9A0._48AF = 0;
-        fn_80034CEC(task);
+        SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
     }
 }
 
 // .text:0x0008279C size:0x554
-void fn_2_8279C(void) {
+void PreGameSidesPanelInit(void) {
     UnkTask0C50* task = lbl_803CC1B8;
     BOOL flag;
     s8 off;
@@ -526,7 +526,7 @@ void fn_2_8279C(void) {
     int j;
 
     lbl_8034E9A0._474C = task;
-    fn_80034E20(task, lbl_2_data_2B59C);
+    SlotTaskCreate(task, lbl_2_data_2B59C);
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings._10 == 0 && i != 0) {
             if (g_d_GameSettings._10 == 0) {
@@ -562,12 +562,12 @@ void fn_2_8279C(void) {
         lbl_80371C30[task->_14 + 0x98]._00->_54 &= ~2;
         a = b = starMissionCompletionTracker._441D;
         c = lbl_8034E9A0.chars[a / 9][a % 9].stats.CaptainStarHitPitch;
-        fn_800363D8(task, 0x89, 1, 3, lbl_2_data_2B3A4[c]);
-        fn_800363D8(task, 0x8B, 1, 3, lbl_2_data_2B3A4[c]);
+        SlotObjSetLayerCell(task, 0x89, 1, 3, lbl_2_data_2B3A4[c]);
+        SlotObjSetLayerCell(task, 0x8B, 1, 3, lbl_2_data_2B3A4[c]);
         a = b = starMissionCompletionTracker.signedOpponentCaptain;
         c = lbl_8034E9A0.chars[a / 9][a % 9].stats.CaptainStarHitPitch;
-        fn_800363D8(task, 0x8A, 1, 3, lbl_2_data_2B3A4[c]);
-        fn_800363D8(task, 0x8C, 1, 3, lbl_2_data_2B3A4[c]);
+        SlotObjSetLayerCell(task, 0x8A, 1, 3, lbl_2_data_2B3A4[c]);
+        SlotObjSetLayerCell(task, 0x8C, 1, 3, lbl_2_data_2B3A4[c]);
     }
     for (j = 0; j < 10; j++) {
         lbl_80371C30[j + (0x6E + task->_14)]._00->_5C = 0;
@@ -583,50 +583,50 @@ void fn_2_8279C(void) {
     lbl_8034E9A0._48B2 = 0;
     lbl_8034E9A0._48B1 = 0;
     lbl_8034E9A0._4760 = 0;
-    ((UnkTask0C50*)lbl_803CC1B8)->_00 = fn_2_81628;
+    ((UnkTask0C50*)lbl_803CC1B8)->_00 = PreGameSidesPanelTask;
 }
 
 // .text:0x00081628 size:0x1174
-void fn_2_81628(void) {
+void PreGameSidesPanelTask(void) {
     UnkTask0C50* task = lbl_8034E9A0._474C;
     s32 i;
 
     if (lbl_8034E9A0._48B2) {
-        fn_80034CEC(task);
+        SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
     }
     if (lbl_803C66B0.mode == 1) {
         for (i = 0; i < 2; i++) {
             switch (lbl_803C66B0.step[i]) {
             case 1:
-                fn_2_80F5C(task, i);
-                fn_2_80E0C(task, i);
+                PreGameSidesPanelStepShow(task, i);
+                PreGameSidesPanelWaitShown(task, i);
                 break;
             case 2:
-                fn_2_80C2C(task, i);
-                fn_2_80B5C(task, i);
+                PreGameSidesPanelStepHide(task, i);
+                PreGameSidesPanelWaitHidden(task, i);
                 break;
             case 3:
-                fn_2_808D8(task, i);
-                fn_2_8082C(task, i);
+                PreGameSidesPanelStepShowVsIcons(task, i);
+                PreGameSidesPanelWaitVsIcons(task, i);
                 break;
             case 4:
-                fn_2_805DC(task, i);
+                PreGameSidesPanelStepShowModels(task, i);
                 break;
             case 5:
-                fn_2_80500(task, i);
+                PreGameSidesPanelStepSetOnePlayer(task, i);
                 break;
             case 6:
-                fn_2_802EC(task);
+                PreGameSidesPanelStepShowCards(task);
                 break;
             case 7:
-                fn_2_800B0(task, i);
+                PreGameSidesPanelStepHideCard(task, i);
                 break;
             case 8:
-                fn_2_7FAFC(task, i);
+                PreGameSidesPanelStepShowCaptainCard(task, i);
                 break;
             }
-            fn_2_776A0(task, i);
+            CharCardTeamUpdate(task, i);
             if (i != 0 && (lbl_80371C30[task->_14 + 6]._00->_5C >> 16) == 60) {
                 lbl_80371C30[task->_14 + 7]._00->_68 = 1;
                 lbl_80371C30[task->_14 + 9]._00->_68 = 1;
@@ -636,7 +636,7 @@ void fn_2_81628(void) {
         for (i = 0; i < 2; i++) {
             switch (lbl_803C66B0.step[i]) {
             case 9:
-                fn_2_7BFF8(task, i);
+                PreGameSidesPanelIntro(task, i);
                 break;
             case 10:
                 fn_2_7AE3C(task, i);
@@ -647,56 +647,56 @@ void fn_2_81628(void) {
                 fn_2_7A748(task, i);
                 break;
             case 14:
-                fn_2_7DAB8(task, i);
-                fn_2_7D85C(task, i);
+                PreGameSidesPanelCursorMove(task, i);
+                PreGameSidesPanelCursorMoveDone(task, i);
                 break;
             case 15:
-                fn_2_7F8BC(task, i);
-                fn_2_7F714(task, i);
+                PreGameSidesPanelStepPickPlayer(task, i);
+                PreGameSidesPanelPickDone(task, i);
                 break;
             case 16:
-                fn_2_7F2BC(task, i);
-                fn_2_7F030(task, i);
+                PreGameSidesPanelRemovePick(task, i);
+                PreGameSidesPanelRemovePickDone(task, i);
                 break;
             case 12:
-                fn_2_7EF68(task, i);
+                PreGameSidesPanelShowCursorSlot(task, i);
                 break;
             case 13:
-                fn_2_7EE7C(task, i);
+                PreGameSidesPanelCardToggle(task, i);
                 break;
             case 17:
-                fn_2_7E974(task, i);
-                fn_2_7E860(task, i);
+                ShowPlayerPanelOnce(task, i);
+                PreGameSidesPanelReadyDone(task, i);
                 break;
             case 18:
-                fn_2_7E380(task, i);
-                fn_2_7E194(task, i);
+                PreGameSidesPanelUnready(task, i);
+                PreGameSidesPanelUnreadyDone(task, i);
                 break;
             case 19:
-                fn_2_7A5B8(task, i);
-                fn_2_7A460(task, i);
+                PreGameSidesPanelLeave(task, i);
+                PreGameSidesPanelLeaveDone(task, i);
                 break;
             case 20:
-                fn_2_7A194(task, i);
-                fn_2_79FAC(task, i);
+                PreGameSidesPanelRosterFull(task, i);
+                PreGameSidesPanelRosterFullDone(task, i);
                 break;
             case 21:
-                fn_2_79CF8(task, i);
-                fn_2_79B24(task, i);
+                PreGameSidesPanelBackToSlots(task, i);
+                PreGameSidesPanelBackToSlotsDone(task, i);
                 break;
             case 22:
-                fn_2_79930(task, i);
-                fn_2_79764(task, i);
+                PreGameSidesPanelAutoFill(task, i);
+                PreGameSidesPanelAutoFillDone(task, i);
                 break;
             case 23:
-                fn_2_79688(task, i);
-                fn_2_79634(task, i);
+                PreGameSidesPanelCursorToDoneButton(task, i);
+                PreGameSidesPanelPhaseFinish(task, i);
                 break;
             case 24:
-                fn_2_79394(task, i);
+                PreGameSidesPanelCursorToButtons(task, i);
                 break;
             case 25:
-                fn_2_7912C(task, i);
+                PreGameSidesPanelClearPicks(task, i);
                 break;
             case 26:
                 fn_2_78F78(task, i);
@@ -705,13 +705,13 @@ void fn_2_81628(void) {
                 fn_2_78AC0(task, i);
                 break;
             case 28:
-                fn_2_7836C(task, i);
+                PreGameSidesPanelMarkPlayer(task, i);
                 break;
             case 29:
-                fn_2_7805C(task, i);
+                PreGameSidesPanelSwapPlayers(task, i);
                 break;
             }
-            fn_2_776A0(task, i);
+            CharCardTeamUpdate(task, i);
         }
         if (i != 0 && (lbl_80371C30[task->_14 + 6]._00->_5C >> 16) == 60) {
             lbl_80371C30[task->_14 + 7]._00->_68 = 1;
@@ -719,13 +719,13 @@ void fn_2_81628(void) {
         }
     }
     if (lbl_8034E9A0._48B1) {
-        fn_80034CEC(task);
+        SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
     }
 }
 
 // .text:0x00080F5C size:0x6CC
-void fn_2_80F5C(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelStepShow(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         lbl_80371C30[task->_14 + index]._00->_64 = 71;
         lbl_80371C30[2 + task->_14 + index]._00->_64 = 71;
@@ -770,11 +770,11 @@ void fn_2_80F5C(UnkTask0C50* task, s32 index) {
                 lbl_80371C30[0x1A + task->_14 + index]._00->_54 |= 2;
                 lbl_80371C30[0x1A + task->_14 + index]._00->_68 = 1;
                 if (lbl_803C66B0.step[0] == 4 && lbl_803C66B0.rows[2].port[0] == 1) {
-                    fn_80062674(0);
+                    PadUnlock(0);
                     lbl_803C66B0.rows[2].port[0] = 2;
                 }
             }
-            fn_2_7630C(task, index);
+            CharCardSetVsIconsForTeam(task, index);
             lbl_80371C30[0x80 + task->_14 + index]._00->_54 |= 2;
             lbl_80371C30[0x80 + task->_14 + index]._00->_5C = 0;
             lbl_80371C30[0x80 + task->_14 + index]._00->_68 = 1;
@@ -790,7 +790,7 @@ void fn_2_80F5C(UnkTask0C50* task, s32 index) {
             lbl_80371C30[0x78 + task->_14 + index]._00->_68 = 1;
             lbl_80371C30[0x7C + task->_14 + index]._00->_5C = 0;
             lbl_80371C30[0x7C + task->_14 + index]._00->_68 = 1;
-            fn_2_74F40(task, index);
+            ShowCharCardStats(task, index);
         }
         lbl_80371C30[0xAC + task->_14 + index]._00->_54 &= ~2;
         fn_800626EC(index);
@@ -799,7 +799,7 @@ void fn_2_80F5C(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x00080E0C size:0x150
-void fn_2_80E0C(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelWaitShown(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 1 ? TRUE : FALSE) {
         s32 n;
         s32 expected = 0;
@@ -815,17 +815,17 @@ void fn_2_80E0C(UnkTask0C50* task, s32 index) {
             n += isAnimDone(task, index + 0x8B, 10);
         }
         if (n == expected) {
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x00080C2C size:0x1E0
-void fn_2_80C2C(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelStepHide(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         if (lbl_803C66B0.active[index]) {
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.step[index] = 2;
         }
         lbl_80371C30[task->_14 + index]._00->_5C = 0x140000;
@@ -847,14 +847,14 @@ void fn_2_80C2C(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x00080B5C size:0xD0
-void fn_2_80B5C(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelWaitHidden(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 1 ? TRUE : FALSE) {
         s32 n = isAnimDone(task, index, 0);
 
         n += isAnimDone(task, index + 2, 0);
         n += isAnimDone(task, index + 0x89, 10);
         if (n == 3) {
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
@@ -862,8 +862,8 @@ void fn_2_80B5C(UnkTask0C50* task, s32 index) {
 
 static inline void initLineupIcons(UnkTask0C50* task, u8 icon1, u8 icon2) {
     lbl_80371C30[task->_14 + 0x82]._00->_5C = lbl_2_data_2B3A4[icon1] << 16;
-    fn_800363D8(task, 0x89, 1, 3, lbl_2_data_2B3A4[icon1]);
-    fn_800363D8(task, 0x8B, 1, 3, lbl_2_data_2B3A4[icon2]);
+    SlotObjSetLayerCell(task, 0x89, 1, 3, lbl_2_data_2B3A4[icon1]);
+    SlotObjSetLayerCell(task, 0x8B, 1, 3, lbl_2_data_2B3A4[icon2]);
     lbl_80371C30[task->_14 + 0x7E]._00->_5C = lbl_2_data_2B3A4[icon1] << 16;
     lbl_80371C30[task->_14 + 0x80]._00->_5C = 0;
     lbl_80371C30[task->_14 + 0x89]._00->_5C = 0;
@@ -887,36 +887,36 @@ static inline void initSelectedLineupIcons(UnkTask0C50* task, const s32* selecti
 }
 
 // .text:0x000808D8 size:0x284
-void fn_2_808D8(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelStepShowVsIcons(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         const s32* selection = lbl_2_bss_F410._10;
 
         if (g_d_GameSettings.GameModeSelected != 5) {
-            fn_2_7630C(task, index);
+            CharCardSetVsIconsForTeam(task, index);
         } else {
             initSelectedLineupIcons(task, selection);
         }
-        fn_2_74F40(task, index);
+        ShowCharCardStats(task, index);
         fn_800626EC(index);
         lbl_803C66B0.rows[2].port[index] = 1;
     }
 }
 
 // .text:0x0008082C size:0xAC
-void fn_2_8082C(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelWaitVsIcons(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 1 ? TRUE : FALSE) {
         s32 n = isAnimDone(task, index + 0x89, 5);
 
         n += isAnimDone(task, index + 0x8B, 10);
         if (n == 2) {
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x000805DC size:0x250
-void fn_2_805DC(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelStepShowModels(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         u8 off;
 
@@ -944,9 +944,9 @@ void fn_2_805DC(UnkTask0C50* task, s32 index) {
         n += isAnimDone(task, 0x8A, 0);
         if (n == 2) {
             if (g_d_GameSettings._10 == 1 && lbl_2_bss_100B8._10[0] == 0) {
-                fn_2_16A74(1, 0);
+                MenuModelSetEnabled(1, 0);
             }
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
             g_d_GameSettings._10 = 0;
         }
@@ -954,7 +954,7 @@ void fn_2_805DC(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x00080500 size:0xDC
-void fn_2_80500(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelStepSetOnePlayer(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         u8 off = lbl_8034E9A0.ports[0] == 0;
 
@@ -964,14 +964,14 @@ void fn_2_80500(UnkTask0C50* task, s32 index) {
         lbl_803C66B0.rows[2].port[index] = 1;
     }
     if (lbl_803C66B0.rows[2].port[index] == 1) {
-        fn_80062674(index);
+        PadUnlock(index);
         lbl_803C66B0.rows[2].port[index] = 2;
         g_d_GameSettings._10 = 0;
     }
 }
 
 // .text:0x000802EC size:0x214
-void fn_2_802EC(UnkTask0C50* task) {
+void PreGameSidesPanelStepShowCards(UnkTask0C50* task) {
     if (lbl_803C66B0.rows[2].port[1] == 0 ? TRUE : FALSE) {
         lbl_80371C30[task->_14 + 0x81]._00->_54 |= 2;
         lbl_80371C30[task->_14 + 0x81]._00->_5C = 0;
@@ -985,8 +985,8 @@ void fn_2_802EC(UnkTask0C50* task) {
         lbl_80371C30[task->_14 + 0x86]._00->_68 = 1;
         lbl_80371C30[task->_14 + 0x8A]._00->_5C = 0;
         lbl_80371C30[task->_14 + 0x8A]._00->_68 = 1;
-        fn_2_7630C(task, 1);
-        fn_2_74F40(task, 1);
+        CharCardSetVsIconsForTeam(task, 1);
+        ShowCharCardStats(task, 1);
         fn_800626EC(1);
         lbl_803C66B0.rows[2].port[1] = 1;
     }
@@ -997,14 +997,14 @@ void fn_2_802EC(UnkTask0C50* task) {
         n += isAnimDone(task, 0x86, 10);
         n += isAnimDone(task, 0x8A, 5);
         if (n == 4) {
-            fn_80062674(1);
+            PadUnlock(1);
             lbl_803C66B0.rows[2].port[1] = 2;
         }
     }
 }
 
 // .text:0x000800B0 size:0x23C
-void fn_2_800B0(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelStepHideCard(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         lbl_80371C30[task->_14 + index]._00->_5C = 0x140000;
         lbl_80371C30[2 + task->_14 + index]._00->_5C = 0x140000;
@@ -1028,14 +1028,14 @@ void fn_2_800B0(UnkTask0C50* task, s32 index) {
 
         n += isAnimDone(task, index + 2, 30);
         if (n == 2) {
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x0007FAFC size:0x5B4
-void fn_2_7FAFC(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelStepShowCaptainCard(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         s32 a;
         u8 d;
@@ -1076,8 +1076,8 @@ void fn_2_7FAFC(UnkTask0C50* task, s32 index) {
         d = lbl_8034E9A0.chars[b / 9][b % 9].stats.CaptainStarHitPitch;
         lbl_80371C30[0x82 + task->_14 + index]._00->_5C = lbl_2_data_2B3A4[c] << 16;
         lbl_80371C30[0x7E + task->_14 + index]._00->_5C = lbl_2_data_2B3A4[c] << 16;
-        fn_800363D8(task, index + 0x89, 1, 3, lbl_2_data_2B3A4[c]);
-        fn_800363D8(task, index + 0x8B, 1, 3, lbl_2_data_2B3A4[d]);
+        SlotObjSetLayerCell(task, index + 0x89, 1, 3, lbl_2_data_2B3A4[c]);
+        SlotObjSetLayerCell(task, index + 0x8B, 1, 3, lbl_2_data_2B3A4[d]);
         lbl_80371C30[0x80 + task->_14 + index]._00->_5C = 0;
         lbl_80371C30[0x80 + task->_14 + index]._00->_68 = 1;
         lbl_80371C30[0x78 + task->_14 + index]._00->_5C = 0;
@@ -1088,7 +1088,7 @@ void fn_2_7FAFC(UnkTask0C50* task, s32 index) {
         lbl_80371C30[0x97 + task->_14 + index]._00->_5C = 0;
         lbl_80371C30[0x97 + task->_14 + index]._00->_68 = 1;
         lbl_80371C30[0x99 + task->_14 + index]._00->_64 = 0x79;
-        fn_2_74F40(task, index);
+        ShowCharCardStats(task, index);
         lbl_80371C30[0xAC + task->_14 + index]._00->_68 = 4;
         fn_800626EC(index);
         lbl_803C66B0.rows[2].port[index] = 1;
@@ -1100,14 +1100,14 @@ void fn_2_7FAFC(UnkTask0C50* task, s32 index) {
         n += isAnimDone(task, index + 0x85, 10);
         n += isAnimDone(task, index + 0x89, 5);
         if (n == 4) {
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x0007F8BC size:0x240
-void fn_2_7F8BC(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelStepPickPlayer(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         s8 sel = lbl_2_bss_F468._00[index];
         s8 found;
@@ -1121,21 +1121,21 @@ void fn_2_7F8BC(UnkTask0C50* task, s32 index) {
             }
         }
         value = lbl_803C6724.character[index][found];
-        // Written out, this keeps fn_2_7F8BC out of fn_2_81628, which calls it in the target.
+        // Written out, this keeps PreGameSidesPanelStepPickPlayer out of PreGameSidesPanelTask, which calls it in the target.
         lbl_80371C30[0x34 + task->_14 + sel + index * 9]._00->_54 =
             lbl_80371C30[0x34 + task->_14 + sel + index * 9]._00->_54 | 2;
         lbl_80371C30[0x34 + task->_14 + sel + index * 9]._00->_5C = 0;
         lbl_80371C30[0x34 + task->_14 + sel + index * 9]._00->_68 = 1;
         lbl_80371C30[0x58 + task->_14 + sel + index * 9]._00->_5C = value << 16;
-        fn_2_75BE4(task, index);
-        fn_2_74F40(task, index);
+        SetTeamStarRating(task, index);
+        ShowCharCardStats(task, index);
         fn_800626EC(index);
         lbl_803C66B0.rows[2].port[index] = 1;
     }
 }
 
 // .text:0x0007F714 size:0x1A8
-void fn_2_7F714(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelPickDone(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 1) {
         s8 sel = lbl_2_bss_F468._00[index];
         BOOL done;
@@ -1147,15 +1147,15 @@ void fn_2_7F714(UnkTask0C50* task, s32 index) {
             }
         }
         done = isAnimDone(task, 0x34 + sel + index * 9, 10);
-        if (fn_2_75B58(task, index) && done == TRUE) {
-            fn_80062674(index);
-            fn_2_CCE0(index);
+        if (CharCardTeamStarsAnimDone(task, index) && done == TRUE) {
+            PadUnlock(index);
+            TeamRosterCheckPicksComplete(index);
         }
     }
 }
 
 // .text:0x0007F2BC size:0x458
-void fn_2_7F2BC(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelRemovePick(UnkTask0C50* task, s32 index) {
     s32 foundPrev;
     s32 sel;
     s32 prev;
@@ -1194,8 +1194,8 @@ void fn_2_7F2BC(UnkTask0C50* task, s32 index) {
             }
             lbl_80371C30[0x22 + task->_14 + prev + index * 9]._00->_54 &= ~2;
         }
-        fn_2_75BE4(task, index);
-        fn_2_74F40(task, index);
+        SetTeamStarRating(task, index);
+        ShowCharCardStats(task, index);
         if (lbl_80371C30[0x93 + task->_14 + index]._00->_5C >> 16 == 10 &&
             lbl_8034E9A0.captains[index] != lbl_803C6724.character[index][foundPrev])
         {
@@ -1216,7 +1216,7 @@ void fn_2_7F2BC(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x0007F030 size:0x28C
-void fn_2_7F030(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelRemovePickDone(UnkTask0C50* task, s32 index) {
     s32 n;
     s32 expected;
     s32 i;
@@ -1249,18 +1249,18 @@ void fn_2_7F030(UnkTask0C50* task, s32 index) {
             expected++;
             n += isAnimDone(task, 0x34 + prev + index * 9, 20);
         }
-        if (fn_2_75B58(task, index) && n == expected) {
+        if (CharCardTeamStarsAnimDone(task, index) && n == expected) {
             if (sel == prev) {
                 lbl_80371C30[0x34 + task->_14 + sel + index * 9]._00->_54 &= ~2;
             }
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x0007EF68 size:0xC8
-void fn_2_7EF68(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelShowCursorSlot(UnkTask0C50* task, s32 index) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
@@ -1271,7 +1271,7 @@ void fn_2_7EF68(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x0007EE7C size:0xEC
-void fn_2_7EE7C(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelCardToggle(UnkTask0C50* task, s32 index) {
     s32 sel = lbl_2_bss_F468._00[index];
 
     if (lbl_2_bss_F468._41[index]) {
@@ -1279,15 +1279,15 @@ void fn_2_7EE7C(UnkTask0C50* task, s32 index) {
     } else {
         lbl_80371C30[0x22 + task->_14 + sel + index * 9]._00->_54 |= 2;
     }
-    fn_2_74F40(task, index);
+    ShowCharCardStats(task, index);
     lbl_803C66B0.step[index] = 0;
     if (lbl_2_bss_F468._59[index]) {
-        fn_800625A4(index, 0x1A);
+        RequestMovie(index, 0x1A);
     }
 }
 
 // .text:0x0007E974 size:0x508
-void fn_2_7E974(UnkTask0C50* task, s32 index) {
+void ShowPlayerPanelOnce(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         s8 off;
         s32 i;
@@ -1342,7 +1342,7 @@ void fn_2_7E974(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x0007E860 size:0x114
-void fn_2_7E860(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelReadyDone(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 1 ? TRUE : FALSE) {
         s32 n = isAnimDone(task, index + 0xC, 10);
 
@@ -1351,14 +1351,14 @@ void fn_2_7E860(UnkTask0C50* task, s32 index) {
         n += isAnimDone(task, index + 0x1C, 20);
         n += isAnimDone(task, index + 0x6A, 30);
         if (n == 5) {
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x0007E380 size:0x4E0
-void fn_2_7E380(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelUnready(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         lbl_80371C30[0xC + task->_14 + index]._00->_54 |= 2;
         lbl_80371C30[0x12 + task->_14 + index]._00->_54 |= 2;
@@ -1414,7 +1414,7 @@ void fn_2_7E380(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x0007E194 size:0x1EC
-void fn_2_7E194(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelUnreadyDone(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 1 ? TRUE : FALSE) {
         s32 n;
         s32 expected = 2;
@@ -1435,14 +1435,14 @@ void fn_2_7E194(UnkTask0C50* task, s32 index) {
             n += isAnimDone(task, id + 0x3D, 20);
         }
         if (n == expected) {
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x0007DAB8 size:0x6DC
-void fn_2_7DAB8(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelCursorMove(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         s32 sel;
         s32 i;
@@ -1483,7 +1483,7 @@ void fn_2_7DAB8(UnkTask0C50* task, s32 index) {
                 lbl_80371C30[0x22 + task->_14 + sel + index * 9]._00->_68 = 1;
             }
         }
-        fn_2_74F40(task, index);
+        ShowCharCardStats(task, index);
         if (sel == 9) {
             lbl_80371C30[0x95 + task->_14 + index]._00->_68 = 1;
         } else if (sel == 10) {
@@ -1528,7 +1528,7 @@ void fn_2_7DAB8(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x0007D85C size:0x25C
-void fn_2_7D85C(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelCursorMoveDone(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 1) {
         s32 n;
         s32 expected;
@@ -1565,18 +1565,18 @@ void fn_2_7D85C(UnkTask0C50* task, s32 index) {
         }
         if (n == expected) {
             lbl_2_bss_F468._00[index + 2] = lbl_2_bss_F468._00[index];
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
             if (lbl_2_bss_F468._63[index]) {
                 lbl_2_bss_F468._63[index] = 0;
-                fn_800625A4(index, 0x1A);
+                RequestMovie(index, 0x1A);
             }
         }
     }
 }
 
 // .text:0x0007BFF8 size:0x1864
-void fn_2_7BFF8(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelIntro(UnkTask0C50* task, s32 index) {
     s32 a;
     s32 b;
     u8 c;
@@ -1607,8 +1607,8 @@ void fn_2_7BFF8(UnkTask0C50* task, s32 index) {
         d = lbl_8034E9A0.chars[b / 9][b % 9].stats.CaptainStarHitPitch;
         lbl_80371C30[0x82 + task->_14 + index]._00->_5C = lbl_2_data_2B3A4[c] << 16;
         lbl_80371C30[0x7E + task->_14 + index]._00->_5C = lbl_2_data_2B3A4[c] << 16;
-        fn_800363D8(task, index + 0x89, 1, 3, lbl_2_data_2B3A4[c]);
-        fn_800363D8(task, index + 0x8B, 1, 3, lbl_2_data_2B3A4[d]);
+        SlotObjSetLayerCell(task, index + 0x89, 1, 3, lbl_2_data_2B3A4[c]);
+        SlotObjSetLayerCell(task, index + 0x8B, 1, 3, lbl_2_data_2B3A4[d]);
         lbl_80371C30[task->_14 + 6]._00->_68 = 1;
         lbl_80371C30[task->_14 + 8]._00->_68 = 1;
         lbl_80371C30[0x1A + task->_14 + index]._00->_54 |= 2;
@@ -1729,7 +1729,7 @@ void fn_2_7BFF8(UnkTask0C50* task, s32 index) {
                     lbl_80371C30[0x34 + task->_14 + i + index * 9]._00->_54 &= ~2;
                 }
             }
-            fn_2_75BE4(task, index);
+            SetTeamStarRating(task, index);
             if (g_d_GameSettings._10 != 0 || index == 0) {
                 lbl_80371C30[0x93 + task->_14 + index]._00->_68 = 1;
                 lbl_80371C30[0x95 + task->_14 + index]._00->_5C = 0;
@@ -1782,7 +1782,7 @@ void fn_2_7BFF8(UnkTask0C50* task, s32 index) {
                     lbl_80371C30[0x34 + task->_14 + i + index * 9]._00->_54 &= ~2;
                 }
             }
-            fn_2_75BE4(task, index);
+            SetTeamStarRating(task, index);
             lbl_80371C30[0x6A + task->_14 + index]._00->_5C = 0xA0000;
             lbl_80371C30[0x6A + task->_14 + index]._00->_68 = 1;
         }
@@ -1878,8 +1878,8 @@ void fn_2_7BFF8(UnkTask0C50* task, s32 index) {
         }
         expected++;
         n += isAnimDone(task, index + 0x85, 10);
-        if (fn_2_75B58(task, index) && n == expected) {
-            fn_80062674(index);
+        if (CharCardTeamStarsAnimDone(task, index) && n == expected) {
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
@@ -2061,7 +2061,7 @@ void fn_2_7AE3C(UnkTask0C50* task, s32 index) {
                 lbl_80371C30[0x6A + task->_14 + index]._00->_5C = 0;
                 lbl_80371C30[0x6A + task->_14 + index]._00->_68 = 1;
             }
-            fn_2_75BE4(task, index);
+            SetTeamStarRating(task, index);
         }
         if (lbl_803CBBCC->previousStep == 11 || g_d_GameSettings.GameModeSelected == 5) {
             if (g_d_GameSettings.GameModeSelected != 5 || index == 0) {
@@ -2108,10 +2108,10 @@ void fn_2_7AC64(UnkTask0C50* task, s32 index) {
             expected += 2;
             n += isAnimDone(task, index + 0x85, 10);
         }
-        if (fn_2_75B58(task, index) && n == expected) {
-            fn_80062674(index);
+        if (CharCardTeamStarsAnimDone(task, index) && n == expected) {
+            PadUnlock(index);
             if (lbl_803CBBCC->previousStep == 11 && index == 0 && g_d_GameSettings._10 == 0) {
-                fn_800625A4(0, 0x11);
+                RequestMovie(0, 0x11);
             } else {
                 lbl_803C66B0.rows[2].port[index] = 2;
             }
@@ -2172,14 +2172,14 @@ void fn_2_7A748(UnkTask0C50* task, s32 index) {
             lbl_80371C30[task->_14 + 0x80]._00->_54 |= 2;
             lbl_80371C30[task->_14 + 0x81]._00->_54 |= 2;
             lbl_80371C30[task->_14 + 0xF]._00->_68 = 0;
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x0007A5B8 size:0x190
-void fn_2_7A5B8(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelLeave(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         lbl_80371C30[task->_14 + index]._00->_5C = 0x140000;
         lbl_80371C30[2 + task->_14 + index]._00->_5C = 0x140000;
@@ -2200,7 +2200,7 @@ void fn_2_7A5B8(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x0007A460 size:0x158
-void fn_2_7A460(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelLeaveDone(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 1 ? TRUE : FALSE) {
         s32 n = isAnimDone(task, index, 40);
 
@@ -2211,14 +2211,14 @@ void fn_2_7A460(UnkTask0C50* task, s32 index) {
         if (n == 5) {
             lbl_80371C30[0xC + task->_14 + index]._00->_54 &= ~2;
             lbl_80371C30[0x12 + task->_14 + index]._00->_54 &= ~2;
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x0007A194 size:0x2CC
-void fn_2_7A194(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelRosterFull(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         s32 prev = lbl_2_bss_F468._00[index + 2];
         s8 found;
@@ -2251,7 +2251,7 @@ void fn_2_7A194(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x00079FAC size:0x1E8
-void fn_2_79FAC(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelRosterFullDone(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 1 ? TRUE : FALSE) {
         s32 n = 0;
         s32 expected = 0;
@@ -2272,14 +2272,14 @@ void fn_2_79FAC(UnkTask0C50* task, s32 index) {
             n += isAnimDone(task, 0x34 + sel + index * 9, 20);
         }
         if (n == expected) {
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x00079CF8 size:0x2B4
-void fn_2_79CF8(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelBackToSlots(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         s8 sel = lbl_2_bss_F468._00[index];
         s8 prev = lbl_2_bss_F468._00[index + 2];
@@ -2311,7 +2311,7 @@ void fn_2_79CF8(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x00079B24 size:0x1D4
-void fn_2_79B24(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelBackToSlotsDone(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 1 ? TRUE : FALSE) {
         s32 n = 0;
         s32 expected = 0;
@@ -2330,14 +2330,14 @@ void fn_2_79B24(UnkTask0C50* task, s32 index) {
             n += isAnimDone(task, 0x34 + sel + index * 9, 10);
         }
         if (n == expected) {
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x00079930 size:0x1F4
-void fn_2_79930(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelAutoFill(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         s32 i;
 
@@ -2350,7 +2350,7 @@ void fn_2_79930(UnkTask0C50* task, s32 index) {
             lbl_80371C30[0x34 + task->_14 + slot + index * 9]._00->_68 = 1;
             lbl_80371C30[0x58 + task->_14 + slot + index * 9]._00->_5C = value << 16;
         }
-        fn_2_75BE4(task, index);
+        SetTeamStarRating(task, index);
         if (lbl_2_bss_F468._00[index] == 9) {
             lbl_80371C30[0x93 + task->_14 + index]._00->_5C = 0;
             lbl_80371C30[0x93 + task->_14 + index]._00->_68 = 1;
@@ -2365,7 +2365,7 @@ void fn_2_79930(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x00079764 size:0x1CC
-void fn_2_79764(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelAutoFillDone(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 1 ? TRUE : FALSE) {
         s32 n = 0;
         s32 total = 0;
@@ -2375,20 +2375,20 @@ void fn_2_79764(UnkTask0C50* task, s32 index) {
             total++;
             n += isAnimDone(task, 0x34 + i + index * 9, 20);
         }
-        if (fn_2_75B58(task, index) && n == total) {
+        if (CharCardTeamStarsAnimDone(task, index) && n == total) {
             for (i = 0; i < 9; i++) {
                 if (lbl_803C6724._4A[index][i] == 0) {
                     lbl_803C6724._4A[index][i] = 1;
                 }
             }
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x00079688 size:0xDC
-void fn_2_79688(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelCursorToDoneButton(UnkTask0C50* task, s32 index) {
     s32 i;
 
     if (lbl_803C66B0.rows[2].port[index] == 0) {
@@ -2401,15 +2401,15 @@ void fn_2_79688(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x00079634 size:0x54
-void fn_2_79634(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelPhaseFinish(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 1 ? TRUE : FALSE) {
-        fn_80062674(index);
+        PadUnlock(index);
         lbl_803C66B0.rows[2].port[index] = 2;
     }
 }
 
 // .text:0x00079394 size:0x2A0
-void fn_2_79394(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelCursorToButtons(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         if (lbl_2_bss_F468._00[index] == 9) {
             lbl_80371C30[0x95 + task->_14 + index]._00->_5C = 0;
@@ -2440,14 +2440,14 @@ void fn_2_79394(UnkTask0C50* task, s32 index) {
         }
         if (n == expected) {
             lbl_2_bss_F468._00[index + 2] = lbl_2_bss_F468._00[index];
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x0007912C size:0x268
-void fn_2_7912C(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelClearPicks(UnkTask0C50* task, s32 index) {
     s32 i;
 
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
@@ -2460,7 +2460,7 @@ void fn_2_7912C(UnkTask0C50* task, s32 index) {
                     lbl_80371C30[0x34 + task->_14 + i + index * 9]._00->_68 = 4;
                 }
             }
-            fn_2_75BE4(task, index);
+            SetTeamStarRating(task, index);
         }
         fn_800626EC(index);
         lbl_803C66B0.rows[2].port[index] = 1;
@@ -2478,11 +2478,11 @@ void fn_2_7912C(UnkTask0C50* task, s32 index) {
                 n += isAnimDone(task, 0x34 + i + index * 9, 0);
             }
         }
-        if ((lbl_803C66B0.mode != 2 || fn_2_75B58(task, index)) && n == expected) {
-            fn_80062674(index);
+        if ((lbl_803C66B0.mode != 2 || CharCardTeamStarsAnimDone(task, index)) && n == expected) {
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
             if (lbl_2_bss_F468._43[index]) {
-                fn_2_102C8(index);
+                TeamRosterAutoFill(index);
                 lbl_2_bss_F468._43[index] = 0;
             }
         }
@@ -2509,7 +2509,7 @@ void fn_2_78F78(UnkTask0C50* task, s32 index) {
         lbl_803C66B0.rows[2].port[index] = 1;
     }
     if (lbl_803C66B0.rows[2].port[index] == 1) {
-        fn_80062674(index);
+        PadUnlock(index);
         lbl_803C66B0.rows[2].port[index] = 2;
     }
 }
@@ -2568,27 +2568,27 @@ void fn_2_78AC0(UnkTask0C50* task, s32 index) {
         }
         if (n == expected) {
             lbl_2_bss_F468._61[index] = -1;
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
             if (lbl_2_bss_F468._65[index]) {
                 if (g_d_GameSettings.GameModeSelected == 5) {
-                    fn_800625A4(0, 0x13);
-                    fn_800625A4(1, 0x13);
+                    RequestMovie(0, 0x13);
+                    RequestMovie(1, 0x13);
                 } else if (g_d_GameSettings._10 == 0) {
-                    fn_800625A4(index, 0x11);
+                    RequestMovie(index, 0x11);
                 } else {
-                    fn_800625A4(index, 0x11);
+                    RequestMovie(index, 0x11);
                 }
                 lbl_2_bss_F468._65[index] = 0;
             } else if (lbl_2_bss_F468._56) {
-                fn_800625A4(index, 0xB);
+                RequestMovie(index, 0xB);
             }
         }
     }
 }
 
 // .text:0x0007836C size:0x754
-void fn_2_7836C(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelMarkPlayer(UnkTask0C50* task, s32 index) {
     s32 n;
     s32 expected;
     s8 prev;
@@ -2631,7 +2631,7 @@ void fn_2_7836C(UnkTask0C50* task, s32 index) {
             }
             if (n == expected) {
                 lbl_2_bss_F468._5F[index] = 1;
-                fn_80062674(index);
+                PadUnlock(index);
                 lbl_803C66B0.rows[2].port[index] = 2;
             }
         }
@@ -2675,7 +2675,7 @@ void fn_2_7836C(UnkTask0C50* task, s32 index) {
                 lbl_80371C30[0x93 + task->_14 + index]._00->_5C = 0xA0000;
                 lbl_80371C30[0x93 + task->_14 + index]._00->_68 = 0;
             }
-            fn_2_74F40(task, index);
+            ShowCharCardStats(task, index);
             fn_800626EC(index);
             lbl_803C66B0.rows[2].port[index] = 1;
         }
@@ -2691,7 +2691,7 @@ void fn_2_7836C(UnkTask0C50* task, s32 index) {
             if (n == expected) {
                 lbl_2_bss_F468._5F[index] = 0;
                 lbl_2_bss_F468._61[index] = -1;
-                fn_80062674(index);
+                PadUnlock(index);
                 lbl_803C66B0.rows[2].port[index] = 2;
             }
         }
@@ -2699,7 +2699,7 @@ void fn_2_7836C(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x0007805C size:0x310
-void fn_2_7805C(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelSwapPlayers(UnkTask0C50* task, s32 index) {
     s32 n;
     s8 prev;
     s32 expected;
@@ -2739,21 +2739,21 @@ void fn_2_7805C(UnkTask0C50* task, s32 index) {
         if (n == expected) {
             lbl_2_bss_F468._5F[index] = 0;
             lbl_2_bss_F468._61[index] = -1;
-            fn_80062674(index);
+            PadUnlock(index);
             lbl_803C66B0.rows[2].port[index] = 2;
         }
     }
 }
 
 // .text:0x00078034 size:0x28
-void fn_2_78034(UnkTask0C50* task, s32 index) {
+void PreGameSidesPanelPhaseStart(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.rows[2].port[index] == 0 ? TRUE : FALSE) {
         lbl_803C66B0.rows[2].port[index] = 1;
     }
 }
 
 // .text:0x000776A0 size:0x994
-void fn_2_776A0(UnkTask0C50* task, s32 index) {
+void CharCardTeamUpdate(UnkTask0C50* task, s32 index) {
     s32 idx = lbl_803C66B0.teamForPort[index];
     u16 buttons = lbl_8034E9A0.pads[index].pressed;
     s8 sel;
@@ -2763,17 +2763,17 @@ void fn_2_776A0(UnkTask0C50* task, s32 index) {
     if (lbl_803C66B0.mode == 2 && lbl_2_bss_F468._45[idx] == 0) {
         if (lbl_2_bss_F468._41[idx] == 0) {
             if (lbl_2_bss_F468._00[idx + 2] != lbl_2_bss_F468._00[idx]) {
-                fn_2_74F40(task, idx);
+                ShowCharCardStats(task, idx);
             }
         } else if (lbl_2_bss_F468._20[idx] != lbl_2_bss_F410._20[idx]) {
-            fn_2_74F40(task, idx);
+            ShowCharCardStats(task, idx);
         }
     }
     if ((buttons & 0x800) && lbl_803CBBCC->step == 10 && lbl_2_bss_F468._52[idx] != 0 &&
         g_d_GameSettings.GameModeSelected != 5 && lbl_2_bss_F468._54[idx] == 0)
     {
         if (lbl_803C66B0.active[idx]) {
-            fn_80062674(idx);
+            PadUnlock(idx);
             lbl_803C66B0.rows[2].port[idx] = 2;
         } else {
             if (g_d_GameSettings._10 == 0 && idx != 0) {
@@ -2793,7 +2793,7 @@ void fn_2_776A0(UnkTask0C50* task, s32 index) {
             }
         }
         lbl_80371C30[0x34 + task->_14 + sel + idx * 9]._00->_68 = 1;
-        fn_2_75BE4(task, idx);
+        SetTeamStarRating(task, idx);
         lbl_80371C30[0x91 + task->_14 + idx]._00->_68 = 1;
         if (lbl_2_bss_F468._00[idx + 2] == 9) {
             lbl_80371C30[0x93 + task->_14 + idx]._00->_68 = 4;
@@ -2824,7 +2824,7 @@ void fn_2_776A0(UnkTask0C50* task, s32 index) {
             }
         }
         lbl_80371C30[0x58 + task->_14 + cur + idx * 9]._00->_5C = lbl_803C6724.character[idx][i] << 16;
-        fn_2_74F40(task, idx);
+        ShowCharCardStats(task, idx);
         lbl_2_bss_F468._50[idx] = 0;
     }
     if (lbl_2_bss_F468._54[idx]) {
@@ -2843,10 +2843,10 @@ void fn_2_776A0(UnkTask0C50* task, s32 index) {
         if (lbl_2_bss_F468._45[idx]) {
             switch (lbl_2_bss_F468._47[idx]) {
             case 0:
-                fn_2_76DF0(task, idx);
+                CharCardShowPlayerPage(task, idx);
                 break;
             case 1:
-                fn_2_76874(task, idx);
+                CharCardShowStarSkillPage(task, idx);
                 break;
             }
         } else {
@@ -2880,8 +2880,8 @@ void fn_2_776A0(UnkTask0C50* task, s32 index) {
 
 // .text:0x00076DF0 size:0x8B0
 // The (s32) casts keep MWCC from reusing the promoted index for lbl_2_bss_F410, as the
-// target does here and in fn_2_76874.
-void fn_2_76DF0(UnkTask0C50* task, u8 index) {
+// target does here and in CharCardShowStarSkillPage.
+void CharCardShowPlayerPage(UnkTask0C50* task, u8 index) {
     s32 id;
     s32 j;
     u32 pos;
@@ -2926,7 +2926,7 @@ void fn_2_76DF0(UnkTask0C50* task, u8 index) {
         lbl_80371C30[0xCC + task->_14 + index]._00->_5C = fn_80064918(id) << 16;
         lbl_80371C30[0xC6 + task->_14 + index]._00->_5C = 0;
         lbl_80371C30[0xDE + task->_14 + index]._00->_5C = pos;
-        fn_2_76650(task, index, mask);
+        CharCardSetTraitIcons(task, index, mask);
         lbl_80371C30[0xD2 + task->_14 + index]._00->_5C = 0;
         lbl_80371C30[0xD4 + task->_14 + index]._00->_5C = 0x10000;
         lbl_80371C30[0xD6 + task->_14 + index]._00->_5C = 0x20000;
@@ -2998,13 +2998,13 @@ void fn_2_76DF0(UnkTask0C50* task, u8 index) {
     if (lbl_803CBBCC->step == 10 && lbl_2_bss_F468._41[index] != 0 &&
         lbl_2_bss_F468._4D[index] != lbl_2_bss_F410._20[(s32)index])
     {
-        fn_2_74F40(task, index);
+        ShowCharCardStats(task, index);
         lbl_2_bss_F468._49[index] = 0;
     }
 }
 
 // .text:0x00076874 size:0x57C
-void fn_2_76874(UnkTask0C50* task, u8 index) {
+void CharCardShowStarSkillPage(UnkTask0C50* task, u8 index) {
     s32 id;
     s32 j;
     s32 star;
@@ -3081,13 +3081,13 @@ void fn_2_76874(UnkTask0C50* task, u8 index) {
     if (lbl_803CBBCC->step == 10 && lbl_2_bss_F468._41[index] != 0 &&
         lbl_2_bss_F468._4D[index] != lbl_2_bss_F410._20[(s32)index])
     {
-        fn_2_74F40(task, index);
+        ShowCharCardStats(task, index);
         lbl_2_bss_F468._49[index] = 0;
     }
 }
 
 // .text:0x00076650 size:0x224
-void fn_2_76650(UnkTask0C50* task, u8 index, u32 mask) {
+void CharCardSetTraitIcons(UnkTask0C50* task, u8 index, u32 mask) {
     s32 values[2];
     s32 n;
     s32 i;
@@ -3158,7 +3158,7 @@ void fn_2_7664C(void) {
 }
 
 // .text:0x0007630C size:0x340
-void fn_2_7630C(UnkTask0C50* task, u8 index) {
+void CharCardSetVsIconsForTeam(UnkTask0C50* task, u8 index) {
     u8 slot;
     s32 a;
     s32 b;
@@ -3179,8 +3179,8 @@ void fn_2_7630C(UnkTask0C50* task, u8 index) {
     lbl_80371C30[0x87 + task->_14 + slot]._00->_5C = 0xA0000;
     lbl_80371C30[0x85 + task->_14 + slot]._00->_68 = 0;
     lbl_80371C30[0x87 + task->_14 + slot]._00->_68 = 0;
-    fn_800363D8(task, slot + 0x89, 1, 3, lbl_2_data_2B3A4[c]);
-    fn_800363D8(task, slot + 0x8B, 1, 3, lbl_2_data_2B3A4[d]);
+    SlotObjSetLayerCell(task, slot + 0x89, 1, 3, lbl_2_data_2B3A4[c]);
+    SlotObjSetLayerCell(task, slot + 0x8B, 1, 3, lbl_2_data_2B3A4[d]);
     lbl_80371C30[0x7E + task->_14 + slot]._00->_5C = lbl_2_data_2B3A4[c] << 16;
     lbl_80371C30[0x1A + task->_14 + slot]._00->_54 |= 2;
     lbl_80371C30[0x1A + task->_14 + slot]._00->_68 = 1;
@@ -3197,7 +3197,7 @@ void fn_2_7630C(UnkTask0C50* task, u8 index) {
 }
 
 // .text:0x000760CC size:0x240
-void fn_2_760CC(UnkTask0C50* task) {
+void CharCardSetVsIcons(UnkTask0C50* task) {
     s32 slot1 = lbl_800FE930[lbl_80361B20._F4][lbl_2_bss_F410._10[0]];
     s32 slot2 = lbl_800FE930[lbl_80361B20._F4][lbl_803C6724._00[0]];
     u8 icon1 = lbl_8034E9A0.chars[slot1 / 9][slot1 % 9].stats.CaptainStarHitPitch;
@@ -3218,7 +3218,7 @@ void fn_2_76098(void) {
 }
 
 // .text:0x00075BE4 size:0x4B4
-void fn_2_75BE4(UnkTask0C50* task, s32 index) {
+void SetTeamStarRating(UnkTask0C50* task, s32 index) {
     s32 level;
     s32 i;
     s32 sum = 0;
@@ -3259,7 +3259,7 @@ void fn_2_75BE4(UnkTask0C50* task, s32 index) {
 }
 
 // .text:0x00075B58 size:0x8C
-u8 fn_2_75B58(UnkTask0C50* task, s32 index) {
+u8 CharCardTeamStarsAnimDone(UnkTask0C50* task, s32 index) {
     s32 i;
     u8 count = lbl_8034E9A0.stars[index];
     s32 hits = 0;
@@ -3267,13 +3267,13 @@ u8 fn_2_75B58(UnkTask0C50* task, s32 index) {
 
     for (i = 0; i < count; i++) {
         total++;
-        hits += fn_80042DA8(task, 0x6E + i + index * 5, 0x1E) != 0;
+        hits += SlotObjStopAtFrame(task, 0x6E + i + index * 5, 0x1E) != 0;
     }
     return hits == total;
 }
 
 // .text:0x00074F40 size:0xC18
-void fn_2_74F40(UnkTask0C50* task, s32 index) {
+void ShowCharCardStats(UnkTask0C50* task, s32 index) {
     s32 id;
     s32 a;
     s32 b;
@@ -3292,10 +3292,10 @@ void fn_2_74F40(UnkTask0C50* task, s32 index) {
         b = lbl_8034E9A0.chars[id / 9][id % 9].stats.BattingStatBar;
         c = lbl_8034E9A0.chars[id / 9][id % 9].stats.RunningStatBar;
         d = lbl_8034E9A0.chars[id / 9][id % 9].stats.FieldingStatBar;
-        fn_2_74E14(task, index, a, 1);
-        fn_2_74E14(task, index, c, 3);
-        fn_2_74E14(task, index, b, 0);
-        fn_2_74E14(task, index, d, 2);
+        SetCardStatBar(task, index, a, 1);
+        SetCardStatBar(task, index, c, 3);
+        SetCardStatBar(task, index, b, 0);
+        SetCardStatBar(task, index, d, 2);
         lbl_80371C30[0xAE + task->_14 + index]._00->_54 &= ~2;
         return;
     }
@@ -3313,11 +3313,11 @@ void fn_2_74F40(UnkTask0C50* task, s32 index) {
     } else {
         id = -1;
     }
-    if (id != -1 && fn_80067B40(0, id, 2) && g_d_GameSettings.GameModeSelected != 5) {
+    if (id != -1 && MarkCharVariantGroup(0, id, 2) && g_d_GameSettings.GameModeSelected != 5) {
         lbl_80371C30[0xB2 + task->_14 + index]._00->_54 |= 2;
         lbl_80371C30[0xB2 + task->_14 + index]._00->_5C = 0;
         lbl_80371C30[0xB2 + task->_14 + index]._00->_68 = 1;
-        kind = fn_2_74DB8(id);
+        kind = CharCardIconFrame(id);
         lbl_80371C30[0xAE + task->_14 + index]._00->_54 |= 2;
         lbl_80371C30[0xAE + task->_14 + index]._00->_5C = kind << 16;
     } else {
@@ -3342,30 +3342,30 @@ void fn_2_74F40(UnkTask0C50* task, s32 index) {
         lbl_80371C30[0xB0 + task->_14 + index]._00->_54 &= ~2;
     }
     if (id >= 0 && id < 54) {
-        fn_2_74E14(task, index, a, 1);
-        fn_2_74E14(task, index, c, 3);
-        fn_2_74E14(task, index, b, 0);
-        fn_2_74E14(task, index, d, 2);
+        SetCardStatBar(task, index, a, 1);
+        SetCardStatBar(task, index, c, 3);
+        SetCardStatBar(task, index, b, 0);
+        SetCardStatBar(task, index, d, 2);
     } else {
         lbl_80371C30[0x97 + task->_14 + index]._00->_54 &= ~2;
     }
 }
 
 // .text:0x00074E14 size:0x12C
-void fn_2_74E14(UnkTask0C50* task, s32 index, s32 count, u8 sel) {
+void SetCardStatBar(UnkTask0C50* task, s32 index, s32 count, u8 sel) {
     s32 value;
 
     lbl_80371C30[0x97 + task->_14 + index]._00->_54 |= 2;
     lbl_80371C30[0x97 + task->_14 + index]._00->_5C = 0;
     lbl_80371C30[0x97 + task->_14 + index]._00->_68 = 1;
     lbl_80371C30[0x9B + task->_14 + sel + index * 4]._00->_5C = (count - 1) << 16;
-    value = fn_80036214(task, 0xAB, 0, (count + 1) / 2 - 1);
+    value = SlotObjGetKeyValue(task, 0xAB, 0, (count + 1) / 2 - 1);
     lbl_80371C30[0xA3 + task->_14 + sel + index * 4]._00->_5C = (count - 1) << 16;
     lbl_80371C30[0xA3 + task->_14 + sel + index * 4]._00->_58 = value;
 }
 
 // .text:0x00074DB8 size:0x5C
-s32 fn_2_74DB8(s32 arg0) {
+s32 CharCardIconFrame(s32 arg0) {
     switch (arg0) {
     case 0xD:
     case 0x10:
@@ -3409,40 +3409,40 @@ s32 fn_2_74DB8(s32 arg0) {
 }
 
 // .text:0x00074D8C size:0x2C
-void fn_2_74D8C(void) {
-    fn_800B0A5C_insertQueue(fn_2_74CD8, 0x1000);
+void ModeSelectPanelShow(void) {
+    fn_800B0A5C_insertQueue(ModeSelectPanelInit, 0x1000);
 }
 
 // .text:0x00074CD8 size:0xB4
-void fn_2_74CD8(void) {
+void ModeSelectPanelInit(void) {
     UnkTask0C50* task = lbl_803CC1B8;
     s32 i;
 
-    fn_80034E20(task, lbl_2_data_2D33C);
+    SlotTaskCreate(task, lbl_2_data_2D33C);
     for (i = 0; i < 7; i++) {
-        fn_800363D8(task, i + 0x18, 1, 0x36, i);
+        SlotObjSetLayerCell(task, i + 0x18, 1, 0x36, i);
     }
-    fn_800363D8(task, 0x20, 1, 0x32, 0);
+    SlotObjSetLayerCell(task, 0x20, 1, 0x32, 0);
     lbl_2_bss_A840 = lbl_2_bss_F410._00;
-    ((UnkTask0C50*)lbl_803CC1B8)->_00 = fn_2_747FC;
+    ((UnkTask0C50*)lbl_803CC1B8)->_00 = ModeSelectPanelTask;
 }
 
 // .text:0x000747FC size:0x4DC
-void fn_2_747FC(void) {
+void ModeSelectPanelTask(void) {
     UnkTask0C50* task = lbl_803CC1B8;
     s32 sel = lbl_2_bss_F410._00;
     s32 id;
 
     if (lbl_8034E9A0._472A == 0) {
-        fn_80034CEC(task);
+        SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
         lbl_8034E9A0._472A = 0xFF;
         return;
     }
     switch (lbl_803C66B0.step[0]) {
     case 0x54:
-        fn_2_7463C(task);
-        fn_2_74564(task);
+        ModeSelectPanelStepOpen(task);
+        ModeSelectPanelWaitOpenDone(task);
         break;
     case 0x55:
         if (lbl_803C66B0.rows[1].port[0] == 0 ? TRUE : FALSE) {
@@ -3450,13 +3450,13 @@ void fn_2_747FC(void) {
             lbl_803C66B0.rows[1].port[0] = 1;
         }
         if (lbl_803C66B0.rows[1].port[0] == 1) {
-            fn_80062674(0);
+            PadUnlock(0);
             lbl_803C66B0.rows[1].port[0] = 2;
         }
         break;
     case 0x56:
-        fn_2_73EFC(task);
-        fn_2_73CBC(task);
+        ModeSelectPanelStepSwitchMode(task);
+        ModeSelectPanelWaitSwitchDone(task);
         break;
     case 0x57:
         if (lbl_803C66B0.rows[1].port[0] == 0 ? TRUE : FALSE) {
@@ -3469,7 +3469,7 @@ void fn_2_747FC(void) {
             if (lbl_8034E9A0.pads[0].held == 0 && lbl_8034E9A0._4751 != 0) {
                 lbl_8034E9A0._4752 = 1;
                 if (lbl_2_bss_F410._00 != lbl_2_bss_F410._04) {
-                    fn_800625A4(0, 0x56);
+                    RequestMovie(0, 0x56);
                 }
                 lbl_2_bss_A840 = lbl_2_bss_A844[0];
                 lbl_8034E9A0._4751 = 0;
@@ -3491,7 +3491,7 @@ void fn_2_747FC(void) {
         }
         if (lbl_803C66B0.rows[1].port[0] == 1) {
             if (isAnimDone(task, sel + 0x11, 0x41) == TRUE) {
-                fn_80062674(0);
+                PadUnlock(0);
                 lbl_803C66B0.rows[1].port[0] = 2;
             }
         }
@@ -3500,7 +3500,7 @@ void fn_2_747FC(void) {
 }
 
 // .text:0x0007463C size:0x1C0
-void fn_2_7463C(UnkTask0C50* task) {
+void ModeSelectPanelStepOpen(UnkTask0C50* task) {
     s32 i;
     s32 sel;
 
@@ -3530,7 +3530,7 @@ void fn_2_7463C(UnkTask0C50* task) {
 }
 
 // .text:0x00074564 size:0xD8
-void fn_2_74564(UnkTask0C50* task) {
+void ModeSelectPanelWaitOpenDone(UnkTask0C50* task) {
     s32 i;
     s32 n;
     s32 expected;
@@ -3548,15 +3548,15 @@ void fn_2_74564(UnkTask0C50* task) {
         }
         n += isAnimDone(task, 0x20, 10);
         if (n == expected + 1) {
-            fn_80062674(0);
+            PadUnlock(0);
             lbl_803C66B0.rows[1].port[0] = 2;
-            fn_800625A4(0, 0x57);
+            RequestMovie(0, 0x57);
         }
     }
 }
 
 // .text:0x00074518 size:0x4C
-void fn_2_74518(void) {
+void ModeSelectPanelLockPadOnce(void) {
     if (lbl_803C66B0.rows[1].port[0] == 0 ? TRUE : FALSE) {
         fn_800626EC(0);
         lbl_803C66B0.rows[1].port[0] = 1;
@@ -3564,15 +3564,15 @@ void fn_2_74518(void) {
 }
 
 // .text:0x000744C8 size:0x50
-void fn_2_744C8(void) {
+void ModeSelectPanelUnlockPad(void) {
     if (lbl_803C66B0.rows[1].port[0] == 1 ? TRUE : FALSE) {
-        fn_80062674(0);
+        PadUnlock(0);
         lbl_803C66B0.rows[1].port[0] = 2;
     }
 }
 
 // .text:0x00073EFC size:0x5CC
-void fn_2_73EFC(UnkTask0C50* task) {
+void ModeSelectPanelStepSwitchMode(UnkTask0C50* task) {
     s32 i;
     s32 sel;
     s32 prev;
@@ -3592,8 +3592,8 @@ void fn_2_73EFC(UnkTask0C50* task) {
                 }
                 lbl_80371C30[task->_14 + 0x20]._00->_5C = 0xA0000;
                 lbl_80371C30[task->_14 + 0x21]._00->_5C = 0;
-                fn_800363D8(task, 0x20, 1, 0x32, sel);
-                fn_800363D8(task, 0x21, 1, 0x32, prev);
+                SlotObjSetLayerCell(task, 0x20, 1, 0x32, sel);
+                SlotObjSetLayerCell(task, 0x21, 1, 0x32, prev);
                 lbl_80371C30[task->_14 + 0x20]._00->_68 = 0;
                 lbl_80371C30[task->_14 + 0x21]._00->_68 = 0;
             } else {
@@ -3601,8 +3601,8 @@ void fn_2_73EFC(UnkTask0C50* task) {
                 s32 mode;
 
                 lbl_8034E9A0._4751 = 0;
-                frame = fn_2_73BF0(sel);
-                mode = fn_2_73B54(sel);
+                frame = ModeSelectPanelSlideStartFrame(sel);
+                mode = ModeSelectPanelSlidePlayMode(sel);
                 if (sel == i) {
                     lbl_80371C30[3 + task->_14 + i]._00->_54 |= 2;
                     lbl_80371C30[3 + task->_14 + i]._00->_5C = frame << 16;
@@ -3621,8 +3621,8 @@ void fn_2_73EFC(UnkTask0C50* task) {
                 }
                 lbl_80371C30[task->_14 + 0x20]._00->_5C = 0;
                 lbl_80371C30[task->_14 + 0x21]._00->_5C = 0xA0000;
-                fn_800363D8(task, 0x20, 1, 0x32, sel);
-                fn_800363D8(task, 0x21, 1, 0x32, prev);
+                SlotObjSetLayerCell(task, 0x20, 1, 0x32, sel);
+                SlotObjSetLayerCell(task, 0x21, 1, 0x32, prev);
                 lbl_80371C30[task->_14 + 0x20]._00->_68 = 1;
                 lbl_80371C30[task->_14 + 0x21]._00->_68 = 1;
             }
@@ -3646,7 +3646,7 @@ void fn_2_73EFC(UnkTask0C50* task) {
 }
 
 // .text:0x00073CBC size:0x240
-void fn_2_73CBC(UnkTask0C50* task) {
+void ModeSelectPanelWaitSwitchDone(UnkTask0C50* task) {
     s32 i;
     s32 n;
     s32 expected;
@@ -3658,7 +3658,7 @@ void fn_2_73CBC(UnkTask0C50* task) {
         expected = 0;
         if (lbl_8034E9A0._4751 == 0) {
             for (i = 0; i < 7; i++) {
-                s32 value = fn_2_73B94(sel);
+                s32 value = ModeSelectPanelSlideFrame(sel);
 
                 if (lbl_2_bss_F410._00 == i) {
                     expected++;
@@ -3683,16 +3683,16 @@ void fn_2_73CBC(UnkTask0C50* task) {
             lbl_2_bss_A840 = sel;
             lbl_8034E9A0._4752 = 0;
             if (lbl_8034E9A0._4751 == 0) {
-                fn_80062674(0);
+                PadUnlock(0);
             }
             lbl_803C66B0.rows[1].port[0] = 2;
-            fn_800625A4(0, 0x57);
+            RequestMovie(0, 0x57);
         }
     }
 }
 
 // .text:0x00073BF0 size:0xCC
-s32 fn_2_73BF0(s32 arg0) {
+s32 ModeSelectPanelSlideStartFrame(s32 arg0) {
     s32 ret;
 
     if (lbl_2_bss_A840 == 0 && arg0 == 6) {
@@ -3724,7 +3724,7 @@ s32 fn_2_73BF0(s32 arg0) {
 }
 
 // .text:0x00073B94 size:0x5C
-s32 fn_2_73B94(s32 arg0) {
+s32 ModeSelectPanelSlideFrame(s32 arg0) {
     if (lbl_2_bss_A840 == 0 && arg0 == 6) {
         return 45;
     }
@@ -3740,7 +3740,7 @@ s32 fn_2_73B94(s32 arg0) {
 }
 
 // .text:0x00073B54 size:0x40
-s32 fn_2_73B54(s32 arg0) {
+s32 ModeSelectPanelSlidePlayMode(s32 arg0) {
     if (lbl_2_bss_A840 == 0 && arg0 == 6) {
         return 4;
     }
@@ -3751,7 +3751,7 @@ s32 fn_2_73B54(s32 arg0) {
 }
 
 // .text:0x00073994 size:0x1C0
-void fn_2_73994(UnkTask0C50* task, s32 index) {
+void CaptainSelectSetPanelIcons(UnkTask0C50* task, s32 index) {
     s32 a;
     s32 b;
     u8 c;
@@ -3769,57 +3769,57 @@ void fn_2_73994(UnkTask0C50* task, s32 index) {
     d = lbl_8034E9A0.chars[b / 9][b % 9].stats.CaptainStarHitPitch;
     lbl_80371C30[0x82 + task->_14 + index]._00->_5C = lbl_2_data_2B3A4[c] << 16;
     lbl_80371C30[0x7E + task->_14 + index]._00->_5C = lbl_2_data_2B3A4[c] << 16;
-    fn_800363D8(task, index + 0x89, 1, 3, lbl_2_data_2B3A4[c]);
-    fn_800363D8(task, index + 0x8B, 1, 3, lbl_2_data_2B3A4[d]);
+    SlotObjSetLayerCell(task, index + 0x89, 1, 3, lbl_2_data_2B3A4[c]);
+    SlotObjSetLayerCell(task, index + 0x8B, 1, 3, lbl_2_data_2B3A4[d]);
 }
 
 // .text:0x000738C8 size:0xCC
-void fn_2_738C8(void) {
+void CaptainSelectShowPanel(void) {
     if (lbl_803CBBCC->previousStep == 5) {
-        fn_800B0A5C_insertQueue(fn_80053FE8, 0);
+        fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 0);
     }
     if (g_d_GameSettings.GameModeSelected == 5) {
         lbl_8034E978._00 = 13;
         lbl_8034E978._09 = lbl_8034E978._08;
         lbl_8034E978._08 = lbl_800FEF70[13].frame;
-        fn_800B0A5C_insertQueue(fn_8004E2EC, 0x3000);
+        fn_800B0A5C_insertQueue(CaptainSelectBuildPortrait, 0x3000);
     } else {
         lbl_8034E978._00 = 0;
         lbl_8034E978._09 = lbl_8034E978._08;
         lbl_8034E978._08 = lbl_800FEF70[0].frame;
-        fn_800B0A5C_insertQueue(fn_8004F964, 0x3000);
+        fn_800B0A5C_insertQueue(CaptainSelectBuildGrid, 0x3000);
     }
 }
 
 // .text:0x00073758 size:0x170
-void fn_2_73758(void) {
+void CaptainSelectPanelCreate(void) {
     UnkTask0C50* task = lbl_803CC1B8;
     s32 i;
 
-    fn_80034E20(task, lbl_2_data_2AF4C);
+    SlotTaskCreate(task, lbl_2_data_2AF4C);
     for (i = 0; i < 8; i++) {
         lbl_80371C30[task->_14 + 4 + i]._00->_5C = lbl_803C6724.character[0][1 + i] << 16;
     }
     lbl_803CBCD8._5 = 0;
-    ((UnkTask0C50*)lbl_803CC1B8)->_00 = fn_2_7308C;
+    ((UnkTask0C50*)lbl_803CC1B8)->_00 = CaptainSelectPanelTask;
 }
 
 // .text:0x0007308C size:0x6CC
-void fn_2_7308C(void) {
+void CaptainSelectPanelTask(void) {
     UnkTask0C50* task = lbl_803CC1B8;
 
     switch (lbl_803CBBC4.step) {
     case 1:
-        fn_2_72E54(task);
-        fn_2_72DDC(task);
+        CaptainSelectPanelOpenStart(task);
+        CaptainSelectPanelOpenFinish(task);
         break;
     case 2:
-        fn_2_72D60(task);
-        fn_2_72CB4(task);
+        CaptainSelectPanelCloseStart(task);
+        CaptainSelectPanelCloseFinish(task);
         break;
     case 3:
-        fn_2_72A88(task);
-        fn_2_72A58();
+        CaptainSelectPanelPickStart(task);
+        CaptainSelectPanelPickFinish();
         break;
     case 71:
         fn_2_728C0(task);
@@ -3828,13 +3828,13 @@ void fn_2_7308C(void) {
     }
     if (lbl_803CBCD8._5) {
         lbl_803CBCD8._5 = 0;
-        fn_80034CEC(task);
+        SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
     }
 }
 
 // .text:0x0007302C size:0x60
-s32 fn_2_7302C(void) {
+s32 CaptainSelectGetIndex(void) {
     s32 i;
 
     for (i = 0; i < (lbl_80361B20._F4 ? 6 : 5); i++) {
@@ -3850,7 +3850,7 @@ void fn_2_73028(void) {
 }
 
 // .text:0x00072E54 size:0x1D4
-void fn_2_72E54(UnkTask0C50* task) {
+void CaptainSelectPanelOpenStart(UnkTask0C50* task) {
     s32 found = -1;
     s32 i;
 
@@ -3877,9 +3877,9 @@ void fn_2_72E54(UnkTask0C50* task) {
 }
 
 // .text:0x00072DDC size:0x78
-void fn_2_72DDC(UnkTask0C50* task) {
+void CaptainSelectPanelOpenFinish(UnkTask0C50* task) {
     if (lbl_803CBBC4._3 == 1 ? TRUE : FALSE) {
-        if ((fn_80042DA8(task, 0, 25) ? TRUE : FALSE) == TRUE) {
+        if ((SlotObjStopAtFrame(task, 0, 25) ? TRUE : FALSE) == TRUE) {
             lbl_803CBBC4._3 = 0;
             lbl_803CBBC4._2 = 0;
             lbl_803CBBC4.step = 0;
@@ -3888,7 +3888,7 @@ void fn_2_72DDC(UnkTask0C50* task) {
 }
 
 // .text:0x00072D60 size:0x7C
-void fn_2_72D60(UnkTask0C50* task) {
+void CaptainSelectPanelCloseStart(UnkTask0C50* task) {
     if (lbl_803CBBC4._2 == 0 ? TRUE : FALSE) {
         lbl_80371C30[task->_14]._00->_5C = 0x190000;
         lbl_80371C30[task->_14]._00->_68 = 4;
@@ -3900,7 +3900,7 @@ void fn_2_72D60(UnkTask0C50* task) {
 }
 
 // .text:0x00072CB4 size:0xAC
-void fn_2_72CB4(UnkTask0C50* task) {
+void CaptainSelectPanelCloseFinish(UnkTask0C50* task) {
     if (lbl_803CBBC4._3 == 1 ? TRUE : FALSE) {
         s32 n = isAnimDone(task, 0, 0);
 
@@ -3915,7 +3915,7 @@ void fn_2_72CB4(UnkTask0C50* task) {
 }
 
 // .text:0x00072A88 size:0x22C
-void fn_2_72A88(UnkTask0C50* task) {
+void CaptainSelectPanelPickStart(UnkTask0C50* task) {
     s32 found = -1;
     s32 i;
 
@@ -3937,7 +3937,7 @@ void fn_2_72A88(UnkTask0C50* task) {
 }
 
 // .text:0x00072A58 size:0x30
-void fn_2_72A58(void) {
+void CaptainSelectPanelPickFinish(void) {
     if (lbl_803CBBC4._3 == 1 ? TRUE : FALSE) {
         lbl_803CBBC4._3 = 0;
         lbl_803CBBC4._2 = 0;
@@ -3999,15 +3999,15 @@ void fn_2_72814(UnkTask0C50* task) {
 }
 
 // .text:0x0007265C size:0x1B8
-void fn_2_7265C(void) {
+void TeamRosterShowBanner(void) {
     s32 mode;
     s32 i;
     s32 found = FALSE;
 
     if (g_d_GameSettings.GameModeSelected == 5 && lbl_803C5EA4._11 == 0) {
         lbl_803C5EA4._11 = 1;
-        fn_800B0A5C_insertQueue(fn_80053FE8, 0x3000);
-        fn_800B0A5C_insertQueue(fn_2_82DE8, 0x3000);
+        fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 0x3000);
+        fn_800B0A5C_insertQueue(MenuStepHeaderTaskInit, 0x3000);
     }
     for (i = 0; i < 54; i++) {
         if (((u8*)lbl_80361B20._00)[i]) {
@@ -4027,29 +4027,29 @@ void fn_2_7265C(void) {
     lbl_8034E978._00 = mode;
     lbl_8034E978._09 = lbl_8034E978._08;
     lbl_8034E978._08 = lbl_800FEF70[mode].frame;
-    fn_800B0A5C_insertQueue(fn_80051D00, 0x3000);
+    fn_800B0A5C_insertQueue(CharSelectGridBuildSprites, 0x3000);
 }
 
 // .text:0x00072630 size:0x2C
-void fn_2_72630(void) {
-    fn_800B0A5C_insertQueue(fn_2_72594, 0x3000);
+void TeamRosterReadyMenuOpen(void) {
+    fn_800B0A5C_insertQueue(TeamRosterReadyMenuCreate, 0x3000);
 }
 
 // .text:0x00072594 size:0x9C
-void fn_2_72594(void) {
+void TeamRosterReadyMenuCreate(void) {
     UnkTask0C50* task = lbl_803CC1B8;
     s32 i;
 
-    fn_80034E20(task, lbl_2_data_2AADC);
+    SlotTaskCreate(task, lbl_2_data_2AADC);
     for (i = 0; i < 4; i++) {
-        fn_800363D8(task, i + 7, 1, 0x32, 3 - i);
+        SlotObjSetLayerCell(task, i + 7, 1, 0x32, 3 - i);
     }
-    fn_800363D8(task, 2, 1, 0x35, 0);
-    ((UnkTask0C50*)lbl_803CC1B8)->_00 = fn_2_7207C;
+    SlotObjSetLayerCell(task, 2, 1, 0x35, 0);
+    ((UnkTask0C50*)lbl_803CC1B8)->_00 = TeamRosterReadyMenuTask;
 }
 
 // .text:0x0007207C size:0x518
-void fn_2_7207C(void) {
+void TeamRosterReadyMenuTask(void) {
     UnkTask0C50* task = lbl_803CC1B8;
     s32 i;
 
@@ -4075,7 +4075,7 @@ void fn_2_7207C(void) {
             n += isAnimDone(task, lbl_803CB8D0[lbl_2_bss_F410._4C] + 7, 5);
             if (n == 2) {
                 lbl_803C66B0.step[1] = 0;
-                fn_80062674(0);
+                PadUnlock(0);
                 lbl_803C66B0.rows[5].port[0] = 2;
             }
         }
@@ -4087,8 +4087,8 @@ void fn_2_7207C(void) {
             lbl_803C66B0.rows[5].port[0] = 1;
         }
         if (lbl_803C66B0.rows[5].port[0] == 1) {
-            if (fn_80042DA8(task, 0, 0x1C)) {
-                fn_80062674(0);
+            if (SlotObjStopAtFrame(task, 0, 0x1C)) {
+                PadUnlock(0);
                 lbl_803C66B0.rows[5].port[0] = 2;
             }
         }
@@ -4110,8 +4110,8 @@ void fn_2_7207C(void) {
             lbl_803C66B0.rows[5].port[0] = 1;
         }
         if (lbl_803C66B0.rows[5].port[0] == 1) {
-            if (fn_80042DA8(task, lbl_803CB8D0[lbl_2_bss_F410._4C] + 7, 5)) {
-                fn_80062674(0);
+            if (SlotObjStopAtFrame(task, lbl_803CB8D0[lbl_2_bss_F410._4C] + 7, 5)) {
+                PadUnlock(0);
                 lbl_803C66B0.rows[5].port[0] = 2;
             }
         }
@@ -4123,14 +4123,14 @@ void fn_2_7207C(void) {
             lbl_803C66B0.rows[5].port[0] = 1;
         }
         if (lbl_803C66B0.rows[5].port[0] == 1) {
-            fn_80062674(0);
+            PadUnlock(0);
             lbl_803C66B0.rows[5].port[0] = 2;
         }
         break;
     }
     if (lbl_8034E9A0._472A == 1) {
         lbl_8034E9A0._472A = 0xFF;
-        fn_80034CEC(task);
+        SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
     }
 }

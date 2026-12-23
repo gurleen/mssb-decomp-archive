@@ -29,7 +29,7 @@ typedef struct FadeTask {
 } FadeTask;
 
 extern FadeTask* lbl_803CC1B8;
-extern f32 fn_800B4C40(s32 anim);
+extern f32 ACTGetAnimTime(s32 anim);
 
 s16 lbl_800FEB08[5][4] = {
     { -1, -1, 30, 64 },
@@ -63,8 +63,8 @@ static inline u8 calcFadeAlpha(f32 frame, s32 kind) {
 }
 
 // .text:0x80052634 size:0x58
-void* fn_80052634(FadeActor* actor, FadeAnim* anim) {
-    FadeTask* task = fn_800B0A5C_insertQueue((void (*)(void))fn_800521B0, 4);
+void* StartFadeTask(FadeActor* actor, FadeAnim* anim) {
+    FadeTask* task = fn_800B0A5C_insertQueue((void (*)(void))FadeTaskUpdate, 4);
 
     task->actor = actor;
     task->anim = anim;
@@ -80,7 +80,7 @@ void fn_8005240C(FadeActor* actor, FadeAnim* anim) {
     if (anim->useFrame) {
         frame = anim->frame;
     } else {
-        frame = fn_800B4C40(anim->anim);
+        frame = ACTGetAnimTime(anim->anim);
     }
     switch (actor->motion) {
     case 0x67:
@@ -107,7 +107,7 @@ void fn_8005240C(FadeActor* actor, FadeAnim* anim) {
 }
 
 // .text:0x800521B0 size:0x25C
-void fn_800521B0(void) {
+void FadeTaskUpdate(void) {
     FadeActor* actor = lbl_803CC1B8->actor;
     FadeAnim* anim = lbl_803CC1B8->anim;
     f32 frame;
@@ -120,7 +120,7 @@ void fn_800521B0(void) {
     if (anim->useFrame) {
         frame = anim->frame;
     } else {
-        frame = fn_800B4C40(anim->anim);
+        frame = ACTGetAnimTime(anim->anim);
     }
     switch (actor->motion) {
     case 0x67:

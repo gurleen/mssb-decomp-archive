@@ -19,16 +19,16 @@ typedef struct ShadowCamera {
 typedef void (*ShadowCallback)(void* model, MtxPtr view);
 typedef void (*ShadowSetupCallback)(struct ModelTable** table, struct ShadowState* state);
 
-void fn_800BDEA0(void);
-void fn_800BDF70(void* model);
-void fn_800BDFE0(void* models);
-void fn_800BE09C(struct ModelTable* table, ShadowCamera* camera);
-void fn_800BEA04(Vec pos);
+void ShadowCopyTexture(void);
+void ShadowDrawEntry(void* model);
+void ShadowDrawCasters(void* models);
+void ShadowBeginPass(struct ModelTable* table, ShadowCamera* camera);
+void AddShadowBoundsPoint(Vec pos);
 u8 GetDrawShadows(void);
 void DrawShadows(u8 enable);
-void fn_800BEBCC(u8 index, const Vec* pos);
+void ShadowSetLightDir(u8 index, const Vec* pos);
 void fn_800BEC00(s32 alt);
-void fn_800BF048(ShadowSetupCallback setup);
-void fn_800BF058(ShadowCallback draw);
+void ShadowSetSetupCallback(ShadowSetupCallback setup);
+void ShadowSetDrawCallback(ShadowCallback draw);
 
 #endif // _C3_SHADOW_H_

@@ -18,7 +18,7 @@ struct SmokeParams;
 struct PuffParams;
 struct StreakParams;
 
-// What fn_8002CE4C's callers pass
+// What SpawnOrbit's callers pass
 typedef struct ArcParams {
     /* 0x00 */ s32 file;
     /* 0x04 */ s32 tex;
@@ -41,7 +41,7 @@ typedef struct ArcParams {
     /* 0x7C */ s32 dist[2];
 } ArcParams; // size: 0x84
 
-// What fn_80028628's callers pass
+// What SpawnStreak's callers pass
 typedef struct RibbonParams {
     /* 0x00 */ void* file;
     /* 0x04 */ s32 _04;
@@ -79,7 +79,7 @@ typedef struct RibbonShape {
     /* 0x8 */ RibbonPoint pts[1];
 } RibbonShape;
 
-// What fn_8002DCE4's callers pass
+// What SpawnSpark's callers pass
 typedef struct DriftParams {
     /* 0x00 */ s32 file;
     /* 0x04 */ s32 tex;
@@ -96,71 +96,71 @@ typedef struct DriftParams {
     /* 0x40 */ s32 angle[2];
 } DriftParams; // size: 0x48
 
-BOOL fn_800263FC(void* e);
-void fn_80026998(struct SmokeParams* params);
-BOOL fn_80026E58(void* e);
-void fn_80027300(struct Emitter* e, Vec* pos, Vec* dir, struct EffectParams* params, f32 scale);
-void fn_80027674(Vec* pos, Vec* dir, struct EffectParams* params, f32 scale, u8 id);
+BOOL FlowGroupDraw(void* e);
+void SpawnFlowParticles(struct SmokeParams* params);
+BOOL SprayGroupDraw(void* e);
+void ParticleGroupSpreadGrid(struct Emitter* e, Vec* pos, Vec* dir, struct EffectParams* params, f32 scale);
+void SpawnSpray(Vec* pos, Vec* dir, struct EffectParams* params, f32 scale, u8 id);
 void fn_80027918(u8 id, f32 v);
-BOOL fn_80027968(void* e);
+BOOL StreakParticlesUpdate(void* e);
 void fn_8002852C(void);
-void fn_80028628(Vec* start, Vec* end, RibbonParams* params, RibbonShape* shape, u32* colors, void* arg5, BOOL flash);
-BOOL fn_80028F48(void* e);
-void fn_8002955C(Vec* pos, Vec* dir, struct PuffParams* params);
-void fn_800297F0(struct Emitter* e, Vec* pos, Vec* dir, struct PuffParams* params);
-BOOL fn_80029CC8(void* e);
-void fn_8002BC84(struct Emitter* e, Vec* pos, Vec* dir, struct EffectParams* params);
-void fn_8002A1CC(Vec* pos, struct StreakParams* params);
-u8 fn_8002A85C(struct Emitter* e, struct GlowParticle* p);
-u8 fn_8002AC68(struct Emitter* e, struct SparkParticle* p);
-BOOL fn_8002B014(struct Emitter* e);
-void fn_8002B400(struct Emitter* e, struct SparkParams* params, Vec* pos);
-void fn_8002B7F8(Vec* pos, struct SparkParams* params, u8 glow);
+void SpawnStreak(Vec* start, Vec* end, RibbonParams* params, RibbonShape* shape, u32* colors, void* arg5, BOOL flash);
+BOOL SpinParticlesUpdate(void* e);
+void ParticleSpawnSpin(Vec* pos, Vec* dir, struct PuffParams* params);
+void SpinParticlesInit(struct Emitter* e, Vec* pos, Vec* dir, struct PuffParams* params);
+BOOL BeamSystemDraw(void* e);
+void ParticleGroupShoot(struct Emitter* e, Vec* pos, Vec* dir, struct EffectParams* params);
+void SpawnBeam(Vec* pos, struct StreakParams* params);
+u8 DrawStretchParticle(struct Emitter* e, struct GlowParticle* p);
+u8 DrawGrowParticle(struct Emitter* e, struct SparkParticle* p);
+BOOL ParticleSystemDraw(struct Emitter* e);
+void RingSystemInit(struct Emitter* e, struct SparkParams* params, Vec* pos);
+void SpawnRing(Vec* pos, struct SparkParams* params, u8 glow);
 void fn_8002C2D0(Vec* pos, Vec* dir, struct EffectParams* params);
-BOOL fn_8002C56C(void* e);
-void fn_8002CE4C(Vec* start, Vec* end, ArcParams* params);
-void fn_8002CDD0(Vec* pos);
-BOOL fn_8002D82C(void* e);
-void fn_8002DC68(Vec* pos);
-void fn_8002DCE4(Vec* start, Vec* end, DriftParams* params);
-BOOL fn_8002F1AC(Vec* pos, s32 key);
-BOOL fn_8002ECA0(void* e);
-void fn_8002F258(Vec* pos, s32 id, struct FlareParams* params);
-BOOL fn_8002F9FC(void* e);
-void fn_8002FDB8(struct Emitter* e, Vec* pos, Vec* dir, Vec* back, struct EffectParams* params);
-void fn_80030470(Vec* pos, Vec* dir, Vec* back, struct EffectParams* params, s32 id);
-void fn_80030720(struct Emitter* e, Vec* pos, Vec* dir, struct EffectParams* params);
-void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
-BOOL fn_8002E3DC(void* e);
-BOOL fn_8002E828(void* e);
-BOOL fn_80031034(void* e);
-void fn_800317C4(struct Emitter* e, Vec* pos, struct EffectParams* params);
-void fn_80031CA4(Vec* pos, struct EffectParams* params);
-struct Particle* fn_80031F34(struct Particle* list, s32 n);
-s32 fn_80032038(const void* a, const void* b);
-void fn_80032064(Vec* pos, struct StreakParams* dir);
+BOOL OrbitListDraw(void* e);
+void SpawnOrbit(Vec* start, Vec* end, ArcParams* params);
+void OrbitGroupSetTarget(Vec* pos);
+BOOL SparkListDraw(void* e);
+void SparkGroupSetTarget(Vec* pos);
+void SpawnSpark(Vec* start, Vec* end, DriftParams* params);
+BOOL SpawnTrailPoint(Vec* pos, s32 key);
+BOOL TrailListDraw(void* e);
+void SpawnTrail(Vec* pos, s32 id, struct FlareParams* params);
+BOOL LineParticlesUpdate(void* e);
+void ParticleGroupFanConeScaled(struct Emitter* e, Vec* pos, Vec* dir, Vec* back, struct EffectParams* params);
+void ParticleSpawnSwirl(Vec* pos, Vec* dir, Vec* back, struct EffectParams* params, s32 id);
+void ParticleGroupFanCone(struct Emitter* e, Vec* pos, Vec* dir, struct EffectParams* params);
+void ParticleSpawnIntoKind(Vec* pos, Vec* dir, void* effect, s32 id);
+BOOL SparkParticlesUpdate(void* e);
+BOOL BeamParticlesUpdate(void* e);
+BOOL SwirlParticlesUpdate(void* e);
+void SwirlParticlesSpawn(struct Emitter* e, Vec* pos, struct EffectParams* params);
+void ParticleSpawnKind5(Vec* pos, struct EffectParams* params);
+struct Particle* ZSortList(struct Particle* list, s32 n);
+s32 CompareVecY(const void* a, const void* b);
+void ParticleSpawnBeamAt(Vec* pos, struct StreakParams* dir);
 void fn_80032284(Vec* pos);
-void fn_800324EC(u16 joint, s32 player, s32 other, struct StreakParams* dir);
-BOOL fn_800328E0(void* e);
-void fn_800330CC(s32 n, u32 arg1, Vec* start, Vec* end, f32 arg4, s32 arg5, s32 arg6, f32 arg7);
-void fn_800332B8(Vec* dirIn, Vec* out, f32 yawMin, f32 yawMax, f32 pitchMin, f32 pitchMax);
-f32 fn_800335BC(s32 angle);
-f32 fn_800335EC(s32 angle);
-void fn_80033620(struct Emitter* e);
-void fn_80033794(struct Particle* list);
-struct Emitter* fn_800337CC(struct Emitter* e, s32 n, BOOL all);
+void ParticleSpawnJointBeam(u16 joint, s32 player, s32 other, struct StreakParams* dir);
+BOOL SprayParticlesUpdate(void* e);
+void ParticleSpawnSpray(s32 n, u32 arg1, Vec* start, Vec* end, f32 arg4, s32 arg5, s32 arg6, f32 arg7);
+void ParticleRandomDirection(Vec* dirIn, Vec* out, f32 yawMin, f32 yawMax, f32 pitchMin, f32 pitchMax);
+f32 FastCos(s32 angle);
+f32 FastSin(s32 angle);
+void ParticleListSortDepth(struct Emitter* e);
+void ParticleNodesFree(struct Particle* list);
+struct Emitter* ParticleNodesAlloc(struct Emitter* e, s32 n, BOOL all);
 void pitchingMachinePitching(u8 id);
-BOOL fn_80033928(u8 id);
-void fn_80033964(struct Emitter* e);
-struct Emitter* fn_800339F0(struct Emitter* e, u8 id);
-struct Emitter* fn_80033A24(BOOL (*update)(void*), u8 priority, s32 kind, s32 n, BOOL all, u8 id);
-void fn_80033B58(struct TexFile* file, s32 index, GXTexWrapMode wrapS, GXTexWrapMode wrapT);
-void fn_80033CC8(struct Particle* p, struct TexFile* file);
-void fn_80033F64(f32 w, f32 h, f32 angle);
-void fn_8003403C(f32 w, f32 h);
-void fn_800340F4(Mtx m);
-void fn_80034120(Mtx m);
-void fn_8003414C(Mtx m);
+BOOL ParticleGroupKindActive(u8 id);
+void ParticleGroupFree(struct Emitter* e);
+struct Emitter* ParticleGroupFindKind(struct Emitter* e, u8 id);
+struct Emitter* ParticleGroupCreate(BOOL (*update)(void*), u8 priority, s32 kind, s32 n, BOOL all, u8 id);
+void ParticleSetTexture(struct TexFile* file, s32 index, GXTexWrapMode wrapS, GXTexWrapMode wrapT);
+void ParticleDrawQuad(struct Particle* p, struct TexFile* file);
+void ParticleSetQuadSizeRot(f32 w, f32 h, f32 angle);
+void ParticleSetQuadSize(f32 w, f32 h);
+void ParticleGetBillboard(Mtx m);
+void ParticleGetView(Mtx m);
+void ParticleSetView(Mtx m);
 void minigamesSetSomePointers(void);
 void minigamesSetSomePointers2(void);
 

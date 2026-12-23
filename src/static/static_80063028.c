@@ -7,7 +7,7 @@
 s32 lbl_803CB890 = 1;
 
 // .text:0x800638B4 size:0x18
-s32 fn_800638B4(void* arg0, Actor** owner) {
+s32 InstallBoneCallback(void* arg0, Actor** owner) {
     (*owner)->_94 = fn_800637DC;
     return 0;
 }
@@ -16,15 +16,15 @@ s32 fn_800638B4(void* arg0, Actor** owner) {
 BOOL fn_800637DC(sBone* bone, sBone* other, MtxPtr m, f32 weight) {
     switch (bone->boneID) {
     case 0x47:
-        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        CTRLInterpolate(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
         CTRLBuildMatrix_Flip(&other->animationCtrl, m, 0);
         return 1;
     case 0x40:
-        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
-        fn_80063028(&other->animationCtrl, m, 4);
+        CTRLInterpolate(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        CTRLBuildMatrixFlipTrans(&other->animationCtrl, m, 4);
         return 1;
     case 0x41:
-        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        CTRLInterpolate(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
         CTRLBuildMatrix_Flip(&other->animationCtrl, m, 1);
         return 1;
     }
@@ -32,12 +32,12 @@ BOOL fn_800637DC(sBone* bone, sBone* other, MtxPtr m, f32 weight) {
 }
 
 // .text:0x800637D4 size:0x8
-s32 fn_800637D4(void) {
+s32 BoneCallbackNone(void) {
     return 0;
 }
 
 // .text:0x800637BC size:0x18
-s32 fn_800637BC(void* arg0, Actor** owner) {
+s32 BoneInstallFlipCallback(void* arg0, Actor** owner) {
     (*owner)->_94 = fn_80063718;
     return 0;
 }
@@ -46,19 +46,19 @@ s32 fn_800637BC(void* arg0, Actor** owner) {
 BOOL fn_80063718(sBone* bone, sBone* other, MtxPtr m, f32 weight) {
     switch (bone->boneID) {
     case 0x4A:
-        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
-        fn_800633AC(&other->animationCtrl, m, lbl_803CB890);
+        CTRLInterpolate(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        CTRLBuildMatrixFlipFixed(&other->animationCtrl, m, lbl_803CB890);
         return 1;
     case 0x4B:
-        fn_800B84AC(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
-        fn_800633AC(&other->animationCtrl, m, lbl_803CB890);
+        CTRLInterpolate(&other->animationCtrl, &other->_A4, &other->animationCtrl, weight);
+        CTRLBuildMatrixFlipFixed(&other->animationCtrl, m, lbl_803CB890);
         return 1;
     }
     return 0;
 }
 
 // .text:0x800633AC size:0x36C
-void fn_800633AC(Control* ctrl, Mtx m, s32 flip) {
+void CTRLBuildMatrixFlipFixed(Control* ctrl, Mtx m, s32 flip) {
     Mtx rot;
     Mtx scale;
     Mtx scaleQuat;
@@ -163,7 +163,7 @@ void fn_800633AC(Control* ctrl, Mtx m, s32 flip) {
 }
 
 // .text:0x80063028 size:0x384
-void fn_80063028(Control* ctrl, Mtx m, s32 flip) {
+void CTRLBuildMatrixFlipTrans(Control* ctrl, Mtx m, s32 flip) {
     Mtx trans;
     Mtx rot;
     Mtx scale;

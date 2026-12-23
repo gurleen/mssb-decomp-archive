@@ -15,14 +15,14 @@
 #include "static/selection_state.h"
 
 extern void fn_8004A0FC(void);
-extern void fn_8003F23C(void);
+extern void McardStartLoadFlow(void);
 
 typedef struct Unk0FD8 {
     /* 0x00 */ u8 _00[0x3B];
     /* 0x3B */ u8 _3B;
 } Unk0FD8;
 
-extern Unk0FD8* fn_8006C0D0(void);
+extern Unk0FD8* BootScreensStart(void);
 
 extern struct {
     /* 0x00 */ u8 _00[0x10];
@@ -33,15 +33,15 @@ u8 lbl_2_bss_B2C4[0x37C];
 Unk0FD8* lbl_2_bss_B2C0;
 
 // .text:0x0008EEC8 size:0x22C
-void fn_2_8EEC8(void) {
+void TitleScreenStep(void) {
     MenuCardState* state = &lbl_2_bss_340234;
 
     switch (state->_10) {
     case 0:
         if (lbl_803CBBCC->previousStep != 5) {
-            fn_80062764(lbl_803CC1B8);
+            LoadMenuSoundFile(lbl_803CC1B8);
         }
-        lbl_2_bss_B2C0 = fn_8006C0D0();
+        lbl_2_bss_B2C0 = BootScreensStart();
         state->_10 = 1;
         break;
     case 1:
@@ -59,18 +59,18 @@ void fn_2_8EEC8(void) {
         }
         break;
     case 2:
-        fn_2_8EDC4();
+        TitleLoadSaveStep();
         break;
     case 3:
         fn_2_8ED4C();
         changeScene(4, 6);
-        fn_2_11A0(4);
+        MenuSetState_menus(4);
         break;
     }
 }
 
 // .text:0x0008EDC4 size:0x104
-void fn_2_8EDC4(void) {
+void TitleLoadSaveStep(void) {
     MenuCardState* state = &lbl_2_bss_340234;
     s16 mode;
 
@@ -78,7 +78,7 @@ void fn_2_8EDC4(void) {
     case 0:
         if (lbl_803C50E8._00 == 0) {
             lbl_80366158.rumble = 1;
-            fn_8003F23C();
+            McardStartLoadFlow();
             state->_18++;
             break;
         }
@@ -87,7 +87,7 @@ void fn_2_8EDC4(void) {
             mode = lbl_803CC1B8->_10;
             if (mode == 1 || mode == 11) {
                 if (mode != 1) {
-                    fn_80021228(OSGetSoundMode());
+                    SetSoundOutputMode(OSGetSoundMode());
                 }
                 lbl_803C50E8._00 = 1;
                 state->_18++;
@@ -97,7 +97,7 @@ void fn_2_8EDC4(void) {
     case 2:
         state->_18 = 0;
         lbl_2_bss_340234._10 = 0;
-        fn_2_11A0(5);
+        MenuSetState_menus(5);
         break;
     }
 }
@@ -106,7 +106,7 @@ void fn_2_8EDC4(void) {
 void fn_2_8ED4C(void) {
     g_d_GameSettings._10 = 2;
     g_d_GameSettings.home_AwaySetting = 0;
-    fn_2_2FC0(9, 0, 1);
+    GameRostersFinalize(9, 0, 1);
     fn_8004A0FC();
     lbl_803C5F04.option[3] = 0;
     fn_8004A0FC();

@@ -77,10 +77,10 @@ typedef struct Task7BF0 {
 
 extern void* lbl_803CC1B8;
 
-extern void fn_800A97D0(s32 arg0, s32 arg1);
+extern void PadSetStickThreshold(s32 arg0, s32 arg1);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_80048820(Menu7BF0* menu, u16 held, u16 pressed, u16 repeat, u8 trigger);
-extern void fn_80048BEC(Menu7BF0* menu, s32 arg1, s32 arg2);
+extern void DebugValueMenuInput(Menu7BF0* menu, u16 held, u16 pressed, u16 repeat, u8 trigger);
+extern void DebugValueMenuDraw(Menu7BF0* menu, s32 arg1, s32 arg2);
 extern void gOz_GXSetTexture(s32, s32, s32);
 
 static Settings7BF0 lbl_1_data_11300 = {
@@ -105,13 +105,13 @@ static char* lbl_1_data_11424[3] = {
     "A:Sim Stop  B:Reset",
 };
 static MenuItem7BF0 lbl_1_data_11430[3] = {
-    { 8, "BACK TO PREV MENU", 0, 0, 0, 0, 0, NULL, 256, -1, fn_1_28AE0 },
-    { 8, "BAT MENU", 0, 0, 0, 0, 0, NULL, 256, 1, fn_1_28AE0 },
+    { 8, "BACK TO PREV MENU", 0, 0, 0, 0, 0, NULL, 256, -1, DebugSubmenuEnter },
+    { 8, "BAT MENU", 0, 0, 0, 0, 0, NULL, 256, 1, DebugSubmenuEnter },
     { 0 },
 };
 static MenuItem7BF0 lbl_1_data_114B4[26] = {
-    { 8, "MAIN MENU", 0, 0, 0, 0, 0, NULL, 256, 0, fn_1_28AE0 },
-    { 8, NULL, 0, 0, 0, 0, 0, NULL, 1792, 0, fn_1_289E0 },
+    { 8, "MAIN MENU", 0, 0, 0, 0, 0, NULL, 256, 0, DebugSubmenuEnter },
+    { 8, NULL, 0, 0, 0, 0, 0, NULL, 1792, 0, DebugScreenSimControl },
     { 0, "SIM NUM  ", 1, 100, 1, 10, 20, &lbl_1_data_11300._34 },
     { 1, "LENGTH   ", 0, 1000000, 1000, 100, 10000, &lbl_1_data_11300._00 },
     { 1, "CENTER   ", 0, 1000000, 1000, 100, 10000, &lbl_1_data_11300._04 },
@@ -161,40 +161,40 @@ static Menu7BF0 lbl_1_bss_471BC;
 static RigidBody lbl_1_bss_47068;
 
 // .text:0x1510 size:0x1C0
-void fn_1_29A9C(void) {
+void DebugScreenSetup(void) {
     char* title = NULL;
 
-    fn_1_2935C(&lbl_1_bss_47068);
-    fn_1_273D8(&lbl_1_bss_471D8);
+    DebugScreenInitBody(&lbl_1_bss_47068);
+    DebugCamInit(&lbl_1_bss_471D8);
     lbl_1_data_11300._38 = 0;
-    fn_1_28C34(&lbl_1_bss_471BC, 0, title);
-    fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
-    ((Task7BF0*)lbl_803CC1B8)->_00 = fn_1_295E8;
+    DebugMenuOpenPage(&lbl_1_bss_471BC, 0, title);
+    CullViewSetFrustum(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
+    ((Task7BF0*)lbl_803CC1B8)->_00 = DebugScreenFrame;
 }
 
 // .text:0x14BC size:0x54
-void fn_1_29A48(void) {
-    fn_800AD038(lbl_80366158.moduleHeapLo);
-    fn_800A97D0(0x10, 0x1E);
+void DebugScreenExit(void) {
+    HeapSetLow(lbl_80366158.moduleHeapLo);
+    PadSetStickThreshold(0x10, 0x1E);
     ((Task7BF0*)lbl_803CC1B8)->_0C->_10 = 1;
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x105C size:0x460
-void fn_1_295E8(void) {
+void DebugScreenFrame(void) {
     Task7BF0* task = lbl_803CC1B8;
 
-    fn_1_2948C(task);
-    fn_1_2905C();
-    fn_1_29414(task);
+    DebugScreenInput(task);
+    DebugScreenStepBody();
+    DebugScreenDraw(task);
 }
 
 static inline void fn_1_7BF0_menuControl(Menu7BF0* menu, u16 held, u16 pressed, u16 repeat) {
-    fn_80048820(menu, held, pressed, repeat, (held & PAD_BUTTON_Y) ? 0x91 : ((held & PAD_BUTTON_X) ? 0x50 : 0));
+    DebugValueMenuInput(menu, held, pressed, repeat, (held & PAD_BUTTON_Y) ? 0x91 : ((held & PAD_BUTTON_X) ? 0x50 : 0));
 }
 
 // .text:0xF00 size:0x15C
-void fn_1_2948C(Task7BF0* task) {
+void DebugScreenInput(Task7BF0* task) {
     u16 held = lbl_803C77B8[0].held;
     u16 pressed = lbl_803C77B8[0].pressed;
     u16 repeat = lbl_803C77B8[0].repeat;
@@ -202,9 +202,9 @@ void fn_1_2948C(Task7BF0* task) {
     if (pressed & PAD_BUTTON_START) {
         task->_14 ^= 1;
         if (task->_14 != 0) {
-            fn_800A97D0(0x20, 0);
+            PadSetStickThreshold(0x20, 0);
         } else {
-            fn_800A97D0(0x10, 0x1E);
+            PadSetStickThreshold(0x10, 0x1E);
         }
     } else if (task->_14 != 0) {
         fn_1_7BF0_menuControl(&lbl_1_bss_471BC, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, repeat);
@@ -212,35 +212,35 @@ void fn_1_2948C(Task7BF0* task) {
         pressed &= ~(PAD_BUTTON_X | PAD_BUTTON_Y);
         repeat &= ~(PAD_BUTTON_X | PAD_BUTTON_Y);
     } else if (pressed & PAD_BUTTON_B) {
-        fn_1_29A48();
+        DebugScreenExit();
     }
-    fn_1_26D28(&lbl_1_bss_471D8, held, pressed, repeat, &lbl_803C77B8[0].sticks.stickX);
-    fn_1_27330(&lbl_1_bss_471D8);
+    DebugCamUpdate(&lbl_1_bss_471D8, held, pressed, repeat, &lbl_803C77B8[0].sticks.stickX);
+    DebugCamBuildMatrices(&lbl_1_bss_471D8);
 }
 
 // .text:0xE88 size:0x78
-void fn_1_29414(Task7BF0* task) {
+void DebugScreenDraw(Task7BF0* task) {
     if (task->_14 != 0) {
-        fn_80048BEC(&lbl_1_bss_471BC, 0, 0);
+        DebugValueMenuDraw(&lbl_1_bss_471BC, 0, 0);
     }
-    fn_1_272DC(&lbl_1_bss_471D8, 0);
-    fn_1_AF4(10, 10, 1.0f);
-    fn_1_28CE8(task);
+    DebugCamLoad(&lbl_1_bss_471D8, 0);
+    DrawGroundGrid(10, 10, 1.0f);
+    DrawBodyAxes(task);
 }
 
 // .text:0xDD0 size:0xB8
-void fn_1_2935C(RigidBody* sim) {
-    fn_80037768(sim, 2, lbl_1_data_11300._00 / 100000.0f, lbl_1_data_11300._04 / 100000.0f,
+void DebugScreenInitBody(RigidBody* sim) {
+    BodyInitAlongAxis(sim, 2, lbl_1_data_11300._00 / 100000.0f, lbl_1_data_11300._04 / 100000.0f,
                 lbl_1_data_11300._08 / 100000.0f, lbl_1_data_11300._0C / 100000.0f, lbl_1_data_11300._34);
 }
 
 // .text:0xAD0 size:0x300
-void fn_1_2905C(void) {
+void DebugScreenStepBody(void) {
     Mtx m;
 
     switch (lbl_1_data_11300._38) {
     case 0:
-        fn_1_2935C(&lbl_1_bss_47068);
+        DebugScreenInitBody(&lbl_1_bss_47068);
         lbl_1_bss_47068.pos.x = 0.0f;
         lbl_1_bss_47068.pos.y = lbl_1_data_11300._14 / 100000.0f;
         lbl_1_bss_47068.pos.z = 0.0f;
@@ -262,13 +262,13 @@ void fn_1_2905C(void) {
         lbl_1_data_11300._39 = 0;
     case 2:
         lbl_1_bss_47068._50 = lbl_1_data_11300._10 / 100000.0f;
-        fn_80037054(&lbl_1_bss_47068, &lbl_1_data_1133C);
+        BodySimulate(&lbl_1_bss_47068, &lbl_1_data_1133C);
         break;
     }
 }
 
 // .text:0x75C size:0x374
-void fn_1_28CE8(Task7BF0* task) {
+void DrawBodyAxes(Task7BF0* task) {
     Mtx m;
     Vec v;
     f32 radius = lbl_1_data_11300._08 / 100000.0f;
@@ -319,7 +319,7 @@ void fn_1_28CE8(Task7BF0* task) {
 }
 
 // .text:0x6A8 size:0xB4
-void fn_1_28C34(Menu7BF0* menu, s32 index, char* title) {
+void DebugMenuOpenPage(Menu7BF0* menu, s32 index, char* title) {
     menu->_00 = title != NULL ? title : lbl_1_data_11420;
     menu->_08 = 16;
     menu->_0C = 0;
@@ -336,20 +336,20 @@ void fn_1_28C34(Menu7BF0* menu, s32 index, char* title) {
 }
 
 // .text:0x554 size:0x154
-s32 fn_1_28AE0(Menu7BF0* menu, u16 pressed) {
+s32 DebugSubmenuEnter(Menu7BF0* menu, u16 pressed) {
     Task7BF0* task = lbl_803CC1B8;
 
     task->_15 = menu->_18[menu->_10]._24;
     if (task->_15 < 0) {
-        fn_1_29A48();
+        DebugScreenExit();
     } else {
-        fn_1_28C34(menu, task->_15, menu->_18[menu->_10]._04);
+        DebugMenuOpenPage(menu, task->_15, menu->_18[menu->_10]._04);
     }
     return 0;
 }
 
 // .text:0x454 size:0x100
-s32 fn_1_289E0(Menu7BF0* menu, u16 pressed) {
+s32 DebugScreenSimControl(Menu7BF0* menu, u16 pressed) {
     switch (lbl_1_data_11300._38) {
     case 0:
         if (pressed & PAD_BUTTON_A) {
@@ -381,18 +381,18 @@ s32 fn_1_289E0(Menu7BF0* menu, u16 pressed) {
 }
 
 // .text:0x434 size:0x20
-void fn_1_289C0(Camera7978* cam) {
-    fn_1_273D8(cam);
+void DebugFreeCameraInit(Camera7978* cam) {
+    DebugCamInit(cam);
 }
 
 // .text:0x0 size:0x434
-void fn_1_2858C(Camera7978* cam, u16 held, u16 pressed, u16 repeat, s8* stick) {
+void DebugFreeCamera(Camera7978* cam, u16 held, u16 pressed, u16 repeat, s8* stick) {
     Mtx m;
     Quaternion q;
     Vec v;
 
     if (pressed & PAD_TRIGGER_Z) {
-        fn_1_273D8(cam);
+        DebugCamInit(cam);
         return;
     }
     cam->_A4 -= 3.1415927f * cam->_B0 / 180.0f * stick[2] / 128.0f / 60.0f;

@@ -2,7 +2,7 @@
 #include "static/sprite_buffer.h"
 
 // .text:0x8000A094 size:0x18
-SpriteNestCallback fn_8000A094(SpriteNestCallback callback) {
+SpriteNestCallback SwapSpriteQuadWord88(SpriteNestCallback callback) {
     SpriteNestCallback old = lbl_80366188.nestCallback;
     lbl_80366188.nestCallback = callback;
     return old;

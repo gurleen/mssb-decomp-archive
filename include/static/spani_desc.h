@@ -10,7 +10,7 @@ typedef struct SpaniColor {
     /* 0x3 */ u8 a;
 } SpaniColor;
 
-// fn_80034E20 stops at a descriptor whose _00 is 3.
+// SlotTaskCreate stops at a descriptor whose _00 is 3.
 typedef struct SpaniDesc {
     /* 0x00 */ u16 _00;
     /* 0x02 */ u16 _02;

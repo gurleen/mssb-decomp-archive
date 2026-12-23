@@ -21,7 +21,7 @@ typedef struct MenuItem0A58 {
     /* 0x16 */ u8 _16[0x18 - 0x16];
 } MenuItem0A58; // size: 0x18
 
-// fn_2_54120 and fn_2_5400C clear 13 rows each. The byte immediately
+// GridClearFlags and GridClearAllFlagRows clear 13 rows each. The byte immediately
 // following each grid is set separately by the menu handlers.
 typedef struct MenuMainTable {
     /* 0x000000 */ MenuItem0A58 items[70][864];

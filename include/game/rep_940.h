@@ -4,12 +4,12 @@
 #include "mssbTypes.h"
 
 int fn_3_20CEC(f32 step);
-void fn_3_20E50(void);
-void fn_3_20EEC(void);
-void fn_3_20FB0(void);
-void fn_3_212A0(void);
-void fn_3_215AC(void);
-void fn_3_21768(void);
-void fn_3_219A0(void);
+void PitcherAIMoveOnMound(void);
+void PitcherAIPickMoundLocation(void);
+void PitcherAIPickPitchLocation(void);
+void PitcherAIChoosePitchType(void);
+void PitcherAIPlanPitch(void);
+void PitcherAIPlanPitchCurve(void);
+void PitcherAIReset(void);
 
 #endif // !__GAME_rep_940_H_

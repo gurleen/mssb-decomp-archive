@@ -33,13 +33,13 @@ typedef struct MenuTask0A08 {
 } MenuTask0A08;
 
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
-extern void fn_80041150(s32 arg0, u8 arg1);
-extern void fn_80021410(void);
-extern void fn_8004CC2C(void);
-extern void fn_8003BF54(int, int, int, int, int, int, int, u8, int);
+extern void SaveApplyToGame(s32 arg0, u8 arg1);
+extern void PopSoundGroupsToBase(void);
+extern void MessageWindowRequestClose(void);
+extern void McardTaskStart(int, int, int, int, int, int, int, u8, int);
 extern void* lbl_803CC1B8;
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_80053FE8(void);
+extern void ScreenBannerTaskInit(void);
 
 #define SET_SCREEN(id)                                                                                                 \
     lbl_8034E978._00 = (id);                                                                                           \
@@ -50,9 +50,9 @@ typedef struct AramEntry0A08 {
     /* 0x0 */ u32 _0[4];
 } AramEntry0A08; // size: 0x10
 
-extern int fn_80035838(AramEntry0A08* entry, int count);
-extern void fn_80035B50(int arg);
-extern void fn_80042D38(s32 arg);
+extern int SpaniLoad(AramEntry0A08* entry, int count);
+extern void SpaniFree(int arg);
+extern void MenuSetState(s32 arg);
 
 // Debug menu tables nothing here reads; rep_0F10 has the same copy and uses it.
 char lbl_2_data_1F4D8[4][32] = { "BAT FIRST", "BAT LAST", "FL", "PC" };
@@ -99,10 +99,10 @@ AramEntry0A08 lbl_2_data_1F894 = { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF
 u16 lbl_2_bss_9E08;
 
 // .text:0x00053408 size:0x1A8
-void fn_2_53408(void) {
+void ChallengeSaveStep(void) {
     switch (lbl_2_bss_33FBCC._00) {
     case 0:
-        if (fn_80035838(&lbl_2_data_1F884, 8) != 0) {
+        if (SpaniLoad(&lbl_2_data_1F884, 8) != 0) {
             lbl_2_bss_33FBCC._0D = 0;
             if (lbl_803CBBCC->previousStep == 0x10) {
                 lbl_2_bss_33FBCC._00 = 1;
@@ -113,10 +113,10 @@ void fn_2_53408(void) {
             if (lbl_800E877C._30 == 10 && lbl_803C50E8._47 != 0) {
                 changeScene(6, 6);
                 changeScene(3, 6);
-                fn_80035B50(8);
+                SpaniFree(8);
                 lbl_800E877C._30 = 9;
                 lbl_800E877C._32 = 0;
-                fn_80042D38(5);
+                MenuSetState(5);
                 lbl_2_bss_33FBCC._00 = 0;
                 lbl_2_bss_F410._50 = 0;
                 lbl_2_bss_9E08 = 0;
@@ -125,12 +125,12 @@ void fn_2_53408(void) {
         }
         break;
     case 1:
-        if (fn_80035838(&lbl_2_data_1F894, 6) != 0) {
+        if (SpaniLoad(&lbl_2_data_1F894, 6) != 0) {
             lbl_2_bss_33FBCC._00 = 2;
         }
         break;
     case 2:
-        fn_2_52648(0x2000);
+        ChallengeSaveSpawnTask(0x2000);
         lbl_2_bss_33FBCC._00++;
         break;
     case 3:
@@ -139,7 +139,7 @@ void fn_2_53408(void) {
 }
 
 // .text:0x00052690 size:0xD78
-void fn_2_52690(void) {
+void ChallengeSaveTask(void) {
     s16 result;
 
     switch (lbl_2_bss_9E08) {
@@ -152,7 +152,7 @@ void fn_2_52690(void) {
         lbl_2_bss_9E08 = 1;
         break;
     case 1:
-        fn_2_52198();
+        ChallengeSaveBannerInit();
         lbl_803C5EA4._36 = 1;
         lbl_803C5EA4._37 = lbl_803C5EA4._38;
         lbl_803C5EA4._38 = 0;
@@ -175,11 +175,11 @@ void fn_2_52690(void) {
             } else {
                 lbl_803C50E8._52 = 1;
             }
-            fn_8003BF54(0, 0, 0, 0, 1, 1, 2, lbl_80361B20[0xF6], 0);
+            McardTaskStart(0, 0, 0, 0, 1, 1, 2, lbl_80361B20[0xF6], 0);
             ((MenuTask0A08*)lbl_803CC1B8)->_10 = 0;
             lbl_2_bss_9E08 = 9;
         } else {
-            fn_8004A34C(&lbl_803C50E8, 0, 0x34, 0, 0);
+            OpenMessageBox(&lbl_803C50E8, 0, 0x34, 0, 0);
             lbl_803C50E8._52 = 2;
             lbl_2_bss_9E08 = 3;
         }
@@ -192,14 +192,14 @@ void fn_2_52690(void) {
             } else if (lbl_800E877C._30 == 10) {
                 starMissionCompletionTracker._43BC = 0;
             }
-            fn_8003BF54(0, 0, 0, 0, 1, 1, 2, lbl_80361B20[0xF6], 0);
+            McardTaskStart(0, 0, 0, 0, 1, 1, 2, lbl_80361B20[0xF6], 0);
             ((MenuTask0A08*)lbl_803CC1B8)->_10 = 0;
             lbl_2_bss_9E08 = 9;
             break;
         case 3:
         case 4:
             if (lbl_800E877C._30 == 10) {
-                fn_8004A34C(&lbl_803C50E8, 0, 0x35, 0, 0);
+                OpenMessageBox(&lbl_803C50E8, 0, 0x35, 0, 0);
                 lbl_2_bss_9E08 = 4;
             } else {
                 lbl_2_bss_33FBCC._17 = 0x4A;
@@ -224,33 +224,33 @@ void fn_2_52690(void) {
         break;
     case 5:
         if (lbl_2_bss_33FBCC._17 != 0x49 && lbl_2_bss_33FBCC._21 == 0 && lbl_2_bss_33FBCC._19 == 0) {
-            fn_2_52260();
+            ChallengeSaveSlotPadInput();
         }
         break;
     case 6:
-        fn_2_520A4();
+        ChallengeSaveFileMenuTask();
         break;
     case 7:
         lbl_2_bss_9E08 = 8;
         break;
     case 8:
-        switch (fn_8004CA6C(lbl_8034E9A0.pads[0].pressed)) {
+        switch (MessageWindowPollYesNo(lbl_8034E9A0.pads[0].pressed)) {
         case 0:
             break;
         case 1:
-            fn_8004CC2C();
+            MessageWindowRequestClose();
             break;
         case 3:
             if (lbl_2_bss_33FBCC._0F != -1) {
-                fn_8003BF54(0, 0, 0, 0, 1, 1, 2, lbl_8034E9A0._4754, 2);
+                McardTaskStart(0, 0, 0, 0, 1, 1, 2, lbl_8034E9A0._4754, 2);
             } else {
-                fn_8003BF54(0, 0, 0, 0, 1, 1, 2, lbl_8034E9A0._4754, 0);
+                McardTaskStart(0, 0, 0, 0, 1, 1, 2, lbl_8034E9A0._4754, 0);
             }
             ((MenuTask0A08*)lbl_803CC1B8)->_10 = 0;
             lbl_2_bss_9E08 = 9;
             break;
         case 2:
-            fn_8004CC2C();
+            MessageWindowRequestClose();
             break;
         case 4:
             lbl_2_bss_33FBCC._17 = 0x4E;
@@ -285,13 +285,13 @@ void fn_2_52690(void) {
                         lbl_2_bss_9E08 = 5;
                     } else {
                         if (lbl_800E877C._30 == 9) {
-                            fn_8004A34C(&lbl_803C50E8, 0, 0x24, 0, 0);
+                            OpenMessageBox(&lbl_803C50E8, 0, 0x24, 0, 0);
                         } else if (lbl_800E877C._30 == 10) {
                             lbl_2_bss_33FBCC._17 = 0x4A;
                             lbl_2_bss_9E08 = 15;
                             break;
                         } else {
-                            fn_8004A34C(&lbl_803C50E8, 0, 0x1C, 0, 0);
+                            OpenMessageBox(&lbl_803C50E8, 0, 0x1C, 0, 0);
                         }
                         lbl_2_bss_9E08 = 17;
                     }
@@ -361,21 +361,21 @@ void fn_2_52690(void) {
         break;
     case 11:
         if (lbl_8034E9A0._4756 == 0) {
-            fn_80035B50(8);
+            SpaniFree(8);
             switch (lbl_2_bss_33FBCC._06) {
             case 0:
-                fn_80042D38(12);
+                MenuSetState(12);
                 break;
             case 1:
-                fn_80062A74();
-                fn_80035B50(15);
-                fn_80035B50(18);
-                fn_80035B50(9);
-                fn_80035B50(6);
-                fn_800AD054(lbl_8034E9A0._46F0, lbl_8034E9A0._46F4);
-                fn_80021410();
-                fn_800ACFB0(lbl_800EF808.groups[0x25]);
-                fn_80042D38(16);
+                LoopSound0Stop();
+                SpaniFree(15);
+                SpaniFree(18);
+                SpaniFree(9);
+                SpaniFree(6);
+                HeapSetBounds(lbl_8034E9A0._46F0, lbl_8034E9A0._46F4);
+                PopSoundGroupsToBase();
+                HeapFreeLow(lbl_800EF808.groups[0x25]);
+                MenuSetState(16);
                 break;
             case 2:
                 break;
@@ -384,12 +384,12 @@ void fn_2_52690(void) {
             lbl_800E877C._30 = 1;
             lbl_800E877C._32 = 0;
         } else {
-            fn_80035B50(6);
-            fn_80035B50(8);
+            SpaniFree(6);
+            SpaniFree(8);
             if (lbl_800E877C._30 == 8) {
-                fn_80042D38(16);
+                MenuSetState(16);
             } else {
-                fn_80042D38(5);
+                MenuSetState(5);
             }
             lbl_8034E978._26 = 1;
         }
@@ -408,21 +408,21 @@ void fn_2_52690(void) {
         lbl_8034E978._26 = 1;
         lbl_8034E9A0._48AF = 1;
         if (lbl_8034E9A0._4756 == 0) {
-            fn_80035B50(8);
-            fn_80042D38(5);
+            SpaniFree(8);
+            MenuSetState(5);
             lbl_800E877C._30 = 1;
             lbl_800E877C._32 = 0;
         } else {
-            fn_80035B50(6);
-            fn_80035B50(8);
+            SpaniFree(6);
+            SpaniFree(8);
             if (lbl_800E877C._30 != 10) {
                 lbl_800E877C._30 = 8;
                 lbl_800E877C._32 = 0;
-                fn_80042D38(16);
+                MenuSetState(16);
             } else {
                 lbl_800E877C._30 = 9;
                 lbl_800E877C._32 = 0;
-                fn_80042D38(5);
+                MenuSetState(5);
             }
         }
         lbl_2_bss_33FBCC._00 = 0;
@@ -456,7 +456,7 @@ void fn_2_52690(void) {
         switch (lbl_803C50E8.result) {
         case 1:
         case 2:
-            fn_80041150(2, lbl_8034E9A0._4754);
+            SaveApplyToGame(2, lbl_8034E9A0._4754);
             lbl_2_bss_33FBCC._17 = 0x4A;
             lbl_2_bss_33FBCC._22 = 0x52;
             lbl_2_bss_33FBCC._0E = 1;
@@ -472,7 +472,7 @@ void fn_2_52690(void) {
             break;
         case 3:
         case 4:
-            fn_8003BF54(0, 0, 0, 0, 1, 1, 2, lbl_80361B20[0xF6], 0);
+            McardTaskStart(0, 0, 0, 0, 1, 1, 2, lbl_80361B20[0xF6], 0);
             ((MenuTask0A08*)lbl_803CC1B8)->_10 = 0;
             lbl_2_bss_9E08 = 9;
             break;
@@ -486,13 +486,13 @@ void fn_2_5268C(void) {
 }
 
 // .text:0x00052648 size:0x44
-void fn_2_52648(s32 priority) {
-    fn_800B0A5C_insertQueue(fn_2_52690, priority);
+void ChallengeSaveSpawnTask(s32 priority) {
+    fn_800B0A5C_insertQueue(ChallengeSaveTask, priority);
     lbl_8034E9A0._472B = g_d_GameSettings._06;
 }
 
 // .text:0x00052260 size:0x3E8
-void fn_2_52260(void) {
+void ChallengeSaveSlotPadInput(void) {
     s32 sel;
     u16 buttons[3];
 
@@ -534,17 +534,17 @@ void fn_2_52260(void) {
         } else if (lbl_8034E9A0._4756 == 1 || lbl_2_bss_33FBCC._0F != -1) {
             if (lbl_2_bss_33FBCC._0F != -1) {
                 if (lbl_80354768.occupied[sel] != 0) {
-                    fn_8004A34C(&lbl_2_bss_33FB4C, 0, 0x29, 0, 0);
+                    OpenMessageBox(&lbl_2_bss_33FB4C, 0, 0x29, 0, 0);
                     sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                     lbl_2_bss_9E08 = 7;
                 } else {
-                    fn_8003BF54(0, 0, 0, 0, 1, 1, 2, sel, 2);
+                    McardTaskStart(0, 0, 0, 0, 1, 1, 2, sel, 2);
                     sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                     ((MenuTask0A08*)lbl_803CC1B8)->_10 = 0;
                     lbl_2_bss_9E08 = 9;
                 }
             } else {
-                fn_8004A34C(&lbl_2_bss_33FB4C, 0, 0x1B, 0, 0);
+                OpenMessageBox(&lbl_2_bss_33FB4C, 0, 0x1B, 0, 0);
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 lbl_2_bss_9E08 = 7;
             }
@@ -568,12 +568,12 @@ void fn_2_52260(void) {
 }
 
 // .text:0x00052198 size:0xC8
-void fn_2_52198(void) {
+void ChallengeSaveBannerInit(void) {
     s32 id;
 
     if (lbl_803CBBCC->previousStep == 5 || lbl_803CBBCC->previousStep == 0x10) {
-        fn_800B0A5C_insertQueue(fn_80053FE8, 0);
-        fn_800B0A5C_insertQueue(fn_2_82DE8, 0x3000);
+        fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 0);
+        fn_800B0A5C_insertQueue(MenuStepHeaderTaskInit, 0x3000);
     }
     if (lbl_8034E9A0._4756 == 0) {
         id = 11;
@@ -582,21 +582,21 @@ void fn_2_52198(void) {
         id = 16;
     }
     SET_SCREEN(id);
-    fn_800B0A5C_insertQueue(fn_2_8ABFC, 0x3000);
+    fn_800B0A5C_insertQueue(ChallengeSaveSlotPanelCreate, 0x3000);
 }
 
 // .text:0x000520A4 size:0xF4
-void fn_2_520A4(void) {
+void ChallengeSaveFileMenuTask(void) {
     switch (lbl_2_bss_33FBCC._02) {
     case 0:
-        fn_2_51890();
-        fn_800B0A5C_insertQueue(fn_2_89F70, 0x3000);
+        ChallengeSaveFileMenuSetOptions();
+        fn_800B0A5C_insertQueue(ChallengeSaveFilePanelCreate, 0x3000);
         lbl_2_bss_33FBCC._22 = 0x51;
         lbl_2_bss_33FBCC._02 = 1;
         break;
     case 1:
         if (lbl_2_bss_33FBCC._22 != 0x51) {
-            fn_2_51C58();
+            ChallengeSaveFileMenuInput();
         }
         break;
     case 2:
@@ -612,13 +612,13 @@ void fn_2_520A4(void) {
         lbl_2_bss_33FBCC._02 = 0;
         break;
     case 4:
-        fn_2_51A1C();
+        ChallengeSaveDeleteConfirm();
         break;
     }
 }
 
 // .text:0x00051C58 size:0x44C
-void fn_2_51C58(void) {
+void ChallengeSaveFileMenuInput(void) {
     s32 cursor;
     s32 sel;
     u16 buttons[3];
@@ -645,11 +645,11 @@ void fn_2_51C58(void) {
             lbl_2_bss_33FBCC._02 = 2;
             break;
         case 1:
-            fn_80041150(2, lbl_8034E9A0._4754);
+            SaveApplyToGame(2, lbl_8034E9A0._4754);
             lbl_2_bss_33FBCC._17 = 0x4A;
             lbl_2_bss_33FBCC._22 = 0x52;
             lbl_8034E978._26 = 1;
-            fn_2_5163C();
+            ChallengeLoadTeamFromSave();
             lbl_80361B20[0xF6] = sel;
             lbl_2_bss_33FBCC._06 = 1;
             lbl_2_bss_33FBCC._0E = 1;
@@ -657,9 +657,9 @@ void fn_2_51C58(void) {
             break;
         case 2:
             if (lbl_80354768.slots[lbl_8034E9A0._4754]._441B != 0) {
-                fn_8004A34C(&lbl_803C50E8, 0, 0x38, 0, 0);
+                OpenMessageBox(&lbl_803C50E8, 0, 0x38, 0, 0);
             } else {
-                fn_8004A34C(&lbl_803C50E8, 0, 0x37, 0, 0);
+                OpenMessageBox(&lbl_803C50E8, 0, 0x37, 0, 0);
             }
             lbl_80361B20[0xF6] = sel;
             lbl_2_bss_33FBCC._06 = 0;
@@ -714,13 +714,13 @@ void fn_2_51C58(void) {
 }
 
 // .text:0x00051A1C size:0x23C
-void fn_2_51A1C(void) {
+void ChallengeSaveDeleteConfirm(void) {
     switch (lbl_2_bss_33FBCC._12) {
     case 0:
         if (lbl_2_bss_33FBCC._14 == 0) {
-            fn_8004A34C(&lbl_2_bss_33FB4C, 0, 0x2E, 0, 0);
+            OpenMessageBox(&lbl_2_bss_33FB4C, 0, 0x2E, 0, 0);
         } else {
-            fn_8004A34C(&lbl_2_bss_33FB4C, 0, 0x2F, 0, 0);
+            OpenMessageBox(&lbl_2_bss_33FB4C, 0, 0x2F, 0, 0);
         }
         lbl_2_bss_33FBCC._12 = 1;
         break;
@@ -728,16 +728,16 @@ void fn_2_51A1C(void) {
         lbl_2_bss_33FBCC._12 = 2;
         break;
     case 2:
-        switch (fn_8004CA6C(lbl_8034E9A0.pads[0].pressed)) {
+        switch (MessageWindowPollYesNo(lbl_8034E9A0.pads[0].pressed)) {
         case 0:
             break;
         case 1:
-            fn_8004CC2C();
+            MessageWindowRequestClose();
             break;
         case 3:
             if (++lbl_2_bss_33FBCC._14 == 2) {
                 fn_2_460EC(lbl_8034E9A0._4754);
-                fn_8003BF54(0, 0, 0, 0, 1, 5, 3, lbl_8034E9A0._4754, 3);
+                McardTaskStart(0, 0, 0, 0, 1, 5, 3, lbl_8034E9A0._4754, 3);
                 lbl_803C50E8._52 = 4;
                 ((MenuTask0A08*)lbl_803CC1B8)->_10 = 0;
                 lbl_2_bss_33FBCC._14 = 0;
@@ -747,7 +747,7 @@ void fn_2_51A1C(void) {
             }
             break;
         case 2:
-            fn_8004CC2C();
+            MessageWindowRequestClose();
             break;
         case 4:
             lbl_2_bss_33FBCC._22 = 0x52;
@@ -775,11 +775,11 @@ void fn_2_51A1C(void) {
 
 // .text:0x000519F0 size:0x2C
 void fn_2_519F0(void) {
-    fn_800B0A5C_insertQueue(fn_2_89F70, 0x3000);
+    fn_800B0A5C_insertQueue(ChallengeSaveFilePanelCreate, 0x3000);
 }
 
 // .text:0x00051890 size:0x160
-void fn_2_51890(void) {
+void ChallengeSaveFileMenuSetOptions(void) {
     if (lbl_80354768.slots[lbl_80361B20[0xF6]]._1606 != 0) {
         if (lbl_80354768.slots[lbl_8034E9A0._4754]._441B != 0) {
             lbl_2_bss_F410._54 = 1;
@@ -822,7 +822,7 @@ void fn_2_51890(void) {
 }
 
 // .text:0x0005163C size:0x254
-void fn_2_5163C(void) {
+void ChallengeLoadTeamFromSave(void) {
     CharacterStats* src;
     s32 i;
     CharacterStats* dst;
@@ -838,5 +838,5 @@ void fn_2_5163C(void) {
         lbl_803C6724.position[0][i] = starMissionCompletionTracker.slots[i].position;
         lbl_80354720[0][i].position = starMissionCompletionTracker.slots[i].position;
     }
-    fn_800678CC(0);
+    TeamComputeNameIndex(0);
 }

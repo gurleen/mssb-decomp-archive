@@ -19,9 +19,9 @@ typedef struct GridPoint {
 } GridPoint; // size: 0x8
 
 extern OSThread* GXGetCurrentGXThread(void);
-extern void fn_800B2160(s32 mode);
-extern void fn_800B216C(s32 arg0, s32 arg1, s32 arg2);
-extern void fn_800B24D4(s32 id);
+extern void SprtSetBlendMode(s32 mode);
+extern void SprtSetZMode(s32 arg0, s32 arg1, s32 arg2);
+extern void SprtSetLayer(s32 id);
 extern void DrawSprite_TexObj(SpriteVtx* vtx, TextureDesc* tex);
 extern int rand(void);
 extern void fn_800B0A14_removeQueue(void);
@@ -35,11 +35,11 @@ TextureDesc lbl_800F7A40 = {
 };
 
 ScreenEffectSlot lbl_800F7A60[2] = {
-    { 0, fn_80039FF8 },
-    { 0, fn_80039FF8 },
+    { 0, ScreenCaptureDrawCopy },
+    { 0, ScreenCaptureDrawCopy },
 };
 
-// The IA8 palette of the C4 texture fn_8003AD84 (static_8003A2EC.c) sets up
+// The IA8 palette of the C4 texture DecalInitTexture (static_8003A2EC.c) sets up
 u16 lbl_800F7AC0[16] ATTRIBUTE_ALIGN(32) = {
     0x0000, 0x11FF, 0x22FF, 0x33FF, 0x44FF, 0x55FF, 0xFFFF, 0xFFFF,
     0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
@@ -51,12 +51,12 @@ TextureDesc lbl_800F7AE0 = {
 
 
 // .text:0x8003A2C0 size:0x2C
-void fn_8003A2C0(void) {
-    fn_800B0A5C_insertQueue(fn_8003A1D0, 0x6001);
+void StartScreenCaptureTask(void) {
+    fn_800B0A5C_insertQueue(ScreenCaptureTask, 0x6001);
 }
 
 // .text:0x8003A1D0 size:0xF0
-void fn_8003A1D0(void) {
+void ScreenCaptureTask(void) {
     if (lbl_803C5090.flags & 2) {
         lbl_803C5090.width = 320;
         lbl_803C5090.height = 224;
@@ -70,14 +70,14 @@ void fn_8003A1D0(void) {
     }
     if ((lbl_803C5090.flags & 0x11) == 1) {
         lbl_800F7A60[lbl_803CBBC0].fx = lbl_803C5090;
-        fn_800A7D4C(8, &lbl_800F7A60[lbl_803CBBC0]);
+        GraphicAddToDrawList(8, &lbl_800F7A60[lbl_803CBBC0]);
     }
-    fn_80039AC0();
+    ScreenCaptureDrawGrid();
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x8003A144 size:0x8C
-void fn_8003A144(void) {
+void CopyScreenToTexture(void) {
     if (GXGetCurrentGXThread() == OSGetCurrentThread()) {
         GXSetTexCopySrc(0, 0, 640, 448);
         GXSetTexCopyDst(640, 448, GX_TF_RGB565, GX_FALSE);
@@ -89,7 +89,7 @@ void fn_8003A144(void) {
 }
 
 // .text:0x8003A090 size:0xB4
-void fn_8003A090(void) {
+void ScreenCaptureCopyFrame(void) {
     if (GXGetCurrentGXThread() == OSGetCurrentThread() && (lbl_803C5090.flags & 0x11)) {
         u16 width;
         u16 height;
@@ -107,7 +107,7 @@ void fn_8003A090(void) {
 }
 
 // .text:0x80039FF8 size:0x98
-void fn_80039FF8(ScreenEffectSlot* slot) {
+void ScreenCaptureDrawCopy(ScreenEffectSlot* slot) {
     if (slot->fx.flags & 1) {
         u16 width;
         u16 height;
@@ -125,7 +125,7 @@ void fn_80039FF8(ScreenEffectSlot* slot) {
 }
 
 // .text:0x80039AC0 size:0x538
-void fn_80039AC0(void) {
+void ScreenCaptureDrawGrid(void) {
     SpriteVtx quad[4];
     GridPoint grid[9][9];
     u32 color;
@@ -148,13 +148,13 @@ void fn_80039AC0(void) {
     } else {
         color = 0xFFFFFF00;
     }
-    fn_800B24D4(11);
-    fn_800B216C(1, 3, 0);
+    SprtSetLayer(11);
+    SprtSetZMode(1, 3, 0);
     mode = 1;
     if (lbl_803C5090._18 != 0) {
         mode = 2;
     }
-    fn_800B2160(mode);
+    SprtSetBlendMode(mode);
     if (lbl_803C5090.flags & 4) {
         for (row = 0; row <= 8; row++) {
             for (col = 0; col <= 8; col++) {
@@ -259,7 +259,7 @@ void fn_80039AC0(void) {
 }
 
 // .text:0x80039AB4 size:0xC
-TextureDesc* fn_80039AB4(void) {
+TextureDesc* GetScreenCopyDesc(void) {
     return &lbl_800F7A40;
 }
 

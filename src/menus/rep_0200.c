@@ -19,23 +19,23 @@
 #include "Dolphin/os.h"
 
 void (*lbl_2_data_138[])(void) = {
-    fn_2_119C,  fn_2_8EEC8, fn_2_121C,  fn_2_121C,  fn_2_1164,  fn_2_27E0,
-    fn_2_19D04, fn_2_54BB0, fn_2_5E104, fn_2_12F88, fn_2_110B0, fn_80048764,
-    fn_2_11698, fn_8004A2BC, fn_2_1A1B4, fn_2_53408, fn_2_1B7B4, fn_2_854B0,
+    fn_2_119C,  TitleScreenStep, StepRemovedPanic,  StepRemovedPanic,  MenuChildTaskFinish,  ModeSelectScreenStep,
+    OptionsMenuStep, CatalogMenuStep, RecordMenuStep, CaptainSelectStep, TeamRosterSelectStep, fn_80048764,
+    StadiumSelectStep, fn_8004A2BC, ReturnFromGameStep, ChallengeSaveStep, ChallengeMapEnterStep, ProgressiveScanPromptStep,
 };
 
 // .text:0x0000121C size:0x38
-void fn_2_121C(void) {
+void StepRemovedPanic(void) {
     OSPanic("yd_step.c", 76, "Removed step was called.\n");
 }
 
 // .text:0x000011D8 size:0x44
-void fn_2_11D8(void) {
+void RunMenuState(void) {
     lbl_2_data_138[lbl_803CBBCC->step]();
 }
 
 // .text:0x000011A0 size:0x38
-void fn_2_11A0(s32 step) {
+void MenuSetState_menus(s32 step) {
     lbl_803CBBCC->previousStep = lbl_803CBBCC->step;
     lbl_803CBBCC->previousSubstep = lbl_803CBBCC->substep;
     lbl_803CBBCC->step = step;
@@ -47,13 +47,13 @@ void fn_2_119C(void) {
 }
 
 // .text:0x00001164 size:0x38
-void fn_2_1164(void) {
+void MenuChildTaskFinish(void) {
     lbl_803CC1B8->parent->_10 = 1;
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x00001130 size:0x34
-void fn_2_1130(s32 result) {
+void MenuChildTaskFinishWith(s32 result) {
     lbl_803CC1B8->parent->_10 = result;
     fn_800B0A14_removeQueue();
 }

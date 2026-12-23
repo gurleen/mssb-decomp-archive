@@ -198,7 +198,7 @@ static inline u8* GetDisplayObj(ObjDisplay** obj, ObjPalette* pal, u16 id, u8* m
         layout = pal->descriptorArray[id].layout;
         *obj = (ObjDisplay*)mem;
         mem += sizeof(ObjDisplay);
-        result = *heap = fn_80023078(*obj, layout, *heap);
+        result = *heap = f_InitDisplayObject(*obj, layout, *heap);
     }
     return result;
 }
@@ -215,7 +215,7 @@ u32 lbl_803CBC58;
 
 
 // .text:0x80023B04 size:0x8C
-void fn_80023B04(s32 count) {
+void AllocActorBuffers(s32 count) {
     s32 i;
 
     lbl_8017EBB0[0] = _OSAllocFromHeap(0x20, count * 0x86A0);
@@ -229,7 +229,7 @@ void fn_80023B04(s32 count) {
 }
 
 // .text:0x80023AA4 size:0x60
-void* fn_80023AA4(void) {
+void* AllocSmallActorBuffers(void) {
     u32 i;
 
     lbl_8017EB40[0] = _OSAllocFromHeap(0x20, 28 * 0x1BC0);
@@ -242,13 +242,13 @@ void* fn_80023AA4(void) {
 }
 
 // .text:0x8002399C size:0x108
-void fn_8002399C(ObjInst* inst, u16 slot, s16 id, ObjLayout* layout, void* anim, void* skin) {
+void ActorSlotInit(ObjInst* inst, u16 slot, s16 id, ObjLayout* layout, void* anim, void* skin) {
     int bufferIndex = slot;
 
     memset(lbl_8017EBB0[bufferIndex], 0, lbl_803CBC5C);
     layout->actorID = id;
     inst->actor = f_InitActorWithLayout(layout, lbl_8017EBB0[slot]);
-    fn_800B4724(inst->actor, skin);
+    ACTSetSkinFile(inst->actor, skin);
     inst->_0E = 0;
     inst->_54 = 1.0f;
     inst->_64 = 0;
@@ -279,7 +279,7 @@ void fn_8002399C(ObjInst* inst, u16 slot, s16 id, ObjLayout* layout, void* anim,
 }
 
 // .text:0x800238E0 size:0xBC
-void fn_800238E0(ObjGroup* group, u16 slot, s16 id, ObjLayout* layout) {
+void SmallActorSlotInit(ObjGroup* group, u16 slot, s16 id, ObjLayout* layout) {
     memset(lbl_8017EB40[slot], 0, lbl_803CBC58);
     layout->actorID = id;
     group->insts[slot].actor = f_InitActorWithLayout(layout, lbl_8017EB40[slot]);
@@ -427,7 +427,7 @@ ObjActor* f_InitActorWithLayout(ObjLayout* layout, u8* mem) {
 }
 
 // .text:0x80023078 size:0x268
-u8* fn_80023078(ObjDisplay* obj, ObjDisplayLayout* layout, u8* mem) {
+u8* f_InitDisplayObject(ObjDisplay* obj, ObjDisplayLayout* layout, u8* mem) {
     u8** heap = &mem;
     u16 i;
     u32 n;

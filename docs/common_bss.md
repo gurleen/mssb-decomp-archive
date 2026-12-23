@@ -71,7 +71,7 @@ For the pause test, use the 16 definitions from the four files in reverse file o
 
 ## Message windows
 
-The memory card UI and the menus use [the same message layout](../include/static/static_8004A1BC.h) for the window at 0x803C50E8. The menus also supply their own window to `fn_8004A34C`. With common allocation enabled, a 0x5C-byte window and a 0x24-byte [menu record](../include/menus/message_state.h) give the first symbol a linked size of 0x80. This reproduces the gap from 0x33FB4C to 0x33FBCC. The analogous texture and palette test produces 0x2C from a 0x20-byte texture and a 0xC-byte palette, matching the distance from 0x803C50B0 to 0x803C50DC.
+The memory card UI and the menus use [the same message layout](../include/static/static_8004A1BC.h) for the window at 0x803C50E8. The menus also supply their own window to `OpenMessageBox`. With common allocation enabled, a 0x5C-byte window and a 0x24-byte [menu record](../include/menus/message_state.h) give the first symbol a linked size of 0x80. This reproduces the gap from 0x33FB4C to 0x33FBCC. The analogous texture and palette test produces 0x2C from a 0x20-byte texture and a 0xC-byte palette, matching the distance from 0x803C50B0 to 0x803C50DC.
 
 ## Menu sound, lineups and animations
 

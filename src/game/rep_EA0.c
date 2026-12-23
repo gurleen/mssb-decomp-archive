@@ -129,21 +129,21 @@ static u8 lbl_3_data_6980[0x20] ATTRIBUTE_ALIGN(32) = {
     GX_QUADS | GX_VTXFMT0, 0, 8, 0, 0, 0, 1, 0, 1, 3, 0, 3, 2, 0, 2, 2, 1, 2, 3, 1, 3, 5, 2, 1, 4, 2, 0,
 };
 static UnkDrawEA0 lbl_3_data_69A0[2] = {
-    { 0, fn_3_67C34 },
-    { 0, fn_3_67C34 },
+    { 0, DrawTrailDisplayList },
+    { 0, DrawTrailDisplayList },
 };
 
 extern void SetDisplayStateTexture(void*, s32, s32);
-extern void fn_8001D0D0(s32, f32);
+extern void ModelSetScale(s32, f32);
 extern void fn_8001D148(s32, f32, f32, f32);
-extern s32 fn_80023D4C(UnkRingEA0*, Vec*);
-extern s32 fn_80023D98(UnkRingEA0*, Vec*);
-extern s32 fn_80023DFC(UnkRingEA0*, Vec*);
-extern void fn_80023E48(UnkRingEA0*, Vec*);
-extern void fn_80023EEC(UnkRingEA0*, Vec*, s32);
-extern UnkCameraEA0* fn_80052734(s32);
-extern void fn_80052694(s32);
-extern void fn_800A7D4C(s32, void*);
+extern s32 RingBufferPeekOldest(UnkRingEA0*, Vec*);
+extern s32 RingBufferStepBack(UnkRingEA0*, Vec*);
+extern s32 RingBufferPeekNewest(UnkRingEA0*, Vec*);
+extern void RingBufferPush(UnkRingEA0*, Vec*);
+extern void RingBufferInit(UnkRingEA0*, Vec*, s32);
+extern UnkCameraEA0* GetCameraSnapshot(s32);
+extern void SetCurrentCamera(s32);
+extern void GraphicAddToDrawList(s32, void*);
 extern void fn_800B0A14_removeQueue(void);
 extern UnkTaskEA0* fn_800B0A5C_insertQueue(void (*)(void), s32);
 
@@ -168,7 +168,7 @@ static UnkTexEA0* lbl_3_bss_204;
 static u32 lbl_3_bss_200; // unreferenced, but it holds offset 0 of the pool
 
 // .text:0x000697CC size:0x994 mapped:0x806A8860
-void fn_3_697CC(void) {
+void SceneUpdateLights(void) {
     UnkMarkerEA0* marker;
     UnkMarkerEA0* extra;
     s32 extraIdx;
@@ -251,7 +251,7 @@ void fn_3_697CC(void) {
         lbl_8036E548._2D94[0].visible = 0;
         lbl_8036E548._2D94[1].visible = 0;
     }
-    fn_3_68BB4();
+    BallUpdateSpinAngles();
     marker->pos.x = g_Ball.AtBat_Contact_BallPos.x;
     marker->pos.y = -g_Ball.AtBat_Contact_BallPos.y;
     marker->pos.z = g_Ball.AtBat_Contact_BallPos.z;
@@ -334,7 +334,7 @@ void fn_3_697CC(void) {
         }
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY && g_Minigame.bODRelated3) {
             marker->visible = 0;
-            fn_3_675B8(0);
+            SetScreenWipeFade(0);
         }
     }
     state = 0;
@@ -345,7 +345,7 @@ void fn_3_697CC(void) {
         state = 2;
     }
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
-        fn_8001D0D0(0, lbl_3_data_6838[g_Minigame.bOD_KingBombInd]);
+        ModelSetScale(0, lbl_3_data_6838[g_Minigame.bOD_KingBombInd]);
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         scale = lbl_803CB740[state];
         fn_8001D148(lbl_3_data_6820[lbl_3_common_bss_32724._CB], scale, scale, scale);
@@ -372,7 +372,7 @@ void fn_3_697CC(void) {
     fn_3_695F8(marker->visible);
     fn_3_692E0();
     fn_3_69184();
-    fn_3_67A48();
+    BallTrailTask();
 }
 
 // .text:0x000695F8 size:0x1D4 mapped:0x806A868C
@@ -475,7 +475,7 @@ void fn_3_692E0(void) {
         height = 1.0f;
     }
     height *= 0.003f;
-    marker->rot.y = fn_3_9FEA8(rot + height);
+    marker->rot.y = NormalizeAngleRad(rot + height);
     scale = LinearInterpolateToNewRange(g_Ball.framesUntilBallHitsGround, 0.0f, 120.0f, lbl_3_data_6840[0],
                                         lbl_3_data_6840[1]);
     fn_8001D148(idx, scale, scale, scale);
@@ -545,7 +545,7 @@ void fn_3_690FC(void) {
 }
 
 // .text:0x00068BB4 size:0x548 mapped:0x806A7C48
-void fn_3_68BB4(void) {
+void BallUpdateSpinAngles(void) {
     if (lbl_80366158._28 && lbl_3_common_bss_32724._CB != 7 && lbl_3_common_bss_32724._CB != 8) {
         return;
     }
@@ -638,7 +638,7 @@ void fn_3_68BB4(void) {
 }
 
 // .text:0x000685F0 size:0x5C4 mapped:0x806A7684
-void fn_3_685F0(void) {
+void ScreenWipeAutoUpdate(void) {
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_CHAINCHOMP_SPRINT ||
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC ||
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
@@ -646,102 +646,102 @@ void fn_3_685F0(void) {
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
         if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
-            fn_3_675B8(0);
+            SetScreenWipeFade(0);
             return;
         }
         if (g_Practice.tutorialState == 2) {
-            fn_3_675B8(0);
+            SetScreenWipeFade(0);
             return;
         }
         if (g_Practice._19F && (lbl_3_common_bss_34C90._1D2 == 7 || lbl_3_common_bss_34C90._1D2 == 9 ||
                                 lbl_3_common_bss_34C90._1D2 == 11)) {
-            fn_3_675B8(0);
+            SetScreenWipeFade(0);
             return;
         }
     }
     if (g_Ball.pitchHangtimeCounter == 1) {
         if (g_Pitcher.starPitchType != 0) {
             if (g_Pitcher.starPitchType == 5 || g_Pitcher.starPitchType == 6) {
-                fn_3_67620(5, 45);
+                StartScreenWipe(5, 45);
             } else if (g_Pitcher.starPitchType == 9 || g_Pitcher.starPitchType == 10) {
-                fn_3_67620(6, 120);
+                StartScreenWipe(6, 120);
             } else {
-                fn_3_675B8(0);
+                SetScreenWipeFade(0);
             }
         } else if (g_Pitcher.starPitchType == 0 && g_Pitcher.ballHaloTrainInd_unused) {
-            fn_3_67620(10, 45);
+            StartScreenWipe(10, 45);
         } else if (g_Pitcher.ChargePitchType == 3) {
-            fn_3_67620(2, 45);
+            StartScreenWipe(2, 45);
         } else if (g_Pitcher.ChargePitchType != 0) {
-            fn_3_67620(1, 45);
+            StartScreenWipe(1, 45);
         } else {
-            fn_3_67620(1, 45);
+            StartScreenWipe(1, 45);
         }
     } else if (g_Ball.pitchHangtimeCounter >= 1 && g_Ball.framesSinceHit <= 0) {
         if (lbl_3_common_bss_32724._CC && g_Pitcher.pitcherActionState == 4) {
-            fn_3_675B8(0);
+            SetScreenWipeFade(0);
         }
     } else if (g_Ball.framesSinceHit == 1) {
-        fn_3_675B8(0);
+        SetScreenWipeFade(0);
     } else if (g_Ball.framesSinceHit == 2) {
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
             if (g_Ball.bODQualifyingHitInd) {
-                fn_3_67620(3, 180);
+                StartScreenWipe(3, 180);
             } else {
-                fn_3_675B8(0);
+                SetScreenWipeFade(0);
             }
         } else if (g_Ball.currentStarSwing != 0) {
             if (g_Ball.currentStarSwing == 5 || g_Ball.currentStarSwing == 6) {
-                fn_3_67620(5, 90);
+                StartScreenWipe(5, 90);
             } else if (g_Ball.currentStarSwing == 9 || g_Ball.currentStarSwing == 10) {
-                fn_3_67620(7, 180);
+                StartScreenWipe(7, 180);
             } else {
-                fn_3_675B8(0);
+                SetScreenWipeFade(0);
             }
         } else if (!g_Batter.captainStarSwingActivated && g_Batter.didNonCaptainStarSwingConnect) {
-            fn_3_67620(11, 90);
+            StartScreenWipe(11, 90);
         } else if (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy) {
-            fn_3_67620(4, 90);
+            StartScreenWipe(4, 90);
         } else {
-            fn_3_67620(3, 90);
+            StartScreenWipe(3, 90);
         }
     } else if (g_Ball.framesSinceHit > 0) {
         if (lbl_3_common_bss_32724._CC) {
             if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
-                fn_3_675B8(0);
+                SetScreenWipeFade(0);
             }
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
                 if (g_Minigame.barrelBatter_scoreCalculatedInd) {
-                    fn_3_675B8(0);
+                    SetScreenWipeFade(0);
                 }
             } else if (g_Ball.timeSinceBallPickedUp == 0) {
-                fn_3_675B8(0);
+                SetScreenWipeFade(0);
             } else if (g_Ball.numFieldersWhoHandledBallDuringPlay == 1 && g_Ball.numberOfThrowsDuringPlay == 0) {
-                fn_3_675B8(0);
+                SetScreenWipeFade(0);
             } else if (g_Ball.ballVelocity == 0.0f) {
-                fn_3_675B8(0);
+                SetScreenWipeFade(0);
             }
         }
         if (g_Ball.framesSinceThrowStarted == 1) {
             if (g_FieldingLogic._13E) {
                 fn_3_168FA0(g_Ball.fielderBeingThrownTo, FALSE);
                 fn_3_168FA0(g_Ball.throwingFielder, FALSE);
-                fn_3_67620(8, 90);
+                StartScreenWipe(8, 90);
             } else if (g_Ball.IsAntichemistryThrow) {
                 fn_3_168FA0(g_Ball.fielderBeingThrownTo, TRUE);
                 fn_3_168FA0(g_Ball.throwingFielder, TRUE);
-                fn_3_67620(9, 90);
+                StartScreenWipe(9, 90);
             } else if (g_FieldingLogic._140) {
-                fn_3_67620(2, 90);
+                StartScreenWipe(2, 90);
             } else if (g_FieldingLogic._13D || g_FieldingLogic.throwSpeedType == 1) {
-                fn_3_67620(1, 90);
+                StartScreenWipe(1, 90);
             }
         }
     }
 }
 
 // .text:0x00067EF0 size:0x700 mapped:0x806A6F84
-s32 fn_3_67EF0(UnkRingEA0* ring, s32 count, Vec* pos, u32* colors, u32 color, Vec* pos2, u32* colors2, Vec* dir,
+s32 BuildTrailSegments(UnkRingEA0* ring, s32 count, Vec* pos, u32* colors, u32 color, Vec* pos2, u32* colors2, Vec* dir,
                f32 width) {
     Mtx m;
     Vec pts[4];
@@ -758,12 +758,12 @@ s32 fn_3_67EF0(UnkRingEA0* ring, s32 count, Vec* pos, u32* colors, u32 color, Ve
     f32 tmp;
 
     colors[0] = color;
-    PSMTXCopy(fn_80052734(0)->_40, m);
+    PSMTXCopy(GetCameraSnapshot(0)->_40, m);
     idx = 1;
     k = 0;
-    fn_80023DFC(ring, &pts[0]);
+    RingBufferPeekNewest(ring, &pts[0]);
     PSMTXMultVec(m, &pts[0], &pts[0]);
-    while (fn_80023D98(ring, &pts[idx])) {
+    while (RingBufferStepBack(ring, &pts[idx])) {
         PSMTXMultVec(m, &pts[idx], &pts[idx]);
         if (pts[idx].z == pts[!idx].z) {
             memcpy(&pts[2], &pts[!idx], sizeof(Vec));
@@ -873,7 +873,7 @@ s32 fn_3_67EF0(UnkRingEA0* ring, s32 count, Vec* pos, u32* colors, u32 color, Ve
 }
 
 // .text:0x00067C34 size:0x2BC mapped:0x806A6CC8
-void fn_3_67C34(void* arg) {
+void DrawTrailDisplayList(void* arg) {
     UnkDrawEA0* draw = arg;
     Mtx m = {
         { 1.0f, 0.0f, 0.0f, 0.0f },
@@ -882,7 +882,7 @@ void fn_3_67C34(void* arg) {
     };
     int i;
 
-    fn_80052694(0);
+    SetCurrentCamera(0);
     GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXClearVtxDesc();
@@ -925,7 +925,7 @@ void fn_3_67C34(void* arg) {
 }
 
 // .text:0x00067A48 size:0x1EC mapped:0x806A6ADC
-void fn_3_67A48(void) {
+void BallTrailTask(void) {
     Vec pos;
     Vec last;
     BOOL add;
@@ -944,17 +944,17 @@ void fn_3_67A48(void) {
                 pos.z = g_Ball.AtBat_Contact_BallPos.z;
             }
             if (lbl_3_bss_1630._08 != 0) {
-                fn_80023D4C(&lbl_3_bss_1630, &last);
+                RingBufferPeekOldest(&lbl_3_bss_1630, &last);
                 if (memcmp(&pos, &last, sizeof(Vec)) == 0) {
                     add = FALSE;
                 }
             }
             if (add) {
-                fn_80023E48(&lbl_3_bss_1630, &pos);
+                RingBufferPush(&lbl_3_bss_1630, &pos);
             }
         }
         if (lbl_3_bss_1630._08 >= 2) {
-            task = fn_800B0A5C_insertQueue(fn_3_678B8, 1000);
+            task = fn_800B0A5C_insertQueue(BuildTrailDisplayList, 1000);
             if (lbl_3_bss_16A0 == 6 || lbl_3_bss_16A0 == 7) {
                 task->_14 = &task->_18;
                 task->_18.x = 1.0f;
@@ -963,7 +963,7 @@ void fn_3_67A48(void) {
             } else {
                 task->_14 = NULL;
             }
-            fn_800A7D4C(0, &lbl_3_data_69A0[lbl_803CBBC0]);
+            GraphicAddToDrawList(0, &lbl_3_data_69A0[lbl_803CBBC0]);
             if (lbl_80366158._28 == 0) {
                 if (lbl_3_bss_20C != 0) {
                     lbl_3_bss_20C -= lbl_3_bss_20C > 0;
@@ -982,7 +982,7 @@ void fn_3_67A48(void) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_3_678B8(void) {
+void BuildTrailDisplayList(void) {
     u8* displayList;
     u32 frame;
     u32 color;
@@ -998,7 +998,7 @@ void fn_3_678B8(void) {
     positions2 = lbl_3_bss_260;
     positionOffset = frame * sizeof(lbl_3_bss_520[0]);
     trails = lbl_3_data_6880;
-    side = fn_3_67EF0(&lbl_3_bss_1630, 60, (Vec*)((u8*)&lbl_3_bss_520 + positionOffset),
+    side = BuildTrailSegments(&lbl_3_bss_1630, 60, (Vec*)((u8*)&lbl_3_bss_520 + positionOffset),
                      lbl_3_bss_320[frame], color, positions2[frame], lbl_3_bss_220[frame], dir,
                      trails[lbl_3_bss_16A0]._04);
     side = (side + 1) >> 1;
@@ -1029,7 +1029,7 @@ void fn_3_678B8(void) {
 #endif
 
 // .text:0x00067620 size:0x298 mapped:0x806A66B4
-void fn_3_67620(s32 type, u16 frames) {
+void StartScreenWipe(s32 type, u16 frames) {
     struct {
         u8* ptr;
         int pair;
@@ -1063,7 +1063,7 @@ void fn_3_67620(s32 type, u16 frames) {
         lbl_3_bss_16A4 = lbl_3_bss_16A8 / lbl_3_bss_208;
     }
     lbl_3_bss_204 = (UnkTexEA0*)lbl_3_data_6880[type]._00;
-    fn_80023EEC(&lbl_3_bss_1630, lbl_3_bss_1360, lbl_3_data_6880[type]._0C);
+    RingBufferInit(&lbl_3_bss_1630, lbl_3_bss_1360, lbl_3_data_6880[type]._0C);
 
     strip.pair = 1;
     strip.ptr = lbl_3_bss_11E0;
@@ -1107,7 +1107,7 @@ void fn_3_67620(s32 type, u16 frames) {
 }
 
 // .text:0x000675B8 size:0x68 mapped:0x806A664C
-void fn_3_675B8(u16 frames) {
+void SetScreenWipeFade(u16 frames) {
     if (frames == 0) {
         lbl_3_common_bss_32724._CC = 0;
         lbl_3_bss_16A8 = 0.0f;

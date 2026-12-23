@@ -43,7 +43,7 @@ static EffectParams bursts[3] = {
 EffectParams* lbl_803CB860 = &lbl_800FC720;
 u8 lbl_803CB864[2][3] = { { 255, 255, 255 }, { 255, 182, 100 } };
 
-extern BOOL fn_8001B728(s32 idx, s32 kind, Vec* pos);
+extern BOOL ModelPartTransformPoint(s32 idx, s32 kind, Vec* pos);
 
 static inline u32 effectColor(const u8* rgb) {
     return ((u32)rgb[0] << 24) | (((u32)rgb[1] << 16) & 0xFF0000) | (((u32)rgb[2] << 8) & 0xFF00);
@@ -62,11 +62,11 @@ void fn_8004C510(void* actor, s32 a, s32 color, f32 t) {
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 0.0f;
-        fn_8001B728(p->_254, 4, &pos);
+        ModelPartTransformPoint(p->_254, 4, &pos);
         pos.y = 0.0f;
         lbl_803CB860->_00 = lbl_803CBD0C;
         lbl_803CB860->_40 = effectColor(lbl_800FC0FC[color]);
-        fn_80031CA4(&pos, lbl_803CB860);
+        ParticleSpawnKind5(&pos, lbl_803CB860);
     }
 }
 
@@ -98,11 +98,11 @@ void fn_8004C19C(void* actor, s32 action, s32 color, f32 t) {
                         pos.x = 0.0f;
                         pos.y = 0.0f;
                         pos.z = 0.0f;
-                        fn_8001B728(p->_254, 4, &pos);
+                        ModelPartTransformPoint(p->_254, 4, &pos);
                         pos.y = 0.0f;
                         bursts[2]._00 = lbl_803CBD0C;
                         bursts[2]._40 = effectColor(lbl_800FC0FC[color]);
-                        fn_80031CA4(&pos, &bursts[2]);
+                        ParticleSpawnKind5(&pos, &bursts[2]);
                     }
                 }
             }
@@ -124,11 +124,11 @@ void fn_8004C19C(void* actor, s32 action, s32 color, f32 t) {
                             pos.x = 0.0f;
                             pos.y = 0.0f;
                             pos.z = 0.0f;
-                            fn_8001B728(p->_254, 4, &pos);
+                            ModelPartTransformPoint(p->_254, 4, &pos);
                             pos.y = 0.0f;
                             bursts[i]._00 = lbl_803CBD0C;
                             bursts[i]._40 = effectColor(lbl_800FC0FC[color]);
-                            fn_80031CA4(&pos, &bursts[i]);
+                            ParticleSpawnKind5(&pos, &bursts[i]);
                         }
                     }
                 }
@@ -138,7 +138,7 @@ void fn_8004C19C(void* actor, s32 action, s32 color, f32 t) {
 }
 
 // .text:0x8004C108 size:0x94
-void fn_8004C108(Vec* pos, u8 kind) {
+void EffectSpawnColoredPuff(Vec* pos, u8 kind) {
     EffectParams params;
     EffectParams* pp = &params;
 
@@ -146,12 +146,12 @@ void fn_8004C108(Vec* pos, u8 kind) {
         memcpy(pp, lbl_803CB860, sizeof(EffectParams));
         params._00 = lbl_803CBD0C;
         params._40 = effectColor(lbl_803CB864[kind]);
-        fn_80031CA4(pos, pp);
+        ParticleSpawnKind5(pos, pp);
     }
 }
 
 // .text:0x8004C094 size:0x74
-void fn_8004C094(Vec* pos) {
+void EffectSpawnPuff(Vec* pos) {
     EffectParams params;
     EffectParams* pp = &params;
 
@@ -160,6 +160,6 @@ void fn_8004C094(Vec* pos) {
         params._00 = lbl_803CBD0C;
         params._0C[0] = 120000;
         params._0C[1] = 60000;
-        fn_80031CA4(pos, pp);
+        ParticleSpawnKind5(pos, pp);
     }
 }

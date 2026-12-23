@@ -44,28 +44,28 @@ typedef struct McardRequest {
 
 extern McardState lbl_803C7838;
 
-void fn_800A9864(u8 chan, u8 async, u64 serial);
-void fn_800A98FC(void);
-void fn_800A9CF8(void);
-void fn_800A9E34(u8 chan, u8 async, u64 serial);
-void fn_800A9ECC(void);
-void fn_800AA34C(u8 chan, u8 async, const char* fileName, u64 serial, u8 checkSerial);
-void fn_800AA44C(void);
-void fn_800AA930(struct McardRequest* req, u64 serial);
-void fn_800AAA70(void);
-void fn_800AAEE4(struct McardRequest* req, u64 serial);
-void fn_800AAFEC(void);
-void fn_800AB474(u8 chan, u8 async, s16 fileNo, const char* fileName, u64 serial);
-void fn_800AB534(void);
-u16 fn_800ABB14(const void* data, s32 len);
-void fn_800ABB60(void);
-void fn_800ABBD0(void);
-void fn_800ABF44(void);
-void fn_800AC508(const char* fileName, void* banner, s32 bannerSize, void* icon, u32 iconSize, s32 iconSpeed, s32 iconAnim, const char* comment, const char* comment2, s32 blocks);
-s32 fn_800ACC6C(s32 banner, s32 size, s32 dataSize);
-void fn_800ACCD4(void);
-void fn_800ACCE8(void);
-void fn_800ACD44(void);
-void fn_800ACD64(s32 result);
+void MCStartDelete(u8 chan, u8 async, u64 serial);
+void MCDeleteMountTask(void);
+void MCDeleteTask(void);
+void MCStartFormat(u8 chan, u8 async, u64 serial);
+void MCFormatTask(void);
+void MCStartFindFile(u8 chan, u8 async, const char* fileName, u64 serial, u8 checkSerial);
+void MCFindFileTask(void);
+void MCStartLoad(struct McardRequest* req, u64 serial);
+void MCLoadMountTask(void);
+void MCStartSave(struct McardRequest* req, u64 serial);
+void MCSaveMountTask(void);
+void MCStartSpaceCheck(u8 chan, u8 async, s16 fileNo, const char* fileName, u64 serial);
+void MCSpaceCheckTask(void);
+u16 MCCalcCrc16(const void* data, s32 len);
+void MCProbeTask(void);
+void MCReadTask(void);
+void MCWriteTask(void);
+void McardSetupSaveFile(const char* fileName, void* banner, s32 bannerSize, void* icon, u32 iconSize, s32 iconSpeed, s32 iconAnim, const char* comment, const char* comment2, s32 blocks);
+s32 McardBlocksNeeded(s32 banner, s32 size, s32 dataSize);
+void MCStop(void);
+void MCStart(void);
+void MCInit(void);
+void MCSetResult(s32 result);
 
 #endif // !__STATIC_MCARD_H_

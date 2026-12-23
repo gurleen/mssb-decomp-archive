@@ -50,8 +50,8 @@ extern struct {
 } lbl_3_data_228;
 
 extern void* ARAMTransfer(UnkAramEntry60* entry, int arg1, int arg2, u32 aram);
-extern void fn_8001CBD4(void);
-extern void fn_800229CC(void);
+extern void ModelSelectLightSet(void);
+extern void LoadQueueFreeAram(void);
 extern void fn_800B0A14_removeQueue(void);
 
 // .text:0x0000065C size:0x278 mapped:0x8063F6F0
@@ -77,13 +77,13 @@ void manageLoadingState(void) {
         break;
     case 1:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_3_5EC0(task->data);
+            StadiumFileLoad(task->data);
             task->state = 2;
-            fn_800229CC();
+            LoadQueueFreeAram();
         }
         break;
     case 2:
-        switch (fn_3_B9BB4(g_d_GameSettings.StadiumID)) {
+        switch (StadiumLoadResource(g_d_GameSettings.StadiumID)) {
         case 0:
             break;
         case 1:
@@ -100,7 +100,7 @@ void manageLoadingState(void) {
         }
         break;
     case 4:
-        if (fn_3_BF878()) {
+        if (StadiumFxLoadResources()) {
             task->state = 5;
         }
         break;
@@ -114,13 +114,13 @@ void manageLoadingState(void) {
         task->state = 7;
         break;
     case 7:
-        if (fn_3_106E50()) {
+        if (CameraLoadResources()) {
             task->state = 8;
         }
         break;
     case 8:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_3_106DFC();
+            CameraAllocBuffers();
             task->state = 9;
         }
         break;
@@ -138,19 +138,19 @@ void manageStadiumLoading(void) {
 
     switch (task->state) {
     case 0:
-        fn_8001CBD4();
+        ModelSelectLightSet();
         lbl_8036E548._004 = ARAMTransfer(
             &lbl_800EFBE8[g_d_GameSettings.StadiumID * 3 + g_d_GameSettings.miniGameStadiumIndicator], 0, 0, 0);
         task->state++;
         break;
     case 1:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_3_5EC0(lbl_8036E548._004);
+            StadiumFileLoad(lbl_8036E548._004);
             task->state++;
         }
         break;
     case 2:
-        switch (fn_3_B9BB4(g_d_GameSettings.StadiumID)) {
+        switch (StadiumLoadResource(g_d_GameSettings.StadiumID)) {
         case 0:
             break;
         case 1:

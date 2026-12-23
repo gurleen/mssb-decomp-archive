@@ -12,10 +12,10 @@
 
 extern u8 lbl_803CBBC0;
 
-extern void fn_80011604(s8, void*);
-extern s32 fn_8005268C(void);
-extern BOOL fn_8001B728(s32, s32, Vec*);
-extern void fn_800A7D4C(s32, void*);
+extern void ModelSlotSetTevHook(s8, void*);
+extern s32 GetCurrentCamera(void);
+extern BOOL ModelPartTransformPoint(s32, s32, Vec*);
+extern void GraphicAddToDrawList(s32, void*);
 extern void fn_800B0A14_removeQueue(void);
 extern void fn_800B0A5C_insertQueue(void (*)(void), s32);
 
@@ -43,8 +43,8 @@ static struct {
     /* 0x00 */ u32 _00;
     /* 0x04 */ void (*_04)(void);
 } lbl_3_data_2A320[2] = {
-    { 0, fn_3_169984 },
-    { 0, fn_3_169984 },
+    { 0, KinokoQuadsDraw },
+    { 0, KinokoQuadsDraw },
 };
 
 s8 lbl_3_data_2A330 = -1;
@@ -76,18 +76,18 @@ static GXTexObj* lbl_3_bss_BA04;
 static u8* lbl_3_bss_BA00;
 
 // .text:0x0016C394 size:0x7C mapped:0x807AB428
-void fn_3_16C394(s8 arg0) {
+void KinokoRibbonsStart(s8 arg0) {
     memset(&lbl_3_data_28928, 0, sizeof(lbl_3_data_28928));
     memset(lbl_3_bss_BAE0, 0, sizeof(lbl_3_bss_BAE0));
     lbl_3_data_28928._19DC = arg0;
     lbl_3_data_28928._19DD = 1;
     lbl_3_data_28928._19D4 = 1;
-    fn_3_16B884();
-    fn_800B0A5C_insertQueue(fn_3_16A07C, 0);
+    KinokoRibbonsInitPoints();
+    fn_800B0A5C_insertQueue(KinokoRibbonsTask, 0);
 }
 
 // .text:0x0016B884 size:0xB10 mapped:0x807AA918
-void fn_3_16B884(void) {
+void KinokoRibbonsInitPoints(void) {
     u32 i;
     u8 alpha;
     int color;
@@ -95,22 +95,22 @@ void fn_3_16B884(void) {
     color = 0;
     lbl_3_data_28928.ribbons[0][0].colorFrom = color++;
     lbl_3_data_28928.ribbons[0][0].colorTo = color;
-    fn_3_16B5B4(&lbl_3_data_28928.ribbons[0][0], 28, 0);
+    KinokoRibbonUpdatePoint(&lbl_3_data_28928.ribbons[0][0], 28, 0);
     lbl_3_data_28928.ribbons[1][0].colorFrom = color++;
     lbl_3_data_28928.ribbons[1][0].colorTo = color;
-    fn_3_16B5B4(&lbl_3_data_28928.ribbons[1][0], 32, 0);
+    KinokoRibbonUpdatePoint(&lbl_3_data_28928.ribbons[1][0], 32, 0);
     lbl_3_data_28928.ribbons[2][0].colorFrom = color++;
     lbl_3_data_28928.ribbons[2][0].colorTo = color;
-    fn_3_16B5B4(&lbl_3_data_28928.ribbons[2][0], 4, 0);
+    KinokoRibbonUpdatePoint(&lbl_3_data_28928.ribbons[2][0], 4, 0);
     lbl_3_data_28928.ribbons[3][0].colorFrom = color++;
     lbl_3_data_28928.ribbons[3][0].colorTo = color;
-    fn_3_16B5B4(&lbl_3_data_28928.ribbons[3][0], 7, 0);
+    KinokoRibbonUpdatePoint(&lbl_3_data_28928.ribbons[3][0], 7, 0);
     lbl_3_data_28928.ribbons[4][0].colorFrom = color++;
     lbl_3_data_28928.ribbons[4][0].colorTo = color;
-    fn_3_16B5B4(&lbl_3_data_28928.ribbons[4][0], 18, 0);
+    KinokoRibbonUpdatePoint(&lbl_3_data_28928.ribbons[4][0], 18, 0);
     lbl_3_data_28928.ribbons[5][0].colorFrom = color++;
     lbl_3_data_28928.ribbons[5][0].colorTo = 0;
-    fn_3_16B5B4(&lbl_3_data_28928.ribbons[5][0], 24, 0);
+    KinokoRibbonUpdatePoint(&lbl_3_data_28928.ribbons[5][0], 24, 0);
     for (i = 1; i < 25; i++) {
         alpha = (24 - i) * 8;
         memcpy(&lbl_3_data_28928.ribbons[0][i], &lbl_3_data_28928.ribbons[0][i - 1], sizeof(RibbonEffect));
@@ -137,53 +137,53 @@ static inline void setRibbonColor(RibbonEffect* ribbon, f32 t) {
 }
 
 // .text:0x0016B5B4 size:0x2D0 mapped:0x807AA648
-void fn_3_16B5B4(RibbonEffect* ribbon, s8 id, int frame) {
+void KinokoRibbonUpdatePoint(RibbonEffect* ribbon, s8 id, int frame) {
     f32 t = frame / 5.0f;
 
     setRibbonColor(ribbon, t);
-    fn_3_16B488(&ribbon->pos, id);
+    KinokoRibbonEffectPos(&ribbon->pos, id);
 }
 
 // .text:0x0016B488 size:0x12C mapped:0x807AA51C
-void fn_3_16B488(Vec* pos, s8 id) {
+void KinokoRibbonEffectPos(Vec* pos, s8 id) {
     if (pos == NULL) {
         OSErrorLine(284, "Ribbon Effect Pos Data None\n");
     }
     memset(pos, 0, sizeof(Vec));
-    if (!fn_8001B728(lbl_3_data_28928._19DC, id, pos)) {
+    if (!ModelPartTransformPoint(lbl_3_data_28928._19DC, id, pos)) {
         switch (id) {
         case 28:
-            fn_8001B728(lbl_3_data_28928._19DC, 30, pos);
+            ModelPartTransformPoint(lbl_3_data_28928._19DC, 30, pos);
             break;
         case 32:
-            fn_8001B728(lbl_3_data_28928._19DC, 34, pos);
+            ModelPartTransformPoint(lbl_3_data_28928._19DC, 34, pos);
             break;
         case 7:
-            fn_8001B728(lbl_3_data_28928._19DC, 5, pos);
+            ModelPartTransformPoint(lbl_3_data_28928._19DC, 5, pos);
             break;
         case 18:
-            fn_8001B728(lbl_3_data_28928._19DC, 19, pos);
+            ModelPartTransformPoint(lbl_3_data_28928._19DC, 19, pos);
             break;
         case 24:
-            fn_8001B728(lbl_3_data_28928._19DC, 25, pos);
+            ModelPartTransformPoint(lbl_3_data_28928._19DC, 25, pos);
             break;
         }
     }
 }
 
 // The first row passes its position directly. For the other rows the compiler
-// keeps a pointer to the position across the calls in fn_3_16B488.
+// keeps a pointer to the position across the calls in KinokoRibbonEffectPos.
 static inline void sampleRibbonHead(RibbonEffect* ribbon, s8 id, int frame) {
     Vec* pos;
     f32 t = frame / 5.0f;
 
     setRibbonColor(ribbon, t);
     pos = &ribbon->pos;
-    fn_3_16B488(pos, id);
+    KinokoRibbonEffectPos(pos, id);
 }
 
 // .text:0x0016A07C size:0x140C mapped:0x807A9110
-void fn_3_16A07C(void) {
+void KinokoRibbonsTask(void) {
     u32 i;
     RibbonEffect* dst;
     RibbonEffect* src;
@@ -257,32 +257,32 @@ void fn_3_16A07C(void) {
                 lbl_3_data_28928.ribbons[5][0].colorTo -= 6;
             }
         }
-        fn_3_16B5B4(&lbl_3_data_28928.ribbons[0][0], 28, lbl_3_data_28928._19D4 % 5);
+        KinokoRibbonUpdatePoint(&lbl_3_data_28928.ribbons[0][0], 28, lbl_3_data_28928._19D4 % 5);
         sampleRibbonHead(&lbl_3_data_28928.ribbons[1][0], 32, lbl_3_data_28928._19D4 % 5);
         sampleRibbonHead(&lbl_3_data_28928.ribbons[2][0], 4, lbl_3_data_28928._19D4 % 5);
         sampleRibbonHead(&lbl_3_data_28928.ribbons[3][0], 7, lbl_3_data_28928._19D4 % 5);
         sampleRibbonHead(&lbl_3_data_28928.ribbons[4][0], 18, lbl_3_data_28928._19D4 % 5);
         sampleRibbonHead(&lbl_3_data_28928.ribbons[5][0], 24, lbl_3_data_28928._19D4 % 5);
     }
-    fn_3_169E70(lbl_3_data_28928.ribbons[0]);
-    fn_3_169E70(lbl_3_data_28928.ribbons[1]);
-    fn_3_169E70(lbl_3_data_28928.ribbons[2]);
-    fn_3_169E70(lbl_3_data_28928.ribbons[3]);
-    fn_3_169E70(lbl_3_data_28928.ribbons[4]);
-    fn_3_169E70(lbl_3_data_28928.ribbons[5]);
+    KinokoRibbonBuildEdges(lbl_3_data_28928.ribbons[0]);
+    KinokoRibbonBuildEdges(lbl_3_data_28928.ribbons[1]);
+    KinokoRibbonBuildEdges(lbl_3_data_28928.ribbons[2]);
+    KinokoRibbonBuildEdges(lbl_3_data_28928.ribbons[3]);
+    KinokoRibbonBuildEdges(lbl_3_data_28928.ribbons[4]);
+    KinokoRibbonBuildEdges(lbl_3_data_28928.ribbons[5]);
     count = 0;
     memset(lbl_3_bss_BAE0, 0, sizeof(lbl_3_bss_BAE0));
-    fn_3_169D00(lbl_3_data_28928.ribbons[0], &count);
-    fn_3_169D00(lbl_3_data_28928.ribbons[1], &count);
-    fn_3_169D00(lbl_3_data_28928.ribbons[2], &count);
-    fn_3_169D00(lbl_3_data_28928.ribbons[3], &count);
-    fn_3_169D00(lbl_3_data_28928.ribbons[4], &count);
-    fn_3_169D00(lbl_3_data_28928.ribbons[5], &count);
-    fn_800A7D4C(1, &lbl_3_data_2A320[lbl_803CBBC0]);
+    KinokoRibbonEmitQuads(lbl_3_data_28928.ribbons[0], &count);
+    KinokoRibbonEmitQuads(lbl_3_data_28928.ribbons[1], &count);
+    KinokoRibbonEmitQuads(lbl_3_data_28928.ribbons[2], &count);
+    KinokoRibbonEmitQuads(lbl_3_data_28928.ribbons[3], &count);
+    KinokoRibbonEmitQuads(lbl_3_data_28928.ribbons[4], &count);
+    KinokoRibbonEmitQuads(lbl_3_data_28928.ribbons[5], &count);
+    GraphicAddToDrawList(1, &lbl_3_data_2A320[lbl_803CBBC0]);
 }
 
 // .text:0x00169E70 size:0x20C mapped:0x807A8F04
-void fn_3_169E70(RibbonEffect* ribbon) {
+void KinokoRibbonBuildEdges(RibbonEffect* ribbon) {
     Vec dir;
     Vec prevPos;
     Vec nextPos;
@@ -337,7 +337,7 @@ void fn_3_169E70(RibbonEffect* ribbon) {
 }
 
 // .text:0x00169D00 size:0x170 mapped:0x807A8D94
-void fn_3_169D00(RibbonEffect* ribbon, u32* count) {
+void KinokoRibbonEmitQuads(RibbonEffect* ribbon, u32* count) {
     RibbonEffect* prev;
     u32 i;
 
@@ -361,7 +361,7 @@ void fn_3_169D00(RibbonEffect* ribbon, u32* count) {
 }
 
 // .text:0x00169984 size:0x37C mapped:0x807A8A18
-void fn_3_169984(void) {
+void KinokoQuadsDraw(void) {
     RibbonDepth depths[149];
     Mtx view;
     Vec center;
@@ -373,7 +373,7 @@ void fn_3_169984(void) {
     RibbonQuad* quad;
     int k;
 
-    PSMTXCopy(fn_80052768_getCamera(fn_8005268C())->view, view);
+    PSMTXCopy(fn_80052768_getCamera(GetCurrentCamera())->view, view);
     front = 0;
     back = 148;
     for (i = 0; i < 149; i++) {
@@ -397,7 +397,7 @@ void fn_3_169984(void) {
             }
         }
     }
-    fn_3_169804();
+    KinokoQuadsDrawSetup();
     for (i = 0; i < 149; i++) {
         quad = &lbl_3_bss_BAE0[depths[i].index];
         if (quad->active) {
@@ -412,7 +412,7 @@ void fn_3_169984(void) {
 }
 
 // .text:0x00169804 size:0x180 mapped:0x807A8898
-void fn_3_169804(void) {
+void KinokoQuadsDrawSetup(void) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
     GXSetCullMode(GX_CULL_BACK);
@@ -431,20 +431,20 @@ void fn_3_169804(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    GXLoadPosMtxImm(fn_80052768_getCamera(fn_8005268C())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(fn_80052768_getCamera(GetCurrentCamera())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(fn_80052768_getCamera(fn_8005268C())->proj, GX_PERSPECTIVE);
+    GXSetProjection(fn_80052768_getCamera(GetCurrentCamera())->proj, GX_PERSPECTIVE);
 }
 
 // .text:0x00169600 size:0x204 mapped:0x807A8694
-void fn_3_169600(void) {
+void KinokoBuildTextures(void) {
     u32 y;
     u32 x;
     u32 offset;
 
     for (y = 0; y < 4; y++) {
         for (x = 0; x < 4; x++) {
-            offset = fn_800247E4(x, y, 4, 4);
+            offset = TexelOffset4x4(x, y, 4, 4);
             if (offset < 32) {
                 lbl_3_bss_BAA0[offset + 0] = lbl_3_bss_BAA0[offset + 2] = 255;
                 lbl_3_bss_BAA0[offset + 1] = lbl_3_bss_BAA0[offset + 3] = 155;
@@ -456,7 +456,7 @@ void fn_3_169600(void) {
     }
     for (y = 0; y < 4; y++) {
         for (x = 0; x < 4; x++) {
-            offset = fn_800247E4(x, y, 4, 4);
+            offset = TexelOffset4x4(x, y, 4, 4);
             if (offset < 32) {
                 lbl_3_bss_BA60[offset + 0] = lbl_3_bss_BA60[offset + 2] = 255;
                 lbl_3_bss_BA60[offset + 1] = lbl_3_bss_BA60[offset + 3] = 0;
@@ -475,7 +475,7 @@ void fn_3_169600(void) {
 }
 
 // .text:0x001695A4 size:0x5C mapped:0x807A8638
-void fn_3_1695A4(s8 arg0, u8 arg1) {
+void KinokoApplyTevHook(s8 arg0, u8 arg1) {
     if (!arg1) {
         lbl_3_bss_BA00 = lbl_3_bss_BAA0;
         lbl_3_bss_BA04 = &lbl_3_bss_BA2C;
@@ -483,20 +483,20 @@ void fn_3_1695A4(s8 arg0, u8 arg1) {
         lbl_3_bss_BA00 = lbl_3_bss_BA60;
         lbl_3_bss_BA04 = &lbl_3_bss_BA0C;
     }
-    fn_80011604(arg0, fn_3_16917C);
+    ModelSlotSetTevHook(arg0, KinokoTevHook);
 }
 
 // .text:0x001695A0 size:0x4 mapped:0x807A8634
 void fn_3_1695A0(void) {}
 
 // .text:0x0016943C size:0x164 mapped:0x807A84D0
-void fn_3_16943C(void) {
+void KinokoTexAnimate(void) {
     int value;
     int i;
 
     lbl_3_bss_BA08 += (lbl_80366158._28 == 0);
     if ((lbl_3_bss_BA08 & 1) == 0) {
-        value = lbl_3_bss_BA00[fn_800247E4(0, 0, 4, 4)];
+        value = lbl_3_bss_BA00[TexelOffset4x4(0, 0, 4, 4)];
         value += lbl_3_data_2A330 * 2;
         if (value > 255) {
             value = 255;
@@ -514,13 +514,13 @@ void fn_3_16943C(void) {
 }
 
 // .text:0x0016917C size:0x2C0 mapped:0x807A8210
-void fn_3_16917C(void* arg0, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, u8* arg4, u8* arg5) {
+void KinokoTevHook(void* arg0, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, u8* arg4, u8* arg5) {
     int value;
     int i;
 
     lbl_3_bss_BA08 += (lbl_80366158._28 == 0);
     if ((lbl_3_bss_BA08 & 1) == 0) {
-        value = lbl_3_bss_BA00[fn_800247E4(0, 0, 4, 4)];
+        value = lbl_3_bss_BA00[TexelOffset4x4(0, 0, 4, 4)];
         value += lbl_3_data_2A330 * 2;
         if (value > 255) {
             value = 255;

@@ -95,15 +95,15 @@ extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 
 extern Rep2998ModelTable* ActorObjectInitTable(u16 count);
-extern void fn_800BDC88(Rep2998ModelTable* table, u16 first, u16 last, void* model, void* anim, void* arg5);
-extern void fn_800BD548(StadiumModel1D58* model, s32 count, ...);
+extern void ActorObjectCreate(Rep2998ModelTable* table, u16 first, u16 last, void* model, void* anim, void* arg5);
+extern void ActorObjectSetDrawArgs(StadiumModel1D58* model, s32 count, ...);
 extern void AnimateActorBones(ModelActor1D58* actor);
-extern f32 fn_800B4A94(ModelActor1D58* actor);
-extern void fn_800B4AFC(ModelActor1D58* actor, u8 flag);
-extern void fn_800B4BC8(ModelActor1D58* actor, s32 arg1);
-extern void fn_800B4C04(ModelActor1D58* actor, f32 speed);
-extern f32 fn_800B4C40(ModelActor1D58* actor);
-extern void fn_800B4CA0(ModelActor1D58* actor, f32 frame);
+extern f32 ACTGetAnimTimeLeft(ModelActor1D58* actor);
+extern void ACTSetAnimFlag(ModelActor1D58* actor, u8 flag);
+extern void ACTSetAnimMode(ModelActor1D58* actor, s32 arg1);
+extern void ACTSetAnimSpeed(ModelActor1D58* actor, f32 speed);
+extern f32 ACTGetAnimTime(ModelActor1D58* actor);
+extern void ACTSetAnimTime(ModelActor1D58* actor, f32 frame);
 extern void fn_8003A548(void (*cb)(void));
 
 Rep2998Prop lbl_3_data_18ED0[11] = {
@@ -150,7 +150,7 @@ static u8 lbl_3_bss_AE01;
 static u8 lbl_3_bss_AE00;
 
 // .text:0x000E4FC4 size:0x8B8 mapped:0x80724058
-void fn_3_E4FC4(void** files) {
+void StaC3Setup(void** files) {
     Vec unused = { 0.0f, 3.6f, -2.0f };
     GameInitVariables* settings;
     StadiumObject1D58* draw;
@@ -167,11 +167,11 @@ void fn_3_E4FC4(void** files) {
 
     count = 0;
     end = FALSE;
-    lbl_3_common_bss_350E4._18 = fn_3_B939C;
-    lbl_3_common_bss_350E4._1C = fn_3_E1DB8;
+    lbl_3_common_bss_350E4._18 = StadiumObjSetSorted;
+    lbl_3_common_bss_350E4._1C = StaC3AmbientSoundUpdate;
     lbl_3_bss_AE10 = 0;
     indices = lbl_3_common_bss_350E4._34 = _OSAllocFromHeap(4, 14 * sizeof(s32));
-    fn_3_B9D68(lbl_3_data_19004, 14, files, indices);
+    RelocateStadiumResources(lbl_3_data_19004, 14, files, indices);
 
     n = 0;
     for (i = 0; i < 10; i++) {
@@ -186,23 +186,23 @@ void fn_3_E4FC4(void** files) {
     lbl_3_common_bss_350E4._6D = total;
     j = 0;
     for (i = 0; i < n; j++, i++) {
-        fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[1]], NULL, files[indices[1] + 2]);
-        fn_3_B98E8(&lbl_8036E548._6C->_34[i]);
+        ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[1]], NULL, files[indices[1] + 2]);
+        StadiumAllocNodeExtras(&lbl_8036E548._6C->_34[i]);
     }
     extraModel = j;
     for (i = 0; i < 1; j++, i++) {
-        fn_800BDC88(lbl_8036E548._6C, j, j, files[indices[2]], NULL, NULL);
-        fn_3_B97DC(&lbl_8036E548._6C->_34[j], files[indices[2] + 2]);
+        ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[2]], NULL, NULL);
+        AnimCtrlSetBank(&lbl_8036E548._6C->_34[j], files[indices[2] + 2]);
         model = &lbl_8036E548._6C->_34[j];
         model->_5C = 180.0f;
         model->_59 = 1;
-        fn_800B4CA0(lbl_8036E548._6C->_34[j].actor, lbl_8036E548._6C->_34[j]._5C);
+        ACTSetAnimTime(lbl_8036E548._6C->_34[j].actor, lbl_8036E548._6C->_34[j]._5C);
     }
     for (i = 0; i < 10; i++) {
         lbl_3_bss_AE18[i] = files[indices[i + 4]];
     }
     for (i = 0; i < total; i++) {
-        fn_800BD548(&lbl_8036E548._6C->_34[i], 4, lbl_3_common_bss_350E4._20, lbl_3_common_bss_350E4._24,
+        ActorObjectSetDrawArgs(&lbl_8036E548._6C->_34[i], 4, lbl_3_common_bss_350E4._20, lbl_3_common_bss_350E4._24,
                     lbl_3_common_bss_350E4._28, lbl_3_common_bss_350E4._2C);
     }
 
@@ -237,8 +237,8 @@ void fn_3_E4FC4(void** files) {
             entry->_9E = lbl_3_data_18ED0[i]._12;
             draw->_74 = &lbl_8036E548._6C->_34[modelIndex];
             draw->_78 = files[indices[3]];
-            draw->_7C = fn_3_E3B88;
-            draw->_80 = fn_3_E2118;
+            draw->_7C = StaC3PlantUpdate;
+            draw->_80 = StaC3PlantGrabBall;
             draw->_90_7 = 1;
             draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
             draw->_9A = 1;
@@ -261,7 +261,7 @@ void fn_3_E4FC4(void** files) {
     entry->_9E = 0;
     draw->_74 = &lbl_8036E548._6C->_34[extraModel];
     draw->_78 = NULL;
-    draw->_7C = fn_3_E1FA8;
+    draw->_7C = StaC3LoopAnimUpdate;
     draw->_80 = NULL;
     draw->_90_7 = 1;
     draw->_90_6 = 0;
@@ -300,12 +300,12 @@ void fn_3_E4FC4(void** files) {
     }
     lbl_3_common_bss_350E4._48 = NULL;
     if (settings->GameModeSelected != GAME_TYPE_MINIGAMES) {
-        fn_3_E4EF4();
+        StaC3ObjsAllocBounds();
     }
 }
 
 // .text:0x000E4EF4 size:0xD0 mapped:0x80723F88
-void fn_3_E4EF4(void) {
+void StaC3ObjsAllocBounds(void) {
     Rep2998Common* common = &lbl_3_common_bss_350E4;
     s32 count;
     s32 idx;
@@ -320,12 +320,12 @@ void fn_3_E4EF4(void) {
     memset(common->_48, 0, size);
     count = 0;
     idx = 0;
-    fn_3_E4CB0(&count, &idx);
+    StaC3ObjsBuildBounds(&count, &idx);
     lbl_3_common_bss_350E4._64 = count;
 }
 
 // .text:0x000E4CB0 size:0x244 mapped:0x80723D44
-void fn_3_E4CB0(s32* count, s32* objIdx) {
+void StaC3ObjsBuildBounds(s32* count, s32* objIdx) {
     Control control;
     Mtx m;
     Vec pos;
@@ -337,7 +337,7 @@ void fn_3_E4CB0(s32* count, s32* objIdx) {
     for (i = 0; i < 10; i++) {
         slot = lbl_3_common_bss_350E4._40[*count] =
             lbl_3_common_bss_350E4._40[*count - 1] + lbl_3_common_bss_350E4._3C[*count - 1];
-        fn_3_B8574();
+        BoundsReset();
         for (j = 0; j < 10; j++) {
             if (i != lbl_3_data_18ED0[j]._12 || lbl_3_data_18ED0[j]._10 == 2) {
                 continue;
@@ -351,22 +351,22 @@ void fn_3_E4CB0(s32* count, s32* objIdx) {
                 CTRLGetTranslation(&control, &pos.x, &pos.y, &pos.z);
                 CTRLSetTranslation(&control, pos.x - 4.0, pos.y, pos.z - 4.0);
                 CTRLBuildMatrix(&control, m);
-                fn_3_B8464(m, obj->_78);
+                BoundsAddModel(m, obj->_78);
                 CTRLSetTranslation(&control, 4.0 + pos.x, pos.y - 10.0, 4.0 + pos.z);
                 CTRLBuildMatrix(&control, m);
-                fn_3_B8464(m, obj->_78);
+                BoundsAddModel(m, obj->_78);
                 (*objIdx)++;
             }
         }
         if (lbl_3_common_bss_350E4._3C[*count] != 0) {
-            fn_3_B8414(&lbl_3_common_bss_350E4._48[*count * 2], &lbl_3_common_bss_350E4._48[*count * 2 + 1]);
+            BoundsGet(&lbl_3_common_bss_350E4._48[*count * 2], &lbl_3_common_bss_350E4._48[*count * 2 + 1]);
             (*count)++;
         }
     }
 }
 
 // .text:0x000E4BE8 size:0xC8 mapped:0x80723C7C
-struct StadiumObjectCollision* fn_3_E4BE8(s32 idx, Mtx mtx) {
+struct StadiumObjectCollision* BuildControlMatrix(s32 idx, Mtx mtx) {
     StadiumObject1D58* obj = &lbl_3_common_bss_350E4._00[idx];
     Mtx bone;
 
@@ -382,7 +382,7 @@ struct StadiumObjectCollision* fn_3_E4BE8(s32 idx, Mtx mtx) {
 }
 
 // .text:0x000E4A38 size:0x1B0 mapped:0x80723ACC
-void fn_3_E4A38(MtxPtr mtx, Rep2998Mesh* mesh) {
+void StaC3BallInModelBounds(MtxPtr mtx, Rep2998Mesh* mesh) {
     Vec v;
     Vec out;
     f32 minX;
@@ -446,7 +446,7 @@ void fn_3_E48D0(StadiumObject1D58* obj) {
     obj->_C7 = 0;
     obj->_C8 = 0;
     if (obj->_CA) {
-        fn_3_65F4();
+        ReleaseBallFromPlant();
         obj->_CA = 0;
         obj->_C0 = 0.0f;
     }
@@ -466,7 +466,7 @@ void fn_3_E4658(StadiumObject1D58* obj) {
     PSVECScale(&lbl_3_data_18ED0[obj->_9C]._00, 1.0f, &obj->_A0);
     obj->_A0.y -= 0.24f;
     fn_3_E45F0(obj);
-    fn_3_E45A8(obj);
+    StaC3PlantResetScale(obj);
 }
 
 // .text:0x000E45F0 size:0x68 mapped:0x80723684
@@ -476,14 +476,14 @@ void fn_3_E45F0(StadiumObject1D58* obj) {
 }
 
 // .text:0x000E45A8 size:0x48 mapped:0x8072363C
-void fn_3_E45A8(StadiumObject1D58* obj) {
+void StaC3PlantResetScale(StadiumObject1D58* obj) {
     CTRLSetScale(&obj->control, 0.2f, 0.2f, 0.2f);
     obj->_B4 = 0.2f;
 }
 
 // .text:0x000E4554 size:0x54 mapped:0x807235E8
 void fn_3_E4554(StadiumObject1D58* obj) {
-    fn_3_E25D0(obj, 0);
+    StaC3PlantSetAnim(obj, 0);
 }
 
 // Prop counts and animation speeds precede the local vector initializers in .rodata.
@@ -491,7 +491,7 @@ static const u8 lbl_3_rodata_29F4[3] = { 20, 20, 20 };
 static const f32 lbl_3_rodata_29F8[3] = { 0.8f, 1.0f, 1.2f };
 
 // .text:0x000E3B88 size:0x9CC mapped:0x80722C1C
-void fn_3_E3B88(StadiumObject1D58* obj) {
+void StaC3PlantUpdate(StadiumObject1D58* obj) {
     if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         if (obj->_C4 != 0) {
             fn_3_E48D0(obj);
@@ -499,7 +499,7 @@ void fn_3_E3B88(StadiumObject1D58* obj) {
             fn_3_E45F0(obj);
             fn_3_E4554(obj);
             if (obj->_CA) {
-                fn_3_65F4();
+                ReleaseBallFromPlant();
                 obj->_CA = 0;
                 obj->_C0 = 0.0f;
             }
@@ -523,20 +523,20 @@ void fn_3_E3B88(StadiumObject1D58* obj) {
         if (g_Ball.AtBat_ContactResult >= 2 && obj->_C4 != 0 && obj->_C4 != 5) {
             obj->_C4 = 5;
             if (obj->_CB != 1) {
-                fn_3_E25D0(obj, 9);
+                StaC3PlantSetAnim(obj, 9);
             } else {
-                fn_800B4BC8(obj->_74->actor, 0);
+                ACTSetAnimMode(obj->_74->actor, 0);
             }
         }
         switch (obj->_C4) {
         case 0:
-            fn_3_E3914(obj);
+            StaC3PlantWatchBall(obj);
             break;
         case 1:
-            fn_3_E3764(obj);
+            StaC3PlantRise(obj);
             break;
         case 2:
-            fn_3_E3668(obj);
+            StaC3PlantFaceBall(obj);
             break;
         case 3:
             fn_3_E3044(obj);
@@ -545,18 +545,18 @@ void fn_3_E3B88(StadiumObject1D58* obj) {
             fn_3_E2F4C(obj);
             break;
         case 5:
-            fn_3_E2E78(obj);
+            StaC3PlantSink(obj);
             break;
         }
     }
-    fn_3_E266C(obj);
+    StaC3PlantAnimStep(obj);
     if (obj->_C4 != 0 && obj->_C4 < 5 && obj->_C8 == 0) {
-        fn_3_E2324(obj);
+        StaC3PlantBiteFielder(obj);
     }
 }
 
 // .text:0x000E3914 size:0x274 mapped:0x807229A8
-void fn_3_E3914(StadiumObject1D58* obj) {
+void StaC3PlantWatchBall(StadiumObject1D58* obj) {
     Vec pos;
     Vec d;
     u8 swing;
@@ -578,14 +578,14 @@ void fn_3_E3914(StadiumObject1D58* obj) {
         swing = g_Ball.currentStarSwing2;
         if (!((swing == 3) | (swing == 4) | (swing == 11) | (swing == 12))) {
             obj->_C4 = 1;
-            fn_3_E25D0(obj, 1);
+            StaC3PlantSetAnim(obj, 1);
             if (obj->_C9 == 0) {
-                obj->_C8 = fn_3_B7F70(100) / 70;
+                obj->_C8 = RandomIntBelow(100) / 70;
             } else {
                 obj->_C8 = 0;
             }
             obj->_C5 = 0;
-            obj->_C6 = lbl_3_rodata_29F4[fn_3_B7F70(3)];
+            obj->_C6 = lbl_3_rodata_29F4[RandomIntBelow(3)];
             obj->_C7 = 1;
             playSound(3);
         }
@@ -593,18 +593,18 @@ void fn_3_E3914(StadiumObject1D58* obj) {
 }
 
 // .text:0x000E3764 size:0x1B0 mapped:0x807227F8
-void fn_3_E3764(StadiumObject1D58* obj) {
+void StaC3PlantRise(StadiumObject1D58* obj) {
     obj->_C5++;
     obj->_B4 += 1.0857142857142859 / obj->_C6;
     CTRLSetScale(&obj->control, obj->_B4, obj->_B4, obj->_B4);
     obj->_A0.y = -(1.2 * obj->_B4);
     CTRLSetTranslation(&obj->control, obj->_A0.x, -obj->_A0.y, obj->_A0.z);
-    if (fn_3_E2B70(obj)) {
-        if (fn_3_E3284(obj)) {
+    if (StaC3PlantBallInReach(obj)) {
+        if (StaC3PlantTryCatch(obj)) {
             return;
         }
     } else {
-        fn_3_E2034(obj);
+        StaC3ObjFaceContactPoint(obj);
     }
     if (obj->_C5 >= obj->_C6) {
         obj->_C4 = 2;
@@ -612,16 +612,16 @@ void fn_3_E3764(StadiumObject1D58* obj) {
 }
 
 // .text:0x000E3668 size:0xFC mapped:0x807226FC
-void fn_3_E3668(StadiumObject1D58* obj) {
-    if (fn_3_E2B70(obj)) {
-        fn_3_E3284(obj);
+void StaC3PlantFaceBall(StadiumObject1D58* obj) {
+    if (StaC3PlantBallInReach(obj)) {
+        StaC3PlantTryCatch(obj);
     } else {
-        fn_3_E2034(obj);
+        StaC3ObjFaceContactPoint(obj);
     }
 }
 
 // .text:0x000E3284 size:0x3E4 mapped:0x80722318
-u8 fn_3_E3284(StadiumObject1D58* obj) {
+u8 StaC3PlantTryCatch(StadiumObject1D58* obj) {
     Mtx m;
     Mtx bone;
     Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -640,13 +640,13 @@ u8 fn_3_E3284(StadiumObject1D58* obj) {
     PSMTXMultVec(m, &pos, &pos);
     pos.y *= -1.0f;
     limit = 2.2f * obj->_B4;
-    if (FABS(fn_3_9EFD0(&g_Ball.pastCoordinates[0], &g_Ball.AtBat_Contact_BallPos, (VecXYZ*)&pos, NULL)) <= limit) {
+    if (FABS(DistPointToSegment(&g_Ball.pastCoordinates[0], &g_Ball.AtBat_Contact_BallPos, (VecXYZ*)&pos, NULL)) <= limit) {
         obj->_C4 = 3;
-        fn_3_E25D0(obj, 7);
+        StaC3PlantSetAnim(obj, 7);
         obj->_CA = 1;
-        fn_3_6620();
+        BallCaughtByPlant();
         base = lbl_3_data_18ED0[obj->_9C]._14;
-        obj->_BC = base + fn_3_B7F70((u32)(10.0f * lbl_3_data_18ED0[obj->_9C]._18)) / 10.0;
+        obj->_BC = base + RandomIntBelow((u32)(10.0f * lbl_3_data_18ED0[obj->_9C]._18)) / 10.0;
         g_Ball.physicsSubstruct.velocity.x = g_Ball.physicsSubstruct.velocity.y = g_Ball.physicsSubstruct.velocity.z =
             0.0f;
         a.x = sin(-(0.017453292f * obj->_B0));
@@ -693,7 +693,7 @@ void fn_3_E3044(StadiumObject1D58* obj) {
         g_Ball.physicsSubstruct.velocity.x = 0.1 * sinf_kludge(angle);
         g_Ball.physicsSubstruct.velocity.y = 0.0f;
         g_Ball.physicsSubstruct.velocity.z = 0.1 * -cosf_kludge(angle);
-        fn_3_65F4();
+        ReleaseBallFromPlant();
         obj->_CA = 0;
         playSound(1);
     }
@@ -709,12 +709,12 @@ void fn_3_E2F4C(StadiumObject1D58* obj) {
         angle = -obj->_B0;
         angle = 0.017453292f * angle;
         x = obj->_B4 * (5.0 * sinf_kludge(angle)) + obj->_A0.x;
-        fn_3_CB7E8(x, -2.0 * obj->_B4, obj->_B4 * (-5.0 * cosf_kludge(angle)) + obj->_A0.z);
+        StadiumFxSetPropPosition(x, -2.0 * obj->_B4, obj->_B4 * (-5.0 * cosf_kludge(angle)) + obj->_A0.z);
     }
 }
 
 // .text:0x000E2E78 size:0xD4 mapped:0x80721F0C
-void fn_3_E2E78(StadiumObject1D58* obj) {
+void StaC3PlantSink(StadiumObject1D58* obj) {
     if (obj->_C5 == 0) {
         obj->_C8 = 0;
         obj->_C4 = 0;
@@ -728,7 +728,7 @@ void fn_3_E2E78(StadiumObject1D58* obj) {
 }
 
 // .text:0x000E2B70 size:0x308 mapped:0x80721C04
-u8 fn_3_E2B70(StadiumObject1D58* obj) {
+u8 StaC3PlantBallInReach(StadiumObject1D58* obj) {
     Vec d;
 
     if (g_Ball.AtBat_ContactResult >= 2) {
@@ -762,15 +762,15 @@ u8 fn_3_E29B4(StadiumObject1D58* obj) {
     if (5.5 * obj->_B4 > PSVECMag(&d) && g_Ball.AtBat_Contact_BallPos.y >= 1.5 * obj->_B4 &&
         g_Ball.AtBat_Contact_BallPos.y <= 8.5 * obj->_B4) {
         if (g_Ball.AtBat_Contact_BallPos.y < 5.0 * obj->_B4) {
-            fn_3_E25D0(obj, 4);
+            StaC3PlantSetAnim(obj, 4);
         } else {
-            fn_3_E25D0(obj, 5);
+            StaC3PlantSetAnim(obj, 5);
         }
-        speed = lbl_3_rodata_29F8[fn_3_B7F70(3)];
+        speed = lbl_3_rodata_29F8[RandomIntBelow(3)];
         model = obj->_74;
         model->_54 = speed;
         model->_5A = 1;
-        fn_800B4C04(obj->_74->actor, obj->_74->_54);
+        ACTSetAnimSpeed(obj->_74->actor, obj->_74->_54);
         return TRUE;
     }
     return FALSE;
@@ -784,67 +784,67 @@ u8 fn_3_E28DC(StadiumObject1D58* obj) {
     PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, &pos, &d);
     d.y = 0.0f;
     if (2.5 >= PSVECMag(&d)) {
-        fn_3_E25D0(obj, 6);
+        StaC3PlantSetAnim(obj, 6);
         return TRUE;
     }
     return FALSE;
 }
 
 // .text:0x000E266C size:0x270 mapped:0x80721700
-void fn_3_E266C(StadiumObject1D58* obj) {
+void StaC3PlantAnimStep(StadiumObject1D58* obj) {
     StadiumModel1D58* model = obj->_74;
 
     if (obj->_AC == NULL) {
         return;
     }
-    if (!(model->_5B & 1) && !fn_800B4A94(model->actor)) {
+    if (!(model->_5B & 1) && !ACTGetAnimTimeLeft(model->actor)) {
         switch (obj->_CB) {
         case 1:
             if (obj->_C4 == 5 || obj->_C4 == 0) {
-                fn_3_E25D0(obj, 0);
+                StaC3PlantSetAnim(obj, 0);
                 break;
             }
         case 4:
         case 5:
             if (obj->_C8 == 0) {
-                fn_3_E25D0(obj, 2);
+                StaC3PlantSetAnim(obj, 2);
             } else {
-                fn_3_E25D0(obj, 3);
+                StaC3PlantSetAnim(obj, 3);
             }
             break;
         case 7:
             obj->_B0 = -obj->_BC;
-            fn_3_E25D0(obj, 8);
+            StaC3PlantSetAnim(obj, 8);
             CTRLSetRotation(&obj->control, 0.0f, obj->_B0, 0.0f);
             break;
         case 8:
-            fn_3_E25D0(obj, 9);
+            StaC3PlantSetAnim(obj, 9);
             obj->_C4 = 5;
             break;
         case 6:
         default:
-            fn_3_E25D0(obj, 0);
+            StaC3PlantSetAnim(obj, 0);
             break;
         }
     }
     AnimateActorBones(model->actor);
-    obj->_B8 = fn_800B4C40(model->actor);
+    obj->_B8 = ACTGetAnimTime(model->actor);
 }
 
 // .text:0x000E25D0 size:0x9C mapped:0x80721664
-void fn_3_E25D0(StadiumObject1D58* obj, u32 anim) {
+void StaC3PlantSetAnim(StadiumObject1D58* obj, u32 anim) {
     obj->_AC = lbl_3_bss_AE18[anim];
-    fn_3_B97DC(obj->_74, obj->_AC);
+    AnimCtrlSetBank(obj->_74, obj->_AC);
     if (anim != 0 && anim != 2 && anim != 3) {
         obj->_74->_5B = 2;
-        fn_800B4AFC(obj->_74->actor, obj->_74->_5B & 1);
+        ACTSetAnimFlag(obj->_74->actor, obj->_74->_5B & 1);
     }
     obj->_B8 = obj->_74->_5C;
     obj->_CB = anim;
 }
 
 // .text:0x000E2324 size:0x2AC mapped:0x807213B8
-void fn_3_E2324(StadiumObject1D58* obj) {
+void StaC3PlantBiteFielder(StadiumObject1D58* obj) {
     Mtx bone;
     Mtx m;
     Vec fielderPos;
@@ -878,10 +878,10 @@ void fn_3_E2324(StadiumObject1D58* obj) {
             dir.z = d.z;
             PSVECNormalize(&dir, &dir);
             if (PSVECMag(&d) <= limit) {
-                s32 angle = fn_3_9FB8C(dir.x, dir.z);
-                fn_3_253A4(fielders[i], angle);
+                s32 angle = Atan2Angle(dir.x, dir.z);
+                FielderStartKnockback(fielders[i], angle);
                 if (obj->_CB != 8 && obj->_CA == 0) {
-                    fn_3_E25D0(obj, 9);
+                    StaC3PlantSetAnim(obj, 9);
                     obj->_C4 = 5;
                 }
                 playSound(4);
@@ -908,7 +908,7 @@ void fn_3_E22A4(StadiumObject1D58* obj) {
 }
 
 // .text:0x000E2118 size:0x18C mapped:0x807211AC
-void fn_3_E2118(s32 object, int type, struct _CollisionStruct* collision) {
+void StaC3PlantGrabBall(s32 object, int type, struct _CollisionStruct* collision) {
     StadiumObject1D58* obj = &lbl_3_common_bss_350E4._00[object];
 
     if (obj->_C4 == 0 || obj->_C4 == 5) {
@@ -920,16 +920,16 @@ void fn_3_E2118(s32 object, int type, struct _CollisionStruct* collision) {
         }
         obj->_C9 = 1;
         obj->_C4 = 4;
-        fn_3_E25D0(obj, 8);
+        StaC3PlantSetAnim(obj, 8);
         playSound(2);
     }
-    fn_3_65A8();
-    fn_3_27648();
+    SetBallHeldIfThrown();
+    EndFielderCatchActions();
     g_FieldingLogic._13B = 1;
 }
 
 // .text:0x000E2034 size:0xE4 mapped:0x807210C8
-void fn_3_E2034(StadiumObject1D58* obj) {
+void StaC3ObjFaceContactPoint(StadiumObject1D58* obj) {
     Vec d;
     Vec fwd = { 0.0f, 0.0f, -1.0f };
     f32 angle;
@@ -947,45 +947,45 @@ void fn_3_E2034(StadiumObject1D58* obj) {
 }
 
 // .text:0x000E1FA8 size:0x8C mapped:0x8072103C
-void fn_3_E1FA8(StadiumObject1D58* obj) {
+void StaC3LoopAnimUpdate(StadiumObject1D58* obj) {
     StadiumModel1D58* model = obj->_74;
     ModelActor1D58* actor = model->actor;
 
     if (model->_5C + model->_54 > 900.0f) {
         model->_5C = 180.0f;
         model->_59 = 1;
-        fn_800B4CA0(actor, model->_5C);
+        ACTSetAnimTime(actor, model->_5C);
     }
     AnimateActorBones(actor);
     model->_5C += model->_54;
 }
 
 // .text:0x000E1DB8 size:0x1F0 mapped:0x80720E4C
-void fn_3_E1DB8(void) {
+void StaC3AmbientSoundUpdate(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_READY) {
         return;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
         if (lbl_3_bss_AE10) {
-            fn_3_8B890(lbl_3_bss_AE04);
+            SoundRemoveEmitter(lbl_3_bss_AE04);
             lbl_3_bss_AE10 = 0;
         }
         return;
     }
     if (!lbl_3_bss_AE10) {
-        lbl_3_bss_AE04 = fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 5, NULL, NULL, 6);
+        lbl_3_bss_AE04 = SoundAddEmitter(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 5, NULL, NULL, 6);
         lbl_3_bss_AE10 = 1;
         lbl_3_bss_AE0C = rand() % 900 + 100;
         lbl_3_bss_AE08 = rand() % 900 + 100;
     }
     if (lbl_3_bss_AE0C <= 0) {
-        fn_3_B7FC8(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 6, 7);
+        StadiumPlaySoundAtRandomAngle(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 6, 7);
         lbl_3_bss_AE0C = rand() % 900 + 100;
     } else {
         lbl_3_bss_AE0C--;
     }
     if (lbl_3_bss_AE08 <= 0) {
-        fn_3_B7FC8(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 7, 7);
+        StadiumPlaySoundAtRandomAngle(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 7, 7);
         lbl_3_bss_AE08 = rand() % 900 + 100;
     } else {
         lbl_3_bss_AE08--;
@@ -993,28 +993,28 @@ void fn_3_E1DB8(void) {
 }
 
 // .text:0x000E1D00 size:0xB8 mapped:0x80720D94
-void fn_3_E1D00(void) {
+void StaC3DrawObjShadows(void) {
     StadiumObject1D58* obj;
     s32 i;
 
-    fn_800BF058(fn_3_B8184);
-    fn_8003A548(fn_3_E1C60);
+    ShadowSetDrawCallback(StadiumObjDrawDecalSkin);
+    fn_8003A548(StaC3ShadowTevSetup);
     for (i = 0; i < lbl_3_common_bss_350E4._30; i++) {
         if (lbl_3_data_18ED0[i]._10 == 2) {
             break;
         }
         obj = &lbl_3_common_bss_350E4._00[i];
-        fn_3_B828C(obj);
+        StadiumSetDecalCtrl(obj);
         if (obj->_74 != NULL) {
             obj->_74->actor->_98 = obj->_93 | 6;
-            fn_800BDF70(obj->_74);
+            ShadowDrawEntry(obj->_74);
         }
     }
     fn_8003A548(NULL);
 }
 
 // .text:0x000E1C60 size:0xA0 mapped:0x80720CF4
-void fn_3_E1C60(void) {
+void StaC3ShadowTevSetup(void) {
     GXSetNumTevStages(1);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_A2, GX_CC_RASC);

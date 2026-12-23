@@ -30,16 +30,16 @@ typedef struct CameraCtrl {
 extern CameraSet lbl_803C639C;
 extern CameraCtrl lbl_803C60BC;
 
-s32 fn_8005268C(void);
-void fn_80052694(s32 idx);
-camera_803c639c_s* fn_80052734(s32 idx);
-void fn_80052798(s32 mode);
-s32 fn_800527BC(void);
-s32 fn_800527C4(Vec* pos);
-void fn_800528B4(void);
-void fn_800528C0(f32 x, f32 y, f32 z, s16* screenX, s16* screenY);
-void fn_80052968(void);
-void fn_80052D70(void);
+s32 GetCurrentCamera(void);
+void SetCurrentCamera(s32 idx);
+camera_803c639c_s* GetCameraSnapshot(s32 idx);
+void SetNumScreenViews(s32 mode);
+s32 GetNumScreenViews(void);
+s32 IsPointInView(Vec* pos);
+void ClearCameraSetupHook(void);
+void WorldToScreen(f32 x, f32 y, f32 z, s16* screenX, s16* screenY);
+void SetupCameras(void);
+void ResetCameras(void);
 void possiblyTransitionBlackScreen(void);
 
 #endif // !__STATIC_STATIC_8005268C_H_

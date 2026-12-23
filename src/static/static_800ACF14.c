@@ -1,20 +1,20 @@
 #include "static/static_800ACF14.h"
 
 // .text:0x800AD054 size:0x1C
-void fn_800AD054(void* lo, void* hi) {
+void HeapSetBounds(void* lo, void* hi) {
     lbl_803C7898.lo = lo;
     lbl_803C7898.hi = hi;
     lbl_803C7898.free = (u8*)hi - (u8*)lo;
 }
 
 // .text:0x800AD038 size:0x1C
-void fn_800AD038(void* lo) {
+void HeapSetLow(void* lo) {
     lbl_803C7898.lo = lo;
     lbl_803C7898.free = lbl_803C7898.hi - (u8*)lo;
 }
 
 // .text:0x800AD01C size:0x1C
-void fn_800AD01C(void* hi) {
+void HeapSetHigh(void* hi) {
     lbl_803C7898.hi = hi;
     lbl_803C7898.free = (u8*)hi - lbl_803C7898.lo;
 }
@@ -47,13 +47,13 @@ void* _OSAllocFromHeap(s32 align, u32 size) {
 }
 
 // .text:0x800ACFB0 size:0x20
-void fn_800ACFB0(void* ptr) {
+void HeapFreeLow(void* ptr) {
     lbl_803C7898.lo = ((HeapBlock*)ptr)[-1].prev;
     lbl_803C7898.free = lbl_803C7898.hi - lbl_803C7898.lo;
 }
 
 // .text:0x800ACF78 size:0x38
-void fn_800ACF78(void* ptr, u32 size) {
+void HeapResizeLow(void* ptr, u32 size) {
     u8* start;
     u32 offset;
 
@@ -66,7 +66,7 @@ void fn_800ACF78(void* ptr, u32 size) {
 }
 
 // .text:0x800ACF34 size:0x44
-void* fn_800ACF34(s32 align, u32 size) {
+void* HeapAllocHigh(s32 align, u32 size) {
     u8* hi = lbl_803C7898.hi;
     u8* lo = lbl_803C7898.lo;
     u8* p;
@@ -87,7 +87,7 @@ void* fn_800ACF34(s32 align, u32 size) {
 }
 
 // .text:0x800ACF14 size:0x20
-void fn_800ACF14(void* ptr) {
+void HeapFreeHigh(void* ptr) {
     lbl_803C7898.hi = ((HeapBlock*)ptr)[-1].prev;
     lbl_803C7898.free = lbl_803C7898.hi - lbl_803C7898.lo;
 }

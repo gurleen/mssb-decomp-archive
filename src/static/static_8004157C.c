@@ -128,7 +128,7 @@ void capApplicationFunction(void) {
 }
 
 // .text:0x800415A8 size:0xAD4
-void fn_800415A8(void) {
+void FillEmptyRosterSlots(void) {
     u8 start = 0;
     s32 i;
     s32 k;
@@ -146,7 +146,7 @@ void fn_800415A8(void) {
     if (found) {
         for (i = 0; i < 9; i++) {
             for (j = 1; j < 5; j++) {
-                id = fn_80067AC8(lbl_803C6724.character[1][i], j);
+                id = GetCharVariant(lbl_803C6724.character[1][i], j);
                 if (id == -1) {
                     break;
                 }
@@ -174,7 +174,7 @@ void fn_800415A8(void) {
         j = 1;
         for (i = start; i < 0x36; i++) {
             if (starMissionCompletionTracker.characters[i].recruitmentStatus == 2) {
-                id = fn_80067AC8(i, j);
+                id = GetCharVariant(i, j);
                 for (k = 0; k < 9; k++) {
                     if (id == lbl_803C6724.character[1][k]) {
                         j++;
@@ -182,7 +182,7 @@ void fn_800415A8(void) {
                             j = 1;
                             goto next2;
                         }
-                        id = fn_80067AC8(i, j);
+                        id = GetCharVariant(i, j);
                     }
                 }
                 if (id != -1) {
@@ -220,7 +220,7 @@ void fn_800415A8(void) {
                     if (i == lbl_80108FF8[m][0]) {
                         if (m < 7) {
                             if (lbl_8034E9A0._4757[lbl_80108FF8[m][0]] == 0) {
-                                id = fn_80067AC8(i, 0);
+                                id = GetCharVariant(i, 0);
                             } else {
                                 id = -1;
                             }
@@ -254,7 +254,7 @@ void fn_800415A8(void) {
         count = 0;
         for (i = count; i < 9; i++) {
             for (j = 1; j < 5; j++) {
-                id = fn_80067AC8(lbl_803C6724.character[1][i], j);
+                id = GetCharVariant(lbl_803C6724.character[1][i], j);
                 if (id == -1) {
                     break;
                 }
@@ -284,12 +284,12 @@ copy:
 }
 
 // .text:0x800415A0 size:0x8
-void fn_800415A0(u16 frames) {
+void SetWaitFrames(u16 frames) {
     lbl_803CBCC0 = frames;
 }
 
 // .text:0x8004157C size:0x24
-u16 fn_8004157C(void) {
+u16 TickWaitFrames(void) {
     if (lbl_803CBCC0 != 0) {
         lbl_803CBCC0--;
         return 1;

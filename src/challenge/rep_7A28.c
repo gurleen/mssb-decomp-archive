@@ -104,17 +104,17 @@ extern void* lbl_803CC1B8;
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_80030D88(Vec* pos, Vec* dir, void* effect, s32 id);
-extern void fn_8002F5F4(Vec* pos, Vec* dir, Fireball7A28* fireball);
-extern void fn_80030470(Vec* pos, Vec* dir, Vec* back, Emitter7A28* emitter, s32 n);
-extern void fn_80048820(Menu7A28* menu, u16 held, u16 pressed, u16 repeat, u8 trigger);
-extern void fn_80048BEC(Menu7A28* menu, s32 arg1, s32 arg2);
-extern void fn_8003414C(Mtx mtx);
+extern void ParticleSpawnIntoKind(Vec* pos, Vec* dir, void* effect, s32 id);
+extern void SpawnParticleLine(Vec* pos, Vec* dir, Fireball7A28* fireball);
+extern void ParticleSpawnSwirl(Vec* pos, Vec* dir, Vec* back, Emitter7A28* emitter, s32 n);
+extern void DebugValueMenuInput(Menu7A28* menu, u16 held, u16 pressed, u16 repeat, u8 trigger);
+extern void DebugValueMenuDraw(Menu7A28* menu, s32 arg1, s32 arg2);
+extern void ParticleSetView(Mtx mtx);
 extern void minigamesGXStuff(void);
 extern void GXDrawSphere1(u8 subdivisions);
 
-static void (*lbl_1_data_108E8[2])(void) = { fn_1_27AD4, fn_1_276CC };
-static void (*lbl_1_data_108F0[2])(void) = { fn_1_27AD0, fn_1_27594 };
+static void (*lbl_1_data_108E8[2])(void) = { FxEditorModeMenu, FxEditorParamMenu };
+static void (*lbl_1_data_108F0[2])(void) = { fn_1_27AD0, FxEditorSpawn };
 static s32 lbl_1_data_108F8[4] = { 0x40B, 0x40046100, 0x0E641000, 0x24B48 };
 
 static Emitter7A28 lbl_1_data_10908[3] = {
@@ -193,13 +193,13 @@ static MenuItem7A28 lbl_1_data_111A0[7] = {
 };
 
 // .text:0xCA0 size:0xF4
-void fn_1_28200(void) {
+void FxEditorEnter(void) {
     Task7A28* task = lbl_803CC1B8;
 
     task->_10 = 0;
-    fn_800AD038(lbl_80366158.moduleHeapLo);
+    HeapSetLow(lbl_80366158.moduleHeapLo);
     task->_14 = _OSAllocFromHeap(0x20, sizeof(Camera7978));
-    fn_1_273D8(task->_14);
+    DebugCamInit(task->_14);
     task->_1C = _OSAllocFromHeap(0x20, sizeof(Menu7A28));
     task->_1C->_08 = 16;
     task->_1C->_14 = 1;
@@ -212,11 +212,11 @@ void fn_1_28200(void) {
     task->_36 = 0;
     task->_37 = 0;
     task->_34 = 0;
-    ((Task7A28*)lbl_803CC1B8)->_00 = fn_1_28118;
+    ((Task7A28*)lbl_803CC1B8)->_00 = FxEditorLoad;
 }
 
 // .text:0xBB8 size:0xE8
-void fn_1_28118(void) {
+void FxEditorLoad(void) {
     Task7A28* task = lbl_803CC1B8;
 
     switch (task->_10) {
@@ -227,31 +227,31 @@ void fn_1_28118(void) {
         if (lbl_803C6CF8.transfer.idle == 1) {
             task->_18 = (u8*)task->_18 + *(s32*)task->_18;
             convertTextureHeader(task->_18);
-            fn_1_27560(task->_18);
-            ((Task7A28*)lbl_803CC1B8)->_00 = fn_1_27E98;
+            FxEditorSetTexFile(task->_18);
+            ((Task7A28*)lbl_803CC1B8)->_00 = FxEditorFrame;
         }
         break;
     }
 }
 
 // .text:0x938 size:0x280
-void fn_1_27E98(void) {
+void FxEditorFrame(void) {
     Task7A28* task = lbl_803CC1B8;
 
-    fn_1_27D6C();
-    fn_1_27330(task->_14);
-    fn_1_27BB8();
+    FxEditorUpdate();
+    DebugCamBuildMatrices(task->_14);
+    FxEditorDrawEmitter();
 }
 
 // .text:0x8F0 size:0x48
-void fn_1_27E50(void) {
-    fn_800AD038(lbl_80366158.moduleHeapLo);
+void FxEditorExit(void) {
+    HeapSetLow(lbl_80366158.moduleHeapLo);
     ((Task7A28*)lbl_803CC1B8)->_0C->_10 = 1;
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x80C size:0xE4
-void fn_1_27D6C(void) {
+void FxEditorUpdate(void) {
     s8 stick[6];
 
     if (((Task7A28*)lbl_803CC1B8)->_34 & 1) {
@@ -261,7 +261,7 @@ void fn_1_27D6C(void) {
         stick[0] = -stick[0];
         stick[4] = lbl_803C77B8[0].analog.triggerRight;
         stick[5] = lbl_803C77B8[0].analog.triggerLeft;
-        fn_1_26D28(((Task7A28*)lbl_803CC1B8)->_14, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat,
+        DebugCamUpdate(((Task7A28*)lbl_803CC1B8)->_14, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat,
                    stick);
     }
     if (lbl_803C77B8[0].pressed & PAD_BUTTON_START) {
@@ -270,25 +270,25 @@ void fn_1_27D6C(void) {
 }
 
 // .text:0x658 size:0x1B4
-void fn_1_27BB8(void) {
+void FxEditorDrawEmitter(void) {
     Task7A28* task = lbl_803CC1B8;
     Mtx m;
     Vec tip;
 
-    fn_8003414C(task->_14->_00);
-    fn_1_272DC(task->_14, 0);
-    fn_1_AF4(20, 20, 1.0f);
+    ParticleSetView(task->_14->_00);
+    DebugCamLoad(task->_14, 0);
+    DrawGroundGrid(20, 20, 1.0f);
     PSMTXScale(m, task->_30, task->_30, task->_30);
     PSMTXTransApply(m, m, task->_20.x, task->_20.y, task->_20.z);
     PSMTXConcat(task->_14->_00, m, task->_14->_00);
-    fn_1_272DC(task->_14, 0);
-    fn_1_F2C(4, 0, 0);
+    DebugCamLoad(task->_14, 0);
+    SetDirectDrawMode(4, 0, 0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXDrawSphere1(2);
     PSMTXTrans(m, task->_20.x, task->_20.y, task->_20.z);
     PSMTXConcat(task->_14->_00, m, task->_14->_00);
-    fn_1_272DC(task->_14, 0);
-    fn_1_F2C(4, 0, 0);
+    DebugCamLoad(task->_14, 0);
+    SetDirectDrawMode(4, 0, 0);
     GXBegin(GX_LINES, GX_VTXFMT0, 2);
     GXPosition3f32(task->_20.x, task->_20.y, task->_20.z);
     GXColor1u32(0xFF0000FF);
@@ -303,7 +303,7 @@ void fn_1_27BB8(void) {
 }
 
 // .text:0x574 size:0xE4
-void fn_1_27AD4(void) {
+void FxEditorModeMenu(void) {
     Task7A28* task = lbl_803CC1B8;
 
     if (lbl_803C77B8[0].repeat & PAD_BUTTON_UP) {
@@ -314,7 +314,7 @@ void fn_1_27AD4(void) {
         task->_36 = task->_37 + 1;
         task->_37 = 0;
     } else if (lbl_803C77B8[0].pressed & PAD_BUTTON_B) {
-        fn_1_27E50();
+        FxEditorExit();
     }
 }
 
@@ -322,11 +322,11 @@ void fn_1_27AD4(void) {
 void fn_1_27AD0(void) {}
 
 // .text:0x16C size:0x404
-void fn_1_276CC(void) {
+void FxEditorParamMenu(void) {
     Task7A28* task = lbl_803CC1B8;
 
     if (task->_34 & 8) {
-        fn_80048820(task->_1C, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat, lbl_803C77B8[0].analog.triggerRight);
+        DebugValueMenuInput(task->_1C, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat, lbl_803C77B8[0].analog.triggerRight);
         if (lbl_803C77B8[0].held & PAD_BUTTON_A) {
             ((Task7A28*)lbl_803CC1B8)->_34 &= ~2;
             ((Task7A28*)lbl_803CC1B8)->_34 |= 2;
@@ -404,7 +404,7 @@ void fn_1_276CC(void) {
 }
 
 // .text:0x34 size:0x138
-void fn_1_27594(void) {
+void FxEditorSpawn(void) {
     Task7A28* task = lbl_803CC1B8;
     Vec dir;
     Vec back = { 0.0f, 0.0f, 0.0f };
@@ -415,20 +415,20 @@ void fn_1_27594(void) {
         dir.y = 0.0f;
         dir.z = task->_2C;
         for (i = 1; i < 3; i++) {
-            fn_80030D88(&task->_20, &dir, &lbl_1_data_10908[i], 5);
+            ParticleSpawnIntoKind(&task->_20, &dir, &lbl_1_data_10908[i], 5);
         }
-        fn_8002F5F4(&task->_20, &dir, &lbl_1_data_109F8);
+        SpawnParticleLine(&task->_20, &dir, &lbl_1_data_109F8);
         PSVECNormalize(&dir, &dir);
-        fn_80030470(&task->_20, &dir, &back, &lbl_1_data_10908[0], 5);
+        ParticleSpawnSwirl(&task->_20, &dir, &back, &lbl_1_data_10908[0], 5);
         ((Task7A28*)lbl_803CC1B8)->_34 ^= 2;
     }
     if (((Task7A28*)lbl_803CC1B8)->_34 & 8) {
-        fn_80048BEC(task->_1C, 1, 1);
+        DebugValueMenuDraw(task->_1C, 1, 1);
     }
 }
 
 // .text:0x0 size:0x34
-void fn_1_27560(void* tex) {
+void FxEditorSetTexFile(void* tex) {
     lbl_1_data_10908[0]._00 = lbl_1_data_10908[1]._00 = lbl_1_data_10908[2]._00 = tex;
     lbl_1_data_10908[0]._04 = 7;
     lbl_1_data_10908[1]._04 = 7;

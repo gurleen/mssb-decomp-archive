@@ -11,11 +11,11 @@
 
 extern void fn_2_380B0(void);
 extern void fn_2_381A8(void);
-extern void fn_2_382A0(void);
-extern void fn_2_38538(void);
-extern void fn_2_38824(void);
-extern void fn_2_38A40(void);
-extern void fn_2_39408(void);
+extern void MenuDialogSpeakerPortraitHideTask(void);
+extern void MenuDialogSpeakersHideTask(void);
+extern void MenuDialogSpeakerPortraitTask(void);
+extern void MenuDialogSpeakersShowTask(void);
+extern void MapYesNoPromptTask(void);
 extern u8 lbl_800EFBA4[0x10];
 
 extern struct {
@@ -4579,14 +4579,14 @@ typedef struct MenuItem09B8 {
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 
 // .text:0x000515DC size:0x60
-void fn_2_515DC(s32 index) {
+void MenuSceneSelectTextFile(s32 index) {
     memset(lbl_2_bss_1A824C->textWork, 0, sizeof(lbl_2_bss_1A824C->textWork));
     lbl_2_bss_1A824C->_1972B8 = index;
-    fn_2_4906C();
+    MenuSceneCopyTextWords();
 }
 
 // .text:0x0005156C size:0x70
-u16* fn_2_5156C(s32 idx, u16 k) {
+u16* MenuTextGetString(s32 idx, u16 k) {
     if (k == 0) {
         return lbl_80366B18.fonts[lbl_2_bss_1A824C->_1972B8]->strings[idx];
     } else {
@@ -4595,13 +4595,13 @@ u16* fn_2_5156C(s32 idx, u16 k) {
 }
 
 // .text:0x00051470 size:0xFC
-u16 fn_2_51470(s32 idx, u16 k) {
+u16 MenuTextIdWidthScaled(s32 idx, u16 k) {
     u16 sum = 0;
     u16 c;
     u16* p;
     u16 val;
 
-    p = fn_2_5156C(idx, k);
+    p = MenuTextGetString(idx, k);
     for (;;) {
         c = *p++;
         if (c & 0x4000) {
@@ -4627,7 +4627,7 @@ u16 fn_2_51470(s32 idx, u16 k) {
 }
 
 // .text:0x000513E8 size:0x88
-u16 fn_2_513E8(u16* p, u16 k) {
+u16 MenuTextWidthScaled(u16* p, u16 k) {
     u16 c;
     u16 val;
     u16 sum = 0;
@@ -4711,7 +4711,7 @@ void fn_2_512B4(void) {
 }
 
 // .text:0x00051190 size:0x124
-void fn_2_51190(s32 arg0, s32 arg1) {
+void MenuDialogScriptInitStateEx(s32 arg0, s32 arg1) {
     s32 i;
 
     lbl_2_bss_1A824C->_196FE0 = 1;
@@ -4731,7 +4731,7 @@ void fn_2_5118C(void) {
 }
 
 // .text:0x000510A8 size:0xE4
-void fn_2_510A8(void) {
+void MenuDialogClearAllOutputBuffers(void) {
     s32 i;
 
     lbl_2_bss_9604[1] = 0;
@@ -4745,7 +4745,7 @@ void fn_2_510A8(void) {
 }
 
 // .text:0x00050FC8 size:0xE0
-void fn_2_50FC8(s32 idx) {
+void MenuDialogClearOutputBuffer(s32 idx) {
     s32 i;
 
     lbl_2_bss_9604[idx] = 0;
@@ -4756,7 +4756,7 @@ void fn_2_50FC8(s32 idx) {
 }
 
 // .text:0x00050F20 size:0xA8
-void fn_2_50F20(s32 idx, s32 sel, u16* p) {
+void MenuDialogAppendOutputText(s32 idx, s32 sel, u16* p) {
     u16** table = lbl_80366B18.fonts[lbl_2_bss_1A824C->_1972B8]->strings;
     u16 c;
 
@@ -4775,7 +4775,7 @@ void fn_2_50F20(s32 idx, s32 sel, u16* p) {
 }
 
 // .text:0x00050E5C size:0xC4
-void fn_2_50E5C(s32 idx) {
+void MenuDialogClearLineBuffer(s32 idx) {
     s32 i;
 
     lbl_2_bss_9600[idx] = 0;
@@ -4785,7 +4785,7 @@ void fn_2_50E5C(s32 idx) {
 }
 
 // .text:0x00050DB4 size:0xA8
-void fn_2_50DB4(s32 idx, s32 sel, u16* p) {
+void MenuDialogAppendLineText(s32 idx, s32 sel, u16* p) {
     u16** table = lbl_80366B18.fonts[lbl_2_bss_1A824C->_1972B8]->strings;
     u16* src;
     u16 c;
@@ -4805,7 +4805,7 @@ void fn_2_50DB4(s32 idx, s32 sel, u16* p) {
 }
 
 // .text:0x00050D40 size:0x74
-void fn_2_50D40(s32 idx) {
+void MenuDialogCopyLineToOutput(s32 idx) {
     u16* src;
     u16 c;
 
@@ -4824,7 +4824,7 @@ void fn_2_50D40(s32 idx) {
 }
 
 // .text:0x00050CC0 size:0x80
-void fn_2_50CC0(s16 arg0) {
+void StartMenuDialogScript(s16 arg0) {
     MenuTask09B8* task;
 
     lbl_2_bss_1A824C->_196FD6 = arg0;
@@ -4832,12 +4832,12 @@ void fn_2_50CC0(s16 arg0) {
     lbl_2_bss_1A824C->_196FCA[0] = 0;
     lbl_2_bss_1A824C->_19729E = 0;
     lbl_2_bss_1A824C->_19729C = 0;
-    task = fn_800B0A5C_insertQueue(fn_2_509A4, 4);
+    task = fn_800B0A5C_insertQueue(MenuDialogScriptTask, 4);
     task->_28 = 0;
 }
 
 // .text:0x00050BF4 size:0xCC
-void fn_2_50BF4(s16 arg0) {
+void MenuDialogScriptLoad(s16 arg0) {
     lbl_2_bss_1A824C->_196FD4 = 0;
     lbl_2_bss_1A824C->_196FD2 = 0;
     lbl_2_bss_1A824C->_196FD6 = arg0;
@@ -4847,11 +4847,11 @@ void fn_2_50BF4(s16 arg0) {
     lbl_2_bss_1A824C->_19729C = 0;
     memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
     lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
-    fn_2_4EB9C();
+    MenuDialogScriptStep();
 }
 
 // .text:0x00050B0C size:0xE8
-void fn_2_50B0C(s16 arg0, s16 arg1) {
+void RunMenuDialogScript(s16 arg0, s16 arg1) {
     lbl_2_bss_1A824C->_196FD4 = 0;
     lbl_2_bss_1A824C->_196FD2 = 0;
     lbl_2_bss_1A824C->_196FD6 = arg0;
@@ -4862,11 +4862,11 @@ void fn_2_50B0C(s16 arg0, s16 arg1) {
     lbl_2_bss_1A824C->_19729C = 0;
     memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
     lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
-    fn_2_4EB9C();
+    MenuDialogScriptStep();
 }
 
 // .text:0x000509A4 size:0x168
-void fn_2_509A4(void) {
+void MenuDialogScriptTask(void) {
     MenuTask09B8* task = lbl_803CC1B8;
     s16 result;
 
@@ -4878,7 +4878,7 @@ void fn_2_509A4(void) {
         lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
         task->_28++;
     case 1:
-        result = fn_2_4EB9C();
+        result = MenuDialogScriptStep();
         if (result != 0) {
             switch (result) {
             case 1:
@@ -4904,7 +4904,7 @@ void fn_2_509A4(void) {
 }
 
 // .text:0x00050898 size:0x10C
-void fn_2_50898(s32 arg0) {
+void MenuDialogScriptInitState(s32 arg0) {
     s32 i;
 
     lbl_2_bss_1A824C->_196FB8[0] = arg0;
@@ -4919,7 +4919,7 @@ void fn_2_50898(s32 arg0) {
 }
 
 // .text:0x0004EB9C size:0x1CFC
-s16 fn_2_4EB9C(void) {
+s16 MenuDialogScriptStep(void) {
     MenuTask09B8* task = lbl_803CC1B8;
     MenuTask09B8* child;
     s32 pads[2];
@@ -5114,16 +5114,16 @@ s16 fn_2_4EB9C(void) {
             }
             break;
         case 0x20:
-            fn_2_510A8();
+            MenuDialogClearAllOutputBuffers();
             lbl_2_bss_1A824C->_196F1C += 1;
             continue;
         case 0x3:
             val = lbl_2_bss_1A824C->_196F1C[1];
-            fn_2_50FC8(val);
+            MenuDialogClearOutputBuffer(val);
             lbl_2_bss_1A824C->_196F1C += 2;
             continue;
         case 0x4:
-            fn_2_50F20(lbl_2_bss_1A824C->_196F1C[1], lbl_2_bss_1A824C->_196F1C[2], NULL);
+            MenuDialogAppendOutputText(lbl_2_bss_1A824C->_196F1C[1], lbl_2_bss_1A824C->_196F1C[2], NULL);
             lbl_2_bss_1A824C->_196F1C += 3;
             continue;
         case 0x5:
@@ -5132,18 +5132,18 @@ s16 fn_2_4EB9C(void) {
             continue;
         case 0x6:
             idx = lbl_2_bss_1A824C->_196F1C[1];
-            fn_2_50F20(idx, lbl_2_bss_1A824C->_196F1C[2] + lbl_2_bss_1A824C->_196F38[lbl_2_bss_1A824C->_196F1C[3]], NULL);
+            MenuDialogAppendOutputText(idx, lbl_2_bss_1A824C->_196F1C[2] + lbl_2_bss_1A824C->_196F38[lbl_2_bss_1A824C->_196F1C[3]], NULL);
             lbl_2_bss_1A824C->_196F1C += 4;
             continue;
         case 0x7:
-            fn_2_50F20(lbl_2_bss_1A824C->_196F1C[1], lbl_2_bss_1A824C->_196F1C[2] + lbl_2_bss_1A824C->_196F1C[3], NULL);
+            MenuDialogAppendOutputText(lbl_2_bss_1A824C->_196F1C[1], lbl_2_bss_1A824C->_196F1C[2] + lbl_2_bss_1A824C->_196F1C[3], NULL);
             lbl_2_bss_1A824C->_196F1C += 4;
             continue;
         case 0x9:
             lbl_2_bss_1A824C->_196F1C += 4;
             continue;
         case 0xE:
-            child = fn_800B0A5C_insertQueue(fn_2_38A40, 2);
+            child = fn_800B0A5C_insertQueue(MenuDialogSpeakersShowTask, 2);
             child->_28 = 0;
             lbl_2_bss_1A824C->_19729C = lbl_2_bss_1A824C->_196F1C[1];
             lbl_2_bss_1A824C->_19729E = lbl_2_bss_1A824C->_196F1C[2];
@@ -5165,7 +5165,7 @@ s16 fn_2_4EB9C(void) {
             }
             break;
         case 0x1A:
-            child = fn_800B0A5C_insertQueue(fn_2_38824, 2);
+            child = fn_800B0A5C_insertQueue(MenuDialogSpeakerPortraitTask, 2);
             child->_28 = 0;
             child->_1A = 0;
             child->_18 = 0;
@@ -5198,7 +5198,7 @@ s16 fn_2_4EB9C(void) {
             lbl_2_bss_1A8234->_162842 = 1;
             lbl_2_bss_1A8234->_162871 = 1;
             lbl_2_bss_1A8234->_162872 = 1;
-            child = fn_800B0A5C_insertQueue(fn_2_38538, 2);
+            child = fn_800B0A5C_insertQueue(MenuDialogSpeakersHideTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_196F20 = lbl_2_bss_1A824C->_196F1C[0];
@@ -5248,14 +5248,14 @@ s16 fn_2_4EB9C(void) {
             idx = lbl_2_bss_1A824C->_196F1C[1];
             key = lbl_2_bss_1A824C->_196F1C[2];
             flags = lbl_2_bss_1A824C->_196F1C[3];
-            fn_2_50E5C(idx);
+            MenuDialogClearLineBuffer(idx);
             val = lbl_2_bss_1A824C->_196F38[key];
             text = _OSAllocFromHeap(0x10, 0xC);
-            fn_2_4917C(text, val, flags, 4, 1);
-            fn_2_50DB4(idx, -1, text);
-            fn_2_50D40(idx);
+            MenuFormatNumber(text, val, flags, 4, 1);
+            MenuDialogAppendLineText(idx, -1, text);
+            MenuDialogCopyLineToOutput(idx);
             if (text != NULL) {
-                fn_800ACFB0(text);
+                HeapFreeLow(text);
             }
             lbl_2_bss_1A824C->_196F1C += 4;
             continue;
@@ -5263,7 +5263,7 @@ s16 fn_2_4EB9C(void) {
             lbl_2_bss_1A824C->_1972B4 = lbl_2_bss_1A824C->_196F1C[1];
             lbl_2_bss_1A824C->_1972B6 = lbl_2_data_38CC[lbl_2_bss_1A824C->_1972B4];
             lbl_2_bss_1A824C->_1972B7 = 0;
-            child = fn_800B0A5C_insertQueue(fn_2_39408, 2);
+            child = fn_800B0A5C_insertQueue(MapYesNoPromptTask, 2);
             child->_28 = 0;
             task->_10 = 0;
             lbl_2_bss_1A824C->_196F1C += 2;
@@ -5312,7 +5312,7 @@ s16 fn_2_4EB9C(void) {
             break;
         case 0x28:
             val = lbl_2_bss_1A824C->_196F1C[1];
-            child = fn_800B0A5C_insertQueue(fn_2_382A0, 2);
+            child = fn_800B0A5C_insertQueue(MenuDialogSpeakerPortraitHideTask, 2);
             child->_28 = 0;
             child->_16 = val;
             task->_10 = 0;
@@ -5329,7 +5329,7 @@ s16 fn_2_4EB9C(void) {
             }
             break;
         case 0x32:
-            child = fn_800B0A5C_insertQueue(fn_2_382A0, 2);
+            child = fn_800B0A5C_insertQueue(MenuDialogSpeakerPortraitHideTask, 2);
             child->_28 = 0;
             child->_16 = 2;
             task->_10 = 0;

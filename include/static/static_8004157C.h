@@ -3,9 +3,9 @@
 
 #include "mssbTypes.h"
 
-u16 fn_8004157C(void);
-void fn_800415A0(u16 frames);
-void fn_800415A8(void);
+u16 TickWaitFrames(void);
+void SetWaitFrames(u16 frames);
+void FillEmptyRosterSlots(void);
 void capApplicationFunction(void);
 
 #endif // !__STATIC_STATIC_8004157C_H_

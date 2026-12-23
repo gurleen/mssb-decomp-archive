@@ -13,7 +13,7 @@ from unicorn.ppc_const import UC_PPC_REG_3, UC_PPC_REG_FPR1, UC_PPC_REG_LR, UC_P
 from harness import GameCube, compile_wasm
 
 
-ROUTINES = (("sta_c2", "fn_3_CD968"), ("rep_1FD8", "fn_3_C2AA0"))
+ROUTINES = (("sta_c2", "StaC2QuadInView"), ("rep_1FD8", "IsRectOnScreen"))
 
 
 def cases(game):
@@ -30,9 +30,9 @@ def cases(game):
 
     def camera_call(cpu, address, size, name):
         r3, r4, r5 = (cpu.reg_read(UC_PPC_REG_3 + j) for j in range(3))
-        if name == "fn_8005268C":
+        if name == "GetCurrentCamera":
             cpu.reg_write(UC_PPC_REG_3, 2)
-        elif name == "fn_80052734":
+        elif name == "GetCameraSnapshot":
             assert r3 == 2
             cpu.reg_write(UC_PPC_REG_3, camera)
         elif name == "PSMTXMultVec":
@@ -44,7 +44,7 @@ def cases(game):
             corners.append(struct.unpack(">3I", cpu.mem_read(r4, 12)))
         cpu.reg_write(UC_PPC_REG_PC, cpu.reg_read(UC_PPC_REG_LR))
 
-    for name in ("fn_8005268C", "fn_80052734", "PSMTXMultVec", "PSMTX44MultVec"):
+    for name in ("GetCurrentCamera", "GetCameraSnapshot", "PSMTXMultVec", "PSMTX44MultVec"):
         pc = game.address[name]
         game.cpu.hook_add(UC_HOOK_CODE, camera_call, name, begin=pc, end=pc)
 

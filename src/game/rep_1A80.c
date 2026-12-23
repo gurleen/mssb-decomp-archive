@@ -37,11 +37,11 @@ extern struct {
     /* 0x307E */ u8 _307E;
 } lbl_8036E548;
 
-extern void fn_8004CC18(void);
-extern void fn_80035B50(int arg);
+extern void MessageWindowClose(void);
+extern void SpaniFree(int arg);
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBC3C[];
-extern int fn_80035838(AramEntry1A80* entry, int count);
+extern int SpaniLoad(AramEntry1A80* entry, int count);
 extern int fn_8001C588(s16);
 
 u8 lbl_3_data_F510[0x28] = {
@@ -128,14 +128,14 @@ u8 lbl_3_data_F918[2][2][8] = {
 };
 
 // .text:0x000AFDA4 size:0x1C mapped:0x806EEE38
-void fn_3_AFDA4(void) {
+void PauseMenuClearState(void) {
     lbl_3_common_bss_34C90._1D5 = 0;
     lbl_3_common_bss_34C90._1D6 = 0;
     lbl_3_common_bss_34C90._1D7 = 0;
 }
 
 // .text:0x000AFD80 size:0x24 mapped:0x806EEE14
-void fn_3_AFD80(u8 arg0) {
+void PauseMenuSetState(u8 arg0) {
     lbl_3_common_bss_34C90._1D1 = arg0;
     lbl_3_common_bss_34C90._1D2 = 0;
     lbl_3_common_bss_34C90._00C = 0;
@@ -156,7 +156,7 @@ s32 fn_3_AFD48(u16 buttons) {
 }
 
 // .text:0x000AFB64 size:0x1E4 mapped:0x806EEBF8
-void fn_3_AFB64(void) {
+void PauseMenuCheckStart(void) {
     if (lbl_8036E548._2D46 != 0) {
         return;
     }
@@ -199,14 +199,14 @@ void fn_3_AFB64(void) {
         return;
     }
     lbl_3_common_bss_34C90._1D5 = 1;
-    fn_3_AFD80(0);
-    fn_3_59918(14, 0);
+    PauseMenuSetState(0);
+    QueuePlayCall(14, 0);
     lbl_3_common_bss_34C58._2A = 1;
     lbl_3_common_bss_34C58._24 = 59;
 }
 
 // .text:0x000AFA64 size:0x100 mapped:0x806EEAF8
-void fn_3_AFA64(void) {
+void PauseMenuWaitToOpen(void) {
     if (lbl_3_common_bss_34C90._00C < 0x7FFE) {
         lbl_3_common_bss_34C90._00C++;
     } else {
@@ -225,18 +225,18 @@ void fn_3_AFA64(void) {
         } else {
             lbl_3_common_bss_34C90._1D0 = 1;
         }
-        fn_3_AFD80(1);
-        fn_3_5A6D4(11);
-        fn_3_BF1AC();
-        fn_3_BF158();
+        PauseMenuSetState(1);
+        SetGameStatus(11);
+        ResetStadiumEffects();
+        SpawnStadiumEffects();
     } else {
-        fn_3_31594();
-        fn_3_8A958();
+        FieldingUpdateInput();
+        RunnersUpdate();
     }
 }
 
 // .text:0x000AF5A4 size:0x4C0 mapped:0x806EE638
-void fn_3_AF5A4(void) {
+void GameTickPauseMenu(void) {
     if (lbl_3_common_bss_34C90._00C < 0x7FFE) {
         lbl_3_common_bss_34C90._00C++;
     } else {
@@ -271,7 +271,7 @@ void fn_3_AF5A4(void) {
         fn_3_AE334();
         break;
     case 3:
-        fn_3_ADA3C();
+        PauseMenuChangePitcherStep();
         break;
     case 4:
     case 7:
@@ -288,7 +288,7 @@ void fn_3_AF5A4(void) {
         fn_3_AEC50();
         break;
     case 10:
-        fn_3_AE770();
+        PauseMenuResumePlay();
         break;
     case 11:
     case 14:
@@ -314,8 +314,8 @@ void fn_3_AF428(void) {
             lbl_3_common_bss_32724._9C = 0;
             g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0] =
                 lbl_80354720[lbl_3_common_bss_34C90._000][lbl_3_common_bss_34C90._254].rosterIndex;
-            fn_3_750DC();
-        } else if (fn_3_750DC() != 0) {
+            PracticeWaitPitcherLoad();
+        } else if (PracticeWaitPitcherLoad() != 0) {
             lbl_3_common_bss_34C90._25C = lbl_3_common_bss_34C90._258;
             lbl_3_common_bss_34C90._254 = -1;
             lbl_3_common_bss_34C90._258 = -1;
@@ -380,12 +380,12 @@ void fn_3_AF10C(void) {
         if (g_GameLogic.playBatterWalkupAnimation != 0) {
             g_GameLogic.playBatterWalkupAnimation = 2;
         }
-        fn_3_15F94();
-    } else if (fn_80035838(&lbl_3_data_F538[2], 19) != 0) {
+        CamStartStadiumScript();
+    } else if (SpaniLoad(&lbl_3_data_F538[2], 19) != 0) {
         if (lbl_3_common_bss_34C90._1D8 == 0) {
-            fn_3_AFD80(2);
+            PauseMenuSetState(2);
         } else {
-            fn_3_AFD80(9);
+            PauseMenuSetState(9);
         }
     }
 }
@@ -447,7 +447,7 @@ void fn_3_AEC50(void) {
     case 4:
         switch (lbl_3_data_F918[mode][1][1 + lbl_3_common_bss_34C90._1DA]) {
         case 0:
-            fn_3_AFD80(10);
+            PauseMenuSetState(10);
             break;
         }
         lbl_3_common_bss_34C90._1D9 = 2;
@@ -460,25 +460,25 @@ void fn_3_AEC50(void) {
     case 6:
         switch (lbl_3_data_F918[mode][1][1 + lbl_3_common_bss_34C90._1DA]) {
         case 3:
-            fn_3_AFD80(11);
+            PauseMenuSetState(11);
             break;
         case 5:
             lbl_3_common_bss_34C90._220 = 0;
-            fn_3_AFD80(13);
+            PauseMenuSetState(13);
             break;
         case 4:
-            fn_3_AFD80(12);
+            PauseMenuSetState(12);
             break;
         case 1:
-            fn_3_AFD80(14);
+            PauseMenuSetState(14);
             break;
         case 2:
-            fn_3_AFD80(15);
+            PauseMenuSetState(15);
             break;
         }
         break;
     case 7:
-        switch (fn_3_5B380(lbl_3_common_bss_34C90._006)) {
+        switch (ExitMenuPollYesNo(lbl_3_common_bss_34C90._006)) {
         case 1:
             g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
             lbl_3_common_bss_34C90._1D2 = 8;
@@ -492,9 +492,9 @@ void fn_3_AEC50(void) {
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy > 45) {
             if (!g_d_GameSettings.exhibitionMatchInd) {
                 if (g_d_GameSettings.bJMatchInd == 1) {
-                    fn_800203E0(12, lbl_3_data_6104[starMissionCompletionTracker._441C]);
+                    changeSceneQuick(12, lbl_3_data_6104[starMissionCompletionTracker._441C]);
                 } else {
-                    fn_800203E0(12, lbl_3_data_6104[starMissionCompletionTracker._441E]);
+                    changeSceneQuick(12, lbl_3_data_6104[starMissionCompletionTracker._441E]);
                 }
             } else {
                 changeScene(4, 6);
@@ -504,8 +504,8 @@ void fn_3_AEC50(void) {
             g_GameLogic.framesOfExitingToMenu = 1;
             lbl_3_common_bss_34C90._1D9 = 2;
             g_d_GameSettings._13 = 1;
-            fn_80035B50(0x13);
-            fn_8004CC18();
+            SpaniFree(0x13);
+            MessageWindowClose();
         }
         break;
     }
@@ -532,7 +532,7 @@ void fn_3_AE900(void) {
     } else if (lbl_3_common_bss_34C90._006 & PAD_BUTTON_A) {
         switch (lbl_3_data_F918[mode][1][1 + lbl_3_common_bss_34C90._1DA]) {
         case 6:
-            fn_3_5B408();
+            ResetExitMenuTimer();
             lbl_3_common_bss_34C90._1D2 = 7;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             break;
@@ -593,14 +593,14 @@ void fn_3_AE900(void) {
 }
 
 // .text:0x000AE770 size:0x190 mapped:0x806ED804
-void fn_3_AE770(void) {
+void PauseMenuResumePlay(void) {
     int i;
 
     if (lbl_3_common_bss_34C90._00C <= 1) {
         lbl_803CBC3C[2] = 0;
-        fn_80035B50(0x13);
+        SpaniFree(0x13);
     }
-    fn_3_753E8(TRUE);
+    PitcherResetState(TRUE);
     setBatterContactConstants();
     for (i = 0; i < 2; i++) {
         if (g_GameLogic._13E[i] == 0) {
@@ -618,12 +618,12 @@ void fn_3_AE770(void) {
             }
         }
     }
-    fn_3_FBD70();
-    fn_3_FBD58();
+    CameraScriptStop();
+    CameraScriptClearFov();
     lbl_8036E548._307E = 1;
     g_GameLogic.pre_PostMiniGameInd = 1;
     changeScene(1, 6);
-    fn_3_5A6D4(0);
+    SetGameStatus(0);
 }
 
 // .text:0x000AE334 size:0x43C mapped:0x806ED3C8
@@ -670,7 +670,7 @@ void fn_3_AE334(void) {
     case 4:
         switch (lbl_3_data_F918[mode][0][1 + lbl_3_common_bss_34C90._1DA]) {
         case 0:
-            fn_3_AFD80(3);
+            PauseMenuSetState(3);
             break;
         }
         lbl_3_common_bss_34C90._1D9 = 2;
@@ -683,25 +683,25 @@ void fn_3_AE334(void) {
     case 6:
         switch (lbl_3_data_F918[mode][0][1 + lbl_3_common_bss_34C90._1DA]) {
         case 3:
-            fn_3_AFD80(4);
+            PauseMenuSetState(4);
             break;
         case 5:
             lbl_3_common_bss_34C90._220 = 1;
-            fn_3_AFD80(6);
+            PauseMenuSetState(6);
             break;
         case 4:
-            fn_3_AFD80(5);
+            PauseMenuSetState(5);
             break;
         case 1:
-            fn_3_AFD80(7);
+            PauseMenuSetState(7);
             break;
         case 2:
-            fn_3_AFD80(8);
+            PauseMenuSetState(8);
             break;
         }
         break;
     case 7:
-        switch (fn_3_5B380(lbl_3_common_bss_34C90._006)) {
+        switch (ExitMenuPollYesNo(lbl_3_common_bss_34C90._006)) {
         case 1:
             g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
             lbl_3_common_bss_34C90._1D2 = 8;
@@ -715,9 +715,9 @@ void fn_3_AE334(void) {
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy > 45) {
             if (!g_d_GameSettings.exhibitionMatchInd) {
                 if (g_d_GameSettings.bJMatchInd == 1) {
-                    fn_800203E0(12, lbl_3_data_6104[starMissionCompletionTracker._441C]);
+                    changeSceneQuick(12, lbl_3_data_6104[starMissionCompletionTracker._441C]);
                 } else {
-                    fn_800203E0(12, lbl_3_data_6104[starMissionCompletionTracker._441E]);
+                    changeSceneQuick(12, lbl_3_data_6104[starMissionCompletionTracker._441E]);
                 }
             } else {
                 changeScene(4, 6);
@@ -727,8 +727,8 @@ void fn_3_AE334(void) {
             g_GameLogic.framesOfExitingToMenu = 1;
             lbl_3_common_bss_34C90._1D9 = 2;
             g_d_GameSettings._13 = 1;
-            fn_80035B50(0x13);
-            fn_8004CC18();
+            SpaniFree(0x13);
+            MessageWindowClose();
         }
         break;
     }
@@ -768,7 +768,7 @@ void fn_3_ADEDC(void) {
     } else if (lbl_3_common_bss_34C90._006 & PAD_BUTTON_A) {
         switch (lbl_3_data_F918[mode][0][1 + lbl_3_common_bss_34C90._1DA]) {
         case 6:
-            fn_3_5B408();
+            ResetExitMenuTimer();
             lbl_3_common_bss_34C90._1D2 = 7;
             break;
         case 1:
@@ -830,18 +830,18 @@ void fn_3_ADEDC(void) {
 }
 
 // .text:0x000ADA3C size:0x4A0 mapped:0x806ECAD0
-void fn_3_ADA3C(void) {
+void PauseMenuChangePitcherStep(void) {
     int i;
 
     if (lbl_3_common_bss_34C90._1D2 == 0) {
-        fn_80035B50(0x13);
-        fn_3_AD2A0();
+        SpaniFree(0x13);
+        PauseMenuApplyLineupChanges();
         lbl_3_common_bss_32724._9B = 0;
         lbl_3_common_bss_34C90._1D2++;
     } else if (lbl_3_common_bss_34C90._1D2 == 1) {
         if (lbl_3_common_bss_34C90._260 == 0) {
             lbl_3_common_bss_34C90._1D2++;
-        } else if (fn_3_6BD6C() != 0) {
+        } else if (LoadFieldingTeamModels() != 0) {
             lbl_3_common_bss_34C90._1D2++;
         }
     } else if (lbl_3_common_bss_34C90._1D2 == 2) {
@@ -853,10 +853,10 @@ void fn_3_ADA3C(void) {
         }
         lbl_3_common_bss_34C90._1D2++;
     } else {
-        fn_3_753E8(TRUE);
+        PitcherResetState(TRUE);
         setBatterContactConstants();
-        fn_3_FBD70();
-        fn_3_FBD58();
+        CameraScriptStop();
+        CameraScriptClearFov();
         lbl_8036E548._307E = 1;
         g_GameLogic.pre_PostMiniGameInd = 1;
         for (i = 0; i < 2; i++) {
@@ -877,9 +877,9 @@ void fn_3_ADA3C(void) {
         }
         changeScene(1, 6);
         if (g_GameLogic.playOverInd) {
-            fn_3_5A6D4(0x16);
+            SetGameStatus(0x16);
         } else {
-            fn_3_5A6D4(0);
+            SetGameStatus(0);
         }
     }
 }
@@ -920,9 +920,9 @@ void fn_3_AD8CC(void) {
             if (lbl_3_common_bss_34C90._1D1 == 11 || lbl_3_common_bss_34C90._1D1 == 14 ||
                 lbl_3_common_bss_34C90._1D1 == 15)
             {
-                fn_3_AFD80(9);
+                PauseMenuSetState(9);
             } else {
-                fn_3_AFD80(2);
+                PauseMenuSetState(2);
             }
         }
         break;
@@ -1060,7 +1060,7 @@ void fn_3_AD3BC(void) {
 }
 
 // .text:0x000AD2A0 size:0x11C mapped:0x806EC334
-void fn_3_AD2A0(void) {
+void PauseMenuApplyLineupChanges(void) {
     int pitcher;
     int i;
     int j;
@@ -1085,8 +1085,8 @@ void fn_3_AD2A0(void) {
             }
         }
     }
-    fn_3_596F8();
-    fn_3_6EBB4(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0]);
+    FieldersApplyLineupConstants();
+    setInMemPitcherConstants(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0]);
 }
 
 // .text:0x000AD164 size:0x13C mapped:0x806EC1F8
@@ -1124,9 +1124,9 @@ void fn_3_AD164(int arg0) {
         break;
     case 6:
         if (arg0 == 0) {
-            fn_3_AFD80(2);
+            PauseMenuSetState(2);
         } else {
-            fn_3_AFD80(9);
+            PauseMenuSetState(9);
         }
         break;
     }
@@ -1268,11 +1268,11 @@ void fn_3_ACAF8(void) {
     case 6:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             lbl_3_common_bss_34C90._1D2 = 0;
-            fn_3_5A6D4(11);
+            SetGameStatus(11);
         } else if (lbl_3_common_bss_34C90._1D8 == 0) {
-            fn_3_AFD80(2);
+            PauseMenuSetState(2);
         } else {
-            fn_3_AFD80(9);
+            PauseMenuSetState(9);
         }
         break;
     }

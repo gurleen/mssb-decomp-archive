@@ -5,9 +5,9 @@ const [regions, samples] = JSON.parse(readFileSync(0, "utf8"));
 const module = new WebAssembly.Module(readFileSync(process.argv[2]));
 let events;
 const env = {
-    fn_80067AC8() { throw new Error("Unexpected character lookup"); },
+    GetCharVariant() { throw new Error("Unexpected character lookup"); },
 };
-for (const name of ["fn_800625A4", "sndFXStartEx", "fn_800506E8", "fn_80067B40", "fn_2_1C34"]) {
+for (const name of ["RequestMovie", "sndFXStartEx", "CharSelectSetCellOwner", "MarkCharVariantGroup", "MenuPlayButtonSE"]) {
     env[name] = (...args) => {
         events.push([name, ...args.map(arg => arg >>> 0)]);
         return 0;
@@ -28,7 +28,7 @@ function native(hex, width) {
 for (const [i, [port, initial, expected, calls]] of samples.entries()) {
     blocks.forEach((block, j) => native(initial[j], regions[j][3]).copy(block));
     events = [];
-    wasm.fn_2_CE44(port);
+    wasm.BattingOrderButtonB(port);
     const label = "roster cancel " + i + " on port " + port;
     assert.deepEqual(events, calls, label);
     blocks.forEach((block, j) => {

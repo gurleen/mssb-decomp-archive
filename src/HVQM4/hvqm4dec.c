@@ -125,7 +125,7 @@ static inline u8 getBit(BitBuffer* buf) {
 }
 
 // .text:0x800E0488 size:0x360
-void fn_800E0488(void) {
+void HVQInitTables(void) {
     int i;
     int n;
 
@@ -143,7 +143,7 @@ void fn_800E0488(void) {
 }
 
 // .text:0x800E07E8 size:0x11C
-void fn_800E07E8(VideoInfo* info, s32 plane_idx, u8 h_samp, u8 v_samp) {
+void HVQSetPlaneDesc(VideoInfo* info, s32 plane_idx, u8 h_samp, u8 v_samp) {
     Plane* plane = &info->state->planes[plane_idx];
 
     plane->h_shift = (h_samp == 2) ? 1 : 0;
@@ -167,13 +167,13 @@ void fn_800E07E8(VideoInfo* info, s32 plane_idx, u8 h_samp, u8 v_samp) {
 }
 
 // .text:0x800E0904 size:0x3C4
-s16 fn_800E0904(HuffTree* tree, BitBuffer* buf) {
+s16 HVQReadTree(HuffTree* tree, BitBuffer* buf) {
     s16 scaled;
 
     if (getBit(buf)) {
         s32 idx = tree->next_node++;
-        tree->array[0][idx] = fn_800E0904(tree, buf);
-        tree->array[1][idx] = fn_800E0904(tree, buf);
+        tree->array[0][idx] = HVQReadTree(tree, buf);
+        tree->array[1][idx] = HVQReadTree(tree, buf);
         return idx;
     } else {
         s16 value = getBit(buf) ? 128 : 0;
@@ -196,7 +196,7 @@ s16 fn_800E0904(HuffTree* tree, BitBuffer* buf) {
 }
 
 // .text:0x800E0CC8 size:0x98
-s16 fn_800E0CC8(BitBufferWithTree* bt) {
+s16 MvHuffDecode(BitBufferWithTree* bt) {
     BitBuffer* buf = &bt->buf;
     HuffTree* tree = bt->tree;
     s16 node = tree->root;
@@ -231,7 +231,7 @@ static inline s16 readHuffman(BitBufferWithTree* bt) {
 }
 
 // .text:0x800E0D60 size:0x354
-void fn_800E0D60(VideoState* state) {
+void HVQDecodeBasisCounts(VideoState* state) {
     int run;
     BlockData* y;
     int rows;
@@ -318,7 +318,7 @@ static inline s32 readDC(VideoState* state, BitBufferWithTree* stream) {
     s16 value;
 
     do {
-        value = fn_800E0CC8(stream);
+        value = MvHuffDecode(stream);
         sum += value;
     } while (min >= value || value >= max);
     return sum;
@@ -329,7 +329,7 @@ static inline s32 readDC(VideoState* state, BitBufferWithTree* stream) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_800E10B4(VideoState* state) {
+void IpicDcvDec(VideoState* state) {
     struct {
         int planeIndex;
         s32 stride;
@@ -364,7 +364,7 @@ void fn_800E10B4(VideoState* state) {
 #endif
                     delta = readDC(state, &state->dc_values[scan.planeIndex]);
                     if (delta == 0) {
-                        rle = fn_800E0CC8(&state->dc_rle[scan.planeIndex]);
+                        rle = MvHuffDecode(&state->dc_rle[scan.planeIndex]);
                     }
                 } else {
                     delta = 0;
@@ -384,7 +384,7 @@ void fn_800E10B4(VideoState* state) {
 #endif
 
 // .text:0x800E11C8 size:0x3A4
-void fn_800E11C8(VideoState* state, s32 x, s32 y) {
+void HVQMakeNest(VideoState* state, s32 x, s32 y) {
     int stride = state->planes[0].block_stride;
     int width = state->planes[0].block_width;
     int height = state->planes[0].block_height;
@@ -453,7 +453,7 @@ void fn_800E11C8(VideoState* state, s32 x, s32 y) {
 }
 
 // .text:0x800E156C size:0x19C
-void fn_800E156C(u8* dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 right) {
+void WeightImBlock(u8* dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 right) {
     s32 tmb;
     s32 lmr;
     s32 vph;
@@ -530,7 +530,7 @@ void fn_800E156C(u8* dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 r
     } while (0)
 
 // .text:0x800E1708 size:0x4AC
-s32 fn_800E1708(VideoState* state, u8* basis, s32* bits, u8* row, u32 nest_stride, s32 plane_idx) {
+s32 GetAotBasis(VideoState* state, u8* basis, s32* bits, u8* row, u32 nest_stride, s32 plane_idx) {
     u8 hi = *state->fixvl[plane_idx].ptr++;
     u16 code = (hi << 8) | *state->fixvl[plane_idx].ptr++;
     u8* p;
@@ -568,7 +568,7 @@ s32 fn_800E1708(VideoState* state, u8* basis, s32* bits, u8* row, u32 nest_strid
 
 
 // .text:0x800E1BB4 size:0x4EC
-s32 fn_800E1BB4(VideoState* state, u8* basis, s32* bits, u8* row, u32 nest_stride, s32 plane_idx) {
+s32 GetMCAotBasis(VideoState* state, u8* basis, s32* bits, u8* row, u32 nest_stride, s32 plane_idx) {
     u8 hi = *state->fixvl[plane_idx].ptr++;
     u16 code = (hi << 8) | *state->fixvl[plane_idx].ptr++;
     u8* p;
@@ -611,7 +611,7 @@ s32 fn_800E1BB4(VideoState* state, u8* basis, s32* bits, u8* row, u32 nest_strid
 #undef NEST_VALUE
 
 // .text:0x800E20A0 size:0x270
-s32 fn_800E20A0(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_stride, s32 plane_idx) {
+s32 GetAotSum(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_stride, s32 plane_idx) {
     s32 bits;
     u8 basis[16];
     s32 sum;
@@ -621,7 +621,7 @@ s32 fn_800E20A0(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_str
     result[0] = result[1] = result[2] = result[3] = result[4] = result[5] = result[6] = result[7] = result[8] =
         result[9] = result[10] = result[11] = result[12] = result[13] = result[14] = result[15] = 0;
     while (count--) {
-        s32 factor = fn_800E1708(state, basis, &bits, nest, nest_stride, plane_idx);
+        s32 factor = GetAotBasis(state, basis, &bits, nest, nest_stride, plane_idx);
         result[0] += factor * basis[0];
         result[1] += factor * basis[1];
         result[2] += factor * basis[2];
@@ -645,7 +645,7 @@ s32 fn_800E20A0(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_str
 }
 
 // .text:0x800E2310 size:0x270
-s32 fn_800E2310(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_stride, s32 plane_idx) {
+s32 GetMCAotSum(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_stride, s32 plane_idx) {
     s32 bits;
     u8 basis[16];
     s32 sum;
@@ -655,7 +655,7 @@ s32 fn_800E2310(VideoState* state, s32* result, u8 count, u8* nest, u32 nest_str
     result[0] = result[1] = result[2] = result[3] = result[4] = result[5] = result[6] = result[7] = result[8] =
         result[9] = result[10] = result[11] = result[12] = result[13] = result[14] = result[15] = 0;
     while (count--) {
-        s32 factor = fn_800E1BB4(state, basis, &bits, nest, nest_stride, plane_idx);
+        s32 factor = GetMCAotBasis(state, basis, &bits, nest, nest_stride, plane_idx);
         result[0] += factor * basis[0];
         result[1] += factor * basis[1];
         result[2] += factor * basis[2];
@@ -697,7 +697,7 @@ static inline void readPixels(BitBuffer* buf, u8* dst, s32 stride) {
 }
 
 // .text:0x800E2580 size:0x318
-void fn_800E2580(VideoState* state, u8* dst, s32 stride, u8 value, u8 type, s32 plane_idx) {
+void IntraAotBlock(VideoState* state, u8* dst, s32 stride, u8 value, u8 type, s32 plane_idx) {
     s32 result[16];
     s32 shift;
     s32 mean;
@@ -714,7 +714,7 @@ void fn_800E2580(VideoState* state, u8* dst, s32 stride, u8 value, u8 type, s32 
     }
     shift = state->basis_shift;
     mean = ((value + 0x80) << shift) -
-           fn_800E20A0(state, result, type, state->nest_data, state->nest_stride, plane_idx);
+           GetAotSum(state, result, type, state->nest_data, state->nest_stride, plane_idx);
     dst[0] = lbl_80328DA0[(result[0] + mean) >> shift];
     dst[1] = lbl_80328DA0[(result[1] + mean) >> shift];
     dst[2] = lbl_80328DA0[(result[2] + mean) >> shift];
@@ -737,13 +737,13 @@ void fn_800E2580(VideoState* state, u8* dst, s32 stride, u8 value, u8 type, s32 
 }
 
 // .text:0x800E2898 size:0x144
-void fn_800E2898(VideoState* state, u8* dst, s32 stride, StackState* stack) {
+void IpicBlockDec(VideoState* state, u8* dst, s32 stride, StackState* stack) {
     if (stack->curr.type == 0) {
         u8 value = stack->curr.value;
         u8 top = (stack->line_prev->type & 0x77) ? value : stack->line_prev->value;
         u8 bottom = (stack->line_next->type & 0x77) ? value : stack->line_next->value;
         u8 right = (stack->next.type & 0x77) ? value : stack->next.value;
-        fn_800E156C(dst, stride, value, top, bottom, stack->value_prev, right);
+        WeightImBlock(dst, stride, value, top, bottom, stack->value_prev, right);
         stack->value_prev = value;
     } else if (stack->curr.type == 8) {
         u8 value = stack->curr.value;
@@ -757,7 +757,7 @@ void fn_800E2898(VideoState* state, u8* dst, s32 stride, StackState* stack) {
         p[0] = p[1] = p[2] = p[3] = value;
         stack->value_prev = value;
     } else {
-        fn_800E2580(state, dst, stride, stack->curr.value, stack->curr.type, stack->plane_idx);
+        IntraAotBlock(state, dst, stride, stack->curr.value, stack->curr.type, stack->plane_idx);
         stack->value_prev = stack->next.value;
     }
     stack->line_prev++;
@@ -765,24 +765,24 @@ void fn_800E2898(VideoState* state, u8* dst, s32 stride, StackState* stack) {
 }
 
 // .text:0x800E29DC size:0xD4
-void fn_800E29DC(VideoState* state, u8* dst, s32 stride, StackState* stack, s32 count) {
+void IpicLineDec(VideoState* state, u8* dst, s32 stride, StackState* stack, s32 count) {
     stack->next = *stack->line_curr;
     stack->value_prev = stack->line_curr->value;
     for (count--; count > 0; count--) {
         stack->curr = stack->next;
         stack->next = *++stack->line_curr;
-        fn_800E2898(state, dst, stride, stack);
+        IpicBlockDec(state, dst, stride, stack);
         dst += 4;
     }
     stack->curr = stack->next;
     stack->line_curr += 3;
-    fn_800E2898(state, dst, stride, stack);
+    IpicBlockDec(state, dst, stride, stack);
     stack->line_prev += 2;
     stack->line_next += 2;
 }
 
 // .text:0x800E2AB0 size:0xDC
-void fn_800E2AB0(VideoState* state, s32 plane_idx, u8* dst) {
+void IpicPlaneDec(VideoState* state, s32 plane_idx, u8* dst) {
     Plane* plane;
     BlockData** start;
     s32 i;
@@ -806,15 +806,15 @@ void fn_800E2AB0(VideoState* state, s32 plane_idx, u8* dst) {
     stack.line_prev = row;
     stack.line_curr = row;
     stack.line_next = row + blocks;
-    fn_800E29DC(state, dst, stride, &stack, width);
+    IpicLineDec(state, dst, stride, &stack, width);
     dst += stride4;
     stack.line_prev = *start;
     for (i = plane->block_height - 2; i > 0; i--) {
-        fn_800E29DC(state, dst, stride, &stack, width);
+        IpicLineDec(state, dst, stride, &stack, width);
         dst += stride4;
     }
     stack.line_next = stack.line_curr;
-    fn_800E29DC(state, dst, stride, &stack, width);
+    IpicLineDec(state, dst, stride, &stack, width);
 }
 
 // .text:0x800E2B8C size:0x8C
@@ -846,7 +846,7 @@ void fn_800E2B8C(Plane* plane, MCPlane* mc, u8* dst, u8* prev, u8* next) {
 #pragma push
 #pragma opt_lifetimes off
 #endif
-void fn_800E2C18(u8* dst, s32 dst_stride, u8* src, s32 src_stride, s32 hpel_x, s32 hpel_y) {
+void MCCopyHalfPel4x4(u8* dst, s32 dst_stride, u8* src, s32 src_stride, s32 hpel_x, s32 hpel_y) {
     u8* a;
     u8* b;
     u8* d;
@@ -964,7 +964,7 @@ void fn_800E2C18(u8* dst, s32 dst_stride, u8* src, s32 src_stride, s32 hpel_x, s
 #endif
 
 // .text:0x800E32E8 size:0xC4
-void fn_800E32E8(Plane* planes, MCPlane* input, s32 x, s32 y) {
+void MotionComp(Plane* planes, MCPlane* input, s32 x, s32 y) {
     MCPlane* mc;
     Plane* plane;
     s32 i;
@@ -988,13 +988,13 @@ void fn_800E32E8(Plane* planes, MCPlane* input, s32 x, s32 y) {
             u8* ref = src + off;
             u8* target = mc->dst + off;
             s32 stride = plane->width;
-            fn_800E2C18(target, stride, ref, stride, x & 1, y & 1);
+            MCCopyHalfPel4x4(target, stride, ref, stride, x & 1, y & 1);
         }
     }
 }
 
 // .text:0x800E33AC size:0x4B4
-void fn_800E33AC(VideoState* state, MCPlane* mc, s32 skip, s32 type) {
+void HVQMarkMacroblock(VideoState* state, MCPlane* mc, s32 skip, s32 type) {
     Plane* plane = state->planes;
     int count;
     BlockData* blocks;
@@ -1075,7 +1075,7 @@ void fn_800E33AC(VideoState* state, MCPlane* mc, s32 skip, s32 type) {
 }
 
 // .text:0x800E3860 size:0x5DC
-void fn_800E3860(VideoState* state, u8* dst, u8* src, s32 stride, u8 count, u8* nest, u32 nest_stride,
+void PrediAotBlock(VideoState* state, u8* dst, u8* src, s32 stride, u8 count, u8* nest, u32 nest_stride,
                  s32 plane_idx, s32 hpel_x, s32 hpel_y) {
     s32 result[16];
     u8 prediction[16];
@@ -1091,8 +1091,8 @@ void fn_800E3860(VideoState* state, u8* dst, u8* src, s32 stride, u8 count, u8* 
     int i;
     int j;
 
-    basisMean = fn_800E2310(state, result, count - 1, nest, nest_stride, plane_idx);
-    fn_800E2C18(prediction, 4, src, stride, hpel_x, hpel_y);
+    basisMean = GetMCAotSum(state, result, count - 1, nest, nest_stride, plane_idx);
+    MCCopyHalfPel4x4(prediction, 4, src, stride, hpel_x, hpel_y);
     mean = (prediction[0] + prediction[1] + prediction[2] + prediction[3] + prediction[4] + prediction[5] +
             prediction[6] + prediction[7] + prediction[8] + prediction[9] + prediction[10] + prediction[11] +
             prediction[12] + prediction[13] + prediction[14] + prediction[15] + 8) >> 4;
@@ -1146,7 +1146,7 @@ void fn_800E3860(VideoState* state, u8* dst, u8* src, s32 stride, u8 count, u8* 
 }
 
 // .text:0x800E3E3C size:0x2A8
-void fn_800E3E3C(VideoState* state, MCPlane* input, s32 x, s32 y) {
+void BpicBlockDec(VideoState* state, MCPlane* input, s32 x, s32 y) {
     Plane* plane;
     u8* nest;
     MCPlane* mc;
@@ -1182,9 +1182,9 @@ void fn_800E3E3C(VideoState* state, MCPlane* input, s32 x, s32 y) {
             } else {
                 u8* ref = src + pos;
                 if (type == 0) {
-                    fn_800E2C18(dst, plane->width, ref, plane->width, x & 1, y & 1);
+                    MCCopyHalfPel4x4(dst, plane->width, ref, plane->width, x & 1, y & 1);
                 } else {
-                    fn_800E3860(state, dst, ref, plane->width, type, nest, state->planes[0].width, i, x & 1, y & 1);
+                    PrediAotBlock(state, dst, ref, plane->width, type, nest, state->planes[0].width, i, x & 1, y & 1);
                 }
             }
         }
@@ -1192,7 +1192,7 @@ void fn_800E3E3C(VideoState* state, MCPlane* input, s32 x, s32 y) {
 }
 
 // .text:0x800E40E4 size:0x158
-void fn_800E40E4(VideoState* inState, MCPlane* inMc) {
+void HVQDrawLayerCells(VideoState* inState, MCPlane* inMc) {
     s32 i;
     BlockData* blocks;
     s32 stride;
@@ -1226,9 +1226,9 @@ void fn_800E40E4(VideoState* inState, MCPlane* inMc) {
                 u8 left = (b[-1].type & 0x77) ? value : b[-1].value;
                 u8 right = (b[1].type & 0x77) ? value : b[1].value;
                 u8 bottom = (blocks[off + blockStride].type & 0x77) ? value : blocks[off + blockStride].value;
-                fn_800E156C(dst, stride, value, top, bottom, left, right);
+                WeightImBlock(dst, stride, value, top, bottom, left, right);
             } else {
-                fn_800E2580(state, dst, stride, value, type, i);
+                IntraAotBlock(state, dst, stride, value, type, i);
             }
         }
         mc++;
@@ -1241,7 +1241,7 @@ static inline void readRun(BitBufferWithTree* stream, s32* out) {
 
     *out = 0;
     do {
-        part = fn_800E0CC8(stream);
+        part = MvHuffDecode(stream);
         *out += part;
     } while (part >= 255);
 }
@@ -1276,7 +1276,7 @@ static inline void nextMCRow(MCPlane* mc) {
 }
 
 // .text:0x800E423C size:0x498
-void fn_800E423C(VideoInfo* info, MCPlane* mc) {
+void spread_PB_descMap(VideoInfo* info, MCPlane* mc) {
     struct {
         VideoInfo* info;
         s32 skip;
@@ -1342,7 +1342,7 @@ void fn_800E423C(VideoInfo* info, MCPlane* mc) {
                     scan.cursor++;
                     scan.plane++;
                 }
-                fn_800E33AC(state, mc, 0, type);
+                HVQMarkMacroblock(state, mc, 0, type);
             } else {
                 mc[0].dc = 127;
                 mc[1].dc = 127;
@@ -1352,7 +1352,7 @@ void fn_800E423C(VideoInfo* info, MCPlane* mc) {
                     readRun(&state->mcb_proc, &skipRun);
                 }
                 skipRun--;
-                fn_800E33AC(state, mc, scan.skip, type);
+                HVQMarkMacroblock(state, mc, scan.skip, type);
             }
             nextMCBlock(mc);
         }
@@ -1362,7 +1362,7 @@ void fn_800E423C(VideoInfo* info, MCPlane* mc) {
 
 static inline void readMotion(BitBufferWithTree* bt, s32 shift, s32* mv) {
     s32 limit = 1 << (shift + 5);
-    s32 code = fn_800E0CC8(bt);
+    s32 code = MvHuffDecode(bt);
     u32 delta = (u32)code << shift;
     int i;
 
@@ -1378,7 +1378,7 @@ static inline void readMotion(BitBufferWithTree* bt, s32 shift, s32* mv) {
 }
 
 // .text:0x800E46D4 size:0x3F4
-void fn_800E46D4(VideoInfo* info, u8* dst, u8* prev, u8* next) {
+void BpicPlaneDec(VideoInfo* info, u8* dst, u8* prev, u8* next) {
     VideoState* state = info->state;
     s32 mvX;
     s32 mvY;
@@ -1393,7 +1393,7 @@ void fn_800E46D4(VideoInfo* info, u8* dst, u8* prev, u8* next) {
     MCPlane mc[3];
 
     fn_800E2B8C(state->planes, mc, dst, prev, next);
-    fn_800E423C(info, mc);
+    spread_PB_descMap(info, mc);
 
     frame = dst;
     for (i = 0; i < 3; i++) {
@@ -1415,7 +1415,7 @@ void fn_800E46D4(VideoInfo* info, u8* dst, u8* prev, u8* next) {
             flags = block->type;
             type = (flags >> 5) & 3;
             if (type == 0) {
-                fn_800E40E4(state, mc);
+                HVQDrawLayerCells(state, mc);
             } else {
                 s32 nextRef = type - 1;
 
@@ -1438,9 +1438,9 @@ void fn_800E46D4(VideoInfo* info, u8* dst, u8* prev, u8* next) {
                 readMotion(&state->mv_v, state->mv_v_shift[ref], &mvY);
 
                 if (!((flags >> 4) & 1)) {
-                    fn_800E3E3C(state, mc, (x << 1) + mvX, (y << 1) + mvY);
+                    BpicBlockDec(state, mc, (x << 1) + mvX, (y << 1) + mvY);
                 } else {
-                    fn_800E32E8(state->planes, mc, (x << 1) + mvX, (y << 1) + mvY);
+                    MotionComp(state->planes, mc, (x << 1) + mvX, (y << 1) + mvY);
                 }
             }
             nextMCBlock(mc);
@@ -1450,12 +1450,12 @@ void fn_800E46D4(VideoInfo* info, u8* dst, u8* prev, u8* next) {
 }
 
 // .text:0x800E4AC8 size:0x20
-void fn_800E4AC8(void) {
-    fn_800E0488();
+void HVQM4InitDecoder(void) {
+    HVQInitTables();
 }
 
 // .text:0x800E4AE8 size:0x34
-void fn_800E4AE8(VideoInfo* info, u8* p) {
+void HVQM4InitSeqObj(VideoInfo* info, u8* p) {
     info->width = (p[0] << 8) | p[1];
     info->height = (p[2] << 8) | p[3];
     info->h_samp = p[4];
@@ -1463,7 +1463,7 @@ void fn_800E4AE8(VideoInfo* info, u8* p) {
 }
 
 // .text:0x800E4B1C size:0x74
-u32 fn_800E4B1C(VideoInfo* info) {
+u32 HVQM4BuffSize(VideoInfo* info) {
     int w = info->width / 4;
     int cw = (info->h_samp == 2) ? (w >> 1) : w;
     int h = info->height / 4;
@@ -1472,15 +1472,15 @@ u32 fn_800E4B1C(VideoInfo* info) {
 }
 
 // .text:0x800E4B90 size:0x464
-void fn_800E4B90(VideoInfo* info, VideoState* state) {
+void HVQM4SetBuffer(VideoInfo* info, VideoState* state) {
     BlockData* buf;
     Plane* plane;
     s32 i;
 
     info->state = state;
-    fn_800E07E8(info, 0, 1, 1);
-    fn_800E07E8(info, 1, info->h_samp, info->v_samp);
-    fn_800E07E8(info, 2, info->h_samp, info->v_samp);
+    HVQSetPlaneDesc(info, 0, 1, 1);
+    HVQSetPlaneDesc(info, 1, info->h_samp, info->v_samp);
+    HVQSetPlaneDesc(info, 2, info->h_samp, info->v_samp);
     if ((state->is_landscape = info->width >= info->height)) {
         state->nest_stride = 0x46;
         state->nest_height = 0x26;
@@ -1553,7 +1553,7 @@ static inline void initTree(BitBufferWithTree* bt, s32 isSigned, s32 shift) {
     lbl_803CC3FC = shift;
     tree->next_node = 0x100;
     if (buf->size) {
-        tree->root = fn_800E0904(tree, buf);
+        tree->root = HVQReadTree(tree, buf);
     } else {
         tree->root = 0;
     }
@@ -1578,7 +1578,7 @@ static inline void initFrameStreams(VideoState* state, u8* data, u8* payload, u3
 }
 
 // .text:0x800E4FF4 size:0x928
-void fn_800E4FF4(VideoInfo* info, u8* data, u8* dst) {
+void HVQM4DecodeIpic(VideoInfo* info, u8* data, u8* dst) {
     VideoState* state = info->state;
     u8* payload = data + 0x48;
     int i;
@@ -1596,22 +1596,22 @@ void fn_800E4FF4(VideoInfo* info, u8* data, u8* dst) {
     state->dc_max = 127 << data[0];
     state->dc_min = (u32)-128 << data[0];
 
-    fn_800E0D60(state);
-    fn_800E10B4(state);
-    fn_800E11C8(state, (data[4] << 8) | data[5], (data[6] << 8) | data[7]);
+    HVQDecodeBasisCounts(state);
+    IpicDcvDec(state);
+    HVQMakeNest(state, (data[4] << 8) | data[5], (data[6] << 8) | data[7]);
     for (i = 0; i < 3; i++) {
-        fn_800E2AB0(state, i, dst);
+        IpicPlaneDec(state, i, dst);
         dst += state->planes[i].size;
     }
 }
 
 // .text:0x800E591C size:0x24
-void fn_800E591C(VideoInfo* info, u8* data, u8* dst, u8* prev) {
-    fn_800E5940(info, data, dst, prev, dst);
+void HVQM4DecodePpic(VideoInfo* info, u8* data, u8* dst, u8* prev) {
+    HVQM4DecodeBpic(info, data, dst, prev, dst);
 }
 
 // .text:0x800E5940 size:0x9F0
-void fn_800E5940(VideoInfo* info, u8* data, u8* dst, u8* prev, u8* next) {
+void HVQM4DecodeBpic(VideoInfo* info, u8* data, u8* dst, u8* prev, u8* next) {
     VideoState* state = info->state;
     u8* payload = data + 0x4C;
 
@@ -1636,7 +1636,7 @@ void fn_800E5940(VideoInfo* info, u8* data, u8* dst, u8* prev, u8* next) {
     state->dc_max = 127 << data[0];
     state->dc_min = (u32)-128 << data[0];
 
-    fn_800E46D4(info, dst, prev, next);
+    BpicPlaneDec(info, dst, prev, next);
 }
 
 #undef READ_BE32

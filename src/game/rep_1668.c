@@ -9,14 +9,14 @@
 #include "static/static_80021188.h"
 
 // .text:0x0009143C size:0xE4 mapped:0x806D04D0
-void fn_3_9143C(void) {
+void HudSpawnLiveBallElements(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && lbl_3_common_bss_32724._97 == 0) {
         lbl_3_common_bss_32724._97 = 1;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-            fn_800B0A5C_insertQueue(fn_3_912B4, 2);
+            fn_800B0A5C_insertQueue(HudOutsCreate, 2);
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            fn_800B0A5C_insertQueue(fn_3_EA340, 2);
+            fn_800B0A5C_insertQueue(MinigameHudEdgeMarkersCreate, 2);
         }
     }
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && lbl_3_common_bss_32724._99 != 0) {

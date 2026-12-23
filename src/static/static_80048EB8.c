@@ -83,7 +83,7 @@ void fn_80049D8C(u8 dir, u8 team) {
                 lbl_803C5F04.option[row] = count - 1;
             }
             if (lbl_803C5F04.prevOption[row] != lbl_803C5F04.option[row]) {
-                fn_800625A4(team, 0x30);
+                RequestMovie(team, 0x30);
                 sndFXRelated(2);
             }
         } else {
@@ -111,7 +111,7 @@ void fn_80049D8C(u8 dir, u8 team) {
                 break;
             }
             if (lbl_803C5F04.prevToggle[team][row] != lbl_803C5F04.toggle[team][row]) {
-                fn_800625A4(team, 0x30);
+                RequestMovie(team, 0x30);
                 sndFXRelated(2);
             }
         }
@@ -137,7 +137,7 @@ void fn_80049D8C(u8 dir, u8 team) {
                 lbl_803C5F04.option[row] = 0;
             }
             if (lbl_803C5F04.prevOption[row] != lbl_803C5F04.option[row]) {
-                fn_800625A4(team, 0x30);
+                RequestMovie(team, 0x30);
                 sndFXRelated(2);
             }
         } else {
@@ -165,7 +165,7 @@ void fn_80049D8C(u8 dir, u8 team) {
                 break;
             }
             if (lbl_803C5F04.prevToggle[team][row] != lbl_803C5F04.toggle[team][row]) {
-                fn_800625A4(team, 0x30);
+                RequestMovie(team, 0x30);
                 sndFXRelated(2);
             }
         }
@@ -196,7 +196,7 @@ void fn_80049C80(void) {
     possiblyTransferDataBetweenDifferentRels();
     memset(&lbl_803C5EE0, 0, sizeof(lbl_803C5EE0));
     fn_800569C8();
-    fn_800625A4(0, 0x29);
+    RequestMovie(0, 0x29);
 }
 
 // .text:0x80049878 size:0x408
@@ -334,13 +334,13 @@ void fn_800494CC(u8 team) {
                     menu.row = 3;
                 }
             }
-            fn_800625A4(0, 0x30);
+            RequestMovie(0, 0x30);
             sndFXRelated(8);
         } else if (lbl_8034E9A0.pads[team].repeat & 4) {
             if (++menu.row == menu.count) {
                 menu.row = 0;
             }
-            fn_800625A4(0, 0x30);
+            RequestMovie(0, 0x30);
             sndFXRelated(4);
         }
         lbl_803C5F04.cursor[0] = menu.row;
@@ -363,19 +363,19 @@ void fn_800494CC(u8 team) {
                 lbl_8034E978._09 = lbl_8034E978._08;
                 lbl_8034E978._08 = lbl_800FEF70[7].frame;
             }
-            fn_800625A4(0, 0x2B);
+            RequestMovie(0, 0x2B);
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
     } else if (pressed & 0x100) {
         if (lbl_803C5F04.cursor[0] == 0) {
             if (g_d_GameSettings.GameModeSelected != 5) {
-                fn_800625A4(0, 0x31);
+                RequestMovie(0, 0x31);
                 lbl_803C5F04._35 = 0;
             } else {
                 lbl_8034E9A0._48B0 = 1;
                 lbl_803C5EE0._15 = 1;
-                fn_80062A74();
-                fn_80021410();
+                LoopSound0Stop();
+                PopSoundGroupsToBase();
                 lbl_803C5F04._35 = 1;
             }
             changeScene(0xF, 6);
@@ -387,10 +387,10 @@ void fn_800494CC(u8 team) {
         if (lbl_803C5F04.cursor[0] != 0) {
             lbl_803C5F04.prevCursor[0] = lbl_803C5F04.cursor[0];
             lbl_803C5F04.cursor[0] = 0;
-            fn_800625A4(0, 0x30);
+            RequestMovie(0, 0x30);
         } else {
             lbl_803CBCF0 = 0;
-            fn_800625A4(0, 0x2A);
+            RequestMovie(0, 0x2A);
             lbl_803C5F04._30 = 5;
             lbl_803C5F04._34 = 0;
             lbl_803C5F04._35 = 1;
@@ -446,13 +446,13 @@ void fn_80049220(u8 team) {
                     menu.row = 3;
                 }
             }
-            fn_800625A4((u8)port, 0x30);
+            RequestMovie((u8)port, 0x30);
             sndFXRelated(8);
         } else if (pad.repeat & 4) {
             if (++menu.row == menu.count) {
                 menu.row = 0;
             }
-            fn_800625A4((u8)port, 0x30);
+            RequestMovie((u8)port, 0x30);
             sndFXRelated(4);
         }
         lbl_803C5F04.cursor[(u8)port] = menu.row;
@@ -472,7 +472,7 @@ void fn_80049220(u8 team) {
             lbl_8034E978._09 = lbl_8034E978._08;
             lbl_8034E978._08 = lbl_800FEF70[6].frame;
         }
-        fn_800625A4(0, 0x2C);
+        RequestMovie(0, 0x2C);
         if (pad.pressed & 0x200) {
             sndFXRelated(0x200);
         } else {
@@ -490,14 +490,14 @@ void startGameRelated(void) {
         lbl_803C5EE0._15 = 1;
         lbl_8034E9A0._48AF = 1;
         lbl_8034E978._26 = 1;
-        fn_80062A74();
-        fn_80021410();
+        LoopSound0Stop();
+        PopSoundGroupsToBase();
         lbl_803C5F04._35++;
         break;
     case 1:
         if (lbl_803C66B0.active[0] != 0 || lbl_803C66B0.active[1] != 0) {
             if (lbl_803C66B0.step[0] == 0x31 && lbl_803C66B0.step[1] != 0) {
-                fn_80062674(1);
+                PadUnlock(1);
             }
             break;
         }
@@ -525,27 +525,27 @@ void startGameRelated(void) {
         gameInitOptions._6 = 0;
         if (lbl_803C5F04._34 == 1) {
             if (g_d_GameSettings.GameModeSelected != 5) {
-                fn_80035CA4(0xF);
-                fn_80035CA4(0x12);
-                fn_80035CA4(9);
-                fn_80035CA4(6);
+                SpaniUnregister(0xF);
+                SpaniUnregister(0x12);
+                SpaniUnregister(9);
+                SpaniUnregister(6);
                 lbl_803C5EA4._0F = 0;
                 OSReport("Goto Game ..... option end \n");
-                fn_80042D38(4);
+                MenuSetState(4);
             } else {
                 transferStatsToInMemRoster(0);
                 capApplicationFunction();
-                fn_80035CA4(0xF);
-                fn_80035CA4(9);
-                fn_80035CA4(6);
-                fn_80021410();
+                SpaniUnregister(0xF);
+                SpaniUnregister(9);
+                SpaniUnregister(6);
+                PopSoundGroupsToBase();
                 lbl_803297E0.pause._08[0] = 0;
                 lbl_803C5EA4._0F = 0;
                 changeScene(0xF, 6);
                 lbl_803C5EA4._11 = 0;
                 lbl_8034E9A0._48AF = 1;
                 lbl_8034E978._26 = 1;
-                fn_80042D38(4);
+                MenuSetState(4);
             }
         } else if (g_d_GameSettings.GameModeSelected != 5) {
             lbl_803C5EA4._36 = 1;
@@ -554,11 +554,11 @@ void startGameRelated(void) {
             lbl_8034E978._00 = 5;
             lbl_8034E978._09 = lbl_8034E978._08;
             lbl_8034E978._08 = lbl_800FEF70[5].frame;
-            fn_80042D38(0xC);
+            MenuSetState(0xC);
         } else {
             lbl_803C5F04._32 = 0;
             lbl_803C5EE0._15 = 1;
-            fn_80042D38(0xB);
+            MenuSetState(0xB);
         }
         lbl_803C5F04._35 = 0;
         lbl_803C5F04._30 = 0;

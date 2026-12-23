@@ -3,31 +3,31 @@
 
 #include "mssbTypes.h"
 
-void fn_3_110634(void);
-void fn_3_110A04(void);
+void MinigameAiPickSwingFrame(void);
+void BobombDerbyClearAiPads(void);
 int fn_3_110A38(void);
-void fn_3_110AD4(void);
-void fn_3_111038(void);
+void BobombDerbyBallFxUpdate(void);
+void BobombDerbyRecordSwing(void);
 void fn_3_1111D0(void);
-void fn_3_111250(void);
-void fn_3_1112B4(void);
-void fn_3_111738(void);
-void fn_3_1118B4(void);
+void BobombDerbyEndPlay(void);
+void BobombDerbyScoreHit(void);
+void BobombDerbyLiveBall(void);
+void MinigamePitcherAutoPitch(void);
 void fn_3_111A88(void);
 void fn_3_111AC4(void);
 void fn_3_111C5C(void);
-void fn_3_111F80(void);
-void fn_3_112070(void);
-void fn_3_1120E0(void);
-void fn_3_112128(void);
-void fn_3_1121A4(void);
-void fn_3_112230(void);
-void fn_3_112450(void);
-void fn_3_112558(void);
-void fn_3_1125D0(void);
-void fn_3_112610(void);
+void BobombDerbyTurnFade(void);
+void BobombDerbyFinish(void);
+void BobombDerbyCheckRoundsDone(void);
+void BobombDerbyEndTurn(void);
+void BobombDerbyResetField(void);
+void BobombDerbyPlayInit(void);
+void BobombDerbyNextBatter(void);
+void BobombDerbyStartRound(void);
+void BobombDerbyIntro(void);
+void BobombDerbyLoad(void);
 void fn_3_1128E8(void);
-void fn_3_1128EC(void);
-void fn_3_112BD8(void);
+void BobombDerbyResultFx(void);
+void BobombDerbyTick(void);
 
 #endif // !__GAME_rep_31F0_H_

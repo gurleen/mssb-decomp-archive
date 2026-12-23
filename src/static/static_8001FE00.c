@@ -46,9 +46,9 @@ typedef struct SceneTask {
 
 extern SceneSlot lbl_80371C30[];
 extern SceneTask* lbl_803CC1B8;
-void fn_8003649C(struct SpaniTask* task, s32 id, s32 part, s32 kind, s32 value);
-void fn_80034CEC(struct SpaniTask* task);
-void fn_80034E20(struct SpaniTask* task, struct SpaniDesc* desc);
+void SlotObjPatchLayerCell(struct SpaniTask* task, s32 id, s32 part, s32 kind, s32 value);
+void SlotTaskRelease(struct SpaniTask* task);
+void SlotTaskCreate(struct SpaniTask* task, struct SpaniDesc* desc);
 void* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
 void fn_800B0A14_removeQueue(void);
 void convertTextureHeader(void* tex);
@@ -153,10 +153,10 @@ static inline SoundFile* SceneFileAt(s32 id) {
 }
 
 // .text:0x80021064 size:0x124
-void fn_80021064(void) {
+void ResetFadeTask(void) {
     SceneTask* task = lbl_803CC1B8;
 
-    fn_80034E20((struct SpaniTask*)task, (struct SpaniDesc*)lbl_800EF3B0);
+    SlotTaskCreate((struct SpaniTask*)task, (struct SpaniDesc*)lbl_800EF3B0);
     lbl_80371C30[task->slot].sprite->flags &= ~2;
     lbl_80371C30[task->slot + 1].sprite->flags &= ~2;
     lbl_80371C30[task->slot + 2].sprite->flags &= ~2;
@@ -177,11 +177,11 @@ void fn_80021064(void) {
     task->_1E = 0;
     task->_18 = 0;
     task->_1A = 0;
-    lbl_803CC1B8->func = fn_800206FC;
+    lbl_803CC1B8->func = ScreenFadeTask;
 }
 
 // .text:0x800206FC size:0x968
-void fn_800206FC(void) {
+void ScreenFadeTask(void) {
     SceneTask* task;
     u8 prev;
     s32 i;
@@ -215,14 +215,14 @@ void fn_800206FC(void) {
                 lbl_8037169C.scene = 7;
                 lbl_8037169C.duration = lbl_8037169C._0C;
                 task->_18 = 0;
-                fn_800B0A5C_insertQueue(fn_80020624, 2);
+                fn_800B0A5C_insertQueue(ScreenFadeCreateSprite, 2);
             }
         } else if (lbl_8037169C.next == 9) {
             if (lbl_8037169C._0C == 0) {
                 lbl_8037169C.scene = 8;
             } else {
                 lbl_8037169C.scene = 9;
-                fn_800B0A5C_insertQueue(fn_80020624, 2);
+                fn_800B0A5C_insertQueue(ScreenFadeCreateSprite, 2);
             }
         } else if (lbl_8037169C.next == 10) {
             if (lbl_8037169C._0C == 0) {
@@ -254,7 +254,7 @@ void fn_800206FC(void) {
                 lbl_8037169C.duration = lbl_8037169C._0C;
                 lbl_8037169C.scene = 15;
             }
-            task->_1C = fn_8000F988(&task->text, 4, 0, 0, 0x92, 0);
+            task->_1C = TextCreateForObject(&task->text, 4, 0, 0, 0x92, 0);
             lbl_80371C30[task->slot + 4].sprite->flags |= 2;
             lbl_80371C30[task->slot + 4].sprite->color &= 0xFFFFFF00;
             lbl_80366B18.boxes[task->_1C].alignX = 1;
@@ -374,8 +374,8 @@ void fn_800206FC(void) {
             lbl_8037169C._12 = 1;
             lbl_8037169C.scene = 0;
             lbl_8037169C.step = 0;
-            fn_8000FEE8(task->_1C);
-            fn_8000F8F4(&task->text);
+            TextClearSlot(task->_1C);
+            TextReleaseTaskRefs(&task->text);
         } else {
             lbl_8037169C._0E = 0xFF - (task->_18 * 0xFF) / lbl_8037169C.duration;
         }
@@ -399,7 +399,7 @@ void fn_800206FC(void) {
         lbl_8037169C._12 = 0;
         lbl_80371C30[task->slot + 2].sprite->flags |= 2;
         for (i = 2; i <= 13; i++) {
-            fn_8003649C((struct SpaniTask*)task, 2, i, 0x13, lbl_800EF4B0[lbl_8037169C._14]);
+            SlotObjPatchLayerCell((struct SpaniTask*)task, 2, i, 0x13, lbl_800EF4B0[lbl_8037169C._14]);
         }
     } else {
         lbl_80371C30[task->slot + 2].sprite->flags &= ~2;
@@ -408,7 +408,7 @@ void fn_800206FC(void) {
         lbl_8037169C._12 = 0;
         lbl_80371C30[task->slot + 3].sprite->flags |= 2;
         lbl_80371C30[task->slot + 3].sprite->color = (lbl_80371C30[task->slot + 3].sprite->color & 0xFFFFFF00) | lbl_8037169C._0E;
-        fn_8001FE00(task);
+        ScreenFadeDraw(task);
     } else {
         lbl_80371C30[task->slot + 3].sprite->flags &= ~2;
         lbl_80371C30[task->slot + 4].sprite->flags &= ~2;
@@ -430,25 +430,25 @@ clear:
 }
 
 // .text:0x80020624 size:0xD8
-void fn_80020624(void) {
+void ScreenFadeCreateSprite(void) {
     SceneTask* task = lbl_803CC1B8;
 
     if (lbl_8037169C._16 != 0) {
         fn_800B0A14_removeQueue();
         return;
     }
-    fn_80034E20((struct SpaniTask*)task, (struct SpaniDesc*)lbl_800EF470);
+    SlotTaskCreate((struct SpaniTask*)task, (struct SpaniDesc*)lbl_800EF470);
     if (lbl_8037169C.scene == 7) {
         lbl_80371C30[task->slot].sprite->_68 = 1;
         lbl_80371C30[task->slot].sprite->_5C = 0;
     }
     lbl_80371C30[task->slot].sprite->flags |= 2;
     lbl_8037169C._16 = 1;
-    lbl_803CC1B8->func = fn_8002059C;
+    lbl_803CC1B8->func = ScreenFadeEnd;
 }
 
 // .text:0x8002059C size:0x88
-void fn_8002059C(void) {
+void ScreenFadeEnd(void) {
     SceneTask* task = lbl_803CC1B8;
 
     if (lbl_8037169C.scene == 7 && lbl_80371C30[task->slot].sprite->_69 == 2) {
@@ -459,7 +459,7 @@ void fn_8002059C(void) {
         return;
     }
     lbl_8037169C._16 = 0;
-    fn_80034CEC((struct SpaniTask*)task);
+    SlotTaskRelease((struct SpaniTask*)task);
     fn_800B0A14_removeQueue();
 }
 
@@ -468,7 +468,7 @@ void changeScene(u8 scene, s16 arg1) {
     if (scene == 7) {
         lbl_8037169C._0C = arg1;
         lbl_8037169C.scene = 7;
-        fn_800B0A5C_insertQueue(fn_80020624, 2);
+        fn_800B0A5C_insertQueue(ScreenFadeCreateSprite, 2);
         return;
     }
     if (scene == 1 || scene == 6 || scene == 13) {
@@ -487,14 +487,14 @@ void changeScene(u8 scene, s16 arg1) {
 }
 
 // .text:0x800203E0 size:0xEC
-void fn_800203E0(u8 scene, s8 arg1) {
+void changeSceneQuick(u8 scene, s8 arg1) {
     if (arg1 >= 0) {
         lbl_8037169C._14 = arg1;
     }
     if (scene == 7) {
         lbl_8037169C.scene = 7;
         lbl_8037169C._0C = 1;
-        fn_800B0A5C_insertQueue(fn_80020624, 2);
+        fn_800B0A5C_insertQueue(ScreenFadeCreateSprite, 2);
         return;
     }
     if (scene == 1 || scene == 6 || scene == 13) {
@@ -513,17 +513,17 @@ void fn_800203E0(u8 scene, s8 arg1) {
 }
 
 // .text:0x80020388 size:0x58
-BOOL fn_80020388(void) {
-    return fn_80035838(&lbl_800EEFD0[lbl_803CB7CC[g_d_GameSettings.StadiumID] + 38], 13) != 0;
+BOOL ScreenFadeLoadStadiumSprite(void) {
+    return SpaniLoad(&lbl_800EEFD0[lbl_803CB7CC[g_d_GameSettings.StadiumID] + 38], 13) != 0;
 }
 
 // .text:0x80020278 size:0x110
-BOOL fn_80020278(s32 id) {
+BOOL ScreenFadeLoadTexture(s32 id) {
     SoundFile* file;
 
     if (lbl_8037169C.step == 0) {
         file = SceneFileAt(id + 45);
-        lbl_8037169C.tex = fn_800ACF34(0x20, file->size & 0x0FFFFFFF);
+        lbl_8037169C.tex = HeapAllocHigh(0x20, file->size & 0x0FFFFFFF);
         ARAMTransfer(file, lbl_8037169C.tex, 1, 0);
         lbl_8037169C._18 = id;
         lbl_8037169C._1A = 0;
@@ -541,8 +541,8 @@ BOOL fn_80020278(s32 id) {
 }
 
 // .text:0x8002024C size:0x2C
-void fn_8002024C(void) {
-    fn_800ACF14(lbl_8037169C.tex);
+void ScreenFadeFreeTexture(void) {
+    HeapFreeHigh(lbl_8037169C.tex);
 }
 
 // .text:0x80020218 size:0x34
@@ -599,7 +599,7 @@ s16 calledWhenStartingMatch(void) {
 }
 
 // .text:0x8001FE00 size:0x248
-void fn_8001FE00(SceneTask* task) {
+void ScreenFadeDraw(SceneTask* task) {
     SprtVtx vtx[4];
     struct {
         Vec pos;
@@ -627,8 +627,8 @@ void fn_8001FE00(SceneTask* task) {
     }
     sprite = lbl_80371C30[task->slot + 4].sprite;
     sprite->color = lbl_8037169C._1A | (sprite->color & 0xFFFFFF00);
-    fn_8000FE08(task->_1C, 0, lbl_8037169C._18 + 0x92);
-    fn_800B2160(1);
+    TextSetString(task->_1C, 0, lbl_8037169C._18 + 0x92);
+    SprtSetBlendMode(1);
     PSMTXTrans(trans, -320.0f, -224.0f, 0.0f);
     scale = lbl_803CBBE0 / lbl_803CBBDC;
     quad[0].pos.x = 0.0f;

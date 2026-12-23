@@ -45,8 +45,8 @@ extern struct {
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
-extern u8 fn_800639BC(s8 fielder, VecXYZ* pos, VecXYZ* prev);
-extern void fn_80063958(s8 fielder);
+extern u8 ContactTestPlayer(s8 fielder, VecXYZ* pos, VecXYZ* prev);
+extern void ClearContactSlot(s8 fielder);
 extern f32 lbl_3_data_18984[6];
 extern f32 lbl_3_data_21A14[7];
 
@@ -57,10 +57,10 @@ typedef struct {
 } UnkAC8Action;
 
 UnkAC8Action lbl_3_data_3C40[29] = {
-    { 0, fn_3_3C220 },   { 2, fn_3_4D20C },   { -1, fn_3_45394 },  { 1, fn_3_45860 },  { 1, fn_3_455B4 },
+    { 0, FielderStateIdle },   { 2, FielderStateCoverBase },   { -1, FielderStateAwaitReaction },  { 1, FielderStateChaseBall },  { 1, fn_3_455B4 },
     { -1, fn_3_48480 },  { -1, fn_3_4B128 },  { 6, fn_3_4B514 },   { 5, fn_3_4B514 },  { 0, fn_3_3CCB0 },
-    { 7, fn_3_A9D20 },   { 3, fn_3_48A54 },   { 8, fn_3_3D6AC },   { 4, fn_3_4A9AC },  { 9, fn_3_3DB78 },
-    { 10, fn_3_3B370 },  { 11, fn_3_35D28 },  { 12, fn_3_3D304 },  { 1, fn_3_45394 },  { 13, fn_3_3C1A8 },
+    { 7, FielderStateWithBall },   { 3, fn_3_48A54 },   { 8, fn_3_3D6AC },   { 4, fn_3_4A9AC },  { 9, WalkPlayerToSpot },
+    { 10, fn_3_3B370 },  { 11, fn_3_35D28 },  { 12, fn_3_3D304 },  { 1, FielderStateAwaitReaction },  { 13, fn_3_3C1A8 },
     { 14, fn_3_3E34C },  { 10, fn_3_3AE34 },  { 10, fn_3_3AE34 },  { 10, fn_3_3AE34 }, { 4, fn_3_49C18 },
     { 15, fn_3_45B88 },  { 1, fn_3_2DCF4 },   { -1, fn_3_2DAC4 },  { -1, fn_3_2D92C },
 };
@@ -71,7 +71,7 @@ static s16 lbl_3_bss_16C;
 static s16 lbl_3_bss_CC[4][20];
 static s16 lbl_3_bss_C8[2];
 
-// Frames the fielder needs to run to (x, z); written out in fn_3_52560, inlined in fn_3_26A74
+// Frames the fielder needs to run to (x, z); written out in FielderFramesToReach, inlined in FielderCatchBall
 static inline s32 framesToReach(UnkAC8Fielder* f, f32 x, f32 z) {
     f32 dist;
     f32 speed;
@@ -90,7 +90,7 @@ static inline s32 framesToReach(UnkAC8Fielder* f, f32 x, f32 z) {
     return extra + (s32)(dist / speed);
 }
 
-// fn_3_555AC's body on a fielder pointer, inlined in fn_3_55EEC
+// fn_3_555AC's body on a fielder pointer, inlined in FielderUpdatePlayerControlled
 static inline void setBaseZone(UnkAC8Fielder* f) {
     f32 lo;
     f32 hi;
@@ -132,17 +132,17 @@ static inline void setBaseZone(UnkAC8Fielder* f) {
 }
 
 // .text:0x000598D0 size:0x48 mapped:0x80698964
-void fn_3_598D0(void) {
+void FieldersUpdate(void) {
     fn_3_58688();
     if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam]) {
-        fn_3_583B8();
+        FieldersUpdateAfterHit();
     } else {
-        fn_3_3B9E4();
+        FieldersUpdateBeforeHit();
     }
 }
 
 // .text:0x0005985C size:0x74 mapped:0x806988F0
-void fn_3_5985C(s32 fielder, s32 action) {
+void FielderSetState(s32 fielder, s32 action) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
     if (fielder == -1) {
@@ -163,7 +163,7 @@ void fn_3_5985C(s32 fielder, s32 action) {
 }
 
 // .text:0x000596F8 size:0x164 mapped:0x8069878C
-void fn_3_596F8(void) {
+void FieldersApplyLineupConstants(void) {
     s32 i;
     s32 team;
 
@@ -171,7 +171,7 @@ void fn_3_596F8(void) {
     team = g_GameLogic.awayTeamBattingInd_battingTeam;
     for (i = 0; i < 10; i++) {
         if (g_GameLogic.battingOrderAndPositionMapping[team][i][1] <= 8) {
-            fn_3_6E24C(g_GameLogic.battingOrderAndPositionMapping[team][i][0],
+            setInMemFielderConstants(g_GameLogic.battingOrderAndPositionMapping[team][i][0],
                        g_GameLogic.battingOrderAndPositionMapping[team][i][1]);
         }
     }
@@ -197,10 +197,10 @@ void fn_3_596F8(void) {
 }
 
 // .text:0x000595C4 size:0x134 mapped:0x80698658
-void fn_3_595C4(void) {
+void FieldersInit(void) {
     s32 i;
 
-    fn_3_58870();
+    FieldingResetState();
     for (i = 0; i < 9; i++) {
         g_FieldingLogic._0F8[i] = 0;
         g_Fielders[i]._1CF = 100;
@@ -234,7 +234,7 @@ void fn_3_595C4(void) {
 }
 
 // .text:0x00059338 size:0x28C mapped:0x806983CC
-void fn_3_59338(void) {
+void FieldersInitReaction(void) {
     s32 i;
 
     for (i = 1; i < 10; i++) {
@@ -244,7 +244,7 @@ void fn_3_59338(void) {
             g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][i][1] -= 10;
         }
     }
-    fn_3_596F8();
+    FieldersApplyLineupConstants();
     for (i = 0; i < 9; i++) {
         g_Fielders[i]._1F1 = 0;
         g_Fielders[i]._1E3 = 0;
@@ -254,7 +254,7 @@ void fn_3_59338(void) {
 }
 
 // .text:0x000591AC size:0x18C mapped:0x80698240
-void fn_3_591AC(void) {
+void FieldersResetPositions(void) {
     f32 x;
     f32 z;
     s32 i;
@@ -262,7 +262,7 @@ void fn_3_591AC(void) {
     for (i = 0; i < 9; i++) {
         UnkAC8Fielder* f = &g_Fielders[i];
         if (g_GameLogic.pre_PostMiniGameInd != 0) {
-            fn_3_58F58(i, &x, &z);
+            FielderGetDefaultPosition(i, &x, &z);
             f->_000 = x;
             f->_008 = z;
         }
@@ -284,7 +284,7 @@ void fn_3_591AC(void) {
     if (g_GameLogic.pre_PostMiniGameInd != 0) {
         for (i = 0; i < 9; i++) {
             UnkAC8Fielder* f = &g_Fielders[i];
-            fn_3_58F58(i, &f->_000, &f->_008);
+            FielderGetDefaultPosition(i, &f->_000, &f->_008);
             f->_004 = 0.0f;
         }
     }
@@ -298,7 +298,7 @@ void fn_3_591AC(void) {
 }
 
 // .text:0x00058F58 size:0x254 mapped:0x80697FEC
-void fn_3_58F58(s32 pos, f32* x, f32* z) {
+void FielderGetDefaultPosition(s32 pos, f32* x, f32* z) {
     BOOL bunt = FALSE;
     s32 depth = g_Pitcher.pitchTotalTimeCounter <= 0 ? 1 : 2;
     s32 row;
@@ -361,7 +361,7 @@ void fn_3_58F58(s32 pos, f32* x, f32* z) {
 }
 
 // .text:0x00058E50 size:0x108 mapped:0x80697EE4
-void fn_3_58E50(void) {
+void SetupMinigameFielders(void) {
     s32 i;
 
     g_GameLogic.rosterLoc_skippingCap = 0;
@@ -373,7 +373,7 @@ void fn_3_58E50(void) {
                 s32 idx = roster == g_Minigame.minigamePlayerSelectedOrder ? 0 : i + 2;
                 UnkAC8Fielder* f;
 
-                fn_3_6E24C(roster, idx);
+                setInMemFielderConstants(roster, idx);
                 f = &g_Fielders[idx];
                 if (idx == 0) {
                     f->_1D2 = lbl_3_data_46F8[g_Minigame.minigameControlStruct.cpuControlled[i]][0];
@@ -386,11 +386,11 @@ void fn_3_58E50(void) {
 }
 
 // .text:0x00058870 size:0x5E0 mapped:0x80697904
-void fn_3_58870(void) {
+void FieldingResetState(void) {
     s32 i;
 
     if (!g_d_GameSettings.minigamesEnabled) {
-        fn_3_591AC();
+        FieldersResetPositions();
     }
     for (i = 0; i < 9; i++) {
         UnkAC8Fielder* f = &g_Fielders[i];
@@ -474,7 +474,7 @@ void fn_3_58870(void) {
         f->_1C5 = 0;
         f->_1C6 = 0;
         if (!g_d_GameSettings.minigamesEnabled) {
-            fn_3_5372C(i);
+            FielderUpdateBaseCover(i);
             if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] != 0) {
                 f->_1C5 = 1;
             }
@@ -642,7 +642,7 @@ void fn_3_58688(void) {
 }
 
 // .text:0x000583B8 size:0x2D0 mapped:0x8069744C
-void fn_3_583B8(void) {
+void FieldersUpdateAfterHit(void) {
     s32 i;
 
     for (i = 19; i > 0; i--) {
@@ -694,18 +694,18 @@ void fn_3_57BB4(void) {
         dz = g_Ball.AtBat_Contact_BallPos.z - f->_008;
         dist = dolsqrtf2(dx * dx + dz * dz);
         if (dist < lbl_3_data_4930[37]) {
-            fn_3_52F4C(fielder, f->_000, f->_008);
+            SetFielderTarget(fielder, f->_000, f->_008);
         } else {
             reach = lbl_3_data_4930[36] - 1.0f;
             dx = reach * (dx / dist) + f->_000;
             dz = reach * (dz / dist) + f->_008;
-            fn_3_52F4C(fielder, dx, dz);
+            SetFielderTarget(fielder, dx, dz);
         }
         f->_020 = f->_014;
         f->_024 = f->_01C;
     } else if (f->_18A != 0) {
         fn_3_50DD8(fielder, &dx, &dz, 1);
-        fn_3_52F4C(fielder, dx, dz);
+        SetFielderTarget(fielder, dx, dz);
         f->_020 = f->_014;
         f->_024 = f->_01C;
     }
@@ -716,7 +716,7 @@ void fn_3_57BB4(void) {
         if (f->_1B6 == 0 && lbl_3_data_49DC[25] * f->_058 < dist) {
             g_FieldingLogic._148 |= 0x200;
         }
-        lbl_3_bss_170[0] = fn_3_9FB8C(dx, dz);
+        lbl_3_bss_170[0] = Atan2Angle(dx, dz);
     }
     lbl_3_bss_16C = lbl_3_bss_170[0];
 }
@@ -806,7 +806,7 @@ void fn_3_576B4(s32 fielder) {
                     if (i <= 30 && g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > f->_0F4) {
                         g_FieldingLogic._08C->_2 = 2;
                         if (f->_203 == 0 && g_FieldingLogic._08C->_2 != 0 && f->_25A == 0) {
-                            fn_3_2F7D4(fielder);
+                            FielderInitDive(fielder);
                             g_FieldingLogic._08C->_2 = 0;
                         }
                     }
@@ -841,7 +841,7 @@ void fn_3_57488(void) {
             }
         }
         if (f->_020 > 1000.0f) {
-            fn_3_43038(g_FieldingLogic._0B0);
+            FielderInterceptBall(g_FieldingLogic._0B0);
             f->_020 = f->_014;
             f->_024 = f->_01C;
         }
@@ -874,7 +874,7 @@ void fn_3_57144(void) {
     }
     fn_3_51220();
     for (i = 0; i < 9; i++) {
-        fn_3_55EEC(i);
+        FielderUpdatePlayerControlled(i);
         lbl_3_data_3C40[g_Fielders[i]._1D3]._4(i);
         fn_3_55CC4(i);
     }
@@ -897,7 +897,7 @@ void fn_3_57144(void) {
                 dx2 = dx * dx;
                 dz2 = dz * dz;
                 if (dolsqrtf2(dx2 + dz2) <= f->_074) {
-                    if (fn_3_9CE0(f->_000, f->_008) < f->_0E8) {
+                    if (DistToBallPath(f->_000, f->_008) < f->_0E8) {
                         g_Ball.fielderAboutToGetBall_hasBall = g_FieldingLogic._0B0;
                     } else {
                         g_Ball.fielderAboutToGetBall_hasBall = -1;
@@ -920,7 +920,7 @@ void fn_3_57144(void) {
 }
 
 // .text:0x00055EEC size:0x1258 mapped:0x80694F80
-void fn_3_55EEC(s32 fielder) {
+void FielderUpdatePlayerControlled(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 frames;
     s32 i;
@@ -1009,13 +1009,13 @@ void fn_3_55EEC(s32 fielder) {
         f->_0A8[i] = dolsqrtf2(SQ(lbl_3_data_4444[i].x - f->_000) + SQ(lbl_3_data_4444[i].z - f->_008));
     }
     f->_0B8 = dolsqrtf2(SQ(lbl_3_data_4444[4].x - f->_000) + SQ(lbl_3_data_4444[4].z - f->_008));
-    f->_1F8 = fn_3_51DF0(f->_000, f->_008);
+    f->_1F8 = GetFieldZone(f->_000, f->_008);
     f->_078 = f->_074;
     f->_074 = dolsqrtf2(SQ(g_Ball.AtBat_Contact_BallPos.x - f->_000) + SQ(g_Ball.AtBat_Contact_BallPos.z - f->_008));
     if (g_Ball.AtBat_ContactResult == 0) {
         f->_080 = dolsqrtf2(SQ(g_Ball.landingSpotLocation.x - f->_000) + SQ(g_Ball.landingSpotLocation.z - f->_008));
     }
-    f->_180 = fn_3_9FB8C(f->_000, f->_008);
+    f->_180 = Atan2Angle(f->_000, f->_008);
     f->_06C = game_atan2(f->_000, f->_008);
     f->_084[fielder] = 0.0f;
     for (i = fielder + 1; i < 9; i++) {
@@ -1034,9 +1034,9 @@ void fn_3_55EEC(s32 fielder) {
         setBaseZone(f);
     }
     if (f->_252) {
-        fn_3_27860(fielder);
+        FielderResolveCatchAction(fielder);
     } else {
-        fn_3_2C698(fielder);
+        FielderCheckBallContact(fielder);
     }
     f->_068 = dolsqrtf2(SQ(f->_014 - f->_000) + SQ(f->_01C - f->_008));
     if (g_Ball.framesSinceHit < f->_1D2 || f->_1ED) {
@@ -1045,7 +1045,7 @@ void fn_3_55EEC(s32 fielder) {
         f->_1E1[1] = 0;
     }
     if (g_Ball.AtBat_ContactResult == -1 && f->_1C5) {
-        fn_3_5985C(fielder, 19);
+        FielderSetState(fielder, 19);
     }
     if (g_Ball.framesSinceHit > 60 && g_Ball.lineDriveThroughPitcherInd) {
         g_Ball.lineDriveThroughPitcherInd = 2;
@@ -1147,19 +1147,19 @@ void fn_3_55918(void) {
         for (i = 0; i < 9; i++) {
             if (g_Fielders[i]._1D3 != 17 && (g_Ball.fielderWBallIndex != i || g_FieldingLogic._116 == 0) &&
                 g_Fielders[i]._200 == 0) {
-                fn_3_5985C(i, 17);
+                FielderSetState(i, 17);
             }
         }
     }
     if (g_Ball._1BDF >= 1 && g_Ball._1BDF <= 4) {
         for (i = 0; i < 9; i++) {
-            fn_3_5985C(i, 0);
+            FielderSetState(i, 0);
         }
     } else if (g_Ball.deadBallReason != 0) {
         for (i = 0; i < 9; i++) {
             if (!(!(g_Ball._1BDF >= 1 && g_Ball._1BDF <= 4) && g_Fielders[i]._1D3 == 15 && g_Ball.deadBallReason != 0) &&
                 g_Fielders[i]._1D3 != 12 && g_Fielders[i]._252 == 0) {
-                fn_3_5985C(i, 12);
+                FielderSetState(i, 12);
             }
         }
     }
@@ -1232,7 +1232,7 @@ void fn_3_55710(s32 fielder) {
                 g_FieldingLogic._13F = 2;
                 f->_213 = i;
                 if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
-                    fn_3_6C854(g_GameLogic.teamFielding, 2);
+                    RumblePlayer(g_GameLogic.teamFielding, 2);
                 }
             } else if (r->actionCode == 3) {
                 f->_211 = 1;
@@ -1306,7 +1306,7 @@ void fn_3_55370(void) {
         f = &g_Fielders[i];
         if (!g_d_GameSettings.minigamesEnabled || g_Minigame.minigameRelatedIndex == i) {
             fn_3_54B58(i);
-            f->_07C = fn_3_9CE0(f->_000, f->_008);
+            f->_07C = DistToBallPath(f->_000, f->_008);
             if (f->_050 == 0.0f) {
                 f->_038 = 0.0f;
                 f->_03C = 0.0f;
@@ -1318,9 +1318,9 @@ void fn_3_55370(void) {
             f->_217 = 0;
         }
     }
-    fn_3_544B8();
+    FieldersUpdateGround();
     if (g_d_GameSettings.minigamesEnabled) {
-        fn_3_53F48();
+        FieldersPushApart();
         return;
     }
     if (g_Ball.fielderWBallIndex >= 0) {
@@ -1419,12 +1419,12 @@ void fn_3_54B58(s32 fielder) {
         return;
     }
     if (f->_205 == 2 || f->_205 == 5 || f->_205 == 6) {
-        f->_048 = fn_3_9FEA8(3.1415927f + atan2(-f->_144, -f->_140));
+        f->_048 = NormalizeAngleRad(3.1415927f + atan2(-f->_144, -f->_140));
         f->_1FC = 1;
         return;
     }
     if (f->_207) {
-        f->_048 = fn_3_9FEA8(atan2(-f->_144, -f->_140));
+        f->_048 = NormalizeAngleRad(atan2(-f->_144, -f->_140));
         f->_1FC = 1;
         return;
     }
@@ -1577,7 +1577,7 @@ static inline SND_VOICEID playStadiumSound(s32 stadium, s32 sound) {
     return voice;
 }
 
-void fn_3_544B8(void) {
+void FieldersUpdateGround(void) {
     UnkAC8Fielder* f;
     u32 kind;
     s32 type;
@@ -1619,7 +1619,7 @@ void fn_3_544B8(void) {
                 prev.x = f->_0D4;
                 prev.y = f->_00C;
                 prev.z = f->_0D8;
-                if (fn_800639BC(i, &pos, &prev) >= 2) {
+                if (ContactTestPlayer(i, &pos, &prev) >= 2) {
                     if (g_d_GameSettings.StadiumID == 4) {
                         playStadiumSound(4, 7);
                     } else if (g_d_GameSettings.StadiumID == 5) {
@@ -1627,7 +1627,7 @@ void fn_3_544B8(void) {
                     }
                 }
             } else {
-                fn_80063958(i);
+                ClearContactSlot(i);
             }
             if (kind == 9) {
                 fn_3_16D5E4(i + 1);
@@ -1682,7 +1682,7 @@ void fn_3_544B8(void) {
 }
 
 // .text:0x00053F48 size:0x570 mapped:0x80692FDC
-void fn_3_53F48(void) {
+void FieldersPushApart(void) {
     s32 i;
     s32 j;
     UnkAC8Fielder* a;
@@ -1741,14 +1741,14 @@ void fn_3_53F48(void) {
                     g_Minigame.starDashStunType[pj] = 1;
                     g_Minigame._1CB8[pj].x = b->_000 - a->_000;
                     g_Minigame._1CB8[pj].z = b->_008 - a->_008;
-                    fn_3_13A048(pi, pj);
+                    StarDashStealStars(pi, pj);
                     continue;
                 }
                 if (pj == g_Minigame._1D6D) {
                     g_Minigame.starDashStunType[pi] = 1;
                     g_Minigame._1CB8[pi].x = a->_000 - b->_000;
                     g_Minigame._1CB8[pi].z = a->_008 - b->_008;
-                    fn_3_13A048(pj, pi);
+                    StarDashStealStars(pj, pi);
                     continue;
                 }
             }
@@ -1764,11 +1764,11 @@ void fn_3_53F48(void) {
                 b->_000 = nx * lbl_3_data_476C[b->_1C9] + mx;
                 b->_008 = nz * lbl_3_data_476C[b->_1C9] + mz;
             }
-            if (fn_3_51798(i, &pos)) {
+            if (FielderCheckWallCollision(i, &pos)) {
                 a->_000 = a->_0D4;
                 a->_008 = a->_0D8;
             }
-            if (fn_3_51798(j, &pos)) {
+            if (FielderCheckWallCollision(j, &pos)) {
                 b->_000 = b->_0D4;
                 b->_008 = b->_0D8;
             }
@@ -1778,11 +1778,11 @@ void fn_3_53F48(void) {
 
 // .text:0x00053EE8 size:0x60 mapped:0x80692F7C
 void fn_3_53EE8(s32 fielder) {
-    fn_3_5985C(fielder, 0x13);
+    FielderSetState(fielder, 0x13);
 }
 
 // .text:0x0005372C size:0x7BC mapped:0x806927C0
-void fn_3_5372C(s32 fielder) {
+void FielderUpdateBaseCover(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     f32 dx;
     f32 dz;
@@ -1856,7 +1856,7 @@ void fn_3_5372C(s32 fielder) {
 }
 
 // .text:0x00053130 size:0x5FC mapped:0x806921C4
-s32 fn_3_53130(s32 fielder) {
+s32 FielderIsMovementBlocked(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     UnkAC8Actor* actor = lbl_8036E548.actors[9];
     s32 idx;
@@ -1869,15 +1869,15 @@ s32 fn_3_53130(s32 fielder) {
         return 2;
     }
     if (f->_20F) {
-        fn_3_25648(fielder);
+        FielderUpdateBobbleSpin(fielder);
         return 2;
     }
     if (f->_210) {
-        fn_3_251E4(fielder);
+        FielderUpdateKnockback(fielder);
         return 2;
     }
     if (f->_211) {
-        fn_3_A96FC(fielder);
+        FielderUpdateBodyCheckHit(fielder);
         return 2;
     }
     if (f->_252 == 0 && f->_25B != 0) {
@@ -1889,7 +1889,7 @@ s32 fn_3_53130(s32 fielder) {
         return 2;
     }
     if (f->_252 == 0 && f->_262 != 0) {
-        fn_3_25A68(fielder);
+        FielderUpdateDiveSlide(fielder);
         return 2;
     }
     if (g_Ball._1BDF) {
@@ -1914,7 +1914,7 @@ s32 fn_3_53130(s32 fielder) {
         return 1;
     }
     if (f->_205) {
-        fn_3_300B8(fielder);
+        FielderUpdateWallState(fielder);
         return 1;
     }
     if (f->_207) {
@@ -1922,7 +1922,7 @@ s32 fn_3_53130(s32 fielder) {
         return 1;
     }
     if (f->_203) {
-        fn_3_2F574(fielder);
+        FielderUpdateDive(fielder);
         return 1;
     }
     if (f->_1EE) {
@@ -1946,7 +1946,7 @@ s32 fn_3_53130(s32 fielder) {
 }
 
 // .text:0x000530EC size:0x44 mapped:0x80692180
-void fn_3_530EC(s32 fielder) {
+void FielderStopMoving(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
     g_Fielders[fielder]._014 = f->_000;
@@ -1959,7 +1959,7 @@ void fn_3_530EC(s32 fielder) {
 }
 
 // .text:0x00052F4C size:0x1A0 mapped:0x80691FE0
-void fn_3_52F4C(s32 fielder, f32 x, f32 z) {
+void SetFielderTarget(s32 fielder, f32 x, f32 z) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     f32 dx;
     f32 dz;
@@ -1979,7 +1979,7 @@ void fn_3_52F4C(s32 fielder, f32 x, f32 z) {
 }
 
 // .text:0x000526DC size:0x870 mapped:0x80691770
-void fn_3_526DC(s32 fielder) {
+void FielderMoveStep(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     struct _VecXYZ pos;
     f32 dx;
@@ -1997,14 +1997,14 @@ void fn_3_526DC(s32 fielder) {
         return;
     }
     if (f->_252 != 0) {
-        fn_3_261E8(fielder);
+        FielderStepCatchAction(fielder);
         f->_1A2 = 0;
         return;
     }
     if (f->_068 > 0.0f) {
         s32 angle = radToShortAngle(f->_064);
         s32 facing = radToShortAngle(f->_0BC[0]);
-        fn_3_9FCF8(angle, facing);
+        AngleDiff(angle, facing);
         if (!g_d_GameSettings.minigamesEnabled || f->_1C5 == 0) {
             if (f->_1C5 != 0 && (f->_1D3 == 2 || f->_1D3 == 18) && (f->_1DC == 4 || f->_1DC == 5)) {
                 f->_1E3 = 0;
@@ -2070,7 +2070,7 @@ void fn_3_526DC(s32 fielder) {
 speed_by_step:
     switch (f->_1D6) {
     case 0:
-        fn_3_3A234(fielder);
+        FielderUpdateRunSpeed(fielder);
         break;
     case 1:
     case 5:
@@ -2124,7 +2124,7 @@ clamp:
             f->_068 = 0.0f;
             f->_030 = f->_014 - f->_000;
             f->_034 = f->_01C - f->_008;
-            if (fn_3_51798(fielder, &pos) == 0) {
+            if (FielderCheckWallCollision(fielder, &pos) == 0) {
                 if (f->_1D6 >= 1 && f->_1D6 <= 8) {
                     f->_014 = f->_000;
                     f->_01C = f->_008;
@@ -2133,12 +2133,12 @@ clamp:
                     f->_008 = f->_01C;
                 }
             }
-            fn_3_530EC(fielder);
+            FielderStopMoving(fielder);
         } else {
             f->_030 = f->_050 * (f32)cos(f->_064);
             f->_034 = f->_050 * (f32)sin(f->_064);
-            if (fn_3_51798(fielder, &pos)) {
-                fn_3_530EC(fielder);
+            if (FielderCheckWallCollision(fielder, &pos)) {
+                FielderStopMoving(fielder);
             } else {
                 f->_000 += f->_030;
                 f->_008 += f->_034;
@@ -2153,7 +2153,7 @@ clamp:
 }
 
 // .text:0x00052560 size:0x17C mapped:0x806915F4
-int fn_3_52560(s32 fielder, f32 x, f32 z) {
+int FielderFramesToReach(s32 fielder, f32 x, f32 z) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     f32 dist;
     f32 speed;
@@ -2192,8 +2192,8 @@ void fn_3_522E0(s32 fielder, s32 frames, f32 dx, f32 dz, f32* x, f32* z, f32* di
     len = dolsqrtf2(dx * dx + dz * dz);
     nx = dx / len;
     nz = dz / len;
-    angle = fn_3_9FB8C(nx, nz);
-    if (!(f->_050 < 0.05f) && f->_19A >= 0 && fn_3_9FCF8(angle, f->_19A) > 0x2A8) {
+    angle = Atan2Angle(nx, nz);
+    if (!(f->_050 < 0.05f) && f->_19A >= 0 && AngleDiff(angle, f->_19A) > 0x2A8) {
         speed = 0.0f;
     }
     for (i = 0; i <= f->_1D1; i++) {
@@ -2241,7 +2241,7 @@ f32 fn_3_52084(s32 fielder, f32 x, f32 z) {
 }
 
 // .text:0x00051DF0 size:0x294 mapped:0x80690E84
-u8 fn_3_51DF0(f32 x, f32 z) {
+u8 GetFieldZone(f32 x, f32 z) {
     f32 xx;
     f32 dz;
     f32 dist;
@@ -2266,7 +2266,7 @@ u8 fn_3_51DF0(f32 x, f32 z) {
 }
 
 // .text:0x00051798 size:0x658 mapped:0x8069082C
-BOOL fn_3_51798(s32 fielder, struct _VecXYZ* delta) {
+BOOL FielderCheckWallCollision(s32 fielder, struct _VecXYZ* delta) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     VecSrcDst ray;
     CollisionStruct hit;
@@ -2295,13 +2295,13 @@ BOOL fn_3_51798(s32 fielder, struct _VecXYZ* delta) {
             return ret;
         }
     }
-    if (!g_d_GameSettings.minigamesEnabled && f->_0A8[0] < 70.0f && !fn_3_B7E10(f->_000, f->_008)) {
+    if (!g_d_GameSettings.minigamesEnabled && f->_0A8[0] < 70.0f && !IsFoulGround(f->_000, f->_008)) {
         return 0;
     }
     if (f->_1FB != 0) {
         return 0;
     }
-    if (fn_3_B7E10(f->_000, f->_008) || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH ||
+    if (IsFoulGround(f->_000, f->_008) || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH ||
         g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         ray.src.x = ray.dst.x = f->_000 + f->_030;
         ray.src.z = ray.dst.z = f->_008 + f->_034;
@@ -2311,7 +2311,7 @@ BOOL fn_3_51798(s32 fielder, struct _VecXYZ* delta) {
         if (!(type != 2 && type != 3 && type != 7 && type != 8 && type != 5)) {
             return 1;
         }
-        if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH && fn_3_1379A0(fielder)) {
+        if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH && StarDashFielderBlockedByObject(fielder)) {
             memcpy(delta, f, sizeof(VecXYZ));
             return 1;
         }
@@ -2334,7 +2334,7 @@ BOOL fn_3_51798(s32 fielder, struct _VecXYZ* delta) {
     ox = nx * lbl_3_data_476C[f->_1C9];
     oz = nz * lbl_3_data_476C[f->_1C9];
     ang = game_atan2(-ox, -oz);
-    reach = lbl_3_data_476C[f->_1C9] / (f32)cos(fn_3_9FEA8(ang - game_atan2(dirX, dirZ)));
+    reach = lbl_3_data_476C[f->_1C9] / (f32)cos(NormalizeAngleRad(ang - game_atan2(dirX, dirZ)));
     if (f->_25A == 2) {
         reach = lbl_3_data_7F10[f->_17A];
     }
@@ -2586,7 +2586,7 @@ s32 fn_3_50DD8(s32 fielder, f32* outX, f32* outZ, BOOL update) {
 // .text:0x00050C20 size:0x1B8 mapped:0x8068FCB4
 void fn_3_50C20(s32 fielder, f32* outX, f32* outZ) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
-    s32 angle = fn_3_9FB8C(f->_028 - f->_000, f->_02C - f->_008);
+    s32 angle = Atan2Angle(f->_028 - f->_000, f->_02C - f->_008);
     f32 x;
     f32 z;
 
@@ -2628,11 +2628,11 @@ void fn_3_50C20(s32 fielder, f32* outX, f32* outZ) {
 s32 fn_3_50898(s32 fielder, f32* x, f32* z) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 frame = f->_186 - g_Ball.framesSinceHit + 1;
-    s32 angle = fn_3_9FB8C(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+    s32 angle = Atan2Angle(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                            g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
     s32 i;
 
-    if (fn_3_9FCF8(angle, f->_180) < lbl_3_data_49DC[27]) {
+    if (AngleDiff(angle, f->_180) < lbl_3_data_49DC[27]) {
         return 0;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -2739,7 +2739,7 @@ void fn_3_4FB34(s32 fielder) {
             }
             continue;
         }
-        frames = start + fn_3_52560(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
+        frames = start + FielderFramesToReach(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
                                     g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
         if (frames < i - margin) {
             if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->_0F4) {
@@ -2776,7 +2776,7 @@ void fn_3_4FB34(s32 fielder) {
                 diff = prevFrames - i;
                 off = 0;
                 for (k = 5; k < 75; k += 5) {
-                    frames = start + fn_3_52560(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i + k].pos.x,
+                    frames = start + FielderFramesToReach(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i + k].pos.x,
                                                 g_Ball.physicsSubstruct.futureCoordsAndDist[i + k].pos.z);
                     if (frames < i + k) {
                         off = k;
@@ -2785,7 +2785,7 @@ void fn_3_4FB34(s32 fielder) {
                 }
                 off += 10;
                 for (k = 5; k < 30; k += 5) {
-                    frames = start + fn_3_52560(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i + k].pos.x,
+                    frames = start + FielderFramesToReach(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i + k].pos.x,
                                                 g_Ball.physicsSubstruct.futureCoordsAndDist[i + k].pos.z);
                     if (diff <= frames - (i + k)) {
                         break;
@@ -2826,7 +2826,7 @@ void fn_3_4FB34(s32 fielder) {
         f->_1DB = 1;
     }
     if (fielder <= 5 && (f->_1DD == 1 || f->_1DD == 2)) {
-        zone = fn_3_51DF0(g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
+        zone = GetFieldZone(g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
         if (f->_1DD == 2) {
             if (zone >= 2) {
                 f->_1DD = 4;
@@ -2847,11 +2847,11 @@ void fn_3_4FB34(s32 fielder) {
                 g_FieldingLogic._0F2 |= 1 << fielder;
             }
         } else if (fielder <= 5 && result == 1) {
-            if (fn_3_9FCF8((s16)fn_3_9FB8C(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
+            if (AngleDiff((s16)Atan2Angle(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
                                       g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z),
                            f->_180) < 128) {
                 arrive = f->_186 + 20 +
-                         fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
+                         EstimateTravelFrames(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
                                     g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z,
                                     lbl_3_data_4444[1].x, lbl_3_data_4444[1].z);
                 if (g_RunningLogic._0E - 20 > arrive) {
@@ -2888,7 +2888,7 @@ void fn_3_4F504(s32 fielder) {
             i += 3;
             continue;
         }
-        frames = fn_3_52560(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
+        frames = FielderFramesToReach(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
                             g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
         catchFrame = start + frames - 5;
         if (catchFrame < i) {
@@ -2952,7 +2952,7 @@ void fn_3_4F504(s32 fielder) {
         }
     } else if (result == 1) {
         arrive = f->_186 + 60 +
-                 fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
+                 EstimateTravelFrames(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
                             g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z,
                             lbl_3_data_4444[1].x, lbl_3_data_4444[1].z);
         if (g_RunningLogic._0E + 30 > arrive) {
@@ -2988,7 +2988,7 @@ void fn_3_4EFC8(s32 fielder, BOOL flag) {
             i += 3;
             continue;
         }
-        frames = fn_3_52560(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
+        frames = FielderFramesToReach(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
                             g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
         catchFrame = start + frames - 5;
         if (catchFrame < i) {
@@ -3050,7 +3050,7 @@ void fn_3_4EFC8(s32 fielder, BOOL flag) {
         }
     } else if (result == 1) {
         arrive = f->_186 + 60 +
-                 fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
+                 EstimateTravelFrames(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
                             g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z,
                             lbl_3_data_4444[1].x, lbl_3_data_4444[1].z);
         if (g_RunningLogic._0E + 30 > arrive) {
@@ -3185,9 +3185,9 @@ void fn_3_4E638(void) {
                              SQ(g_Ball.throwTarget.z - g_Ball.throwStartingLocation.z));
         ballLen = dolsqrtf2(SQ(g_Ball.throwStartingLocation.x - g_Ball.AtBat_Contact_BallPos.x) +
                             SQ(g_Ball.throwStartingLocation.z - g_Ball.AtBat_Contact_BallPos.z));
-        throwAngle = fn_3_9FB8C(g_Ball.throwTarget.x - g_Ball.throwStartingLocation.x,
+        throwAngle = Atan2Angle(g_Ball.throwTarget.x - g_Ball.throwStartingLocation.x,
                                 g_Ball.throwTarget.z - g_Ball.throwStartingLocation.z);
-        diff = fn_3_9FCF8(throwAngle, (s16)fn_3_9FB8C(g_Ball.AtBat_Contact_BallPos.x - g_Ball.throwStartingLocation.x,
+        diff = AngleDiff(throwAngle, (s16)Atan2Angle(g_Ball.AtBat_Contact_BallPos.x - g_Ball.throwStartingLocation.x,
                                                  g_Ball.AtBat_Contact_BallPos.z - g_Ball.throwStartingLocation.z));
         if (g_Ball.framesSinceThrowStarted > 5 && (3.0f + throwLen < ballLen || (throwLen < ballLen && diff < 0x20))) {
             g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 1;
@@ -3231,14 +3231,14 @@ void fn_3_4E1BC(void) {
     for (i = 0; i < 2; i++) {
         UnkAC8Fielder* f = &g_Fielders[best[i]];
 
-        fn_3_43038(best[i]);
+        FielderInterceptBall(best[i]);
         if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam]) {
-            fn_3_5985C(best[i], 18);
+            FielderSetState(best[i], 18);
         } else if (i == 0) {
-            fn_3_5985C(best[i], 15);
+            FielderSetState(best[i], 15);
             g_FieldingLogic._0B0 = best[i];
         } else {
-            fn_3_5985C(best[i], 16);
+            FielderSetState(best[i], 16);
         }
         if (f->_18C >= 0 && f->_18C <= 5) {
             fn_3_4B8D0(best[i]);
@@ -3251,7 +3251,7 @@ void fn_3_4E1BC(void) {
 }
 
 // .text:0x0004DC14 size:0x5A8 mapped:0x8068CCA8
-void fn_3_4DC14(s32 fielder) {
+void FielderBobbleBall(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 hAngle;
     s32 target = -1;
@@ -3274,7 +3274,7 @@ void fn_3_4DC14(s32 fielder) {
             h = lbl_3_data_4618.chemBobbleMults[1];
         }
         for (i = 0; i < 9; i++) {
-            if (i != fielder && fn_3_6D658(g_GameLogic.teamFielding, f->_17A, g_Fielders[i]._17A) >= lbl_3_data_4638[2]) {
+            if (i != fielder && GetCharChemistry(g_GameLogic.teamFielding, f->_17A, g_Fielders[i]._17A) >= lbl_3_data_4638[2]) {
                 if (f->_084[i] < h && f->_084[i] < 999.9f) {
                     target = i;
                     h = f->_084[i];
@@ -3303,9 +3303,9 @@ void fn_3_4DC14(s32 fielder) {
     } else {
         lift = speed * lbl_3_data_5CDC[pass + 5];
     }
-    travel = fn_3_9FD28(g_Ball.ballTravelAngle + 0x800);
+    travel = WrapAngleSigned(g_Ball.ballTravelAngle + 0x800);
     if (pass != 0) {
-        angle = fn_3_9FB8C(g_Fielders[target]._000 - f->_000, g_Fielders[target]._008 - f->_008);
+        angle = Atan2Angle(g_Fielders[target]._000 - f->_000, g_Fielders[target]._008 - f->_008);
         hAngle = angle + RandomInt_Game(0x200);
         hAngle -= 0x100;
         if (pass == 1) {
@@ -3316,21 +3316,21 @@ void fn_3_4DC14(s32 fielder) {
     } else if (f->_254 == 0) {
         vAngle = RandomInt_Game_Range(lbl_3_data_48C8[mode][0], lbl_3_data_48C8[mode][1]);
         spread = RandomInt_Game_Range(lbl_3_data_48C8[mode][2], lbl_3_data_48C8[mode][3]);
-        hAngle = fn_3_9FD28(spread + travel);
+        hAngle = WrapAngleSigned(spread + travel);
     } else if (!slow) {
         vAngle = RandomInt_Game_Range(lbl_3_data_48C8[mode][4], lbl_3_data_48C8[mode][5]);
         spread = RandomInt_Game_Range(lbl_3_data_48C8[mode][6], lbl_3_data_48C8[mode][7]);
         if (f->_254 == 1) {
             spread = -spread;
         }
-        hAngle = fn_3_9FD28(spread + travel);
+        hAngle = WrapAngleSigned(spread + travel);
     } else {
         vAngle = RandomInt_Game_Range(lbl_3_data_48C8[mode][8], lbl_3_data_48C8[mode][9]);
         spread = RandomInt_Game_Range(lbl_3_data_48C8[mode][10], lbl_3_data_48C8[mode][11]);
         if (f->_254 == 1) {
             spread = -spread;
         }
-        hAngle = fn_3_9FD28(spread + travel);
+        hAngle = WrapAngleSigned(spread + travel);
     }
     getComponentsFromSAng(vAngle, &h, &velocity.y);
     velocity.y *= lift;
@@ -3376,10 +3376,10 @@ void fn_3_4DC14(s32 fielder) {
         g_Ball.fielderWithBallIndexStored = fielder;
     }
     if (g_Ball.numFieldersWhoHandledBallDuringPlay == 1) {
-        if (fn_3_B7E10(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z)) {
+        if (IsFoulGround(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z)) {
             g_Ball.bobbleLocation_1fair_2foul = 2;
             if (g_Ball.ballInitialHitDoneInd == 0 && g_Ball.framesOnGroundUntilPickedUp != 0) {
-                fn_3_A0F0();
+                CountFoulStrike();
             }
         } else {
             g_Ball.bobbleLocation_1fair_2foul = 1;
@@ -3389,9 +3389,9 @@ void fn_3_4DC14(s32 fielder) {
         }
     }
     if (pass != 0) {
-        fn_3_90220(f->_17A, 0);
+        PlayCharVoice(f->_17A, 0);
     } else if (f->_258 != 4) {
-        fn_3_90220(f->_17A, 10);
+        PlayCharVoice(f->_17A, 10);
     }
     playSoundEffect(0x16F);
     g_Ball.currentStarSwing = 0;
@@ -3412,7 +3412,7 @@ BOOL fn_3_4DB84(s32 fielder) {
 }
 
 // .text:0x0004D20C size:0x978 mapped:0x8068C2A0
-void fn_3_4D20C(s32 fielder) {
+void FielderStateCoverBase(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 base;
     f32 dx;
@@ -3433,7 +3433,7 @@ void fn_3_4D20C(s32 fielder) {
         (g_Ball.framesSinceHit < f->_1D2 && fielder == 0)) {
         return;
     }
-    if (fn_3_53130(fielder) == 0) {
+    if (FielderIsMovementBlocked(fielder) == 0) {
         if (g_FieldingLogic._0C4 == f->_18C) {
             fn_3_A7C88();
         }
@@ -3454,7 +3454,7 @@ void fn_3_4D20C(s32 fielder) {
                 f->_008 += f->_034;
                 f->_068 = dist - step;
             } else if (f->_252) {
-                fn_3_261E8(fielder);
+                FielderStepCatchAction(fielder);
                 f->_1A2 = 0;
             } else {
                 base = f->_18C;
@@ -3462,9 +3462,9 @@ void fn_3_4D20C(s32 fielder) {
                     if (f->_1D8[0] == 1) {
                         fn_3_4CFB0();
                     } else {
-                        fn_3_52F4C(fielder, lbl_3_data_4444[base].x, lbl_3_data_4444[base].z);
+                        SetFielderTarget(fielder, lbl_3_data_4444[base].x, lbl_3_data_4444[base].z);
                     }
-                    fn_3_526DC(fielder);
+                    FielderMoveStep(fielder);
                 } else if (g_FieldingLogic._101[base] == 1) {
                     if (f->_0A8[base] > lbl_3_data_4780[f->_1C9]) {
                         dx = lbl_3_data_4444[base].x - f->_000;
@@ -3483,7 +3483,7 @@ void fn_3_4D20C(s32 fielder) {
                         if (dolsqrtf2(dx * dx + dz * dz) < 0.1f) {
                             f->_000 = lbl_3_data_4444[f->_18C].x;
                             f->_008 = lbl_3_data_4444[f->_18C].z;
-                            fn_3_530EC(fielder);
+                            FielderStopMoving(fielder);
                         } else {
                             f->_030 = dx / 5.0f;
                             f->_034 = dz / 5.0f;
@@ -3500,7 +3500,7 @@ void fn_3_4D20C(s32 fielder) {
         if (f->_1D7 == 1 && f->_050 != 0.0f) {
             f->_17E = f->_068 / f->_058;
         }
-        fn_3_5372C(fielder);
+        FielderUpdateBaseCover(fielder);
         if (g_Ball.fielderBeingThrownTo == fielder) {
             fn_3_4E638();
         }
@@ -3533,58 +3533,58 @@ void fn_3_4CFB0(void) {
         x = lbl_3_data_4444[g_Fielders[0]._18C].x;
         z = lbl_3_data_4444[g_Fielders[0]._18C].z;
     }
-    fn_3_52F4C(0, x, z);
+    SetFielderTarget(0, x, z);
 }
 
 // .text:0x0004C9C8 size:0x5E8 mapped:0x8068BA5C
-void fn_3_4C9C8(void) {
+void AssignBaseCoverage(void) {
     s32 i;
 
     if (g_FieldingLogic._0F8[1] == 0) {
         g_Fielders[1]._18C = 0;
-        fn_3_5985C(1, 1);
+        FielderSetState(1, 1);
         g_FieldingLogic._0D0[0] = 1;
     } else if (g_Ball.hitClassification2 == 7) {
         g_Fielders[0]._18C = 0;
-        fn_3_5985C(0, 1);
+        FielderSetState(0, 1);
         g_FieldingLogic._0D0[0] = 0;
     }
     if (g_FieldingLogic._0F8[2] == 0) {
         g_Fielders[2]._18C = 1;
-        fn_3_5985C(2, 1);
+        FielderSetState(2, 1);
         g_FieldingLogic._0D0[1] = 2;
     } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[2]._186].pos.z < lbl_3_data_4444[1].z) {
         g_Fielders[3]._18C = 1;
-        fn_3_5985C(3, 1);
+        FielderSetState(3, 1);
         g_FieldingLogic._0D0[1] = 3;
     } else {
         g_Fielders[0]._18C = 1;
-        fn_3_5985C(0, 1);
+        FielderSetState(0, 1);
         g_FieldingLogic._0D0[1] = 0;
         g_Fielders[0]._1D8[0] = 1;
     }
     if (g_FieldingLogic._0F8[4] == 0) {
         g_Fielders[4]._18C = 3;
-        fn_3_5985C(4, 1);
+        FielderSetState(4, 1);
         g_FieldingLogic._0D0[3] = 4;
     } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[4]._186].pos.z < lbl_3_data_4444[3].z) {
         g_Fielders[5]._18C = 3;
-        fn_3_5985C(5, 1);
+        FielderSetState(5, 1);
         g_FieldingLogic._0D0[3] = 5;
     } else {
         g_Fielders[0]._18C = 3;
-        fn_3_5985C(0, 1);
+        FielderSetState(0, 1);
         g_FieldingLogic._0D0[3] = 0;
         g_Fielders[0]._1D8[0] = 1;
     }
     if (g_Ball.Hit_HorizontalAngle < 0x400 || g_Ball.hitClassification3 == 7) {
         if (g_FieldingLogic._0F8[5] == 0) {
             g_Fielders[5]._18C = 2;
-            fn_3_5985C(5, 1);
+            FielderSetState(5, 1);
             g_FieldingLogic._0D0[2] = 5;
         } else if (g_FieldingLogic._0F8[3] == 0) {
             g_Fielders[3]._18C = 2;
-            fn_3_5985C(3, 1);
+            FielderSetState(3, 1);
             g_FieldingLogic._0D0[2] = 3;
         } else {
             g_Fielders[3]._18C = 2;
@@ -3592,11 +3592,11 @@ void fn_3_4C9C8(void) {
         }
     } else if (g_FieldingLogic._0F8[3] == 0) {
         g_Fielders[3]._18C = 2;
-        fn_3_5985C(3, 1);
+        FielderSetState(3, 1);
         g_FieldingLogic._0D0[2] = 3;
     } else if (g_FieldingLogic._0F8[5] == 0) {
         g_Fielders[5]._18C = 2;
-        fn_3_5985C(5, 1);
+        FielderSetState(5, 1);
         g_FieldingLogic._0D0[2] = 5;
     } else {
         g_Fielders[3]._18C = 2;
@@ -3707,7 +3707,7 @@ void fn_3_4BA0C(void) {
                 f = &g_Fielders[pick];
                 f->_18C = base;
                 f->_1D7 = 1;
-                fn_3_5985C(pick, 1);
+                FielderSetState(pick, 1);
                 g_FieldingLogic._0D0[base] = pick;
                 if (g_FieldingLogic._0D8 == pick) {
                     g_FieldingLogic._0D8 = -1;
@@ -3728,13 +3728,13 @@ void fn_3_4BA0C(void) {
                 }
             }
             if (pick >= 0) {
-                fn_3_5985C(g_FieldingLogic._0D0[farBase], 12);
+                FielderSetState(g_FieldingLogic._0D0[farBase], 12);
                 g_Fielders[g_FieldingLogic._0D0[farBase]]._1D5 = 3;
                 fn_3_4B8D0(g_FieldingLogic._0D0[farBase]);
                 f = &g_Fielders[pick];
                 f->_18C = farBase;
                 f->_1D7 = 1;
-                fn_3_5985C(pick, 1);
+                FielderSetState(pick, 1);
                 g_FieldingLogic._0D0[farBase] = pick;
                 if (g_FieldingLogic._0D8 == pick) {
                     g_FieldingLogic._0D8 = -1;
@@ -3776,7 +3776,7 @@ void fn_3_4BA0C(void) {
                 }
                 g_Fielders[pick]._18C = 5;
                 g_Fielders[pick]._1D7 = 2;
-                fn_3_5985C(pick, 14);
+                FielderSetState(pick, 14);
                 g_FieldingLogic._0D8 = pick;
             }
         }
@@ -3801,7 +3801,7 @@ void fn_3_4B8D0(s32 fielder) {
         f->_18C = -1;
         f->_1D7 = 0;
         if (f->_1D3 == 1) {
-            fn_3_5985C(fielder, 0xC);
+            FielderSetState(fielder, 0xC);
         }
     } else if (base == 5) {
         f->_18C = -1;
@@ -3809,7 +3809,7 @@ void fn_3_4B8D0(s32 fielder) {
         f->_1D7 = 0;
         g_FieldingLogic.playerAtMoundCutoffLocation = 0;
         if (f->_1D3 == 0xE) {
-            fn_3_5985C(fielder, 0xC);
+            FielderSetState(fielder, 0xC);
         }
     }
 }
@@ -3819,9 +3819,9 @@ void fn_3_4B514(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     f32 offset = 0.0f;
 
-    if (fn_3_53130(fielder) == 0) {
+    if (FielderIsMovementBlocked(fielder) == 0) {
         if (f->_1D4 >= 2) {
-            fn_3_52F4C(fielder, lbl_3_data_44B4[f->_1D4].x, lbl_3_data_44B4[f->_1D4].z);
+            SetFielderTarget(fielder, lbl_3_data_44B4[f->_1D4].x, lbl_3_data_44B4[f->_1D4].z);
         } else {
             if (fielder == 6) {
                 offset = 10.0f;
@@ -3829,9 +3829,9 @@ void fn_3_4B514(s32 fielder) {
             if (fielder == 8) {
                 offset = -10.0f;
             }
-            fn_3_52F4C(fielder, f->_000 + offset, f->_008 - 20.0f);
+            SetFielderTarget(fielder, f->_000 + offset, f->_008 - 20.0f);
         }
-        fn_3_5985C(fielder, 6);
+        FielderSetState(fielder, 6);
     }
 }
 
@@ -3843,7 +3843,7 @@ void fn_3_4B128(s32 fielder) {
     f32 z;
     s32 angle;
 
-    switch (fn_3_53130(fielder)) {
+    switch (FielderIsMovementBlocked(fielder)) {
     case 2:
         return;
     case 1:
@@ -3851,12 +3851,12 @@ void fn_3_4B128(s32 fielder) {
     default:
         if (g_FieldingLogic._0C4 >= 1 && g_FieldingLogic._0C4 <= 3 && g_FieldingLogic._0E6 == 1 &&
             (g_FieldingLogic._0C4 == 2 || fielder != 7)) {
-            angle = fn_3_9FB8C(g_Ball.throwDestination.x - g_Ball.AtBat_Contact_BallPos.x,
+            angle = Atan2Angle(g_Ball.throwDestination.x - g_Ball.AtBat_Contact_BallPos.x,
                                 g_Ball.throwDestination.z - g_Ball.AtBat_Contact_BallPos.z);
             getComponentsFromSAng(angle, &cx, &cz);
             x = 20.0f * cx + lbl_3_data_4444[g_FieldingLogic._0C4].x;
             z = 20.0f * cz + lbl_3_data_4444[g_FieldingLogic._0C4].z;
-            angle = fn_3_9FB8C(x, z);
+            angle = Atan2Angle(x, z);
             if (angle <= 0x800 &&
                 ((angle < 0x300 && fielder == 8) || (angle > 0x500 && fielder == 6) ||
                  (angle < 0x400 && (fielder == 7 || fielder == 8)) || (angle >= 0x400 && (fielder == 7 || fielder == 6)))) {
@@ -3868,14 +3868,14 @@ void fn_3_4B128(s32 fielder) {
                     }
                     z = 30.0f;
                 }
-                fn_3_52F4C(fielder, x, z);
+                SetFielderTarget(fielder, x, z);
             }
         }
-        fn_3_526DC(fielder);
+        FielderMoveStep(fielder);
         if (g_Fielders[fielder]._068 < 5.0f) {
-            fn_3_5985C(fielder, 12);
+            FielderSetState(fielder, 12);
         } else if (g_Ball.numberOfThrowsDuringPlay >= 2) {
-            fn_3_5985C(fielder, 12);
+            FielderSetState(fielder, 12);
         }
         break;
     }
@@ -3894,7 +3894,7 @@ void fn_3_4A9AC(s32 fielder) {
     f32 dx2;
     f32 dz2;
 
-    switch (fn_3_53130(fielder)) {
+    switch (FielderIsMovementBlocked(fielder)) {
     case 2:
         return;
     case 1:
@@ -3918,7 +3918,7 @@ void fn_3_4A9AC(s32 fielder) {
             x = 10.0f * g_Ball.ballVelocityPercent.x + g_Fielders[target]._014;
             z = 10.0f * g_Ball.ballVelocityPercent.z + g_Fielders[target]._01C;
         }
-        fn_3_52F4C(fielder, x, z);
+        SetFielderTarget(fielder, x, z);
         if (fielder >= 6) {
             if (target >= 6 && f->_068 < 20.0f) {
                 f->_1D6 = 5;
@@ -3928,7 +3928,7 @@ void fn_3_4A9AC(s32 fielder) {
             } else if (f->_068 < 20.0f) {
                 f->_1D6 = 6;
             }
-            kind = fn_3_B7E44(f->_070, f->_180);
+            kind = ClassifyBallDistance(f->_070, f->_180);
             if (kind == 2) {
                 f->_1D6 = 8;
             }
@@ -3944,11 +3944,11 @@ void fn_3_4A9AC(s32 fielder) {
                 break;
             }
         }
-        fn_3_526DC(fielder);
+        FielderMoveStep(fielder);
         break;
     }
     if (g_Ball.ballState != 0 && g_Ball.ballState != 3) {
-        fn_3_5985C(fielder, 12);
+        FielderSetState(fielder, 12);
         if (fielder <= 5) {
             f->_1D6 = 7;
         } else {
@@ -3961,8 +3961,8 @@ void fn_3_4A9AC(s32 fielder) {
         dx2 = dx * dx;
         dz2 = dz * dz;
         if (dolsqrtf2(dx2 + dz2) < f->_074 && f->_1C5) {
-            fn_3_43038(fielder);
-            fn_3_5985C(fielder, 18);
+            FielderInterceptBall(fielder);
+            FielderSetState(fielder, 18);
             g_Ball.fielderAboutToGetBall_hasBall = -1;
         }
     }
@@ -3978,7 +3978,7 @@ void fn_3_4A408(s32 fielder, f32* x, f32* z) {
 
     if (g_Ball.AtBat_ContactResult == 0) {
         frame = g_Ball.framesUntilBallHitsGround + 30;
-        if (fn_3_52560(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+        if (FielderFramesToReach(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                        g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z) < g_Ball.framesUntilBallHitsGround + 30) {
             *x = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x;
             *z = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
@@ -3988,8 +3988,8 @@ void fn_3_4A408(s32 fielder, f32* x, f32* z) {
         }
         return;
     }
-    if (fn_3_9CE0(f->_000, f->_008) < 1.0f) {
-        fn_3_5985C(fielder, 12);
+    if (DistToBallPath(f->_000, f->_008) < 1.0f) {
+        FielderSetState(fielder, 12);
         f->_1D5 = 3;
         return;
     }
@@ -4004,7 +4004,7 @@ void fn_3_4A408(s32 fielder, f32* x, f32* z) {
             return;
         }
     }
-    if (fn_3_52560(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.x,
+    if (FielderFramesToReach(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.x,
                    g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.z) < 30) {
         *x = g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.x;
         *z = g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.z;
@@ -4015,86 +4015,86 @@ void fn_3_4A408(s32 fielder, f32* x, f32* z) {
 }
 
 // .text:0x0004A124 size:0x2E4 mapped:0x806891B8
-void fn_3_4A124(void) {
+void AssignOutfieldRoles(void) {
     s32 i;
 
     if (g_Ball.hitClassification3 == 5) {
         if (g_FieldingLogic._0F8[2] == 1 || g_FieldingLogic._0F8[2] == 10 || g_FieldingLogic._0F8[2] == 11) {
-            fn_3_49F40(8, 0);
-            fn_3_49F40(6, 7);
-            fn_3_49F40(7, 1);
+            SetFielderAssignment(8, 0);
+            SetFielderAssignment(6, 7);
+            SetFielderAssignment(7, 1);
         } else if (g_FieldingLogic._0F8[4] == 1 || g_FieldingLogic._0F8[4] == 10 || g_FieldingLogic._0F8[4] == 11) {
-            fn_3_49F40(6, 0);
-            fn_3_49F40(7, 1);
-            fn_3_49F40(8, 4);
+            SetFielderAssignment(6, 0);
+            SetFielderAssignment(7, 1);
+            SetFielderAssignment(8, 4);
         } else {
-            fn_3_49F40(7, 0);
+            SetFielderAssignment(7, 0);
             if (g_Ball.Hit_HorizontalAngle < 0x400) {
-                fn_3_49F40(8, 0);
-                fn_3_49F40(6, 7);
+                SetFielderAssignment(8, 0);
+                SetFielderAssignment(6, 7);
             } else {
-                fn_3_49F40(6, 0);
-                fn_3_49F40(8, 4);
+                SetFielderAssignment(6, 0);
+                SetFielderAssignment(8, 4);
             }
         }
     } else if (g_Ball.hitClassification3 == 6) {
-        fn_3_49F40(7, 0);
+        SetFielderAssignment(7, 0);
         if (g_Ball.Hit_HorizontalAngle >= 0x3E0 && g_Ball.Hit_HorizontalAngle < 0x420) {
-            fn_3_49F40(8, 0);
-            fn_3_49F40(6, 0);
+            SetFielderAssignment(8, 0);
+            SetFielderAssignment(6, 0);
         } else if (g_Ball.Hit_HorizontalAngle < 0x400) {
-            fn_3_49F40(8, 0);
-            fn_3_49F40(6, 7);
+            SetFielderAssignment(8, 0);
+            SetFielderAssignment(6, 7);
         } else {
-            fn_3_49F40(6, 0);
-            fn_3_49F40(8, 6);
+            SetFielderAssignment(6, 0);
+            SetFielderAssignment(8, 6);
         }
     } else if (g_Ball.hitClassification3 == 7) {
         if (g_FieldingLogic._0F8[1] != 1 && g_FieldingLogic._0F8[1] != 10 && g_FieldingLogic._0F8[1] != 11) {
-            fn_3_49F40(8, 0);
-            fn_3_49F40(6, 1);
-            fn_3_49F40(7, 1);
+            SetFielderAssignment(8, 0);
+            SetFielderAssignment(6, 1);
+            SetFielderAssignment(7, 1);
         } else {
-            fn_3_49F40(6, 1);
-            fn_3_49F40(7, 1);
-            fn_3_49F40(8, 1);
+            SetFielderAssignment(6, 1);
+            SetFielderAssignment(7, 1);
+            SetFielderAssignment(8, 1);
         }
     } else if (g_Ball.hitClassification3 == 8) {
         if (g_FieldingLogic._0F8[1] != 1 && g_FieldingLogic._0F8[1] != 10 && g_FieldingLogic._0F8[1] != 11) {
-            fn_3_49F40(6, 0);
-            fn_3_49F40(7, 1);
-            fn_3_49F40(8, 1);
+            SetFielderAssignment(6, 0);
+            SetFielderAssignment(7, 1);
+            SetFielderAssignment(8, 1);
         } else {
-            fn_3_49F40(6, 1);
-            fn_3_49F40(7, 1);
-            fn_3_49F40(8, 1);
+            SetFielderAssignment(6, 1);
+            SetFielderAssignment(7, 1);
+            SetFielderAssignment(8, 1);
         }
     } else {
-        fn_3_49F40(6, 1);
-        fn_3_49F40(7, 1);
-        fn_3_49F40(8, 4);
+        SetFielderAssignment(6, 1);
+        SetFielderAssignment(7, 1);
+        SetFielderAssignment(8, 4);
         for (i = 2; i < 6; i++) {
-            fn_3_49F40(i, 0);
+            SetFielderAssignment(i, 0);
         }
     }
 }
 
 // .text:0x00049F40 size:0x1E4 mapped:0x80688FD4
-void fn_3_49F40(s32 fielder, s32 kind) {
+void SetFielderAssignment(s32 fielder, s32 kind) {
     if (g_FieldingLogic._0F8[fielder] != 0) {
         return;
     }
     g_Fielders[fielder]._1D4 = kind;
     if (kind == 0) {
         if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] != 0) {
-            fn_3_5985C(fielder, 3);
+            FielderSetState(fielder, 3);
         } else {
-            fn_3_5985C(fielder, 0x18);
+            FielderSetState(fielder, 0x18);
         }
     } else if (kind == 1) {
-        fn_3_5985C(fielder, 8);
+        FielderSetState(fielder, 8);
     } else {
-        fn_3_5985C(fielder, 7);
+        FielderSetState(fielder, 7);
         if (kind == 2 || kind == 4) {
             g_Fielders[fielder]._190 = 1;
         }
@@ -4126,7 +4126,7 @@ void fn_3_49EA8(s32 fielder) {
         return;
     }
     g_Fielders[fielder]._18C = 7;
-    fn_3_5985C(fielder, 0xE);
+    FielderSetState(fielder, 0xE);
     g_Fielders[fielder]._1D6 = 0;
     g_Fielders[fielder]._190 = -1;
 }
@@ -4138,7 +4138,7 @@ void fn_3_49C18(s32 fielder) {
     f32 x;
     f32 z;
 
-    switch (fn_3_53130(fielder)) {
+    switch (FielderIsMovementBlocked(fielder)) {
     case 2:
         return;
     case 1:
@@ -4148,17 +4148,17 @@ void fn_3_49C18(s32 fielder) {
             fn_3_499C4(fielder, &pos);
             x = pos.x;
             z = pos.z;
-            fn_3_52F4C(fielder, x, z);
+            SetFielderTarget(fielder, x, z);
             f->_1FF = 1;
         }
         if (f->_1FF == 1) {
-            fn_3_526DC(fielder);
+            FielderMoveStep(fielder);
             fn_3_494F4(fielder);
         }
         break;
     }
     if (g_Ball.ballState != 0 && g_Ball.ballState != 3) {
-        fn_3_5985C(fielder, 12);
+        FielderSetState(fielder, 12);
         if (fielder <= 5) {
             f->_1D6 = 7;
         } else {
@@ -4238,7 +4238,7 @@ void fn_3_494F4(s32 fielder) {
         reach = lbl_3_data_4930[36] - 1.0f;
         dx = reach * (dx / dist) + f->_000;
         dz = reach * (dz / dist) + f->_008;
-        fn_3_52F4C(fielder, dx, dz);
+        SetFielderTarget(fielder, dx, dz);
     }
     if (g_Ball.hitWallInd) {
         if (f->_074 < lbl_3_data_4930[1]) {
@@ -4254,7 +4254,7 @@ void fn_3_494F4(s32 fielder) {
     }
     return;
 stop:
-    fn_3_530EC(fielder);
+    FielderStopMoving(fielder);
 }
 
 // The base a fielder should cover for the lead runner still advancing
@@ -4297,20 +4297,20 @@ void fn_3_48A54(s32 fielder) {
     f32 dz2;
     f32 dist;
 
-    if (fn_3_53130(fielder) == 0 && f->_252 == 0) {
+    if (FielderIsMovementBlocked(fielder) == 0 && f->_252 == 0) {
         f->_18E = getBaseToCover();
         if (g_FieldingLogic._0BE < 0) {
             if (fn_3_46E08(fielder, &x, &z)) {
-                fn_3_52F4C(fielder, x, z);
+                SetFielderTarget(fielder, x, z);
                 g_FieldingLogic._0BE = fielder;
-                fn_3_5985C(fielder, 5);
+                FielderSetState(fielder, 5);
                 fn_3_48480(fielder);
                 if (g_FieldingLogic._0D8 == fielder || f->_18C >= 0) {
                     fn_3_4B8D0(fielder);
                 }
             }
         } else if (g_FieldingLogic._0C4 == 6) {
-            fn_3_5985C(fielder, 12);
+            FielderSetState(fielder, 12);
             g_Fielders[fielder]._1D5 = 4;
         } else if (fn_3_46E08(fielder, &x, &z)) {
             dx = x - f->_000;
@@ -4320,20 +4320,20 @@ void fn_3_48A54(s32 fielder) {
             dist = dolsqrtf2(dx2 + dz2);
             if (dist < g_Fielders[g_FieldingLogic._0BE]._068) {
                 if (g_Ball.fielderWBallIndex != g_FieldingLogic._0BE) {
-                    fn_3_5985C(g_FieldingLogic._0BE, 12);
+                    FielderSetState(g_FieldingLogic._0BE, 12);
                     g_Fielders[g_FieldingLogic._0BE]._1D5 = 4;
                 }
                 g_Fielders[g_FieldingLogic._0BE]._18C = -1;
                 g_Fielders[g_FieldingLogic._0BE]._1D7 = 0;
-                fn_3_52F4C(fielder, x, z);
+                SetFielderTarget(fielder, x, z);
                 g_FieldingLogic._0BE = fielder;
-                fn_3_5985C(fielder, 5);
+                FielderSetState(fielder, 5);
                 fn_3_48480(fielder);
                 if (g_FieldingLogic._0D8 == fielder || f->_18C >= 0) {
                     fn_3_4B8D0(fielder);
                 }
             } else {
-                fn_3_5985C(fielder, 12);
+                FielderSetState(fielder, 12);
                 g_Fielders[fielder]._1D5 = 4;
             }
         }
@@ -4344,7 +4344,7 @@ void fn_3_48A54(s32 fielder) {
 void fn_3_48480(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
-    switch (fn_3_53130(fielder)) {
+    switch (FielderIsMovementBlocked(fielder)) {
     case 2:
         return;
     case 1:
@@ -4355,7 +4355,7 @@ void fn_3_48480(s32 fielder) {
             fn_3_A7C88();
         } else if (g_Strikes.outs < 3) {
             fn_3_480B8(fielder);
-            fn_3_526DC(fielder);
+            FielderMoveStep(fielder);
         }
         if (f->_050 != 0.0f) {
             f->_17E = f->_068 / f->_050;
@@ -4365,7 +4365,7 @@ void fn_3_48480(s32 fielder) {
     if (g_Ball.ballState != 0 && g_FieldingLogic._0C4 != 6 && g_Ball.ballZoneAwayFromHome <= 1) {
         f->_18C = -1;
         f->_1D7 = 0;
-        fn_3_5985C(fielder, 12);
+        FielderSetState(fielder, 12);
         g_FieldingLogic._0BE = -1;
     } else if (g_Ball.ballState == 1 && g_Fielders[g_Ball.fielderWBallIndex]._0A8[f->_18E] < 15.0f &&
                g_FieldingLogic._0C4 != 6) {
@@ -4383,9 +4383,9 @@ void fn_3_48480(s32 fielder) {
 void fn_3_483CC(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
-    f->_18C = fn_3_3D7D4(fielder);
+    f->_18C = FielderChooseSharedSpot(fielder);
     f->_1D7 = 2;
-    fn_3_5985C(fielder, 14);
+    FielderSetState(fielder, 14);
     f->_1D6 = 0;
     g_FieldingLogic._0BE = -1;
 }
@@ -4401,13 +4401,13 @@ void fn_3_480B8(s32 fielder) {
     if (base != -1) {
         f->_18E = base;
         if (fn_3_46E08(fielder, &x, &z)) {
-            fn_3_52F4C(fielder, x, z);
+            SetFielderTarget(fielder, x, z);
         }
     }
 }
 
 // .text:0x00047778 size:0x940 mapped:0x8068680C
-void fn_3_47778(void) {
+void AssignRelayAndPitcherBackup(void) {
     if (g_Ball.hitClassification2 != 5 && g_Ball.hitClassification2 != 6 && g_Ball.hitClassification2 != 8) {
         return;
     }
@@ -4419,7 +4419,7 @@ void fn_3_47778(void) {
             g_Fielders[5]._18C = 6;
             g_Fielders[5]._1D7 = 2;
             if (g_FieldingLogic._0F8[5] == 0) {
-                fn_3_5985C(5, 11);
+                FielderSetState(5, 11);
             }
         }
     } else if (g_FieldingLogic._0F8[5] == 1 || g_FieldingLogic._0F8[5] == 10 || g_FieldingLogic._0F8[5] == 11) {
@@ -4430,7 +4430,7 @@ void fn_3_47778(void) {
             g_Fielders[3]._18C = 6;
             g_Fielders[3]._1D7 = 2;
             if (g_FieldingLogic._0F8[3] == 0) {
-                fn_3_5985C(3, 11);
+                FielderSetState(3, 11);
             }
         }
     } else if (g_Ball.Hit_HorizontalAngle < 0x400) {
@@ -4442,7 +4442,7 @@ void fn_3_47778(void) {
             g_Fielders[3]._18C = 6;
             g_Fielders[3]._1D7 = 2;
             if (g_FieldingLogic._0F8[3] == 0) {
-                fn_3_5985C(3, 11);
+                FielderSetState(3, 11);
             }
         }
     } else if (g_Fielders[5]._18C == 3 &&
@@ -4453,21 +4453,21 @@ void fn_3_47778(void) {
         g_Fielders[5]._18C = 6;
         g_Fielders[5]._1D7 = 2;
         if (g_FieldingLogic._0F8[5] == 0) {
-            fn_3_5985C(5, 11);
+            FielderSetState(5, 11);
         }
     }
     if (g_FieldingLogic._0F8[0] == 0) {
         g_Fielders[0]._18C = 15;
         if (g_Ball.Hit_HorizontalAngle < 0x320) {
-            fn_3_52F4C(0, 6.0f, 16.0f);
+            SetFielderTarget(0, 6.0f, 16.0f);
         } else if (g_Ball.Hit_HorizontalAngle < 0x400) {
-            fn_3_52F4C(0, 3.0f, 21.0f);
+            SetFielderTarget(0, 3.0f, 21.0f);
         } else if (g_Ball.Hit_HorizontalAngle < 0x4E0) {
-            fn_3_52F4C(0, -3.0f, 21.0f);
+            SetFielderTarget(0, -3.0f, 21.0f);
         } else {
-            fn_3_52F4C(0, -6.0f, 16.0f);
+            SetFielderTarget(0, -6.0f, 16.0f);
         }
-        fn_3_5985C(0, 14);
+        FielderSetState(0, 14);
     }
 }
 
@@ -4676,10 +4676,10 @@ void fn_3_46ABC(s32 fielder) {
         dz2 = dz * dz;
         if (dolsqrtf2(dx2 + dz2) > f->_0E8) {
             f->_1E9 = 1;
-            fn_3_52F4C(fielder, x, z);
+            SetFielderTarget(fielder, x, z);
         }
     }
-    fn_3_526DC(fielder);
+    FielderMoveStep(fielder);
     if (f->_1E9 != 0 && f->_050 == 0.0f) {
         f->_1E9 = 0;
     }
@@ -4887,7 +4887,7 @@ void fn_3_45E98(void) {
                         }
                     }
                 }
-                fn_3_5985C(best, 11);
+                FielderSetState(best, 11);
                 g_FieldingLogic._146 = lbl_3_data_49DC[43];
             }
         }
@@ -4904,7 +4904,7 @@ void fn_3_45E98(void) {
                 dx *= dx;
                 dz *= dz;
                 if (dolsqrtf2(dx + dz) < g_Fielders[g_FieldingLogic._0BE]._068) {
-                    fn_3_5985C(i, 11);
+                    FielderSetState(i, 11);
                     g_FieldingLogic._146 = lbl_3_data_49DC[43];
                     return;
                 }
@@ -4924,14 +4924,14 @@ void fn_3_45B88(s32 fielder) {
         g_FieldingLogic._0B0 = fielder;
         fn_3_4597C(fielder);
     }
-    switch (fn_3_53130(fielder)) {
+    switch (FielderIsMovementBlocked(fielder)) {
     case 2:
         return;
     case 1:
         break;
     default:
         if (f->_202[0] != 0) {
-            fn_3_526DC(fielder);
+            FielderMoveStep(fielder);
             if (g_FieldingLogic._14A & 0x100) {
                 g_FieldingLogic._13C = 1;
             }
@@ -4941,7 +4941,7 @@ void fn_3_45B88(s32 fielder) {
     if (g_Ball.ballState != 2) {
         g_FieldingLogic._0C2 = -1;
         f->_202[0] = 0;
-        fn_3_5985C(fielder, 9);
+        FielderSetState(fielder, 9);
     }
 }
 
@@ -4969,20 +4969,20 @@ void fn_3_4597C(s32 fielder) {
     calculateLineIntersection(&out, path, perp);
     x = out.x;
     z = out.z;
-    fn_3_52F4C(fielder, x, z);
+    SetFielderTarget(fielder, x, z);
 }
 
 // .text:0x00045860 size:0x11C mapped:0x806848F4
-void fn_3_45860(s32 fielder) {
+void FielderStateChaseBall(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
-    if (g_Ball.framesSinceHit >= f->_1D2 && fn_3_53130(fielder) == 0) {
-        fn_3_447C4(fielder);
-        fn_3_45394(fielder);
+    if (g_Ball.framesSinceHit >= f->_1D2 && FielderIsMovementBlocked(fielder) == 0) {
+        FielderChaseBallPath(fielder);
+        FielderStateAwaitReaction(fielder);
         if (f->_1C5) {
-            fn_3_5985C(fielder, 2);
+            FielderSetState(fielder, 2);
         } else {
-            fn_3_5985C(fielder, 16);
+            FielderSetState(fielder, 16);
         }
     }
 }
@@ -4991,24 +4991,24 @@ void fn_3_45860(s32 fielder) {
 void fn_3_455B4(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
-    if (g_Ball.framesSinceHit >= f->_1D2 && fn_3_53130(fielder) == 0) {
-        fn_3_447C4(fielder);
+    if (g_Ball.framesSinceHit >= f->_1D2 && FielderIsMovementBlocked(fielder) == 0) {
+        FielderChaseBallPath(fielder);
         if (dolsqrtf2(f->_014 * f->_014 + f->_01C * f->_01C) > 20.0f) {
-            fn_3_530EC(0);
-            fn_3_5985C(fielder, 9);
+            FielderStopMoving(0);
+            FielderSetState(fielder, 9);
         } else {
-            fn_3_45394(fielder);
+            FielderStateAwaitReaction(fielder);
             if (f->_1C5) {
-                fn_3_5985C(fielder, 2);
+                FielderSetState(fielder, 2);
             } else {
-                fn_3_5985C(fielder, 16);
+                FielderSetState(fielder, 16);
             }
         }
     }
 }
 
 // .text:0x00045394 size:0x220 mapped:0x80684428
-void fn_3_45394(s32 fielder) {
+void FielderStateAwaitReaction(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
     if (g_FieldingLogic._107 == 3 && g_Ball.framesSinceHit < 145 && fielder == 1) {
@@ -5032,35 +5032,35 @@ void fn_3_45394(s32 fielder) {
         f->_194 = 0;
         f->_1DF = 0;
     }
-    switch (fn_3_53130(fielder)) {
+    switch (FielderIsMovementBlocked(fielder)) {
     case 2:
         return;
     case 1:
         break;
     default:
         if (f->_1ED == 0) {
-            fn_3_433E0(fielder);
+            FielderPursueBall(fielder);
         }
         if (!g_d_GameSettings.minigamesEnabled) {
-            fn_3_4207C(fielder);
+            FielderPickNextAction(fielder);
         }
         if (g_d_GameSettings.minigamesEnabled) {
             if (g_Ball.deadBallReason) {
-                fn_3_5985C(fielder, 12);
+                FielderSetState(fielder, 12);
             }
             return;
         }
         break;
     }
     if (g_Ball.deadBallReason) {
-        fn_3_5985C(fielder, 12);
+        FielderSetState(fielder, 12);
     } else {
-        fn_3_5372C(fielder);
+        FielderUpdateBaseCover(fielder);
     }
 }
 
 // .text:0x000447C4 size:0xBD0 mapped:0x80683858
-void fn_3_447C4(s32 fielder) {
+void FielderChaseBallPath(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     BOOL anyFielder = FALSE;
     s32 frame;
@@ -5128,12 +5128,12 @@ void fn_3_447C4(s32 fielder) {
                     fn_3_50C20(fielder, &px, &pz);
                     f->_1DC = 1;
                 }
-                fn_3_52F4C(fielder, px, pz);
+                SetFielderTarget(fielder, px, pz);
                 goto done;
             }
         }
         if (f->_1DD == 3 || f->_1DD == 4) {
-            if (fn_3_B7E44(dist, g_Ball.ballAngleFromHome)) {
+            if (ClassifyBallDistance(dist, g_Ball.ballAngleFromHome)) {
                 px = 5.0f * g_Ball._19E4 + g_Ball.ballWillHitBallPos.x;
                 pz = 5.0f * g_Ball._19E8 + g_Ball.ballWillHitBallPos.z;
                 f->_028 = px;
@@ -5146,7 +5146,7 @@ void fn_3_447C4(s32 fielder) {
                 fn_3_50C20(fielder, &px, &pz);
                 f->_1DC = 3;
             }
-            fn_3_52F4C(fielder, px, pz);
+            SetFielderTarget(fielder, px, pz);
             goto done;
         }
     }
@@ -5162,19 +5162,19 @@ void fn_3_447C4(s32 fielder) {
         g_Ball.someCollisionInd == 0 && g_Ball.numFieldersWhoHandledBallDuringPlay == 0) {
         fn_3_50DD8(fielder, &px, &pz, 0);
     }
-    fn_3_52F4C(fielder, px, pz);
+    SetFielderTarget(fielder, px, pz);
     f->_1DC = 0;
 done:
     f->_020 = f->_014;
     f->_024 = f->_01C;
-    fn_3_526DC(fielder);
+    FielderMoveStep(fielder);
     f->_184 = frame;
 }
 
 static inline void targetPredictedBall(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
-    fn_3_52F4C(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.x,
+    SetFielderTarget(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.x,
                g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.z);
     if (f->_184 <= 1) {
         f->_1DC = 5;
@@ -5182,11 +5182,11 @@ static inline void targetPredictedBall(s32 fielder) {
 }
 
 static inline void targetCurrentBall(s32 fielder) {
-    fn_3_52F4C(fielder, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z);
+    SetFielderTarget(fielder, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z);
 }
 
 // .text:0x000433E0 size:0x13E4 mapped:0x80682474
-void fn_3_433E0(s32 fielder) {
+void FielderPursueBall(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     f32 x;
     f32 z;
@@ -5195,7 +5195,7 @@ void fn_3_433E0(s32 fielder) {
     s32 frames;
 
     if (g_Ball.ballBounceState == 3) {
-        fn_3_43038(fielder);
+        FielderInterceptBall(fielder);
     }
     if (g_Ball.ballVelocity < 0.05f && g_Ball.ballState != 0 && g_Ball.ballState != 1) {
         if (g_Ball.AtBat_ContactResult != 0) {
@@ -5203,21 +5203,21 @@ void fn_3_433E0(s32 fielder) {
         }
     } else if (g_Ball.ballVelocity < 0.1f && g_Ball.ballZoneAwayFromHome >= 3 && g_Ball.AtBat_ContactResult >= 1 &&
                g_Ball.AtBat_ContactResult <= 3 && f->_1DC != 4 && f->_1DC != 5) {
-        fn_3_43038(fielder);
+        FielderInterceptBall(fielder);
     } else if (g_FieldingLogic._107 == 3 && g_Ball.framesSinceHit <= 180 && fielder == 1 && f->_1DC != 4) {
-        fn_3_43038(fielder);
+        FielderInterceptBall(fielder);
     }
     if (g_Ball.pauseBallMovementWhenInPlant) {
         x = g_Ball.AtBat_Contact_BallPos.x - f->_000;
         z = g_Ball.AtBat_Contact_BallPos.z - f->_008;
         dist = dolsqrtf2(x * x + z * z);
         if (dist < lbl_3_data_4930[36]) {
-            fn_3_52F4C(fielder, f->_000, f->_008);
+            SetFielderTarget(fielder, f->_000, f->_008);
         } else {
             d = lbl_3_data_4930[36] - 1.0f;
             x = d * (x / dist) + f->_000;
             z = d * (z / dist) + f->_008;
-            fn_3_52F4C(fielder, x, z);
+            SetFielderTarget(fielder, x, z);
         }
     } else if (g_FieldingLogic._123) {
         if (f->_184 > 1) {
@@ -5233,7 +5233,7 @@ void fn_3_433E0(s32 fielder) {
                 x -= 10.0f;
             }
             z += 8.0f;
-            fn_3_52F4C(fielder, x, z);
+            SetFielderTarget(fielder, x, z);
         }
     } else {
         if (f->_1DC == 0) {
@@ -5262,23 +5262,23 @@ void fn_3_433E0(s32 fielder) {
                         z = g_Ball.peachDaisyStarHitFielderLoc.z;
                     }
                 }
-                fn_3_52F4C(fielder, x, z);
+                SetFielderTarget(fielder, x, z);
             } else {
                 f->_1DC = 5;
             }
             if (fielder >= 6 && g_Ball.ballState == 0 && f->_184 < -5) {
-                fn_3_43038(fielder);
+                FielderInterceptBall(fielder);
             }
         } else if (f->_1DC == 1) {
             f->_028 = g_Ball.ballWillHitBallPos.x;
             f->_02C = g_Ball.ballWillHitBallPos.z;
             if (f->_18A) {
                 fn_3_50DD8(fielder, &x, &z, 1);
-                fn_3_52F4C(fielder, x, z);
+                SetFielderTarget(fielder, x, z);
                 f->_020 = x;
                 f->_024 = z;
             } else {
-                fn_3_52F4C(fielder, f->_028, f->_02C);
+                SetFielderTarget(fielder, f->_028, f->_02C);
             }
         } else if (f->_1DC == 2) {
             fn_3_42CDC(fielder);
@@ -5291,7 +5291,7 @@ void fn_3_433E0(s32 fielder) {
         }
     }
     f->_184--;
-    fn_3_526DC(fielder);
+    FielderMoveStep(fielder);
     if (f->_050 != 0.0f) {
         f->_17E = f->_068 / f->_050;
     }
@@ -5306,7 +5306,7 @@ void fn_3_433E0(s32 fielder) {
 }
 
 // .text:0x00043038 size:0x3A8 mapped:0x806820CC
-void fn_3_43038(s32 fielder) {
+void FielderInterceptBall(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 frames = 0;
     s32 i;
@@ -5318,7 +5318,7 @@ void fn_3_43038(s32 fielder) {
             i++;
             continue;
         }
-        frames = fn_3_52560(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
+        frames = FielderFramesToReach(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
                             g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
         if (frames < i) {
             f->_184 = i;
@@ -5328,7 +5328,7 @@ void fn_3_43038(s32 fielder) {
     }
     f->_184 = 120;
 found:
-    fn_3_52F4C(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.x,
+    SetFielderTarget(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.x,
                g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.z);
     if (f->_184 >= 120) {
         f->_17E = 120;
@@ -5347,11 +5347,11 @@ void fn_3_42CDC(s32 fielder) {
     f->_02C = 5.0f * g_Ball._19E8 + g_Ball.ballWillHitBallPos.z;
     if (f->_18A != 0) {
         fn_3_50DD8(fielder, &x, &z, TRUE);
-        fn_3_52F4C(fielder, x, z);
+        SetFielderTarget(fielder, x, z);
         f->_020 = x;
         f->_024 = z;
     } else {
-        fn_3_52F4C(fielder, f->_028, f->_02C);
+        SetFielderTarget(fielder, f->_028, f->_02C);
     }
 }
 
@@ -5362,12 +5362,12 @@ void fn_3_42BD0(s32 fielder) {
 
     if (fielder >= 6 && g_Ball.ballState == 0) {
         if (f->_070 < g_Ball.ballDistanceFromHome) {
-            fn_3_43038(fielder);
+            FielderInterceptBall(fielder);
             return;
         }
         for (i = 6; i < 9; i++) {
             if (i != fielder && g_Fielders[i]._1DC == 3 && g_Fielders[i]._17E <= f->_17E && g_Fielders[i]._17E < 90) {
-                fn_3_43038(fielder);
+                FielderInterceptBall(fielder);
                 return;
             }
         }
@@ -5378,7 +5378,7 @@ void fn_3_42BD0(s32 fielder) {
 void fn_3_42A00(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
-    fn_3_52F4C(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.x,
+    SetFielderTarget(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.x,
                g_Ball.physicsSubstruct.futureCoordsAndDist[f->_184].pos.z);
     if (f->_184 <= 1) {
         f->_1DC = 5;
@@ -5387,35 +5387,35 @@ void fn_3_42A00(s32 fielder) {
 
 // .text:0x00042850 size:0x1B0 mapped:0x806818E4
 void fn_3_42850(s32 fielder) {
-    fn_3_52F4C(fielder, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z);
+    SetFielderTarget(fielder, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z);
 }
 
 // .text:0x0004207C size:0x7D4 mapped:0x80681110
-void fn_3_4207C(s32 fielder) {
+void FielderPickNextAction(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 i;
 
     if (g_Ball.deadBallReason) {
-        fn_3_5985C(fielder, 12);
+        FielderSetState(fielder, 12);
         return;
     }
     if (fielder <= 5) {
         if (g_Ball.ballState == 3) {
             if (g_Ball.ballZoneAwayFromHome > 2) {
-                fn_3_5985C(fielder, 11);
+                FielderSetState(fielder, 11);
             }
             return;
         }
         if (g_Ball.AtBat_ContactResult == 1 && 1.0f + f->_070 < g_Ball.ballDistanceFromHome) {
             if (fielder == 0) {
-                fn_3_5985C(fielder, 9);
+                FielderSetState(fielder, 9);
                 return;
             }
             if (fielder != 1) {
                 if (g_Ball.ballZoneAwayFromHome > 1) {
-                    fn_3_5985C(fielder, 11);
+                    FielderSetState(fielder, 11);
                 } else {
-                    fn_3_5985C(fielder, 12);
+                    FielderSetState(fielder, 12);
                     f->_1D5 = 4;
                 }
                 return;
@@ -5426,14 +5426,14 @@ void fn_3_4207C(s32 fielder) {
             for (i = 6; i < 9; i++) {
                 if (g_Fielders[i]._1DB == 0 && g_Fielders[i]._17E > 0 && f->_17E > g_Fielders[i]._17E - 20) {
                     if (f->_1D7 == 1) {
-                        fn_3_5985C(fielder, 1);
+                        FielderSetState(fielder, 1);
                         g_FieldingLogic._0D0[f->_18C] = fielder;
                         return;
                     }
                     if (f->_18C == 6) {
-                        fn_3_5985C(fielder, 11);
+                        FielderSetState(fielder, 11);
                     } else {
-                        fn_3_5985C(fielder, 12);
+                        FielderSetState(fielder, 12);
                         f->_1D5 = 4;
                     }
                     return;
@@ -5444,14 +5444,14 @@ void fn_3_4207C(s32 fielder) {
             for (i = 0; i < 6; i++) {
                 if (i != 1 && 10.0f + f->_070 < g_Ball.ballDistanceFromHome) {
                     if (f->_1D7 == 1) {
-                        fn_3_5985C(fielder, 1);
+                        FielderSetState(fielder, 1);
                         g_FieldingLogic._0D0[f->_18C] = fielder;
                         return;
                     }
                     if (f->_18C == 6) {
-                        fn_3_5985C(fielder, 11);
+                        FielderSetState(fielder, 11);
                     } else {
-                        fn_3_5985C(fielder, 12);
+                        FielderSetState(fielder, 12);
                         f->_1D5 = 4;
                     }
                     return;
@@ -5472,20 +5472,20 @@ void fn_3_4207C(s32 fielder) {
     }
     if (g_Ball.fielderAboutToGetBall_hasBall != -1 && fielder != g_Ball.fielderAboutToGetBall_hasBall) {
         if (f->_1D7 == 1) {
-            fn_3_5985C(fielder, 1);
+            FielderSetState(fielder, 1);
             g_FieldingLogic._0D0[f->_18C] = fielder;
             return;
         }
         if (f->_18C == 6) {
-            fn_3_5985C(fielder, 11);
+            FielderSetState(fielder, 11);
         } else if (fielder >= 6 || f->_070 > g_Fielders[g_Ball.fielderAboutToGetBall_hasBall]._070) {
             if (f->_1C5) {
-                fn_3_5985C(fielder, 13);
+                FielderSetState(fielder, 13);
             } else {
-                fn_3_5985C(fielder, 16);
+                FielderSetState(fielder, 16);
             }
         } else {
-            fn_3_5985C(fielder, 12);
+            FielderSetState(fielder, 12);
         }
     }
 }
@@ -5537,8 +5537,8 @@ void fn_3_4197C(BOOL nearBall) {
         f32 score = dist;
 
         if (nearBall == TRUE && f->_19C != 0 && f->_1E0 != 1 && f->_1E0 != 2 && dist < 3.0f) {
-            fn_3_5985C(i, 18);
-            fn_3_43038(i);
+            FielderSetState(i, 18);
+            FielderInterceptBall(i);
             return;
         }
         if (g_FieldingLogic._0F8[i] == 4) {
@@ -5557,8 +5557,8 @@ void fn_3_4197C(BOOL nearBall) {
     if (g_Fielders[best]._18C != 0) {
         fn_3_4B8D0(best);
     }
-    fn_3_5985C(best, 18);
-    fn_3_43038(best);
+    FielderSetState(best, 18);
+    FielderInterceptBall(best);
 }
 
 // .text:0x000417D4 size:0x1A8 mapped:0x80680868
@@ -5575,7 +5575,7 @@ void fn_3_417D4(s32 fielder) {
     dz2 = dz * dz;
     if (dolsqrtf2(dx2 + dz2) < 0.7f && f->_1DD == 2 && g_Ball.physicsSubstruct.futureCoordsAndDist[10].pos.y > f->_0F4) {
         f->_198 = 0;
-        fn_3_530EC(fielder);
+        FielderStopMoving(fielder);
     }
 }
 
@@ -5587,8 +5587,8 @@ void fn_3_411AC(void) {
     g_FieldingLogic._123 = 0;
     if (g_Scores._AA <= g_Scores._00 && g_Scores._AD && g_Scores._04[0][0] == g_Scores._04[1][0] &&
         g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] && g_Strikes.storedOuts <= 1 &&
-        (g_RunningLogic._02 & 0x1000) && fn_3_B7E10(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z) &&
-        !fn_3_B7D6C(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z) &&
+        (g_RunningLogic._02 & 0x1000) && IsFoulGround(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z) &&
+        !IsNearFoulLine(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z) &&
         g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > 60.0f) {
         g_FieldingLogic._123 = 1;
     }
@@ -5623,15 +5623,15 @@ void fn_3_411AC(void) {
         }
     }
     if (g_Ball.lineDriveThroughPitcherInd) {
-        fn_3_5985C(0, 20);
+        FielderSetState(0, 20);
         if ((g_Fielders[3]._182 + g_Fielders[5]._182) / 2 > g_Ball.Hit_HorizontalAngle) {
-            fn_3_5985C(3, 3);
+            FielderSetState(3, 3);
         } else {
-            fn_3_5985C(5, 3);
+            FielderSetState(5, 3);
         }
-        fn_3_4C9C8();
-        fn_3_47778();
-        fn_3_4A124();
+        AssignBaseCoverage();
+        AssignRelayAndPitcherBackup();
+        AssignOutfieldRoles();
         return;
     }
     if (g_Ball.hitClassification3 == 7 || g_Ball.hitClassification3 == 8) {
@@ -5656,35 +5656,35 @@ void fn_3_411AC(void) {
 // .text:0x00040D88 size:0x424 mapped:0x8067FE1C
 void fn_3_40D88(void) {
     if (g_Fielders[8]._1DB == 0 && g_Fielders[6]._1DB == 0) {
-        fn_3_5985C(6, 3);
-        fn_3_5985C(7, 3);
-        fn_3_5985C(8, 3);
+        FielderSetState(6, 3);
+        FielderSetState(7, 3);
+        FielderSetState(8, 3);
     } else if (g_Fielders[8]._1DB == 0) {
-        fn_3_5985C(8, 3);
-        fn_3_5985C(7, 3);
+        FielderSetState(8, 3);
+        FielderSetState(7, 3);
     } else if (g_Fielders[6]._1DB == 0) {
-        fn_3_5985C(6, 3);
-        fn_3_5985C(7, 3);
+        FielderSetState(6, 3);
+        FielderSetState(7, 3);
     } else if (g_Fielders[7]._1DB == 0) {
-        fn_3_5985C(6, 3);
-        fn_3_5985C(7, 3);
-        fn_3_5985C(8, 3);
+        FielderSetState(6, 3);
+        FielderSetState(7, 3);
+        FielderSetState(8, 3);
     } else if (g_Fielders[7]._182 > g_Ball.Hit_HorizontalAngle) {
-        fn_3_5985C(8, 3);
-        fn_3_5985C(7, 3);
+        FielderSetState(8, 3);
+        FielderSetState(7, 3);
     } else {
-        fn_3_5985C(6, 3);
-        fn_3_5985C(7, 3);
+        FielderSetState(6, 3);
+        FielderSetState(7, 3);
     }
-    fn_3_4C9C8();
-    fn_3_47778();
+    AssignBaseCoverage();
+    AssignRelayAndPitcherBackup();
     fn_3_40D54();
 }
 
 // .text:0x00040D54 size:0x34 mapped:0x8067FDE8
 void fn_3_40D54(void) {
-    fn_3_49F40(6, 7);
-    fn_3_49F40(8, 6);
+    SetFielderAssignment(6, 7);
+    SetFielderAssignment(8, 6);
 }
 
 // .text:0x00040C04 size:0x150 mapped:0x8067FC98
@@ -5693,15 +5693,15 @@ void fn_3_40C04(void) {
 
     for (i = 2; i < 6; i++) {
         if (g_Fielders[i]._1DD == 2) {
-            fn_3_5985C(i, 3);
+            FielderSetState(i, 3);
             break;
         }
     }
     if (i == 2) {
-        fn_3_5985C(3, 3);
+        FielderSetState(3, 3);
     }
     if (i == 4) {
-        fn_3_5985C(5, 3);
+        FielderSetState(5, 3);
     }
     fn_3_40D88();
 }
@@ -5727,42 +5727,42 @@ void fn_3_402A8(void) {
     infield = open & 0x9249;
     if ((infield && g_Ball.landingSpotZoneAwayFromHome <= 1 && g_Ball.maxYOfHit >= 8.0f) ||
         ((g_Fielders[0]._1DB == 0 || g_Fielders[1]._1DB == 0) && g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 16.0f)) {
-        angle = fn_3_9FB8C(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
+        angle = Atan2Angle(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
         if (g_Fielders[1]._1DB == 0 &&
             (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 7.0f || (angle > 0xA00 && angle < 0xE00))) {
-            fn_3_5985C(1, 3);
+            FielderSetState(1, 3);
         } else if ((g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 22.0f && angle > 0x300 && angle < 0x500) ||
                    (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 24.0f && angle > 0x300 && angle < 0x500 &&
                     (open & 1)) ||
                    (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 15.5f && angle > 0x200 && angle < 0x600)) {
-            fn_3_5985C(0, 3);
+            FielderSetState(0, 3);
         } else if (angle < 0x2C0) {
-            fn_3_5985C(2, 3);
+            FielderSetState(2, 3);
         } else if (angle < 0x400) {
-            fn_3_5985C(3, 3);
+            FielderSetState(3, 3);
         } else if (angle < 0x540) {
-            fn_3_5985C(5, 3);
+            FielderSetState(5, 3);
         } else if (angle < 0x800) {
-            fn_3_5985C(4, 3);
+            FielderSetState(4, 3);
         } else {
             goto outfield;
         }
     } else {
     outfield:
         if (open & 0x01240000) {
-            angle = fn_3_9FB8C(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
+            angle = Atan2Angle(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
             if (g_Ball.Hit_HorizontalAngle < 0x3C0) {
-                fn_3_5985C(8, 3);
-                fn_3_5985C(7, 3);
-                fn_3_5985C(3, 3);
+                FielderSetState(8, 3);
+                FielderSetState(7, 3);
+                FielderSetState(3, 3);
             } else if (g_Ball.Hit_HorizontalAngle > 0x440) {
-                fn_3_5985C(6, 3);
-                fn_3_5985C(7, 3);
-                fn_3_5985C(5, 3);
+                FielderSetState(6, 3);
+                FielderSetState(7, 3);
+                FielderSetState(5, 3);
             } else {
-                fn_3_5985C(6, 3);
-                fn_3_5985C(7, 3);
-                fn_3_5985C(8, 3);
+                FielderSetState(6, 3);
+                FielderSetState(7, 3);
+                FielderSetState(8, 3);
                 dx = g_Fielders[3]._000 - g_Ball.landingSpotLocation.x;
                 dz = g_Fielders[3]._008 - g_Ball.landingSpotLocation.z;
                 dx2 = dx * dx;
@@ -5775,9 +5775,9 @@ void fn_3_402A8(void) {
                 dist5 = dolsqrtf2(dx2 + dz2);
                 if (g_Ball.landingSpotZoneAwayFromHome < 3 || !(g_Ball.maxYOfHit >= 8.0f)) {
                     if (dist3 < dist5) {
-                        fn_3_5985C(3, 3);
+                        FielderSetState(3, 3);
                     } else {
-                        fn_3_5985C(5, 3);
+                        FielderSetState(5, 3);
                     }
                 }
             }
@@ -5785,9 +5785,9 @@ void fn_3_402A8(void) {
             fn_3_3FCF0(infield);
         }
     }
-    fn_3_4C9C8();
-    fn_3_47778();
-    fn_3_4A124();
+    AssignBaseCoverage();
+    AssignRelayAndPitcherBackup();
+    AssignOutfieldRoles();
 }
 
 static inline s16 fielderPositionAngle(s32 index) {
@@ -5804,7 +5804,7 @@ void fn_3_3FCF0(BOOL useLanding) {
     s16 a2;
 
     if (useLanding) {
-        angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+        angle = Atan2Angle(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                            g_Ball.physicsSubstruct.hitLandingSpotDistFromHome);
     }
     a2 = fielderPositionAngle(2);
@@ -5816,46 +5816,46 @@ void fn_3_3FCF0(BOOL useLanding) {
         return;
     }
     if (angle < a2 + (a3 - a2) / 5) {
-        fn_3_5985C(2, 3);
-        fn_3_5985C(3, 3);
+        FielderSetState(2, 3);
+        FielderSetState(3, 3);
         return;
     }
     if (angle < (a2 + a3) / 2) {
-        fn_3_5985C(2, 3);
-        fn_3_5985C(3, 3);
+        FielderSetState(2, 3);
+        FielderSetState(3, 3);
         return;
     }
     third = (a5 - a3) / 3;
     if (angle < a3 + third) {
-        fn_3_5985C(3, 3);
+        FielderSetState(3, 3);
         if (angle > g_Fielders[0]._182 - 0x40) {
-            fn_3_5985C(0, 4);
+            FielderSetState(0, 4);
         }
     } else if (angle < a3 + third * 2) {
         int first;
         int second;
 
-        fn_3_5985C(0, 4);
+        FielderSetState(0, 4);
         first = __abs(angle - g_Fielders[3]._182);
         second = __abs(angle - g_Fielders[5]._182);
         if (first < second) {
-            fn_3_5985C(3, 3);
+            FielderSetState(3, 3);
         } else {
-            fn_3_5985C(5, 3);
+            FielderSetState(5, 3);
         }
     } else {
         third = (a4 - a5) / 3;
         if (angle < a5 + third) {
-            fn_3_5985C(5, 3);
+            FielderSetState(5, 3);
             if (angle < g_Fielders[0]._182 + 0x40) {
-                fn_3_5985C(0, 4);
+                FielderSetState(0, 4);
             }
         } else if (angle < a5 + third * 2) {
-            fn_3_5985C(4, 3);
-            fn_3_5985C(5, 3);
+            FielderSetState(4, 3);
+            FielderSetState(5, 3);
         } else {
-            fn_3_5985C(4, 3);
-            fn_3_5985C(5, 3);
+            FielderSetState(4, 3);
+            FielderSetState(5, 3);
         }
     }
 }
@@ -5868,49 +5868,49 @@ static inline s32 framesAheadOfPitcher(const UnkAC8Fielder* f) {
 
 // .text:0x0003F760 size:0x590 mapped:0x8067E7F4
 void fn_3_3F760(void) {
-    fn_3_5985C(0, 3);
+    FielderSetState(0, 3);
     if (g_Fielders[1]._1DA == 0) {
         if (g_Runners[3].runnerOnFieldOrOutOrScored == 1 && g_Runners[3].runningDirectionCode == 1 &&
             g_Runners[3].fractionalBasesRan >= 3.25f && g_Fielders[1]._186 > 0) {
             if (dolsqrtf2(SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1]._186].pos.x) +
                           SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1]._186].pos.z)) < 5.0f) {
-                fn_3_5985C(1, 3);
+                FielderSetState(1, 3);
             }
         } else {
-            fn_3_5985C(1, 3);
+            FielderSetState(1, 3);
         }
     }
     if (g_Ball.Hit_HorizontalAngle < 0x400) {
         if (g_Fielders[2]._1DA == 0) {
             if (g_Fielders[3]._186 - 15 < g_Fielders[2]._186) {
                 if (framesAheadOfPitcher(&g_Fielders[3]) < 120) {
-                    fn_3_5985C(3, 3);
+                    FielderSetState(3, 3);
                 }
             } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[2]._186].pos.z < lbl_3_data_4444[1].z) {
                 if (framesAheadOfPitcher(&g_Fielders[2]) < 80) {
-                    fn_3_5985C(2, 3);
+                    FielderSetState(2, 3);
                 }
             } else if (framesAheadOfPitcher(&g_Fielders[3]) < 120) {
-                fn_3_5985C(3, 3);
+                FielderSetState(3, 3);
             }
         } else if (g_Fielders[3]._1DA == 0 && framesAheadOfPitcher(&g_Fielders[3]) < 120) {
-            fn_3_5985C(3, 3);
+            FielderSetState(3, 3);
         }
     } else if (g_Fielders[4]._1DA == 0) {
         if (g_Fielders[5]._186 - 15 < g_Fielders[4]._186) {
             if (framesAheadOfPitcher(&g_Fielders[5]) < 120) {
-                fn_3_5985C(5, 3);
+                FielderSetState(5, 3);
             }
         } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[4]._186].pos.z < lbl_3_data_4444[1].z) {
             if ((g_Runners[2].runnerOnFieldOrOutOrScored != 1 || g_Fielders[4]._186 <= 0) &&
                 framesAheadOfPitcher(&g_Fielders[4]) < 80) {
-                fn_3_5985C(4, 3);
+                FielderSetState(4, 3);
             }
         } else if (framesAheadOfPitcher(&g_Fielders[5]) < 120) {
-            fn_3_5985C(5, 3);
+            FielderSetState(5, 3);
         }
     } else if (g_Fielders[5]._1DA == 0 && framesAheadOfPitcher(&g_Fielders[5]) < 120) {
-        fn_3_5985C(5, 3);
+        FielderSetState(5, 3);
     }
 }
 
@@ -5925,48 +5925,48 @@ void fn_3_3F24C(void) {
         }
     }
     if (angle > 0xA00 && angle < 0xE00) {
-        fn_3_5985C(1, 3);
+        FielderSetState(1, 3);
     } else if (angle >= 0xE00 || angle < 0x200) {
         if (g_Ball.Hit_VerticalAngle > 0x800) {
-            fn_3_5985C(2, 3);
+            FielderSetState(2, 3);
         } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 10.0f) {
-            fn_3_5985C(1, 3);
-            fn_3_5985C(2, 3);
+            FielderSetState(1, 3);
+            FielderSetState(2, 3);
         } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 20.0f) {
-            fn_3_5985C(2, 3);
-            fn_3_5985C(3, 3);
+            FielderSetState(2, 3);
+            FielderSetState(3, 3);
         } else {
-            fn_3_5985C(3, 3);
-            fn_3_5985C(8, 3);
+            FielderSetState(3, 3);
+            FielderSetState(8, 3);
         }
     } else if (g_Ball.Hit_VerticalAngle > 0x800) {
-        fn_3_5985C(4, 3);
+        FielderSetState(4, 3);
     } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 10.0f) {
-        fn_3_5985C(1, 3);
-        fn_3_5985C(4, 3);
+        FielderSetState(1, 3);
+        FielderSetState(4, 3);
     } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 20.0f) {
-        fn_3_5985C(4, 3);
-        fn_3_5985C(5, 3);
+        FielderSetState(4, 3);
+        FielderSetState(5, 3);
     } else {
-        fn_3_5985C(5, 3);
-        fn_3_5985C(6, 3);
+        FielderSetState(5, 3);
+        FielderSetState(6, 3);
     }
-    fn_3_4C9C8();
-    fn_3_47778();
-    fn_3_4A124();
+    AssignBaseCoverage();
+    AssignRelayAndPitcherBackup();
+    AssignOutfieldRoles();
 }
 
 // .text:0x0003F124 size:0x128 mapped:0x8067E1B8
 void fn_3_3F124(void) {
-    fn_3_5985C(0, 20);
+    FielderSetState(0, 20);
     if ((g_Fielders[3]._182 + g_Fielders[5]._182) / 2 > g_Ball.Hit_HorizontalAngle) {
-        fn_3_5985C(3, 3);
+        FielderSetState(3, 3);
     } else {
-        fn_3_5985C(5, 3);
+        FielderSetState(5, 3);
     }
-    fn_3_4C9C8();
-    fn_3_47778();
-    fn_3_4A124();
+    AssignBaseCoverage();
+    AssignRelayAndPitcherBackup();
+    AssignOutfieldRoles();
 }
 
 // .text:0x0003F034 size:0xF0 mapped:0x8067E0C8
@@ -5975,7 +5975,7 @@ void fn_3_3F034(void) {
 
     for (i = 0; i < 9; i++) {
         g_FieldingLogic._0F8[i] = 0;
-        fn_3_5985C(i, 0);
+        FielderSetState(i, 0);
     }
     for (i = 0; i < 4; i++) {
         g_FieldingLogic._0D0[i] = -1;
@@ -6017,7 +6017,7 @@ static inline void assignCutoffs(void) {
         }
         g_Fielders[best]._18C = i;
         g_Fielders[best]._1D7 = 1;
-        fn_3_5985C(best, 1);
+        FielderSetState(best, 1);
         g_FieldingLogic._0D0[i] = best;
     }
 }
@@ -6033,7 +6033,7 @@ void fn_3_3EB6C(void) {
 
     for (i = 0; i < 9; i++) {
         f = &g_Fielders[i];
-        frames = fn_3_52560(i, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+        frames = FielderFramesToReach(i, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                             g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
         total = frames;
         if (f->_1D3 == 2) {
@@ -6053,7 +6053,7 @@ void fn_3_3EB6C(void) {
             bestFrames = total;
         }
     }
-    fn_3_5985C(best, 3);
+    FielderSetState(best, 3);
     fn_3_4EFC8(best, FALSE);
     g_Fielders[best]._1DC = 0;
     assignCutoffs();
@@ -6071,7 +6071,7 @@ void fn_3_3E690(void) {
 
     for (i = 0; i < 9; i++) {
         f = &g_Fielders[i];
-        frames = fn_3_52560(i, g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.x,
+        frames = FielderFramesToReach(i, g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.x,
                             g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.z);
         total = frames;
         if (f->_1D3 == 2) {
@@ -6096,7 +6096,7 @@ void fn_3_3E690(void) {
             bestFrames = total;
         }
     }
-    fn_3_5985C(best, 3);
+    FielderSetState(best, 3);
     fn_3_4EFC8(best, FALSE);
     g_Fielders[best]._1DC = 4;
     assignCutoffs();
@@ -6132,7 +6132,7 @@ void fn_3_3E468(void) {
         }
         g_Fielders[best]._18C = i;
         g_Fielders[best]._1D7 = 1;
-        fn_3_5985C(best, 1);
+        FielderSetState(best, 1);
         g_FieldingLogic._0D0[i] = best;
     }
 }
@@ -6143,22 +6143,22 @@ void fn_3_3E34C(s32 fielder) {
 
     if (f->_19C >= 1) {
         if (f->_1C5 != 0) {
-            fn_3_5985C(fielder, 0x12);
+            FielderSetState(fielder, 0x12);
         } else {
-            fn_3_5985C(fielder, 0);
+            FielderSetState(fielder, 0);
         }
     } else if (g_FieldingLogic._11C != 0) {
-        fn_3_5985C(fielder, 0);
+        FielderSetState(fielder, 0);
     }
 }
 
 // .text:0x0003DB78 size:0x7D4 mapped:0x8067CC0C
-void fn_3_3DB78(s32 fielder) {
+void WalkPlayerToSpot(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     f32 offX;
     f32 offZ;
 
-    if (fn_3_53130(fielder) != 0) {
+    if (FielderIsMovementBlocked(fielder) != 0) {
         return;
     }
     if (g_Ball.homeRunClassification && fielder <= 1) {
@@ -6182,11 +6182,11 @@ void fn_3_3DB78(s32 fielder) {
             offZ = -2.0f;
         }
         if (g_FieldingLogic.playerAtMoundCutoffLocation && f->_050 <= 0.03f) {
-            fn_3_530EC(fielder);
+            FielderStopMoving(fielder);
             return;
         }
-        fn_3_52F4C(fielder, lbl_3_data_4444[4].x + offX, lbl_3_data_4444[4].z + offZ);
-        fn_3_526DC(fielder);
+        SetFielderTarget(fielder, lbl_3_data_4444[4].x + offX, lbl_3_data_4444[4].z + offZ);
+        FielderMoveStep(fielder);
         if (f->_068 < 3.0f) {
             g_FieldingLogic.playerAtMoundCutoffLocation = 1;
             f->_068 = 0.0f;
@@ -6196,34 +6196,34 @@ void fn_3_3DB78(s32 fielder) {
             f->_1D6 = 11;
         }
     } else if (f->_18C == 7) {
-        fn_3_52F4C(fielder, lbl_3_data_44B4[fielder + 2].x, lbl_3_data_44B4[fielder + 2].z);
-        fn_3_526DC(fielder);
+        SetFielderTarget(fielder, lbl_3_data_44B4[fielder + 2].x, lbl_3_data_44B4[fielder + 2].z);
+        FielderMoveStep(fielder);
         if (f->_068 == 0.0f) {
-            fn_3_5985C(fielder, 0);
+            FielderSetState(fielder, 0);
         }
     } else if (f->_18C >= 8 && f->_18C <= 13) {
-        fn_3_52F4C(fielder, lbl_3_data_4484[f->_18C - 8].x, lbl_3_data_4484[f->_18C - 8].z);
-        fn_3_526DC(fielder);
+        SetFielderTarget(fielder, lbl_3_data_4484[f->_18C - 8].x, lbl_3_data_4484[f->_18C - 8].z);
+        FielderMoveStep(fielder);
         if (f->_068 == 0.0f) {
-            fn_3_5985C(fielder, 0);
+            FielderSetState(fielder, 0);
         }
     } else if (f->_18C == 14) {
         if (f->_1DE == 0) {
-            fn_3_5985C(fielder, 0);
+            FielderSetState(fielder, 0);
             f->_18C = -1;
         } else {
-            fn_3_526DC(fielder);
+            FielderMoveStep(fielder);
         }
     } else if (f->_18C == 15) {
-        fn_3_526DC(fielder);
+        FielderMoveStep(fielder);
         if (f->_068 == 0.0f) {
-            fn_3_5985C(fielder, 0);
+            FielderSetState(fielder, 0);
         }
     }
 }
 
 // .text:0x0003D7D4 size:0x3A4 mapped:0x8067C868
-s32 fn_3_3D7D4(s32 fielder) {
+s32 FielderChooseSharedSpot(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 action;
     s32 i;
@@ -6271,7 +6271,7 @@ s32 fn_3_3D7D4(s32 fielder) {
 void fn_3_3D6AC(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
-    if (fn_3_53130(fielder) == 0 && f->_1EC == 0) {
+    if (FielderIsMovementBlocked(fielder) == 0 && f->_1EC == 0) {
         f->_050 = 0.0f;
         f->_1E3 = 1;
         f->_1D5 = 0;
@@ -6288,7 +6288,7 @@ void fn_3_3D6AC(s32 fielder) {
                 }
             }
         }
-        fn_3_5985C(fielder, 9);
+        FielderSetState(fielder, 9);
     skip:
         f->_1F0 = 1;
     }
@@ -6307,15 +6307,15 @@ void fn_3_3D304(s32 fielder) {
         return;
     }
     if (f->_210) {
-        fn_3_251E4(fielder);
+        FielderUpdateKnockback(fielder);
         f->_1EE = 0;
         return;
     }
-    if (fn_3_53130(fielder) != 0) {
+    if (FielderIsMovementBlocked(fielder) != 0) {
         return;
     }
     if (f->_211) {
-        fn_3_A96FC(fielder);
+        FielderUpdateBodyCheckHit(fielder);
         return;
     }
     if (f->_1EE) {
@@ -6326,7 +6326,7 @@ void fn_3_3D304(s32 fielder) {
         return;
     }
     if (f->_203) {
-        fn_3_2F574(fielder);
+        FielderUpdateDive(fielder);
         return;
     }
     if (g_Ball.fielderWBallIndex == fielder && f->_1EC == 0) {
@@ -6335,16 +6335,16 @@ void fn_3_3D304(s32 fielder) {
     x = lbl_3_data_4290[g_d_GameSettings.StadiumID][g_GameLogic.awayTeamBattingInd_battingTeam].x;
     z = lbl_3_data_4290[g_d_GameSettings.StadiumID][g_GameLogic.awayTeamBattingInd_battingTeam].z;
     if (f->_178 != g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding]) {
-        fn_3_9F79C(lbl_3_data_4348[g_d_GameSettings.StadiumID][g_GameLogic.teamFielding], lbl_3_data_4300[fielder].x,
+        Rotate2D(lbl_3_data_4348[g_d_GameSettings.StadiumID][g_GameLogic.teamFielding], lbl_3_data_4300[fielder].x,
                    lbl_3_data_4300[fielder].z, &dx, &dz);
         x += dx;
         z += dz;
     }
     f->_1D6 = 13;
-    fn_3_52F4C(fielder, x, z);
-    fn_3_526DC(fielder);
+    SetFielderTarget(fielder, x, z);
+    FielderMoveStep(fielder);
     if (f->_068 <= 0.5f) {
-        fn_3_5985C(fielder, 0);
+        FielderSetState(fielder, 0);
         f->_1FA = 1;
     }
     if (fielder == g_Ball.fielderWBallIndex) {
@@ -6357,7 +6357,7 @@ void fn_3_3CCB0(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 base;
 
-    if (f->_1EC == 0 && fn_3_53130(fielder) == 0 && g_Ball.deadBallReason == 0) {
+    if (f->_1EC == 0 && FielderIsMovementBlocked(fielder) == 0 && g_Ball.deadBallReason == 0) {
         if (g_FieldingLogic._0C4 == 5 && f->_18C == 5) {
             fn_3_3BE50(fielder);
             return;
@@ -6373,7 +6373,7 @@ void fn_3_3CCB0(s32 fielder) {
         for (base = 0; base < 4; base++) {
             if (fielder == g_FieldingLogic._0D0[base]) {
                 f->_18C = base;
-                fn_3_5985C(fielder, 1);
+                FielderSetState(fielder, 1);
                 return;
             }
         }
@@ -6386,9 +6386,9 @@ void fn_3_3CCB0(s32 fielder) {
                 return;
             }
         } else if (f->_070 > 45.0f) {
-            f->_18C = fn_3_3D7D4(fielder);
+            f->_18C = FielderChooseSharedSpot(fielder);
             f->_1D7 = 2;
-            fn_3_5985C(fielder, 14);
+            FielderSetState(fielder, 14);
             f->_1D6 = 11;
             return;
         }
@@ -6428,7 +6428,7 @@ BOOL fn_3_3CB8C(s32 fielder) {
     }
     return FALSE;
 take:
-    fn_3_5985C(fielder, 0x18);
+    FielderSetState(fielder, 0x18);
     g_FieldingLogic._0BC = fielder;
     return TRUE;
 }
@@ -6481,24 +6481,24 @@ takeBase:
     }
     if (other >= 0) {
         fn_3_4B8D0(other);
-        fn_3_5985C(other, 12);
+        FielderSetState(other, 12);
         g_Fielders[other]._1D5 = 3;
     }
     f->_18C = base;
     f->_1D7 = 1;
-    fn_3_5985C(fielder, 1);
+    FielderSetState(fielder, 1);
     g_FieldingLogic._0D0[base] = fielder;
     return TRUE;
 
 takeCutoff:
     if (other >= 0 && g_Ball.fielderWBallIndex != other) {
         fn_3_4B8D0(other);
-        fn_3_5985C(other, 12);
+        FielderSetState(other, 12);
         g_Fielders[other]._1D5 = 4;
     }
     f->_18C = 5;
     f->_1D7 = 2;
-    fn_3_5985C(fielder, 14);
+    FielderSetState(fielder, 14);
     g_FieldingLogic._0D8 = fielder;
     return TRUE;
 }
@@ -6510,16 +6510,16 @@ BOOL fn_3_3C484(s32 fielder) {
     if (f->_0A8[0] < 5.0f) {
         f->_18C = 9;
     } else if (f->_0A8[1] < 5.0f) {
-        f->_18C = fn_3_3D7D4(fielder);
+        f->_18C = FielderChooseSharedSpot(fielder);
     } else if (f->_0A8[2] < 5.0f) {
-        f->_18C = fn_3_3D7D4(fielder);
+        f->_18C = FielderChooseSharedSpot(fielder);
     } else if (f->_0A8[3] < 5.0f) {
-        f->_18C = fn_3_3D7D4(fielder);
+        f->_18C = FielderChooseSharedSpot(fielder);
     } else {
         return FALSE;
     }
     f->_1D7 = 2;
-    fn_3_5985C(fielder, 14);
+    FielderSetState(fielder, 14);
     f->_1D6 = 11;
     return TRUE;
 }
@@ -6530,17 +6530,17 @@ BOOL fn_3_3C270(s32 fielder) {
 
     f->_18C = 0xE;
     f->_1D7 = 2;
-    fn_3_5985C(fielder, 0xE);
+    FielderSetState(fielder, 0xE);
     f->_1D6 = 0xB;
-    fn_3_52F4C(fielder, lbl_3_data_4444[4].x, lbl_3_data_4444[4].z);
+    SetFielderTarget(fielder, lbl_3_data_4444[4].x, lbl_3_data_4444[4].z);
     return TRUE;
 }
 
 // .text:0x0003C220 size:0x50 mapped:0x8067B2B4
-void fn_3_3C220(s32 fielder) {
+void FielderStateIdle(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
-    if (fn_3_53130(fielder) == 0) {
+    if (FielderIsMovementBlocked(fielder) == 0) {
         f->_050 = 0.0f;
         f->_068 = 0.0f;
     }
@@ -6550,7 +6550,7 @@ void fn_3_3C220(s32 fielder) {
 void fn_3_3C1A8(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
-    if (f->_1EC == 0 && fn_3_53130(fielder) == 0) {
+    if (f->_1EC == 0 && FielderIsMovementBlocked(fielder) == 0) {
         f->_050 = 0.0f;
         f->_1E3 = 1;
         f->_1D5 = 0;
@@ -6583,10 +6583,10 @@ void fn_3_3BE50(s32 fielder) {
         dz2 = dz * dz;
         if (dolsqrtf2(dx2 + dz2) > f->_0E8) {
             f->_1E9 = 1;
-            fn_3_52F4C(fielder, x, z);
+            SetFielderTarget(fielder, x, z);
         }
     }
-    fn_3_526DC(fielder);
+    FielderMoveStep(fielder);
     if (f->_1E9 != 0 && f->_050 == 0.0f) {
         f->_1E9 = 0;
     }
@@ -6596,7 +6596,7 @@ void fn_3_3BE50(s32 fielder) {
 }
 
 // .text:0x0003B9E4 size:0x46C mapped:0x8067AA78
-void fn_3_3B9E4(void) {
+void FieldersUpdateBeforeHit(void) {
     InputStruct* input;
     s32 i;
 
@@ -6628,10 +6628,10 @@ void fn_3_3B9E4(void) {
         return;
     }
     if (g_Ball.framesSinceHit == 1) {
-        fn_3_34450();
+        FieldersAssignRolesOnHit();
     } else {
         if (g_Ball.framesSinceHit > 3) {
-            fn_3_39EB0();
+            FieldersPickChaser();
         }
         fn_3_57144();
     }
@@ -6681,7 +6681,7 @@ void fn_3_3B764(void) {
             dx2 = dx * dx;
             dz2 = dz * dz;
             if (dolsqrtf2(dx2 + dz2) <= f->_074) {
-                if (fn_3_9CE0(f->_000, f->_008) < f->_0E8) {
+                if (DistToBallPath(f->_000, f->_008) < f->_0E8) {
                     g_Ball.fielderAboutToGetBall_hasBall = g_FieldingLogic._0B0;
                 } else {
                     g_Ball.fielderAboutToGetBall_hasBall = -1;
@@ -6704,7 +6704,7 @@ void fn_3_3B370(s32 fielder) {
         g_Ball.framesSinceHit <= 0) {
         return;
     }
-    switch (fn_3_53130(fielder)) {
+    switch (FielderIsMovementBlocked(fielder)) {
     case 2:
         return;
     case 1:
@@ -6727,7 +6727,7 @@ void fn_3_3B370(s32 fielder) {
                 g_FieldingLogic._070->_0C = 0;
             }
         }
-        fn_3_3A584(fielder);
+        MoveControlledFielder(fielder);
         break;
     }
     }
@@ -6739,9 +6739,9 @@ void fn_3_3B370(s32 fielder) {
     }
     if (g_Ball.ballState != 0 && g_Ball.ballState != 3) {
         if (f->_18C == 6) {
-            fn_3_5985C(fielder, 11);
+            FielderSetState(fielder, 11);
         } else {
-            fn_3_5985C(fielder, 12);
+            FielderSetState(fielder, 12);
         }
         if (fielder <= 5) {
             f->_1D5 = 3;
@@ -6772,7 +6772,7 @@ void fn_3_3AE34(s32 fielder) {
     if (g_d_GameSettings.GameModeSelected == 2 && g_GameLogic.secondaryGameMode == 12) {
         return;
     }
-    switch (fn_3_53130(fielder)) {
+    switch (FielderIsMovementBlocked(fielder)) {
     case 2:
         return;
     case 1:
@@ -6780,14 +6780,14 @@ void fn_3_3AE34(s32 fielder) {
     default:
         if (f->_1FF == 1) {
             if (g_Ball.framesSinceHit == f->_1D2) {
-                fn_3_447C4(fielder);
+                FielderChaseBallPath(fielder);
             }
             if (f->_252) {
-                fn_3_261E8(fielder);
+                FielderStepCatchAction(fielder);
                 f->_1A2 = 0;
                 f->_1FF = 2;
             } else {
-                fn_3_433E0(fielder);
+                FielderPursueBall(fielder);
             }
             fn_3_3ACC0(fielder);
         } else {
@@ -6812,15 +6812,15 @@ void fn_3_3AE34(s32 fielder) {
                     g_FieldingLogic._070->_0C = 0;
                 }
             }
-            fn_3_3A584(fielder);
+            MoveControlledFielder(fielder);
         }
         break;
     }
     if (g_Ball.ballState != 0 && g_Ball.ballState != 3) {
         if (f->_18C == 6) {
-            fn_3_5985C(fielder, 11);
+            FielderSetState(fielder, 11);
         } else {
-            fn_3_5985C(fielder, 12);
+            FielderSetState(fielder, 12);
         }
         if (fielder <= 5) {
             f->_1D5 = 3;
@@ -6837,7 +6837,7 @@ void fn_3_3AE34(s32 fielder) {
 
         if (g_Ball.framesSinceHit >= lbl_3_data_484C[0] && g_FieldingLogic._139 == 0 &&
             ((lead->_256 == 1 && f->_084[g_FieldingLogic._0B0] < 15.0f) || (lead->_252 && lead->_25B == 0))) {
-            fn_3_530EC(fielder);
+            FielderStopMoving(fielder);
         }
     }
 }
@@ -6881,7 +6881,7 @@ void fn_3_3ACC0(s32 fielder) {
         if (g_Ball.framesSinceHit > f->_1D2 + 3) {
             goto stop;
         }
-    } else if (fn_3_9FCF8(angle, facing) < lbl_3_data_484C[2]) {
+    } else if (AngleDiff(angle, facing) < lbl_3_data_484C[2]) {
         goto stop;
     }
     return;
@@ -6907,7 +6907,7 @@ void fn_3_3ABF0(s32 fielder) {
             return;
         }
     }
-    fn_3_530EC(fielder);
+    FielderStopMoving(fielder);
 }
 
 // .text:0x0003AAF8 size:0xF8 mapped:0x80679B8C
@@ -6936,7 +6936,7 @@ void fn_3_3AAF8(s32 fielder) {
 }
 
 // .text:0x0003A584 size:0x574 mapped:0x80679618
-void fn_3_3A584(s32 fielder) {
+void MoveControlledFielder(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 ch = fielder;
     BOOL stopped = FALSE;
@@ -6953,11 +6953,11 @@ void fn_3_3A584(s32 fielder) {
         }
     }
     if (f->_252 != 0) {
-        fn_3_261E8(fielder);
+        FielderStepCatchAction(fielder);
         f->_1A2 = 0;
     } else {
         angle = f->_19E;
-        if (!fn_3_258D8(fielder)) {
+        if (!FielderStartDive(fielder)) {
             if (g_FieldingLogic._070->_1A == 4 && g_FieldingLogic._070->_14 == fielder) {
                 f->_050 = g_FieldingLogic._070->_08 * f->_058;
                 f->_030 = g_FieldingLogic._070->_00 * f->_050;
@@ -7000,7 +7000,7 @@ void fn_3_3A584(s32 fielder) {
                             f->_0BC[3] = f->_064;
                             f->_0BC[4] = f->_064;
                         }
-                        fn_3_3A234(fielder);
+                        FielderUpdateRunSpeed(fielder);
                         f->_1E3 = 0;
                         f->_1E4 = 0;
                     }
@@ -7013,13 +7013,13 @@ void fn_3_3A584(s32 fielder) {
                     speed *= lbl_3_data_46F0;
                     lbl_8036E548.actors[ch]->_27A = 1;
                     if (f->_1A0 == 1) {
-                        fn_3_1682AC(lbl_8036E548._2C50[ch], 11);
+                        SpawnObjEffectTask(lbl_8036E548._2C50[ch], 11);
                     }
                 }
                 f->_030 = speed * (f32)cos(f->_064);
                 f->_034 = speed * (f32)sin(f->_064);
             }
-            result = fn_3_51798(fielder, &pos);
+            result = FielderCheckWallCollision(fielder, &pos);
             if (result == 1) {
                 stopped = TRUE;
                 f->_050 = 0.0f;
@@ -7054,7 +7054,7 @@ done:
 }
 
 // .text:0x0003A234 size:0x350 mapped:0x806792C8
-void fn_3_3A234(s32 fielder) {
+void FielderUpdateRunSpeed(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 ch = fielder;
     f32 maxSpeed = f->_058;
@@ -7108,7 +7108,7 @@ void fn_3_3A234(s32 fielder) {
         f->_050 *= lbl_3_data_46F0;
         lbl_8036E548.actors[ch]->_27A = 1;
         if (f->_1A0 == 1) {
-            fn_3_1682AC(lbl_8036E548._2C50[ch], 11);
+            SpawnObjEffectTask(lbl_8036E548._2C50[ch], 11);
         }
     }
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
@@ -7133,7 +7133,7 @@ void fn_3_3A1FC(s32 fielder) {
 }
 
 // .text:0x00039EB0 size:0x34C mapped:0x80678F44
-void fn_3_39EB0(void) {
+void FieldersPickChaser(void) {
     BOOL ready = TRUE;
     BOOL reset;
 
@@ -7205,7 +7205,7 @@ void fn_3_39DC4(void) {
 
     for (i = 0; i < 9; i++) {
         g_FieldingLogic._0F8[i] = 0;
-        fn_3_5985C(i, 0);
+        FielderSetState(i, 0);
         g_Fielders[i]._020 = 10000.0f;
         g_Fielders[i]._024 = 0.0f;
     }
@@ -7218,7 +7218,7 @@ void fn_3_39DC4(void) {
         g_FieldingLogic._0D0[i] = -1;
         g_FieldingLogic._101[i] = 0;
     }
-    fn_3_37610(120);
+    PickNearestChasingFielder(120);
 }
 
 // .text:0x00039858 size:0x56C mapped:0x806788EC
@@ -7233,7 +7233,7 @@ void fn_3_39858(void) {
         return;
     } else if (g_FieldingLogic._0B0 <= 5 && g_FieldingLogic._0B2 >= 6) {
         if (g_Ball.hitClassification1 == 2 || g_Ball.hitClassification1 == 5) {
-            if (g_FieldingLogic._0B2 != fn_3_36678(g_FieldingLogic._0B0, g_FieldingLogic._0B2, 0,
+            if (g_FieldingLogic._0B2 != PickFielderOfPair(g_FieldingLogic._0B0, g_FieldingLogic._0B2, 0,
                                                    g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                                                    g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z)) {
                 return;
@@ -7273,7 +7273,7 @@ void fn_3_39858(void) {
 
                 if (first > 0) {
                     for (i = 1; i < lbl_3_data_484C[8]; i++) {
-                        if (lbl_3_bss_170[i] <= 0 || fn_3_9FCF8(first, lbl_3_bss_170[i]) > 0x200) {
+                        if (lbl_3_bss_170[i] <= 0 || AngleDiff(first, lbl_3_bss_170[i]) > 0x200) {
                             break;
                         }
                     }
@@ -7293,25 +7293,25 @@ void fn_3_39858(void) {
         }
         if (pick == g_FieldingLogic._0B2) {
             if (g_FieldingLogic._0BC < 0) {
-                fn_3_5985C(g_FieldingLogic._0B0, 24);
+                FielderSetState(g_FieldingLogic._0B0, 24);
             } else {
-                fn_3_5985C(g_FieldingLogic._0B0, 12);
+                FielderSetState(g_FieldingLogic._0B0, 12);
             }
-            fn_3_5985C(g_FieldingLogic._0B2, 21);
+            FielderSetState(g_FieldingLogic._0B2, 21);
             g_FieldingLogic._0B0 = g_FieldingLogic._0B2;
         } else {
             if (g_FieldingLogic._0BC < 0) {
-                fn_3_5985C(g_FieldingLogic._0B2, 24);
+                FielderSetState(g_FieldingLogic._0B2, 24);
             } else {
-                fn_3_5985C(g_FieldingLogic._0B2, 12);
+                FielderSetState(g_FieldingLogic._0B2, 12);
             }
-            fn_3_5985C(g_FieldingLogic._0B0, 21);
+            FielderSetState(g_FieldingLogic._0B0, 21);
         }
         g_FieldingLogic._0B2 = -1;
         g_FieldingLogic._139 = 0;
         return;
     }
-    fn_3_38790(g_FieldingLogic._0B2, TRUE);
+    SetChasingFielder(g_FieldingLogic._0B2, TRUE);
     g_FieldingLogic._0B2 = -1;
 }
 
@@ -7330,9 +7330,9 @@ void fn_3_393B0(void) {
             }
             if (frame < 30 && g_Ball.ballAngleFromHome > fielders[2]._180 && g_Ball.ballAngleFromHome < f->_180 &&
                 fielders[2]._070 > 1.0f + g_Ball.ballDistanceFromHome &&
-                fn_3_36678(2, 3, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                PickFielderOfPair(2, 3, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                            g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z) == 2) {
-                fn_3_38790(2, FALSE);
+                SetChasingFielder(2, FALSE);
                 return;
             }
         } else if (g_FieldingLogic._0B0 == 5) {
@@ -7343,9 +7343,9 @@ void fn_3_393B0(void) {
             }
             if (frame < 30 && g_Ball.ballAngleFromHome < fielders[4]._180 && g_Ball.ballAngleFromHome > f->_180 &&
                 fielders[4]._070 > 1.0f + g_Ball.ballDistanceFromHome &&
-                fn_3_36678(4, 5, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                PickFielderOfPair(4, 5, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                            g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z) == 4) {
-                fn_3_38790(4, FALSE);
+                SetChasingFielder(4, FALSE);
                 return;
             }
         }
@@ -7367,12 +7367,12 @@ void fn_3_393B0(void) {
         if (g_Ball.ballVelocity < 0.2f || g_Ball.ballState == 3) {
             if (g_Ball.ballVelocity < 0.1f && g_Ball.ballState == 0 && g_Ball.ballZoneAwayFromHome <= 1 &&
                 f->_070 > g_Ball.ballDistanceFromHome && f->_07C < 5.0f) {
-                fn_3_5985C(g_FieldingLogic._0B2, 12);
+                FielderSetState(g_FieldingLogic._0B2, 12);
                 g_FieldingLogic._0B2 = -1;
             }
-            pick = fn_3_36678(g_FieldingLogic._0B0, g_FieldingLogic._0B2, 0, x, z);
+            pick = PickFielderOfPair(g_FieldingLogic._0B0, g_FieldingLogic._0B2, 0, x, z);
         } else if (3.0f + f->_070 < g_Ball.ballDistanceFromHome) {
-            pick = fn_3_36678(g_FieldingLogic._0B0, g_FieldingLogic._0B2, 0, x, z);
+            pick = PickFielderOfPair(g_FieldingLogic._0B0, g_FieldingLogic._0B2, 0, x, z);
         }
         if (g_FieldingLogic._0B2 != pick) {
             return;
@@ -7380,11 +7380,11 @@ void fn_3_393B0(void) {
     } else {
         if ((g_Ball.AtBat_ContactResult == 1 || g_Ball.AtBat_ContactResult == -1 || g_Ball.ballState == 3) &&
             g_Ball.ballVelocity < 0.25f && g_Fielders[g_FieldingLogic._0B0]._074 > 8.0f) {
-            fn_3_37610(30);
+            PickNearestChasingFielder(30);
         }
         return;
     }
-    fn_3_38790(g_FieldingLogic._0B2, TRUE);
+    SetChasingFielder(g_FieldingLogic._0B2, TRUE);
     g_FieldingLogic._0B2 = -1;
 }
 
@@ -7406,7 +7406,7 @@ void fn_3_38FF8(void) {
         }
         if (f->_07C < 2.5f) {
             if (lbl_3_bss_16C >= 0 &&
-                fn_3_9FCF8(lbl_3_bss_16C, (s16)fn_3_9FB8C(g_Ball.AtBat_Contact_BallPos.x - f->_000,
+                AngleDiff(lbl_3_bss_16C, (s16)Atan2Angle(g_Ball.AtBat_Contact_BallPos.x - f->_000,
                                                           g_Ball.AtBat_Contact_BallPos.z - f->_008)) < 0x100) {
                 goto keep;
             }
@@ -7417,11 +7417,11 @@ void fn_3_38FF8(void) {
         }
     }
     if (g_Fielders[g_FieldingLogic._0B0]._1DB == 0 || g_Fielders[g_FieldingLogic._0B2]._1DB == 0) {
-        pick = fn_3_36678(g_FieldingLogic._0B0, g_FieldingLogic._0B2, 3,
+        pick = PickFielderOfPair(g_FieldingLogic._0B0, g_FieldingLogic._0B2, 3,
                           g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                           g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
     } else {
-        pick = fn_3_36678(g_FieldingLogic._0B0, g_FieldingLogic._0B2, 3,
+        pick = PickFielderOfPair(g_FieldingLogic._0B0, g_FieldingLogic._0B2, 3,
                           g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                           g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
     }
@@ -7454,13 +7454,13 @@ take:
         fn_3_38D10();
         if (g_FieldingLogic._13A != 0) {
             if (g_Ball.ballDistanceFromHome - 3.0f > g_Fielders[g_FieldingLogic._0B0]._070) {
-                fn_3_38790(g_FieldingLogic._0B2, TRUE);
+                SetChasingFielder(g_FieldingLogic._0B2, TRUE);
                 goto next;
             }
             return;
         }
     } else {
-        fn_3_38790(g_FieldingLogic._0B2, TRUE);
+        SetChasingFielder(g_FieldingLogic._0B2, TRUE);
     }
 next:
     g_FieldingLogic._0B2 = g_FieldingLogic._0B4;
@@ -7502,17 +7502,17 @@ void fn_3_38D10(void) {
         }
     }
     if (chaser == 3) {
-        fn_3_38790(3, TRUE);
-        fn_3_5985C(5, 12);
+        SetChasingFielder(3, TRUE);
+        FielderSetState(5, 12);
     } else {
-        fn_3_38790(5, TRUE);
-        fn_3_5985C(3, 12);
+        SetChasingFielder(5, TRUE);
+        FielderSetState(3, 12);
     }
     g_FieldingLogic._13A = 0;
 }
 
 // .text:0x00038790 size:0x580 mapped:0x80677824
-void fn_3_38790(s32 fielder, BOOL relay) {
+void SetChasingFielder(s32 fielder, BOOL relay) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 prev = g_FieldingLogic._0B0;
 
@@ -7536,9 +7536,9 @@ void fn_3_38790(s32 fielder, BOOL relay) {
     }
     g_FieldingLogic._0B0 = fielder;
     if (!relay) {
-        fn_3_5985C(g_FieldingLogic._0B0, 15);
+        FielderSetState(g_FieldingLogic._0B0, 15);
     } else {
-        fn_3_5985C(g_FieldingLogic._0B0, 21);
+        FielderSetState(g_FieldingLogic._0B0, 21);
     }
     if (f->_18C >= 0 && f->_18C <= 5) {
         fn_3_4B8D0(fielder);
@@ -7548,18 +7548,18 @@ void fn_3_38790(s32 fielder, BOOL relay) {
     }
     if (prev >= 0) {
         if (prev >= 6) {
-            fn_3_5985C(prev, 16);
+            FielderSetState(prev, 16);
         } else if (g_Ball.ballState == 0) {
             if (g_Fielders[prev]._070 > 3.0f + f->_070) {
-                fn_3_5985C(prev, 16);
+                FielderSetState(prev, 16);
             } else if (g_Fielders[prev]._18C == 6) {
-                fn_3_5985C(prev, 11);
+                FielderSetState(prev, 11);
             } else {
-                fn_3_5985C(prev, 12);
+                FielderSetState(prev, 12);
                 g_Fielders[prev]._1D5 = 4;
             }
         } else {
-            fn_3_5985C(prev, 12);
+            FielderSetState(prev, 12);
             g_Fielders[prev]._1D5 = 4;
         }
     }
@@ -7618,7 +7618,7 @@ void fn_3_38304(void) {
         if (20.0f + g_Fielders[near]._080 < g_Fielders[far]._080) {
             pick = near;
         } else {
-            pick = fn_3_36678(near, far, 0, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+            pick = PickFielderOfPair(near, far, 0, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                               g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
         }
     } else {
@@ -7650,7 +7650,7 @@ void fn_3_38304(void) {
             } else if (distances[1] - distances[0] > 20.0f) {
                 pick = players[0];
             } else if (distances[2] - distances[1] > 20.0f) {
-                pick = fn_3_36678(players[0], players[1], 0, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                pick = PickFielderOfPair(players[0], players[1], 0, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                                   g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
             } else {
                 pick = fn_3_365D0(players[0], players[1], players[2], g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
@@ -7661,7 +7661,7 @@ void fn_3_38304(void) {
                               g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
         }
     }
-    fn_3_38790(pick, FALSE);
+    SetChasingFielder(pick, FALSE);
 }
 
 // .text:0x00038234 size:0xD0 mapped:0x806772C8
@@ -7699,11 +7699,11 @@ void fn_3_38000(void) {
         pick = 1;
     } else {
         if (angle < 0x300 &&
-            (angle < g_Fielders[2]._180 || fn_3_9FCF8(angle, g_Fielders[3]._180) >= 0x100)) {
+            (angle < g_Fielders[2]._180 || AngleDiff(angle, g_Fielders[3]._180) >= 0x100)) {
             outfielder = 8;
             reach = g_Fielders[2]._070;
         } else if (angle > 0x500 &&
-                   (angle >= g_Fielders[4]._180 || fn_3_9FCF8(angle, g_Fielders[5]._180) >= 0x100)) {
+                   (angle >= g_Fielders[4]._180 || AngleDiff(angle, g_Fielders[5]._180) >= 0x100)) {
             outfielder = 6;
             reach = g_Fielders[4]._070;
         } else if (angle < g_Fielders[3]._180) {
@@ -7743,7 +7743,7 @@ void fn_3_38000(void) {
             }
         }
     }
-    fn_3_38790(pick, FALSE);
+    SetChasingFielder(pick, FALSE);
 }
 
 // .text:0x000378B4 size:0x74C mapped:0x80676948
@@ -7960,7 +7960,7 @@ done:
 }
 
 // .text:0x00037610 size:0x2A4 mapped:0x806766A4
-void fn_3_37610(s32 frame) {
+void PickNearestChasingFielder(s32 frame) {
     s32 best = -1;
     f32 bestTime = 1000.0f;
     s32 i;
@@ -7993,7 +7993,7 @@ void fn_3_37610(s32 frame) {
             best = -1;
         }
     }
-    fn_3_38790(best >= 0 ? best
+    SetChasingFielder(best >= 0 ? best
                          : fn_3_361D8(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                                       g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z),
                FALSE);
@@ -8002,13 +8002,13 @@ void fn_3_37610(s32 frame) {
 // .text:0x00037588 size:0x88 mapped:0x8067661C
 void fn_3_37588(void) {
     if (g_Ball.ballVelocity > 0.17f) {
-        fn_3_38790(fn_3_378B4(), FALSE);
+        SetChasingFielder(fn_3_378B4(), FALSE);
     } else if (g_Ball.AtBat_ContactResult == 0 && g_Ball.hitClassification1 != 0) {
-        fn_3_37610(g_Ball.framesUntilBallHitsGround);
+        PickNearestChasingFielder(g_Ball.framesUntilBallHitsGround);
     } else if (g_Ball.AtBat_ContactResult == 0) {
-        fn_3_37610(30);
+        PickNearestChasingFielder(30);
     } else {
-        fn_3_37610(30);
+        PickNearestChasingFielder(30);
     }
 }
 
@@ -8036,7 +8036,7 @@ void fn_3_3740C(void) {
             }
             // Tests the loop counter, which is always 9 here, rather than best.
             if (i >= 0) {
-                fn_3_38790(best, FALSE);
+                SetChasingFielder(best, FALSE);
             }
         }
     }
@@ -8061,11 +8061,11 @@ s32 fn_3_37114(s32 a, s32 b, BOOL wide, f32 x, f32 z) {
     dx = x - fa->_000;
     dz = z - fa->_008;
     dist = dolsqrtf2(dx * dx + dz * dz);
-    angA = fn_3_9FB8C(dx, dz);
+    angA = Atan2Angle(dx, dz);
     dx = x - fb->_000;
     dz = z - fb->_008;
     dist = dolsqrtf2(dx * dx + dz * dz);
-    angB = fn_3_9FB8C(dx, dz);
+    angB = Atan2Angle(dx, dz);
     if (wide) {
         if (ball >= 0x580 && ball < 0xA80) {
             if (angA >= 0x580 && angA < 0xA80 && angB >= 0x580 && angB < 0xA80) {
@@ -8108,8 +8108,8 @@ s32 fn_3_37114(s32 a, s32 b, BOOL wide, f32 x, f32 z) {
     if (wide) {
         return -1;
     }
-    diffA = fn_3_9FCF8(lbl_3_bss_16C, angA);
-    diffB = fn_3_9FCF8(lbl_3_bss_16C, angB);
+    diffA = AngleDiff(lbl_3_bss_16C, angA);
+    diffB = AngleDiff(lbl_3_bss_16C, angB);
     if (__abs(diffA - diffB) > 0x100) {
         if (diffA > 0x400) {
             if (diffB > 0x400) {
@@ -8132,7 +8132,7 @@ nearest:
 }
 
 // .text:0x00036678 size:0xA9C mapped:0x8067570C
-s32 fn_3_36678(s32 a, s32 b, s32 mode, f32 x, f32 z) {
+s32 PickFielderOfPair(s32 a, s32 b, s32 mode, f32 x, f32 z) {
     s16 angA;
     s16 angB;
     s16 diff;
@@ -8151,7 +8151,7 @@ s32 fn_3_36678(s32 a, s32 b, s32 mode, f32 x, f32 z) {
     }
     angA = radToShortAngle(atan2(z - g_Fielders[a]._008, x - g_Fielders[a]._000));
     angB = radToShortAngle(atan2(z - g_Fielders[b]._008, x - g_Fielders[b]._000));
-    diff = fn_3_9FCF8(angA, angB);
+    diff = AngleDiff(angA, angB);
     distA = dolsqrtf2(SQ(g_Fielders[a]._000 - x) + SQ(g_Fielders[a]._008 - z));
     distB = dolsqrtf2(SQ(g_Fielders[b]._000 - x) + SQ(g_Fielders[b]._008 - z));
     if (diff <= 0x100) {
@@ -8318,15 +8318,15 @@ compare:
 
 // .text:0x000365D0 size:0xA8 mapped:0x80675664
 s32 fn_3_365D0(s32 a, s32 b, s32 c, f32 x, f32 z) {
-    s32 r = fn_3_36678(b, c, 1, x, z);
+    s32 r = PickFielderOfPair(b, c, 1, x, z);
 
     if (r == -1) {
         return a;
     }
     if (g_FieldingLogic._0B0 < 0) {
-        r = fn_3_36678(a, r, 1, x, z);
+        r = PickFielderOfPair(a, r, 1, x, z);
     } else {
-        r = fn_3_36678(a, r, 0, x, z);
+        r = PickFielderOfPair(a, r, 0, x, z);
     }
     return r;
 }
@@ -8344,7 +8344,7 @@ s32 fn_3_361D8(f32 x, f32 z) {
         f32 dx = g_Fielders[i]._000 - x;
         f32 dz = g_Fielders[i]._008 - z;
         f32 dist = dolsqrtf2(dx * dx + dz * dz);
-        s32 angle = fn_3_9FB8C(dx, dz);
+        s32 angle = Atan2Angle(dx, dz);
 
         if (distances[0] > dist) {
             distances[2] = distances[1];
@@ -8377,16 +8377,16 @@ s32 fn_3_361D8(f32 x, f32 z) {
         }
     }
     if (distances[3] - 15.0f < distances[2]) {
-        if (fn_3_9FCF8(angles[1], angles[2]) < 0x180) {
-            if (fn_3_9FCF8(angles[0], angles[3]) > 0x200 && fn_3_9FCF8(angles[1], angles[3]) > 0x200) {
+        if (AngleDiff(angles[1], angles[2]) < 0x180) {
+            if (AngleDiff(angles[0], angles[3]) > 0x200 && AngleDiff(angles[1], angles[3]) > 0x200) {
                 players[2] = players[3];
             }
-        } else if (fn_3_9FCF8(angles[0], angles[2]) < 0x180) {
-            if (fn_3_9FCF8(angles[0], angles[3]) > 0x200 && fn_3_9FCF8(angles[1], angles[3]) > 0x200) {
+        } else if (AngleDiff(angles[0], angles[2]) < 0x180) {
+            if (AngleDiff(angles[0], angles[3]) > 0x200 && AngleDiff(angles[1], angles[3]) > 0x200) {
                 players[2] = players[3];
             }
-        } else if (fn_3_9FCF8(angles[0], angles[1]) < 0x180 && fn_3_9FCF8(angles[0], angles[3]) > 0x200 &&
-                   fn_3_9FCF8(angles[2], angles[3]) > 0x200) {
+        } else if (AngleDiff(angles[0], angles[1]) < 0x180 && AngleDiff(angles[0], angles[3]) > 0x200 &&
+                   AngleDiff(angles[2], angles[3]) > 0x200) {
             players[1] = players[2];
             players[2] = players[3];
         }
@@ -8450,7 +8450,7 @@ void fn_3_35E1C(void) {
         } else if (mode == 0 && g_Fielders[candidates[0]]._07C > 4.0f) {
             return;
         }
-        fn_3_5985C(candidates[0], 25);
+        FielderSetState(candidates[0], 25);
         g_FieldingLogic._0C2 = candidates[0];
     }
 }
@@ -8462,13 +8462,13 @@ void fn_3_35D28(s32 fielder) {
     if (g_Ball.framesSinceHit <= 0) {
         return;
     }
-    if (fn_3_53130(fielder) != 0) {
+    if (FielderIsMovementBlocked(fielder) != 0) {
         return;
     }
     fn_3_34A40(fielder);
-    fn_3_4207C(fielder);
+    FielderPickNextAction(fielder);
     if (g_Ball.ballState != 0 && g_Ball.ballState != 3) {
-        fn_3_5985C(fielder, 12);
+        FielderSetState(fielder, 12);
         if (fielder <= 5) {
             f->_1D5 = 3;
         } else {
@@ -8510,11 +8510,11 @@ void fn_3_34A40(s32 fielder) {
             if (g_Ball.ballVelocity > 0.0f || dist > 20.0f) {
                 if (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 3.0f) {
                     if (f->_070 < 15.0f) {
-                        fn_3_52F4C(fielder, f->_000, f->_008);
+                        SetFielderTarget(fielder, f->_000, f->_008);
                     } else {
                         x = 15.0f * (f->_000 / f->_070);
                         z = 15.0f * (f->_008 / f->_070);
-                        fn_3_52F4C(fielder, x, z);
+                        SetFielderTarget(fielder, x, z);
                     }
                 } else {
                     x = 15.0f * (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x /
@@ -8523,10 +8523,10 @@ void fn_3_34A40(s32 fielder) {
                     z = 15.0f * (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z /
                                  g_Ball.physicsSubstruct.hitLandingSpotDistFromHome) +
                         g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
-                    fn_3_52F4C(fielder, x, z);
+                    SetFielderTarget(fielder, x, z);
                 }
             } else {
-                fn_3_52F4C(fielder, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                SetFielderTarget(fielder, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                            g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
             }
             if (f->_068 < 10.0f) {
@@ -8536,13 +8536,13 @@ void fn_3_34A40(s32 fielder) {
             frames = framesToReach(f, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                                    g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
             if (g_Ball.framesUntilBallHitsGround - frames > 10) {
-                fn_3_52F4C(fielder, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                SetFielderTarget(fielder, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                            g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
             } else {
                 for (k = 10; k <= 60; k += 10) {
                     if (k == 60) {
                         i = g_Ball.framesUntilBallHitsGround + k;
-                        fn_3_52F4C(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
+                        SetFielderTarget(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
                                    g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
                         break;
                     }
@@ -8550,7 +8550,7 @@ void fn_3_34A40(s32 fielder) {
                     frames = framesToReach(f, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
                                            g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
                     if (i - frames > 5) {
-                        fn_3_52F4C(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
+                        SetFielderTarget(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
                                    g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
                         break;
                     }
@@ -8578,7 +8578,7 @@ void fn_3_34A40(s32 fielder) {
                 x = f->_000;
                 z = f->_008;
             }
-            fn_3_52F4C(fielder, x, z);
+            SetFielderTarget(fielder, x, z);
             if (f->_074 < 20.0f && dist < 5.0f) {
                 if (lbl_3_bss_170[0] >= 0) {
                     int angleDiff = __abs(lbl_3_bss_170[0] -
@@ -8601,14 +8601,14 @@ void fn_3_34A40(s32 fielder) {
         f->_1A0 = 0;
         f->_1D6 = 0;
     }
-    fn_3_526DC(fielder);
+    FielderMoveStep(fielder);
     if (f->_050 != 0.0f) {
         f->_17E = f->_068 / f->_050;
     }
 }
 
 // .text:0x00034450 size:0x5F0 mapped:0x806734E4
-void fn_3_34450(void) {
+void FieldersAssignRolesOnHit(void) {
     s32 i;
     s64 mask = 0;
 
@@ -8643,35 +8643,35 @@ void fn_3_34450(void) {
         }
     }
     if (g_d_GameSettings.GameModeSelected == 2 && g_GameLogic.secondaryGameMode == 12) {
-        fn_3_5985C(0, 21);
+        FielderSetState(0, 21);
         return;
     }
     if (g_Ball.lineDriveThroughPitcherInd) {
-        fn_3_32810();
+        AssignAllFielderRoles();
     } else if (g_Ball.hitClassification3 == 7 || g_Ball.hitClassification3 == 8) {
-        fn_3_329A4();
+        AssignFieldersForBallInPlay();
     } else if ((mask & 0x3FFFF) == 0 || (g_Ball.landingSpotZoneAwayFromHome == 4 && g_Ball.maxYOfHit > 8.0f)) {
         if (g_Ball.maxYOfHit < 5.0f) {
-            fn_3_334EC(1);
-            fn_3_33088();
-            fn_3_5985C(g_FieldingLogic._0B2, 22);
-            fn_3_4C9C8();
-            fn_3_47778();
-            fn_3_4A124();
+            AssignNearestFielderForHit(1);
+            PickOutfielderForBall();
+            FielderSetState(g_FieldingLogic._0B2, 22);
+            AssignBaseCoverage();
+            AssignRelayAndPitcherBackup();
+            AssignOutfieldRoles();
         } else {
             fn_3_341E8();
         }
     } else if (mask & 0x2DB6D) {
-        fn_3_334EC(0);
+        AssignNearestFielderForHit(0);
     } else if (mask & 0x12480) {
-        fn_3_334EC(1);
-        fn_3_33088();
-        fn_3_5985C(g_FieldingLogic._0B2, 22);
-        fn_3_4C9C8();
-        fn_3_47778();
-        fn_3_4A124();
+        AssignNearestFielderForHit(1);
+        PickOutfielderForBall();
+        FielderSetState(g_FieldingLogic._0B2, 22);
+        AssignBaseCoverage();
+        AssignRelayAndPitcherBackup();
+        AssignOutfieldRoles();
     } else if (mask & 2) {
-        fn_3_334EC(0);
+        AssignNearestFielderForHit(0);
     }
     g_FieldingLogic._0B8 = g_FieldingLogic._0B2;
     g_FieldingLogic._0BA = g_FieldingLogic._0B4;
@@ -8683,33 +8683,33 @@ void fn_3_341E8(void) {
     s32 secondary;
     s32 angle;
 
-    fn_3_33DD0(&primary, &secondary);
+    PickCatcherAndBackup(&primary, &secondary);
     g_FieldingLogic._0B0 = primary;
     g_FieldingLogic._0B2 = secondary;
-    fn_3_5985C(g_FieldingLogic._0B0, 22);
-    fn_3_5985C(g_FieldingLogic._0B2, 22);
+    FielderSetState(g_FieldingLogic._0B0, 22);
+    FielderSetState(g_FieldingLogic._0B2, 22);
     if (g_FieldingLogic._0B2 >= 0) {
         g_FieldingLogic._139 = 1;
     } else {
-        angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+        angle = Atan2Angle(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                            g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
         if (g_FieldingLogic._0B0 == 7) {
             if (angle < 0x400) {
-                fn_3_5985C(8, 24);
+                FielderSetState(8, 24);
             } else {
-                fn_3_5985C(6, 24);
+                FielderSetState(6, 24);
             }
         } else {
-            fn_3_5985C(7, 24);
+            FielderSetState(7, 24);
         }
     }
-    fn_3_4C9C8();
-    fn_3_47778();
+    AssignBaseCoverage();
+    AssignRelayAndPitcherBackup();
     fn_3_33D9C();
 }
 
 // .text:0x00033DD0 size:0x418 mapped:0x80672E64
-void fn_3_33DD0(s32* primary, s32* secondary) {
+void PickCatcherAndBackup(s32* primary, s32* secondary) {
     UnkAC8Fielder* center = &g_Fielders[7];
     s32 side = 6;
     s32 angle;
@@ -8721,7 +8721,7 @@ void fn_3_33DD0(s32* primary, s32* secondary) {
     f32 diff;
 
     *secondary = -1;
-    angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+    angle = Atan2Angle(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                        g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
     if (angle > g_Fielders[6]._182) {
         *primary = 6;
@@ -8854,12 +8854,12 @@ void fn_3_33DD0(s32* primary, s32* secondary) {
 
 // .text:0x00033D9C size:0x34 mapped:0x80672E30
 void fn_3_33D9C(void) {
-    fn_3_49F40(6, 7);
-    fn_3_49F40(8, 6);
+    SetFielderAssignment(6, 7);
+    SetFielderAssignment(8, 6);
 }
 
 // .text:0x000334EC size:0x8B0 mapped:0x80672580
-void fn_3_334EC(s32 arg0) {
+void AssignNearestFielderForHit(s32 arg0) {
     s32 best;
     s32 i;
     s32 margin;
@@ -8898,7 +8898,7 @@ void fn_3_334EC(s32 arg0) {
             }
         }
         g_FieldingLogic._0B0 = best;
-        fn_3_5985C(best, 21);
+        FielderSetState(best, 21);
         if ((g_FieldingLogic._0B0 == 3 || g_FieldingLogic._0B0 == 5) && g_Ball.landingSpotAngle >= 0x3B8 &&
             g_Ball.landingSpotAngle <= 0x448) {
             if (g_FieldingLogic._0B0 == 3) {
@@ -8928,9 +8928,9 @@ void fn_3_334EC(s32 arg0) {
             if (g_Ball.landingSpotAngle >= 0x3B8 && g_Ball.landingSpotAngle <= 0x448) {
                 g_FieldingLogic._13A = 1;
                 if (g_FieldingLogic._0B2 == 3) {
-                    fn_3_5985C(5, 22);
+                    FielderSetState(5, 22);
                 } else {
-                    fn_3_5985C(3, 22);
+                    FielderSetState(3, 22);
                 }
             }
         } else if (g_Ball.Hit_HorizontalAngle < g_Fielders[2]._182 + (g_Fielders[3]._182 - g_Fielders[2]._182) / 7) {
@@ -8938,7 +8938,7 @@ void fn_3_334EC(s32 arg0) {
         } else if (g_Ball.Hit_HorizontalAngle < g_Fielders[2]._182 + (g_Fielders[3]._182 - g_Fielders[2]._182) * 2 / 5) {
             g_FieldingLogic._0B0 = 2;
             g_FieldingLogic._0B2 = 3;
-            fn_3_5985C(3, 22);
+            FielderSetState(3, 22);
         } else if (g_Ball.Hit_HorizontalAngle < g_Fielders[3]._182 + (g_Fielders[5]._182 - g_Fielders[3]._182) / 2) {
             g_FieldingLogic._0B0 = 3;
         } else {
@@ -8948,46 +8948,46 @@ void fn_3_334EC(s32 arg0) {
             } else if (g_Ball.Hit_HorizontalAngle < g_Fielders[4]._182 - delta / 5) {
                 g_FieldingLogic._0B0 = 4;
                 g_FieldingLogic._0B2 = 5;
-                fn_3_5985C(5, 22);
+                FielderSetState(5, 22);
             } else {
                 g_FieldingLogic._0B0 = 4;
             }
         }
     }
-    fn_3_5985C(g_FieldingLogic._0B0, 21);
+    FielderSetState(g_FieldingLogic._0B0, 21);
     if (arg0 == 0) {
         prev = g_FieldingLogic._0B2;
         if (prev < 0) {
-            fn_3_33088();
-            fn_3_5985C(g_FieldingLogic._0B2, 22);
+            PickOutfielderForBall();
+            FielderSetState(g_FieldingLogic._0B2, 22);
         } else {
-            fn_3_33088();
+            PickOutfielderForBall();
             g_FieldingLogic._0B4 = g_FieldingLogic._0B2;
             g_FieldingLogic._0B2 = prev;
-            fn_3_5985C(prev, 22);
-            fn_3_5985C(g_FieldingLogic._0B4, 23);
+            FielderSetState(prev, 22);
+            FielderSetState(g_FieldingLogic._0B4, 23);
             g_FieldingLogic._139 = 1;
         }
-        fn_3_4C9C8();
-        fn_3_47778();
-        fn_3_4A124();
+        AssignBaseCoverage();
+        AssignRelayAndPitcherBackup();
+        AssignOutfieldRoles();
     }
 }
 
 // .text:0x00033458 size:0x94 mapped:0x806724EC
 void fn_3_33458(void) {
-    fn_3_334EC(1);
-    fn_3_33088();
-    fn_3_5985C(g_FieldingLogic._0B2, 22);
-    fn_3_4C9C8();
-    fn_3_47778();
-    fn_3_4A124();
+    AssignNearestFielderForHit(1);
+    PickOutfielderForBall();
+    FielderSetState(g_FieldingLogic._0B2, 22);
+    AssignBaseCoverage();
+    AssignRelayAndPitcherBackup();
+    AssignOutfieldRoles();
 }
 
 // .text:0x00033088 size:0x3D0 mapped:0x8067211C
-void fn_3_33088(void) {
+void PickOutfielderForBall(void) {
     UnkAC8Fielder* center = &g_Fielders[7];
-    s32 angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+    s32 angle = Atan2Angle(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                            g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
     s32 side = 6;
     int centerDelta;
@@ -9030,7 +9030,7 @@ void fn_3_33088(void) {
 }
 
 // .text:0x000329A4 size:0x6E4 mapped:0x80671A38
-void fn_3_329A4(void) {
+void AssignFieldersForBallInPlay(void) {
     s16 angle;
 
     angle = g_Ball.Hit_HorizontalAngle;
@@ -9042,76 +9042,76 @@ void fn_3_329A4(void) {
     }
     if (angle >= 0xE00) {
         g_FieldingLogic._0B0 = 1;
-        fn_3_5985C(2, 0x10);
+        FielderSetState(2, 0x10);
     } else if (angle >= 0xA00) {
         g_FieldingLogic._0B0 = 1;
     } else if (angle >= 0x800) {
         g_FieldingLogic._0B0 = 1;
-        fn_3_5985C(4, 0x10);
+        FielderSetState(4, 0x10);
     } else if (angle >= 0x400) {
         if (g_Ball.Hit_VerticalAngle < 0x40) {
             g_FieldingLogic._0B0 = 4;
-            fn_3_5985C(6, 0x10);
+            FielderSetState(6, 0x10);
         } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 10.0f) {
             g_FieldingLogic._0B0 = 1;
-            fn_3_5985C(4, 0x10);
-            fn_3_5985C(6, 0x10);
+            FielderSetState(4, 0x10);
+            FielderSetState(6, 0x10);
         } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 20.0f) {
             g_FieldingLogic._0B0 = 4;
-            fn_3_5985C(5, 0x10);
-            fn_3_5985C(6, 0x10);
+            FielderSetState(5, 0x10);
+            FielderSetState(6, 0x10);
         } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 40.0f) {
             g_FieldingLogic._0B0 = 5;
-            fn_3_5985C(4, 0x10);
-            fn_3_5985C(6, 0x10);
+            FielderSetState(4, 0x10);
+            FielderSetState(6, 0x10);
         } else {
             g_FieldingLogic._0B0 = 6;
-            fn_3_5985C(5, 0x10);
+            FielderSetState(5, 0x10);
         }
     } else if (g_Ball.Hit_VerticalAngle < 0x40) {
         g_FieldingLogic._0B0 = 2;
-        fn_3_5985C(8, 0x10);
+        FielderSetState(8, 0x10);
     } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 10.0f) {
         g_FieldingLogic._0B0 = 1;
-        fn_3_5985C(2, 0x10);
-        fn_3_5985C(8, 0x10);
+        FielderSetState(2, 0x10);
+        FielderSetState(8, 0x10);
     } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 20.0f) {
         g_FieldingLogic._0B0 = 2;
-        fn_3_5985C(3, 0x10);
-        fn_3_5985C(8, 0x10);
+        FielderSetState(3, 0x10);
+        FielderSetState(8, 0x10);
     } else {
         if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 40.0f) {
             g_FieldingLogic._0B0 = 3;
-            fn_3_5985C(2, 0x10);
-            fn_3_5985C(8, 0x10);
+            FielderSetState(2, 0x10);
+            FielderSetState(8, 0x10);
         }
         g_FieldingLogic._0B0 = 8;
-        fn_3_5985C(3, 0x10);
+        FielderSetState(3, 0x10);
     }
-    fn_3_5985C(g_FieldingLogic._0B0, 0x15);
-    fn_3_4C9C8();
-    fn_3_47778();
-    fn_3_4A124();
+    FielderSetState(g_FieldingLogic._0B0, 0x15);
+    AssignBaseCoverage();
+    AssignRelayAndPitcherBackup();
+    AssignOutfieldRoles();
 }
 
 // .text:0x00032810 size:0x194 mapped:0x806718A4
-void fn_3_32810(void) {
-    fn_3_5985C(0, 21);
+void AssignAllFielderRoles(void) {
+    FielderSetState(0, 21);
     g_FieldingLogic._0B0 = 0;
     if (g_Ball.Hit_HorizontalAngle < 0x400) {
         g_FieldingLogic._0B2 = 3;
     } else {
         g_FieldingLogic._0B2 = 5;
     }
-    fn_3_5985C(3, 22);
-    fn_3_5985C(5, 22);
+    FielderSetState(3, 22);
+    FielderSetState(5, 22);
     g_FieldingLogic._13A = 1;
-    fn_3_5985C(7, 23);
+    FielderSetState(7, 23);
     g_FieldingLogic._0B4 = 7;
     g_FieldingLogic._139 = 1;
-    fn_3_4C9C8();
-    fn_3_47778();
-    fn_3_4A124();
+    AssignBaseCoverage();
+    AssignRelayAndPitcherBackup();
+    AssignOutfieldRoles();
 }
 
 // .text:0x000327F4 size:0x1C mapped:0x80671888
@@ -9175,14 +9175,14 @@ void fn_3_323A4(void) {
     shortstop:
         g_FieldingLogic._0B2 = 4;
     }
-    fn_3_5985C(g_FieldingLogic._0B0, 21);
+    FielderSetState(g_FieldingLogic._0B0, 21);
     if (g_FieldingLogic._0B2 >= 0) {
-        fn_3_5985C(g_FieldingLogic._0B2, 22);
+        FielderSetState(g_FieldingLogic._0B2, 22);
     }
 }
 
 // .text:0x00032090 size:0x314 mapped:0x80671124
-void fn_3_32090(void) {
+void FieldersAssignRolesNoHit(void) {
     s32 i;
     s32 stat;
 
@@ -9203,7 +9203,7 @@ void fn_3_32090(void) {
         }
         f->_070 = dolsqrtf2(f->_000 * f->_000 + f->_008 * f->_008);
     }
-    fn_3_31C50();
+    FieldersAssignPickoffRoles();
     g_Ball.physicsSubstruct.velocity.x = 0.0f;
     g_Ball.physicsSubstruct.velocity.y = 0.0f;
     g_Ball.physicsSubstruct.velocity.z = 0.0f;
@@ -9238,7 +9238,7 @@ void fn_3_32090(void) {
 }
 
 // .text:0x00031C50 size:0x440 mapped:0x80670CE4
-void fn_3_31C50(void) {
+void FieldersAssignPickoffRoles(void) {
     f32 offset3;
     f32 offset5;
     s32 i;
@@ -9246,43 +9246,43 @@ void fn_3_31C50(void) {
     if (g_Pitcher.pickOffLoc == 5) {
         g_Fielders[0]._18C = 5;
         g_FieldingLogic._0D8 = 0;
-        fn_3_5985C(0, 14);
+        FielderSetState(0, 14);
         g_Fielders[1]._18C = 0;
-        fn_3_5985C(1, 10);
+        FielderSetState(1, 10);
         g_FieldingLogic._0D0[0] = 1;
     } else {
-        fn_3_5985C(0, 10);
+        FielderSetState(0, 10);
         g_Fielders[1]._18C = 0;
-        fn_3_5985C(1, 1);
+        FielderSetState(1, 1);
         g_FieldingLogic._0D0[0] = 1;
     }
     g_Fielders[2]._18C = 1;
-    fn_3_5985C(2, 1);
+    FielderSetState(2, 1);
     g_FieldingLogic._0D0[1] = 2;
     g_Fielders[4]._18C = 3;
-    fn_3_5985C(4, 1);
+    FielderSetState(4, 1);
     g_FieldingLogic._0D0[3] = 4;
     offset3 = __abs(g_Fielders[3]._182 - 0x400);
     offset5 = __abs(g_Fielders[5]._182 - 0x400);
     if (offset3 < offset5) {
         g_Fielders[3]._18C = 2;
-        fn_3_5985C(3, 1);
+        FielderSetState(3, 1);
         g_FieldingLogic._0D0[2] = 3;
-        fn_3_5985C(5, 0);
+        FielderSetState(5, 0);
     } else {
         g_Fielders[5]._18C = 2;
-        fn_3_5985C(5, 1);
+        FielderSetState(5, 1);
         g_FieldingLogic._0D0[2] = 5;
-        fn_3_5985C(3, 0);
+        FielderSetState(3, 0);
     }
     for (i = 0; i < 9; i++) {
         if (g_Fielders[i]._18C >= 0 && g_Fielders[i]._18C <= 3) {
             g_Fielders[i]._1D7 = 1;
         }
     }
-    fn_3_49F40(6, 5);
-    fn_3_49F40(7, 1);
-    fn_3_49F40(8, 4);
+    SetFielderAssignment(6, 5);
+    SetFielderAssignment(7, 1);
+    SetFielderAssignment(8, 4);
 }
 
 // .text:0x00031A3C size:0x214 mapped:0x80670AD0
@@ -9325,44 +9325,44 @@ void fn_3_31678(void) {
     s32 i;
 
     g_Fielders[0]._18C = 0;
-    fn_3_5985C(0, 1);
+    FielderSetState(0, 1);
     g_FieldingLogic._0D0[0] = 0;
     if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam]) {
-        fn_3_5985C(1, 18);
+        FielderSetState(1, 18);
     } else {
-        fn_3_5985C(1, 15);
+        FielderSetState(1, 15);
     }
     g_Fielders[2]._18C = 1;
-    fn_3_5985C(2, 1);
+    FielderSetState(2, 1);
     g_FieldingLogic._0D0[1] = 2;
     g_Fielders[4]._18C = 3;
-    fn_3_5985C(4, 1);
+    FielderSetState(4, 1);
     g_FieldingLogic._0D0[3] = 4;
     offset3 = __abs(g_Fielders[3]._182 - 0x400);
     offset5 = __abs(g_Fielders[5]._182 - 0x400);
     if (offset3 < offset5) {
         g_Fielders[3]._18C = 2;
-        fn_3_5985C(3, 1);
+        FielderSetState(3, 1);
         g_FieldingLogic._0D0[2] = 3;
-        fn_3_5985C(5, 0);
+        FielderSetState(5, 0);
     } else {
         g_Fielders[5]._18C = 2;
-        fn_3_5985C(5, 1);
+        FielderSetState(5, 1);
         g_FieldingLogic._0D0[2] = 5;
-        fn_3_5985C(3, 0);
+        FielderSetState(3, 0);
     }
     for (i = 0; i < 9; i++) {
         if (g_Fielders[i]._18C >= 0 && g_Fielders[i]._18C <= 3) {
             g_Fielders[i]._1D7 = 1;
         }
     }
-    fn_3_49F40(6, 5);
-    fn_3_49F40(7, 1);
-    fn_3_49F40(8, 4);
+    SetFielderAssignment(6, 5);
+    SetFielderAssignment(7, 1);
+    SetFielderAssignment(8, 4);
 }
 
 // .text:0x00031594 size:0xE4 mapped:0x80670628
-void fn_3_31594(void) {
+void FieldingUpdateInput(void) {
     InputStruct* input = &g_Controls[g_GameLogic.teams[g_GameLogic.teamFielding]];
     s32 i;
 
@@ -9376,14 +9376,14 @@ void fn_3_31594(void) {
     g_FieldingLogic._14A = input->newButtonInput;
     g_FieldingLogic._14C = input->repeatButtonInput;
     for (i = 0; i < 9; i++) {
-        fn_3_55EEC(i);
+        FielderUpdatePlayerControlled(i);
     }
     fn_3_30D74();
-    fn_3_313B0();
+    FieldersUpdateHeadings();
 }
 
 // .text:0x000313B0 size:0x1E4 mapped:0x80670444
-void fn_3_313B0(void) {
+void FieldersUpdateHeadings(void) {
     UnkAC8Fielder* f;
     s32 i;
     s32 k;
@@ -9419,13 +9419,13 @@ void fn_3_313B0(void) {
         }
         if (g_d_GameSettings.minigamesEnabled) {
             g_Minigame.minigameRelatedIndex = i;
-            fn_3_544B8();
+            FieldersUpdateGround();
         }
     }
     if (g_d_GameSettings.minigamesEnabled) {
-        fn_3_53F48();
+        FieldersPushApart();
     } else {
-        fn_3_544B8();
+        FieldersUpdateGround();
     }
 }
 
@@ -9513,7 +9513,7 @@ void fn_3_30A58(void) {
         f32 dx2;
         f32 dz2;
 
-        fn_3_58F58(i, &x, &z);
+        FielderGetDefaultPosition(i, &x, &z);
         dx = f->_000 - x;
         dz = f->_008 - z;
         dx2 = dx * dx;
@@ -9522,12 +9522,12 @@ void fn_3_30A58(void) {
             x = f->_000;
             z = f->_008;
         }
-        fn_3_308B8(i, x, z);
+        SetFielderTarget_unused(i, x, z);
     }
 }
 
 // .text:0x000308B8 size:0x1A0 mapped:0x8066F94C
-void fn_3_308B8(s32 fielder, f32 x, f32 z) {
+void SetFielderTarget_unused(s32 fielder, f32 x, f32 z) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     f32 dx;
     f32 dz;
@@ -9580,7 +9580,7 @@ void fn_3_3061C(void) {
             f->_050 = 0.25f;
         }
     }
-    fn_3_313B0();
+    FieldersUpdateHeadings();
     g_FieldingLogic._118 = 0;
     g_Ball.framesSinceHit = 100;
 }
@@ -9646,7 +9646,7 @@ BOOL fn_3_30214(s32 fielder) {
 }
 
 // .text:0x000300B8 size:0x15C mapped:0x8066F14C
-void fn_3_300B8(s32 fielder) {
+void FielderUpdateWallState(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
     f->_206 = 0;
@@ -9666,10 +9666,10 @@ void fn_3_300B8(s32 fielder) {
             f->_205 = 2;
         }
     } else if (f->_205 == 2) {
-        fn_3_2FB9C(fielder);
+        FielderUpdateWallClimb(fielder);
         f->_1B2 = 0;
     } else if (f->_205 >= 3) {
-        fn_3_2FF2C(fielder);
+        FielderUpdateWallDrop(fielder);
         return;
     }
     f->_030 = f->_000 - f->_0D4;
@@ -9677,7 +9677,7 @@ void fn_3_300B8(s32 fielder) {
 }
 
 // .text:0x0002FF2C size:0x18C mapped:0x8066EFC0
-void fn_3_2FF2C(s32 fielder) {
+void FielderUpdateWallDrop(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
     if (f->_1B2 < 0x7FFE) {
@@ -9717,7 +9717,7 @@ void fn_3_2FF2C(s32 fielder) {
 }
 
 // .text:0x0002FB9C size:0x390 mapped:0x8066EC30
-void fn_3_2FB9C(s32 fielder) {
+void FielderUpdateWallClimb(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     VecSrcDst ray;
     CollisionStruct hit;
@@ -9831,12 +9831,12 @@ void fn_3_2F924(s32 fielder) {
             f->_1B4 = lbl_3_data_49DC[8];
             if (g_d_GameSettings.minigamesEnabled) {
                 if (g_Minigame.minigameControlStruct.cpuControlled[f->_20D] == 0) {
-                    fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 2);
+                    RumblePlayer(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 2);
                 }
             } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
-                fn_3_6C854(g_GameLogic.teamFielding, 2);
+                RumblePlayer(g_GameLogic.teamFielding, 2);
             }
-            fn_3_90220(f->_17A, 11);
+            PlayCharVoice(f->_17A, 11);
         }
     } else if (f->_207 == 2) {
         f->_1B4--;
@@ -9861,7 +9861,7 @@ void fn_3_2F924(s32 fielder) {
 }
 
 // .text:0x0002F7D4 size:0x150 mapped:0x8066E868
-void fn_3_2F7D4(s32 fielder) {
+void FielderInitDive(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 type = f->_1CC;
     s32 ch = fielder;
@@ -9889,12 +9889,12 @@ void fn_3_2F7D4(s32 fielder) {
     f->_1AE = (frames + 1) + (frames + 1) + extra;
     f->_204 = 0;
     if (type != 0) {
-        fn_3_1682AC(lbl_8036E548._2C50[ch], 6);
+        SpawnObjEffectTask(lbl_8036E548._2C50[ch], 6);
     }
 }
 
 // .text:0x0002F574 size:0x260 mapped:0x8066E608
-void fn_3_2F574(s32 fielder) {
+void FielderUpdateDive(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     struct _VecXYZ pos;
     s32 type = f->_1CC;
@@ -9910,7 +9910,7 @@ void fn_3_2F574(s32 fielder) {
         f->_030 = f->_160;
         f->_034 = f->_168;
         f->_050 = dolsqrtf2(f->_030 * f->_030 + f->_034 * f->_034);
-        if (fn_3_51798(fielder, &pos)) {
+        if (FielderCheckWallCollision(fielder, &pos)) {
             f->_160 = 0.0f;
             f->_168 = 0.0f;
             f->_030 = 0.0f;
@@ -9932,7 +9932,7 @@ void fn_3_2F574(s32 fielder) {
 }
 
 // .text:0x0002F484 size:0xF0 mapped:0x8066E518
-void fn_3_2F484(void) {
+void FieldersUpdateMinigameSlots(void) {
     s32 i;
 
     fn_3_58688();
@@ -9947,17 +9947,17 @@ void fn_3_2F484(void) {
             continue;
         }
         if (g_Minigame.minigameControlStruct.cpuControlled[i] == 0) {
-            fn_3_2EEC4(i);
+            FielderUpdateMinigameHuman(i);
         } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
-            fn_3_2EEC4(i);
+            FielderUpdateMinigameHuman(i);
         } else {
-            fn_3_2EA88(i);
+            FielderUpdateMinigameAi(i);
         }
     }
 }
 
 // .text:0x0002EEC4 size:0x5C0 mapped:0x8066DF58
-void fn_3_2EEC4(s32 player) {
+void FielderUpdateMinigameHuman(s32 player) {
     UnkAC8Fielder* f;
     InputStruct* input;
     s32 fielder = g_Minigame.minigameFielderIndex[player];
@@ -9968,7 +9968,7 @@ void fn_3_2EEC4(s32 player) {
     g_Minigame._1922 = player;
     g_Minigame.minigameRelatedIndex = fielder;
     input = &g_Controls[g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1922]];
-    if (fn_3_107D70(g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1922])) {
+    if (MinigameFielderUsesAiPad(g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1922])) {
         input = &g_Minigame._1D7C[g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1922]];
     }
     history = lbl_3_bss_CC[g_Minigame.minigameControlStruct.characterIndex[g_Minigame._1922]];
@@ -9999,19 +9999,19 @@ void fn_3_2EEC4(s32 player) {
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC ||
         g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
         if (f->_1D3 == 0 || f->_1D3 == 9) {
-            fn_3_5985C(fielder, 15);
+            FielderSetState(fielder, 15);
         }
     } else {
         if (g_Ball.framesSinceHit <= 0) {
             return;
         }
         if (g_Ball.framesSinceHit == 1) {
-            fn_3_5985C(fielder, 15);
+            FielderSetState(fielder, 15);
             goto update;
         }
     }
     fn_3_51220();
-    fn_3_55EEC(fielder);
+    FielderUpdatePlayerControlled(fielder);
     lbl_3_data_3C40[f->_1D3]._4(fielder);
     fn_3_55CC4(fielder);
 update:
@@ -10019,7 +10019,7 @@ update:
 }
 
 // .text:0x0002EA88 size:0x43C mapped:0x8066DB1C
-void fn_3_2EA88(s32 player) {
+void FielderUpdateMinigameAi(s32 player) {
     s32 fielder = g_Minigame.minigameFielderIndex[player];
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 i;
@@ -10032,7 +10032,7 @@ void fn_3_2EA88(s32 player) {
     g_FieldingLogic._14C = 0;
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC) {
         if (f->_1D3 == 0 || f->_1D3 == 9) {
-            fn_3_5985C(fielder, 15);
+            FielderSetState(fielder, 15);
         }
     } else {
         if (g_Ball.framesSinceHit <= 0) {
@@ -10042,42 +10042,42 @@ void fn_3_2EA88(s32 player) {
         g_Minigame._1922 = player;
         if (g_Ball.framesSinceHit == 1) {
             fn_3_4FB34(fielder);
-            fn_3_447C4(fielder);
-            fn_3_5985C(fielder, 26);
+            FielderChaseBallPath(fielder);
+            FielderSetState(fielder, 26);
             goto update;
         }
     }
     fn_3_57BB4();
-    fn_3_55EEC(fielder);
+    FielderUpdatePlayerControlled(fielder);
     lbl_3_data_3C40[g_Fielders[fielder]._1D3]._4(fielder);
     fn_3_55CC4(fielder);
     if (g_Minigame.framesSincePanelHit) {
-        fn_3_5985C(fielder, 28);
+        FielderSetState(fielder, 28);
     }
 update:
     fn_3_55370();
 }
 
 // .text:0x0002EA24 size:0x64 mapped:0x8066DAB8
-void fn_3_2EA24(void) {
+void FieldersUpdateControlled(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
         if (g_Minigame.minigameFielderIndex[i] >= 0) {
-            fn_3_55EEC(g_Minigame.minigameFielderIndex[i]);
+            FielderUpdatePlayerControlled(g_Minigame.minigameFielderIndex[i]);
         }
     }
     fn_3_2E41C();
-    fn_3_313B0();
+    FieldersUpdateHeadings();
 }
 
 // .text:0x0002E87C size:0x1A8 mapped:0x8066D910
-void fn_3_2E87C(void) {
+void ToyFieldResetFielders(void) {
     f32 x;
     f32 z;
     s32 i;
 
-    fn_3_58F58(0, &x, &z);
+    FielderGetDefaultPosition(0, &x, &z);
     g_Fielders[0]._000 = x;
     g_Fielders[0]._008 = z;
     g_Fielders[0]._014 = 0.0f;
@@ -10146,7 +10146,7 @@ void fn_3_2E41C(void) {
             g_Minigame.minigameRelatedIndex = g_Minigame.minigameFielderIndex[i];
             g_Minigame._1922 = i;
             if (g_d_GameSettings.GameModeSelected == 6 && g_Minigame.minigameControlStruct.cpuControlled[i] != 0) {
-                fn_3_2DDB4();
+                MinigameCpuFielderMove();
             }
             input = &g_Controls[g_Minigame.minigameControlStruct.characterIndex[i]];
             history = lbl_3_bss_CC[g_Minigame.minigameControlStruct.characterIndex[i]];
@@ -10174,7 +10174,7 @@ void fn_3_2E41C(void) {
             g_FieldingLogic._08C = (FieldingLogic08C*)&g_FieldingLogic._074[i];
             g_FieldingLogic._08C->_2 = 0;
             fn_3_3AAF8(g_Minigame.minigameFielderIndex[i]);
-            fn_3_3A584(g_Minigame.minigameFielderIndex[i]);
+            MoveControlledFielder(g_Minigame.minigameFielderIndex[i]);
         }
     }
     if (g_d_GameSettings.minigamesEnabled) {
@@ -10190,7 +10190,7 @@ void fn_3_2E41C(void) {
 
 // .text:0x0002DDB4 size:0x668 mapped:0x8066CE48
 // The masked index ((p << 1) & 0x1FE in the target) needs the & 0xFF.
-void fn_3_2DDB4(void) {
+void MinigameCpuFielderMove(void) {
     s32 player = g_Minigame._1922 & 0xFF;
     UnkAC8Fielder* f = &g_Fielders[g_Minigame.minigameRelatedIndex];
     InputStruct* input = &g_Controls[player];
@@ -10260,7 +10260,7 @@ void fn_3_2DDB4(void) {
             if (dolsqrtf2(dx * dx + dz * dz) < 0.5f) {
                 g_AiLogic.mgStep[player] = 2;
             } else {
-                input->controlStickAngle = fn_3_9FB8C(dx, dz);
+                input->controlStickAngle = Atan2Angle(dx, dz);
             }
         }
     }
@@ -10270,9 +10270,9 @@ void fn_3_2DDB4(void) {
 void fn_3_2DCF4(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
-    if (g_Ball.framesSinceHit > 0 && g_Ball.framesSinceHit >= f->_1D2 && fn_3_53130(fielder) == 0) {
-        fn_3_447C4(fielder);
-        fn_3_5985C(fielder, 27);
+    if (g_Ball.framesSinceHit > 0 && g_Ball.framesSinceHit >= f->_1D2 && FielderIsMovementBlocked(fielder) == 0) {
+        FielderChaseBallPath(fielder);
+        FielderSetState(fielder, 27);
     }
 }
 
@@ -10284,7 +10284,7 @@ void fn_3_2DAC4(s32 fielder) {
         fn_3_2D768(fielder);
     }
     if (g_Minigame.framesSincePanelHit != 0) {
-        fn_3_5985C(fielder, 28);
+        FielderSetState(fielder, 28);
     }
 }
 
@@ -10388,7 +10388,7 @@ void fn_3_2D308(s32 fielder) {
         f->_068 = dist;
         f->_209 = 0;
     } else {
-        f->_19E = fn_3_9FB8C(dx, dz);
+        f->_19E = Atan2Angle(dx, dz);
         f->_209 = 0;
     }
 }
@@ -10415,7 +10415,7 @@ s32 fn_3_2D080(s32 fielder) {
             }
             continue;
         }
-        frames = fn_3_52560(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
+        frames = FielderFramesToReach(fielder, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
                             g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
         if (frames < i - margin) {
             if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->_0F4) {
@@ -10461,10 +10461,10 @@ void fn_3_2CEF4(s32 fielder) {
         f->_068 = dist;
         f->_209 = 0;
     } else {
-        f->_19E = fn_3_9FB8C(dx, dz);
+        f->_19E = Atan2Angle(dx, dz);
         f->_209 = 0;
     }
-    fn_3_3A584(fielder);
+    MoveControlledFielder(fielder);
 }
 
 // .text:0x0002CBE0 size:0x314 mapped:0x8066BC74
@@ -10475,11 +10475,11 @@ s32 fn_3_2CBE0(s32 player) {
     g_Minigame._1922 = player;
     g_Minigame.minigameRelatedIndex = fielder;
     f = &g_Fielders[fielder];
-    fn_3_55EEC(fielder);
+    FielderUpdatePlayerControlled(fielder);
     if (g_Minigame._19BC == 1 && f->_070 > 25.0f) {
         g_Minigame._19D0 = 1;
     }
-    if (fn_3_53130(fielder) != 0) {
+    if (FielderIsMovementBlocked(fielder) != 0) {
         if (!g_Minigame._19D0) {
             return 0;
         }
@@ -10489,7 +10489,7 @@ s32 fn_3_2CBE0(s32 player) {
         }
         f->_19E = fn_3_9FE6C_normalizeAngle(f->_180 + 0x800);
         f->_048 = shortAngleToRad_Capped(f->_19E);
-        fn_3_3A584(fielder);
+        MoveControlledFielder(fielder);
     }
     fn_3_55CC4(fielder);
     fn_3_55370();
@@ -10497,7 +10497,7 @@ s32 fn_3_2CBE0(s32 player) {
 }
 
 // .text:0x0002C698 size:0x548 mapped:0x8066B72C
-void fn_3_2C698(s32 fielder) {
+void FielderCheckBallContact(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 player = fielder;
 
@@ -10537,7 +10537,7 @@ void fn_3_2C698(s32 fielder) {
     }
     f->_258 = 0;
     if (g_Ball.ballState == 2) {
-        if (!fn_3_2AD68(fielder)) {
+        if (!FielderCheckCatchThrow(fielder)) {
             fn_3_2A69C(fielder);
         }
         return;
@@ -10547,7 +10547,7 @@ void fn_3_2C698(s32 fielder) {
         return;
     }
     if (f->_205) {
-        fn_3_27D68(fielder);
+        FielderCheckBallInReach(fielder);
         return;
     }
     if (!fn_3_2BB04(fielder) && !fn_3_2B694(fielder)) {
@@ -10563,7 +10563,7 @@ void fn_3_2C698(s32 fielder) {
         }
     }
     if (!f->_265 && !checkFieldingStat(g_GameLogic.teamFielding, f->_178, 7)) {
-        fn_3_26664(fielder);
+        FielderRollBobble(fielder);
     }
     if (f->_258 == 1) {
         if (f->_259) {
@@ -10579,7 +10579,7 @@ void fn_3_2C698(s32 fielder) {
         f->_1EE = 0;
     }
     if (f->_258 <= 1 && checkFieldingStat(g_GameLogic.teamFielding, f->_178, 7)) {
-        fn_3_1682AC(lbl_8036E548._2C50[player], 7);
+        SpawnObjEffectTask(lbl_8036E548._2C50[player], 7);
         playSoundEffect(0x1A8);
     }
 }
@@ -10635,7 +10635,7 @@ void fn_3_2C2F0(s32 fielder) {
 }
 
 // .text:0x0002C238 size:0xB8 mapped:0x8066B2CC
-void fn_3_2C238(s32 fielder, s32 arg1, s32 arg2, u8 arg3, u8 arg4) {
+void FielderBeginCatchAction(s32 fielder, s32 arg1, s32 arg2, u8 arg3, u8 arg4) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
     f->_24C = arg2;
@@ -10710,8 +10710,8 @@ BOOL fn_3_2BB04(s32 fielder) {
                 dist = dolsqrtf2(dx * dx + dz * dz);
                 if (dist < f->_0E8) {
                     diff = fn_3_9FE6C_normalizeAngle(g_Ball.ballTravelAngle + 0x800);
-                    pathAngle = fn_3_9FB8C(dx, dz);
-                    diff = fn_3_9FCA4(diff, pathAngle);
+                    pathAngle = Atan2Angle(dx, dz);
+                    diff = AngleDiffSigned(diff, pathAngle);
                     angled = TRUE;
                     if (diff <= 0x400 && diff >= -0x400) {
                         goto found;
@@ -10734,7 +10734,7 @@ BOOL fn_3_2BB04(s32 fielder) {
     return FALSE;
 
 found:
-    fn_3_2C238(fielder, 1, i, 0, canDive);
+    FielderBeginCatchAction(fielder, 1, i, 0, canDive);
     if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->_0FC) {
         f->_253 = 0;
     } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->_0F8) {
@@ -10752,7 +10752,7 @@ found:
         pts[2].x = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
         pts[2].z = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
         pts[2].y = 0.0f;
-        if (fn_3_9EFD0(&pts[0], &pts[1], &pts[2], &pts[3]) > f->_0F0) {
+        if (DistPointToSegment(&pts[0], &pts[1], &pts[2], &pts[3]) > f->_0F0) {
             if (diff > 0) {
                 f->_254 = 2;
             } else if (diff <= 0) {
@@ -10788,10 +10788,10 @@ BOOL fn_3_2B694(s32 fielder) {
         return FALSE;
     }
     if (g_Ball.AtBat_ContactResult == 1) {
-        if (fn_3_9FCF8(f->_180, f->_19A) > 0x500) {
+        if (AngleDiff(f->_180, f->_19A) > 0x500) {
             return FALSE;
         }
-    } else if (g_Ball.AtBat_ContactResult == 0 && fn_3_9FCF8(f->_180, f->_19A) > 0x500 &&
+    } else if (g_Ball.AtBat_ContactResult == 0 && AngleDiff(f->_180, f->_19A) > 0x500 &&
                1.0f + f->_070 < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome) {
         return FALSE;
     }
@@ -10810,15 +10810,15 @@ BOOL fn_3_2B694(s32 fielder) {
         }
         dx = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - f->_000;
         dz = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - f->_008;
-        if (fn_3_9FCF8((s16)fn_3_9FB8C(dx, dz), f->_19A) > lbl_3_data_49DC[18]) {
+        if (AngleDiff((s16)Atan2Angle(dx, dz), f->_19A) > lbl_3_data_49DC[18]) {
             continue;
         }
         dist = dolsqrtf2(dx * dx + dz * dz);
         reach = dist - lbl_3_data_4794[f->_1C9];
         if ((s32)(reach / (speed * lbl_3_data_4930[30])) + 1 <= frame && !(reach < f->_0E8) &&
-            !fn_3_B7CDC(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+            !CollideVerticalAt(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                         g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z)) {
-            fn_3_2C238(fielder, 7, frame, 0, 0);
+            FielderBeginCatchAction(fielder, 7, frame, 0, 0);
             f->_21C = dx * (reach / dist) + f->_000;
             f->_224 = dz * (reach / dist) + f->_008;
             fn_3_2B5C0(fielder);
@@ -10836,9 +10836,9 @@ void fn_3_2B5C0(s32 fielder) {
     s16 diff;
 
     f->_261 = 0;
-    ballAngle = fn_3_9FB8C(g_Ball.AtBat_Contact_BallPos.x - f->_000, g_Ball.AtBat_Contact_BallPos.z - f->_008);
-    pathAngle = fn_3_9FB8C(f->_21C - f->_000, f->_224 - f->_008);
-    diff = fn_3_9FCA4(ballAngle, pathAngle);
+    ballAngle = Atan2Angle(g_Ball.AtBat_Contact_BallPos.x - f->_000, g_Ball.AtBat_Contact_BallPos.z - f->_008);
+    pathAngle = Atan2Angle(f->_21C - f->_000, f->_224 - f->_008);
+    diff = AngleDiffSigned(ballAngle, pathAngle);
     if (diff < -0x500 || diff > 0x500) {
         f->_261 = 3;
     } else if (diff < -0x200) {
@@ -10849,7 +10849,7 @@ void fn_3_2B5C0(s32 fielder) {
 }
 
 // .text:0x0002AD68 size:0x858 mapped:0x80669DFC
-BOOL fn_3_2AD68(s32 fielder) {
+BOOL FielderCheckCatchThrow(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     f32 maxY = 1.2f * f->_0F4;
     s32 frames = g_Ball.framesUntilThrowReachesDest;
@@ -10904,7 +10904,7 @@ BOOL fn_3_2AD68(s32 fielder) {
         return FALSE;
     }
     if (g_FieldingLogic._0C4 <= 3) {
-        if (fn_3_9CE0(lbl_3_data_4444[g_FieldingLogic._0C4].x, lbl_3_data_4444[g_FieldingLogic._0C4].z) < f->_0E8) {
+        if (DistToBallPath(lbl_3_data_4444[g_FieldingLogic._0C4].x, lbl_3_data_4444[g_FieldingLogic._0C4].z) < f->_0E8) {
             i = frames - 1;
             if (i <= 2) {
                 return FALSE;
@@ -10960,7 +10960,7 @@ BOOL fn_3_2AD68(s32 fielder) {
     return FALSE;
 
 found:
-    fn_3_2C238(fielder, 2, i, 0, 1);
+    FielderBeginCatchAction(fielder, 2, i, 0, 1);
     if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->_0FC) {
         f->_253 = 0;
     } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->_0F8) {
@@ -10977,12 +10977,12 @@ found:
     pts[2].x = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
     pts[2].z = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
     pts[2].y = 0.0f;
-    if (fn_3_9EFD0(&pts[0], &pts[1], &pts[2], &pts[3]) > f->_0F0) {
+    if (DistPointToSegment(&pts[0], &pts[1], &pts[2], &pts[3]) > f->_0F0) {
         dx = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x - f->_000;
         dz = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z - f->_008;
         diff = fn_3_9FE6C_normalizeAngle(g_Ball.ballTravelAngle + 0x800);
-        pathAngle = fn_3_9FB8C(dx, dz);
-        diff = fn_3_9FCA4(diff, pathAngle);
+        pathAngle = Atan2Angle(dx, dz);
+        diff = AngleDiffSigned(diff, pathAngle);
         if (diff > 0) {
             f->_254 = 2;
         } else if (diff <= 0) {
@@ -11038,7 +11038,7 @@ BOOL fn_3_2A69C(s32 fielder) {
     if (f->_252 == 2) {
         return FALSE;
     }
-    if (fn_3_9CE0(lbl_3_data_4444[base].x, lbl_3_data_4444[base].z) < f->_0E8) {
+    if (DistToBallPath(lbl_3_data_4444[base].x, lbl_3_data_4444[base].z) < f->_0E8) {
         if (f->_1F5 == base) {
             return FALSE;
         }
@@ -11056,7 +11056,7 @@ BOOL fn_3_2A69C(s32 fielder) {
         if (gap < lead) {
             f32 remain;
 
-            fn_3_2C238(fielder, 8, g_Ball.framesUntilThrowReachesDest, 0, 0);
+            FielderBeginCatchAction(fielder, 8, g_Ball.framesUntilThrowReachesDest, 0, 0);
             f->_234 = g_Ball.physicsSubstruct.futureCoordsAndDist[g_Ball.framesUntilThrowReachesDest].pos.x;
             f->_238 = g_Ball.physicsSubstruct.futureCoordsAndDist[g_Ball.framesUntilThrowReachesDest].pos.y;
             f->_23C = g_Ball.physicsSubstruct.futureCoordsAndDist[g_Ball.framesUntilThrowReachesDest].pos.z;
@@ -11074,7 +11074,7 @@ BOOL fn_3_2A69C(s32 fielder) {
                 f->_224 = dz * scale + f->_008;
             }
         } else {
-            fn_3_2C238(fielder, 8, g_Ball.framesUntilThrowReachesDest, 1, 0);
+            FielderBeginCatchAction(fielder, 8, g_Ball.framesUntilThrowReachesDest, 1, 0);
             vz = lbl_3_data_4444[base].z - f->_008;
             vx = lbl_3_data_4444[base].x - f->_000;
             dist = dolsqrtf2(vx * vx + vz * vz);
@@ -11114,7 +11114,7 @@ s32 fn_3_2A288(s32 fielder) {
             if (f->_1CB[0] == 2) {
                 if (fn_3_28224(fielder)) {
                     g_FieldingLogic._08C->_2 = 0;
-                    fn_3_1682AC(lbl_8036E548._2C50[player], 1);
+                    SpawnObjEffectTask(lbl_8036E548._2C50[player], 1);
                     return 1;
                 }
             } else if (f->_1CB[0] == 1) {
@@ -11125,12 +11125,12 @@ s32 fn_3_2A288(s32 fielder) {
             } else if (f->_1CB[0] == 3) {
                 if (fn_3_30214(fielder)) {
                     g_FieldingLogic._08C->_2 = 0;
-                    fn_3_1682AC(lbl_8036E548._2C50[player], 2);
+                    SpawnObjEffectTask(lbl_8036E548._2C50[player], 2);
                     return 1;
                 }
             }
         }
-        if (fn_3_28CA8(fielder)) {
+        if (FielderChooseCatchAction(fielder)) {
             g_FieldingLogic._08C->_2 = 0;
             return 1;
         }
@@ -11151,15 +11151,15 @@ BOOL fn_3_2A164(s32 fielder) {
     if (g_Ball.AtBat_Contact_BallPos.y > f->_15C + f->_0F4) {
         return FALSE;
     }
-    if (fn_3_B7CDC(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z)) {
+    if (CollideVerticalAt(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z)) {
         return FALSE;
     }
-    fn_3_2C238(fielder, 6, 1, 0, 0);
+    FielderBeginCatchAction(fielder, 6, 1, 0, 0);
     return TRUE;
 }
 
 // .text:0x00028CA8 size:0x14BC mapped:0x80667D3C
-s32 fn_3_28CA8(s32 fielder) {
+s32 FielderChooseCatchAction(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 frame = -1;
     s32 player = fielder;
@@ -11195,7 +11195,7 @@ s32 fn_3_28CA8(s32 fielder) {
             goto check_owner;
         }
         frame = g_Ball.framesUntilBallHitsGround - 1;
-        if (fn_3_B7CDC(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+        if (CollideVerticalAt(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                        g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z) ||
             frame < lbl_3_data_4924[dive][1]) {
             goto check_owner;
@@ -11228,9 +11228,9 @@ s32 fn_3_28CA8(s32 fielder) {
         }
         goto check_owner;
     }
-    if (fn_3_9FCF8(g_Ball.ballAngleFromHome, f->_180) <= 0x100 && !(15.0f + f->_070 < g_Ball.ballDistanceFromHome)) {
+    if (AngleDiff(g_Ball.ballAngleFromHome, f->_180) <= 0x100 && !(15.0f + f->_070 < g_Ball.ballDistanceFromHome)) {
         if (g_Ball.ballVelocity > 0.25f) {
-            s32 start = fn_3_BBBC(&mid, lbl_3_data_4924[dive][0] + 15, 2, f->_000, f->_008);
+            s32 start = BallFindNearestPathFrame(&mid, lbl_3_data_4924[dive][0] + 15, 2, f->_000, f->_008);
 
             if (start < 0) {
                 goto check_owner;
@@ -11302,19 +11302,19 @@ catch_at:
     if (f->_1C5 && g_Ball.physicsSubstruct.futureCoordsAndDist[frame].dist < f->_070) {
         return 0;
     }
-    if (fn_3_B7C2C((Vec*)f, (Vec*)&g_Ball.physicsSubstruct.futureCoordsAndDist[frame])) {
+    if (SegmentHitsCollision((Vec*)f, (Vec*)&g_Ball.physicsSubstruct.futureCoordsAndDist[frame])) {
         goto dive_at;
     }
     if (stat9 || checkFieldingStat(g_GameLogic.teamFielding, f->_178, 7)) {
-        fn_3_26664(fielder);
+        FielderRollBobble(fielder);
         if (f->_258 == 2) {
             goto dive_at;
         }
-    } else if (fn_3_B7CDC(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+    } else if (CollideVerticalAt(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                           g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z)) {
         goto dive_at;
     }
-    fn_3_2C238(fielder, 3, frame, 0, 0);
+    FielderBeginCatchAction(fielder, 3, frame, 0, 0);
     f->_234 = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x;
     f->_238 = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y;
     f->_23C = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
@@ -11330,14 +11330,14 @@ catch_at:
     f->_224 = dz * scale + f->_008;
     f->_140 = game_atan2(dx, dz);
     if (dive) {
-        fn_3_1682AC(lbl_8036E548._2C50[player], 3);
+        SpawnObjEffectTask(lbl_8036E548._2C50[player], 3);
         playSoundEffect(0x1A8);
     } else if (stat8) {
-        fn_3_1682AC(lbl_8036E548._2C50[player], 8);
+        SpawnObjEffectTask(lbl_8036E548._2C50[player], 8);
         playSoundEffect(0x1A8);
     } else if (stat9) {
         f->_265 = 1;
-        fn_3_1682AC(lbl_8036E548._2C50[player], 8);
+        SpawnObjEffectTask(lbl_8036E548._2C50[player], 8);
         playSoundEffect(0x1A8);
     }
     laser = 0;
@@ -11353,9 +11353,9 @@ catch_at:
             mid.x = 0.5f * mid.x;
             mid.y = 0.5f * mid.y;
             mid.z = 0.5f * mid.z;
-            fn_3_1AE44(1, frame - 25, mid.x, mid.y, mid.z);
+            CameraRequestShake(1, frame - 25, mid.x, mid.y, mid.z);
         } else {
-            fn_3_1AE44(0, frame - 25, f->_234, f->_238, f->_23C);
+            CameraRequestShake(0, frame - 25, f->_234, f->_238, f->_23C);
         }
     }
     return 1;
@@ -11375,13 +11375,13 @@ dive_at:
         if (dist <= 0.0f) {
             return 0;
         }
-        fn_3_2C238(fielder, 3, lbl_3_data_4924[dive][2], 1, 0);
+        FielderBeginCatchAction(fielder, 3, lbl_3_data_4924[dive][2], 1, 0);
         frame = lbl_3_data_4924[dive][2];
     } else {
         if (frame < lbl_3_data_4924[dive][2]) {
             frame = lbl_3_data_4924[dive][2];
         }
-        fn_3_2C238(fielder, 3, frame, 1, 0);
+        FielderBeginCatchAction(fielder, 3, frame, 1, 0);
         dz = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - f->_008;
         dx = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - f->_000;
         dist = dolsqrtf2(dx * dx + dz * dz);
@@ -11402,7 +11402,7 @@ search:
         return 0;
     }
     for (i = frame; i > lbl_3_data_49DC[15]; i -= 2) {
-        if (!fn_3_B7CDC(g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
+        if (!CollideVerticalAt(g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
                         g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z) &&
             !(g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > f->_0F4)) {
             dx = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x - f->_000;
@@ -11421,7 +11421,7 @@ search:
     return 0;
 
 laser_catch:
-    fn_3_2C238(fielder, 7, frame, 0, 0);
+    FielderBeginCatchAction(fielder, 7, frame, 0, 0);
     f->_234 = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x;
     f->_238 = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y;
     f->_23C = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
@@ -11470,9 +11470,9 @@ s32 fn_3_28224(s32 fielder) {
         return 0;
     }
     if (i < lbl_3_data_49DC[1]) {
-        angle = fn_3_9FB8C(g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x - f->_000,
+        angle = Atan2Angle(g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x - f->_000,
                            g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z - f->_008);
-        if (fn_3_9FCF8(angle, f->_19A) <= 0x300) {
+        if (AngleDiff(angle, f->_19A) <= 0x300) {
             f->_128 = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
             f->_130 = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
             f->_12C = lbl_3_data_4930[5];
@@ -11527,13 +11527,13 @@ s32 fn_3_28224(s32 fielder) {
                 reach = f->_0F4;
                 if (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y > lbl_3_data_4930[9] + reach) {
                     f->_138 = lbl_3_data_4930[9];
-                    fn_3_2C238(fielder, 4, frame, 1, 0);
+                    FielderBeginCatchAction(fielder, 4, frame, 1, 0);
                 } else {
                     f->_138 = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y - reach;
-                    fn_3_2C238(fielder, 4, frame, 0, 0);
+                    FielderBeginCatchAction(fielder, 4, frame, 0, 0);
                 }
                 f->_25C = lbl_3_data_49DC[3];
-                fn_3_1AE44(2, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                CameraRequestShake(2, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                            g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y,
                            g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
                 return 1;
@@ -11563,7 +11563,7 @@ s32 fn_3_28224(s32 fielder) {
     f->_140 = game_atan2(f->_128 - f->_000, f->_130 - f->_008);
     f->_144 = game_atan2(nx, nz);
     f->_148 = 0.0f;
-    fn_3_2C238(fielder, 4, i, 1, 0);
+    FielderBeginCatchAction(fielder, 4, i, 1, 0);
     f->_25C = lbl_3_data_49DC[3];
     return 1;
 }
@@ -11601,7 +11601,7 @@ BOOL fn_3_27FF4(s32 fielder) {
 }
 
 // .text:0x00027D68 size:0x28C mapped:0x80666DFC
-BOOL fn_3_27D68(s32 fielder) {
+BOOL FielderCheckBallInReach(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 i;
     f32 dx;
@@ -11633,15 +11633,15 @@ found:
     if (i < 0) {
         i = 0;
     }
-    fn_3_2C238(fielder, 5, i, 0, 0);
-    fn_3_1AE44(3, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
+    FielderBeginCatchAction(fielder, 5, i, 0, 0);
+    CameraRequestShake(3, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
                g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y,
                g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
     return TRUE;
 }
 
 // .text:0x00027860 size:0x508 mapped:0x806668F4
-void fn_3_27860(s32 fielder) {
+void FielderResolveCatchAction(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     f32 dx;
     f32 dz;
@@ -11675,27 +11675,27 @@ void fn_3_27860(s32 fielder) {
         g_FieldingLogic._070->_0E = -1;
         if (g_Ball.currentStarSwing == 1 || g_Ball.currentStarSwing == 2) {
             f->_258 = 4;
-            fn_3_4DC14(fielder);
+            FielderBobbleBall(fielder);
             return;
         }
         if (f->_258 == 2 || f->_258 == 3) {
-            fn_3_4DC14(fielder);
+            FielderBobbleBall(fielder);
             if (g_d_GameSettings.minigamesEnabled) {
                 if (g_Minigame.minigameControlStruct.cpuControlled[f->_20D] == 0) {
-                    fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 0);
+                    RumblePlayer(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 0);
                 }
             } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
-                fn_3_6C854(g_GameLogic.teamFielding, 0);
+                RumblePlayer(g_GameLogic.teamFielding, 0);
             }
         } else {
-            fn_3_26A74(fielder);
+            FielderCatchBall(fielder);
             if (f->_258 == 0 || f->_258 == 1) {
                 if (g_d_GameSettings.minigamesEnabled) {
                     if (g_Minigame.minigameControlStruct.cpuControlled[f->_20D] == 0) {
-                        fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 0);
+                        RumblePlayer(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 0);
                     }
                 } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
-                    fn_3_6C854(g_GameLogic.teamFielding, 0);
+                    RumblePlayer(g_GameLogic.teamFielding, 0);
                 }
             }
         }
@@ -11707,7 +11707,7 @@ void fn_3_27764(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
     if (g_d_GameSettings.GameModeSelected != 6 && fielder != g_FieldingLogic._0B0) {
-        fn_3_5985C(fielder, 0xC);
+        FielderSetState(fielder, 0xC);
     }
     f->_252 = 0;
     f->_050 = 0.0f;
@@ -11736,7 +11736,7 @@ void fn_3_27738(s32 fielder) {
 }
 
 // .text:0x00027648 size:0xF0 mapped:0x806666DC
-void fn_3_27648(void) {
+void EndFielderCatchActions(void) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
@@ -11756,11 +11756,11 @@ static inline void creditCatch(s32 fielder) {
     g_FieldingLogic._134 = fielder;
     if (g_d_GameSettings.exhibitionMatchInd == 0 && lbl_3_common_bss_37400._40 == g_GameLogic.teamFielding &&
         g_Ball.AtBat_ContactResult == 3) {
-        fn_3_161588(2, f->_178);
+        StarMissionEvent(2, f->_178);
     }
 }
 
-void fn_3_26A74(s32 fielder) {
+void FielderCatchBall(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     InMemRunnerType* r;
     s32 i;
@@ -11768,7 +11768,7 @@ void fn_3_26A74(s32 fielder) {
 
     if (g_Ball.ballState == 1) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD && fielder != g_FieldingLogic._0B0) {
-            fn_3_5985C(fielder, 12);
+            FielderSetState(fielder, 12);
         }
         f->_252 = 0;
         f->_050 = 0.0f;
@@ -11793,7 +11793,7 @@ void fn_3_26A74(s32 fielder) {
                                             g_Ball.numberOfThrowsDuringPlay == 0 &&
                                             g_Ball.numFieldersWhoHandledBallDuringPlay == 1)) {
         if (g_Ball.fairBallInd == -1) {
-            if (fn_3_B7E10(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z)) {
+            if (IsFoulGround(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z)) {
                 g_Ball.fairBallInd = 1;
             } else {
                 g_Ball.fairBallInd = 0;
@@ -11805,8 +11805,8 @@ void fn_3_26A74(s32 fielder) {
         }
     } else if (g_Ball.AtBat_ContactResult == 1) {
         if (g_Ball.ballInitialHitDoneInd == 0 &&
-            fn_3_B7E10(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z)) {
-            fn_3_A0F0();
+            IsFoulGround(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z)) {
+            CountFoulStrike();
         } else {
             g_Ball.AtBat_ContactResult = 2;
             if (g_FieldingLogic._108) {
@@ -11823,7 +11823,7 @@ void fn_3_26A74(s32 fielder) {
         if (g_Ball.ballState == 0 && g_Ball.AtBat_ContactResult != -1 && g_FieldingLogic._108 == 0 &&
             g_Ball.hangtimeOfHit + 15 > g_Ball.framesSinceHit) {
             if (g_FieldingLogic._108 == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-                fn_3_59918(4, 0);
+                QueuePlayCall(4, 0);
             }
         }
     }
@@ -11834,7 +11834,7 @@ void fn_3_26A74(s32 fielder) {
         g_FieldingLogic._11F = 0;
     }
     if (f->_1D7 == 1) {
-        fn_3_5372C(fielder);
+        FielderUpdateBaseCover(fielder);
         if (g_FieldingLogic._0D0[f->_18C] == fielder && g_FieldingLogic._101[f->_18C] == 1) {
             g_Ball.baseBallAndFielderAreOn = f->_18C;
             for (i = 0; i < 4; i++) {
@@ -11842,10 +11842,10 @@ void fn_3_26A74(s32 fielder) {
                 if (r->runnerOnFieldOrOutOrScored == 1) {
                     if (f->_18C == r->baseStandingOn && r->timeStandingOnBase < 120 &&
                         (r->tagUpInd != 2 || r->startingBase_baseAchieved == r->baseStandingOn)) {
-                        fn_3_59918(2, 0);
+                        QueuePlayCall(2, 0);
                     }
                 } else if (r->runnerOnFieldOrOutOrScored == 3 && f->_18C == 0 && r->timeStandingOnBase < 60) {
-                    fn_3_59918(2, 0);
+                    QueuePlayCall(2, 0);
                 }
             }
         }
@@ -11873,7 +11873,7 @@ void fn_3_26A74(s32 fielder) {
             }
             if (g_d_GameSettings.exhibitionMatchInd == 0 && lbl_3_common_bss_37400._40 == g_GameLogic.teamFielding &&
                 g_Ball.AtBat_ContactResult == 3 && f->_259 == 2) {
-                fn_3_161588(3, f->_178);
+                StarMissionEvent(3, f->_178);
             }
         }
     }
@@ -11883,18 +11883,18 @@ void fn_3_26A74(s32 fielder) {
     if (g_d_GameSettings.exhibitionMatchInd == 0 && lbl_3_common_bss_37400._40 == g_GameLogic.teamFielding &&
         g_FieldingLogic._107 == 0) {
         if (g_Ball.numFieldersWhoHandledBallDuringPlay == 0) {
-            fn_3_161588(1, f->_178);
+            StarMissionEvent(1, f->_178);
         }
         if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0 && g_Ball.numberOfThrowsDuringPlay == 0) {
-            fn_3_161588(9, f->_178);
+            StarMissionEvent(9, f->_178);
         }
         if (f->_252 == 6) {
-            fn_3_161588(4, f->_178);
+            StarMissionEvent(4, f->_178);
         } else if (f->_252 == 5) {
-            fn_3_161588(5, f->_178);
+            StarMissionEvent(5, f->_178);
         }
     }
-    fn_3_5985C(fielder, 10);
+    FielderSetState(fielder, 10);
     g_FieldingLogic._0B0 = -1;
     if (g_Ball.numberOfThrowsDuringPlay < 0xFE) {
         g_Ball.numberOfThrowsDuringPlay++;
@@ -11970,16 +11970,16 @@ void fn_3_26A74(s32 fielder) {
         g_Ball.currentStarSwing = 0;
     }
     if (lbl_800E8558[f->_17A].set == 0x19) {
-        fn_3_16696C();
+        SpawnCatchEffect();
     }
-    fn_3_8FF5C(0x16C, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+    PlaySfxPanned(0x16C, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         playStadiumSound(g_d_GameSettings.StadiumID, 22);
     }
 }
 
 // .text:0x00026664 size:0x410 mapped:0x806656F8
-void fn_3_26664(s32 fielder) {
+void FielderRollBobble(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 ch = fielder;
     s32 toy;
@@ -11998,7 +11998,7 @@ void fn_3_26664(s32 fielder) {
         return;
     }
     if (checkFieldingStat(g_GameLogic.teamFielding, f->_178, 10)) {
-        fn_3_1682AC(lbl_8036E548._2C50[ch], 10);
+        SpawnObjEffectTask(lbl_8036E548._2C50[ch], 10);
         playSoundEffect(0x1A8);
         return;
     }
@@ -12054,7 +12054,7 @@ void fn_3_26664(s32 fielder) {
 }
 
 // .text:0x000261E8 size:0x47C mapped:0x8066527C
-void fn_3_261E8(s32 fielder) {
+void FielderStepCatchAction(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     struct _VecXYZ pos;
     s32 result;
@@ -12073,7 +12073,7 @@ void fn_3_261E8(s32 fielder) {
             f->_148 += dy;
             f->_25C--;
             if (f->_25C == 0) {
-                fn_3_90220(f->_17A, 0);
+                PlayCharVoice(f->_17A, 0);
             }
         } else {
             n = frames;
@@ -12116,7 +12116,7 @@ void fn_3_261E8(s32 fielder) {
         f->_034 = f->_230;
         f->_050 = dolsqrtf2(f->_030 * f->_030 + f->_034 * f->_034);
     }
-    result = fn_3_51798(fielder, &pos);
+    result = FielderCheckWallCollision(fielder, &pos);
     if (result == 1) {
         f->_25B = 1;
         g_Ball.catchAnimationTotalFrames = 0;
@@ -12223,7 +12223,7 @@ void fn_3_25C40(s32 fielder) {
 }
 
 // .text:0x00025A68 size:0x1D8 mapped:0x80664AFC
-void fn_3_25A68(s32 fielder) {
+void FielderUpdateDiveSlide(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     struct _VecXYZ pos;
 
@@ -12232,7 +12232,7 @@ void fn_3_25A68(s32 fielder) {
     f->_030 = f->_228;
     f->_034 = f->_230;
     f->_050 = dolsqrtf2(f->_030 * f->_030 + f->_034 * f->_034);
-    if (fn_3_51798(fielder, &pos)) {
+    if (FielderCheckWallCollision(fielder, &pos)) {
         f->_000 = f->_0D4;
         f->_008 = f->_0D8;
         f->_050 = 0.0f;
@@ -12248,7 +12248,7 @@ void fn_3_25A68(s32 fielder) {
 }
 
 // .text:0x000258D8 size:0x190 mapped:0x8066496C
-BOOL fn_3_258D8(s32 fielder) {
+BOOL FielderStartDive(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
     if (g_FieldingLogic._08C->_2 == 0) {
@@ -12257,13 +12257,13 @@ BOOL fn_3_258D8(s32 fielder) {
     if (f->_25A != 0) {
         return FALSE;
     }
-    fn_3_2F7D4(fielder);
+    FielderInitDive(fielder);
     g_FieldingLogic._08C->_2 = 0;
     return TRUE;
 }
 
 // .text:0x00025844 size:0x94 mapped:0x806648D8
-void fn_3_25844(int fielder, int arg1) {
+void FielderStartBobbleSpin(int fielder, int arg1) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
     if (f->_20F == 0) {
@@ -12280,7 +12280,7 @@ void fn_3_25844(int fielder, int arg1) {
 }
 
 // .text:0x00025648 size:0x1FC mapped:0x806646DC
-void fn_3_25648(s32 fielder) {
+void FielderUpdateBobbleSpin(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     struct _VecXYZ pos;
     s32 result;
@@ -12299,7 +12299,7 @@ void fn_3_25648(s32 fielder) {
     getComponentsFromSAng(f->_1BC, &f->_038, &f->_03C);
     f->_030 = f->_038 * f->_050;
     f->_034 = f->_03C * f->_050;
-    result = fn_3_51798(fielder, &pos);
+    result = FielderCheckWallCollision(fielder, &pos);
     if (result != 0) {
         if (result == 2 && !(pos.x > 55.0f) && !(pos.x < -55.0f)) {
             f->_030 = pos.x - f->_000;
@@ -12319,15 +12319,15 @@ void fn_3_25648(s32 fielder) {
     f->_01C = f->_008;
     if (g_d_GameSettings.minigamesEnabled) {
         if (g_Minigame.minigameControlStruct.cpuControlled[f->_20D] == 0) {
-            fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 0);
+            RumblePlayer(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 0);
         }
     } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
-        fn_3_6C854(g_GameLogic.teamFielding, 0);
+        RumblePlayer(g_GameLogic.teamFielding, 0);
     }
 }
 
 // .text:0x000253A4 size:0x2A4 mapped:0x80664438
-BOOL fn_3_253A4(s32 fielder, s16 angle) {
+BOOL FielderStartKnockback(s32 fielder, s16 angle) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
     if (f->_207 != 0 || f->_205 != 0 || f->_25E != 0) {
@@ -12346,14 +12346,14 @@ BOOL fn_3_253A4(s32 fielder, s16 angle) {
     }
     if (g_d_GameSettings.minigamesEnabled) {
         if (g_Minigame.minigameControlStruct.cpuControlled[f->_20D] == 0) {
-            fn_3_6C854(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 2);
+            RumblePlayer(g_Minigame.minigameControlStruct.characterIndex[f->_20D], 2);
         }
     } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
-        fn_3_6C854(g_GameLogic.teamFielding, 2);
+        RumblePlayer(g_GameLogic.teamFielding, 2);
     }
-    fn_3_90220(f->_17A, 10);
+    PlayCharVoice(f->_17A, 10);
     if (g_Ball.fielderWBallIndex == fielder) {
-        fn_3_A9354(fielder, 1);
+        FielderDropBall(fielder, 1);
         g_FieldingLogic._13B = 1;
         g_FieldingLogic._111 = 0;
     }
@@ -12369,7 +12369,7 @@ BOOL fn_3_253A4(s32 fielder, s16 angle) {
 }
 
 // .text:0x000251E4 size:0x1C0 mapped:0x80664278
-void fn_3_251E4(s32 fielder) {
+void FielderUpdateKnockback(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     struct _VecXYZ pos;
     s32 result;
@@ -12392,7 +12392,7 @@ void fn_3_251E4(s32 fielder) {
         getComponentsFromSAng(f->_1C2, &f->_038, &f->_03C);
         f->_030 = f->_038 * f->_050;
         f->_034 = f->_03C * f->_050;
-        result = fn_3_51798(fielder, &pos);
+        result = FielderCheckWallCollision(fielder, &pos);
         if (result != 0) {
             if (result == 2 && !(pos.x > 55.0f) && !(pos.x < -55.0f)) {
                 f->_030 = pos.x - f->_000;

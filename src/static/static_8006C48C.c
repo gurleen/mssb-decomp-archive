@@ -16,9 +16,9 @@ void fn_8006CF6C(void) {
     s32 i;
 
     lbl_803297E0.pause._33 = 0;
-    fn_80034E20(task, lbl_801075A8);
+    SlotTaskCreate(task, lbl_801075A8);
     for (i = 0; i < 4; i++) {
-        lbl_803297E0.pause.overlayTexts[i] = fn_8000F988(task, i + 2, 0, 0, i + 0x1C1, 0);
+        lbl_803297E0.pause.overlayTexts[i] = TextCreateForObject(task, i + 2, 0, 0, i + 0x1C1, 0);
         lbl_80366B18.boxes[lbl_803297E0.pause.overlayTexts[i]].alignX = 1;
     }
     lbl_803CC1B8->func = fn_8006CEBC;
@@ -32,10 +32,10 @@ void fn_8006CEBC(void* frameArgs) {
     if (lbl_803297E0.pause._33 != 0) {
         lbl_803297E0.pause._33 = 0;
         for (i = 0; i < 4; i++) {
-            fn_8000FEE8(lbl_803297E0.pause.overlayTexts[i]);
+            TextClearSlot(lbl_803297E0.pause.overlayTexts[i]);
         }
-        fn_8000F8F4(task);
-        fn_80034CEC(task);
+        TextReleaseTaskRefs(task);
+        SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
     }
     if (lbl_803297E0.pause._31 == 0) {
@@ -45,7 +45,7 @@ void fn_8006CEBC(void* frameArgs) {
 }
 
 // .text:0x8006CDC0 size:0xFC
-s32 fn_8006CDC0(s32 index) {
+s32 StarMissionCountDone(s32 index) {
     StarMissionCompletionTracker* tr = &starMissionCompletionTracker;
     ChallengeTrackingStruct* ch;
     s32 count;
@@ -136,7 +136,7 @@ static inline s8 requiredScoutFlags(const ChallengeTrackingStruct* ch, u32 index
 }
 
 // .text:0x8006C9D8 size:0xC4
-void fn_8006C9D8(void) {
+void ChallengeAwardRecruits(void) {
     StarMissionCompletionTracker* tr = &starMissionCompletionTracker;
     s32 i;
     s32 row = tr->_4415 * 6;
@@ -196,14 +196,14 @@ void starMissionRelated2(void) {
 }
 
 // .text:0x8006C79C size:0x28
-BOOL fn_8006C79C(s32 index) {
+BOOL ChallengeCharOwned(s32 index) {
     ChallengeTrackingStruct* ch = &starMissionCompletionTracker.characters[index];
 
     return ch->recruitmentStatus == 1;
 }
 
 // .text:0x8006C6C4 size:0xD8
-s32 fn_8006C6C4(void) {
+s32 ChallengeCountOwned(void) {
     s32 count = 0;
     s32 i;
 
@@ -216,7 +216,7 @@ s32 fn_8006C6C4(void) {
 }
 
 // .text:0x8006C5CC size:0xF8
-BOOL fn_8006C5CC(void) {
+BOOL ChallengeCountActive(void) {
     s32 count = 0;
     s32 i;
 

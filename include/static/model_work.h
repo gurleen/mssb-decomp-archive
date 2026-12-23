@@ -269,7 +269,7 @@ typedef struct ModelWork {
     /* 0x30F8 */ AnimState anim1;
 } ModelWork; // size: 0x3154
 
-// fn_8001B2D0 saves the actor array separately when recording a play.
+// ReplaySaveModelSlots saves the actor array separately when recording a play.
 extern ModelActor lbl_8036C4FC[13];
 extern ModelWork lbl_8036E548;
 

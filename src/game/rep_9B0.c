@@ -33,7 +33,7 @@ extern Unk9B0Task* lbl_803CC1B8;
 extern void fn_800B0A14_removeQueue(Unk9B0Queue* queue);
 
 // .text:0x00021C7C size:0x14 mapped:0x80660D10
-void fn_3_21C7C(s32 arg0, s32 arg1) {
+void CutsceneSetActorFlag(s32 arg0, s32 arg1) {
     lbl_3_common_bss_1323C->_261[arg0] = arg1;
 }
 
@@ -83,14 +83,14 @@ void fn_3_21AA8(void) {
         break;
     case 2:
         if ((model->_279 & 2) || (model->_279 & 1)) {
-            fn_3_14E50();
+            CameraShakeStart();
         }
         if (lbl_3_common_bss_1323C->_27E == 0) {
             task->_22 = 3;
         }
         break;
     case 3:
-        fn_3_14E1C();
+        CameraShakeStop();
         lbl_3_common_bss_1323C->_27E = 0;
         queue = lbl_803CC1B8->_0C;
         queue->_10 = 1;

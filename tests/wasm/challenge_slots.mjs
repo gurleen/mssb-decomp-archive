@@ -6,13 +6,13 @@ const module = new WebAssembly.Module(readFileSync(process.argv[2]));
 let events, states;
 const env = {
     fn_800B0A14_removeQueue() { events.push(["remove"]); },
-    fn_80024D2C(timer) {
+    AnimCursor_KeyFlags(timer) {
         const index = timers.indexOf(timer);
         assert.ok(index >= 0);
         events.push(["timer", index]);
         return states[index] === 2 ? 0x20000000 : 0;
     },
-    fn_800B2BA8(destination, id, source, node) {
+    ACTSetBoneGeo(destination, id, source, node) {
         assert.equal(destination, lists[3]);
         const index = lists.indexOf(source);
         assert.ok(!source || index >= 0);
@@ -26,7 +26,7 @@ for (const [args, side, expected] of samples) {
     states = args.slice(3, 5);
     events = [];
     wasm.setup(...args);
-    wasm.fn_1_CDC8();
+    wasm.HeldPropsHitTask();
     assert.equal(wasm.side(), side, String(args));
     assert.equal(wasm.cancelled(), 0, String(args));
     assert.deepEqual(events, expected, String(args));

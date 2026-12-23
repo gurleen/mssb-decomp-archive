@@ -5,7 +5,7 @@
 #include "static/sub.h"
 
 // .text:0x0000310C size:0x4C8 mapped:0x806421A0
-void fn_3_310C(Vec* out, Vec* points, int count, int outCount) {
+void SplineSample3D(Vec* out, Vec* points, int count, int outCount) {
     f32 timings[2][17];
     f32 curveX[2][17];
     f32 curveYZ[2][17];
@@ -22,14 +22,14 @@ void fn_3_310C(Vec* out, Vec* points, int count, int outCount) {
         valuesZ[i] = points[i].z;
     }
 
-    fn_3_1B24(valuesX, valuesY, timings[0], curveX[0], curveYZ[0], count);
-    fn_3_1B24(valuesX, valuesZ, timings[1], curveX[1], curveYZ[1], count);
+    ComputeChordSplines(valuesX, valuesY, timings[0], curveX[0], curveYZ[0], count);
+    ComputeChordSplines(valuesX, valuesZ, timings[1], curveX[1], curveYZ[1], count);
     for (i = 0; i < outCount; i++) {
         f32 t = (f32)i / (f32)(outCount - 1);
-        fn_3_19B0(t, &xy, valuesX, valuesY, timings[0], curveX[0], curveYZ[0], count);
+        SplineEval2D(t, &xy, valuesX, valuesY, timings[0], curveX[0], curveYZ[0], count);
         out[i].x = xy.x;
         out[i].y = xy.z;
-        fn_3_19B0(t, &xz, valuesX, valuesZ, timings[1], curveX[1], curveYZ[1], count);
+        SplineEval2D(t, &xz, valuesX, valuesZ, timings[1], curveX[1], curveYZ[1], count);
         out[i].z = xz.z;
     }
 }
@@ -52,23 +52,23 @@ void fn_3_2D6C(Vec* out, VecRing* ring, int outCount) {
         return;
     }
     count = ring->count;
-    fn_80023DFC(ring, &point);
+    RingBufferPeekNewest(ring, &point);
     i = 0;
     do {
         valuesX[i] = point.x;
         valuesY[i] = point.y;
         valuesZ[i] = point.z;
         i++;
-    } while (fn_80023D98(ring, &point));
+    } while (RingBufferStepBack(ring, &point));
 
-    fn_3_1B24(valuesX, valuesY, timings[0], curveX[0], curveYZ[0], count);
-    fn_3_1B24(valuesX, valuesZ, timings[1], curveX[1], curveYZ[1], count);
+    ComputeChordSplines(valuesX, valuesY, timings[0], curveX[0], curveYZ[0], count);
+    ComputeChordSplines(valuesX, valuesZ, timings[1], curveX[1], curveYZ[1], count);
     for (i = 0; i < outCount; i++) {
         f32 t = (f32)i / (f32)(outCount - 1);
-        fn_3_19B0(t, &xy, valuesX, valuesY, timings[0], curveX[0], curveYZ[0], count);
+        SplineEval2D(t, &xy, valuesX, valuesY, timings[0], curveX[0], curveYZ[0], count);
         out[i].x = xy.x;
         out[i].y = xy.z;
-        fn_3_19B0(t, &xz, valuesX, valuesZ, timings[1], curveX[1], curveYZ[1], count);
+        SplineEval2D(t, &xz, valuesX, valuesZ, timings[1], curveX[1], curveYZ[1], count);
         out[i].z = xz.z;
     }
 }
@@ -91,12 +91,12 @@ void fn_3_28E4(Vec* out, Vec* points, int count, f32 distance) {
         valuesZ[i] = points[i].z;
     }
 
-    fn_3_1B24(valuesX, valuesY, timings, curveX, curveYZ, count);
-    fn_3_19B0(distance, &xy, valuesX, valuesY, timings, curveX, curveYZ, count);
+    ComputeChordSplines(valuesX, valuesY, timings, curveX, curveYZ, count);
+    SplineEval2D(distance, &xy, valuesX, valuesY, timings, curveX, curveYZ, count);
     out->x = xy.x;
     out->y = xy.z;
-    fn_3_1B24(valuesX, valuesZ, timings, curveX, curveYZ, count);
-    fn_3_19B0(distance, &xz, valuesX, valuesZ, timings, curveX, curveYZ, count);
+    ComputeChordSplines(valuesX, valuesZ, timings, curveX, curveYZ, count);
+    SplineEval2D(distance, &xz, valuesX, valuesZ, timings, curveX, curveYZ, count);
     out->z = xz.z;
 }
 
@@ -112,12 +112,12 @@ void running_roundBasePosition(f32 frame, VecXZ* outPos, VecXZ* points, int coun
         valuesX[i] = points[i].x;
         valuesZ[i] = points[i].z;
     }
-    fn_3_1B24(valuesX, valuesZ, timings, curveX, curveZ, count);
-    fn_3_19B0(frame, outPos, valuesX, valuesZ, timings, curveX, curveZ, count);
+    ComputeChordSplines(valuesX, valuesZ, timings, curveX, curveZ, count);
+    SplineEval2D(frame, outPos, valuesX, valuesZ, timings, curveX, curveZ, count);
 }
 
 // .text:0x00001B24 size:0xABC mapped:0x80640BB8
-void fn_3_1B24(f32* valuesX, f32* valuesZ, f32* timings, f32* curveX, f32* curveZ, int count) {
+void ComputeChordSplines(f32* valuesX, f32* valuesZ, f32* timings, f32* curveX, f32* curveZ, int count) {
     s32 i;
 
     timings[0] = 0.f;
@@ -130,19 +130,19 @@ void fn_3_1B24(f32* valuesX, f32* valuesZ, f32* timings, f32* curveX, f32* curve
         timings[i] /= timings[count - 1];
     }
 
-    fn_3_155C(timings, valuesX, curveX, count);
-    fn_3_155C(timings, valuesZ, curveZ, count);
+    SplineSecondDerivatives(timings, valuesX, curveX, count);
+    SplineSecondDerivatives(timings, valuesZ, curveZ, count);
 }
 
 // .text:0x000019B0 size:0x174 mapped:0x80640A44
-void fn_3_19B0(f32 distance, VecXZ* out, const f32* valuesX, const f32* valuesZ, const f32* endLengths,
+void SplineEval2D(f32 distance, VecXZ* out, const f32* valuesX, const f32* valuesZ, const f32* endLengths,
                 const f32* curvatureX, const f32* curvatureZ, int keyCount) {
-    out->x = fn_3_14A4(distance, endLengths, valuesX, curvatureX, keyCount);
-    out->z = fn_3_14A4(distance, endLengths, valuesZ, curvatureZ, keyCount);
+    out->x = SplineInterpolate(distance, endLengths, valuesX, curvatureX, keyCount);
+    out->z = SplineInterpolate(distance, endLengths, valuesZ, curvatureZ, keyCount);
 }
 
 // .text:0x0000155C size:0x454 mapped:0x806405F0
-void fn_3_155C(f32* timings, f32* values, f32* curve, int count) {
+void SplineSecondDerivatives(f32* timings, f32* values, f32* curve, int count) {
     int i;
     float sp98[17];
     float spd4[17];
@@ -178,7 +178,7 @@ void fn_3_155C(f32* timings, f32* values, f32* curve, int count) {
 }
 
 // .text:0x000014A4 size:0xB8 mapped:0x80640538
-f32 fn_3_14A4(f32 distance, const f32* endLengths, const f32* values, const f32* curvature, int keyCount) {
+f32 SplineInterpolate(f32 distance, const f32* endLengths, const f32* values, const f32* curvature, int keyCount) {
     int segment = 0;
     int end = keyCount - 1;
     while (segment < end) {

@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/gx.h"
 
-// Named after the panic message in fn_3_16B488
+// Named after the panic message in KinokoRibbonEffectPos
 typedef struct {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec _0C;
@@ -15,19 +15,19 @@ typedef struct {
     /* 0x2A */ u8 _2A;
 } RibbonEffect;
 
-void fn_3_16917C(void* arg0, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, u8* arg4, u8* arg5);
-void fn_3_16943C(void);
+void KinokoTevHook(void* arg0, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, u8* arg4, u8* arg5);
+void KinokoTexAnimate(void);
 void fn_3_1695A0(void);
-void fn_3_1695A4(s8 arg0, u8 arg1);
-void fn_3_169600(void);
-void fn_3_169804(void);
-void fn_3_169984(void);
-void fn_3_169D00(RibbonEffect* ribbon, u32* count);
-void fn_3_169E70(RibbonEffect* ribbon);
-void fn_3_16A07C(void);
-void fn_3_16B488(Vec* pos, s8 id);
-void fn_3_16B5B4(RibbonEffect* ribbon, s8 id, int frame);
-void fn_3_16B884(void);
-void fn_3_16C394(s8 arg0);
+void KinokoApplyTevHook(s8 arg0, u8 arg1);
+void KinokoBuildTextures(void);
+void KinokoQuadsDrawSetup(void);
+void KinokoQuadsDraw(void);
+void KinokoRibbonEmitQuads(RibbonEffect* ribbon, u32* count);
+void KinokoRibbonBuildEdges(RibbonEffect* ribbon);
+void KinokoRibbonsTask(void);
+void KinokoRibbonEffectPos(Vec* pos, s8 id);
+void KinokoRibbonUpdatePoint(RibbonEffect* ribbon, s8 id, int frame);
+void KinokoRibbonsInitPoints(void);
+void KinokoRibbonsStart(s8 arg0);
 
 #endif // !__GAME_kinoko_H_

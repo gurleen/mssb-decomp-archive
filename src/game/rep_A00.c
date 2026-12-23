@@ -135,10 +135,10 @@ extern struct {
 } lbl_803C5090;
 
 
-void fn_8001D074(s32, BOOL);
+void ModelSetCastShadow(s32, BOOL);
 void fn_800B0A14_removeQueue(void);
 UnkA00Task* fn_800B0A5C_insertQueue(void (*)(void), s32);
-void fn_80052798(s32);
+void SetNumScreenViews(s32);
 void QueueCharacterAnimation(int actor, int anim, u8, u8, s16, u8, int);
 void AnimateCharacter(int actor, int anim, u8, u8, u8, s16, u8, int);
 
@@ -350,7 +350,7 @@ static int lbl_3_bss_9C;
 static int lbl_3_bss_98;
 
 // .text:0x000250FC size:0xE8 mapped:0x80664190
-void fn_3_250FC(void) {
+void CutsceneResetForMatch(void) {
     s32 i;
 
     lbl_3_common_bss_1323C->active = i = 0;
@@ -416,7 +416,7 @@ void fn_3_24EA0(void) {
 }
 
 // .text:0x00024DBC size:0xE4 mapped:0x80663E50
-void fn_3_24DBC(u8 mode) {
+void CutsceneBegin(u8 mode) {
     int i;
 
     for (i = 0; i < 13; i++) {
@@ -424,7 +424,7 @@ void fn_3_24DBC(u8 mode) {
         memset(&lbl_3_common_bss_1323C->actors[i], 0, sizeof(ReplayActor));
         lbl_3_common_bss_1323C->_261[i] = 0;
     }
-    fn_3_6714C(FALSE);
+    ResetPlayMotionState(FALSE);
     lbl_3_common_bss_1323C->active = 1;
     lbl_3_common_bss_1323C->_23C = 0;
     lbl_3_common_bss_1323C->_27C = 0;
@@ -437,7 +437,7 @@ void fn_3_24DBC(u8 mode) {
 }
 
 // .text:0x00024ADC size:0x2E0 mapped:0x80663B70
-void fn_3_24ADC(int id, BOOL queue) {
+void CutsceneSpawnActor(int id, BOOL queue) {
     UnkA00Cue* cue = &lbl_3_data_1E434[id];
     int idx = cue->_14;
     UnkA00Actor* actor;
@@ -516,7 +516,7 @@ void fn_3_24ADC(int id, BOOL queue) {
 }
 
 // .text:0x000249E8 size:0xF4 mapped:0x80663A7C
-void fn_3_249E8(int id) {
+void CutsceneSpawnFielderActor(int id) {
     UnkA00Cue* cue = &lbl_3_data_1F090[id];
     int i;
     u8 slot = cue->_14;
@@ -535,7 +535,7 @@ void fn_3_249E8(int id) {
 }
 
 // .text:0x00024708 size:0x2E0 mapped:0x8066379C
-void fn_3_24708(void) {
+void CutsceneUpdateActors(void) {
     UnkA00Actor* actor;
     InMemRunnerType* runner;
     int i;
@@ -567,7 +567,7 @@ void fn_3_24708(void) {
             PSMTXMultVec(mtx, &offset, &offset);
             runner->position.x -= offset.x;
             runner->position.z -= offset.z;
-            diff = fn_3_9FEA8(lbl_3_common_bss_1323C->actors[i]._0C - lbl_3_common_bss_1323C->actors[i]._10);
+            diff = NormalizeAngleRad(lbl_3_common_bss_1323C->actors[i]._0C - lbl_3_common_bss_1323C->actors[i]._10);
             if (!((diff < 0.02 && diff > 0.0f) || (diff > -0.02 && diff < 0.0f))) {
                 if (diff < 0.0f) {
                     lbl_3_common_bss_1323C->actors[i]._0C += 0.017453292f;
@@ -591,10 +591,10 @@ void fn_3_24708(void) {
 }
 
 // .text:0x00024630 size:0xD8 mapped:0x806636C4
-void fn_3_24630(void) {
+void CutsceneEnd(void) {
     s32 i;
 
-    fn_80052798(1);
+    SetNumScreenViews(1);
     for (i = 0; i < 13; i++) {
         lbl_3_common_bss_1323C->_261[i] = 0;
     }
@@ -617,7 +617,7 @@ void fn_3_24598(void) {
 }
 
 // .text:0x000240F8 size:0x4A0 mapped:0x8066318C
-void fn_3_240F8(void) {
+void GameTickBatterCelebration(void) {
     int i;
     GameControlsStruct* logic = &g_GameLogic;
     GameInitVariables* settings = &g_d_GameSettings;
@@ -634,15 +634,15 @@ void fn_3_240F8(void) {
         break;
     case 1:
         changeScene(1, 6);
-        fn_3_24DBC(5);
+        CutsceneBegin(5);
         if (g_Runners[0].baseStandingOn == 1) {
-            fn_3_FBDAC(lbl_3_data_20D4[g_Runners[0].charID]);
+            CameraScriptStart(lbl_3_data_20D4[g_Runners[0].charID]);
         } else if (g_Runners[0].baseStandingOn == 2) {
-            fn_3_FBDAC(lbl_3_data_21B0[g_Runners[0].charID]);
+            CameraScriptStart(lbl_3_data_21B0[g_Runners[0].charID]);
         } else if (g_Runners[0].baseStandingOn == 3) {
-            fn_3_FBDAC(lbl_3_data_228C[g_Runners[0].charID]);
+            CameraScriptStart(lbl_3_data_228C[g_Runners[0].charID]);
         } else {
-            fn_3_FBDAC(lbl_3_data_20D4[g_Runners[0].charID]);
+            CameraScriptStart(lbl_3_data_20D4[g_Runners[0].charID]);
         }
         logic->_125 = 2;
         break;
@@ -650,13 +650,13 @@ void fn_3_240F8(void) {
         logic->FrameCountOfCurrentAtBat_Copy = 0;
         logic->_125 = 3;
     case 3:
-        fn_3_24708();
+        CutsceneUpdateActors();
         if (lbl_3_common_bss_1323C->_23C < 0x7FFE) {
             lbl_3_common_bss_1323C->_23C++;
         } else {
             lbl_3_common_bss_1323C->_23C = 0x7FFF;
         }
-        if (fn_3_6C938(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 8 &&
+        if (FindPadPressed(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 8 &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
             if (g_GameLogic.FrameCountOfCurrentAtBat_Copy > 60) {
                 lbl_3_common_bss_1323C->_27C = 1;
@@ -671,31 +671,31 @@ void fn_3_240F8(void) {
         }
         for (i = 0; i < 13; i++) {
             if (i == 0 || i == 1 || i == 9) {
-                fn_8001D074(i, TRUE);
+                ModelSetCastShadow(i, TRUE);
             } else {
-                fn_8001D074(i, FALSE);
+                ModelSetCastShadow(i, FALSE);
             }
         }
         break;
     case 5:
-        fn_3_24630();
-        fn_3_FBD70();
-        fn_3_FBD58();
-        fn_3_7C1FC(TRUE);
+        CutsceneEnd();
+        CameraScriptStop();
+        CameraScriptClearFov();
+        ReplayRestoreState(TRUE);
         for (i = 0; i < 13; i++) {
-            fn_8001D074(i, TRUE);
+            ModelSetCastShadow(i, TRUE);
         }
         break;
     }
     actor = lbl_8036E548._2C50[9];
     if (actor->_062 == 0x3A &&
         actor->_06A == lbl_3_data_7F7C.bySet[lbl_800E8558[g_Batter.charID].set][2]) {
-        fn_3_90220(g_Batter.charID, 0);
+        PlayCharVoice(g_Batter.charID, 0);
     }
 }
 
 // .text:0x00023CEC size:0x40C mapped:0x80662D80
-void fn_3_23CEC(void) {
+void GameTickHomerunEnd(void) {
     int i;
     GameInitVariables* settings = &g_d_GameSettings;
     GameControlsStruct* logic = &g_GameLogic;
@@ -710,19 +710,19 @@ void fn_3_23CEC(void) {
         }
         break;
     case 1:
-        fn_3_24DBC(3);
-        fn_3_FBDAC(lbl_3_data_1FF8[g_Runners[0].charID]);
+        CutsceneBegin(3);
+        CameraScriptStart(lbl_3_data_1FF8[g_Runners[0].charID]);
         g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
         logic->_125 = 2;
         break;
     case 2:
-        fn_3_24708();
+        CutsceneUpdateActors();
         if (lbl_3_common_bss_1323C->_23C < 0x7FFE) {
             lbl_3_common_bss_1323C->_23C++;
         } else {
             lbl_3_common_bss_1323C->_23C = 0x7FFF;
         }
-        if (fn_3_6C938(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 7 &&
+        if (FindPadPressed(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 7 &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
             if (g_GameLogic.FrameCountOfCurrentAtBat_Copy > 60) {
                 lbl_3_common_bss_1323C->_27C = 1;
@@ -737,31 +737,31 @@ void fn_3_23CEC(void) {
         }
         for (i = 0; i < 13; i++) {
             if (i == 0 || i == 1 || i == 9) {
-                fn_8001D074(i, TRUE);
+                ModelSetCastShadow(i, TRUE);
             } else {
-                fn_8001D074(i, FALSE);
+                ModelSetCastShadow(i, FALSE);
             }
         }
         break;
     case 4:
-        fn_3_24630();
-        fn_3_FBD70();
-        fn_3_FBD58();
-        fn_3_7C1FC(TRUE);
+        CutsceneEnd();
+        CameraScriptStop();
+        CameraScriptClearFov();
+        ReplayRestoreState(TRUE);
         for (i = 0; i < 13; i++) {
-            fn_8001D074(i, TRUE);
+            ModelSetCastShadow(i, TRUE);
         }
         break;
     }
     actor = lbl_8036E548._2C50[9];
     if (actor->_062 == 0x3C &&
         actor->_06A == lbl_3_data_7F7C.bySet[lbl_800E8558[g_Batter.charID].set][0]) {
-        fn_3_90220(g_Batter.charID, 0);
+        PlayCharVoice(g_Batter.charID, 0);
     }
 }
 
 // .text:0x00023890 size:0x45C mapped:0x80662924
-void fn_3_23890(void) {
+void GameTickHomerunLap(void) {
     int i;
     UnkA00Task* task = lbl_803CC1B8;
     GameControlsStruct* logic = &g_GameLogic;
@@ -778,8 +778,8 @@ void fn_3_23890(void) {
         }
         break;
     case 1:
-        fn_3_24DBC(4);
-        fn_3_FBDAC(0x4C);
+        CutsceneBegin(4);
+        CameraScriptStart(0x4C);
         logic->_125 = 2;
         break;
     case 2:
@@ -792,13 +792,13 @@ void fn_3_23890(void) {
         logic->_125 = 3;
         break;
     case 3:
-        fn_3_24708();
+        CutsceneUpdateActors();
         if (lbl_3_common_bss_1323C->_23C < 0x7FFE) {
             lbl_3_common_bss_1323C->_23C++;
         } else {
             lbl_3_common_bss_1323C->_23C = 0x7FFF;
         }
-        if (fn_3_6C938(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 31 &&
+        if (FindPadPressed(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 31 &&
             settings->GameModeSelected != GAME_TYPE_DEMO && g_GameLogic.FrameCountOfCurrentAtBat_Copy > 60 &&
             lbl_3_common_bss_32724._B1 == 0) {
             lbl_3_common_bss_1323C->_27C = 1;
@@ -812,9 +812,9 @@ void fn_3_23890(void) {
         }
         for (i = 0; i < 13; i++) {
             if (i == 0 || i == 1 || i == 9) {
-                fn_8001D074(i, TRUE);
+                ModelSetCastShadow(i, TRUE);
             } else {
-                fn_8001D074(i, FALSE);
+                ModelSetCastShadow(i, FALSE);
             }
         }
         break;
@@ -822,21 +822,21 @@ void fn_3_23890(void) {
         break;
     case 5:
         lbl_3_common_bss_1323C->_27E = 0;
-        fn_3_24630();
-        fn_3_FBD70();
-        fn_3_FBD58();
+        CutsceneEnd();
+        CameraScriptStop();
+        CameraScriptClearFov();
         logic->_125 = 6;
         break;
     case 6:
         for (i = 0; i < 13; i++) {
-            fn_8001D074(i, TRUE);
+            ModelSetCastShadow(i, TRUE);
         }
-        fn_3_8C07C();
+        QueueStreamStop();
         if (lbl_3_common_bss_1323C->_27C) {
-            fn_3_5A6D4(g_GameLogic.gameStatus_prev);
+            SetGameStatus(g_GameLogic.gameStatus_prev);
             g_Stats._39 = 2;
         } else {
-            fn_3_5A6D4(g_GameLogic.gameStatus_prev);
+            SetGameStatus(g_GameLogic.gameStatus_prev);
             g_Stats._39 = 2;
         }
         break;
@@ -844,7 +844,7 @@ void fn_3_23890(void) {
 }
 
 // .text:0x000234BC size:0x3D4 mapped:0x80662550
-void fn_3_234BC(void) {
+void GameTickStarChanceVs(void) {
     int i;
     GameInitVariables* settings = &g_d_GameSettings;
     GameControlsStruct* logic = &g_GameLogic;
@@ -855,15 +855,15 @@ void fn_3_234BC(void) {
             if (g_GameLogic.playOverInd == 0 && !fn_3_21F14()) {
                 lbl_3_common_bss_1323C->active = 0;
                 changeScene(1, 6);
-                fn_3_FBD58();
-                fn_3_5A6D4(0);
+                CameraScriptClearFov();
+                SetGameStatus(0);
             } else {
-                fn_3_F1DC();
-                fn_3_751B4();
+                BallInit();
+                PitcherInit();
                 setDefaultInMemBatter();
-                fn_3_8913C();
-                fn_3_58870();
-                fn_3_1DEB8();
+                RunnersResetState();
+                FieldingResetState();
+                AiResetForNewPlay();
                 g_Pitcher.playStartOfGameAnimation = 0;
                 g_GameLogic.scoutFlag_VsScreenInd = 1;
                 logic->_125 = 1;
@@ -871,17 +871,17 @@ void fn_3_234BC(void) {
         }
         break;
     case 1:
-        fn_3_24DBC(0);
+        CutsceneBegin(0);
         if (g_GameLogic.playOverInd == 1) {
-            fn_3_FBDAC(0x6A);
+            CameraScriptStart(0x6A);
         } else {
-            fn_3_FBDAC(lbl_3_data_1F74[lbl_3_common_bss_1323C->_260]);
+            CameraScriptStart(lbl_3_data_1F74[lbl_3_common_bss_1323C->_260]);
         }
         g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
         logic->_125 = 2;
         break;
     case 2:
-        fn_3_24708();
+        CutsceneUpdateActors();
         if (lbl_3_common_bss_1323C->_23C == 9) {
             changeScene(1, 6);
         }
@@ -891,9 +891,9 @@ void fn_3_234BC(void) {
             lbl_3_common_bss_1323C->_23C = 0x7FFF;
         }
         for (i = 0; i < 13; i++) {
-            fn_8001D074(i, TRUE);
+            ModelSetCastShadow(i, TRUE);
         }
-        if (fn_3_6C938(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 7 &&
+        if (FindPadPressed(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 7 &&
             settings->GameModeSelected != GAME_TYPE_DEMO && g_GameLogic.FrameCountOfCurrentAtBat_Copy > 60) {
             lbl_3_common_bss_1323C->_23C = lbl_3_common_bss_1323C->_23E - 8;
             changeScene(3, 6);
@@ -903,10 +903,10 @@ void fn_3_234BC(void) {
         }
         break;
     case 3:
-        fn_3_24630();
-        fn_3_FBD70();
-        fn_3_FBD58();
-        fn_3_5A6D4(0);
+        CutsceneEnd();
+        CameraScriptStop();
+        CameraScriptClearFov();
+        SetGameStatus(0);
         break;
     }
 }
@@ -921,16 +921,16 @@ void fn_3_230D4(void) {
     case 0:
         if (lbl_803C6CF8.transfer.idle == 1) {
             changeScene(1, 6);
-            fn_3_24630();
-            fn_3_FBD70();
-            fn_3_FBD58();
-            fn_3_5A6D4(0);
+            CutsceneEnd();
+            CameraScriptStop();
+            CameraScriptClearFov();
+            SetGameStatus(0);
         }
         break;
     case 1:
         changeScene(1, 6);
-        fn_3_24DBC(1);
-        fn_3_FBDAC(0x6B);
+        CutsceneBegin(1);
+        CameraScriptStart(0x6B);
         g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
         logic->_125 = 2;
         break;
@@ -944,25 +944,25 @@ void fn_3_230D4(void) {
             lbl_3_common_bss_1323C->_23C = 0x7FFF;
         }
         for (i = 0; i < 13; i++) {
-            fn_8001D074(i, TRUE);
+            ModelSetCastShadow(i, TRUE);
         }
-        if (fn_3_6C938(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 7 &&
+        if (FindPadPressed(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 7 &&
             settings->GameModeSelected != GAME_TYPE_DEMO && g_GameLogic.FrameCountOfCurrentAtBat_Copy > 60) {
             lbl_3_common_bss_1323C->_23C = lbl_3_common_bss_1323C->_23E - 8;
             changeScene(3, 6);
         }
         if (lbl_3_common_bss_1323C->_23C == lbl_3_common_bss_1323C->_23E) {
-            fn_3_24630();
-            fn_3_FBD70();
-            fn_3_FBD58();
-            fn_3_5A6D4(0);
+            CutsceneEnd();
+            CameraScriptStop();
+            CameraScriptClearFov();
+            SetGameStatus(0);
         }
         break;
     }
 }
 
 // .text:0x00022C20 size:0x4B4 mapped:0x80661CB4
-void fn_3_22C20(void) {
+void GameTickChampionship(void) {
     int i;
     GameInitVariables* settings = &g_d_GameSettings;
     lbl_3_common_bss_32A94_s* bss = &lbl_3_common_bss_32A94;
@@ -974,24 +974,24 @@ void fn_3_22C20(void) {
     switch (logic->_125) {
     case 0:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            fn_3_147DFC();
+            ParticleFreeKind25();
             lbl_3_common_bss_32724._9A = 0;
             logic->_125 = 1;
         }
         break;
     case 1:
-        if (fn_3_6B4C8()) {
+        if (LoadChampionshipModels()) {
             logic->_125 = 2;
         }
         break;
     case 2:
-        fn_3_8C104(-1);
-        fn_3_24DBC(2);
+        QueueStadiumStream(-1);
+        CutsceneBegin(2);
         challenge = &starMissionCompletionTracker;
         if (bss->_8A) {
-            fn_3_FBDAC(lbl_3_data_2368[challenge->_441C]);
+            CameraScriptStart(lbl_3_data_2368[challenge->_441C]);
         } else {
-            fn_3_FBDAC(lbl_3_data_2380[challenge->_441C]);
+            CameraScriptStart(lbl_3_data_2380[challenge->_441C]);
         }
         g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
         logic->_125 = 3;
@@ -1006,9 +1006,9 @@ void fn_3_22C20(void) {
             lbl_3_common_bss_1323C->_23C = 0x7FFF;
         }
         for (i = 0; i < 13; i++) {
-            fn_8001D074(i, TRUE);
+            ModelSetCastShadow(i, TRUE);
         }
-        if (fn_3_6C938(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 91 &&
+        if (FindPadPressed(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 91 &&
             settings->GameModeSelected != GAME_TYPE_DEMO) {
             if (lbl_3_common_bss_1323C->_280 == 1 && g_GameLogic.FrameCountOfCurrentAtBat_Copy > 60) {
                 lbl_3_common_bss_1323C->_23C = lbl_3_common_bss_1323C->_23E - 92;
@@ -1027,9 +1027,9 @@ void fn_3_22C20(void) {
         break;
     case 4:
         if (lbl_8037169C._13) {
-            fn_3_24630();
-            fn_3_FBD70();
-            fn_3_FBD58();
+            CutsceneEnd();
+            CameraScriptStop();
+            CameraScriptClearFov();
             logic->_125 = 5;
         }
         break;
@@ -1041,7 +1041,7 @@ void fn_3_22C20(void) {
     team = lbl_3_common_bss_37400._40;
     charID = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[team]].stats.CharID;
     if (lbl_3_common_bss_1323C->_23C == lbl_3_data_7F7C.bySet[lbl_800E8558[charID].set][3]) {
-        fn_3_90220(charID, 7);
+        PlayCharVoice(charID, 7);
     }
 }
 
@@ -1129,7 +1129,7 @@ void fn_3_22944(void) {
 }
 
 // .text:0x00022850 size:0xF4 mapped:0x806618E4
-void fn_3_22850(void) {
+void CutsceneResetForHalfInning(void) {
     s32 i;
 
     for (i = 0; i < 33; i++) {

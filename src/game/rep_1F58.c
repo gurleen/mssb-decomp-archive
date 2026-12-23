@@ -155,31 +155,31 @@ static s32 lbl_3_data_172EC[54][2] = {
 static f32 lbl_3_data_1749C = 95.0f;
 static UnkTrailTask* lbl_3_data_174A0[2] = { NULL, NULL };
 static Rep1F58Effect lbl_3_data_174A8[2][2] = {
-    { { 0, fn_3_C095C }, { 0, fn_3_C095C } },
-    { { 0, fn_3_C095C }, { 0, fn_3_C095C } },
+    { { 0, StadiumFxStarSwingDrawEntry }, { 0, StadiumFxStarSwingDrawEntry } },
+    { { 0, StadiumFxStarSwingDrawEntry }, { 0, StadiumFxStarSwingDrawEntry } },
 };
 
 extern UnkActor1F58* fn_80011570(void);
-extern s32 fn_8005268C(void);
-extern UnkCamera1F58* fn_80052734(s32);
-extern int fn_80024DB0(UnkAnim1F58*);
-extern void fn_80024FA4(UnkModelRef1F58*, u32, UnkAnim1F58*, s32);
-extern void fn_80027674(VecXYZ*, const VecXYZ*, UnkSlotParams*, f32, u8);
+extern s32 GetCurrentCamera(void);
+extern UnkCamera1F58* GetCameraSnapshot(s32);
+extern int AnimCursor_Advance(UnkAnim1F58*);
+extern void AnimApplyKeys(UnkModelRef1F58*, u32, UnkAnim1F58*, s32);
+extern void SpawnSpray(VecXYZ*, const VecXYZ*, UnkSlotParams*, f32, u8);
 extern void fn_80027918(u8, f32);
-extern void fn_800A7D4C(s32, void*);
+extern void GraphicAddToDrawList(s32, void*);
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
-extern void fn_800B4C04(UnkModel1F58*, f32);
-extern void fn_800B4CA0(UnkModel1F58*, f32);
-extern void fn_800BDA24(UnkModelRef1F58*);
-extern void fn_800BDA94(UnkModelRef1F58*, Mtx);
+extern void ACTSetAnimSpeed(UnkModel1F58*, f32);
+extern void ACTSetAnimTime(UnkModel1F58*, f32);
+extern void ActorObjectUpdateBones(UnkModelRef1F58*);
+extern void ActorObjectDraw(UnkModelRef1F58*, Mtx);
 
 // MWCC lays out these statics in reverse order of declaration
 static u8 lbl_3_bss_9D40[0x40] ATTRIBUTE_ALIGN(32);
 static GXTexObj lbl_3_bss_9D20;
 
 // .text:0x000C1930 size:0x34 mapped:0x807009C4
-s32 fn_3_C1930(s32 id) {
+s32 StadiumFxStarSwingFindSlot(s32 id) {
     s32 i = 1;
 
     do {
@@ -191,13 +191,13 @@ s32 fn_3_C1930(s32 id) {
 }
 
 // .text:0x000C1770 size:0x1C0 mapped:0x80700804
-void fn_3_C1770(s32 idx) {
+void StadiumFxStarSwingClaimSlot(s32 idx) {
     UnkActor1F58* actor = lbl_8036E548._2C50[idx];
     s32 i;
     s32 ch;
 
     if (actor != NULL) {
-        i = fn_3_C1930(-1);
+        i = StadiumFxStarSwingFindSlot(-1);
         if (i >= 0) {
             lbl_3_data_172AC._00 = lbl_3_common_bss_35154._004;
             lbl_3_data_17260[i].id = idx;
@@ -211,7 +211,7 @@ void fn_3_C1770(s32 idx) {
                 ch = 0x17;
             }
             fn_80027918(ch, 0.0f);
-            fn_3_C0F8C();
+            StadiumFxStarSwingTexInit();
             lbl_3_common_bss_35154._477[i] = 0;
         }
     }
@@ -258,7 +258,7 @@ static inline u8 readSlotBlue(s32 i, BOOL full, u32* value) {
 #pragma opt_lifetimes off
 #pragma opt_dead_assignments off
 #endif
-void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
+void StadiumFxStarSwingUpdate(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
     u32 positionOrBlue;
     u8 blue;
 #ifdef __MWERKS__
@@ -278,7 +278,7 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
     if (actor == NULL) {
         return;
     }
-    i = fn_3_C1930(idx);
+    i = StadiumFxStarSwingFindSlot(idx);
     if (i < 0) {
         return;
     }
@@ -309,9 +309,9 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
                 if (i != 0) {
                     ch = 0x17;
                 }
-                fn_80027674(to, from, params, scale, ch);
+                SpawnSpray(to, from, params, scale, ch);
             }
-            actor->_05C = fn_3_C0DD8;
+            actor->_05C = StadiumFxStarSwingTevHook;
         }
     }
     sin(chargeUp * lbl_3_data_1724C[i] / 100.0f);
@@ -328,7 +328,7 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
     }
     if (full && lbl_3_common_bss_35154._477[i] == 0) {
         lbl_3_common_bss_35154._477[i] = 1;
-        fn_3_C0C4C(i);
+        StadiumFxStarSwingDrawStart(i);
     }
 #ifdef __MWERKS__
     {
@@ -346,11 +346,11 @@ void fn_3_C1344(s32 idx, f32 chargeUp, f32 chargeDown, BOOL full) {
 #endif
 
 // .text:0x000C11CC size:0x178 mapped:0x80700260
-void fn_3_C11CC(s32 idx, BOOL remove) {
+void StadiumFxStarSwingStop(s32 idx, BOOL remove) {
     UnkActor1F58* actor;
     UnkFadeTask* task;
     s32 ch;
-    s32 i = fn_3_C1930(idx);
+    s32 i = StadiumFxStarSwingFindSlot(idx);
 
     if (i >= 0) {
         if (remove) {
@@ -365,7 +365,7 @@ void fn_3_C11CC(s32 idx, BOOL remove) {
             }
             fn_80027918(ch, 0.0f);
         } else {
-            task = fn_800B0A5C_insertQueue(fn_3_C1004, ((UnkFadeTask*)lbl_803CC1B8)->_12);
+            task = fn_800B0A5C_insertQueue(StadiumFxStarSwingFadeTask, ((UnkFadeTask*)lbl_803CC1B8)->_12);
             task->_14 = idx;
             task->_15 = lbl_3_data_17248[i] *
                         (0.5 * sin(lbl_3_data_1724C[i] * lbl_3_data_17260[i]._1C / 100.0f) + 0.5);
@@ -375,11 +375,11 @@ void fn_3_C11CC(s32 idx, BOOL remove) {
 }
 
 // .text:0x000C1004 size:0x1C8 mapped:0x80700098
-void fn_3_C1004(void) {
+void StadiumFxStarSwingFadeTask(void) {
     int offset;
     UnkFadeTask* task = lbl_803CC1B8;
     UnkActor1F58* actor = lbl_8036E548._2C50[task->_14];
-    s32 i = fn_3_C1930(task->_14);
+    s32 i = StadiumFxStarSwingFindSlot(task->_14);
     s32 ch;
 
     if (i >= 0) {
@@ -401,15 +401,15 @@ void fn_3_C1004(void) {
 }
 
 // .text:0x000C0F8C size:0x78 mapped:0x80700020
-void fn_3_C0F8C(void) {
+void StadiumFxStarSwingTexInit(void) {
     GXInitTexObj(&lbl_3_bss_9D20, lbl_3_bss_9D40, 4, 4, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&lbl_3_bss_9D20, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 }
 
 // .text:0x000C0DD8 size:0x1B4 mapped:0x806FFE6C
-void fn_3_C0DD8(void* arg0, s32* tevStage, s32* texCoord, s32* texMap, u8* arg4, u8* arg5) {
+void StadiumFxStarSwingTevHook(void* arg0, s32* tevStage, s32* texCoord, s32* texMap, u8* arg4, u8* arg5) {
     Mtx mtx;
-    s32 i = fn_3_C1930(fn_80011570()->_254);
+    s32 i = StadiumFxStarSwingFindSlot(fn_80011570()->_254);
 
     if (i >= 0) {
         GXLoadTexObj(&lbl_3_bss_9D20, *texMap);
@@ -431,14 +431,14 @@ void fn_3_C0DD8(void* arg0, s32* tevStage, s32* texCoord, s32* texMap, u8* arg4,
 }
 
 // .text:0x000C0D10 size:0xC8 mapped:0x806FFDA4
-void fn_3_C0D10(s32 idx, u8 r, u8 g, u8 b, u8 a) {
+void StadiumFxStarSwingSetColor(s32 idx, u8 r, u8 g, u8 b, u8 a) {
     int offset;
 
     writeSlotTexture(idx, r, g, b, a, &offset);
 }
 
 // .text:0x000C0CE8 size:0x28 mapped:0x806FFD7C
-void fn_3_C0CE8(int type, f32 x, f32 y, f32 z) {
+void StadiumFxStartStarSwing(int type, f32 x, f32 y, f32 z) {
     lbl_3_common_bss_35154._434.x = x;
     lbl_3_common_bss_35154._434.y = y;
     lbl_3_common_bss_35154._434.z = z;
@@ -447,8 +447,8 @@ void fn_3_C0CE8(int type, f32 x, f32 y, f32 z) {
 }
 
 // .text:0x000C0C4C size:0x9C mapped:0x806FFCE0
-void fn_3_C0C4C(s32 idx) {
-    UnkTrailTask* task = fn_800B0A5C_insertQueue(fn_3_C0AD8, 1);
+void StadiumFxStarSwingDrawStart(s32 idx) {
+    UnkTrailTask* task = fn_800B0A5C_insertQueue(StadiumFxStarSwingDrawTask, 1);
 
     task->_14 = 0;
     task->_1C = lbl_3_data_17260[idx].id;
@@ -463,12 +463,12 @@ void fn_3_C0C4C(s32 idx) {
 }
 
 // .text:0x000C0AD8 size:0x174 mapped:0x806FFB6C
-void fn_3_C0AD8(void) {
+void StadiumFxStarSwingDrawTask(void) {
     UnkTrailTask* task = lbl_803CC1B8;
     UnkActor1F58* actor = lbl_8036E548._2C50[task->_1C];
 
     if (task->_20 == 0 && actor != NULL) {
-        fn_800A7D4C(0, &lbl_3_data_174A8[task->_18][lbl_803CBBC0]);
+        GraphicAddToDrawList(0, &lbl_3_data_174A8[task->_18][lbl_803CBBC0]);
         lbl_3_data_174A8[task->_18][lbl_803CBBC0].frame = task->_14;
         lbl_3_data_174A8[task->_18][lbl_803CBBC0].pos.x = actor->_034.x;
         lbl_3_data_174A8[task->_18][lbl_803CBBC0].pos.y = actor->_034.y;
@@ -487,7 +487,7 @@ void fn_3_C0AD8(void) {
 }
 
 // .text:0x000C095C size:0x17C mapped:0x806FF9F0
-void fn_3_C095C(Rep1F58Effect* effect) {
+void StadiumFxStarSwingDrawEntry(Rep1F58Effect* effect) {
     Mtx mtx;
     u32 animIds[2];
     UnkAnim1F58* anims[2];
@@ -499,21 +499,21 @@ void fn_3_C095C(Rep1F58Effect* effect) {
     animIds[1] = lbl_3_common_bss_35154._020[1]._20;
     anims[1] = &lbl_3_common_bss_35154._020[1];
     PSMTXTrans(mtx, effect->pos.x, effect->pos.y, effect->pos.z);
-    PSMTXConcat(fn_80052734(fn_8005268C())->_40, mtx, mtx);
+    PSMTXConcat(GetCameraSnapshot(GetCurrentCamera())->_40, mtx, mtx);
     i = 1;
     do {
         anims[i]->_00 = 0.0f;
         anims[i]->_0C = 0;
         anims[i]->_04 = effect->frame;
-        fn_80024DB0(anims[i]);
-        fn_80024FA4(model, animIds[i], anims[i], -1);
+        AnimCursor_Advance(anims[i]);
+        AnimApplyKeys(model, animIds[i], anims[i], -1);
     } while (i-- != 0);
     model->_00->_99 = 1;
-    fn_800B4CA0(model->_00, effect->frame);
-    fn_800B4C04(model->_00, 1.0f);
-    fn_800BDA24(model);
+    ACTSetAnimTime(model->_00, effect->frame);
+    ACTSetAnimSpeed(model->_00, 1.0f);
+    ActorObjectUpdateBones(model);
     model->_00->_98 = 0xFF;
-    fn_800BDA94(model, mtx);
+    ActorObjectDraw(model, mtx);
 }
 
 // .text:0x000C0854 size:0x108 mapped:0x806FF8E8
@@ -521,7 +521,7 @@ void fn_3_C095C(Rep1F58Effect* effect) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_3_C0854(void) {
+void StadiumFxStarSwingReset(void) {
     UnkActor1F58* actor;
     s32 i;
     s32 j;
@@ -532,7 +532,7 @@ void fn_3_C0854(void) {
             lbl_3_data_174A0[i]->_20 = 1;
         }
         if (lbl_3_data_17260[i].id >= 0) {
-            j = fn_3_C1930(lbl_3_data_17260[i].id);
+            j = StadiumFxStarSwingFindSlot(lbl_3_data_17260[i].id);
             if (j >= 0) {
                 actor = lbl_8036E548._2C50[lbl_3_data_17260[i].id];
                 if (actor != NULL) {

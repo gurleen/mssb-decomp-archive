@@ -163,10 +163,10 @@ extern s32 lbl_3_data_3A40[];
 extern s32 lbl_3_data_3B1C[];
 extern s32 lbl_3_data_3B34[];
 
-extern void fn_80052798(s32);
+extern void SetNumScreenViews(s32);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 
-extern void fn_800B2C44(void* skeleton, u16 joint, Vec* pos);
+extern void ACTGetBonePosition(void* skeleton, u16 joint, Vec* pos);
 extern void fn_800B0A14_removeQueue(Unk3090Queue* queue);
 
 s32 lbl_3_data_1C0A8[2] = { 1, 2 };
@@ -984,7 +984,7 @@ static s16 lbl_3_bss_B67A;
 static u8 pad_05_0000B678_bss[2];
 
 // .text:0x00106BA0 size:0x25C mapped:0x80745C34
-void fn_3_106BA0(void) {
+void CameraMatchStateInit(void) {
     int i;
 
     for (i = 0; i < 2; i++) {
@@ -1024,11 +1024,11 @@ void fn_3_106BA0(void) {
         memcpy(&g_Camera._120[i]._00B8, &g_pCamera->_284C, sizeof(Vec));
     }
     g_pCamera->_28A9 = 0;
-    fn_3_FD5A8();
+    CameraResetSlots();
 }
 
 // .text:0x001069C0 size:0x1E0 mapped:0x80745A54
-void fn_3_1069C0(void) {
+void CameraScriptReset(void) {
     s32 i;
 
     lbl_3_common_bss_DE94._0000->_0124 = 1;
@@ -1038,16 +1038,16 @@ void fn_3_1069C0(void) {
     for (i = 0; i < 512; i++) {
         lbl_3_common_bss_DE94._0000->_0128[i] = 0;
     }
-    fn_3_FD5A8();
+    CameraResetSlots();
 }
 
 // .text:0x001069B0 size:0x10 mapped:0x80745A44
-void* fn_3_1069B0(void* base, int index) {
+void* GetOffsetTableEntry(void* base, int index) {
     return (u8*)base + ((s32*)base)[index];
 }
 
 // .text:0x0010698C size:0x24 mapped:0x80745A20
-int fn_3_10698C(void** list) {
+int CameraCountTableEntries(void** list) {
     int count;
 
     for (count = 0; *list != NULL; count++) {
@@ -1065,7 +1065,7 @@ static inline void getAnimPosition(s32 id, Vec* pos) {
 }
 
 // .text:0x00106270 size:0x71C mapped:0x80745304
-void fn_3_106270(Vec* out) {
+void CameraTrackTargetPos(Vec* out) {
     g_Stats_s* stats = &g_Stats;
     s16 id = lbl_3_common_bss_DE94._0000->_0946;
     Vec pos;
@@ -1164,7 +1164,7 @@ void fn_3_106270(Vec* out) {
 }
 
 // .text:0x0010617C size:0xF4 mapped:0x80745210
-BOOL fn_3_10617C(int player, int bone, Vec* out) {
+BOOL CameraGetPlayerBonePos(int player, int bone, Vec* out) {
     ModelActor* model = lbl_8036E548.actors[player];
     Vec pos;
 
@@ -1178,7 +1178,7 @@ BOOL fn_3_10617C(int player, int bone, Vec* out) {
         out->z = 0.0f;
         return FALSE;
     }
-    fn_800B2C44(fn_800111D8(model)->node, bone, &pos);
+    ACTGetBonePosition(ModelGetActorRef(model)->node, bone, &pos);
     out->x = pos.x;
     out->y = pos.y;
     out->z = pos.z;
@@ -1189,7 +1189,7 @@ BOOL fn_3_10617C(int player, int bone, Vec* out) {
 }
 
 // .text:0x001060D8 size:0xA4 mapped:0x8074516C
-void fn_3_1060D8(void) {
+void CameraDebugClearPoints(void) {
     Vec* points = lbl_3_common_bss_DE94._0000->_0098;
     s32 i;
 
@@ -1200,7 +1200,7 @@ void fn_3_1060D8(void) {
 }
 
 // .text:0x00106014 size:0xC4 mapped:0x807450A8
-void fn_3_106014(f32 x, f32 y, f32 z) {
+void CameraDebugAddPoint(f32 x, f32 y, f32 z) {
     Vec* points = lbl_3_common_bss_DE94._0000->_0098;
 
     if (lbl_3_bss_B67A == 0) {
@@ -1219,7 +1219,7 @@ void fn_3_106014(f32 x, f32 y, f32 z) {
 }
 
 // .text:0x00105E00 size:0x214 mapped:0x80744E94
-void fn_3_105E00(s16 x, s16 y, s16 w, s16 h) {
+void DrawOrthoRect(s16 x, s16 y, s16 w, s16 h) {
     Mtx44 proj;
     Mtx mtx;
     s16 right = x + w;
@@ -1258,7 +1258,7 @@ void fn_3_105E00(s16 x, s16 y, s16 w, s16 h) {
 }
 
 // .text:0x00105CDC size:0x124 mapped:0x80744D70
-void fn_3_105CDC(void) {
+void CameraDebugDrawPoints(void) {
     Vec* points = lbl_3_common_bss_DE94._0000->_0098;
     int i;
 
@@ -1273,7 +1273,7 @@ void fn_3_105CDC(void) {
             if (i == 5) {
                 i = 5;
             }
-            fn_3_105E00(x / 50 + 150, -z / 50 + 400, 2, 2);
+            DrawOrthoRect(x / 50 + 150, -z / 50 + 400, 2, 2);
         }
     }
 }
@@ -1325,7 +1325,7 @@ void fn_3_105BD8(struct Unk3090View* view) {
 }
 
 // .text:0x00105ACC size:0x10C mapped:0x80744B60
-void fn_3_105ACC(Quaternion* q, Mtx out) {
+void QuatToMtx44(Quaternion* q, Mtx out) {
     // GYQE01 initializes four rows in a three-row local. The last two
     // stores overlap saved f30 at sp+0x40. Reserve all four rows elsewhere.
 #ifdef __MWERKS__
@@ -1376,7 +1376,7 @@ void fn_3_105ACC(Quaternion* q, Mtx out) {
 }
 
 // .text:0x00105A10 size:0xBC mapped:0x80744AA4
-void fn_3_105A10(Vec* out, Vec* from, Vec* to, f32 t) {
+void CameraLerpVec3(Vec* out, Vec* from, Vec* to, f32 t) {
     f32 result[4];
     f32 a[4];
     f32 b[4];
@@ -1390,7 +1390,7 @@ void fn_3_105A10(Vec* out, Vec* from, Vec* to, f32 t) {
 }
 
 // .text:0x001054D0 size:0x540 mapped:0x80744564
-void fn_3_1054D0(struct Unk3090Track* track, u32 time, s16 channel) {
+void TrackSetEvalTrack(struct Unk3090Track* track, u32 time, s16 channel) {
     u16 frac = time & 0xFFFF;
     u32 sec = time >> 16;
     u8 found = FALSE;
@@ -1473,7 +1473,7 @@ void fn_3_1054CC(void) {
 }
 
 // .text:0x00104B3C size:0x990 mapped:0x80743BD0
-void fn_3_104B3C(struct Unk3090Track* track, u32 time, s16 channel, u8 depth, struct Unk3090View* view) {
+void TrackSetEvaluate(struct Unk3090Track* track, u32 time, s16 channel, u8 depth, struct Unk3090View* view) {
     Unk3090View child;
     Unk3090TrackKey buf;
     Mtx44 base;
@@ -1500,7 +1500,7 @@ void fn_3_104B3C(struct Unk3090Track* track, u32 time, s16 channel, u8 depth, st
     f32 angle;
 
     if (ch->_00 >= 0 && depth != 0) {
-        fn_3_104B3C(track, time, ch->_00, depth - 1, view);
+        TrackSetEvaluate(track, time, ch->_00, depth - 1, view);
     }
     sec = time >> 16;
     stride = lbl_3_data_20FC4[ch->_06];
@@ -1517,7 +1517,7 @@ void fn_3_104B3C(struct Unk3090Track* track, u32 time, s16 channel, u8 depth, st
             t = ((f32)(time - (key->_00 << 16)) / 65536.0f) / (f32)(next->_00 - key->_00);
             i = 0;
             do {
-                fn_3_105A10(&(&buf._04)[i], &(&next->_04)[i], &(&key->_04)[i], t);
+                CameraLerpVec3(&(&buf._04)[i], &(&next->_04)[i], &(&key->_04)[i], t);
                 i++;
             } while (i < lbl_3_data_20FD0[ch->_06]);
             key = &buf;
@@ -1618,13 +1618,13 @@ void fn_3_104B3C(struct Unk3090Track* track, u32 time, s16 channel, u8 depth, st
         pos.z = trans[3][2];
         PSMTX44Identity(rot);
         fn_3_105BD8(&child);
-        fn_3_104B3C(track, time, ch->_08, 0xFF, &child);
+        TrackSetEvaluate(track, time, ch->_08, 0xFF, &child);
         target.x = view->_64.x = child._58.x;
         target.y = view->_64.y = child._58.y;
         target.z = view->_64.z = child._58.z;
         if (lbl_3_common_bss_DE94._0000->_09B5 == 1) {
             PSVECSubtract(&pos, &target, &pos);
-            fn_3_106270(&target);
+            CameraTrackTargetPos(&target);
             PSVECAdd(&target, &pos, &pos);
             memcpy(&view->_58, &pos, sizeof(Vec));
         } else {
@@ -1703,7 +1703,7 @@ void fn_3_104B3C(struct Unk3090Track* track, u32 time, s16 channel, u8 depth, st
 }
 
 // .text:0x00104B20 size:0x1C mapped:0x80743BB4
-void fn_3_104B20(Vec* __restrict out, Mtx44 mtx) {
+void CameraMtx44GetTranslation(Vec* __restrict out, Mtx44 mtx) {
     out->x = mtx[3][0];
     out->y = mtx[3][1];
     out->z = mtx[3][2];
@@ -1732,7 +1732,7 @@ void fn_3_1048E0(struct Unk3090Track* track, u32 time, s16 channel, u8 depth, st
     Unk3090View view;
 
     fn_3_105BD8(&view);
-    fn_3_104B3C(track, time, channel, depth, &view);
+    TrackSetEvaluate(track, time, channel, depth, &view);
     memcpy(&pose->_00, &view._58, sizeof(Vec));
     memcpy(&pose->_0C, &view._64, sizeof(Vec));
     memcpy(&pose->_40, &view._70, sizeof(Vec));
@@ -1771,7 +1771,7 @@ void fn_3_104740(void) {
 }
 
 // .text:0x001045A8 size:0x198 mapped:0x8074363C
-void fn_3_1045A8(void) {
+void CameraComputeOrbitEye(void) {
     f32 angle;
     f32 radius;
     f32 height;
@@ -1779,10 +1779,10 @@ void fn_3_1045A8(void) {
     f32 sinYaw;
     f32 dx, dy, dz;
 
-    angle = fn_3_9FEA8(g_pCamera->_2874);
+    angle = NormalizeAngleRad(g_pCamera->_2874);
     radius = 20.0f * cosf_kludge(angle);
     height = sinf_kludge(angle);
-    angle = fn_3_9FEA8(g_pCamera->_2870);
+    angle = NormalizeAngleRad(g_pCamera->_2870);
     cosYaw = cosf_kludge(angle);
     sinYaw = sinf_kludge(angle);
     dx = cosYaw * radius;
@@ -1818,8 +1818,8 @@ void fn_3_104338(void) {
     g_pCamera->_2858.z = pose._00.z;
     g_pCamera->_2870 = pose._4C;
     g_pCamera->_2874 = pose._50;
-    g_pCamera->_289C = fn_3_9FF04(fn_3_9FEA8(g_pCamera->_2870));
-    g_pCamera->_289C = fn_3_9FF04(fn_3_9FEA8(g_pCamera->_2870));
+    g_pCamera->_289C = radToAngle4096(NormalizeAngleRad(g_pCamera->_2870));
+    g_pCamera->_289C = radToAngle4096(NormalizeAngleRad(g_pCamera->_2870));
     g_pCamera->_2878 = 1.0f;
 }
 
@@ -1852,8 +1852,8 @@ void fn_3_103E7C(f32* angles) {
     Vec target;
 
     if (lbl_3_common_bss_DE94._0000->_09B4 != 0) {
-        angles[0] = fn_3_9FEA8(angles[0]);
-        angles[1] = fn_3_9FEA8(angles[1]);
+        angles[0] = NormalizeAngleRad(angles[0]);
+        angles[1] = NormalizeAngleRad(angles[1]);
         VEC_COPY(&from, &lbl_3_common_bss_DE94._0000->_00D0);
         anchor.x = angles[0];
         anchor.y = angles[1];
@@ -1930,7 +1930,7 @@ static inline void projectBallForCamera(const Vec* delta, f32 scale, BOOL revers
 }
 
 // .text:0x00101CC4 size:0x1F6C mapped:0x80740D58
-void fn_3_101CC4(void) {
+void CameraScriptComputePose(void) {
     Mtx rot;
     Vec target;
     Vec offset;
@@ -1954,8 +1954,8 @@ void fn_3_101CC4(void) {
             lbl_3_common_bss_DE94._0000->_00B8.x = 0.00001f + g_pCamera->_2840.x;
             lbl_3_common_bss_DE94._0000->_00B8.y = 0.00001f + g_pCamera->_2840.y;
             lbl_3_common_bss_DE94._0000->_00B8.z = 0.00001f + g_pCamera->_2840.z;
-            angles[0] = fn_3_9FEA8(g_pCamera->_2870);
-            angles[1] = fn_3_9FEA8(g_pCamera->_2874);
+            angles[0] = NormalizeAngleRad(g_pCamera->_2870);
+            angles[1] = NormalizeAngleRad(g_pCamera->_2874);
             lbl_3_common_bss_DE94._0000->_00C4.x = angles[0];
             lbl_3_common_bss_DE94._0000->_00C4.y = angles[1];
             lbl_3_common_bss_DE94._0000->_00C4.z = 0.0f;
@@ -1985,7 +1985,7 @@ void fn_3_101CC4(void) {
                 lbl_3_common_bss_DE94._0000->_00B8.y = 0.00001f + g_pCamera->_2840.y;
                 lbl_3_common_bss_DE94._0000->_00B8.z = 0.00001f + g_pCamera->_2840.z;
                 memcpy(&target, &lbl_3_common_bss_DE94._0000->_0088, sizeof(Vec));
-                fn_3_106270(&target);
+                CameraTrackTargetPos(&target);
                 VEC_COPY(&g_pCamera->_284C, &target);
                 lbl_3_common_bss_DE94._0000->_00C4.x = 0.00001f + g_pCamera->_284C.x;
                 lbl_3_common_bss_DE94._0000->_00C4.y = 0.00001f + g_pCamera->_284C.y;
@@ -2006,7 +2006,7 @@ void fn_3_101CC4(void) {
                 }
                 if (id < 9 && id >= 0) {
                     angles[0] = g_Fielders[id]._048;
-                    PSMTXRotRad(rot, 'Y', -fn_3_9FEA8(1.5707964f + angles[0]));
+                    PSMTXRotRad(rot, 'Y', -NormalizeAngleRad(1.5707964f + angles[0]));
                     memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
                     offset.x = g_pCamera->_2840.x - g_Fielders[id]._000.x;
                     offset.y = g_pCamera->_2840.y - g_Fielders[id]._000.y;
@@ -2017,7 +2017,7 @@ void fn_3_101CC4(void) {
                     offset.z += g_Fielders[id]._000.z;
                     memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
                 } else if (id < 13 && id >= 0) {
-                    PSMTXRotRad(rot, 'Y', fn_3_9FEA8(g_Runners[id - 9].runningAngle));
+                    PSMTXRotRad(rot, 'Y', NormalizeAngleRad(g_Runners[id - 9].runningAngle));
                     memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
                     offset.x = g_pCamera->_2840.x - g_Runners[id - 9].position.x;
                     offset.y = g_pCamera->_2840.y - g_Runners[id - 9].position.y;
@@ -2042,7 +2042,7 @@ void fn_3_101CC4(void) {
                     memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
                 }
                 memcpy(&target, &lbl_3_common_bss_DE94._0000->_0088, sizeof(Vec));
-                fn_3_106270(&target);
+                CameraTrackTargetPos(&target);
                 VEC_COPY(&g_pCamera->_284C, &target);
                 lbl_3_common_bss_DE94._0000->_00C4.x = 0.00001f + g_pCamera->_284C.x;
                 lbl_3_common_bss_DE94._0000->_00C4.y = 0.00001f + g_pCamera->_284C.y;
@@ -2103,7 +2103,7 @@ void fn_3_101CC4(void) {
             VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
             dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
             dx = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            PSMTXRotRad(rot, 'Y', -fn_3_9FEA8(1.5707964f + game_atan2(dx, dz)));
+            PSMTXRotRad(rot, 'Y', -NormalizeAngleRad(1.5707964f + game_atan2(dx, dz)));
             memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
             offset.x = g_pCamera->_2840.x - g_Ball.AtBat_Contact_BallPos.x;
             offset.y = g_pCamera->_2840.y - g_Ball.AtBat_Contact_BallPos.y;
@@ -2147,7 +2147,7 @@ void fn_3_101CC4(void) {
         case 7:
         case 8:
             memcpy(&target, &lbl_3_common_bss_DE94._0000->_0088, sizeof(Vec));
-            fn_3_106270(&target);
+            CameraTrackTargetPos(&target);
             break;
         }
         VEC_COPY(&g_pCamera->_284C, &target);
@@ -2167,7 +2167,7 @@ void fn_3_101CC4(void) {
 }
 
 // .text:0x001000D8 size:0x1BEC mapped:0x8073F16C
-void fn_3_1000D8(void) {
+void CameraTrackUpdate(void) {
     Mtx rot;
     Vec target;
     Vec offset;
@@ -2187,8 +2187,8 @@ void fn_3_1000D8(void) {
             if (g_pCamera->_2840.y < 0.1f) {
                 g_pCamera->_2840.y = 0.1f;
             }
-            angles[0] = fn_3_9FEA8(g_pCamera->_2870);
-            angles[1] = fn_3_9FEA8(g_pCamera->_2874);
+            angles[0] = NormalizeAngleRad(g_pCamera->_2870);
+            angles[1] = NormalizeAngleRad(g_pCamera->_2874);
             fn_3_103E7C(angles);
             delta.x = 100.0f * cosf_kludge(angles[0]) * cosf_kludge(angles[1]);
             delta.y = 100.0f * sinf_kludge(angles[1]);
@@ -2200,7 +2200,7 @@ void fn_3_1000D8(void) {
             break;
         case 2:
             if (id < 13 && id >= 0 && lbl_3_common_bss_DE94._0000->_0950 <= 2) {
-                fn_3_101CC4();
+                CameraScriptComputePose();
             }
             if (lbl_3_common_bss_DE94._0000->_09AA == 0) {
                 VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
@@ -2208,7 +2208,7 @@ void fn_3_1000D8(void) {
                     g_pCamera->_2840.y = 0.1f;
                 }
                 memcpy(&target, &lbl_3_common_bss_DE94._0000->_0088, sizeof(Vec));
-                fn_3_106270(&target);
+                CameraTrackTargetPos(&target);
                 VEC_COPY(&g_pCamera->_284C, &target);
                 fn_3_103C30(&target);
                 VEC_COPY(&g_pCamera->_284C, &target);
@@ -2220,7 +2220,7 @@ void fn_3_1000D8(void) {
                 }
                 if (id < 9 && id >= 0) {
                     angles[0] = g_Fielders[id]._048;
-                    PSMTXRotRad(rot, 'Y', -fn_3_9FEA8(1.5707964f + angles[0]));
+                    PSMTXRotRad(rot, 'Y', -NormalizeAngleRad(1.5707964f + angles[0]));
                     memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
                     offset.x = g_pCamera->_2840.x - g_Fielders[id]._000.x;
                     offset.y = g_pCamera->_2840.y - g_Fielders[id]._000.y;
@@ -2231,7 +2231,7 @@ void fn_3_1000D8(void) {
                     offset.z += g_Fielders[id]._000.z;
                     memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
                 } else if (id < 13 && id >= 0) {
-                    PSMTXRotRad(rot, 'Y', fn_3_9FEA8(g_Runners[id - 9].runningAngle));
+                    PSMTXRotRad(rot, 'Y', NormalizeAngleRad(g_Runners[id - 9].runningAngle));
                     memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
                     offset.x = g_pCamera->_2840.x - g_Runners[id - 9].position.x;
                     offset.y = g_pCamera->_2840.y - g_Runners[id - 9].position.y;
@@ -2256,7 +2256,7 @@ void fn_3_1000D8(void) {
                     memcpy(&g_pCamera->_2840, &offset, sizeof(Vec));
                 }
                 memcpy(&target, &lbl_3_common_bss_DE94._0000->_0088, sizeof(Vec));
-                fn_3_106270(&target);
+                CameraTrackTargetPos(&target);
                 VEC_COPY(&g_pCamera->_284C, &target);
                 fn_3_103C30(&target);
                 VEC_COPY(&g_pCamera->_284C, &target);
@@ -2311,7 +2311,7 @@ void fn_3_1000D8(void) {
             VEC_COPY(&g_pCamera->_2840, &g_pCamera->_2858);
             dz = g_Ball.AtBat_Contact_BallPos.z - g_Ball.pastCoordinates[0].z;
             dx = g_Ball.AtBat_Contact_BallPos.x - g_Ball.pastCoordinates[0].x;
-            PSMTXRotRad(rot, 'Y', -fn_3_9FEA8(1.5707964f + game_atan2(dx, dz)));
+            PSMTXRotRad(rot, 'Y', -NormalizeAngleRad(1.5707964f + game_atan2(dx, dz)));
             memcpy(&offset, &g_pCamera->_2840, sizeof(Vec));
             offset.x = g_pCamera->_2840.x - g_Ball.AtBat_Contact_BallPos.x;
             offset.y = g_pCamera->_2840.y - g_Ball.AtBat_Contact_BallPos.y;
@@ -2351,7 +2351,7 @@ void fn_3_1000D8(void) {
         case 7:
         case 8:
             memcpy(&target, &lbl_3_common_bss_DE94._0000->_0088, sizeof(Vec));
-            fn_3_106270(&target);
+            CameraTrackTargetPos(&target);
             break;
         }
         VEC_COPY(&g_pCamera->_284C, &target);
@@ -2365,7 +2365,7 @@ void fn_3_1000D8(void) {
 }
 
 // .text:0x0010007C size:0x5C mapped:0x8073F110
-BOOL fn_3_10007C(void) {
+BOOL CameraScriptHoldsPause(void) {
     if (lbl_3_common_bss_DE94._0000->_09AB == 1) {
         if (lbl_3_common_bss_DE94._0000->_0014 != 0) {
             lbl_80366158._28 = 1;
@@ -2378,7 +2378,7 @@ BOOL fn_3_10007C(void) {
 }
 
 // .text:0x00100038 size:0x44 mapped:0x8073F0CC
-void fn_3_100038(void) {
+void CameraScriptAdvanceFrame(void) {
     if (lbl_3_common_bss_DE94._0000->_0118 > lbl_3_common_bss_DE94._0000->_011C) {
         if (lbl_3_common_bss_DE94._0000->_09B1 == 0) {
             lbl_3_common_bss_DE94._0000->_0118 = lbl_3_common_bss_DE94._0000->_011C;
@@ -2412,7 +2412,7 @@ static inline s32 findCaptain(const GameControlsStruct* logic, const GameInitVar
 }
 
 // .text:0x000FDB30 size:0x24E8 mapped:0x8073CBC4
-BOOL fn_3_FDB30(void) {
+BOOL CameraScriptRun(void) {
     Unk3090Task* task = lbl_803CC1B8;
     GameInitVariables* settings = &g_d_GameSettings;
     GameControlsStruct* logic = &g_GameLogic;
@@ -2440,12 +2440,12 @@ BOOL fn_3_FDB30(void) {
     }
     if (cam->_0008 != 0) {
         cam->_0008--;
-        fn_3_100038();
+        CameraScriptAdvanceFrame();
         return FALSE;
     }
     if (cam->_0014 != 0) {
         cam->_0014--;
-        fn_3_100038();
+        CameraScriptAdvanceFrame();
         return FALSE;
     }
     for (;;) {
@@ -2493,17 +2493,17 @@ BOOL fn_3_FDB30(void) {
                 }
             }
             g_pCamera->_120[g_pCamera->_28A8]._09B9 = 0;
-            fn_80052798(1);
+            SetNumScreenViews(1);
             sound->_AD = 0;
             cam->_0018 = 1;
             return TRUE;
         case 3:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             cam->_0008 = cam->_0000[1];
             cam->_0000 += 2;
             break;
         case 0x62:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             cam->_0008 = cam->_0000[1];
             cam->_0000 += 2;
             break;
@@ -2517,7 +2517,7 @@ BOOL fn_3_FDB30(void) {
         case 5:
             lbl_3_common_bss_DE94._0000->_0940 = cam->_0000[1];
             lbl_3_common_bss_DE94._0000->_0118 = 0;
-            fn_3_FC938();
+            CameraScriptLoadEntry();
             cam->_0000 += 2;
             continue;
         case 0x26:
@@ -2528,7 +2528,7 @@ BOOL fn_3_FDB30(void) {
             }
             lbl_3_common_bss_DE94._0000->_0940 = arg;
             lbl_3_common_bss_DE94._0000->_0118 = 0;
-            fn_3_FC938();
+            CameraScriptLoadEntry();
             cam->_0000 += 3;
             continue;
         case 0x25:
@@ -2539,7 +2539,7 @@ BOOL fn_3_FDB30(void) {
             }
             lbl_3_common_bss_DE94._0000->_0940 = arg;
             lbl_3_common_bss_DE94._0000->_0118 = 0;
-            fn_3_FC938();
+            CameraScriptLoadEntry();
             cam->_0000 += 3;
             continue;
         case 6:
@@ -2607,7 +2607,7 @@ BOOL fn_3_FDB30(void) {
             list = lbl_3_data_1D980[cam->_0000[1]];
             lbl_3_common_bss_DE94._0000->_0940 = list[random_fn_3_9EE24(cam->_0000[2])];
             lbl_3_common_bss_DE94._0000->_0118 = 0;
-            fn_3_FC938();
+            CameraScriptLoadEntry();
             cam->_0000 += 3;
             continue;
         case 0x23:
@@ -2618,7 +2618,7 @@ BOOL fn_3_FDB30(void) {
             }
             lbl_3_common_bss_DE94._0000->_0940 = list[random_fn_3_9EE24(cam->_0000[3])];
             lbl_3_common_bss_DE94._0000->_0118 = 0;
-            fn_3_FC938();
+            CameraScriptLoadEntry();
             cam->_0000 += 4;
             continue;
         case 0x24:
@@ -2629,72 +2629,72 @@ BOOL fn_3_FDB30(void) {
             }
             lbl_3_common_bss_DE94._0000->_0940 = list[random_fn_3_9EE24(cam->_0000[3])];
             lbl_3_common_bss_DE94._0000->_0118 = 0;
-            fn_3_FC938();
+            CameraScriptLoadEntry();
             cam->_0000 += 4;
             continue;
         case 15:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_0954 + cam->_0000[1]) {
                 cam->_0000 += 2;
                 continue;
             }
             break;
         case 16:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_0956 + cam->_0000[1]) {
                 cam->_0000 += 2;
                 continue;
             }
             break;
         case 17:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_0958 + cam->_0000[1]) {
                 cam->_0000 += 2;
                 continue;
             }
             break;
         case 18:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_095A + cam->_0000[1]) {
                 cam->_0000 += 2;
                 continue;
             }
             break;
         case 19:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_095E + cam->_0000[1]) {
                 cam->_0000 += 2;
                 continue;
             }
             break;
         case 20:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_0960 + cam->_0000[1]) {
                 cam->_0000 += 2;
                 continue;
             }
             break;
         case 21:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_0962 + cam->_0000[1]) {
                 cam->_0000 += 2;
                 continue;
             }
             break;
         case 22:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_099B[cam->_0000[1]] + cam->_0000[2]) {
                 cam->_0000 += 3;
                 continue;
             }
             break;
         case 23:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             cam->_0014 = cam->_0000[1];
             cam->_0000 += 2;
             break;
         case 25:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             idx = lbl_3_common_bss_DE94._0000->_099F;
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_096C[idx] + cam->_0000[1]) {
                 cam->_0000 += 2;
@@ -2716,14 +2716,14 @@ BOOL fn_3_FDB30(void) {
             cam->_0000 += 1;
             continue;
         case 26:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_0974 + cam->_0000[1]) {
                 cam->_0000 += 2;
                 continue;
             }
             break;
         case 27:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_0976 + cam->_0000[1]) {
                 cam->_0000 += 2;
                 continue;
@@ -2747,7 +2747,7 @@ BOOL fn_3_FDB30(void) {
             }
             continue;
         case 0x22:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_097C + cam->_0000[1]) {
                 cam->_0000 += 2;
                 continue;
@@ -2759,24 +2759,24 @@ BOOL fn_3_FDB30(void) {
             cam->_0000 += 2;
             continue;
         case 0x28:
-            fn_3_24ADC(cam->_0000[1], FALSE);
+            CutsceneSpawnActor(cam->_0000[1], FALSE);
             cam->_0000 += 2;
             continue;
         case 0x64:
-            fn_3_24ADC(cam->_0000[1], TRUE);
+            CutsceneSpawnActor(cam->_0000[1], TRUE);
             cam->_0000 += 2;
             continue;
         case 0x3E:
             if (g_Batter.batterHand == 1) {
-                fn_3_24ADC(cam->_0000[1], FALSE);
+                CutsceneSpawnActor(cam->_0000[1], FALSE);
                 cam->_0000 += 3;
             } else {
-                fn_3_24ADC(cam->_0000[2], FALSE);
+                CutsceneSpawnActor(cam->_0000[2], FALSE);
                 cam->_0000 += 3;
             }
             continue;
         case 0x29:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (lbl_3_common_bss_1323C->_23E - 1 == lbl_3_common_bss_1323C->_23C) {
                 if (g_pCamera->_AAA == 0) {
                     g_pCamera->_AAA = 1;
@@ -2850,7 +2850,7 @@ BOOL fn_3_FDB30(void) {
             arg = lbl_3_common_bss_DE94._0000->_0934 % cam->_0000[2];
             lbl_3_common_bss_DE94._0000->_0940 = lbl_3_data_1D980[cam->_0000[1] + arg][cam->_0000[3]];
             lbl_3_common_bss_DE94._0000->_0118 = 0;
-            fn_3_FC938();
+            CameraScriptLoadEntry();
             cam->_0000 += 4;
             continue;
         case 0x30:
@@ -2878,25 +2878,25 @@ BOOL fn_3_FDB30(void) {
             lbl_3_common_bss_DE94._0000->_0940 =
                 lbl_3_data_1D980[arg + lbl_3_common_bss_DE94._0000->_0934 % cam->_0000[3]][cam->_0000[4]];
             lbl_3_common_bss_DE94._0000->_0118 = 0;
-            fn_3_FC938();
+            CameraScriptLoadEntry();
             cam->_0000 += 5;
             continue;
         case 0x32:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (lbl_3_common_bss_DE94._0000->_0118 > 0x30000 && fn_3_2281C(cam->_0000[1])) {
                 cam->_0000 += 2;
                 continue;
             }
             break;
         case 0x4D:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (lbl_3_common_bss_DE94._0000->_0118 > 0x30000 && fn_3_2273C(cam->_0000[1])) {
                 cam->_0000 += 2;
                 continue;
             }
             break;
         case 0x33:
-            fn_3_21C7C(cam->_0000[1], cam->_0000[2]);
+            CutsceneSetActorFlag(cam->_0000[1], cam->_0000[2]);
             cam->_0000 += 3;
             continue;
         case 0x34:
@@ -2952,7 +2952,7 @@ BOOL fn_3_FDB30(void) {
             cam->_0000 += 2;
             continue;
         case 0x3C:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (g_Stats.playFrameCounter == lbl_3_common_bss_DE94._0000->_0984 + cam->_0000[1]) {
                 cam->_0000 += 2;
                 continue;
@@ -2974,10 +2974,10 @@ BOOL fn_3_FDB30(void) {
         case 0x40:
             lbl_3_common_bss_DE94._0000->_09B9 = cam->_0000[1];
             if (lbl_3_common_bss_DE94._0000->_09B9 == 1) {
-                fn_80052798(2);
+                SetNumScreenViews(2);
                 sound->_AD = 1;
             } else {
-                fn_80052798(1);
+                SetNumScreenViews(1);
                 sound->_AD = 0;
             }
             cam->_0000 += 2;
@@ -2986,10 +2986,10 @@ BOOL fn_3_FDB30(void) {
         case 0x42:
             lbl_3_common_bss_DE94._0000->_09B9 = 1;
             if (cam->_0000[2] >= 0) {
-                fn_80052798(2);
+                SetNumScreenViews(2);
                 sound->_AD = 1;
             } else {
-                fn_80052798(1);
+                SetNumScreenViews(1);
                 sound->_AD = 0;
             }
             if (cam->_0000[0] == 0x41) {
@@ -3034,7 +3034,7 @@ BOOL fn_3_FDB30(void) {
             }
             continue;
         case 0x45:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             arg = cam->_0000[1];
             if (lbl_8036E548.actors[arg] == NULL) {
                 cam->_0000 += 2;
@@ -3056,10 +3056,10 @@ BOOL fn_3_FDB30(void) {
         case 0x48:
             model = lbl_8036E548.actors[lbl_3_data_1E434[cam->_0000[1]]._14];
             if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == model->_257) {
-                fn_3_24ADC(cam->_0000[1], FALSE);
+                CutsceneSpawnActor(cam->_0000[1], FALSE);
                 cam->_0000 += 3;
             } else {
-                fn_3_24ADC(cam->_0000[2], FALSE);
+                CutsceneSpawnActor(cam->_0000[2], FALSE);
                 cam->_0000 += 3;
             }
             continue;
@@ -3074,7 +3074,7 @@ BOOL fn_3_FDB30(void) {
             cam->_0000 += 1;
             continue;
         case 0x4B:
-            fn_3_249E8(cam->_0000[1]);
+            CutsceneSpawnFielderActor(cam->_0000[1]);
             cam->_0000 += 2;
             continue;
         case 0x4E:
@@ -3082,11 +3082,11 @@ BOOL fn_3_FDB30(void) {
             cam->_0000 += 2;
             continue;
         case 0x4F:
-            fn_3_BBBC4();
+            ConfettiStart();
             cam->_0000 += 1;
             continue;
         case 0x50:
-            fn_3_BA150();
+            ConfettiStop();
             cam->_0000 += 1;
             continue;
         case 0x51:
@@ -3112,7 +3112,7 @@ BOOL fn_3_FDB30(void) {
                 break;
             }
             lbl_3_common_bss_DE94._0000->_0118 = 0;
-            fn_3_FC938();
+            CameraScriptLoadEntry();
             cam->_0000 += 1;
             continue;
         case 0x55:
@@ -3147,17 +3147,17 @@ BOOL fn_3_FDB30(void) {
                 lbl_3_common_bss_DE94._0000->_0940 = lbl_3_data_3B34[arg];
             }
             lbl_3_common_bss_DE94._0000->_0118 = 0;
-            fn_3_FC938();
+            CameraScriptLoadEntry();
             cam->_0000 += 1;
             continue;
         case 0x58:
             found = findCaptain(logic, settings, FALSE);
-            fn_80011358(found, level);
+            ModelSetPlayerBoneGeo(found, level);
             cam->_0000 += 1;
             continue;
         case 0x59:
             found = findCaptain(logic, settings, FALSE);
-            fn_80011358(found, 4);
+            ModelSetPlayerBoneGeo(found, 4);
             cam->_0000 += 1;
             continue;
         case 0x5A:
@@ -3165,7 +3165,7 @@ BOOL fn_3_FDB30(void) {
             cam->_0000 += 1;
             continue;
         case 0x5B:
-            newTask = fn_800B0A5C_insertQueue(fn_3_FDA1C, 4);
+            newTask = fn_800B0A5C_insertQueue(CutsceneLoadModelTask, 4);
             task->_10 = 0;
             newTask->_22 = 0;
             newTask->_1E = 0;
@@ -3184,7 +3184,7 @@ BOOL fn_3_FDB30(void) {
             cam->_0000 += 1;
             continue;
         case 0x5F:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             changeScene(3, 6);
             cam->_0000 += 1;
             continue;
@@ -3195,19 +3195,19 @@ BOOL fn_3_FDB30(void) {
             break;
         case 0x61:
             for (i = 0; i < 9; i++) {
-                fn_3_21C7C(i, cam->_0000[1]);
+                CutsceneSetActorFlag(i, cam->_0000[1]);
             }
             cam->_0000 += 2;
             break;
         case 0x65:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             if (cam->_0000[1] <= g_pCamera->_A72) {
                 cam->_0000 += 2;
                 continue;
             }
             break;
         case 0x67:
-            fn_3_100038();
+            CameraScriptAdvanceFrame();
             lbl_3_common_bss_1323C->_25A++;
             if (lbl_3_common_bss_1323C->_25A >= 2.0f * lbl_3_data_1F3A0[stage]) {
                 cam->_0000 += 1;
@@ -3219,7 +3219,7 @@ BOOL fn_3_FDB30(void) {
             cam->_0000 += 2;
             continue;
         case 0x6A:
-            fn_8001CA40(cam->_0000[1]);
+            ModelApplyLightSet(cam->_0000[1]);
             cam->_0000 += 2;
             continue;
         }
@@ -3228,7 +3228,7 @@ BOOL fn_3_FDB30(void) {
 }
 
 // .text:0x000FDA1C size:0x114 mapped:0x8073CAB0
-void fn_3_FDA1C(void) {
+void CutsceneLoadModelTask(void) {
     Unk3090Task* task = lbl_803CC1B8;
     ModelActor* model;
     Unk3090Queue* queue;
@@ -3267,22 +3267,22 @@ void fn_3_FDA1C(void) {
 }
 
 // .text:0x000FD9FC size:0x20 mapped:0x8073CA90
-BOOL fn_3_FD9FC(void) {
+BOOL CameraMovieIsDone(void) {
     return lbl_3_common_bss_DE94._0000->_0018 == 1;
 }
 
 // .text:0x000FD670 size:0x38C mapped:0x8073C704
-void fn_3_FD670(void) {
+void CamUpdate(void) {
     if (g_GameLogic.framesOfExitingToMenu == 0) {
         fn_3_104338();
-        fn_3_1000D8();
+        CameraTrackUpdate();
         lbl_3_common_bss_DE94._0000->_093C = lbl_3_common_bss_DE94._0000->_0938;
         lbl_3_common_bss_DE94._0000->_0948 = lbl_3_common_bss_DE94._0000->_0946;
         lbl_3_common_bss_DE94._0000->_0942 = lbl_3_common_bss_DE94._0000->_0940;
         switch (lbl_3_common_bss_DE94._0000->_0944) {
         case 0:
             if (lbl_3_common_bss_DE94._0000->_09AE != 0) {
-                if (fn_3_FDB30()) {
+                if (CameraScriptRun()) {
                     lbl_3_common_bss_DE94._0000->_09AE = 0;
                     lbl_3_common_bss_DE94._0000->_09AF = 0;
                     lbl_3_common_bss_DE94._0000->_09B0 = 0;
@@ -3306,7 +3306,7 @@ void fn_3_FD670(void) {
 }
 
 // .text:0x000FD5A8 size:0xC8 mapped:0x8073C63C
-void fn_3_FD5A8(void) {
+void CameraResetSlots(void) {
     Unk3090Spline* spline;
     Vec up = { 0.0f, 1.0f, 0.0f };
     int i;
@@ -3331,7 +3331,7 @@ void fn_3_FD5A8(void) {
 }
 
 // .text:0x000FD51C size:0x8C mapped:0x8073C5B0
-void fn_3_FD51C(int idx) {
+void CameraResetSlot(int idx) {
     Unk3090Spline* spline = &g_Camera._120[idx]._001C_s;
     Vec up = { 0.0f, 1.0f, 0.0f };
 
@@ -3352,15 +3352,15 @@ void fn_3_FD51C(int idx) {
 }
 
 // .text:0x000FD4DC size:0x40 mapped:0x8073C570
-void fn_3_FD4DC(void) {
+void CameraRebuildSpline(void) {
     if ((lbl_3_common_bss_DE94._0000->_0118 >> 16) == 0) {
         lbl_3_common_bss_DE94._0000->_0020 = lbl_3_common_bss_DE94._0000->_0124;
     }
-    fn_3_FCF24();
+    CameraBuildSpline();
 }
 
 // .text:0x000FD408 size:0xD4 mapped:0x8073C49C
-void fn_3_FD408(u32 idx, Vec* pos, f32* angles) {
+void CameraGetKey(u32 idx, Vec* pos, f32* angles) {
     lbl_3_common_bss_DE94_s2* cam = lbl_3_common_bss_DE94._0000;
 
     if (cam->_003C > idx) {
@@ -3380,7 +3380,7 @@ static inline lbl_3_common_bss_DE94_s2* getCameraPath(void) {
 
 // The caller ignores the result. GYQE01 leaves the updated path in r3.
 // .text:0x000FCF24 size:0x4E4 mapped:0x8073BFB8
-lbl_3_common_bss_DE94_s2* fn_3_FCF24(void) {
+lbl_3_common_bss_DE94_s2* CameraBuildSpline(void) {
     lbl_3_common_bss_DE94_s2* cam = getCameraPath();
     s32 j;
     s32 k;
@@ -3456,7 +3456,7 @@ lbl_3_common_bss_DE94_s2* fn_3_FCF24(void) {
 }
 
 // .text:0x000FCEB0 size:0x74 mapped:0x8073BF44
-int fn_3_FCEB0(f32 time) {
+int CameraFindKey(f32 time) {
     lbl_3_common_bss_DE94_s2* cam = getCameraPath();
     int i = 0;
 
@@ -3473,7 +3473,7 @@ int fn_3_FCEB0(f32 time) {
 }
 
 // .text:0x000FCE38 size:0x78 mapped:0x8073BECC
-int fn_3_FCE38(int i, f32 time) {
+int CameraFindKeyFrom(int i, f32 time) {
     lbl_3_common_bss_DE94_s2* cam = getCameraPath();
     Unk3090Spline* path = &cam->_001C_s;
 
@@ -3487,27 +3487,27 @@ int fn_3_FCE38(int i, f32 time) {
 }
 
 // .text:0x000FC938 size:0x500 mapped:0x8073B9CC
-void fn_3_FC938(void) {
-    lbl_3_common_bss_DE94._0000->_0120 = fn_3_10698C(g_pCamera->_1B4);
-    memcpy(lbl_3_common_bss_DE94._0000->_0990, fn_3_1069B0(g_pCamera->_1B4, lbl_3_common_bss_DE94._0000->_0940), 0x8000);
-    fn_3_1069C0();
+void CameraScriptLoadEntry(void) {
+    lbl_3_common_bss_DE94._0000->_0120 = CameraCountTableEntries(g_pCamera->_1B4);
+    memcpy(lbl_3_common_bss_DE94._0000->_0990, GetOffsetTableEntry(g_pCamera->_1B4, lbl_3_common_bss_DE94._0000->_0940), 0x8000);
+    CameraScriptReset();
     fn_3_105C84(lbl_3_common_bss_DE94._0000->_0990);
     fn_3_104338();
-    fn_3_101CC4();
+    CameraScriptComputePose();
 }
 
 // .text:0x000FC448 size:0x4F0 mapped:0x8073B4DC
-void fn_3_FC448(void) {
+void CameraLoadScriptTable(void) {
     int i;
 
     for (i = 0; i < 2; i++) {
         lbl_3_common_bss_DE94._0000 = &g_Camera._120[i];
-        lbl_3_common_bss_DE94._0000->_0120 = fn_3_10698C(g_pCamera->_1B4);
-        memcpy(lbl_3_common_bss_DE94._0000->_0990, fn_3_1069B0(g_pCamera->_1B4, lbl_3_common_bss_DE94._0000->_0940), 0x8000);
-        fn_3_1069C0();
+        lbl_3_common_bss_DE94._0000->_0120 = CameraCountTableEntries(g_pCamera->_1B4);
+        memcpy(lbl_3_common_bss_DE94._0000->_0990, GetOffsetTableEntry(g_pCamera->_1B4, lbl_3_common_bss_DE94._0000->_0940), 0x8000);
+        CameraScriptReset();
         fn_3_105C84(lbl_3_common_bss_DE94._0000->_0990);
         fn_3_104338();
-        fn_3_101CC4();
+        CameraScriptComputePose();
     }
 }
 
@@ -3531,41 +3531,41 @@ Vec fn_3_FC2FC(Vec pos, Vec anchor, Vec target, f32 scale, f32 stiffness, f32 da
 }
 
 // .text:0x000FBE24 size:0x4D8 mapped:0x8073AEB8
-void fn_3_FBE24(void) {
+void CameraPlayResultScript(void) {
     switch (g_Stats._3C) {
     case 2:
     case 9:
-        fn_3_FBDAC(lbl_3_data_1DAE4[0][random_fn_3_9EE24(3)]);
+        CameraScriptStart(lbl_3_data_1DAE4[0][random_fn_3_9EE24(3)]);
         break;
     case 3:
     case 4:
     case 10:
-        fn_3_FBDAC(lbl_3_data_1DAE4[2][random_fn_3_9EE24(3)]);
+        CameraScriptStart(lbl_3_data_1DAE4[2][random_fn_3_9EE24(3)]);
         break;
     case 5:
     case 11:
-        fn_3_FBDAC(lbl_3_data_1DAE4[3][random_fn_3_9EE24(3)]);
+        CameraScriptStart(lbl_3_data_1DAE4[3][random_fn_3_9EE24(3)]);
         break;
     case 6:
-        fn_3_FBDAC(lbl_3_data_1DAE4[4][1]);
+        CameraScriptStart(lbl_3_data_1DAE4[4][1]);
         break;
     case 7:
-        fn_3_FBDAC(lbl_3_data_1DAE4[5][random_fn_3_9EE24(3)]);
+        CameraScriptStart(lbl_3_data_1DAE4[5][random_fn_3_9EE24(3)]);
         break;
     case 8:
-        fn_3_FBDAC(lbl_3_data_1DAE4[6][random_fn_3_9EE24(3)]);
+        CameraScriptStart(lbl_3_data_1DAE4[6][random_fn_3_9EE24(3)]);
         break;
     case 13:
-        fn_3_FBDAC(lbl_3_data_1DAE4[1][random_fn_3_9EE24(3)]);
+        CameraScriptStart(lbl_3_data_1DAE4[1][random_fn_3_9EE24(3)]);
         break;
     default:
-        fn_3_FBDAC(lbl_3_data_1DAE4[0][random_fn_3_9EE24(3)]);
+        CameraScriptStart(lbl_3_data_1DAE4[0][random_fn_3_9EE24(3)]);
         break;
     }
 }
 
 // .text:0x000FBDAC size:0x78 mapped:0x8073AE40
-void fn_3_FBDAC(int id) {
+void CameraScriptStart(int id) {
     lbl_3_common_bss_DE94_s2* cam = lbl_3_common_bss_DE94._0000;
 
     lbl_3_common_bss_DE94._0000->_09AB = 1;
@@ -3583,7 +3583,7 @@ void fn_3_FBDAC(int id) {
 }
 
 // .text:0x000FBD70 size:0x3C mapped:0x8073AE04
-void fn_3_FBD70(void) {
+void CameraScriptStop(void) {
     lbl_3_common_bss_DE94_s2* cam = lbl_3_common_bss_DE94._0000;
 
     lbl_3_common_bss_DE94._0000->_09AF = 0;
@@ -3595,6 +3595,6 @@ void fn_3_FBD70(void) {
 }
 
 // .text:0x000FBD58 size:0x18 mapped:0x8073ADEC
-void fn_3_FBD58(void) {
+void CameraScriptClearFov(void) {
     lbl_3_common_bss_DE94._0000->_09AC = 0;
 }

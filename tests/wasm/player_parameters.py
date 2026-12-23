@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from harness import GameCube, compile_wasm
 
 
-CHECK = "fn_3_70280"
+CHECK = "CheckHitByPitch"
 STATE = ("g_Batter", "g_Pitcher", "g_GameLogic", "g_Practice", "g_Minigame")
 # Element width and count. Compare float bit patterns as well as the integer tables.
 TABLES = {

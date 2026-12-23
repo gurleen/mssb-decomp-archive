@@ -12,9 +12,9 @@ from harness import GameCube, compile_wasm
 
 
 SOURCES = ("game_defaults", "mission_tables", "save_state", "team_setup", "static_8006C48C", "sub")
-UPDATES = ("fn_8006C9D8", "starMissionRelated2", "challengeDrawStarsOnMissionMenu")
-COUNTS = ("fn_8006C6C4", "fn_8006C5CC", "fn_8006CA9C")
-BY_CHARACTER = ("fn_8006C79C", "fn_8006CDC0", "challengeRelated",
+UPDATES = ("ChallengeAwardRecruits", "starMissionRelated2", "challengeDrawStarsOnMissionMenu")
+COUNTS = ("ChallengeCountOwned", "ChallengeCountActive", "fn_8006CA9C")
+BY_CHARACTER = ("ChallengeCharOwned", "StarMissionCountDone", "challengeRelated",
                 "determineIfMissionDescriptionIsShown", "starMissionMenu")
 GLOBALS = ("starMissionCompletionTracker", "g_d_GameSettings", "lbl_8034E9A0", "lbl_801094E4")
 

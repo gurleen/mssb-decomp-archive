@@ -28,9 +28,9 @@ extern struct {
 }* lbl_803CC1B8;
 
 extern void* ARAMTransfer(UnkAramEntry0* entry, int arg1, int arg2, u32 aram);
-extern void fn_8004B270(void);
+extern void EffectsReset(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
-extern void fn_800BF038(void (*callback)(void));
+extern void ShadowSetMatrixCallback(void (*callback)(void));
 
 UnkAramEntry0 lbl_3_data_0 = { { 0x00000000, 0x000046E0, 0x06CF8800, 0x000046E0 } };
 char lbl_3_data_10[12][22] = {
@@ -50,17 +50,17 @@ static u32 lbl_3_bss_0;
 
 // .text:0x0000049C size:0x58 mapped:0x8063F530
 void _prolog(void) {
-    fn_800B0A5C_insertQueue(fn_3_5AE9C, 1);
+    fn_800B0A5C_insertQueue(GameSceneBeginLoad, 1);
     fn_3_C0824();
     fn_80036C88(lbl_3_data_118[0], lbl_3_data_118[1]);
     fn_800B0D28(lbl_3_data_118[1]);
-    fn_8004B270();
+    EffectsReset();
 }
 
 // .text:0x00000464 size:0x38 mapped:0x8063F4F8
 void _epilog(void) {
     g_d_GameSettings._55 = 0;
-    fn_800BF038(NULL);
+    ShadowSetMatrixCallback(NULL);
     fn_3_BF20C();
 }
 

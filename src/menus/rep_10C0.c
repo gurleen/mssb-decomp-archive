@@ -20,12 +20,12 @@
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 
 // .text:0x000021D8 size:0x18
-void fn_2_94854(s32 arg0) {
+void MenuCamSetEyePreset(s32 arg0) {
     lbl_2_bss_1A824C->_197849 = arg0;
 }
 
 // .text:0x00002060 size:0x178
-void fn_2_946DC(s32 index) {
+void MenuCamLoadSpringPreset(s32 index) {
     lbl_2_bss_1A824C->_197668._00 = lbl_2_data_3BB0[index]._00;
     lbl_2_bss_1A824C->_197668._04 = lbl_2_data_3BB0[index]._04;
     lbl_2_bss_1A824C->_197668._08 = lbl_2_data_3BB0[index]._08;
@@ -47,7 +47,7 @@ void fn_2_946DC(s32 index) {
 }
 
 // .text:0x00001FB8 size:0xA8
-void fn_2_94634(s32 index) {
+void MenuCamLoadPreset(s32 index) {
     lbl_2_bss_1A824C->_197668._00 = lbl_2_data_3BB0[index]._00;
     lbl_2_bss_1A824C->_197668._04 = lbl_2_data_3BB0[index]._04;
     lbl_2_bss_1A824C->_197668._08 = lbl_2_data_3BB0[index]._08;
@@ -62,17 +62,17 @@ void fn_2_94634(s32 index) {
 }
 
 // .text:0x00001FA0 size:0x18
-void fn_2_9461C(s32 arg0) {
+void MenuCamSetFollowTarget(s32 arg0) {
     lbl_2_bss_1A824C->_19774A = arg0;
 }
 
 // .text:0x00001F88 size:0x18
-void fn_2_94604(s32 arg0) {
+void MenuCamSetFollowMode(s32 arg0) {
     lbl_2_bss_1A824C->_197856 = arg0;
 }
 
 // .text:0x000015E8 size:0x9A0
-void fn_2_93C64(void) {
+void MenuCamUpdate(void) {
     Mtx44 proj;
     Vec v;
     Vec offset;
@@ -84,7 +84,7 @@ void fn_2_93C64(void) {
     idx = lbl_2_bss_1A824C->_197849;
     if (lbl_2_bss_1A824C->_197856 == 1) {
         memcpy(&v, &lbl_2_data_38E0[idx].pos, sizeof(Vec));
-        fn_2_68DE8(lbl_2_bss_1A824C->_19774A, &offset);
+        MapWalkerGetWorldPos(lbl_2_bss_1A824C->_19774A, &offset);
         PSVECAdd(&offset, &v, &v);
         memcpy(&camera->pos, &v, sizeof(Vec));
     } else {
@@ -114,7 +114,7 @@ void fn_2_93C64(void) {
     lbl_2_bss_1A824C->_19762C.y = lbl_2_bss_1A824C->_197608.y + 0.00001f;
     lbl_2_bss_1A824C->_19762C.z = lbl_2_bss_1A824C->_197608.z + 0.00001f;
     if (lbl_2_bss_1A824C->_19774A != -1) {
-        fn_2_68DE8(lbl_2_bss_1A824C->_19774A, &target);
+        MapWalkerGetWorldPos(lbl_2_bss_1A824C->_19774A, &target);
     } else {
         memcpy(&target, &lbl_2_data_38E0[idx].target, sizeof(Vec));
     }
@@ -142,14 +142,14 @@ void fn_2_93C64(void) {
     lbl_2_bss_1A824C->_197644.x = lbl_2_bss_1A824C->_197614.x + 0.00002f;
     lbl_2_bss_1A824C->_197644.y = lbl_2_bss_1A824C->_197614.y + 0.00002f;
     lbl_2_bss_1A824C->_197644.z = lbl_2_bss_1A824C->_197614.z + 0.00002f;
-    fn_2_927C8(&camera->pos, &target);
+    MenuCamSpringToTarget(&camera->pos, &target);
     memcpy(&lbl_2_bss_1A824C->_197614, &target, sizeof(Vec));
-    fn_2_92CB0();
+    MenuCamSpringStepPos();
     memcpy(&camera->pos, &lbl_2_bss_1A824C->_197608, sizeof(Vec));
     memcpy(&camera->target, &lbl_2_bss_1A824C->_197614, sizeof(Vec));
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
+    CullViewSetFrustum(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
     camera->_58 = 0;
     camera->_38 = 0.0f;
     camera->_30 = lbl_2_data_38E0[idx]._18;
@@ -158,20 +158,20 @@ void fn_2_93C64(void) {
 }
 
 // .text:0x0000157C size:0x6C
-void fn_2_93BF8(MenuZoomView* camera) {
+void MenuPadCamUpdate(MenuZoomView* camera) {
     switch (lbl_2_bss_1A824C->_197845) {
     case 0:
-        fn_2_932DC(camera);
+        MenuPadCamPreset(camera);
         break;
     case 1:
-        fn_2_92F2C(camera);
+        MenuPadCamFree(camera);
         break;
     }
-    fn_80011640(camera->mtx, camera->mtx);
+    ViewMtxApplyAspect(camera->mtx, camera->mtx);
 }
 
 // .text:0x00000C60 size:0x91C
-void fn_2_932DC(MenuZoomView* camera) {
+void MenuPadCamPreset(MenuZoomView* camera) {
     Mtx rotX;
     Mtx rotY;
     Mtx rot;
@@ -206,7 +206,7 @@ void fn_2_932DC(MenuZoomView* camera) {
     camera->target.z += camera->pos.z;
     if (lbl_2_bss_1A824C->_197856 == 1) {
         memcpy(&v, &lbl_2_data_38E0[idx].pos, sizeof(Vec));
-        fn_2_68DE8(lbl_2_bss_1A824C->_19774A, &offset);
+        MapWalkerGetWorldPos(lbl_2_bss_1A824C->_19774A, &offset);
         PSVECAdd(&offset, &v, &v);
         memcpy(&camera->pos, &v, sizeof(Vec));
     } else {
@@ -229,7 +229,7 @@ void fn_2_932DC(MenuZoomView* camera) {
     }
     memcpy(&lbl_2_bss_1A824C->_197608, &camera->pos, sizeof(Vec));
     if (lbl_2_bss_1A824C->_19774A != -1) {
-        fn_2_68DE8(lbl_2_bss_1A824C->_19774A, &target);
+        MapWalkerGetWorldPos(lbl_2_bss_1A824C->_19774A, &target);
     } else {
         memcpy(&target, &lbl_2_data_38E0[idx].target, sizeof(Vec));
     }
@@ -250,9 +250,9 @@ void fn_2_932DC(MenuZoomView* camera) {
         }
     }
     memcpy(&lbl_2_bss_1A824C->_197614, &target, sizeof(Vec));
-    fn_2_927C8(&camera->pos, &target);
+    MenuCamSpringToTarget(&camera->pos, &target);
     memcpy(&lbl_2_bss_1A824C->_197614, &target, sizeof(Vec));
-    fn_2_92CB0();
+    MenuCamSpringStepPos();
     memcpy(&camera->pos, &lbl_2_bss_1A824C->_197608, sizeof(Vec));
     memcpy(&camera->target, &lbl_2_bss_1A824C->_197614, sizeof(Vec));
     camera->zoom = lbl_2_data_38E0[idx]._20;
@@ -260,7 +260,7 @@ void fn_2_932DC(MenuZoomView* camera) {
 }
 
 // .text:0x000008B0 size:0x3B0
-void fn_2_92F2C(MenuZoomView* camera) {
+void MenuPadCamFree(MenuZoomView* camera) {
     Mtx rotX;
     Mtx rotY;
     Mtx rot;
@@ -302,7 +302,7 @@ void fn_2_92F2C(MenuZoomView* camera) {
 }
 
 // .text:0x00000634 size:0x27C
-void fn_2_92CB0(void) {
+void MenuCamSpringStepPos(void) {
     Vec result;
     Vec prevPos;
     Vec cur;
@@ -337,15 +337,15 @@ void fn_2_92CB0(void) {
 }
 
 // .text:0x000003B8 size:0x27C
-void fn_2_92A34(Vec* arg0, Vec* pos) {
+void MenuCamSpringStepAngles(Vec* arg0, Vec* pos) {
     Vec result;
     Vec prevPos;
     Vec cur;
     Vec prevTarget;
 
     if (lbl_2_bss_1A824C->_197855 != 0) {
-        pos->x = fn_2_4A18C(pos->x);
-        pos->y = fn_2_4A18C(pos->y);
+        pos->x = MenuWrapAnglePi(pos->x);
+        pos->y = MenuWrapAnglePi(pos->y);
         prevPos.x = lbl_2_bss_1A824C->_197644.x;
         prevPos.y = lbl_2_bss_1A824C->_197644.y;
         prevPos.z = lbl_2_bss_1A824C->_197644.z;
@@ -369,7 +369,7 @@ void fn_2_92A34(Vec* arg0, Vec* pos) {
 }
 
 // .text:0x0000014C size:0x26C
-void fn_2_927C8(Vec* arg0, Vec* pos) {
+void MenuCamSpringToTarget(Vec* arg0, Vec* pos) {
     Vec result;
     Vec prevPos;
     Vec cur;

@@ -49,49 +49,49 @@ u32 lbl_2_data_B8[2] = { 0 };
 struct {
     /* 0x0 */ s32 _0;
     /* 0x4 */ void (*_4)(void);
-} lbl_2_data_C0 = { 0, fn_2_0 };
+} lbl_2_data_C0 = { 0, MenuDrawSetAlphaTest };
 u32 lbl_2_data_C8[4] = { 0x00000000, 0x000046E0, 0x06CF8800, 0x000046E0 };
 UnkQueue0010* lbl_2_bss_4[5];
 u32 lbl_2_bss_0;
 
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0A14_removeQueue(void);
-extern void fn_800A7D4C(s32 arg0, void* arg1);
-extern void fn_8001E474(void);
-extern void fn_8001F228(void);
+extern void GraphicAddToDrawList(s32 arg0, void* arg1);
+extern void ClearModelFrameCallbacks(void);
+extern void ModelSystemReset(void);
 extern void fn_8004153C(void);
-extern void fn_800A97D0(s32 arg0, s32 arg1);
+extern void PadSetStickThreshold(s32 arg0, s32 arg1);
 extern void* ARAMTransfer(void* entry, void* dst, s32 arg2, u32 aram);
 extern BOOL fn_80022A24(u8 stadium, u8 arg1);
-extern void fn_800229CC(void);
+extern void LoadQueueFreeAram(void);
 
 // .text:0x00000A14 size:0x5C
-void fn_2_A14(void) {
-    fn_800B0A5C_insertQueue(fn_2_160, 0x1000);
-    fn_800B0A5C_insertQueue(fn_2_110, 0xF000);
+void MenusStartPadLatchTasks(void) {
+    fn_800B0A5C_insertQueue(MenuPadLatchTask, 0x1000);
+    fn_800B0A5C_insertQueue(MenuPadLatchClearTask, 0xF000);
     lbl_803CBBCC->substep = 0;
     lbl_803CBBCC->step = 0;
 }
 
 // .text:0x00000978 size:0x9C
-void fn_2_978(void) {
+void MenusSelectEntryState(void) {
     u8 mode = lbl_80366158._1D;
 
-    fn_800B0A5C_insertQueue(fn_2_11D8, 0x2000);
+    fn_800B0A5C_insertQueue(RunMenuState, 0x2000);
     switch (mode) {
     case 0:
-        fn_2_11A0(0x11);
+        MenuSetState_menus(0x11);
         break;
     case 1:
-        fn_2_11A0(0xE);
+        MenuSetState_menus(0xE);
         break;
     case 2:
         break;
     case 7:
-        fn_2_11A0(1);
+        MenuSetState_menus(1);
         break;
     case 9:
-        fn_2_11A0(1);
+        MenuSetState_menus(1);
         break;
     }
     lbl_80366158._1D = 1;
@@ -105,13 +105,13 @@ void fn_2_940(void) {
 }
 
 // .text:0x00000794 size:0x1AC
-void fn_2_794(void) {
+void MenusMainTask(void) {
     UnkTask0010* task = lbl_803CC1B8;
 
     switch (lbl_803CBBCC->phase) {
     case 0:
         task->_10 = 0;
-        fn_2_A14();
+        MenusStartPadLatchTasks();
         fn_800B0A5C_insertQueue(fn_2_940, 0x100);
         lbl_803CBBCC->phase++;
         break;
@@ -119,7 +119,7 @@ void fn_2_794(void) {
         lbl_803CBBCC->phase = 3;
         break;
     case 3:
-        fn_2_978();
+        MenusSelectEntryState();
         lbl_803CBBCC->phase = 4;
     case 4:
         if (task->_10 == 0) {
@@ -134,20 +134,20 @@ void fn_2_794(void) {
 }
 
 // .text:0x00000708 size:0x8C
-void fn_2_708(void) {
+void MenusEntryTask(void) {
     UnkTask0010* task = lbl_803CC1B8;
 
     lbl_803CB750 += OSGetTick();
     fn_8004153C();
-    fn_800A97D0(0x10, 0x1E);
+    PadSetStickThreshold(0x10, 0x1E);
     lbl_803CBBCC->phase = 0;
     task->_14 = 0;
-    fn_800B0A5C_insertQueue(fn_2_664, 0x1000);
-    ((UnkTask0010*)lbl_803CC1B8)->_00 = fn_2_554;
+    fn_800B0A5C_insertQueue(MenusMaskRefusedPads, 0x1000);
+    ((UnkTask0010*)lbl_803CC1B8)->_00 = MenusBootLoadTask;
 }
 
 // .text:0x00000664 size:0xA4
-void fn_2_664(void) {
+void MenusMaskRefusedPads(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -164,13 +164,13 @@ void fn_2_664(void) {
 }
 
 // .text:0x00000554 size:0x110
-void fn_2_554(void) {
+void MenusBootLoadTask(void) {
     UnkTask0010* task = lbl_803CC1B8;
 
     switch (task->_14) {
     case 0:
         lbl_2_bss_B644 = OSGetTick();
-        fn_800216F8(2, fn_2_10FC);
+        QueueSoundFileLoad(2, MenusPushSoundGroup);
         task->_14 = 1;
     case 1:
         if (((UnkTask0010*)lbl_803CC1B8)->_10 == 0) {
@@ -184,15 +184,15 @@ void fn_2_554(void) {
         break;
     case 3:
         if (lbl_803C6CF8.transfer.idle == 1) {
-            task->_00 = fn_2_794;
-            lbl_2_bss_4[0] = fn_800B0A5C_insertQueue(fn_2_374, 0x8000);
+            task->_00 = MenusMainTask;
+            lbl_2_bss_4[0] = fn_800B0A5C_insertQueue(MenusLoadQueueTask, 0x8000);
         }
         break;
     }
 }
 
 // .text:0x00000510 size:0x44
-s8 fn_2_510(UnkQueue0010* queue) {
+s8 MenusLoadQueuePop(UnkQueue0010* queue) {
     if (queue->tail == queue->head) {
         return 0;
     }
@@ -201,7 +201,7 @@ s8 fn_2_510(UnkQueue0010* queue) {
 }
 
 // .text:0x000004C4 size:0x4C
-BOOL fn_2_4C4(UnkQueue0010* queue, s8 command) {
+BOOL MenusLoadQueuePush(UnkQueue0010* queue, s8 command) {
     u8 next = (queue->head + 1) % 32;
 
     if (next == queue->tail) {
@@ -213,42 +213,42 @@ BOOL fn_2_4C4(UnkQueue0010* queue, s8 command) {
 }
 
 // .text:0x00000374 size:0x150
-void fn_2_374(void) {
+void MenusLoadQueueTask(void) {
     UnkQueue0010* queue = lbl_803CC1B8;
 
     switch (queue->state) {
     case 0:
-        queue->state = fn_2_510(queue);
+        queue->state = MenusLoadQueuePop(queue);
         break;
     case 1:
         if (!fn_80022A24(g_d_GameSettings.StadiumID, g_d_GameSettings.miniGameStadiumIndicator)) {
             break;
         }
-        if ((queue->state = fn_2_510(queue)) != 2) {
+        if ((queue->state = MenusLoadQueuePop(queue)) != 2) {
             break;
         }
     case 2:
-        fn_800229CC();
-        queue->state = fn_2_510(queue);
+        LoadQueueFreeAram();
+        queue->state = MenusLoadQueuePop(queue);
         break;
     }
 }
 
 // .text:0x00000328 size:0x4C
-void fn_2_328(void) {
-    fn_2_4C4(lbl_2_bss_4[0], 1);
+void MenusQueueStadiumLoad(void) {
+    MenusLoadQueuePush(lbl_2_bss_4[0], 1);
 }
 
 // .text:0x000002DC size:0x4C
-void fn_2_2DC(void) {
-    fn_2_4C4(lbl_2_bss_4[0], 2);
+void MenusQueueFreeAram(void) {
+    MenusLoadQueuePush(lbl_2_bss_4[0], 2);
 }
 
 // .text:0x000002D8 size:0x4
 void fn_2_2D8(void) {}
 
 // .text:0x000001A8 size:0x130
-s32 fn_2_1A8(u8 port, u8 kind, u16 mask) {
+s32 MenuPadButtonToCode(u8 port, u8 kind, u16 mask) {
     u16 buttons = 0;
     s32 result = -1;
 
@@ -288,14 +288,14 @@ s32 fn_2_1A8(u8 port, u8 kind, u16 mask) {
 }
 
 // .text:0x00000160 size:0x48
-void fn_2_160(void) {
+void MenuPadLatchTask(void) {
     lbl_803CBBCC->buttons[0] |= lbl_803C77B8[0].pressed;
     lbl_803CBBCC->buttons[1] |= lbl_803C77B8[1].pressed;
     lbl_803CBBCC->consumed = 0;
 }
 
 // .text:0x00000110 size:0x50
-void fn_2_110(void) {
+void MenuPadLatchClearTask(void) {
     u8 i;
 
     for (i = 0; i < 2; i++) {
@@ -309,26 +309,26 @@ void fn_2_110(void) {
 void _prolog(void) {
     lbl_803CBBCC = &lbl_800E877C;
     lbl_800E877C.step = 0;
-    fn_800A7D4C(0, &lbl_2_data_C0);
-    fn_800B0A5C_insertQueue(fn_2_708, 0x8000);
+    GraphicAddToDrawList(0, &lbl_2_data_C0);
+    fn_800B0A5C_insertQueue(MenusEntryTask, 0x8000);
     fn_80062744();
-    fn_8001E474();
+    ClearModelFrameCallbacks();
     fn_80036C88(lbl_2_data_0[0], lbl_2_data_0[1]);
     fn_800B0D28(lbl_2_data_0[1]);
 }
 
 // .text:0x00000068 size:0x20
 void _epilog(void) {
-    fn_8001F228();
+    ModelSystemReset();
 }
 
 // .text:0x0000003C size:0x2C
 void fn_2_3C(void) {
-    fn_800A7D4C(0, &lbl_2_data_C0);
+    GraphicAddToDrawList(0, &lbl_2_data_C0);
 }
 
 // .text:0x00000000 size:0x3C
-void fn_2_0(void) {
+void MenuDrawSetAlphaTest(void) {
     GXSetZCompLoc(GX_FALSE);
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
 }

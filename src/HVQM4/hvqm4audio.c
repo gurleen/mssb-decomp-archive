@@ -19,7 +19,7 @@ s32 lbl_80118020[89] = {
 };
 
 // .text:0x800DFDD4 size:0x6B4
-void fn_800DFDD4(u8* src, u8* dst, s32 channels, u32 type, u32 samples, HVQM4AudioChannel* state) {
+void DecodeImaAdpcmFrames(u8* src, u8* dst, s32 channels, u32 type, u32 samples, HVQM4AudioChannel* state) {
     s32 delta[2];
     s32 step[2];
     s32 sample[2];

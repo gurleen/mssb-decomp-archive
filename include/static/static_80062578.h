@@ -43,23 +43,23 @@ extern PadLockCounts lbl_803C663C;
 extern PadLock lbl_803C66B0;
 extern LoopSounds lbl_803C6714;
 
-BOOL fn_80062578(void);
-void fn_800625A4(s32 port, s32 step);
-void fn_80062674(s32 port);
+BOOL NoMovieRequested(void);
+void RequestMovie(s32 port, s32 step);
+void PadUnlock(s32 port);
 void fn_800626EC(s32 port);
 void fn_80062744(void);
-void fn_80062764(void* arg);
-u8 fn_80062794(SND_VOICEID voice);
-BOOL fn_800627C4(u8* arg);
-BOOL fn_800627F8(u8* arg);
+void LoadMenuSoundFile(void* arg);
+u8 IsSoundEffectPlaying(SND_VOICEID voice);
+BOOL CatalogPushSoundGroup(u8* arg);
+BOOL ChallengeMapPushSoundGroup(u8* arg);
 void fn_8006282C(struct SoundBankLoad* load, struct SoundGroupData* data);
 BOOL fn_8006285C(u8* arg);
-s32 fn_80062890(s32 id);
-s32 fn_800628D4(s32 charID);
-void fn_80062948(void);
-void fn_8006295C(void);
+s32 StartSoundEffect(s32 id);
+s32 PlayCharSelectVoice(s32 charID);
+void LoopSound1Stop(void);
+void LoopSound1Task(void);
 void initializeUnknown(void);
-void fn_80062A74(void);
-void fn_80062A94(void);
+void LoopSound0Stop(void);
+void LoopSound0Task(void);
 
 #endif // !__STATIC_STATIC_80062578_H_

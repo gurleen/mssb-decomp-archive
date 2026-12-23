@@ -3,14 +3,14 @@
 
 #include "mssbTypes.h"
 
-void fn_3_E911C(void);
-void fn_3_E9D30(void);
-void fn_3_EA340(void);
-void fn_3_EA454(void);
+void GrandPrixStandingsTask(void);
+void MinigameHudEdgeMarkersTask(void);
+void MinigameHudEdgeMarkersCreate(void);
+void MinigameResultRanksTask(void);
 void fn_3_EA8FC(void);
-void fn_3_EAEF4(void);
+void ToyFieldPlayResultsTask(void);
 u32 fn_3_EB684(void);
-void fn_3_EB6E0(void);
+void MinigameHudScoreTask(void);
 u32 fn_3_EBFD4(void);
 void fn_3_EC014(void);
 void fn_3_EC804(void);
@@ -26,8 +26,8 @@ void fn_3_ED4FC(void);
 void fn_3_ED574(void);
 void fn_3_ED6E0(void);
 void fn_3_ED784(void);
-void fn_3_ED818(void);
-void fn_3_EDA3C(void);
-void fn_3_EDD10(void);
+void ToyFieldHudFadeUpdate(void);
+void ToyFieldHudMenuUpdate(void);
+void ToyFieldHudUpdate(void);
 
 #endif // !__GAME_rep_2BF8_H_

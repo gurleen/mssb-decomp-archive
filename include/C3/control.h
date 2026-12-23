@@ -57,7 +57,7 @@ void CTRLBuildMatrix_FlipY(Control *control, Mtx m);
 void CTRLBuildMatrix_FlipX(Control *control, Mtx m);
 void CTRLBuildMatrix_Flip(Control *control, Mtx m, u32 flip);
 void CTRLBuildInverseMatrix(Control *control, Mtx m);
-void fn_800B84AC(Control *dst, Control *from, Control *to, f32 t);
+void CTRLInterpolate(Control *dst, Control *from, Control *to, f32 t);
 void CTRL_SetQuatUnk(Control *control, f32 x, f32 y, f32 z, f32 w);
 void CTRL_GetQuatUnk(const Control *control, f32 *x, f32 *y, f32 *z, f32 *w);
 

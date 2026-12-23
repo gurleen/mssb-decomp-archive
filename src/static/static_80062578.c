@@ -29,7 +29,7 @@ u8 lbl_803CB888 = 0x69;
 u8 lbl_803CB889 = 0x7D;
 
 // .text:0x80062A94 size:0x150
-void fn_80062A94(void) {
+void LoopSound0Task(void) {
     if (lbl_800EF808._398 != 0) {
         if (lbl_803C6714.playing == 0) {
             lbl_803C6714.voice = sndFXStartEx(0x1E4, lbl_803CB888, 0x3F, 0);
@@ -64,7 +64,7 @@ void fn_80062A94(void) {
 }
 
 // .text:0x80062A74 size:0x20
-void fn_80062A74(void) {
+void LoopSound0Stop(void) {
     lbl_803C6714.stop = 1;
     lbl_8034E9A0._48B3 = 1;
 }
@@ -78,7 +78,7 @@ void initializeUnknown(void) {
 }
 
 // .text:0x8006295C size:0xF4
-void fn_8006295C(void) {
+void LoopSound1Task(void) {
     if (lbl_800EF808._398 != 0) {
         if (lbl_803C6714.playing2 == 0) {
             lbl_803C6714.voice2 = sndFXStartEx(0, lbl_803CB889, 0x3F, 0);
@@ -103,59 +103,59 @@ void fn_8006295C(void) {
 }
 
 // .text:0x80062948 size:0x14
-void fn_80062948(void) {
+void LoopSound1Stop(void) {
     lbl_803C6714.stop2 = 1;
 }
 
 // .text:0x800628D4 size:0x74
-s32 fn_800628D4(s32 charID) {
+s32 PlayCharSelectVoice(s32 charID) {
     SND_VOICEID voice;
     SND_FXID fid;
 
     lbl_8034E9A0._48AE = 1;
-    fid = lbl_80108DF4[fn_800698F8(charID)];
+    fid = lbl_80108DF4[CharSoundGroupIndex(charID)];
     voice = sndFXStartEx(fid, lbl_80108B18[0], 0x3F, 0);
     sndFXCtrl(voice, 0x5B, 0);
     return voice;
 }
 
 // .text:0x80062890 size:0x44
-s32 fn_80062890(s32 id) {
+s32 StartSoundEffect(s32 id) {
     return sndFXStartEx(lbl_80108E38[id], lbl_80108B3C[id], 0x3F, 0);
 }
 
 // .text:0x8006285C size:0x34
 BOOL fn_8006285C(u8* arg) {
-    fn_80021518(0x20, lbl_800EF808.groups[0x25]);
+    PushSoundGroup(0x20, lbl_800EF808.groups[0x25]);
     return 0;
 }
 
 // .text:0x8006282C size:0x30
 void fn_8006282C(SoundBankLoad* load, SoundGroupData* data) {
-    fn_80021518(0x20, lbl_800EF808.groups[0x25]);
+    PushSoundGroup(0x20, lbl_800EF808.groups[0x25]);
 }
 
 // .text:0x800627F8 size:0x34
-BOOL fn_800627F8(u8* arg) {
-    fn_80021518(0x31, lbl_800EF808.groups[0x26]);
+BOOL ChallengeMapPushSoundGroup(u8* arg) {
+    PushSoundGroup(0x31, lbl_800EF808.groups[0x26]);
     return 0;
 }
 
 // .text:0x800627C4 size:0x34
-BOOL fn_800627C4(u8* arg) {
-    fn_80021518(0, lbl_800EF808.groups[4]);
+BOOL CatalogPushSoundGroup(u8* arg) {
+    PushSoundGroup(0, lbl_800EF808.groups[4]);
     return 0;
 }
 
 // .text:0x80062794 size:0x30
-u8 fn_80062794(SND_VOICEID voice) {
+u8 IsSoundEffectPlaying(SND_VOICEID voice) {
     return sndFXCheck(voice) != -1;
 }
 
 // .text:0x80062764 size:0x30
-void fn_80062764(void* arg) {
+void LoadMenuSoundFile(void* arg) {
     lbl_80108B84.owner = arg;
-    fn_800215F8(&lbl_80108B84);
+    LoadSoundFile(&lbl_80108B84);
 }
 
 // .text:0x80062744 size:0x20
@@ -177,7 +177,7 @@ void fn_800626EC(s32 port) {
 }
 
 // .text:0x80062674 size:0x78
-void fn_80062674(s32 port) {
+void PadUnlock(s32 port) {
     lbl_803C663C.depth[port]--;
     if (lbl_803C663C.depth[port] == 0) {
         if (g_d_GameSettings._10 == 0) {
@@ -190,7 +190,7 @@ void fn_80062674(s32 port) {
 }
 
 // .text:0x800625A4 size:0xD0
-void fn_800625A4(s32 port, s32 step) {
+void RequestMovie(s32 port, s32 step) {
     s32 i;
     s32 state;
     s32 idx = g_d_GameSettings._10 == 0 ? 0 : port;
@@ -205,7 +205,7 @@ void fn_800625A4(s32 port, s32 step) {
 }
 
 // .text:0x80062578 size:0x2C
-BOOL fn_80062578(void) {
+BOOL NoMovieRequested(void) {
     BOOL ret = FALSE;
 
     if (lbl_803C66B0.step[0] == 0 && lbl_803C66B0.step[1] == 0) {

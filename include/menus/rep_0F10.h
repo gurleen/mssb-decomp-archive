@@ -12,11 +12,11 @@ void fn_2_883C8(struct MenuTask0F10* task);
 void fn_2_887F8(struct MenuTask0F10* task);
 void fn_2_88D90(struct MenuTask0F10* task);
 void fn_2_89038(struct MenuTask0F10* task);
-s32 fn_2_895F8(u8 useSaved);
-void fn_2_8975C(void);
-void fn_2_89F70(void);
-void fn_2_8A008(struct MenuTask0F10* task);
-void fn_2_8A824(void);
-void fn_2_8ABFC(void);
+s32 ChallengeSaveFilePanelSelIndex(u8 useSaved);
+void ChallengeSaveFilePanelTask(void);
+void ChallengeSaveFilePanelCreate(void);
+void ChallengeSaveSlotPanelBuild(struct MenuTask0F10* task);
+void ChallengeSaveSlotPanelTask(void);
+void ChallengeSaveSlotPanelCreate(void);
 
 #endif // !__MENUS_rep_0F10_H_

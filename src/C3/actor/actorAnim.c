@@ -32,19 +32,19 @@ void ACTSetAnimation(Actor *actor, ANIMBank *animBank, char *sequenceName, u16 s
 }
 
 // .text:0x800B4CDC size:0x88
-void fn_800B4CDC(Actor *actor) {
+void ACTFreeAnims(Actor *actor) {
     int i;
 
     for (i = actor->totalBones - 1; i >= 0; i--) {
         if (actor->boneArray[i]->animPipe != NULL) {
-            fn_800ACFB0(actor->boneArray[i]->animPipe);
+            HeapFreeLow(actor->boneArray[i]->animPipe);
             actor->boneArray[i]->animPipe = NULL;
         }
     }
 }
 
 // .text:0x800B4CA0 size:0x3C
-void fn_800B4CA0(Actor *actor, f32 time) {
+void ACTSetAnimTime(Actor *actor, f32 time) {
     u32 i;
     struct ANIMPipe *pipe;
 
@@ -57,7 +57,7 @@ void fn_800B4CA0(Actor *actor, f32 time) {
 }
 
 // .text:0x800B4C40 size:0x60
-f32 fn_800B4C40(Actor *actor) {
+f32 ACTGetAnimTime(Actor *actor) {
     u32 i;
     struct ANIMPipe *pipe;
 
@@ -71,7 +71,7 @@ f32 fn_800B4C40(Actor *actor) {
 }
 
 // .text:0x800B4C04 size:0x3C
-void fn_800B4C04(Actor *actor, f32 speed) {
+void ACTSetAnimSpeed(Actor *actor, f32 speed) {
     u32 i;
     struct ANIMPipe *pipe;
 
@@ -84,7 +84,7 @@ void fn_800B4C04(Actor *actor, f32 speed) {
 }
 
 // .text:0x800B4BC8 size:0x3C
-void fn_800B4BC8(Actor *actor, u8 value) {
+void ACTSetAnimMode(Actor *actor, u8 value) {
     u32 i;
     struct ANIMPipe *pipe;
 
@@ -110,7 +110,7 @@ void AnimateActorBones(Actor *actor) {
 }
 
 // .text:0x800B4AFC size:0x3C
-void fn_800B4AFC(Actor *actor, u8 value) {
+void ACTSetAnimFlag(Actor *actor, u8 value) {
     u32 i;
     struct ANIMPipe *pipe;
 
@@ -123,7 +123,7 @@ void fn_800B4AFC(Actor *actor, u8 value) {
 }
 
 // .text:0x800B4A94 size:0x68
-f32 fn_800B4A94(Actor *actor) {
+f32 ACTGetAnimTimeLeft(Actor *actor) {
     u32 i;
     struct ANIMPipe *pipe;
     struct ANIMAnimTrack *track;
@@ -144,7 +144,7 @@ f32 fn_800B4A94(Actor *actor) {
 }
 
 // .text:0x800B4A44 size:0x50
-f32 fn_800B4A44(Actor *actor, u16 boneIndex) {
+f32 ACTGetBoneAnimTimeLeft(Actor *actor, u16 boneIndex) {
     struct ANIMPipe *pipe = actor->boneArray[boneIndex]->animPipe;
     struct ANIMAnimTrack *track;
 

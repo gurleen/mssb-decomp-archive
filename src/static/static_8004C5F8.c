@@ -67,8 +67,8 @@ void fn_8004C5F8(void* actor, s32 a, s32 color, f32 t) {
     if (lbl_80366158._28 == 1) {
         return;
     }
-    dir.x = fn_800335EC(0.5f + 1024.0f * p->angle / 3.1415927f);
-    dir.z = fn_800335BC(0.5f + 1024.0f * p->angle / 3.1415927f);
+    dir.x = FastSin(0.5f + 1024.0f * p->angle / 3.1415927f);
+    dir.z = FastCos(0.5f + 1024.0f * p->angle / 3.1415927f);
     dir.y = 0.0f;
     lit = p->_276 & 1;
     switch (color) {
@@ -90,28 +90,28 @@ void fn_8004C5F8(void* actor, s32 a, s32 color, f32 t) {
             if (lbl_803CBBC0 != 0) {
                 getAnimRelatedCoordinates(p->_254, 30, &pos);
                 pos.y = 0.0f;
-                fn_80030D88(&pos, &dir, (struct EffectParams*)params, 5);
+                ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)params, 5);
             } else {
                 getAnimRelatedCoordinates(p->_254, 34, &pos);
                 pos.y = 0.0f;
-                fn_80030D88(&pos, &dir, (struct EffectParams*)params, 5);
+                ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)params, 5);
             }
         }
         if ((p->_276 & 0xA) == 2) {
             getAnimRelatedCoordinates(p->_254, 30, &pos);
             pos.y = 0.0f;
             if (lit && p->_27A == 0) {
-                fn_80030D88(&pos, &dir, (struct EffectParams*)params, 5);
+                ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)params, 5);
             }
-            fn_8002955C(&pos, &dir, (struct PuffParams*)puff);
+            ParticleSpawnSpin(&pos, &dir, (struct PuffParams*)puff);
         }
         if ((p->_276 & 0x14) == 4) {
             getAnimRelatedCoordinates(p->_254, 34, &pos);
             pos.y = 0.0f;
             if (lit && p->_27A == 0) {
-                fn_80030D88(&pos, &dir, (struct EffectParams*)params, 5);
+                ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)params, 5);
             }
-            fn_8002955C(&pos, &dir, (struct PuffParams*)puff);
+            ParticleSpawnSpin(&pos, &dir, (struct PuffParams*)puff);
         }
         break;
     case 0:
@@ -137,23 +137,23 @@ void fn_8004C5F8(void* actor, s32 a, s32 color, f32 t) {
             if (lbl_803CBBC0 != 0) {
                 getAnimRelatedCoordinates(p->_254, 30, &pos);
                 pos.y = 0.0f;
-                fn_80030D88(&pos, &dir, (struct EffectParams*)params, 5);
+                ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)params, 5);
                 return;
             }
             getAnimRelatedCoordinates(p->_254, 34, &pos);
             pos.y = 0.0f;
-            fn_80030D88(&pos, &dir, (struct EffectParams*)params, 5);
+            ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)params, 5);
             return;
         }
         if ((p->_276 & 0xA) == 2) {
             getAnimRelatedCoordinates(p->_254, 30, &pos);
             pos.y = 0.0f;
-            fn_80030D88(&pos, &dir, (struct EffectParams*)params, 5);
+            ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)params, 5);
         }
         if ((p->_276 & 0x14) == 4) {
             getAnimRelatedCoordinates(p->_254, 34, &pos);
             pos.y = 0.0f;
-            fn_80030D88(&pos, &dir, (struct EffectParams*)params, 5);
+            ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)params, 5);
         }
         break;
     }

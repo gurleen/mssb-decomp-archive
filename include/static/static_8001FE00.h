@@ -11,17 +11,17 @@ typedef struct SceneChoice {
 
 extern SceneChoice lbl_800E86BC[17];
 
-void fn_8001FE00(struct SceneTask* task);
+void ScreenFadeDraw(struct SceneTask* task);
 s16 calledWhenStartingMatch(void);
 BOOL fn_80020218(void);
-void fn_8002024C(void);
-BOOL fn_80020278(s32 id);
-BOOL fn_80020388(void);
-void fn_800203E0(u8 scene, s8 arg1);
+void ScreenFadeFreeTexture(void);
+BOOL ScreenFadeLoadTexture(s32 id);
+BOOL ScreenFadeLoadStadiumSprite(void);
+void changeSceneQuick(u8 scene, s8 arg1);
 void changeScene(u8 scene, s16 arg1);
-void fn_8002059C(void);
-void fn_80020624(void);
-void fn_800206FC(void);
-void fn_80021064(void);
+void ScreenFadeEnd(void);
+void ScreenFadeCreateSprite(void);
+void ScreenFadeTask(void);
+void ResetFadeTask(void);
 
 #endif // !__STATIC_STATIC_8001FE00_H_

@@ -13,12 +13,12 @@ int __abs(int n);
 #define ALIGN32(x) (((u32)(x) + 0x1F) & ~0x1F)
 
 // .text:0x800BDE8C size:0x14
-void fn_800BDE8C(u32 arg0) {
+void ShadowSetMode(u32 arg0) {
     lbl_803009F8._4C = (arg0 & 7) << 5;
 }
 
 // .text:0x800BDEA0 size:0xD0
-void fn_800BDEA0(void) {
+void ShadowCopyTexture(void) {
     if (lbl_803009F8.enabled) {
         if (lbl_803009F8._20 != NULL) {
             lbl_803009F8._20(lbl_803009F8.entries->view, 0);
@@ -35,7 +35,7 @@ void fn_800BDEA0(void) {
 }
 
 // .text:0x800BDF70 size:0x70
-void fn_800BDF70(void* model) {
+void ShadowDrawEntry(void* model) {
     ActorSlot* slot = model;
 
     if (lbl_803009F8.enabled && lbl_803009F8.draw != NULL && slot->_6C && (slot->actor->_98 & 0x24) && (slot->actor->_98 & 0x12)) {
@@ -44,7 +44,7 @@ void fn_800BDF70(void* model) {
 }
 
 // .text:0x800BDFE0 size:0xBC
-void fn_800BDFE0(void* models) {
+void ShadowDrawCasters(void* models) {
     struct ModelTable* group = models;
     s32 i;
 
@@ -58,20 +58,20 @@ void fn_800BDFE0(void* models) {
 }
 
 // .text:0x800BE09C size:0xBC
-void fn_800BE09C(struct ModelTable* table, ShadowCamera* camera) {
+void ShadowBeginPass(struct ModelTable* table, ShadowCamera* camera) {
     if (lbl_803009F8.enabled) {
         GXSetScissor(2, 2, 636, 476);
         GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
         if (lbl_803009F8.setup != NULL) {
             lbl_803009F8.setup(&table, &lbl_803009F8);
         }
-        fn_800BE498(camera->view, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
-        fn_800BE158(lbl_803009F8.entries, camera);
+        ComputeViewGroundBounds(camera->view, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
+        ShadowSetupCamera(lbl_803009F8.entries, camera);
     }
 }
 
 // .text:0x800BE158 size:0x340
-void fn_800BE158(ShadowEntry* shadow, ShadowCamera* camera) {
+void ShadowSetupCamera(ShadowEntry* shadow, ShadowCamera* camera) {
     Vec v;
     f32 extent;
     f32 t;
@@ -131,7 +131,7 @@ void fn_800BE158(ShadowEntry* shadow, ShadowCamera* camera) {
 // .text:0x800BE498 size:0x56C
 // Clip the ground plane against the right side of the view frustum. Reflect the
 // two intersections across the camera's YZ plane to get the opposite corners.
-void fn_800BE498(Mtx view, f32 width, f32 height, f32 nearZ, f32 farZ, f32 focal) {
+void ComputeViewGroundBounds(Mtx view, f32 width, f32 height, f32 nearZ, f32 farZ, f32 focal) {
     Mtx inverse;
     Vec points[4];
     Vec origins[4];
@@ -269,7 +269,7 @@ void fn_800BE498(Mtx view, f32 width, f32 height, f32 nearZ, f32 farZ, f32 focal
 }
 
 // .text:0x800BEA04 size:0x138
-void fn_800BEA04(Vec pos) {
+void AddShadowBoundsPoint(Vec pos) {
     lbl_803009F8.range[0].min = lbl_803009F8.range[0].min <= pos.x ? lbl_803009F8.range[0].min : pos.x;
     lbl_803009F8.range[0].max = lbl_803009F8.range[0].max >= pos.x ? lbl_803009F8.range[0].max : pos.x;
     lbl_803009F8.range[1].min = lbl_803009F8.range[1].min <= pos.y ? lbl_803009F8.range[1].min : pos.y;
@@ -281,7 +281,7 @@ void fn_800BEA04(Vec pos) {
 }
 
 // .text:0x800BEB3C size:0x44
-void fn_800BEB3C(void) {
+void ResetShadowBounds(void) {
     lbl_803009F8._24 = 0;
     lbl_803009F8.range[0].min = lbl_803009F8.range[1].min = lbl_803009F8.range[2].min = 100000000.0f;
     lbl_803009F8.range[0].max = lbl_803009F8.range[1].max = lbl_803009F8.range[2].max = -100000000.0f;
@@ -289,12 +289,12 @@ void fn_800BEB3C(void) {
 }
 
 // .text:0x800BEB80 size:0x20
-MtxPtr fn_800BEB80(u8 index) {
+MtxPtr GetShadowLightMtx(u8 index) {
     return lbl_803009F8.entries[index].mtx;
 }
 
 // .text:0x800BEBA0 size:0x10
-u8 fn_800BEBA0(void) {
+u8 ShadowIsEnabled(void) {
     return lbl_803009F8.enabled;
 }
 
@@ -309,7 +309,7 @@ void DrawShadows(u8 enable) {
 }
 
 // .text:0x800BEBCC size:0x34
-void fn_800BEBCC(u8 index, const Vec* pos) {
+void ShadowSetLightDir(u8 index, const Vec* pos) {
     lbl_803009F8.entries[index].pos = *pos;
 }
 
@@ -323,7 +323,7 @@ void fn_800BEC00(s32 arg0) {
 }
 
 // .text:0x800BEC30 size:0x3D8
-void fn_800BEC30(u8 count) {
+void ShadowInitBuffers(u8 count) {
     Vec dirs[4] = {
         { 1.3f, 1.0f, 1.3f },
         { 1.3f, 1.0f, -1.3f },
@@ -356,7 +356,7 @@ void fn_800BEC30(u8 count) {
     } while (v != 0);
     lbl_803009F8.entries = (ShadowEntry*)ALIGN32(cur);
     end = ALIGN32((u32)lbl_803009F8.entries + count * sizeof(ShadowEntry));
-    fn_800AD054((void*)end, (void*)hi);
+    HeapSetBounds((void*)end, (void*)hi);
     lbl_803C7420.heapLo = (void*)end;
     lbl_803C7420.heapHi = (void*)hi;
     lbl_803C7420.heapSize = ALIGN32(hi - end);
@@ -388,26 +388,26 @@ void fn_800BEC30(u8 count) {
 }
 
 // .text:0x800BF008 size:0x30
-void fn_800BF008(void) {
+void LoadShadowTlut(void) {
     GXLoadTlut(lbl_803009F8.tlut, GX_TLUT15);
 }
 
 // .text:0x800BF038 size:0x10
-void fn_800BF038(void (*arg0)(MtxPtr view, s32 arg1)) {
+void ShadowSetMatrixCallback(void (*arg0)(MtxPtr view, s32 arg1)) {
     lbl_803009F8._20 = arg0;
 }
 
 // .text:0x800BF048 size:0x10
-void fn_800BF048(ShadowSetupCallback setup) {
+void ShadowSetSetupCallback(ShadowSetupCallback setup) {
     lbl_803009F8.setup = setup;
 }
 
 // .text:0x800BF058 size:0x10
-void fn_800BF058(ShadowCallback draw) {
+void ShadowSetDrawCallback(ShadowCallback draw) {
     lbl_803009F8.draw = draw;
 }
 
 // .text:0x800BF068 size:0xC
-ShadowState* fn_800BF068(void) {
+ShadowState* GetShadowState(void) {
     return &lbl_803009F8;
 }

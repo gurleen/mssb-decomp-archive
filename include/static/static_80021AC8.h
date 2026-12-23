@@ -17,23 +17,23 @@ typedef struct SoundFile {
 void fn_80021AC8(void);
 void* fn_80021ADC(s32 index, void* dst);
 void* fn_80021BBC(s32 index, void* dst);
-void* fn_80021CA4(s32 player, s32 part, void* dst);
-void* fn_8002204C(s32 player, void* dst);
-void fn_8002244C(void* file, u8* data, s32 id);
-void fn_8002254C(void* file, u8* data, s32 index);
-void fn_80022620(void);
-void fn_80022634(void);
-void fn_800227A0(void);
-void fn_800227E4(void);
-void fn_800229CC(void);
+void* LoadQueueCharModelFiles(s32 player, s32 part, void* dst);
+void* LoadQueueRequest(s32 player, void* dst);
+void LoadQueueChainCharFile(void* file, u8* data, s32 id);
+void LoadQueueChainFile(void* file, u8* data, s32 index);
+void LoadQueueClearBusy(void);
+void LoadQueueStepTask(void);
+void LoadQueueResetFlags(void);
+void LoadQueueInit(void);
+void LoadQueueFreeAram(void);
 BOOL fn_80022A24(s32 stadium, s32 part);
 void fn_80022B14(void);
-BOOL fn_80022B68(void);
-BOOL fn_80022CB4(void* file, void* dst, s32 arg2, s32 arg3, void (*callback)(void* file, void* dst, void* user), void* user);
-void fn_80022D58(void);
+BOOL LoadQueuePump(void);
+BOOL LoadQueuePush(void* file, void* dst, s32 arg2, s32 arg3, void (*callback)(void* file, void* dst, void* user), void* user);
+void ResetLoadQueue(void);
 
 // Defined in units not yet split
 void* ARAMTransfer(void* file, void* dst, s32 arg2, s32 arg3);
-void fn_800A7568(void);
+void DvdSysCancel(void);
 
 #endif // !__STATIC_STATIC_80021AC8_H_

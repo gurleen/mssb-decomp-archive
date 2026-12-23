@@ -3,11 +3,11 @@
 
 #include "mssbTypes.h"
 
-void fn_80048C14(u32 enable);
-void fn_80048C1C(void);
-void fn_80048C28(void);
-void fn_80048D4C(void);
-s32 fn_80048E00(s32 which, s32 value);
-s32 fn_80048EA8(s32 which);
+void PerfMeterEnable(u32 enable);
+void PerfMeterDraw(void);
+void PerfMeterEndFrame(void);
+void PerfMeterBeginFrame(void);
+s32 PerfMeterSelectCounter(s32 which, s32 value);
+s32 PerfMeterGetCounter(s32 which);
 
 #endif // !__STATIC_STATIC_80048C14_H_

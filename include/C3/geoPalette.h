@@ -116,7 +116,7 @@ struct sHdr *GEOGetPalette(DODisplayDataPtr *pal, char *name);
 void GEOReleasePalette(DODisplayDataPtr *pal);
 u32 GEOGetUserDataSize(DODisplayDataPtr pal);
 char *GEOGetUserData(DODisplayDataPtr pal);
-// This game's DOGet takes no name: fn_800B4084 leaves r6 unset.
+// This game's DOGet takes no name: CreateBone leaves r6 unset.
 void DOGet(struct DODisplayObj **dispObj, DODisplayDataPtr pal, u16 id);
 
 // normalTable.c

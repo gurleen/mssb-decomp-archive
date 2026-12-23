@@ -5,27 +5,27 @@
 
 void fn_1_8624(void);
 void fn_1_86BC(void);
-void fn_1_86E4(void);
-void fn_1_8770(void);
+void SpaniBankTestApplyChoice(void);
+void SpaniBankTestInput(void);
 void fn_1_88CC(void);
-void fn_1_88D0(void);
-void fn_1_8A90(void);
+void SpaniBankTest(void);
+void SpaniTestMenuInput(void);
 void fn_1_8B8C(void);
-void fn_1_8B90(void);
+void SpaniTestMenu(void);
 void fn_1_8C9C(void);
 void fn_1_8CD4(void);
 void fn_1_8DBC(void);
 void fn_1_8F34(void);
 void fn_1_90B8(void);
-void fn_1_90E4(s32 n);
+void SpaniTestShowCount(s32 n);
 void fn_1_9290(void);
-void fn_1_9380(void);
-void fn_1_96A4(void);
+void SpaniTestCounterTask(void);
+void SpaniTestStartCounter(void);
 void fn_1_96D0(void);
 void fn_1_96D4(void);
 void fn_1_973C(void);
 void fn_1_97B8(void);
-void fn_1_97E4(void);
-void fn_1_9AB0(void);
+void SpaniBankPageTestInput(void);
+void SpaniBankPageTest(void);
 
 #endif // !__CHALLENGE_rep_0250_H_

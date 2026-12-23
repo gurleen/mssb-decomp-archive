@@ -70,18 +70,18 @@ extern struct {
     /* 0xCF5E */ u8 _CF5E[3];
 } lbl_80354768;
 
-extern void fn_80034E20(MenuTask0F10* task, void* desc);
-extern void fn_80034CEC(MenuTask0F10* task);
+extern void SlotTaskCreate(MenuTask0F10* task, void* desc);
+extern void SlotTaskRelease(MenuTask0F10* task);
 extern void fn_800B0A14_removeQueue(void);
 
-extern s32 fn_80042DA8(MenuTask0F10* task, s32 index, s32 value);
-extern void fn_800363D8(MenuTask0F10* task, s32 id, s32 part, s32 kind, s32 value);
+extern s32 SlotObjStopAtFrame(MenuTask0F10* task, s32 index, s32 value);
+extern void SlotObjSetLayerCell(MenuTask0F10* task, s32 id, s32 part, s32 kind, s32 value);
 
 static inline BOOL isAnimDone(MenuTask0F10* task, s32 index, s32 value) {
-    return fn_80042DA8(task, index, value) ? TRUE : FALSE;
+    return SlotObjStopAtFrame(task, index, value) ? TRUE : FALSE;
 }
 
-// Read by fn_80034E20; a _00 of 3 ends the list.
+// Read by SlotTaskCreate; a _00 of 3 ends the list.
 typedef struct SpriteDesc0F10 {
     /* 0x00 */ u16 _00;
     /* 0x02 */ u16 _02;
@@ -236,19 +236,19 @@ static u8 lbl_2_data_2F944[0x20] = {
 static u8 lbl_2_data_2F964[6] = { 0, 4, 10, 2, 6, 9 };
 
 // .text:0x0008ABFC size:0x88
-void fn_2_8ABFC(void) {
+void ChallengeSaveSlotPanelCreate(void) {
     MenuTask0F10* task = lbl_803CC1B8;
 
-    fn_80034E20(task, lbl_2_data_2ECE4);
-    fn_2_8A008(task);
+    SlotTaskCreate(task, lbl_2_data_2ECE4);
+    ChallengeSaveSlotPanelBuild(task);
     if (lbl_8034E9A0._4756 == 1) {
         lbl_2_bss_F410._50 = lbl_80361B20._F6;
     }
-    ((MenuTask0F10*)lbl_803CC1B8)->_00 = fn_2_8A824;
+    ((MenuTask0F10*)lbl_803CC1B8)->_00 = ChallengeSaveSlotPanelTask;
 }
 
 // .text:0x0008A824 size:0x3D8
-void fn_2_8A824(void) {
+void ChallengeSaveSlotPanelTask(void) {
     MenuTask0F10* task = lbl_803CC1B8;
     s32 done;
     s32 total;
@@ -278,7 +278,7 @@ void fn_2_8A824(void) {
         break;
     case 0x50:
         if (lbl_2_bss_33FBCC._18 == 0 ? TRUE : FALSE) {
-            fn_2_8A008(task);
+            ChallengeSaveSlotPanelBuild(task);
             lbl_2_bss_33FBCC._18 = 1;
             lbl_2_bss_33FBCC._19 = 1;
         }
@@ -316,14 +316,14 @@ void fn_2_8A824(void) {
         lbl_2_bss_33FBCC._17 = 0;
         lbl_2_bss_33FBCC._18 = 0;
         lbl_2_bss_33FBCC._19 = 0;
-        fn_80034CEC(task);
+        SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
         lbl_8034E978._03 = 0;
     }
 }
 
 // .text:0x0008A008 size:0x81C
-void fn_2_8A008(MenuTask0F10* task) {
+void ChallengeSaveSlotPanelBuild(MenuTask0F10* task) {
     s32 flags[3];
     s32 i;
     s32 k;
@@ -334,13 +334,13 @@ void fn_2_8A008(MenuTask0F10* task) {
     for (i = 0; i < 3; i++) {
         if (lbl_80354768._CF5E[i] != 0) {
             lbl_80371C30[task->_14 + 4 + i]._00->_64 = 17;
-            fn_800363D8(task, i + 56, 1, 5, i);
+            SlotObjSetLayerCell(task, i + 56, 1, 5, i);
             if (lbl_80354768.trackers[i]._1606 != 0 && lbl_80354768.trackers[i]._441B == 0) {
                 lbl_80371C30[task->_14 + 59 + i]._00->_54 |= 2;
-                fn_800363D8(task, i + 59, 1, 4, lbl_80354768.trackers[i]._4416);
+                SlotObjSetLayerCell(task, i + 59, 1, 4, lbl_80354768.trackers[i]._4416);
                 lbl_80371C30[task->_14 + 59 + i]._00->_5C = 0;
                 lbl_80371C30[task->_14 + 59 + i]._00->_68 = 1;
-                fn_800363D8(task, i + 4, 1, 6, lbl_80354768.trackers[i]._4416);
+                SlotObjSetLayerCell(task, i + 4, 1, 6, lbl_80354768.trackers[i]._4416);
                 lbl_80371C30[task->_14 + 11 + i]._00->_54 &= ~2;
                 lbl_80371C30[task->_14 + 23 + i]._00->_54 &= ~2;
                 lbl_80371C30[task->_14 + 50 + i]._00->_54 &= ~2;
@@ -363,13 +363,13 @@ void fn_2_8A008(MenuTask0F10* task) {
                 // The target stores the field back unchanged here
                 lbl_80354768.trackers[i]._441D = lbl_80354768.trackers[i]._441D;
                 lbl_80371C30[task->_14 + 11 + i]._00->_5C = 0;
-                fn_800363D8(task, i + 11, 1, 84, face);
+                SlotObjSetLayerCell(task, i + 11, 1, 84, face);
                 lbl_80371C30[task->_14 + 11 + i]._00->_58 = (lbl_80371C30[task->_14 + 11 + i]._00->_58 & ~0xFF) | 0xFF;
                 lbl_80371C30[task->_14 + 11 + i]._00->_68 = 1;
                 if (lbl_80354768.trackers[i]._444B != -1) {
                     lbl_80371C30[task->_14 + 50 + i]._00->_54 |= 2;
                     lbl_80371C30[task->_14 + 50 + i]._00->_5C = 0;
-                    fn_800363D8(task, i + 50, 4, 100, lbl_80354768.trackers[i]._444B);
+                    SlotObjSetLayerCell(task, i + 50, 4, 100, lbl_80354768.trackers[i]._444B);
                     lbl_80371C30[task->_14 + 50 + i]._00->_68 = 1;
                     lbl_80371C30[task->_14 + 53 + i]._00->_54 &= ~2;
                     lbl_80371C30[task->_14 + 53 + i]._00->_68 = 0;
@@ -378,7 +378,7 @@ void fn_2_8A008(MenuTask0F10* task) {
                     lbl_80371C30[task->_14 + 53 + i]._00->_68 = 1;
                     lbl_80371C30[task->_14 + 50 + i]._00->_54 &= ~2;
                 }
-                fn_800363D8(task, i + 4, 1, 6, lbl_80354768.trackers[i]._4415);
+                SlotObjSetLayerCell(task, i + 4, 1, 6, lbl_80354768.trackers[i]._4415);
                 for (k = 0, n = 0; k < 9; k++) {
                     if (lbl_80354768.trackers[i]._40B8[k]._0 != lbl_80354768.trackers[i]._441D) {
                         lbl_80371C30[task->_14 + 26 + i * 8 + n]._00->_5C = lbl_80354768.trackers[i]._40B8[k]._0 << 16;
@@ -390,7 +390,7 @@ void fn_2_8A008(MenuTask0F10* task) {
             lbl_80371C30[task->_14 + 4 + i]._00->_64 = 1;
             lbl_80371C30[task->_14 + 4 + i]._00->_5C = 0;
             lbl_80371C30[task->_14 + 4 + i]._00->_68 = 1;
-            fn_800363D8(task, i + 4, 1, 6, 4);
+            SlotObjSetLayerCell(task, i + 4, 1, 6, 4);
             lbl_80371C30[task->_14 + 11 + i]._00->_54 &= ~2;
             lbl_80371C30[task->_14 + 23 + i]._00->_54 &= ~2;
             lbl_80371C30[task->_14 + 56 + i]._00->_54 &= ~2;
@@ -410,7 +410,7 @@ void fn_2_8A008(MenuTask0F10* task) {
 }
 
 // .text:0x00089F70 size:0x98
-void fn_2_89F70(void) {
+void ChallengeSaveFilePanelCreate(void) {
     MenuTask0F10* task = lbl_803CC1B8;
     SpriteDesc0F10* desc;
 
@@ -426,13 +426,13 @@ void fn_2_89F70(void) {
         desc = lbl_2_data_2F5A4;
         break;
     }
-    fn_80034E20(task, desc);
+    SlotTaskCreate(task, desc);
     lbl_2_bss_33FBCC._0E = 0;
-    ((MenuTask0F10*)lbl_803CC1B8)->_00 = fn_2_8975C;
+    ((MenuTask0F10*)lbl_803CC1B8)->_00 = ChallengeSaveFilePanelTask;
 }
 
 // .text:0x0008975C size:0x814
-void fn_2_8975C(void) {
+void ChallengeSaveFilePanelTask(void) {
     MenuTask0F10* task = lbl_803CC1B8;
     s32 count;
     s32 i;
@@ -459,27 +459,27 @@ void fn_2_8975C(void) {
             lbl_80371C30[task->_14 + 1]._00->_68 = 1;
             switch (lbl_2_bss_33FBCC._05) {
             case 0:
-                fn_800363D8(task, 3, 1, 0xCF, 0x13);
-                fn_800363D8(task, 4, 1, 0xCF, 0x18);
+                SlotObjSetLayerCell(task, 3, 1, 0xCF, 0x13);
+                SlotObjSetLayerCell(task, 4, 1, 0xCF, 0x18);
                 break;
             case 1:
-                fn_800363D8(task, 3, 1, 0xCF, 0x14);
-                fn_800363D8(task, 4, 1, 0xCF, 0x16);
-                fn_800363D8(task, 5, 1, 0xCF, 0x17);
-                fn_800363D8(task, 6, 1, 0xCF, 0x18);
+                SlotObjSetLayerCell(task, 3, 1, 0xCF, 0x14);
+                SlotObjSetLayerCell(task, 4, 1, 0xCF, 0x16);
+                SlotObjSetLayerCell(task, 5, 1, 0xCF, 0x17);
+                SlotObjSetLayerCell(task, 6, 1, 0xCF, 0x18);
                 break;
             case 2:
-                fn_800363D8(task, 3, 1, 0xCF, 0x15);
-                fn_800363D8(task, 4, 1, 0xCF, 0x16);
-                fn_800363D8(task, 5, 1, 0xCF, 0x17);
-                fn_800363D8(task, 6, 1, 0xCF, 0x18);
+                SlotObjSetLayerCell(task, 3, 1, 0xCF, 0x15);
+                SlotObjSetLayerCell(task, 4, 1, 0xCF, 0x16);
+                SlotObjSetLayerCell(task, 5, 1, 0xCF, 0x17);
+                SlotObjSetLayerCell(task, 6, 1, 0xCF, 0x18);
                 break;
             case 3:
-                fn_800363D8(task, 3, 1, 0xCF, 0x14);
-                fn_800363D8(task, 4, 1, 0xCF, 0x15);
-                fn_800363D8(task, 5, 1, 0xCF, 0x16);
-                fn_800363D8(task, 6, 1, 0xCF, 0x17);
-                fn_800363D8(task, 7, 1, 0xCF, 0x18);
+                SlotObjSetLayerCell(task, 3, 1, 0xCF, 0x14);
+                SlotObjSetLayerCell(task, 4, 1, 0xCF, 0x15);
+                SlotObjSetLayerCell(task, 5, 1, 0xCF, 0x16);
+                SlotObjSetLayerCell(task, 6, 1, 0xCF, 0x17);
+                SlotObjSetLayerCell(task, 7, 1, 0xCF, 0x18);
                 break;
             }
             for (i = 0; i < count; i++) {
@@ -526,8 +526,8 @@ void fn_2_8975C(void) {
         break;
     case 0x53:
         if (lbl_2_bss_33FBCC._20 == 0) {
-            a = fn_2_895F8(FALSE);
-            b = fn_2_895F8(TRUE);
+            a = ChallengeSaveFilePanelSelIndex(FALSE);
+            b = ChallengeSaveFilePanelSelIndex(TRUE);
             lbl_80371C30[task->_14 + 3 + a]._00->_5C = 0x80000;
             lbl_80371C30[task->_14 + 3 + a]._00->_68 = 0;
             lbl_80371C30[task->_14 + 3 + b]._00->_5C = 0x30000;
@@ -536,8 +536,8 @@ void fn_2_8975C(void) {
             lbl_2_bss_33FBCC._21 = 1;
         }
         if (lbl_2_bss_33FBCC._21 != 0) {
-            fn_2_895F8(FALSE);
-            fn_2_895F8(TRUE);
+            ChallengeSaveFilePanelSelIndex(FALSE);
+            ChallengeSaveFilePanelSelIndex(TRUE);
             lbl_2_bss_33FBCC._20 = 0;
             lbl_2_bss_33FBCC._21 = 0;
             lbl_2_bss_33FBCC._22 = 0;
@@ -546,13 +546,13 @@ void fn_2_8975C(void) {
     }
     if (lbl_2_bss_33FBCC._0E != 0 && lbl_2_bss_33FBCC._21 == 0) {
         lbl_2_bss_33FBCC._0E = 0;
-        fn_80034CEC(task);
+        SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
     }
 }
 
 // .text:0x000895F8 size:0x164
-s32 fn_2_895F8(u8 useSaved) {
+s32 ChallengeSaveFilePanelSelIndex(u8 useSaved) {
     s32 result;
     s32 v = lbl_2_bss_F410._54;
     s32 saved = lbl_2_bss_33FBCC._1C;
@@ -644,7 +644,7 @@ void fn_2_89038(MenuTask0F10* task) {
                 for (j = 0; j < 3; j++) {
                     lbl_80371C30[task->_14 + 14 + i * 3 + j]._00->_54 |= 2;
                     lbl_80371C30[task->_14 + 14 + i * 3 + j]._00->_5C = 0;
-                    fn_800363D8(task, 14 + i * 3 + j, 1, 13, digits[j]);
+                    SlotObjSetLayerCell(task, 14 + i * 3 + j, 1, 13, digits[j]);
                     lbl_80371C30[task->_14 + 14 + i * 3 + j]._00->_68 = 1;
                 }
                 if (lbl_2_bss_F410._50 == i) {
@@ -663,7 +663,7 @@ void fn_2_89038(MenuTask0F10* task) {
                         if (lbl_80354768.trackers[i]._444B != -1) {
                             lbl_80371C30[task->_14 + 50 + i]._00->_54 |= 2;
                             lbl_80371C30[task->_14 + 50 + i]._00->_5C = 0;
-                            fn_800363D8(task, i + 50, 4, 100, lbl_80354768.trackers[i]._444B);
+                            SlotObjSetLayerCell(task, i + 50, 4, 100, lbl_80354768.trackers[i]._444B);
                             lbl_80371C30[task->_14 + 50 + i]._00->_68 = 1;
                         } else {
                             lbl_80371C30[task->_14 + 53 + i]._00->_54 &= ~2;
@@ -770,7 +770,7 @@ void fn_2_887F8(MenuTask0F10* task) {
     s32 value;
 
     if (lbl_2_bss_33FBCC._18 == 0 ? TRUE : FALSE) {
-        fn_2_8A008(task);
+        ChallengeSaveSlotPanelBuild(task);
         for (i = 0; i < 3; i++) {
             if (lbl_80354768._CF5E[i] != 0) {
                 if (lbl_2_bss_F410._50 == i) {
@@ -781,7 +781,7 @@ void fn_2_887F8(MenuTask0F10* task) {
                     for (j = 0; j < 3; j++) {
                         lbl_80371C30[task->_14 + 14 + i * 3 + j]._00->_54 |= 2;
                         lbl_80371C30[task->_14 + 14 + i * 3 + j]._00->_5C = 0;
-                        fn_800363D8(task, 14 + i * 3 + j, 1, 13, digits[j]);
+                        SlotObjSetLayerCell(task, 14 + i * 3 + j, 1, 13, digits[j]);
                         lbl_80371C30[task->_14 + 14 + i * 3 + j]._00->_68 = 1;
                     }
                     lbl_80371C30[task->_14 + 4 + i]._00->_68 = 1;
@@ -798,7 +798,7 @@ void fn_2_887F8(MenuTask0F10* task) {
                 if (lbl_80354768.trackers[i]._444B != -1) {
                     lbl_80371C30[task->_14 + 50 + i]._00->_54 |= 2;
                     lbl_80371C30[task->_14 + 50 + i]._00->_5C = 0;
-                    fn_800363D8(task, i + 50, 4, 100, lbl_80354768.trackers[i]._444B);
+                    SlotObjSetLayerCell(task, i + 50, 4, 100, lbl_80354768.trackers[i]._444B);
                     lbl_80371C30[task->_14 + 50 + i]._00->_68 = 1;
                 } else {
                     lbl_80371C30[task->_14 + 53 + i]._00->_54 &= ~2;
@@ -940,7 +940,7 @@ void fn_2_87FB0(MenuTask0F10* task) {
     s32 total;
 
     if (lbl_2_bss_33FBCC._18 == 0 ? TRUE : FALSE) {
-        fn_2_8A008(task);
+        ChallengeSaveSlotPanelBuild(task);
         lbl_80371C30[task->_14 + 7 + lbl_2_bss_33FBCC._10]._00->_64 = 18;
         lbl_80371C30[task->_14 + 7 + lbl_2_bss_33FBCC._10]._00->_5C = 0;
         lbl_80371C30[task->_14 + 7 + lbl_2_bss_33FBCC._10]._00->_68 = 1;
@@ -988,12 +988,12 @@ void fn_2_87998(MenuTask0F10* task) {
     s32 value;
 
     if (lbl_2_bss_33FBCC._18 == 0 ? TRUE : FALSE) {
-        fn_2_8A008(task);
+        ChallengeSaveSlotPanelBuild(task);
         for (i = 0; i < 3; i++) {
             if (lbl_80354768._CF5E[i] != 0) {
                 if (lbl_2_bss_F410._50 == i) {
                     lbl_80371C30[task->_14 + 56 + i]._00->_54 |= 2;
-                    fn_800363D8(task, i + 56, 1, 5, i);
+                    SlotObjSetLayerCell(task, i + 56, 1, 5, i);
                     value = lbl_80354768.trackers[i]._43BC;
                     digits[0] = value / 100;
                     digits[1] = (value - digits[0] * 100) / 10;
@@ -1001,7 +1001,7 @@ void fn_2_87998(MenuTask0F10* task) {
                     for (j = 0; j < 3; j++) {
                         lbl_80371C30[task->_14 + 14 + i * 3 + j]._00->_54 |= 2;
                         lbl_80371C30[task->_14 + 14 + i * 3 + j]._00->_5C = 0;
-                        fn_800363D8(task, 14 + i * 3 + j, 1, 13, digits[j]);
+                        SlotObjSetLayerCell(task, 14 + i * 3 + j, 1, 13, digits[j]);
                         lbl_80371C30[task->_14 + 14 + i * 3 + j]._00->_68 = 1;
                     }
                     lbl_80371C30[task->_14 + 11 + i]._00->_5C = 0;

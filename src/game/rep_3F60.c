@@ -96,17 +96,17 @@ extern struct {
 extern u8 lbl_803CBBC0;
 extern UnkTask3F60* lbl_803CC1B8;
 
-extern s32 fn_8005268C(void);
-extern camera_803c639c_s* fn_80052734(s32);
-extern int fn_80024DB0(UnkAnim3F60*);
-extern void fn_80024FA4(UnkModel3F60*, void*, UnkAnim3F60*, s32);
-extern void fn_800A7D4C(s32, void*);
+extern s32 GetCurrentCamera(void);
+extern camera_803c639c_s* GetCameraSnapshot(s32);
+extern int AnimCursor_Advance(UnkAnim3F60*);
+extern void AnimApplyKeys(UnkModel3F60*, void*, UnkAnim3F60*, s32);
+extern void GraphicAddToDrawList(s32, void*);
 extern void fn_800B0A14_removeQueue(void);
 extern UnkTask3F60* fn_800B0A5C_insertQueue(void (*)(void), u16);
-extern void fn_800B4C04(UnkActor3F60*, f32);
-extern void fn_800B4CA0(UnkActor3F60*, f32);
-extern void fn_800BDA24(UnkModel3F60*);
-extern void fn_800BDA94(UnkModel3F60*, Mtx);
+extern void ACTSetAnimSpeed(UnkActor3F60*, f32);
+extern void ACTSetAnimTime(UnkActor3F60*, f32);
+extern void ActorObjectUpdateBones(UnkModel3F60*);
+extern void ActorObjectDraw(UnkModel3F60*, Mtx);
 // C3/actor.h's prototype takes Actor*, which this file's actor type does not convert to
 extern void ACTSetAnimation(UnkActor3F60*, void*, char*, u16, f32, f32);
 
@@ -233,7 +233,7 @@ void fn_3_168DFC(void) {
     if (lbl_80366158._28 == 0) {
         task->_24++;
     }
-    fn_800A7D4C(0, draw);
+    GraphicAddToDrawList(0, draw);
     if (task->_24 >= lbl_3_common_bss_35154._020[task->_2B]._18) {
         fn_800B0A14_removeQueue();
     }
@@ -268,7 +268,7 @@ void fn_3_168A6C(UnkDraw3F60* draw) {
     model = &lbl_3_common_bss_35154._010->_34[draw->_1C];
     anim = &lbl_3_common_bss_35154._020[draw->_1E];
     animData = lbl_3_common_bss_35154._020[draw->_1E]._20;
-    view = fn_80052734(fn_8005268C())->view;
+    view = GetCameraSnapshot(GetCurrentCamera())->view;
     PSMTXTrans(m, (f32)lbl_3_data_28680._04[draw->_1D][0] / 100000.0f,
                (f32)lbl_3_data_28680._04[draw->_1D][1] / 100000.0f,
                (f32)lbl_3_data_28680._04[draw->_1D][2] / 100000.0f);
@@ -283,15 +283,15 @@ void fn_3_168A6C(UnkDraw3F60* draw) {
     anim->_00 = 0.0f;
     anim->_0C = 0;
     anim->_04 = draw->_18;
-    fn_80024DB0(anim);
-    fn_80024FA4(model, animData, anim, -1);
+    AnimCursor_Advance(anim);
+    AnimApplyKeys(model, animData, anim, -1);
     model->_00->_99 = 1;
     ACTSetAnimation(model->_00, model->_04, NULL, model->_0E, 0.0f, model->_60);
-    fn_800B4CA0(model->_00, draw->_18);
-    fn_800B4C04(model->_00, 1.0f);
-    fn_800BDA24(model);
+    ACTSetAnimTime(model->_00, draw->_18);
+    ACTSetAnimSpeed(model->_00, 1.0f);
+    ActorObjectUpdateBones(model);
     model->_00->_98 = 0xFF;
-    fn_800BDA94(model, m);
+    ActorObjectDraw(model, m);
 }
 
 // .text:0x0016892C size:0x140 mapped:0x807A79C0
@@ -353,7 +353,7 @@ void fn_3_168704(void) {
     if (lbl_80366158._28 == 0) {
         task->_24++;
     }
-    fn_800A7D4C(0, draw);
+    GraphicAddToDrawList(0, draw);
     task->_24 %= 60;
 }
 
@@ -373,7 +373,7 @@ void fn_3_168414(UnkDraw3F60* draw) {
     anims[1] = &lbl_3_common_bss_35154._020[draw->_1F];
     animData[0] = lbl_3_common_bss_35154._020[draw->_1E]._20;
     animData[1] = lbl_3_common_bss_35154._020[draw->_1F]._20;
-    view = fn_80052734(fn_8005268C())->view;
+    view = GetCameraSnapshot(GetCurrentCamera())->view;
     PSMTXTrans(m, (f32)lbl_3_data_28680._04[draw->_1D][0] / 100000.0f,
                (f32)lbl_3_data_28680._04[draw->_1D][1] / 100000.0f,
                (f32)lbl_3_data_28680._04[draw->_1D][2] / 100000.0f);
@@ -384,14 +384,14 @@ void fn_3_168414(UnkDraw3F60* draw) {
         anims[i]->_00 = 0.0f;
         anims[i]->_0C = 0;
         anims[i]->_04 = draw->_18;
-        fn_80024DB0(anims[i]);
-        fn_80024FA4(model, animData[i], anims[i], -1);
+        AnimCursor_Advance(anims[i]);
+        AnimApplyKeys(model, animData[i], anims[i], -1);
     }
     model->_00->_99 = 1;
     ACTSetAnimation(model->_00, model->_04, NULL, model->_0E, 0.0f, model->_60);
-    fn_800B4CA0(model->_00, draw->_18 + 15);
-    fn_800B4C04(model->_00, 1.0f);
-    fn_800BDA24(model);
+    ACTSetAnimTime(model->_00, draw->_18 + 15);
+    ACTSetAnimSpeed(model->_00, 1.0f);
+    ActorObjectUpdateBones(model);
     for (i = 0; i < model->_00->_06; i++) {
         switch (i) {
         case 1:
@@ -407,5 +407,5 @@ void fn_3_168414(UnkDraw3F60* draw) {
         }
     }
     model->_00->_98 = 0xFF;
-    fn_800BDA94(model, m);
+    ActorObjectDraw(model, m);
 }

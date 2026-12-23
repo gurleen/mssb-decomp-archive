@@ -28,7 +28,7 @@ typedef struct AnimGroup {
     /* 0x8 */ AnimItem* items;
 } AnimGroup; // size: 0xC
 
-// Binds animation data to one value of a model: fn_80025C58 resolves target and saves its value
+// Binds animation data to one value of a model: AnimHdr_Bind resolves target and saves its value
 typedef struct AnimEntry {
     /* 0x0 */ u16 index;
     /* 0x2 */ u8 type; // low 7 bits
@@ -73,7 +73,7 @@ typedef struct Model {
     /* 0x00 */ ModelData* data;
 } Model;
 
-// A file loaded from disc: its pointers are offsets from the start until fn_80025DDC relocates them
+// A file loaded from disc: its pointers are offsets from the start until AnimHdr_Relocate relocates them
 typedef struct AnimFile {
     /* 0x00 */ u16 _00;
     /* 0x02 */ u16 groupCount;
@@ -152,7 +152,7 @@ static inline void AnimSub_Set11_3(AnimSub* sub, u8 value)
 }
 
 // .text:0x80025FFC size:0x134
-void fn_80025FFC(void* file, AnimState* state)
+void AnimInst_Init(void* file, AnimState* state)
 {
     AnimSub* sub;
     u32 i;
@@ -196,7 +196,7 @@ static inline void AnimSub_SetClip(AnimSub* sub, AnimState* state, s8 clip)
 }
 
 // .text:0x80025EEC size:0x110
-void fn_80025EEC(AnimState* state, int set, int index)
+void AnimInst_SetClip(AnimState* state, int set, int index)
 {
     AnimSub* sub = &state->sub;
     s8 clip = state->setPtrs[set][index];
@@ -211,7 +211,7 @@ void fn_80025EEC(AnimState* state, int set, int index)
 }
 
 // .text:0x80025DDC size:0x110
-void fn_80025DDC(AnimFile* file)
+void AnimHdr_Relocate(AnimFile* file)
 {
     AnimItem* item;
     AnimGroup* group;
@@ -248,7 +248,7 @@ void fn_80025DDC(AnimFile* file)
 }
 
 // .text:0x80025C58 size:0x184
-void fn_80025C58(AnimFile* file, Model* model)
+void AnimHdr_Bind(AnimFile* file, Model* model)
 {
     struct {
         u32* defTarget;
@@ -337,7 +337,7 @@ enum {
 
 // .text:0x80024FA4 size:0xCB4
 // Blends the current and next key's clips into the model's arrays and flushes them.
-void fn_80024FA4(Model* model, AnimFile* file, AnimSub* anim, int clipOverride)
+void AnimApplyKeys(Model* model, AnimFile* file, AnimSub* anim, int clipOverride)
 {
     struct {
         ModelSkin* skin;
@@ -615,7 +615,7 @@ void fn_80024FA4(Model* model, AnimFile* file, AnimSub* anim, int clipOverride)
 #undef BLEND_NIBBLE
 
 // .text:0x80024DB0 size:0x1F4
-int fn_80024DB0(AnimSub* anim)
+int AnimCursor_Advance(AnimSub* anim)
 {
     AnimClip* clip = &anim->clips[anim->clipIndex];
     u32 atStart;
@@ -658,7 +658,7 @@ int fn_80024DB0(AnimSub* anim)
 }
 
 // .text:0x80024D2C size:0x84
-u32 fn_80024D2C(AnimSub* anim)
+u32 AnimCursor_KeyFlags(AnimSub* anim)
 {
     AnimClip* track = &anim->clips[anim->clipIndex];
     int i = track->keyCount;

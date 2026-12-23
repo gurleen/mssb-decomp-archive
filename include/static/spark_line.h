@@ -18,6 +18,6 @@ typedef struct SparkLineParams {
     /* 0x24 */ s32 textures[8];
 } SparkLineParams; // size: 0x44
 
-void fn_8002F5F4(Vec* pos, Vec* dir, void* arg);
+void SpawnParticleLine(Vec* pos, Vec* dir, void* arg);
 
 #endif

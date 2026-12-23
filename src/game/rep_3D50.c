@@ -66,7 +66,7 @@ extern void fn_800B0A14_removeQueue(void);
 extern UnkTask3D50* fn_800B0A5C_insertQueue(void (*)(void), u16);
 
 // .text:0x00161078 size:0x510 mapped:0x807A010C
-void fn_3_161078(void) {
+void StarMissionCheckMinigameResult(void) {
     s32 i;
     s32 n;
     s32 k;
@@ -190,7 +190,7 @@ void fn_3_161078(void) {
 }
 
 // .text:0x001608F0 size:0x788 mapped:0x8079F984
-void fn_3_1608F0(int event, int value, int flag) {
+void StarMissionCheckEvent(int event, int value, int flag) {
     s32 i;
     s32 found = FALSE;
     u8 set;

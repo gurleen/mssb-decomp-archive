@@ -27,6 +27,6 @@ typedef struct LightSet {
 extern LightSet lbl_800F7478[14];
 extern LightPos lbl_80367318[4];
 
-void fn_80023B90(LightDesc* desc, LightPos* light);
+void LightPolarToWorld(LightDesc* desc, LightPos* light);
 
 #endif // !__STATIC_STATIC_80023B90_H_

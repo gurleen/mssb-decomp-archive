@@ -3,6 +3,8 @@
 
 #include "mssbTypes.h"
 
+struct SceneTask;
+
 typedef struct SceneChoice {
     /* 0x0 */ s8 stadium;
     /* 0x1 */ s8 weight;

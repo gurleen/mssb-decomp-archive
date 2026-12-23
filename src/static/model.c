@@ -26,6 +26,8 @@
 #include "static/particle.h"
 #include "static/character_effects.h"
 
+static inline BOOL loadBenchAnim(void);
+
 typedef struct _VecXYZ {
     f32 x, y, z;
 } VecXYZ;
@@ -104,13 +106,17 @@ void LITInitColor(LITObj* light, GXColor color);
 void LITClearAmbientOverride(void);
 void ModelUpdateBowserJrBones(ModelActor* actor, ModelSlot* slot);
 void ModelUpdateGoombaParts(ModelActor* actor);
-void ModelUpdatePeteyMontyParts(ModelActor* actor, ModelSlot* slot);
+#ifdef __MWERKS__
+void ModelUpdatePeteyMontyParts(ModelActor* actor, ModelSlot* slot); // passes an argument the function ignores
+#else
+void ModelUpdatePeteyMontyParts(ModelActor* actor);
+#define ModelUpdatePeteyMontyParts(actor, slot) ModelUpdatePeteyMontyParts(actor)
+#endif
 void ApplyMotionFadeAlpha(ModelActor* actor, ModelSlot* slot);
-void ACTSetBoneGeo(ModelNode* node, u16 joint, ModelNode* src, u16 bone);
+struct DODisplayObj* ACTSetBoneGeo(ModelNode* node, u16 joint, ModelNode* src, u16 bone);
 ModelTable* ActorObjectInitTable(u16 count);
 void ActorObjectCreate(ModelTable* table, u16 slot, u16 id, ActorLayout* layout, ANIMBank* bank, sHdr* skin);
 void convertTextureHeader(void* tex);
-void GXSetCurrentGXThread(void);
 void LITInitDir(LITObj* light, f32 nx, f32 ny, f32 nz);
 void LITXForm(LITObj* light, Mtx view);
 void minigamesGXStuff(void);
@@ -138,8 +144,18 @@ void ACTAppendBoneToDrawList(ModelNode* node, u16 joint);
 void ACTSetBoneFlags(ModelNode* node, u16 joint, s32 arg2);
 void ACTSetCullBone(ModelNode* node, u16 joint);
 void ACTSetAnimBlendRate(ModelNode* node, f32 weight);
-f32 ACTGetBoneAnimTimeLeft(ModelNode* node, u16 joint, ModelTable* table);
-f32 ACTGetAnimTime(ModelNode* node, ModelTable* table);
+#ifdef __MWERKS__
+f32 ACTGetBoneAnimTimeLeft(ModelNode* node, u16 joint, ModelTable* table); // passes an argument the function ignores
+#else
+f32 ACTGetBoneAnimTimeLeft(ModelNode* node, u16 joint);
+#define ACTGetBoneAnimTimeLeft(node, joint, table) ACTGetBoneAnimTimeLeft(node, joint)
+#endif
+#ifdef __MWERKS__
+f32 ACTGetAnimTime(ModelNode* node, ModelTable* table); // passes an argument the function ignores
+#else
+f32 ACTGetAnimTime(ModelNode* node);
+#define ACTGetAnimTime(node, table) ACTGetAnimTime(node)
+#endif
 void AllocActorBuffers(s32 count);
 ModelTable* AllocSmallActorBuffers(void);
 void DOSetLightMapHook(s32 arg0);

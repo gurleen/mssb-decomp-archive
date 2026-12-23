@@ -11,7 +11,6 @@
 #include "Dolphin/mtxext.h"
 #include "static/graphic.h"
 
-extern OSThread* GXGetCurrentGXThread(void);
 
 s32 gProgressiveScan;
 

@@ -205,6 +205,10 @@ extern void* GXGetFifoBase(GXFifoObj* obj);
 extern u32 GXGetFifoSize(GXFifoObj* obj);
 extern void GXGetFifoLimits(GXFifoObj* obj, u32* hi, u32* lo);
 
+struct OSThread;
+struct OSThread* GXSetCurrentGXThread();
+struct OSThread* GXGetCurrentGXThread(void);
+
 extern void GXEnableBreakPt(void* breakPtr);
 extern void GXDisableBreakPt();
 

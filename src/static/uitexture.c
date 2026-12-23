@@ -19,9 +19,8 @@ typedef struct GridPoint {
     /* 0x04 */ f32 y;
 } GridPoint; // size: 0x8
 
-extern OSThread* GXGetCurrentGXThread(void);
 extern void SprtSetBlendMode(s32 mode);
-extern void SprtSetZMode(s32 arg0, s32 arg1, s32 arg2);
+extern s32 SprtSetZMode(s32 arg0, s32 arg1, s32 arg2);
 extern void SprtSetLayer(s32 id);
 extern void DrawSprite_TexObj(SpriteVtx* vtx, TextureDesc* tex);
 extern int rand(void);

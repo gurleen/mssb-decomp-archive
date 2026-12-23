@@ -5,6 +5,12 @@
 #include "static/bezier.h"
 #include "Dolphin/mtx.h"
 
+struct RelocHeader;
+struct SpriteDesc;
+struct SpriteKey;
+struct SpritePalette;
+struct SpriteVerts;
+
 void InterpolateBezierKeys(InterpPoint* out, BezierKey* a, BezierKey* b, f32 t);
 void interpolatePointsBezier_Vec2s(InterpPoint* out, BezierVec2s* p0, BezierVec2s* p1, BezierVec2s* p2, BezierVec2s* p3, u32 mode, f32 t);
 s32 BlendSpriteKey2(Mtx out, struct SpriteVerts* verts, struct SpriteKey* key, struct SpriteKey* next, InterpPoint* pt, f32 t, f32 z);

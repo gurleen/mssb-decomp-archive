@@ -3,6 +3,8 @@
 
 #include "mssbTypes.h"
 
+struct SpaniTask;
+
 void ScreenBannerUpdateLines(struct SpaniTask* task);
 void ScreenBannerTaskUpdate(void);
 void ScreenBannerTaskInit(void);

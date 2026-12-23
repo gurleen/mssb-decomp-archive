@@ -5,6 +5,15 @@
 #include "static/heap.h"
 #include "Dolphin/mtx.h"
 
+struct ObjActor;
+struct ObjBone;
+struct ObjDisplay;
+struct ObjDisplayLayout;
+struct ObjGroup;
+struct ObjInst;
+struct ObjLayout;
+struct ObjLayoutBone;
+
 u8* f_InitBone(struct ObjBone* parent, struct ObjLayoutBone* lbone, struct ObjActor* actor, u16* count, u8* bones, u8* mem);
 u8* f_InitDisplayObject(struct ObjDisplay* obj, struct ObjDisplayLayout* layout, u8* mem);
 struct ObjActor* f_InitActorWithLayout(struct ObjLayout* layout, u8* mem);

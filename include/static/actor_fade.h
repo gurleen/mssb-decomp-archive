@@ -3,6 +3,9 @@
 
 #include "mssbTypes.h"
 
+struct FadeActor;
+struct FadeAnim;
+
 void FadeTaskUpdate(void);
 void ApplyMotionFadeAlpha(struct FadeActor* actor, struct FadeAnim* anim);
 void* StartFadeTask(struct FadeActor* actor, struct FadeAnim* anim);

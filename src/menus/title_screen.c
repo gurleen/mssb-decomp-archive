@@ -22,7 +22,7 @@ typedef struct BootScreensTask0FD8 {
     /* 0x3B */ u8 _3B;
 } BootScreensTask0FD8;
 
-extern BootScreensTask0FD8* BootScreensStart(void);
+extern void* BootScreensStart(void);
 
 extern struct {
     /* 0x00 */ u8 _00[0x10];

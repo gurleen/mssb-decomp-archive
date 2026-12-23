@@ -109,7 +109,7 @@ void fn_80021AC4(void) {
 }
 
 // .text:0x80021AC0 size:0x4
-void fn_80021AC0(void) {
+void fn_80021AC0(s32 team, s32 slot) {
 }
 
 // .text:0x80021AA0 size:0x20

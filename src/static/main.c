@@ -55,10 +55,18 @@ s32 gDvdErrorCode;
 
 extern void f_initSound(void);
 extern void InitMemoryCard(void);
-extern s32 OSWaitSemaphore(OSSemaphore* sema);
-extern OSThread* GXSetCurrentGXThread(void);
-extern s32 UnmuteSound(BOOL (*func)(void));
-extern s32 MuteSound(BOOL (*func)(void));
+#ifdef __MWERKS__
+extern s32 UnmuteSound(BOOL (*func)(void)); // passes an argument the function ignores
+#else
+extern s32 UnmuteSound(void);
+#define UnmuteSound(func) UnmuteSound()
+#endif
+#ifdef __MWERKS__
+extern s32 MuteSound(BOOL (*func)(void)); // passes an argument the function ignores
+#else
+extern s32 MuteSound(void);
+#define MuteSound(func) MuteSound()
+#endif
 
 static inline void updateSave(BOOL active) {
     u32 state;

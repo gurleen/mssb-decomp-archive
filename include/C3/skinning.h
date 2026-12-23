@@ -106,6 +106,10 @@ void GQRSetup5(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType);
 void GQRSetup6(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType);
 void GQRSetup7(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType);
 
+#ifndef __MWERKS__
+extern u32 gGQR[8]; // set by DisplayObject.c, read by SKNControl.c
+#endif
+
 // SKNControl.c
 // SKAccBuffers and SKBuffers are in static/runtime_work.c.
 extern void* lbl_803CB724[4];

@@ -208,6 +208,7 @@ typedef struct {
 } OSSemaphore;
 
 void OSInitSemaphore(OSSemaphore *a, BOOL b);
+s32 OSWaitSemaphore(OSSemaphore volatile *a);
 s32 OSSignalSemaphore(OSSemaphore *a);
 
 // RTC defines.

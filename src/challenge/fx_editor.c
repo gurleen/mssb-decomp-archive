@@ -106,8 +106,13 @@ typedef struct Fireball7A28 {
 extern void* gCurrentTask;
 
 extern void convertTextureHeader(void* tex);
-extern void DebugValueMenuInput(Menu7A28* menu, u16 held, u16 pressed, u16 repeat, u8 trigger);
-extern void DebugValueMenuDraw(Menu7A28* menu, s32 arg1, s32 arg2);
+extern s32 DebugValueMenuInput(Menu7A28* menu, u16 held, u16 pressed, u16 repeat, u8 trigger);
+#ifdef __MWERKS__
+extern void DebugValueMenuDraw(Menu7A28* menu, s32 arg1, s32 arg2); // passes an argument the function ignores
+#else
+extern void DebugValueMenuDraw(Menu7A28* menu);
+#define DebugValueMenuDraw(menu, arg1, arg2) DebugValueMenuDraw(menu)
+#endif
 extern void minigamesGXStuff(void);
 extern void GXDrawSphere1(u8 subdivisions);
 

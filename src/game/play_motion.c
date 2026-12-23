@@ -80,7 +80,7 @@ extern u8 lbl_803CBC3C[];
 // .data outside this unit's range in splits.txt
 
 
-void ModelApplyRootOffset(int actor);
+void ModelApplyRootOffset(int idx, BOOL apply);
 s16 ModelGetJointHeightSteps(int actor, int which);
 void** ModelGetActorRef(ActorE08* actor);
 void ModelResetMotionState(void);
@@ -2314,7 +2314,7 @@ void FielderSetRootMotion(s32 i, BOOL mode) {
             anim->_48 = 1;
         }
     } else if (anim->_42 == 0) {
-        ModelApplyRootOffset(i);
+        ModelApplyRootOffset(i, mode);
         if (anim->_48 == 1) {
             anim->_10.x = anim->_2C.x;
             anim->_10.z = anim->_2C.z;

@@ -83,6 +83,8 @@ u16 __ARGetInterruptStatus();
 
 ////////////////////////////////////////////
 
+int ARQRemoveOwnerRequest(int in);
+
 #ifdef __cplusplus
 };
 #endif // ifdef __cplusplus

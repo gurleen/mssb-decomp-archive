@@ -1,3 +1,4 @@
+#include "C3/shadow.h"
 #include "static/dll_loader.h"
 #include "menus/scene.h"
 #include "static/text_state.h"

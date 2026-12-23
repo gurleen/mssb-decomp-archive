@@ -1770,7 +1770,12 @@ extern StadiumFxActorTable* ActorObjectInitTable(u16 count);
 extern void ActorObjectCreate(StadiumFxActorTable* table, u16 first, u16 last, void* model, void* anim, void* arg5);
 extern void AnimHdr_Relocate(void* anim);
 extern void AnimHdr_Bind(void* anim, StadiumFxActor* model);
-extern void AnimInst_Init(void* anim, StadiumFxAnim* entry, void* file);
+#ifdef __MWERKS__
+extern void AnimInst_Init(void* anim, StadiumFxAnim* entry, void* file); // passes an argument the function ignores
+#else
+extern void AnimInst_Init(void* anim, StadiumFxAnim* entry);
+#define AnimInst_Init(anim, entry, file) AnimInst_Init(anim, entry)
+#endif
 extern void AnimInst_SetClip(StadiumFxAnim* entry, s32, s32);
 extern void AddDecal(s32 idx, VecXYZ* pos, Vec* dir, BOOL flag);
 

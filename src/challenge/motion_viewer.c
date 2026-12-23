@@ -225,14 +225,19 @@ typedef struct ViewDrawEntry0610 {
     /* 0x08 */ Mtx _08;
 } ViewDrawEntry0610; // size: 0x38
 
-extern void ModelDispatchEvent(s32, s32, s32);
+#ifdef __MWERKS__
+extern void ModelDispatchEvent(s32, s32, s32); // the call omits the last argument, so the console passes a stale register
+#else
+extern void ModelDispatchEvent(void* actor, s32 action, s32 b, f32 t);
+#define ModelDispatchEvent(actor, action, b) ModelDispatchEvent((void*)(actor), action, b, 0.0f)
+#endif
 extern void DOSetShineOverride(u8, f32);
 extern void DOSetLight(Light* light);
 struct RigidBody0610;
 extern void RodBodyInit(struct RigidBody0610*, f32, f32, f32, f32);
 extern void RodAttachToJoint(struct RigidBody0610*, s32, void (*)(s32), u16, AnimSub*);
 extern void ViewMtxApplyAspect(Mtx src, Mtx dst);
-extern void ACTSetBoneGeo(ModelNodeView0610* dst, u16 id, ModelNodeView0610* src, u16 index);
+extern struct DODisplayObj* ACTSetBoneGeo(ModelNodeView0610* dst, u16 id, ModelNodeView0610* src, u16 index);
 extern void RodReset(void);
 extern void ACTSetAnimation(ModelNodeView0610* actor, void* animBank, char* sequenceName, u16 seqNum, f32 time, f32 speed);
 extern void ACTSetAnimTime(ModelNodeView0610* actor, f32 frame);
@@ -259,12 +264,37 @@ extern void GEOSetTexPalette(void* geo, void* tex);
 extern void AllocActorBuffers(s32 count);
 extern void ActorSlotInit(ModelSlot0610* elem, s32 arg1, s32 arg2, void* layout, void* anim, void* skn);
 extern s32 ModelHideBowserJrAltBone(ModelActor0610* actor, ModelSlot0610* elem);
-extern Task0610* StartFadeTask(ModelActor0610* actor, ModelSlot0610* elem, ModelTable0610* model);
-extern Task0610* SetShyGuyBoneFlips(ModelActor0610* actor, ModelSlot0610* elem, ModelTable0610* model);
-extern void InstallObjectUpdateCallback(ModelActor0610* actor, ModelSlot0610* elem);
-extern Task0610* BoneInstallFlipCallback(ModelActor0610* actor, ModelSlot0610* elem, ModelTable0610* model);
-extern Task0610* BoneCallbackNone(ModelActor0610* actor, ModelSlot0610* elem, ModelTable0610* model);
-extern Task0610* InstallBoneCallback(ModelActor0610* actor, ModelSlot0610* elem, ModelTable0610* model);
+#ifdef __MWERKS__
+extern Task0610* StartFadeTask(ModelActor0610* actor, ModelSlot0610* elem, ModelTable0610* model); // passes an argument the function ignores
+#else
+extern Task0610* StartFadeTask(ModelActor0610* actor, ModelSlot0610* elem);
+#define StartFadeTask(actor, elem, model) StartFadeTask(actor, elem)
+#endif
+#ifdef __MWERKS__
+extern Task0610* SetShyGuyBoneFlips(ModelActor0610* actor, ModelSlot0610* elem, ModelTable0610* model); // passes an argument the function ignores
+#else
+extern Task0610* SetShyGuyBoneFlips(ModelActor0610* actor, ModelSlot0610* elem);
+#define SetShyGuyBoneFlips(actor, elem, model) SetShyGuyBoneFlips(actor, elem)
+#endif
+extern s32 InstallObjectUpdateCallback(ModelActor0610* actor, ModelSlot0610* elem);
+#ifdef __MWERKS__
+extern Task0610* BoneInstallFlipCallback(ModelActor0610* actor, ModelSlot0610* elem, ModelTable0610* model); // passes an argument the function ignores
+#else
+extern Task0610* BoneInstallFlipCallback(ModelActor0610* actor, ModelSlot0610* elem);
+#define BoneInstallFlipCallback(actor, elem, model) BoneInstallFlipCallback(actor, elem)
+#endif
+#ifdef __MWERKS__
+extern Task0610* BoneCallbackNone(ModelActor0610* actor, ModelSlot0610* elem, ModelTable0610* model); // passes an argument the function ignores
+#else
+extern Task0610* BoneCallbackNone(ModelActor0610* actor, ModelSlot0610* elem);
+#define BoneCallbackNone(actor, elem, model) BoneCallbackNone(actor, elem)
+#endif
+#ifdef __MWERKS__
+extern Task0610* InstallBoneCallback(ModelActor0610* actor, ModelSlot0610* elem, ModelTable0610* model); // passes an argument the function ignores
+#else
+extern Task0610* InstallBoneCallback(ModelActor0610* actor, ModelSlot0610* elem);
+#define InstallBoneCallback(actor, elem, model) InstallBoneCallback(actor, elem)
+#endif
 extern void ACTSetCullBone(ModelNodeView0610* list, s32 arg1);
 extern void ActorObjectSetDrawArgs(ModelSlot0610* elem, s32 count, ...);
 extern void ModelBuildBoneMirror(ModelActor0610* actor);

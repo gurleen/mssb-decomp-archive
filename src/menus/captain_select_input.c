@@ -38,7 +38,12 @@ extern Vec lbl_2_data_20F8[];
 
 
 extern void LITXForm(LITObj* light, Mtx view);
-extern void ResetCameras(void* camera);
+#ifdef __MWERKS__
+extern void ResetCameras(void* camera); // passes an argument the function ignores
+#else
+extern void ResetCameras(void);
+#define ResetCameras(camera) ResetCameras()
+#endif
 extern void SetupCameras(void);
 extern void CaptainSelectSetCursors(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern void CaptainSelectSetCellOwner(s32 arg0, s32 arg1, s32 arg2);

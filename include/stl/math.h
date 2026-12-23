@@ -105,11 +105,22 @@ void __mtfsb0(int);
 void __mtfsb1(int);
 f64 __setflm(f64);
 
+#ifdef __MWERKS__
 #define FABS(x) (f32) __fabs(x)
 inline f64 fabs(f64 x) { return __fabs(x); }
 
 inline f128 fabsl(f128 x) { return __fabs((f64)x); }
 inline f32 fabsf(f32 x) { return __fabsf(x); }
+#else
+#define FABS(x) (f32) __fabs(x)
+f64 fabs(f64);
+f32 fabsf(f32);
+#define __fabs(x)    __builtin_fabs(x)
+#define __fabsf(x)   __builtin_fabsf(x)
+// The console estimates this. The three Newton steps that follow each use converge from the exact value too.
+#define __frsqrte(x) (1.0 / __builtin_sqrt(x))
+#define inline       static inline
+#endif
 
 /**
  * kludges for emulating inlined f versions of funcs.
@@ -121,6 +132,10 @@ inline f32 tanf_kludge(f32 __x) { return tan((f64)__x); }
 inline f32 sinf_kludge(f32 __x) { return sin((f64)__x); }
 inline f32 cosf_kludge(f32 __x) { return cos((f64)__x); }
 inline f32 acosf_kludge(f32 __x) { return acos((f64)__x); }
+
+#ifndef __MWERKS__
+#undef inline
+#endif
 
 #ifdef __cplusplus
 };
@@ -143,6 +158,9 @@ static inline f32 dolsqrtf(f32 x)
 	return x;
 }
 
+#ifndef __MWERKS__
+#undef SQRT2_LINKAGE
+#endif
 #ifndef SQRT2_LINKAGE
 #   define SQRT2_LINKAGE static
 #endif

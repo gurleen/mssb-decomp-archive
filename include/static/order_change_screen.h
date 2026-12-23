@@ -3,6 +3,8 @@
 
 #include "mssbTypes.h"
 
+struct SpaniTask;
+
 void drawStarProgressionMenu(struct SpaniTask* task);
 void someChallengeStarFunction(struct SpaniTask* task);
 void someChallengeStarFunction2(struct SpaniTask* task);

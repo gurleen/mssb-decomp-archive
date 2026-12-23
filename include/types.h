@@ -11,11 +11,17 @@ typedef unsigned int uint;
 
 typedef signed char s8;
 typedef signed short s16;
+#ifdef __MWERKS__
 typedef signed long s32;
+typedef unsigned long u32;
+#else
+// long has 64 bits on most 64-bit targets.
+typedef signed int s32;
+typedef unsigned int u32;
+#endif
 typedef signed long long s64;
 typedef unsigned char u8;
 typedef unsigned short u16;
-typedef unsigned long u32;
 typedef unsigned long long u64;
 
 typedef volatile u8 vu8;
@@ -34,7 +40,11 @@ typedef volatile f32 vf32;
 typedef volatile f64 vf64;
 typedef volatile f128 vf128;
 
+#ifdef __MWERKS__
 typedef u32 size_t;
+#else
+typedef __SIZE_TYPE__ size_t;
+#endif
 typedef u32 unknown;
 
 typedef char* Ptr;
@@ -107,10 +117,17 @@ typedef u16 wchar_t;
 #define WEAKFUNC        __declspec(weak)
 #define DECL_SECT(name) __declspec(section name)
 #define ASM             asm
+// A return the original function lacks. MWCC leaves whatever is in r3.
+#define MISSING_RETURN(value)
 #else
 #define WEAKFUNC
 #define DECL_SECT(name)
 #define ASM
+#define MISSING_RETURN(value) return value
+// MWCC intrinsics
+static inline int __abs(int n) {
+    return n < 0 ? -n : n;
+}
 #endif
 
 #endif // _TYPES_H

@@ -23,7 +23,7 @@
 #include "static/model_work.h"
 #include "game/game_enums.h"
 
-static inline BOOL ReplayCheckSkip(void);
+static inline BOOL ReplayCheckSkipInline(void);
 
 static SND_VOICEID lbl_3_bss_1748[6];
 
@@ -60,7 +60,7 @@ void ReplayTick(void) {
             stats->playFrameCounter = stats->_28 - 7;
             stats->_39 = 0;
             changeScene(3, 6);
-        } else if (ReplayCheckSkip() && settings->GameModeSelected != GAME_TYPE_DEMO) {
+        } else if (ReplayCheckSkipInline() && settings->GameModeSelected != GAME_TYPE_DEMO) {
             stats->_39 = 4;
             changeScene(3, 6);
         }
@@ -343,8 +343,8 @@ void ReplayRestoreState(BOOL arg0) {
 }
 
 // .text:0x0007C194 size:0x68 mapped:0x806BB228
-// Outside this unit's split (match_stats's range), but inlined into ReplayTick
-static inline BOOL ReplayCheckSkip(void) {
+// Same code as match_stats's ReplayCheckSkip. Outside this unit's split (match_stats's range), but inlined into ReplayTick
+static inline BOOL ReplayCheckSkipInline(void) {
     if (g_Stats.playFrameCounter < 90) {
         return FALSE;
     }

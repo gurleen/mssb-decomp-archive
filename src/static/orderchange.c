@@ -54,7 +54,7 @@ u8 lbl_802E4B14[2][9];
 u8 lbl_802E4B00[2][9];
 
 extern void RemoveQueue(void);
-extern void PopSoundGroupsToBase(void);
+extern BOOL PopSoundGroupsToBase(void);
 
 u8 lbl_803CBCE0;
 MenuSelectionState lbl_803CBCD8;

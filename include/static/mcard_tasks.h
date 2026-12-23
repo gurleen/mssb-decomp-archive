@@ -5,6 +5,10 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 
+struct Model;
+struct TextureDesc;
+struct TextureEntry;
+
 void ScreenCaptureReset(void);
 void ShadowTevStageHook(MtxPtr mtx, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, u8* count, u8* mtxIdx);
 void ShadowCaptureToUITexture(void);

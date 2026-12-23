@@ -37,7 +37,7 @@ typedef struct MenuTask0A08 {
 } MenuTask0A08;
 
 extern void* InsertQueue(void (*)(void), s32);
-extern void PopSoundGroupsToBase(void);
+extern BOOL PopSoundGroupsToBase(void);
 extern void* gCurrentTask;
 extern void RemoveQueue(void);
 

@@ -4,6 +4,9 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 
+struct FadeParams;
+struct TexBank;
+
 struct SoundBankLoad;
 struct SoundGroupData;
 
@@ -25,6 +28,6 @@ void BootLogoScreensTask(void);
 void BootWaitScreenTask(void);
 void BootScreensLoadTask(void);
 void SwitchRenderMode(s32 alt);
-void BootScreensStart(void);
+void* BootScreensStart(void);
 
 #endif // !__STATIC_BOOT_SCREENS_H_

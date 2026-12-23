@@ -1680,6 +1680,7 @@ int GetMinigameCameraScriptOffset(void) {
         case MINI_GAME_ID_STAR_DASH:
             return 1;
     }
+    MISSING_RETURN(6);
 }
 
 // .text:0x00016328 size:0x180 mapped:0x806553BC

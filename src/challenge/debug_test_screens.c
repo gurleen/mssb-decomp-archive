@@ -58,17 +58,17 @@ typedef struct AnimKey7730 {
     /* 0x08 */ u8 _08[0x50 - 0x8];
 } AnimKey7730;
 
-extern void SpaniGetKey(void* anim, u8 frame, s32 arg2, u8 arg3, AnimKey7730* key);
+extern u32 SpaniGetKey(void* anim, u8 frame, s32 arg2, u8 arg3, AnimKey7730* key);
 
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void BodyApplyForce(void* arg0, Vec* arg1, f32 arg2);
 extern void RodBodyInit(void* arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 
-extern void ChainInit(u8 count, void* arg1, struct RopeNode7730* nodes, f32 arg3, f32 arg4);
+extern struct RopeNode7730* ChainInit(u8 count, void* arg1, struct RopeNode7730* nodes, f32 arg3, f32 arg4);
 extern void ChainStep(void* arg0, struct RopeNode7730* nodes, u8 count, Vec* force);
 extern void ChainParamsDefaults(void* arg0);
 extern void ViewerCamUpdate(void* arg0);
-extern void BodyStepCollide(void* arg0);
+extern s32 BodyStepCollide(void* arg0);
 extern struct ModelTable7730* ActorObjectInitTable(u16 count);
 extern void ActorObjectCreate(struct ModelTable7730* table, u16 first, u16 last, void* model, void* anim, void* arg5);
 extern void LoadActorLayout(void* layout);
@@ -76,6 +76,7 @@ extern void convertGeometryAndSknHeader(void* geo, void* skn);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
 extern void ACTSetCullBone(void* actor, s32 arg1);
 extern void ActorObjectSetDrawArgs(void* model, s32 count, ...);
+struct Model7730;
 extern void ActorObjectUpdateBones(struct Model7730* model);
 extern int CopyTexelBlock(void* src, struct Tex7730* dst, s32 srcX, s32 srcY, s32 w, s32 h, s32 dstX, s32 dstY);
 extern void gOz_GXSetTexture(s32, s32, s32);

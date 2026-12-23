@@ -155,7 +155,12 @@ extern s32 lbl_3_data_3B34[];
 
 extern void* InsertQueue(void (*)(void), s32);
 
-extern void RemoveQueue(CutsceneOwnerTask* queue);
+#ifdef __MWERKS__
+extern void RemoveQueue(CutsceneOwnerTask* queue); // passes an argument the function ignores
+#else
+extern void RemoveQueue(void);
+#define RemoveQueue(queue) RemoveQueue()
+#endif
 
 s32 lbl_3_data_1C0A8[2] = { 1, 2 };
 s32 lbl_3_data_1C0B0[19] = {

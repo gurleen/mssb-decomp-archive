@@ -3,6 +3,8 @@
 
 #include "mssbTypes.h"
 
+struct _VecXYZ;
+
 void BallDeflectByStadiumObject(void);
 void SetBallHeldIfThrown(void);
 void CountBallInPlantFrames(void);

@@ -2717,6 +2717,7 @@ u32 MinigameFindRecordRank(MinigameRecord* rec) {
         } while (i < 5);
         return i;
     }
+    MISSING_RETURN(5); // not in the table
 }
 
 // .text:0x0010952C size:0x7BC mapped:0x807485C0

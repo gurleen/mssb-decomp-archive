@@ -80,8 +80,13 @@ typedef struct Task7BF0 {
 
 extern void* gCurrentTask;
 
-extern void DebugValueMenuInput(Menu7BF0* menu, u16 held, u16 pressed, u16 repeat, u8 trigger);
-extern void DebugValueMenuDraw(Menu7BF0* menu, s32 arg1, s32 arg2);
+extern s32 DebugValueMenuInput(Menu7BF0* menu, u16 held, u16 pressed, u16 repeat, u8 trigger);
+#ifdef __MWERKS__
+extern void DebugValueMenuDraw(Menu7BF0* menu, s32 arg1, s32 arg2); // passes an argument the function ignores
+#else
+extern void DebugValueMenuDraw(Menu7BF0* menu);
+#define DebugValueMenuDraw(menu, arg1, arg2) DebugValueMenuDraw(menu)
+#endif
 
 static Settings7BF0 lbl_1_data_11300 = {
     150000, 50000, 6250, 12500, 5000, 500000, 2000000, 0, 0, 0, 0, 0, 0, 19, 0, 0,

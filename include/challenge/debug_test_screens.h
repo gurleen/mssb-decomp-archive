@@ -5,6 +5,8 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 
+struct PhysNode7730;
+
 struct Actor7730;
 struct RopeParams7730;
 struct Tex7730;

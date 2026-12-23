@@ -3,6 +3,8 @@
 
 #include "mssbTypes.h"
 
+struct ActorE08;
+
 void ResetPlayerModelSlotAnims(void);
 void FielderSetRootMotion(s32 i, BOOL mode);
 void PlayMotionStopAtWall(s32 i, struct ActorE08* actor);

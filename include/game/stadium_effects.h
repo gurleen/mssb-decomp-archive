@@ -4,6 +4,8 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 
+struct _VecXYZ;
+
 struct SpriteKeyframe;
 struct Player1E08;
 struct ConfettiParticle;

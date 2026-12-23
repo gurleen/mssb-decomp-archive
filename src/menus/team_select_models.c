@@ -228,7 +228,7 @@ static inline ModelSlot* getRef(u8 index) {
 extern void ActorObjectSetDrawArgs(void* model, s32 count, ...);
 extern void ACTSetCullBone(ModelNode* actor, u16 id);
 extern void ACTAppendBoneToDrawList(ModelNode* actor, u16 id);
-extern void ACTSetBoneGeo(ModelNode* dst, u16 id, ModelNode* src, u16 index);
+extern struct DODisplayObj* ACTSetBoneGeo(ModelNode* dst, u16 id, ModelNode* src, u16 index);
 extern void* ARAMTransfer(AramEntry0568* entry, void* dst, s32 arg2, u32 aram);
 extern void ACTSetBoneFlags(void* actor, u16 id, s32 mode);
 extern void ACTSetAnimTime(ModelNode* actor, f32 frame);
@@ -239,13 +239,15 @@ extern void ActorObjectUpdateBones(ModelSlot* ref);
 extern void ActorObjectDraw(ModelSlot* ref, Mtx view);
 extern void McardTaskStart(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 SaveGetOption(s32 index);
-extern void InstallBoneCallback(ModelActor* player, ModelSlot* ref);
+extern s32 InstallBoneCallback(ModelActor* player, ModelSlot* ref);
 extern s32 ModelHideBowserJrAltBone(ModelActor* player, ModelSlot* ref);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
 extern void LoadActorLayout(void* layout);
 // static/objinit.h conflicts with the C3 headers on DOSetWorldMatrix.
 extern void* AllocSmallActorBuffers(void);
 extern void AllocActorBuffers(s32 count);
+struct ObjInst;
+struct ObjLayout;
 extern void ActorSlotInit(struct ObjInst* inst, u16 slot, s16 id, struct ObjLayout* layout, void* anim, void* skin);
 
 typedef struct Obj0568 {

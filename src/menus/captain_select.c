@@ -95,7 +95,7 @@ extern void CaptainSelectResetGridState(s32 arg0, s32 arg1, s32 arg2, s32 arg3, 
 extern void CaptainSelectResetPortraitState(s32 arg0, s32 arg1, s32 arg2);
 extern void CaptainSelectSetPortraitCursor(s32 arg0, s32 arg1);
 extern void CaptainSelectSetCellOwner(s32 arg0, s32 arg1, s32 arg2);
-extern void PopSoundGroupsToBase(void);
+extern BOOL PopSoundGroupsToBase(void);
 extern void fn_80021AC0(s32 arg0, s32 arg1);
 extern void fn_80021AC4(void);
 extern s32 CaptainSelectPortraitClose(s32 arg0);

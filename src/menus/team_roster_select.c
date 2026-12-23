@@ -52,7 +52,7 @@ extern void PickRandomStadium(void);
 extern void GamePickHomeAway(void);
 extern void TeamLocateCaptains(void);
 extern s32 CharSelectGridClose(s32 arg0);
-extern void PopSoundGroupsToBase(void);
+extern BOOL PopSoundGroupsToBase(void);
 extern void fn_80021AC0(s32 team, s32 slot);
 extern void BuildRosterChemistryPartners(s32 team);
 extern s32 CharSelectMoveCursor(s32 team, u16 held, u16 trg, u16 rep, s32 arg4);

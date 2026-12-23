@@ -25,7 +25,7 @@ void SoundFileTrimBuffer(struct SoundGroupData** group);
 void FixupRelocHeader(struct SoundGroupData* data);
 void f_initSound(void);
 void InitMemoryCard(void);
-void fn_80021AC0(void);
+void fn_80021AC0(s32 team, s32 slot);
 void fn_80021AC4(void);
 
 // Defined in units not yet split

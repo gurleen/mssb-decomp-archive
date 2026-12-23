@@ -6,6 +6,8 @@
 #include "Dolphin/gx.h"
 #include "static/UnknownHomes_Static.h"
 
+struct _VecSrcDst;
+
 struct StarDashBlock;
 struct StarDashRollObj;
 struct StarDashHazardWall;

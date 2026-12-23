@@ -3,6 +3,8 @@
 
 #include "C3/charPipeline.h"
 
+struct ActorDraw;
+
 void ACTSetLayoutShadowTexture(ActorLayout *layout);
 void ACTSetAnimBlendRate(Actor *actor, f32 value);
 void ACTSetBoneFlags(Actor *actor, u16 boneIndex, u8 value);

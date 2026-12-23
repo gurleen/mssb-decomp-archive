@@ -62,6 +62,7 @@ typedef struct AnimSet0F60 {
 typedef struct ActorRef0F60 {
     /* 0x00 */ ActorObj0F60* _00;
     /* 0x04 */ AnimSet0F60* _04;
+struct Player0F60;
     /* 0x08 */ void (*_08)(struct Player0F60* player);
     /* 0x0C */ u8 _0C[0xE - 0xC];
     /* 0x0E */ s16 _0E;
@@ -288,7 +289,7 @@ extern void AnimInst_SetClip(void* state, s32 arg1, s32 arg2);
 extern void ModelSetRootJoints(s32 idx, u8 arg1);
 extern void ModelSetMirrored(s32 idx, u8 arg1);
 extern void ACTAppendBoneToDrawList(ActorObj0F60* actor, u16 id);
-extern void ACTSetBoneGeo(ActorObj0F60* actor, u16 id, void* src, u16 index);
+extern struct DODisplayObj* ACTSetBoneGeo(ActorObj0F60* actor, u16 id, void* src, u16 index);
 extern void FixupAnimSetActor(AnimPart0F60* part, void* tex, u8* ids);
 extern void ModelSetPartVisible(s32 idx, s32 arg1, s32 arg2);
 extern void AnimHdr_Relocate(void* anim);
@@ -296,14 +297,14 @@ extern void ModelSlotInitAnimInst(s32 idx, void* anim, void* arg2);
 extern void AnimHdr_Bind(void* anim, ActorRef0F60* ref);
 extern void ACTSetCullBone(ActorObj0F60* actor, u16 id);
 extern void ModelBuildBoneMirror(Player0F60* player);
-extern void InstallBoneCallback(Player0F60* player, ActorRef0F60* ref);
-extern void InstallObjectUpdateCallback(Player0F60* player, ActorRef0F60* ref);
+extern s32 InstallBoneCallback(Player0F60* player, ActorRef0F60* ref);
+extern s32 InstallObjectUpdateCallback(Player0F60* player, ActorRef0F60* ref);
 extern s32 ModelHideBowserJrAltBone(Player0F60* player, ActorRef0F60* ref);
-extern void BoneInstallFlipCallback(Player0F60* player, ActorRef0F60* ref);
-extern void ModelBindCharExtraParts(Player0F60* player, ActorRef0F60* ref);
-extern void BoneCallbackNone(Player0F60* player, ActorRef0F60* ref);
-extern void StartFadeTask(Player0F60* player, ActorRef0F60* ref);
-extern void SetShyGuyBoneFlips(Player0F60* player, ActorRef0F60* ref);
+extern s32 BoneInstallFlipCallback(Player0F60* player, ActorRef0F60* ref);
+extern s32 ModelBindCharExtraParts(Player0F60* player, ActorRef0F60* ref);
+extern s32 BoneCallbackNone(Player0F60* player, ActorRef0F60* ref);
+extern void* StartFadeTask(Player0F60* player, ActorRef0F60* ref);
+extern s32 SetShyGuyBoneFlips(Player0F60* player, ActorRef0F60* ref);
 
 AramEntry0F60 lbl_2_data_2F990[13] = {
     { 0x0000040B, 0x4005A338, 0x19233000, 0x0003A448 },

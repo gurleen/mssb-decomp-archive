@@ -23,7 +23,12 @@ typedef struct {
 
 extern Task9B0* gCurrentTask;
 
-extern void RemoveQueue(ParentTask9B0* queue);
+#ifdef __MWERKS__
+extern void RemoveQueue(ParentTask9B0* queue); // passes an argument the function ignores
+#else
+extern void RemoveQueue(void);
+#define RemoveQueue(queue) RemoveQueue()
+#endif
 
 // .text:0x00021C7C size:0x14 mapped:0x80660D10
 void CutsceneSetActorFlag(s32 arg0, s32 arg1) {

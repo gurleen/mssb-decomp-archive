@@ -574,7 +574,12 @@ static u32 lbl_800FAD60[0x10] = {
 
 extern MenuTask* gCurrentTask;
 
-extern void TextClearAllSlots(MenuTask* task);
+#ifdef __MWERKS__
+extern void TextClearAllSlots(MenuTask* task); // passes an argument the function ignores
+#else
+extern void TextClearAllSlots(void);
+#define TextClearAllSlots(task) TextClearAllSlots()
+#endif
 extern s32 lbl_803CBC48;
 extern s32 lbl_803CBC4C;
 extern s32 lbl_803CBC50;

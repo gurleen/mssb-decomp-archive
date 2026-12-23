@@ -3735,6 +3735,7 @@ s32 ModeSelectPanelSlideFrame(s32 arg0) {
     if (lbl_2_bss_A840 > arg0) {
         return 44;
     }
+    MISSING_RETURN(44);
 }
 
 // .text:0x00073B54 size:0x40

@@ -32,7 +32,7 @@ BOOL DKFlipBoneCallback(sBone* bone, sBone* other, MtxPtr m, f32 weight) {
 }
 
 // .text:0x800637D4 size:0x8
-s32 BoneCallbackNone(void) {
+s32 BoneCallbackNone(void* arg0, Actor** owner) {
     return 0;
 }
 

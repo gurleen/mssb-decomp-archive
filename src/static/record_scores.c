@@ -9,7 +9,7 @@ s16 lbl_80109410[8] = { 999, 9999, 9999, 9999, 99, 999, 999, 0 };
 
 s16 lbl_803CB8E0[4] = { 999, 600, 200, 0 };
 s16 lbl_803CB8E8 = 15;
-typedef void (*StatCallback)(void* arg0, void* arg1, void* arg2);
+typedef void (*StatCallback)(void* arg0, s32 arg1, s32 arg2, f32 arg3);
 
 StatCallback lbl_803CBD3C;
 StatCallback lbl_803CBD38;
@@ -19,9 +19,9 @@ void fn_8006C488(void) {
 }
 
 // .text:0x8006C444 size:0x44
-void RunEffectSlot7Hook(void* arg0, void* arg1, void* arg2) {
+void RunEffectSlot7Hook(void* arg0, s32 arg1, s32 arg2, f32 arg3) {
     if (gSystem._28 != 1 && lbl_803CBD3C != NULL) {
-        lbl_803CBD3C(arg0, arg1, arg2);
+        lbl_803CBD3C(arg0, arg1, arg2, arg3);
     }
 }
 
@@ -31,9 +31,9 @@ void SetEffectSlot7Hook(StatCallback callback) {
 }
 
 // .text:0x8006C3F8 size:0x44
-void RunEffectSlot8Hook(void* arg0, void* arg1, void* arg2) {
+void RunEffectSlot8Hook(void* arg0, s32 arg1, s32 arg2, f32 arg3) {
     if (gSystem._28 != 1 && lbl_803CBD38 != NULL) {
-        lbl_803CBD38(arg0, arg1, arg2);
+        lbl_803CBD38(arg0, arg1, arg2, arg3);
     }
 }
 

@@ -98,8 +98,8 @@ static SoundBankLoad lbl_801093B8 = { 0x2F, BootSoundBankLoaded, NULL };
 
 
 // .text:0x8006C0D0 size:0x30
-void BootScreensStart(void) {
-    InsertQueue(BootScreensLoadTask, gCurrentTask->priority);
+void* BootScreensStart(void) {
+    return InsertQueue(BootScreensLoadTask, gCurrentTask->priority);
 }
 
 // .text:0x8006C088 size:0x48

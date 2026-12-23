@@ -5,7 +5,12 @@
 #include "string.h"
 #include "stl/math.h"
 
-extern void SKNLoadFile(void* skn, void* hdr);
+#ifdef __MWERKS__
+extern void SKNLoadFile(void* skn, void* hdr); // passes an argument the function ignores
+#else
+extern void SKNLoadFile(void* skn);
+#define SKNLoadFile(skn, hdr) SKNLoadFile(skn)
+#endif
 
 typedef struct FogSettings {
     /* 0x00 */ GXFogType type;
@@ -1327,6 +1332,7 @@ void DOSetLightMapHook(DOShadowCallback arg0) {
     gDOLightMapHook = arg0;
 }
 
+#ifdef __MWERKS__ // clang-format off
 // .text:0x800BD1F0 size:0x8
 asm void __MTGQR5(register u32 val) {
     nofralloc
@@ -1347,6 +1353,22 @@ asm void __MTGQR7(register u32 val) {
     mtspr GQR7, val
     blr
 }
+#else
+// Quantization registers for the paired-single loads and stores that SKNControl.c replaces.
+u32 gGQR[8];
+
+void __MTGQR5(u32 val) {
+    gGQR[5] = val;
+}
+
+void __MTGQR6(u32 val) {
+    gGQR[6] = val;
+}
+
+void __MTGQR7(u32 val) {
+    gGQR[7] = val;
+}
+#endif // clang-format on
 
 // .text:0x800BD208 size:0x38
 void GQRSetup7(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType) {

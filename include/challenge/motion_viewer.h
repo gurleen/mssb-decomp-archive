@@ -1,0 +1,117 @@
+#ifndef __CHALLENGE_MOTION_VIEWER_H_
+#define __CHALLENGE_MOTION_VIEWER_H_
+
+#include "mssbTypes.h"
+#include "Dolphin/mtx.h"
+#include "Dolphin/GX/GXTypes.h"
+
+struct SpeedSlot0610;
+struct LitModelSlot0610;
+struct ModelNodeView0610;
+struct EmitterParams0610;
+struct ViewDrawEntry0610;
+struct ModelActor0610;
+struct ViewerCamera;
+struct ModelTable0610;
+struct BoneLink0610;
+
+s32 TreeBuildRowPrefix(struct BoneLink0610* node, char* text, s32 depth, s32 maxDepth, s32 indent, s32* selected, s32* top, s32* lines);
+void fn_1_C5A8(void);
+void DrawDepthOnlyQuad(struct ViewDrawEntry0610* arg0);
+void MotionViewerDrawRod(struct ViewDrawEntry0610* arg0);
+void MotionViewerRodDrawHook(s32 arg0);
+void MotionViewerAttachRod(void);
+void MotionViewerRodAttachTask(void);
+void HeldPropsHitTask(void);
+void MotionViewerStartHeldProps(void);
+void MotionViewerStopHeldProps(void);
+void MotionViewerCopyPropPoses(struct ModelActor0610* arg0);
+void MotionViewerFootContact(void);
+void MotionViewerMotionEvent(s32 arg0, s32 arg1, f32 arg2);
+u8 MotionViewerTakeSingleEventState(void);
+void MotionViewerArmSingleEvent(void);
+BOOL MotionViewerIsPlaying(void);
+void MotionViewerSetPlaying(u8 arg0);
+void MotionViewerNextEventMode(void);
+void MotionViewerPrevEventMode(void);
+void* MotionViewerEventModeName(void);
+f32 MotionViewerCurrentFrame(s32 arg0);
+void MotionViewerLoadSequence(s32 arg0);
+void MotionViewerSequenceDraw(void);
+void MotionViewerSequencePlay(void);
+void MotionViewerSequencePreload(void);
+void MotionViewerSequenceLoadStep(void);
+void MotionViewerSequencePage(void);
+void MotionViewerInitSequences(void);
+void fn_1_E9F8(struct ModelNodeView0610* arg0, s32 arg1, s32 arg2);
+void AnimationViewer(void);
+void AttachHeldProps(s32 idx, s32 slot, s32 flag);
+void MotionViewerSpinPage(void);
+void MotionViewerFirePage(void);
+void MotionViewerFireTask(void);
+void MotionViewerTrailPage(void);
+void MotionViewerTrailTask(void);
+void MotionViewerParticleKind5Page(void);
+void MotionViewerEditParamList(struct EmitterParams0610* arg0, u8* ids, s32 count);
+void MotionViewerBeamPage(void);
+void MotionViewerEffectParamPage(void);
+void MotionViewerSprayPage(void);
+void MotionViewerEffectMenu(void);
+void MotionViewerEffectTexLoadTask(void);
+void MotionViewerStartEffectTexLoad(void);
+void* MotionViewerGetEffectTex(void);
+void MotionViewerClearEffectTex(void);
+void MotionViewerLookAtPage(void);
+void MotionViewerLookAtCamera(struct LitModelSlot0610* arg0);
+void ApplyViewerPlayerPose(void);
+void MotionViewerSetAnimSpeed(struct SpeedSlot0610* arg0, f32 arg1);
+void DrawDiagonalLine(Mtx m, Vec* pos, void* arg2, GXColor* color, f32 length);
+void MotionViewerDrawBoneAxes(struct ViewDrawEntry0610* arg0);
+void DrawColouredAxes(Mtx arg0, Mtx arg1, unsigned int color0, unsigned int color1, unsigned int color2);
+void MotionViewerDrawBackground(struct ViewDrawEntry0610* arg0);
+void MotionViewerSetTexture(void* arg0);
+void DrawScreenCopyBox(struct ViewDrawEntry0610* arg0);
+void MotionViewerTransformLights(void);
+void ViewerCamOrbit(struct ViewerCamera* arg0);
+void ViewerCamFly(struct ViewerCamera* arg0);
+void ViewerCamUpdate(struct ViewerCamera* arg0);
+void MotionViewerPadMoveModel(void);
+void DrawTeamModelsFaded(struct ModelTable0610* arg0, Mtx arg1);
+void MotionViewerUpdateModels(void);
+void MotionViewerDrawModels(struct ViewDrawEntry0610* arg0);
+void MotionViewerUpdateSlots(struct ModelTable0610* arg0, Mtx arg1);
+void SetupFieldLights(void);
+void MotionViewerInitCamera(void);
+void MotionViewerBuildActor(void);
+void MotionViewerBuildBoneMirror(struct ModelActor0610* arg0);
+void MotionViewerApplyLight(struct LitModelSlot0610* arg0);
+void MotionViewerBackToSelect(void);
+void MotionViewerExit(void);
+void MotionViewerCharaSelect(void);
+void MotionViewerMainMenu(void);
+void MotionViewerIdlePage(void);
+void MotionViewerBrightnessPage(void);
+void MotionViewerBonePage(void);
+void MotionViewerMotionPage(void);
+void DisplaySettingsPage(void);
+u16 MenuRowColor(s8 arg0, s8 arg1);
+void MotionViewerStepBrightness(s32 arg0);
+void MotionViewerToggleBrightness(void);
+void MotionViewerResetView(void);
+void fn_1_163FC(void);
+void MotionViewerStepBone(s8 arg0);
+void MotionViewerToggleHeldProps(void);
+s32 MotionViewerSequenceName(s32 arg0, s32 arg1);
+s32 MotionViewerSelectedSequenceName(void);
+void MotionViewerLightPage(void);
+void MotionViewerTimedBuild(void);
+void StreamCharacterFiles(void);
+void MotionViewerCharaSelectTask(void);
+void MotionViewerFrame(void);
+void MotionViewerSetProjection(void);
+void MotionViewerUpdateCamera(void);
+void MotionViewerInit(void);
+void MotionViewerInit(void);
+void MotionViewerEnter(void);
+
+#endif // !__CHALLENGE_MOTION_VIEWER_H_

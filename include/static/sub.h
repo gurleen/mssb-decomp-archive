@@ -29,9 +29,9 @@ void RingBufferInit(VecRing* ring, Vec* buf, int capacity);
 int CopyTexelBlock(TextureDesc* src, TextureDesc* dst, int srcX, int srcY, int w, int h, int dstX, int dstY);
 void gOz_GXSetTexture(GXTevMode mode, s32 frac, s32 useNormal);
 
-void MtxToProjectionv(camera_803c639c_s* camera, f32* p, s32 type);
+void MtxToProjectionv(CameraView* camera, f32* p, s32 type);
 void SetDisplayStateTexture(TextureDesc* tex, GXTexMapID map, u32 tlutName);
-void ProjectToTexCoords(camera_803c639c_s* camera, Mtx view, Vec* points, f32* out, s32 count, s32 arg5);
+void ProjectToTexCoords(CameraView* camera, Mtx view, Vec* points, f32* out, s32 count, s32 arg5);
 void InsertionSort(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count);
 s32 TexelOffset4x4(s32 x, s32 y, s32 width, s32 bytes);
 int multBottomBits_asFloat(int color, int factor);

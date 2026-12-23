@@ -4,48 +4,10 @@
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 #include "math.h"
-
-typedef struct LookBone {
-    /* 0x00 */ u8 _00[0xC];
-    /* 0x0C */ struct LookBone* parent;
-    /* 0x10 */ u8 _10[0x60 - 0x10];
-    /* 0x60 */ Control ctrl;
-    /* 0xA4 */ u8 _A4[0xEC - 0xA4];
-    /* 0xEC */ MtxPtr mtx;
-} LookBone;
-
-typedef struct LookModel {
-    /* 0x00 */ u8 _00[0x18];
-    /* 0x18 */ LookBone** bones;
-} LookModel;
-
-typedef struct LookModelRef {
-    /* 0x0 */ LookModel* model;
-} LookModelRef;
-
-typedef struct LookSlot {
-    /* 0x00 */ u8 _00[0x34];
-    /* 0x34 */ LookModelRef ref;
-    /* 0x38 */ u8 _38[0x90 - 0x38];
-} LookSlot; // size: 0x90
-
-typedef struct LookActor {
-    /* 0x000 */ u8 _000[0x174];
-    /* 0x174 */ u16 headBone;
-    /* 0x176 */ u8 _176[0x255 - 0x176];
-    /* 0x255 */ s8 slot;
-    /* 0x256 */ u8 _256[0x27C - 0x256];
-} LookActor; // size: 0x27C
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x60];
-    /* 0x0060 */ LookSlot* slots;
-    /* 0x0064 */ u8 _0064[0xC04 - 0x64];
-    /* 0x0C04 */ LookActor players[13];
-    /* 0x2C50 */ LookActor* fielders[13];
-} gModelSystem;
-
-extern void ACTBuildBoneMatrices(LookModel* model, LookBone* bone);
+#include "static/model_work.h"
+#include "C3/act.h"
+#include "C3/actor.h"
+#include "C3/skinning.h"
 
 // .text:0x80026134 size:0x2C8
 void TurnBoneToPoint(s32 index, Vec* target)
@@ -57,12 +19,12 @@ void TurnBoneToPoint(s32 index, Vec* target)
     Vec axis;
     Quaternion q;
     Quaternion q2;
-    LookActor* fielder = gModelSystem.fielders[index];
-    LookActor* actor;
-    LookModelRef* ref;
-    LookModel* model;
-    LookBone* bone;
-    LookBone* parent;
+    ModelActor* fielder = gModelSystem.actors[index];
+    ModelActor* actor;
+    ModelNode** ref;
+    Actor* model;
+    sBone* bone;
+    sBone* parent;
     int boneIndex;
     f32 angle;
     f32 angle2;
@@ -70,18 +32,18 @@ void TurnBoneToPoint(s32 index, Vec* target)
 
     if (fielder != NULL) {
         actor = fielder;
-        ref = &gModelSystem.slots[fielder->slot].ref;
+        ref = &gModelSystem._0060->slots[fielder->_255].node;
     } else {
-        actor = &gModelSystem.players[index];
-        ref = &gModelSystem.slots[index].ref;
+        actor = &gModelSystem.actorData[index];
+        ref = &gModelSystem._0060->slots[index].node;
     }
-    model = ref->model;
-    boneIndex = actor->headBone;
+    model = (Actor*)*ref;
+    boneIndex = actor->joints[9];
     if (boneIndex != 0xFFFF) {
-        bone = model->bones[boneIndex];
-        memcpy(&ctrl, &bone->ctrl, sizeof(Control));
-        parent = bone->parent;
-        PSMTXInverse(bone->mtx, m);
+        bone = model->boneArray[boneIndex];
+        memcpy(&ctrl, &bone->animationCtrl, sizeof(Control));
+        parent = (sBone*)bone->branch.Parent;
+        PSMTXInverse(bone->forwardMtx, m);
         PSMTXMultVec(m, target, &dir);
         dir.x = 0.0f;
         PSVECNormalize(&dir, &dir);
@@ -101,7 +63,7 @@ void TurnBoneToPoint(s32 index, Vec* target)
         q.w = cos(angle);
         CTRLSetQuat(&ctrl, q.x, q.y, q.z, q.w);
         CTRLBuildMatrix(&ctrl, m);
-        PSMTXConcat(parent->mtx, m, m);
+        PSMTXConcat(parent->forwardMtx, m, m);
         PSMTXInverse(m, m);
         PSMTXMultVec(m, target, &dir);
         PSVECNormalize(&dir, &dir);
@@ -117,13 +79,13 @@ void TurnBoneToPoint(s32 index, Vec* target)
         q2.y = axis.y * s;
         q2.z = axis.z * s;
         PSQUATMultiply(&q, &q2, &q);
-        CTRLSetQuat(&bone->ctrl, q.x, q.y, q.z, q.w);
+        CTRLSetQuat(&bone->animationCtrl, q.x, q.y, q.z, q.w);
         ACTBuildBoneMatrices(model, bone);
     }
 }
 
 // .text:0x80026130 size:0x4
 // The challenge scene calls this after TurnBoneToPoint. The retail body is empty.
-void fn_80026130(s32 index, void* data, f32 arg2)
+void TurnBoneToPointPostStub(s32 index, void* data, f32 arg2)
 {
 }

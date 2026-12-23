@@ -3,7 +3,7 @@
 
 #include "game/UnknownHomes_Game.h"
 
-extern UnkAC8Fielder g_Fielders[PLAYERS_PER_TEAM];
+extern InMemFielderType g_Fielders[PLAYERS_PER_TEAM];
 extern InMemRunningLogic g_RunningLogic;
 extern InMemScores g_Scores;
 

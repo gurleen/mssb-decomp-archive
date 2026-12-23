@@ -1,6 +1,6 @@
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
-#include "static/static_800A8518.h"
+#include "static/dvd_stream.h"
 
 // MWCC emits .bss in reverse declaration order.
 TeamSetup gGameSetup;

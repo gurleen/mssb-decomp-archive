@@ -1,18 +1,18 @@
 #include "game/game_batter.h"
-#include "game/rep_D68.h"
+#include "game/gameplay_tables.h"
 #include "static/scene.h"
 #include "game/UnknownHomes_Game.h"
-#include "game/rep_10E8.h"
+#include "game/pad_input.h"
 #define REP_HEADER_DATA repHeaderData_3_680
 #include "header_rep_data.h"
 
 #include "static/UnknownHomes_static.h"
-#include "game/rep_1838.h"
-#include "game/rep_540.h"
-#include "game/rep_1188.h"
-#include "game/rep_8C8.h"
-#include "game/rep_1F58.h"
-#include "game/rep_13B8.h"
+#include "game/game_math.h"
+#include "game/ball_physics.h"
+#include "game/player_constants.h"
+#include "game/batter_ai.h"
+#include "game/star_swing_fx.h"
+#include "game/baserunning.h"
 #include "musyx/musyx.h"
 
 extern struct {
@@ -242,7 +242,7 @@ int someAnimationIndFunction(void) {
     } else {
         r2 = inMemRoster[g_GameLogic.teamBatting][r].stats.CharID;
     }
-    if (fn_8001C67C_animation(r2, p2) == 0) {
+    if (ModelLoadCharacterAnimStep(r2, p2) == 0) {
         return 0;
     } else {
         return 1;
@@ -329,7 +329,7 @@ void batterHumanControlled(void) {
             }
         }
 
-        if (!g_Batter.swingInd && g_Pitcher.pitcherActionState != 4 && g_Pitcher.pitcherActionState != 5 &&
+        if (!g_Batter.swingInd && g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_NO_CONTACT && g_Pitcher.pitcherActionState != PITCHER_ACTION_STATE_HIT &&
             g_Batter._9C == 0) {
             if (g_Batter.buntStatus == BUNT_STATUS_NONE) {
                 if (ACTIVE_TUTORIAL() && g_Practice._1C6 != 0 && r26) {
@@ -531,7 +531,7 @@ void batterPreSwing_unused(void) {
                     g_Batter.isFullyCharged = true;
                 }
 
-                if (g_Pitcher.pitcherActionState >= 4) {
+                if (g_Pitcher.pitcherActionState >= PITCHER_ACTION_STATE_NO_CONTACT) {
                     g_Batter.chargeStatus = CHARGE_SWING_STAGE_RELEASE;
                 }
             }
@@ -581,7 +581,7 @@ static void UpdateChargeUp(void) {
                 }
                 g_Batter.isFullyCharged = true;
             }
-            if (g_Pitcher.pitcherActionState >= 4) {
+            if (g_Pitcher.pitcherActionState >= PITCHER_ACTION_STATE_NO_CONTACT) {
                 g_Batter.chargeStatus = CHARGE_SWING_STAGE_RELEASE;
             }
         }
@@ -947,10 +947,10 @@ void calculateHitVariables(void) {
 
             if (g_Ball.Hit_VerticalAngle > SANG_ANG_90) {
                 g_Ball.Hit_VerticalAngle = SANG_ANG_180 - g_Ball.Hit_VerticalAngle;
-                g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(SANG_ANG_180 + g_Ball.Hit_HorizontalAngle);
+                g_Ball.Hit_HorizontalAngle = NormalizeAngle(SANG_ANG_180 + g_Ball.Hit_HorizontalAngle);
             } else if (g_Ball.Hit_VerticalAngle < -SANG_ANG_90) {
                 g_Ball.Hit_VerticalAngle = SANG_ANG_360 + g_Ball.Hit_VerticalAngle;
-                g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(SANG_ANG_180 + g_Ball.Hit_HorizontalAngle);
+                g_Ball.Hit_HorizontalAngle = NormalizeAngle(SANG_ANG_180 + g_Ball.Hit_HorizontalAngle);
             } else if (g_Ball.Hit_VerticalAngle < 0) {
                 g_Ball.Hit_VerticalAngle = SANG_ANG_360 + g_Ball.Hit_VerticalAngle;
             }
@@ -1013,7 +1013,7 @@ void calculateHitVariables(void) {
 }
 
 // UNUSED .text:0x000124DC size:0x78 mapped:0x80650f64
-static void fn_3_124DC(void) {
+static void ApplyNonCaptainStarSwing(void) {
     g_Batter.nonCaptainStarSwingActivated = g_Batter.noncaptainStarSwing;
     switch (g_Batter.noncaptainStarSwing) {
         case REGULAR_STAR_SWING_POPFLY:
@@ -1248,7 +1248,7 @@ void calculateBallHorizontalAngleHit(void) {
         g_Ball.Hit_HorizontalAngle = g_Practice.practice_hitHorizontalAngle;
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ||
                g_Practice.practiceType_2 != PRACTICE_TYPE_FIELDING) {
-        g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(horizAngle);
+        g_Ball.Hit_HorizontalAngle = NormalizeAngle(horizAngle);
     }
     
 }
@@ -1371,9 +1371,9 @@ void calculateVerticalAngle(void) {
             }
 
             if (color == 1) {
-                g_UnkSound_32718._08 = 2;
+                g_PlayCallQueue._08 = 2;
             } else if (color == 2) {
-                g_UnkSound_32718._08 = 3;
+                g_PlayCallQueue._08 = 3;
             }
 
             if (trajOverrideCode == 0) {
@@ -1425,10 +1425,10 @@ skipRandomLaunchAngles:
     }
     if (g_Ball.Hit_VerticalAngle > 0x400) {
         g_Ball.Hit_VerticalAngle = 0x800 - g_Ball.Hit_VerticalAngle;
-        g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(g_Ball.Hit_HorizontalAngle + 0x800);
+        g_Ball.Hit_HorizontalAngle = NormalizeAngle(g_Ball.Hit_HorizontalAngle + 0x800);
     } else if (g_Ball.Hit_VerticalAngle < -0x400) {
         g_Ball.Hit_VerticalAngle = 0x1000 + g_Ball.Hit_VerticalAngle;
-        g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(g_Ball.Hit_HorizontalAngle + 0x800);
+        g_Ball.Hit_HorizontalAngle = NormalizeAngle(g_Ball.Hit_HorizontalAngle + 0x800);
     } else if (g_Ball.Hit_VerticalAngle < 0) {
         g_Ball.Hit_VerticalAngle = 0x1000 + g_Ball.Hit_VerticalAngle;
     }
@@ -1525,7 +1525,7 @@ void calculateHorizontalPower(void) {
             g_Ball.Hit_VerticalAngle =
                 RandomInt_Game_Range(lbl_3_data_2141C[g_Minigame.bODAngleIndexBasedOnHitPower + 1][0],
                                      lbl_3_data_2141C[g_Minigame.bODAngleIndexBasedOnHitPower + 1][1]);
-            g_UnkSound_32718._08 = 2;
+            g_PlayCallQueue._08 = 2;
         } else {
             g_Ball.Hit_VerticalAngle = RandomInt_Game_Range(lbl_3_data_2141C[0][0], lbl_3_data_2141C[0][1]);
             power *= 0.7f;
@@ -1634,7 +1634,7 @@ void calculateBuntHorizontalAngle(void) {
         }
     }
 
-    g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(horizAngle);
+    g_Ball.Hit_HorizontalAngle = NormalizeAngle(horizAngle);
     if (ACTIVE_TUTORIAL()) {
         g_Ball.Hit_HorizontalAngle = g_Practice.practice_hitHorizontalAngle;
     }
@@ -1666,10 +1666,10 @@ static void calculateBuntVerticalAngle_unused(void) {
 
     if (g_Ball.Hit_VerticalAngle > SANG_ANG_90) {
         g_Ball.Hit_VerticalAngle = SANG_ANG_180 - g_Ball.Hit_VerticalAngle;
-        g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(SANG_ANG_180 + g_Ball.Hit_HorizontalAngle);
+        g_Ball.Hit_HorizontalAngle = NormalizeAngle(SANG_ANG_180 + g_Ball.Hit_HorizontalAngle);
     } else if (g_Ball.Hit_VerticalAngle < -SANG_ANG_90) {
         g_Ball.Hit_VerticalAngle = SANG_ANG_360 + g_Ball.Hit_VerticalAngle;
-        g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(SANG_ANG_180 + g_Ball.Hit_HorizontalAngle);
+        g_Ball.Hit_HorizontalAngle = NormalizeAngle(SANG_ANG_180 + g_Ball.Hit_HorizontalAngle);
     } else if (g_Ball.Hit_VerticalAngle < 0) {
         g_Ball.Hit_VerticalAngle = SANG_ANG_360 + g_Ball.Hit_VerticalAngle;
     }

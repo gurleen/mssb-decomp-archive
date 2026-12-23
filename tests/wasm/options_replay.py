@@ -15,8 +15,8 @@ from harness import GameCube, compile_wasm
 
 
 SOURCES = ("game_defaults", "team_setup", "menu_screens",
-           ("static_80048EB8", "static_80062578", "selection_state", "static_80021188"))
-HANDLERS = {2: "fn_800494CC", 3: "fn_80049220"}
+           ("match_options_menu", "static_80062578", "selection_state", "sound_system"))
+HANDLERS = {2: "MatchOptionsGamePageInput", 3: "MatchOptionsControlPageInput"}
 # State read or written by the two handlers. Keep the large, unrelated roster out of each snapshot.
 REGIONS = {
     "settings": ("g_d_GameSettings", 0, 0x58),
@@ -85,7 +85,7 @@ def scenario(game, calls, phase, mode, mapping, first, second):
     for key, (name, offset, _) in REGIONS.items():
         game.cpu.mem_write(game.address[name] + offset, bytes(state[key]))
     calls.clear()
-    game.call("fn_8004A1BC")
+    game.call("MatchOptionsTask")
     result = {key: game.cpu.mem_read(game.address[name] + offset, size)
               for key, (name, offset, size) in REGIONS.items()}
     return dict(phase=phase, mode=mode, mapping=mapping, buttons=[first, second],

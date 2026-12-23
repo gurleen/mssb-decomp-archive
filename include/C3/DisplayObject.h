@@ -76,14 +76,14 @@ typedef struct DOLayout {
 
 void DOClearTevHook(void);
 void DOSetTevHook(DOTevCallback arg0);
-void fn_800B9950(u32 flags, f32 arg1, f32 arg2);
+void DOSetSphereMapOffset(u32 flags, f32 arg1, f32 arg2);
 void DOSetEnvHook(DOEnvCallback arg0);
 void SetFogNone(void);
 void SetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor color);
 void SetFogNoneAgain(void);
 void DOSetShineOverride(u32 arg0, f32 arg1);
 void DOSetLight(Light* light);
-s32 fn_800B9AB0(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, GXChannelID* chan, MtxPtr camera);
+s32 DOSetupSphereMapTev(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, GXChannelID* chan, MtxPtr camera);
 s32 DOSetupEnvMapTev(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, GXChannelID* chan, MtxPtr camera);
 void DODefaultUserTevMode(s32 mode, struct DODisplayObj* dispObj, MtxPtr camera, u8* numTexGens, u8* numStages);
 void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera);
@@ -91,7 +91,7 @@ void SetState(DisplayStateList* state, struct DODisplayObj* dispObj, MtxPtr came
 void GetColorFromQuant(void* color, u32 quantizeInfo, u8* r, u8* g, u8* b, u8* a);
 void DOVARender(struct DODisplayObj *dispObj, MtxPtr camera, u8 numLights, va_list *list);
 void DOVARenderSkin(struct DODisplayObj *dispObj, MtxPtr camera, MtxPtr mtxArray, MtxPtr invTransposeMtxArray, u8 numLights, va_list *list);
-void fn_800BC824(struct DODisplayObj* dispObj, GXTexObj* texObj);
+void DOSetProjTexObj(struct DODisplayObj* dispObj, GXTexObj* texObj);
 void DOSetWorldMatrix(struct DODisplayObj *dispObj, MtxPtr m);
 void InitDisplayObjWithLayout(struct DODisplayObj* dispObj, DOLayout* layout);
 void* LoadGeoPalette(DODisplayDataPtr pal);

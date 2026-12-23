@@ -1,4 +1,5 @@
 #include "game/field_sprites.h"
+#include "static/spani_enums.h"
 
 // Fielders that change animation during an at-bat and its replay.
 u8 lbl_3_data_69C0[16] = {
@@ -47,5 +48,5 @@ SpaniDesc lbl_3_data_69D0[41] = {
     { 0, 0x107, 0.0f, 0.0f, { 255, 255, 255, 255 }, 0, 4, 0xFF, 2, { 0, 0, 0 }, 0.03f, 0, 1, 0 },
     { 0, 0x107, 0.0f, 0.0f, { 255, 255, 255, 255 }, 0, 4, 0xFF, 2, { 0, 0, 0 }, 0.03f, 0, 1, 0 },
     { 0, 0x107, 0.0f, 0.0f, { 255, 255, 255, 255 }, 0, 4, 0xFF, 2, { 0, 0, 0 }, 0.03f, 0, 1, 0 },
-    { 3 },
+    { SPANI_DESC_KIND_END },
 };

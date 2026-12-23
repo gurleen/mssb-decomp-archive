@@ -5,15 +5,15 @@
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "C3/control.h"
-#include "game/rep_1D58.h"
+#include "game/stadium_objects.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/os.h"
 #include "Dolphin/rand.h"
 #include "musyx/musyx.h"
 #include "string.h"
-#include "static/static_80021188.h"
-#include "static/static_8005268C.h"
+#include "static/sound_system.h"
+#include "static/cameras.h"
 
 typedef struct {
     /* 0x00 */ void* _00;
@@ -179,7 +179,7 @@ extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 
-// fn_3_E6A48, fn_3_E6D90 and StaC6BuildObjs read these from one pool base, so they are static
+// StaC6PanelDrawNoRecolor, StaC6PanelDraw and StaC6BuildObjs read these from one pool base, so they are static
 static GXColor lbl_3_data_19018[3] = { { 0xBE, 0x00, 0x00, 0xFF }, { 0xC8, 0x76, 0x00, 0xFF }, { 0x00, 0xA0, 0x00, 0xFF } };
 static GXColor lbl_3_data_19024[9][3] = {
     { { 0x05, 0x48, 0x00, 0xFF }, { 0x0D, 0xB4, 0x00, 0xFF }, { 0x12, 0xFA, 0x00, 0xFF } },
@@ -282,7 +282,7 @@ u8 lbl_3_data_1976C = 1;
 
 extern StaC6ModelTable* ActorObjectInitTable(u16 count);
 extern void ActorObjectCreate(StaC6ModelTable* table, u16 first, u16 last, void* model, void* anim, s32 arg5);
-extern void fn_800BD478(StaC6Model* model, void* file);
+extern void ActorObjectSetShadowTexture(StaC6Model* model, void* file);
 extern void ActorObjectSetDrawArgs(StaC6Model* model, s32 count, ...);
 extern void ActorObjectUpdateBones(StaC6Model* model);
 extern void ActorObjectDraw(StaC6Model* model, Mtx camera);
@@ -339,7 +339,7 @@ void StaC6Setup(void** files) {
     StaC6Model* model;
     u32 i;
 
-    g_StadiumObjState._18 = fn_3_E7424;
+    g_StadiumObjState._18 = StaC6FrameUpdate;
     g_StadiumObjState._6C = 0;
     indices = g_StadiumObjState._34 = _OSAllocFromHeap(4, 0x2F * sizeof(s32));
     RelocateStadiumResources(lbl_3_data_19610, 0x2F, files, indices);
@@ -385,7 +385,7 @@ void StaC6Setup(void** files) {
 
     g_StadiumObjState._6D = 30;
     for (i = 0; i < g_StadiumObjState._6D; i++) {
-        fn_800BD478(&gModelSystem._6C->models[i], files[indices[i + 1]]);
+        ActorObjectSetShadowTexture(&gModelSystem._6C->models[i], files[indices[i + 1]]);
     }
     for (i = 0; i < 30; i++) {
         ActorObjectSetDrawArgs(&gModelSystem._6C->models[i], 4, g_StadiumObjState._20, g_StadiumObjState._24,
@@ -477,7 +477,7 @@ u8 StaC6BuildObjs(void** files, s32* indices) {
         entry->_B4 = &lbl_3_data_19024[entry->type][1];
         entry->_B0 = &lbl_3_data_19024[entry->type][2];
         entry->_BC = &lbl_3_data_19024[8][1];
-        fn_3_E6528(entry);
+        StaC6PanelResetColor(entry);
         draw->_90_5 = 0;
         draw->_92 = 0xFF;
         draw->_8C = NULL;
@@ -518,7 +518,7 @@ u8 StaC6BuildObjs(void** files, s32* indices) {
         entry->_B4 = &lbl_3_data_19024[entry->type - 8][1];
         entry->_B0 = &lbl_3_data_19024[entry->type - 8][2];
         entry->_BC = &lbl_3_data_19024[8][1];
-        fn_3_E6528(entry);
+        StaC6PanelResetColor(entry);
         draw->_90_5 = 0;
         draw->_92 = 0xFF;
         draw->_8C = NULL;
@@ -691,8 +691,8 @@ void StaC6ObjInstallCallbacks(void* arg) {
     case 13:
     case 14:
     case 15:
-        draw->_80 = fn_3_E7364;
-        draw->_84 = fn_3_E6D90;
+        draw->_80 = StaC6PanelOnHit;
+        draw->_84 = StaC6PanelDraw;
         lbl_3_bss_AEAC++;
         break;
     case 16:
@@ -702,16 +702,16 @@ void StaC6ObjInstallCallbacks(void* arg) {
     case 20:
     case 21:
     case 22:
-        draw->_7C = fn_3_E698C;
-        draw->_84 = fn_3_E68A8;
+        draw->_7C = StaC6SlotAnimate;
+        draw->_84 = StaC6SlotDrawAttachment;
         break;
     case 23:
-        draw->_84 = fn_3_E6798;
-        draw->_88 = fn_3_E671C;
+        draw->_84 = StaC6SlotBoardShowFlagged;
+        draw->_88 = StaC6SlotBoardRestoreParts;
         break;
     case 24:
-        draw->_84 = fn_3_E6684;
-        draw->_88 = fn_3_E6638;
+        draw->_84 = StaC6BaseBoardShowRunners;
+        draw->_88 = StaC6BaseBoardRestoreParts;
         break;
     case 26:
         draw->_7C = StaC6LoopAnimShort;
@@ -822,7 +822,7 @@ struct StadiumObjectCollision* StaC6HazardMatrix(s32 idx, Mtx m) {
 }
 
 // .text:0x000E7424 size:0xF8 mapped:0x807264B8
-void fn_3_E7424(void) {
+void StaC6FrameUpdate(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
         lbl_3_bss_AE88++;
         lbl_3_bss_AE80[0] = g_Minigame._1914 != 0;
@@ -842,7 +842,7 @@ void fn_3_E7424(void) {
 }
 
 // .text:0x000E7388 size:0x9C mapped:0x8072641C
-void fn_3_E7388(Mtx view, StadiumSort1D58* out) {
+void StaC6BuildObjSortList(Mtx view, StadiumSort1D58* out) {
     StaC6Draw* draw;
     StadiumSort1D58* p;
     StaC6Draw* draw2;
@@ -872,23 +872,23 @@ void fn_3_E7388(Mtx view, StadiumSort1D58* out) {
 }
 
 // .text:0x000E7364 size:0x24 mapped:0x807263F8
-void fn_3_E7364(s32 idx) {
+void StaC6PanelOnHit(s32 idx) {
     StaC6Draw* draw = &g_StadiumObjState._00[idx];
     lbl_3_data_19640 = draw->_C0;
 }
 
 // .text:0x000E7350 size:0x14 mapped:0x807263E4
-void fn_3_E7350(void) {
+void StaC6LatchHitPanel(void) {
     lbl_3_data_1963F = lbl_3_data_19640;
 }
 
 // .text:0x000E6D90 size:0x5C0 mapped:0x80725E24
-void fn_3_E6D90(void* arg) {
+void StaC6PanelDraw(void* arg) {
     StaC6Draw* draw = arg;
 
-    fn_3_E5A84(draw);
+    StaC6PanelUpdateMatrices(draw);
     if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
-        fn_3_E6528(draw);
+        StaC6PanelResetColor(draw);
         if (lbl_3_bss_AE52) {
             lbl_3_bss_AE52 = 0;
         }
@@ -926,23 +926,23 @@ void fn_3_E6D90(void* arg) {
         draw->_BC = &lbl_3_data_19024[8][2];
         draw->_C2 = 1;
     }
-    fn_3_E5FEC(draw);
-    fn_3_E6578(draw);
+    StaC6PanelApplyColors(draw);
+    StaC6PanelSetTevMode(draw);
     if (draw->_9C != NULL) {
-        ActorObjectDraw(draw->_9C, fn_80052768_getCamera(GetCurrentCamera())->view);
+        ActorObjectDraw(draw->_9C, GetCamera(GetCurrentCamera())->view);
         draw->_9C->_00->_18[2]->_14 = draw->_9C->_00->_18[2]->_18;
     }
 }
 
 // .text:0x000E6A48 size:0x348 mapped:0x80725ADC
-void fn_3_E6A48(void* arg) {
+void StaC6PanelDrawNoRecolor(void* arg) {
     StaC6Draw* draw = arg;
 
-    fn_3_E5A84(draw);
-    fn_3_E6578(draw);
+    StaC6PanelUpdateMatrices(draw);
+    StaC6PanelSetTevMode(draw);
     if (draw->_9C != NULL) {
-        fn_3_E5FEC(draw);
-        ActorObjectDraw(draw->_9C, fn_80052768_getCamera(GetCurrentCamera())->view);
+        StaC6PanelApplyColors(draw);
+        ActorObjectDraw(draw->_9C, GetCamera(GetCurrentCamera())->view);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyFieldBallStateResult != 0 &&
         g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[draw->type] && lbl_3_data_1963F == draw->_C0 &&
@@ -953,7 +953,7 @@ void fn_3_E6A48(void* arg) {
 }
 
 // .text:0x000E698C size:0xBC mapped:0x80725A20
-void fn_3_E698C(void* arg) {
+void StaC6SlotAnimate(void* arg) {
     StaC6Draw* draw = arg;
     StaC6Actor* actor = draw->_74->_00;
     f32 frame = ACTGetAnimTime(draw->_74->_00);
@@ -969,7 +969,7 @@ void fn_3_E698C(void* arg) {
 }
 
 // .text:0x000E68A8 size:0xE4 mapped:0x8072593C
-void fn_3_E68A8(void* arg) {
+void StaC6SlotDrawAttachment(void* arg) {
     StaC6Draw* draw = arg;
     StaC6Actor* actor = draw->_9C->_00;
     f32 frame;
@@ -983,7 +983,7 @@ void fn_3_E68A8(void* arg) {
         ACTSetAnimTime(actor, frame);
         ActorObjectUpdateBones(draw->_9C);
         draw->_9C->_00->_98 = ACTCullTest(0, draw->_9C->_00, GetCameraSnapshot(GetCurrentCamera())->view);
-        ActorObjectDraw(draw->_9C, fn_80052768_getCamera(GetCurrentCamera())->view);
+        ActorObjectDraw(draw->_9C, GetCamera(GetCurrentCamera())->view);
     }
 }
 
@@ -1005,7 +1005,7 @@ void StaC6ResetSlotAnims(void) {
 }
 
 // .text:0x000E6798 size:0x5C mapped:0x8072582C
-void fn_3_E6798(void* arg) {
+void StaC6SlotBoardShowFlagged(void* arg) {
     StaC6Draw* draw = arg;
     StaC6Actor* actor = draw->_74->_00;
     s32 i;
@@ -1020,7 +1020,7 @@ void fn_3_E6798(void* arg) {
 }
 
 // .text:0x000E671C size:0x7C mapped:0x807257B0
-void fn_3_E671C(void* arg) {
+void StaC6SlotBoardRestoreParts(void* arg) {
     StaC6Draw* draw = arg;
     StaC6Actor* actor = draw->_74->_00;
     s32 i;
@@ -1031,7 +1031,7 @@ void fn_3_E671C(void* arg) {
 }
 
 // .text:0x000E6684 size:0x98 mapped:0x80725718
-void fn_3_E6684(void* arg) {
+void StaC6BaseBoardShowRunners(void* arg) {
     StaC6Draw* draw = arg;
     StaC6Bone* bone;
     s32 i;
@@ -1047,7 +1047,7 @@ void fn_3_E6684(void* arg) {
 }
 
 // .text:0x000E6638 size:0x4C mapped:0x807256CC
-void fn_3_E6638(void* arg) {
+void StaC6BaseBoardRestoreParts(void* arg) {
     StaC6Draw* draw = arg;
     draw->_74->_00->_18[0]->_14 = draw->_74->_00->_18[0]->_18;
     draw->_74->_00->_18[1]->_14 = draw->_74->_00->_18[1]->_18;
@@ -1055,7 +1055,7 @@ void fn_3_E6638(void* arg) {
 }
 
 // .text:0x000E6578 size:0xC0 mapped:0x8072560C
-void fn_3_E6578(StaC6Draw* draw) {
+void StaC6PanelSetTevMode(StaC6Draw* draw) {
     StaC6Shape* shape;
     StaC6DispState* state;
 
@@ -1077,14 +1077,14 @@ void fn_3_E6578(StaC6Draw* draw) {
 }
 
 // .text:0x000E6528 size:0x50 mapped:0x807255BC
-void fn_3_E6528(StaC6Draw* draw) {
+void StaC6PanelResetColor(StaC6Draw* draw) {
     memcpy(&draw->color, draw->_B4, 4);
     draw->_BC = &lbl_3_data_19024[8][1];
     draw->_C2 = 0;
 }
 
 // .text:0x000E64A8 size:0x80 mapped:0x8072553C
-GXColor* fn_3_E64A8(void) {
+GXColor* StaC6GetRandomColor(void) {
     switch ((u8)(rand() % 3)) {
     case 0:
         return &lbl_3_data_19018[0];
@@ -1096,7 +1096,7 @@ GXColor* fn_3_E64A8(void) {
 }
 
 // .text:0x000E6410 size:0x98 mapped:0x807254A4
-void fn_3_E6410(StaC6Draw* draw) {
+void StaC6PickNextBlendColor(StaC6Draw* draw) {
     GXColor* colors[3];
     s32 n;
     s32 i;
@@ -1112,7 +1112,7 @@ void fn_3_E6410(StaC6Draw* draw) {
 }
 
 // .text:0x000E5FEC size:0x424 mapped:0x80725080
-void fn_3_E5FEC(StaC6Draw* draw) {
+void StaC6PanelApplyColors(StaC6Draw* draw) {
     StaC6Tex* tex;
     void* data;
 
@@ -1246,7 +1246,7 @@ void StaC6DecodeTexel(GXColor* dst, u8 format, void* src) {
 }
 
 // .text:0x000E5E14 size:0x5C mapped:0x80724EA8
-s32 fn_3_E5E14(StaC6Shape* shape) {
+s32 StaC6GetTexelSize(StaC6Shape* shape) {
     switch ((u8)(shape->_04->format >> 4)) {
     case GX_RGB565:
     case GX_RGBA4:
@@ -1279,7 +1279,7 @@ void StaC6ObjBlendColor(StaC6Draw* draw, f32 t) {
 }
 
 // .text:0x000E5A84 size:0x238 mapped:0x80724B18
-void fn_3_E5A84(StaC6Draw* draw) {
+void StaC6PanelUpdateMatrices(StaC6Draw* draw) {
     Control control;
     Mtx mtx;
     StaC6Bone* bone;

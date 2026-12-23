@@ -989,7 +989,7 @@ typedef struct _GameControlsStruct {
 
 extern GameControlsStruct g_GameLogic;
 
-typedef struct _UnkSimulationRelatedStruct {
+typedef struct _SimulationState {
     /*0x00*/ u32 randomState;
     /*0x04*/ u8 loadingState;
     /*0x05*/ u8 delaySimulation;
@@ -998,9 +998,9 @@ typedef struct _UnkSimulationRelatedStruct {
     /*0x08*/ u8 _08; // endDemo?
     /*0x09*/ u8 _09;
     // padding 2 bytes
-} UnkSimulationRelatedStruct; // size: 0xC
+} SimulationState; // size: 0xC
 
-extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
+extern SimulationState g_UnkSimulation_31AC0;
 
 typedef struct _SomeStarDashStruct {
     /*0x000*/ s16 _0[2];
@@ -1050,8 +1050,8 @@ typedef struct _BB_barrelStruct {
     /*0x033*/ u8 pad;
 } BB_barrelStruct; // size: 0x34
 
-// One of Star Dash's (rep_3520) four objects, at g_Minigame + 0xBB0
-typedef struct Unk3520Obj {
+// One of Star Dash's (star_dash) four objects, at g_Minigame + 0xBB0
+typedef struct StarDashBlock {
     /* 0x00 */ Vec _0;
     /* 0x0C */ Vec _C;
     /* 0x18 */ Vec _18;
@@ -1064,9 +1064,9 @@ typedef struct Unk3520Obj {
     /* 0x3D */ u8 _3D;
     /* 0x3E */ u8 _3E;
     /* 0x3F */ u8 _3F;
-} Unk3520Obj; // size: 0x40
+} StarDashBlock; // size: 0x40
 
-typedef struct _UnkStructMinigame {
+typedef struct _StarDashBagView {
     /*0x000*/ VecXYZ _0;
     /*0x00C*/ VecXYZ _C;
     /*0x018*/ s32 _18;
@@ -1077,11 +1077,11 @@ typedef struct _UnkStructMinigame {
     /*0x044*/ VecXYZ _44;
     /*0x050*/ VecXYZ _50;
     /*0x05C*/ VecXYZ _5C;
-} UnkStructMinigame; // size: 0x68
+} StarDashBagView; // size: 0x68
 
 typedef struct _MiniGameControlStruct {
     /*0x000*/ s8 characterIndex[4];
-    /*0x004*/ u8 _4[4]; // one per player, read by MinigameHowToPlayTask (rep_3448)
+    /*0x004*/ u8 _4[4]; // one per player, read by MinigameHowToPlayTask (minigame_hud)
     /*0x008*/ u8 _8[4];
     /*0x00C*/ u8 cpuControlled[4];
     /*0x010*/ u8 aIStrength[4];
@@ -1093,7 +1093,7 @@ typedef struct _MiniGameControlStruct {
     /*0x028*/ s8 _28[4];
 } MiniGameControlStruct; // size: 0x2C
 
-typedef struct _MiniGameUnk19E8 {
+typedef struct _MinigameCharSelect {
     /*0x0*/ s8 _0;
     /*0x1*/ s8 _1;
     /*0x2*/ s8 _2;
@@ -1103,7 +1103,7 @@ typedef struct _MiniGameUnk19E8 {
     /*0x6*/ s8 _6;
     /*0x7*/ s8 _7;
     /*0x8*/ s8 _8;
-} MiniGameUnk19E8; // size: 0x9
+} MinigameCharSelect; // size: 0x9
 
 /*foul	1
 caught	2
@@ -1158,7 +1158,7 @@ typedef enum _WALL_BALL_GAME_STATE {
 } WALL_BALL_GAME_STATE;
 
 // g_Minigame's three entries in this minigame
-typedef struct Unk37A8Entry {
+typedef struct PiranhaPanicPlant {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec rot;
     /* 0x18 */ s16 _18;
@@ -1180,10 +1180,10 @@ typedef struct Unk37A8Entry {
     /* 0x34 */ s8 _34;
     /* 0x35 */ s8 _35;
     /* 0x36 */ u8 _36[0x38 - 0x36];
-} Unk37A8Entry; // size: 0x38
+} PiranhaPanicPlant; // size: 0x38
 
 // A piranha, 40 of them at g_Minigame._A8
-typedef struct Unk37A8Piranha {
+typedef struct PiranhaPanicShot {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec vel;
     /* 0x18 */ f32 _18;
@@ -1193,19 +1193,19 @@ typedef struct Unk37A8Piranha {
     /* 0x24 */ u8 _24[0x26 - 0x24];
     /* 0x26 */ u8 active;
     /* 0x27 */ u8 _27;
-} Unk37A8Piranha; // size: 0x28
+} PiranhaPanicShot; // size: 0x28
 
 // A CPU player's state, one per player at g_Minigame._1DCC
-typedef struct Unk37A8Cpu {
+typedef struct PiranhaPanicCpu {
     /* 0x0 */ s16 _0;
     /* 0x2 */ s8 _2;
     /* 0x3 */ s8 _3;
-} Unk37A8Cpu; // size: 0x4
+} PiranhaPanicCpu; // size: 0x4
 
-// Piranha Panic (rep_37A8)'s layout of MiniGameStruct, a union member over its fields
-typedef struct Unk37A8Minigame {
-    /* 0x0000 */ Unk37A8Entry _0000[3];
-    /* 0x00A8 */ Unk37A8Piranha _00A8[40];
+// Piranha Panic (piranha_panic)'s layout of MiniGameStruct, a union member over its fields
+typedef struct PiranhaPanicState {
+    /* 0x0000 */ PiranhaPanicPlant _0000[3];
+    /* 0x00A8 */ PiranhaPanicShot _00A8[40];
     /* 0x06E8 */ u8 _06E8[0x17C8 - 0x6E8];
     /* 0x17C8 */ s16 _17C8[50];
     /* 0x182C */ u8 _182C[0x193A - 0x182C];
@@ -1231,74 +1231,74 @@ typedef struct Unk37A8Minigame {
     /* 0x1CA2 */ u8 _1CA2[0x1CA9 - 0x1CA2];
     /* 0x1CA9 */ u8 _1CA9[4];
     /* 0x1CAD */ u8 _1CAD[0x1DCC - 0x1CAD];
-    /* 0x1DCC */ Unk37A8Cpu _1DCC[4];
-} Unk37A8Minigame;
+    /* 0x1DCC */ PiranhaPanicCpu _1DCC[4];
+} PiranhaPanicState;
 
 
 // A spoke's end points, one per player at g_Minigame._1CE8
-typedef struct Unk3520Spoke {
+typedef struct StarDashRay {
     /* 0x00 */ VecXYZ start;
     /* 0x0C */ VecXYZ end;
-} Unk3520Spoke; // size: 0x18
+} StarDashRay; // size: 0x18
 
 // The pieces along the spokes, at g_Minigame._A8
-typedef struct Unk3520Piece {
+typedef struct StarDashRayPoint {
     /* 0x00 */ Vec pos;
     /* 0x0C */ u8 _0C[0x22 - 0xC];
     /* 0x22 */ s16 _22;
     /* 0x24 */ u8 _24[2];
     /* 0x26 */ u8 _26;
     /* 0x27 */ u8 _27;
-} Unk3520Piece; // size: 0x28
+} StarDashRayPoint; // size: 0x28
 
 // The bonus box, at g_Minigame._CB0
-typedef struct Unk3520Box {
+typedef struct StarDashRollObj {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec vel;
     /* 0x18 */ u8 _18[0x1C - 0x18];
     /* 0x1C */ s16 _1C;
     /* 0x1E */ u8 _1E;
-} Unk3520Box; // size: 0x20
+} StarDashRollObj; // size: 0x20
 
 // The coin bag, at g_Minigame._B6C
-typedef struct Unk3520Bag {
+typedef struct StarDashStarBag {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec vel;
     /* 0x18 */ s32 coins[10];
     /* 0x40 */ u8 active;
     /* 0x41 */ u8 _41[3];
-} Unk3520Bag; // size: 0x44
+} StarDashStarBag; // size: 0x44
 
 // One per player, at g_Minigame._1DCC
-typedef struct Unk3520Cpu {
+typedef struct StarDashCpuPlayer {
     /* 0x0 */ f32 _0;
     /* 0x4 */ s16 _4;
     /* 0x6 */ u8 _6;
     /* 0x7 */ s8 _7;
-} Unk3520Cpu; // size: 0x8
+} StarDashCpuPlayer; // size: 0x8
 
 // The CPU players' state, at g_Minigame._1DCC
-typedef struct Unk3520Ai {
-    /* 0x00 */ Unk3520Cpu cpu[4];
+typedef struct StarDashAi {
+    /* 0x00 */ StarDashCpuPlayer cpu[4];
     /* 0x20 */ f32 sin;
     /* 0x24 */ f32 cos;
-} Unk3520Ai;
+} StarDashAi;
 
-// Star Dash (rep_3520)'s layout of MiniGameStruct, a union member over its fields
-typedef struct Unk3520Minigame {
+// Star Dash (star_dash)'s layout of MiniGameStruct, a union member over its fields
+typedef struct StarDashState {
     /* 0x0000 */ u8 _0000[0xA8];
-    /* 0x00A8 */ Unk3520Piece pieces[40];
+    /* 0x00A8 */ StarDashRayPoint pieces[40];
     /* 0x06E8 */ u8 _06E8[0xB6C - 0x6E8];
-    /* 0x0B6C */ Unk3520Bag bag;
-    /* 0x0BB0 */ Unk3520Obj objs[4];
-    /* 0x0CB0 */ Unk3520Box box;
+    /* 0x0B6C */ StarDashStarBag bag;
+    /* 0x0BB0 */ StarDashBlock objs[4];
+    /* 0x0CB0 */ StarDashRollObj box;
     /* 0x0CD0 */ Vec coinPos[100];
     /* 0x1180 */ Vec coinVel[100];
     /* 0x1630 */ u8 _1630[0x1CE8 - 0x1630];
-    /* 0x1CE8 */ Unk3520Spoke spokes[4];
+    /* 0x1CE8 */ StarDashRay spokes[4];
     /* 0x1D48 */ u8 _1D48[0x1DCC - 0x1D48];
-    /* 0x1DCC */ Unk3520Ai ai;
-} Unk3520Minigame;
+    /* 0x1DCC */ StarDashAi ai;
+} StarDashState;
 
 typedef struct _MiniGameStruct {
     // The fields below form one struct in a union with Piranha Panic's layout; they keep
@@ -1454,7 +1454,7 @@ typedef struct _MiniGameStruct {
     /*0x860*/ BB_barrelStruct barrels[15];
     union {
         struct {
-    /*0xB6C*/ UnkStructMinigame _B6C;
+    /*0xB6C*/ StarDashBagView _B6C;
     /*0xBD4*/ VecXYZ _BD4;
     /*0xBE0*/ f32 _BE0;
     /*0xBE4*/ f32 _BE4;
@@ -1473,10 +1473,10 @@ typedef struct _MiniGameStruct {
     /*0xCAD*/ u8 _CAD;
     /*0xCAE*/ u8 pad4[2];
         };
-        // Star Dash (rep_3520) keeps its four objects here, after its coin bag
+        // Star Dash (star_dash) keeps its four objects here, after its coin bag
         struct {
             /*0xB6C*/ u8 _B6C_starDash[0x44];
-            /*0xBB0*/ Unk3520Obj starDashObjs[4];
+            /*0xBB0*/ StarDashBlock starDashObjs[4];
         };
     };
     /*0xCB0*/ f32 _CB0;
@@ -1498,7 +1498,7 @@ typedef struct _MiniGameStruct {
     /*0x1890*/ s16 miniGameCurrentPoints[4];
     /*0x1898*/ s16 miniGameLatestPoints[4];
     /*0x18A0*/ u16 _18A0;
-    // Barrel Batter (rep_31F0) names these two; Chain Chomp Sprint (rep_36D8) indexes them
+    // Barrel Batter (bobomb_derby) names these two; Chain Chomp Sprint (chain_chomp_sprint) indexes them
     union {
         struct {
             /*0x18A2*/ s16 bB_bombBarrelHitInd;
@@ -1539,7 +1539,7 @@ typedef struct _MiniGameStruct {
     /*0x1911*/ u8 _1911;
     /*0x1912*/ u8 pointsTargetReachedInd;
     /*0x1913*/ u8 _1913;
-    // sta_c6 reads these one by one, Toy Field (rep_28A8) loops over _1914_arr
+    // sta_c6 reads these one by one, Toy Field (toy_field) loops over _1914_arr
     union {
         struct {
             /*0x1914*/ u8 _1914;
@@ -1613,7 +1613,7 @@ typedef struct _MiniGameStruct {
     /*0x19E5*/ u8 _19E5;
     /*0x19E6*/ u8 _19E6;
     /*0x19E7*/ u8 _19E7;
-    /*0x19E8*/ MiniGameUnk19E8 _19E8[4];
+    /*0x19E8*/ MinigameCharSelect _19E8[4];
     /*0x1A0C*/ s8 _1A0C;
     /*0x1A0D*/ u8 _1A0D;
     /*0x1A0E*/ u8 _1A0E;
@@ -1697,7 +1697,7 @@ typedef struct _MiniGameStruct {
     /*0x1AF8*/ s16 _1AF8;
     /*0x1AFA*/ s16 _1AFA;
     /*0x1AFC*/ s16 _1AFC;
-    // Chain Chomp Sprint (rep_36D8) indexes _1AFE, _1B08, _1B1A, _1B20 and _1B26
+    // Chain Chomp Sprint (chain_chomp_sprint) indexes _1AFE, _1B08, _1B1A, _1B20 and _1B26
     /*0x1AFE*/ s16 _1AFE[4];
     /*0x1B06*/ s16 _1B06;
     /*0x1B08*/ s16 _1B08[6];
@@ -1710,7 +1710,7 @@ typedef struct _MiniGameStruct {
     /*0x1B2E*/ u8 _1B2E;
     /*0x1B2F*/ u8 _1B2F[4];
     /*0x1B33*/ u8 _1B33;
-    /*0x1B34*/ s16 _1B34[4]; // per player, read by fn_3_60D80 (rep_E08)
+    /*0x1B34*/ s16 _1B34[4]; // per player, read by PlayMotionPiranhaPanicThrow (play_motion)
     /*0x1B3C*/ s16 _1B3C;
     /*0x1B3E*/ u8 _1B3E[6];
     /*0x1B44*/ s16 _1B44;
@@ -1775,8 +1775,8 @@ typedef struct _MiniGameStruct {
     /*0x1C81*/ u8 _1C81[9];
     /*0x1C8A*/ u8 _1C8A[4];
     /*0x1C8E*/ u8 _1C8E[4];
-    /*0x1C92*/ s8 _1C92[8]; // s8: fn_3_60D80 (rep_E08) compares with cmpwi
-    // Piranha Panic (rep_37A8) loops over four bytes here; FielderIsMovementBlocked indexes them per player
+    /*0x1C92*/ s8 _1C92[8]; // s8: PlayMotionPiranhaPanicThrow (play_motion) compares with cmpwi
+    // Piranha Panic (piranha_panic) loops over four bytes here; FielderIsMovementBlocked indexes them per player
     union {
         struct {
             /*0x1C9A*/ u8 _1C9A;
@@ -1812,7 +1812,7 @@ typedef struct _MiniGameStruct {
             /*0x1D40*/ f32 _1D40;
             /*0x1D44*/ f32 _1D44;
         };
-        // Star Dash (rep_3520) keeps each spoke's start and end points here
+        // Star Dash (star_dash) keeps each spoke's start and end points here
         /*0x1CE8*/ VecXYZ starDashSpokes[4][2];
     };
     /*0x1D48*/ f32 _1D48;
@@ -1839,27 +1839,27 @@ typedef struct _MiniGameStruct {
     /*0x1DC4*/ u8 pitchingCpuInput[4];
     /*0x1DC8*/ u8 fieldingCpuInput[4];
     /*0x1DCC*/ s16 _1DCC;
-    // Minigames share these fields: Wall Ball (rep_3290) reads _1DCE, _1DCF and _1DD0,
-    // Bob-omb Derby (rep_31F0) _1DCE_s16 and _1DD0_u8
+    // Minigames share these fields: Wall Ball (wall_ball) reads _1DCE, _1DCF and _1DD0,
+    // Bob-omb Derby (bobomb_derby) _1DCE_s16 and _1DD0_u8
     union {
         struct {
             /*0x1DCE*/ u8 _1DCE;
             /*0x1DCF*/ s8 _1DCF;
         };
         /*0x1DCE*/ s16 _1DCE_s16;
-        /*0x1DCE*/ u16 _1DCE_u16; // Barrel Batter (rep_34B0): the CPU's swing buttons
+        /*0x1DCE*/ u16 _1DCE_u16; // Barrel Batter (barrel_batter): the CPU's swing buttons
     };
     union {
         /*0x1DD0*/ s8 _1DD0;
         /*0x1DD0*/ u8 _1DD0_u8;
     };
     /*0x1DD1*/ u8 _1DD1;
-    /*0x1DD2*/ s8 _1DD2; // Barrel Batter (rep_34B0): sort direction of the CPU's target barrels
+    /*0x1DD2*/ s8 _1DD2; // Barrel Batter (barrel_batter): sort direction of the CPU's target barrels
     /*0x1DD3*/ u8 _1DD3[0x1DEC - 0x1DD3];
     /*0x1DEC*/ f32 _1DEC;
     /*0x1DF0*/ f32 _1DF0;
-    // Bob-omb Derby (rep_31F0) reads _1DF4 to _1DF7, Barrel Batter (rep_34B0) stores _1DF4_s16,
-    // rep_3448 keeps one score per player in _1DF4_arr; rep_3448's PiranhaPanicHudScoreTask and Star Dash (rep_3520)
+    // Bob-omb Derby (bobomb_derby) reads _1DF4 to _1DF7, Barrel Batter (barrel_batter) stores _1DF4_s16,
+    // minigame_hud keeps one score per player in _1DF4_arr; minigame_hud's PiranhaPanicHudScoreTask and Star Dash (star_dash)
     // keep per-player flags in _1DF4_u8
     union {
         struct {
@@ -1879,7 +1879,7 @@ typedef struct _MiniGameStruct {
     /*0x1E01*/ u8 _1E01;
     /*0x1E02*/ u8 _1E02;
     /*0x1E03*/ u8 _1E03;
-    /*0x1E04*/ void* _1E04; // a task from fn_800B0A5C_insertQueue
+    /*0x1E04*/ void* _1E04; // a task from InsertQueue
     /*0x1E08*/ u8 _1E08[4][2];
     /*0x1E10*/ s16 _1E10[6];
     /*0x1E1C*/ u8 _1E1C[6];
@@ -1888,8 +1888,8 @@ typedef struct _MiniGameStruct {
     /*0x1E2A*/ u8 _1E2A;
     /*0x1E2B*/ u8 _1E2B;
         };
-        /*0x0000*/ Unk37A8Minigame piranhaPanic;
-        /*0x0000*/ Unk3520Minigame starDash;
+        /*0x0000*/ PiranhaPanicState piranhaPanic;
+        /*0x0000*/ StarDashState starDash;
     };
 } MiniGameStruct; // size: 0x1E2C
 
@@ -1935,7 +1935,7 @@ extern GameVoiceState gMusicState;
 
 typedef struct {
     /* 0x0 */ s16 _00;
-    // A five-entry queue: rep_CC8 fills the first free slot, rep_16B8 shifts it
+    // A five-entry queue: play_call_queue fills the first free slot, hud_elements shifts it
     union {
         /* 0x2 */ u8 queue[5];
         struct {
@@ -1948,9 +1948,9 @@ typedef struct {
     };
     /* 0x7 */ u8 _07;
     /* 0x8 */ u8 _08;
-} lbl_3_common_bss_32718_struct;
+} PlayCallQueue;
 
-extern lbl_3_common_bss_32718_struct g_UnkSound_32718;
+extern PlayCallQueue g_PlayCallQueue;
 
 typedef struct {
     /* 0x00 */ f32 aIDifficultyMultiplierArray[2];
@@ -2038,7 +2038,7 @@ typedef struct {
             /* 0xBA */ u8 _BA;
             /* 0xBB */ u8 _BB;
         };
-        // Per-player state of the minigame fielder AI (rep_AC8's MinigameCpuFielderMove)
+        // Per-player state of the minigame fielder AI (fielding's MinigameCpuFielderMove)
         struct {
             /* 0x7C */ VecXZ mgTarget[4];
             /* 0x9C */ s16 mgTimer[4];
@@ -2052,12 +2052,12 @@ typedef struct {
 
 extern AIStruct g_AiLogic;
 
-typedef struct Unk3090Spline {
-    /* 0x00 */ struct Unk3090CtrlPoint* _00;
+typedef struct CameraSpline {
+    /* 0x00 */ struct CameraCtrlPoint* _00;
     /* 0x04 */ s32 _04;
     /* 0x08 */ s32 _08;
     /* 0x0C */ Vec _0C;
-    /* 0x18 */ struct Unk3090Key* _18;
+    /* 0x18 */ struct CameraPathSample* _18;
     /* 0x1C */ s32 _1C;
     /* 0x20 */ s32 _20;
     /* 0x24 */ s32 _24;
@@ -2069,9 +2069,9 @@ typedef struct Unk3090Spline {
     /* 0x3C */ s32 _3C;
     /* 0x40 */ s32 _40;
     /* 0x44 */ f32 _44;
-} Unk3090Spline; // size: 0x48
+} CameraSpline; // size: 0x48
 
-typedef struct lbl_3_common_bss_DE94_s2 {
+typedef struct CameraSlot {
     /* 0x0000 */ s32* _0000;
     /* 0x0004 */ s32* _0004;
     /* 0x0008 */ s32 _0008;
@@ -2082,24 +2082,24 @@ typedef struct lbl_3_common_bss_DE94_s2 {
     // CameraResetSlot resets 0x1C to 0x64 as one block
     union {
         struct {
-            /* 0x001C */ struct Unk3090CtrlPoint* _001C;
+            /* 0x001C */ struct CameraCtrlPoint* _001C;
             /* 0x0020 */ s32 _0020;
             /* 0x0024 */ u8 _0024[0x34 - 0x24];
-            /* 0x0034 */ struct Unk3090Key* _0034;
+            /* 0x0034 */ struct CameraPathSample* _0034;
             /* 0x0038 */ s32 _0038;
             /* 0x003C */ s32 _003C;
             /* 0x0040 */ u8 _0040[0x44 - 0x40];
             /* 0x0044 */ s32 _0044;
             /* 0x0048 */ u8 _0048[0x64 - 0x48];
         };
-        /* 0x001C */ Unk3090Spline _001C_s;
+        /* 0x001C */ CameraSpline _001C_s;
     };
     /* 0x0064 */ Vec _0064;
     /* 0x0070 */ u8 _0070[0x88 - 0x70];
     /* 0x0088 */ Vec _0088;
     /* 0x0094 */ u8 _0094[0x98 - 0x94];
     /* 0x0098 */ Vec* _0098;
-    /* 0x009C */ struct Unk3090SrcKey* _009C;
+    /* 0x009C */ struct CameraSourceKey* _009C;
     /* 0x00A0 */ f32 _00A0;
     /* 0x00A4 */ f32 _00A4;
     /* 0x00A8 */ f32 _00A8;
@@ -2156,7 +2156,7 @@ typedef struct lbl_3_common_bss_DE94_s2 {
     /* 0x0986 */ s16 _0986;
     /* 0x0988 */ s16 _0988;
     /* 0x098A */ u8 _098A[0x990 - 0x98A];
-    /* 0x0990 */ struct Unk3090Track* _0990;
+    /* 0x0990 */ struct TrackSet* _0990;
     /* 0x0994 */ u8 _0994[0x99B - 0x994];
     /* 0x099B */ u8 _099B[4];
     /* 0x099F */ u8 _099F;
@@ -2181,7 +2181,7 @@ typedef struct lbl_3_common_bss_DE94_s2 {
     /* 0x09B8 */ u8 _09B8;
     /* 0x09B9 */ u8 _09B9;
     /* 0x09BA */ u8 _09BA[0x9BC - 0x9BA];
-} lbl_3_common_bss_DE94_s2; // size: 0x9BC
+} CameraSlot; // size: 0x9BC
 
 typedef struct {
     /* 0x000 */ s16 _0000;
@@ -2218,7 +2218,7 @@ typedef struct {
     /* 0x11A */ s16 _11A;
     /* 0x11C */ u8 _11C;
     artificial_padding(0x11C, 0x120, u8);
-    // rep_3090 keeps one camera-script block per player here and points lbl_3_common_bss_DE94
+    // camera keeps one camera-script block per player here and points lbl_3_common_bss_DE94
     // at the current one; other units name single fields of the blocks
     union {
         struct {
@@ -2276,7 +2276,7 @@ typedef struct {
             /* 0x146C */ void* _146C;
             u8 __0x14a8padding[0x14A8 - 0x1470];
         };
-        /* 0x120 */ lbl_3_common_bss_DE94_s2 _120[2];
+        /* 0x120 */ CameraSlot _120[2];
     };
     u8 __0x2810padding[0x2810 - 0x14A8];
     /* 0x2810 */ s16 _2810;
@@ -2492,7 +2492,7 @@ typedef struct {
     /* 0x2064 */ AIStruct aiLogic;
     /* 0x2120 */ g_FieldingLogic_s fieldingLogic;
     /* 0x2270 */ InMemRunningLogic runningLogic;
-    /* 0x2290 */ UnkAC8Fielder fielders[PLAYERS_PER_TEAM];
+    /* 0x2290 */ InMemFielderType fielders[PLAYERS_PER_TEAM];
     /* 0x3838 */ InMemRunnerType runners[4];
     /* 0x3D88 */ u8 animationFlags[6];
     /* 0x3D8E */ AnimationState32230 animation32230;
@@ -2500,8 +2500,8 @@ typedef struct {
     /* 0x3DA0 */ ThrowState throwState;
     /* 0x3DB4 */ FielderAnimationState fielderAnimations[PLAYERS_PER_TEAM];
     /* 0x40A8 */ RunnerAnimationState runnerAnimations[4];
-    /* 0x4128 */ Unk12D0PlayerStats playerStats[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-    /* 0x43D4 */ Unk12D0PitcherStats pitcherStats[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+    /* 0x4128 */ PlayerGameStats playerStats[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+    /* 0x43D4 */ PitcherGameStats pitcherStats[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 } ReplayState; // size: 0x45F0
 
 typedef struct {
@@ -2578,15 +2578,15 @@ typedef struct {
     /* 0x7D */ u8 _7D[0x8A - 0x7D];
     /* 0x8A */ u8 _8A;
     /* 0x8B */ u8 _8B;
-} lbl_3_common_bss_32A94_s; // size: 0x8C
+} PlayTrackingState; // size: 0x8C
 
-extern lbl_3_common_bss_32A94_s lbl_3_common_bss_32A94;
+extern PlayTrackingState lbl_3_common_bss_32A94;
 
 typedef struct {
-    lbl_3_common_bss_DE94_s2* _0000;
-} lbl_3_common_bss_DE94_s; // size: 0x4
+    CameraSlot* _0000;
+} CameraSlotRef; // size: 0x4
 
-extern lbl_3_common_bss_DE94_s lbl_3_common_bss_DE94;
+extern CameraSlotRef lbl_3_common_bss_DE94;
 
 extern BOOL getAnimRelatedCoordinates(int, int, VecXYZ*);
 extern u32 playSoundEffect(int);

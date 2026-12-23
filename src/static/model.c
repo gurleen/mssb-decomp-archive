@@ -16,12 +16,15 @@
 #include "C3/skinning.h"
 #include "C3/shadow.h"
 #include "Dolphin/gx.h"
-#include "static/static_80021188.h"
-#include "static/static_8003A2EC.h"
+#include "static/sound_system.h"
+#include "static/mcard_tasks.h"
 #include "static/anim.h"
-#include "static/static_80021AC8.h"
-#include "static/static_80023B90.h"
+#include "static/load_queue.h"
+#include "static/stadium_lights.h"
 #include "static/dvd_work.h"
+#include "static/cameras.h"
+#include "static/particle.h"
+#include "static/character_effects.h"
 
 typedef struct _VecXYZ {
     f32 x, y, z;
@@ -34,14 +37,6 @@ typedef struct AramEntry {
     /* 0x0008 */ u32 _08;
     /* 0x000C */ u32 _0C;
 } AramEntry; // size: 0x10
-
-typedef struct ModelCamera {
-    /* 0x0000 */ u8 _0000[0x40 - 0x0];
-    /* 0x0040 */ Mtx view;
-    /* 0x0070 */ Vec eye;
-    /* 0x007C */ Vec target;
-    /* 0x0088 */ Vec up;
-} ModelCamera; // size: 0x94
 
 typedef struct JointPair {
     /* 0x0000 */ u16 a;
@@ -107,10 +102,10 @@ void LITInitAttn(LITObj* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
 void LITInitPos(LITObj* light, f32 x, f32 y, f32 z);
 void LITInitColor(LITObj* light, GXColor color);
 void LITClearAmbientOverride(void);
-void fn_8004B6EC(ModelActor* actor, ModelSlot* slot);
-void fn_8004B7F4(ModelActor* actor);
-void fn_8004BAEC(ModelActor* actor, ModelSlot* slot);
-void fn_8005240C(ModelActor* actor, ModelSlot* slot);
+void ModelUpdateBowserJrBones(ModelActor* actor, ModelSlot* slot);
+void ModelUpdateGoombaParts(ModelActor* actor);
+void ModelUpdatePeteyMontyParts(ModelActor* actor, ModelSlot* slot);
+void ApplyMotionFadeAlpha(ModelActor* actor, ModelSlot* slot);
 void ACTSetBoneGeo(ModelNode* node, u16 joint, ModelNode* src, u16 bone);
 ModelTable* ActorObjectInitTable(u16 count);
 void ActorObjectCreate(ModelTable* table, u16 slot, u16 id, ActorLayout* layout, ANIMBank* bank, sHdr* skin);
@@ -118,13 +113,10 @@ void convertTextureHeader(void* tex);
 void GXSetCurrentGXThread(void);
 void LITInitDir(LITObj* light, f32 nx, f32 ny, f32 nz);
 void LITXForm(LITObj* light, Mtx view);
-void SetCurrentCamera(s32 idx);
-s32 GetCurrentCamera(void);
-void ParticleSetView(Mtx m);
 void minigamesGXStuff(void);
 void ActorObjectDrawAll(ModelTable* table, MtxPtr view);
 void ActorObjectDraw(ModelSlot* slot, MtxPtr view);
-void DOSetTevHook(s32 arg0);
+void DOSetTevHook(void* callback);
 void DOClearTevHook(void);
 void LoadActorLayout(void* layout);
 void convertGeometryAndSknHeader(void* geo, void* skn);
@@ -134,10 +126,8 @@ void SmallActorSlotInit(ModelTable* group, u16 slot, s16 id, void* layout);
 void ACTSetAnimTime(ModelNode* node, f32 time);
 void ACTSetAnimSpeed(ModelNode* node, f32 speed);
 void ACTSetAnimFlag(ModelNode* node, u8 arg1);
-void Set_FUN_800b2b6c(ModelNode* node, u16* arg1);
+void ACTSetBoneMirrorTable(ModelNode* node, u16* arg1);
 void ActorObjectUpdateBones(ModelSlot* slot);
-s32 GetNumScreenViews(void);
-ModelCamera* GetCameraSnapshot(s32 idx);
 u8 ACTCullTest(s32 idx, ModelNode* node, Mtx m);
 void LITSetAmbientOverride(s32 id, GXColor color);
 void ActorObjectSetDrawArgs(ModelSlot* slot, u8 count, ...);
@@ -147,11 +137,9 @@ void ActorSlotInit(ModelSlot* slot, s32 id, u16 idx, void* layout, void* anim, v
 void ACTAppendBoneToDrawList(ModelNode* node, u16 joint);
 void ACTSetBoneFlags(ModelNode* node, u16 joint, s32 arg2);
 void ACTSetCullBone(ModelNode* node, u16 joint);
-void fn_800B2B4C(ModelNode* node, f32 weight);
+void ACTSetAnimBlendRate(ModelNode* node, f32 weight);
 f32 ACTGetBoneAnimTimeLeft(ModelNode* node, u16 joint, ModelTable* table);
 f32 ACTGetAnimTime(ModelNode* node, ModelTable* table);
-void ModelDispatchEvent(ModelActor* actor, s16 anim, s32 arg2, f32 frames);
-s32 StadiumImpactFxKind(u8 stadium, u8 arg1);
 void AllocActorBuffers(s32 count);
 ModelTable* AllocSmallActorBuffers(void);
 void DOSetLightMapHook(s32 arg0);
@@ -159,12 +147,12 @@ void ACTGetBoneMtx(Actor* actor, u16 boneIndex, Mtx m);
 void ActorObjectUpdateAll(ModelTable* table, MtxPtr view);
 s32 InstallBoneCallback(ModelActor* actor, ModelSlot* slot);
 s32 InstallObjectUpdateCallback(ModelActor* actor, ModelSlot* slot);
-s32 fn_8004B7B4(ModelActor* actor, ModelSlot* slot);
+s32 ModelHideBowserJrAltBone(ModelActor* actor, ModelSlot* slot);
 s32 BoneInstallFlipCallback(ModelActor* actor, ModelSlot* slot);
 s32 ModelBindCharExtraParts(ModelActor* actor, ModelSlot* slot);
 s32 BoneCallbackNone(ModelActor* actor, ModelSlot* slot);
 void* StartFadeTask(ModelActor* actor, ModelSlot* slot);
-s32 MarkOddLetterItems(ModelActor* actor, ModelSlot* slot);
+s32 SetShyGuyBoneFlips(ModelActor* actor, ModelSlot* slot);
 
 extern AramEntry lbl_800F1D78[];
 extern AramEntry lbl_800F71D8[];
@@ -329,21 +317,21 @@ void ModelBuildBoneMirror(ModelActor* actor) {
         }
     } while (lbl_800EE960[++i].a != 0xFFFF);
     switch (actor->_252) {
-    case 20:
-    case 43:
+    case CHAR_ID_PARATROOPA_RED:
+    case CHAR_ID_PARATROOPA_GREEN:
         list = lbl_803CB798;
         break;
-    case 41:
+    case CHAR_ID_PARAGOOMBA:
         list = lbl_800EE998;
         break;
-    case 17:
+    case CHAR_ID_BIRDO:
         list = lbl_803CB7A0;
         break;
-    case 16:
-    case 44:
-    case 45:
-    case 46:
-    case 47:
+    case CHAR_ID_SHYGUY_RED:
+    case CHAR_ID_SHYGUY_BLUE:
+    case CHAR_ID_SHYGUY_YELLOW:
+    case CHAR_ID_SHYGUY_GREEN:
+    case CHAR_ID_SHYGUY_BLACK:
         list = lbl_800EE9B0;
         break;
     default:
@@ -502,7 +490,7 @@ void ModelBuildMinigameProps(void) {
 }
 
 // .text:0x8001F4C0 size:0x128
-void challengeMapMaybe(void) {
+void ModelResetSceneActors(void) {
     int i;
 
     for (i = 0; i < 13; i++) {
@@ -752,7 +740,7 @@ void DrawSlotViewsCopy(void) {
                 y = actor->pos.y / 1280.0f;
                 C_MTXFrustum(proj, -0.175f + y, 0.175f + y, 0.25f + x, -0.25f + x, 1.0f, 512.0f);
                 GXSetProjection(proj, GX_PERSPECTIVE);
-                fn_8001DEA4(slot, 0, GetCameraSnapshot(0)->view);
+                ModelSlotDrawLit(slot, 0, GetCameraSnapshot(0)->view);
             }
         }
     }
@@ -804,7 +792,7 @@ void ModelDrawEntry(ModelTable* table, int lod, MtxPtr camera) {
                 PSMTXConcat(camera, m, m);
                 DOSetTevHook(actor->_5C);
                 lbl_803CBC18 = actor;
-                fn_8001DEA4(slot, lod, m);
+                ModelSlotDrawLit(slot, lod, m);
             }
         }
     }
@@ -812,7 +800,7 @@ void ModelDrawEntry(ModelTable* table, int lod, MtxPtr camera) {
 }
 
 // .text:0x8001DEA4 size:0x234
-void fn_8001DEA4(ModelSlot* slot, int lod, MtxPtr camera) {
+void ModelSlotDrawLit(ModelSlot* slot, int lod, MtxPtr camera) {
     ModelNode* node;
 
     node = slot->node;
@@ -904,7 +892,7 @@ void ModelListUpdateAnims(ModelTable* table) {
                 if (slot->_5B & 2) {
                     ACTSetAnimFlag(slot->node, slot->_5B & 1);
                 }
-                Set_FUN_800b2b6c(slot->node, slot->_68);
+                ACTSetBoneMirrorTable(slot->node, slot->_68);
                 if (slot->_6C) {
                     ActorObjectUpdateBones(slot);
                 }
@@ -1015,34 +1003,34 @@ static inline void updateActorNodes(void) {
         }
         slot = &gModelSystem._0060->slots[actor->_255];
         switch (actor->_252) {
-        case 19:
-            fn_8004B6EC(actor, slot);
+        case CHAR_ID_BOWSERJR:
+            ModelUpdateBowserJrBones(actor, slot);
             break;
-        case 40:
-        case 41:
-            fn_8004B7F4(actor);
+        case CHAR_ID_GOOMBA:
+        case CHAR_ID_PARAGOOMBA:
+            ModelUpdateGoombaParts(actor);
             break;
-        case 38:
+        case CHAR_ID_PETEY:
             slot->node->_99 = 1;
             /* fall through */
-        case 18:
-            fn_8004BAEC(actor, slot);
+        case CHAR_ID_MONTY:
+            ModelUpdatePeteyMontyParts(actor, slot);
             break;
-        case 14:
-        case 37:
-            fn_8005240C(actor, slot);
+        case CHAR_ID_BOO:
+        case CHAR_ID_KINGBOO:
+            ApplyMotionFadeAlpha(actor, slot);
             break;
-        case 6:
-        case 10:
-        case 12:
-        case 24:
-        case 25:
-        case 26:
-        case 42:
+        case CHAR_ID_YOSHI:
+        case CHAR_ID_WARIO:
+        case CHAR_ID_KOOPA_GREEN:
+        case CHAR_ID_NOKI_BLUE:
+        case CHAR_ID_NOKI_RED:
+        case CHAR_ID_NOKI_GREEN:
+        case CHAR_ID_KOOPA_RED:
             slot->node->_99 = 1;
             break;
-        case 20:
-        case 43:
+        case CHAR_ID_PARATROOPA_RED:
+        case CHAR_ID_PARATROOPA_GREEN:
             if (actor->_62 == 64) {
                 slot->node->_99 = 0;
             } else {
@@ -1244,12 +1232,12 @@ void ModelSetPartVisible(int idx, int part, BOOL restore) {
 }
 
 // .text:0x8001D148 size:0x38
-void fn_8001D148(s32 idx, f32 x, f32 y, f32 z) {
+void ModelSetSharedPropScale(s32 idx, f32 x, f32 y, f32 z) {
     CTRLSetScale(&gModelSystem._0064->slots[idx].ctrl, x, y, z);
 }
 
 // .text:0x8001D110 size:0x38
-void fn_8001D110(s32 idx, f32 x, f32 y, f32 z) {
+void ModelSetScaleXYZ(s32 idx, f32 x, f32 y, f32 z) {
     CTRLSetScale(&gModelSystem._0068->slots[idx].ctrl, x, y, z);
 }
 
@@ -1293,7 +1281,7 @@ void ModelAllocSceneLights(void) {
     int i;
 
     gModelSystem._3085 = 4;
-    if (g_d_GameSettings.GameModeSelected == 7) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         id = g_d_GameSettings.StadiumID + 7;
     } else {
         id = g_d_GameSettings.StadiumID;
@@ -1315,7 +1303,7 @@ void ModelAllocSceneLights(void) {
 void ModelSelectLightSet(void) {
     int id;
 
-    if (g_d_GameSettings.GameModeSelected == 7) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         id = g_d_GameSettings.StadiumID + 7;
     } else {
         id = g_d_GameSettings.StadiumID;
@@ -1354,7 +1342,7 @@ void ModelApplyLightSet(int set) {
 }
 
 // .text:0x8001C920 size:0x120
-BOOL fn_8001C920(int id) {
+BOOL ModelLoadPitcherAnimStep(int id) {
     int idx;
 
     if (lbl_803CBC3C[1] == 0) {
@@ -1384,7 +1372,7 @@ fail:
 }
 
 // .text:0x8001C67C size:0x2A4
-int fn_8001C67C_animation(int charId, int idx) {
+int ModelLoadCharacterAnimStep(int charId, int idx) {
     ModelSlot* slot;
     Actor* actor;
     struct ANIMPipe* pipe;
@@ -1411,7 +1399,7 @@ int fn_8001C67C_animation(int charId, int idx) {
     }
     if (lbl_803CBC3C[2] == 1) {
         if (g_d_GameSettings.minigamesEnabled) {
-            if (g_d_GameSettings.GameModeSelected == 7) {
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
                 n = charId * 19 + 9;
             } else {
                 n = charId * 19 + 2;
@@ -1451,7 +1439,7 @@ int fn_8001C67C_animation(int charId, int idx) {
 }
 
 // .text:0x8001C588 size:0xF4
-BOOL fn_8001C588(int id) {
+BOOL ModelLoadCatcherAnimStep(int id) {
     if (lbl_803CBC3C[3] == 0) {
         if (gDvdSys.transfer.idle != 1) {
             goto fail;
@@ -1529,7 +1517,7 @@ void ModelSlotsDispatchEvents(u32* done) {
                 if (g_d_GameSettings.minigamesEnabled && g_d_GameSettings._06 == 2) {
                     ModelPlayClip(i, actor->_64, actor->nextLoop, actor->nextNoRoot, actor->_6C, actor->nextMirror, actor->nextBlend);
                 } else {
-                    fn_8001BE50(i, actor->_64, actor->nextLoop, actor->nextNoRoot, actor->_6C, actor->nextMirror, actor->nextBlend);
+                    ModelPlayClipNoPoseSort(i, actor->_64, actor->nextLoop, actor->nextNoRoot, actor->_6C, actor->nextMirror, actor->nextBlend);
                 }
                 actor->_60 = actor->_62;
                 actor->_62 = actor->_64;
@@ -1566,7 +1554,7 @@ void ModelSlotsDispatchEvents(u32* done) {
 }
 
 // .text:0x8001BE50 size:0x3E4
-void fn_8001BE50(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8 blend) {
+void ModelPlayClipNoPoseSort(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8 blend) {
     ModelActor* actor = gModelSystem.actors[idx];
     ModelSlot* slot;
     int set;
@@ -1585,7 +1573,7 @@ void fn_8001BE50(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8
     } else {
         ACTSetBoneFlags(actor->models[0], getActorJoint(actor, 4), 1);
         ACTSetBoneFlags(slot->node, gModelSystem.actors[idx] != NULL ? gModelSystem.actors[idx]->joints[4] : 0xFFFF, 1);
-        fn_800B2B4C(slot->node, 0.125f);
+        ACTSetAnimBlendRate(slot->node, 0.125f);
         slot->node->_8C = 0.0f;
     }
     if (anim >= 0) {
@@ -1633,8 +1621,8 @@ void fn_8001BE50(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8
     }
     slot->time = frame * actor->_4C;
     slot->_59 = 1;
-    fn_8001B5EC(idx, noRoot);
-    fn_8001B308(idx, mirror);
+    ModelSetRootJoints(idx, noRoot);
+    ModelSetMirrored(idx, mirror);
     actor->_268 = noRoot;
 }
 
@@ -1659,7 +1647,7 @@ void ModelPlayClip(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, 
     } else {
         ACTSetBoneFlags(actor->models[0], getActorJoint(gModelSystem.actors[idx], 4), 1);
         ACTSetBoneFlags(slot->node, gModelSystem.actors[idx] != NULL ? gModelSystem.actors[idx]->joints[4] : 0xFFFF, 1);
-        fn_800B2B4C(slot->node, 0.125f);
+        ACTSetAnimBlendRate(slot->node, 0.125f);
         slot->node->_8C = 0.0f;
     }
     if (anim < 0) {
@@ -1720,8 +1708,8 @@ void ModelPlayClip(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, 
     }
     slot->time = frame * actor->_4C;
     slot->_59 = 1;
-    fn_8001B5EC(idx, noRoot);
-    fn_8001B308(idx, mirror);
+    ModelSetRootJoints(idx, noRoot);
+    ModelSetMirrored(idx, mirror);
     actor->_268 = noRoot;
 }
 
@@ -1826,7 +1814,7 @@ BOOL ModelPartTransformPoint(int idx, int joint, Vec* out) {
 }
 
 // .text:0x8001B5EC size:0x13C
-void fn_8001B5EC(int idx, BOOL alt) {
+void ModelSetRootJoints(int idx, BOOL alt) {
     ModelActor* actor = gModelSystem.actors[idx];
 
     if (actor != NULL) {
@@ -1857,7 +1845,7 @@ void ModelApplyRootOffset(int idx, BOOL apply) {
 }
 
 // .text:0x8001B35C size:0x17C
-int fn_8001B35C(int idx, int side) {
+int ModelGetJointHeightSteps(int idx, int side) {
     Vec v;
     ModelActor* actor = gModelSystem.actors[idx];
     ModelSlot* slot;
@@ -1918,7 +1906,7 @@ int fn_8001B35C(int idx, int side) {
 }
 
 // .text:0x8001B308 size:0x54
-void fn_8001B308(int idx, BOOL on) {
+void ModelSetMirrored(int idx, BOOL on) {
     ModelActor* actor = gModelSystem.actors[idx];
     ModelSlot* slot;
 
@@ -1946,7 +1934,7 @@ void ReplayRestoreModelSlots(void) {
     for (i = 0; i < 13; i++) {
         actor = gModelSystem.actors[i];
         if (actor != NULL && (actor->_25D != 0 || i <= 8)) {
-            fn_8001BE50(i, actor->_62, actor->loop, actor->noRoot, actor->_6A + 1, actor->mirror, 0);
+            ModelPlayClipNoPoseSort(i, actor->_62, actor->loop, actor->noRoot, actor->_6A + 1, actor->mirror, 0);
         }
     }
 }
@@ -1968,12 +1956,12 @@ void ModelRenderShadowMap(void) {
     f32 viewport[6];
     Vec dir;
     Vec light;
-    ModelCamera* cam;
+    CameraView* cam;
     u32 left;
     u32 top;
     u32 width;
     u32 height;
-    BOOL alt = g_d_GameSettings.GameModeSelected == 6;
+    BOOL alt = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD;
 
     if (gModelSystem._3087 != 0 && GetShadowsOff() == 0) {
         DrawShadows(gModelSystem._3086);
@@ -1984,7 +1972,7 @@ void ModelRenderShadowMap(void) {
     GXGetProjectionv(proj);
     GXGetViewportv(viewport);
     GXGetScissor(&left, &top, &width, &height);
-    fn_800BEC00(alt);
+    ShadowSetUpVectorFlipped(alt);
     if (alt) {
         cam = GetCameraSnapshot(GetCurrentCamera());
         PSVECSubtract(&cam->eye, &cam->target, &dir);
@@ -2000,7 +1988,7 @@ void ModelRenderShadowMap(void) {
     if (GetDrawShadows()) {
         shadow.eye = GetCameraSnapshot(0)->eye;
         shadow.target = GetCameraSnapshot(0)->target;
-        shadow.up = GetCameraSnapshot(0)->up;
+        shadow.up = GetCameraSnapshot(0)->Up;
         PSMTXCopy(GetCameraSnapshot(0)->view, shadow.view);
         ShadowBeginPass(gModelSystem._0060, &shadow);
         ShadowSetDrawCallback(ModelDrawShadowDecal);
@@ -2038,7 +2026,7 @@ void ModelDrawShadowDecal(void* model, MtxPtr view) {
     f32 t;
     u8 c;
 
-    alt = g_d_GameSettings.GameModeSelected == 6;
+    alt = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD;
     actor = &gModelSystem.actorData[((ModelSlot*)model)->actorIdx];
     if (actor->_25D == 3) {
         y = actor->pos.y;
@@ -2093,7 +2081,7 @@ void ModelDrawShadowDecal(void* model, MtxPtr view) {
     color.a = lbl_803CB7C0;
     LITSetAmbientOverride(1, color);
     PSMTXConcat(view, trans, mv);
-    fn_8001DEA4(model, 0, mv);
+    ModelSlotDrawLit(model, 0, mv);
 }
 
 // .text:0x8001AAF0 size:0x20
@@ -2102,10 +2090,10 @@ void ModelShadowDecalSetup(struct ModelTable** table, struct ShadowState* state)
 }
 
 // .text:0x8001AAA4 size:0x4C
-void fn_8001AAA4(void) {
+void ModelStartSceneLoadTask(void) {
     ModelTask* task;
 
-    task = fn_800B0A5C_insertQueue(challengeMapRelated, 0);
+    task = InsertQueue(ModelSceneLoadTask, 0);
     task->_14 = 0;
     task->_0C->_10 = 0;
     gModelSystem._3082 = 0;
@@ -2122,7 +2110,7 @@ static inline void relocateWorkFiles(void) {
 }
 
 // .text:0x8001A6B0 size:0x3F4
-void challengeMapRelated(void) {
+void ModelSceneLoadTask(void) {
     ModelLoadReq* req = gCurrentTask;
     ModelLoadReq* task;
     Vec light;
@@ -2148,7 +2136,7 @@ void challengeMapRelated(void) {
         }
         break;
     case 2:
-        task = fn_800B0A5C_insertQueue(ModelLoadSharedPropsTask, 0);
+        task = InsertQueue(ModelLoadSharedPropsTask, 0);
         task->_14 = 0;
         task->_16 = 0;
         task->_17 = 0xFF;
@@ -2184,13 +2172,13 @@ void challengeMapRelated(void) {
         req->_14++;
         break;
     case 7:
-        challengeMapMaybe();
+        ModelResetSceneActors();
         req->_14++;
         break;
     case 8:
         gModelSystem._307C = 1;
         req->_0C->_10 = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -2276,7 +2264,7 @@ void MinigameSetupLights(void* arg) {
     ModelTask* task;
     int i;
 
-    task = fn_800B0A5C_insertQueue(MinigameModelsLoadTask, 0);
+    task = InsertQueue(MinigameModelsLoadTask, 0);
     task->_14 = 0;
     task->_0C->_10 = 0;
     for (i = 0; i < 4; i++) {
@@ -2352,7 +2340,7 @@ void MinigameModelsLoadTask(void) {
     switch (req->_14) {
     case 0:
         ModelAllocMinigameBuffers();
-        AllocActorBuffers(((g_d_GameSettings.GameModeSelected == 6) + 1) * 4);
+        AllocActorBuffers(((g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) + 1) * 4);
         initPlayerModels(4);
         gModelSystem._2D77 = 0;
         gModelSystem._2D7B = 0;
@@ -2360,7 +2348,7 @@ void MinigameModelsLoadTask(void) {
         req->_14++;
         break;
     case 1:
-        task = fn_800B0A5C_insertQueue(ModelLoadSharedPropsTask, 0);
+        task = InsertQueue(ModelLoadSharedPropsTask, 0);
         task->_14 = 0;
         task->_16 = 0;
         task->_17 = 0xFF;
@@ -2369,7 +2357,7 @@ void MinigameModelsLoadTask(void) {
         break;
     case 2:
         if (gModelSystem._307B == 0) {
-            if (g_d_GameSettings.GameModeSelected == 6) {
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 req->_14++;
             } else {
                 req->_14 = 5;
@@ -2409,8 +2397,8 @@ void MinigameModelsLoadTask(void) {
         req->_14++;
         break;
     case 6:
-        challengeMapMaybe();
-        if (g_d_GameSettings.GameModeSelected == 6) {
+        ModelResetSceneActors();
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             ModelBuildMinigameProps();
         }
         req->_14++;
@@ -2418,7 +2406,7 @@ void MinigameModelsLoadTask(void) {
     default:
         gModelSystem._2D7D = 1;
         gModelSystem._307C = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -2429,7 +2417,7 @@ void PracticeSetupLights(void* arg) {
     ModelTask* task;
     int i;
 
-    task = fn_800B0A5C_insertQueue(PracticeModelsLoadTask, 0);
+    task = InsertQueue(PracticeModelsLoadTask, 0);
     task->_14 = 0;
     task->_0C->_10 = 0;
     for (i = 0; i < 4; i++) {
@@ -2462,7 +2450,7 @@ void PracticeModelsLoadTask(void) {
 
     switch (req->_14) {
     case 0:
-        task = fn_800B0A5C_insertQueue(ModelLoadSharedPropsTask, 0);
+        task = InsertQueue(ModelLoadSharedPropsTask, 0);
         task->_14 = 0;
         task->_16 = 0;
         task->_17 = 0xFF;
@@ -2498,10 +2486,10 @@ void PracticeModelsLoadTask(void) {
         req->_14++;
         break;
     default:
-        challengeMapMaybe();
+        ModelResetSceneActors();
         gModelSystem._2D7D = 1;
         gModelSystem._307C = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -2688,7 +2676,7 @@ void ModelAllocSharedBuffers(void) {
     sizeA = 0;
     for (i = 0; i < 54; i++) {
         entry = &lbl_803CB790[i * 19];
-        if (g_d_GameSettings.GameModeSelected == 7) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             size = entry[13].size & 0x0FFFFFFF;
             if (sizeA < size) {
                 sizeA = size;
@@ -2699,7 +2687,7 @@ void ModelAllocSharedBuffers(void) {
                 sizeA = size;
             }
         }
-        if (g_d_GameSettings.GameModeSelected == 6) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             size = entry[14].size & 0x0FFFFFFF;
             if (sizeB < size) {
                 sizeB = size;
@@ -2714,7 +2702,7 @@ void ModelAllocSharedBuffers(void) {
         if (sizeC < size) {
             sizeC = size;
         }
-        if (g_d_GameSettings.GameModeSelected == 7) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             size = entry[9].size & 0x0FFFFFFF;
             if (sizeD < size) {
                 sizeD = size;
@@ -2818,7 +2806,7 @@ void ModelLoadSharedPropsTask(void) {
 
     switch (req->_14) {
     case 0:
-        if (g_d_GameSettings.GameModeSelected == 6) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             gModelSystem.files = ARAMTransfer(&lbl_800EE910[1], 0, 0, 0);
         } else {
             gModelSystem.files = ARAMTransfer(&lbl_800EE910[0], 0, 0, 0);
@@ -2832,7 +2820,7 @@ void ModelLoadSharedPropsTask(void) {
         break;
     case 2:
         gModelSystem._307B = 0;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -2968,7 +2956,7 @@ void ModelAllocMinigameBuffers(void) {
     sizeA = (maxA + 31) & ~31;
     gModelSystem._2D64 = sizeA;
     sizeB = (maxB + 31) & ~31;
-    if (g_d_GameSettings.GameModeSelected == 6) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         gModelSystem._2C8C = _OSAllocFromHeap(32, (sizeA + sizeB) * 4);
     } else {
         gModelSystem._2C8C = _OSAllocFromHeap(32, sizeA * 4);
@@ -3039,48 +3027,48 @@ void ModelSlotSetupHandBones(ModelActor* actor, s32 idx) {
     }
     ACTSetCullBone(slot->node, actor->joints[4]);
     switch (actor->_252) {
-    case 2:
+    case CHAR_ID_DK:
         InstallBoneCallback(actor, slot);
         break;
-    case 33:
-    case 34:
-    case 35:
-    case 36:
+    case CHAR_ID_MAGIKOOPA_BLUE:
+    case CHAR_ID_MAGIKOOPA_RED:
+    case CHAR_ID_MAGIKOOPA_GREEN:
+    case CHAR_ID_MAGIKOOPA_YELLOW:
         InstallObjectUpdateCallback(actor, slot);
         break;
-    case 19:
-        fn_8004B7B4(actor, slot);
+    case CHAR_ID_BOWSERJR:
+        ModelHideBowserJrAltBone(actor, slot);
         break;
-    case 20:
-    case 43:
+    case CHAR_ID_PARATROOPA_RED:
+    case CHAR_ID_PARATROOPA_GREEN:
         BoneInstallFlipCallback(actor, slot);
         break;
-    case 38:
+    case CHAR_ID_PETEY:
         slot->node->_99 = 1;
         ModelBindCharExtraParts(actor, slot);
         break;
-    case 41:
+    case CHAR_ID_PARAGOOMBA:
         BoneCallbackNone(actor, slot);
-    case 18:
-    case 40:
+    case CHAR_ID_MONTY:
+    case CHAR_ID_GOOMBA:
         ModelBindCharExtraParts(actor, slot);
         break;
-    case 14:
-    case 37:
+    case CHAR_ID_BOO:
+    case CHAR_ID_KINGBOO:
         StartFadeTask(actor, slot);
         break;
-    case 16:
-    case 44:
-    case 45:
-    case 46:
-    case 47:
-        MarkOddLetterItems(actor, slot);
+    case CHAR_ID_SHYGUY_RED:
+    case CHAR_ID_SHYGUY_BLUE:
+    case CHAR_ID_SHYGUY_YELLOW:
+    case CHAR_ID_SHYGUY_GREEN:
+    case CHAR_ID_SHYGUY_BLACK:
+        SetShyGuyBoneFlips(actor, slot);
         break;
     }
 }
 
 // .text:0x80017D28 size:0x94
-void fn_80017D28(ModelActor* src) {
+void ModelSetupToyFieldAltActor(ModelActor* src) {
     s32 idx = src->_255 + 4;
     ModelActor* actor;
 
@@ -3223,54 +3211,54 @@ void ModelSlotBindResource(ModelActor* actor, s32 idx, s32 kind, void (*callback
     actor->_273 = 0;
     actor->_277 = 0xFF;
     switch (actor->_252) {
-    case 2:
+    case CHAR_ID_DK:
         InstallBoneCallback(actor, slot);
         break;
-    case 33:
-    case 34:
-    case 35:
-    case 36:
+    case CHAR_ID_MAGIKOOPA_BLUE:
+    case CHAR_ID_MAGIKOOPA_RED:
+    case CHAR_ID_MAGIKOOPA_GREEN:
+    case CHAR_ID_MAGIKOOPA_YELLOW:
         InstallObjectUpdateCallback(actor, slot);
         break;
-    case 19:
-        fn_8004B7B4(actor, slot);
+    case CHAR_ID_BOWSERJR:
+        ModelHideBowserJrAltBone(actor, slot);
         break;
-    case 12:
-    case 21:
-    case 22:
-    case 23:
-    case 42:
+    case CHAR_ID_KOOPA_GREEN:
+    case CHAR_ID_PIANTA_BLUE:
+    case CHAR_ID_PIANTA_RED:
+    case CHAR_ID_PIANTA_YELLOW:
+    case CHAR_ID_KOOPA_RED:
         slot->node->_99 = 1;
         break;
-    case 24:
-    case 25:
-    case 26:
+    case CHAR_ID_NOKI_BLUE:
+    case CHAR_ID_NOKI_RED:
+    case CHAR_ID_NOKI_GREEN:
         slot->node->_99 = 1;
         break;
-    case 20:
-    case 43:
+    case CHAR_ID_PARATROOPA_RED:
+    case CHAR_ID_PARATROOPA_GREEN:
         BoneInstallFlipCallback(actor, slot);
         break;
-    case 38:
+    case CHAR_ID_PETEY:
         slot->node->_99 = 1;
         ModelBindCharExtraParts(actor, slot);
         break;
-    case 41:
+    case CHAR_ID_PARAGOOMBA:
         BoneCallbackNone(actor, slot);
-    case 18:
-    case 40:
+    case CHAR_ID_MONTY:
+    case CHAR_ID_GOOMBA:
         ModelBindCharExtraParts(actor, slot);
         break;
-    case 14:
-    case 37:
+    case CHAR_ID_BOO:
+    case CHAR_ID_KINGBOO:
         StartFadeTask(actor, slot);
         break;
-    case 16:
-    case 44:
-    case 45:
-    case 46:
-    case 47:
-        MarkOddLetterItems(actor, slot);
+    case CHAR_ID_SHYGUY_RED:
+    case CHAR_ID_SHYGUY_BLUE:
+    case CHAR_ID_SHYGUY_YELLOW:
+    case CHAR_ID_SHYGUY_GREEN:
+    case CHAR_ID_SHYGUY_BLACK:
+        SetShyGuyBoneFlips(actor, slot);
         break;
     }
 }
@@ -3281,7 +3269,7 @@ void ModelCharLoadTask(void) {
 
     if (ModelCharLoadStep(&req->_14, req->_1C, req->_16, req->_19, req->_1A, req->_1B, req->_15, req->_1D) != 0) {
         gModelSystem._2D77 = 2;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
     }
 }
 
@@ -3400,7 +3388,7 @@ BOOL ModelStartCharLoad(int team, int player, int arg2, int slot, int arg4, int 
     int j;
 
     if (arg5 >= 0) {
-        req = fn_800B0A5C_insertQueue(ModelCharLoadTask, 0);
+        req = InsertQueue(ModelCharLoadTask, 0);
         i = slot;
     } else {
         for (i = 0; i < 13; i++) {
@@ -3427,7 +3415,7 @@ BOOL ModelStartCharLoad(int team, int player, int arg2, int slot, int arg4, int 
                 return TRUE;
             }
         }
-        req = fn_800B0A5C_insertQueue(ModelCharLoadTask, 0);
+        req = InsertQueue(ModelCharLoadTask, 0);
         if (slot >= 9) {
             for (i = 9; i < 13; i++) {
                 if (gModelSystem._2D6A[i] < 0) {
@@ -3461,7 +3449,7 @@ BOOL ModelStartCharLoad(int team, int player, int arg2, int slot, int arg4, int 
 }
 
 // .text:0x80016F7C size:0x11C
-BOOL fn_80016F7C(void) {
+BOOL ModelLoadMinigameAnimsStep(void) {
     ModelActor* src;
     ModelActor* dst;
     int i;
@@ -3472,8 +3460,8 @@ BOOL fn_80016F7C(void) {
         gModelSystem._2D88 = 0;
     }
     while (TRUE) {
-        if (fn_80016B60(&gModelSystem.actorData[gModelSystem._2D88])) {
-            if (g_d_GameSettings.GameModeSelected == 6) {
+        if (ModelLoadActorAnimsStep(&gModelSystem.actorData[gModelSystem._2D88])) {
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 src = &gModelSystem.actorData[gModelSystem._2D88];
                 dst = &gModelSystem.actorData[gModelSystem._2D88 + 4];
                 for (i = 0; i < 7; i++) {
@@ -3491,7 +3479,7 @@ BOOL fn_80016F7C(void) {
 }
 
 // .text:0x80016B60 size:0x41C
-BOOL fn_80016B60(ModelActor* actor) {
+BOOL ModelLoadActorAnimsStep(ModelActor* actor) {
     int entry;
 
     if (gModelSystem._2D8D == 0) {
@@ -3499,7 +3487,7 @@ BOOL fn_80016B60(ModelActor* actor) {
     }
     if (gModelSystem._2D8D == 1) {
         actor->anims[2] = gModelSystem.rows[actor->_255]._00;
-        if (g_d_GameSettings.GameModeSelected == 7) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             entry = actor->_252 * 19 + 13;
         } else {
             entry = actor->_252 * 19 + 4;
@@ -3515,7 +3503,7 @@ BOOL fn_80016B60(ModelActor* actor) {
         actor->anims[1] = gModelSystem.rows[actor->_255]._04;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             entry = actor->_252 * 19 + 11;
-        } else if (g_d_GameSettings.GameModeSelected == 6) {
+        } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             entry = actor->_252 * 19 + 14;
         } else {
             entry = actor->_252 * 19 + 12;
@@ -3544,7 +3532,7 @@ BOOL fn_80016B60(ModelActor* actor) {
         }
     } else if (gModelSystem._2D8D == 7) {
         actor->anims[0] = gModelSystem.rows[actor->_255]._0C;
-        if (g_d_GameSettings.GameModeSelected == 7) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
             entry = actor->_252 * 19 + 9;
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             entry = actor->_252 * 19 + 10;
@@ -3595,13 +3583,13 @@ static inline BOOL loadPlayerAnim(int idx) {
         gModelSystem._2D7F[idx] = actor->_252;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             actor->anims[5] = gModelSystem.bufs[0];
-            fn_80021BBC(actor->_252, actor->anims[5]);
+            LoadQueueCharAnimFile(actor->_252, actor->anims[5]);
         } else if (idx >= 9) {
             actor->anims[5] = gModelSystem.bufs[0];
             ARAMTransfer(&lbl_803CB790[actor->_252 * 19 + 16], actor->anims[5], 0, 0);
         } else {
             actor->anims[5] = gModelSystem.rows[idx].buf;
-            fn_80021BBC(actor->_252, actor->anims[5]);
+            LoadQueueCharAnimFile(actor->_252, actor->anims[5]);
         }
     } else if (gDvdSys.transfer.idle == 1) {
         ANIMGet(actor->anims[5]);
@@ -3620,7 +3608,7 @@ static inline u8 loadFaceAnimWithOffset(u8 charId, int idx, int slot, u32* actor
         return TRUE;
     }
     if (lbl_803CBBFA == 0) {
-        fn_80021ADC(id, lbl_80118220[slot].files);
+        LoadQueueFaceAnimFile(id, lbl_80118220[slot].files);
         lbl_803CBBFA = 1;
     }
     if (gDvdSys.transfer.idle == 1) {
@@ -3744,7 +3732,7 @@ static inline u8 name(ModelActor* actor, u8 charId, int idx, arg) {             
         return TRUE;                                                            \
     }                                                                           \
     if (lbl_803CBBFA == 0) {                                                    \
-        fn_80021ADC(id, lbl_80118220[slot].files);                              \
+        LoadQueueFaceAnimFile(id, lbl_80118220[slot].files);                              \
         lbl_803CBBFA = 1;                                                       \
     }                                                                           \
     if (gDvdSys.transfer.idle == 1) {                                      \
@@ -3896,7 +3884,7 @@ BOOL ModelsLoadStep(int team) {
     }
     if (gModelSystem._2D7C == 0) {
         if (gModelSystem._2D7B == 10) {
-            if (!fn_80015468(team)) {
+            if (!ModelLoadTeamAnimSet2Step(team)) {
                 return FALSE;
             }
             gModelSystem._2D7B = 11;
@@ -3915,7 +3903,7 @@ BOOL ModelsLoadStep(int team) {
         }
     } else {
         if (gModelSystem._2D7B == 10) {
-            if (!fn_80014A18(team)) {
+            if (!ModelLoadTeamEndGameAnimsStep(team)) {
                 return FALSE;
             }
             gModelSystem._2D7B = 11;
@@ -3957,7 +3945,7 @@ BOOL ModelsLoadStep(int team) {
 }
 
 // .text:0x80015468 size:0x4E4
-BOOL fn_80015468(int team) {
+BOOL ModelLoadTeamAnimSet2Step(int team) {
     if (gModelSystem._2D8E == 0) {
         BOOL found[9];
         int j;
@@ -4082,7 +4070,7 @@ BOOL ModelLoadRunnerStep(int team, int player, int idx) {
 }
 
 // .text:0x80014F40 size:0xCC
-BOOL fn_80014F40(int id) {
+BOOL ModelPreloadRunnerModelStep(int id) {
     if (id < 0) {
         return TRUE;
     }
@@ -4103,7 +4091,7 @@ BOOL fn_80014F40(int id) {
 }
 
 // .text:0x80014E50 size:0xF0
-BOOL fn_80014E50(int id) {
+BOOL ModelPreloadBatterModelStep(int id) {
     if (id < 0) {
         return TRUE;
     }
@@ -4126,7 +4114,7 @@ BOOL fn_80014E50(int id) {
 }
 
 // .text:0x80014D4C size:0x104
-BOOL fn_80014D4C(int id) {
+BOOL ModelPreloadBatterAnimStep(int id) {
     int idx;
 
     if (id < 0) {
@@ -4186,7 +4174,7 @@ static inline BOOL loadBenchAnim(void) {
 }
 
 // .text:0x80014A18 size:0x334
-BOOL fn_80014A18(int team) {
+BOOL ModelLoadTeamEndGameAnimsStep(int team) {
     int j;
     int i;
     s32 k;
@@ -4868,7 +4856,7 @@ void ModelReleaseExtraSlotAnims(void) {
 }
 
 // .text:0x8001196C size:0xF4
-void fn_8001196C(void) {
+void ModelReleaseFieldingActors(void) {
     ModelSub2C* sub;
     ModelPose* pose;
     int i;
@@ -4956,7 +4944,7 @@ void ViewMtxApplyAspect(Mtx src, Mtx dst) {
 }
 
 // .text:0x80011604 size:0x3C
-void ModelSlotSetTevHook(s8 idx, s32 value) {
+void ModelSlotSetTevHook(s8 idx, void* hook) {
     ModelActor* actor;
 
     if (idx < 0 || idx >= 13) {
@@ -4964,7 +4952,7 @@ void ModelSlotSetTevHook(s8 idx, s32 value) {
     }
     actor = gModelSystem.actors[idx];
     if (actor != NULL) {
-        actor->_5C = value;
+        actor->_5C = hook;
     }
 }
 
@@ -4990,12 +4978,12 @@ void ModelClearAllTevHooks(void) {
 }
 
 // .text:0x80011570 size:0x8
-ModelActor* fn_80011570(void) {
+ModelActor* ModelGetDrawingActor(void) {
     return lbl_803CBC18;
 }
 
 // .text:0x80011468 size:0x108
-void fn_80011468(void) {
+void ModelUpdateCharacterEffects(void) {
     ModelActor* actor;
     ModelSlot* slot;
     int i;
@@ -5005,33 +4993,33 @@ void fn_80011468(void) {
         if (actor != NULL) {
             slot = &gModelSystem._0060->slots[actor->_255];
             switch (actor->_252) {
-            case 19:
-                fn_8004B6EC(actor, slot);
+            case CHAR_ID_BOWSERJR:
+                ModelUpdateBowserJrBones(actor, slot);
                 break;
-            case 40:
-            case 41:
-                fn_8004B7F4(actor);
+            case CHAR_ID_GOOMBA:
+            case CHAR_ID_PARAGOOMBA:
+                ModelUpdateGoombaParts(actor);
                 break;
-            case 38:
+            case CHAR_ID_PETEY:
                 slot->node->_99 = 1;
-            case 18:
-                fn_8004BAEC(actor, slot);
+            case CHAR_ID_MONTY:
+                ModelUpdatePeteyMontyParts(actor, slot);
                 break;
-            case 14:
-            case 37:
-                fn_8005240C(actor, slot);
+            case CHAR_ID_BOO:
+            case CHAR_ID_KINGBOO:
+                ApplyMotionFadeAlpha(actor, slot);
                 break;
-            case 6:
-            case 10:
-            case 12:
-            case 24:
-            case 25:
-            case 26:
-            case 42:
+            case CHAR_ID_YOSHI:
+            case CHAR_ID_WARIO:
+            case CHAR_ID_KOOPA_GREEN:
+            case CHAR_ID_NOKI_BLUE:
+            case CHAR_ID_NOKI_RED:
+            case CHAR_ID_NOKI_GREEN:
+            case CHAR_ID_KOOPA_RED:
                 slot->node->_99 = 1;
                 break;
-            case 20:
-            case 43:
+            case CHAR_ID_PARATROOPA_RED:
+            case CHAR_ID_PARATROOPA_GREEN:
                 if (actor->_62 == 0x40) {
                     slot->node->_99 = 0;
                 } else {
@@ -5081,7 +5069,7 @@ void ModelSetPlayerBoneGeo(int idx, int part) {
 }
 
 // .text:0x800111FC size:0x15C
-ModelActor* fn_800111FC(ModelActor* actor, BOOL alt) {
+ModelActor* ModelSwitchToyFieldActor(ModelActor* actor, BOOL alt) {
     ModelActor* target;
     int slot;
 

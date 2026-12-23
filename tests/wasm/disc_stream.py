@@ -98,7 +98,7 @@ def archives():
 
 def main():
     with TemporaryDirectory() as folder:
-        module = compile_wasm(Path(folder), [("../Unknown/File_0x800a64e0", "io_work")],
+        module = compile_wasm(Path(folder), [("../static/lzss_reader", "io_work")],
                               ["SetReadParameters", "DecompressDiskData", "gDataDecompressorValues",
                                "__heap_base"], imports=True)
         cases = [list(streams(GameCube())), str(ROOT / US_INPUT_FILE), list(archives())]

@@ -5,7 +5,7 @@
 #include "Dolphin/vec.h"
 
 // Scripted camera cues can move any of the nine fielders or four runners.
-// The scene is separate from the snapshot restored by rep_1330.
+// The scene is separate from the snapshot restored by replay.
 typedef struct {
     /* 0x00 */ Vec _00;
     /* 0x0C */ f32 _0C;

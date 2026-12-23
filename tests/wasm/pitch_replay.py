@@ -10,7 +10,7 @@ from harness import GameCube, compile_wasm
 
 
 ACTIONS = ("PitcherAIReset", "PitcherAIPlanPitchCurve", "PitcherAIPickMoundLocation", "PitcherAIChoosePitchType", "PitcherAIPickPitchLocation")
-SOURCES = ("../game/rep_940", "../game/rep_1838", "../game/ai_parameters", "../game/rep_D68",
+SOURCES = ("../game/pitcher_ai", "../game/game_math", "../game/ai_parameters", "../game/gameplay_tables",
            "../game/play_state", "../game/mode_state", "game_defaults", "../Dolphin/MSL_C/MSL_Common/rand")
 
 # Byte offsets in the game REL or DOL. Keep the single-precision results

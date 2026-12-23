@@ -1,5 +1,5 @@
 #include "C3/charPipeline.h"
-#include "static/static_80021188.h"
+#include "static/sound_system.h"
 
 // .text:0x800B79D0 size:0x36C
 void ACTSetBoneTrack(sBone *bone, struct ANIMAnimTrack *track, f32 time, BOOL flag) {

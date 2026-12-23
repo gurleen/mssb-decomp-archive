@@ -1,14 +1,11 @@
 #include "C3/DisplayObject.h"
-#include "static/static_800ACF14.h"
-extern void OSReport(const char* msg, ...);
+#include "static/heap.h"
+#include "Dolphin/os.h"
+#include "C3/shadow_state.h"
 #include "string.h"
 #include "stl/math.h"
 
 extern void SKNLoadFile(void* skn, void* hdr);
-extern MtxPtr GetShadowLightMtx(u8 index);
-extern u8 ShadowIsEnabled(void);
-extern void LoadShadowTlut(void);
-extern struct { u8 _00[0x4C]; u8 _4C; }* GetShadowState(void);
 
 typedef struct FogSettings {
     /* 0x00 */ GXFogType type;
@@ -66,7 +63,7 @@ void DOSetTevHook(DOTevCallback arg0) {
 }
 
 // .text:0x800B9950 size:0x1C
-void fn_800B9950(u32 flags, f32 arg1, f32 arg2) {
+void DOSetSphereMapOffset(u32 flags, f32 arg1, f32 arg2) {
     if (flags & 1) {
         lbl_803CC1F8 = arg1;
     }
@@ -122,7 +119,7 @@ void DOSetLight(Light* light) {
 }
 
 // .text:0x800B9AB0 size:0x3F8
-s32 fn_800B9AB0(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, GXChannelID* chan, MtxPtr camera) {
+s32 DOSetupSphereMapTev(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, GXChannelID* chan, MtxPtr camera) {
     Mtx sp100;
     Mtx spD0;
     Mtx spA0;
@@ -653,7 +650,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
         stage++;
     }
     if (state->flags & 0x80) {
-        if (fn_800B9AB0(mode, dispObj, state, &stage, &coord, &map, &chan, camera) == 0) {
+        if (DOSetupSphereMapTev(mode, dispObj, state, &stage, &coord, &map, &chan, camera) == 0) {
             numTexGens++;
             numStages++;
             if (gDOEnvHook != NULL) {
@@ -1066,7 +1063,7 @@ void DOVARenderSkin(struct DODisplayObj *dispObj, MtxPtr camera, MtxPtr mtxArray
 }
 
 // .text:0x800BC824 size:0x10
-void fn_800BC824(struct DODisplayObj* dispObj, GXTexObj* texObj) {
+void DOSetProjTexObj(struct DODisplayObj* dispObj, GXTexObj* texObj) {
     if (dispObj != NULL) {
         dispObj->projTexObj = texObj;
     }

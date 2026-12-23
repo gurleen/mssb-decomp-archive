@@ -2,7 +2,7 @@
 #define __GAME_STADIUM_TABLES_H_
 
 #include "static/spani_desc.h"
-#include "Unknown/File_0x800a64e0.h"
+#include "static/lzss_reader.h"
 
 extern void (*lbl_3_data_10AB0[7])(void** files);
 extern AssetLoadInstructions lbl_3_data_10ACC[7];

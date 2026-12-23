@@ -1,5 +1,5 @@
 #include "C3/actorAnim.h"
-#include "static/static_80021188.h"
+#include "static/sound_system.h"
 
 // .text:0x800B4D64 size:0x138
 void ACTSetAnimation(Actor *actor, ANIMBank *animBank, char *sequenceName, u16 seqNum, f32 time, f32 speed) {

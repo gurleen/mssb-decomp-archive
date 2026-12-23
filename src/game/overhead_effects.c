@@ -1,0 +1,367 @@
+#include "game/overhead_effects.h"
+#include "static/scene.h"
+#include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA repHeaderData_3_3F60
+#include "header_rep_data.h"
+#include "static/UnknownHomes_Static.h"
+#include "string.h"
+#include "game/effects_state.h"
+#include "static/model_work.h"
+#include "static/cameras.h"
+#include "static/graphic.h"
+#include "static/sound_system.h"
+
+typedef struct {
+    /* 0x00 */ ModelNode* _00;
+    /* 0x04 */ void* _04;
+    /* 0x08 */ u8 _08[0x0E - 0x08];
+    /* 0x0E */ u16 _0E;
+    /* 0x10 */ u8 _10[0x60 - 0x10];
+    /* 0x60 */ f32 _60;
+    /* 0x64 */ u8 _64[0x90 - 0x64];
+} Model3F60; // size: 0x90
+
+typedef struct OverheadEffectDraw {
+    /* 0x00 */ u32 _00;
+    /* 0x04 */ void (*_04)(struct OverheadEffectDraw*);
+    /* 0x08 */ VecXYZ _08;
+    /* 0x14 */ f32 _14;
+    /* 0x18 */ u32 _18;
+    /* 0x1C */ u8 _1C;
+    /* 0x1D */ u8 _1D;
+    /* 0x1E */ u8 _1E;
+    /* 0x1F */ u8 _1F;
+} OverheadEffectDraw; // size: 0x20
+
+typedef struct {
+    /* 0x00 */ u8 _00[0x12];
+    /* 0x12 */ u16 _12;
+    /* 0x14 */ VecXYZ _14;
+    /* 0x20 */ f32 _20;
+    /* 0x24 */ u16 _24;
+    /* 0x26 */ u16 _26;
+    /* 0x28 */ u8 _28;
+    /* 0x29 */ u8 _29;
+    /* 0x2A */ u8 _2A;
+    /* 0x2B */ u8 _2B;
+    /* 0x2C */ u8 _2C;
+} OverheadEffectWork;
+
+typedef struct Player3F60 {
+    /* 0x000 */ u8 _000[0x252];
+    /* 0x252 */ s8 _252;
+    /* 0x253 */ u8 _253;
+    /* 0x254 */ s8 _254;
+} Player3F60;
+
+extern u8 gFrameBufferIndex;
+extern OverheadEffectWork* gCurrentTask;
+
+extern int AnimCursor_Advance(StadiumFxCursor*);
+extern void AnimApplyKeys(Model3F60*, void*, StadiumFxCursor*, s32);
+extern void ACTSetAnimSpeed(ModelNode*, f32);
+extern void ACTSetAnimTime(ModelNode*, f32);
+extern void ActorObjectUpdateBones(Model3F60*);
+extern void ActorObjectDraw(Model3F60*, Mtx);
+// C3/actor.h's prototype takes Actor*, which this file's actor type does not convert to
+extern void ACTSetAnimation(ModelNode*, void*, char*, u16, f32, f32);
+
+static s32 lbl_3_data_285A8[54] = {
+    -250000, -250000, -250000, -200000, -200000, -200000, -250000, -240000, -240000,
+    -250000, -200000, -150000, -200000, -200000, -250000, -350000, -200000, -250000,
+    -200000, -200000, -250000, -200000, -200000, -200000, -180000, -180000, -180000,
+    -250000, -200000, -200000, -200000, -200000, -200000, -250000, -250000, -250000,
+    -250000, -180000, -280000, -200000, -200000, -200000, -250000, -250000, -200000,
+    -200000, -200000, -200000, -250000, -250000, -250000, -250000, -250000, -250000,
+};
+
+static struct {
+    /* 0x00 */ s32 _00;
+    /* 0x04 */ s32 _04[4][3];
+    /* 0x34 */ s32 _34;
+    /* 0x38 */ s32 _38;
+    /* 0x3C */ s32 _3C;
+    /* 0x40 */ s32 _40;
+    /* 0x44 */ s32 _44;
+} lbl_3_data_28680 = {
+    0,
+    {
+        { 50000, 0, 0 },
+        { 50000, 0, 0 },
+        { 50000, 0, 0 },
+        { 0, 0, 0 },
+    },
+    300000,
+    100000,
+    300000,
+    100000,
+    300000,
+};
+
+static OverheadEffectDraw lbl_3_data_286C8[9][2] = {
+    { { 0, DrawOverheadEffect }, { 0, DrawOverheadEffect } },
+    { { 0, DrawOverheadEffect }, { 0, DrawOverheadEffect } },
+    { { 0, DrawOverheadEffect }, { 0, DrawOverheadEffect } },
+    { { 0, DrawOverheadEffect }, { 0, DrawOverheadEffect } },
+    { { 0, DrawOverheadEffect }, { 0, DrawOverheadEffect } },
+    { { 0, DrawOverheadEffect }, { 0, DrawOverheadEffect } },
+    { { 0, DrawOverheadEffect }, { 0, DrawOverheadEffect } },
+    { { 0, DrawOverheadEffect }, { 0, DrawOverheadEffect } },
+    { { 0, DrawOverheadEffect }, { 0, DrawOverheadEffect } },
+};
+
+// The explicit initializers keep these in .data; without them MWCC puts them in .bss
+static u8 lbl_3_data_28908[9] = { 0 };
+static u8 lbl_3_data_28914[9] = { 0 };
+static u16 lbl_3_data_2891E = 9;
+static u16 lbl_3_data_28920 = 9;
+static u16 lbl_3_data_28922 = 9;
+
+// .text:0x00169150 size:0x2C mapped:0x807A81E4
+void QueueOverheadEffectFrameReset(void) {
+    InsertQueue(ResetOverheadEffectFrameFlags, 0);
+}
+
+// .text:0x001690C0 size:0x90 mapped:0x807A8154
+void ResetOverheadEffectFrameFlags(void) {
+    int i;
+
+    memset(lbl_3_data_28908, 0, sizeof(lbl_3_data_28908));
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
+        RemoveQueue();
+        return;
+    }
+    i = 8;
+    do {
+        lbl_3_data_28914[i] &= 0xFD;
+    } while (i--);
+    RemoveQueue();
+}
+
+// .text:0x00168FA0 size:0x120 mapped:0x807A8034
+void SpawnThrowChemistryEffect(s32 idx, BOOL arg1) {
+    OverheadEffectWork* task;
+
+    if (gModelSystem.actors[idx] != NULL) {
+        task = InsertQueue(OverheadEffectTask, gCurrentTask->_12 + 1);
+        task->_29 = idx;
+        task->_24 = 0;
+        task->_20 = (f32)lbl_3_data_28680._34 / 100000.0f;
+        getAnimRelatedCoordinates(idx, lbl_3_data_2891E, &task->_14);
+        if (arg1) {
+            task->_2A = 1;
+            task->_28 = 3;
+            task->_2B = 6;
+        } else {
+            task->_2A = 0;
+            task->_28 = 2;
+            task->_2B = 5;
+        }
+    }
+}
+
+// .text:0x00168DFC size:0x1A4 mapped:0x807A7E90
+void OverheadEffectTask(void) {
+    OverheadEffectWork* task = gCurrentTask;
+    OverheadEffectDraw* draw;
+    Player3F60* player;
+
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
+        RemoveQueue();
+        return;
+    }
+    if (lbl_3_data_28908[task->_29] != 0) {
+        RemoveQueue();
+        return;
+    }
+    lbl_3_data_28908[task->_29] = 1;
+    player = (Player3F60*)gModelSystem.actors[task->_29];
+    draw = &lbl_3_data_286C8[task->_29][gFrameBufferIndex];
+    draw->_04 = DrawOverheadEffect;
+    draw->_18 = task->_24;
+    draw->_08.x = task->_14.x;
+    draw->_08.y = task->_14.y + (f32)lbl_3_data_285A8[player->_252] / 100000.0f;
+    draw->_08.z = task->_14.z;
+    draw->_14 = task->_20;
+    draw->_1C = task->_28;
+    draw->_1E = task->_2B;
+    draw->_1D = task->_2A;
+    if (gSystem._28 == 0) {
+        task->_24++;
+    }
+    GraphicAddToDrawList(0, draw);
+    if (task->_24 >= gStadiumFx.cursors[task->_2B]._18) {
+        RemoveQueue();
+    }
+}
+
+// .text:0x00168CD8 size:0x124 mapped:0x807A7D6C
+void SpawnOverheadEffectOnAnimEvent(Player3F60* player, u16 arg1, s32 arg2, f32 frame) {
+    s32 idx = player->_254;
+    OverheadEffectWork* task;
+
+    if (frame == (f32)lbl_3_data_28680._38 / 100000.0f && player != NULL) {
+        task = InsertQueue(OverheadEffectTask, gCurrentTask->_12 + 1);
+        task->_29 = idx;
+        task->_24 = 0;
+        task->_20 = (f32)lbl_3_data_28680._3C / 100000.0f;
+        getAnimRelatedCoordinates(idx, lbl_3_data_28920, &task->_14);
+        task->_2A = 2;
+        task->_28 = 4;
+        task->_2B = 7;
+    }
+}
+
+// .text:0x00168A6C size:0x26C mapped:0x807A7B00
+void DrawOverheadEffect(OverheadEffectDraw* draw) {
+    void* animData;
+    StadiumFxCursor* anim;
+    Model3F60* model;
+    MtxPtr view;
+    Mtx m;
+    Mtx tmp;
+
+    model = (Model3F60*)&gStadiumFx._010->models[draw->_1C];
+    anim = &gStadiumFx.cursors[draw->_1E];
+    animData = (void*)gStadiumFx.cursors[draw->_1E]._20;
+    view = GetCameraSnapshot(GetCurrentCamera())->view;
+    PSMTXTrans(m, (f32)lbl_3_data_28680._04[draw->_1D][0] / 100000.0f,
+               (f32)lbl_3_data_28680._04[draw->_1D][1] / 100000.0f,
+               (f32)lbl_3_data_28680._04[draw->_1D][2] / 100000.0f);
+    PSMTXInverse(view, tmp);
+    tmp[0][3] = tmp[1][3] = tmp[2][3] = 0.0f;
+    PSMTXConcat(tmp, m, m);
+    PSMTXScaleApply(m, m, draw->_14, draw->_14, draw->_14);
+    PSMTXRotRad(tmp, 'Y', PI);
+    PSMTXConcat(tmp, m, m);
+    PSMTXTransApply(m, m, draw->_08.x, draw->_08.y, draw->_08.z);
+    PSMTXConcat(view, m, m);
+    anim->_00 = 0.0f;
+    anim->_0C = 0;
+    anim->_04 = draw->_18;
+    AnimCursor_Advance(anim);
+    AnimApplyKeys(model, animData, anim, -1);
+    model->_00->_99 = 1;
+    ACTSetAnimation(model->_00, model->_04, NULL, model->_0E, 0.0f, model->_60);
+    ACTSetAnimTime(model->_00, draw->_18);
+    ACTSetAnimSpeed(model->_00, 1.0f);
+    ActorObjectUpdateBones(model);
+    model->_00->flags = 0xFF;
+    ActorObjectDraw(model, m);
+}
+
+// .text:0x0016892C size:0x140 mapped:0x807A79C0
+void StartLoopingOverheadEffectOnAnimEvent(Player3F60* player, u16 arg1, s32 arg2, f32 frame) {
+    s32 idx = player->_254;
+    OverheadEffectWork* task;
+
+    if (frame == (f32)lbl_3_data_28680._40 / 100000.0f && !(lbl_3_data_28914[idx] & 1)) {
+        lbl_3_data_28914[idx] |= 1;
+        if (player != NULL) {
+            task = InsertQueue(LoopingOverheadEffectTask, gCurrentTask->_12 + 1);
+            task->_29 = idx;
+            task->_24 = 0;
+            task->_20 = (f32)lbl_3_data_28680._44 / 100000.0f;
+            task->_26 = arg1;
+            task->_2A = 3;
+            task->_28 = 5;
+            task->_2B = 8;
+            task->_2C = 9;
+        }
+    }
+    lbl_3_data_28914[idx] |= 2;
+}
+
+// .text:0x00168704 size:0x228 mapped:0x807A7798
+void LoopingOverheadEffectTask(void) {
+    OverheadEffectWork* task = gCurrentTask;
+    OverheadEffectDraw* draw;
+    Player3F60* player;
+
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
+        RemoveQueue();
+        return;
+    }
+    if (lbl_3_data_28908[task->_29] != 0) {
+        if (gSystem._28 != 0) {
+            lbl_3_data_28914[task->_29] &= ~1;
+        }
+        RemoveQueue();
+        return;
+    }
+    if (!(lbl_3_data_28914[task->_29] & 2)) {
+        lbl_3_data_28914[task->_29] &= ~1;
+        RemoveQueue();
+        return;
+    }
+    lbl_3_data_28908[task->_29] = 1;
+    player = (Player3F60*)gModelSystem.actors[task->_29];
+    draw = &lbl_3_data_286C8[task->_29][gFrameBufferIndex];
+    draw->_04 = DrawLoopingOverheadEffect;
+    draw->_18 = task->_24;
+    getAnimRelatedCoordinates(task->_29, lbl_3_data_28922, &draw->_08);
+    draw->_08.y += (f32)lbl_3_data_285A8[player->_252] / 100000.0f;
+    draw->_14 = (f32)lbl_3_data_28680._34 / 100000.0f;
+    draw->_1C = task->_28;
+    draw->_1E = task->_2B;
+    draw->_1F = task->_2C;
+    draw->_1D = task->_2A;
+    if (gSystem._28 == 0) {
+        task->_24++;
+    }
+    GraphicAddToDrawList(0, draw);
+    task->_24 %= 60;
+}
+
+// .text:0x00168414 size:0x2F0 mapped:0x807A74A8
+void DrawLoopingOverheadEffect(OverheadEffectDraw* draw) {
+    void* animData[2];
+    StadiumFxCursor* anims[2];
+    Model3F60* model;
+    MtxPtr view;
+    ModelNode* bone;
+    Mtx m;
+    Mtx tmp;
+    int i;
+
+    model = (Model3F60*)&gStadiumFx._010->models[draw->_1C];
+    anims[0] = &gStadiumFx.cursors[draw->_1E];
+    anims[1] = &gStadiumFx.cursors[draw->_1F];
+    animData[0] = (void*)gStadiumFx.cursors[draw->_1E]._20;
+    animData[1] = (void*)gStadiumFx.cursors[draw->_1F]._20;
+    view = GetCameraSnapshot(GetCurrentCamera())->view;
+    PSMTXTrans(m, (f32)lbl_3_data_28680._04[draw->_1D][0] / 100000.0f,
+               (f32)lbl_3_data_28680._04[draw->_1D][1] / 100000.0f,
+               (f32)lbl_3_data_28680._04[draw->_1D][2] / 100000.0f);
+    PSMTXScaleApply(m, m, draw->_14, draw->_14, draw->_14);
+    PSMTXTransApply(m, m, draw->_08.x, draw->_08.y, draw->_08.z);
+    PSMTXConcat(view, m, m);
+    for (i = 0; i < 2; i++) {
+        anims[i]->_00 = 0.0f;
+        anims[i]->_0C = 0;
+        anims[i]->_04 = draw->_18;
+        AnimCursor_Advance(anims[i]);
+        AnimApplyKeys(model, animData[i], anims[i], -1);
+    }
+    model->_00->_99 = 1;
+    ACTSetAnimation(model->_00, model->_04, NULL, model->_0E, 0.0f, model->_60);
+    ACTSetAnimTime(model->_00, draw->_18 + 15);
+    ACTSetAnimSpeed(model->_00, 1.0f);
+    ActorObjectUpdateBones(model);
+    for (i = 0; i < model->_00->numBones; i++) {
+        switch (i) {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+            bone = model->_00->bones[i];
+            PSMTXConcat(view, bone->mtx, tmp);
+            PSMTXInverse(tmp, tmp);
+            tmp[0][3] = tmp[1][3] = tmp[2][3] = 0.0f;
+            PSMTXConcat(bone->mtx, tmp, bone->mtx);
+            break;
+        }
+    }
+    model->_00->flags = 0xFF;
+    ActorObjectDraw(model, m);
+}

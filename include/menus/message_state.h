@@ -1,7 +1,7 @@
 #ifndef __MENUS_MESSAGE_STATE_H_
 #define __MENUS_MESSAGE_STATE_H_
 
-#include "static/static_8004A1BC.h"
+#include "static/message_box.h"
 
 typedef struct MenuState0F10 {
     /* 0x00 */ u16 _00;

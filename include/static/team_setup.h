@@ -34,8 +34,8 @@ typedef struct TeamSetup {
     /* 0x472B */ u8 _472B;
     /* 0x472C */ PadButtons pads[4];
     /* 0x4744 */ u8 _4744[0x4748 - 0x4744];
-    /* 0x4748 */ struct UnkTask0C50* _4748;
-    /* 0x474C */ struct UnkTask0C50* _474C;
+    /* 0x4748 */ struct SlotTask0C50* _4748;
+    /* 0x474C */ struct SlotTask0C50* _474C;
     /* 0x4750 */ u8 _4750;
     /* 0x4751 */ u8 _4751;
     /* 0x4752 */ u8 _4752;

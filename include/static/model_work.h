@@ -18,7 +18,7 @@ typedef struct ModelEntry28 {
     /* 0x0018 */ f32 _18;
     /* 0x001C */ u8 _001C[0x26 - 0x1C];
     /* 0x0026 */ u8 _26;
-    /* 0x0027 */ u8 _0027[0x28 - 0x27];
+    /* 0x0027 */ u8 _27;
 } ModelEntry28; // size: 0x28
 
 typedef struct ModelNode {
@@ -55,7 +55,7 @@ typedef struct ModelNode {
 
 typedef struct ModelActor {
     /* 0x0000 */ ModelNode* models[1];
-    /* 0x0004 */ u8 _0004[0x8 - 0x4];
+    /* 0x0004 */ ModelNode* _04;
     /* 0x0008 */ u8* _08;
     /* 0x000C */ u8* _0C;
     /* 0x0010 */ void* anims[7];
@@ -65,7 +65,7 @@ typedef struct ModelActor {
     /* 0x0040 */ Vec _40;
     /* 0x004C */ f32 _4C;
     /* 0x0050 */ u8 _0050[0x5C - 0x50];
-    /* 0x005C */ s32 _5C;
+    /* 0x005C */ void* _5C; // TEV hook
     /* 0x0060 */ s16 _60;
     /* 0x0062 */ s16 _62;
     /* 0x0064 */ s16 _64;
@@ -78,7 +78,7 @@ typedef struct ModelActor {
     /* 0x0072 */ u16 _72[120];
     /* 0x0162 */ u16 joints[120];
     /* 0x0252 */ s8 _252;
-    /* 0x0253 */ u8 _0253[0x254 - 0x253];
+    /* 0x0253 */ u8 _253;
     /* 0x0254 */ s8 _254;
     /* 0x0255 */ s8 _255;
     /* 0x0256 */ u8 _256;
@@ -113,11 +113,12 @@ typedef struct ModelActor {
     /* 0x0273 */ s8 _273;
     /* 0x0274 */ u8 _274;
     /* 0x0275 */ u8 _275;
-    /* 0x0276 */ u8 _0276[0x277 - 0x276];
+    /* 0x0276 */ u8 _276;
     /* 0x0277 */ u8 _277;
     /* 0x0278 */ u8 _278;
     /* 0x0279 */ u8 _279;
-    /* 0x027A */ u8 _027A[0x27C - 0x27A];
+    /* 0x027A */ u8 _27A;
+    /* 0x027B */ u8 _027B[0x27C - 0x27B];
 } ModelActor; // size: 0x27C
 
 typedef struct ModelSlot {
@@ -145,7 +146,8 @@ typedef struct ModelSlot {
 
 typedef struct ModelTable {
     /* 0x0000 */ u16 count;
-    /* 0x0002 */ u8 _0002[0x34 - 0x2];
+    /* 0x0002 */ u8 _0002[0x4 - 0x2];
+    /* 0x0004 */ Mtx _04;
     /* 0x0034 */ ModelSlot slots[1];
 } ModelTable; // size: 0xC4
 
@@ -158,7 +160,7 @@ typedef struct ModelBufRow {
 } ModelBufRow; // size: 0x14
 
 typedef struct ModelWork {
-    /* 0x0000 */ u8 _0000[0x4 - 0x0];
+    /* 0x0000 */ void* _0000;
     /* 0x0004 */ void* _04;
     /* 0x0008 */ void* _08;
     /* 0x000C */ void* _0C[21];
@@ -167,9 +169,13 @@ typedef struct ModelWork {
     /* 0x0068 */ ModelTable* _0068;
     /* 0x006C */ ModelTable* _006C;
     /* 0x0070 */ u32 _70;
-    /* 0x0074 */ u8 _0074[0xAC - 0x74];
+    /* 0x0074 */ void* _0074;
+    /* 0x0078 */ void* _0078;
+    /* 0x007C */ u8 _007C[0xAC - 0x7C];
     /* 0x00AC */ LITObj* lights[4];
-    /* 0x00BC */ u8 _00BC[0x13C - 0xBC];
+    /* 0x00BC */ void* _00BC[21];
+    /* 0x0110 */ void* _0110;
+    /* 0x0114 */ u8 _0114[0x13C - 0x114];
     /* 0x013C */ ModelTable* _013C;
     /* 0x0140 */ ModelPose poses[13];
     /* 0x0C04 */ ModelActor actorData[13];
@@ -255,9 +261,11 @@ typedef struct ModelWork {
     /* 0x307C */ u8 _307C;
     /* 0x307D */ u8 _307D;
     /* 0x307E */ u8 _307E;
-    /* 0x307F */ u8 _307F[0x3082 - 0x307F];
+    /* 0x307F */ u8 _307F[0x3081 - 0x307F];
+    /* 0x3081 */ u8 _3081;
     /* 0x3082 */ u8 _3082;
-    /* 0x3083 */ u8 _3083[0x3085 - 0x3083];
+    /* 0x3083 */ u8 _3083;
+    /* 0x3084 */ u8 _3084;
     /* 0x3085 */ u8 _3085;
     /* 0x3086 */ u8 _3086;
     /* 0x3087 */ u8 _3087;

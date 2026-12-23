@@ -14,7 +14,7 @@ typedef struct SoundConfig {
 
 void soundQuit(void);
 void initSound(SoundConfig* config, u8* aiStack, u8* heap, u32 heapSize);
-void fn_800B0934(void* addr);
+void SndFreeNoOp(void* addr);
 void SndFree(void* addr);
 void* SndAlloc(u32 size);
 

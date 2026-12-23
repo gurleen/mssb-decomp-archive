@@ -1,6 +1,7 @@
 #include "game/sta_c0.h"
 #include "game/stadium_tables.h"
 #include "game/UnknownHomes_Game.h"
+#include "C3/actorAnim.h"
 #define REP_HEADER_DATA repHeaderData_3_2288
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -8,16 +9,16 @@
 #include "Dolphin/os.h"
 #include "Dolphin/rand.h"
 #include "C3/control.h"
-#include "game/rep_D0.h"
+#include "game/stadium_collision.h"
 #include "game/m_sound.h"
-#include "game/rep_1D58.h"
-#include "game/rep_1C0.h"
-#include "game/rep_4138.h"
+#include "game/stadium_objects.h"
+#include "game/stadium_render.h"
+#include "game/stadium_scoreboard.h"
 #include "math.h"
 #include "string.h"
 #include "static/sub.h"
-#include "static/static_80021188.h"
-#include "static/static_8005268C.h"
+#include "static/sound_system.h"
+#include "static/cameras.h"
 
 typedef struct {
     /* 0x00 */ void* _00;
@@ -149,7 +150,6 @@ extern void AnimHdr_Relocate(void* anim);
 extern void AnimInst_Init(void* anim, StaC0Anim* state);
 extern void AnimInst_SetClip(StaC0Anim* state, s32, s32);
 
-extern void AnimateActorBones(void* bones);
 
 
 extern u16 lbl_3_data_81DC[16];
@@ -187,7 +187,7 @@ void StaC0Setup(void** files) {
     indices = g_StadiumObjState._34 = _OSAllocFromHeap(4, 9 * sizeof(s32));
     RelocateStadiumResources(lbl_3_data_17CF8, 9, files, indices);
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
-        fn_3_16E338(files[0], 11);
+        StadiumScoreboardInit(files[0], 11);
     }
 
     prop = lbl_3_data_17B98;
@@ -550,7 +550,7 @@ void StaC0CrowdUpdate(void) {
     StaC0Swaps* swaps = g_StadiumObjState._10;
     Vec dir;
     Vec up = { 0.0f, 0.0f, 1.0f };
-    camera_803c639c_s* camera;
+    CameraView* camera;
     s32 cam;
     f32 limit;
     u8 flag;

@@ -1,10 +1,11 @@
+#include "static/spani_enums.h"
 #include "static/spani_work.h"
 #include "static/sab_entry.h"
 #include "static/sprt.h"
-#include "static/static_8000A0AC.h"
+#include "static/sprite_keyframe.h"
 #include "static/sprite_buffer.h"
-#include "static/static_8000F150.h"
-#include "static/static_800ACF14.h"
+#include "static/text.h"
+#include "static/heap.h"
 #include "Dolphin/os.h"
 #include "Dolphin/mtx.h"
 #include "static/UnknownHomes_Static.h"
@@ -12,6 +13,8 @@
 #include "static/dvdsys.h"
 #include "static/voice_state.h"
 #include "static/dvd_work.h"
+#include "C3/SKNControl.h"
+#include "static/cameras.h"
 
 // Filled by SpaniGetKey
 typedef struct SabInfo {
@@ -36,12 +39,10 @@ typedef struct SabPart {
     /* 0x04 */ SabInfo info[1];
 } SabPart;
 
-extern void convertTextureHeader(void* tex);
 
 extern f32 lbl_803CBBDC;
 extern f32 lbl_803CBBE0;
 extern u8 lbl_803CBBE4;
-extern camera_803c639c_s* GetCameraSnapshot(s32 idx);
 
 Mtx lbl_800F78E0 = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } };
 Mtx lbl_800F7910 = { { 0.399218738f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.399218738f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.399218738f, -511.0f } };
@@ -90,9 +91,9 @@ void SpaniInit(void) {
         }
     }
     SprtInitLayers(lbl_801F86C0, sizeof(lbl_801F86C0), lbl_801F8680, 0, SPRT_LAYER_COUNT, kinds, NULL);
-    fn_800B27A4(10);
+    SprtSetTexCoordShift(10);
     for (i = 13; i < SPRT_LAYER_COUNT; i++) {
-        fn_800B0D38(i, 2);
+        SprtSetLayerMode(i, 2);
     }
     for (i = 0; i < SPANI_OBJECT_COUNT; i++) {
         gSpaniBankIds[i] = -1;
@@ -196,7 +197,7 @@ static inline AnimFrame* getTrackFrame(AnimTrack* track, s32 part) {
 }
 
 // .text:0x8003656C size:0xE0 mapped:0x8003656C
-void fn_8003656C(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
+void SlotObjPatchLayerKeyValue(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
     SabInfo info;
     s32 v;
     SpaniObj* obj;
@@ -274,7 +275,7 @@ void SlotObjClearLayerCells(SpaniTask* task, s32 id) {
 }
 
 // .text:0x80036270 size:0x80 mapped:0x80036270
-void fn_80036270(SpaniTask* task, s32 id, s32 arg2, s32 arg3, s16* x, s16* y) {
+void SlotObjGetKeyPos(SpaniTask* task, s32 id, s32 arg2, s32 arg3, s16* x, s16* y) {
     SabInfo info;
     SpaniObj* obj = gSlotTable[task->_14 + id].obj;
 
@@ -293,7 +294,7 @@ s32 SlotObjGetKeyValue(SpaniTask* task, s32 id, s32 arg2, s32 arg3) {
 }
 
 // .text:0x80036134 size:0xE0 mapped:0x80036134
-void fn_80036134(SpaniTask* task, s32 id, s32 arg2, s32 id2) {
+void SlotObjMoveToKeyPos(SpaniTask* task, s32 id, s32 arg2, s32 id2) {
     SabInfo info;
     SpaniObj* obj = gSlotTable[task->_14 + id].obj;
     s16 x;
@@ -361,7 +362,7 @@ found:
 void SlotRecClampFrame(u32 frame, s32 index) {
     if (gSlotRecs[index]._5C > (frame << 16)) {
         gSlotRecs[index]._5C = frame << 16;
-        gSlotRecs[index]._68 = 0;
+        gSlotRecs[index]._68 = SPANI_PLAY_MODE_STOP;
     }
 }
 
@@ -541,19 +542,19 @@ void SpaniDrawAll(void) {
             gSpaniDrawStart++;
         }
     }
-    SwapSpriteQuadWord88(fn_80034BCC);
+    SwapSpriteNestCallback(SlotObjAttachChildren);
     for (i = gSpaniDrawStart, o = &gSlotRecs[i]; i < gSpaniDrawEnd; o++, i++) {
         if (o->_54 == 0) {
             continue;
         }
-        if (!(o->_54 & 2)) {
-            if (o->_54 & 4) {
+        if (!(o->_54 & SPANI_FLAG_VISIBLE)) {
+            if (o->_54 & SPANI_FLAG_TEXT) {
                 TextDrawForSprite((struct TextModel*)o, FALSE);
             }
             continue;
         }
         if (o->parent != NULL && o->_A8 == 0) {
-            if (o->_54 & 4) {
+            if (o->_54 & SPANI_FLAG_TEXT) {
                 TextDrawForSprite((struct TextModel*)o, FALSE);
             }
             continue;
@@ -622,11 +623,11 @@ void SpaniDrawAll(void) {
             PSMTXCopy(o->mtx, m);
         }
         lbl_803CBC9C = o;
-        if (!(o->_54 & 4)) {
-            o->_69 = fn_8000D838(&o->_5C, gSpaniBanks[o->_66].file, o->_64, m, 0, color, &out, gSpaniBanks[o->_66].texture);
+        if (!(o->_54 & SPANI_FLAG_TEXT)) {
+            o->_69 = DrawSpriteAnim(&o->_5C, gSpaniBanks[o->_66].file, o->_64, m, 0, color, &out, gSpaniBanks[o->_66].texture);
         }
         o->_A8 = 0;
-        if (o->_68 == 1) {
+        if (o->_68 == SPANI_PLAY_MODE_FORWARD) {
             switch (o->_69) {
             case 0:
                 o->_5C += o->_60;
@@ -641,14 +642,14 @@ void SpaniDrawAll(void) {
                 o->_5C += o->_60;
                 break;
             }
-        } else if (o->_68 == 4) {
+        } else if (o->_68 == SPANI_PLAY_MODE_REVERSE) {
             if (o->_5C > o->_60) {
                 o->_5C -= o->_60;
             } else {
                 o->_5C = 0;
             }
         }
-        if (o->_54 & 4) {
+        if (o->_54 & SPANI_FLAG_TEXT) {
             TextDrawForSprite((struct TextModel*)o, TRUE);
         }
     }
@@ -678,9 +679,9 @@ SpaniObj* SlotObjCreate(SpaniDesc* desc) {
                 }
             }
             o = &gSlotRecs[i];
-            o->_54 = 1;
-            if (desc->_00 == 1) {
-                o->_54 |= 4;
+            o->_54 = SPANI_FLAG_IN_USE;
+            if (desc->_00 == SPANI_DESC_KIND_TEXT) {
+                o->_54 |= SPANI_FLAG_TEXT;
             }
             o->color = desc->color;
             o->_74 = desc->color;
@@ -696,13 +697,13 @@ SpaniObj* SlotObjCreate(SpaniDesc* desc) {
             o->child = NULL;
             o->_72 = desc->_1E;
             o->_71 = desc->_1D;
-            if (desc->_10 == 2) {
-                o->_68 = 0;
-            } else if (desc->_10 == 3) {
-                o->_68 = 1;
+            if (desc->_10 == SPANI_DESC_PLAY_HIDDEN_STOP) {
+                o->_68 = SPANI_PLAY_MODE_STOP;
+            } else if (desc->_10 == SPANI_DESC_PLAY_HIDDEN_FORWARD) {
+                o->_68 = SPANI_PLAY_MODE_FORWARD;
             } else {
                 o->_68 = desc->_10;
-                o->_54 |= 2;
+                o->_54 |= SPANI_FLAG_VISIBLE;
             }
             o->_5C = 0;
             o->_60 = 0x10000;
@@ -735,7 +736,7 @@ void SlotTaskCreate(SpaniTask* task, SpaniDesc* desc) {
     for (;; current++, n++) {
         s32 slot = n + i;
 
-        if (current->_00 == 3) {
+        if (current->_00 == SPANI_DESC_KIND_END) {
             break;
         }
         gSlotTable[slot].obj = SlotObjCreate(current);
@@ -781,7 +782,7 @@ void SlotTaskRelease(SpaniTask* task) {
 }
 
 // .text:0x80034BCC size:0x120 mapped:0x80034BCC
-s32 fn_80034BCC(SpriteBuffer* hook) {
+s32 SlotObjAttachChildren(SpriteBuffer* hook) {
     SpaniObj* o;
 
     for (o = lbl_803CBC9C->child; o != NULL; o = o->next) {

@@ -2,7 +2,7 @@
 #define __STATIC_OBJINIT_H_
 
 #include "mssbTypes.h"
-#include "static/static_800ACF14.h"
+#include "static/heap.h"
 #include "Dolphin/mtx.h"
 
 u8* f_InitBone(struct ObjBone* parent, struct ObjLayoutBone* lbone, struct ObjActor* actor, u16* count, u8* bones, u8* mem);
@@ -15,7 +15,7 @@ void* AllocSmallActorBuffers(void);
 void AllocActorBuffers(s32 count);
 
 // Defined in units not yet split
-void* ActorObjectInitTable(s32 count);
+void* ActorObjectInitTable(u16 count);
 void ACTSetSkinFile(struct ObjActor* actor, void* skin);
 void DOSetWorldMatrix(struct ObjDisplay* obj, MtxPtr m);
 

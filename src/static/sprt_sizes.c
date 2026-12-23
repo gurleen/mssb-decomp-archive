@@ -6,7 +6,7 @@ enum { DEFAULT_LAYER_BYTES = 0x1800 };
 // .text:0x80036C88 size:0x3CC
 // Fit the menu or gameplay sprite display lists into 0x22800 bytes.
 // Returns TRUE when the requested sizes exceeded the space available.
-BOOL fn_80036C88(u32* sizes, u32* out) {
+BOOL SprtFitLayerSizes(u32* sizes, u32* out) {
     s32 i;
     s32 total;
     s32 difference;

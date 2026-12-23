@@ -2,7 +2,7 @@
 #define __STATIC_SAB_ENTRY_H_
 
 #include "mssbTypes.h"
-#include "static/static_8000BA3C.h"
+#include "static/sprite_anim.h"
 
 #define SAB_ENTRY_COUNT 20
 

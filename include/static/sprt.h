@@ -19,14 +19,14 @@ struct SprtLayer;
 
 enum { SPRT_LAYER_COUNT = 23 };
 
-BOOL fn_80036C88(u32* sizes, u32* out);
-void fn_800B0D28(u32* value);
-void fn_800B0D38(s32 index, s32 mode);
+BOOL SprtFitLayerSizes(u32* sizes, u32* out);
+void SprtSetLayerSizes(u32* value);
+void SprtSetLayerMode(s32 index, s32 mode);
 s32 AllocateSprite(s32 index, s32 size);
-void fn_800B117C(u8 value);
-void fn_800B1188(void);
+void SprtSetForceDepthTest(u8 value);
+void SprtDrawFarPlaneQuad(void);
 void DrawNullSprite(struct SprtVtx* verts, s32 count);
-void fn_800B12DC(struct SprtVtx* verts, s32 count);
+void DrawNullSpriteFan(struct SprtVtx* verts, s32 count);
 void DrawSpriteGlyph(struct SprtVtx* verts, TextureDesc* tex, u32 width, u32 height);
 void DrawSprite_TexObj(struct SprtVtx* verts, TextureDesc* tex);
 void DrawSpriteQuad(struct SprtVtx* verts);
@@ -42,7 +42,7 @@ void SprtOverrideZMode(s32 mode);
 void SprtDrawQueue(struct SprtLayer* layer);
 void SprtSetLayer(s32 index);
 void SprtFlushFrame(void);
-void fn_800B27A4(s32 shift);
+void SprtSetTexCoordShift(s32 shift);
 void SprtSetProjection(Mtx44 m, GXProjectionType type);
 void SprtInitLayers(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32* handles, u32* sizes);
 

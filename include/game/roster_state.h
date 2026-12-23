@@ -6,7 +6,7 @@
 typedef struct {
     /* 0x0 */ s8 _0;
     /* 0x1 */ s8 _1;
-} UnkBss37400Pair; // size: 0x2
+} ScoutFlagProgress; // size: 0x2
 
 typedef struct {
     /* 0x0 */ s8 _0;
@@ -14,11 +14,11 @@ typedef struct {
     /* 0x2 */ s8 _2;
     /* 0x3 */ s8 _3;
     /* 0x4 */ s8 _4;
-} UnkBss37400Entry; // size: 0x5
+} ScoutFlagAward; // size: 0x5
 
 typedef struct {
-    /* 0x00 */ UnkBss37400Pair _00[9];
-    /* 0x12 */ UnkBss37400Entry _12[9];
+    /* 0x00 */ ScoutFlagProgress _00[9];
+    /* 0x12 */ ScoutFlagAward _12[9];
     /* 0x3F */ u8 _3F;
     /* 0x40 */ s16 _40;
     /* 0x42 */ s16 _42;
@@ -29,8 +29,8 @@ typedef struct {
     /* 0x49 */ s8 _49;
     /* 0x4A */ s8 _4A;
     /* 0x4B */ u8 _4B[0x4E - 0x4B];
-} UnkBss37400; // size: 0x4E
+} StarMissionPlayState; // size: 0x4E
 
-extern UnkBss37400 lbl_3_common_bss_37400;
+extern StarMissionPlayState lbl_3_common_bss_37400;
 
 #endif // !__GAME_ROSTER_STATE_H_

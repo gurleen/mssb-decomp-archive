@@ -5,15 +5,15 @@
 #include "game/scoreboard.h"
 #include "static/text_state.h"
 #include "static/save_flags.h"
-#include "static/static_800ACF14.h"
+#include "static/heap.h"
 #define REP_HEADER_DATA repHeaderData_2_8E8
 #include "header_rep_data.h"
 #include "menus/rep_08E8.h"
-#include "menus/rep_10C0.h"
+#include "menus/menu_camera.h"
 #include "menus/camera.h"
 #include "menus/scene.h"
 #include "static/UnknownHomes_Static.h"
-#include "menus/rep_0F60.h"
+#include "menus/menu_models.h"
 #include "static/model_work.h"
 #include "static/anim.h"
 #include "C3/actor.h"
@@ -23,15 +23,18 @@
 #include "stdlib.h"
 #include "math.h"
 #include "string.h"
-#include "menus/rep_09B8.h"
-#include "menus/rep_0B08.h"
-#include "menus/rep_1028.h"
+#include "menus/menu_dialog.h"
+#include "menus/map_walkers.h"
+#include "menus/map_props.h"
 #include "static/objinit.h"
-#include "static/static_80021188.h"
-#include "static/static_8005268C.h"
+#include "static/sound_system.h"
+#include "static/cameras.h"
 #include "static/static_80062578.h"
 #include "static/graphic.h"
-#include "static/static_8006C48C.h"
+#include "static/challenge_missions.h"
+#include "static/spani_default.h"
+#include "static/particle.h"
+#include "static/mcard_tasks.h"
 
 typedef struct MenuTask08E8 {
     /* 0x00 */ u8 _00[0xC];
@@ -216,44 +219,32 @@ typedef struct DrawCallback08E8 {
     /* 0x4 */ void (*fn)(void);
 } DrawCallback08E8; // size: 0x8
 
-extern struct {
-    /* 0x0000 */ u8 _0000[0x307A];
-    /* 0x307A */ u8 _307A;
-} *lbl_2_bss_340140;
+extern ModelWork* lbl_2_bss_340140;
 extern u8 gSfxVolumes[0x10];
 extern u8 gFrameBufferIndex;
 extern u32 lbl_803CBD0C;
 extern u8 lbl_800F5D98[];
 extern u8 lbl_800F71D8[];
 
-extern void SlotTaskRelease(void* task);
-extern void SlotTaskCreate(void* task, u32* layout);
-extern void SpaniFree(s32);
-extern s32 SpaniLoad(AramEntry08E8* entry, s32 count);
 extern void ActorObjectDrawAll(void* model, MtxPtr mtx);
-extern void ParticleSpawnKind5(Vec* pos, u32* glow);
 extern void LITXForm(LITObj* light, Mtx view);
 extern void LITAlloc(LITObj** light);
 extern void LITInitAttn(LITObj* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
 extern void LITInitPos(LITObj* light, f32 x, f32 y, f32 z);
 extern void LITInitColor(LITObj* light, GXColor color);
 extern void LITInitDir(LITObj* light, f32 nx, f32 ny, f32 nz);
-extern void McardTaskStart(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-// rep_09B8 (an empty function there)
+// menu_dialog (an empty function there)
 
-extern void SetupCameras(void);
 extern void* gCurrentTask;
-extern void fn_800B0A14_removeQueue(void);
 extern void ACTSetAnimTime(ModelNode* actor, f32 frame);
 extern void ACTSetAnimSpeed(ModelNode* actor, f32 speed);
 extern void ACTSetAnimFlag(ModelNode* actor, u8 flag);
-extern void Set_FUN_800b2b6c(ModelNode* actor, void* arg1);
+extern void ACTSetBoneMirrorTable(ModelNode* actor, void* arg1);
 extern void ActorObjectUpdateBones(ModelSlot* ref);
 extern u8 ACTCullTest(s32 arg0, ModelNode* actor, Mtx mtx);
 
-// rep_10C0
-extern void MenuCamUpdate(void);
+// menu_camera
 
 Vec lbl_2_data_12EA8 = { 0.8f, 0.8f, 0.8f };
 Vec lbl_2_data_12EB4 = { 0.8f, 0.8f, 0.8f };
@@ -425,7 +416,7 @@ void MenuFreeSpaniC(void) {
 }
 
 // .text:0x0004E8E0 size:0x24
-void fn_2_4E8E0(void) {
+void MenuFreeSpani17Alt(void) {
     SpaniFree(0x17);
 }
 
@@ -441,7 +432,7 @@ void MenuFreeSpani17(void) {
 
 // .text:0x0004E878 size:0x20
 void MenuSlotTaskCreate(void* task, u32* layout) {
-    SlotTaskCreate(task, layout);
+    SlotTaskCreate(task, (struct SpaniDesc*)layout);
 }
 
 // .text:0x0004E858 size:0x20
@@ -461,7 +452,7 @@ void MenuRestoreHeapBounds(void) {
 }
 
 // .text:0x0004E7A4 size:0x48
-void fn_2_4E7A4(void) {
+void MenuStartMemcardSaveFlow(void) {
     McardTaskStart(0, 0, 0, 1, 1, 4, 1, 3, 0);
 }
 
@@ -473,7 +464,7 @@ void ChallengeSetupNodeOpponent(void) {
         gMissionTracker->_441F = lbl_803CB8F0[gMissionTracker->_441E];
         ChallengePickStadium();
         gMissionTracker->_444A = 0;
-        fn_2_45FDC();
+        ChallengeSaveScoutCounts();
         StarMissionSaveGoalStates();
         return;
     }
@@ -482,33 +473,33 @@ void ChallengeSetupNodeOpponent(void) {
     gMissionTracker->_441F = 0;
     ChallengePickStadium();
     gMissionTracker->_444A = 0;
-    fn_2_45FDC();
+    ChallengeSaveScoutCounts();
     StarMissionSaveGoalStates();
 }
 
 // .text:0x0004DEE8 size:0x2D8
-void fn_2_4DEE8(void) {
+void ChallengeSetupBowserJrMatch(void) {
     gMenuScene->_197843 = -1;
     gMissionTracker->_441E = 1;
     gMissionTracker->_441F = 0x13;
     gMissionTracker->_444A = 0;
-    fn_2_45FDC();
+    ChallengeSaveScoutCounts();
     StarMissionSaveGoalStates();
 }
 
 // .text:0x0004DC24 size:0x2C4
-void fn_2_4DC24(void) {
+void ChallengeSetupWalker1Match(void) {
     gMenuScene->_197843 = -1;
     gMissionTracker->_441E = 1;
-    fn_2_45FDC();
+    ChallengeSaveScoutCounts();
     StarMissionSaveGoalStates();
 }
 
 // .text:0x0004D960 size:0x2C4
-void fn_2_4D960(void) {
+void ChallengeSetupWalker1MatchAlt(void) {
     gMenuScene->_197843 = -1;
     gMissionTracker->_441E = 1;
-    fn_2_45FDC();
+    ChallengeSaveScoutCounts();
     StarMissionSaveGoalStates();
 }
 
@@ -520,7 +511,7 @@ void ChallengeSetupRivalMatch(void) {
     team = MapWalkerGetHolder(0);
     gMissionTracker->_441E = team;
     gMissionTracker->_4420 = team - 2;
-    fn_2_45FDC();
+    ChallengeSaveScoutCounts();
     StarMissionSaveGoalStates();
 }
 
@@ -530,12 +521,12 @@ void ChallengeSetupNodeMatch(void) {
     gMissionTracker->_441E = gMissionTracker->_40EE[gMissionTracker->_16C2]._5;
     gMissionTracker->_441F = lbl_803CB8F0[gMissionTracker->_441E];
     ChallengePickStadium();
-    fn_2_45FDC();
+    ChallengeSaveScoutCounts();
     StarMissionSaveGoalStates();
 }
 
 // .text:0x0004D194 size:0x1E4
-void fn_2_4D194(void) {
+void SetupChallengeMatchSettings(void) {
     GameInitVariables* settings = &g_d_GameSettings;
     s32 flag;
     MenuTracker08E8* tracker = gMissionTracker;
@@ -557,7 +548,7 @@ void fn_2_4D194(void) {
 }
 
 // .text:0x0004CEE0 size:0x2B4
-void fn_2_4CEE0(void) {
+void SetupChallengeBowserJrMatchSettings(void) {
     GameInitVariables* settings = &g_d_GameSettings;
     u8 stadium;
 
@@ -699,7 +690,7 @@ s32 ChallengeMapStartNode(s32 index) {
 }
 
 // .text:0x0004C3C4 size:0x14
-s32 fn_2_4C3C4(s32 index) {
+s32 ChallengeMapRivalStartNode(s32 index) {
     return lbl_2_data_3ED4[index];
 }
 
@@ -756,7 +747,7 @@ void ChallengeEvalGameResult(void) {
             gMenuScene->_197843 = 1;
             gMenuScene->_19785B = 1;
             gMenuScene->_1978F7 = 2;
-            fn_2_45D38();
+            ChallengeRestoreScoutCounts();
             StarMissionRestoreGoalStates();
         } else {
             if (result == 0) {
@@ -778,7 +769,7 @@ void ChallengeEvalGameResult(void) {
         if (settings->_13) {
             gMenuScene->_197843 = 1;
             gMenuScene->_19785B = 4;
-            fn_2_45D38();
+            ChallengeRestoreScoutCounts();
             StarMissionRestoreGoalStates();
             gMenuScene->_1978F7 = 2;
         } else if (gMissionTracker->_4420 == 0 || gMissionTracker->_4420 == 3) {
@@ -810,7 +801,7 @@ void ChallengeEvalGameResult(void) {
         if (settings->_13) {
             gMenuScene->_197843 = 1;
             gMenuScene->_19785B = 7;
-            fn_2_45D38();
+            ChallengeRestoreScoutCounts();
             StarMissionRestoreGoalStates();
             gMenuScene->_1978F7 = 2;
         } else {
@@ -833,7 +824,7 @@ void ChallengeEvalGameResult(void) {
         if (settings->_13) {
             gMenuScene->_197843 = 1;
             gMenuScene->_19785B = 10;
-            fn_2_45D38();
+            ChallengeRestoreScoutCounts();
             StarMissionRestoreGoalStates();
             gMenuScene->_1978F7 = 2;
         } else if (settings->_38 == 1) {
@@ -995,7 +986,7 @@ void ChallengeResultTallyScores(void) {
 #endif
 
 // .text:0x0004A6E8 size:0x434
-void fn_2_4A6E8(void) {
+void ChallengeSetResultCoinValues(void) {
     if (lbl_2_bss_1A823C->_30 == 3) {
         if (gMenuScene->_197843 == 0) {
             gMenuScene->_197766 = gMenuScene->_19776E;
@@ -1074,7 +1065,7 @@ void fn_2_4A6E8(void) {
 }
 
 // .text:0x0004A340 size:0x3A8
-void fn_2_4A340(void) {
+void FillDummyGameResult(void) {
     s32 i;
     s32 home;
     s32 away;
@@ -1333,7 +1324,7 @@ void MenuDrawNumber(s32 arg0, s32 arg1, s32 value, s32 flags, s32 arg4, s32 arg5
     void* text = _OSAllocFromHeap(0x10, 0x40);
 
     MenuFormatNumber(text, value, flags, arg4, arg5);
-    fn_2_513E0(text, arg0, arg1, 0, arg5, arg6, arg7, arg8);
+    MenuDrawTextStub(text, arg0, arg1, 0, arg5, arg6, arg7, arg8);
     if (text != NULL) {
         HeapFreeLow(text);
     }
@@ -1344,7 +1335,7 @@ void MenuDrawNumberStyled(s32 arg0, s32 arg1, s32 value, s32 flags, s32 arg4, s3
     void* text = _OSAllocFromHeap(0x10, 0x40);
 
     MenuFormatNumber(text, value, flags, arg5, arg6);
-    fn_2_513E0(text, arg0, arg1, arg4, arg6, arg7, arg8, arg9);
+    MenuDrawTextStub(text, arg0, arg1, arg4, arg6, arg7, arg8, arg9);
     if (text != NULL) {
         HeapFreeLow(text);
     }
@@ -1579,7 +1570,7 @@ void MenuLightsTransform(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        LITXForm(gModelSystem.lights[i], fn_80052768_getCamera(0)->view);
+        LITXForm(gModelSystem.lights[i], GetCamera(0)->view);
     }
 }
 
@@ -1651,7 +1642,7 @@ void MenuDebugGridDraw(void) {
     s32 i;
     f32 f;
 
-    GXLoadPosMtxImm(fn_80052768_getCamera(0)->view, GX_PNMTX0);
+    GXLoadPosMtxImm(GetCamera(0)->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetColorUpdate(GX_TRUE);
     GXClearVtxDesc();
@@ -1703,7 +1694,7 @@ void MenuPickedCharModelLoadTask(void) {
             lbl_2_bss_55C0 = 0;
             gModelSystem._2D77 = 0;
             ((MenuTask08E8*)gCurrentTask)->_0C->_10 = 1;
-            fn_800B0A14_removeQueue();
+            RemoveQueue();
         }
         break;
     }
@@ -1711,7 +1702,7 @@ void MenuPickedCharModelLoadTask(void) {
 
 // .text:0x000481B8 size:0x3C
 void MenuDrawActors(void) {
-    camera_803c639c_s* camera = fn_80052768_getCamera(0);
+    CameraView* camera = GetCamera(0);
     ActorObjectDrawAll(gModelSystem._0060, camera->view);
 }
 
@@ -1738,10 +1729,10 @@ void MenuApplyCamera(void) {
     } else {
         MenuPadCamUpdate(&lbl_2_bss_1A81D4.withZoom);
     }
-    memcpy(&fn_80052768_getCamera(0)->eye, &lbl_2_bss_1A81D4.withZoom.pos, sizeof(Vec));
-    memcpy(&fn_80052768_getCamera(0)->target, &lbl_2_bss_1A81D4.withZoom.target, sizeof(Vec));
-    fn_80052768_getCamera(0)->zoom = lbl_2_bss_1A81D4.withZoom.zoom;
-    PSMTXCopy(lbl_2_bss_1A81D4.withZoom.mtx, fn_80052768_getCamera(0)->view);
+    memcpy(&GetCamera(0)->eye, &lbl_2_bss_1A81D4.withZoom.pos, sizeof(Vec));
+    memcpy(&GetCamera(0)->target, &lbl_2_bss_1A81D4.withZoom.target, sizeof(Vec));
+    GetCamera(0)->zoom = lbl_2_bss_1A81D4.withZoom.zoom;
+    PSMTXCopy(lbl_2_bss_1A81D4.withZoom.mtx, GetCamera(0)->view);
     SetupCameras();
 }
 
@@ -1850,7 +1841,7 @@ void MenuModelsAnimate(ModelTable* list) {
         if (ref->_5B & 2) {
             ACTSetAnimFlag(ref->node, ref->_5B & 1);
         }
-        Set_FUN_800b2b6c(ref->node, ref->_68);
+        ACTSetBoneMirrorTable(ref->node, ref->_68);
         if (ref->_6C != 0) {
             ActorObjectUpdateBones(ref);
         }
@@ -2247,7 +2238,7 @@ void ChallengeAddCoins(s32 delta) {
 }
 
 // .text:0x00046D00 size:0x34
-s32 fn_2_46D00(void) {
+s32 ChallengeIsWorld5FinalStepReached(void) {
     if (gMissionTracker->_441C == 5 && gMissionTracker->_4422 >= 6) {
         return 1;
     }
@@ -2262,7 +2253,7 @@ void MapWalkerSpawnParticle(s32 id, s32 unused) {
     MapWalkerGetPos(id, &pos);
     PSVECScale(&pos, 2.0f, &pos);
     *lbl_2_data_13374 = lbl_803CBD0C;
-    ParticleSpawnKind5(&pos, lbl_2_data_13374);
+    ParticleSpawnKind5(&pos, (struct EffectParams*)lbl_2_data_13374);
 }
 
 // .text:0x00046C2C size:0x5C
@@ -2273,7 +2264,7 @@ void MapSpawnParticleAt(s32 unused, Vec* src) {
     pos.y = src->y;
     pos.z = src->z;
     *lbl_2_data_13374 = lbl_803CBD0C;
-    ParticleSpawnKind5(&pos, lbl_2_data_13374);
+    ParticleSpawnKind5(&pos, (struct EffectParams*)lbl_2_data_13374);
 }
 
 // .text:0x00046C24 size:0x8
@@ -2374,7 +2365,7 @@ void StarMissionRecheckGoals(void) {
 }
 
 // .text:0x0004668C size:0x20
-void fn_2_4668C(s32 id) {
+void ChallengeMarkCharOnTeam(s32 id) {
     ((MenuCharacter08E8*)gMissionTracker)[id]._31 = 1;
 }
 
@@ -2424,7 +2415,7 @@ void fn_2_460EC(s32 arg0) {
 }
 
 // .text:0x00045FDC size:0x110
-void fn_2_45FDC(void) {
+void ChallengeSaveScoutCounts(void) {
     MenuCharacter08E8* c;
     s32 i;
 
@@ -2450,7 +2441,7 @@ void StarMissionSaveGoalStates(void) {
 }
 
 // .text:0x00045D38 size:0x110
-void fn_2_45D38(void) {
+void ChallengeRestoreScoutCounts(void) {
     s32 i;
     MenuCharacter08E8* c;
 
@@ -2584,7 +2575,7 @@ void ChallengeBuildFlaggedCharList(void) {
 #pragma push
 #pragma opt_dead_assignments off
 #endif
-void fn_2_45204(void) {
+void StarMissionFlagFullyCompletedChars(void) {
     BOOL more;
     s32 i;
     s32 j;
@@ -2792,7 +2783,7 @@ void InsertionSortEntries(SortEntry08E8* entries) {
 }
 
 // .text:0x00044368 size:0xAC
-s32 fn_2_44368(void) {
+s32 ChallengeRosterHasFiveToads(void) {
     s32 i;
     s32 count = 0;
     s32 id;
@@ -2807,7 +2798,7 @@ s32 fn_2_44368(void) {
 }
 
 // .text:0x000442E8 size:0x80
-s32 fn_2_442E8(void) {
+s32 ChallengeRosterHasMarioAndLuigi(void) {
     s32 i;
     s32 count = 0;
     s32 id;
@@ -2835,7 +2826,7 @@ s32 ChallengeRosterCountChar(s32 id) {
 }
 
 // .text:0x00044184 size:0xB4
-void fn_2_44184(void) {
+void ChallengeFlagRosterLackingGreenKoopa(void) {
     s32 i;
     s32 count = 0;
 
@@ -2946,7 +2937,7 @@ void StarMissionEvalMatchGoals(void) {
                         }
                         break;
                     case 62:
-                        if (fn_2_44368() == 1 && gMissionTracker->_4415 >= level) {
+                        if (ChallengeRosterHasFiveToads() == 1 && gMissionTracker->_4415 >= level) {
                             c->_09[j]._0 = -2;
                         }
                         break;
@@ -2957,7 +2948,7 @@ void StarMissionEvalMatchGoals(void) {
                         }
                         break;
                     case 64:
-                        if (fn_2_442E8() == 1 && gMissionTracker->_4415 >= level) {
+                        if (ChallengeRosterHasMarioAndLuigi() == 1 && gMissionTracker->_4415 >= level) {
                             c->_09[j]._0 = -2;
                         }
                         break;

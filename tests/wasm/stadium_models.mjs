@@ -35,7 +35,7 @@ const env = {
     StadiumAllocNodeExtras(ptr) { events.push(["StadiumAllocNodeExtras", model(ptr), 0]); },
     ActorObjectSetDrawArgs(ptr, n) { events.push(["ActorObjectSetDrawArgs", model(ptr), n]); },
     AnimHdr_Bind(file, ptr) { events.push(["anim", file, model(ptr)]); },
-    fn_800B0A5C_insertQueue(fn, priority) { events.push(["queue", priority]); },
+    InsertQueue(fn, priority) { events.push(["queue", priority]); },
     StadiumClaimScratchTexture(w, h) {
         assert.deepEqual([w, h], [16, 16]);
         return texture;

@@ -26,7 +26,7 @@ env.DCStoreRange = (addr, length) => {
     assert.deepEqual([addr, length], [texture, 64]);
     events.push("flush");
 };
-env.fn_800B0A5C_insertQueue = (callback, priority) => {
+env.InsertQueue = (callback, priority) => {
     assert.equal(priority, 1);
     events.push("trail");
     return task;

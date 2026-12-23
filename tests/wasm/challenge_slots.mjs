@@ -5,7 +5,7 @@ const samples = JSON.parse(readFileSync(0, "utf8"));
 const module = new WebAssembly.Module(readFileSync(process.argv[2]));
 let events, states;
 const env = {
-    fn_800B0A14_removeQueue() { events.push(["remove"]); },
+    RemoveQueue() { events.push(["remove"]); },
     AnimCursor_KeyFlags(timer) {
         const index = timers.indexOf(timer);
         assert.ok(index >= 0);

@@ -818,7 +818,7 @@ void IpicPlaneDec(VideoState* state, s32 plane_idx, u8* dst) {
 }
 
 // .text:0x800E2B8C size:0x8C
-void fn_800E2B8C(Plane* plane, MCPlane* mc, u8* dst, u8* prev, u8* next) {
+void InitMCPlanes(Plane* plane, MCPlane* mc, u8* dst, u8* prev, u8* next) {
     int i;
 
     for (i = 0; i < 3; i++) {
@@ -1392,7 +1392,7 @@ void BpicPlaneDec(VideoInfo* info, u8* dst, u8* prev, u8* next) {
     BlockData* block;
     MCPlane mc[3];
 
-    fn_800E2B8C(state->planes, mc, dst, prev, next);
+    InitMCPlanes(state->planes, mc, dst, prev, next);
     spread_PB_descMap(info, mc);
 
     frame = dst;

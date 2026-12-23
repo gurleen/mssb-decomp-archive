@@ -12,7 +12,7 @@ Musyx/dsp_slave.s:
 In the [game REL](../config/GYQE01/game/splits.txt), each range starts at an offset from the beginning of its own section. The [symbol table](symbols.md) uses the same convention.
 
 ```text
-game/rep_4138.c:
+game/stadium_scoreboard.c:
 	.text       start:0x0016D810 end:0x0016E3A4
 	.rodata     start:0x00004138 end:0x000041B8
 	.data       start:0x0002A448 end:0x0002A4A8

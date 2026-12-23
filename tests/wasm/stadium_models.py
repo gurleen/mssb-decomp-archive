@@ -60,7 +60,7 @@ def cases(game):
             events.append([name, model(r3), 0 if name == "StadiumAllocNodeExtras" else r4])
         elif name == "AnimHdr_Bind":
             events.append(["anim", r3, model(r4)])
-        elif name == "fn_800B0A5C_insertQueue":
+        elif name == "InsertQueue":
             events.append(["queue", r4])
         elif name == "StadiumClaimScratchTexture":
             assert (r3, r4) == (16, 16)
@@ -79,7 +79,7 @@ def cases(game):
         "StadiumSetFreeHook", "_OSAllocFromHeap", "RelocateStadiumResources", "ActorObjectInitTable", "ActorObjectCreate",
         "AnimCtrlSetBank", "ACTSetAnimFlag", "StadiumAllocNodeExtras", "ActorObjectSetDrawArgs", "AnimHdr_Relocate", "AnimHdr_Bind",
         "AnimInst_Init", "AnimInst_SetClip", "memset", "CTRLSetTranslation", "CTRLSetRotation",
-        "CTRLSetScale", "fn_800B0A5C_insertQueue", "CTRLBuildMatrix", "BoundsReset", "BoundsAddModel",
+        "CTRLSetScale", "InsertQueue", "CTRLBuildMatrix", "BoundsReset", "BoundsAddModel",
         "BoundsGet", "GXSetIndTexMtx", "StadiumClaimScratchTexture", "TexelOffset4x4", "rand",
     )
     for name in stubs:

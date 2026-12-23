@@ -7,7 +7,7 @@
 #include "static/menu_screen.h"
 #include "static/spani_work.h"
 
-typedef struct UnkTask1770 {
+typedef struct HudSpriteTask {
     union {
         /* 0x00 */ void (*update)(void);
         /* 0x00 */ SpaniTask sprites;
@@ -15,7 +15,7 @@ typedef struct UnkTask1770 {
     /* 0x18 */ u16 _18;
     /* 0x1A */ u16 _1A;
     /* 0x1C */ u16 _1C[4];
-} UnkTask1770;
+} HudSpriteTask;
 
 typedef struct {
     /* 0x0 */ u16 _0;
@@ -40,5 +40,15 @@ extern SpaniDesc lbl_3_data_D9E4[3];
 extern u16 lbl_3_data_DA44[2][3];
 extern SpaniDesc lbl_3_data_DA50[52];
 extern u16 lbl_3_data_E0D0[8];
+
+// Sprite descriptor with the SpaniDesc layout viewed as integers, for tables initialised that way.
+typedef struct HudSpriteDesc {
+    /* 0x00 */ u16 _00;
+    /* 0x02 */ u16 _02;
+    /* 0x04 */ s32 _04[3];
+    /* 0x10 */ u8 _10[2];
+    /* 0x12 */ s16 _12;
+    /* 0x14 */ s32 _14[3];
+} HudSpriteDesc; // size: 0x20
 
 #endif // !__GAME_HUD_H_

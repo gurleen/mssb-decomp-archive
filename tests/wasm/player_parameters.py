@@ -74,7 +74,7 @@ def cases(game):
 def main():
     game = GameCube()
     game.load_game()
-    sources = ("../game/rep_1200", "../game/play_state", "../game/mode_state",
+    sources = ("../game/pitcher", "../game/play_state", "../game/mode_state",
                "../game/player_parameters", "game_defaults")
     with TemporaryDirectory() as folder:
         module = compile_wasm(Path(folder), [sources], [CHECK, *STATE, *TABLES])

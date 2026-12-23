@@ -2,8 +2,8 @@
 #define __STATIC_SPRITE_BUFFER_H_
 
 #include "mssbTypes.h"
-#include "static/static_80009E94.h"
-#include "static/static_8000BA3C.h"
+#include "static/bezier.h"
+#include "static/sprite_anim.h"
 
 typedef struct SpriteVertex {
     /* 0x00 */ f32 x;

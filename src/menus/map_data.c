@@ -139,7 +139,7 @@ MenuMapSpot lbl_2_data_3198[42] = {
     { { 0.0f, 0.0f, 0.0f }, 0.0f, 0 },
 };
 
-UnkCue07F0 lbl_2_data_34E0[2][8] = {
+MenuCaptionCue lbl_2_data_34E0[2][8] = {
     {
         { 50, 120, 921 },
         { 130, 240, 922 },

@@ -1,5 +1,5 @@
 #include "C3/charPipeline.h"
-#include "static/static_800ACF14.h"
+#include "static/heap.h"
 
 // .text:0x800BD300 size:0xA0
 void LITXForm(Light *light, Mtx view) {

@@ -1,20 +1,15 @@
 #include "Dolphin/os.h"
 #include "C3/frustum.h"
 #include "C3/act.h"
-#include "static/static_80021188.h"
+#include "C3/actorAnim.h"
+#include "C3/actor/actorObject.h"
+#include "C3/DisplayObject.h"
+#include "C3/SKNControl.h"
+#include "C3/shadow.h"
+#include "C3/shadow_state.h"
+#include "static/sound_system.h"
 
 #define ALIGN32(x) (((x) + 0x1F) & ~0x1F)
-
-typedef struct UnkBF068 {
-    /* 0x00 */ u8 _00[8];
-    /* 0x08 */ void *_08;
-} UnkBF068;
-
-// An actor layout file: the header, then one ActorBone per bone.
-typedef struct ActorLayoutFile {
-    /* 0x00 */ ActorLayout header;
-    /* 0x20 */ ActorBone bones[1];
-} ActorLayoutFile;
 
 // What ACTDrawLayoutScene draws: a layout placed by two matrices.
 typedef struct ActorDraw {
@@ -23,9 +18,6 @@ typedef struct ActorDraw {
     /* 0x38 */ Mtx camera;
     /* 0x68 */ ActorLayout *layout;
 } ActorDraw;
-
-extern UnkBF068 *GetShadowState(void);
-extern void AddShadowBoundsPoint(Vec pos);
 
 static inline f32 getBoneWeight(s16 flags, f32 weight) {
     switch (flags & 3) {
@@ -46,9 +38,6 @@ Mtx lbl_80111640 = {
     { 0.0f, 1.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, -1.0f, 0.0f },
 };
-extern void SKNItLockedCache(sBone **bones, sHdr *hdr, char *positionArray);
-extern void fn_800BC824(DODisplayLayout *layout, void *data);
-extern void ACTFreeAnims(Actor *actor);
 
 static inline void freeDisplayObj(struct DODisplayObj *dispObj) {
     if (dispObj->displayData) {
@@ -78,7 +67,7 @@ void ActorLayoutRelocate(ActorLayout *layout) {
     layout->geoPaletteName = (char *)((u32)layout + (u32)layout->geoPaletteName);
     layout->userData = (char *)((u32)layout + (u32)layout->userData);
     for (i = 0; i < layout->totalBones; i++) {
-        ((ActorLayoutFile *)layout)->bones[i].orientationCtrl = (Control *)((u32)layout + (u32)((ActorLayoutFile *)layout)->bones[i].orientationCtrl);
+        ((ActorLayoutBones *)layout)->bones[i].orientationCtrl = (Control *)((u32)layout + (u32)((ActorLayoutBones *)layout)->bones[i].orientationCtrl);
     }
 }
 
@@ -135,9 +124,9 @@ void ACTDrawLayoutScene(struct ActorDraw *draw) {
     layout = draw->layout;
     pal = (DODisplayDataPtr)layout->geoPaletteName;
     for (i = 0; i < layout->totalBones; i++) {
-        if (((ActorLayoutFile *)layout)->bones[i].geoFileID != 0xFFFF) {
-            obj = (struct DODisplayObj *)pal->descriptorArray[((ActorLayoutFile *)layout)->bones[i].geoFileID].layout;
-            CTRLBuildMatrix(((ActorLayoutFile *)layout)->bones[i].orientationCtrl, obj->worldMatrix);
+        if (((ActorLayoutBones *)layout)->bones[i].geoFileID != 0xFFFF) {
+            obj = (struct DODisplayObj *)pal->descriptorArray[((ActorLayoutBones *)layout)->bones[i].geoFileID].layout;
+            CTRLBuildMatrix(((ActorLayoutBones *)layout)->bones[i].orientationCtrl, obj->worldMatrix);
             PSMTXConcat(world, obj->worldMatrix, obj->worldMatrix);
             PSMTXConcat(camera, obj->worldMatrix, mtx);
             corners[0].x = obj->xMax;
@@ -165,12 +154,12 @@ void ACTDrawLayoutScene(struct ActorDraw *draw) {
             corners[7].y = obj->yMin;
             corners[7].z = obj->zMax;
             if (CullViewTestBox(0, corners, mtx) != 0) {
-                if (((ActorLayoutFile *)layout)->bones[i].pad16 & 1) {
+                if (((ActorLayoutBones *)layout)->bones[i].pad16 & 1) {
                     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
                 } else {
                     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
                 }
-                switch (((ActorLayoutFile *)layout)->bones[i].pad16 & 6) {
+                switch (((ActorLayoutBones *)layout)->bones[i].pad16 & 6) {
                 case 2:
                     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
                     break;
@@ -225,15 +214,15 @@ Actor *CreateActor(ActorLayout *layout) {
             invTransposeSize = size;
         }
         switch ((u8)(header.skinObject->positionData->quantizeInfo >> 4)) {
-        case 0:
-        case 1:
+        case GX_U8:
+        case GX_S8:
             compSize = 1;
             break;
-        case 2:
-        case 3:
+        case GX_U16:
+        case GX_S16:
             compSize = 2;
             break;
-        case 4:
+        case GX_F32:
             compSize = 4;
             break;
         default:
@@ -301,7 +290,7 @@ Actor *CreateActor(ActorLayout *layout) {
 }
 
 // .text:0x800B4278 size:0x128
-void fn_800B4278(Actor *actor) {
+void ACTFreeActor(Actor *actor) {
     struct DODisplayObj *dispObj;
     int i;
     struct DODisplayObj *skin;
@@ -316,6 +305,8 @@ void fn_800B4278(Actor *actor) {
     }
     HeapFreeLow(actor);
     if (skin != NULL) {
+        // Original bug: actor was already released by HeapFreeLow above, so this reads freed memory instead of
+        // using skin. It works because HeapFreeLow only moves the heap pointer and leaves the data.
         freeDisplayObj(actor->skinObject);
     }
 }
@@ -509,7 +500,7 @@ u8 ACTCullTest(s32 arg, Actor *actor, Mtx camera) {
 }
 
 // .text:0x800B3A78 size:0x18C
-void fn_800B3A78(Actor *actor, MtxPtr camera, u8 numLights, ...) {
+void ACTRender(Actor *actor, MtxPtr camera, u8 numLights, ...) {
     va_list list;
     sBone *bone;
 
@@ -625,7 +616,7 @@ void ACTBuildBoneMatricesFrom(Actor *actor, sBone *bone, MtxPtr parentMtx) {
 }
 
 // .text:0x800B313C size:0x378
-void fn_800B313C(Actor *actor) {
+void ACTBuildMatrices(Actor *actor) {
     f32 weight;
     sBone *bone;
     u16 i;
@@ -883,7 +874,7 @@ void ACTAppendBoneToDrawList(Actor *actor, u16 boneIndex) {
 }
 
 // .text:0x800B2B6C size:0x8
-void Set_FUN_800b2b6c(Actor *actor, u16 *value) {
+void ACTSetBoneMirrorTable(Actor *actor, u16 *value) {
     actor->_88 = value;
 }
 
@@ -893,22 +884,22 @@ void ACTSetBoneFlags(Actor *actor, u16 boneIndex, u8 value) {
 }
 
 // .text:0x800B2B4C size:0x8
-void fn_800B2B4C(Actor *actor, f32 value) {
+void ACTSetAnimBlendRate(Actor *actor, f32 value) {
     actor->_90 = value;
 }
 
 // .text:0x800B2AC8 size:0x84
-void fn_800B2AC8(ActorLayout *layout) {
+void ACTSetLayoutShadowTexture(ActorLayout *layout) {
     int i;
     DODisplayDataPtr pal;
-    DODisplayLayout *dispLayout;
+    struct DODisplayObj *dispObj;
 
     pal = (DODisplayDataPtr)layout->geoPaletteName;
     for (i = 0; i < layout->totalBones; i++) {
-        if (((ActorLayoutFile *)layout)->bones[i].pad16 & 0x18) {
-            if (((ActorLayoutFile *)layout)->bones[i].geoFileID != 0xFFFF) {
-                dispLayout = pal->descriptorArray[((ActorLayoutFile *)layout)->bones[i].geoFileID].layout;
-                fn_800BC824(dispLayout, GetShadowState()->_08);
+        if (((ActorLayoutBones *)layout)->bones[i].pad16 & 0x18) {
+            if (((ActorLayoutBones *)layout)->bones[i].geoFileID != 0xFFFF) {
+                dispObj = (struct DODisplayObj *)pal->descriptorArray[((ActorLayoutBones *)layout)->bones[i].geoFileID].layout;
+                DOSetProjTexObj(dispObj, GetShadowState()->texObj);
             }
         }
     }

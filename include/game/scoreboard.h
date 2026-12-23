@@ -13,7 +13,7 @@ typedef struct {
     /* 0x2 */ u8 inning : 4;
     /* 0x3 */ u8 position : 4;
     /* 0x3 */ u8 _3b : 4;
-} Unk12D0Slot; // size: 0x4
+} LineupRecord; // size: 0x4
 
 typedef struct {
     /* 0x0 */ u16 _0 : 5;
@@ -22,7 +22,7 @@ typedef struct {
     /* 0x1 */ u16 _1b : 3;
     /* 0x2 */ s8 _2;
     /* 0x3 */ u8 _3;
-} Unk12D0Play; // size: 0x4
+} AtBatRecord; // size: 0x4
 
 typedef struct GameScoreboard {
     /* 0x00 */ u8 _00[8];
@@ -64,10 +64,10 @@ typedef struct GameScoreboard {
     /* 0x105 */ u8 _105[3];
 } GameScoreboard; // size: 0x108
 
-extern Unk12D0Slot lbl_80353260[2][9];
-extern Unk12D0Play lbl_803532A8[2][100];
-extern Unk12D0PitcherStats lbl_803535C8[2][9];
-extern Unk12D0PlayerStats lbl_803537E4[2][9];
+extern LineupRecord lbl_80353260[2][9];
+extern AtBatRecord lbl_803532A8[2][100];
+extern PitcherGameStats lbl_803535C8[2][9];
+extern PlayerGameStats lbl_803537E4[2][9];
 extern GameScoreboard lbl_80353A90;
 
 #endif // !__GAME_SCOREBOARD_H_

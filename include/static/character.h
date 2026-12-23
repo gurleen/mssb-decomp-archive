@@ -22,7 +22,7 @@ extern u8 lbl_800E869C[]; // 32 entries, see RecordDebugMenuTask
 extern s8 lbl_800E86F0[12];
 extern u8 lbl_803CB748[6];
 
-BOOL fn_80024C04(s32 id);
+BOOL IsCharacterUnlocked(s32 id);
 s32 PickPoseAnimation(struct ModelActor* actor, s32 part);
 
 #endif // !__STATIC_CHARACTER_H_

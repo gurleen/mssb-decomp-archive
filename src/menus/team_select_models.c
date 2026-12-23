@@ -1,0 +1,1328 @@
+#include "game/UnknownHomes_Game.h"
+#include "menus/lineup_state.h"
+#include "static/message_box.h"
+#include "static/team_setup.h"
+#include "static/menu_screen.h"
+#include "static/scene.h"
+#include "C3/DisplayObject.h"
+#define REP_HEADER_DATA repHeaderData_2_568
+#include "header_rep_data.h"
+#include "menus/model.h"
+#include "menus/cursors.h"
+#include "menus/team_select_models.h"
+#include "menus/camera.h"
+#include "menus/selection.h"
+#include "menus/scene.h"
+#include "menus/yd_step.h"
+#include "menus/captain_select_input.h"
+#include "menus/options_panel.h"
+#include "static/UnknownHomes_Static.h"
+#include "C3/control.h"
+#include "musyx/musyx.h"
+#include "Dolphin/gx.h"
+#include "Dolphin/mtx.h"
+#include "string.h"
+#include "static/screen_fade.h"
+#include "static/static_80062578.h"
+#include "static/sound_bank.h"
+#include "static/dvd_work.h"
+#include "menus/menu_enums.h"
+#include "mssbTypes.h"
+#include "static/model_work.h"
+#include "static/anim.h"
+#include "static/sound_system.h"
+#include "static/pad_read.h"
+#include "C3/SKNControl.h"
+
+typedef struct Task0568 {
+    /* 0x00 */ u8 _00[0x10];
+    /* 0x10 */ s16 _10;
+    /* 0x12 */ u8 _12[0x14 - 0x12];
+    /* 0x14 */ ModelActor* _14;
+    /* 0x18 */ s8 _18[4];
+    /* 0x1C */ u8 _1C;
+    /* 0x1D */ u8 _1D;
+    /* 0x1E */ u8 _1E;
+    /* 0x1F */ u8 _1F;
+    /* 0x20 */ u8 _20;
+    /* 0x21 */ u8 _21;
+} Task0568;
+
+extern void* gCurrentTask;
+
+extern struct {
+    /* 0x00 */ u8 _00[0xF4];
+    /* 0xF4 */ u8 _F4;
+} lbl_80361B20;
+
+extern u8 gSfxVolumes[0x10];
+
+extern u8 lbl_800FE930[][6];
+extern u8 lbl_800FE5D4[];
+typedef struct AramEntry0568 {
+    /* 0x0 */ u32 _0[4];
+} AramEntry0568; // size: 0x10
+
+extern AramEntry0568 lbl_800F5D98[];
+extern AramEntry0568 lbl_800F71D8[];
+
+Vec lbl_2_data_20F8[2] = { { -225.0f, -35.0f, 0.0f }, { 95.0f, -35.0f, 0.0f } };
+
+// These joint tables are also present in static/model.c.
+static u16 lbl_2_data_2110[14][2] = {
+    { 0x16, 0x10 }, { 0x17, 0x11 }, { 0x18, 0x12 }, { 0x19, 0x13 }, { 0x1A, 0x14 }, { 0x1B, 0x15 },
+    { 0x20, 0x1C }, { 0x21, 0x1D }, { 0x22, 0x1E }, { 0x23, 0x1F }, { 0x26, 0x25 }, { 0x28, 0x27 },
+    { 0x3D, 0x3C }, { 0xFFFF, 0x00 },
+};
+static u16 lbl_2_data_2148[2][2] = {
+    { 0x4A, 0x4B }, { 0xFFFF, 0x00 },
+};
+static u16 lbl_2_data_2150[6][2] = {
+    { 0x2F, 0x34 }, { 0x30, 0x35 }, { 0x31, 0x36 }, { 0x32, 0x37 }, { 0x33, 0x38 }, { 0xFFFF, 0x00 },
+};
+static u16 lbl_2_data_2168[7][2] = {
+    { 0x41, 0x47 }, { 0x42, 0x48 }, { 0x43, 0x49 }, { 0x44, 0x4A }, { 0x45, 0x4B }, { 0x46, 0x4C },
+    { 0xFFFF, 0x00 },
+};
+static u16 lbl_2_data_2184[2][2] = {
+    { 0x2F, 0x34 }, { 0xFFFF, 0x00 },
+};
+static u16 lbl_2_data_218C[70] = {
+    0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0E, 0x0F, 0x0D, 0x0C,
+    0x0B, 0x0A, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15,
+    0x20, 0x21, 0x22, 0x23, 0x1C, 0x1D, 0x1E, 0x1F, 0x24, 0x26, 0x25, 0x28, 0x27, 0x29,
+    0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37,
+    0x38, 0x39, 0x3A, 0x3B, 0x3D, 0x3C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+static u8 lbl_2_data_2218[84] = {
+    0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D,
+    0x00, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x01,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x00, 0x00,
+};
+static f32 lbl_2_data_226C[54][2] = {
+    { 0.7f, 0.7f }, { 0.7f, 0.7f }, { 0.7f, 0.7f }, { 0.0f, 0.0f }, { 0.0f, 0.0f },
+    { 0.0f, 0.0f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.25f, 0.4f },
+    { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f },
+    { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.25f },
+    { 0.3f, 0.3f }, { 0.4f, 0.4f }, { 0.4f, 0.3f }, { 0.3f, 0.3f }, { 0.4f, 0.4f },
+    { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f },
+    { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f },
+    { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f },
+    { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f },
+    { 0.4f, 0.4f }, { 0.4f, 0.2f }, { 0.2f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f },
+    { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f }, { 0.4f, 0.4f },
+};
+
+AramEntry0568 lbl_2_data_241C[54] = {
+    { { 0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8 } },
+    { { 0x0000040B, 0x400431B4, 0x0EB1D800, 0x0002B22C } },
+    { { 0x0000040B, 0x400396A0, 0x0EB49000, 0x00026ED4 } },
+    { { 0x0000040B, 0x4003ED8C, 0x0EB70000, 0x00028C4C } },
+    { { 0x0000040B, 0x40036944, 0x0EB99000, 0x00022DF4 } },
+    { { 0x0000040B, 0x40039B44, 0x0EBBC000, 0x00026618 } },
+    { { 0x0000040B, 0x400320E4, 0x0EBE2800, 0x00021E2C } },
+    { { 0x0000040B, 0x40030878, 0x0EC04800, 0x0001DD80 } },
+    { { 0x0000040B, 0x4002D3C4, 0x0EC22800, 0x0001B3EC } },
+    { { 0x0000040B, 0x40035258, 0x0EC3E000, 0x000238DC } },
+    { { 0x0000040B, 0x40041ED0, 0x0EC62000, 0x00029B84 } },
+    { { 0x0000040B, 0x400414AC, 0x0EC8C000, 0x0002D160 } },
+    { { 0x0000040B, 0x4002E988, 0x0ECB9800, 0x0001E0BC } },
+    { { 0x0000040B, 0x4002FED0, 0x0ECD8000, 0x0001C398 } },
+    { { 0x0000040B, 0x4001FF28, 0x0ECF4800, 0x00015000 } },
+    { { 0x0000040B, 0x40032CF4, 0x0ED09800, 0x0001F4E4 } },
+    { { 0x0000040B, 0x40021EF4, 0x0ED29000, 0x00015114 } },
+    { { 0x0000040B, 0x40038998, 0x0ED3E800, 0x00023948 } },
+    { { 0x0000040B, 0x4001CE38, 0x0ED62800, 0x00011B30 } },
+    { { 0x0000040B, 0x40032FDC, 0x0ED74800, 0x00021154 } },
+    { { 0x0000040B, 0x4002ED24, 0x0ED96000, 0x0001E94C } },
+    { { 0x0000040B, 0x40031490, 0x0EDB5000, 0x0001F824 } },
+    { { 0x0000040B, 0x40030370, 0x0EDD5000, 0x0001EB70 } },
+    { { 0x0000040B, 0x40030370, 0x0EDF4000, 0x0001EB70 } },
+    { { 0x0000040B, 0x400246C0, 0x0EE13000, 0x00016D78 } },
+    { { 0x0000040B, 0x400244FC, 0x0EE2A000, 0x00016C4C } },
+    { { 0x0000040B, 0x400244FC, 0x0EE41000, 0x00016C78 } },
+    { { 0x0000040B, 0x40032428, 0x0EE58000, 0x0001F020 } },
+    { { 0x0000040B, 0x40036CD8, 0x0EE77800, 0x00023828 } },
+    { { 0x0000040B, 0x40029590, 0x0EE9B800, 0x000196B4 } },
+    { { 0x0000040B, 0x40029590, 0x0EEB5000, 0x00019400 } },
+    { { 0x0000040B, 0x40029590, 0x0EECE800, 0x00019304 } },
+    { { 0x0000040B, 0x40029590, 0x0EEE8000, 0x00019310 } },
+    { { 0x0000040B, 0x4002F524, 0x0EF01800, 0x0001E128 } },
+    { { 0x0000040B, 0x4002F520, 0x0EF20000, 0x0001E100 } },
+    { { 0x0000040B, 0x4002F520, 0x0EF3E800, 0x0001E0E4 } },
+    { { 0x0000040B, 0x4002F520, 0x0EF5D000, 0x0001E210 } },
+    { { 0x0000040B, 0x40024A18, 0x0EF7B800, 0x00016A9C } },
+    { { 0x0000040B, 0x40025E78, 0x0EF92800, 0x00019A98 } },
+    { { 0x0000040B, 0x4003B93C, 0x0EFAC800, 0x00027A9C } },
+    { { 0x0000040B, 0x40016318, 0x0EFD4800, 0x0000F7B8 } },
+    { { 0x0000040B, 0x4001BF1C, 0x0EFE4000, 0x00012754 } },
+    { { 0x0000040B, 0x40035468, 0x0EFF6800, 0x00023CE4 } },
+    { { 0x0000040B, 0x400357E0, 0x0F01A800, 0x00024580 } },
+    { { 0x0000040B, 0x40021C78, 0x0F03F000, 0x00015000 } },
+    { { 0x0000040B, 0x4001E814, 0x0F054000, 0x00012450 } },
+    { { 0x0000040B, 0x4001E814, 0x0F066800, 0x00012484 } },
+    { { 0x0000040B, 0x4001E814, 0x0F079000, 0x00012468 } },
+    { { 0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4 } },
+    { { 0x0000040B, 0x400296E8, 0x0F0A6800, 0x0001AB78 } },
+    { { 0x0000040B, 0x4002A908, 0x0F0C1800, 0x0001BABC } },
+    { { 0x0000040B, 0x400296E8, 0x0F0DD800, 0x0001AB4C } },
+    { { 0x0000040B, 0x4002A7E8, 0x0F0F8800, 0x00019ACC } },
+    { { 0x0000040B, 0x4002A0E8, 0x0F112800, 0x0001981C } },
+};
+AramEntry0568* lbl_2_data_277C = lbl_800F5D98;
+struct {
+    /* 0x0 */ AramEntry0568* _0;
+    /* 0x4 */ s32 _4;
+    /* 0x8 */ s32 _8;
+} lbl_2_data_2780 = { lbl_800F71D8, 1, 1 };
+u8 lbl_2_data_278C[2][4] = { { 5, 6, 9, 11 }, { 7, 8, 10, 12 } };
+u8 lbl_2_data_2794[3] = { 0, 1, 2 };
+
+// Debug menu labels and tables that no code in the module reads
+static char lbl_2_data_2798[2][0x20] = { "BAT FIRST", "BAT LAST" };
+static char lbl_2_data_27D8[2][0x20] = { "FL", "PC" };
+static char lbl_2_data_2818[4][4] = { "RR", "RL", "LR", "LL" };
+static char lbl_2_data_2828[2][0x20] = { "OFF", "ON" };
+static char lbl_2_data_2868[5][0x20] = {
+    "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET",
+};
+static char lbl_2_data_2908[8][0x20] = {
+    "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
+};
+static u32 lbl_2_data_2A08[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
+static s16 lbl_2_data_2A28[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
+static u8 lbl_2_data_2A40[2][13] = {
+    { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
+    { 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7 },
+};
+static char lbl_2_data_2A5C[3][0x20] = { "MUSIC", "SOUND", "VIBRATION" };
+static char lbl_2_data_2ABC[3][0x20] = { "MONAURAL", "STEREO", "SURROUND" };
+static char lbl_2_data_2B1C[2][0x20] = { "ON", "OFF" };
+
+static u8 lbl_2_bss_1230[0x368];
+u8* lbl_2_bss_122C;
+u8* lbl_2_bss_1228;
+Task0568* lbl_2_bss_1224;
+s32 lbl_2_bss_1220;
+
+static inline void setRefAnim(ModelSlot* ref, ANIMBank* bank, s32 seq, f32 speed) {
+    ref->anim = bank;
+    ref->seqNum = seq;
+    ref->time = 0.0f;
+    ref->_58 = 1;
+    ref->_59 = bank != NULL;
+    ref->_5A = bank != NULL;
+    ref->_60 = speed;
+}
+
+static inline ModelSlot* getRef(u8 index) {
+    return &gModelSystem._0060->slots[index];
+}
+
+#define GET_MODEL_ID(index) \
+    (gModelSystem.actors[index] != NULL ? gModelSystem.actors[index]->joints[4] : 0xFFFF)
+
+extern void ActorObjectSetDrawArgs(void* model, s32 count, ...);
+extern void ACTSetCullBone(ModelNode* actor, u16 id);
+extern void ACTAppendBoneToDrawList(ModelNode* actor, u16 id);
+extern void ACTSetBoneGeo(ModelNode* dst, u16 id, ModelNode* src, u16 index);
+extern void* ARAMTransfer(AramEntry0568* entry, void* dst, s32 arg2, u32 aram);
+extern void ACTSetBoneFlags(void* actor, u16 id, s32 mode);
+extern void ACTSetAnimTime(ModelNode* actor, f32 frame);
+extern void ACTSetAnimSpeed(ModelNode* actor, f32 speed);
+extern void ACTSetAnimFlag(ModelNode* actor, u8 flag);
+extern void ACTSetBoneMirrorTable(ModelNode* actor, void* arg1);
+extern void ActorObjectUpdateBones(ModelSlot* ref);
+extern void ActorObjectDraw(ModelSlot* ref, Mtx view);
+extern void McardTaskStart(s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern s32 SaveGetOption(s32 index);
+extern void InstallBoneCallback(ModelActor* player, ModelSlot* ref);
+extern s32 ModelHideBowserJrAltBone(ModelActor* player, ModelSlot* ref);
+extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
+extern void LoadActorLayout(void* layout);
+// static/objinit.h conflicts with the C3 headers on DOSetWorldMatrix.
+extern void* AllocSmallActorBuffers(void);
+extern void AllocActorBuffers(s32 count);
+extern void ActorSlotInit(struct ObjInst* inst, u16 slot, s16 id, struct ObjLayout* layout, void* anim, void* skin);
+
+typedef struct Obj0568 {
+    /* 0x00 */ u8 _00[0x70];
+    /* 0x70 */ void* _70;
+} Obj0568;
+
+static inline s32 settingsChanged(void) {
+    s32 changed = 0;
+
+    if (gSoundSystem._398 != SaveGetOption(0) || gSoundSystem.channelMode != SaveGetOption(1) ||
+        gSystem.rumble != SaveGetOption(2)) {
+        changed = 1;
+    }
+    return changed;
+}
+
+// .text:0x00019F2C size:0x288
+void MenuResetModelSystem(void) {
+    s32 i;
+
+    gModelSystem._0000 = NULL;
+    gModelSystem._2D9C = NULL;
+    for (i = 0; i < 180; i++) {
+        gModelSystem._2DA0[i] = NULL;
+    }
+    gModelSystem._08 = NULL;
+    for (i = 0; i < 21; i++) {
+        gModelSystem._0C[i] = NULL;
+    }
+    gModelSystem._0060 = NULL;
+    gModelSystem._0064 = NULL;
+    gModelSystem._0068 = NULL;
+    gModelSystem._006C = NULL;
+    gModelSystem._70 = 0;
+    gModelSystem._0074 = NULL;
+    gModelSystem._0078 = NULL;
+    for (i = 0; i < 4; i++) {
+        gModelSystem.lights[i] = NULL;
+    }
+    for (i = 0; i < 21; i++) {
+        gModelSystem._00BC[i] = NULL;
+    }
+    gModelSystem._0110 = NULL;
+    for (i = 0; i < 13; i++) {
+        memset(&gModelSystem.actorData[i], 0, sizeof(ModelActor));
+    }
+    gModelSystem.files = NULL;
+    gModelSystem._2C88 = NULL;
+    gModelSystem._2C8C = NULL;
+    for (i = 0; i < 16; i++) {
+        gModelSystem.bufs[i] = NULL;
+    }
+    gModelSystem._2D90 = NULL;
+    gModelSystem._2D94 = NULL;
+    gModelSystem._2D98 = NULL;
+    gModelSystem._3070 = NULL;
+    gModelSystem._3074 = NULL;
+}
+
+// .text:0x00019D04 size:0x228
+void OptionsMenuStep(void) {
+    switch (lbl_2_bss_1033C._0) {
+    case 0:
+        if (gScreenFade._13 == 0) {
+            break;
+        }
+        lbl_2_bss_1033C._0 = 1;
+    case 1:
+        changeScene(1, 6);
+        lbl_2_bss_F410._08 = 0;
+        lbl_2_bss_F410._0C = 0;
+        OptionsBannerShow();
+        RequestMovie(0, OPTIONS_PANEL_STEP_OPEN);
+        lbl_2_bss_1033C._4 = 0;
+        lbl_2_bss_1033C._2 = 0;
+        lbl_2_bss_1033C._B = 0;
+        OptionsInitSettings();
+        lbl_2_bss_1033C._D = lbl_2_bss_1033C._6 != OPTIONS_SWITCH_OFF;
+        lbl_2_bss_1033C._0 = 2;
+        break;
+    case 2:
+        if (gPadStep.step[0] == 0) {
+            lbl_2_bss_1033C._0 = 3;
+        }
+        break;
+    case 3:
+        OptionsMenuInput(gGameSetup.ports[0]);
+        break;
+    case 5:
+        OptionsStoreSettings();
+        McardTaskStart(0, 0, 0, 0, 1, 4, 1, 0, 4);
+        ((Task0568*)gCurrentTask)->_10 = 0;
+        lbl_2_bss_1033C._0 = 6;
+        break;
+    case 6:
+        if (((Task0568*)gCurrentTask)->_10 == 0) {
+            break;
+        }
+        switch (((Task0568*)gCurrentTask)->_10) {
+        case 1:
+        case 11:
+            RequestMovie(0, OPTIONS_PANEL_STEP_CLOSE);
+            lbl_2_bss_1033C._0 = 4;
+            break;
+        default:
+            lbl_2_bss_1033C._0 = 5;
+            break;
+        }
+        break;
+    case 4:
+        if (gPadStep.active[0] == 0) {
+            lbl_2_bss_1033C._F = 1;
+            lbl_2_bss_1033C._0 = 0;
+            gScreenBanner._26 = 1;
+            MenuSetState_menus(5);
+        }
+        break;
+    }
+}
+
+static inline u8 enableOption(s8* option) {
+    BOOL wasOff = *option == 0;
+
+    *option = 1;
+    return wasOff;
+}
+
+// .text:0x000197AC size:0x558
+void OptionsMenuInput(u8 index) {
+    u8 changed = 0;
+    PadButtons pad;
+    u8 old;
+
+    if (gGameSetup.ports[index] == -1) {
+        return;
+    }
+    memset(&pad, 0, sizeof(pad));
+    pad.held = gGameSetup.pads[index].held;
+    pad.pressed = gGameSetup.pads[index].pressed;
+    pad.repeat = gGameSetup.pads[index].repeat;
+    if (pad.pressed & 0x100) {
+        if (lbl_2_bss_1033C._B != 0) {
+            OptionsApplySelection();
+        } else {
+            lbl_2_bss_1033C._B = 1;
+        }
+        RequestMovie(0, OPTIONS_PANEL_STEP_TOGGLE_EDIT);
+        sndFXStartEx(0x1B8, gSfxVolumes[1], 0x3F, 0);
+    } else if (pad.pressed & 0x200) {
+        if (lbl_2_bss_1033C._B != 0) {
+            lbl_2_bss_1033C._B = 0;
+            RequestMovie(0, OPTIONS_PANEL_STEP_TOGGLE_EDIT);
+            OptionsInitSettings();
+        } else {
+            if (gSaveState._47 != 0) {
+                OptionsStoreSettings();
+                RequestMovie(0, OPTIONS_PANEL_STEP_CLOSE);
+                lbl_2_bss_1033C._0 = 4;
+                sndFXStartEx(0x1B9, gSfxVolumes[2], 0x3F, 0);
+                return;
+            }
+            if (settingsChanged()) {
+                lbl_2_bss_1033C._0 = 5;
+            } else {
+                RequestMovie(0, OPTIONS_PANEL_STEP_CLOSE);
+                lbl_2_bss_1033C._0 = 4;
+            }
+        }
+        sndFXStartEx(0x1B9, gSfxVolumes[2], 0x3F, 0);
+    } else if (pad.repeat & 8) {
+        if (lbl_2_bss_1033C._B == 0) {
+            lbl_2_bss_1033C._4 = lbl_2_bss_1033C._2;
+            lbl_2_bss_1033C._2--;
+            if (lbl_2_bss_1033C._2 < 0) {
+                lbl_2_bss_1033C._2 = 2;
+            } else if (lbl_2_bss_1033C._6 == OPTIONS_SWITCH_OFF && lbl_2_bss_1033C._2 == OPTIONS_ROW_SOUND) {
+                lbl_2_bss_1033C._2--;
+            }
+            RequestMovie(0, OPTIONS_PANEL_STEP_CHANGE);
+            sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
+        }
+    } else if (pad.repeat & 4) {
+        if (lbl_2_bss_1033C._B == 0) {
+            lbl_2_bss_1033C._4 = lbl_2_bss_1033C._2;
+            lbl_2_bss_1033C._2++;
+            if (lbl_2_bss_1033C._2 == 3) {
+                lbl_2_bss_1033C._2 = 0;
+            } else if (lbl_2_bss_1033C._6 == OPTIONS_SWITCH_OFF && lbl_2_bss_1033C._2 == OPTIONS_ROW_SOUND) {
+                lbl_2_bss_1033C._2++;
+            }
+            RequestMovie(0, OPTIONS_PANEL_STEP_CHANGE);
+            sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
+        }
+    } else if (pad.pressed & 1) {
+        if (lbl_2_bss_1033C._B != 0) {
+            switch (lbl_2_bss_1033C._2) {
+            case OPTIONS_ROW_MUSIC:
+                changed = enableOption(&lbl_2_bss_1033C._6);
+                lbl_2_bss_1033C._A = 0;
+                break;
+            case OPTIONS_ROW_SOUND:
+                lbl_2_bss_1033C._9 = lbl_2_bss_1033C._7;
+                if (lbl_2_bss_1033C._7 > 0) {
+                    changed = 1;
+                    lbl_2_bss_1033C._7--;
+                }
+                break;
+            case OPTIONS_ROW_VIBRATION:
+                changed = enableOption(&lbl_2_bss_1033C._8);
+                break;
+            }
+            if (changed) {
+                RequestMovie(0, OPTIONS_PANEL_STEP_CHANGE);
+            }
+            sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
+        }
+    } else if (pad.pressed & 2) {
+        if (lbl_2_bss_1033C._B != 0) {
+            switch (lbl_2_bss_1033C._2) {
+            case OPTIONS_ROW_MUSIC:
+                old = lbl_2_bss_1033C._6;
+                lbl_2_bss_1033C._6 = OPTIONS_SWITCH_OFF;
+                if (lbl_2_bss_1033C._6 == OPTIONS_SWITCH_OFF) {
+                    lbl_2_bss_1033C._A = 0;
+                } else {
+                    lbl_2_bss_1033C._A = 1;
+                }
+                if (old != lbl_2_bss_1033C._6) {
+                    changed = 1;
+                }
+                break;
+            case OPTIONS_ROW_SOUND:
+                old = lbl_2_bss_1033C._7;
+                lbl_2_bss_1033C._9 = old;
+                lbl_2_bss_1033C._7++;
+                if (lbl_2_bss_1033C._7 == 3) {
+                    lbl_2_bss_1033C._7 = 2;
+                }
+                if (old != lbl_2_bss_1033C._7) {
+                    changed = 1;
+                }
+                break;
+            case OPTIONS_ROW_VIBRATION:
+                old = lbl_2_bss_1033C._8;
+                lbl_2_bss_1033C._8 = OPTIONS_SWITCH_OFF;
+                if (old != lbl_2_bss_1033C._8) {
+                    changed = 1;
+                }
+                break;
+            }
+            if (changed) {
+                RequestMovie(0, OPTIONS_PANEL_STEP_CHANGE);
+            }
+            sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
+        }
+    }
+}
+
+// .text:0x00019778 size:0x34
+void OptionsReadSettings(void) {
+    s8 a = gSoundSystem._398;
+    s8 b = gSystem.rumble;
+    s8 c = gSoundSystem.outputMode;
+
+    lbl_2_bss_1033C._6 = a;
+    lbl_2_bss_1033C._8 = b;
+    lbl_2_bss_1033C._7 = c;
+}
+
+// .text:0x000195DC size:0x19C
+void OptionsApplySelection(void) {
+    switch (lbl_2_bss_1033C._2) {
+    case OPTIONS_ROW_MUSIC:
+        if (lbl_2_bss_1033C._6 != OPTIONS_SWITCH_OFF && gSoundSystem._398 == 0) {
+            LoopSound0Reset();
+            InsertQueue(LoopSound0Task, 0x1000);
+        } else if (lbl_2_bss_1033C._6 == OPTIONS_SWITCH_OFF && gSoundSystem._398 != 0) {
+            LoopSound0Stop();
+        }
+        gSoundSystem._398 = lbl_2_bss_1033C._6;
+        lbl_2_bss_1033C._D = lbl_2_bss_1033C._6;
+        break;
+    case OPTIONS_ROW_SOUND:
+        if (lbl_2_bss_1033C._7 != gSoundSystem.outputMode) {
+            LoopSound0Stop();
+            if (lbl_2_bss_1033C._7 == OPTIONS_SOUND_MODE_STEREO) {
+                gSoundSystem.outputMode = OPTIONS_SOUND_MODE_STEREO;
+            } else if (lbl_2_bss_1033C._7 == OPTIONS_SOUND_MODE_MONAURAL) {
+                gSoundSystem.outputMode = OPTIONS_SOUND_MODE_MONAURAL;
+            } else {
+                gSoundSystem.outputMode = OPTIONS_SOUND_MODE_SURROUND;
+            }
+            SetSoundOutputMode(gSoundSystem.outputMode);
+            InsertQueue(LoopSound0Task, 0x1000);
+            gSoundSystem.outputMode = lbl_2_bss_1033C._7;
+        }
+        break;
+    case OPTIONS_ROW_VIBRATION:
+        if (lbl_2_bss_1033C._8 != OPTIONS_SWITCH_OFF) {
+            gSystem.rumble = 1;
+            PadStartRumble(0, 50, 1);
+        } else {
+            gSystem.rumble = 0;
+        }
+        break;
+    }
+    lbl_2_bss_1033C._B = 0;
+}
+
+// .text:0x000195D8 size:0x4
+void fn_2_195D8(void) {
+}
+
+// .text:0x00019554 size:0x84
+s8 OptionsSettingsChanged(void) {
+    return settingsChanged();
+}
+
+// .text:0x00019520 size:0x34
+void OptionsInitSettings(void) {
+    s8 a = gSoundSystem._398;
+    s8 b = gSystem.rumble;
+    s8 c = gSoundSystem.outputMode;
+
+    lbl_2_bss_1033C._6 = a;
+    lbl_2_bss_1033C._8 = b;
+    lbl_2_bss_1033C._7 = c;
+}
+
+// .text:0x000194E8 size:0x38
+void OptionsStoreSettings(void) {
+    SoundStoreSettings();
+    gameInitOptions.rumble = gSystem.rumble;
+}
+
+// .text:0x000194BC size:0x2C
+void MenuObjApplyLight(Obj0568* obj) {
+    if (obj->_70 != NULL) {
+        DOSetLight(obj->_70);
+    }
+}
+
+// .text:0x0001937C size:0x140
+void TeamSelectModelsDraw(struct ModelList0568* arg, Mtx view) {
+    ModelTable* list = (ModelTable*)arg;
+    Mtx44 proj;
+    u16 i;
+    ModelActor* player;
+    ModelSlot* ref;
+    f32 x;
+    f32 y;
+
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetCullMode(GX_CULL_BACK);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    for (i = 0; i < list->count; i++) {
+        player = gModelSystem.actors[i];
+        if (player == NULL) {
+            continue;
+        }
+        ref = &list->slots[i];
+        if (ref->node != NULL && ref->_6C != 0) {
+            x = player->pos.x / 1280.0f;
+            y = player->pos.y / 1280.0f;
+            C_MTXFrustum(proj, -0.175f + y, 0.175f + y, 0.25f + x, -0.25f + x, 1.0f, 512.0f);
+            GXSetProjection(proj, GX_PERSPECTIVE);
+            ActorObjectDraw(ref, view);
+        }
+    }
+}
+
+// .text:0x00019224 size:0x158
+void TeamSelectModelsUpdate(struct ModelList0568* arg) {
+    ModelTable* list = (ModelTable*)arg;
+    u16 i;
+    ModelActor* player;
+    ModelSlot* ref;
+
+    for (i = 0; i < list->count; i++) {
+        player = gModelSystem.actors[i];
+        if (player == NULL || player->_25D == 0) {
+            continue;
+        }
+        ref = &list->slots[i];
+        if (ref->node == NULL) {
+            continue;
+        }
+        if (ref->_58 != 0) {
+            ACTSetAnimation((Actor*)ref->node, ref->anim, NULL, ref->seqNum, 0.0f, ref->_60);
+        }
+        if (ref->_59 != 0) {
+            ACTSetAnimTime(ref->node, ref->time);
+        }
+        if (ref->_5A != 0) {
+            ACTSetAnimSpeed(ref->node, ref->speed);
+        }
+        if (ref->_5B & 2) {
+            ACTSetAnimFlag(ref->node, ref->_5B & 1);
+        }
+        ACTSetBoneMirrorTable(ref->node, ref->_68);
+        if (ref->_6C != 0) {
+            ActorObjectUpdateBones(ref);
+        }
+        ref->node->flags = 1;
+        ref->_58 = 0;
+        ref->_59 = 0;
+        ref->_5A = 0;
+        ref->_5B &= 1;
+    }
+}
+
+// .text:0x000190DC size:0x148
+void TeamSelectModelsAnimate(struct ModelList0568* arg, Mtx view) {
+    ModelTable* list = (ModelTable*)arg;
+    u16 i;
+    ModelSlot* ref;
+
+    for (i = 0; i < list->count; i++) {
+        if (&gModelSystem._2D94[i] == NULL) {
+            continue;
+        }
+        ref = &list->slots[i];
+        if (ref->node == NULL) {
+            continue;
+        }
+        if (ref->_58 != 0) {
+            ACTSetAnimation((Actor*)ref->node, ref->anim, NULL, ref->seqNum, 0.0f, ref->_60);
+        }
+        if (ref->_59 != 0) {
+            ACTSetAnimTime(ref->node, ref->time);
+        }
+        if (ref->_5A != 0) {
+            ACTSetAnimSpeed(ref->node, ref->speed);
+        }
+        if (ref->_5B & 2) {
+            ACTSetAnimFlag(ref->node, ref->_5B & 1);
+        }
+        ACTSetBoneMirrorTable(ref->node, ref->_68);
+        if (ref->_6C != 0) {
+            ActorObjectUpdateBones(ref);
+        }
+        ref->node->flags = 1;
+        ref->_58 = 0;
+        ref->_59 = 0;
+        ref->_5A = 0;
+        ref->_5B &= 1;
+    }
+}
+
+// .text:0x000190B8 size:0x24
+void TeamSelectModelSetLight(Obj0568* obj) {
+    DOSetLight(obj->_70);
+}
+
+// .text:0x00018FBC size:0xFC
+void TeamSelectModelsStartLoadTask(void) {
+    Task0568* task = InsertQueue(TeamSelectModelsTask, 0x6000);
+    s32 i;
+
+    lbl_2_bss_100B8._19 = 0;
+    lbl_2_bss_100B8._1B = 1;
+    if (gGameSetup.setupFlags[1] == 0) {
+        for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+            lbl_2_bss_100B8._27[i] = -1;
+        }
+        task->_1C = 0;
+    } else {
+        for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+            lbl_2_bss_100B8._14[i] = 0;
+        }
+        task->_1C = 0;
+    }
+    lbl_2_bss_100B8._00 = 0;
+    lbl_2_bss_100B8._01 = 0;
+    for (i = 0; i < 10; i++) {
+        lbl_2_bss_100B8._02[i] = -1;
+    }
+}
+
+// .text:0x000188EC size:0x6D0
+void TeamSelectModelsTask(void) {
+    Task0568* task = gCurrentTask;
+    Task0568* child;
+    s32 i;
+
+    gModelSystem._307A = 0;
+    gModelSystem._307C = 0;
+    switch (task->_1C) {
+    case 0:
+        TeamSelectSetupLights();
+        CaptainSelectSetupProjection();
+        TeamSelectModelsAllocBuffers();
+        TeamSelectModelsInitSlots();
+        task->_1C++;
+        break;
+    case 1:
+        child = InsertQueue(TeamSelectModelLoadTask, 0);
+        child->_1D = 0;
+        child->_1F = 0;
+        child->_1E = 0;
+        task->_1C++;
+        break;
+    case 2:
+        if (lbl_2_bss_100B4[0] != 0) {
+            for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+                if (lbl_2_bss_100B8._40[i] == 0) {
+                    goto notLoaded;
+                }
+            }
+            for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+                gModelSystem.actors[i] = NULL;
+            }
+            RemoveQueue();
+            break;
+        }
+    notLoaded:
+        if (lbl_2_bss_100B8._19 != 0) {
+            TeamSelectModelsFrameUpdate();
+        }
+        break;
+    }
+}
+
+// .text:0x00018748 size:0x1A4
+void TeamSelectModelLoadTask(void) {
+    Task0568* task = gCurrentTask;
+    s32 i;
+
+    switch (task->_1D) {
+    case 0:
+        for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+                task->_18[i] = lbl_800FE930[lbl_80361B20._F4][lbl_2_bss_F410._10[task->_1E]];
+            } else {
+                task->_18[i] = lbl_800FE5D4[lbl_2_bss_F410._10[task->_1E]];
+            }
+            if (task->_1E == 2) {
+                task->_1E = 0;
+            }
+        }
+        task->_10 = 0;
+        task->_21 = 0;
+        task->_1D++;
+    case 1:
+        TeamSelectModelLoadStep(task);
+        if (lbl_2_bss_100B8._18 != 0) {
+            lbl_2_bss_100B8._18 = 0;
+            lbl_2_bss_100B8._32 = 0;
+            task->_21 = 0;
+            task->_10 = 0;
+            task->_1E++;
+            if (task->_1E >= lbl_2_bss_100B8._2D) {
+                task->_1E = 0;
+                task->_1D = 0;
+                lbl_2_bss_100B8._19 = 1;
+                RemoveQueue();
+            } else {
+                task->_1D = 0;
+            }
+        } else if (lbl_2_bss_100B4[0] != 0) {
+            task->_1E = 0;
+            task->_1D = 0;
+            RemoveQueue();
+        }
+        break;
+    }
+}
+
+// .text:0x00018650 size:0xF8
+s32 TeamSelectModelEnqueue(s32 index) {
+    s32 next = (lbl_2_bss_100B8._00 + 1) % 10;
+
+    if (next != lbl_2_bss_100B8._01) {
+        if (lbl_2_bss_1224 == NULL) {
+            lbl_2_bss_1224 = InsertQueue(TeamSelectModelQueueTask, 0xFFFF);
+            if (lbl_2_bss_1224 != NULL) {
+                lbl_2_bss_1224->_1C = 0;
+                lbl_2_bss_1224->_1D = 0;
+            } else {
+                return 0;
+            }
+        }
+        lbl_2_bss_100B8._02[lbl_2_bss_100B8._00] = index;
+        lbl_2_bss_100B8._00 = next;
+        lbl_2_bss_100B8._42[index] = 1;
+        return 1;
+    }
+    return 0;
+}
+
+// .text:0x00018398 size:0x2B8
+void TeamSelectModelQueueTask(void) {
+    Task0568* task = gCurrentTask;
+    s8 id;
+    s32 idx;
+    u8 mode;
+    u8 type;
+
+    switch (task->_1D) {
+    case 0:
+        id = lbl_2_bss_100B8._02[lbl_2_bss_100B8._01];
+        if (id == -1) {
+            lbl_2_bss_100B8._18 = 0;
+            lbl_2_bss_100B8._1B = 1;
+            lbl_2_bss_100B8._1A = 0;
+            lbl_2_bss_100B8._32 = 0;
+            lbl_2_bss_1224 = NULL;
+            RemoveQueue();
+            break;
+        }
+        task->_1E = id;
+        lbl_2_bss_100B8._02[lbl_2_bss_100B8._01] = -1;
+        lbl_2_bss_100B8._01 = (lbl_2_bss_100B8._01 + 1) % 10;
+        lbl_2_bss_100B8._1A = 1;
+        lbl_2_bss_100B8._1B = 0;
+        lbl_2_bss_100B8._27[task->_1E] = task->_1E;
+        task->_1D = 1;
+        task->_10 = 0;
+        mode = g_d_GameSettings.GameModeSelected;
+        type = gGameSetup._4755;
+        if (type == 0) {
+            if (mode == 5) {
+                task->_18[task->_1E] = lbl_800FE930[lbl_80361B20._F4][lbl_2_bss_F410._10[(u8)task->_1E]];
+            } else {
+                task->_18[task->_1E] = lbl_800FE5D4[lbl_2_bss_F410._10[(u8)task->_1E]];
+            }
+            if (task->_1E == 2) {
+                task->_1E = 0;
+            }
+        } else if (type == 1) {
+            idx = task->_1E;
+            switch (idx) {
+            case 0:
+            case 1:
+                task->_18[idx] = inMemRoster[idx][lbl_2_bss_F410._30[idx] - (idx * 11 + 2)].stats.CharID;
+                break;
+            case 2:
+            case 3:
+                task->_18[idx] = lbl_2_bss_F410._18[idx];
+                break;
+            }
+        }
+    case 1:
+        TeamSelectModelLoadStep(task);
+        if (lbl_2_bss_100B4[0] != 0 && lbl_2_bss_100B4[1] == 0) {
+            lbl_2_bss_100B8._18 = 0;
+            lbl_2_bss_100B8._1B = 1;
+            lbl_2_bss_100B8._1A = 0;
+            lbl_2_bss_100B8._32 = 0;
+            lbl_2_bss_1224 = NULL;
+            task->_1D = 0;
+            RemoveQueue();
+        } else if (lbl_2_bss_100B8._18 != 0) {
+            lbl_2_bss_100B8._18 = 0;
+            lbl_2_bss_100B8._1A = 0;
+            task->_1D = 0;
+        }
+        break;
+    }
+}
+
+// .text:0x00018148 size:0x250
+void TeamSelectModelLoadStep(Task0568* task) {
+    switch (task->_21) {
+    case 0:
+        task->_14 = &gModelSystem.actorData[task->_1E];
+        task->_14->_252 = task->_18[task->_1E];
+        task->_20 = lbl_2_bss_100B8._46[task->_1E];
+        gModelSystem.actorData[task->_1E]._25D = 0;
+        task->_14->_68 = -1;
+        lbl_2_bss_100B4[1] = 1;
+        task->_21++;
+        break;
+    case 1:
+        ARAMTransfer(&lbl_2_data_241C[task->_18[task->_1E]], task->_14->_08, 0, 0);
+        task->_21++;
+        break;
+    case 2:
+        if (gDvdSys.transfer.idle == 1) {
+            TeamSelectBuildCharModel(task->_1E);
+            if (g_d_GameSettings._10 == 0 && gPadStep.teamForPort[0] == 0 && task->_1E == 1) {
+                gModelSystem.actorData[task->_1E]._25D = 0;
+            } else {
+                gModelSystem.actorData[task->_1E]._25D = task->_20 != 0;
+            }
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE || g_d_GameSettings._10 != 0 || gMenuState->previousStep == 5) {
+                CaptainSelectPlayCharAnim(task->_1E, 1);
+            } else if (lbl_2_bss_100B8._10[0] != 0) {
+                CaptainSelectPlayCharAnim(task->_1E, task->_1E != 0);
+            }
+            task->_21 = 0;
+            lbl_2_bss_100B8._32 = 1;
+            lbl_2_bss_100B4[1] = 0;
+            lbl_2_bss_100B8._18 = 1;
+            lbl_2_bss_100B8._42[task->_1E] = 0;
+        }
+        break;
+    }
+}
+
+// .text:0x00017ED8 size:0x270
+void TeamSelectModelsAllocBuffers(void) {
+    TeamSelectModelsAllocSlotBuffers();
+    ModelAllocPlayerBuffers(lbl_2_bss_100B8._2D);
+    gModelSystem._013C = AllocSmallActorBuffers();
+    AllocActorBuffers(4);
+}
+
+// .text:0x00017C88 size:0x250
+void TeamSelectModelsAllocSlotBuffers(void) {
+    s32 i;
+    s32 j;
+    u32 max = 0;
+    u32 size;
+
+    for (i = 0; i < 12; i++) {
+        for (j = 0; j < 9; j++) {
+            if (i * 9 + j == 53) {
+                goto done;
+            }
+            size = lbl_2_data_241C[gGameSetup.chars[i][j].stats.CharID]._0[1] & 0x0FFFFFFF;
+            if (max < size) {
+                max = size;
+            }
+        }
+    }
+done:
+    size = (max + 0x1F) & ~0x1F;
+    gModelSystem._2C8C = _OSAllocFromHeap(0x20, size * lbl_2_bss_100B8._2D);
+    for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+        gModelSystem.actorData[i]._08 = gModelSystem._2C8C + size * i;
+    }
+}
+
+// .text:0x00017AB8 size:0x1D0
+void TeamSelectModelsAllocEntryBuffers(void) {
+    s32 size = ((lbl_2_data_2780._0->_0[1] & 0x0FFFFFFF) + 0x1F) & ~0x1F;
+    s32 i;
+
+    lbl_2_bss_122C = _OSAllocFromHeap(0x20, size * lbl_2_bss_100B8._2D);
+    for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+        lbl_2_bss_101AC[i]._00 = lbl_2_bss_122C + size * i;
+        lbl_2_bss_101AC[i]._61 = -1;
+        lbl_2_bss_101AC[i]._60 = -1;
+    }
+}
+
+// .text:0x00017648 size:0x470
+void TeamSelectModelsAllocCharBuffers(void) {
+    s32 i;
+    s32 j;
+    s32 k;
+    u32 max = 0;
+    u32 size;
+
+    for (i = 0; i < 12; i++) {
+        for (j = 0; j < 9; j++) {
+            // The original stops after each team's first entry
+            if (i * 9 + j == 53 || j != 0) {
+                goto done;
+            }
+            for (k = 0; k < 6; k++) {
+                size = lbl_2_data_277C[gGameSetup.chars[i][j].stats.CharID + k]._0[1] & 0x0FFFFFFF;
+                if (max < size) {
+                    max = size;
+                }
+            }
+        }
+    }
+done:
+    size = (max + 0x1F) & ~0x1F;
+    lbl_2_bss_1228 = _OSAllocFromHeap(0x20, size * lbl_2_bss_100B8._2D * 2);
+    for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+        gModelSystem.poses[i].parts[0].files = (void**)(lbl_2_bss_1228 + size * (i * 2));
+        gModelSystem.poses[i].parts[1].files = (void**)(lbl_2_bss_1228 + size * (i * 2 + 1));
+    }
+    for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+        gModelSystem.poses[i]._CF = -1;
+        gModelSystem.poses[i]._D1 = -1;
+        gModelSystem.poses[i]._D0 = -1;
+        gModelSystem.poses[i]._CD = 0xFF;
+        gModelSystem.poses[i].tex = 0;
+        gModelSystem.poses[i]._CC = 0;
+        gModelSystem.poses[i].parts[0].modelSlot = i * 2;
+        gModelSystem.poses[i].parts[1].modelSlot = i * 2 + 1;
+    }
+}
+
+// The loaded model file starts with a table of section offsets.
+#define MODEL_HEADER(player) ((u32*)(player)->_08)
+
+// model.h declares ModelSetPartVisible with int, which compiles differently here from the s32 form.
+// .text:0x00016F78 size:0x6D0
+void TeamSelectBuildCharModel(u8 index) {
+    ModelActor* player = &gModelSystem.actorData[index];
+    void* tex;
+    void* layout;
+    void* geo;
+    void* skn;
+    void* anim;
+    ModelSlot* ref;
+    u16 count;
+    int id;
+    u16 bone;
+    s32 i;
+    s32 first;
+    u32* data;
+    s32 second;
+    ModelPose* pose;
+    Vec* pos;
+    void* animA;
+    void* animB;
+    ModelSlot* elem;
+
+    player->_255 = index;
+    data = MODEL_HEADER(player);
+    for (i = 0; i < 15; i++) {
+        if (MODEL_HEADER(player)[i] == 0) {
+            break;
+        }
+        MODEL_HEADER(player)[i] = (u32)data + data[i];
+    }
+    tex = (void*)MODEL_HEADER(player)[0];
+    layout = (void*)MODEL_HEADER(player)[1];
+    geo = (void*)MODEL_HEADER(player)[2];
+    skn = (void*)MODEL_HEADER(player)[3];
+    convertTextureHeader(tex);
+    LoadActorLayout(layout);
+    convertGeometryAndSknHeader(geo, skn);
+    haveActLayoutPointToGeoHeader(layout, geo);
+    GEOSetTexPalette(geo, tex);
+    anim = player->anims[5] = (ANIMBank*)MODEL_HEADER(player)[4];
+    ANIMGet(player->anims[5]);
+    ref = ModelGetActorRef(player);
+    ActorSlotInit((struct ObjInst*)ref, index, index, layout, anim, skn);
+    setRefAnim(&gModelSystem._0060->slots[index], player->anims[5], 0, 0.0f);
+    count = gModelSystem._0060->slots[index].node->numBones;
+    memset(player->joints, 0xFF, 50 * sizeof(u16));
+    for (i = 0; i < count; i++) {
+        bone = gModelSystem._0060->slots[index].node->bones[i]->id;
+        if (bone != 0xFFFF) {
+            player->joints[bone] = i;
+        }
+    }
+    ActorObjectSetDrawArgs(&gModelSystem._0060->slots[index], 4, gModelSystem.lights[0], gModelSystem.lights[1],
+                gModelSystem.lights[2], gModelSystem.lights[3]);
+    player->_40.x = player->_40.y = player->_40.z = 0.0f;
+    CTRLSetTranslation(&gModelSystem._0060->slots[index].ctrl, 0.0f, 0.0f, 0.0f);
+    CTRLSetRotation(&gModelSystem._0060->slots[index].ctrl, 0.0f, 0.0f, 0.0f);
+    elem = &gModelSystem._0060->slots[index];
+    elem->speed = 0.5f;
+    elem->_5A = 1;
+    ACTSetCullBone(gModelSystem._0060->slots[index].node, GET_MODEL_ID(index));
+    ModelBuildBoneMirror(gModelSystem.actors[index]);
+    pos = &lbl_2_data_20F8[index];
+    player->pos.x = pos->x;
+    player->pos.y = pos->y;
+    player->pos.z = pos->z;
+    player->_4C = 0.5f;
+    player->_25D = 0;
+    getRef(index)->callback = (void (*)(ModelSlot*))TeamSelectModelSetLight;
+    player->models[0] = ref->node;
+    id = player->joints[19];
+    ACTAppendBoneToDrawList(ref->node, id);
+    id = player->joints[25];
+    ACTAppendBoneToDrawList(ref->node, id);
+    id = player->joints[3];
+    if (id != 0xFFFF) {
+        ACTSetBoneFlags(player->models[0], id, 13);
+    }
+    id = player->joints[3];
+    if (id != 0xFFFF) {
+        ACTSetBoneGeo(ref->node, id, NULL, 0);
+        ref->node->bones[(u16)id]->_136 = 1;
+    }
+    id = player->joints[2];
+    if (id != 0xFFFF) {
+        ACTSetBoneGeo(ref->node, id, NULL, 0);
+        ref->node->bones[(u16)id]->_136 = 1;
+    }
+    id = player->joints[1];
+    if (id != 0xFFFF) {
+        ACTSetBoneGeo(ref->node, id, NULL, 0);
+        ref->node->bones[(u16)id]->_136 = 1;
+    }
+    id = player->joints[36];
+    if (id != 0xFFFF) {
+        ACTSetBoneGeo(ref->node, id, NULL, 0);
+    }
+    id = player->joints[46];
+    if (id != 0xFFFF) {
+        ACTSetBoneGeo(ref->node, id, NULL, 0);
+        ref->node->bones[(u16)id]->_136 = 1;
+    }
+    pose = &gModelSystem.poses[player->_255];
+    if (MODEL_HEADER(player)[5] != 0) {
+        player->_30 = &gModelSystem.poses[index];
+        pose->parts[0].files = (void**)player->_08;
+        FixupAnimSetActor(&pose->parts[0], tex, lbl_2_data_278C[0]);
+        pose->parts[1].files = (void**)player->_08;
+        FixupAnimSetActor(&pose->parts[1], tex, lbl_2_data_278C[1]);
+    }
+    GetMenuModelParts(&player->_252, &first, &second);
+    ((void (*)(s32, s32, s32))ModelSetPartVisible)(index, first, 1);
+    ((void (*)(s32, s32, s32))ModelSetPartVisible)(index, second, 1);
+    animA = (void*)MODEL_HEADER(player)[13];
+    if (animA != NULL) {
+        animB = (void*)MODEL_HEADER(player)[14];
+        if (animB != NULL) {
+            AnimHdr_Relocate(animA);
+            ModelSlotInitAnimInst(index, animA, animB);
+            AnimHdr_Bind(animA, (struct Model*)ref);
+        }
+    }
+    player->_30->_CC = 1;
+    player->_30->parts[1].state.sub.speed = 0.5f;
+    player->_30->parts[0].state.sub.speed = 0.5f;
+    switch (player->_252) {
+    case 2:
+        InstallBoneCallback(player, ref);
+        break;
+    case 0x13:
+        player->_25C = 1;
+        ModelHideBowserJrAltBone(player, ref);
+        break;
+    }
+    TeamSelectModelSetMotion(index, 0, 1, 0, 0, 0, 0);
+}
+
+// .text:0x00016F0C size:0x6C
+void TeamSelectModelLinkCharEntry(u8 index) {
+    ModelActor* player;
+    s8 slot;
+    s8 kind;
+
+    player = &gModelSystem.actorData[index];
+    kind = player->_252;
+    slot = player->_254;
+
+    if (gModelSystem.poses[index]._D0 == -1) {
+        gModelSystem.poses[index]._CF = kind;
+        gModelSystem.poses[index]._D1 = gModelSystem.poses[index]._D0;
+        gModelSystem.poses[index]._D0 = slot;
+        gModelSystem.poses[index]._CD = player->mirror;
+    }
+    player->_30 = &gModelSystem.poses[index];
+}
+
+// .text:0x00016DA8 size:0x164
+void TeamSelectModelsInitSlots(void) {
+    s32 i;
+
+    gModelSystem._3078 = 0;
+    for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+        gModelSystem.actors[i] = &gModelSystem.actorData[i];
+    }
+    i = 3;
+    do {
+        lbl_2_bss_100B8._42[i] = 0;
+    } while (i-- != 0);
+    if (gMenuState->previousStep == 5 || g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+        lbl_2_bss_100B8._46[0] = 1;
+        lbl_2_bss_100B8._46[1] = 0;
+    } else {
+        lbl_2_bss_100B8._46[0] = 1;
+        lbl_2_bss_100B8._46[1] = 1;
+    }
+}
+
+// .text:0x00016D38 size:0x70
+void TeamSelectModelsClearBuffers(void) {
+    s32 i;
+
+    for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+        memset(gModelSystem.actorData[i]._08, 0, 0x5C);
+    }
+}
+
+// .text:0x00016CE0 size:0x58
+void TeamSelectModelsCheckIntroDone(void) {
+    ModelActor* player;
+    s32 i;
+
+    for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+        player = gModelSystem.actors[i];
+        if (player != NULL && player->_62 == 0x6B) {
+            lbl_2_bss_100B8._40[i] = 1;
+        }
+    }
+}
+
+// .text:0x00016A98 size:0x248
+void TeamSelectModelSetMotion(s32 index, s32 anim, u8 loop, s8 arg3, s16 frame, s32 arg5, u8 frames) {
+    f32 speed = 0.0f;
+    ModelActor* player = gModelSystem.actors[index];
+    ModelSlot* ref;
+    ANIMBank* bank;
+    void* pose;
+    s32 slot;
+    s32 seq;
+    u8 value;
+
+    if (player == NULL) {
+        return;
+    }
+    ref = ModelGetActorRef(player);
+    if (frames != 0) {
+        speed = 1.0f / frames;
+    }
+    if (player->_26C == 0) {
+        ACTSetBoneFlags(player->models[0], GET_MODEL_ID(index), 13);
+    } else {
+        ACTSetBoneFlags(player->models[0], GET_MODEL_ID(index), 1);
+    }
+    if (anim < 3) {
+        slot = 5;
+        seq = anim;
+    }
+    value = lbl_2_data_2794[seq];
+    if (player->_2C != NULL) {
+        AnimInst_SetClip(&player->_2C->state, 5, value);
+    }
+    pose = player->_30;
+    if (pose != NULL && ((ModelPose*)pose)->_CC != 0) {
+        pose = &((ModelPose*)pose)->parts[1].state;
+        AnimInst_SetClip(pose, 5, value);
+        AnimInst_SetClip(&player->_30->parts[0].state, 5, value);
+    }
+    if (index < lbl_2_bss_100B8._2D && (bank = player->anims[slot]) != NULL) {
+        if (seq >= bank->numSequences) {
+            return;
+        }
+        setRefAnim(ref, bank, seq, speed);
+    }
+    if (loop) {
+        ref->_5B = 3;
+    } else {
+        ref->_5B = 2;
+    }
+    ref->time = frame * player->_4C;
+    ref->_59 = 1;
+    player->_268 = arg3;
+}
+
+// .text:0x00016A74 size:0x24
+void MenuModelSetEnabled(s32 index, s32 flag) {
+    gModelSystem.actorData[index]._25D = flag != 0;
+}
+
+// .text:0x00016A5C size:0x18
+u8 MenuModelGetEnabled(s32 index) {
+    return gModelSystem.actorData[index]._25D;
+}
+
+// .text:0x00016A48 size:0x14
+void TeamSelectModelSetShowOnLoad(s32 index, u8 value) {
+    lbl_2_bss_100B8._46[index] = value;
+}
+
+// .text:0x00016A34 size:0x14
+u8 TeamSelectModelGetShowOnLoad(s32 index) {
+    return lbl_2_bss_100B8._46[index];
+}
+
+// .text:0x00016870 size:0x1C4
+void TeamSelectModelsFrameUpdate(void) {
+    s32 i;
+
+    for (i = 0; i < lbl_2_bss_100B8._2D; i++) {
+        if (lbl_2_bss_100B8._14[i] != 0 && TeamSelectModelEnqueue(i)) {
+            lbl_2_bss_100B8._14[i] = 0;
+        }
+    }
+    gModelSystem._307A = 5;
+    gModelSystem._307C = 1;
+    TeamSelectCameraUpdate();
+    PSMTXCopy(lbl_2_bss_1010C.mtx, GetCamera(0)->view);
+    TeamSelectModelsCheckIntroDone();
+}

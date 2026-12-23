@@ -61,16 +61,16 @@ void RodAttachToJoint(RigidBody* body, s32 fielder, void (*callback)(s32), u16 b
 void BodyApplyForce(RigidBody* body, Vec* force, f32 scale);
 s32 BodyStepCollide(RigidBody* body);
 void BodyApplyGravity(RigidBody* body);
-MtxPtr fn_800383BC(RigidBody* body);
+MtxPtr BodyUpdateMatrices(RigidBody* body);
 void RodSyncToJoint(RigidBody* body, Vec* pos, Quaternion* rot, Vec* prevPos, Quaternion* prevRot);
 void RodBodyInit(RigidBody* body, f32 length, f32 center, f32 radius, f32 mass);
 void ChainSolve(struct RopeParams* params, struct RopeNode* nodes, s32 count, Vec* force);
 void ChainStep(struct RopeParams* params, struct RopeNode* nodes, s32 count, Vec* force);
 struct RopeNode* ChainInit(s32 count, struct RopeParams* params, struct RopeNode* nodes, f32 height, f32 mass);
 void ChainParamsDefaults(struct RopeParams* params);
-void fn_80038EC4(struct PhysActor* actor, struct PhysModel** ref, s32 index);
+void RodStartAndUpdateHeld(struct PhysActor* actor, struct PhysModel** ref, s32 index);
 void RodUpdateHeld(struct PhysActor* actor, struct PhysModel* model, u8 index);
 void RodStep(struct PhysState* st, f32 floor, f32 restEnergy);
-void fn_80039A4C(void);
+void RodReset(void);
 
 #endif // !__STATIC_PHYSICS_H_

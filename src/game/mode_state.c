@@ -5,9 +5,9 @@
 #include "game/roster_state.h"
 
 // MWCC emits these globals in reverse order.
-UnkBss37400 lbl_3_common_bss_37400;
+StarMissionPlayState lbl_3_common_bss_37400;
 MiniGameStruct g_Minigame;
-Unk1E08State gStadiumFx;
+StadiumFxState gStadiumFx;
 StadiumState g_StadiumObjState;
 PracticeStruct g_Practice;
-GamePauseState g_PracticePauseMenu;
+GamePauseState g_GamePauseState;

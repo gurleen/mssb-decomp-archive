@@ -6,76 +6,76 @@ Sections:
 	.data       type:data align:32
 	.bss        type:bss align:32
 
-challenge/rep_0010.c:
+challenge/test_menu.c:
 	.text       start:0x00000000 end:0x0000196C
 	.rodata     start:0x00000000 end:0x000000B0
 	.data       start:0x00000000 end:0x000001F0
 	.bss        start:0x00000000 end:0x00000060
 
-challenge/rep_00B0.c:
+challenge/stage_test_collision.c:
 	.text       start:0x0000196C end:0x00004E98
 	.rodata     start:0x000000B0 end:0x00000138
 	.data       start:0x00000200 end:0x000002A8
 	.bss        start:0x00000060 end:0x000000C0
 
-challenge/rep_0138.c:
+challenge/stage_test.c:
 	.text       start:0x00004E98 end:0x00008624
 	.rodata     start:0x00000138 end:0x00000250
 	.data       start:0x000002A8 end:0x00000AB0
 	.bss        start:0x000000C0 end:0x00002FA8
 
-challenge/rep_0250.c:
+challenge/sprite_anim_test.c:
 	.text       start:0x00008624 end:0x00009EA0
 	.rodata     start:0x00000250 end:0x000002A8
 	.data       start:0x00000AB0 end:0x00000FC0
 	.bss        start:0x00002FA8 end:0x00002FD8
 
-challenge/rep_02A8.c:
+challenge/sound_test.c:
 	.text       start:0x00009EA0 end:0x0000C2DC
 	.rodata     start:0x000002A8 end:0x00000610
 	.data       start:0x00000FC0 end:0x00001DC0
 	.bss        start:0x00002FD8 end:0x00003070
 
-challenge/rep_0610.c:
+challenge/motion_viewer.c:
 	.text       start:0x0000C2DC end:0x00017EFC
 	.rodata     start:0x00000610 end:0x000074A0
 	.data       start:0x00001DC0 end:0x0000F888
 	.bss        start:0x00003070 end:0x000069F0
 
-challenge/rep_74A0.c:
+challenge/model_test.c:
 	.text       start:0x00017EFC end:0x0001D590
 	.rodata     start:0x000074A0 end:0x00007730
 	.data       start:0x0000F888 end:0x0000FB98
 	.bss        start:0x000069F0 end:0x00006BD8
 
-challenge/rep_7730.c:
+challenge/debug_test_screens.c:
 	.text       start:0x0001D590 end:0x00026B7C
 	.rodata     start:0x00007730 end:0x00007920
 	.data       start:0x0000FB98 end:0x000108E0
 	.bss        start:0x00006BD8 end:0x00047050
 
-challenge/rep_7920.c:
+challenge/anim_clip_slots.c:
 	.text       start:0x00026B7C end:0x00026D28
 	.rodata     start:0x00007920 end:0x00007978
 	.data       start:0x000108E0 end:0x000108E8
 	.bss        start:0x00047050 end:0x00047058
 
-challenge/rep_7978.c:
+challenge/debug_camera.c:
 	.text       start:0x00026D28 end:0x00027560
 	.rodata     start:0x00007978 end:0x00007A28
 
-challenge/rep_7A28.c:
+challenge/fx_editor.c:
 	.text       start:0x00027560 end:0x000282F4
 	.rodata     start:0x00007A28 end:0x00007BA0
 	.data       start:0x000108E8 end:0x000112D8
 
-challenge/rep_7BA0.c:
+challenge/movie_test.c:
 	.text       start:0x000282F4 end:0x0002858C
 	.rodata     start:0x00007BA0 end:0x00007BF0
 	.data       start:0x000112D8 end:0x00011300
 	.bss        start:0x00047058 end:0x00047068
 
-challenge/rep_7BF0.c:
+challenge/rigid_body_test.c:
 	.text       start:0x0002858C end:0x00029C5C
 	.rodata     start:0x00007BF0 end:0x00007E3C
 	.data       start:0x00011300 end:0x00011934

@@ -9,7 +9,7 @@
 #include "Dolphin/os.h"
 #include "Dolphin/mtx.h"
 #include "static/dvdsys.h"
-#include "static/static_800ACF14.h"
+#include "static/heap.h"
 #include "string.h"
 
 typedef struct MovieFrame {

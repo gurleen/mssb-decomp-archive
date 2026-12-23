@@ -1,5 +1,5 @@
 // Expose the emitter's bit fields using each target's native layout.
-#include "../game/rep_3880.c"
+#include "../game/minigame_fx.c"
 
 static Emitter3880 effect;
 static Particle3880 pool[11];

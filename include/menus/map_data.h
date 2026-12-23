@@ -21,7 +21,7 @@ typedef struct {
     /* 0x0 */ s32 _00;
     /* 0x4 */ s32 _04;
     /* 0x8 */ s32 _08;
-} UnkCue07F0; // size: 0xC
+} MenuCaptionCue; // size: 0xC
 
 typedef struct {
     /* 0x0 */ s16 _0;
@@ -49,7 +49,7 @@ extern MenuStageTimes lbl_2_data_2E80[6];
 extern Vec lbl_2_data_2EA4[57];
 extern Vec lbl_2_data_3150[6];
 extern MenuMapSpot lbl_2_data_3198[42];
-extern UnkCue07F0 lbl_2_data_34E0[2][8];
+extern MenuCaptionCue lbl_2_data_34E0[2][8];
 extern s32 lbl_2_data_35A0[63];
 extern MenuMapSpot lbl_2_data_369C[4];
 extern s16 lbl_2_data_36EC[20];

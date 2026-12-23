@@ -1,5 +1,5 @@
 #include "static/model_work.h"
-#include "static/static_80023B90.h"
+#include "static/stadium_lights.h"
 #include "static/scene.h"
 
 // The scene fader follows the model state in the main executable.

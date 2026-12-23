@@ -20,7 +20,7 @@ static/game_defaults.c:
 	.data       start:0x800E8300 end:0x800E8AA8
 	.sdata      start:0x803CB740 end:0x803CB754
 
-static/static_80008E00.c:
+static/main.c:
 	extab       start:0x80005600 end:0x80005630
 	extabindex  start:0x80006C60 end:0x80006CA8
 	.text       start:0x80008E00 end:0x800096DC
@@ -28,7 +28,7 @@ static/static_80008E00.c:
 	.sbss       start:0x803CBBA0 end:0x803CBBC0
 	.sbss2      start:0x803CD300 end:0x803CD304
 
-static/static_800096DC.c:
+static/dll_loader.c:
 	extab       start:0x80005630 end:0x80005640
 	extabindex  start:0x80006CA8 end:0x80006CC0
 	.text       start:0x800096DC end:0x80009E94
@@ -36,24 +36,24 @@ static/static_800096DC.c:
 	.data       start:0x800E8AA8 end:0x800E8F44
 	.sbss       start:0x803CBBC0 end:0x803CBBEC
 
-static/static_80009E94.c:
+static/bezier.c:
 	.text       start:0x80009E94 end:0x8000A0AC
 	.sdata2     start:0x803CC400 end:0x803CC420
 
-static/static_8000A0AC.c:
+static/sprite_keyframe.c:
 	extab       start:0x80005640 end:0x80005660
 	extabindex  start:0x80006CC0 end:0x80006CF0
 	.text       start:0x8000A0AC end:0x8000BA3C
 	.sdata2     start:0x803CC420 end:0x803CC458
 
-static/static_8000BA3C.c:
+static/sprite_anim.c:
 	extab       start:0x80005660 end:0x800056D8
 	extabindex  start:0x80006CF0 end:0x80006DA4
 	.text       start:0x8000BA3C end:0x8000F150
 	.rodata     start:0x800E65D0 end:0x800E6600
 	.sdata2     start:0x803CC458 end:0x803CC490
 
-static/static_8000F150.c:
+static/text.c:
 	extab       start:0x800056D8 end:0x80005730
 	extabindex  start:0x80006DA4 end:0x80006E28
 	.text       start:0x8000F150 end:0x800111D8
@@ -73,7 +73,7 @@ static/model.c:
 	.sdata2     start:0x803CC4B8 end:0x803CC530
 	.sbss2      start:0x803CD308 end:0x803CD30E
 
-static/static_8001FE00.c:
+static/screen_fade.c:
 	extab       start:0x800059D0 end:0x80005A28
 	extabindex  start:0x80007218 end:0x8000729C
 	.text       start:0x8001FE00 end:0x80021188
@@ -81,7 +81,7 @@ static/static_8001FE00.c:
 	.sdata      start:0x803CB7C8 end:0x803CB7D8
 	.sdata2     start:0x803CC530 end:0x803CC548
 
-static/static_80021188.c:
+static/sound_system.c:
 	extab       start:0x80005A28 end:0x80005AB0
 	extabindex  start:0x8000729C end:0x80007368
 	.text       start:0x80021188 end:0x80021AC8
@@ -94,7 +94,7 @@ static/static_80021188.c:
 static/card_work.c:
 	.sbss       start:0x803CBC48 end:0x803CBC54
 
-static/static_80021AC8.c:
+static/load_queue.c:
 	extab       start:0x80005AB0 end:0x80005B08
 	extabindex  start:0x80007368 end:0x800073EC
 	.text       start:0x80021AC8 end:0x80022DAC
@@ -111,7 +111,7 @@ static/objinit.c:
 	.sbss       start:0x803CBC58 end:0x803CBC60
 	.sdata2     start:0x803CC560 end:0x803CC568
 
-static/static_80023B90.c:
+static/stadium_lights.c:
 	extab       start:0x80005B48 end:0x80005B50
 	extabindex  start:0x8000744C end:0x80007458
 	.text       start:0x80023B90 end:0x80023CF4
@@ -191,7 +191,7 @@ static/uitexture.c:
 	.bss        start:0x8023DD80 end:0x802D3D80
 	.sdata2     start:0x803CC7A0 end:0x803CC7D0
 
-static/static_8003A2EC.c:
+static/mcard_tasks.c:
 	extab       start:0x80005F18 end:0x80005FD0
 	extabindex  start:0x80007A04 end:0x80007B18
 	.text       start:0x8003A2EC end:0x8004157C
@@ -202,7 +202,7 @@ static/static_8003A2EC.c:
 	.sbss       start:0x803CBCA8 end:0x803CBCC0
 	.sdata2     start:0x803CC7D0 end:0x803CC7E8
 
-static/static_8004157C.c:
+static/challenge_roster.c:
 	extab       start:0x80005FD0 end:0x80005FE0
 	extabindex  start:0x80007B18 end:0x80007B30
 	.text       start:0x8004157C end:0x80042598
@@ -218,7 +218,7 @@ static/orderchange.c:
 	.bss        start:0x802E4B00 end:0x802E4B28
 	.sbss       start:0x803CBCC8 end:0x803CBCE8
 
-static/static_80048C14.c:
+static/perf_meter.c:
 	extab       start:0x80006050 end:0x80006068
 	extabindex  start:0x80007BD8 end:0x80007BFC
 	.text       start:0x80048C14 end:0x80048EB8
@@ -227,20 +227,20 @@ static/static_80048C14.c:
 	.sdata      start:0x803CB838 end:0x803CB848
 	.sbss       start:0x803CBCE8 end:0x803CBCF0
 
-static/static_80048EB8.c:
+static/match_options_menu.c:
 	extab       start:0x80006068 end:0x80006090
 	extabindex  start:0x80007BFC end:0x80007C38
 	.text       start:0x80048EB8 end:0x8004A1BC
 	.rodata     start:0x800E6950 end:0x800E6970
 	.sbss       start:0x803CBCF0 end:0x803CBCF8
 
-static/static_8004A1BC.c:
+static/message_box.c:
 	extab       start:0x80006090 end:0x800060C0
 	extabindex  start:0x80007C38 end:0x80007C80
 	.text       start:0x8004A1BC end:0x8004ABD8
 	.data       start:0x800FB5B0 end:0x800FB798
 
-static/static_8004AC00.c:
+static/character_effects.c:
 	extab       start:0x800060C0 end:0x800060F0
 	extabindex  start:0x80007C80 end:0x80007CC8
 	.text       start:0x8004ABD8 end:0x8004B284
@@ -249,21 +249,21 @@ static/static_8004AC00.c:
 	.sbss       start:0x803CBCF8 end:0x803CBD10
 	.sdata2     start:0x803CC7F8 end:0x803CC818
 
-static/static_8004B284.c:
+static/effect_anim_dust.c:
 	extab       start:0x800060F0 end:0x800060F8
 	extabindex  start:0x80007CC8 end:0x80007CD4
 	.text       start:0x8004B284 end:0x8004B6EC
 	.data       start:0x800FBF10 end:0x800FC388
 	.sdata2     start:0x803CC818 end:0x803CC828
 
-static/static_8004B6EC.c:
+static/character_model_parts.c:
 	extab       start:0x800060F8 end:0x80006128
 	extabindex  start:0x80007CD4 end:0x80007D1C
 	.text       start:0x8004B6EC end:0x8004C094
 	.data       start:0x800FC388 end:0x800FC720
 	.sdata2     start:0x803CC828 end:0x803CC840
 
-static/static_8004C094.c:
+static/effect_puff.c:
 	extab       start:0x80006128 end:0x80006148
 	extabindex  start:0x80007D1C end:0x80007D4C
 	.text       start:0x8004C094 end:0x8004C5F8
@@ -271,21 +271,21 @@ static/static_8004C094.c:
 	.sdata      start:0x803CB860 end:0x803CB870
 	.sdata2     start:0x803CC840 end:0x803CC850
 
-static/static_8004C5F8.c:
+static/effect_footstep.c:
 	extab       start:0x80006148 end:0x80006150
 	extabindex  start:0x80007D4C end:0x80007D58
 	.text       start:0x8004C5F8 end:0x8004C9FC
 	.data       start:0x800FC890 end:0x800FCA60
 	.sdata2     start:0x803CC850 end:0x803CC860
 
-static/static_8004C9FC.c:
+static/char_select.c:
 	extab       start:0x80006150 end:0x800061E0
 	extabindex  start:0x80007D58 end:0x80007E30
 	.text       start:0x8004C9FC end:0x800521B0
 	.data       start:0x800FCA60 end:0x800FEB08
 	.sdata      start:0x803CB870 end:0x803CB880
 
-static/static_800521B0.c:
+static/actor_fade.c:
 	extab       start:0x800061E0 end:0x800061F8
 	extabindex  start:0x80007E30 end:0x80007E54
 	.text       start:0x800521B0 end:0x8005268C
@@ -295,7 +295,7 @@ static/static_800521B0.c:
 static/menu_screens.c:
 	.data       start:0x800FEB30 end:0x80100080
 
-static/static_8005268C.c:
+static/cameras.c:
 	extab       start:0x800061F8 end:0x80006228
 	extabindex  start:0x80007E54 end:0x80007E9C
 	.text       start:0x8005268C end:0x800531D0
@@ -303,7 +303,7 @@ static/static_8005268C.c:
 	.sbss       start:0x803CBD10 end:0x803CBD18
 	.sdata2     start:0x803CC870 end:0x803CC8D0
 
-static/static_800531D0.c:
+static/game_rules_menu.c:
 	extab       start:0x80006228 end:0x80006280
 	extabindex  start:0x80007E9C end:0x80007F20
 	.text       start:0x800531D0 end:0x80056AE4
@@ -313,7 +313,7 @@ static/static_800531D0.c:
 static/pause_sprites.c:
 	.data       start:0x801000A8 end:0x80108AA8
 
-static/static_80056AE4.c:
+static/order_change_screen.c:
 	extab       start:0x80006280 end:0x80006390
 	extabindex  start:0x80007F20 end:0x800080B8
 	.text       start:0x80056AE4 end:0x80062578
@@ -327,21 +327,21 @@ static/static_80062578.c:
 	.data       start:0x80108B18 end:0x80108B90
 	.sdata      start:0x803CB888 end:0x803CB890
 
-static/static_80062BE4.c:
+static/model_effect_events.c:
 	extab       start:0x800063E8 end:0x80006418
 	extabindex  start:0x8000813C end:0x80008184
 	.text       start:0x80062BE4 end:0x80063028
 	.data       start:0x80108B90 end:0x80108D30
 	.sdata2     start:0x803CC8D0 end:0x803CC8D8
 
-static/static_80063028.c:
+static/model_bone_flip.c:
 	extab       start:0x80006418 end:0x80006438
 	extabindex  start:0x80008184 end:0x800081B4
 	.text       start:0x80063028 end:0x800638CC
 	.sdata      start:0x803CB890 end:0x803CB898
 	.sdata2     start:0x803CC8D8 end:0x803CC8F0
 
-static/static_800638CC.c:
+static/ground_contact.c:
 	extab       start:0x80006438 end:0x80006460
 	extabindex  start:0x800081B4 end:0x800081F0
 	.text       start:0x800638CC end:0x80064534
@@ -360,7 +360,7 @@ static/mb_subfunc.c:
 	.sdata      start:0x803CB8D0 end:0x803CB8D8
 	.sbss       start:0x803CBD18 end:0x803CBD30
 
-static/static_80069A68.c:
+static/boot_screens.c:
 	extab       start:0x800064F8 end:0x80006588
 	extabindex  start:0x800082D4 end:0x800083AC
 	.text       start:0x80069A68 end:0x8006C100
@@ -369,7 +369,7 @@ static/static_80069A68.c:
 	.sbss       start:0x803CBD30 end:0x803CBD38
 	.sdata2     start:0x803CC8F8 end:0x803CC938
 
-static/static_8006C100.c:
+static/record_scores.c:
 	extab       start:0x80006588 end:0x800065B0
 	extabindex  start:0x800083AC end:0x800083E8
 	.text       start:0x8006C100 end:0x8006C48C
@@ -381,7 +381,7 @@ static/static_8006C100.c:
 static/mission_tables.c:
 	.data       start:0x80109420 end:0x8010B610
 
-static/static_8006C48C.c:
+static/challenge_missions.c:
 	extab       start:0x800065B0 end:0x800065D8
 	extabindex  start:0x800083E8 end:0x80008424
 	.text       start:0x8006C48C end:0x8006D024
@@ -1145,12 +1145,12 @@ Dolphin/si/SISamplingRate.c:
 	.data       start:0x8010F388 end:0x8010F420
 	.sbss       start:0x803CC120 end:0x803CC128
 
-Unknown/File_0x800a6304.c:
+static/aram_stack.c:
 	extab       start:0x800065D8 end:0x800065E0
 	extabindex  start:0x80008424 end:0x80008430
 	.text       start:0x800A6304 end:0x800A64E0
 
-Unknown/File_0x800a64e0.c:
+static/lzss_reader.c:
 	extab       start:0x800065E0 end:0x80006608
 	extabindex  start:0x80008430 end:0x8000846C
 	.text       start:0x800A64E0 end:0x800A6870
@@ -1164,7 +1164,7 @@ static/dvdsys.c:
 	.data       start:0x8010F420 end:0x8010F460
 	.bss        start:0x802EAF80 end:0x802ECFC0
 
-static/static_800A7AD8.c:
+static/bitmap_font.c:
 	extab       start:0x80006688 end:0x80006690
 	extabindex  start:0x8000852C end:0x80008538
 	.text       start:0x800A7AD8 end:0x800A7BAC
@@ -1181,14 +1181,14 @@ static/graphic.c:
 	.sdata      start:0x803CBAD0 end:0x803CBAD8
 	.sdata2     start:0x803CCED0 end:0x803CCEE0
 
-static/static_800A8518.c:
+static/dvd_stream.c:
 	extab       start:0x800066C8 end:0x80006750
 	extabindex  start:0x8000858C end:0x80008658
 	.text       start:0x800A8518 end:0x800A94C4
 	.bss        start:0x802EF140 end:0x802EF2C0
 	.sbss       start:0x803CC128 end:0x803CC158
 
-static/static_800A94C4.c:
+static/pad_read.c:
 	extab       start:0x80006750 end:0x80006768
 	extabindex  start:0x80008658 end:0x8000867C
 	.text       start:0x800A94C4 end:0x800A9864
@@ -1204,7 +1204,7 @@ static/mcard.c:
 	.sbss       start:0x803CC158 end:0x803CC170
 	.sdata2     start:0x803CCEE0 end:0x803CCEE8
 
-static/static_800ACF14.c:
+static/heap.c:
 	.text       start:0x800ACF14 end:0x800AD070
 
 static/movie.c:
@@ -1224,7 +1224,7 @@ static/movie_stream.c:
 	.text       start:0x800AFBF0 end:0x800B0724
 	.sbss       start:0x803CC1A8 end:0x803CC1B0
 
-static/static_800B0724.c:
+static/look_at_matrix.c:
 	extab       start:0x800068E8 end:0x800068F0
 	extabindex  start:0x800088BC end:0x800088C8
 	.text       start:0x800B0724 end:0x800B07FC
@@ -1240,7 +1240,7 @@ static/sound.c:
 	.sdata      start:0x803CBB10 end:0x803CBB18
 	.sdata2     start:0x803CCF18 end:0x803CCF30
 
-static/static_800B0A14.c:
+static/task_queue.c:
 	extab       start:0x80006910 end:0x80006918
 	extabindex  start:0x800088F8 end:0x80008904
 	.text       start:0x800B0A14 end:0x800B0D28
@@ -1326,7 +1326,7 @@ C3/light/light.c:
 	.text       start:0x800BD300 end:0x800BD478
 	.sdata2     start:0x803CD058 end:0x803CD060
 
-C3/static_800BD478.c:
+C3/actor/actorObject.c:
 	extab       start:0x80006B98 end:0x80006BD8
 	extabindex  start:0x80008CC4 end:0x80008D24
 	.text       start:0x800BD478 end:0x800BDE8C
@@ -1334,7 +1334,7 @@ C3/static_800BD478.c:
 	.data       start:0x80112338 end:0x801123A8
 	.sdata2     start:0x803CD060 end:0x803CD068
 
-C3/static_800BDE8C.c:
+C3/shadow_state.c:
 	extab       start:0x80006BD8 end:0x80006C20
 	extabindex  start:0x80008D24 end:0x80008D90
 	.text       start:0x800BDE8C end:0x800BF074
@@ -1343,7 +1343,7 @@ C3/static_800BDE8C.c:
 	.sdata      start:0x803CBB68 end:0x803CBB70
 	.sdata2     start:0x803CD068 end:0x803CD0E0
 
-C3/static_800BF074.c:
+C3/SKNControl.c:
 	extab       start:0x80006C20 end:0x80006C48
 	extabindex  start:0x80008D90 end:0x80008DCC
 	.text       start:0x800BF074 end:0x800C0A8C

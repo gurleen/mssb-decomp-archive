@@ -1,0 +1,436 @@
+#include "static/message_box.h"
+#include "menus/scene.h"
+#include "static/spani_default.h"
+#include "static/match_options_menu.h"
+#include "static/char_select.h"
+#include "musyx/musyx.h"
+#include "static/UnknownHomes_Static.h"
+#include "static/static_80062578.h"
+#include "static/selection_state.h"
+#include "static/voice_state.h"
+#include "static/sound_system.h"
+#include "static/screen_fade.h"
+#include "static/game_rules_menu.h"
+
+typedef struct MsgEntry {
+    /* 0x00 */ u16 id;
+    /* 0x02 */ u8 kind;
+    /* 0x03 */ u8 _03;
+    /* 0x04 */ u8 _04;
+    /* 0x05 */ u8 _05;
+} MsgEntry; // size: 0x6
+
+typedef struct MsgParent {
+    /* 0x00 */ u8 _00[0x10];
+    /* 0x10 */ s16 _10;
+} MsgParent;
+
+typedef struct MsgTask {
+    /* 0x00 */ u8 _00[0xC];
+    /* 0x0C */ MsgParent* parent;
+    /* 0x10 */ u8 _10[0x14 - 0x10];
+    /* 0x14 */ MsgWindow* window;
+    /* 0x18 */ u8 state;
+    /* 0x19 */ u8 timer;
+    /* 0x1A */ u8 result;
+    /* 0x1B */ u8 _1B;
+} MsgTask;
+
+extern MsgTask* gCurrentTask;
+extern u8 gSfxVolumes[16];
+
+u32 lbl_800FB5B0[4] = { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 };
+MsgEntry gMessageBoxDefs[0x4E] = {
+    { 0xA8, 3, 10, 0, 0 },
+    { 0xA9, 1, 5, 0, 1 },
+    { 0xAA, 1, 4, 1, 0 },
+    { 0xAB, 2, 7, 0, 0 },
+    { 0xAC, 2, 7, 0, 0 },
+    { 0xAD, 1, 5, 0, 0 },
+    { 0xAE, 1, 5, 0, 0 },
+    { 0xAF, 2, 7, 0, 0 },
+    { 0xB0, 3, 10, 0, 0 },
+    { 0xB1, 1, 4, 0, 1 },
+    { 0xB2, 1, 4, 0, 1 },
+    { 0xB3, 1, 4, 0, 0 },
+    { 0xB4, 3, 10, 0, 0 },
+    { 0xB5, 2, 7, 0, 0 },
+    { 0xB6, 1, 6, 0, 0 },
+    { 0xB7, 1, 6, 0, 0 },
+    { 0xB8, 3, 10, 0, 0 },
+    { 0xB9, 1, 4, 0, 1 },
+    { 0xBA, 1, 4, 0, 0 },
+    { 0xBB, 1, 5, 0, 1 },
+    { 0xBC, 1, 5, 0, 1 },
+    { 0xBD, 1, 5, 0, 1 },
+    { 0xBE, 3, 10, 0, 0 },
+    { 0xBF, 1, 4, 0, 1 },
+    { 0xC0, 2, 7, 0, 0 },
+    { 0xC1, 1, 2, 0, 0 },
+    { 0xC2, 1, 2, 0, 0 },
+    { 0xC3, 1, 4, 0, 0 },
+    { 0xC4, 1, 4, 0, 0 },
+    { 0xC5, 1, 4, 0, 0 },
+    { 0xC6, 1, 4, 0, 0 },
+    { 0xC7, 1, 0, 0, 0 },
+    { 0xC8, 2, 7, 0, 0 },
+    { 0xC9, 2, 7, 0, 0 },
+    { 0xCA, 3, 10, 0, 0 },
+    { 0xCB, 1, 4, 0, 0 },
+    { 0xCC, 1, 4, 0, 0 },
+    { 0xCD, 2, 7, 0, 0 },
+    { 0xCE, 1, 4, 0, 0 },
+    { 0xCF, 1, 4, 0, 0 },
+    { 0xD0, 3, 10, 0, 0 },
+    { 0xD1, 1, 4, 1, 0 },
+    { 0xD2, 1, 4, 0, 1 },
+    { 0xD3, 1, 4, 0, 1 },
+    { 0xD4, 3, 10, 0, 0 },
+    { 0xD5, 2, 7, 0, 0 },
+    { 0xD6, 1, 4, 1, 0 },
+    { 0xD7, 1, 4, 1, 0 },
+    { 0xD8, 1, 4, 0, 1 },
+    { 0xD9, 1, 4, 0, 1 },
+    { 0xDA, 3, 10, 0, 0 },
+    { 0xDB, 2, 7, 0, 0 },
+    { 0xDC, 1, 4, 0, 0 },
+    { 0xDD, 1, 4, 0, 0 },
+    { 0xDE, 2, 7, 0, 0 },
+    { 0xDF, 2, 7, 0, 0 },
+    { 0xE0, 2, 7, 0, 0 },
+    { 0xE1, 1, 4, 0, 0 },
+    { 0xE2, 3, 10, 0, 0 },
+    { 0xE3, 2, 7, 0, 0 },
+    { 0xE4, 2, 7, 0, 0 },
+    { 0xE5, 2, 7, 0, 0 },
+    { 0xE6, 2, 7, 0, 0 },
+    { 0xE7, 1, 6, 0, 1 },
+    { 0xE8, 1, 6, 0, 1 },
+    { 0xE9, 1, 5, 0, 1 },
+    { 0xEA, 1, 5, 0, 1 },
+    { 0xEB, 1, 5, 0, 1 },
+    { 0xEC, 1, 5, 0, 1 },
+    { 0xED, 1, 5, 0, 1 },
+    { 0xEE, 1, 5, 0, 1 },
+    { 0xEF, 1, 5, 0, 1 },
+    { 0xF0, 1, 5, 0, 1 },
+    { 0x0, 1, 4, 0, 0 },
+    { 0x1BE, 1, 2, 0, 0 },
+    { 0x1BF, 2, 7, 0, 0 },
+    { 0x1C0, 2, 7, 0, 0 },
+    { 0xA8, 3, 10, 0, 0 },
+};
+
+// .text:0x8004A9E0 size:0x1F8
+void MessageBoxOkCancelTask(void) {
+    MsgTask* task = gCurrentTask;
+    u8 port = task->window->port;
+    u16 pressed = gPadStates[port].pressed;
+
+    gMenuState->consumed |= 1 << port;
+    switch (task->state) {
+    case 0:
+        task->timer = 15;
+        task->state++;
+        break;
+    case 1:
+        MessageWindowOpen(gSaveState._4C, 1, gSaveState._4E, gSaveState._4D, gSaveState._50);
+        if (gSaveState._4F != 0) {
+            gMessageWindow._1E = 1;
+        }
+        InsertQueue(MessageWindowCreate, 0x3000);
+        task->state++;
+        break;
+    case 2:
+        if (task->timer != 0) {
+            task->timer--;
+        } else {
+            task->result = 0;
+            task->state = 3;
+        }
+        break;
+    case 3:
+        if (pressed & 0x100) {
+            sndFXStartEx(0x1B8, gSfxVolumes[1], 0x3F, 0);
+            task->state++;
+            task->result = 1;
+        } else if (pressed & 0x200) {
+            sndFXStartEx(0x1B9, gSfxVolumes[2], 0x3F, 0);
+            task->state++;
+            task->result = 4;
+        }
+        break;
+    case 4:
+        task->timer = 15;
+        task->state++;
+        break;
+    case 5:
+        if (task->timer != 0) {
+            task->timer--;
+        } else {
+            gCurrentTask->parent->_10 = task->result;
+            RemoveQueue();
+        }
+        break;
+    }
+}
+
+// .text:0x8004A7D0 size:0x210
+void MessageBoxYesNoTask(void) {
+    MsgTask* task = gCurrentTask;
+    u8 port = task->window->port;
+    u16 pressed = gPadStates[port].pressed;
+
+    gMenuState->consumed |= 1 << port;
+    switch (task->state) {
+    case 0:
+        gSaveState._44 = 0;
+        gSaveState.result = 0;
+        gSaveState._46 = 0;
+        task->state++;
+        break;
+    case 1:
+        MessageWindowOpen(gSaveState._4C, 1, gSaveState._4E, gSaveState._4D, gSaveState._50);
+        if (gSaveState._4F != 0) {
+            gMessageWindow._1E = 1;
+        }
+        InsertQueue(MessageWindowCreate, 0x3000);
+        task->state++;
+        break;
+    case 2:
+        if (gSaveState._46 != 0) {
+            MessageWindowClose();
+            gSaveState._46 = 0;
+            task->result = 0;
+            task->state = 3;
+        } else {
+            switch (MessageWindowPollYesNo(pressed)) {
+            case 0:
+                task->result = 0;
+                break;
+            case 1:
+                MessageWindowRequestClose();
+                break;
+            case 3:
+                task->result = 2;
+                task->state = 5;
+                break;
+            case 2:
+                MessageWindowRequestClose();
+                break;
+            case 4:
+                task->result = 4;
+                task->state = 5;
+                break;
+            }
+        }
+        break;
+    case 3:
+        task->state = 4;
+        break;
+    case 4:
+        task->timer = 100;
+        task->state++;
+        break;
+    case 5:
+        gSaveState._44 = 1;
+        gSaveState.result = task->result;
+        RemoveQueue();
+        task->_1B = 0;
+        task->state = 0;
+        break;
+    }
+}
+
+// .text:0x8004A5B8 size:0x218
+void MessageBoxTask(void) {
+    MsgTask* task = gCurrentTask;
+    u8 port = task->window->port;
+    u32 pressed = gPadStates[port].pressed & 0x100;
+
+    gMenuState->consumed |= 1 << port;
+    switch (task->state) {
+    case 0:
+        gSaveState._44 = 0;
+        gSaveState.result = 0;
+        gSaveState._46 = 0;
+        task->state++;
+        break;
+    case 1:
+        MessageWindowOpen(gSaveState._4C, 1, gSaveState._4E, gSaveState._4D, gSaveState._50);
+        if (gSaveState._4F != 0) {
+            gMessageWindow._1E = 1;
+        }
+        InsertQueue(MessageWindowCreate, 0x3000);
+        task->state = 3;
+        break;
+    case 2:
+        task->state = 3;
+        task->result = 0;
+        break;
+    case 3:
+        if (gSaveState._46 != 0) {
+            MessageWindowClose();
+            gSaveState._46 = 0;
+            task->result = 0;
+            task->state = 5;
+        } else {
+            switch (MessageWindowPollYesNo(pressed)) {
+            case 0:
+                task->result = 0;
+                break;
+            case 1:
+                MessageWindowRequestClose();
+                break;
+            case 3:
+                task->result = 2;
+                task->state = 5;
+                break;
+            case 2:
+                MessageWindowRequestClose();
+                break;
+            case 4:
+                task->result = 2;
+                task->state = 5;
+                break;
+            }
+        }
+        break;
+    case 4:
+        task->timer = 15;
+        task->state++;
+        break;
+    case 5:
+        gSaveState._44 = 1;
+        gSaveState.result = task->result;
+        RemoveQueue();
+        task->_1B = 0;
+        task->state = 0;
+        break;
+    }
+}
+
+// .text:0x8004A34C size:0x26C
+s32 OpenMessageBox(MsgWindow* window, u8 arg1, u8 msg, u8 arg3, u8 arg4) {
+    MsgTask* task = NULL;
+
+    window->msg = msg;
+    window->_40 = arg1;
+    window->_41 = arg3;
+    window->_3E = 1;
+    if (gMessageBoxDefs[msg]._03 == 10) {
+        if (gSaveState._49 != 0) {
+            if (gSaveState._48 != 0) {
+                MessageWindowClose();
+                gSaveState._48 = 0;
+                gSaveState._49 = 0;
+            } else if (gSaveState._4A != gMessageBoxDefs[msg].id) {
+                gSaveState._4A = gMessageBoxDefs[msg].id;
+                MessageWindowSetText(0, gMessageBoxDefs[msg].id);
+            }
+        } else {
+            MessageWindowOpen(gMessageBoxDefs[msg]._03, 1, gMessageBoxDefs[msg]._04, arg4, gMessageBoxDefs[msg].id);
+            if (gMessageBoxDefs[msg]._05 != 0) {
+                gMessageWindow._1E = 1;
+            }
+            InsertQueue(MessageWindowCreate, 0x3000);
+            gSaveState._48 = 0;
+            gSaveState._49 = 1;
+            gSaveState._4A = gMessageBoxDefs[msg].id;
+        }
+    } else {
+        if (gSaveState._49 != 0) {
+            MessageWindowClose();
+            gSaveState._49 = 0;
+            gSaveState._48 = 0;
+        }
+        gSaveState._4C = gMessageBoxDefs[msg]._03;
+        gSaveState._50 = gMessageBoxDefs[msg].id;
+        gSaveState._4E = gMessageBoxDefs[msg]._04;
+        gSaveState._4F = gMessageBoxDefs[msg]._05;
+        gSaveState._4D = arg4;
+        gSaveState.result = 0;
+        switch (gMessageBoxDefs[msg].kind) {
+        case 0:
+            task = InsertQueue(MessageBoxOkCancelTask, 0x8000);
+            task->_1B = 1;
+            break;
+        case 1:
+            task = InsertQueue(MessageBoxYesNoTask, 0x8000);
+            task->_1B = 1;
+            break;
+        case 2:
+            task = InsertQueue(MessageBoxTask, 0x8000);
+            task->_1B = 1;
+            break;
+        case 3:
+            task = InsertQueue(MessageBoxYesNoTask, 1);
+            task->_1B = 0;
+            break;
+        }
+    }
+    if (task != NULL) {
+        task->window = window;
+        task->state = 0;
+        task->window->_04 = 0;
+    }
+    return 1;
+}
+
+// .text:0x8004A328 size:0x24
+s32 MessageBoxClaim(MsgWindow* window) {
+    if (window->_3E != 0) {
+        return 0;
+    }
+    window->_3E = 2;
+    return 1;
+}
+
+// .text:0x8004A2BC size:0x6C
+void MatchOptionsStep(void) {
+    switch (gMenuState->substep) {
+    case 0:
+        InsertQueue(MatchOptionsTask, 0x2000);
+        lbl_803C5F04._2C = 0;
+        gMenuState->substep++;
+        break;
+    case 1:
+        break;
+    }
+}
+
+// .text:0x8004A1BC size:0x100
+void MatchOptionsTask(void) {
+    s32 i;
+
+    switch (lbl_803C5F04._30) {
+    case 0:
+        MatchOptionsOpen();
+        break;
+    case 1:
+        if (gPadStep.step[0] == 0) {
+            lbl_803C5F04._30++;
+        }
+        break;
+    case 2:
+        for (i = 0; i < 2; i++) {
+            MatchOptionsGamePageInput(i);
+        }
+        break;
+    case 3:
+        for (i = 0; i < 2; i++) {
+            MatchOptionsControlPageInput(i);
+        }
+        break;
+    case 4:
+        if (SpaniLoad(lbl_800FB5B0, 6)) {
+            lbl_803C5F04._32 = 1;
+            lbl_803C5F04._30 = 0;
+        }
+        break;
+    case 5:
+        MatchOptionsCommit();
+        break;
+    }
+    MatchOptionsEmptyPlayerLoop();
+}

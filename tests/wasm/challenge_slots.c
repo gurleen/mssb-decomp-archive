@@ -1,15 +1,15 @@
 // Build the model lists and timers with the WebAssembly compiler's struct layout.
-#include "../challenge/rep_0610.c"
+#include "../challenge/motion_viewer.c"
 
-Unk8036E548 gModelSystem;
-static Unk0060 model = { ._34 = { {0}, {0}, {0} } };
-static Unk0060 destination = { ._34 = { {0} } };
-static UnkList0610 lists[4];
-static UnkNode0610 nodes[3][3];
-static UnkNode0610* links[3][3];
+ModelSystem1E08 gModelSystem;
+static ModelTable0610 model = { ._34 = { {0}, {0}, {0} } };
+static ModelTable0610 destination = { ._34 = { {0} } };
+static ModelNodeView0610 lists[4];
+static BoneLink0610 nodes[3][3];
+static BoneLink0610* links[3][3];
 static AnimSub timers[2];
 
-UnkList0610* listAddress(int index) {
+ModelNodeView0610* listAddress(int index) {
     return &lists[index];
 }
 
@@ -18,7 +18,7 @@ AnimSub* timerAddress(int index) {
 }
 
 void setup(int character, int hand, int mode, int first, int second, int masks, int cancel) {
-    Unk8036E548Actor* actor = &gModelSystem._0C04[0];
+    ModelActor0610* actor = &gModelSystem._0C04[0];
     lbl_1_bss_30B8 = cancel;
     lbl_1_bss_5F73 = 0;
     lbl_1_bss_5F69 = hand;

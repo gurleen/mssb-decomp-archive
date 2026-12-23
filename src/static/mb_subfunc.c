@@ -3,7 +3,7 @@
 #include "static/team_setup.h"
 #include "static/roster_copy.h"
 #include "static/minigame_records.h"
-#include "static/static_800A8518.h"
+#include "static/dvd_stream.h"
 #include "static/character.h"
 #include "static/game_options.h"
 #include "static/mission_state.h"
@@ -12,7 +12,7 @@
 #include "static/save_state.h"
 #include "static/lineup.h"
 #include "static/orderchange.h"
-#include "static/static_8006C100.h"
+#include "static/record_scores.h"
 #include "Dolphin/os.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
@@ -120,43 +120,43 @@ s32 CharSoundGroupIndex(s32 charId) {
                 switch (i) {
                 case 0:
                 case 1:
-                    charId = 0x15;
+                    charId = CHAR_ID_PIANTA_BLUE;
                     break;
                 case 2:
                 case 3:
-                    charId = 0x16;
+                    charId = CHAR_ID_PIANTA_RED;
                     break;
                 case 4:
                 case 5:
                 case 6:
                 case 7:
-                    charId = 0xD;
+                    charId = CHAR_ID_TOAD_RED;
                     break;
                 case 8:
                 case 9:
                 case 10:
-                    charId = 0x19;
+                    charId = CHAR_ID_NOKI_RED;
                     break;
                 case 11:
-                    charId = 0xC;
+                    charId = CHAR_ID_KOOPA_GREEN;
                     break;
                 case 12:
-                    charId = 0x14;
+                    charId = CHAR_ID_PARATROOPA_RED;
                     break;
                 case 13:
                 case 14:
                 case 15:
                 case 16:
-                    charId = 0x10;
+                    charId = CHAR_ID_SHYGUY_RED;
                     break;
                 case 17:
                 case 18:
                 case 19:
-                    charId = 0x1F;
+                    charId = CHAR_ID_TOAD_GREEN;
                     break;
                 case 20:
                 case 21:
-                    charId = 0x17;
+                    charId = CHAR_ID_PIANTA_YELLOW;
                     break;
                 }
                 gGameSetup._48AE = 0;
@@ -216,7 +216,7 @@ static inline void sortChemistrySlot(s8* list, s32 j) {
     }
 }
 
-// In both callers of fn_80066EAC the compiler hoists the chemistry row address.
+// In both callers of BuildRosterChemistryPartners the compiler hoists the chemistry row address.
 // Keep that form separate from the out-of-line routine, which indexes the row per player.
 static inline void buildTeamChemistry(u8 team) {
     s8 list[10];
@@ -278,7 +278,7 @@ void ChallengeBuildRosters(void) {
             pool[n++] = i;
         }
     }
-    gGameSetup.captains[1] = 0x13;
+    gGameSetup.captains[1] = CHAR_ID_BOWSERJR;
     if (starMissionCompletionTracker._4445 != 0) {
         for (i = 0; i < 12; i++) {
             if (starMissionCompletionTracker._441D == lbl_80108EC4[i]) {
@@ -298,8 +298,8 @@ void ChallengeBuildRosters(void) {
                 gTeamPicks.character[i][slot] = id;
             }
         }
-        fn_80067C48(0);
-        fn_80067C48(1);
+        RankCharactersByCaptainChemistry(0);
+        RankCharactersByCaptainChemistry(1);
         unsure_FillRosterPositions(1);
         characterSelectScreen(1);
         for (i = 0; i < 9; i++) {
@@ -319,7 +319,7 @@ void ChallengeBuildRosters(void) {
                     id = gGameSetup.lineups[11][0][slot];
                     if (id != 0x13 && n != 0) {
                         do {
-                            r = randRange_FUN_80042bf0(0, n - 1);
+                            r = RandRangeInclusive(0, n - 1);
                             id = pool[r];
                         } while (id == -1);
                         pool[r] = -1;
@@ -352,8 +352,8 @@ void ChallengeBuildRosters(void) {
                 characterSelectScreen(1);
             }
         }
-        fn_80067C48(0);
-        fn_80067C48(1);
+        RankCharactersByCaptainChemistry(0);
+        RankCharactersByCaptainChemistry(1);
     }
     buildTeamChemistry(0);
     TeamLocateCaptains();
@@ -447,9 +447,9 @@ s32 StreamFadeInStep(u32 frames, u8 target) {
 void PickRandomCaptains(void) {
     s32* ids = gGameSetup.captains;
 
-    ids[0] = lbl_80108EC4[randRange_FUN_80042bf0(0, 12)];
+    ids[0] = lbl_80108EC4[RandRangeInclusive(0, 12)];
     do {
-        ids[1] = lbl_80108EC4[randRange_FUN_80042bf0(0, 12)];
+        ids[1] = lbl_80108EC4[RandRangeInclusive(0, 12)];
     } while (ids[0] == ids[1]);
 }
 
@@ -467,7 +467,7 @@ void TeamFillCpuRoster(u8 team) {
 
     cap = gGameSetup.captains[team];
     gTeamPicks.character[team][0] = cap;
-    fn_80067C48(team);
+    RankCharactersByCaptainChemistry(team);
     memset(pool, -1, sizeof(pool));
     for (i = 0; i < 54; i++) {
         if (gGameSetup._4757[gGameSetup._478D[team][i]] == 0) {
@@ -486,7 +486,7 @@ void TeamFillCpuRoster(u8 team) {
             }
         }
         do {
-            idx = randRange_FUN_80042bf0(0, 19);
+            idx = RandRangeInclusive(0, 19);
             pick = pool[idx];
         } while (pick == -1);
         pool[idx] = -1;
@@ -523,7 +523,7 @@ void TeamFillCpuRoster(u8 team) {
 }
 
 // .text:0x80067C48 size:0x328
-void fn_80067C48(u8 team) {
+void RankCharactersByCaptainChemistry(u8 team) {
     u8 ids[54];
     u8 chem[54];
     s32 i;
@@ -610,7 +610,7 @@ void TeamComputeNameIndex(s32 team) {
     int i;
     u8 rank;
 
-    if (g_d_GameSettings.GameModeSelected == 5) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         if (team == 0) {
             captain = gGameSetup.captains[team] = starMissionCompletionTracker._441D;
         } else {
@@ -625,7 +625,7 @@ void TeamComputeNameIndex(s32 team) {
             break;
         }
     }
-    rank = fn_800675C4(team, captain);
+    rank = FindCaptainLogoGroup(team, captain);
     if (rank == 0) {
         rank = TeamClassMajority(team, captain);
         if (rank != 0) {
@@ -653,7 +653,7 @@ static inline s32 findFamily(s32 id) {
 }
 
 // .text:0x800675C4 size:0x308
-u8 fn_800675C4(s32 team, s32 captain) {
+u8 FindCaptainLogoGroup(s32 team, s32 captain) {
     s32 found[4];
     s32 n;
     s32 count;
@@ -760,11 +760,11 @@ void PickRandomStadium(void) {
     u8 stadium;
 
     if (lbl_80361B20[0xF5] != 0) {
-        stadium = randRange_FUN_80042bf0(0, 5);
+        stadium = RandRangeInclusive(0, 5);
     } else {
         do {
-            stadium = randRange_FUN_80042bf0(0, 5);
-        } while (stadium == 1);
+            stadium = RandRangeInclusive(0, 5);
+        } while (stadium == STADIUM_ID_BOWSERS_CASTLE);
     }
     g_d_GameSettings.StadiumID = stadium;
 }
@@ -817,7 +817,7 @@ static inline void collectChemistryIds(s8* list, CharacterStats* entry, s32 team
 }
 
 // .text:0x80066EAC size:0x1F4
-void fn_80066EAC(u8 team) {
+void BuildRosterChemistryPartners(u8 team) {
     s8 list[10];
     s32 i;
     s32 j;
@@ -849,7 +849,7 @@ void fn_80066EAC(u8 team) {
         }                                                        \
         if (choice == 5) {                                       \
             do {                                                 \
-                randomSlot = randRange_FUN_80042bf0(0, 8);       \
+                randomSlot = RandRangeInclusive(0, 8);       \
             } while (fielders[randomSlot] != -1);                \
             fielders[randomSlot] = (ID);                         \
         }                                                        \
@@ -1063,7 +1063,7 @@ void unsure_FillRosterPositions(u8 team) {
             }
             if (i == 5) {
                 do {
-                    r = randRange_FUN_80042bf0(0, 8);
+                    r = RandRangeInclusive(0, 8);
                     for (m = 0; m < 9; m++) {
                         if (order[m] == r) {
                             ok = 0;
@@ -1136,7 +1136,7 @@ void unsure_FillRosterPositions(u8 team) {
                 }
                 if (k == 5) {
                     do {
-                        r = randRange_FUN_80042bf0(0, 8);
+                        r = RandRangeInclusive(0, 8);
                         for (m = 0; m < 9; m++) {
                             if (order[m] == r) {
                                 ok = 0;
@@ -1223,7 +1223,7 @@ void unsure_FillRosterPositions(u8 team) {
             continue;
         }
         do {
-            r = randRange_FUN_80042bf0(0, 8);
+            r = RandRangeInclusive(0, 8);
             ok = 1;
             for (j = 0; j < 9; j++) {
                 if (order[j] == r) {
@@ -1247,7 +1247,7 @@ void unsure_FillRosterPositions(u8 team) {
 
 // .text:0x800649BC size:0x48
 void GamePickHomeAway(void) {
-    g_d_GameSettings.home_AwaySetting = randRange_FUN_80042bf0(0, 1);
+    g_d_GameSettings.home_AwaySetting = RandRangeInclusive(0, 1);
     gameInitOptions.inningSetting = 3;
     gameInitOptions._3 = lbl_803CB8D0[0];
 }
@@ -1269,7 +1269,7 @@ void GameSetPlayerPorts(void) {
 }
 
 // .text:0x80064918 size:0x54
-s32 fn_80064918(s16 id) {
+s32 GetCharacterCardIconFrame(s16 id) {
     switch (id) {
     case 0:
     case 1:

@@ -1,3 +1,4 @@
+#include "static/spani_enums.h"
 #include "static/orderchange.h"
 #include "static/menu_flags.h"
 #include "static/menu_transition.h"
@@ -16,10 +17,14 @@
 #include "musyx/musyx.h"
 #include "Dolphin/os.h"
 #include "string.h"
-#include "static/static_8004157C.h"
+#include "static/challenge_roster.h"
 #include "static/spani_default.h"
 #include "static/spani_work.h"
 #include "static/static_80062578.h"
+#include "static/mb_subfunc.h"
+#include "static/order_change_screen.h"
+#include "static/char_select.h"
+#include "static/screen_fade.h"
 
 typedef struct DebugMenuItem {
     /* 0x00 */ s32 type;
@@ -48,17 +53,8 @@ extern u8 gSfxVolumes[16];
 u8 lbl_802E4B14[2][9];
 u8 lbl_802E4B00[2][9];
 
-extern void characterSelectScreen(s32 team);
-extern void unsure_FillRosterPositions(s32 team);
-extern void SetMenuNumber(void);
-extern void fn_800B0A14_removeQueue(void);
-extern void MessageWindowRequestClose(void);
-extern s32 MessageWindowPollYesNo(u16 buttons);
-extern void MessageWindowCreate(void);
-extern void PickRandomStadium(void);
-extern void TeamLocateCaptains(void);
+extern void RemoveQueue(void);
 extern void PopSoundGroupsToBase(void);
-extern void changeScene(s32 arg0, s32 arg1);
 
 u8 lbl_803CBCE0;
 MenuSelectionState lbl_803CBCD8;
@@ -67,7 +63,7 @@ u8 lbl_803CBCCC[4];
 u8 lbl_803CBCC9;
 u8 lbl_803CBCC8;
 
-extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
+extern void* InsertQueue(void (*callback)(void), s32 priority);
 
 // .text:0x80048BEC size:0x28
 void DebugValueMenuDraw(DebugMenu* menu) {
@@ -231,11 +227,11 @@ s32 DebugValueMenuInput(DebugMenu* menu, u16 held, u16 pressed, u16 repeat, u8 t
 }
 
 // .text:0x80048764 size:0xBC
-void fn_80048764(void) {
+void OrderChangeMenuStep(void) {
     switch (gMenuState->substep) {
     case 0:
         if (gPadStep.active[0] == 0 && gPadStep.active[1] == 0) {
-            fn_800486E0(0x1000, -1, 0);
+            OpenPauseMenuSelection(0x1000, -1, 0);
             gMenuState->substep++;
         }
         break;
@@ -245,8 +241,8 @@ void fn_80048764(void) {
 }
 
 // .text:0x800486E0 size:0x84
-void fn_800486E0(s32 priority, s8 team, u8 player) {
-    fn_800B0A5C_insertQueue(pauseMenuSelection, priority);
+void OpenPauseMenuSelection(s32 priority, s8 team, u8 player) {
+    InsertQueue(pauseMenuSelection, priority);
     gPauseMenu.pause.state = 0;
     gPauseMenu.pause.team = team;
     gPauseMenu.pause._0A = 0;
@@ -265,7 +261,7 @@ void pauseMenuSelection(void) {
 
     switch (gPauseMenu.pause.state) {
     case 0:
-        fn_80047CE0();
+        PauseMenuSelectionInit();
         break;
     case 1:
         gPauseMenu.pause.slot[0] = gPauseMenu.pause.slot[1] = 0;
@@ -299,7 +295,7 @@ void pauseMenuSelection(void) {
     case 6:
         switch (lbl_803CBCC9) {
         case 0:
-            fn_800B0A5C_insertQueue(MessageWindowCreate, 0x3000);
+            InsertQueue(MessageWindowCreate, 0x3000);
             lbl_803CBCC9++;
             break;
         case 1:
@@ -352,7 +348,7 @@ void pauseMenuSelection(void) {
             if (gScreenBanner._24 != 0) {
                 break;
             }
-            if (g_d_GameSettings.GameModeSelected == 5) {
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 kind = gPauseMenu.pause.playerMode[gPauseMenu.pause.player];
                 if (kind != 2 && kind != 3) {
                     for (i = 0; i < 9; i++) {
@@ -366,7 +362,7 @@ void pauseMenuSelection(void) {
                     gPauseMenu.pause._69 = 0;
                 }
             }
-            if (g_d_GameSettings.GameModeSelected == 5 && g_d_GameSettings._06 == 2 && gPauseMenu.pause.playerMode[gPauseMenu.pause.player] == 2 &&
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_d_GameSettings._06 == 2 && gPauseMenu.pause.playerMode[gPauseMenu.pause.player] == 2 &&
                 gPauseMenu.pause._45 != 0) {
                 break;
             }
@@ -374,7 +370,7 @@ void pauseMenuSelection(void) {
             gPauseMenu.pause._04[0] = gPauseMenu.pause._04[1] = 0;
             gPauseMenu.pause._16[0] = gPauseMenu.pause._16[1] = gPauseMenu.pause._18[0] = gPauseMenu.pause._18[1] = 0;
             TeamLocateCaptains();
-            if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == 5) {
+            if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 MenuSetState(0xD);
             } else if (g_d_GameSettings._06 == 2) {
                 if (gPauseMenu.pause.playerMode[gPauseMenu.pause.player] == 2 ||
@@ -394,7 +390,7 @@ void pauseMenuSelection(void) {
             gPauseMenu.pause._0C[1] = 1;
         }
         gPauseMenu.pause.state = 0;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     case 12:
         if (gPadStep.active[0] == 0 && gPadStep.active[1] == 0) {
@@ -412,7 +408,7 @@ void pauseMenuSelection(void) {
         lbl_803C5EA4._37 = lbl_803C5EA4._38;
         lbl_803C5EA4._38 = 0;
         MenuSetState(10);
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     case 14:
         if (gPadStep.active[0] == 0 && gPadStep.active[1] == 0) {
@@ -423,7 +419,7 @@ void pauseMenuSelection(void) {
 }
 
 // .text:0x80047CE0 size:0x304
-void fn_80047CE0(void) {
+void PauseMenuSelectionInit(void) {
     s32 i;
     u8 kind;
 
@@ -446,10 +442,10 @@ void fn_80047CE0(void) {
     gPadStep.teamForPort[0] = 0;
     gPadStep.teamForPort[1] = 1;
     if (g_d_GameSettings._06 != 2) {
-        if (g_d_GameSettings.GameModeSelected != 5 && gMenuState->previousStep == 10) {
+        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE && gMenuState->previousStep == 10) {
             characterSelectScreen(0);
             characterSelectScreen(1);
-        } else if (g_d_GameSettings.GameModeSelected == 5 && starMissionCompletionTracker._4445 == 0) {
+        } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && starMissionCompletionTracker._4445 == 0) {
             FillEmptyRosterSlots();
             unsure_FillRosterPositions(1);
             characterSelectScreen(1);
@@ -466,7 +462,7 @@ void fn_80047CE0(void) {
     }
     SetMenuNumber();
     if (g_d_GameSettings._06 != 2 && gMenuState->previousStep != 10 && g_d_GameSettings._10 == 0 &&
-        g_d_GameSettings.GameModeSelected != 5) {
+        g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         gPauseMenu.pause._0B = 1;
         gPauseMenu.pause._16[0] = 1;
         RequestMovie(0, 0x39);
@@ -589,12 +585,12 @@ void OrderChangeInput(s32 team) {
             sndFXStartEx(0x1BF, gSfxVolumes[8], 0x3F, 0);
         }
     } else if (pad.repeat & 8) {
-        if (gPauseMenu.pause._29[player] == 0 && (g_d_GameSettings.GameModeSelected != 5 || gPauseMenu.pause._38 == 0) && locked == 0) {
+        if (gPauseMenu.pause._29[player] == 0 && (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || gPauseMenu.pause._38 == 0) && locked == 0) {
             OrderChangeCursorVertical(0, player);
             sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
         }
     } else if (pad.repeat & 4) {
-        if (gPauseMenu.pause._29[player] == 0 && (g_d_GameSettings.GameModeSelected != 5 || gPauseMenu.pause._38 == 0) && locked == 0) {
+        if (gPauseMenu.pause._29[player] == 0 && (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || gPauseMenu.pause._38 == 0) && locked == 0) {
             OrderChangeCursorVertical(1, player);
             sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
         }
@@ -605,7 +601,7 @@ void OrderChangeInput(s32 team) {
                 gPauseMenu.pause._2B[player] = 0;
                 sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
             }
-        } else if ((g_d_GameSettings.GameModeSelected != 5 || gPauseMenu.pause._38 == 0) && locked == 0) {
+        } else if ((g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || gPauseMenu.pause._38 == 0) && locked == 0) {
             OrderChangeCursorPosition(0, player);
         }
     } else if (pad.repeat & 2) {
@@ -615,7 +611,7 @@ void OrderChangeInput(s32 team) {
                 gPauseMenu.pause._2B[player] = 0;
                 sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
             }
-        } else if ((g_d_GameSettings.GameModeSelected != 5 || gPauseMenu.pause._38 == 0) && locked == 0) {
+        } else if ((g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || gPauseMenu.pause._38 == 0) && locked == 0) {
             OrderChangeCursorPosition(1, player);
         }
     } else if (pad.pressed & 0x20) {
@@ -624,7 +620,7 @@ void OrderChangeInput(s32 team) {
             sndFXStartEx(0x1B9, gSfxVolumes[2], 0x3F, 0);
             return;
         }
-        if (gPauseMenu.pause.playerMode[player] != 1 && (g_d_GameSettings.GameModeSelected != 5 || gPauseMenu.pause._38 == 0) && g_d_GameSettings._06 != 2 &&
+        if (gPauseMenu.pause.playerMode[player] != 1 && (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || gPauseMenu.pause._38 == 0) && g_d_GameSettings._06 != 2 &&
             gPauseMenu.pause._1A[player] != 1) {
             gPauseMenu.pause._1C[(u8)player] = gPauseMenu.pause._1A[(u8)player];
             if (g_d_GameSettings._06 != 2) {
@@ -647,7 +643,7 @@ void OrderChangeInput(s32 team) {
             sndFXStartEx(0x1B9, gSfxVolumes[2], 0x3F, 0);
             return;
         }
-        if (gPauseMenu.pause.playerMode[player] != 1 && (g_d_GameSettings.GameModeSelected != 5 || gPauseMenu.pause._38 == 0) && g_d_GameSettings._06 != 2 &&
+        if (gPauseMenu.pause.playerMode[player] != 1 && (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || gPauseMenu.pause._38 == 0) && g_d_GameSettings._06 != 2 &&
             gPauseMenu.pause._1A[player] != 0) {
             gPauseMenu.pause._1C[(u8)player] = gPauseMenu.pause._1A[(u8)player];
             if (g_d_GameSettings._06 != 2) {
@@ -670,7 +666,7 @@ void OrderChangeInput(s32 team) {
             sndFXStartEx(0x1B9, gSfxVolumes[2], 0x3F, 0);
             return;
         }
-        if (gPauseMenu.pause.slot[player] != 0 && gPauseMenu.pause.playerMode[player] != 1 && (g_d_GameSettings.GameModeSelected != 5 || gPauseMenu.pause._38 == 0) &&
+        if (gPauseMenu.pause.slot[player] != 0 && gPauseMenu.pause.playerMode[player] != 1 && (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || gPauseMenu.pause._38 == 0) &&
             g_d_GameSettings._06 != 2 && locked == 0) {
             gPauseMenu.pause._20[player] = 1;
         }
@@ -682,7 +678,7 @@ void OrderChangeInput(s32 team) {
         }
         slot = gPauseMenu.pause.slot[player];
         if (slot != 0 && g_d_GameSettings._06 != 2) {
-            if (g_d_GameSettings.GameModeSelected == 5) {
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 if (gPauseMenu.pause._39[0] == 0) {
                     gPauseMenu.pause.charId = inMemRoster[0][gPauseMenu.pause.slot[0] - 1].stats.CharID;
                     gPauseMenu.pause._39[0] = 1;
@@ -712,7 +708,7 @@ void OrderChangeInput(s32 team) {
             sndFXStartEx(0x1BA, gSfxVolumes[3], 0x3F, 0);
             return;
         }
-        if (g_d_GameSettings.GameModeSelected == 5 && gPauseMenu.pause._38 != 0 && lbl_80361B20[0xE4] == 0) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && gPauseMenu.pause._38 != 0 && lbl_80361B20[0xE4] == 0) {
             gPauseMenu.pause._38 = 0;
             gPauseMenu.pause._33 = 1;
             RequestMovie(0, 0x46);
@@ -731,7 +727,7 @@ void OrderChangeInput(s32 team) {
             if (g_d_GameSettings._06 == 2) {
                 RequestMovie(player, 0x43);
                 gPauseMenu.pause.state = 14;
-            } else if (g_d_GameSettings.GameModeSelected == 5) {
+            } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 RequestMovie(0, 0x43);
                 gPauseMenu.pause.state = 14;
             } else if (g_d_GameSettings._10 == 0 && gPauseMenu.pause._16[0] == 0) {
@@ -788,7 +784,7 @@ void OrderChangeInput(s32 team) {
             sndFXStartEx(0x1B9, gSfxVolumes[2], 0x3F, 0);
             return;
         }
-        if (g_d_GameSettings.GameModeSelected == 5 && gPauseMenu.pause._38 != 0) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && gPauseMenu.pause._38 != 0) {
             gPauseMenu.pause._38 = 0;
             gPauseMenu.pause._33 = 1;
             RequestMovie(0, 0x46);
@@ -1349,7 +1345,7 @@ s32 SlotObjStopAtFrame(SpaniTask* group, s32 index, s32 frame) {
     SpaniObj* sprite = gSlotTable[group->_14 + index].obj;
 
     if ((s32)(sprite->_5C >> 16) == frame) {
-        sprite->_68 = 0;
+        sprite->_68 = SPANI_PLAY_MODE_STOP;
         return 1;
     }
     return 0;
@@ -1360,7 +1356,7 @@ s32 SlotObjStopPastFrame(SpaniTask* group, s32 index, s32 frame) {
     SpaniObj* sprite = gSlotTable[group->_14 + index].obj;
 
     if ((s32)(sprite->_5C >> 16) >= frame) {
-        sprite->_68 = 0;
+        sprite->_68 = SPANI_PLAY_MODE_STOP;
         return 1;
     }
     return 0;
@@ -1399,7 +1395,7 @@ void sndFXRelated(u16 id) {
 }
 
 // .text:0x80042BF0 size:0x54
-s32 randRange_FUN_80042bf0(s32 min, s32 max) {
+s32 RandRangeInclusive(s32 min, s32 max) {
     s32 lo;
     s32 r;
 
@@ -1424,7 +1420,7 @@ void transferStatsToInMemRoster(u8 team) {
     u8 t;
     u8 p;
 
-    if (g_d_GameSettings.GameModeSelected == 5) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         return;
     }
     slot = gPauseMenu.pause.slot[team] - 1;
@@ -1435,7 +1431,7 @@ void transferStatsToInMemRoster(u8 team) {
     if (gGameSetup._4720[team] == 2) {
         gGameSetup._4720[team] = 0;
     }
-    if (g_d_GameSettings.GameModeSelected != 5) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         gGameSetup._489B[team][slot] ^= 1;
         memcpy(lbl_802E4B00[team], gGameSetup._489B[team], 9);
     } else {

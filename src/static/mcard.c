@@ -1,5 +1,6 @@
 #include "static/mcard.h"
-#include "static/static_800ACF14.h"
+#include "static/heap.h"
+#include "static/sound_system.h"
 #include "Dolphin/os.h"
 #include "Dolphin/card.h"
 #include "string.h"
@@ -64,8 +65,6 @@ typedef struct McardWriteTask {
     /* 0x3A */ u8 attr;
 } McardWriteTask;
 
-extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
-extern void fn_800B0A14_removeQueue(void);
 extern s32 CARDDeleteAsync(s32 chan, char* fileName, CARDCallback callback);
 extern s32 CARDFastDelete(s32 chan, char* fileName);
 extern s32 CARDGetResultCode(s32 chan);
@@ -330,7 +329,7 @@ void MCStart(void) {
     gMcardSlots.error = 0xF;
     gMcardSlots.slots[0].probe = -1;
     gMcardSlots.slots[1].probe = -1;
-    fn_800B0A5C_insertQueue(MCProbeTask, 0xF0);
+    InsertQueue(MCProbeTask, 0xF0);
 }
 
 // .text:0x800ACCD4 size:0x14
@@ -653,11 +652,11 @@ void MCWriteTask(void) {
         break;
     case 9:
         gCurrentTask->parent->result = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     case 0xA:
         gCurrentTask->parent->result = 2;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -722,7 +721,7 @@ void MCReadTask(void) {
         } else {
             MCSetResult(result);
             gCurrentTask->parent->result = 2;
-            fn_800B0A14_removeQueue();
+            RemoveQueue();
             break;
         }
         result = CARDGetStatus(io->chan, io->fileNo, stat);
@@ -731,13 +730,13 @@ void MCReadTask(void) {
                 MCSetResult(CARD_RESULT_CANCELED);
                 gMcardSlots.error = 0xB;
                 gCurrentTask->parent->result = 2;
-                fn_800B0A14_removeQueue();
+                RemoveQueue();
                 break;
             }
         } else {
             MCSetResult(result);
             gCurrentTask->parent->result = 2;
-            fn_800B0A14_removeQueue();
+            RemoveQueue();
             break;
         }
         task->state += 1;
@@ -750,7 +749,7 @@ void MCReadTask(void) {
                 MCSetResult(result);
                 CARDClose(&io->fileInfo);
                 gCurrentTask->parent->result = 2;
-                fn_800B0A14_removeQueue();
+                RemoveQueue();
             } else {
                 task->state += 1;
             }
@@ -760,7 +759,7 @@ void MCReadTask(void) {
             if (result < 0) {
                 MCSetResult(result);
                 gCurrentTask->parent->result = 2;
-                fn_800B0A14_removeQueue();
+                RemoveQueue();
             } else {
                 task->state += 2;
             }
@@ -786,7 +785,7 @@ void MCReadTask(void) {
         default:
             CARDClose(&io->fileInfo);
             gCurrentTask->parent->result = 2;
-            fn_800B0A14_removeQueue();
+            RemoveQueue();
             break;
         }
         break;
@@ -796,14 +795,14 @@ void MCReadTask(void) {
             if (*(u16*)(buf + 0x40) != CalcCrc(io->size - 0x44, buf + 0x44)) {
                 gMcardSlots.error = 0xB;
                 task->parent->result = 2;
-                fn_800B0A14_removeQueue();
+                RemoveQueue();
                 break;
             }
         }
         task->state += 1;
     case 4:
         gCurrentTask->parent->result = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -813,7 +812,7 @@ void MCProbeTask(void) {
     s32 chan;
 
     if (gMcardSlots.op == 7) {
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         return;
     }
     for (chan = 0; chan < 2; chan++) {
@@ -973,7 +972,7 @@ void MCSpaceCheckTask(void) {
         break;
     case 9:
         task->parent->result = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -983,7 +982,7 @@ void MCStartSpaceCheck(u8 chan, u8 async, s16 fileNo, const char* fileName, u64 
     McardTask* task;
 
     gMcardSlots.op = 3;
-    task = fn_800B0A5C_insertQueue(MCSpaceCheckTask, 0xFF);
+    task = InsertQueue(MCSpaceCheckTask, 0xFF);
     memset(&task->state, 0, 0x2C);
     task->chan = chan;
     task->async = async;
@@ -1083,7 +1082,7 @@ void MCSaveMountTask(void) {
                 break;
             }
         }
-        sub = fn_800B0A5C_insertQueue(MCWriteTask, 0xFF);
+        sub = InsertQueue(MCWriteTask, 0xFF);
         memset(&sub->state, 0, 0x2C);
         task->state2 = 7;
         gCurrentTask->result = 0;
@@ -1117,7 +1116,7 @@ void MCSaveMountTask(void) {
     case 9:
         HeapFreeLow(lbl_803CC16C);
         gCurrentTask->parent->result = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -1131,7 +1130,7 @@ void MCStartSave(struct McardRequest* req, u64 serial) {
         OSPanic("mcard.c", 2082, saveSizeError);
     }
     gMcardSlots.op = 1;
-    task = fn_800B0A5C_insertQueue(MCSaveMountTask, 0xFF);
+    task = InsertQueue(MCSaveMountTask, 0xFF);
     task->_38 = req->chan;
     task->_39 = req->async;
     task->buf = req->buf;
@@ -1229,7 +1228,7 @@ void MCLoadMountTask(void) {
         }
         break;
     case 6:
-        sub = fn_800B0A5C_insertQueue(MCReadTask, 0xFF);
+        sub = InsertQueue(MCReadTask, 0xFF);
         memset(&sub->state, 0, 0x2C);
         task->state2 = 7;
         gCurrentTask->result = 0;
@@ -1270,7 +1269,7 @@ void MCLoadMountTask(void) {
         break;
     case 9:
         task->parent->result = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -1288,7 +1287,7 @@ void MCStartLoad(struct McardRequest* req, u64 serial) {
     if (strlen(name) >= 0x20) {
         OSPanic("mcard.c", 2425, fileNameError);
     }
-    task = fn_800B0A5C_insertQueue(MCLoadMountTask, 0xFF);
+    task = InsertQueue(MCLoadMountTask, 0xFF);
     task->_3C = req->chan;
     task->_3D = req->async;
     task->buf = req->buf;
@@ -1414,7 +1413,7 @@ void MCFindFileTask(void) {
         break;
     case 8:
         task->parent->result = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -1430,7 +1429,7 @@ void MCStartFindFile(u8 chan, u8 async, const char* fileName, u64 serial, u8 che
     if (strlen(name) >= 0x20) {
         OSPanic("mcard.c", 2666, fileNameError);
     }
-    task = fn_800B0A5C_insertQueue(MCFindFileTask, 0xFF);
+    task = InsertQueue(MCFindFileTask, 0xFF);
     memset(&task->state, 0, 0x2C);
     task->chan = chan;
     task->async = async;
@@ -1554,7 +1553,7 @@ void MCFormatTask(void) {
         break;
     case 0xA:
         task->parent->result = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -1564,7 +1563,7 @@ void MCStartFormat(u8 chan, u8 async, u64 serial) {
     McardTask* task;
 
     gMcardSlots.op = 4;
-    task = fn_800B0A5C_insertQueue(MCFormatTask, 0xFF);
+    task = InsertQueue(MCFormatTask, 0xFF);
     memset(&task->state, 0, 0x2C);
     task->chan = chan;
     task->async = async;
@@ -1615,11 +1614,11 @@ void MCDeleteTask(void) {
         break;
     case 2:
         parent->result = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     case 3:
         parent->result = 2;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -1695,7 +1694,7 @@ void MCDeleteMountTask(void) {
         }
         break;
     case 6:
-        sub = fn_800B0A5C_insertQueue(MCDeleteTask, 0xFF);
+        sub = InsertQueue(MCDeleteTask, 0xFF);
         memset(&sub->state, 0, 0x2C);
         gCurrentTask->result = 0;
         task->state = 7;
@@ -1731,7 +1730,7 @@ void MCDeleteMountTask(void) {
         break;
     case 0xA:
         task->parent->result = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         break;
     }
 }
@@ -1741,7 +1740,7 @@ void MCStartDelete(u8 chan, u8 async, u64 serial) {
     McardTask* task;
 
     gMcardSlots.op = 6;
-    task = fn_800B0A5C_insertQueue(MCDeleteMountTask, 0xFF);
+    task = InsertQueue(MCDeleteMountTask, 0xFF);
     memset(&task->state, 0, 0x2C);
     task->chan = chan;
     task->async = async;

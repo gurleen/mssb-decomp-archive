@@ -49,7 +49,7 @@ void IntraAotBlock(struct VideoState* state, u8* dst, s32 stride, u8 value, u8 t
 void IpicBlockDec(struct VideoState* state, u8* dst, s32 stride, struct StackState* stack);
 void IpicLineDec(struct VideoState* state, u8* dst, s32 stride, struct StackState* stack, s32 count);
 void IpicPlaneDec(struct VideoState* state, s32 plane_idx, u8* dst);
-void fn_800E2B8C(struct Plane* plane, struct MCPlane* mc, u8* dst, u8* prev, u8* next);
+void InitMCPlanes(struct Plane* plane, struct MCPlane* mc, u8* dst, u8* prev, u8* next);
 void MCCopyHalfPel4x4(u8* dst, s32 dst_stride, u8* src, s32 src_stride, s32 hpel_x, s32 hpel_y);
 void MotionComp(struct Plane* plane, struct MCPlane* mc, s32 x, s32 y);
 void HVQMarkMacroblock(struct VideoState* state, struct MCPlane* mc, s32 skip, s32 type);

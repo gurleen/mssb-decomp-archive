@@ -1,5 +1,5 @@
 #include "static/sound.h"
-#include "static/static_800ACF14.h"
+#include "static/heap.h"
 #include "Dolphin/ai.h"
 #include "Dolphin/ar.h"
 #include "Dolphin/os.h"
@@ -62,7 +62,7 @@ void SndFree(void* addr) {
 }
 
 // .text:0x800B0934 size:0x4
-void fn_800B0934(void* addr) {
+void SndFreeNoOp(void* addr) {
 }
 
 // .text:0x800B0834 size:0x100
@@ -93,7 +93,7 @@ void initSound(SoundConfig* config, u8* aiStack, u8* heap, u32 heapSize) {
 
 // .text:0x800B07FC size:0x38
 void soundQuit(void) {
-    SND_HOOKS hooks = { SndAlloc, fn_800B0934 };
+    SND_HOOKS hooks = { SndAlloc, SndFreeNoOp };
 
     sndSetHooks(&hooks);
     sndQuit();

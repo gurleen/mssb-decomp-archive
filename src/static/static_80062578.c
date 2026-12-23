@@ -3,7 +3,7 @@
 #include "static/sound_bank.h"
 #include "static/UnknownHomes_Static.h"
 #include "static/mb_subfunc.h"
-#include "static/static_80021188.h"
+#include "static/sound_system.h"
 #include "musyx/musyx.h"
 #include "Dolphin/os.h"
 
@@ -23,7 +23,7 @@ u8 gSoundEffectVolumes[0x48] = {
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x00, 0x00, 0x00,
 };
 
-SoundBankLoad lbl_80108B84 = { 0x25, fn_8006282C, NULL };
+SoundBankLoad lbl_80108B84 = { 0x25, OnMenuSoundFileLoaded, NULL };
 
 u8 gLoopSound0Volume = 0x69;
 u8 gLoopSound1Volume = 0x7D;
@@ -43,7 +43,7 @@ void LoopSound0Task(void) {
             if (gLoopSounds.fadeCount >= gLoopSounds.fadeLen) {
                 gLoopSounds.stop = 1;
             } else {
-                sndFXCtrl(gLoopSounds.voice, 7, gLoopSound0Volume - gLoopSound0Volume * gLoopSounds.fadeCount / gLoopSounds.fadeLen);
+                sndFXCtrl(gLoopSounds.voice, SND_MIDICTRL_VOLUME, gLoopSound0Volume - gLoopSound0Volume * gLoopSounds.fadeCount / gLoopSounds.fadeLen);
             }
         }
         if (gLoopSounds.stop != 0) {
@@ -51,7 +51,7 @@ void LoopSound0Task(void) {
             gLoopSounds.stop = 0;
             gLoopSounds.voice = 0;
             gLoopSounds.playing = 0;
-            fn_800B0A14_removeQueue();
+            RemoveQueue();
         }
     } else {
         sndFXKeyOff(gLoopSounds.voice);
@@ -59,7 +59,7 @@ void LoopSound0Task(void) {
         gLoopSounds.stop = 0;
         gLoopSounds.playing = 0;
         OSReport("sound end \n");
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
     }
 }
 
@@ -70,7 +70,7 @@ void LoopSound0Stop(void) {
 }
 
 // .text:0x80062A50 size:0x24
-void initializeUnknown(void) {
+void LoopSound0Reset(void) {
     gGameSetup._48B3 = 0;
     gLoopSounds.voice = 0;
     gLoopSounds.stop = 0;
@@ -90,7 +90,7 @@ void LoopSound1Task(void) {
             gLoopSounds.voice2 = 0;
             gLoopSounds.stop2 = 0;
             gLoopSounds.playing2 = 0;
-            fn_800B0A14_removeQueue();
+            RemoveQueue();
         }
     } else {
         sndFXKeyOff(gLoopSounds.voice2);
@@ -98,7 +98,7 @@ void LoopSound1Task(void) {
         gLoopSounds.stop2 = 0;
         gLoopSounds.playing2 = 0;
         OSReport("sound end \n");
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
     }
 }
 
@@ -115,7 +115,7 @@ s32 PlayCharSelectVoice(s32 charID) {
     gGameSetup._48AE = 1;
     fid = lbl_80108DF4[CharSoundGroupIndex(charID)];
     voice = sndFXStartEx(fid, lbl_80108B18[0], 0x3F, 0);
-    sndFXCtrl(voice, 0x5B, 0);
+    sndFXCtrl(voice, SND_MIDICTRL_REVERB, 0);
     return voice;
 }
 
@@ -125,13 +125,13 @@ s32 StartSoundEffect(s32 id) {
 }
 
 // .text:0x8006285C size:0x34
-BOOL fn_8006285C(u8* arg) {
+BOOL PushMenuSoundGroup(u8* arg) {
     PushSoundGroup(0x20, gSoundSystem.groups[0x25]);
     return 0;
 }
 
 // .text:0x8006282C size:0x30
-void fn_8006282C(SoundBankLoad* load, SoundGroupData* data) {
+void OnMenuSoundFileLoaded(SoundBankLoad* load, SoundGroupData* data) {
     PushSoundGroup(0x20, gSoundSystem.groups[0x25]);
 }
 
@@ -159,7 +159,7 @@ void LoadMenuSoundFile(void* arg) {
 }
 
 // .text:0x80062744 size:0x20
-void fn_80062744(void) {
+void ResetPadLockCounts(void) {
     lbl_803C663C.depth[3] = 0;
     lbl_803C663C.depth[2] = 0;
     lbl_803C663C.depth[1] = 0;
@@ -167,7 +167,7 @@ void fn_80062744(void) {
 }
 
 // .text:0x800626EC size:0x58
-void fn_800626EC(s32 port) {
+void PadAddLock(s32 port) {
     if (g_d_GameSettings._10 == 0) {
         gPadStep.active[0] = 1;
     } else {

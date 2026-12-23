@@ -13,7 +13,7 @@ from unicorn.ppc_const import UC_PPC_REG_3, UC_PPC_REG_FPR1, UC_PPC_REG_LR, UC_P
 from harness import GameCube, compile_wasm
 
 
-ROUTINES = (("sta_c2", "StaC2QuadInView"), ("rep_1FD8", "IsRectOnScreen"))
+ROUTINES = (("sta_c2", "StaC2QuadInView"), ("sta_c1", "IsRectOnScreen"))
 
 
 def cases(game):

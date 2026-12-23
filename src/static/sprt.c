@@ -1,4 +1,5 @@
 #include "static/sprt.h"
+#include "static/graphic.h"
 #include "Dolphin/gd.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
@@ -43,7 +44,6 @@ static u8 lbl_802FEBB8[0x40]; // gap between the projections and the state banks
 static SprtProj lbl_802FE918[SPRT_BANK_SIZE];
 static u32 lbl_802FE8B8[SPRT_BANK_SIZE];
 
-extern void GraphicAddToDrawList(s32 slot, void* node);
 
 SprtLayer lbl_80111340[2][SPRT_BANK_SIZE] = {
     { { 0, SprtDrawQueue, NULL } },
@@ -281,7 +281,7 @@ void SprtSetProjection(Mtx44 m, GXProjectionType type) {
 }
 
 // .text:0x800B27A4 size:0x38
-void fn_800B27A4(s32 shift) {
+void SprtSetTexCoordShift(s32 shift) {
     s16 one;
 
     if (shift >= 0 && shift <= 14) {
@@ -640,7 +640,7 @@ void DrawSpriteGlyph(SprtVtx* verts, TextureDesc* tex, u32 width, u32 height) {
 }
 
 // .text:0x800B12DC size:0x38
-void fn_800B12DC(SprtVtx* verts, s32 count) {
+void DrawNullSpriteFan(SprtVtx* verts, s32 count) {
     DrawSprite(GX_TRIANGLEFAN, verts, count, NULL, 0, 0);
 }
 
@@ -650,7 +650,7 @@ void DrawNullSprite(SprtVtx* verts, s32 count) {
 }
 
 // .text:0x800B1188 size:0x11C
-void fn_800B1188(void) {
+void SprtDrawFarPlaneQuad(void) {
     SprtProj proj;
     u8 c;
     u32 zmode;
@@ -665,7 +665,7 @@ void fn_800B1188(void) {
     lbl_801115F0[2].st[1] = one;
     lbl_801115F0[1].st[1] = one;
     SprtSetProjection(lbl_801115B0, GX_ORTHOGRAPHIC);
-    fn_800B117C(1);
+    SprtSetForceDepthTest(1);
     SprtOverrideZMode(0);
     DrawSprite(GX_QUADS, lbl_801115F0, 4, NULL, 0, 0);
     memcpy(&lbl_803CBB34->proj, &proj, sizeof(SprtProj));
@@ -674,7 +674,7 @@ void fn_800B1188(void) {
 }
 
 // .text:0x800B117C size:0xC
-void fn_800B117C(u8 value) {
+void SprtSetForceDepthTest(u8 value) {
     lbl_803CBB34->_8C = value;
 }
 
@@ -783,7 +783,7 @@ s32 AllocateSprite(s32 index, s32 size) {
 }
 
 // .text:0x800B0D38 size:0x30
-void fn_800B0D38(s32 index, s32 mode) {
+void SprtSetLayerMode(s32 index, s32 mode) {
     if (index >= 0 && index < lbl_803CBB30) {
         lbl_80111340[1][index].mode = mode;
         lbl_80111340[0][index].mode = mode;
@@ -791,7 +791,7 @@ void fn_800B0D38(s32 index, s32 mode) {
 }
 
 // .text:0x800B0D28 size:0x10
-void fn_800B0D28(u32* value) {
+void SprtSetLayerSizes(u32* value) {
     lbl_803CC1D8[0] = value;
     lbl_803CC1D8[1] = value;
 }

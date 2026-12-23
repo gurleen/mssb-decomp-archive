@@ -1,7 +1,7 @@
 #include "static/dvdsys.h"
 #include "static/dvd_work.h"
 #include "static/graphic.h"
-#include "static/static_800ACF14.h"
+#include "static/heap.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
 #include "Dolphin/dvd.h"
@@ -12,11 +12,11 @@ static u8 lbl_802EBF80[0x1000];
 static u8 lbl_802EAF80[0x1000];
 
 void (*lbl_8010F420[16])(void) = {
-    fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4,
-    fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4,
+    DvdSysNoopCallback, DvdSysNoopCallback, DvdSysNoopCallback, DvdSysNoopCallback, DvdSysNoopCallback, DvdSysNoopCallback, DvdSysNoopCallback,
+    DvdSysNoopCallback, DvdSysNoopCallback, DvdSysNoopCallback, DvdSysNoopCallback, DvdSysNoopCallback, DvdSysNoopCallback,
 };
 // .text:0x800A7AD4 size:0x4
-void fn_800A7AD4(void) {
+void DvdSysNoopCallback(void) {
 }
 
 // .text:0x800A7A80 size:0x54
@@ -55,7 +55,7 @@ void DvdDecompressThread(void) {
         case 2:
             DCFlushRange(prev, (gDvdSys.chunk + 0x1F) & ~0x1F);
             ARQPostRequest(&gDvdSys.aramReq[gDvdSys.aramReqIndex], 2000, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW, (u32)prev,
-                           gDvdSys.aramAddr, (gDvdSys.chunk + 0x1F) & ~0x1F, (ARQCallback)fn_800A6890);
+                           gDvdSys.aramAddr, (gDvdSys.chunk + 0x1F) & ~0x1F, (ARQCallback)DvdSysOnAramWriteDone);
             if (gDvdSys.readPtr == gDvdSys.aramBufEnd) {
                 gDvdSys.readPtr = gDvdSys.bufStart;
             }
@@ -352,7 +352,7 @@ void DvdReadThread(void) {
         gDvdSys.driveCallbacks[gDvdSys.driveStatus + 1]();
         if (gDvdSys.timeoutOn && gDvdSys.transfer.command == 2 && gDvdSys.timeout != 0) {
             switch (gDvdSys.driveStatus) {
-            case 0:
+            case DVD_STATE_END:
                 gDvdSys.timeout--;
                 break;
             default:
@@ -433,7 +433,7 @@ void DvdSysResumeDecompressThread(u32 request) {
 }
 
 // .text:0x800A6890 size:0x44
-void fn_800A6890(u32 request) {
+void DvdSysOnAramWriteDone(u32 request) {
     if (gDvdSys.remaining == 0) {
         gDvdSys.transfer.command = 3;
     } else {
@@ -442,7 +442,7 @@ void fn_800A6890(u32 request) {
 }
 
 // .text:0x800A6870 size:0x20
-u32 fn_800A6870(u8 on, u32 timeout) {
+u32 DvdSysSetTimeout(u8 on, u32 timeout) {
     u32 old;
 
     gDvdSys.timeoutOn = on;

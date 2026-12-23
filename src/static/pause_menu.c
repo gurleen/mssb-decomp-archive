@@ -3,7 +3,7 @@
 #ifdef __MWERKS__
 #include "static/team_setup.h"
 #include "static/menu_screen.h"
-#include "static/static_800A8518.h"
+#include "static/dvd_stream.h"
 #include "game/scoreboard.h"
 #include "static/character_stats.h"
 #include "static/lineup.h"

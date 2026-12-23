@@ -6,7 +6,7 @@ For example, `dspSlave` has an absolute address in the DOL. The second example g
 
 ```text
 dspSlave = .data:0x80115900; // type:object size:0x1EC0 align:32
-fn_3_16D810 = .text:0x0016D810; // type:function size:0x1A0
+StadiumScoreboardDrawDigit = .text:0x0016D810; // type:function size:0x1A0
 ```
 
 ## Format

@@ -53,8 +53,8 @@ typedef struct MenuZoomView {
     /* 0x58 */ s32 _58;
 } MenuZoomView; // size: 0x5C
 
-// Both cameras start with a view matrix. In rep_10C0 the zoom at 0x3C
-// moves the target and position vectors four bytes later than in rep_0DE0.
+// Both cameras start with a view matrix. In menu_camera the zoom at 0x3C
+// moves the target and position vectors four bytes later than in menu_view.
 typedef union MenuCamera {
     Mtx mtx;
     MenuView compact;

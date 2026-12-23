@@ -12,10 +12,16 @@ typedef struct _VecXZ {
     f32 x, z;
 } VecXZ;
 
-// Shared by live play and the copies made by rep_1330.
+// Shared by live play and the copies made by replay.
 typedef struct InMemScores {
     /* 0x00 */ int _00;
-    /* 0x04 */ s16 _04[4][19];
+    /* 0x04 */ union {
+        s16 _04[4][19];
+        struct {
+            s16 _04rows[2][19];
+            s16 _50[2][19]; // at 0x50: same as _04[2]
+        };
+    };
     /* 0x9C */ s16 _9C;
     /* 0x9E */ s16 _9E;
     /* 0xA0 */ s16 _A0;
@@ -27,9 +33,9 @@ typedef struct InMemScores {
     /* 0xAB */ u8 _AB;
     /* 0xAC */ u8 _AC;
     /* 0xAD */ u8 _AD;
-    /* 0xAE */ u8 _AE;
+    /* 0xAE */ s8 _AE;
     /* 0xAF */ s8 _AF[2];
-    /* 0xB1 */ u8 _B1[0xB3 - 0xB1];
+    /* 0xB1 */ s8 _B1[2];
     /* 0xB3 */ s8 _B3[2];
     /* 0xB5 */ s8 _B5[2];
     /* 0xB7 */ s8 _B7[2];
@@ -62,15 +68,25 @@ typedef struct InMemRunningLogic {
     /* 0x1F */ s8 _1F;
 } InMemRunningLogic; // size: 0x20
 
-typedef struct UnkAC8Fielder {
-    /* 0x000 */ f32 _000;
-    /* 0x004 */ f32 _004;
-    /* 0x008 */ f32 _008;
+typedef struct InMemFielderType {
+    union {
+        struct {
+            /* 0x000 */ f32 _000;
+            /* 0x004 */ f32 _004;
+            /* 0x008 */ f32 _008;
+        };
+        Vec pos;
+    };
     /* 0x00C */ f32 _00C;
     /* 0x010 */ f32 _010;
-    /* 0x014 */ f32 _014;
-    /* 0x018 */ f32 _018;
-    /* 0x01C */ f32 _01C;
+    union {
+        struct {
+            /* 0x014 */ f32 _014;
+            /* 0x018 */ f32 _018;
+            /* 0x01C */ f32 _01C;
+        };
+        Vec _014v;
+    };
     /* 0x020 */ f32 _020;
     /* 0x024 */ f32 _024;
     /* 0x028 */ f32 _028;
@@ -110,7 +126,7 @@ typedef struct UnkAC8Fielder {
     /* 0x0F4 */ f32 _0F4;
     /* 0x0F8 */ f32 _0F8;
     /* 0x0FC */ f32 _0FC;
-    /* 0x100 */ u8 _100[0x104 - 0x100];
+    /* 0x100 */ f32 _100;
     /* 0x104 */ f32 _104;
     /* 0x108 */ f32 _108;
     /* 0x10C */ f32 _10C;
@@ -118,7 +134,8 @@ typedef struct UnkAC8Fielder {
     /* 0x114 */ f32 _114;
     /* 0x118 */ f32 _118;
     /* 0x11C */ f32 _11C;
-    /* 0x120 */ u8 _120[0x128 - 0x120];
+    /* 0x120 */ f32 _120;
+    /* 0x124 */ f32 _124;
     /* 0x128 */ f32 _128;
     /* 0x12C */ f32 _12C;
     /* 0x130 */ f32 _130;
@@ -136,11 +153,12 @@ typedef struct UnkAC8Fielder {
     /* 0x160 */ f32 _160;
     /* 0x164 */ f32 _164;
     /* 0x168 */ f32 _168;
-    /* 0x16C */ u8 _16C[0x174 - 0x16C];
+    /* 0x16C */ f32 _16C;
+    /* 0x170 */ u8 _170[0x174 - 0x170];
     /* 0x174 */ f32 _174;
     /* 0x178 */ s16 _178;
     /* 0x17A */ s16 _17A;
-    /* 0x17C */ u8 _17C[0x17E - 0x17C];
+    /* 0x17C */ s16 scoutFlagRelated;
     /* 0x17E */ s16 _17E;
     /* 0x180 */ s16 _180;
     /* 0x182 */ s16 _182;
@@ -205,10 +223,23 @@ typedef struct UnkAC8Fielder {
     /* 0x1DE */ u8 _1DE;
     /* 0x1DF */ u8 _1DF;
     /* 0x1E0 */ u8 _1E0;
-    /* 0x1E1 */ u8 _1E1[0x1E3 - 0x1E1];
+    /* 0x1E1 */ union {
+        u8 _1E1[2];
+        struct {
+            u8 _1E1pad;
+            u8 _1E2;
+        };
+    };
     /* 0x1E3 */ u8 _1E3;
     /* 0x1E4 */ u8 _1E4;
-    /* 0x1E5 */ u8 _1E5[0x1E8 - 0x1E5];
+    /* 0x1E5 */ union {
+        u8 _1E5[3];
+        struct {
+            u8 _1E5pad;
+            u8 _1E6;
+            u8 _1E7;
+        };
+    };
     /* 0x1E8 */ u8 _1E8;
     /* 0x1E9 */ u8 _1E9;
     /* 0x1EA */ u8 _1EA[0x1EC - 0x1EA];
@@ -229,7 +260,13 @@ typedef struct UnkAC8Fielder {
     /* 0x1FA */ u8 _1FA;
     /* 0x1FB */ u8 _1FB;
     /* 0x1FC */ u8 _1FC;
-    /* 0x1FD */ u8 _1FD[0x1FF - 0x1FD];
+    /* 0x1FD */ union {
+        u8 _1FD[2];
+        struct {
+            u8 _1FDpad;
+            u8 _1FE;
+        };
+    };
     /* 0x1FF */ u8 _1FF;
     /* 0x200 */ u8 _200;
     /* 0x201 */ u8 _201;
@@ -241,7 +278,7 @@ typedef struct UnkAC8Fielder {
     /* 0x207 */ u8 _207;
     /* 0x208 */ u8 _208;
     /* 0x209 */ u8 _209;
-    /* 0x20A */ u8 _20A[0x20B - 0x20A];
+    /* 0x20A */ u8 _20A;
     /* 0x20B */ u8 _20B;
     /* 0x20C */ u8 _20C;
     /* 0x20D */ u8 _20D;
@@ -249,8 +286,13 @@ typedef struct UnkAC8Fielder {
     /* 0x20F */ u8 _20F;
     /* 0x210 */ u8 _210;
     /* 0x211 */ u8 _211;
-    /* 0x212 */ u8 _212;
-    /* 0x213 */ u8 _213;
+    union {
+        struct {
+            /* 0x212 */ u8 _212;
+            /* 0x213 */ u8 _213;
+        };
+        u8 _212arr[2];
+    };
     /* 0x214 */ u8 _214;
     /* 0x215 */ u8 _215;
     /* 0x216 */ u8 _216;
@@ -294,7 +336,7 @@ typedef struct UnkAC8Fielder {
     /* 0x264 */ u8 _264;
     /* 0x265 */ u8 _265;
     /* 0x266 */ u8 _266[0x268 - 0x266];
-} UnkAC8Fielder; // size: 0x268
+} InMemFielderType; // size: 0x268
 
 typedef struct ThrowState {
     /* 0x00 */ Vec destination;

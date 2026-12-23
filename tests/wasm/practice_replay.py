@@ -55,7 +55,7 @@ def trace(game, batting, attack, defense):
 def main():
     game = GameCube()
     game.load_game()
-    sources = ("../game/rep_1B20", "../game/mode_state", "../game/play_state",
+    sources = ("../game/practice_menu", "../game/mode_state", "../game/play_state",
                "../game/replay_state", "../game/controls", "display_state")
     exports = [STEP, "g_Practice", "g_GameLogic", "g_Controls", "gSystem", "__heap_base"]
     cases = [trace(game, *case) for case in product(range(2), range(16), range(16))]

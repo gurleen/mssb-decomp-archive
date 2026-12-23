@@ -1,14 +1,21 @@
 #include "static/particle.h"
 #include "static/particle_tables.h"
-#include "static/static_80023B90.h"
+#include "static/stadium_lights.h"
 #include "C3/sort.h"
 #include "static/scene.h"
-#include "static/static_800ACF14.h"
+#include "static/heap.h"
 #include "static/sub.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
 #include "Dolphin/mtx.h"
 #include "static/UnknownHomes_Static.h"
+#include "static/model_work.h"
+#include "static/uitexture.h"
+#include "static/cameras.h"
+#include "static/character_effects.h"
+#include "static/mcard_tasks.h"
+#include "static/sound_system.h"
+#include "C3/DisplayObject.h"
 #include "string.h"
 #include "math.h"
 #include "Dolphin/rand.h"
@@ -466,8 +473,6 @@ typedef struct EmitterList {
     /* 0x4 */ Emitter* next;
 } EmitterList;
 
-extern void ViewMtxBillboard(Mtx src, Mtx dst);
-
 typedef struct LightFlashTask {
     /* 0x00 */ u8 _00[0x14];
     /* 0x14 */ LightDesc light;
@@ -480,33 +485,7 @@ typedef struct LightFlashTask {
     /* 0x24 */ u8 duration;
 } LightFlashTask;
 
-extern struct {
-    /* 0x00 */ f32 _00;
-    /* 0x04 */ u8 _04[0x14 - 0x04];
-    /* 0x14 */ u16 _14;
-    /* 0x16 */ u8 _16;
-    /* 0x17 */ u8 _17;
-    /* 0x18 */ u8 _18;
-    /* 0x19 */ u8 _19;
-    /* 0x1A */ u8 _1A;
-    /* 0x1B */ u8 _1B;
-    /* 0x1C */ u8 _1C;
-    /* 0x1D */ u8 _1D;
-} lbl_803C5090;
-
 extern LightFlashTask* gCurrentTask;
-extern s32 lbl_803CBD0C;
-extern s32 GetCurrentCamera(void);
-extern MtxPtr GetCameraSnapshot(s32 index);
-extern void SetFogNone(void);
-extern struct {
-    /* 0x0000 */ u8 _0000[0x2C50];
-    /* 0x2C50 */ void* _2C50[13];
-} gModelSystem;
-extern BOOL getAnimRelatedCoordinates(int player, int joint, Vec* out);
-extern void fn_800B0A14_removeQueue(void);
-extern void* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
-extern void SetShadowsOff(s32 value);
 
 // .bss, from the highest address down
 // Opaque white RGB565 tile for untextured particles.
@@ -690,7 +669,7 @@ void minigamesGXStuff(void)
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    GXSetProjection(GetCameraSnapshot(GetCurrentCamera()), GX_PERSPECTIVE);
+    GXSetProjection(GetCameraSnapshot(GetCurrentCamera())->proj, GX_PERSPECTIVE);
     GXLoadPosMtxImm(gParticleView, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     SetFogNone();
@@ -915,7 +894,7 @@ BOOL ParticleGroupKindActive(u8 id)
 }
 
 // .text:0x8003385C size:0xCC
-void pitchingMachinePitching(u8 id)
+void ParticleGroupFreeKind(u8 id)
 {
     Emitter* e = gParticleGroups.next;
     while (e != NULL) {
@@ -1269,12 +1248,12 @@ void ParticleSpawnJointBeam(u16 joint, s32 player, s32 other, StreakParams* dir)
     Particle* p;
     u32 i;
 
-    if (player < 0 || player >= 13 || gModelSystem._2C50[player] == NULL) {
+    if (player < 0 || player >= 13 || gModelSystem.actors[player] == NULL) {
         return;
     }
-    getAnimRelatedCoordinates(player, joint, &pos);
-    if (other >= 0 && other < 13 && gModelSystem._2C50[other] != NULL) {
-        getAnimRelatedCoordinates(other, joint, &v);
+    getAnimRelatedCoordinates(player, joint, (struct _VecXYZ*)&pos);
+    if (other >= 0 && other < 13 && gModelSystem.actors[other] != NULL) {
+        getAnimRelatedCoordinates(other, joint, (struct _VecXYZ*)&v);
         PSVECSubtract(&v, &pos, &v);
         PSVECScale(&v, 0.5f, &v);
         PSVECAdd(&pos, &v, &pos);
@@ -1309,7 +1288,7 @@ void ParticleSpawnJointBeam(u16 joint, s32 player, s32 other, StreakParams* dir)
 }
 
 // .text:0x80032284 size:0x268
-void fn_80032284(Vec* pos)
+void ParticleSpawnSparkAt(Vec* pos)
 {
     FlareParams params;
     Emitter* e;
@@ -2574,7 +2553,7 @@ BOOL OrbitListDraw(void* arg)
 }
 
 // .text:0x8002C2D0 size:0x29C
-void fn_8002C2D0(Vec* pos, Vec* dir, EffectParams* params)
+void ParticleSpawnKind5Directed(Vec* pos, Vec* dir, EffectParams* params)
 {
     Emitter* e = ParticleGroupFindKind(NULL, 5);
 
@@ -3511,7 +3490,7 @@ void SpawnStreak(Vec* start, Vec* end, RibbonParams* params, RibbonShape* shape,
         if (lbl_803CBC70 != NULL) {
             task = lbl_803CBC70;
         } else {
-            task = fn_800B0A5C_insertQueue(fn_8002852C, 5);
+            task = InsertQueue(LightFlashTaskUpdate, 5);
             lbl_803CBC70 = task;
             task->light.height = 200;
             task->light.pitch = 2152;
@@ -3614,29 +3593,29 @@ void SpawnStreak(Vec* start, Vec* end, RibbonParams* params, RibbonShape* shape,
 }
 
 // .text:0x8002852C size:0xFC
-void fn_8002852C(void)
+void LightFlashTaskUpdate(void)
 {
     LightFlashTask* task = gCurrentTask;
 
     if (--task->timer == 0) {
         lbl_803CBC70 = 0;
         LightPolarToWorld(lbl_800F7478[g_d_GameSettings._54].lights, lbl_80367318);
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         return;
     }
     task->light.r = task->r;
     task->light.g = task->g;
     task->light.b = task->b;
     LightPolarToWorld(&task->light, lbl_80367318);
-    lbl_803C5090._1D = 9;
-    lbl_803C5090._00 = 1.0f;
+    lbl_803C5090.flags = 9;
+    lbl_803C5090.scale = 1.0f;
     lbl_803C5090._14 = 448;
-    lbl_803C5090._19 = task->_22;
+    lbl_803C5090.repeat = task->_22;
     lbl_803C5090._18 = 1;
     lbl_803C5090._1A = task->r;
     lbl_803C5090._1B = task->g;
     lbl_803C5090._1C = task->b;
-    lbl_803C5090._17 = task->_21 * task->timer / task->duration;
+    lbl_803C5090.alpha = task->_21 * task->timer / task->duration;
 }
 
 // .text:0x80027968 size:0xBC4
@@ -3824,7 +3803,7 @@ BOOL StreakParticlesUpdate(void* arg)
 }
 
 // .text:0x80027918 size:0x50
-void fn_80027918(u8 id, f32 v)
+void ParticleSetRibbonBoxMinY(u8 id, f32 v)
 {
     RibbonEmitter* e = NULL;
     while ((e = (RibbonEmitter*)ParticleGroupFindKind((Emitter*)e, id)) != NULL) {

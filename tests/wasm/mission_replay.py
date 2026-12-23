@@ -11,11 +11,11 @@ from tempfile import TemporaryDirectory
 from harness import GameCube, compile_wasm
 
 
-SOURCES = ("game_defaults", "mission_tables", "save_state", "team_setup", "static_8006C48C", "sub")
-UPDATES = ("ChallengeAwardRecruits", "starMissionRelated2", "challengeDrawStarsOnMissionMenu")
-COUNTS = ("ChallengeCountOwned", "ChallengeCountActive", "fn_8006CA9C")
-BY_CHARACTER = ("ChallengeCharOwned", "StarMissionCountDone", "challengeRelated",
-                "determineIfMissionDescriptionIsShown", "starMissionMenu")
+SOURCES = ("game_defaults", "mission_tables", "save_state", "team_setup", "challenge_missions", "sub")
+UPDATES = ("ChallengeAwardRecruits", "starMissionRelated2", "ChallengeUpdateShownMissions")
+COUNTS = ("ChallengeCountOwned", "ChallengeCountActive", "ChallengeOpponentStatBonus")
+BY_CHARACTER = ("ChallengeCharOwned", "StarMissionCountDone", "ChallengeCharPendingStarLevel",
+                "ChallengeCharStarLevel", "ChallengeCharStatBonus")
 GLOBALS = ("starMissionCompletionTracker", "g_d_GameSettings", "gGameSetup", "lbl_801094E4")
 
 
@@ -58,8 +58,8 @@ def scenario(game, level, team, seed):
     for name in UPDATES:
         game.call(name)
     expected = cpu.mem_read(ptr, len(state))
-    counts = [game.call(name, floating=name == "fn_8006CA9C") for name in COUNTS]
-    values = [[game.call(name, i, floating=name == "starMissionMenu") for name in BY_CHARACTER] for i in range(54)]
+    counts = [game.call(name, floating=name == "ChallengeOpponentStatBonus") for name in COUNTS]
+    values = [[game.call(name, i, floating=name == "ChallengeCharStatBonus") for name in BY_CHARACTER] for i in range(54)]
     stars = [[game.call("challengeStarRelatedInd", i, j) for j in range(10)] for i in range(54)]
     if cpu.mem_read(ptr, len(state)) != expected:
         raise RuntimeError("A PowerPC query changed the mission state")

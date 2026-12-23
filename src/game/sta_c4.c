@@ -9,16 +9,20 @@
 #include "Dolphin/rand.h"
 #include "C3/control.h"
 #include "musyx/musyx.h"
-#include "game/rep_23E8.h"
-#include "game/rep_D0.h"
-#include "game/rep_1C0.h"
-#include "game/rep_1D58.h"
+#include "game/stadium_star_pickup.h"
+#include "game/stadium_collision.h"
+#include "game/stadium_render.h"
+#include "game/stadium_objects.h"
 #include "game/sta_c0.h"
 #include "game/m_sound.h"
 #include "math.h"
 #include "string.h"
 #include "static/sub.h"
-#include "static/static_80021188.h"
+#include "static/sound_system.h"
+#include "static/spani_work.h"
+#include "static/spani_enums.h"
+#include "static/graphic.h"
+#include "static/cameras.h"
 
 typedef struct StaC4Particle {
     /* 0x00 */ struct StaC4Particle* next;
@@ -182,23 +186,6 @@ typedef struct {
     /* 0x30 */ u8 bounced;
 } StaC4ShakeTask;
 
-typedef struct {
-    /* 0x00 */ u8 _00[0x48];
-    /* 0x48 */ f32 _48;
-    /* 0x4C */ f32 _4C;
-    /* 0x50 */ f32 _50;
-    /* 0x54 */ u32 _54;
-    /* 0x58 */ u32 _58;
-    /* 0x5C */ s32 _5C;
-    /* 0x60 */ u8 _60[0x69 - 0x60];
-    /* 0x69 */ u8 _69;
-} StaC4Sprite;
-
-typedef struct {
-    /* 0x00 */ StaC4Sprite* _00;
-    /* 0x04 */ u8 _04[0x8 - 0x4];
-} StaC4SpriteRef; // size: 0x8
-
 typedef struct StaC4Tex {
     /* 0x00 */ void* image;
     /* 0x04 */ void* tlut;
@@ -287,7 +274,6 @@ extern struct {
     /* 0x6C */ StaC4ActorTable* _6C;
 } gModelSystem;
 
-extern StaC4SpriteRef gSlotTable[];
 extern void* gCurrentTask;
 extern u8 gFrameBufferIndex;
 
@@ -296,8 +282,6 @@ extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
 
 extern void CopyScreenToTexture(void);
-extern void SpaniRegister(void* arg0, void* arg1, s32 arg2);
-extern void SlotTaskCreate(StaC4Task* task, SpaniDesc* desc);
 extern StaC4ActorTable* ActorObjectInitTable(u16 count);
 extern void ActorObjectCreate(StaC4ActorTable* actors, u16 first, u16 last, void* model, void* anim, s32 arg5);
 extern void ActorObjectSetDrawArgs(StaC4Model* model, s32 count, ...);
@@ -306,15 +290,10 @@ extern void AnimHdr_Relocate(void* anim);
 extern void AnimInst_Init(void* anim, StaC4Anim* state);
 extern void AnimInst_SetClip(StaC4Anim* state, s32, s32);
 extern StaC4Tex* GetScreenCopyDesc(void);
-extern void GraphicAddToDrawList(s32, void*);
 extern void ParticleListSortDepth(StaC4Emitter* emitter);
 extern void ParticleSetQuadSize(f32, f32);
 extern void ParticleDrawQuad(StaC4Particle* particle, void* arg1);
 extern StaC4Emitter* ParticleGroupCreate(BOOL (*update)(StaC4Emitter*), u8, s32, s32, s32, u8);
-extern void WorldToScreen(f32 x, f32 y, f32 z, s16* screenX, s16* screenY);
-extern void fn_800B0A14_removeQueue(void);
-extern void* fn_800B0A5C_insertQueue(void (*)(void), u16);
-extern void SlotTaskRelease(StaC4Task* task);
 extern void AnimateActorBones(StaC4Actor* actor);
 extern void ACTSetAnimation(StaC4Actor* actor, StaC4AnimBank* animBank, char* sequenceName, u16 seqNum, f32 time, f32 speed);
 extern void ACTSetAnimTime(StaC4Actor*, f32);
@@ -325,7 +304,7 @@ extern void ACTSetAnimFlag(StaC4Actor*, s32);
 static void (*lbl_3_data_1BA88[4])(s32 idx, void* arg1, StaC4Hit* hit) = {
     StaC4PropBallHit,
     StaC4PropPlaySound,
-    fn_3_F976C,
+    StaC4PropHitSpring,
     StaC4PropDispatchHit,
 };
 static StaC4Prop lbl_3_data_1BA98[50] = {
@@ -429,7 +408,7 @@ static u8 lbl_3_bss_B570;
 void StaC4QueueRefraction(void) {
     StadiumObjSetSorted();
     if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
-        PSMTXCopy(fn_80052768_getCamera(0)->view, lbl_3_data_1BE94[gFrameBufferIndex]._38);
+        PSMTXCopy(GetCamera(0)->view, lbl_3_data_1BE94[gFrameBufferIndex]._38);
         GraphicAddToDrawList(1, &lbl_3_data_1BE94[gFrameBufferIndex]);
     }
 }
@@ -465,7 +444,7 @@ void StaC4RefractionDraw(StaC4View* view) {
     Vec* pos;
     s32 n;
     MtxPtr mtx;
-    camera_803c639c_s* camera;
+    CameraView* camera;
     f32 minY;
     f32 minX;
     f32 maxY;
@@ -494,10 +473,10 @@ void StaC4RefractionDraw(StaC4View* view) {
             n++;
         }
     }
-    camera = fn_80052768_getCamera(0);
+    camera = GetCamera(0);
     mtx = view->_38;
     ProjectToTexCoords(camera, mtx, lbl_3_data_1BF6C, center[0], 21, 1);
-    ProjectToTexCoords(fn_80052768_getCamera(0), mtx, pos, uv, 400, 1);
+    ProjectToTexCoords(GetCamera(0), mtx, pos, uv, 400, 1);
     minY = minX = 16777215.0f;
     maxY = maxX = -minX;
     for (i = 0; i < 800; i += 2) {
@@ -614,8 +593,8 @@ void StaC4Setup(void** files) {
     RelocateStadiumResources(lbl_3_data_1BE80, 17, files, indices);
     lbl_3_bss_B660 = files[0];
     SpaniRegister(files[indices[16]], files[indices[15]], 5);
-    lbl_3_bss_B628 = fn_800B0A5C_insertQueue(StaC4ScreenMarkersTask, 2);
-    SlotTaskCreate(lbl_3_bss_B628, lbl_3_data_10E9C);
+    lbl_3_bss_B628 = InsertQueue(StaC4ScreenMarkersTask, 2);
+    SlotTaskCreate((SpaniTask*)lbl_3_bss_B628, lbl_3_data_10E9C);
     gModelSystem._6C = ActorObjectInitTable(16);
     ActorObjectCreate(gModelSystem._6C, 0, 0, files[indices[1]], NULL, 0);
     ActorObjectCreate(gModelSystem._6C, 1, 1, files[indices[3]], NULL, 0);
@@ -1037,7 +1016,7 @@ void StaC4PropBallHit(s32 idx, void* arg1, StaC4Hit* hit) {
         return;
     }
     if (draw->_A2 == 2) {
-        fn_3_F963C(idx, hit);
+        StaC4PropStartSpring(idx, hit);
     }
     draw->obj._74 = &gModelSystem._6C->_34[draw->_A2];
     draw->obj._80 = lbl_3_data_1BA88[draw->_A2];
@@ -1050,7 +1029,7 @@ void StaC4PropBallHit(s32 idx, void* arg1, StaC4Hit* hit) {
     }
 #endif
     draw->obj._90_5 = 0;
-    flash = fn_800B0A5C_insertQueue(StaC4PropDelayTask, 0);
+    flash = InsertQueue(StaC4PropDelayTask, 0);
     flash->timer = 90;
     flash->draw = draw;
 }
@@ -1093,14 +1072,14 @@ void StaC4PropDispatchHit(s32 idx, void* arg1, StaC4Hit* hit) {
         return;
     }
     if (draw->_A1 == 2) {
-        fn_3_F963C(idx, hit);
+        StaC4PropStartSpring(idx, hit);
     }
     draw->obj._74 = &gModelSystem._6C->_34[draw->_A2];
     draw->obj._80 = lbl_3_data_1BA88[draw->_A2];
     draw->obj._90_6 = draw->obj._90_7 && draw->obj._78 != NULL;
     draw->obj._80(idx, arg1, hit);
     draw->obj._90_5 = 0;
-    flash = fn_800B0A5C_insertQueue(StaC4PropDelayTask, 0);
+    flash = InsertQueue(StaC4PropDelayTask, 0);
     flash->timer = 90;
     flash->draw = draw;
 }
@@ -1111,17 +1090,17 @@ void StaC4PropPlaySound(s32 idx, void* arg1, StaC4Hit* hit) {
 }
 
 // .text:0x000F976C size:0x284 mapped:0x80738800
-void fn_3_F976C(s32 idx, void* arg1, StaC4Hit* hit) {
+void StaC4PropHitSpring(s32 idx, void* arg1, StaC4Hit* hit) {
     StaC4PropPlaySound(idx, arg1, hit);
-    fn_3_F963C(idx, hit);
+    StaC4PropStartSpring(idx, hit);
 }
 
 // .text:0x000F963C size:0x130 mapped:0x807386D0
-void fn_3_F963C(s32 idx, StaC4Hit* hit) {
+void StaC4PropStartSpring(s32 idx, StaC4Hit* hit) {
     StaC4ShakeTask* task;
 
     g_StadiumObjState._6B = 1;
-    task = fn_800B0A5C_insertQueue(fn_3_F934C, ((StaC4Task*)gCurrentTask)->_12 + 1);
+    task = InsertQueue(StaC4PropSpringTask, ((StaC4Task*)gCurrentTask)->_12 + 1);
     memcpy(&g_StadiumObjState._4C, &g_Ball, sizeof(Vec));
     memcpy(&g_StadiumObjState._58, &g_Ball.physicsSubstruct.velocity, sizeof(Vec));
     g_StadiumObjState._4C.y = -g_StadiumObjState._4C.y;
@@ -1136,7 +1115,7 @@ void fn_3_F963C(s32 idx, StaC4Hit* hit) {
 }
 
 // .text:0x000F934C size:0x2F0 mapped:0x807383E0
-void fn_3_F934C(void) {
+void StaC4PropSpringTask(void) {
     StaC4ShakeTask* task = gCurrentTask;
     Vec* pos = &g_StadiumObjState._4C;
     Vec* vel = &g_StadiumObjState._58;
@@ -1163,7 +1142,7 @@ void fn_3_F934C(void) {
                             task->vel.z * offset.z < 0.0f))) {
         memset(&task->offset, 0, sizeof(Vec));
         g_StadiumObjState._6B = 0;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
     } else if (speed <= 0.0f) {
         task->bounced = 1;
         PSVECScale(&task->vel, -1.0f, &task->vel);
@@ -1189,7 +1168,7 @@ void StaC4PropDelayTask(void) {
 
     if (task->timer-- == 0) {
         task->draw->obj._90_5 = 1;
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
     }
 }
 
@@ -1240,13 +1219,13 @@ void StaC4MarkerSetScreenPos(Vec* pos, s32 i) {
     s16 y;
 
     WorldToScreen(pos->x, pos->y, pos->z, &x, &y);
-    gSlotTable[lbl_3_bss_B628->_14 + i]._00->_48 = x;
-    gSlotTable[lbl_3_bss_B628->_14 + i]._00->_4C = y;
-    gSlotTable[lbl_3_bss_B628->_14 + i]._00->_50 = 0.0f;
+    gSlotTable[lbl_3_bss_B628->_14 + i].obj->_48.x = x;
+    gSlotTable[lbl_3_bss_B628->_14 + i].obj->_48.y = y;
+    gSlotTable[lbl_3_bss_B628->_14 + i].obj->_48.z = 0.0f;
 }
 
 static inline BOOL isSpriteDone(StaC4Task* task, s32 i) {
-    return gSlotTable[task->_14 + i]._00->_69 == 2 ? TRUE : FALSE;
+    return gSlotTable[task->_14 + i].obj->_69 == 2 ? TRUE : FALSE;
 }
 
 // .text:0x000F8E20 size:0x268 mapped:0x80737EB4
@@ -1258,22 +1237,22 @@ void StaC4ScreenMarkersTask(void) {
         switch (lbl_3_bss_B620[i]) {
         case 1:
             StaC4MarkerSetScreenPos(&lbl_3_bss_B5D8[i], i);
-            gSlotTable[task->_14 + i]._00->_5C = 0;
-            gSlotTable[task->_14 + i]._00->_54 |= 2;
+            gSlotTable[task->_14 + i].obj->_5C = 0;
+            gSlotTable[task->_14 + i].obj->_54 |= SPANI_FLAG_VISIBLE;
             lbl_3_bss_B620[i] = 2;
             break;
         case 2:
             StaC4MarkerSetScreenPos(&lbl_3_bss_B5D8[i], i);
             if (isSpriteDone(task, i)) {
-                gSlotTable[task->_14 + i]._00->_54 &= ~2;
+                gSlotTable[task->_14 + i].obj->_54 &= ~SPANI_FLAG_VISIBLE;
                 lbl_3_bss_B620[i] = 0;
             }
             break;
         }
     }
     if (lbl_3_bss_B5D4) {
-        fn_800B0A14_removeQueue();
-        SlotTaskRelease(lbl_3_bss_B628);
+        RemoveQueue();
+        SlotTaskRelease((SpaniTask*)lbl_3_bss_B628);
         lbl_3_bss_B5D4 = 0;
     }
 }
@@ -1354,7 +1333,7 @@ void fn_3_F8B30(void) {
 }
 
 // .text:0x000F8B04 size:0x2C mapped:0x80737B98
-void fn_3_F8B04(void) {
+void StaC4SetZModeNoWrite(void) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
 }
 
@@ -1439,14 +1418,14 @@ BOOL StaC4AmbientParticlesDraw(StaC4Emitter* emitter) {
         }
         p->delay--;
         if (p->life == 0) {
-            fn_3_F8524(p);
+            StaC4AmbientParticleRespawn(p);
         }
     } while ((p = p->next) != NULL);
     return FALSE;
 }
 
 // .text:0x000F8524 size:0x8C mapped:0x807375B8
-void fn_3_F8524(StaC4Particle* p) {
+void StaC4AmbientParticleRespawn(StaC4Particle* p) {
     if (p->index < 42) {
         p->vel.y = 0.123f;
         p->pos.x = lbl_3_rodata_2FB8.x;

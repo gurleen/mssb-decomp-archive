@@ -1,7 +1,7 @@
 #include "static/sub.h"
 #include "static/team_setup.h"
 #include "static/mission_tables.h"
-#include "static/static_800ACF14.h"
+#include "static/heap.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
 #include "static/UnknownHomes_Static.h"
@@ -9,9 +9,9 @@
 #include "string.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/mtxext.h"
+#include "static/graphic.h"
 
 extern OSThread* GXGetCurrentGXThread(void);
-extern void GraphicSetNtscOverscan(void);
 
 s32 gProgressiveScan;
 
@@ -207,7 +207,7 @@ void InsertionSort(int (*compare)(const void*, const void*), void* src, void* ds
 }
 
 // .text:0x800245EC size:0xE8
-void ProjectToTexCoords(camera_803c639c_s* camera, Mtx view, Vec* points, f32* out, s32 count, s32 arg5)
+void ProjectToTexCoords(CameraView* camera, Mtx view, Vec* points, f32* out, s32 count, s32 arg5)
 {
     Vec v;
     Mtx44 m;
@@ -275,7 +275,7 @@ void SetDisplayStateTexture(TextureDesc* tex, GXTexMapID map, u32 tlutName)
 }
 
 // .text:0x80024390 size:0x74
-void MtxToProjectionv(camera_803c639c_s* camera, f32* p, s32 type)
+void MtxToProjectionv(CameraView* camera, f32* p, s32 type)
 {
     s32 col = (type == GX_PERSPECTIVE) ? 2 : 3;
 

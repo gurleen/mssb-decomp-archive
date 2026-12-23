@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-typedef struct Unk12D0PitcherStats {
+typedef struct PitcherGameStats {
     /* 0x00 */ u16 _00;
     /* 0x02 */ u16 _02;
     /* 0x04 */ u16 _04;
@@ -25,9 +25,9 @@ typedef struct Unk12D0PitcherStats {
     /* 0x1B */ u8 _1B;
     /* 0x1C */ u8 _1C;
     /* 0x1D */ u8 _1D;
-} Unk12D0PitcherStats; // size: 0x1E
+} PitcherGameStats; // size: 0x1E
 
-typedef struct Unk12D0PlayerStats {
+typedef struct PlayerGameStats {
     /* 0x00 */ s16 _00;
     /* 0x02 */ u8 _02;
     /* 0x03 */ u8 _03;
@@ -58,6 +58,6 @@ typedef struct Unk12D0PlayerStats {
     /* 0x23 */ u8 _23;
     /* 0x24 */ u8 _24;
     /* 0x25 */ u8 _25;
-} Unk12D0PlayerStats; // size: 0x26
+} PlayerGameStats; // size: 0x26
 
 #endif // !__GAME_STAT_TYPES_H_

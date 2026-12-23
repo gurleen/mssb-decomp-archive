@@ -27,7 +27,7 @@ void AddShadowBoundsPoint(Vec pos);
 u8 GetDrawShadows(void);
 void DrawShadows(u8 enable);
 void ShadowSetLightDir(u8 index, const Vec* pos);
-void fn_800BEC00(s32 alt);
+void ShadowSetUpVectorFlipped(s32 alt);
 void ShadowSetSetupCallback(ShadowSetupCallback setup);
 void ShadowSetDrawCallback(ShadowCallback draw);
 

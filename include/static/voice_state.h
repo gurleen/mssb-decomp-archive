@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-typedef struct CrowdState {
+typedef struct CharSelectState {
     /* 0x00 */ u8 _00[0x18];
     /* 0x18 */ s16 _18[4];
     /* 0x20 */ s16 _20[4];
@@ -25,7 +25,7 @@ typedef struct CrowdState {
     /* 0x91 */ s8 _91;
     /* 0x92 */ u8 _92;
     /* 0x93 */ u8 _93;
-} CrowdState; // size: 0x94
+} CharSelectState; // size: 0x94
 
 typedef struct VoiceState {
     /* 0x00 */ u8 _00;
@@ -51,12 +51,12 @@ typedef struct VoiceState {
     /* 0x1E */ u8 _1E;
     /* 0x1F */ u8 _1F;
 #ifdef __MWERKS__
-    // MWLD includes the following CrowdState in the first common allocation.
-    /* 0x20 */ u8 reserved[sizeof(CrowdState)];
+    // MWLD includes the following CharSelectState in the first common allocation.
+    /* 0x20 */ u8 reserved[sizeof(CharSelectState)];
 #endif
 } VoiceState;
 
 extern VoiceState gMessageWindow;
-extern CrowdState gCharSelectGrid;
+extern CharSelectState gCharSelectGrid;
 
 #endif // !__STATIC_VOICE_STATE_H_

@@ -10,7 +10,7 @@ In test links with MWLD GC 1.3.2, the first common symbol in a translation unit 
 
 ## Menu work area
 
-The menu REL places a texture record at 0x1034C and a camera at 0x1A81D4. The distance is 0x197E88 bytes. The loader in [rep_0730](../src/menus/rep_0730.c) uses only the pointers at offsets 4 and 8 of that record. No menu relocation targets the space between 0x10358 and the camera.
+The menu REL places a texture record at 0x1034C and a camera at 0x1A81D4. The distance is 0x197E88 bytes. The loader in [challenge_map_enter](../src/menus/challenge_map_enter.c) uses only the pointers at offsets 4 and 8 of that record. No menu relocation targets the space between 0x10358 and the camera.
 
 With MWCC GC 2.6 and MWLD GC 1.3.2, a test link with `-common on` and the normal REL linker flags reproduced the extra allocation. Declare the [work buffer](../include/menus/work.h), eight pointers, the [camera union](../include/menus/camera.h) and a leading record in that order. MWCC emits the symbols in reverse declaration order. Inspect the result of the `-r1` link with `powerpc-eabi-objdump -t`.
 
@@ -29,11 +29,11 @@ Three adjacent pairs in [selection_state.c](../src/static/selection_state.c) hav
 
 | First object                  | Unlinked size | Second object              | Unlinked size | Linked size of first |
 | ----------------------------- | ------------- | -------------------------- | ------------- | -------------------- |
-| `VoiceState` at 0x803C5F74    | 0x20          | `CrowdState` at 0x803C6028 | 0x94          | 0xB4                 |
+| `VoiceState` at 0x803C5F74    | 0x20          | `CharSelectState` at 0x803C6028 | 0x94          | 0xB4                 |
 | `CameraCtrl` at 0x803C60BC    | 0x40          | `CameraSet` at 0x803C639C  | 0x2A0         | 0x2E0                |
 | `PadLockCounts` at 0x803C663C | 0x10          | `PadLock` at 0x803C66B0    | 0x64          | 0x74                 |
 
-All three linked sizes reproduce the observed distances. The original file boundaries remain uncertain. The combined range from 0x803C5EE0 through 0x803C677F keeps the eight-byte section alignment required by the current build. Splitting at 0x803C663C instead moves the counters forward by four bytes. [`fn_80049C80`](../src/static/static_80048EB8.c) clears 0x16 bytes at 0x803C5EE0. The next object starts on a four-byte boundary at 0x803C5EF8.
+All three linked sizes reproduce the observed distances. The original file boundaries remain uncertain. The combined range from 0x803C5EE0 through 0x803C677F keeps the eight-byte section alignment required by the current build. Splitting at 0x803C663C instead moves the counters forward by four bytes. [`MatchOptionsOpen`](../src/static/match_options_menu.c) clears 0x16 bytes at 0x803C5EE0. The next object starts on a four-byte boundary at 0x803C5EF8.
 
 ## Runtime buffers
 
@@ -45,15 +45,15 @@ All three linked sizes reproduce the observed distances. The original file bound
 | Eight `GXTlutObj`, eight `GXTexObj`                               | GC 1.3.2 | 0x60                             | 0x160           |
 | Two `sAccBuffers`, four buffer pointers                           | GC 1.3.2 | 0x18                             | 0x28            |
 
-MWLD GC 1.3.2 reproduced all three distances. The [display code](../src/C3/geoPalette/DisplayObject.c) takes a three-bit texture map index for both arrays. The [movie transfers](../src/static/movie_stream.c) use indices 0 and 1 in each direction, and [skinning](../src/C3/static_800BF074.c) alternates two sets of accumulation pointers. Keeping the additional storage inside the first object preserves the offsets under `-common off`. Separate unreferenced reservations were stripped in the main executable link.
+MWLD GC 1.3.2 reproduced all three distances. The [display code](../src/C3/geoPalette/DisplayObject.c) takes a three-bit texture map index for both arrays. The [movie transfers](../src/static/movie_stream.c) use indices 0 and 1 in each direction, and [skinning](../src/C3/SKNControl.c) alternates two sets of accumulation pointers. Keeping the additional storage inside the first object preserves the offsets under `-common off`. Separate unreferenced reservations were stripped in the main executable link.
 
 The 0x27D8 bytes between the task queue and the frusta hold 510 [sprite vertices](../include/static/sprt.h) of 0x14 bytes each. This capacity is inferred from the available space. The draw routine takes a variable count.
 
 ## Challenge scene and sound
 
-The [Challenge scene](../include/challenge/scene.h) starts at 0x472B4. The scene setup clears 0x240 bytes. Four draw records of 0x6C bytes start at 0x5C and end where the display list begins at 0x20C. The viewer tests the signed byte at 0x239. Starting a new object at 0x472B4 adds four bytes of section alignment and shifts all subsequent addresses. The scene and selection records therefore follow the last local variables in [rep_7BF0.c](../src/challenge/rep_7BF0.c).
+The [Challenge scene](../include/challenge/scene.h) starts at 0x472B4. The scene setup clears 0x240 bytes. Four draw records of 0x6C bytes start at 0x5C and end where the display list begins at 0x20C. The viewer tests the signed byte at 0x239. Starting a new object at 0x472B4 adds four bytes of section alignment and shifts all subsequent addresses. The scene and selection records therefore follow the last local variables in [rigid_body_test.c](../src/challenge/rigid_body_test.c).
 
-[work.c](../src/challenge/work.c) starts on the next suitable boundary at 0x47698. Its [sound records](../include/challenge/sound.h) include listener and emitter parameters, a MusyX listener and emitter, and the sound menu. [The two animation lookups](../src/challenge/rep_7920.c) have strides of 0x20 and 0x8. A test link with 85 animation records and five clips places the clips at the exact offset used by the original. The number of slots used in play remains unknown.
+[work.c](../src/challenge/work.c) starts on the next suitable boundary at 0x47698. Its [sound records](../include/challenge/sound.h) include listener and emitter parameters, a MusyX listener and emitter, and the sound menu. [The two animation lookups](../src/challenge/anim_clip_slots.c) have strides of 0x20 and 0x8. A test link with 85 animation records and five clips places the clips at the exact offset used by the original. The number of slots used in play remains unknown.
 
 The common symbol test reproduces 0x10 extra bytes after the selection at 0x47674 and 0x28 after the animation records at 0x4BC30. Three ranges starting at 0x474F4, 0x476A8 and 0x49AC8 still have no identified use. The original grouping of common symbols is uncertain. The rebuilt module reproduces the offsets of every referenced record and ends at 0x4C720.
 
@@ -71,7 +71,7 @@ For the pause test, use the 16 definitions from the four files in reverse file o
 
 ## Message windows
 
-The memory card UI and the menus use [the same message layout](../include/static/static_8004A1BC.h) for the window at 0x803C50E8. The menus also supply their own window to `OpenMessageBox`. With common allocation enabled, a 0x5C-byte window and a 0x24-byte [menu record](../include/menus/message_state.h) give the first symbol a linked size of 0x80. This reproduces the gap from 0x33FB4C to 0x33FBCC. The analogous texture and palette test produces 0x2C from a 0x20-byte texture and a 0xC-byte palette, matching the distance from 0x803C50B0 to 0x803C50DC.
+The memory card UI and the menus use [the same message layout](../include/static/message_box.h) for the window at 0x803C50E8. The menus also supply their own window to `OpenMessageBox`. With common allocation enabled, a 0x5C-byte window and a 0x24-byte [menu record](../include/menus/message_state.h) give the first symbol a linked size of 0x80. This reproduces the gap from 0x33FB4C to 0x33FBCC. The analogous texture and palette test produces 0x2C from a 0x20-byte texture and a 0xC-byte palette, matching the distance from 0x803C50B0 to 0x803C50DC.
 
 ## Menu sound, lineups and animations
 

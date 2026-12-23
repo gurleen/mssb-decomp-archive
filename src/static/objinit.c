@@ -7,6 +7,7 @@
 #include "C3/unktypes.h"
 #include "charPipeline/structures/Tree.h"
 #include "charPipeline/structures/List.h"
+#include "static/model_work.h"
 
 #define ALIGN32(x) (((x) + 0x1F) & ~0x1F)
 
@@ -203,11 +204,6 @@ static inline u8* GetDisplayObj(ObjDisplay** obj, ObjPalette* pal, u16 id, u8* m
     return result;
 }
 
-extern struct {
-    /* 0x00 */ u8 _00[0x60];
-    /* 0x60 */ void* _60;
-} gModelSystem;
-
 void* gActorBuffers[20];
 void* gSmallActorBuffers[28];
 u32 gActorBufferSize;
@@ -225,7 +221,7 @@ void AllocActorBuffers(s32 count) {
         i++;
     } while (i < count);
     gActorBufferSize = 0x86A0;
-    gModelSystem._60 = ActorObjectInitTable(13);
+    gModelSystem._0060 = ActorObjectInitTable(13);
 }
 
 // .text:0x80023AA4 size:0x60

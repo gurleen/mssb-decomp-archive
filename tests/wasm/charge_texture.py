@@ -45,7 +45,7 @@ def cases(game):
             events.append("trail")
         cpu.reg_write(UC_PPC_REG_PC, cpu.reg_read(UC_PPC_REG_LR))
 
-    for name in ("getAnimRelatedCoordinates", "SpawnSpray", "DCStoreRange", "fn_800B0A5C_insertQueue"):
+    for name in ("getAnimRelatedCoordinates", "SpawnSpray", "DCStoreRange", "InsertQueue"):
         pc = addr[name]
         cpu.hook_add(UC_HOOK_CODE, callback, name, begin=pc, end=pc)
 

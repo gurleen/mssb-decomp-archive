@@ -4,7 +4,7 @@
 #include "Dolphin/ar.h"
 #include "Dolphin/dvd.h"
 #include "Dolphin/os.h"
-#include "Unknown/File_0x800a64e0.h"
+#include "static/lzss_reader.h"
 
 typedef struct DvdSys {
     /* 0x000 */ OSThread thread;

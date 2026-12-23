@@ -28,7 +28,7 @@ def cases(game):
 
     def callback(cpu, address, size, name):
         a, b, c, d = (cpu.reg_read(UC_PPC_REG_3 + i) for i in range(4))
-        if name == "fn_800B0A14_removeQueue":
+        if name == "RemoveQueue":
             events.append(["remove"])
         elif name == "AnimCursor_KeyFlags":
             index = timers.index(a)
@@ -39,7 +39,7 @@ def cases(game):
             events.append(["bind", b, lists.index(c) if c else -1, d])
         cpu.reg_write(UC_PPC_REG_PC, cpu.reg_read(UC_PPC_REG_LR))
 
-    for fn in ("fn_800B0A14_removeQueue", "AnimCursor_KeyFlags", "ACTSetBoneGeo"):
+    for fn in ("RemoveQueue", "AnimCursor_KeyFlags", "ACTSetBoneGeo"):
         cpu.hook_add(UC_HOOK_CODE, callback, fn, begin=symbols[fn], end=symbols[fn])
 
     write_pointer(world + 0x60, destination)

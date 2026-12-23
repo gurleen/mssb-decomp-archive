@@ -1,0 +1,848 @@
+#include "header_rep_data.h"
+#include "static/team_setup.h"
+#include "static/mission_tables.h"
+#include "static/text_state.h"
+#include "static/save_flags.h"
+#include "static/scene.h"
+#include "static/heap.h"
+#include "menus/challenge_map_enter.h"
+#include "menus/work.h"
+#include "menus/scene.h"
+#include "menus/map_walkers.h"
+#include "menus/menu_models.h"
+#include "menus/challenge_map.h"
+#include "menus/rep_08E8.h"
+#include "static/UnknownHomes_Static.h"
+#include "Dolphin/gx.h"
+#include "Dolphin/vec.h"
+#include "string.h"
+#include "menus/challenge_tasks.h"
+#include "menus/menu_movie.h"
+#include "menus/catalog_menu.h"
+#include "static/screen_fade.h"
+#include "static/text.h"
+#include "static/character_effects.h"
+#include "static/static_80062578.h"
+#include "static/sound_bank.h"
+#include "static/dvd_work.h"
+#include "static/model.h"
+#include "static/load_queue.h"
+#include "C3/SKNControl.h"
+#include "static/sound_system.h"
+#include "static/mb_subfunc.h"
+#include "Dolphin/pad.h"
+#include "static/model_work.h"
+
+typedef struct MenuTask0730 {
+    /* 0x00 */ void (*_00)(void);
+    /* 0x04 */ u8 _04[0xC - 0x4];
+    /* 0x0C */ struct MenuTask0730* _0C;
+    /* 0x10 */ s16 _10;
+    /* 0x12 */ u8 _12[0x28 - 0x12];
+    /* 0x28 */ s8 _28;
+} MenuTask0730;
+
+extern void* gCurrentTask;
+
+extern StarMissionCompletionTracker* gMissionTracker;
+extern void* lbl_2_bss_1A8238;
+extern void* lbl_2_bss_1A8244;
+extern void* lbl_2_bss_340140;
+
+
+extern void fn_8006C488(void);
+
+
+// .data:0x00004B90 size:0x10
+u32 lbl_2_data_4B90[4] = { 0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 };
+
+// .data:0x00004BA0 size:0x8
+struct {
+    TexFile0730* _0;
+    u32 _4;
+} lbl_2_data_4BA0 = { &lbl_2_bss_1034C, 0x11775500 };
+
+// .data:0x00004BA8 size:0xC
+struct {
+    GXColor _0;
+    u32 _4[2];
+} lbl_2_data_4BA8 = { { 0x00, 0x00, 0x00, 0x00 }, { 0x01000001, 0x02010000 } };
+
+// .text:0x0001C244 size:0xF8
+void MenuGridScanUpperCells(void) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 70; i++) {
+        for (j = 0; j < 864; j++) {
+            if (i >= 35 && j >= 100 && gMenuGrid->items[i][j].fn != NULL) {
+                return;
+            }
+        }
+    }
+}
+
+// .text:0x0001C21C size:0x28
+void MapWalkerPeekPos(void) {
+    Vec pos;
+
+    MapWalkerGetPos(0, &pos);
+}
+
+// .text:0x0001C0D4 size:0x148
+void ChallengeMapInitSceneWork(void) {
+    TeamSetup* data = &gGameSetup;
+    s32 i;
+
+    lbl_2_bss_1A823C->_34 = 1;
+    memset(&gMenuSceneBuf, 0, sizeof(gMenuSceneBuf));
+    for (i = 0; i < 8; i++) {
+        gMenuScene->_197756[i] = -1;
+    }
+    MenuClearGridCells();
+    gMissionTracker->_44F2 = 0;
+    gMenuScene->_1976D6 = 0;
+    gMenuScene->_197833 = 0;
+    gMenuGrid->_162992 = 0;
+    gMenuScene->_197838 = 0;
+    gMenuScene->_197835 = 0;
+    g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
+    gMenuScene->_197863 = data->ports[0];
+    gMenuScene->_197848 = 0;
+}
+
+// .text:0x0001BFD0 size:0x104
+void MapSceneRelease(void) {
+    StreamSlotRemove(10);
+    gMenuScene->_1972BC = 1;
+    gMenuScene->selection._02 = 1;
+    gMenuScene->_1976D6 = 0;
+    gMissionTracker->_44F2 = 0;
+    if (gMenuScene->_197864 == 0) {
+        MenuRestoreHeapBounds();
+    }
+    ModelSystemReset();
+    PopSoundGroupsToBase();
+    HeapFreeLow(gSoundSystem.groups[0x26]);
+    if (gMissionTracker->_44F4 != 0) {
+        MenuFreeSpani18();
+        MenuFreeSpaniC();
+        MenuFreeSpani15();
+    } else {
+        MenuFreeSpani15();
+    }
+    MenuFreeSpani8();
+    if (gText.fonts[4] != NULL) {
+        HeapFreeLow(gText.fonts[4]);
+        gText.fonts[4] = NULL;
+    }
+    lbl_2_bss_1A823C->_34 = 0;
+}
+
+// .text:0x0001BF50 size:0x80
+void ChallengeMapIntroRelease(void) {
+    StreamSlotRemove(13);
+    gMenuScene->_1972BC = 1;
+    gMenuScene->selection._02 = 1;
+    gMenuScene->_1976D6 = 0;
+    gMissionTracker->_44F2 = 0;
+    MenuFreeSpani17();
+    lbl_2_bss_1A823C->_34 = 0;
+}
+
+// .text:0x0001B7B4 size:0x79C
+void ChallengeMapEnterStep(void) {
+    TeamSetup* data;
+    GameInitVariables* settings;
+    MenuTask0730* task;
+    MenuTask0730* sub;
+
+    task = gCurrentTask;
+    settings = &g_d_GameSettings;
+    data = &gGameSetup;
+    gMenuScene = &gMenuSceneBuf;
+    gMissionTracker = &starMissionCompletionTracker;
+    lbl_2_bss_1A8238 = starMissionCompletionTracker._1610;
+    lbl_2_bss_1A8244 = (void*)lbl_80361B20;
+    lbl_2_bss_1A823C = &lbl_800E877C;
+    gMenuGrid = &gMenuSceneBuf.main;
+    gMenuGrid2 = &gMenuSceneBuf.sub;
+    lbl_2_bss_340140 = (void*)&gModelSystem;
+    switch (lbl_2_bss_1A823C->_32) {
+    case 0:
+        fn_8006C488();
+        ModelSystemReset();
+        ChallengeMapInitSceneWork();
+        TextSetPadMask(0, -1, -1, -1);
+        lbl_2_bss_1A823C->_32 = 2;
+        break;
+    case 1:
+        if (task->_10 == 1) {
+            lbl_2_bss_1A823C->_32 = 2;
+        }
+        break;
+    case 2:
+        lbl_2_bss_1A823C->_32 = 3;
+        break;
+    case 3:
+        lbl_2_bss_1A823C->_32 = 4;
+        break;
+    case 4:
+        gMissionTracker->_44F4 = ChallengeCheckJustCleared();
+        if (gMissionTracker->_44F4 == 0) {
+            lbl_2_bss_1A823C->_32 = 12;
+        } else {
+            GXSetCopyClear(lbl_2_data_4BA8._0, 0xFFFFFF);
+            changeScene(1, 6);
+            if (gMissionTracker->_4415 >= 3) {
+                if (ChallengeMapLoadPanels() == 1) {
+                    lbl_2_bss_1A823C->_32 = 5;
+                }
+            } else {
+                lbl_2_bss_1A823C->_32 = 12;
+            }
+        }
+        break;
+    case 5:
+        sub = InsertQueue(MenuMovieOpenTask, 2);
+        sub->_28 = 0;
+        task->_10 = 0;
+        lbl_2_bss_1A823C->_32 = 6;
+        break;
+    case 6:
+        if (task->_10 == 1) {
+            lbl_2_bss_1A823C->_32 = 7;
+        }
+        break;
+    case 7:
+        gMenuGrid->_162992 = 0;
+        gMenuGrid2->_32A86 = 0;
+        MenuClearGridCells();
+        MapEnterSpawnGrid();
+        lbl_2_bss_1A823C->_32 = 8;
+        break;
+    case 8:
+        PlayStreamTrack(13);
+        sub = InsertQueue(ChallengeMapIntroTask, 2);
+        sub->_28 = 0;
+        task->_10 = 0;
+        lbl_2_bss_1A823C->_32 = 9;
+        break;
+    case 9:
+        if (task->_10 == 1) {
+            lbl_2_bss_1A823C->_32 = 10;
+        }
+        break;
+    case 10:
+        sub = InsertQueue(ChallengeMapShutdownTask, 2);
+        sub->_28 = 0;
+        task->_10 = 0;
+        lbl_2_bss_1A823C->_32 = 11;
+        break;
+    case 11:
+        if (task->_10 == 1) {
+            lbl_2_bss_1A823C->_32 = 12;
+        }
+        break;
+    case 12:
+        if (gMissionTracker->_44F4 == 0) {
+            sub = InsertQueue(ChallengeMapEnterLoadNewTask, 2);
+            sub->_28 = 0;
+            task->_10 = 0;
+            lbl_2_bss_1A823C->_32 = 13;
+        } else {
+            sub = InsertQueue(ChallengeMapEnterLoadResumeTask, 2);
+            sub->_28 = 0;
+            task->_10 = 0;
+            lbl_2_bss_1A823C->_32 = 13;
+        }
+        break;
+    case 13:
+        if (task->_10 == 1) {
+            lbl_2_bss_1A823C->_32 = 14;
+        }
+        break;
+    case 14:
+        QueueSoundFileLoad(0x26, ChallengeMapPushSoundGroup);
+        task->_10 = 0;
+        lbl_2_bss_1A823C->_32 = 15;
+        break;
+    case 15:
+        if (task->_10 == 1) {
+            lbl_2_bss_1A823C->_32 = 18;
+        }
+        break;
+    case 18:
+        switch (lbl_2_bss_1A823C->_30) {
+        case 0:
+            gMissionTracker->_441C = ChallengeCaptainToMap(data->captains[0]);
+            gMissionTracker->_441D = lbl_803CB8F0[gMissionTracker->_441C];
+            if (gMissionTracker->_1606 == 0) {
+                gMissionTracker->_1605 = 0;
+                ChallengeNewGameInit();
+                StarMissionRecheckGoals();
+            } else {
+                ChallengeContinueInit();
+                ChallengeRestoreCharRecords();
+                ChallengeRefreshCharRecords();
+                StarMissionRecheckGoals();
+                ChallengeUpdateTeamFlags();
+                ChallengeMarkCompletedChars();
+            }
+            sub = InsertQueue(MenuMoviePlayTask, 2);
+            sub->_28 = 0;
+            task->_10 = 0;
+            lbl_2_bss_1A823C->_32 = 19;
+            break;
+        case 1:
+            ChallengeRefreshCharRecords();
+            lbl_2_bss_1A823C->_32 = 23;
+            break;
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+            gMissionTracker->_44F2 = 0;
+            lbl_2_bss_1A823C->_32 = 23;
+            break;
+        case 8:
+            gMissionTracker->_44F2 = 0;
+            lbl_2_bss_1A823C->_32 = 23;
+            break;
+        }
+        break;
+    case 19:
+        if (task->_10 == 1) {
+            lbl_2_bss_1A823C->_32 = 23;
+        }
+        break;
+    case 20:
+        gMenuScene->_197746 = 7;
+        sub = InsertQueue(MapModelsLoadPhase, 2);
+        sub->_28 = 0;
+        task->_10 = 0;
+        lbl_2_bss_1A823C->_32 = 21;
+        break;
+    case 21:
+        if (task->_10 == 1) {
+            lbl_2_bss_1A823C->_32 = 22;
+        }
+        break;
+    case 22:
+        sub = InsertQueue(MapTexturesLoadTask, 2);
+        sub->_28 = 0;
+        task->_10 = 0;
+        lbl_2_bss_1A823C->_32 = 23;
+        break;
+    case 23:
+        if (task->_10 == 1) {
+            task->_10 = 0;
+            ((MenuTask0730*)gCurrentTask)->_00 = ChallengeMapSequencer;
+            lbl_2_bss_1A823C->_32 = 0;
+        }
+        break;
+    }
+    settings->FrameCountWhileNotAtMainMenu++;
+    gMenuScene->_1976C0++;
+}
+
+// .text:0x0001B6CC size:0xE8
+void ChallengeMapEnterLoadNewTask(void) {
+    MenuTask0730* task = gCurrentTask;
+    MenuTask0730* sub;
+
+    switch (task->_28) {
+    case 0:
+        sub = InsertQueue(MenuAramDataLoadTask, 2);
+        sub->_28 = 0;
+        task->_10 = 0;
+        task->_28 = 1;
+        break;
+    case 1:
+        if (task->_10 == 1) {
+            task->_28 = 2;
+        }
+        break;
+    case 2:
+        if (MenuLoadSpani8() == 1) {
+            task->_28 = 3;
+        }
+        break;
+    case 3:
+        if (MenuLoadSpani15() == 1) {
+            task->_28 = 4;
+        }
+        break;
+    case 4:
+        task->_0C->_10 = 1;
+        RemoveQueue();
+        task->_28 = 0;
+        break;
+    }
+}
+
+// .text:0x0001B5C0 size:0x10C
+void ChallengeMapEnterLoadResumeTask(void) {
+    MenuTask0730* task = gCurrentTask;
+    MenuTask0730* sub;
+
+    switch (task->_28) {
+    case 0:
+        sub = InsertQueue(MenuAramDataLoadTask, 2);
+        sub->_28 = 0;
+        task->_10 = 0;
+        task->_28 = 1;
+        break;
+    case 1:
+        if (task->_10 == 1) {
+            task->_28 = 2;
+        }
+        break;
+    case 2:
+        if (MenuLoadSpani8() == 1) {
+            task->_28 = 3;
+        }
+        break;
+    case 3:
+        if (MenuLoadSpani15() == 1) {
+            task->_28 = 4;
+        }
+        break;
+    case 4:
+        if (MenuLoadSpaniC() == 1) {
+            task->_28 = 5;
+        }
+        break;
+    case 5:
+        if (ChallengeMapLoadStagePanels() == 1) {
+            task->_28 = 6;
+        }
+        break;
+    case 6:
+        task->_0C->_10 = 1;
+        RemoveQueue();
+        task->_28 = 0;
+        break;
+    }
+}
+
+// .text:0x0001B52C size:0x94
+void ChallengeMapLoadPanelsTask(void) {
+    MenuTask0730* task = gCurrentTask;
+
+    switch (task->_28) {
+    case 0:
+        if (ChallengeMapLoadPanels() == 1) {
+            task->_28 = 1;
+        }
+        break;
+    case 1:
+        task->_28 = 6;
+        break;
+    case 6:
+        task->_0C->_10 = 1;
+        RemoveQueue();
+        task->_28 = 0;
+        break;
+    }
+}
+
+// .text:0x0001B314 size:0x218
+void MapModelsLoadPhase(void) {
+    MenuTask0730* task = gCurrentTask;
+    MenuTask0730* sub;
+    s32 i;
+
+    switch (task->_28) {
+    case 0:
+        gMenuScene->_197746 = 7;
+        sub = InsertQueue(MapModelsLoadTask, 2);
+        sub->_28 = 0;
+        task->_10 = 0;
+        task->_28 = 1;
+        break;
+    case 1:
+        if (task->_10 == 1) {
+            task->_28 = 2;
+        }
+        break;
+    case 2:
+        sub = InsertQueue(MapModelsLoadTaskStep, 2);
+        sub->_28 = 0;
+        task->_10 = 0;
+        task->_28 = 3;
+        break;
+    case 3:
+        if (task->_10 == 1) {
+            task->_28 = 12;
+        }
+        break;
+    case 4:
+        for (i = 0; i < gMenuScene->_197746; i++) {
+            MenuModelSetEnabledRaw(i, 1);
+            MenuCharSetMotion(i, 1);
+        }
+        task->_28 = 5;
+        break;
+    case 5:
+        MenuUpdateModels();
+        task->_28 = 6;
+        break;
+    case 6:
+        for (i = 0; i < gMenuScene->_197746; i++) {
+            MenuModelSetEnabledRaw(i, 0);
+        }
+        MenuUpdateModels();
+        task->_28 = 7;
+        break;
+    case 7:
+        MenuUpdateModels();
+        task->_28 = 8;
+        break;
+    case 8:
+        task->_28 = 9;
+        break;
+    case 9:
+        MenuModelsAnimateFrame();
+        task->_28 = 10;
+        break;
+    case 10:
+        for (i = 0; i < 29; i++) {
+            fn_2_8ACB0(i, 0);
+        }
+        MenuModelsAnimateFrame();
+        task->_28 = 11;
+        break;
+    case 11:
+        MenuModelsAnimateFrame();
+        task->_28 = 12;
+        break;
+    case 12:
+        task->_0C->_10 = 1;
+        RemoveQueue();
+        task->_28 = 0;
+        break;
+    }
+}
+
+// .text:0x0001B1BC size:0x158
+void MapTexturesLoadTask(void) {
+    MenuTask0730* task = gCurrentTask;
+    u32* file;
+    void* tex;
+    s32 i;
+
+    switch (task->_28) {
+    case 0:
+        lbl_2_data_4BA0._0 = &lbl_2_bss_1034C;
+        lbl_2_data_4BA0._0->file = ARAMTransfer(lbl_2_data_4B90, 0, 0, 0);
+        task->_28 = 1;
+        break;
+    case 1:
+        if (gDvdSys.transfer.idle == 1) {
+            task->_28 = 2;
+        }
+        break;
+    case 2:
+        file = lbl_2_data_4BA0._0->file;
+        i = 0;
+        tex = (u8*)file + file[i++];
+        while (i-- != 0) {
+            file[i] += (u32)file;
+        }
+        convertTextureHeader(tex);
+        lbl_2_data_4BA0._0->texture = (void*)lbl_2_data_4BA0._0->file[0];
+        EffectSetTexFile((s32)lbl_2_data_4BA0._0->texture);
+        task->_28 = 3;
+        break;
+    case 3:
+        task->_0C->_10 = 1;
+        RemoveQueue();
+        task->_28 = 0;
+        break;
+    }
+}
+
+// .text:0x0001A4C8 size:0xCF4
+void MenuGridResetAllCells(void) {
+    s32 j;
+    MenuItem0A58* entry;
+    s32 i;
+
+    for (i = 0; i < 70; i++) {
+        for (j = 0; j < 864; j++) {
+            entry = &gMenuGrid->items[i][j];
+            entry->_04 = 0;
+            entry->_06 = 0;
+            entry->_10 = 0;
+            entry->_08 = 0;
+            entry->_0A = 0;
+            entry->_0C = 0;
+            entry->_0E = 0;
+            entry->_12 = 0;
+            entry->_14 = 0;
+            entry->fn = NULL;
+        }
+    }
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 864; j++) {
+            entry = &gMenuGrid2->items[i][j];
+            entry->_04 = 0;
+            entry->_06 = 0;
+            entry->_10 = 0;
+            entry->_08 = 0;
+            entry->_0A = 0;
+            entry->_0C = 0;
+            entry->_0E = 0;
+            entry->_12 = 0;
+            entry->_14 = 0;
+            entry->fn = NULL;
+        }
+    }
+    gMenuScene->_195424 = 0;
+    gMenuScene->_195428 = 0;
+    memset(gMenuScene->_19542C, 0, sizeof(gMenuScene->_19542C));
+    memset(&gMenuScene->_1972BC, 0, sizeof(gMenuScene->_1972BC));
+    memset(&gMenuScene->selection, 0, sizeof(gMenuScene->selection));
+    gMenuScene->_197608.x = 0.0f;
+    gMenuScene->_197614.x = 0.0f;
+    gMenuScene->_197620.x = 0.0f;
+    gMenuScene->_19762C.x = 0.0f;
+    gMenuScene->_197638.x = 0.0f;
+    gMenuScene->_197644.x = 0.0f;
+    gMenuScene->_197608.y = 0.0f;
+    gMenuScene->_197614.y = 0.0f;
+    gMenuScene->_197620.y = 0.0f;
+    gMenuScene->_19762C.y = 0.0f;
+    gMenuScene->_197638.y = 0.0f;
+    gMenuScene->_197644.y = 0.0f;
+    gMenuScene->_197608.z = 0.0f;
+    gMenuScene->_197614.z = 0.0f;
+    gMenuScene->_197620.z = 0.0f;
+    gMenuScene->_19762C.z = 0.0f;
+    gMenuScene->_197638.z = 0.0f;
+    gMenuScene->_197644.z = 0.0f;
+    gMenuScene->_197668._00 = 0.0f;
+    gMenuScene->_197668._04 = 0.0f;
+    gMenuScene->_197668._08 = 0.0f;
+    gMenuScene->_197668._0C = 0.0f;
+    gMenuScene->_197668._10 = 0.0f;
+    gMenuScene->_197668._14 = 0.0f;
+    gMenuScene->_197680 = 0.0f;
+    gMenuScene->_197684 = 0;
+    gMenuScene->_197688 = 0;
+    gMenuScene->_19768C = 0;
+    gMenuScene->_197690 = 0;
+    gMenuScene->_197694 = 0;
+    gMenuScene->_197698 = 0;
+    gMenuScene->_19769C = 0;
+    gMenuScene->_1976A0 = 0;
+    gMenuScene->_1976A4 = 0;
+    gMenuScene->_1976A8 = 0;
+    gMenuScene->_1976B0 = 0;
+    gMenuScene->_1976B4 = 0;
+    gMenuScene->_1976B8 = 0;
+    gMenuScene->_1976BC = 0;
+    gMenuScene->_1976C4 = 0;
+    gMenuScene->_1976C6 = 0;
+    gMenuScene->_1976C8 = 0;
+    gMenuScene->_1976CA = 0;
+    gMenuScene->_1976CC = 0;
+    gMenuScene->_1976CE = 0;
+    gMenuScene->_1976D0 = 0;
+    gMenuScene->_1976D2 = 0;
+    gMenuScene->_1976D4 = 0;
+    gMenuScene->_1976D6 = 0;
+    gMenuScene->_1976D8 = 0;
+    gMenuScene->_1976DA = 0;
+    gMenuScene->_1976DC = 0;
+    gMenuScene->_1976E0 = 0;
+    gMenuScene->_1976E2 = 0;
+    gMenuScene->_1976E4 = 0;
+    gMenuScene->_1976E6 = 0;
+    gMenuScene->_1976E8 = 0;
+    gMenuScene->_1976EC = 0;
+    gMenuScene->_1976EA = 0;
+    gMenuScene->_1976F0 = 0;
+    gMenuScene->_1976EE = 0;
+    gMenuScene->_1976F2 = 0;
+    gMenuScene->_1976F4 = 0;
+    gMenuScene->_1976F6 = 0;
+    gMenuScene->_1976F8 = 0;
+    gMenuScene->_1976FA = 0;
+    gMenuScene->_1976FC = 0;
+    gMenuScene->_1976FE = 0;
+    gMenuScene->_197700 = 0;
+    gMenuScene->_197702 = 0;
+    gMenuScene->_197704 = 0;
+    gMenuScene->_197706 = 0;
+    gMenuScene->_197708 = 0;
+    gMenuScene->_19770A = 0;
+    gMenuScene->_19772E = 0;
+    gMenuScene->_197730 = 0;
+    gMenuScene->_197732 = 0;
+    gMenuScene->_197734 = 0;
+    gMenuScene->_197736 = 0;
+    gMenuScene->_19773C = 0;
+    gMenuScene->_19773E = 0;
+    gMenuScene->_197746 = 0;
+    gMenuScene->_197748 = 0;
+    gMenuScene->_19774A = 0;
+    gMenuScene->_19774C = 0;
+    gMenuScene->_19774E = 0;
+    gMenuScene->_197750 = 0;
+    gMenuScene->_197752 = 0;
+    gMenuScene->_197754 = 0;
+    gMenuScene->_197756[0] = 0;
+    gMenuScene->_197756[1] = 0;
+    gMenuScene->_197756[2] = 0;
+    gMenuScene->_197756[3] = 0;
+    gMenuScene->_197756[4] = 0;
+    gMenuScene->_197756[5] = 0;
+    gMenuScene->_197756[6] = 0;
+    gMenuScene->_197756[7] = 0;
+    gMenuScene->_197766 = 0;
+    gMenuScene->_197768 = 0;
+    gMenuScene->_19776A = 0;
+    gMenuScene->_19776C = 0;
+    gMenuScene->_19776E = 0;
+    gMenuScene->_197770 = 0;
+    gMenuScene->_197772 = 0;
+    gMenuScene->_197774 = 0;
+    gMenuScene->_197776 = 0;
+    gMenuScene->_197778 = 0;
+    gMenuScene->_19777A = 0;
+    gMenuScene->_19777C = 0;
+    gMenuScene->_19777E = 0;
+    gMenuScene->_197780 = 0;
+    gMenuScene->_197782 = 0;
+    gMenuScene->_197784 = 0;
+    gMenuScene->_197786 = 0;
+    gMenuScene->_197788 = 0;
+    gMenuScene->_19778A = 0;
+    gMenuScene->_19778C = 0;
+    gMenuScene->_19778E = 0;
+    gMenuScene->_197792 = 0;
+    gMenuScene->_197794 = 0;
+    gMenuScene->_197790 = 0;
+    gMenuScene->_197796 = 0;
+    gMenuScene->_197798 = 0;
+    gMenuScene->_197822 = 0;
+    gMenuScene->_197823 = 0;
+    gMenuScene->_197824 = 0;
+    gMenuScene->_197825 = 0;
+    gMenuScene->_197826 = 0;
+    gMenuScene->_197827 = 0;
+    gMenuScene->_197828 = 0;
+    gMenuScene->_19782A = 0;
+    gMenuScene->_19782B = 0;
+    gMenuScene->_19782C = 0;
+    gMenuScene->_19782D = 0;
+    gMenuScene->_19782E = 0;
+    gMenuScene->_19782F = 0;
+    gMenuScene->_197830 = 0;
+    gMenuScene->_197831 = 0;
+    gMenuScene->_197832 = 0;
+    gMenuScene->_197833 = 0;
+    gMenuScene->_197834 = 0;
+    gMenuScene->_197835 = 0;
+    gMenuScene->_197836 = 0;
+    gMenuScene->_197837 = 0;
+    gMenuScene->_197838 = 0;
+    gMenuScene->_197839 = 0;
+    gMenuScene->_19783A = 0;
+    gMenuScene->_19783B = 0;
+    gMenuScene->_19783C = 0;
+    gMenuScene->_19783D = 0;
+    gMenuScene->_19783E = 0;
+    gMenuScene->_19783F = 0;
+    gMenuScene->_197840 = 0;
+    gMenuScene->_197841 = 0;
+    gMenuScene->_197842 = 0;
+    gMenuScene->_197843 = 0;
+    gMenuScene->_197844 = 0;
+    gMenuScene->_197845 = 0;
+    gMenuScene->_197846 = 0;
+    gMenuScene->_197847 = 0;
+    gMenuScene->_197848 = 0;
+    gMenuScene->_197849 = 0;
+    gMenuScene->_19784A = 0;
+    gMenuScene->_19784B = 0;
+    gMenuScene->_19784C = 0;
+    gMenuScene->_19784D = 0;
+    gMenuScene->_19784E = 0;
+    gMenuScene->_19784F = 0;
+    gMenuScene->_197850 = 0;
+    gMenuScene->_197851 = 0;
+    gMenuScene->_197852 = 0;
+    gMenuScene->_197853 = 0;
+    gMenuScene->_197854 = 0;
+    gMenuScene->_197855 = 0;
+    gMenuScene->_197856 = 0;
+    gMenuScene->_197857 = 0;
+    gMenuScene->_197858 = 0;
+    gMenuScene->_197859 = 0;
+    gMenuScene->_19785A = 0;
+    gMenuScene->_19785B = 0;
+    gMenuScene->_19785C = 0;
+}
+
+// .text:0x0001A420 size:0xA8
+s32 ChallengeCheckJustCleared(void) {
+    s32 flag = 0;
+
+    if (lbl_2_bss_1A823C->_30 == 3) {
+        ChallengeResultTallyScores();
+        if (gMenuScene->_197843 == 0) {
+            if (gMissionTracker->_441C == 5) {
+                if (ChallengeIsWorld5FinalStepReached() != 0) {
+                    flag = 1;
+                }
+            } else if (gMissionTracker->_4426 & 0x20) {
+                flag = 1;
+            }
+        }
+    }
+    return !!flag;
+}
+
+// .text:0x0001A2AC size:0x174
+void ChallengeWaitForConfirmTask(void) {
+    MenuTask0730* task = gCurrentTask;
+
+    switch (task->_28) {
+    case 0:
+        gMenuScene->_19783E = 0;
+        changeScene(1, 6);
+        task->_28 = 1;
+        break;
+    case 1:
+        if (gScreenFade._12) {
+            task->_28 = 2;
+        }
+        break;
+    case 2:
+        if (gPadStates[gMenuScene->_197863].pressed & PAD_BUTTON_A) {
+            changeScene(3, 6);
+            task->_28 = 3;
+        }
+        break;
+    case 3:
+        if (gScreenFade._13) {
+            task->_28 = 4;
+        }
+        break;
+    case 4:
+        task->_0C->_10 = 1;
+        RemoveQueue();
+        task->_28 = 0;
+        break;
+    }
+    if (gMenuScene->_19783F == 1) {
+        ((MenuTask0730*)gCurrentTask)->_0C->_10 = 1;
+        RemoveQueue();
+        task->_28 = 0;
+    }
+}

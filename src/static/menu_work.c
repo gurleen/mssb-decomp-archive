@@ -1,6 +1,6 @@
 #include "static/menu_flags.h"
 #include "static/character_stats.h"
-#include "static/static_8004A1BC.h"
+#include "static/message_box.h"
 #include "static/uitexture.h"
 #include "Dolphin/GX/GXTypes.h"
 

@@ -51,7 +51,7 @@ def main():
     game.load_game()
     exports = [row[0] for row in GROUPS] + ["gModelSystem", "g_Minigame", "__heap_base"]
     with TemporaryDirectory() as folder:
-        sources = [("../game/rep_3310", "../game/mode_state"), "model_work"]
+        sources = [("../game/minigame_prop_models", "../game/mode_state"), "model_work"]
         module = compile_wasm(Path(folder), sources, exports)
         subprocess.run(["node", Path(__file__).with_suffix(".mjs"), module],
                        input=json.dumps(list(cases(game))), text=True, check=True)

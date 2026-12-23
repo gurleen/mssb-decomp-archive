@@ -6,7 +6,7 @@
 // have no known type and are outside the fields accessed by game code.
 u8 lbl_3_common_bss_32804[0x44];
 GameHudState gGameScene;
-lbl_3_common_bss_32718_struct g_UnkSound_32718;
+PlayCallQueue g_PlayCallQueue;
 u8 lbl_3_common_bss_32244[0x4D4];
 CameraAngleState lbl_3_common_bss_3223C;
 

@@ -61,7 +61,7 @@ def main():
         samples.append([segments, extent, hidden, offsets, colors, transform, draws.copy()])
 
     with TemporaryDirectory() as folder:
-        module = compile_wasm(Path(folder), ["static_8000BA3C"], ["DrawSpriteDisc", "__heap_base"], imports=True)
+        module = compile_wasm(Path(folder), ["sprite_anim"], ["DrawSpriteDisc", "__heap_base"], imports=True)
         subprocess.run(["node", Path(__file__).with_suffix(".mjs"), module],
                        input=json.dumps(samples), text=True, check=True)
 

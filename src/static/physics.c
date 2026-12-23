@@ -3,6 +3,10 @@
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 #include "math.h"
+#include "static/sound_system.h"
+#include "static/anim.h"
+#include "static/model.h"
+#include "static/model_work.h"
 
 // Rigid-body and rope simulation: a stick swung about one end, and a chain of nodes
 
@@ -48,21 +52,6 @@ typedef struct PhysModel {
     /* 0x18 */ PhysBone** bones;
 } PhysModel;
 
-typedef struct PhysSlot {
-    /* 0x00 */ u8 _00[0x34];
-    /* 0x34 */ PhysModel* model;
-    /* 0x38 */ u8 _38[0x90 - 0x38];
-} PhysSlot; // size: 0x90
-
-extern struct {
-    /* 0x0000 */ u8 _0000[0x60];
-    /* 0x0060 */ PhysSlot* slots;
-    /* 0x0064 */ u8 _0064[0xC38 - 0x64];
-    /* 0x0C38 */ Vec _C38;
-    /* 0x0C44 */ u8 _0C44[0x2C50 - 0xC44];
-    /* 0x2C50 */ PhysActor* fielders[13];
-} gModelSystem;
-
 typedef struct PhysTask {
     /* 0x00 */ void (*func)(void);
     /* 0x04 */ u8 _04[0x14 - 0x4];
@@ -77,10 +66,6 @@ typedef struct PhysTask {
 
 extern PhysTask* gCurrentTask;
 
-extern void fn_800B0A14_removeQueue(void);
-extern void* fn_800B0A5C_insertQueue(void (*func)(void), u16 priority);
-extern u32 AnimCursor_KeyFlags(void* anim);
-extern BOOL getAnimRelatedCoordinates(int, int, Vec*);
 
 typedef struct PhysState {
     /* 0x00 */ Mtx mtx;
@@ -120,7 +105,7 @@ u8 lbl_803CBCA1;
 u8 lbl_803CBCA0;
 
 // .text:0x80039A4C size:0x5C
-void fn_80039A4C(void)
+void RodReset(void)
 {
     lbl_800F79B8.state = -1;
     lbl_803CBCA2 = 0;
@@ -371,7 +356,7 @@ void RodUpdateHeld(PhysActor* actor, PhysModel* model, u8 index)
         child->mtx[2][3] = p.z;
         st->state++;
     } else {
-        PSMTXTrans(m, gModelSystem._C38.x, gModelSystem._C38.y, gModelSystem._C38.z);
+        PSMTXTrans(m, gModelSystem.actorData[0].pos.x, gModelSystem.actorData[0].pos.y, gModelSystem.actorData[0].pos.z);
         PSMTXInverse(m, m);
         RodStep(st, -0.12675f, 1.8f);
         child = model->bones[actor->bones[st->_80]];
@@ -386,7 +371,7 @@ void RodUpdateHeld(PhysActor* actor, PhysModel* model, u8 index)
 }
 
 // .text:0x80038EC4 size:0x44
-void fn_80038EC4(PhysActor* actor, PhysModel** ref, s32 index)
+void RodStartAndUpdateHeld(PhysActor* actor, PhysModel** ref, s32 index)
 {
     if (lbl_800F79B8.state < 0) {
         lbl_800F79B8.state = 0;
@@ -683,7 +668,7 @@ void RodSyncToJoint(RigidBody* body, Vec* pos, Quaternion* rot, Vec* prevPos, Qu
 }
 
 // .text:0x800383BC size:0x5C
-MtxPtr fn_800383BC(RigidBody* body)
+MtxPtr BodyUpdateMatrices(RigidBody* body)
 {
     PSMTXQuat(body->rot, &body->quat);
     PSMTXInverse(body->rot, body->invRot);
@@ -883,8 +868,8 @@ void RodAttachToJoint(RigidBody* body, s32 fielder, void (*callback)(s32), u16 b
 {
     PhysTask* task;
 
-    if (gModelSystem.fielders[fielder] != NULL) {
-        task = fn_800B0A5C_insertQueue(RodFollowJointTask, 0x6001);
+    if (gModelSystem.actors[fielder] != NULL) {
+        task = InsertQueue(RodFollowJointTask, 0x6001);
         task->body = body;
         task->fielder = fielder;
         task->bone = bone;
@@ -900,15 +885,15 @@ void RodFollowJointTask(void)
     Vec pos;
     Quaternion q;
     PhysTask* task = gCurrentTask;
-    PhysActor* actor = gModelSystem.fielders[task->fielder];
-    u16 bone = actor != NULL ? actor->bones[task->bone] : 0xFFFF;
+    ModelActor* actor = gModelSystem.actors[task->fielder];
+    u16 bone = actor != NULL ? actor->joints[task->bone] : 0xFFFF;
 
-    PSMTXCopy(gModelSystem.slots[actor->slot].model->bones[bone]->mtx, m);
+    PSMTXCopy(gModelSystem._0060->slots[actor->_255].node->bones[bone]->mtx, m);
     m[2][3] = 0.0f;
     m[1][3] = 0.0f;
     m[0][3] = 0.0f;
     C_QUATMtx(&q, m);
-    getAnimRelatedCoordinates(task->fielder, task->bone, &pos);
+    getAnimRelatedCoordinates(task->fielder, task->bone, (struct _VecXYZ*)&pos);
     if (AnimCursor_KeyFlags(task->anim) & 0x10000000) {
         RodSyncToJoint(task->body, &pos, &q, &task->pos, &task->rot);
         gCurrentTask->func = RodFollowJointEnd;
@@ -921,7 +906,7 @@ void RodFollowJointTask(void)
 // .text:0x80037964 size:0x20
 void RodFollowJointEnd(void)
 {
-    fn_800B0A14_removeQueue();
+    RemoveQueue();
 }
 
 // .text:0x80037768 size:0x1FC

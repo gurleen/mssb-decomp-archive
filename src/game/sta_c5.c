@@ -1,7 +1,8 @@
 #include "game/sta_c5.h"
 #include "C3/sort.h"
-#include "static/static_800ACF14.h"
+#include "static/heap.h"
 #include "game/UnknownHomes_Game.h"
+#include "static/task.h"
 #define REP_HEADER_DATA repHeaderData_3_2C60
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -12,14 +13,20 @@
 #include "musyx/musyx.h"
 #include "string.h"
 #include "math.h"
-#include "game/rep_1D58.h"
-#include "game/rep_AC8.h"
-#include "game/rep_540.h"
+#include "game/stadium_objects.h"
+#include "game/fielding.h"
+#include "game/ball_physics.h"
 #include "game/m_sound.h"
-#include "game/rep_1838.h"
-#include "game/rep_23E8.h"
-#include "game/rep_D0.h"
+#include "game/game_math.h"
+#include "game/stadium_star_pickup.h"
+#include "game/stadium_collision.h"
 #include "Dolphin/rand.h"
+#include "game/play_state.h"
+#include "static/uitexture.h"
+#include "static/graphic.h"
+#include "static/sub.h"
+#include "static/ground_contact.h"
+#include "static/model.h"
 
 
 typedef struct {
@@ -137,7 +144,7 @@ typedef struct StaC5Draw {
     /* 0xC9 */ u8 _C9[0xE8 - 0xC9];
 } StaC5Draw; // size: 0xE8
 
-typedef struct StaC5Ball {
+typedef struct StaC5Launcher {
     /* 0x00 */ Control control;
     /* 0x44 */ u8 _44[0x74 - 0x44];
     /* 0x74 */ StaC5Model* _74;
@@ -156,7 +163,7 @@ typedef struct StaC5Ball {
     /* 0xC0 */ f32 _C0;
     /* 0xC4 */ u8 _C4;
     /* 0xC5 */ u8 _C5;
-} StaC5Ball;
+} StaC5Launcher;
 
 typedef struct {
     /* 0x00 */ u16 count;
@@ -188,8 +195,6 @@ extern struct {
 } gModelSystem;
 
 extern u8 gFrameBufferIndex;
-extern void GraphicAddToDrawList(s32, void*);
-extern void fn_800B0A14_removeQueue(void);
 extern void ActorObjectUpdateBones(StaC5Model* model);
 
 extern void AnimateActorBones(StaC5Actor* actor);
@@ -241,7 +246,6 @@ extern void AnimHdr_Relocate(void* anim);
 extern void AnimInst_Init(void* anim, StaC5Anim* state);
 extern void AnimInst_SetClip(StaC5Anim* state, s32, s32);
 extern void ACTSetAnimFlag(StaC5Actor* actor, s32 flag);
-extern void fn_800B0A5C_insertQueue(void (*func)(void), s32 arg);
 
 extern void ParticleListSortDepth(StaC5Emitter* emitter);
 extern void ParticleGroupFree(StaC5Emitter* emitter);
@@ -303,37 +307,11 @@ typedef struct {
     /* 0x04 */ void (*_04)(void);
 } StaC5View; // size: 0x8
 
-typedef struct {
-    /* 0x000 */ Vec pos;
-    /* 0x00C */ u8 _00C[0x15C - 0x00C];
-    /* 0x15C */ f32 _15C;
-    /* 0x160 */ u8 _160[0x16C - 0x160];
-    /* 0x16C */ f32 _16C;
-    /* 0x170 */ u8 _170[0x17A - 0x170];
-    /* 0x17A */ s16 _17A;
-    /* 0x17C */ u8 _17C[0x210 - 0x17C];
-    /* 0x210 */ u8 _210;
-    /* 0x211 */ u8 _211[0x217 - 0x211];
-    /* 0x217 */ u8 _217;
-    /* 0x218 */ u8 _218[0x268 - 0x218];
-} StaC5Fielder; // size: 0x268
-
-extern StaC5Fielder g_Fielders[9];
-extern s32 TexelOffset4x4(s32 x, s32 y, s32 width, s32 bytes);
 extern bool IsPointInView(Vec* pos);
-extern void SpawnBallImpactEffect(Vec* pos, s32 type, f32 arg2, f32 arg3);
-extern BOOL ModelPartTransformPoint(s32, s32, Vec*);
 extern s32 GetCurrentCamera(void);
-extern void CopyScreenToTexture(void);
-extern void* GetScreenCopyDesc(void);
-extern void SetDisplayStateTexture(void* tex, s32, s32);
 extern void DOSetWorldMatrix(StaC5Shape* shape, MtxPtr m);
 
-extern struct {
-    /* 0x00 */ u8 _00[0x1D];
-    /* 0x1D */ u8 _1D;
-} lbl_803C5090;
-extern camera_803c639c_s* GetCameraSnapshot(s32 idx);
+extern CameraView* GetCameraSnapshot(s32 idx);
 
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
@@ -481,8 +459,8 @@ static inline StaC5Model* getModel(u8 idx) {
     return &gModelSystem._6C->models[idx];
 }
 
-static inline void linkBallToPitcher(StaC5Ball* ball, s32 i) {
-    if (g_d_GameSettings.GameModeSelected == 7) {
+static inline void linkLauncherToBezierObj(StaC5Launcher* ball, s32 i) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         ball->_A0 = NULL;
     } else {
         ball->_A0 = &g_StadiumObjState._00[lbl_3_bss_B21D + i];
@@ -533,7 +511,7 @@ void StaC5Setup(void** files) {
     g_StadiumObjState._18 = StadiumObjSetSorted;
     g_StadiumObjState._1C = StadiumSoundUpdate;
     lbl_3_bss_B15C = 1;
-    if (g_d_GameSettings.GameModeSelected != 7) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         StadiumSetFreeHook(StaC5OnFree);
     }
     lbl_3_bss_AEE8 = 0;
@@ -623,7 +601,7 @@ void StaC5Setup(void** files) {
     draw = g_StadiumObjState._00;
     entry = draw;
 
-    if (g_d_GameSettings.GameModeSelected != 7) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
 #ifdef __MWERKS__
         u8 previousPitcher = pitcherModel;
 #endif
@@ -693,19 +671,19 @@ void StaC5Setup(void** files) {
         entry->_9D = 1;
         entry->_9C = ballIndex;
         entry->_C5 = count;
-        linkBallToPitcher((StaC5Ball*)entry, ballIndex);
+        linkLauncherToBezierObj((StaC5Launcher*)entry, ballIndex);
         entry->_C4 = 0;
         draw->_74 = &gModelSystem._6C->models[ballModel];
         draw->_78 = files[indices[10]];
-        draw->_7C = StaC5BezierObjTick;
+        draw->_7C = StaC5LauncherTick;
         draw->_80 = StaC5BallPathChanged;
         draw->_90_7 = 1;
         draw->_90_6 = draw->_90_7 && draw->_78 != NULL;
-        StaC5BezierObjStop((StaC5Ball*)entry);
+        StaC5LauncherStop((StaC5Launcher*)entry);
         draw->_90_5 = 1;
         draw->_92 = 0xFF;
         draw->_8C = NULL;
-        draw->_84 = fn_3_F469C;
+        draw->_84 = StaC5LauncherDrawStub;
         draw->_94 = 0;
         draw->_96 = -1;
         draw->_98 = 1;
@@ -715,7 +693,7 @@ void StaC5Setup(void** files) {
     }
 
     end = FALSE;
-    if (g_d_GameSettings.GameModeSelected != 7) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         fieldCursor = prop2;
         lbl_3_bss_B21B = count;
         for (i = 0; i < 5; i++, count++) {
@@ -749,7 +727,7 @@ void StaC5Setup(void** files) {
             lbl_3_bss_B21C++;
             prop2 = ++fieldCursor;
         }
-        fn_800B0A5C_insertQueue(fn_3_F0184, 0x6001);
+        InsertQueue(StaC5RollingObjAttachTask, 0x6001);
     }
 
     entry->_9D = 3;
@@ -784,12 +762,12 @@ void StaC5Setup(void** files) {
     draw[1]._90_5 = 1;
     draw[1]._92 = 0xFF;
     draw[1]._8C = &lbl_3_bss_B1BC;
-    draw[1]._84 = fn_3_EEFA4;
+    draw[1]._84 = StaC5SetZModeNoWrite;
     draw[1]._88 = NULL;
     draw[1]._94 = 0;
     draw[1]._96 = -1;
     draw[1]._98 = 1;
-    fn_800B0A5C_insertQueue(StaC5ScreenWarpTask, 5);
+    InsertQueue(StaC5ScreenWarpTask, 5);
 
     draw[2]._9D = 5;
     draw[2]._74 = &gModelSystem._6C->models[(u8)(j + 3)];
@@ -837,7 +815,7 @@ void StaC5Setup(void** files) {
     }
 
     g_StadiumObjState._48 = NULL;
-    if (g_d_GameSettings.GameModeSelected != 7) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         RebuildSlotGroups();
     }
     lbl_3_bss_B11C[0][0] = 0.01f;
@@ -1059,7 +1037,7 @@ void BuildSlotEntryList(MtxPtr view, StadiumSort1D58* sort) {
     StaC5Draw* draw;
     s32 i;
     s32 n;
-    StaC5Ball* ball;
+    StaC5Launcher* ball;
     StadiumSort1D58 tmp;
     void* buf;
     s32 m;
@@ -1106,7 +1084,7 @@ void BuildSlotEntryList(MtxPtr view, StadiumSort1D58* sort) {
         MergeSort(&sort[m], buf, g_StadiumObjState._30 - m, sizeof(StadiumSort1D58), StaC5DepthCompare);
         HeapFreeHigh(buf);
         for (i = 0; i < lbl_3_bss_B220; i++) {
-            ball = (StaC5Ball*)&g_StadiumObjState._00[lbl_3_bss_B21F + i];
+            ball = (StaC5Launcher*)&g_StadiumObjState._00[lbl_3_bss_B21F + i];
             a = StaC5FindObjByKey(ball->_C5);
 #ifdef __MWERKS__
             // Keep the sort table in a separate register for the inlined partner lookup.
@@ -1201,7 +1179,7 @@ s32 StaC5FindObjByKey(u8 id) {
 }
 
 // .text:0x000F5C30 size:0x248 mapped:0x80734CC4
-void StaC5BezierObjStop(StaC5Ball* obj) {
+void StaC5LauncherStop(StaC5Launcher* obj) {
     obj->pos.x = lbl_3_data_1B884[obj->_9C].pos.x;
     obj->pos.y = lbl_3_data_1B884[obj->_9C].pos.y;
     obj->pos.z = lbl_3_data_1B884[obj->_9C].pos.z;
@@ -1230,18 +1208,18 @@ void StaC5BezierObjStop(StaC5Ball* obj) {
 }
 
 // .text:0x000F56CC size:0x564 mapped:0x80734760
-void StaC5BezierObjTick(void* arg) {
-    StaC5Ball* obj = arg;
+void StaC5LauncherTick(void* arg) {
+    StaC5Launcher* obj = arg;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         return;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
-        StaC5BezierObjStop(obj);
-        obj->_7C = fn_3_F46A0;
+        StaC5LauncherStop(obj);
+        obj->_7C = StaC5LauncherInningTransitionTick;
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
-            StaC5BezierObjStop(obj);
+            StaC5LauncherStop(obj);
         }
         if (lbl_3_bss_AEE1) {
             lbl_3_bss_AEE1 = 0;
@@ -1260,17 +1238,17 @@ void StaC5BezierObjTick(void* arg) {
         case 0:
         case 1:
         case 2:
-            StaC5BezierObjAimAtBall(obj);
+            StaC5LauncherAimAtBall(obj);
             break;
         case 3:
-            fn_3_F4BA0(obj);
+            StaC5LauncherEaseHome(obj);
             break;
         }
     }
 }
 
 // .text:0x000F4FBC size:0x710 mapped:0x80734050
-void StaC5BezierObjAimAtBall(StaC5Ball* obj) {
+void StaC5LauncherAimAtBall(StaC5Launcher* obj) {
     Vec dir;
     Vec unit;
     Vec fwd = { 0.0f, 0.0f, -1.0f };
@@ -1318,7 +1296,7 @@ void StaC5BezierObjAimAtBall(StaC5Ball* obj) {
     case 1:
         if (g_Ball.physicsSubstruct.velocity.y < 0.0f) {
             obj->_A0->_C1 = 1;
-            fn_3_F4C4C(obj);
+            StaC5LauncherSetRecoilVelocity(obj);
             obj->_C4 = 3;
             dir.x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
             dir.y = 0.0f;
@@ -1349,7 +1327,7 @@ void StaC5BezierObjAimAtBall(StaC5Ball* obj) {
                 dir.z = 45.0f;
             }
             StaC5BezierObjStartPath(obj->_A0, dir.x, dir.z);
-            fn_3_F4C4C(obj);
+            StaC5LauncherSetRecoilVelocity(obj);
             obj->_A0->_C1 = 1;
             obj->_C4 = 3;
             playStadiumSound(0);
@@ -1401,7 +1379,7 @@ void StaC5PickObjForBall(void) {
 }
 
 // .text:0x000F4D00 size:0xAC mapped:0x80733D94
-void fn_3_F4D00(StaC5Ball* obj) {
+void StaC5LauncherEaseHomeCopy(StaC5Launcher* obj) {
     Vec d;
     Vec target;
 
@@ -1416,7 +1394,7 @@ void fn_3_F4D00(StaC5Ball* obj) {
 }
 
 // .text:0x000F4C4C size:0xB4 mapped:0x80733CE0
-void fn_3_F4C4C(StaC5Ball* obj) {
+void StaC5LauncherSetRecoilVelocity(StaC5Launcher* obj) {
     f32 angle = -obj->_C0;
 
     angle = 0.017453292f * angle;
@@ -1428,7 +1406,7 @@ void fn_3_F4C4C(StaC5Ball* obj) {
 }
 
 // .text:0x000F4BA0 size:0xAC mapped:0x80733C34
-void fn_3_F4BA0(StaC5Ball* obj) {
+void StaC5LauncherEaseHome(StaC5Launcher* obj) {
     Vec target;
     Vec d;
 
@@ -1443,8 +1421,8 @@ void fn_3_F4BA0(StaC5Ball* obj) {
 }
 
 // .text:0x000F46A0 size:0x500 mapped:0x80733734
-void fn_3_F46A0(void* arg) {
-    StaC5Ball* obj = arg;
+void StaC5LauncherInningTransitionTick(void* arg) {
+    StaC5Launcher* obj = arg;
     Vec dir;
     Vec fwd = { 0.0f, 0.0f, -1.0f };
     Vec up = { 0.0f, 1.0f, 0.0f }; // Unused, retained next to fwd in .rodata
@@ -1461,8 +1439,8 @@ void fn_3_F46A0(void* arg) {
     obj->_C0 = -angle;
     CTRLSetRotation(&obj->control, 0.0f, obj->_C0, 0.0f);
     if (g_GameLogic.gameStatus != GAME_STATUS_INNING_TRANSITION) {
-        StaC5BezierObjStop(obj);
-        obj->_7C = StaC5BezierObjTick;
+        StaC5LauncherStop(obj);
+        obj->_7C = StaC5LauncherTick;
         return;
     }
     StaC5BezierObjUpdate(obj->_A0);
@@ -1470,7 +1448,7 @@ void fn_3_F46A0(void* arg) {
     case 0:
         if (!lbl_3_bss_AEE1) {
             StaC5BezierObjStartPath(obj->_A0, lbl_3_bss_AEEC, lbl_3_data_1BA48);
-            fn_3_F4C4C(obj);
+            StaC5LauncherSetRecoilVelocity(obj);
             obj->_A0->_C1 = 1;
             obj->_C4 = 3;
             lbl_3_bss_AEE1 = 1;
@@ -1478,7 +1456,7 @@ void fn_3_F46A0(void* arg) {
         }
         break;
     case 3:
-        fn_3_F4BA0(obj);
+        StaC5LauncherEaseHome(obj);
         if ((u8)obj->_A0->_C1 == 0) {
             lbl_3_bss_AEE1 = 0;
         }
@@ -1487,7 +1465,7 @@ void fn_3_F46A0(void* arg) {
 }
 
 // .text:0x000F469C size:0x4 mapped:0x80733730
-void fn_3_F469C(void) {
+void StaC5LauncherDrawStub(void) {
     return;
 }
 
@@ -1574,7 +1552,7 @@ BOOL StaC5PathFxUpdate(StaC5Emitter* emitter) {
 
 // .text:0x000F3BB0 size:0x120 mapped:0x80732C44
 void StaC5BezierObjReset(StaC5Draw* draw) {
-    fn_3_F3AE0(draw);
+    StaC5BezierObjInitPose(draw);
     draw->_C1 = 0;
     draw->_90_7 = 1;
     draw->_74 = &gModelSystem._6C->models[lbl_3_bss_B219 + draw->_9C];
@@ -1583,7 +1561,7 @@ void StaC5BezierObjReset(StaC5Draw* draw) {
 }
 
 // .text:0x000F3AE0 size:0xD0 mapped:0x80732B74
-void fn_3_F3AE0(StaC5Draw* draw) {
+void StaC5BezierObjInitPose(StaC5Draw* draw) {
     f32 angle;
     f32 x;
     f64 z;
@@ -1608,7 +1586,7 @@ void StaC5ObjSetPose(StaC5Draw* draw, f32 x, f32 y, f32 z, f32 rotY) {
 }
 
 // .text:0x000F3A04 size:0x58 mapped:0x80732A98
-void fn_3_F3A04(StaC5Draw* draw) {
+void StaC5IterateBonesStub(StaC5Draw* draw) {
     u32 i;
     StaC5Actor* actor = draw->_74->_00;
 
@@ -1735,7 +1713,7 @@ void MoveBallAlongBezier(StaC5Draw* draw) {
         for (i = 0; i < lbl_3_bss_B21C; i++) {
             other = &g_StadiumObjState._00[lbl_3_bss_B21B + i];
             if (other->_C6 < 3) {
-                fn_3_F2724(draw, other);
+                StaC5BezierObjSquashRollingObj(draw, other);
             }
         }
     }
@@ -1744,7 +1722,7 @@ void MoveBallAlongBezier(StaC5Draw* draw) {
 }
 
 // .text:0x000F2724 size:0x214 mapped:0x807317B8
-void fn_3_F2724(StaC5Draw* draw, StaC5Draw* target) {
+void StaC5BezierObjSquashRollingObj(StaC5Draw* draw, StaC5Draw* target) {
     Vec d;
     f32 sn;
     f32 cs;
@@ -1786,7 +1764,7 @@ s32 StaC5BezierObjFindHitFielder(StaC5Draw* draw) {
     f32 z;
     f32 range;
     u32 i;
-    StaC5Fielder* fielder;
+    InMemFielderType* fielder;
 
     sn = sin(-(0.017453292f * draw->_B4));
     cs = cos(-(0.017453292f * draw->_B4));
@@ -1959,8 +1937,8 @@ void StaC5BezierObjUpdate(StaC5Draw* draw) {
             SoundRemoveEmitter(lbl_3_data_1B820);
             lbl_3_data_1B820 = -1;
             playStadiumSound(3);
-            fn_3_F3A04(draw);
-            fn_3_F18A4(draw);
+            StaC5IterateBonesStub(draw);
+            StaC5BezierObjStartWallHitAnim(draw);
         } else if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
             idx = StaC5BezierObjFindHitFielder(draw);
             if ((s8)idx > -1) {
@@ -1975,7 +1953,7 @@ void StaC5BezierObjUpdate(StaC5Draw* draw) {
 }
 
 // .text:0x000F18A4 size:0x98 mapped:0x80730938
-void fn_3_F18A4(StaC5Draw* draw) {
+void StaC5BezierObjStartWallHitAnim(StaC5Draw* draw) {
     StaC5Model* model = &gModelSystem._6C->models[lbl_3_bss_B218];
 
     draw->_74 = model;
@@ -2130,7 +2108,7 @@ static inline void turnTowardHome(StaC5Draw* draw) {
 // .text:0x000F082C size:0x778 mapped:0x8072F8C0
 void StaC5RollingObjFindFielder(StaC5Draw* draw) {
     Vec next;
-    StaC5Fielder* fielder;
+    InMemFielderType* fielder;
     u32 i;
     f32 x;
     f32 z;
@@ -2203,7 +2181,7 @@ void StaC5RollingObjFollowFielder(StaC5Draw* draw) {
     Vec dir;
     Vec right = { 1.0f, 0.0f, 0.0f };
     StaC5Player* player;
-    StaC5Fielder* fielder;
+    InMemFielderType* fielder;
     StaC5Draw* other;
     f32 angle;
     u32 i;
@@ -2266,25 +2244,25 @@ void StaC5RollingObjFollowFielder(StaC5Draw* draw) {
 }
 
 // .text:0x000F0184 size:0xA0 mapped:0x8072F218
-void fn_3_F0184(void) {
+void StaC5RollingObjAttachTask(void) {
     u32 i;
     StaC5Draw* draw;
 
     if (lbl_3_bss_AEE8) {
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         lbl_3_bss_AEE8 = 0;
         return;
     }
     for (i = 0; i < lbl_3_bss_B21C; i++) {
         draw = &g_StadiumObjState._00[i + lbl_3_bss_B21B];
         if (draw != NULL && draw->_C6 == 3) {
-            fn_3_EFB54(draw);
+            StaC5RollingObjAttachToFielder(draw);
         }
     }
 }
 
 // .text:0x000EFB54 size:0x630 mapped:0x8072EBE8
-void fn_3_EFB54(StaC5Draw* draw) {
+void StaC5RollingObjAttachToFielder(StaC5Draw* draw) {
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec off;
     Vec right = { 1.0f, 0.0f, 0.0f };
@@ -2601,7 +2579,7 @@ void StaC5PropBallHit(s32 idx) {
         draw->_BC = 0.5f;
         draw->_C6 = 4;
         StaC5ClearBoneCtrlFlags(draw);
-        if (g_Ball.AtBat_ContactResult != 2 && gameInitOptions.starSkillsSetting) {
+        if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FIELDED && gameInitOptions.starSkillsSetting) {
             CTRLGetTranslation(&draw->control, &pos.x, &pos.y, &pos.z);
             StadiumFxSetPropPosition(pos.x, pos.y - 5.0f, pos.z);
             draw->_C8 = 1;
@@ -2617,14 +2595,14 @@ void fn_3_EEFD0(void) {
 }
 
 // .text:0x000EEFA4 size:0x2C mapped:0x8072E038
-void fn_3_EEFA4(void) {
+void StaC5SetZModeNoWrite(void) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
 }
 
 // .text:0x000EEF24 size:0x80 mapped:0x8072DFB8
 void StaC5ScreenWarpTask(void) {
     if (!gModelSystem._3088) {
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
     } else if (gModelSystem._307E) {
         ActorObjectUpdateBones(lbl_3_bss_B55C);
         StaC5ScreenWarpDrift();
@@ -2639,7 +2617,7 @@ void StaC5ScreenWarpDraw(void) {
     StaC5Bone* bone;
     Vec pos;
 
-    lbl_803C5090._1D = 1;
+    lbl_803C5090.flags = 1;
     CopyScreenToTexture();
     SetDisplayStateTexture(GetScreenCopyDesc(), 0, 0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
@@ -2729,7 +2707,7 @@ void StaC5ScreenWarpSetupTev(Vec* pos) {
     Mtx view;
     Vec dir;
     Vec down = { 0.0f, -1.0f, 0.0f };
-    camera_803c639c_s* camera;
+    CameraView* camera;
     f32 dist;
     f32 scale;
     f32 range;
@@ -2737,7 +2715,7 @@ void StaC5ScreenWarpSetupTev(Vec* pos) {
     s32 scaleT;
     f32 tilt;
 
-    camera = fn_80052768_getCamera(GetCurrentCamera());
+    camera = GetCamera(GetCurrentCamera());
     PSVECSubtract(&camera->eye, &camera->target, &dir);
     if (PSVECMag(&dir)) {
         PSVECNormalize(&dir, &dir);

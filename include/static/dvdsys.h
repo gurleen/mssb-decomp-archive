@@ -5,10 +5,10 @@
 #include "mssbTypes.h"
 #include "Dolphin/dvd.h"
 
-#include "Unknown/File_0x800a64e0.h"
+#include "static/lzss_reader.h"
 
-u32 fn_800A6870(u8 on, u32 timeout);
-void fn_800A6890(u32 request);
+u32 DvdSysSetTimeout(u8 on, u32 timeout);
+void DvdSysOnAramWriteDone(u32 request);
 void DvdSysResumeDecompressThread(u32 request);
 void DvdReadThread(void);
 void DvdStreamStop(void);
@@ -23,6 +23,6 @@ void DvdCancelFreeCallback(s32 result, DVDCommandBlock* block);
 void DvdSysInit(void);
 void DvdDecompressThread(void);
 void DvdHandleResult(s32 result, DVDFileInfo* fileInfo);
-void fn_800A7AD4(void);
+void DvdSysNoopCallback(void);
 
 #endif // !__STATIC_DVDSYS_H_

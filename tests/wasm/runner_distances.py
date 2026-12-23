@@ -45,7 +45,7 @@ def main():
         pairs.append([left, right, results])
 
     with TemporaryDirectory() as folder:
-        module = compile_wasm(Path(folder), [Path("src/game/rep_36D8.c")], [*CALLBACKS, "__heap_base"])
+        module = compile_wasm(Path(folder), [Path("src/game/chain_chomp_sprint.c")], [*CALLBACKS, "__heap_base"])
         subprocess.run(["node", Path(__file__).with_suffix(".mjs"), module],
                        input=json.dumps([CALLBACKS, pairs]), text=True, check=True)
 

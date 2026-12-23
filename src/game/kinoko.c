@@ -9,15 +9,14 @@
 #include "Dolphin/os.h"
 #include "string.h"
 #include "static/sub.h"
+#include "static/sound_system.h"
+#include "static/graphic.h"
+#include "static/cameras.h"
 
 extern u8 gFrameBufferIndex;
 
 extern void ModelSlotSetTevHook(s8, void*);
-extern s32 GetCurrentCamera(void);
 extern BOOL ModelPartTransformPoint(s32, s32, Vec*);
-extern void GraphicAddToDrawList(s32, void*);
-extern void fn_800B0A14_removeQueue(void);
-extern void fn_800B0A5C_insertQueue(void (*)(void), s32);
 
 typedef struct {
     /* 0x0000 */ RibbonEffect ribbons[6][25];
@@ -26,9 +25,9 @@ typedef struct {
     /* 0x19D8 */ u8 _19D8[4];
     /* 0x19DC */ s8 _19DC;
     /* 0x19DD */ u8 _19DD;
-} lbl_3_data_28928_s; // size 0x19E0
+} KinokoRibbonState; // size 0x19E0
 
-static lbl_3_data_28928_s lbl_3_data_28928 = { 0 };
+static KinokoRibbonState lbl_3_data_28928 = { 0 };
 
 static u8 lbl_3_data_2A308[6][4] = {
     { 0xFF, 0x00, 0x00, 0xC8 },
@@ -83,7 +82,7 @@ void KinokoRibbonsStart(s8 arg0) {
     lbl_3_data_28928._19DD = 1;
     lbl_3_data_28928._19D4 = 1;
     KinokoRibbonsInitPoints();
-    fn_800B0A5C_insertQueue(KinokoRibbonsTask, 0);
+    InsertQueue(KinokoRibbonsTask, 0);
 }
 
 // .text:0x0016B884 size:0xB10 mapped:0x807AA918
@@ -191,12 +190,12 @@ void KinokoRibbonsTask(void) {
     u8 alpha;
 
     if (g_d_GameSettings._55 != 0 || g_Minigame._1A40 != 0) {
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         memset(&lbl_3_data_28928, 0, sizeof(lbl_3_data_28928));
         return;
     }
     if (g_Minigame.playerIDWithPowerup[0] == -1 || !lbl_3_data_28928._19DD) {
-        fn_800B0A14_removeQueue();
+        RemoveQueue();
         memset(&lbl_3_data_28928, 0, sizeof(lbl_3_data_28928));
         return;
     }
@@ -288,10 +287,10 @@ void KinokoRibbonBuildEdges(RibbonEffect* ribbon) {
     Vec nextPos;
     Vec tangent;
     Vec side;
-    camera_803c639c_s* camera;
+    CameraView* camera;
     u32 i;
 
-    camera = fn_80052768_getCamera(0);
+    camera = GetCamera(0);
     for (i = 0; i < 25; i++) {
         if (ribbon[i]._2A) {
             dir.x = camera->view[2][0];
@@ -373,7 +372,7 @@ void KinokoQuadsDraw(void) {
     RibbonQuad* quad;
     int k;
 
-    PSMTXCopy(fn_80052768_getCamera(GetCurrentCamera())->view, view);
+    PSMTXCopy(GetCamera(GetCurrentCamera())->view, view);
     front = 0;
     back = 148;
     for (i = 0; i < 149; i++) {
@@ -431,9 +430,9 @@ void KinokoQuadsDrawSetup(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    GXLoadPosMtxImm(fn_80052768_getCamera(GetCurrentCamera())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(GetCamera(GetCurrentCamera())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(fn_80052768_getCamera(GetCurrentCamera())->proj, GX_PERSPECTIVE);
+    GXSetProjection(GetCamera(GetCurrentCamera())->proj, GX_PERSPECTIVE);
 }
 
 // .text:0x00169600 size:0x204 mapped:0x807A8694

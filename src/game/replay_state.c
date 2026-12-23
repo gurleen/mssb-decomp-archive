@@ -1,6 +1,6 @@
 #include "game/replay_state.h"
 #include "game/replay_scene.h"
-#include "game/rep_D0.h"
+#include "game/stadium_collision.h"
 
 // MWCC emits .bss in reverse order. Each span without a direct reference
 // keeps its own name so it stays out of the live state and input arrays.
@@ -20,10 +20,10 @@ u8 lbl_3_common_bss_13238[4];
 inMemCamera g_Camera;
 inMemCamera* g_pCamera;
 
-// rep_720 selects one of the camera records through this pointer.
+// game_camera selects one of the camera records through this pointer.
 u8 lbl_3_common_bss_DE98[0x2AF0];
-lbl_3_common_bss_DE94_s lbl_3_common_bss_DE94;
-UNK_StadiumCollision g_UNK_StadiumDetails;
+CameraSlotRef lbl_3_common_bss_DE94;
+StadiumDetails g_UNK_StadiumDetails;
 
-// Unreferenced bytes following the six words in rep_4138.
+// Unreferenced bytes following the six words in stadium_scoreboard.
 static u8 lbl_3_bss_D708[0xC];

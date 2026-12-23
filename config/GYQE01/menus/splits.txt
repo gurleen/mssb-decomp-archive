@@ -6,7 +6,7 @@ Sections:
 	.data       type:data align:8
 	.bss        type:bss align:8
 
-menus/rep_0010.c:
+menus/menus_main.c:
 	.text       start:0x00000000 end:0x00000A70
 	.rodata     start:0x00000000 end:0x00000060
 	.data       start:0x00000000 end:0x00000128
@@ -24,18 +24,18 @@ menus/rep_0100.c:
 menus/rep_0150.c:
 	.rodata     start:0x00000150 end:0x000001A0
 
-menus/rep_01A0.c:
+menus/menu_sound.c:
 	.text       start:0x00000A70 end:0x00001130
 	.rodata     start:0x000001A0 end:0x00000200
 	.data       start:0x00000128 end:0x00000138
 	.bss        start:0x00000018 end:0x00000020
 
-menus/rep_0200.c:
+menus/yd_step.c:
 	.text       start:0x00001130 end:0x00001254
 	.rodata     start:0x00000200 end:0x00000278
 	.data       start:0x00000138 end:0x00000180
 
-menus/rep_0278.c:
+menus/mode_select.c:
 	.text       start:0x00001254 end:0x00002BB8
 	.rodata     start:0x00000278 end:0x000002C8
 	.data       start:0x00000180 end:0x00000720
@@ -44,13 +44,13 @@ menus/rep_0278.c:
 menus/rep_02C8.c:
 	.rodata     start:0x000002C8 end:0x00000318
 
-menus/rep_0318.c:
+menus/team_roster_select.c:
 	.text       start:0x00002BB8 end:0x000112F4
 	.rodata     start:0x00000318 end:0x00000398
 	.data       start:0x00000720 end:0x00001000
 	.bss        start:0x000003A0 end:0x00000758
 
-menus/rep_0398.c:
+menus/stadium_select.c:
 	.text       start:0x000112F4 end:0x00011EA8
 	.rodata     start:0x00000398 end:0x000003E8
 	.data       start:0x00001000 end:0x000015C8
@@ -59,24 +59,24 @@ menus/rep_0398.c:
 menus/rep_03E8.c:
 	.rodata     start:0x000003E8 end:0x00000438
 
-menus/rep_0438.c:
+menus/captain_select.c:
 	.text       start:0x00011EA8 end:0x00013BA4
 	.rodata     start:0x00000438 end:0x000004B0
 	.data       start:0x000015C8 end:0x000019E8
 	.bss        start:0x00000AE0 end:0x00001220
 
-menus/rep_04B0.c:
+menus/captain_select_input.c:
 	.text       start:0x00013BA4 end:0x00016870
 	.rodata     start:0x000004B0 end:0x00000568
 	.data       start:0x000019E8 end:0x000020F8
 
-menus/rep_0568.c:
+menus/team_select_models.c:
 	.text       start:0x00016870 end:0x0001A1B4
 	.rodata     start:0x00000568 end:0x000005F0
 	.data       start:0x000020F8 end:0x00002B78
 	.bss        start:0x00001220 end:0x00001598
 
-menus/rep_05F0.c:
+menus/return_from_game.c:
 	.text       start:0x0001A1B4 end:0x0001A2AC
 	.rodata     start:0x000005F0 end:0x00000640
 	.data       start:0x00002B78 end:0x00002E40
@@ -94,28 +94,28 @@ menus/rep_0690.c:
 menus/rep_06E0.c:
 	.rodata     start:0x000006E0 end:0x00000730
 
-menus/rep_0730.c:
+menus/challenge_map_enter.c:
 	.text       start:0x0001A2AC end:0x0001C33C
 	.rodata     start:0x00000730 end:0x00000788
 	.data       start:0x00004B90 end:0x00004C68
 
-menus/rep_0788.c:
+menus/challenge_map.c:
 	.text       start:0x0001C33C end:0x0003745C
 	.rodata     start:0x00000788 end:0x000007F0
 	.data       start:0x00004C68 end:0x00012170
 
-menus/rep_07F0.c:
+menus/menu_movie.c:
 	.text       start:0x0003745C end:0x00037D98
 	.rodata     start:0x000007F0 end:0x00000840
 	.data       start:0x00012170 end:0x00012298
 	.bss        start:0x000015A0 end:0x000015B8
 
-menus/rep_0840.c:
+menus/challenge_tasks.c:
 	.text       start:0x00037D98 end:0x00040CB8
 	.rodata     start:0x00000840 end:0x00000898
 	.data       start:0x00012298 end:0x000124A8
 
-menus/rep_0898.c:
+menus/menu_script.c:
 	.text       start:0x00040CB8 end:0x00042708
 	.rodata     start:0x00000898 end:0x000008E8
 	.data       start:0x000124A8 end:0x00012EA8
@@ -127,49 +127,49 @@ menus/rep_08E8.c:
 	.data       start:0x00012EA8 end:0x00013460
 	.bss        start:0x000055B8 end:0x000055E8
 
-menus/rep_09B8.c:
+menus/menu_dialog.c:
 	.text       start:0x0004EB9C end:0x0005163C
 	.rodata     start:0x000009B8 end:0x00000A08
 	.data       start:0x00013460 end:0x0001F4D8
 	.bss        start:0x000055E8 end:0x00009E08
 
-menus/rep_0A08.c:
+menus/challenge_save.c:
 	.text       start:0x0005163C end:0x000535B0
 	.rodata     start:0x00000A08 end:0x00000A58
 	.data       start:0x0001F4D8 end:0x0001F8F0
 	.bss        start:0x00009E08 end:0x00009E10
 
-menus/rep_0A58.c:
+menus/catalog_menu.c:
 	.text       start:0x000535B0 end:0x0005853C
 	.rodata     start:0x00000A58 end:0x00000AB0
 	.data       start:0x0001F8F0 end:0x00020BF0
 	.bss        start:0x00009E10 end:0x0000A168
 
-menus/rep_0AB0.c:
+menus/records_menu.c:
 	.text       start:0x0005853C end:0x00068260
 	.rodata     start:0x00000AB0 end:0x00000B08
 	.data       start:0x00020BF0 end:0x0002A1E8
 	.bss        start:0x0000A168 end:0x0000A170
 
-menus/rep_0B08.c:
+menus/map_walkers.c:
 	.text       start:0x00068260 end:0x0007207C
 	.rodata     start:0x00000B08 end:0x00000C50
 	.data       start:0x0002A1E8 end:0x0002A3C0
 	.bss        start:0x0000A170 end:0x0000A840
 
-menus/rep_0C50.c:
+menus/pregame_panels.c:
 	.text       start:0x0007207C end:0x00082EC0
 	.rodata     start:0x00000C50 end:0x00000CA0
 	.data       start:0x0002A3C0 end:0x0002D998
 	.bss        start:0x0000A840 end:0x0000ABC0
 
-menus/rep_0CA0.c:
+menus/level_select_panels.c:
 	.text       start:0x00082EC0 end:0x000854B0
 	.rodata     start:0x00000CA0 end:0x00000CF0
 	.data       start:0x0002D998 end:0x0002E328
 	.bss        start:0x0000ABC0 end:0x0000B298
 
-menus/rep_0CF0.c:
+menus/progressive_scan_prompt.c:
 	.text       start:0x000854B0 end:0x0008563C
 	.rodata     start:0x00000CF0 end:0x00000D40
 	.data       start:0x0002E328 end:0x0002E608
@@ -180,29 +180,29 @@ menus/rep_0D40.c:
 menus/rep_0D90.c:
 	.rodata     start:0x00000D90 end:0x00000DE0
 
-menus/rep_0DE0.c:
+menus/menu_view.c:
 	.text       start:0x0008563C end:0x00087998
 	.rodata     start:0x00000DE0 end:0x00000F10
 	.data       start:0x0002E608 end:0x0002E9F8
 	.bss        start:0x0000B298 end:0x0000B2B8
 
-menus/rep_0F10.c:
+menus/challenge_save_panels.c:
 	.text       start:0x00087998 end:0x0008AC84
 	.rodata     start:0x00000F10 end:0x00000F60
 	.data       start:0x0002E9F8 end:0x0002F990
 
-menus/rep_0F60.c:
+menus/menu_models.c:
 	.text       start:0x0008AC84 end:0x0008ED4C
 	.rodata     start:0x00000F60 end:0x00000FD8
 	.data       start:0x0002F990 end:0x0002FFF8
 	.bss        start:0x0000B2B8 end:0x0000B2C0
 
-menus/rep_0FD8.c:
+menus/title_screen.c:
 	.text       start:0x0008ED4C end:0x0008F0F4
 	.rodata     start:0x00000FD8 end:0x00001028
 	.bss        start:0x0000B2C0 end:0x0000B640
 
-menus/rep_1028.c:
+menus/map_props.c:
 	.text       start:0x0008F0F4 end:0x0009267C
 	.rodata     start:0x00001028 end:0x000010C0
 	.data       start:0x0002FFF8 end:0x00030918
@@ -211,11 +211,11 @@ menus/rep_1028.c:
 menus/work.c:
 	.bss        start:0x0000B648 end:0x00340DDC
 
-menus/rep_10C0.c:
+menus/menu_camera.c:
 	.text       start:0x0009267C end:0x0009486C
 	.rodata     start:0x000010C0 end:0x000011C0
 
-menus/rep_11C0.c:
+menus/options_panel.c:
 	.text       start:0x0009486C end:0x00096D94
 	.rodata     start:0x000011C0 end:0x00001210
 	.data       start:0x00030918 end:0x000312A4

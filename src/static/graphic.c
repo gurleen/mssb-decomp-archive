@@ -1,5 +1,5 @@
 #include "static/graphic.h"
-#include "static/static_800ACF14.h"
+#include "static/heap.h"
 #include "Dolphin/os.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/vi.h"

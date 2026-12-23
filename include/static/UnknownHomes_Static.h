@@ -63,13 +63,13 @@ typedef struct {
     /*0x88*/ Vec Up;
     artificial_padding(0x88, 0xa4, Vec);
     /*0xA4*/ f32 zoom; // unsure
-} camera_803c639c_s; // size: 0xA8
+} CameraView; // size: 0xA8
 
-typedef void (*SetCameraSetupHook_parameter)(camera_803c639c_s*);
+typedef void (*SetCameraSetupHook_parameter)(CameraView*);
 
 extern void SetCameraSetupHook(SetCameraSetupHook_parameter);
-extern camera_803c639c_s* fn_80052768_getCamera(int);
-extern int fn_8001C67C_animation(int, int);
+extern CameraView* GetCamera(int);
+extern int ModelLoadCharacterAnimStep(int, int);
 extern f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax);
 
 #endif // !__UNKNOWN_HOMES_STATIC_H_

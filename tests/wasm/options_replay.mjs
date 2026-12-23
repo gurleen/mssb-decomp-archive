@@ -30,7 +30,7 @@ function machine() {
 
     function advance(test) {
         calls.length = 0;
-        // fn_8004A1BC selects one handler before the loop, even if team 0 changes the phase.
+        // MatchOptionsTask selects one handler before the loop, even if team 0 changes the phase.
         const handle = game[spec.handlers[test.phase]];
         handle(0);
         handle(1);

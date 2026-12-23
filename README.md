@@ -37,5 +37,3 @@ python3 tools/verify.py
 ```
 
 Both workflows use [the verifier](tools/verify.py) to check the four binary hashes, all linked objects and exact code and data coverage. See [contributing](CONTRIBUTING.md) for tests and [the build layout](docs/splits.md) for how the sources map to the executable and modules.
-
-This project continues [roeming/mssb-dtk](https://github.com/roeming/mssb-dtk) and preserves its history, contributions and [CC0 license](LICENSE).

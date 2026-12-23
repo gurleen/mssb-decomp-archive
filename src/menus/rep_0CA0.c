@@ -46,9 +46,9 @@ typedef struct {
     /* 0x14 */ s32 _14[3];
 } UnkSpriteDesc0CA0; // size: 0x20
 
-extern UnkSpriteRef0CA0 lbl_80371C30[];
-extern void* lbl_803CC1B8;
-extern u8 lbl_800EFBA4[0x10];
+extern UnkSpriteRef0CA0 gSlotTable[];
+extern void* gCurrentTask;
+extern u8 gSfxVolumes[0x10];
 
 extern struct {
     /* 0x00 */ u8 _00[0xE4];
@@ -165,7 +165,7 @@ BOOL TwoPagePromptHandleInput(u16 held, u16 pressed, u16 repeat) {
     BOOL done = FALSE;
 
     if (repeat & 3) {
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 63, 0);
+        sndFXStartEx(0x1B7, gSfxVolumes[0], 63, 0);
         if (lbl_2_bss_F410._00 == 1) {
             RequestMovie(0, 1);
         } else {
@@ -173,11 +173,11 @@ BOOL TwoPagePromptHandleInput(u16 held, u16 pressed, u16 repeat) {
         }
         lbl_2_bss_F410._00 ^= 1;
     } else if (pressed & 0x100) {
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 63, 0);
+        sndFXStartEx(0x1B8, gSfxVolumes[1], 63, 0);
         RequestMovie(0, 3);
         done = TRUE;
     } else if (pressed & 0x200) {
-        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 63, 0);
+        sndFXStartEx(0x1B9, gSfxVolumes[2], 63, 0);
         if (lbl_2_bss_F410._00 == 1) {
             RequestMovie(0, 3);
             done = TRUE;
@@ -197,16 +197,16 @@ BOOL TwoPagePromptHandleInput(u16 held, u16 pressed, u16 repeat) {
 
 // .text:0x000851A8 size:0x168
 void TwoPagePromptStepTask(void) {
-    switch (((UnkTask0CA0*)lbl_803CC1B8)->state) {
+    switch (((UnkTask0CA0*)gCurrentTask)->state) {
     case 0:
         RequestMovie(0, 0);
-        ((UnkTask0CA0*)lbl_803CC1B8)->state++;
+        ((UnkTask0CA0*)gCurrentTask)->state++;
         // fall through
     case 1:
-        if (lbl_803C66B0.rows[0].port[0] == 0) {
-            lbl_803C66B0.rows[0].port[0] = 1;
+        if (gPadStep.rows[0].port[0] == 0) {
+            gPadStep.rows[0].port[0] = 1;
             fn_800626EC(0);
-            switch (lbl_803C66B0.step[0]) {
+            switch (gPadStep.step[0]) {
             case 0:
             case 1:
             case 2:
@@ -217,24 +217,24 @@ void TwoPagePromptStepTask(void) {
                 break;
             }
         }
-        if (lbl_803C66B0.rows[0].port[0] == 1) {
-            switch (lbl_803C66B0.step[0]) {
+        if (gPadStep.rows[0].port[0] == 1) {
+            switch (gPadStep.step[0]) {
             case 0:
             case 1:
             case 2:
-                lbl_803C66B0.rows[0].port[0] = 2;
+                gPadStep.rows[0].port[0] = 2;
                 PadUnlock(0);
                 break;
             case 3:
                 if (lbl_2_bss_F410._00 == 0) {
-                    lbl_803C66B0.rows[0].port[0] = 2;
-                    fn_800B0A5C_insertQueue(TwoPagePromptCountdownTask, ((UnkTask0CA0*)lbl_803CC1B8)->priority)->state = 180;
+                    gPadStep.rows[0].port[0] = 2;
+                    fn_800B0A5C_insertQueue(TwoPagePromptCountdownTask, ((UnkTask0CA0*)gCurrentTask)->priority)->state = 180;
                 } else {
                     RequestMovie(0, 4);
                 }
                 break;
             case 4:
-                lbl_803C66B0.rows[0].port[0] = 2;
+                gPadStep.rows[0].port[0] = 2;
                 PadUnlock(0);
                 fn_800B0A14_removeQueue();
                 break;
@@ -246,7 +246,7 @@ void TwoPagePromptStepTask(void) {
 
 // .text:0x00085160 size:0x48
 void TwoPagePromptCountdownTask(void) {
-    if (--((UnkTask0CA0*)lbl_803CC1B8)->state == 0) {
+    if (--((UnkTask0CA0*)gCurrentTask)->state == 0) {
         RequestMovie(0, 4);
         fn_800B0A14_removeQueue();
     }
@@ -258,15 +258,15 @@ void fn_2_8515C(void) {
 
 // .text:0x00085108 size:0x54
 void StadiumSelectShowPanel(void) {
-    lbl_8034E978._00 = 5;
-    lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[5].frame;
+    gScreenBanner._00 = 5;
+    gScreenBanner._09 = gScreenBanner._08;
+    gScreenBanner._08 = gScreenBannerTable[5].frame;
     fn_800B0A5C_insertQueue(StadiumPanelTaskInit, 0x3000);
 }
 
 // .text:0x00084FA8 size:0x160
 void StadiumPanelTaskInit(void) {
-    UnkTask0CA0* task = lbl_803CC1B8;
+    UnkTask0CA0* task = gCurrentTask;
     s32 i;
     s8 v;
 
@@ -289,12 +289,12 @@ void StadiumPanelTaskInit(void) {
     }
     lbl_803CBCD8._4 = 0;
     task->_18 = 0;
-    ((UnkTask0CA0*)lbl_803CC1B8)->_00 = StadiumPanelTask;
+    ((UnkTask0CA0*)gCurrentTask)->_00 = StadiumPanelTask;
 }
 
 // .text:0x000845A8 size:0xA00
 void StadiumPanelTask(void) {
-    UnkTask0CA0* task = lbl_803CC1B8;
+    UnkTask0CA0* task = gCurrentTask;
     u8 base;
     s32 first;
     s32 i;
@@ -309,7 +309,7 @@ void StadiumPanelTask(void) {
         return;
     }
     lbl_2_data_2E2ED = -1;
-    switch (lbl_803C66B0.step[0]) {
+    switch (gPadStep.step[0]) {
     case 39:
         StadiumPanelStepOpen(task);
         break;
@@ -329,9 +329,9 @@ void StadiumPanelTask(void) {
         StadiumPanelStepSelectLevel(task, lbl_2_bss_F410._44);
         break;
     }
-    if (lbl_803CBCD8._4 == 0 && lbl_803C66B0.step[0] != 37 && lbl_803C66B0.step[0] != 36) {
+    if (lbl_803CBCD8._4 == 0 && gPadStep.step[0] != 37 && gPadStep.step[0] != 36) {
         sel = lbl_2_bss_F410._44;
-        if (lbl_803CBBCC->step != 13 && lbl_2_bss_F468._58 == 0 && lbl_2_data_2E2EC == sel &&
+        if (gMenuState->step != 13 && gTeamSelectMenu._58 == 0 && lbl_2_data_2E2EC == sel &&
             lbl_2_data_2E2ED == -1) {
             if (lbl_80361B20._F5 == 0 && lbl_2_data_2DC84[sel] == 1) {
                 SlotObjSetLayerCell(task, 0, 1, 0x20, 0x12);
@@ -350,14 +350,14 @@ void StadiumPanelTask(void) {
                     } else {
                         icon = base;
                     }
-                    lbl_80371C30[task->_14]._00->_5C = 0;
-                    lbl_80371C30[task->_14 + 1]._00->_5C = 0xA0000;
+                    gSlotTable[task->_14]._00->_5C = 0;
+                    gSlotTable[task->_14 + 1]._00->_5C = 0xA0000;
                     SlotObjSetLayerCell(task, 0, 1, 0x20, first);
                     SlotObjSetLayerCell(task, 1, 1, 0x20, icon);
-                    lbl_80371C30[task->_14]._00->_58 = (lbl_80371C30[task->_14]._00->_58 & 0xFFFFFF00) | 0xFF;
-                    lbl_80371C30[task->_14 + 1]._00->_58 = (lbl_80371C30[task->_14 + 1]._00->_58 & 0xFFFFFF00) | 0xFF;
-                    lbl_80371C30[task->_14]._00->_68 = 1;
-                    lbl_80371C30[task->_14 + 1]._00->_68 = 4;
+                    gSlotTable[task->_14]._00->_58 = (gSlotTable[task->_14]._00->_58 & 0xFFFFFF00) | 0xFF;
+                    gSlotTable[task->_14 + 1]._00->_58 = (gSlotTable[task->_14 + 1]._00->_58 & 0xFFFFFF00) | 0xFF;
+                    gSlotTable[task->_14]._00->_68 = 1;
+                    gSlotTable[task->_14 + 1]._00->_68 = 4;
                 }
             }
             SlotObjStopAtFrame(task, 0, 10);
@@ -377,26 +377,26 @@ void StadiumPanelStepOpen(UnkTask0CA0* task) {
     s32 sel;
     s32 done;
 
-    if (isZero(lbl_803C66B0.rows[7].port[0])) {
-        lbl_80371C30[task->_14]._00->_5C = 0;
-        lbl_80371C30[task->_14]._00->_68 = 1;
+    if (isZero(gPadStep.rows[7].port[0])) {
+        gSlotTable[task->_14]._00->_5C = 0;
+        gSlotTable[task->_14]._00->_68 = 1;
         sel = lbl_2_bss_F410._44;
-        lbl_80371C30[task->_14 + 4]._00->_5C = 0;
-        lbl_80371C30[task->_14 + 4]._00->_68 = 1;
+        gSlotTable[task->_14 + 4]._00->_5C = 0;
+        gSlotTable[task->_14 + 4]._00->_68 = 1;
         for (i = 6; i < 12; i++) {
-            lbl_80371C30[task->_14 + i]._00->_58 = (lbl_80371C30[task->_14 + i]._00->_58 & 0xFFFFFF00) | 0xFF;
+            gSlotTable[task->_14 + i]._00->_58 = (gSlotTable[task->_14 + i]._00->_58 & 0xFFFFFF00) | 0xFF;
         }
-        lbl_80371C30[task->_14 + 6 + sel]._00->_5C = 0x10000;
-        lbl_80371C30[task->_14 + 6 + sel]._00->_68 = 1;
+        gSlotTable[task->_14 + 6 + sel]._00->_5C = 0x10000;
+        gSlotTable[task->_14 + 6 + sel]._00->_68 = 1;
         fn_800626EC(0);
-        lbl_803C66B0.rows[7].port[0] = 1;
+        gPadStep.rows[7].port[0] = 1;
     }
-    if (lbl_803C66B0.rows[7].port[0] == 1) {
+    if (gPadStep.rows[7].port[0] == 1) {
         done = SlotObjStopAtFrame(task, 0, 10) != 0;
         if (done + (SlotObjStopAtFrame(task, 4, 20) != 0) == 2) {
             lbl_2_data_2E2EC = lbl_2_bss_F410._44;
             PadUnlock(0);
-            lbl_803C66B0.rows[7].port[0] = 2;
+            gPadStep.rows[7].port[0] = 2;
         }
     }
 }
@@ -405,19 +405,19 @@ void StadiumPanelStepOpen(UnkTask0CA0* task) {
 void StadiumPanelStepClose(UnkTask0CA0* task) {
     s32 done;
 
-    if (isZero(lbl_803C66B0.rows[7].port[0])) {
-        lbl_80371C30[task->_14]._00->_5C = 0xA0000;
-        lbl_80371C30[task->_14 + 1]._00->_5C = 0xA0000;
-        lbl_80371C30[task->_14]._00->_68 = 4;
-        lbl_80371C30[task->_14 + 1]._00->_68 = 4;
-        lbl_80371C30[task->_14 + 2]._00->_68 = 4;
-        lbl_80371C30[task->_14 + 3]._00->_68 = 4;
-        lbl_80371C30[task->_14 + 5]._00->_68 = 4;
-        lbl_80371C30[task->_14 + 4]._00->_68 = 4;
+    if (isZero(gPadStep.rows[7].port[0])) {
+        gSlotTable[task->_14]._00->_5C = 0xA0000;
+        gSlotTable[task->_14 + 1]._00->_5C = 0xA0000;
+        gSlotTable[task->_14]._00->_68 = 4;
+        gSlotTable[task->_14 + 1]._00->_68 = 4;
+        gSlotTable[task->_14 + 2]._00->_68 = 4;
+        gSlotTable[task->_14 + 3]._00->_68 = 4;
+        gSlotTable[task->_14 + 5]._00->_68 = 4;
+        gSlotTable[task->_14 + 4]._00->_68 = 4;
         fn_800626EC(0);
-        lbl_803C66B0.rows[7].port[0] = 1;
+        gPadStep.rows[7].port[0] = 1;
     }
-    if (lbl_803C66B0.rows[7].port[0] == 1) {
+    if (gPadStep.rows[7].port[0] == 1) {
         done = SlotObjStopAtFrame(task, 0, 0) != 0;
         done += SlotObjStopAtFrame(task, 1, 0) != 0;
         done += SlotObjStopAtFrame(task, 2, 0) != 0;
@@ -426,7 +426,7 @@ void StadiumPanelStepClose(UnkTask0CA0* task) {
         if (done == 5) {
             lbl_2_data_2E2EC = lbl_2_bss_F410._44;
             PadUnlock(0);
-            lbl_803C66B0.rows[7].port[0] = 2;
+            gPadStep.rows[7].port[0] = 2;
             lbl_2_data_2E2EC = -1;
             SlotTaskRelease(task);
             fn_800B0A14_removeQueue();
@@ -442,32 +442,32 @@ void StadiumPanelStepSelectLevel(UnkTask0CA0* task, s32 sel) {
     s32 n;
     s32 want;
 
-    if (isZero(lbl_803C66B0.rows[7].port[0])) {
+    if (isZero(gPadStep.rows[7].port[0])) {
         for (i = 0; i < 6; i++) {
-            lbl_80371C30[6 + task->_14 + i]._00->_68 = 0;
-            lbl_80371C30[6 + task->_14 + i]._00->_5C = 0;
+            gSlotTable[6 + task->_14 + i]._00->_68 = 0;
+            gSlotTable[6 + task->_14 + i]._00->_5C = 0;
         }
         if (lbl_803CBCD8.randomizing != 0) {
             if (lbl_803CBCD8.countdown == 0) {
-                lbl_80371C30[task->_14]._00->_58 = (lbl_80371C30[task->_14]._00->_58 & 0xFFFFFF00) | 0xFF;
-                lbl_80371C30[task->_14 + 1]._00->_58 = (lbl_80371C30[task->_14 + 1]._00->_58 & 0xFFFFFF00) | 0xFF;
-                lbl_80371C30[task->_14]._00->_5C = 0;
-                lbl_80371C30[task->_14 + 1]._00->_5C = 0xA0000;
+                gSlotTable[task->_14]._00->_58 = (gSlotTable[task->_14]._00->_58 & 0xFFFFFF00) | 0xFF;
+                gSlotTable[task->_14 + 1]._00->_58 = (gSlotTable[task->_14 + 1]._00->_58 & 0xFFFFFF00) | 0xFF;
+                gSlotTable[task->_14]._00->_5C = 0;
+                gSlotTable[task->_14 + 1]._00->_5C = 0xA0000;
                 SlotObjSetLayerCell(task, 0, 1, 0x20, lbl_2_data_2DC84[sel]);
                 if (lbl_2_data_2E2EC == -1) {
                     SlotObjSetLayerCell(task, 1, 1, 0x20, lbl_2_data_2DC84[sel]);
                 } else {
                     SlotObjSetLayerCell(task, 1, 1, 0x20, lbl_2_data_2DC84[lbl_2_data_2E2EC]);
                 }
-                lbl_80371C30[task->_14]._00->_68 = 1;
-                lbl_80371C30[task->_14 + 1]._00->_68 = 1;
+                gSlotTable[task->_14]._00->_68 = 1;
+                gSlotTable[task->_14 + 1]._00->_68 = 1;
                 sel = lbl_2_data_2E2EC;
             }
         } else {
-            lbl_80371C30[task->_14]._00->_58 = (lbl_80371C30[task->_14]._00->_58 & 0xFFFFFF00) | 0xFF;
-            lbl_80371C30[task->_14 + 1]._00->_58 = (lbl_80371C30[task->_14 + 1]._00->_58 & 0xFFFFFF00) | 0xFF;
-            lbl_80371C30[task->_14]._00->_5C = 0;
-            lbl_80371C30[task->_14 + 1]._00->_5C = 0xA0000;
+            gSlotTable[task->_14]._00->_58 = (gSlotTable[task->_14]._00->_58 & 0xFFFFFF00) | 0xFF;
+            gSlotTable[task->_14 + 1]._00->_58 = (gSlotTable[task->_14 + 1]._00->_58 & 0xFFFFFF00) | 0xFF;
+            gSlotTable[task->_14]._00->_5C = 0;
+            gSlotTable[task->_14 + 1]._00->_5C = 0xA0000;
             SlotObjSetLayerCell(task, 0, 1, 0x20, getIcon0CA0(sel, 0x12));
             if (lbl_2_data_2E2EC == -1) {
                 SlotObjSetLayerCell(task, 1, 1, 0x20, getIcon0CA0(sel, 0x12));
@@ -480,22 +480,22 @@ void StadiumPanelStepSelectLevel(UnkTask0CA0* task, s32 sel) {
                 }
                 SlotObjSetLayerCell(task, 1, 1, 0x20, icon);
             }
-            lbl_80371C30[task->_14]._00->_68 = 1;
-            lbl_80371C30[task->_14 + 1]._00->_68 = 4;
+            gSlotTable[task->_14]._00->_68 = 1;
+            gSlotTable[task->_14 + 1]._00->_68 = 4;
         }
-        lbl_80371C30[6 + task->_14 + sel]._00->_5C = 0x10000;
-        lbl_80371C30[6 + task->_14 + sel]._00->_68 = 1;
+        gSlotTable[6 + task->_14 + sel]._00->_5C = 0x10000;
+        gSlotTable[6 + task->_14 + sel]._00->_68 = 1;
         icon = getIcon0CA0(sel, 6);
-        lbl_80371C30[task->_14 + 2]._00->_5C = 0;
+        gSlotTable[task->_14 + 2]._00->_5C = 0;
         SlotObjSetLayerCell(task, 2, 1, 0x22, icon);
         icon = getIcon0CA0(sel, 6);
-        lbl_80371C30[task->_14 + 3]._00->_5C = 0;
+        gSlotTable[task->_14 + 3]._00->_5C = 0;
         SlotObjSetLayerCell(task, 3, 1, 0x25, icon);
         SlotObjSetLayerCell(task, 3, 3, 0x24, icon);
-        lbl_80371C30[task->_14 + 3]._00->_68 = 1;
-        lbl_803C66B0.rows[7].port[0] = 1;
+        gSlotTable[task->_14 + 3]._00->_68 = 1;
+        gPadStep.rows[7].port[0] = 1;
     }
-    if (lbl_803C66B0.rows[7].port[0] == 1) {
+    if (gPadStep.rows[7].port[0] == 1) {
         n = 0;
         want = 0;
         if (lbl_803CBCD8.countdown == 0) {
@@ -512,8 +512,8 @@ void StadiumPanelStepSelectLevel(UnkTask0CA0* task, s32 sel) {
                 lbl_803CBCD8.countdown = 0;
                 lbl_803CBCD8.randomizing = 0;
             }
-            lbl_803C66B0.rows[7].port[0] = 2;
-            lbl_803C66B0.step[0] = 0;
+            gPadStep.rows[7].port[0] = 2;
+            gPadStep.step[0] = 0;
         }
     }
 }
@@ -522,19 +522,19 @@ void StadiumPanelStepSelectLevel(UnkTask0CA0* task, s32 sel) {
 void StadiumPanelStepSlideIn25(UnkTask0CA0* task) {
     s32 done;
 
-    if (isZero(lbl_803C66B0.rows[7].port[0])) {
-        lbl_80371C30[task->_14]._00->_5C = 0xA0000;
-        lbl_80371C30[task->_14 + 1]._00->_5C = 0;
-        lbl_80371C30[task->_14]._00->_68 = 1;
-        lbl_80371C30[task->_14 + 1]._00->_68 = 0;
-        lbl_80371C30[task->_14 + 2]._00->_68 = 4;
-        lbl_80371C30[task->_14 + 3]._00->_68 = 4;
-        lbl_80371C30[task->_14 + 5]._00->_68 = 4;
-        lbl_80371C30[task->_14 + 4]._00->_68 = 1;
+    if (isZero(gPadStep.rows[7].port[0])) {
+        gSlotTable[task->_14]._00->_5C = 0xA0000;
+        gSlotTable[task->_14 + 1]._00->_5C = 0;
+        gSlotTable[task->_14]._00->_68 = 1;
+        gSlotTable[task->_14 + 1]._00->_68 = 0;
+        gSlotTable[task->_14 + 2]._00->_68 = 4;
+        gSlotTable[task->_14 + 3]._00->_68 = 4;
+        gSlotTable[task->_14 + 5]._00->_68 = 4;
+        gSlotTable[task->_14 + 4]._00->_68 = 1;
         fn_800626EC(0);
-        lbl_803C66B0.rows[7].port[0] = 1;
+        gPadStep.rows[7].port[0] = 1;
     }
-    if (lbl_803C66B0.rows[7].port[0] == 1) {
+    if (gPadStep.rows[7].port[0] == 1) {
         done = SlotObjStopAtFrame(task, 0, 20) != 0;
         done += SlotObjStopAtFrame(task, 2, 0) != 0;
         done += SlotObjStopAtFrame(task, 5, 0) != 0;
@@ -542,7 +542,7 @@ void StadiumPanelStepSlideIn25(UnkTask0CA0* task) {
         if (done == 4) {
             lbl_2_data_2E2EC = lbl_2_bss_F410._44;
             PadUnlock(0);
-            lbl_803C66B0.rows[7].port[0] = 2;
+            gPadStep.rows[7].port[0] = 2;
         }
     }
 }
@@ -552,19 +552,19 @@ void StadiumPanelStepSlideIn26(UnkTask0CA0* task) {
     s32 value;
     s32 done;
 
-    if (isZero(lbl_803C66B0.rows[7].port[0])) {
-        lbl_80371C30[task->_14]._00->_68 = 4;
-        lbl_80371C30[task->_14 + 1]._00->_5C = 0;
-        lbl_80371C30[task->_14 + 1]._00->_68 = 0;
-        lbl_80371C30[task->_14 + 2]._00->_68 = 1;
-        lbl_80371C30[task->_14 + 5]._00->_68 = 1;
-        lbl_80371C30[task->_14 + 3]._00->_68 = 1;
-        lbl_80371C30[task->_14 + 4]._00->_5C = 0x280000;
-        lbl_80371C30[task->_14 + 4]._00->_68 = 4;
+    if (isZero(gPadStep.rows[7].port[0])) {
+        gSlotTable[task->_14]._00->_68 = 4;
+        gSlotTable[task->_14 + 1]._00->_5C = 0;
+        gSlotTable[task->_14 + 1]._00->_68 = 0;
+        gSlotTable[task->_14 + 2]._00->_68 = 1;
+        gSlotTable[task->_14 + 5]._00->_68 = 1;
+        gSlotTable[task->_14 + 3]._00->_68 = 1;
+        gSlotTable[task->_14 + 4]._00->_5C = 0x280000;
+        gSlotTable[task->_14 + 4]._00->_68 = 4;
         fn_800626EC(0);
-        lbl_803C66B0.rows[7].port[0] = 1;
+        gPadStep.rows[7].port[0] = 1;
     }
-    if (lbl_803C66B0.rows[7].port[0] == 1) {
+    if (gPadStep.rows[7].port[0] == 1) {
         done = SlotObjStopAtFrame(task, 0, 10) != 0;
         if (done + (SlotObjStopAtFrame(task, 4, 20) != 0) == 2) {
             value = lbl_2_bss_F410._44;
@@ -573,34 +573,34 @@ void StadiumPanelStepSlideIn26(UnkTask0CA0* task) {
             }
             lbl_2_data_2E2EC = value;
             PadUnlock(0);
-            lbl_803C66B0.rows[7].port[0] = 2;
+            gPadStep.rows[7].port[0] = 2;
         }
     }
 }
 
 // .text:0x00083744 size:0x94
 void StadiumPanelStepRequestClose(UnkTask0CA0* task) {
-    UnkSprite0CA0* sprite = lbl_80371C30[task->_14]._00;
+    UnkSprite0CA0* sprite = gSlotTable[task->_14]._00;
 
     if ((sprite->_5C >> 16) == 20) {
         sprite->_68 = 1;
     }
-    if ((lbl_80371C30[task->_14]._00->_5C >> 16) == 30) {
+    if ((gSlotTable[task->_14]._00->_5C >> 16) == 30) {
         lbl_803CBCD8._4 = 1;
         PadUnlock(0);
-        lbl_803C66B0.rows[8].port[0] = 2;
+        gPadStep.rows[8].port[0] = 2;
     }
 }
 
 // .text:0x000836A4 size:0xA0
 void ChallengeLevelShowPanel(void) {
-    if (lbl_803C50E8._47) {
+    if (gSaveState._47) {
         fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 0);
     }
-    lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._00 = 12;
-    lbl_8034E978._08 = lbl_800FEF70[12].frame;
-    if (lbl_803CBBCC->previousStep != 9) {
+    gScreenBanner._09 = gScreenBanner._08;
+    gScreenBanner._00 = 12;
+    gScreenBanner._08 = gScreenBannerTable[12].frame;
+    if (gMenuState->previousStep != 9) {
         fn_800B0A5C_insertQueue(MenuStepHeaderTaskInit, 0x3000);
     }
     fn_800B0A5C_insertQueue(ChallengeLevelPanelInit, 0x3000);
@@ -608,36 +608,36 @@ void ChallengeLevelShowPanel(void) {
 
 // .text:0x000834F0 size:0x1B4
 void ChallengeLevelPanelInit(void) {
-    UnkTask0CA0* task = lbl_803CC1B8;
+    UnkTask0CA0* task = gCurrentTask;
     s32 i;
 
     SlotTaskCreate(task, lbl_2_data_2E02C);
     for (i = 0; i < 4; i++) {
-        if (lbl_2_bss_F468._57 < i) {
+        if (gTeamSelectMenu._57 < i) {
             SlotObjSetLayerCell(task, i + 3, 1, 0x6B, 4);
         } else {
             SlotObjSetLayerCell(task, i + 3, 1, 0x6B, i);
         }
     }
-    lbl_80371C30[task->_14 + 12]._00->_5C = 0;
+    gSlotTable[task->_14 + 12]._00->_5C = 0;
     if (lbl_80361B20._F4) {
-        lbl_80371C30[task->_14 + 1]._00->_64 = 0x22;
-        lbl_80371C30[task->_14 + 11]._00->_5C = 0x40000;
+        gSlotTable[task->_14 + 1]._00->_64 = 0x22;
+        gSlotTable[task->_14 + 11]._00->_5C = 0x40000;
     } else {
-        lbl_80371C30[task->_14 + 1]._00->_64 = 0x21;
-        lbl_80371C30[task->_14 + 11]._00->_5C = 0;
+        gSlotTable[task->_14 + 1]._00->_64 = 0x21;
+        gSlotTable[task->_14 + 11]._00->_5C = 0;
     }
     if (lbl_80361B20._E4[0]) {
-        lbl_80371C30[task->_14 + 9]._00->_54 |= 2;
-        lbl_80371C30[task->_14 + 9]._00->_68 = 1;
+        gSlotTable[task->_14 + 9]._00->_54 |= 2;
+        gSlotTable[task->_14 + 9]._00->_68 = 1;
         SlotObjSetLayerCell(task, 9, 1, 0x27, 0);
     }
-    ((UnkTask0CA0*)lbl_803CC1B8)->_00 = ChallengeLevelPanelTask;
+    ((UnkTask0CA0*)gCurrentTask)->_00 = ChallengeLevelPanelTask;
 }
 
 // .text:0x00082EC0 size:0x630
 void ChallengeLevelPanelTask(void) {
-    UnkTask0CA0* task = lbl_803CC1B8;
+    UnkTask0CA0* task = gCurrentTask;
     s32 sel = lbl_2_bss_F410._44;
     u8 prev = lbl_803CBBC4.selection;
     s32 i;
@@ -645,10 +645,10 @@ void ChallengeLevelPanelTask(void) {
     switch (lbl_803CBBC4.step) {
     case 0x5D:
         if (isZero(lbl_803CBBC4._2)) {
-            lbl_80371C30[task->_14]._00->_68 = 1;
-            lbl_80371C30[task->_14 + 1]._00->_68 = 1;
-            lbl_80371C30[task->_14 + 2]._00->_68 = 1;
-            lbl_80371C30[3 + task->_14 + sel]._00->_68 = 1;
+            gSlotTable[task->_14]._00->_68 = 1;
+            gSlotTable[task->_14 + 1]._00->_68 = 1;
+            gSlotTable[task->_14 + 2]._00->_68 = 1;
+            gSlotTable[3 + task->_14 + sel]._00->_68 = 1;
             lbl_803CBBC4._2 = 1;
             lbl_803CBBC4._3 = 1;
         }
@@ -660,28 +660,28 @@ void ChallengeLevelPanelTask(void) {
         }
         break;
     case 0x5F:
-        if ((lbl_80371C30[3 + task->_14 + sel]._00->_5C >> 16) >= 55) {
-            lbl_80371C30[3 + task->_14 + sel]._00->_5C = 0x50000;
-            lbl_80371C30[3 + task->_14 + sel]._00->_68 = 1;
+        if ((gSlotTable[3 + task->_14 + sel]._00->_5C >> 16) >= 55) {
+            gSlotTable[3 + task->_14 + sel]._00->_5C = 0x50000;
+            gSlotTable[3 + task->_14 + sel]._00->_68 = 1;
         }
-        if ((lbl_80371C30[task->_14]._00->_5C >> 16) >= 35) {
-            lbl_80371C30[task->_14]._00->_5C = 0x230000;
-            lbl_80371C30[task->_14]._00->_68 = 0;
+        if ((gSlotTable[task->_14]._00->_5C >> 16) >= 35) {
+            gSlotTable[task->_14]._00->_5C = 0x230000;
+            gSlotTable[task->_14]._00->_68 = 0;
         }
         break;
     case 0x5E:
         if (isZero(lbl_803CBBC4._2)) {
-            lbl_80371C30[3 + task->_14 + sel]._00->_68 = 1;
-            if (lbl_2_bss_F468._57 >= sel) {
-                lbl_80371C30[task->_14 + 12]._00->_5C = sel << 16;
+            gSlotTable[3 + task->_14 + sel]._00->_68 = 1;
+            if (gTeamSelectMenu._57 >= sel) {
+                gSlotTable[task->_14 + 12]._00->_5C = sel << 16;
                 if (lbl_80361B20._F4) {
-                    lbl_80371C30[task->_14 + 11]._00->_5C = (sel + 4) << 16;
+                    gSlotTable[task->_14 + 11]._00->_5C = (sel + 4) << 16;
                 } else {
-                    lbl_80371C30[task->_14 + 11]._00->_5C = sel << 16;
+                    gSlotTable[task->_14 + 11]._00->_5C = sel << 16;
                 }
             } else {
-                lbl_80371C30[task->_14 + 12]._00->_5C = 0x80000;
-                lbl_80371C30[task->_14 + 11]._00->_5C = 0x80000;
+                gSlotTable[task->_14 + 12]._00->_5C = 0x80000;
+                gSlotTable[task->_14 + 11]._00->_5C = 0x80000;
             }
             if (lbl_80361B20._E4[sel]) {
                 SlotObjSetLayerCell(task, 9, 1, 0x27, sel);
@@ -689,8 +689,8 @@ void ChallengeLevelPanelTask(void) {
                 SlotObjSetLayerCell(task, 9, 1, 0x27, 4);
             }
             if (prev != -1) {
-                lbl_80371C30[3 + task->_14 + prev]._00->_5C = 0;
-                lbl_80371C30[3 + task->_14 + prev]._00->_68 = 0;
+                gSlotTable[3 + task->_14 + prev]._00->_5C = 0;
+                gSlotTable[3 + task->_14 + prev]._00->_68 = 0;
             }
             lbl_803CBBC4._2 = 1;
             lbl_803CBBC4._3 = 1;
@@ -704,15 +704,15 @@ void ChallengeLevelPanelTask(void) {
         break;
     case 0x60:
         if (isZero(lbl_803CBBC4._2)) {
-            lbl_80371C30[task->_14]._00->_5C = 0x230000;
-            lbl_80371C30[task->_14]._00->_68 = 1;
-            lbl_80371C30[task->_14 + 1]._00->_68 = 4;
-            lbl_80371C30[3 + task->_14 + sel]._00->_5C = 0x370000;
-            lbl_80371C30[3 + task->_14 + sel]._00->_68 = 1;
-            lbl_80371C30[task->_14 + 7]._00->_68 = 4;
-            lbl_80371C30[task->_14 + 8]._00->_68 = 4;
-            lbl_80371C30[task->_14 + 10]._00->_68 = 4;
-            lbl_80371C30[task->_14 + 9]._00->_68 = 4;
+            gSlotTable[task->_14]._00->_5C = 0x230000;
+            gSlotTable[task->_14]._00->_68 = 1;
+            gSlotTable[task->_14 + 1]._00->_68 = 4;
+            gSlotTable[3 + task->_14 + sel]._00->_5C = 0x370000;
+            gSlotTable[3 + task->_14 + sel]._00->_68 = 1;
+            gSlotTable[task->_14 + 7]._00->_68 = 4;
+            gSlotTable[task->_14 + 8]._00->_68 = 4;
+            gSlotTable[task->_14 + 10]._00->_68 = 4;
+            gSlotTable[task->_14 + 9]._00->_68 = 4;
             lbl_803CBBC4._2 = 1;
             lbl_803CBBC4._3 = 1;
         }
@@ -727,10 +727,10 @@ void ChallengeLevelPanelTask(void) {
         break;
     case 0x61:
         if (isZero(lbl_803CBBC4._2)) {
-            lbl_80371C30[task->_14 + 2]._00->_68 = 4;
+            gSlotTable[task->_14 + 2]._00->_68 = 4;
             for (i = 0; i < 4; i++) {
-                lbl_80371C30[3 + task->_14 + i]._00->_5C = 0;
-                lbl_80371C30[3 + task->_14 + i]._00->_68 = 0;
+                gSlotTable[3 + task->_14 + i]._00->_5C = 0;
+                gSlotTable[3 + task->_14 + i]._00->_68 = 0;
             }
             lbl_803CBBC4._2 = 1;
             lbl_803CBBC4._3 = 1;

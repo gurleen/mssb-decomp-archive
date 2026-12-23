@@ -38,7 +38,7 @@ extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const V
 extern void fn_800B9950(s32 arg0, f32 arg1, f32 arg2);
 extern void DOVARender(struct DObj0138* obj, MtxPtr camera, u8 numLights, va_list* list);
 extern void DOSetEnvHook(void (*callback)(GXTevStageID, GXIndTexStageID, GXIndTexMtxID, GXTexCoordID, GXTexMapID));
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 
 typedef struct Task0138 {
     /* 0x00 */ void (*_00)(void);
@@ -50,7 +50,7 @@ typedef struct Task0138 {
     /* 0x18 */ s16 _18;
 } Task0138;
 
-extern Task0138* lbl_803CC1B8;
+extern Task0138* gCurrentTask;
 
 typedef struct VtxArray0138 {
     /* 0x0 */ s16* _0;
@@ -362,11 +362,11 @@ static u8 lbl_1_bss_C0;
 
 // .text:0x3710 size:0x7C
 void StageTestStepNode(void) {
-    if (lbl_803C77B8[0].repeat & 1) {
+    if (gPadStates[0].repeat & 1) {
         if (--lbl_1_common_bss_472B4._22E < -1) {
             lbl_1_common_bss_472B4._22E = lbl_1_common_bss_472B4._22A - 1;
         }
-    } else if (lbl_803C77B8[0].repeat & 2) {
+    } else if (gPadStates[0].repeat & 2) {
         if (++lbl_1_common_bss_472B4._22E >= lbl_1_common_bss_472B4._22A) {
             lbl_1_common_bss_472B4._22E = -1;
         }
@@ -375,35 +375,35 @@ void StageTestStepNode(void) {
 
 // .text:0x34D0 size:0x240
 void DebugPickNode(void) {
-    if (lbl_803C77B8[0].repeat & 1) {
+    if (gPadStates[0].repeat & 1) {
         if (--lbl_1_common_bss_472B4._22E < -1) {
             lbl_1_common_bss_472B4._22E = lbl_1_common_bss_472B4._228 - 1;
         }
-    } else if (lbl_803C77B8[0].repeat & 2) {
+    } else if (gPadStates[0].repeat & 2) {
         if (++lbl_1_common_bss_472B4._22E >= lbl_1_common_bss_472B4._228) {
             lbl_1_common_bss_472B4._22E = -1;
         }
-    } else if (lbl_803C77B8[0].pressed & 0x400) {
+    } else if (gPadStates[0].pressed & 0x400) {
         lbl_1_common_bss_472B4._239 ^= 1;
-    } else if (lbl_803C77B8[0].pressed & 0x100) {
+    } else if (gPadStates[0].pressed & 0x100) {
         lbl_1_common_bss_472B4._238 ^= 1;
     }
-    lbl_1_data_200._00 += lbl_803C77B8[0].sticks.stickX / 128.0f;
-    lbl_1_data_200._08 += lbl_803C77B8[0].sticks.stickY / 128.0f;
-    lbl_1_data_200._0C += lbl_803C77B8[0].sticks.substickX / 128.0f;
-    lbl_1_data_200._14 += lbl_803C77B8[0].sticks.substickY / 128.0f;
-    if (!(lbl_803C77B8[0].held & 0x100)) {
-        lbl_1_data_200._04 -= lbl_803C77B8[0].analog.triggerRight / 1024.0f;
-        lbl_1_data_200._04 += lbl_803C77B8[0].analog.triggerLeft / 1024.0f;
+    lbl_1_data_200._00 += gPadStates[0].sticks.stickX / 128.0f;
+    lbl_1_data_200._08 += gPadStates[0].sticks.stickY / 128.0f;
+    lbl_1_data_200._0C += gPadStates[0].sticks.substickX / 128.0f;
+    lbl_1_data_200._14 += gPadStates[0].sticks.substickY / 128.0f;
+    if (!(gPadStates[0].held & 0x100)) {
+        lbl_1_data_200._04 -= gPadStates[0].analog.triggerRight / 1024.0f;
+        lbl_1_data_200._04 += gPadStates[0].analog.triggerLeft / 1024.0f;
     } else {
-        lbl_1_data_200._10 -= lbl_803C77B8[0].analog.triggerRight / 1024.0f;
-        lbl_1_data_200._10 += lbl_803C77B8[0].analog.triggerLeft / 1024.0f;
+        lbl_1_data_200._10 -= gPadStates[0].analog.triggerRight / 1024.0f;
+        lbl_1_data_200._10 += gPadStates[0].analog.triggerLeft / 1024.0f;
     }
 }
 
 // .text:0x3160 size:0x370
 void StageTestTagPage(void) {
-    switch (lbl_803C77B8[0].repeat) {
+    switch (gPadStates[0].repeat) {
     case 8:
         if (--lbl_1_common_bss_472B4._23C < 0) {
             lbl_1_common_bss_472B4._23C = 5;
@@ -491,7 +491,7 @@ void StageTestTagPage(void) {
 
 // .text:0x3060 size:0x100
 void StageTestPerfPage(void) {
-    switch (lbl_803C77B8[0].repeat) {
+    switch (gPadStates[0].repeat) {
     case 4:
     case 8:
         lbl_1_bss_C2 = !lbl_1_bss_C2;
@@ -533,16 +533,16 @@ void StageTestCamera(void) {
     Mtx rotY;
     Mtx rotXY;
 
-    lbl_1_common_bss_472B4._030 -= lbl_803C77B8[0].sticks.substickY * 2;
-    lbl_1_common_bss_472B4._032 += lbl_803C77B8[0].sticks.substickX * 2;
-    lbl_1_common_bss_472B4._034 = lbl_803C77B8[0].sticks.stickX / -128.0f;
-    lbl_1_common_bss_472B4._038 = lbl_803C77B8[0].sticks.stickY / 128.0f;
-    if (lbl_803C77B8[0].held & 0x10) {
-        lbl_1_common_bss_472B4._054 -= lbl_803C77B8[0].analog.triggerLeft / 4096.0f;
-        lbl_1_common_bss_472B4._054 += lbl_803C77B8[0].analog.triggerRight / 4096.0f;
+    lbl_1_common_bss_472B4._030 -= gPadStates[0].sticks.substickY * 2;
+    lbl_1_common_bss_472B4._032 += gPadStates[0].sticks.substickX * 2;
+    lbl_1_common_bss_472B4._034 = gPadStates[0].sticks.stickX / -128.0f;
+    lbl_1_common_bss_472B4._038 = gPadStates[0].sticks.stickY / 128.0f;
+    if (gPadStates[0].held & 0x10) {
+        lbl_1_common_bss_472B4._054 -= gPadStates[0].analog.triggerLeft / 4096.0f;
+        lbl_1_common_bss_472B4._054 += gPadStates[0].analog.triggerRight / 4096.0f;
     } else {
-        lbl_1_common_bss_472B4._048.y -= lbl_803C77B8[0].analog.triggerRight / 1024.0f;
-        lbl_1_common_bss_472B4._048.y += lbl_803C77B8[0].analog.triggerLeft / 1024.0f;
+        lbl_1_common_bss_472B4._048.y -= gPadStates[0].analog.triggerRight / 1024.0f;
+        lbl_1_common_bss_472B4._048.y += gPadStates[0].analog.triggerLeft / 1024.0f;
     }
     rot.x = lbl_1_common_bss_472B4._030;
     rot.y = lbl_1_common_bss_472B4._032;
@@ -758,16 +758,16 @@ void StageTestDrawScene(void* arg0, u8 count, ...) {
 void StageTestDraw(void) {
     Draw0138* draw;
 
-    draw = &lbl_1_common_bss_472B4._05C[lbl_803CBBC0];
+    draw = &lbl_1_common_bss_472B4._05C[gFrameBufferIndex];
     PSMTXCopy(lbl_1_common_bss_472B4._000, draw->_38);
-    GraphicAddToDrawList(0, &lbl_1_data_8B4[lbl_803CBBC0]);
+    GraphicAddToDrawList(0, &lbl_1_data_8B4[gFrameBufferIndex]);
     GraphicAddToDrawList(0, draw);
-    GraphicAddToDrawList(0, &lbl_1_data_8A4[lbl_803CBBC0]);
-    draw = &lbl_1_common_bss_472B4._05C[lbl_803CBBC0] + 2;
+    GraphicAddToDrawList(0, &lbl_1_data_8A4[gFrameBufferIndex]);
+    draw = &lbl_1_common_bss_472B4._05C[gFrameBufferIndex] + 2;
     PSMTXRotRad(draw->_08, 'Y', 0.0000958738f * lbl_1_common_bss_472B4._23A);
     PSMTXCopy(lbl_1_common_bss_472B4._000, draw->_38);
     GraphicAddToDrawList(0, draw);
-    GraphicAddToDrawList(0, &lbl_1_data_88C[lbl_803CBBC0]);
+    GraphicAddToDrawList(0, &lbl_1_data_88C[gFrameBufferIndex]);
 }
 
 // .text:0x22E4 size:0x104
@@ -808,17 +808,17 @@ void StageTestFrame(void) {
     } else {
         StageTestAddCollisionDraw();
     }
-    if (lbl_803C77B8[0].pressed & 0x1000) {
+    if (gPadStates[0].pressed & 0x1000) {
         SetFogNoneAgain();
-        lbl_803CC1B8->_00 = StageTestEnter;
-    } else if (lbl_803C77B8[0].pressed & 0x200) {
+        gCurrentTask->_00 = StageTestEnter;
+    } else if (gPadStates[0].pressed & 0x200) {
         lbl_1_common_bss_472B4._235 = 0;
         lbl_1_common_bss_472B4._238 = 0;
         lbl_1_common_bss_472B4._232 ^= 1;
         lbl_1_common_bss_472B4._22E = -1;
     }
     if (lbl_1_common_bss_472B4._232 != 0) {
-        switch (lbl_803C77B8[0].repeat) {
+        switch (gPadStates[0].repeat) {
         case 8:
             if (--lbl_1_common_bss_472B4._233 < 0) {
                 lbl_1_common_bss_472B4._233 = 7;
@@ -880,7 +880,7 @@ void StageTestLoad(void) {
     Task0138* task;
     const u32* entry;
 
-    switch ((task = lbl_803CC1B8)->_10) {
+    switch ((task = gCurrentTask)->_10) {
     case 0:
         DOSetLight(NULL);
         BuildNormalMapMips(&lbl_1_bss_4E4, lbl_1_bss_520, lbl_1_data_854, lbl_1_data_854);
@@ -905,7 +905,7 @@ void StageTestLoad(void) {
         }
         task->_10 = 1;
     case 1:
-        switch (lbl_803C77B8[0].repeat) {
+        switch (gPadStates[0].repeat) {
         case 8:
             if (--lbl_1_common_bss_472B4._230 < 0) {
                 lbl_1_common_bss_472B4._230 = lbl_1_data_8CC - 1;
@@ -937,11 +937,11 @@ void StageTestLoad(void) {
         lbl_1_bss_4E0 = &lbl_1_data_2A8[lbl_1_common_bss_472B4._230][lbl_1_common_bss_472B4._231];
         break;
     case 3:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             StageTestRelocate(task->_14);
             entry = &lbl_1_data_8D0[task->_18 * 4];
             DCFlushRangeNoSync(task->_14, entry[1] & 0x0FFFFFFF);
-            lbl_803CC1B8->_00 = StageTestFrame;
+            gCurrentTask->_00 = StageTestFrame;
         }
         break;
     }
@@ -949,11 +949,11 @@ void StageTestLoad(void) {
 
 // .text:0x182C size:0x184
 void StageTestEnter(void) {
-    Task0138* task = lbl_803CC1B8;
+    Task0138* task = gCurrentTask;
     s32 save230;
     s32 save231;
 
-    HeapSetLow(lbl_80366158.moduleHeapLo);
+    HeapSetLow(gSystem.moduleHeapLo);
     task->_10 = 0;
     save230 = lbl_1_common_bss_472B4._230;
     save231 = lbl_1_common_bss_472B4._231;
@@ -972,7 +972,7 @@ void StageTestEnter(void) {
     lbl_1_common_bss_472B4._05C[1] = lbl_1_common_bss_472B4._05C[0];
     lbl_1_common_bss_472B4._05C[2]._04 = ACTDrawLayoutScene;
     lbl_1_common_bss_472B4._05C[3] = lbl_1_common_bss_472B4._05C[2];
-    lbl_803CC1B8->_00 = StageTestLoad;
+    gCurrentTask->_00 = StageTestLoad;
 }
 
 // .text:0x16E0 size:0x14C

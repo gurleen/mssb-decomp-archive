@@ -40,15 +40,15 @@ MENU_STORAGE u8 lbl_2_bss_33FBA8[sizeof(MenuState0F10)];
 #endif
 MsgWindow lbl_2_bss_33FB4C;
 
-MenuWork lbl_2_bss_1A8250;
-MenuWork* lbl_2_bss_1A824C;
-void* lbl_2_bss_1A8248; // starMissionCompletionTracker
+MenuWork gMenuSceneBuf;
+MenuWork* gMenuScene;
+void* gMissionTracker; // starMissionCompletionTracker
 void* lbl_2_bss_1A8244; // lbl_80361B20
 void* lbl_2_bss_1A8240; // lbl_803616CC
 MenuSceneState* lbl_2_bss_1A823C;
 void* lbl_2_bss_1A8238; // starMissionCompletionTracker + 0x1610
-MenuMainTable* lbl_2_bss_1A8234;
-MenuSubTable* lbl_2_bss_1A8230;
+MenuMainTable* gMenuGrid;
+MenuSubTable* gMenuGrid2;
 MenuCamera lbl_2_bss_1A81D4;
 
 #ifdef __MWERKS__
@@ -70,7 +70,7 @@ MenuPortState lbl_2_bss_100B8;
 
 u8 lbl_2_bss_100B4[2];
 MENU_STORAGE u8 lbl_2_bss_F4D0[0x100B4 - 0xF4D0];
-MenuLineupState lbl_2_bss_F468;
+MenuLineupState gTeamSelectMenu;
 MenuCursors lbl_2_bss_F410;
 MENU_STORAGE u8 lbl_2_bss_F40C[4];
 CharacterStats lbl_2_bss_E8CC[2][9];

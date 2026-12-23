@@ -26,7 +26,7 @@ typedef struct Graphic {
     /* 0x397 */ u8 field;
 } Graphic;
 
-extern Graphic lbl_803C7420;
+extern Graphic gGraphic;
 
 void GraphicStartDraw(u8 arg0);
 void GraphicDrawThread(void);

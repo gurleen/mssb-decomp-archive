@@ -36,7 +36,7 @@ typedef struct EffectActor {
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
     /* 0x2C50 */ EffectActor* _2C50[13];
-} lbl_8036E548;
+} gModelSystem;
 
 
 extern BOOL getAnimRelatedCoordinates(int, int, Vec*);
@@ -178,7 +178,7 @@ void EffectSetTexFile(s32 v) {
 
 // .text:0x8004AFA8 size:0x210
 void fn_8004AFA8(s32 player) {
-    EffectActor* actor = lbl_8036E548._2C50[player];
+    EffectActor* actor = gModelSystem._2C50[player];
     Vec pos;
 
     lbl_803CB84C->_00 = lbl_803CBD0C;
@@ -199,7 +199,7 @@ void fn_8004AFA8(s32 player) {
 
 // .text:0x8004AE18 size:0x190
 void SpawnPlayerDust(s32 player) {
-    EffectActor* actor = lbl_8036E548._2C50[player];
+    EffectActor* actor = gModelSystem._2C50[player];
     Mtx m;
     Vec v;
 
@@ -318,7 +318,7 @@ s32 fn_8004ACC4(s32 clear) {
 
 // .text:0x8004AC00 size:0xC4
 void fn_8004AC00(void* actor, s32 a, s32 b, f32 t) {
-    if (lbl_80366158._28 != 1) {
+    if (gSystem._28 != 1) {
         if (((EffectActor*)actor)->_252 == 0) {
             if (t >= lbl_803CBCF8 && t <= lbl_803CB850[0]) {
                 lbl_803CBD00 = 1;

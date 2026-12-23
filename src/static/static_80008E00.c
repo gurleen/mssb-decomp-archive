@@ -18,7 +18,7 @@
 #include "Dolphin/rand.h"
 #include "static/dvd_work.h"
 
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 extern u8 lbl_803CBBC1;
 extern u8 lbl_803CBBC2;
 
@@ -33,14 +33,14 @@ typedef struct MainSave {
 u32 lbl_801181A0[2][16] ATTRIBUTE_ALIGN(32);
 
 // MWCC emits the small uninitialized globals in reverse declaration order.
-MainSave* lbl_803CBBBC;
-void (*lbl_803CBBB8)(s32);
+MainSave* gActiveMovie;
+void (*gBlackoutCallback)(s32);
 u8 lbl_803CBBB4;
 u32 lbl_803CBBB0;
-s32 lbl_803CBBAC;
+s32 gResetComboEnabled;
 s32 lbl_803CBBA8;
-u8 lbl_803CBBA4;
-s32 lbl_803CBBA0;
+u8 gDvdErrorActive;
+s32 gDvdErrorCode;
 
 extern void ShadowInitBuffers(s32 arg0);
 extern void fn_800A7AD8(void);
@@ -73,27 +73,27 @@ extern void PadRecalibrateConnected(void);
 static inline void updateSave(BOOL active) {
     u32 state;
 
-    if (lbl_803CBBBC != NULL) {
-        state = MovieGetState(lbl_803CBBBC);
+    if (gActiveMovie != NULL) {
+        state = MovieGetState(gActiveMovie);
         if (active && (state == 1 || (state & 0x80000000))) {
-            MoviePause(lbl_803CBBBC);
-        } else if (!active && MovieGetState(lbl_803CBBBC) == 2) {
-            MoviePlay(lbl_803CBBBC, lbl_803CBBBC->_1B9);
+            MoviePause(gActiveMovie);
+        } else if (!active && MovieGetState(gActiveMovie) == 2) {
+            MoviePlay(gActiveMovie, gActiveMovie->_1B9);
         }
     }
 }
 
 static inline BOOL checkReset(u8 ready) {
-    u16 buttons = lbl_803C77B8[0].held;
+    u16 buttons = gPadStates[0].held;
 
-    if (lbl_803CBBAC != 0) {
+    if (gResetComboEnabled != 0) {
         if ((buttons & 0x1600) != 0x1600) {
-            if ((lbl_80366158._20 == 0 || lbl_80366158._23 == 0) && lbl_803CBBB4 >= 5) {
-                lbl_80366158._23 = 1;
+            if ((gSystem._20 == 0 || gSystem._23 == 0) && lbl_803CBBB4 >= 5) {
+                gSystem._23 = 1;
             }
             lbl_803CBBB0 = 0;
             lbl_803CBBB4++;
-        } else if (lbl_80366158._20 != 0 && lbl_80366158._23 != 0) {
+        } else if (gSystem._20 != 0 && gSystem._23 != 0) {
             lbl_803CBBB4 = 0;
             lbl_803CBBB0++;
         }
@@ -101,11 +101,11 @@ static inline BOOL checkReset(u8 ready) {
             lbl_803CBBC1 = 1;
         }
     }
-    if (lbl_80366158._21 != 0) {
+    if (gSystem._21 != 0) {
         return TRUE;
     }
     if ((lbl_803CBBC2 != 0 || lbl_803CBBC1 != 0) && OSGetResetButtonState() == 0 &&
-        (ready == 0 || lbl_803C6CF8.driveStatus != -1) && lbl_80366158._20 != 0) {
+        (ready == 0 || gDvdSys.driveStatus != -1) && gSystem._20 != 0) {
         return TRUE;
     }
     return FALSE;
@@ -131,7 +131,7 @@ void main(void) {
     f_initSound();
     InitControllers();
     resetAllDrawingStructs_tonop();
-    GraphicInitDrawList(lbl_801181A0[lbl_803CBBC0], 0x10);
+    GraphicInitDrawList(lbl_801181A0[gFrameBufferIndex], 0x10);
     InitMemoryCard();
     DrawShadows(0);
     SpaniInit();
@@ -139,17 +139,17 @@ void main(void) {
     lbl_803CBBC2 = 0;
     lbl_803CBBC1 = 0;
     VISetPostRetraceCallback(PostRetraceCallback);
-    lbl_80366158._20 = 0;
-    lbl_80366158._23 = 0;
-    lbl_80366158._21 = 0;
-    lbl_80366158.resetCode = OSGetResetCode();
+    gSystem._20 = 0;
+    gSystem._23 = 0;
+    gSystem._21 = 0;
+    gSystem.resetCode = OSGetResetCode();
     minigamesSetSomePointers2();
     ScreenCaptureReset();
     EffectsReset();
-    lbl_80366158._28 = 0;
+    gSystem._28 = 0;
     CharSelectGridReset();
     ResetRankingTables();
-    sema = &lbl_803C7420.drawSem;
+    sema = &gGraphic.drawSem;
     do {
         if (prev == 0) {
             ModelRenderEnabledSlots();
@@ -162,9 +162,9 @@ void main(void) {
             ModelDrawAllViews();
         }
         GraphicStartDraw(0);
-        lbl_803CBBC0 ^= 1;
+        gFrameBufferIndex ^= 1;
         PadRead();
-        GraphicInitDrawList(lbl_801181A0[lbl_803CBBC0], 0x10);
+        GraphicInitDrawList(lbl_801181A0[gFrameBufferIndex], 0x10);
         cur = CheckDvdError();
         if (prev != cur) {
             if (cur == 0) {
@@ -181,7 +181,7 @@ void main(void) {
         prev = cur;
         updateSave(cur);
         if (cur != 0) {
-            DrawDvdErrorScreen(lbl_803CBBA0);
+            DrawDvdErrorScreen(gDvdErrorCode);
         } else {
             RunDrawScripts_with_stack_variables();
             SprtFlushFrame();
@@ -189,7 +189,7 @@ void main(void) {
         OSWaitSemaphore(sema);
         GXSetCurrentGXThread();
         ScreenCaptureCopyFrame();
-        while (lbl_803C7420.drawing != 0) {
+        while (gGraphic.drawing != 0) {
         }
         GXSetCurrentGXThread();
         GXFlush();
@@ -198,16 +198,16 @@ void main(void) {
             GXSetCopyClear(clear, 0xFFFFFF);
         }
         GraphicCopyDisp();
-        if (lbl_803CBBB8 != NULL) {
+        if (gBlackoutCallback != NULL) {
             VISetBlack(TRUE);
             VIFlush();
             VIWaitForRetrace();
-            lbl_803CBBB8(GetProgressiveScan());
+            gBlackoutCallback(GetProgressiveScan());
             VISetBlack(FALSE);
             VIFlush();
             VIWaitForRetrace();
         }
-        lbl_803CBBB8 = NULL;
+        gBlackoutCallback = NULL;
     } while (!checkReset(cur));
     DVDDumpWaitingQueue();
     GXSetCurrentGXThread();
@@ -224,7 +224,7 @@ void main(void) {
     VIFlush();
     VIWaitForRetrace();
     PadRecalibrateConnected();
-    if (lbl_80366158._21 != 0) {
+    if (gSystem._21 != 0) {
         PADStopMotorHard(0);
         PADStopMotorHard(1);
         PADStopMotorHard(2);
@@ -264,37 +264,37 @@ void SpaniDrawTask(void) {
 
 // .text:0x80009028 size:0x6C
 u8 CheckDvdError(void) {
-    switch (lbl_803C6CF8.driveStatus) {
+    switch (gDvdSys.driveStatus) {
     case 0:
-        lbl_803CBBA4 = 0;
+        gDvdErrorActive = 0;
         break;
     case -1:
     case 4:
     case 5:
     case 6:
     case 11:
-        lbl_803CBBA0 = lbl_803C6CF8.driveStatus;
-        lbl_803CBBA4 = 1;
+        gDvdErrorCode = gDvdSys.driveStatus;
+        gDvdErrorActive = 1;
         break;
     }
-    return lbl_803CBBA4;
+    return gDvdErrorActive;
 }
 
 // .text:0x80009018 size:0x10
 struct MainSave* SetActiveMovie(struct MainSave* save) {
-    struct MainSave* old = lbl_803CBBBC;
-    lbl_803CBBBC = save;
+    struct MainSave* old = gActiveMovie;
+    gActiveMovie = save;
     return old;
 }
 
 // .text:0x8000900C size:0xC
 void EnableResetCombo(void) {
-    lbl_803CBBAC = 1;
+    gResetComboEnabled = 1;
 }
 
 // .text:0x80008FD0 size:0x3C
 void PostRetraceCallback(u32 retraceCount) {
-    if (OSGetResetButtonState() != 0 && lbl_803CBBAC != 0) {
+    if (OSGetResetButtonState() != 0 && gResetComboEnabled != 0) {
         lbl_803CBBC2 = 1;
     }
 }
@@ -306,5 +306,5 @@ BOOL ShouldReset(void) {
 
 // .text:0x80008E00 size:0x8
 void SetBlackoutCallback(void (*func)(s32)) {
-    lbl_803CBBB8 = func;
+    gBlackoutCallback = func;
 }

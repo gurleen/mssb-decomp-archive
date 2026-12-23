@@ -26,23 +26,23 @@ typedef struct {
     /* 0x00 */ u32 _00[4];
 } UnkAramEntry60; // size: 0x10
 
-extern UnkLoadTask60* lbl_803CC1B8;
+extern UnkLoadTask60* gCurrentTask;
 extern UnkAramEntry60 lbl_800EFBE8[21];
 
 extern struct {
     /* 0x000 */ u8 _000[0x4];
     /* 0x004 */ void* _004;
-} lbl_8036E548;
+} gModelSystem;
 
 extern struct {
     /* 0x00 */ u8 _00[0x6A];
     /* 0x6A */ u8 _6A;
-} lbl_3_common_bss_350E4;
+} g_StadiumObjState;
 
 extern struct {
     /* 0x000 */ u8 _000[0x3B0];
     /* 0x3B0 */ u8 _3B0;
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
 extern struct {
     /* 0x00 */ u8 _00[0x10];
@@ -56,27 +56,27 @@ extern void fn_800B0A14_removeQueue(void);
 
 // .text:0x0000065C size:0x278 mapped:0x8063F6F0
 void manageLoadingState(void) {
-    UnkLoadTask60* task = lbl_803CC1B8;
+    UnkLoadTask60* task = gCurrentTask;
 
     switch (task->state) {
     case 0:
-        if (lbl_803716B8._1CC != 0) {
-            if (lbl_803C6CF8.transfer.idle != 1) {
+        if (gLoadQueue._1CC != 0) {
+            if (gDvdSys.transfer.idle != 1) {
                 break;
             }
-            lbl_8036E548._004 = task->data = ARAMTransfer(
+            gModelSystem._004 = task->data = ARAMTransfer(
                 &lbl_800EFBE8[g_d_GameSettings.StadiumID * 3 + g_d_GameSettings.miniGameStadiumIndicator], 0, 3,
-                (u32)lbl_803716B8._1CC);
+                (u32)gLoadQueue._1CC);
             OSReport("Sta %d-%d aram:%x -> mem:%x\n", g_d_GameSettings.StadiumID,
-                     g_d_GameSettings.miniGameStadiumIndicator, (u32)lbl_803716B8._1CC, task->data);
+                     g_d_GameSettings.miniGameStadiumIndicator, (u32)gLoadQueue._1CC, task->data);
         } else {
-            lbl_8036E548._004 = task->data = ARAMTransfer(
+            gModelSystem._004 = task->data = ARAMTransfer(
                 &lbl_800EFBE8[g_d_GameSettings.StadiumID * 3 + g_d_GameSettings.miniGameStadiumIndicator], 0, 0, 0);
         }
         task->state = 1;
         break;
     case 1:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             StadiumFileLoad(task->data);
             task->state = 2;
             LoadQueueFreeAram();
@@ -95,7 +95,7 @@ void manageLoadingState(void) {
         }
         break;
     case 3:
-        if (lbl_3_common_bss_350E4._6A == 0) {
+        if (g_StadiumObjState._6A == 0) {
             task->state = 4;
         }
         break;
@@ -105,7 +105,7 @@ void manageLoadingState(void) {
         }
         break;
     case 5:
-        if (lbl_3_common_bss_35154._3B0 == 0) {
+        if (gStadiumFx._3B0 == 0) {
             task->state = 6;
         }
         break;
@@ -119,7 +119,7 @@ void manageLoadingState(void) {
         }
         break;
     case 8:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             CameraAllocBuffers();
             task->state = 9;
         }
@@ -134,18 +134,18 @@ void manageLoadingState(void) {
 
 // .text:0x000004F4 size:0x168 mapped:0x8063F588
 void manageStadiumLoading(void) {
-    UnkLoadTask60* task = lbl_803CC1B8;
+    UnkLoadTask60* task = gCurrentTask;
 
     switch (task->state) {
     case 0:
         ModelSelectLightSet();
-        lbl_8036E548._004 = ARAMTransfer(
+        gModelSystem._004 = ARAMTransfer(
             &lbl_800EFBE8[g_d_GameSettings.StadiumID * 3 + g_d_GameSettings.miniGameStadiumIndicator], 0, 0, 0);
         task->state++;
         break;
     case 1:
-        if (lbl_803C6CF8.transfer.idle == 1) {
-            StadiumFileLoad(lbl_8036E548._004);
+        if (gDvdSys.transfer.idle == 1) {
+            StadiumFileLoad(gModelSystem._004);
             task->state++;
         }
         break;
@@ -162,7 +162,7 @@ void manageStadiumLoading(void) {
         }
         break;
     case 3:
-        if (lbl_3_common_bss_350E4._6A == 0) {
+        if (g_StadiumObjState._6A == 0) {
             task->state++;
         }
         break;

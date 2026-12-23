@@ -23,7 +23,7 @@ extern struct {
     /* 0x2DA0 */ void* _2DA0[1][3]; // layout, geometry and texture of each model
     /* 0x2DAC */ u8 _2DAC[0x3078 - 0x2DAC];
     /* 0x3078 */ u16 _3078;
-} lbl_8036E548;
+} gModelSystem;
 
 // The model loader selects the second of these two disc entries.
 AssetLoadInstructions lbl_3_data_284E8[2] = {
@@ -44,19 +44,19 @@ extern void AnimInst_SetClip(AnimState* state, s32, s32);
 
 // .text:0x001665E4 size:0xCC mapped:0x807A5678
 BOOL PracticeLoadModelArchive(void) {
-    switch (lbl_3_common_bss_32724._D8) {
+    switch (gGameScene._D8) {
         case 0:
-            lbl_8036E548._2D9C = ARAMTransfer(&lbl_3_data_284E8[1], NULL, 0, 0);
-            lbl_3_common_bss_32724._D8++;
+            gModelSystem._2D9C = ARAMTransfer(&lbl_3_data_284E8[1], NULL, 0, 0);
+            gGameScene._D8++;
             break;
         case 1:
-            if (lbl_803C6CF8.transfer.idle == 1) {
-                lbl_3_common_bss_32724._D8++;
+            if (gDvdSys.transfer.idle == 1) {
+                gGameScene._D8++;
             }
             break;
         case 2:
             PracticeBindModelArchive();
-            lbl_3_common_bss_32724._D8++;
+            gGameScene._D8++;
             break;
         default:
             return TRUE;
@@ -75,24 +75,24 @@ void PracticeBindModelArchive(void) {
     s32 j;
     s32 k;
 
-    file = lbl_8036E548._2D9C;
+    file = gModelSystem._2D9C;
     i = 0;
     for (j = 0; j < 1; j++) {
         for (k = 0; k < 3; k++) {
-            lbl_8036E548._2DA0[j][k] = (u8*)file + file[i++];
+            gModelSystem._2DA0[j][k] = (u8*)file + file[i++];
         }
     }
     for (j = 0; j < 1; j++) {
         entry = &file[i];
-        lbl_3_common_bss_32724.files[j] = (u8*)file + entry[0];
-        lbl_3_common_bss_32724.states[j].hdr = (AnimHdr*)((u8*)file + entry[1]);
+        gGameScene.files[j] = (u8*)file + entry[0];
+        gGameScene.states[j].hdr = (AnimHdr*)((u8*)file + entry[1]);
         i += 2;
     }
 
     for (i = 0; i < 1; i++) {
-        layout = lbl_8036E548._2DA0[i][0];
-        geo = lbl_8036E548._2DA0[i][1];
-        tex = lbl_8036E548._2DA0[i][2];
+        layout = gModelSystem._2DA0[i][0];
+        geo = gModelSystem._2DA0[i][1];
+        tex = gModelSystem._2DA0[i][2];
         LoadActorLayout(layout);
         convertGeometryAndSknHeader(geo, NULL);
         haveActLayoutPointToGeoHeader(layout, geo);
@@ -101,19 +101,19 @@ void PracticeBindModelArchive(void) {
     }
 
     for (i = 0; i < 1; i++) {
-        AnimHdr_Relocate(lbl_3_common_bss_32724.files[i]);
-        AnimInst_Init(lbl_3_common_bss_32724.files[i], &lbl_3_common_bss_32724.states[i]);
-        AnimInst_SetClip(&lbl_3_common_bss_32724.states[i], 0, 0);
+        AnimHdr_Relocate(gGameScene.files[i]);
+        AnimInst_Init(gGameScene.files[i], &gGameScene.states[i]);
+        AnimInst_SetClip(&gGameScene.states[i], 0, 0);
         if (i == 0) {
-            lbl_3_common_bss_32724.states[i].sub.loops = 1;
+            gGameScene.states[i].sub.loops = 1;
         }
     }
 
-    lbl_8036E548._3078 = 1;
-    lbl_8036E548._2D94 = _OSAllocFromHeap(0x20, lbl_8036E548._3078 * 0x28);
-    memset(lbl_8036E548._2D94, 0, lbl_8036E548._3078 * 0x28);
-    lbl_8036E548._0068 = ActorObjectInitTable(lbl_8036E548._3078);
+    gModelSystem._3078 = 1;
+    gModelSystem._2D94 = _OSAllocFromHeap(0x20, gModelSystem._3078 * 0x28);
+    memset(gModelSystem._2D94, 0, gModelSystem._3078 * 0x28);
+    gModelSystem._0068 = ActorObjectInitTable(gModelSystem._3078);
     GameSceneCreateActorRange(0, 0, 1, 0, 0);
-    lbl_3_common_bss_32724.states[0].sub.speed = 0.5f;
-    AnimHdr_Bind(lbl_3_common_bss_32724.files[0], lbl_8036E548._0068->_34);
+    gGameScene.states[0].sub.speed = 0.5f;
+    AnimHdr_Bind(gGameScene.files[0], gModelSystem._0068->_34);
 }

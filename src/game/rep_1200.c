@@ -42,7 +42,7 @@ extern struct {
     /* 0x2D52 */ u8 _2D52;
     /* 0x2D53 */ u8 _2D53[0x2D5E - 0x2D53];
     /* 0x2D5E */ u8 _2D5E;
-} lbl_8036E548;
+} gModelSystem;
 
 extern u8 lbl_803CBC3C[];
 
@@ -206,7 +206,7 @@ void PitcherInit(void) {
     } else {
         g_Pitcher.AIInd = g_GameLogic._140[g_GameLogic.awayTeamBattingInd_battingTeam];
     }
-    lbl_3_common_bss_34C58._34 = 0;
+    gMusicState._34 = 0;
 }
 
 // .text:0x000750DC size:0xD8 mapped:0x806B4170
@@ -218,11 +218,11 @@ BOOL PracticeWaitPitcherLoad(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceType_2 != PRACTICE_TYPE_FREEPLAY) {
         charID = g_Pitcher.charID;
     }
-    if (lbl_3_common_bss_32724._9C == 0) {
+    if (gGameScene._9C == 0) {
         lbl_803CBC3C[1] = 0;
-        lbl_3_common_bss_32724._9C = 1;
+        gGameScene._9C = 1;
     }
-    if (lbl_3_common_bss_32724._9C == 1 && fn_8001C920(charID)) {
+    if (gGameScene._9C == 1 && fn_8001C920(charID)) {
         return TRUE;
     }
     return FALSE;
@@ -265,16 +265,16 @@ void PitcherStateReady(void) {
         g_Pitcher.currentStateFrameCounter = 0;
         return;
     }
-    if (lbl_8036E548._2D46) {
+    if (gModelSystem._2D46) {
         return;
     }
-    if (lbl_8036E548._2D52) {
+    if (gModelSystem._2D52) {
         return;
     }
-    if (lbl_8036E548._2D5E) {
+    if (gModelSystem._2D5E) {
         return;
     }
-    if (!g_d_GameSettings.exhibitionMatchInd && lbl_3_common_bss_32724._B3) {
+    if (!g_d_GameSettings.exhibitionMatchInd && gGameScene._B3) {
         return;
     }
     if (g_Pitcher.pitchDeliveryAnimationPlaying) {
@@ -514,7 +514,7 @@ windup:
             g_GameLogic.PauseSimulationFrameCount = lbl_3_data_5FC0[0];
         }
         if (g_GameLogic.PauseSimulationFrameCount) {
-            lbl_80366158._28 = 1;
+            gSystem._28 = 1;
         }
         SetPitcherActionState(PITCHER_ACTION_STATE_IN_AIR);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES &&
@@ -672,21 +672,21 @@ void PitcherStateAtBatEnded(void) {
     if (!g_d_GameSettings.exhibitionMatchInd && lbl_3_common_bss_37400._46 && !g_Stats.replayInd &&
         !lbl_3_common_bss_37400._48) {
         if (--lbl_3_common_bss_37400._42 == 120) {
-            lbl_3_common_bss_32724._B4 = 1;
+            gGameScene._B4 = 1;
         }
         endFrame = 120;
     }
     if (g_Pitcher.framesSinceAtBatEnded == 1) {
         if (endFrame > 120) {
-            lbl_3_common_bss_34C58._2A = 1;
-            lbl_3_common_bss_34C58._24 = 119;
+            gMusicState._2A = 1;
+            gMusicState._24 = 119;
         } else {
-            lbl_3_common_bss_34C58._2A = 1;
-            lbl_3_common_bss_34C58._24 = endFrame - 1;
+            gMusicState._2A = 1;
+            gMusicState._24 = endFrame - 1;
         }
     }
     if (g_Pitcher.framesSinceAtBatEnded == endFrame - 11) {
-        if (!lbl_3_common_bss_32724._B1) {
+        if (!gGameScene._B1) {
             changeScene(3, 6);
         }
     } else if (g_Pitcher.framesSinceAtBatEnded == endFrame - 31) {
@@ -695,7 +695,7 @@ void PitcherStateAtBatEnded(void) {
         } else {
             ReplayDecideKind();
             if (g_Stats._39) {
-                lbl_3_common_bss_32724._B1 = 1;
+                gGameScene._B1 = 1;
             }
         }
     } else if (g_Pitcher.framesSinceAtBatEnded >= endFrame) {
@@ -1610,7 +1610,7 @@ void CheckHitByPitch(void) {
     if (g_Batter.batterHand) {
         dx = -dx;
     }
-    type = lbl_800E8558[g_Batter.charID].set;
+    type = gCharInfoTable[g_Batter.charID].set;
     if (dz <= lbl_3_data_76FC[type][0] && dz >= 0.0f && dx <= lbl_3_data_76FC[type][1] &&
         dx >= -lbl_3_data_76FC[type][2]) {
         hit = TRUE;

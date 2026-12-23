@@ -77,8 +77,8 @@ void fn_3_6EF1C(void) {
         }
     }
 
-    g_GameLogic.Team_CaptainRosterLoc[0] = lbl_8034E9A0.captainSlots[0];
-    g_GameLogic.Team_CaptainRosterLoc[1] = lbl_8034E9A0.captainSlots[1];
+    g_GameLogic.Team_CaptainRosterLoc[0] = gGameSetup.captainSlots[0];
+    g_GameLogic.Team_CaptainRosterLoc[1] = gGameSetup.captainSlots[1];
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
         for (i = 0; i < 9; i++) {
@@ -555,7 +555,7 @@ void setRunnerSpeedConstants(int runnerIdx) {
 
 // .text:0x0006D658 size:0x7C mapped:0x806AC6EC
 int GetCharChemistry(int team, int charID, int otherCharID) {
-    int chemistry = lbl_8034E9A0.characters[charID].stats.chemistryById[otherCharID];
+    int chemistry = gGameSetup.characters[charID].stats.chemistryById[otherCharID];
 
     if (!g_d_GameSettings.exhibitionMatchInd && g_d_GameSettings.humanTeamNumber == team &&
         g_d_GameSettings.challengeCaptainStarBought[5]) {

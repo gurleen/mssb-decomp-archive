@@ -39,7 +39,7 @@ typedef struct MenuScreenState {
     /* 0x27 */ u8 _27;
 } MenuScreenState; // size: 0x28
 
-extern MenuScreen lbl_800FEF70[93];
-extern MenuScreenState lbl_8034E978;
+extern MenuScreen gScreenBannerTable[93];
+extern MenuScreenState gScreenBanner;
 
 #endif // !__STATIC_MENU_SCREEN_H_

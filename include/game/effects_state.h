@@ -109,6 +109,6 @@ typedef struct {
     /* 0x47A */ u8 _47A[0x480 - 0x47A];
 } Unk1E08State; // size: 0x480
 
-extern Unk1E08State lbl_3_common_bss_35154;
+extern Unk1E08State gStadiumFx;
 
 #endif // !__GAME_EFFECTS_STATE_H_

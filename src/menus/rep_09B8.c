@@ -16,7 +16,7 @@ extern void MenuDialogSpeakersHideTask(void);
 extern void MenuDialogSpeakerPortraitTask(void);
 extern void MenuDialogSpeakersShowTask(void);
 extern void MapYesNoPromptTask(void);
-extern u8 lbl_800EFBA4[0x10];
+extern u8 gSfxVolumes[0x10];
 
 extern struct {
     /* 0x000000 */ u8 _000000[0x19542C];
@@ -79,7 +79,7 @@ extern struct {
     /* 0x197842 */ u8 _197842;
     /* 0x197843 */ u8 _197843[0x197863 - 0x197843];
     /* 0x197863 */ s8 _197863;
-} *lbl_2_bss_1A824C;
+} *gMenuScene;
 
 extern struct {
     /* 0x000000 */ u8 _000000[0x162658];
@@ -94,7 +94,7 @@ extern struct {
     /* 0x162871 */ u8 _162871;
     /* 0x162872 */ u8 _162872;
     /* 0x162873 */ u8 _162873;
-} *lbl_2_bss_1A8234;
+} *gMenuGrid;
 
 typedef struct MenuTask09B8 {
     /* 0x00 */ u8 _00[0xC];
@@ -108,7 +108,7 @@ typedef struct MenuTask09B8 {
     /* 0x28 */ s8 _28;
 } MenuTask09B8;
 
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 extern void fn_800B0A14_removeQueue(void);
 
 s32 lbl_2_data_13460[16] = {
@@ -4580,17 +4580,17 @@ extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 
 // .text:0x000515DC size:0x60
 void MenuSceneSelectTextFile(s32 index) {
-    memset(lbl_2_bss_1A824C->textWork, 0, sizeof(lbl_2_bss_1A824C->textWork));
-    lbl_2_bss_1A824C->_1972B8 = index;
+    memset(gMenuScene->textWork, 0, sizeof(gMenuScene->textWork));
+    gMenuScene->_1972B8 = index;
     MenuSceneCopyTextWords();
 }
 
 // .text:0x0005156C size:0x70
 u16* MenuTextGetString(s32 idx, u16 k) {
     if (k == 0) {
-        return lbl_80366B18.fonts[lbl_2_bss_1A824C->_1972B8]->strings[idx];
+        return gText.fonts[gMenuScene->_1972B8]->strings[idx];
     } else {
-        return lbl_80366B18.fonts[lbl_2_bss_1A824C->_1972B8]->strings[idx];
+        return gText.fonts[gMenuScene->_1972B8]->strings[idx];
     }
 }
 
@@ -4673,13 +4673,13 @@ void fn_2_5135C(MenuItem09B8* item, s32 k) {
     if (item->_10 % lbl_2_data_1F3B0[k] == 1) {
         lbl_2_bss_55F0[k] = lbl_2_data_1F3E0[k];
         lbl_2_bss_55E8[k] = lbl_2_data_1F3E8[k];
-        lbl_2_bss_55F8[k] = lbl_2_bss_1A824C->_1954AC[k];
+        lbl_2_bss_55F8[k] = gMenuScene->_1954AC[k];
     }
 }
 
 // .text:0x000512C0 size:0x9C
 void fn_2_512C0(s32 idx) {
-    u16* p = lbl_2_bss_1A824C->_1954AC[idx];
+    u16* p = gMenuScene->_1954AC[idx];
     u16 c;
 
     for (;;) {
@@ -4694,9 +4694,9 @@ void fn_2_512C0(s32 idx) {
             case 5:
                 break;
             }
-            lbl_2_bss_1A824C->_197294[idx]++;
+            gMenuScene->_197294[idx]++;
         } else {
-            lbl_2_bss_1A824C->_197294[idx]++;
+            gMenuScene->_197294[idx]++;
         }
     }
 }
@@ -4714,16 +4714,16 @@ void fn_2_512B4(void) {
 void MenuDialogScriptInitStateEx(s32 arg0, s32 arg1) {
     s32 i;
 
-    lbl_2_bss_1A824C->_196FE0 = 1;
-    lbl_2_bss_1A824C->_196FE4 = 1;
+    gMenuScene->_196FE0 = 1;
+    gMenuScene->_196FE4 = 1;
     for (i = 0; i < 0xA8; i++) {
-        lbl_2_bss_1A824C->_196FE8[i] = 0;
+        gMenuScene->_196FE8[i] = 0;
     }
-    lbl_2_bss_1A824C->_196FB8[0] = arg0;
-    lbl_2_bss_1A824C->_196F30 = arg1;
-    lbl_2_bss_1A824C->_196FCA[0] = 0;
-    lbl_2_bss_1A824C->_197298[0] = 0;
-    lbl_2_bss_1A824C->_19729C = 0;
+    gMenuScene->_196FB8[0] = arg0;
+    gMenuScene->_196F30 = arg1;
+    gMenuScene->_196FCA[0] = 0;
+    gMenuScene->_197298[0] = 0;
+    gMenuScene->_19729C = 0;
 }
 
 // .text:0x0005118C size:0x4
@@ -4736,8 +4736,8 @@ void MenuDialogClearAllOutputBuffers(void) {
 
     lbl_2_bss_9604[1] = 0;
     lbl_2_bss_9604[0] = 0;
-    lbl_2_bss_1A824C->_196FCA[1] = 1;
-    lbl_2_bss_1A824C->_196FCA[0] = 1;
+    gMenuScene->_196FCA[1] = 1;
+    gMenuScene->_196FCA[0] = 1;
     for (i = 0; i < 0x100; i++) {
         lbl_2_bss_9A08[0][i] = 0;
         lbl_2_bss_9A08[1][i] = 0;
@@ -4749,7 +4749,7 @@ void MenuDialogClearOutputBuffer(s32 idx) {
     s32 i;
 
     lbl_2_bss_9604[idx] = 0;
-    lbl_2_bss_1A824C->_196FCA[idx] = 1;
+    gMenuScene->_196FCA[idx] = 1;
     for (i = 0; i < 0x100; i++) {
         lbl_2_bss_9A08[idx][i] = 0;
     }
@@ -4757,7 +4757,7 @@ void MenuDialogClearOutputBuffer(s32 idx) {
 
 // .text:0x00050F20 size:0xA8
 void MenuDialogAppendOutputText(s32 idx, s32 sel, u16* p) {
-    u16** table = lbl_80366B18.fonts[lbl_2_bss_1A824C->_1972B8]->strings;
+    u16** table = gText.fonts[gMenuScene->_1972B8]->strings;
     u16 c;
 
     if (lbl_2_bss_9604[idx] != 0) {
@@ -4786,7 +4786,7 @@ void MenuDialogClearLineBuffer(s32 idx) {
 
 // .text:0x00050DB4 size:0xA8
 void MenuDialogAppendLineText(s32 idx, s32 sel, u16* p) {
-    u16** table = lbl_80366B18.fonts[lbl_2_bss_1A824C->_1972B8]->strings;
+    u16** table = gText.fonts[gMenuScene->_1972B8]->strings;
     u16* src;
     u16 c;
 
@@ -4827,66 +4827,66 @@ void MenuDialogCopyLineToOutput(s32 idx) {
 void StartMenuDialogScript(s16 arg0) {
     MenuTask09B8* task;
 
-    lbl_2_bss_1A824C->_196FD6 = arg0;
-    lbl_2_bss_1A824C->_196FCA[1] = 0;
-    lbl_2_bss_1A824C->_196FCA[0] = 0;
-    lbl_2_bss_1A824C->_19729E = 0;
-    lbl_2_bss_1A824C->_19729C = 0;
+    gMenuScene->_196FD6 = arg0;
+    gMenuScene->_196FCA[1] = 0;
+    gMenuScene->_196FCA[0] = 0;
+    gMenuScene->_19729E = 0;
+    gMenuScene->_19729C = 0;
     task = fn_800B0A5C_insertQueue(MenuDialogScriptTask, 4);
     task->_28 = 0;
 }
 
 // .text:0x00050BF4 size:0xCC
 void MenuDialogScriptLoad(s16 arg0) {
-    lbl_2_bss_1A824C->_196FD4 = 0;
-    lbl_2_bss_1A824C->_196FD2 = 0;
-    lbl_2_bss_1A824C->_196FD6 = arg0;
-    lbl_2_bss_1A824C->_196FCA[1] = 0;
-    lbl_2_bss_1A824C->_196FCA[0] = 0;
-    lbl_2_bss_1A824C->_19729E = 0;
-    lbl_2_bss_1A824C->_19729C = 0;
-    memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-    lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+    gMenuScene->_196FD4 = 0;
+    gMenuScene->_196FD2 = 0;
+    gMenuScene->_196FD6 = arg0;
+    gMenuScene->_196FCA[1] = 0;
+    gMenuScene->_196FCA[0] = 0;
+    gMenuScene->_19729E = 0;
+    gMenuScene->_19729C = 0;
+    memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+    gMenuScene->_196F1C = lbl_2_bss_5600;
     MenuDialogScriptStep();
 }
 
 // .text:0x00050B0C size:0xE8
 void RunMenuDialogScript(s16 arg0, s16 arg1) {
-    lbl_2_bss_1A824C->_196FD4 = 0;
-    lbl_2_bss_1A824C->_196FD2 = 0;
-    lbl_2_bss_1A824C->_196FD6 = arg0;
-    lbl_2_bss_1A824C->_196F30 = lbl_2_bss_1A824C->_196F34 = arg1;
-    lbl_2_bss_1A824C->_196FCA[1] = 0;
-    lbl_2_bss_1A824C->_196FCA[0] = 0;
-    lbl_2_bss_1A824C->_19729E = 0;
-    lbl_2_bss_1A824C->_19729C = 0;
-    memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-    lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+    gMenuScene->_196FD4 = 0;
+    gMenuScene->_196FD2 = 0;
+    gMenuScene->_196FD6 = arg0;
+    gMenuScene->_196F30 = gMenuScene->_196F34 = arg1;
+    gMenuScene->_196FCA[1] = 0;
+    gMenuScene->_196FCA[0] = 0;
+    gMenuScene->_19729E = 0;
+    gMenuScene->_19729C = 0;
+    memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+    gMenuScene->_196F1C = lbl_2_bss_5600;
     MenuDialogScriptStep();
 }
 
 // .text:0x000509A4 size:0x168
 void MenuDialogScriptTask(void) {
-    MenuTask09B8* task = lbl_803CC1B8;
+    MenuTask09B8* task = gCurrentTask;
     s16 result;
 
     switch (task->_28) {
     case 0:
-        lbl_2_bss_1A824C->_196FD4 = 0;
-        lbl_2_bss_1A824C->_196FD2 = 0;
-        memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-        lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+        gMenuScene->_196FD4 = 0;
+        gMenuScene->_196FD2 = 0;
+        memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+        gMenuScene->_196F1C = lbl_2_bss_5600;
         task->_28++;
     case 1:
         result = MenuDialogScriptStep();
         if (result != 0) {
             switch (result) {
             case 1:
-                ((MenuTask09B8*)lbl_803CC1B8)->_0C->_10 = 1;
+                ((MenuTask09B8*)gCurrentTask)->_0C->_10 = 1;
                 fn_800B0A14_removeQueue();
                 break;
             default:
-                ((MenuTask09B8*)lbl_803CC1B8)->_0C->_10 = 1;
+                ((MenuTask09B8*)gCurrentTask)->_0C->_10 = 1;
                 fn_800B0A14_removeQueue();
                 break;
             }
@@ -4896,8 +4896,8 @@ void MenuDialogScriptTask(void) {
     case 2:
         break;
     }
-    if (lbl_2_bss_1A824C->_19783F == 1) {
-        ((MenuTask09B8*)lbl_803CC1B8)->_0C->_10 = 1;
+    if (gMenuScene->_19783F == 1) {
+        ((MenuTask09B8*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
     }
@@ -4907,20 +4907,20 @@ void MenuDialogScriptTask(void) {
 void MenuDialogScriptInitState(s32 arg0) {
     s32 i;
 
-    lbl_2_bss_1A824C->_196FB8[0] = arg0;
-    lbl_2_bss_1A824C->_196FE0 = 1;
-    lbl_2_bss_1A824C->_196FE4 = 1;
+    gMenuScene->_196FB8[0] = arg0;
+    gMenuScene->_196FE0 = 1;
+    gMenuScene->_196FE4 = 1;
     for (i = 0; i < 0xA8; i++) {
-        lbl_2_bss_1A824C->_196FE8[i] = 0;
+        gMenuScene->_196FE8[i] = 0;
     }
-    lbl_2_bss_1A824C->_196FD2 = 1;
-    lbl_2_bss_1A824C->_196F30 = 1;
-    lbl_2_bss_1A824C->_197298[0] = 0;
+    gMenuScene->_196FD2 = 1;
+    gMenuScene->_196F30 = 1;
+    gMenuScene->_197298[0] = 0;
 }
 
 // .text:0x0004EB9C size:0x1CFC
 s16 MenuDialogScriptStep(void) {
-    MenuTask09B8* task = lbl_803CC1B8;
+    MenuTask09B8* task = gCurrentTask;
     MenuTask09B8* child;
     s32 pads[2];
     s32 idx;
@@ -4931,237 +4931,237 @@ s16 MenuDialogScriptStep(void) {
     s32 flags;
     u16* text;
 
-    if (lbl_2_bss_1A824C->_196F24 != 0) {
-        lbl_2_bss_1A824C->_196F24--;
+    if (gMenuScene->_196F24 != 0) {
+        gMenuScene->_196F24--;
         return 0;
     }
-    pads[0] = lbl_2_bss_1A824C->_1972A0[0];
-    pads[1] = lbl_2_bss_1A824C->_1972A0[1];
+    pads[0] = gMenuScene->_1972A0[0];
+    pads[1] = gMenuScene->_1972A0[1];
     for (;;) {
-        switch (lbl_2_bss_1A824C->_196F1C[0]) {
+        switch (gMenuScene->_196F1C[0]) {
         case 0x0:
-            lbl_2_bss_1A824C->_1972B0 = 0;
-            lbl_2_bss_1A824C->_197298[1] = 0;
-            lbl_2_bss_1A824C->_197298[0] = 0;
-            lbl_2_bss_1A824C->_1977A0 = 0;
-            lbl_2_bss_1A824C->_197840 = 0;
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuScene->_1972B0 = 0;
+            gMenuScene->_197298[1] = 0;
+            gMenuScene->_197298[0] = 0;
+            gMenuScene->_1977A0 = 0;
+            gMenuScene->_197840 = 0;
+            gMenuScene->_196F1C += 1;
             continue;
         case 0x1:
-            lbl_2_bss_1A824C->_197840 = 0;
+            gMenuScene->_197840 = 0;
             return 1;
         case 0xB:
-            idx = lbl_2_bss_1A824C->_196F1C[1];
-            lbl_2_bss_1A824C->_196FB8[idx] = lbl_2_bss_1A824C->_196F1C[2];
+            idx = gMenuScene->_196F1C[1];
+            gMenuScene->_196FB8[idx] = gMenuScene->_196F1C[2];
             if (idx == 0) {
-                lbl_2_bss_1A8234->_162687 = 1;
+                gMenuGrid->_162687 = 1;
             } else {
-                lbl_2_bss_1A8234->_162688 = 1;
+                gMenuGrid->_162688 = 1;
             }
-            lbl_2_bss_1A824C->_197298[idx] = 0;
-            lbl_2_bss_1A824C->_196FC0 = idx;
-            lbl_2_bss_1A824C->_196F20 = lbl_2_bss_1A824C->_196F1C[0];
-            lbl_2_bss_1A824C->_196F1C[0] = 0xD;
+            gMenuScene->_197298[idx] = 0;
+            gMenuScene->_196FC0 = idx;
+            gMenuScene->_196F20 = gMenuScene->_196F1C[0];
+            gMenuScene->_196F1C[0] = 0xD;
             break;
         case 0x25:
-            idx = lbl_2_bss_1A824C->_196F1C[1];
-            lbl_2_bss_1A824C->_196FB8[idx] = lbl_2_bss_1A824C->_196F1C[2];
+            idx = gMenuScene->_196F1C[1];
+            gMenuScene->_196FB8[idx] = gMenuScene->_196F1C[2];
             if (idx == 0) {
-                lbl_2_bss_1A8234->_162687 = 1;
+                gMenuGrid->_162687 = 1;
             } else {
-                lbl_2_bss_1A8234->_162688 = 1;
+                gMenuGrid->_162688 = 1;
             }
-            lbl_2_bss_1A824C->_197298[idx] = 0;
-            lbl_2_bss_1A824C->_196FC0 = idx;
-            lbl_2_bss_1A824C->_196F20 = lbl_2_bss_1A824C->_196F1C[0];
-            lbl_2_bss_1A824C->_196F1C[0] = 0x26;
+            gMenuScene->_197298[idx] = 0;
+            gMenuScene->_196FC0 = idx;
+            gMenuScene->_196F20 = gMenuScene->_196F1C[0];
+            gMenuScene->_196F1C[0] = 0x26;
             break;
         case 0x8:
-            lbl_2_bss_1A824C->_196FB8[0] = lbl_2_bss_1A824C->_196F1C[1];
-            lbl_2_bss_1A8234->_162687 = 1;
-            lbl_2_bss_1A824C->_197298[0] = 0;
-            lbl_2_bss_1A824C->_196F1C += 2;
+            gMenuScene->_196FB8[0] = gMenuScene->_196F1C[1];
+            gMenuGrid->_162687 = 1;
+            gMenuScene->_197298[0] = 0;
+            gMenuScene->_196F1C += 2;
             continue;
         case 0x1C:
             idx = 0;
-            lbl_2_bss_1A824C->_196FB8[idx] = lbl_2_bss_1A824C->_196F1C[1];
+            gMenuScene->_196FB8[idx] = gMenuScene->_196F1C[1];
             if (idx == 0) {
-                lbl_2_bss_1A8234->_162687 = 1;
+                gMenuGrid->_162687 = 1;
             } else {
-                lbl_2_bss_1A8234->_162688 = 1;
+                gMenuGrid->_162688 = 1;
             }
-            lbl_2_bss_1A824C->_197298[idx] = 0;
-            lbl_2_bss_1A824C->_196FC0 = idx;
-            lbl_2_bss_1A824C->_196F20 = lbl_2_bss_1A824C->_196F1C[0];
-            lbl_2_bss_1A824C->_196F1C[0] = 0x1D;
+            gMenuScene->_197298[idx] = 0;
+            gMenuScene->_196FC0 = idx;
+            gMenuScene->_196F20 = gMenuScene->_196F1C[0];
+            gMenuScene->_196F1C[0] = 0x1D;
             break;
         case 0xD:
-            if (lbl_80366B18.boxes[pads[lbl_2_bss_1A824C->_196FC0]].doneTyping == 1) {
-                lbl_2_bss_1A824C->_196F1C[0] = 0xC;
-            } else if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x1000) && lbl_2_bss_1A824C->_197842 == 1) {
-                lbl_2_bss_1A824C->_197840 = 1;
-                lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_1977A0;
-                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-                lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+            if (gText.boxes[pads[gMenuScene->_196FC0]].doneTyping == 1) {
+                gMenuScene->_196F1C[0] = 0xC;
+            } else if ((gPadStates[gMenuScene->_197863].pressed & 0x1000) && gMenuScene->_197842 == 1) {
+                gMenuScene->_197840 = 1;
+                gMenuScene->_196FD6 = gMenuScene->_1977A0;
+                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+                gMenuScene->_196F1C = lbl_2_bss_5600;
             }
             break;
         case 0x26:
-            if (lbl_80366B18.boxes[pads[lbl_2_bss_1A824C->_196FC0]].doneTyping == 1) {
-                lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
-                lbl_2_bss_1A824C->_196F1C += 3;
-            } else if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x1000) && lbl_2_bss_1A824C->_197842 == 1) {
-                lbl_2_bss_1A824C->_197840 = 1;
-                lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_1977A0;
-                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-                lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+            if (gText.boxes[pads[gMenuScene->_196FC0]].doneTyping == 1) {
+                gMenuScene->_196F1C[0] = gMenuScene->_196F20;
+                gMenuScene->_196F1C += 3;
+            } else if ((gPadStates[gMenuScene->_197863].pressed & 0x1000) && gMenuScene->_197842 == 1) {
+                gMenuScene->_197840 = 1;
+                gMenuScene->_196FD6 = gMenuScene->_1977A0;
+                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+                gMenuScene->_196F1C = lbl_2_bss_5600;
             }
             break;
         case 0x1D:
-            if (lbl_80366B18.boxes[pads[lbl_2_bss_1A824C->_196FC0]].doneTyping == 1) {
-                lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
-                lbl_2_bss_1A824C->_196F1C += 2;
-            } else if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x1000) && lbl_2_bss_1A824C->_197842 == 1) {
-                lbl_2_bss_1A824C->_197840 = 1;
-                lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_1977A0;
-                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-                lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+            if (gText.boxes[pads[gMenuScene->_196FC0]].doneTyping == 1) {
+                gMenuScene->_196F1C[0] = gMenuScene->_196F20;
+                gMenuScene->_196F1C += 2;
+            } else if ((gPadStates[gMenuScene->_197863].pressed & 0x1000) && gMenuScene->_197842 == 1) {
+                gMenuScene->_197840 = 1;
+                gMenuScene->_196FD6 = gMenuScene->_1977A0;
+                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+                gMenuScene->_196F1C = lbl_2_bss_5600;
             }
             break;
         case 0xC:
-            idx = lbl_2_bss_1A824C->_196FC0;
-            lbl_2_bss_1A824C->_197298[idx] = 1;
-            if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x100) {
-                lbl_2_bss_1A824C->_196FCA[1] = 0;
-                lbl_2_bss_1A824C->_196FCA[0] = 0;
-                lbl_2_bss_1A824C->_197298[idx] = 0;
-                lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
-                lbl_2_bss_1A824C->_196F1C += 3;
-            } else if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x1000) && lbl_2_bss_1A824C->_197842 == 1) {
-                lbl_2_bss_1A824C->_197840 = 1;
-                lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_1977A0;
-                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-                lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+            idx = gMenuScene->_196FC0;
+            gMenuScene->_197298[idx] = 1;
+            if (gPadStates[gMenuScene->_197863].pressed & 0x100) {
+                gMenuScene->_196FCA[1] = 0;
+                gMenuScene->_196FCA[0] = 0;
+                gMenuScene->_197298[idx] = 0;
+                gMenuScene->_196F1C[0] = gMenuScene->_196F20;
+                gMenuScene->_196F1C += 3;
+            } else if ((gPadStates[gMenuScene->_197863].pressed & 0x1000) && gMenuScene->_197842 == 1) {
+                gMenuScene->_197840 = 1;
+                gMenuScene->_196FD6 = gMenuScene->_1977A0;
+                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+                gMenuScene->_196F1C = lbl_2_bss_5600;
             }
             break;
         case 0x14:
-            lbl_2_bss_1A824C->_1972B2 = 1;
+            gMenuScene->_1972B2 = 1;
             done2 = 0;
-            if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & 8) {
-                lbl_2_bss_1A824C->_1972B0 = (lbl_2_bss_1A824C->_1972B0 + 1) % 2;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & 4) {
-                lbl_2_bss_1A824C->_1972B0 = (lbl_2_bss_1A824C->_1972B0 + 1) % 2;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            if (gPadStates[gMenuScene->_197863].repeat & 8) {
+                gMenuScene->_1972B0 = (gMenuScene->_1972B0 + 1) % 2;
+                sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
+            } else if (gPadStates[gMenuScene->_197863].repeat & 4) {
+                gMenuScene->_1972B0 = (gMenuScene->_1972B0 + 1) % 2;
+                sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
             }
-            if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x100) {
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            if (gPadStates[gMenuScene->_197863].pressed & 0x100) {
+                sndFXStartEx(0x1B8, gSfxVolumes[1], 0x3F, 0);
                 done2 = 1;
-            } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x200) {
-                if (lbl_2_bss_1A824C->_1972B0 == 0) {
-                    lbl_2_bss_1A824C->_1972B0 = 1;
+            } else if (gPadStates[gMenuScene->_197863].pressed & 0x200) {
+                if (gMenuScene->_1972B0 == 0) {
+                    gMenuScene->_1972B0 = 1;
                 } else {
                     done2 = 1;
                 }
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+                sndFXStartEx(0x1B9, gSfxVolumes[2], 0x3F, 0);
             }
             if (done2) {
-                lbl_2_bss_1A824C->_196FCA[1] = 0;
-                lbl_2_bss_1A824C->_196FCA[0] = 0;
-                lbl_2_bss_1A824C->_1972B2 = 0;
-                lbl_2_bss_1A824C->_196F1C += 1;
+                gMenuScene->_196FCA[1] = 0;
+                gMenuScene->_196FCA[0] = 0;
+                gMenuScene->_1972B2 = 0;
+                gMenuScene->_196F1C += 1;
             }
             break;
         case 0x19:
-            lbl_2_bss_1A824C->_1972B2 = 1;
+            gMenuScene->_1972B2 = 1;
             done = 0;
-            if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & 8) {
-                lbl_2_bss_1A824C->_1972B0 = (lbl_2_bss_1A824C->_1972B0 + 2) % 3;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & 4) {
-                lbl_2_bss_1A824C->_1972B0 = (lbl_2_bss_1A824C->_1972B0 + 1) % 3;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            if (gPadStates[gMenuScene->_197863].repeat & 8) {
+                gMenuScene->_1972B0 = (gMenuScene->_1972B0 + 2) % 3;
+                sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
+            } else if (gPadStates[gMenuScene->_197863].repeat & 4) {
+                gMenuScene->_1972B0 = (gMenuScene->_1972B0 + 1) % 3;
+                sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
             }
-            if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x100) {
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            if (gPadStates[gMenuScene->_197863].pressed & 0x100) {
+                sndFXStartEx(0x1B8, gSfxVolumes[1], 0x3F, 0);
                 done = 1;
-            } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x200) {
-                if (lbl_2_bss_1A824C->_1972B0 == 0 || lbl_2_bss_1A824C->_1972B0 == 1) {
-                    lbl_2_bss_1A824C->_1972B0 = 2;
+            } else if (gPadStates[gMenuScene->_197863].pressed & 0x200) {
+                if (gMenuScene->_1972B0 == 0 || gMenuScene->_1972B0 == 1) {
+                    gMenuScene->_1972B0 = 2;
                 } else {
                     done = 1;
                 }
-                sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+                sndFXStartEx(0x1B9, gSfxVolumes[2], 0x3F, 0);
             }
             if (done) {
-                lbl_2_bss_1A824C->_196FCA[1] = 0;
-                lbl_2_bss_1A824C->_196FCA[0] = 0;
-                lbl_2_bss_1A824C->_1972B2 = 0;
-                lbl_2_bss_1A824C->_196F1C += 1;
+                gMenuScene->_196FCA[1] = 0;
+                gMenuScene->_196FCA[0] = 0;
+                gMenuScene->_1972B2 = 0;
+                gMenuScene->_196F1C += 1;
             }
             break;
         case 0x2:
-            lbl_2_bss_1A824C->_196F24 = lbl_2_bss_1A824C->_196F1C[1];
-            lbl_2_bss_1A824C->_196F1C += 2;
+            gMenuScene->_196F24 = gMenuScene->_196F1C[1];
+            gMenuScene->_196F1C += 2;
             break;
         case 0x15:
-            if (lbl_2_bss_1A824C->_196F28-- == 0) {
-                lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
+            if (gMenuScene->_196F28-- == 0) {
+                gMenuScene->_196F1C[0] = gMenuScene->_196F20;
             }
             break;
         case 0x16:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
+                gMenuScene->_196F1C[0] = gMenuScene->_196F20;
             }
             break;
         case 0x20:
             MenuDialogClearAllOutputBuffers();
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuScene->_196F1C += 1;
             continue;
         case 0x3:
-            val = lbl_2_bss_1A824C->_196F1C[1];
+            val = gMenuScene->_196F1C[1];
             MenuDialogClearOutputBuffer(val);
-            lbl_2_bss_1A824C->_196F1C += 2;
+            gMenuScene->_196F1C += 2;
             continue;
         case 0x4:
-            MenuDialogAppendOutputText(lbl_2_bss_1A824C->_196F1C[1], lbl_2_bss_1A824C->_196F1C[2], NULL);
-            lbl_2_bss_1A824C->_196F1C += 3;
+            MenuDialogAppendOutputText(gMenuScene->_196F1C[1], gMenuScene->_196F1C[2], NULL);
+            gMenuScene->_196F1C += 3;
             continue;
         case 0x5:
-            lbl_2_bss_1A824C->_196F30 = 1;
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuScene->_196F30 = 1;
+            gMenuScene->_196F1C += 1;
             continue;
         case 0x6:
-            idx = lbl_2_bss_1A824C->_196F1C[1];
-            MenuDialogAppendOutputText(idx, lbl_2_bss_1A824C->_196F1C[2] + lbl_2_bss_1A824C->_196F38[lbl_2_bss_1A824C->_196F1C[3]], NULL);
-            lbl_2_bss_1A824C->_196F1C += 4;
+            idx = gMenuScene->_196F1C[1];
+            MenuDialogAppendOutputText(idx, gMenuScene->_196F1C[2] + gMenuScene->_196F38[gMenuScene->_196F1C[3]], NULL);
+            gMenuScene->_196F1C += 4;
             continue;
         case 0x7:
-            MenuDialogAppendOutputText(lbl_2_bss_1A824C->_196F1C[1], lbl_2_bss_1A824C->_196F1C[2] + lbl_2_bss_1A824C->_196F1C[3], NULL);
-            lbl_2_bss_1A824C->_196F1C += 4;
+            MenuDialogAppendOutputText(gMenuScene->_196F1C[1], gMenuScene->_196F1C[2] + gMenuScene->_196F1C[3], NULL);
+            gMenuScene->_196F1C += 4;
             continue;
         case 0x9:
-            lbl_2_bss_1A824C->_196F1C += 4;
+            gMenuScene->_196F1C += 4;
             continue;
         case 0xE:
             child = fn_800B0A5C_insertQueue(MenuDialogSpeakersShowTask, 2);
             child->_28 = 0;
-            lbl_2_bss_1A824C->_19729C = lbl_2_bss_1A824C->_196F1C[1];
-            lbl_2_bss_1A824C->_19729E = lbl_2_bss_1A824C->_196F1C[2];
-            lbl_2_bss_1A824C->_1972AA = lbl_2_bss_1A824C->_196F1C[3];
+            gMenuScene->_19729C = gMenuScene->_196F1C[1];
+            gMenuScene->_19729E = gMenuScene->_196F1C[2];
+            gMenuScene->_1972AA = gMenuScene->_196F1C[3];
             task->_10 = 0;
-            lbl_2_bss_1A824C->_196F20 = lbl_2_bss_1A824C->_196F1C[0];
-            lbl_2_bss_1A824C->_196F1C[0] = 0xF;
+            gMenuScene->_196F20 = gMenuScene->_196F1C[0];
+            gMenuScene->_196F1C[0] = 0xF;
             continue;
         case 0xF:
             if (task->_10 == 1) {
-                if (lbl_2_bss_1A824C->_19729C == 1) {
-                    lbl_2_bss_1A824C->_1972B9[0] = 1;
+                if (gMenuScene->_19729C == 1) {
+                    gMenuScene->_1972B9[0] = 1;
                 }
-                if (lbl_2_bss_1A824C->_19729E == 1) {
-                    lbl_2_bss_1A824C->_1972B9[1] = 1;
+                if (gMenuScene->_19729E == 1) {
+                    gMenuScene->_1972B9[1] = 1;
                 }
-                lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
-                lbl_2_bss_1A824C->_196F1C += 4;
+                gMenuScene->_196F1C[0] = gMenuScene->_196F20;
+                gMenuScene->_196F1C += 4;
             }
             break;
         case 0x1A:
@@ -5169,87 +5169,87 @@ s16 MenuDialogScriptStep(void) {
             child->_28 = 0;
             child->_1A = 0;
             child->_18 = 0;
-            if (lbl_2_bss_1A824C->_196F1C[1] == 0) {
-                lbl_2_bss_1A824C->_1972A4[0] = 1;
-                lbl_2_bss_1A824C->_1972AC[0] = lbl_2_bss_1A824C->_196F1C[2];
+            if (gMenuScene->_196F1C[1] == 0) {
+                gMenuScene->_1972A4[0] = 1;
+                gMenuScene->_1972AC[0] = gMenuScene->_196F1C[2];
                 child->_18 = 1;
-            } else if (lbl_2_bss_1A824C->_196F1C[1] == 1) {
-                lbl_2_bss_1A824C->_1972A4[1] = 1;
-                lbl_2_bss_1A824C->_1972AC[1] = lbl_2_bss_1A824C->_196F1C[2];
+            } else if (gMenuScene->_196F1C[1] == 1) {
+                gMenuScene->_1972A4[1] = 1;
+                gMenuScene->_1972AC[1] = gMenuScene->_196F1C[2];
                 child->_1A = 1;
             }
             task->_10 = 0;
-            lbl_2_bss_1A824C->_196F20 = lbl_2_bss_1A824C->_196F1C[0];
-            lbl_2_bss_1A824C->_196F1C[0] = 0x1B;
+            gMenuScene->_196F20 = gMenuScene->_196F1C[0];
+            gMenuScene->_196F1C[0] = 0x1B;
             continue;
         case 0x1B:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
-                lbl_2_bss_1A824C->_196F1C += 3;
+                gMenuScene->_196F1C[0] = gMenuScene->_196F20;
+                gMenuScene->_196F1C += 3;
             }
             break;
         case 0x10:
-            if (lbl_2_bss_1A824C->_19729C == 1) {
-                lbl_2_bss_1A824C->_1972B9[0] = 0;
+            if (gMenuScene->_19729C == 1) {
+                gMenuScene->_1972B9[0] = 0;
             }
-            if (lbl_2_bss_1A824C->_19729E == 1) {
-                lbl_2_bss_1A824C->_1972B9[1] = 0;
+            if (gMenuScene->_19729E == 1) {
+                gMenuScene->_1972B9[1] = 0;
             }
-            lbl_2_bss_1A8234->_162842 = 1;
-            lbl_2_bss_1A8234->_162871 = 1;
-            lbl_2_bss_1A8234->_162872 = 1;
+            gMenuGrid->_162842 = 1;
+            gMenuGrid->_162871 = 1;
+            gMenuGrid->_162872 = 1;
             child = fn_800B0A5C_insertQueue(MenuDialogSpeakersHideTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_196F20 = lbl_2_bss_1A824C->_196F1C[0];
-            lbl_2_bss_1A824C->_196F1C[0] = 0x11;
+            gMenuScene->_196F20 = gMenuScene->_196F1C[0];
+            gMenuScene->_196F1C[0] = 0x11;
             continue;
         case 0x11:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
-                lbl_2_bss_1A824C->_196F1C += 1;
+                gMenuScene->_196F1C[0] = gMenuScene->_196F20;
+                gMenuScene->_196F1C += 1;
             }
             break;
         case 0x12:
-            lbl_2_bss_1A8234->_162658 = 1;
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuGrid->_162658 = 1;
+            gMenuScene->_196F1C += 1;
             continue;
         case 0x13:
-            lbl_2_bss_1A8234->_162842 = 1;
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuGrid->_162842 = 1;
+            gMenuScene->_196F1C += 1;
             continue;
         case 0x2F:
-            lbl_2_bss_1A8234->_162689 = 1;
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuGrid->_162689 = 1;
+            gMenuScene->_196F1C += 1;
             continue;
         case 0x30:
-            lbl_2_bss_1A8234->_162873 = 1;
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuGrid->_162873 = 1;
+            gMenuScene->_196F1C += 1;
             continue;
         case 0x17:
-            memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-            lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+            memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+            gMenuScene->_196F1C = lbl_2_bss_5600;
             break;
         case 0x18:
-            lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_196F1C[1];
-            memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-            lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+            gMenuScene->_196FD6 = gMenuScene->_196F1C[1];
+            memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+            gMenuScene->_196F1C = lbl_2_bss_5600;
             break;
         case 0x1E:
-            if (lbl_2_bss_1A824C->_1972B0 == 0) {
-                lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_196F1C[1];
-                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-                lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+            if (gMenuScene->_1972B0 == 0) {
+                gMenuScene->_196FD6 = gMenuScene->_196F1C[1];
+                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+                gMenuScene->_196F1C = lbl_2_bss_5600;
             } else {
-                lbl_2_bss_1A824C->_196F1C += 2;
+                gMenuScene->_196F1C += 2;
             }
             break;
         case 0x21:
-            idx = lbl_2_bss_1A824C->_196F1C[1];
-            key = lbl_2_bss_1A824C->_196F1C[2];
-            flags = lbl_2_bss_1A824C->_196F1C[3];
+            idx = gMenuScene->_196F1C[1];
+            key = gMenuScene->_196F1C[2];
+            flags = gMenuScene->_196F1C[3];
             MenuDialogClearLineBuffer(idx);
-            val = lbl_2_bss_1A824C->_196F38[key];
+            val = gMenuScene->_196F38[key];
             text = _OSAllocFromHeap(0x10, 0xC);
             MenuFormatNumber(text, val, flags, 4, 1);
             MenuDialogAppendLineText(idx, -1, text);
@@ -5257,75 +5257,75 @@ s16 MenuDialogScriptStep(void) {
             if (text != NULL) {
                 HeapFreeLow(text);
             }
-            lbl_2_bss_1A824C->_196F1C += 4;
+            gMenuScene->_196F1C += 4;
             continue;
         case 0x22:
-            lbl_2_bss_1A824C->_1972B4 = lbl_2_bss_1A824C->_196F1C[1];
-            lbl_2_bss_1A824C->_1972B6 = lbl_2_data_38CC[lbl_2_bss_1A824C->_1972B4];
-            lbl_2_bss_1A824C->_1972B7 = 0;
+            gMenuScene->_1972B4 = gMenuScene->_196F1C[1];
+            gMenuScene->_1972B6 = lbl_2_data_38CC[gMenuScene->_1972B4];
+            gMenuScene->_1972B7 = 0;
             child = fn_800B0A5C_insertQueue(MapYesNoPromptTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_196F1C += 2;
+            gMenuScene->_196F1C += 2;
             continue;
         case 0x23:
             if (task->_10 != 0) {
-                lbl_2_bss_1A824C->_196F1C += 1;
+                gMenuScene->_196F1C += 1;
             }
             break;
         case 0x24:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_196F1C[1];
-                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-                lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+                gMenuScene->_196FD6 = gMenuScene->_196F1C[1];
+                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+                gMenuScene->_196F1C = lbl_2_bss_5600;
             } else if (task->_10 == 2 || task->_10 == 3) {
-                lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_196F1C[2];
-                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-                lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+                gMenuScene->_196FD6 = gMenuScene->_196F1C[2];
+                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+                gMenuScene->_196F1C = lbl_2_bss_5600;
             }
             break;
         case 0x27:
-            if (lbl_2_bss_1A824C->_1972B0 == 0) {
-                lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_196F1C[1];
-                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-                lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+            if (gMenuScene->_1972B0 == 0) {
+                gMenuScene->_196FD6 = gMenuScene->_196F1C[1];
+                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+                gMenuScene->_196F1C = lbl_2_bss_5600;
             } else {
-                lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_196F1C[2];
-                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-                lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+                gMenuScene->_196FD6 = gMenuScene->_196F1C[2];
+                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+                gMenuScene->_196F1C = lbl_2_bss_5600;
             }
             break;
         case 0x1F:
-            if (lbl_2_bss_1A824C->_1972B0 == 0) {
-                lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_196F1C[1];
-                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-                lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
-            } else if (lbl_2_bss_1A824C->_1972B0 == 1) {
-                lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_196F1C[2];
-                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-                lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+            if (gMenuScene->_1972B0 == 0) {
+                gMenuScene->_196FD6 = gMenuScene->_196F1C[1];
+                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+                gMenuScene->_196F1C = lbl_2_bss_5600;
+            } else if (gMenuScene->_1972B0 == 1) {
+                gMenuScene->_196FD6 = gMenuScene->_196F1C[2];
+                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+                gMenuScene->_196F1C = lbl_2_bss_5600;
             } else {
-                lbl_2_bss_1A824C->_196FD6 = lbl_2_bss_1A824C->_196F1C[3];
-                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->_196FD6], sizeof(lbl_2_bss_5600));
-                lbl_2_bss_1A824C->_196F1C = lbl_2_bss_5600;
+                gMenuScene->_196FD6 = gMenuScene->_196F1C[3];
+                memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[gMenuScene->_196FD6], sizeof(lbl_2_bss_5600));
+                gMenuScene->_196F1C = lbl_2_bss_5600;
             }
             break;
         case 0x28:
-            val = lbl_2_bss_1A824C->_196F1C[1];
+            val = gMenuScene->_196F1C[1];
             child = fn_800B0A5C_insertQueue(MenuDialogSpeakerPortraitHideTask, 2);
             child->_28 = 0;
             child->_16 = val;
             task->_10 = 0;
-            lbl_2_bss_1A8234->_162842 = 1;
-            lbl_2_bss_1A8234->_162871 = 1;
-            lbl_2_bss_1A8234->_162872 = 1;
-            lbl_2_bss_1A824C->_196F20 = lbl_2_bss_1A824C->_196F1C[0];
-            lbl_2_bss_1A824C->_196F1C[0] = 0x29;
+            gMenuGrid->_162842 = 1;
+            gMenuGrid->_162871 = 1;
+            gMenuGrid->_162872 = 1;
+            gMenuScene->_196F20 = gMenuScene->_196F1C[0];
+            gMenuScene->_196F1C[0] = 0x29;
             continue;
         case 0x29:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
-                lbl_2_bss_1A824C->_196F1C += 2;
+                gMenuScene->_196F1C[0] = gMenuScene->_196F20;
+                gMenuScene->_196F1C += 2;
             }
             break;
         case 0x32:
@@ -5333,16 +5333,16 @@ s16 MenuDialogScriptStep(void) {
             child->_28 = 0;
             child->_16 = 2;
             task->_10 = 0;
-            lbl_2_bss_1A8234->_162842 = 1;
-            lbl_2_bss_1A8234->_162871 = 1;
-            lbl_2_bss_1A8234->_162872 = 1;
-            lbl_2_bss_1A824C->_196F20 = lbl_2_bss_1A824C->_196F1C[0];
-            lbl_2_bss_1A824C->_196F1C[0] = 0x33;
+            gMenuGrid->_162842 = 1;
+            gMenuGrid->_162871 = 1;
+            gMenuGrid->_162872 = 1;
+            gMenuScene->_196F20 = gMenuScene->_196F1C[0];
+            gMenuScene->_196F1C[0] = 0x33;
             continue;
         case 0x33:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
-                lbl_2_bss_1A824C->_196F1C += 1;
+                gMenuScene->_196F1C[0] = gMenuScene->_196F20;
+                gMenuScene->_196F1C += 1;
             }
             break;
         case 0x2A:
@@ -5350,67 +5350,67 @@ s16 MenuDialogScriptStep(void) {
             child->_28 = 0;
             child->_16 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A8234->_162842 = 1;
-            lbl_2_bss_1A8234->_162871 = 1;
-            lbl_2_bss_1A8234->_162872 = 1;
-            lbl_2_bss_1A824C->_196F20 = lbl_2_bss_1A824C->_196F1C[0];
-            lbl_2_bss_1A824C->_196F1C[0] = 0x2B;
+            gMenuGrid->_162842 = 1;
+            gMenuGrid->_162871 = 1;
+            gMenuGrid->_162872 = 1;
+            gMenuScene->_196F20 = gMenuScene->_196F1C[0];
+            gMenuScene->_196F1C[0] = 0x2B;
             continue;
         case 0x2B:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
-                lbl_2_bss_1A824C->_196F1C += 1;
+                gMenuScene->_196F1C[0] = gMenuScene->_196F20;
+                gMenuScene->_196F1C += 1;
             }
             break;
         case 0x2C:
-            lbl_2_bss_1A824C->_1972AA = lbl_2_bss_1A824C->_196F1C[1];
+            gMenuScene->_1972AA = gMenuScene->_196F1C[1];
             child = fn_800B0A5C_insertQueue(fn_2_380B0, 2);
             child->_28 = 0;
             child->_16 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A8234->_162842 = 1;
-            lbl_2_bss_1A8234->_162871 = 1;
-            lbl_2_bss_1A8234->_162872 = 1;
-            lbl_2_bss_1A824C->_196F20 = lbl_2_bss_1A824C->_196F1C[0];
-            lbl_2_bss_1A824C->_196F1C[0] = 0x2D;
+            gMenuGrid->_162842 = 1;
+            gMenuGrid->_162871 = 1;
+            gMenuGrid->_162872 = 1;
+            gMenuScene->_196F20 = gMenuScene->_196F1C[0];
+            gMenuScene->_196F1C[0] = 0x2D;
             continue;
         case 0x2D:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_196F1C[0] = lbl_2_bss_1A824C->_196F20;
-                lbl_2_bss_1A824C->_196F1C += 2;
+                gMenuScene->_196F1C[0] = gMenuScene->_196F20;
+                gMenuScene->_196F1C += 2;
             }
             break;
         case 0x2E:
-            lbl_2_bss_1A824C->_1976DE = 1;
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuScene->_1976DE = 1;
+            gMenuScene->_196F1C += 1;
             continue;
         case 0x34:
-            lbl_2_bss_1A824C->_197842 = lbl_2_bss_1A824C->_196F1C[1];
-            if (lbl_2_bss_1A824C->_197842 == 1) {
-                lbl_2_bss_1A824C->_1977A0 = lbl_2_bss_1A824C->_196F1C[2];
+            gMenuScene->_197842 = gMenuScene->_196F1C[1];
+            if (gMenuScene->_197842 == 1) {
+                gMenuScene->_1977A0 = gMenuScene->_196F1C[2];
             }
-            lbl_2_bss_1A824C->_196F1C += 3;
+            gMenuScene->_196F1C += 3;
             continue;
         case 0x35:
-            lbl_2_bss_1A824C->_197298[0] = 1;
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuScene->_197298[0] = 1;
+            gMenuScene->_196F1C += 1;
             continue;
         case 0x36:
-            lbl_2_bss_1A824C->_197298[0] = 0;
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuScene->_197298[0] = 0;
+            gMenuScene->_196F1C += 1;
             continue;
         case 0x37:
-            lbl_2_bss_1A824C->_197298[1] = 1;
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuScene->_197298[1] = 1;
+            gMenuScene->_196F1C += 1;
             continue;
         case 0x38:
-            lbl_2_bss_1A824C->_197298[1] = 1;
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuScene->_197298[1] = 1;
+            gMenuScene->_196F1C += 1;
             continue;
         case 0x39:
-            lbl_2_bss_1A824C->_197298[0] = 0;
-            lbl_2_bss_1A824C->_197298[1] = 0;
-            lbl_2_bss_1A824C->_196F1C += 1;
+            gMenuScene->_197298[0] = 0;
+            gMenuScene->_197298[1] = 0;
+            gMenuScene->_196F1C += 1;
             continue;
         }
         return 0;

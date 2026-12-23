@@ -77,6 +77,6 @@ typedef struct PauseState {
     /* 0x0CFA6 */ u8 _CFA6[2];
 } PauseState; // size: 0xCFA8
 
-extern PauseState lbl_803297E0;
+extern PauseState gPauseMenu;
 
 #endif // !__STATIC_PAUSE_MENU_H_

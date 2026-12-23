@@ -49,7 +49,7 @@ typedef struct SceneState {
     /* 0x1B */ u8 _1B;
 } SceneState; // size: 0x1C
 
-extern SceneGlobals lbl_80366158;
-extern SceneState lbl_8037169C;
+extern SceneGlobals gSystem;
+extern SceneState gScreenFade;
 
 #endif // !__STATIC_SCENE_H_

@@ -55,7 +55,7 @@ extern f32 lbl_3_data_21438;
 extern struct {
     /* 0x00 */ u8 _00[0x6B];
     /* 0x6B */ u8 _6B;
-} lbl_3_common_bss_350E4;
+} g_StadiumObjState;
 
 // .text:0x0001014C size:0x17C mapped:0x8064F1E0
 void ballPhysica(void) {
@@ -455,10 +455,10 @@ void BallUpdateDerivedState(void) {
                                                         g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
     }
     for (i = 1; i < 4; i++) {
-        g_Ball.ballDistanceFromBase[i] = VEC_DISTANCE_XZ(&lbl_3_data_4444[i], &g_Ball.AtBat_Contact_BallPos);
+        g_Ball.ballDistanceFromBase[i] = VEC_DISTANCE_XZ(&g_BaseCoords[i], &g_Ball.AtBat_Contact_BallPos);
     }
     g_Ball.ballDistanceFromBase[0] = g_Ball.ballDistanceFromHome;
-    g_Ball.distLandingSpotToMound = VEC_DISTANCE_XZ(&lbl_3_data_4444[4], &g_Ball.AtBat_Contact_BallPos);
+    g_Ball.distLandingSpotToMound = VEC_DISTANCE_XZ(&g_BaseCoords[4], &g_Ball.AtBat_Contact_BallPos);
     if (g_Ball.AtBat_ContactResult == 0) {
         fn_3_9B74();
     }
@@ -474,7 +474,7 @@ void BallUpdateDerivedState(void) {
         g_Ball.maybeBuntInd == 0 && g_Ball.hangtimeOfHit >= 120 && g_Ball.maxYOfHit > 10.0f &&
         g_Strikes.storedOuts < 2 && g_Ball.howFoulTheBallWillBe < 3 && g_Ball.framesSinceHit == 60 &&
         g_Ball.numFieldersWhoHandledBallDuringPlay == 0) {
-        if (VEC_DISTANCE_XZ(&lbl_3_data_4444[4], &g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot) < 30.0f &&
+        if (VEC_DISTANCE_XZ(&g_BaseCoords[4], &g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot) < 30.0f &&
             (!(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x - 5.0f ||
                g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < -g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x - 5.0f) ||
              (g_Ball.Hit_HorizontalAngle >= 544 && g_Ball.Hit_HorizontalAngle <= 1504)) &&
@@ -1217,7 +1217,7 @@ void BallFollowFielderHand(void) {
             getAnimRelatedCoordinates(character, 66, &pos);
         } else if (fielder->_17A == 38) {
             getAnimRelatedCoordinates(character, 9, &pos);
-        } else if (lbl_800E8558[fielder->_17A].baseId == 33) {
+        } else if (gCharInfoTable[fielder->_17A].baseId == 33) {
             if (fielder->_1C7 == 0) {
                 getAnimRelatedCoordinates(character, 79, &pos);
             } else {
@@ -2063,7 +2063,7 @@ void BallCollideAndBounce(void) {
         return;
     }
     if (g_Ball.hitNoteBlockInd != 0) {
-        if (lbl_3_common_bss_350E4._6B != 0) {
+        if (g_StadiumObjState._6B != 0) {
             return;
         }
         g_Ball.hitNoteBlockInd = 0;
@@ -2149,7 +2149,7 @@ void BallCollideAndBounce(void) {
 
     if (type == 1 || type == 6 || type == 9 || type == 10 || type == 0x22 || type == 0x32) {
         if (g_Ball.ballIsRollingIndicator == 0) {
-            SpawnBallImpactFx(type, lbl_3_common_bss_32724._CA, (Vec*)&g_Ball.AtBat_Contact_BallPos,
+            SpawnBallImpactFx(type, gGameScene._CA, (Vec*)&g_Ball.AtBat_Contact_BallPos,
                         (Vec*)&g_Ball.physicsSubstruct.velocity);
         } else if (type == 10) {
             SpawnBallImpactRing((Vec*)&g_Ball.AtBat_Contact_BallPos, (Vec*)&g_Ball.physicsSubstruct.velocity);
@@ -2407,7 +2407,7 @@ void BallHandleCollisionResult(void) {
             g_Ball.matchFramesAndBallAngle.ballOverWallFrames = 1;
         }
     } else if (g_Ball.AtBat_ContactResult == 1 && !g_Ball.ballInitialHitDoneInd &&
-               g_Ball.AtBat_Contact_BallPos.z > lbl_3_data_4444[1].z) {
+               g_Ball.AtBat_Contact_BallPos.z > g_BaseCoords[1].z) {
         g_Ball.ballInitialHitDoneInd = 1;
         if (foul) {
             CountFoulStrike();

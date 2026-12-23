@@ -25,13 +25,13 @@ SND_VOICEID lbl_2_data_134 = SND_ID_ERROR;
 u8 lbl_2_bss_1C;
 f32 lbl_2_bss_18;
 
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 
 extern bool32 sndSeqGetValid(s32 seqID);
 
 // .text:0x000010FC size:0x34
 BOOL MenusPushSoundGroup(u8* arg) {
-    PushSoundGroup(0x1F, lbl_800EF808.groups[2]);
+    PushSoundGroup(0x1F, gSoundSystem.groups[2]);
     return 0;
 }
 
@@ -111,7 +111,7 @@ void MenuSfxKeyOff(void) {
 
 // .text:0x00000B38 size:0xE0
 void MenuSfxFadeTask(void) {
-    lbl_2_bss_18 += ((UnkTask01A0*)lbl_803CC1B8)->_14;
+    lbl_2_bss_18 += ((UnkTask01A0*)gCurrentTask)->_14;
     if (lbl_2_bss_18 < 0.0f) {
         lbl_2_bss_18 = 0.0f;
     }

@@ -51,7 +51,7 @@ typedef struct SoundBank {
     /* 0x39B */ u8 _39B;
 } SoundBank; // size: 0x39C
 
-extern SoundBank lbl_800EF808;
+extern SoundBank gSoundSystem;
 
 // Each frame the loader calls back with its state byte until the callback returns zero.
 typedef BOOL (*SoundGroupCallback)(u8* arg);

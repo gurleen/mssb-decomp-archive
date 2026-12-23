@@ -65,6 +65,6 @@ typedef struct GamePauseState {
     /* 0x261 */ u8 _261[3];
 } GamePauseState; // size: 0x264
 
-extern GamePauseState lbl_3_common_bss_34C90;
+extern GamePauseState g_PracticePauseMenu;
 
 #endif // !__GAME_PAUSE_STATE_H_

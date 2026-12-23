@@ -13,16 +13,16 @@
 extern struct {
     /* 0x000 */ u8 _000[0x3AC];
     /* 0x3AC */ u32 _3AC;
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
 extern void ModelClearAllTevHooks(void);
 
 // .text:0x0006AEC0 size:0x20 mapped:0x806A9F54
 void GameSceneClearPitchEffects(void) {
-    lbl_3_common_bss_32724._C8 = 0;
-    lbl_3_common_bss_32724._C9 = 0;
-    lbl_3_common_bss_32724._CA = 0;
-    lbl_3_common_bss_32724._D4 = 0;
+    gGameScene._C8 = 0;
+    gGameScene._C9 = 0;
+    gGameScene._CA = 0;
+    gGameScene._D4 = 0;
 }
 
 // .text:0x0006AB58 size:0x368 mapped:0x806A9BEC
@@ -75,15 +75,15 @@ void BatterChargeFxUpdate(void) {
     if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_CHARGEUP) {
         if (g_Batter.chargeFrames == 1) {
             StadiumFxStarSwingClaimSlot(idx);
-            lbl_3_common_bss_32724._C9 = 1;
+            gGameScene._C9 = 1;
         } else {
             chargeUp = 100.0f * g_Batter.chargeUp;
             chargeDown = 100.0f * g_Batter.chargeDown;
             StadiumFxStarSwingUpdate(idx, chargeUp, chargeDown, chargeUp >= 100.0f);
         }
-    } else if (lbl_3_common_bss_32724._C9 != 0) {
+    } else if (gGameScene._C9 != 0) {
         StadiumFxStarSwingStop(idx, 1);
-        lbl_3_common_bss_32724._C9 = 0;
+        gGameScene._C9 = 0;
     }
 }
 
@@ -97,10 +97,10 @@ void fn_3_6A83C(void) {
     u8 state;
 
     if (g_Pitcher.pitchTotalTimeCounter <= 0) {
-        lbl_3_common_bss_32724._C8 = 0;
+        gGameScene._C8 = 0;
         return;
     }
-    state = lbl_3_common_bss_32724._C8;
+    state = gGameScene._C8;
     if (state >= 2) {
         return;
     }
@@ -119,15 +119,15 @@ void fn_3_6A83C(void) {
 
     if (state == 0) {
         StadiumFxStarSwingClaimGuarded(idx, g_Pitcher.starPitchType);
-        lbl_3_common_bss_32724._C8 = 1;
+        gGameScene._C8 = 1;
     }
-    if (lbl_3_common_bss_32724._C8 != 1) {
+    if (gGameScene._C8 != 1) {
         return;
     }
 
     if (g_Ball.pitchHangtimeCounter == 1 || g_GameLogic.gameStatus != GAME_STATUS_AT_BAT) {
         StadiumFxStarSwingStopGuarded(idx, 1);
-        lbl_3_common_bss_32724._C8 = 2;
+        gGameScene._C8 = 2;
         return;
     }
 
@@ -142,9 +142,9 @@ void fn_3_6A83C(void) {
 // .text:0x0006A414 size:0x428 mapped:0x806A94A8
 void fn_3_6A414(void) {
     if (g_Pitcher.pitchTotalTimeCounter <= 0) {
-        if (lbl_3_common_bss_32724._CA != 0) {
+        if (gGameScene._CA != 0) {
             StadiumSunDisable();
-            lbl_3_common_bss_32724._CA = 0;
+            gGameScene._CA = 0;
         }
         return;
     }
@@ -159,44 +159,44 @@ void fn_3_6A414(void) {
         switch (g_Pitcher.starPitchType) {
         case CAPTAIN_STAR_TYPE_MARIO:
         case CAPTAIN_STAR_TYPE_LUIGI:
-            lbl_3_common_bss_32724._CA = 1;
+            gGameScene._CA = 1;
             break;
         case CAPTAIN_STAR_TYPE_PEACH:
         case CAPTAIN_STAR_TYPE_DAISY:
-            lbl_3_common_bss_32724._CA = 2;
+            gGameScene._CA = 2;
             break;
         case CAPTAIN_STAR_TYPE_YOSHI:
         case CAPTAIN_STAR_TYPE_BIRDO:
-            lbl_3_common_bss_32724._CA = 3;
+            gGameScene._CA = 3;
             break;
         case CAPTAIN_STAR_TYPE_BOWSER:
         case CAPTAIN_STAR_TYPE_BOWSERJR:
-            lbl_3_common_bss_32724._CA = 4;
+            gGameScene._CA = 4;
             break;
         }
         return;
     }
 
-    if (lbl_3_common_bss_32724._CA == 1) {
+    if (gGameScene._CA == 1) {
         PitchFxUpdateAt(g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z,
                    g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == 0) &&
             g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_MARIO && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_LUIGI)
         {
             StadiumSunDisable();
-            lbl_3_common_bss_32724._CA = 0;
+            gGameScene._CA = 0;
             return;
         }
     }
 
-    if (lbl_3_common_bss_32724._CA == 3) {
+    if (gGameScene._CA == 3) {
         PitchFxUpdateAt(g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z,
                    g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == 0) &&
             g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_YOSHI && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_BIRDO)
         {
             StadiumSunDisable();
-            lbl_3_common_bss_32724._CA = 0;
+            gGameScene._CA = 0;
             return;
         }
     }
@@ -207,7 +207,7 @@ void fn_3_6A414(void) {
         case CAPTAIN_STAR_TYPE_LUIGI:
             PitchFxStartAt(1, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y,
                        g_Ball.AtBat_Contact_BallPos.z);
-            lbl_3_common_bss_32724._CA = 1;
+            gGameScene._CA = 1;
             break;
         case CAPTAIN_STAR_TYPE_PEACH:
         case CAPTAIN_STAR_TYPE_DAISY:
@@ -218,38 +218,38 @@ void fn_3_6A414(void) {
         case CAPTAIN_STAR_TYPE_BIRDO:
             PitchFxStartAt(1, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y,
                        g_Ball.AtBat_Contact_BallPos.z);
-            lbl_3_common_bss_32724._CA = 3;
+            gGameScene._CA = 3;
             break;
         case CAPTAIN_STAR_TYPE_BOWSER:
         case CAPTAIN_STAR_TYPE_BOWSERJR:
             PitchFxStartAt(1, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y,
                        g_Ball.AtBat_Contact_BallPos.z);
-            lbl_3_common_bss_32724._CA = 4;
+            gGameScene._CA = 4;
             break;
         case CAPTAIN_STAR_TYPE_WARIO:
         case CAPTAIN_STAR_TYPE_WALUIGI:
             PitchFxStartAt(1, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y,
                        g_Ball.AtBat_Contact_BallPos.z);
-            lbl_3_common_bss_32724._CA = 5;
+            gGameScene._CA = 5;
             break;
         }
     }
 
-    if (lbl_3_common_bss_32724._CA != 0) {
+    if (gGameScene._CA != 0) {
         PitchFxUpdateAt(g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z,
                    g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == 0) &&
             g_Ball.currentStarSwing == CAPTAIN_STAR_TYPE_NONE)
         {
             StadiumSunDisable();
-            lbl_3_common_bss_32724._CA = 0;
+            gGameScene._CA = 0;
         }
     }
 }
 
 // .text:0x0006A400 size:0x14 mapped:0x806A9494
 void fn_3_6A400(void) {
-    lbl_3_common_bss_32724._D4 = 0;
+    gGameScene._D4 = 0;
 }
 
 // .text:0x0006A300 size:0x100 mapped:0x806A9394
@@ -257,23 +257,23 @@ void fn_3_6A300(void) {
     ModelActor* actor;
     ModelEntry28* marker;
 
-    if (lbl_3_common_bss_32724._D4 == 0) {
+    if (gGameScene._D4 == 0) {
         return;
     }
 
-    actor = lbl_8036E548.actors[9];
+    actor = gModelSystem.actors[9];
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        actor = lbl_8036E548.actors[g_Minigame.rosterID];
+        actor = gModelSystem.actors[g_Minigame.rosterID];
     }
 
     if (actor->_252 == 0x30) {
-        marker = &lbl_8036E548._2D90[17];
+        marker = &gModelSystem._2D90[17];
     } else if (actor->_252 == 0x31) {
-        marker = &lbl_8036E548._2D90[18];
+        marker = &gModelSystem._2D90[18];
     } else if (actor->_252 == 0x32) {
-        marker = &lbl_8036E548._2D90[19];
+        marker = &gModelSystem._2D90[19];
     } else {
-        marker = &lbl_8036E548._2D90[20];
+        marker = &gModelSystem._2D90[20];
     }
 
     marker->_26 = 1;
@@ -287,9 +287,9 @@ void fn_3_6A300(void) {
 
 // .text:0x0006A2A4 size:0x5C mapped:0x806A9338
 void fn_3_6A2A4(s8 arg0) {
-    ModelSlot* elem = &lbl_8036E548._0064->slots[arg0 - 0x1F];
+    ModelSlot* elem = &gModelSystem._0064->slots[arg0 - 0x1F];
 
-    lbl_3_common_bss_32724._D4 = 1;
+    gGameScene._D4 = 1;
     elem->_5B = 2;
     elem->time = 0.0f;
     elem->_59 = 1;
@@ -301,9 +301,9 @@ void fn_3_6A2A4(s8 arg0) {
 void fn_3_6A25C(void) {
     s32 i;
 
-    if (lbl_8036E548._2D90 != NULL) {
+    if (gModelSystem._2D90 != NULL) {
         for (i = 0; i < 4; i++) {
-            lbl_8036E548._2D90[i + 17]._26 = 0;
+            gModelSystem._2D90[i + 17]._26 = 0;
         }
     }
     fn_3_6A400();
@@ -325,7 +325,7 @@ void fn_3_6A250(void) {
 void StadiumFxOnHitContact(void) {
     s32 type;
 
-    if (g_Ball.framesSinceHit == 0 && (lbl_3_common_bss_35154._3AC & 3) == 0) {
+    if (g_Ball.framesSinceHit == 0 && (gStadiumFx._3AC & 3) == 0) {
         if (g_Batter.captainStarSwingActivated != 0 || g_Batter.didNonCaptainStarSwingConnect) {
             type = 4;
         } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {

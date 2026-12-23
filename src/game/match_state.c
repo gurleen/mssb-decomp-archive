@@ -4,7 +4,7 @@
 
 // MWCC emits .bss in reverse order. Keep the two unreferenced spans
 // separate from the arrays so their bounds agree with the readers.
-GameVoiceState lbl_3_common_bss_34C58;
+GameVoiceState gMusicState;
 u8 lbl_3_common_bss_34C20[0x38];
 GameEmitterState lbl_3_common_bss_32B20;
 lbl_3_common_bss_32A94_s lbl_3_common_bss_32A94;

@@ -3,8 +3,8 @@
 
 // .text:0x8000A094 size:0x18
 SpriteNestCallback SwapSpriteQuadWord88(SpriteNestCallback callback) {
-    SpriteNestCallback old = lbl_80366188.nestCallback;
-    lbl_80366188.nestCallback = callback;
+    SpriteNestCallback old = gSpriteQuad.nestCallback;
+    gSpriteQuad.nestCallback = callback;
     return old;
 }
 

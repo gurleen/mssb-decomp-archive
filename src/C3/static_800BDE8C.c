@@ -4,7 +4,7 @@
 #include "static/static_800ACF14.h"
 #include "string.h"
 
-ShadowState lbl_803009F8;
+ShadowState gShadowState;
 
 f32 lbl_803CBB68 = 20.0f;
 
@@ -14,23 +14,23 @@ int __abs(int n);
 
 // .text:0x800BDE8C size:0x14
 void ShadowSetMode(u32 arg0) {
-    lbl_803009F8._4C = (arg0 & 7) << 5;
+    gShadowState._4C = (arg0 & 7) << 5;
 }
 
 // .text:0x800BDEA0 size:0xD0
 void ShadowCopyTexture(void) {
-    if (lbl_803009F8.enabled) {
-        if (lbl_803009F8._20 != NULL) {
-            lbl_803009F8._20(lbl_803009F8.entries->view, 0);
+    if (gShadowState.enabled) {
+        if (gShadowState._20 != NULL) {
+            gShadowState._20(gShadowState.entries->view, 0);
         }
         GXSetTexCopySrc(0, 0, 640, 448);
         GXSetTexCopyDst(640, 480, GX_CTF_R4, GX_FALSE);
-        GXCopyTex(*lbl_803009F8.copyBuf, GX_TRUE);
+        GXCopyTex(*gShadowState.copyBuf, GX_TRUE);
         GXPixModeSync();
-        lbl_803009F8._24 = 0;
-        lbl_803009F8.range[0].min = lbl_803009F8.range[1].min = lbl_803009F8.range[2].min = 100000000.0f;
-        lbl_803009F8.range[0].max = lbl_803009F8.range[1].max = lbl_803009F8.range[2].max = -100000000.0f;
-        lbl_803009F8.center.x = lbl_803009F8.center.y = lbl_803009F8.center.z = 0.0f;
+        gShadowState._24 = 0;
+        gShadowState.range[0].min = gShadowState.range[1].min = gShadowState.range[2].min = 100000000.0f;
+        gShadowState.range[0].max = gShadowState.range[1].max = gShadowState.range[2].max = -100000000.0f;
+        gShadowState.center.x = gShadowState.center.y = gShadowState.center.z = 0.0f;
     }
 }
 
@@ -38,8 +38,8 @@ void ShadowCopyTexture(void) {
 void ShadowDrawEntry(void* model) {
     ActorSlot* slot = model;
 
-    if (lbl_803009F8.enabled && lbl_803009F8.draw != NULL && slot->_6C && (slot->actor->_98 & 0x24) && (slot->actor->_98 & 0x12)) {
-        lbl_803009F8.draw(slot, lbl_803009F8.entries->view);
+    if (gShadowState.enabled && gShadowState.draw != NULL && slot->_6C && (slot->actor->_98 & 0x24) && (slot->actor->_98 & 0x12)) {
+        gShadowState.draw(slot, gShadowState.entries->view);
     }
 }
 
@@ -48,10 +48,10 @@ void ShadowDrawCasters(void* models) {
     struct ModelTable* group = models;
     s32 i;
 
-    if (lbl_803009F8.enabled && lbl_803009F8.draw != NULL) {
+    if (gShadowState.enabled && gShadowState.draw != NULL) {
         for (i = 0; i < group->count; i++) {
             if (group->slots[i]._6C && (group->slots[i].node->flags & 0x24) && (group->slots[i].node->flags & 0x12)) {
-                lbl_803009F8.draw(&group->slots[i], lbl_803009F8.entries->view);
+                gShadowState.draw(&group->slots[i], gShadowState.entries->view);
             }
         }
     }
@@ -59,14 +59,14 @@ void ShadowDrawCasters(void* models) {
 
 // .text:0x800BE09C size:0xBC
 void ShadowBeginPass(struct ModelTable* table, ShadowCamera* camera) {
-    if (lbl_803009F8.enabled) {
+    if (gShadowState.enabled) {
         GXSetScissor(2, 2, 636, 476);
         GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
-        if (lbl_803009F8.setup != NULL) {
-            lbl_803009F8.setup(&table, &lbl_803009F8);
+        if (gShadowState.setup != NULL) {
+            gShadowState.setup(&table, &gShadowState);
         }
         ComputeViewGroundBounds(camera->view, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
-        ShadowSetupCamera(lbl_803009F8.entries, camera);
+        ShadowSetupCamera(gShadowState.entries, camera);
     }
 }
 
@@ -87,16 +87,16 @@ void ShadowSetupCamera(ShadowEntry* shadow, ShadowCamera* camera) {
     dist = PSVECMag(&v);
     PSVECAdd(&camera->eye, &v, &v);
     back = 100.0f;
-    if (lbl_803009F8._24 != 0) {
-        sx = __abs((s32)(lbl_803009F8.range[0].max - lbl_803009F8.range[0].min));
-        sz = __abs((s32)(lbl_803009F8.range[2].max - lbl_803009F8.range[2].min));
+    if (gShadowState._24 != 0) {
+        sx = __abs((s32)(gShadowState.range[0].max - gShadowState.range[0].min));
+        sz = __abs((s32)(gShadowState.range[2].max - gShadowState.range[2].min));
         extent = (sx >= sz ? sx : sz) / 1.4f;
         if (extent < 15.0f) {
             extent = 15.0f;
         }
-        shadow->target.x = (lbl_803009F8.range[0].min + lbl_803009F8.range[0].max) / 2.0f;
+        shadow->target.x = (gShadowState.range[0].min + gShadowState.range[0].max) / 2.0f;
         shadow->target.y = 0.0f;
-        shadow->target.z = (lbl_803009F8.range[2].min + lbl_803009F8.range[2].max) / 2.0f;
+        shadow->target.z = (gShadowState.range[2].min + gShadowState.range[2].max) / 2.0f;
     } else {
         extent = 10.0f;
         shadow->target.x = 0.0f;
@@ -123,7 +123,7 @@ void ShadowSetupCamera(ShadowEntry* shadow, ShadowCamera* camera) {
     }
     PSVECScale(&shadow->pos, back, &v);
     PSVECAdd(&shadow->target, &v, &shadow->eye);
-    shadow->up.y = lbl_803009F8._4D;
+    shadow->up.y = gShadowState._4D;
     C_MTXLookAt(shadow->view, &shadow->eye, &shadow->up, &shadow->target);
     PSMTXConcat(shadow->mtx, shadow->view, shadow->mtx);
 }
@@ -141,7 +141,7 @@ void ComputeViewGroundBounds(Mtx view, f32 width, f32 height, f32 nearZ, f32 far
     f32 d;
     s32 i;
 
-    if (lbl_803009F8._4C & 0x40) {
+    if (gShadowState._4C & 0x40) {
         return;
     }
 
@@ -250,75 +250,75 @@ void ComputeViewGroundBounds(Mtx view, f32 width, f32 height, f32 nearZ, f32 far
             points[1].z = origins[i].z;
         }
     }
-    lbl_803009F8.range[0].min = points[0].x;
-    lbl_803009F8.range[0].max = points[1].x;
-    lbl_803009F8.range[2].min = points[0].z;
-    lbl_803009F8.range[2].max = points[1].z;
-    if (lbl_803009F8.range[0].min < -68.0f) {
-        lbl_803009F8.range[0].min = -68.0f;
+    gShadowState.range[0].min = points[0].x;
+    gShadowState.range[0].max = points[1].x;
+    gShadowState.range[2].min = points[0].z;
+    gShadowState.range[2].max = points[1].z;
+    if (gShadowState.range[0].min < -68.0f) {
+        gShadowState.range[0].min = -68.0f;
     }
-    if (lbl_803009F8.range[0].max > 68.0f) {
-        lbl_803009F8.range[0].max = 68.0f;
+    if (gShadowState.range[0].max > 68.0f) {
+        gShadowState.range[0].max = 68.0f;
     }
-    if (lbl_803009F8.range[2].min < -36.0f) {
-        lbl_803009F8.range[2].min = -36.0f;
+    if (gShadowState.range[2].min < -36.0f) {
+        gShadowState.range[2].min = -36.0f;
     }
-    if (lbl_803009F8.range[2].max > 100.0f) {
-        lbl_803009F8.range[2].max = 100.0f;
+    if (gShadowState.range[2].max > 100.0f) {
+        gShadowState.range[2].max = 100.0f;
     }
 }
 
 // .text:0x800BEA04 size:0x138
 void AddShadowBoundsPoint(Vec pos) {
-    lbl_803009F8.range[0].min = lbl_803009F8.range[0].min <= pos.x ? lbl_803009F8.range[0].min : pos.x;
-    lbl_803009F8.range[0].max = lbl_803009F8.range[0].max >= pos.x ? lbl_803009F8.range[0].max : pos.x;
-    lbl_803009F8.range[1].min = lbl_803009F8.range[1].min <= pos.y ? lbl_803009F8.range[1].min : pos.y;
-    lbl_803009F8.range[1].max = lbl_803009F8.range[1].max >= pos.y ? lbl_803009F8.range[1].max : pos.y;
-    lbl_803009F8.range[2].min = lbl_803009F8.range[2].min <= pos.z ? lbl_803009F8.range[2].min : pos.z;
-    lbl_803009F8.range[2].max = lbl_803009F8.range[2].max >= pos.z ? lbl_803009F8.range[2].max : pos.z;
-    PSVECAdd(&lbl_803009F8.center, &pos, &lbl_803009F8.center);
-    lbl_803009F8._24++;
+    gShadowState.range[0].min = gShadowState.range[0].min <= pos.x ? gShadowState.range[0].min : pos.x;
+    gShadowState.range[0].max = gShadowState.range[0].max >= pos.x ? gShadowState.range[0].max : pos.x;
+    gShadowState.range[1].min = gShadowState.range[1].min <= pos.y ? gShadowState.range[1].min : pos.y;
+    gShadowState.range[1].max = gShadowState.range[1].max >= pos.y ? gShadowState.range[1].max : pos.y;
+    gShadowState.range[2].min = gShadowState.range[2].min <= pos.z ? gShadowState.range[2].min : pos.z;
+    gShadowState.range[2].max = gShadowState.range[2].max >= pos.z ? gShadowState.range[2].max : pos.z;
+    PSVECAdd(&gShadowState.center, &pos, &gShadowState.center);
+    gShadowState._24++;
 }
 
 // .text:0x800BEB3C size:0x44
 void ResetShadowBounds(void) {
-    lbl_803009F8._24 = 0;
-    lbl_803009F8.range[0].min = lbl_803009F8.range[1].min = lbl_803009F8.range[2].min = 100000000.0f;
-    lbl_803009F8.range[0].max = lbl_803009F8.range[1].max = lbl_803009F8.range[2].max = -100000000.0f;
-    lbl_803009F8.center.x = lbl_803009F8.center.y = lbl_803009F8.center.z = 0.0f;
+    gShadowState._24 = 0;
+    gShadowState.range[0].min = gShadowState.range[1].min = gShadowState.range[2].min = 100000000.0f;
+    gShadowState.range[0].max = gShadowState.range[1].max = gShadowState.range[2].max = -100000000.0f;
+    gShadowState.center.x = gShadowState.center.y = gShadowState.center.z = 0.0f;
 }
 
 // .text:0x800BEB80 size:0x20
 MtxPtr GetShadowLightMtx(u8 index) {
-    return lbl_803009F8.entries[index].mtx;
+    return gShadowState.entries[index].mtx;
 }
 
 // .text:0x800BEBA0 size:0x10
 u8 ShadowIsEnabled(void) {
-    return lbl_803009F8.enabled;
+    return gShadowState.enabled;
 }
 
 // .text:0x800BEBB0 size:0x10
 u8 GetDrawShadows(void) {
-    return lbl_803009F8.enabled;
+    return gShadowState.enabled;
 }
 
 // .text:0x800BEBC0 size:0xC
 void DrawShadows(u8 enable) {
-    lbl_803009F8.enabled = enable;
+    gShadowState.enabled = enable;
 }
 
 // .text:0x800BEBCC size:0x34
 void ShadowSetLightDir(u8 index, const Vec* pos) {
-    lbl_803009F8.entries[index].pos = *pos;
+    gShadowState.entries[index].pos = *pos;
 }
 
 // .text:0x800BEC00 size:0x30
 void fn_800BEC00(s32 arg0) {
     if (arg0 != 0) {
-        lbl_803009F8._4D = -1;
+        gShadowState._4D = -1;
     } else {
-        lbl_803009F8._4D = 1;
+        gShadowState._4D = 1;
     }
 }
 
@@ -337,77 +337,77 @@ void ShadowInitBuffers(u8 count) {
     u32 end;
     u32 v;
 
-    hi = (u32)lbl_803C7898.hi;
-    lbl_803009F8.copyBuf = (void**)ALIGN32(lbl_803C7898.lo);
-    i = ALIGN32((u32)lbl_803009F8.copyBuf + count * sizeof(void*));
+    hi = (u32)gHeap.hi;
+    gShadowState.copyBuf = (void**)ALIGN32(gHeap.lo);
+    i = ALIGN32((u32)gShadowState.copyBuf + count * sizeof(void*));
     size = GXGetTexBufferSize(640, 480, GX_TF_I4, GX_FALSE, 0);
-    lbl_803009F8.copyBuf[0] = (void*)ALIGN32(i);
-    cur = ALIGN32(size + (u32)lbl_803009F8.copyBuf[0]);
-    lbl_803009F8.texObj = (GXTexObj*)ALIGN32(cur);
-    cur = ALIGN32((u32)lbl_803009F8.texObj + count * sizeof(GXTexObj));
-    lbl_803009F8.tlut = (GXTlutObj*)ALIGN32(cur);
-    cur = ALIGN32((u32)lbl_803009F8.tlut + sizeof(GXTlutObj));
-    lbl_803009F8.tlutData = (u16*)ALIGN32(cur);
-    cur = ALIGN32((u32)lbl_803009F8.tlutData + 16 * sizeof(u16));
+    gShadowState.copyBuf[0] = (void*)ALIGN32(i);
+    cur = ALIGN32(size + (u32)gShadowState.copyBuf[0]);
+    gShadowState.texObj = (GXTexObj*)ALIGN32(cur);
+    cur = ALIGN32((u32)gShadowState.texObj + count * sizeof(GXTexObj));
+    gShadowState.tlut = (GXTlutObj*)ALIGN32(cur);
+    cur = ALIGN32((u32)gShadowState.tlut + sizeof(GXTlutObj));
+    gShadowState.tlutData = (u16*)ALIGN32(cur);
+    cur = ALIGN32((u32)gShadowState.tlutData + 16 * sizeof(u16));
     v = 0x11110;
     do {
         v -= 0x1111;
-        lbl_803009F8.tlutData[v & 0xF] = v;
+        gShadowState.tlutData[v & 0xF] = v;
     } while (v != 0);
-    lbl_803009F8.entries = (ShadowEntry*)ALIGN32(cur);
-    end = ALIGN32((u32)lbl_803009F8.entries + count * sizeof(ShadowEntry));
+    gShadowState.entries = (ShadowEntry*)ALIGN32(cur);
+    end = ALIGN32((u32)gShadowState.entries + count * sizeof(ShadowEntry));
     HeapSetBounds((void*)end, (void*)hi);
-    lbl_803C7420.heapLo = (void*)end;
-    lbl_803C7420.heapHi = (void*)hi;
-    lbl_803C7420.heapSize = ALIGN32(hi - end);
+    gGraphic.heapLo = (void*)end;
+    gGraphic.heapHi = (void*)hi;
+    gGraphic.heapSize = ALIGN32(hi - end);
     OSSetArenaLo((void*)hi);
     for (i = 0; (s32)i < count; i++) {
-        GXInitTexObjCI(&lbl_803009F8.texObj[i], lbl_803009F8.copyBuf[i], 640, 480, GX_TF_C4, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT15);
-        GXInitTlutObj(lbl_803009F8.tlut, lbl_803009F8.tlutData, GX_TL_IA8, 16);
-        GXInitTexObjLOD(&lbl_803009F8.texObj[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-        lbl_803009F8.entries[i]._28 = 0.175f;
-        lbl_803009F8.entries[i]._24 = 0.25f;
-        lbl_803009F8.entries[i].near = 1.0f;
-        lbl_803009F8.entries[i].far = 512.0f;
-        lbl_803009F8.entries[i].eye.x = 100.0f;
-        lbl_803009F8.entries[i].eye.y = 100.0f;
-        lbl_803009F8.entries[i].eye.z = 100.0f;
-        lbl_803009F8.entries[i].up.x = 0.0f;
-        lbl_803009F8.entries[i].up.y = 1.0f;
-        lbl_803009F8.entries[i].up.z = 0.0f;
-        lbl_803009F8.entries[i].target.x = 0.0f;
-        lbl_803009F8.entries[i].target.y = 0.0f;
-        lbl_803009F8.entries[i].target.z = 50.0f;
-        lbl_803009F8.entries[i].pos = dirs[i];
+        GXInitTexObjCI(&gShadowState.texObj[i], gShadowState.copyBuf[i], 640, 480, GX_TF_C4, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT15);
+        GXInitTlutObj(gShadowState.tlut, gShadowState.tlutData, GX_TL_IA8, 16);
+        GXInitTexObjLOD(&gShadowState.texObj[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+        gShadowState.entries[i]._28 = 0.175f;
+        gShadowState.entries[i]._24 = 0.25f;
+        gShadowState.entries[i].near = 1.0f;
+        gShadowState.entries[i].far = 512.0f;
+        gShadowState.entries[i].eye.x = 100.0f;
+        gShadowState.entries[i].eye.y = 100.0f;
+        gShadowState.entries[i].eye.z = 100.0f;
+        gShadowState.entries[i].up.x = 0.0f;
+        gShadowState.entries[i].up.y = 1.0f;
+        gShadowState.entries[i].up.z = 0.0f;
+        gShadowState.entries[i].target.x = 0.0f;
+        gShadowState.entries[i].target.y = 0.0f;
+        gShadowState.entries[i].target.z = 50.0f;
+        gShadowState.entries[i].pos = dirs[i];
     }
-    lbl_803009F8.count = count;
-    lbl_803009F8.enabled = 0;
-    lbl_803009F8.setup = NULL;
-    lbl_803009F8.draw = NULL;
-    lbl_803009F8._4D = 1;
+    gShadowState.count = count;
+    gShadowState.enabled = 0;
+    gShadowState.setup = NULL;
+    gShadowState.draw = NULL;
+    gShadowState._4D = 1;
 }
 
 // .text:0x800BF008 size:0x30
 void LoadShadowTlut(void) {
-    GXLoadTlut(lbl_803009F8.tlut, GX_TLUT15);
+    GXLoadTlut(gShadowState.tlut, GX_TLUT15);
 }
 
 // .text:0x800BF038 size:0x10
 void ShadowSetMatrixCallback(void (*arg0)(MtxPtr view, s32 arg1)) {
-    lbl_803009F8._20 = arg0;
+    gShadowState._20 = arg0;
 }
 
 // .text:0x800BF048 size:0x10
 void ShadowSetSetupCallback(ShadowSetupCallback setup) {
-    lbl_803009F8.setup = setup;
+    gShadowState.setup = setup;
 }
 
 // .text:0x800BF058 size:0x10
 void ShadowSetDrawCallback(ShadowCallback draw) {
-    lbl_803009F8.draw = draw;
+    gShadowState.draw = draw;
 }
 
 // .text:0x800BF068 size:0xC
 ShadowState* GetShadowState(void) {
-    return &lbl_803009F8;
+    return &gShadowState;
 }

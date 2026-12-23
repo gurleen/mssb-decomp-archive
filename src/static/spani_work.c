@@ -11,11 +11,11 @@
 
 // MWCC emits globals in reverse order. With common symbols enabled,
 // MWLD also counts the objects and animation files in the slot table.
-SabEntry lbl_803C4BE0[SAB_ENTRY_COUNT];
-SpaniObj lbl_8039C3E0[SPANI_OBJECT_COUNT];
+SabEntry gSpaniBanks[SAB_ENTRY_COUNT];
+SpaniObj gSlotRecs[SPANI_OBJECT_COUNT];
 #ifdef __MWERKS__
-KEEP_STORAGE u8 lbl_80373730[sizeof(lbl_8039C3E0) + sizeof(lbl_803C4BE0)];
+KEEP_STORAGE u8 lbl_80373730[sizeof(gSlotRecs) + sizeof(gSpaniBanks)];
 #endif
-SpaniSlot lbl_80371C30[SPANI_OBJECT_COUNT];
+SpaniSlot gSlotTable[SPANI_OBJECT_COUNT];
 KEEP_STORAGE u8 lbl_80371C18[0x18];
-AramQueue lbl_803716B8;
+AramQueue gLoadQueue;

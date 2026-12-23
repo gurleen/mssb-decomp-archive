@@ -36,7 +36,7 @@ typedef struct Work7BA0 {
     /* 0x0C */ void* _0C;
 } Work7BA0; // size: 0x10
 
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 
 extern void MovieUpdateFrameTask(void);
 extern void MovieSetBuffer(void* arg0, void* arg1);
@@ -61,25 +61,25 @@ Work7BA0 lbl_1_bss_47058;
 
 // .text:0x238 size:0x60
 void MovieTestEnter(void) {
-    Task7BA0* task = lbl_803CC1B8;
+    Task7BA0* task = gCurrentTask;
 
-    HeapSetLow(lbl_80366158.moduleHeapLo);
+    HeapSetLow(gSystem.moduleHeapLo);
     task->_14 = 0;
     task->_15 = 0;
-    ((Task7BA0*)lbl_803CC1B8)->_00 = MovieTestMenu;
+    ((Task7BA0*)gCurrentTask)->_00 = MovieTestMenu;
 }
 
 // .text:0x1B4 size:0x84
 void MovieTestMenu(void) {
-    Task7BA0* task = lbl_803CC1B8;
+    Task7BA0* task = gCurrentTask;
 
-    if (lbl_803C77B8[0].repeat & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+    if (gPadStates[0].repeat & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
         task->_15 ^= 1;
-    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_A) {
+    } else if (gPadStates[0].repeat & PAD_BUTTON_A) {
         task->_14 = 0;
-        ((Task7BA0*)lbl_803CC1B8)->_00 = MovieTestPlay;
-    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_B) {
-        ((Task7BA0*)lbl_803CC1B8)->_0C->_10 = 1;
+        ((Task7BA0*)gCurrentTask)->_00 = MovieTestPlay;
+    } else if (gPadStates[0].repeat & PAD_BUTTON_B) {
+        ((Task7BA0*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
     }
 }
@@ -87,7 +87,7 @@ void MovieTestMenu(void) {
 // .text:0x0 size:0x1B4
 void MovieTestPlay(void) {
     Work7BA0* work = &lbl_1_bss_47058;
-    Task7BA0* task = lbl_803CC1B8;
+    Task7BA0* task = gCurrentTask;
     u32 size;
 
     switch (task->_14) {
@@ -112,7 +112,7 @@ void MovieTestPlay(void) {
         }
         break;
     case 3:
-        if (lbl_803C77B8[0].pressed & PAD_BUTTON_B) {
+        if (gPadStates[0].pressed & PAD_BUTTON_B) {
             MovieStop(work->_0C);
             task->_14++;
         }
@@ -120,9 +120,9 @@ void MovieTestPlay(void) {
         if (MovieIsStopped(work->_0C)) {
             MovieClose(work->_0C);
             MovieQuit();
-            HeapSetLow(lbl_80366158.moduleHeapLo);
+            HeapSetLow(gSystem.moduleHeapLo);
             task->_14 = 0;
-            ((Task7BA0*)lbl_803CC1B8)->_00 = MovieTestMenu;
+            ((Task7BA0*)gCurrentTask)->_00 = MovieTestMenu;
         } else {
             MovieUpdateFrameTask();
         }

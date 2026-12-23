@@ -104,7 +104,7 @@ void fn_8004B284(void* actor, s32 action, s32 color, f32 t) {
     EffectParams* params;
     PuffParams* puff;
 
-    if (lbl_80366158._28 == 1) {
+    if (gSystem._28 == 1) {
         return;
     }
     switch (action) {

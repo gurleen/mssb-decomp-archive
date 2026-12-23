@@ -2,21 +2,21 @@
 
 // .text:0x800AD054 size:0x1C
 void HeapSetBounds(void* lo, void* hi) {
-    lbl_803C7898.lo = lo;
-    lbl_803C7898.hi = hi;
-    lbl_803C7898.free = (u8*)hi - (u8*)lo;
+    gHeap.lo = lo;
+    gHeap.hi = hi;
+    gHeap.free = (u8*)hi - (u8*)lo;
 }
 
 // .text:0x800AD038 size:0x1C
 void HeapSetLow(void* lo) {
-    lbl_803C7898.lo = lo;
-    lbl_803C7898.free = lbl_803C7898.hi - (u8*)lo;
+    gHeap.lo = lo;
+    gHeap.free = gHeap.hi - (u8*)lo;
 }
 
 // .text:0x800AD01C size:0x1C
 void HeapSetHigh(void* hi) {
-    lbl_803C7898.hi = hi;
-    lbl_803C7898.free = (u8*)hi - lbl_803C7898.lo;
+    gHeap.hi = hi;
+    gHeap.free = (u8*)hi - gHeap.lo;
 }
 
 // .text:0x800ACFD0 size:0x4C
@@ -31,8 +31,8 @@ void* _OSAllocFromHeap(s32 align, u32 size) {
     u32 end;
 
     end = ALIGN_NEXT(size, 4);
-    hi = lbl_803C7898.hi;
-    lo = lbl_803C7898.lo;
+    hi = gHeap.hi;
+    lo = gHeap.lo;
     p = (u8*)(-align & ((u32)lo + align + 7));
     hdr = (HeapBlock*)p - 1;
     offset = p - lo;
@@ -41,15 +41,15 @@ void* _OSAllocFromHeap(s32 align, u32 size) {
     avail = hi - (u8*)end;
     hdr->prev = lo;
     hdr->size = length;
-    lbl_803C7898.free = avail;
-    lbl_803C7898.lo = (u8*)end;
+    gHeap.free = avail;
+    gHeap.lo = (u8*)end;
     return p;
 }
 
 // .text:0x800ACFB0 size:0x20
 void HeapFreeLow(void* ptr) {
-    lbl_803C7898.lo = ((HeapBlock*)ptr)[-1].prev;
-    lbl_803C7898.free = lbl_803C7898.hi - lbl_803C7898.lo;
+    gHeap.lo = ((HeapBlock*)ptr)[-1].prev;
+    gHeap.free = gHeap.hi - gHeap.lo;
 }
 
 // .text:0x800ACF78 size:0x38
@@ -60,15 +60,15 @@ void HeapResizeLow(void* ptr, u32 size) {
     size = ALIGN_NEXT(size, 4);
     offset = (u8*)ptr - (start = ((HeapBlock*)ptr)[-1].prev);
     size += offset;
-    lbl_803C7898.lo = start + size;
-    lbl_803C7898.free = lbl_803C7898.hi - lbl_803C7898.lo;
+    gHeap.lo = start + size;
+    gHeap.free = gHeap.hi - gHeap.lo;
     ((HeapBlock*)ptr)[-1].size = size;
 }
 
 // .text:0x800ACF34 size:0x44
 void* HeapAllocHigh(s32 align, u32 size) {
-    u8* hi = lbl_803C7898.hi;
-    u8* lo = lbl_803C7898.lo;
+    u8* hi = gHeap.hi;
+    u8* lo = gHeap.lo;
     u8* p;
     HeapBlock* hdr;
     u32 length;
@@ -81,13 +81,13 @@ void* HeapAllocHigh(s32 align, u32 size) {
     avail = (u8*)hdr - lo;
     hdr->prev = hi;
     hdr->size = length;
-    lbl_803C7898.free = avail;
-    lbl_803C7898.hi = (u8*)hdr;
+    gHeap.free = avail;
+    gHeap.hi = (u8*)hdr;
     return p;
 }
 
 // .text:0x800ACF14 size:0x20
 void HeapFreeHigh(void* ptr) {
-    lbl_803C7898.hi = ((HeapBlock*)ptr)[-1].prev;
-    lbl_803C7898.free = lbl_803C7898.hi - lbl_803C7898.lo;
+    gHeap.hi = ((HeapBlock*)ptr)[-1].prev;
+    gHeap.free = gHeap.hi - gHeap.lo;
 }

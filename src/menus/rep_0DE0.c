@@ -20,7 +20,7 @@ typedef struct LITObj {
     /* 0x00 */ u8 _00[0xC0];
 } LITObj; // size: 0xC0
 
-// One of the scene's objects in lbl_8036E548's array at 0x2D94
+// One of the scene's objects in gModelSystem's array at 0x2D94
 typedef struct Obj0DE0 {
     /* 0x00 */ void (*_00)(s32 index);
     /* 0x04 */ Vec _04;
@@ -94,7 +94,7 @@ typedef struct Scene0DE0 {
     /* 0x307A */ u8 _307A;
 } Scene0DE0;
 
-extern Scene0DE0 lbl_8036E548;
+extern Scene0DE0 gModelSystem;
 extern Scene0DE0* lbl_2_bss_340140;
 
 typedef struct CameraPose0DE0 {
@@ -107,7 +107,7 @@ typedef struct StateEntry0DE0 {
     /* 0x4 */ void (*_4)(void);
 } StateEntry0DE0; // size: 0x8
 
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 
 extern void TeamSelectModelsAnimate(ModelTable0DE0* table, Mtx view);
 extern void LITXForm(LITObj* light, Mtx view);
@@ -307,7 +307,7 @@ void MenuViewFrame(void) {
     MenuViewUpdateModelFacing();
     UpdateMenuCamera(&lbl_2_bss_1A81D4.compact);
     PSMTXCopy(lbl_2_bss_1A81D4.compact.mtx, fn_80052768_getCamera(0)->view);
-    GraphicAddToDrawList(0, &lbl_2_data_2E9B4[lbl_803CBBC0]);
+    GraphicAddToDrawList(0, &lbl_2_data_2E9B4[gFrameBufferIndex]);
     TeamSelectModelsAnimate(lbl_2_bss_340140->_0068, fn_80052768_getCamera(0)->view);
 }
 
@@ -317,12 +317,12 @@ void MenuViewDrawModels(void) {
     ModelTable0DE0* table;
     s32 i;
 
-    for (i = 0; i < lbl_8036E548._0068->count; i++) {
-        table = lbl_8036E548._0068;
+    for (i = 0; i < gModelSystem._0068->count; i++) {
+        table = gModelSystem._0068;
         model = &table->models[i];
         if (model->_00 != NULL && table->models[i]._6C != 0) {
-            if (lbl_8036E548._2D94[i]._00 != NULL) {
-                lbl_8036E548._2D94[i]._00(i);
+            if (gModelSystem._2D94[i]._00 != NULL) {
+                gModelSystem._2D94[i]._00(i);
             }
             ActorObjectDraw(model, fn_80052768_getCamera(0)->view);
         }
@@ -496,13 +496,13 @@ void MenuCamPadOrbit(MenuView* camera) {
     f32 c;
     f32 s;
 
-    if (!(lbl_803C77B8[0].held & PAD_TRIGGER_Z)) {
-        camera->_30 -= lbl_803C77B8[0].sticks.substickY;
-        camera->_32 += lbl_803C77B8[0].sticks.substickX;
-        camera->_34 = lbl_803C77B8[0].sticks.stickX / -256.0f;
-        camera->_38 = lbl_803C77B8[0].sticks.stickY / 256.0f;
-        camera->pos.y += lbl_803C77B8[0].analog.triggerRight / 1024.0f;
-        camera->pos.y -= lbl_803C77B8[0].analog.triggerLeft / 1024.0f;
+    if (!(gPadStates[0].held & PAD_TRIGGER_Z)) {
+        camera->_30 -= gPadStates[0].sticks.substickY;
+        camera->_32 += gPadStates[0].sticks.substickX;
+        camera->_34 = gPadStates[0].sticks.stickX / -256.0f;
+        camera->_38 = gPadStates[0].sticks.stickY / 256.0f;
+        camera->pos.y += gPadStates[0].analog.triggerRight / 1024.0f;
+        camera->pos.y -= gPadStates[0].analog.triggerLeft / 1024.0f;
     }
     angles.x = camera->_30;
     angles.y = camera->_32;
@@ -531,12 +531,12 @@ void MenuCameraViewPadOrbit(MenuView* camera) {
     Mtx rotY;
     Mtx rot;
 
-    if (!(lbl_803C77B8[0].held & PAD_TRIGGER_Z)) {
-        camera->_30 -= lbl_803C77B8[0].sticks.substickY;
-        camera->_32 += lbl_803C77B8[0].sticks.substickX;
-        camera->_38 += lbl_803C77B8[0].sticks.stickY / 256.0f;
-        camera->target.y += lbl_803C77B8[0].analog.triggerRight / 1024.0f;
-        camera->target.y -= lbl_803C77B8[0].analog.triggerLeft / 1024.0f;
+    if (!(gPadStates[0].held & PAD_TRIGGER_Z)) {
+        camera->_30 -= gPadStates[0].sticks.substickY;
+        camera->_32 += gPadStates[0].sticks.substickX;
+        camera->_38 += gPadStates[0].sticks.stickY / 256.0f;
+        camera->target.y += gPadStates[0].analog.triggerRight / 1024.0f;
+        camera->target.y -= gPadStates[0].analog.triggerLeft / 1024.0f;
     }
     angles.x = camera->_30;
     angles.y = camera->_32;

@@ -28,7 +28,7 @@ The [game options menu](../src/static/static_8004A1BC.c) polls both teams in ord
 
 [PauseState](../include/static/pause_menu.h) at `0x803297E0` starts with four six-byte button records. Two lineup swap pairs follow at `+0x18`. [`fn_3_AD8CC`](../src/game/rep_1A80.c) selects a player mode at `+0xCFA2` on entry and calls `fn_3_AD3BC` in phase 4. That function clears the three inactive records. It leaves the swap pairs intact.
 
-For live input, the destination is the active team’s slot. The source is `g_Controls[g_GameLogic.teams[team]]`. Held, newly pressed and repeated buttons can all differ. When `lbl_3_common_bss_34C90._201` is set, the script puts the same generated button mask into all three fields. Record the active team, port mapping, phase and script counters at `+0x206` through `+0x208` when replaying through this menu. A pad trace alone cannot reproduce a scripted selection.
+For live input, the destination is the active team’s slot. The source is `g_Controls[g_GameLogic.teams[team]]`. Held, newly pressed and repeated buttons can all differ. When `g_PracticePauseMenu._201` is set, the script puts the same generated button mask into all three fields. Record the active team, port mapping, phase and script counters at `+0x206` through `+0x208` when replaying through this menu. A pad trace alone cannot reproduce a scripted selection.
 
 ## What the built-in replay preserves
 
@@ -103,7 +103,7 @@ Game offsets are relative to the game REL's `.bss`. DOL addresses are absolute. 
 
 The [HUD state](../include/game/hud_state.h) at 0x32724 contains both pointers and animation progress. The [match state](../src/game/match_state.c) at 0x32888 includes the history used by [rep_12D0](../src/game/rep_12D0.c). The [roster record](../include/game/roster_state.h) at 0x37400 has nine pairs and nine five-byte entries. The 19 snapshot copies omit these records. Their role in full-game replay needs testing.
 
-The [model code](../src/static/model.c) also keeps a separate 0x204C-byte backup at DOL address `0x8036C4FC`. The start-of-play path calls `ReplaySaveModelSlots` to save all 13 [actor records](../include/static/model_work.h) from `lbl_8036E548.actorData` at `0x8036F14C`. On restore, `ReplayRestoreModelSlots` copies them back and restarts animations for eligible actors. The records contain pointers, so the raw bytes depend on the layout of the running game.
+The [model code](../src/static/model.c) also keeps a separate 0x204C-byte backup at DOL address `0x8036C4FC`. The start-of-play path calls `ReplaySaveModelSlots` to save all 13 [actor records](../include/static/model_work.h) from `gModelSystem.actorData` at `0x8036F14C`. On restore, `ReplayRestoreModelSlots` copies them back and restarts animations for eligible actors. The records contain pointers, so the raw bytes depend on the layout of the running game.
 
 ## Random state and frame order
 
@@ -125,7 +125,7 @@ The [scene dispatcher](../src/menus/rep_0200.c) saves the previous step and subs
 
 [Minigame selection](../src/game/rep_31A0.c) can advance this same random state before the first pitch. `MinigameSetupChallengeOpponents` draws once per CPU slot with a shrinking bound and marks each chosen entry unavailable. Other paths in `MinigamePickCpuCharacters` call [`ShuffleList`](../src/game/rep_1838.c) with `useGameRandom` set to zero. This selects `random_fn_3_9EE24`. A bound of one returns zero without advancing the state. For a replay that includes team selection, compare the first draw's bound and result, the character IDs and CPU flags per port, and the random state after selection.
 
-The [stadium object system](../src/game/rep_1D58.c) starts its own generator from `rand()`. `RandomIntBelow` updates the seed with `(5 * seed + 1) % 32768` and returns the remainder modulo the absolute range. `StadiumObjsSnapshot` saves the seed alongside the object copy and `StadiumObjsSave` restores both. Track both the live and saved seeds at offsets 0x66 and 0x68 of `lbl_3_common_bss_350E4` when replaying a play that touches stadium objects.
+The [stadium object system](../src/game/rep_1D58.c) starts its own generator from `rand()`. `RandomIntBelow` updates the seed with `(5 * seed + 1) % 32768` and returns the remainder modulo the absolute range. `StadiumObjsSnapshot` saves the seed alongside the object copy and `StadiumObjsSave` restores both. Track both the live and saved seeds at offsets 0x66 and 0x68 of `g_StadiumObjState` when replaying a play that touches stadium objects.
 
 ## State shared across modules
 
@@ -141,7 +141,7 @@ The five [scoring tables](../src/static/player_stats.c) occupy consecutive addre
 
 To check determinism, restore before the event, replay the same inputs and compare these regions with an uninterrupted run. The [scoreboard](../include/game/scoreboard.h) also has overlapping fields. `fn_3_76C78` scans 50 batter slots starting at offset 0xA0. The final 20 bytes overlap the first team's pitcher list at 0xBE. Compare the underlying bytes once.
 
-The [live-ball task setup](../src/game/rep_1668.c) uses three bytes at offsets 0x97–0x99 in `lbl_3_common_bss_32724`. The first prevents another live-ball task from being queued. Toy Field uses a different callback. Outside Practice, a pending request at 0x99 can also queue `fn_3_93D5C` or set 0x98 to 2. This second check runs even when the ball is no longer live. Compare pending callbacks and their order when testing state restoration.
+The [live-ball task setup](../src/game/rep_1668.c) uses three bytes at offsets 0x97–0x99 in `gGameScene`. The first prevents another live-ball task from being queued. Toy Field uses a different callback. Outside Practice, a pending request at 0x99 can also queue `fn_3_93D5C` or set 0x98 to 2. This second check runs even when the ball is no longer live. Compare pending callbacks and their order when testing state restoration.
 
 The DOL and the three RELs share [`SceneGlobals`](../include/static/scene.h) at 0x80366158. Trace the byte at offset 0x28 when comparing frame order. For example, [particle delays and spawner timers](../src/game/rep_1FD8.c) count down only when this byte is zero. The rumble setting at 0x1F is read by the [controller code](../src/game/rep_10E8.c).
 

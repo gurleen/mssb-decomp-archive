@@ -14,7 +14,7 @@ typedef struct PadConfig {
     /* 0xA */ u8 _A[6];
 } PadConfig;
 
-PadConfig lbl_80110080 = { 0, 12, 2, 0, 32, -50, 50 };
+PadConfig gPadConfig = { 0, 12, 2, 0, 32, -50, 50 };
 
 // .text:0x800A983C size:0x28
 void InitControllers(void) {
@@ -26,8 +26,8 @@ void InitControllers(void) {
 void PadStartRumble(s32 chan, u32 time, u8 cmd) {
     PadState* pad;
 
-    pad = &lbl_803C77B8[chan];
-    if (!(lbl_80110080.motorLock & (1 << chan))) {
+    pad = &gPadStates[chan];
+    if (!(gPadConfig.motorLock & (1 << chan))) {
         pad->motorTime = time;
         pad->motorCmd = 0;
         if (time != 0) {
@@ -39,9 +39,9 @@ void PadStartRumble(s32 chan, u32 time, u8 cmd) {
 
 // .text:0x800A97D0 size:0x1C
 void PadSetStickThreshold(s8 shift, s8 threshold) {
-    lbl_80110080.dirShift = shift;
-    lbl_80110080.lo = -threshold;
-    lbl_80110080.hi = threshold;
+    gPadConfig.dirShift = shift;
+    gPadConfig.lo = -threshold;
+    gPadConfig.hi = threshold;
 }
 
 // .text:0x800A9520 size:0x2B0
@@ -53,10 +53,10 @@ void PadRead(void) {
     u16 prev;
     u32 dirs;
 
-    lbl_80110080.readMask = PADRead(status);
+    gPadConfig.readMask = PADRead(status);
     PADClamp(status);
     st = status;
-    pad = lbl_803C77B8;
+    pad = gPadStates;
     for (i = 0; i < PAD_MAX_CONTROLLERS; i++, pad++, st++) {
         pad->err = st->err;
         if (pad->err == PAD_ERR_NO_CONTROLLER) {
@@ -79,17 +79,17 @@ void PadRead(void) {
         pad->analog = *(PadAnalog*)&st->triggerLeft;
         pad->sticks = *(PadSticks*)&st->stickX;
         dirs = 0;
-        dirs |= (pad->sticks.stickY < lbl_80110080.lo) << 18;
-        dirs |= (pad->sticks.stickY > lbl_80110080.hi) << 19;
-        dirs |= (pad->sticks.stickX < lbl_80110080.lo) << 16;
-        dirs |= (pad->sticks.stickX > lbl_80110080.hi) << 17;
-        dirs |= (pad->sticks.substickY < lbl_80110080.lo) << 2;
-        dirs |= (pad->sticks.substickY > lbl_80110080.hi) << 3;
-        dirs |= (pad->sticks.substickX < lbl_80110080.lo);
-        dirs |= (pad->sticks.substickX > lbl_80110080.hi) << 1;
+        dirs |= (pad->sticks.stickY < gPadConfig.lo) << 18;
+        dirs |= (pad->sticks.stickY > gPadConfig.hi) << 19;
+        dirs |= (pad->sticks.stickX < gPadConfig.lo) << 16;
+        dirs |= (pad->sticks.stickX > gPadConfig.hi) << 17;
+        dirs |= (pad->sticks.substickY < gPadConfig.lo) << 2;
+        dirs |= (pad->sticks.substickY > gPadConfig.hi) << 3;
+        dirs |= (pad->sticks.substickX < gPadConfig.lo);
+        dirs |= (pad->sticks.substickX > gPadConfig.hi) << 1;
         pad->dirs = dirs;
         prev = pad->prev;
-        dirs >>= lbl_80110080.dirShift;
+        dirs >>= gPadConfig.dirShift;
         pad->held = st->button | dirs;
         pad->prev = pad->held;
         pad->pressed = pad->held & ~prev;
@@ -98,14 +98,14 @@ void PadRead(void) {
             if (pad->repeatDelay < 0) {
                 if (--pad->repeatTimer <= 0) {
                     pad->repeat = pad->prev;
-                    pad->repeatTimer = lbl_80110080.repeatRate;
+                    pad->repeatTimer = gPadConfig.repeatRate;
                 }
             } else if (--pad->repeatDelay < 0) {
                 pad->repeat = pad->prev;
-                pad->repeatTimer = lbl_80110080.repeatRate;
+                pad->repeatTimer = gPadConfig.repeatRate;
             }
         } else {
-            pad->repeatDelay = lbl_80110080.repeatDelay;
+            pad->repeatDelay = gPadConfig.repeatDelay;
         }
     }
 }
@@ -113,7 +113,7 @@ void PadRead(void) {
 // .text:0x800A94C4 size:0x5C
 void PadRecalibrateConnected(void) {
     u32 mask = 0;
-    PadState* pad = lbl_803C77B8;
+    PadState* pad = gPadStates;
     s32 i = 0;
 
     do {

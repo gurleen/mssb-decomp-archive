@@ -329,9 +329,9 @@ u16 lbl_803CBAE4 = 640;
 
 // With direct DVD streaming both entries deliberately point at readPtr.
 // Only the ARAM staging buffer tests for a write position ahead of the reader.
-u32* lbl_803CBAE8[2] = { (u32*)&lbl_803C6CF8.readPtr, &lbl_803C7A00.readPos };
-u32* lbl_803CBAF0[2] = { (u32*)&lbl_803C6CF8.readPtr, &lbl_803C7A00.writePos };
-u32* lbl_803CBAF8[2] = { (u32*)&lbl_803C6CF8.streamDone, &lbl_803C7A00.available };
+u32* lbl_803CBAE8[2] = { (u32*)&gDvdSys.readPtr, &lbl_803C7A00.readPos };
+u32* lbl_803CBAF0[2] = { (u32*)&gDvdSys.readPtr, &lbl_803C7A00.writePos };
+u32* lbl_803CBAF8[2] = { (u32*)&gDvdSys.streamDone, &lbl_803C7A00.available };
 s16* lbl_803CBB00[2] = { lbl_802F93C0, lbl_802F93A0 };
 void (*lbl_803CBB08[2])(u8* src, u32* dst, s32 width, s32 height) = { YUV2RGB_, YUV2RGB };
 
@@ -377,7 +377,7 @@ s32 MovieStreamRead(u8* dest, u32 size) {
         if (!MovieRingBusy() && lbl_803CC181) {
             MovieRingFill();
         } else if (!lbl_803CC181) {
-            OSSleepThread(&lbl_803C7420.retraceQueue);
+            OSSleepThread(&gGraphic.retraceQueue);
         }
         if (lbl_803CC17C) {
             return 0;
@@ -871,11 +871,11 @@ void* sNp_MovDecodeThread(void* arg) {
         case 2:
             player->flags = 4;
             while (player->decoding) {
-                OSSleepThread(&lbl_803C7420.retraceQueue);
+                OSSleepThread(&gGraphic.retraceQueue);
             }
             if (!lbl_803CC181) {
                 DvdStreamStop();
-                while (lbl_803C6CF8.transfer.idle != 1) {
+                while (gDvdSys.transfer.idle != 1) {
                 }
             }
             for (i = 0; i < 6; i++) {
@@ -896,7 +896,7 @@ void* sNp_MovDecodeThread(void* arg) {
             AIRegisterDMACallback(lbl_803CC18C);
             lbl_803CC18C = NULL;
             while (lbl_803CC17E) {
-                OSSleepThread(&lbl_803C7420.retraceQueue);
+                OSSleepThread(&gGraphic.retraceQueue);
             }
             lbl_803CC17F = 0;
             return NULL;
@@ -1437,7 +1437,7 @@ u32 MovieGetState(MoviePlayer* player) {
     if (flags & 4) {
         return 4;
     }
-    error = lbl_803C6CF8.driveStatus;
+    error = gDvdSys.driveStatus;
     switch (error) {
     case 0:
         break;
@@ -1472,7 +1472,7 @@ void MovieUpdateFrameTask(void) {
     if (player == NULL) {
         return;
     }
-    if (!(player->playMode & 1) && !(player->flags & 0x10) && (s32)lbl_803C6CF8.driveStatus == 5) {
+    if (!(player->playMode & 1) && !(player->flags & 0x10) && (s32)gDvdSys.driveStatus == 5) {
         MoviePause(player);
         player->flags |= 0x10;
     }

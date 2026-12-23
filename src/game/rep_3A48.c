@@ -58,8 +58,8 @@ typedef struct {
     /* 0x14 */ s32 _14[3];
 } UnkSpriteDesc3A48; // size: 0x20
 
-extern UnkSpriteRef3A48 lbl_80371C30[];
-extern void* lbl_803CC1B8;
+extern UnkSpriteRef3A48 gSlotTable[];
+extern void* gCurrentTask;
 
 // In the 0x8110-0xD5B8 block outside every unit's .data range
 extern u8 lbl_3_data_9D50[][5];
@@ -103,11 +103,11 @@ extern UnkTask3A48* fn_800B0A5C_insertQueue(void (*)(void), s32);
 
 static inline UnkSprite3A48* getSprite(UnkTask3A48* task, s32 i) {
     s32 idx = task->_14 + i;
-    return lbl_80371C30[idx]._00;
+    return gSlotTable[idx]._00;
 }
 static inline u32 getFrame(UnkTask3A48* task, s32 i) {
     i += task->_14;
-    return lbl_80371C30[i]._00->_5C >> 16;
+    return gSlotTable[i]._00->_5C >> 16;
 }
 
 static inline BOOL isAnimDone(UnkSprite3A48* sprite) {
@@ -115,9 +115,9 @@ static inline BOOL isAnimDone(UnkSprite3A48* sprite) {
 }
 
 static inline void setScreen(u8 id) {
-    lbl_8034E978._00 = id;
-    lbl_8034E978._09 = lbl_8034E978._08;
-    lbl_8034E978._08 = lbl_800FEF70[id].frame;
+    gScreenBanner._00 = id;
+    gScreenBanner._09 = gScreenBanner._08;
+    gScreenBanner._08 = gScreenBannerTable[id].frame;
 }
 
 // .text:0x0015A9F4 size:0x3A0 mapped:0x80799A88
@@ -126,7 +126,7 @@ void PracticeHudUpdate(void) {
         return;
     }
     if (g_GameLogic.secondaryGameMode == 10) {
-        lbl_3_common_bss_32724._A7 = 0;
+        gGameScene._A7 = 0;
         PracticeHudMenuUpdate();
         return;
     }
@@ -138,13 +138,13 @@ void PracticeHudUpdate(void) {
             fn_800B0A5C_insertQueue(fn_3_9894C, 2);
         }
     } else if (g_Practice._19F != 0) {
-        if (lbl_3_common_bss_34C90._1D2 == 1 && g_Practice.frames_onPauseScreen2 == 1) {
-            if (lbl_3_common_bss_32724._AA == 0) {
+        if (g_PracticePauseMenu._1D2 == 1 && g_Practice.frames_onPauseScreen2 == 1) {
+            if (gGameScene._AA == 0) {
                 fn_800B0A5C_insertQueue(fn_3_98DE0, 2);
             }
             fn_800B0A5C_insertQueue(fn_3_9894C, 2);
         }
-        if (lbl_3_common_bss_34C90._1D2 == 3 && lbl_3_common_bss_34C90._1D3 == 3) {
+        if (g_PracticePauseMenu._1D2 == 3 && g_PracticePauseMenu._1D3 == 3) {
             fn_800B0A5C_insertQueue(fn_3_983B8, 2);
         }
     }
@@ -165,10 +165,10 @@ void PracticeHudUpdate(void) {
 
 // .text:0x0015A75C size:0x298 mapped:0x807997F0
 void PracticeHudCreateElements(void) {
-    if (g_GameLogic.hudElementLoadingInd != 0 && lbl_3_common_bss_32724._A5 == 0 && g_Practice.instructionNumber < 0) {
-        lbl_3_common_bss_32724._A5 = 1;
-        lbl_3_common_bss_32724._A6 = 0;
-        lbl_3_common_bss_32724._A7 = 255;
+    if (g_GameLogic.hudElementLoadingInd != 0 && gGameScene._A5 == 0 && g_Practice.instructionNumber < 0) {
+        gGameScene._A5 = 1;
+        gGameScene._A6 = 0;
+        gGameScene._A7 = 255;
         if (g_Practice.practiceLevel == 4) {
             fn_800B0A5C_insertQueue(HudBatChargeCreate, 2);
         } else if (g_Practice.practiceLevel == 5) {
@@ -186,56 +186,56 @@ void PracticeHudCreateElements(void) {
             }
         }
     }
-    if (lbl_3_common_bss_32724._A5 != 0 && lbl_3_common_bss_32724._A6 < 255) {
-        if (lbl_3_common_bss_32724._A6 < 240) {
-            lbl_3_common_bss_32724._A6 += 16;
+    if (gGameScene._A5 != 0 && gGameScene._A6 < 255) {
+        if (gGameScene._A6 < 240) {
+            gGameScene._A6 += 16;
         } else {
-            lbl_3_common_bss_32724._A6 = 255;
+            gGameScene._A6 = 255;
         }
     }
-    if (lbl_3_common_bss_32724._A7 != 0 && lbl_3_common_bss_32724._A7 < 255) {
-        if (lbl_3_common_bss_32724._A7 <= 16) {
-            lbl_3_common_bss_32724._A7 = 0;
-            lbl_3_common_bss_32724._A5 = 0;
+    if (gGameScene._A7 != 0 && gGameScene._A7 < 255) {
+        if (gGameScene._A7 <= 16) {
+            gGameScene._A7 = 0;
+            gGameScene._A5 = 0;
         } else {
-            lbl_3_common_bss_32724._A7 -= 16;
+            gGameScene._A7 -= 16;
         }
-    } else if (lbl_3_common_bss_32724._A5 != 0) {
+    } else if (gGameScene._A5 != 0) {
         if (g_GameLogic.gameStatus != 1 && g_GameLogic.gameStatus != 0 && g_GameLogic.gameStatus != 7) {
-            lbl_3_common_bss_32724._A7 = 240;
+            gGameScene._A7 = 240;
         }
-        if (lbl_3_common_bss_34C90._1D5 != 0) {
-            lbl_3_common_bss_32724._A7 = 240;
+        if (g_PracticePauseMenu._1D5 != 0) {
+            gGameScene._A7 = 240;
         }
-        if (g_Practice._19F != 0 && (lbl_3_common_bss_34C90._1D2 == 7 || lbl_3_common_bss_34C90._1D2 == 9 || lbl_3_common_bss_34C90._1D2 == 11)) {
-            lbl_3_common_bss_32724._A7 = 0;
-            lbl_3_common_bss_32724._A5 = 0;
+        if (g_Practice._19F != 0 && (g_PracticePauseMenu._1D2 == 7 || g_PracticePauseMenu._1D2 == 9 || g_PracticePauseMenu._1D2 == 11)) {
+            gGameScene._A7 = 0;
+            gGameScene._A5 = 0;
         }
-        if (g_Practice._1C7 != 0 && (lbl_3_common_bss_34C90._1D2 == 5 || lbl_3_common_bss_34C90._1D2 == 11 || lbl_3_common_bss_34C90._1D2 == 7)) {
-            lbl_3_common_bss_32724._A7 = 0;
-            lbl_3_common_bss_32724._A5 = 0;
+        if (g_Practice._1C7 != 0 && (g_PracticePauseMenu._1D2 == 5 || g_PracticePauseMenu._1D2 == 11 || g_PracticePauseMenu._1D2 == 7)) {
+            gGameScene._A7 = 0;
+            gGameScene._A5 = 0;
         }
     }
     if (g_GameLogic.gameStatus == 8) {
-        lbl_3_common_bss_32724._A7 = 0;
-        lbl_3_common_bss_32724._A5 = 0;
+        gGameScene._A7 = 0;
+        gGameScene._A5 = 0;
     }
 }
 
 // .text:0x0015A448 size:0x314 mapped:0x807994DC
 void PracticeHudMenuUpdate(void) {
     if (g_GameLogic.secondaryGameMode == 10) {
-        if (lbl_3_common_bss_32724._D9 == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
+        if (gGameScene._D9 == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
             fn_800B0A5C_insertQueue(fn_3_12C3F0, 2);
             fn_800B0A5C_insertQueue(ScreenBannerTaskInit, 2);
             setScreen(60);
         }
         if (g_Practice.practiceType_1 == 0) {
             if (g_Practice.practiceState == 2) {
-                if (lbl_3_common_bss_32724._C0 == 0) {
+                if (gGameScene._C0 == 0) {
                     fn_800B0A5C_insertQueue(fn_3_15A244, 2);
                 }
-                if (lbl_3_common_bss_32724._BC == 0) {
+                if (gGameScene._BC == 0) {
                     fn_800B0A5C_insertQueue(fn_3_12BFE8, 2);
                 }
                 setScreen(60);
@@ -247,13 +247,13 @@ void PracticeHudMenuUpdate(void) {
         }
         if (g_Practice.practiceType_1 == 1 || g_Practice.practiceType_1 == 2 || g_Practice.practiceType_1 == 3 || g_Practice.practiceType_1 == 4 || g_Practice.practiceType_1 == 5) {
             if (g_Practice.practiceState == 0) {
-                if (lbl_3_common_bss_32724._C0 == 0) {
+                if (gGameScene._C0 == 0) {
                     fn_800B0A5C_insertQueue(fn_3_15A244, 2);
                 }
-                if (lbl_3_common_bss_32724._C1 == 0) {
+                if (gGameScene._C1 == 0) {
                     fn_800B0A5C_insertQueue(fn_3_1599B8, 2);
                 }
-                if (lbl_3_common_bss_32724._BC == 0) {
+                if (gGameScene._BC == 0) {
                     fn_800B0A5C_insertQueue(fn_3_12BFE8, 2);
                 }
                 setScreen(61);
@@ -262,8 +262,8 @@ void PracticeHudMenuUpdate(void) {
     }
     if (g_Practice.practiceType_1 == 6) {
         if (g_Practice.practiceState == 1 && g_GameLogic.FrameCountOfCurrentAtBat_Copy == 1) {
-            if (lbl_3_common_bss_32724._C1 == 0) {
-                lbl_3_common_bss_32724._C2 = 1;
+            if (gGameScene._C1 == 0) {
+                gGameScene._C2 = 1;
                 fn_800B0A5C_insertQueue(fn_3_1599B8, 2);
             }
             fn_800B0A5C_insertQueue(CharSelectGridBuildSprites, 2);
@@ -281,123 +281,123 @@ void PracticeHudMenuUpdate(void) {
 
 // .text:0x0015A244 size:0x204 mapped:0x807992D8
 void fn_3_15A244(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
     s32 i;
 
     SlotTaskCreate(task, lbl_3_data_B1BC);
     for (i = 0; i < 5; i++) {
-        lbl_80371C30[task->_14 + i + 6]._00->_5C = lbl_3_data_B3DC[lbl_3_data_FAC4[i]] << 16;
+        gSlotTable[task->_14 + i + 6]._00->_5C = lbl_3_data_B3DC[lbl_3_data_FAC4[i]] << 16;
     }
     task->_1C = 1;
     if (g_Practice.practiceType_1 == 1 || g_Practice.practiceType_1 == 2 || g_Practice.practiceType_1 == 3 || g_Practice.practiceType_1 == 4 || g_Practice.practiceType_1 == 5) {
-        lbl_80371C30[task->_14]._00->_64 = lbl_3_data_B3E8[g_Practice.practiceType];
-        lbl_80371C30[task->_14]._00->_5C = 50 << 16;
-        lbl_80371C30[task->_14]._00->_68 = 4;
-        lbl_80371C30[task->_14 + 1 + g_Practice.practiceType]._00->_5C = 105 << 16;
-        lbl_80371C30[task->_14 + 11 + g_Practice.practiceType]._00->_5C = 105 << 16;
+        gSlotTable[task->_14]._00->_64 = lbl_3_data_B3E8[g_Practice.practiceType];
+        gSlotTable[task->_14]._00->_5C = 50 << 16;
+        gSlotTable[task->_14]._00->_68 = 4;
+        gSlotTable[task->_14 + 1 + g_Practice.practiceType]._00->_5C = 105 << 16;
+        gSlotTable[task->_14 + 11 + g_Practice.practiceType]._00->_5C = 105 << 16;
         task->_1C = 5;
     }
-    lbl_3_common_bss_32724._C0 = 1;
-    ((UnkTask3A48*)lbl_803CC1B8)->_00 = fn_3_159D50;
+    gGameScene._C0 = 1;
+    ((UnkTask3A48*)gCurrentTask)->_00 = fn_3_159D50;
 }
 
 // .text:0x00159D50 size:0x4F4 mapped:0x80798DE4
 void fn_3_159D50(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
     s32 i;
     s32 count;
     u32 frame;
 
-    if (lbl_3_common_bss_32724._96 == 0 && g_Practice.practiceType_1 != 6 && g_GameLogic.secondaryGameMode == 10) {
+    if (gGameScene._96 == 0 && g_Practice.practiceType_1 != 6 && g_GameLogic.secondaryGameMode == 10) {
         if (task->_1C == 1) {
-            if ((lbl_80371C30[task->_14]._00->_5C >> 16) >= 25) {
-                lbl_80371C30[task->_14]._00->_68 = 0;
+            if ((gSlotTable[task->_14]._00->_5C >> 16) >= 25) {
+                gSlotTable[task->_14]._00->_68 = 0;
                 task->_1C = 2;
             }
         } else if (task->_1C == 2) {
             for (i = 0; i < 5; i++) {
                 if (g_Practice.practiceType == i) {
-                    if ((lbl_80371C30[task->_14 + i + 1]._00->_5C >> 16) < 90) {
-                        lbl_80371C30[task->_14 + i + 1]._00->_68 = 1;
-                        lbl_80371C30[task->_14 + i + 11]._00->_68 = 1;
+                    if ((gSlotTable[task->_14 + i + 1]._00->_5C >> 16) < 90) {
+                        gSlotTable[task->_14 + i + 1]._00->_68 = 1;
+                        gSlotTable[task->_14 + i + 11]._00->_68 = 1;
                     } else {
-                        lbl_80371C30[task->_14 + i + 1]._00->_5C = 10 << 16;
-                        lbl_80371C30[task->_14 + i + 11]._00->_5C = 10 << 16;
+                        gSlotTable[task->_14 + i + 1]._00->_5C = 10 << 16;
+                        gSlotTable[task->_14 + i + 11]._00->_5C = 10 << 16;
                     }
                 } else {
-                    frame = lbl_80371C30[task->_14 + i + 1]._00->_5C >> 16;
+                    frame = gSlotTable[task->_14 + i + 1]._00->_5C >> 16;
                     if (frame > 10) {
-                        lbl_80371C30[task->_14 + i + 1]._00->_5C = 10 << 16;
-                        lbl_80371C30[task->_14 + i + 1]._00->_68 = 4;
-                        lbl_80371C30[task->_14 + i + 11]._00->_5C = 10 << 16;
-                        lbl_80371C30[task->_14 + i + 11]._00->_68 = 4;
+                        gSlotTable[task->_14 + i + 1]._00->_5C = 10 << 16;
+                        gSlotTable[task->_14 + i + 1]._00->_68 = 4;
+                        gSlotTable[task->_14 + i + 11]._00->_5C = 10 << 16;
+                        gSlotTable[task->_14 + i + 11]._00->_68 = 4;
                     } else if (frame != 0) {
-                        lbl_80371C30[task->_14 + i + 1]._00->_68 = 4;
-                        lbl_80371C30[task->_14 + i + 11]._00->_68 = 4;
+                        gSlotTable[task->_14 + i + 1]._00->_68 = 4;
+                        gSlotTable[task->_14 + i + 11]._00->_68 = 4;
                     } else {
-                        lbl_80371C30[task->_14 + i + 1]._00->_68 = 0;
-                        lbl_80371C30[task->_14 + i + 11]._00->_68 = 0;
+                        gSlotTable[task->_14 + i + 1]._00->_68 = 0;
+                        gSlotTable[task->_14 + i + 11]._00->_68 = 0;
                     }
                 }
             }
             if (g_Practice.practiceState == 5) {
-                lbl_80371C30[task->_14]._00->_68 = 1;
-                lbl_80371C30[task->_14]._00->_64 = lbl_3_data_B3E8[g_Practice.practiceType];
-                lbl_80371C30[task->_14 + 1 + g_Practice.practiceType]._00->_68 = 1;
-                lbl_80371C30[task->_14 + 1 + g_Practice.practiceType]._00->_5C = 90 << 16;
-                lbl_80371C30[task->_14 + 11 + g_Practice.practiceType]._00->_68 = 1;
-                lbl_80371C30[task->_14 + 11 + g_Practice.practiceType]._00->_5C = 90 << 16;
+                gSlotTable[task->_14]._00->_68 = 1;
+                gSlotTable[task->_14]._00->_64 = lbl_3_data_B3E8[g_Practice.practiceType];
+                gSlotTable[task->_14 + 1 + g_Practice.practiceType]._00->_68 = 1;
+                gSlotTable[task->_14 + 1 + g_Practice.practiceType]._00->_5C = 90 << 16;
+                gSlotTable[task->_14 + 11 + g_Practice.practiceType]._00->_68 = 1;
+                gSlotTable[task->_14 + 11 + g_Practice.practiceType]._00->_5C = 90 << 16;
                 task->_1C = 3;
             }
         } else if (task->_1C == 3) {
-            if ((lbl_80371C30[task->_14]._00->_5C >> 16) >= 40) {
-                lbl_80371C30[task->_14]._00->_68 = 0;
+            if ((gSlotTable[task->_14]._00->_5C >> 16) >= 40) {
+                gSlotTable[task->_14]._00->_68 = 0;
             }
             if (g_Practice.practiceType_1 == 1 || g_Practice.practiceType_1 == 2 || g_Practice.practiceType_1 == 3 || g_Practice.practiceType_1 == 4 ||
                 g_Practice.practiceType_1 == 5)
             {
                 if (g_Practice.practiceState == 3) {
                     if (g_Practice.practiceType_2 == 4) {
-                        lbl_80371C30[task->_14]._00->_68 = 1;
+                        gSlotTable[task->_14]._00->_68 = 1;
                         task->_1C = 9;
                     }
                 } else if (g_Practice.practiceState == 6) {
-                    lbl_80371C30[task->_14]._00->_68 = 4;
-                    lbl_80371C30[task->_14 + 1 + g_Practice.practiceType]._00->_68 = 4;
-                    lbl_80371C30[task->_14 + 11 + g_Practice.practiceType]._00->_68 = 4;
+                    gSlotTable[task->_14]._00->_68 = 4;
+                    gSlotTable[task->_14 + 1 + g_Practice.practiceType]._00->_68 = 4;
+                    gSlotTable[task->_14 + 11 + g_Practice.practiceType]._00->_68 = 4;
                     task->_1C = 4;
                 }
             }
         } else if (task->_1C == 4) {
             count = 0;
-            if ((lbl_80371C30[task->_14]._00->_5C >> 16) <= 25) {
+            if ((gSlotTable[task->_14]._00->_5C >> 16) <= 25) {
                 count = 1;
-                lbl_80371C30[task->_14]._00->_68 = 0;
+                gSlotTable[task->_14]._00->_68 = 0;
             }
-            if ((lbl_80371C30[task->_14 + 1 + g_Practice.practiceType]._00->_5C >> 16) <= 90) {
+            if ((gSlotTable[task->_14 + 1 + g_Practice.practiceType]._00->_5C >> 16) <= 90) {
                 count++;
-                lbl_80371C30[task->_14 + 1 + g_Practice.practiceType]._00->_68 = 0;
-                lbl_80371C30[task->_14 + 11 + g_Practice.practiceType]._00->_68 = 0;
+                gSlotTable[task->_14 + 1 + g_Practice.practiceType]._00->_68 = 0;
+                gSlotTable[task->_14 + 11 + g_Practice.practiceType]._00->_68 = 0;
             }
             if (count >= 2) {
                 task->_1C = 2;
             }
         } else if (task->_1C == 5) {
-            if ((lbl_80371C30[task->_14]._00->_5C >> 16) <= 40) {
-                lbl_80371C30[task->_14]._00->_68 = 0;
+            if ((gSlotTable[task->_14]._00->_5C >> 16) <= 40) {
+                gSlotTable[task->_14]._00->_68 = 0;
                 task->_1C = 3;
             }
         }
     } else {
         SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
-        lbl_3_common_bss_32724._C0 = 0;
+        gGameScene._C0 = 0;
     }
 }
 
 // .text:0x001599B8 size:0x398 mapped:0x80798A4C
 void fn_3_1599B8(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
     s32 i;
 
     SlotTaskCreate(task, lbl_3_data_B5D4);
@@ -409,31 +409,31 @@ void fn_3_1599B8(void) {
         SlotObjSetLayerCell(task, i + 2, 1, 119, i);
         SlotObjSetLayerCell(task, i + 2, 2, 119, i + 4);
         if (g_Practice.practiceType_1 == 5 || g_Practice.practiceType_1 == 6) {
-            lbl_80371C30[task->_14 + 10 + i]._00->_54 &= ~2;
+            gSlotTable[task->_14 + 10 + i]._00->_54 &= ~2;
         } else if (g_Practice._1B2[g_Practice.practiceType_2][i] == 0) {
-            lbl_80371C30[task->_14 + 10 + i]._00->_54 &= ~2;
+            gSlotTable[task->_14 + 10 + i]._00->_54 &= ~2;
         }
         task->_1C_arr[i] = TextCreateForObject(task, i + 14, i, 5, lbl_3_data_B834[g_Practice.practiceType_2][i], 0);
     }
     for (; i < 4; i++) {
-        lbl_80371C30[task->_14 + 2 + i]._00->_54 &= ~2;
-        lbl_80371C30[task->_14 + 6 + i]._00->_54 &= ~2;
-        lbl_80371C30[task->_14 + 14 + i]._00->_54 &= ~2;
-        lbl_80371C30[task->_14 + 10 + i]._00->_54 &= ~2;
+        gSlotTable[task->_14 + 2 + i]._00->_54 &= ~2;
+        gSlotTable[task->_14 + 6 + i]._00->_54 &= ~2;
+        gSlotTable[task->_14 + 14 + i]._00->_54 &= ~2;
+        gSlotTable[task->_14 + 10 + i]._00->_54 &= ~2;
     }
     task->_18 = 0;
-    if (lbl_3_common_bss_32724._C2 != 0) {
+    if (gGameScene._C2 != 0) {
         task->_18 = 2;
-        lbl_80371C30[task->_14]._00->_5C = 15 << 16;
+        gSlotTable[task->_14]._00->_5C = 15 << 16;
     }
-    lbl_3_common_bss_32724._C1 = 1;
+    gGameScene._C1 = 1;
     task->_1A = 0;
-    ((UnkTask3A48*)lbl_803CC1B8)->_00 = fn_3_1595F4;
+    ((UnkTask3A48*)gCurrentTask)->_00 = fn_3_1595F4;
 }
 
 // .text:0x001595F4 size:0x3C4 mapped:0x80798688
 void fn_3_1595F4(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
     s32 i;
 
     if (g_GameLogic.secondaryGameMode == 10 &&
@@ -443,7 +443,7 @@ void fn_3_1595F4(void) {
         if (task->_18 == 0) {
             task->_18 = 1;
         } else if (task->_18 == 1) {
-            if ((s32)(lbl_80371C30[task->_14]._00->_5C >> 16) >= 15) {
+            if ((s32)(gSlotTable[task->_14]._00->_5C >> 16) >= 15) {
                 task->_18 = 2;
             }
         } else if (task->_18 == 2) {
@@ -454,22 +454,22 @@ void fn_3_1595F4(void) {
             for (i = 0; i < 4; i++) {
                 if (g_Practice.subMenuCursor == i) {
                     if (g_Practice.practiceState == 3 || g_Practice.practiceState == 4) {
-                        lbl_80371C30[task->_14 + 2 + i]._00->_68 = 1;
-                        lbl_80371C30[task->_14 + 6 + i]._00->_68 = 1;
+                        gSlotTable[task->_14 + 2 + i]._00->_68 = 1;
+                        gSlotTable[task->_14 + 6 + i]._00->_68 = 1;
                     } else {
-                        if ((s32)(lbl_80371C30[task->_14 + 2 + i]._00->_5C >> 16) < 9) {
-                            lbl_80371C30[task->_14 + 2 + i]._00->_68 = 1;
+                        if ((s32)(gSlotTable[task->_14 + 2 + i]._00->_5C >> 16) < 9) {
+                            gSlotTable[task->_14 + 2 + i]._00->_68 = 1;
                         } else {
-                            lbl_80371C30[task->_14 + 2 + i]._00->_68 = 0;
+                            gSlotTable[task->_14 + 2 + i]._00->_68 = 0;
                         }
-                        lbl_80371C30[task->_14 + 6 + i]._00->_5C = 1 << 16;
-                        lbl_80371C30[task->_14 + 6 + i]._00->_68 = 0;
+                        gSlotTable[task->_14 + 6 + i]._00->_5C = 1 << 16;
+                        gSlotTable[task->_14 + 6 + i]._00->_68 = 0;
                     }
                 } else {
-                    lbl_80371C30[task->_14 + 2 + i]._00->_5C = 0;
-                    lbl_80371C30[task->_14 + 2 + i]._00->_68 = 0;
-                    lbl_80371C30[task->_14 + 6 + i]._00->_5C = 0;
-                    lbl_80371C30[task->_14 + 6 + i]._00->_68 = 0;
+                    gSlotTable[task->_14 + 2 + i]._00->_5C = 0;
+                    gSlotTable[task->_14 + 2 + i]._00->_68 = 0;
+                    gSlotTable[task->_14 + 6 + i]._00->_5C = 0;
+                    gSlotTable[task->_14 + 6 + i]._00->_68 = 0;
                 }
             }
             if (g_Practice.practiceType_1 != 6 && g_Practice.practiceState == 6) {
@@ -481,16 +481,16 @@ void fn_3_1595F4(void) {
             } else {
                 task->_1A = 0;
             }
-            lbl_80371C30[task->_14]._00->_68 = 4;
-            lbl_80371C30[task->_14 + 1]._00->_68 = 4;
+            gSlotTable[task->_14]._00->_68 = 4;
+            gSlotTable[task->_14 + 1]._00->_68 = 4;
         }
         for (i = 0; i < 4; i++) {
-            lbl_80371C30[task->_14 + 14 + i]._00->_58 = task->_1A | (lbl_80371C30[task->_14 + 14 + i]._00->_58 & ~0xFF);
+            gSlotTable[task->_14 + 14 + i]._00->_58 = task->_1A | (gSlotTable[task->_14 + 14 + i]._00->_58 & ~0xFF);
         }
         return;
     }
-    lbl_3_common_bss_32724._C1 = 0;
-    lbl_3_common_bss_32724._C2 = 0;
+    gGameScene._C1 = 0;
+    gGameScene._C2 = 0;
     for (i = 0; i < 4; i++) {
         if (task->_1C_arr[i] != 0xFFFF) {
             TextClearSlot(task->_1C_arr[i]);
@@ -503,18 +503,18 @@ void fn_3_1595F4(void) {
 
 // .text:0x00159590 size:0x64 mapped:0x80798624
 void fn_3_159590(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
 
     SlotTaskCreate(task, lbl_3_data_B3F4);
     task->_18 = 0;
     task->_1A = 0;
     task->_1C = 0;
-    ((UnkTask3A48*)lbl_803CC1B8)->_00 = fn_3_159114;
+    ((UnkTask3A48*)gCurrentTask)->_00 = fn_3_159114;
 }
 
 // .text:0x00159114 size:0x47C mapped:0x807981A8
 void fn_3_159114(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
     s32 done;
     s32 id;
     CharacterEntry* entry;
@@ -524,7 +524,7 @@ void fn_3_159114(void) {
     } else {
         task->_1A = 0xFFFF;
     }
-    if (lbl_3_common_bss_32724._96 != 0 || g_Practice.practiceType_1 != 6) {
+    if (gGameScene._96 != 0 || g_Practice.practiceType_1 != 6) {
         goto remove;
     }
     if (task->_1E == 0) {
@@ -532,23 +532,23 @@ void fn_3_159114(void) {
         task->_1A = 0;
     } else if (task->_1E == 1) {
         done = 0;
-        if ((s32)(lbl_80371C30[task->_14]._00->_5C >> 16) >= 14) {
+        if ((s32)(gSlotTable[task->_14]._00->_5C >> 16) >= 14) {
             done |= 16;
-            lbl_80371C30[task->_14]._00->_68 = 0;
-            lbl_80371C30[task->_14 + 2]._00->_68 = 0;
+            gSlotTable[task->_14]._00->_68 = 0;
+            gSlotTable[task->_14 + 2]._00->_68 = 0;
         }
         if (done == 16) {
             task->_1E = 2;
         }
     } else if (task->_1E == 2) {
         id = g_Minigame._19E8[g_Practice.homeAway]._0;
-        lbl_80371C30[task->_14 + 5]._00->_5C = lbl_3_data_A594[g_Minigame.battingHandedness[g_Practice.homeAway]] << 16;
-        if (lbl_800E8558[id]._0 != 0 && g_Minigame._19E8[g_Practice.homeAway]._1 == 0 &&
+        gSlotTable[task->_14 + 5]._00->_5C = lbl_3_data_A594[g_Minigame.battingHandedness[g_Practice.homeAway]] << 16;
+        if (gCharInfoTable[id]._0 != 0 && g_Minigame._19E8[g_Practice.homeAway]._1 == 0 &&
             g_Minigame._19E8[g_Practice.homeAway]._6 == 0)
         {
-            lbl_80371C30[task->_14 + 7]._00->_54 |= 2;
+            gSlotTable[task->_14 + 7]._00->_54 |= 2;
         } else {
-            lbl_80371C30[task->_14 + 7]._00->_54 &= ~2;
+            gSlotTable[task->_14 + 7]._00->_54 &= ~2;
         }
         if (g_Practice.practiceState == 4) {
             goto remove;
@@ -559,8 +559,8 @@ void fn_3_159114(void) {
         }
     } else if (task->_1E == 3) {
         if (task->_1A == 1) {
-            lbl_80371C30[task->_14]._00->_68 = 1;
-            lbl_80371C30[task->_14 + 2]._00->_68 = 1;
+            gSlotTable[task->_14]._00->_68 = 1;
+            gSlotTable[task->_14 + 2]._00->_68 = 1;
         }
     }
     if (g_Minigame._19DA[0] >= 0) {
@@ -575,7 +575,7 @@ void fn_3_159114(void) {
         getSprite(task, 13)->_5C = g_Minigame._19E8[0]._0 << 16;
         getSprite(task, 11)->_54 |= 2;
         getSprite(task, 11)->_68 = 1;
-        entry = &lbl_800E8558[g_Minigame._19E8[0]._0];
+        entry = &gCharInfoTable[g_Minigame._19E8[0]._0];
         getSprite(task, 12)->_5C = lbl_3_data_9D50[entry->_0][entry->_5] << 16;
     } else {
         getSprite(task, 8)->_5C = 0;
@@ -602,10 +602,10 @@ void fn_3_1590C8(void) {
 
 // .text:0x00158FE4 size:0xE4 mapped:0x80798078
 void PracticeDiagramTextInit(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
 
     SlotTaskCreate(task, lbl_3_data_B85C);
-    lbl_80371C30[task->_14 + 8]._00->_54 &= ~2;
+    gSlotTable[task->_14 + 8]._00->_54 &= ~2;
     SlotObjSetLayerCell(task, 13, 1, 14, g_Practice.practiceLevel);
     SlotObjSetLayerCell(task, 13, 2, 14, g_Practice.practiceLevel);
     g_Practice.laukituTextChannelIndex = -1;
@@ -615,34 +615,34 @@ void PracticeDiagramTextInit(void) {
     task->_1C = 0;
     task->_1E = 0;
     task->_20 = 0;
-    ((UnkTask3A48*)lbl_803CC1B8)->_00 = PracticeDiagramTextTask;
+    ((UnkTask3A48*)gCurrentTask)->_00 = PracticeDiagramTextTask;
 }
 
 // .text:0x00158B64 size:0x480 mapped:0x80797BF8
 void PracticeDiagramTextTask(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
     BOOL done = FALSE;
     s16 text;
     UnkSprite3A48* sprite;
     s32 frame;
 
-    if (lbl_3_common_bss_32724._96 == 0 && (g_Practice.tutorialState != 2 || g_Practice.practiceState != 3)) {
+    if (gGameScene._96 == 0 && (g_Practice.tutorialState != 2 || g_Practice.practiceState != 3)) {
         if (task->_1C == 0) {
             task->_1C++;
             g_Practice.laukituTextChannelIndex = TextCreateForObject(task, 9, 0, 5, 0, 0);
-            lbl_80366B18.boxes[g_Practice.laukituTextChannelIndex].alignX = 0;
-            lbl_80366B18.boxes[g_Practice.laukituTextChannelIndex].alignY = 1;
+            gText.boxes[g_Practice.laukituTextChannelIndex].alignX = 0;
+            gText.boxes[g_Practice.laukituTextChannelIndex].alignY = 1;
             TextSetRevealSpeed(g_Practice.laukituTextChannelIndex, 2, 0);
             g_Practice.diagramTextChannelIndex = TextCreateForObject(task, 10, 0, 5, 0, 0);
-            lbl_80366B18.boxes[g_Practice.diagramTextChannelIndex].alignX = 1;
-            lbl_80366B18.boxes[g_Practice.diagramTextChannelIndex].alignY = 1;
+            gText.boxes[g_Practice.diagramTextChannelIndex].alignX = 1;
+            gText.boxes[g_Practice.diagramTextChannelIndex].alignY = 1;
         }
         if (g_Practice.instructionComplete_readyToAdvance != 0 || g_Practice.allInstructionsComplete != 0) {
-            lbl_80371C30[task->_14 + 7]._00->_54 |= 2;
+            gSlotTable[task->_14 + 7]._00->_54 |= 2;
         } else {
-            lbl_80371C30[task->_14 + 7]._00->_54 &= ~2;
+            gSlotTable[task->_14 + 7]._00->_54 &= ~2;
         }
-        sprite = lbl_80371C30[task->_14]._00;
+        sprite = gSlotTable[task->_14]._00;
         frame = sprite->_5C >> 16;
         if (g_Practice.textRelatedIndicator != 0) {
             if (frame <= 15) {
@@ -658,22 +658,22 @@ void PracticeDiagramTextTask(void) {
             sprite->_68 = 0;
         }
         if (g_Practice.maybeControlFlag1 != 0 && done) {
-            lbl_80371C30[task->_14 + 8]._00->_64 = lbl_3_data_BA5C[g_Practice.maybeControlFlag1];
-            lbl_80371C30[task->_14 + 8]._00->_54 |= 2;
-            lbl_80371C30[task->_14 + 4]._00->_68 = 1;
-            lbl_80371C30[task->_14 + 5]._00->_68 = 1;
-            if (isAnimDone(lbl_80371C30[task->_14 + 4]._00)) {
-                lbl_80371C30[task->_14 + 10]._00->_58 = (lbl_80371C30[task->_14 + 10]._00->_58 & ~0xFF) | 0xFF;
+            gSlotTable[task->_14 + 8]._00->_64 = lbl_3_data_BA5C[g_Practice.maybeControlFlag1];
+            gSlotTable[task->_14 + 8]._00->_54 |= 2;
+            gSlotTable[task->_14 + 4]._00->_68 = 1;
+            gSlotTable[task->_14 + 5]._00->_68 = 1;
+            if (isAnimDone(gSlotTable[task->_14 + 4]._00)) {
+                gSlotTable[task->_14 + 10]._00->_58 = (gSlotTable[task->_14 + 10]._00->_58 & ~0xFF) | 0xFF;
             } else {
-                lbl_80371C30[task->_14 + 10]._00->_58 &= ~0xFF;
+                gSlotTable[task->_14 + 10]._00->_58 &= ~0xFF;
             }
         } else {
-            lbl_80371C30[task->_14 + 8]._00->_54 &= ~2;
-            lbl_80371C30[task->_14 + 4]._00->_68 = 4;
-            lbl_80371C30[task->_14 + 5]._00->_68 = 4;
-            lbl_80371C30[task->_14 + 10]._00->_58 &= ~0xFF;
+            gSlotTable[task->_14 + 8]._00->_54 &= ~2;
+            gSlotTable[task->_14 + 4]._00->_68 = 4;
+            gSlotTable[task->_14 + 5]._00->_68 = 4;
+            gSlotTable[task->_14 + 10]._00->_58 &= ~0xFF;
         }
-        lbl_80371C30[task->_14 + 6]._00->_5C = g_Practice.maybeControlFlag2 << 16;
+        gSlotTable[task->_14 + 6]._00->_5C = g_Practice.maybeControlFlag2 << 16;
         text = g_Practice.lakituTextIndex;
         if (text >= 0) {
             g_Practice.lakituTextIndex_stored = text;
@@ -686,7 +686,7 @@ void PracticeDiagramTextTask(void) {
             g_Practice.diagramTitleTextIndex = -1;
             TextSetString(g_Practice.diagramTextChannelIndex, 5, text);
         }
-        g_Practice.currentMessageDoneTyping = lbl_80366B18.boxes[g_Practice.laukituTextChannelIndex].doneTyping;
+        g_Practice.currentMessageDoneTyping = gText.boxes[g_Practice.laukituTextChannelIndex].doneTyping;
     } else {
         g_Practice.currentMessageDoneTyping = 1;
         if (g_Practice.laukituTextChannelIndex >= 0) {
@@ -698,7 +698,7 @@ void PracticeDiagramTextTask(void) {
         if (g_Practice.laukituTextChannelIndex >= 0 || g_Practice.diagramTextChannelIndex >= 0) {
             TextReleaseTaskRefs(task);
         }
-        lbl_8034E978._26 = 1;
+        gScreenBanner._26 = 1;
         SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
     }
@@ -708,9 +708,9 @@ void PracticeDiagramTextTask(void) {
 void fn_3_1589C4(void) {
     if (g_Practice.practiceType_2 == 0 || g_Practice.practiceType_2 == 1 || g_Practice.practiceType_2 == 2) {
         if (g_Practice.tutorialState == 3 && g_Practice._1C7 == 0) {
-            if (lbl_3_common_bss_32724._C6 == 0) {
+            if (gGameScene._C6 == 0) {
                 fn_800B0A5C_insertQueue(PracticeCounterIconsInit, 2);
-                lbl_3_common_bss_32724._C6 = 1;
+                gGameScene._C6 = 1;
             }
             if (g_Practice.practiceType_2 == 2 && g_Ball.totalFramesAtPlay == 1) {
                 fn_800B0A5C_insertQueue(fn_3_9669C, 2);
@@ -725,7 +725,7 @@ void fn_3_1589C4(void) {
         }
     } else if (g_Practice.practiceType_2 == 3) {
         if (g_Practice.tutorialState == 3 && g_Practice._1C7 == 0) {
-            if (lbl_3_common_bss_32724._C7 == 0) {
+            if (gGameScene._C7 == 0) {
                 fn_800B0A5C_insertQueue(PracticeCounterIconsInit, 2);
                 fn_800B0A5C_insertQueue(fn_3_9669C, 2);
             }
@@ -738,45 +738,45 @@ void fn_3_1589C4(void) {
 
 // .text:0x001586B0 size:0x314 mapped:0x80797744
 void PracticeCounterIconsInit(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
     s32 i;
 
     SlotTaskCreate(task, lbl_3_data_BA70);
     if (g_Practice.practiceType_2 == 2 || g_Practice.practiceType_2 == 3) {
-        lbl_80371C30[task->_14]._00->_64 = 59;
+        gSlotTable[task->_14]._00->_64 = 59;
     }
     task->_1A = g_Practice.guidedPracticeCounter;
     if (g_Practice.practiceType_2 == 3) {
-        lbl_80371C30[task->_14 + 1]._00->_54 &= ~2;
+        gSlotTable[task->_14 + 1]._00->_54 &= ~2;
     } else {
         PracticeCounterDigitsUpdate(task);
     }
     for (i = 0; i < 4; i++) {
         if (lbl_3_data_103B8[g_Practice.practiceType_2][g_Practice.practiceLevel][i]._00 == 0) {
-            lbl_80371C30[task->_14 + 2 + i]._00->_54 &= ~2;
+            gSlotTable[task->_14 + 2 + i]._00->_54 &= ~2;
         } else {
-            lbl_80371C30[task->_14 + 14 + i]._00->_5C = lbl_3_data_103B8[g_Practice.practiceType_2][g_Practice.practiceLevel][i]._00 << 16;
+            gSlotTable[task->_14 + 14 + i]._00->_5C = lbl_3_data_103B8[g_Practice.practiceType_2][g_Practice.practiceLevel][i]._00 << 16;
         }
     }
     task->_18 = 0;
-    ((UnkTask3A48*)lbl_803CC1B8)->_00 = PracticeCounterIconsTask;
+    ((UnkTask3A48*)gCurrentTask)->_00 = PracticeCounterIconsTask;
 }
 
 // .text:0x001583AC size:0x304 mapped:0x80797440
 void PracticeCounterIconsTask(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
     s32 i;
     BOOL shown;
 
-    if (lbl_3_common_bss_32724._96 == 0 && (g_Practice._1C7 == 0 || lbl_3_common_bss_34C90._1D2 != 0) &&
-        (g_Practice._19F == 0 || (lbl_3_common_bss_34C90._1D2 != 7 && lbl_3_common_bss_34C90._1D2 != 11)))
+    if (gGameScene._96 == 0 && (g_Practice._1C7 == 0 || g_PracticePauseMenu._1D2 != 0) &&
+        (g_Practice._19F == 0 || (g_PracticePauseMenu._1D2 != 7 && g_PracticePauseMenu._1D2 != 11)))
     {
         if (task->_18 == 0) {
             for (i = 0; i < 4; i++) {
                 if (lbl_3_data_103B8[g_Practice.practiceType_2][g_Practice.practiceLevel][i]._00 != 0) {
                     task->_1C_arr[i] = TextCreateForObject(task, i + 18, 0, 5, lbl_3_data_103B8[g_Practice.practiceType_2][g_Practice.practiceLevel][i]._02, 0);
-                    lbl_80366B18.boxes[task->_1C_arr[i]].alignX = 1;
-                    lbl_80366B18.boxes[task->_1C_arr[i]].alignY = 1;
+                    gText.boxes[task->_1C_arr[i]].alignX = 1;
+                    gText.boxes[task->_1C_arr[i]].alignY = 1;
                 }
             }
             task->_18++;
@@ -793,7 +793,7 @@ void PracticeCounterIconsTask(void) {
         if (shown) {
             TextReleaseTaskRefs(task);
         }
-        lbl_3_common_bss_32724._C6 = 0;
+        gGameScene._C6 = 0;
         SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
     }
@@ -810,13 +810,13 @@ void PracticeCounterDigitsUpdate(UnkTask3A48* task) {
     SlotObjSetLayerCell(task, 1, 1, 50, n);
     SlotObjSetLayerCell(task, 1, 2, 50, n);
     if (n != task->_1A) {
-        if ((lbl_80371C30[task->_14 + 1]._00->_5C >> 16) <= 9) {
-            lbl_80371C30[task->_14 + 1]._00->_5C = 10 << 16;
-            lbl_80371C30[task->_14 + 1]._00->_68 = 1;
+        if ((gSlotTable[task->_14 + 1]._00->_5C >> 16) <= 9) {
+            gSlotTable[task->_14 + 1]._00->_5C = 10 << 16;
+            gSlotTable[task->_14 + 1]._00->_68 = 1;
         }
-        if ((lbl_80371C30[task->_14 + 1]._00->_5C >> 16) >= 19) {
-            lbl_80371C30[task->_14 + 1]._00->_5C = 9 << 16;
-            lbl_80371C30[task->_14 + 1]._00->_68 = 0;
+        if ((gSlotTable[task->_14 + 1]._00->_5C >> 16) >= 19) {
+            gSlotTable[task->_14 + 1]._00->_5C = 9 << 16;
+            gSlotTable[task->_14 + 1]._00->_68 = 0;
             task->_1A = n;
         }
     }
@@ -824,31 +824,31 @@ void PracticeCounterDigitsUpdate(UnkTask3A48* task) {
 
 // .text:0x001581FC size:0x68 mapped:0x80797290
 void fn_3_1581FC(void) {
-    SlotTaskCreate(lbl_803CC1B8, lbl_3_data_BD50);
-    if (lbl_800EF808._398 == 1) {
+    SlotTaskCreate(gCurrentTask, lbl_3_data_BD50);
+    if (gSoundSystem._398 == 1) {
         playSoundEffect(429);
     }
-    ((UnkTask3A48*)lbl_803CC1B8)->_00 = fn_3_15810C;
+    ((UnkTask3A48*)gCurrentTask)->_00 = fn_3_15810C;
 }
 
 // .text:0x0015810C size:0xF0 mapped:0x807971A0
 void fn_3_15810C(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
     s32 n;
 
-    if (lbl_3_common_bss_32724._96 == 0) {
+    if (gGameScene._96 == 0) {
         n = 150;
         if (g_Practice.practiceType_2 == 0) {
             n = 90;
         }
         if (g_Practice._186 < n - 20) {
-            if ((lbl_80371C30[task->_14]._00->_5C >> 16) >= 33) {
-                lbl_80371C30[task->_14]._00->_68 = 0;
+            if ((gSlotTable[task->_14]._00->_5C >> 16) >= 33) {
+                gSlotTable[task->_14]._00->_68 = 0;
             }
         } else {
-            lbl_80371C30[task->_14]._00->_68 = 1;
+            gSlotTable[task->_14]._00->_68 = 1;
         }
-        if (g_Practice._1C7 == 0 || lbl_3_common_bss_34C90._1D2 != 0) {
+        if (g_Practice._1C7 == 0 || g_PracticePauseMenu._1D2 != 0) {
             return;
         }
     }
@@ -858,54 +858,54 @@ void fn_3_15810C(void) {
 
 // .text:0x001580AC size:0x60 mapped:0x80797140
 void fn_3_1580AC(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
 
     SlotTaskCreate(task, lbl_3_data_BD90);
     task->_1C = 0;
     task->_1E = 0;
-    ((UnkTask3A48*)lbl_803CC1B8)->_00 = fn_3_157E28;
+    ((UnkTask3A48*)gCurrentTask)->_00 = fn_3_157E28;
 }
 
 // .text:0x00157E28 size:0x284 mapped:0x80796EBC
 void fn_3_157E28(void) {
-    UnkTask3A48* task = lbl_803CC1B8;
+    UnkTask3A48* task = gCurrentTask;
 
-    if (lbl_3_common_bss_32724._96 != 0) {
+    if (gGameScene._96 != 0) {
         goto remove;
     }
     if (task->_1C == 0) {
         task->_1E = TextCreateForObject(task, 4, 0, 5, 0, 0);
-        lbl_80366B18.boxes[task->_1E].alignX = 0;
-        lbl_80366B18.boxes[task->_1E].alignY = 1;
+        gText.boxes[task->_1E].alignX = 0;
+        gText.boxes[task->_1E].alignY = 1;
         TextSetRevealSpeed(task->_1E, 2, 0);
         task->_1C++;
     } else if (task->_1C == 1) {
-        if ((lbl_80371C30[task->_14]._00->_5C >> 16) >= 15) {
-            lbl_80371C30[task->_14]._00->_68 = 0;
+        if ((gSlotTable[task->_14]._00->_5C >> 16) >= 15) {
+            gSlotTable[task->_14]._00->_68 = 0;
         }
         if (g_Practice.loadingGuidedPractice == 0) {
             if (g_Practice._1C7 != 0) {
                 goto remove;
             }
-            lbl_80371C30[task->_14 + 1]._00->_68 = 4;
-            lbl_80371C30[task->_14 + 2]._00->_68 = 4;
-            lbl_80371C30[task->_14 + 2]._00->_5C = 9 << 16;
+            gSlotTable[task->_14 + 1]._00->_68 = 4;
+            gSlotTable[task->_14 + 2]._00->_68 = 4;
+            gSlotTable[task->_14 + 2]._00->_5C = 9 << 16;
             task->_1C++;
         }
     } else if (task->_1C == 2) {
-        if ((lbl_80371C30[task->_14 + 1]._00->_5C >> 16) == 0) {
+        if ((gSlotTable[task->_14 + 1]._00->_5C >> 16) == 0) {
             goto remove;
         }
     }
     if (g_Practice._1C7 != 0) {
-        lbl_80371C30[task->_14 + 3]._00->_54 &= ~2;
+        gSlotTable[task->_14 + 3]._00->_54 &= ~2;
     } else {
-        lbl_80371C30[task->_14 + 3]._00->_54 |= 2;
+        gSlotTable[task->_14 + 3]._00->_54 |= 2;
     }
     if (g_Practice._188 == 1) {
         TextSetString(task->_1E, 5, lbl_3_data_104B8[g_Practice.practiceLevel_2][g_Practice._1D7][g_Practice._1D8]);
     }
-    g_Practice.currentMessageDoneTyping = lbl_80366B18.boxes[task->_1E].doneTyping;
+    g_Practice.currentMessageDoneTyping = gText.boxes[task->_1E].doneTyping;
     return;
 
 remove:

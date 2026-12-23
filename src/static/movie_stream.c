@@ -34,9 +34,9 @@ void MovieRingInit(s32 aramSize, u32 size) {
     ARQSetChunkSize(0x1000);
     ARQFlushQueue();
     size = ALIGN32(size);
-    buf->streamSize = lbl_803C6CF8.streamSize;
-    buf->streamStart = lbl_803C6CF8.bufEnd - lbl_803C6CF8.streamSize;
-    buf->streamSize = lbl_803C6CF8.streamSize;
+    buf->streamSize = gDvdSys.streamSize;
+    buf->streamStart = gDvdSys.bufEnd - gDvdSys.streamSize;
+    buf->streamSize = gDvdSys.streamSize;
     buf->data = _OSAllocFromHeap(32, size);
     buf->end = (u32)buf->data + size;
     buf->writePos = (u32)buf->data;
@@ -166,17 +166,17 @@ s32 MovieRingStoreFromDvd(u32 size) {
     u8* src;
     u8* wrap;
 
-    while (lbl_803C6CF8.streamDone < size) {
+    while (gDvdSys.streamDone < size) {
     }
     enabled = OSDisableInterrupts();
-    if (lbl_803C6CF8.readPtr + size < lbl_803C7A00.streamStart + lbl_803C7A00.streamSize) {
-        src = lbl_803C6CF8.readPtr;
+    if (gDvdSys.readPtr + size < lbl_803C7A00.streamStart + lbl_803C7A00.streamSize) {
+        src = gDvdSys.readPtr;
         first = size;
         wrap = NULL;
         second = 0;
     } else {
-        first = (lbl_803C7A00.streamStart + lbl_803C7A00.streamSize) - lbl_803C6CF8.readPtr;
-        src = lbl_803C6CF8.readPtr;
+        first = (lbl_803C7A00.streamStart + lbl_803C7A00.streamSize) - gDvdSys.readPtr;
+        src = gDvdSys.readPtr;
         wrap = lbl_803C7A00.streamStart;
         second = size - first;
     }
@@ -262,10 +262,10 @@ static inline s32 streamToAram(u32 size) {
     u8* src;
     u8* wrap;
 
-    while (lbl_803C6CF8.streamDone < size) {
+    while (gDvdSys.streamDone < size) {
     }
     enabled = OSDisableInterrupts();
-    src = lbl_803C6CF8.readPtr;
+    src = gDvdSys.readPtr;
     if (src + size < lbl_803C7A00.streamStart + lbl_803C7A00.streamSize) {
         first = size;
         wrap = NULL;
@@ -311,7 +311,7 @@ s32 MovieRingFill(void) {
         // A discarded read of the volatile counter; the target loads it here.
         lbl_803C79D4.bytesWritten;
         DvdStreamStop();
-        while (lbl_803C6CF8.transfer.idle != 1) {
+        while (gDvdSys.transfer.idle != 1) {
         }
         ring->primed = 1;
         return 1;

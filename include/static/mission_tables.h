@@ -36,7 +36,7 @@ typedef struct ChallengeInnings {
 
 extern ChallengeTeam lbl_80109420[13];
 extern ScoutFlagTable lbl_801094E4[55];
-extern MissionGoal lbl_80109AE8[32][10];
+extern MissionGoal gStarMissionDefs[32][10];
 extern MissionUnlock lbl_8010A768[32][10];
 extern s16 lbl_8010B3E8[34];
 extern s16 lbl_8010B42C[6];

@@ -19,7 +19,7 @@ typedef struct SpaniObj {
     /* 0x5C */ u32 _5C;
     /* 0x60 */ s32 _60;
     /* 0x64 */ u16 _64;
-    /* 0x66 */ u8 _66; // index into lbl_803C4BE0
+    /* 0x66 */ u8 _66; // index into gSpaniBanks
     /* 0x67 */ u8 _67;
     /* 0x68 */ u8 _68;
     /* 0x69 */ u8 _69;
@@ -43,7 +43,7 @@ typedef struct SpaniTask {
         /* 0x00 */ u8 _00[0x14];
         /* 0x00 */ void (*fn)(void);
     };
-    /* 0x14 */ u16 _14; // first slot in lbl_80371C30
+    /* 0x14 */ u16 _14; // first slot in gSlotTable
     /* 0x16 */ u16 _16; // slot count
 } SpaniTask;
 
@@ -54,7 +54,7 @@ typedef struct SpaniSlot {
 
 #define SPANI_OBJECT_COUNT 0x360
 
-extern SpaniSlot lbl_80371C30[SPANI_OBJECT_COUNT];
-extern SpaniObj lbl_8039C3E0[SPANI_OBJECT_COUNT];
+extern SpaniSlot gSlotTable[SPANI_OBJECT_COUNT];
+extern SpaniObj gSlotRecs[SPANI_OBJECT_COUNT];
 
 #endif // !__STATIC_SPANI_WORK_H_

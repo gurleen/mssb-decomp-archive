@@ -30,7 +30,7 @@ extern struct {
     /* 0x307A */ u8 _307A;
     /* 0x307B */ u8 _307B[0x307E - 0x307B];
     /* 0x307E */ u8 _307E;
-} lbl_8036E548;
+} gModelSystem;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0xCF4E];
@@ -107,11 +107,11 @@ void PracticeTick(void) {
     }
     SoundUpdateBallFlight();
     if (g_GameLogic.gameStatus == 1 || g_GameLogic.gameStatus == 2) {
-        if (lbl_3_common_bss_32724._9E >= 0 && fn_80014F40(lbl_3_common_bss_32724._9E)) {
-            lbl_3_common_bss_32724._9E = -1;
+        if (gGameScene._9E >= 0 && fn_80014F40(gGameScene._9E)) {
+            gGameScene._9E = -1;
         }
-        if (lbl_3_common_bss_32724._A0 >= 0 && fn_80014D4C(lbl_3_common_bss_32724._A0)) {
-            lbl_3_common_bss_32724._A0 = -1;
+        if (gGameScene._A0 >= 0 && fn_80014D4C(gGameScene._A0)) {
+            gGameScene._A0 = -1;
         }
     }
 }
@@ -123,7 +123,7 @@ void GameLoadStep(void) {
     switch (g_GameLogic._125) {
     case 0:
         PracticeSetupTeams();
-        team = lbl_80366158._27;
+        team = gSystem._27;
         g_Practice.homeAway = team;
         g_Practice._192 = team;
         g_GameLogic.homeTeamInd = 0;
@@ -138,28 +138,28 @@ void GameLoadStep(void) {
         g_GameLogic._125++;
         break;
     case 1:
-        lbl_80366B18.fonts[5] = ARAMTransfer(lbl_3_data_10578, 0, 1, 0);
+        gText.fonts[5] = ARAMTransfer(lbl_3_data_10578, 0, 1, 0);
         g_GameLogic._125++;
         break;
     case 2:
-        if (lbl_803C6CF8.transfer.idle == 1) {
-            FixupOffsetTable(lbl_80366B18.fonts[5]);
-            lbl_3_common_bss_34C58._2C = 0;
+        if (gDvdSys.transfer.idle == 1) {
+            FixupOffsetTable(gText.fonts[5]);
+            gMusicState._2C = 0;
             g_GameLogic._125++;
             TextSetPadMask(g_Practice._192, -1, -1, -1);
         }
         break;
     case 3:
         if (LoadCharSoundGroup(0)) {
-            lbl_3_common_bss_34C58._2C = 0;
+            gMusicState._2C = 0;
             g_GameLogic._125++;
         }
         break;
     default:
         g_Practice._19C = 0;
-        lbl_8036E548._2D77 = 0;
-        lbl_8036E548._2D7B = 0;
-        lbl_8036E548._2D7C = 0;
+        gModelSystem._2D77 = 0;
+        gModelSystem._2D7B = 0;
+        gModelSystem._2D7C = 0;
         ModelsLoadStep(g_GameLogic.teamFielding);
         g_Practice.lakituTextIndex = -1;
         g_Practice.returnToPracticeMenuState = 1;
@@ -194,7 +194,7 @@ void PracticeSetupTeams(void) {
     for (team = 0; team < 2; team++) {
         for (i = 0; i < 9; i++) {
             memcpy(&inMemRoster[team][i],
-                   &lbl_8034E9A0.characters[g_GameLogic.battingOrderAndPositionMapping[team][i + 1][0]],
+                   &gGameSetup.characters[g_GameLogic.battingOrderAndPositionMapping[team][i + 1][0]],
                    sizeof(CharacterStats));
         }
     }
@@ -213,7 +213,7 @@ void RosterSetCharacter(int team, int slot, int charID, int handedness) {
     if (slot >= 0 && slot <= 8) {
         ModelRelease(slot);
     }
-    memcpy(&inMemRoster[team][slot], &lbl_8034E9A0.characters[charID], sizeof(CharacterStats));
+    memcpy(&inMemRoster[team][slot], &gGameSetup.characters[charID], sizeof(CharacterStats));
     if (handedness >= 0) {
         if (handedness == 0 || handedness == 1) {
             inMemRoster[team][slot].stats.FieldingArm = 0;
@@ -235,7 +235,7 @@ void PracticeInitSession(void) {
 
     fn_800B0A5C_insertQueue(possiblyTransitionBlackScreen, 2);
     fn_800B0A5C_insertQueue(DrawStadiumSkyTask, 4);
-    lbl_8036E548._307E = 0;
+    gModelSystem._307E = 0;
     g_Practice.practiceType = 0;
     g_Practice._1AB[0] = 0;
     g_Practice._1AB[1] = 0;
@@ -260,12 +260,12 @@ void PracticeInitSession(void) {
 }
 
 static inline u8 baseCharacter(int id) {
-    u8 result = lbl_800E8558[id].baseId;
+    u8 result = gCharInfoTable[id].baseId;
     return result;
 }
 
 static inline u8 characterSet(int id) {
-    u8 result = lbl_800E8558[id].set;
+    u8 result = gCharInfoTable[id].set;
     return result;
 }
 
@@ -307,7 +307,7 @@ BOOL PracticeLoadCharSounds(void) {
         if (first < 0) {
             return TRUE;
         }
-        if (second >= 0 && lbl_800E8558[first].set == lbl_800E8558[second].set) {
+        if (second >= 0 && gCharInfoTable[first].set == gCharInfoTable[second].set) {
             second = -1;
         }
         if (second < 0) {
@@ -339,7 +339,7 @@ BOOL PracticeLoadCharSounds(void) {
             } else {
             replace_second:
                 oldId = baseCharacter(g_Practice.someCharID2);
-                if (oldId != lbl_800E8558[first].baseId) {
+                if (oldId != gCharInfoTable[first].baseId) {
                     FreeCharSoundGroup(baseCharacter(g_Practice.someCharID2));
                     g_Practice.someCharID3 = baseCharacter(first);
                     g_Practice.someCharID2 = baseCharacter(first);
@@ -402,8 +402,8 @@ void PracticeSetupSceneState(void) {
     g_GameLogic.freeFieldingPracticeInd = 0;
     g_Practice.instructionNumber = -1;
     g_Practice.transitioningIndicator = 0;
-    lbl_8036E548._307E = 1;
-    lbl_8036E548._307A = 1;
+    gModelSystem._307E = 1;
+    gModelSystem._307A = 1;
     GameSceneClearPitchEffects();
     MusicInitForScene();
     FieldersInitReaction();

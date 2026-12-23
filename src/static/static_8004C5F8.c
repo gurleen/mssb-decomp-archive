@@ -51,7 +51,7 @@ static EffectParams lbl_800FC930 = { 0, 4, 3, { 64999, 0, 10000, 30, 5, 129999, 
 static PuffParams lbl_800FC980 = { 0, 29, 10, { 10, 12 }, { 15000, 20000 }, { -3000000, 3000000 }, { 35000, 40000 }, 500, -1, 5, 10, 0, { 0, 3000000 }, { 0, 4500000 }, 1 };
 static PuffParams lbl_800FC9D4 = { 0, 29, 15, { 10, 20 }, { 20000, 21000 }, { -3000000, 3000000 }, { 40000, 45000 }, 500, -1, 5, 10, 0, { 1000000, 3000000 }, { 1000000, 4500000 }, 1 };
 
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 
 extern BOOL getAnimRelatedCoordinates(int, int, Vec*);
 
@@ -64,7 +64,7 @@ void fn_8004C5F8(void* actor, s32 a, s32 color, f32 t) {
     Vec pos;
     EffectActor* p = actor;
 
-    if (lbl_80366158._28 == 1) {
+    if (gSystem._28 == 1) {
         return;
     }
     dir.x = FastSin(0.5f + 1024.0f * p->angle / 3.1415927f);
@@ -87,7 +87,7 @@ void fn_8004C5F8(void* actor, s32 a, s32 color, f32 t) {
         puff->_00 = lbl_803CBD0C;
         if (lit && p->_27A != 0) {
             p->_27A = 0;
-            if (lbl_803CBBC0 != 0) {
+            if (gFrameBufferIndex != 0) {
                 getAnimRelatedCoordinates(p->_254, 30, &pos);
                 pos.y = 0.0f;
                 ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)params, 5);
@@ -134,7 +134,7 @@ void fn_8004C5F8(void* actor, s32 a, s32 color, f32 t) {
                       ((lbl_800FC0FC[color][2] << 8) & 0xFF00);
         if (lit && p->_27A != 0) {
             p->_27A = 0;
-            if (lbl_803CBBC0 != 0) {
+            if (gFrameBufferIndex != 0) {
                 getAnimRelatedCoordinates(p->_254, 30, &pos);
                 pos.y = 0.0f;
                 ParticleSpawnIntoKind(&pos, &dir, (struct EffectParams*)params, 5);

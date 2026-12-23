@@ -19,8 +19,8 @@ typedef struct SoundTask {
     /* 0x1A */ u8 arg;
 } SoundTask;
 
-extern SoundTaskState* lbl_803CC1B8;
-SoundFile lbl_800EF508[0x30] = {
+extern SoundTaskState* gCurrentTask;
+SoundFile gSoundFileEntries[0x30] = {
     { 0, 0x0002B060, 0x07742000, 0x0002B060 },
     { 0, 0x00415EA0, 0x0776D800, 0x00415EA0 },
     { 0, 0x00103340, 0x07B83800, 0x00103340 },
@@ -71,7 +71,7 @@ SoundFile lbl_800EF508[0x30] = {
     { 0, 0x000EBF80, 0x08D8B000, 0x000EBF80 },
 };
 
-SoundBank lbl_800EF808 = {
+SoundBank gSoundSystem = {
     0,
     { 0 },    // groups and reverb
     { 0 },    // chorus
@@ -85,7 +85,7 @@ SoundBank lbl_800EF808 = {
     1, 0, 0, 0,
 };
 
-u8 lbl_800EFBA4[16] = { 70, 110, 110, 110, 127, 127, 100, 100, 90, 80, 100, 110, 80 };
+u8 gSfxVolumes[16] = { 70, 110, 110, 110, 127, 127, 100, 100, 90, 80, 100, 110, 80 };
 
 SoundConfig lbl_800EFBB4 = { 64, 48, 16, 1, 1, 0x800000 };
 
@@ -97,11 +97,11 @@ union {
     u32 word;
     u8 bytes[0x4000];
 } lbl_80158740 ATTRIBUTE_ALIGN(32);
-u8 lbl_80118740[0x40000] ATTRIBUTE_ALIGN(32);
+u8 sSoundHeap[0x40000] ATTRIBUTE_ALIGN(32);
 
-u8* lbl_803CBC40;
+u8* sSoundHeapTop;
 
-SND_HOOKS lbl_803CB7D8 = { SoundHeapAlloc, SoundHeapFree };
+SND_HOOKS sSoundHooks = { SoundHeapAlloc, SoundHeapFree };
 
 // .text:0x80021AC4 size:0x4
 void fn_80021AC4(void) {
@@ -127,8 +127,8 @@ void f_initSound(void) {
     StreamInit();
     AramStackInit();
     SetSoundOutputMode(OSGetSoundMode());
-    sndVolume(lbl_800EF808.musicVolume, 0, SND_MUSIC_VOLGROUPS);
-    sndVolume(lbl_800EF808.fxVolume, 0, SND_FX_VOLGROUPS);
+    sndVolume(gSoundSystem.musicVolume, 0, SND_MUSIC_VOLGROUPS);
+    sndVolume(gSoundSystem.fxVolume, 0, SND_FX_VOLGROUPS);
 }
 
 // .text:0x80021980 size:0x34
@@ -146,31 +146,31 @@ void SoundFileTrimBuffer(SoundGroupData** group) {
 
 // .text:0x80021758 size:0x1FC
 void SoundFileLoadTask(void) {
-    SoundTask* task = (SoundTask*)lbl_803CC1B8;
+    SoundTask* task = (SoundTask*)gCurrentTask;
 
     switch (task->step) {
     case 0:
         if (task->group == 1) {
-            if (lbl_800EF808._399 != 0) {
-                lbl_800EF808.groups[task->group] = ARAMTransfer(&lbl_800EF508[task->group], NULL, 3, 0xB44000);
+            if (gSoundSystem._399 != 0) {
+                gSoundSystem.groups[task->group] = ARAMTransfer(&gSoundFileEntries[task->group], NULL, 3, 0xB44000);
             } else {
-                lbl_800EF808.groups[task->group] = ARAMTransfer(&lbl_800EF508[task->group], NULL, 1, 0);
+                gSoundSystem.groups[task->group] = ARAMTransfer(&gSoundFileEntries[task->group], NULL, 1, 0);
             }
         } else {
-            lbl_800EF808.groups[task->group] = ARAMTransfer(&lbl_800EF508[task->group], NULL, 1, 0);
+            gSoundSystem.groups[task->group] = ARAMTransfer(&gSoundFileEntries[task->group], NULL, 1, 0);
         }
         task->step = 1;
         break;
     case 1:
-        if (lbl_803C6CF8.transfer.idle != 1 || gDataDecompressorValues.ShouldWriteDataFlag != 0) {
+        if (gDvdSys.transfer.idle != 1 || gDataDecompressorValues.ShouldWriteDataFlag != 0) {
             break;
         }
-        FixupRelocHeader(lbl_800EF808.groups[task->group]);
+        FixupRelocHeader(gSoundSystem.groups[task->group]);
         task->step = 2;
         task->arg = 0;
     case 2:
         if (task->callback(&task->arg) == 0) {
-            SoundFileTrimBuffer(&lbl_800EF808.groups[task->group]);
+            SoundFileTrimBuffer(&gSoundSystem.groups[task->group]);
             task->owner->state = 1;
             fn_800B0A14_removeQueue();
         }
@@ -185,7 +185,7 @@ void QueueSoundFileLoad(u8 group, SoundGroupCallback callback) {
     task->step = 0;
     task->group = group;
     task->callback = callback;
-    lbl_803CC1B8->state = 0;
+    gCurrentTask->state = 0;
 }
 
 // .text:0x80021650 size:0xA8
@@ -194,23 +194,23 @@ void OnSoundFileLoaded(void* file, void* dst, void* user) {
     SoundGroupData* data;
     int group = task->group;
 
-    lbl_800EF808.groups[group] = dst;
-    data = lbl_800EF808.groups[group];
+    gSoundSystem.groups[group] = dst;
+    data = gSoundSystem.groups[group];
     FixupRelocHeader(data);
     task->onLoad(task, data);
-    SoundFileTrimBuffer(&lbl_800EF808.groups[group]);
+    SoundFileTrimBuffer(&gSoundSystem.groups[group]);
     task->owner->state = 1;
 }
 
 // .text:0x800215F8 size:0x58
 void LoadSoundFile(SoundBankLoad* task) {
     task->owner->state = 0;
-    LoadQueuePush(&lbl_800EF508[task->group], NULL, 1, 0, OnSoundFileLoaded, task);
+    LoadQueuePush(&gSoundFileEntries[task->group], NULL, 1, 0, OnSoundFileLoaded, task);
 }
 
 // .text:0x8002158C size:0x6C
 BOOL PushDefaultSoundGroup(u8* arg) {
-    PushSoundGroup(0x1E, lbl_800EF808.groups[0]);
+    PushSoundGroup(0x1E, gSoundSystem.groups[0]);
     return 0;
 }
 
@@ -219,7 +219,7 @@ BOOL PushSoundGroup(u16 group, SoundGroupData* data) {
     if (sndPushGroup(data->proj, group, data->samples, data->sdir, data->pool) == 0) {
         return FALSE;
     }
-    lbl_800EF808.groupIds[lbl_800EF808.groupCount++] = group;
+    gSoundSystem.groupIds[gSoundSystem.groupCount++] = group;
     return TRUE;
 }
 
@@ -228,20 +228,20 @@ BOOL PopSoundGroup(void) {
     if (sndPopGroup() == 0) {
         return FALSE;
     }
-    lbl_800EF808.groupCount--;
+    gSoundSystem.groupCount--;
     return TRUE;
 }
 
 // .text:0x8002149C size:0x34
 void FreeSoundFile(s32 group) {
-    HeapFreeLow(lbl_800EF808.groups[group]);
+    HeapFreeLow(gSoundSystem.groups[group]);
 }
 
 // .text:0x80021410 size:0x8C
 BOOL PopSoundGroupsToBase(void) {
     s8 i;
 
-    for (i = (s8)lbl_800EF808.groupCount - 1; i > 0; i--) {
+    for (i = (s8)gSoundSystem.groupCount - 1; i > 0; i--) {
         if (!PopSoundGroup()) {
             return FALSE;
         }
@@ -251,8 +251,8 @@ BOOL PopSoundGroupsToBase(void) {
 
 // .text:0x800213F8 size:0x18
 void* SoundHeapAlloc(u32 len) {
-    void* p = lbl_803CBC40;
-    lbl_803CBC40 += (len + 0x1F) & ~0x1F;
+    void* p = sSoundHeapTop;
+    sSoundHeapTop += (len + 0x1F) & ~0x1F;
     return p;
 }
 
@@ -265,49 +265,49 @@ void SetupMusyX(void) {
     SND_AUX_CHORUS* chorus;
     SND_AUX_REVERBHI* reverb;
 
-    lbl_803CBC40 = lbl_80118740;
-    sndSetHooks(&lbl_803CB7D8);
-    reverb = &lbl_800EF808.reverb;
-    lbl_800EF808.reverb.tempDisableFX = 0;
-    lbl_800EF808.reverb.time = 2.0f;
-    lbl_800EF808.reverb.preDelay = 0.1f;
-    lbl_800EF808.reverb.damping = 0.5f;
-    lbl_800EF808.reverb.coloration = 1.0f;
-    lbl_800EF808.reverb.crosstalk = 0.0f;
-    lbl_800EF808.reverb.mix = 0.8f;
+    sSoundHeapTop = sSoundHeap;
+    sndSetHooks(&sSoundHooks);
+    reverb = &gSoundSystem.reverb;
+    gSoundSystem.reverb.tempDisableFX = 0;
+    gSoundSystem.reverb.time = 2.0f;
+    gSoundSystem.reverb.preDelay = 0.1f;
+    gSoundSystem.reverb.damping = 0.5f;
+    gSoundSystem.reverb.coloration = 1.0f;
+    gSoundSystem.reverb.crosstalk = 0.0f;
+    gSoundSystem.reverb.mix = 0.8f;
     sndAuxCallbackPrepareReverbHI(reverb);
-    lbl_800EF808.chorus.baseDelay = 5;
-    chorus = &lbl_800EF808.chorus;
-    lbl_800EF808.chorus.variation = 0;
-    lbl_800EF808.chorus.period = 500;
+    gSoundSystem.chorus.baseDelay = 5;
+    chorus = &gSoundSystem.chorus;
+    gSoundSystem.chorus.variation = 0;
+    gSoundSystem.chorus.period = 500;
     sndAuxCallbackPrepareChorus(chorus);
     sndSetAuxProcessingCallbacks(0, sndAuxCallbackReverbHI, reverb, 0xFF, 0, sndAuxCallbackChorus, chorus, 0xFF, 0);
 }
 
 // .text:0x8002128C size:0x7C
 void SetSoundOutputModeFromOS(u8 mode) {
-    lbl_800EF808.channelMode = mode != 0 ? mode : 1;
+    gSoundSystem.channelMode = mode != 0 ? mode : 1;
     if (OSGetSoundMode() == 0) {
         mode = 0;
     } else if (mode != 2) {
         mode = 1;
     }
-    lbl_800EF808.outputMode = mode;
+    gSoundSystem.outputMode = mode;
     sndOutputMode(mode);
 }
 
 // .text:0x80021228 size:0x64
 void SetSoundOutputMode(u8 mode) {
-    lbl_800EF808.channelMode = mode != 0 ? mode : 1;
-    lbl_800EF808.outputMode = mode;
+    gSoundSystem.channelMode = mode != 0 ? mode : 1;
+    gSoundSystem.outputMode = mode;
     sndOutputMode(mode);
-    OSSetSoundMode(lbl_800EF808.outputMode != 0);
+    OSSetSoundMode(gSoundSystem.outputMode != 0);
 }
 
 // .text:0x80021204 size:0x24
 void SoundStoreSettings(void) {
-    gameInitOptions._23 = lbl_800EF808._398;
-    gameInitOptions.outputMode = lbl_800EF808.outputMode;
+    gameInitOptions._23 = gSoundSystem._398;
+    gameInitOptions.outputMode = gSoundSystem.outputMode;
 }
 
 // .text:0x800211F0 size:0x14

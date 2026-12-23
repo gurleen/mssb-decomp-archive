@@ -27,7 +27,7 @@ extern Unk0FD8* BootScreensStart(void);
 extern struct {
     /* 0x00 */ u8 _00[0x10];
     /* 0x10 */ s16 _10;
-}* lbl_803CC1B8;
+}* gCurrentTask;
 
 u8 lbl_2_bss_B2C4[0x37C];
 Unk0FD8* lbl_2_bss_B2C0;
@@ -38,8 +38,8 @@ void TitleScreenStep(void) {
 
     switch (state->_10) {
     case 0:
-        if (lbl_803CBBCC->previousStep != 5) {
-            LoadMenuSoundFile(lbl_803CC1B8);
+        if (gMenuState->previousStep != 5) {
+            LoadMenuSoundFile(gCurrentTask);
         }
         lbl_2_bss_B2C0 = BootScreensStart();
         state->_10 = 1;
@@ -76,20 +76,20 @@ void TitleLoadSaveStep(void) {
 
     switch (state->_18) {
     case 0:
-        if (lbl_803C50E8._00 == 0) {
-            lbl_80366158.rumble = 1;
+        if (gSaveState._00 == 0) {
+            gSystem.rumble = 1;
             McardStartLoadFlow();
             state->_18++;
             break;
         }
     case 1:
-        if (lbl_803C50E8._00 == 0) {
-            mode = lbl_803CC1B8->_10;
+        if (gSaveState._00 == 0) {
+            mode = gCurrentTask->_10;
             if (mode == 1 || mode == 11) {
                 if (mode != 1) {
                     SetSoundOutputMode(OSGetSoundMode());
                 }
-                lbl_803C50E8._00 = 1;
+                gSaveState._00 = 1;
                 state->_18++;
             }
             break;

@@ -27,23 +27,23 @@ typedef struct {
     /* 0x479 */ u8 _479;
 } Unk23E8State;
 
-extern Unk23E8State lbl_3_common_bss_35154;
+extern Unk23E8State gStadiumFx;
 
-extern UnkTask23E8* lbl_803CC1B8;
+extern UnkTask23E8* gCurrentTask;
 
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), u16);
 
 // .text:0x000CB7E8 size:0xC0 mapped:0x8070A87C
 void StadiumFxSetPropPosition(f32 x, f32 y, f32 z) {
-    lbl_3_common_bss_35154._3E8 = x;
-    lbl_3_common_bss_35154._3EC = y;
-    lbl_3_common_bss_35154._3F0 = z;
-    lbl_3_common_bss_35154._3F4 = lbl_3_common_bss_35154._3F8 = lbl_3_common_bss_35154._3FC = 0.0f;
-    lbl_3_common_bss_35154._404 = 80;
-    lbl_3_common_bss_35154._40A = 1;
-    lbl_3_common_bss_35154._3AC |= 4;
-    fn_800B0A5C_insertQueue(StadiumFxPropTask, lbl_803CC1B8->_12 + 1);
+    gStadiumFx._3E8 = x;
+    gStadiumFx._3EC = y;
+    gStadiumFx._3F0 = z;
+    gStadiumFx._3F4 = gStadiumFx._3F8 = gStadiumFx._3FC = 0.0f;
+    gStadiumFx._404 = 80;
+    gStadiumFx._40A = 1;
+    gStadiumFx._3AC |= 4;
+    fn_800B0A5C_insertQueue(StadiumFxPropTask, gCurrentTask->_12 + 1);
     playSoundEffect(0x19D);
     if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < 5) {
         g_GameLogic.TeamStars[g_GameLogic.teamBatting]++;
@@ -53,12 +53,12 @@ void StadiumFxSetPropPosition(f32 x, f32 y, f32 z) {
 
 // .text:0x000CB7D4 size:0x14 mapped:0x8070A868
 void fn_3_CB7D4(void) {
-    lbl_3_common_bss_35154._404 = 0;
+    gStadiumFx._404 = 0;
 }
 
 // .text:0x000CB738 size:0x9C mapped:0x8070A7CC
 void StadiumFxPropTask(void) {
-    Unk23E8State* state = &lbl_3_common_bss_35154;
+    Unk23E8State* state = &gStadiumFx;
 
     if (g_d_GameSettings._55 != 0 || state->_479 != 0 || state->_404-- == 0) {
         state->_40A = 0;

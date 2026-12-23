@@ -111,13 +111,13 @@ static inline void AnimSub_Set11_1(AnimSub* sub, u8 value)
     }
 }
 
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 s32 lbl_803CBC68;
 
 static inline int AnimSub_Get11_1(AnimSub* sub)
 {
     if (sub != NULL) {
-        return sub->_11_1 & (1 << (lbl_803CBBC0 != 0));
+        return sub->_11_1 & (1 << (gFrameBufferIndex != 0));
     }
     return 0;
 }
@@ -125,7 +125,7 @@ static inline int AnimSub_Get11_1(AnimSub* sub)
 static inline int AnimSub_Get11_3(AnimSub* sub)
 {
     if (sub != NULL) {
-        return sub->_11_3 & (1 << (lbl_803CBBC0 != 0));
+        return sub->_11_3 & (1 << (gFrameBufferIndex != 0));
     }
     return 0;
 }
@@ -133,14 +133,14 @@ static inline int AnimSub_Get11_3(AnimSub* sub)
 static inline void AnimSub_Clear11_1(AnimSub* sub)
 {
     if (sub != NULL) {
-        sub->_11_1 = sub->_11_1 & (1 << (lbl_803CBBC0 == 0));
+        sub->_11_1 = sub->_11_1 & (1 << (gFrameBufferIndex == 0));
     }
 }
 
 static inline void AnimSub_Clear11_3(AnimSub* sub)
 {
     if (sub != NULL) {
-        sub->_11_3 = sub->_11_3 & (1 << (lbl_803CBBC0 == 0));
+        sub->_11_3 = sub->_11_3 & (1 << (gFrameBufferIndex == 0));
     }
 }
 

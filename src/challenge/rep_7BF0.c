@@ -75,7 +75,7 @@ typedef struct Task7BF0 {
     /* 0x15 */ s8 _15;
 } Task7BF0;
 
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 
 extern void PadSetStickThreshold(s32 arg0, s32 arg1);
 extern void fn_800B0A14_removeQueue(void);
@@ -169,20 +169,20 @@ void DebugScreenSetup(void) {
     lbl_1_data_11300._38 = 0;
     DebugMenuOpenPage(&lbl_1_bss_471BC, 0, title);
     CullViewSetFrustum(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
-    ((Task7BF0*)lbl_803CC1B8)->_00 = DebugScreenFrame;
+    ((Task7BF0*)gCurrentTask)->_00 = DebugScreenFrame;
 }
 
 // .text:0x14BC size:0x54
 void DebugScreenExit(void) {
-    HeapSetLow(lbl_80366158.moduleHeapLo);
+    HeapSetLow(gSystem.moduleHeapLo);
     PadSetStickThreshold(0x10, 0x1E);
-    ((Task7BF0*)lbl_803CC1B8)->_0C->_10 = 1;
+    ((Task7BF0*)gCurrentTask)->_0C->_10 = 1;
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x105C size:0x460
 void DebugScreenFrame(void) {
-    Task7BF0* task = lbl_803CC1B8;
+    Task7BF0* task = gCurrentTask;
 
     DebugScreenInput(task);
     DebugScreenStepBody();
@@ -195,9 +195,9 @@ static inline void fn_1_7BF0_menuControl(Menu7BF0* menu, u16 held, u16 pressed, 
 
 // .text:0xF00 size:0x15C
 void DebugScreenInput(Task7BF0* task) {
-    u16 held = lbl_803C77B8[0].held;
-    u16 pressed = lbl_803C77B8[0].pressed;
-    u16 repeat = lbl_803C77B8[0].repeat;
+    u16 held = gPadStates[0].held;
+    u16 pressed = gPadStates[0].pressed;
+    u16 repeat = gPadStates[0].repeat;
 
     if (pressed & PAD_BUTTON_START) {
         task->_14 ^= 1;
@@ -207,14 +207,14 @@ void DebugScreenInput(Task7BF0* task) {
             PadSetStickThreshold(0x10, 0x1E);
         }
     } else if (task->_14 != 0) {
-        fn_1_7BF0_menuControl(&lbl_1_bss_471BC, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, repeat);
+        fn_1_7BF0_menuControl(&lbl_1_bss_471BC, gPadStates[0].held, gPadStates[0].pressed, repeat);
         held &= ~(PAD_BUTTON_X | PAD_BUTTON_Y);
         pressed &= ~(PAD_BUTTON_X | PAD_BUTTON_Y);
         repeat &= ~(PAD_BUTTON_X | PAD_BUTTON_Y);
     } else if (pressed & PAD_BUTTON_B) {
         DebugScreenExit();
     }
-    DebugCamUpdate(&lbl_1_bss_471D8, held, pressed, repeat, &lbl_803C77B8[0].sticks.stickX);
+    DebugCamUpdate(&lbl_1_bss_471D8, held, pressed, repeat, &gPadStates[0].sticks.stickX);
     DebugCamBuildMatrices(&lbl_1_bss_471D8);
 }
 
@@ -337,7 +337,7 @@ void DebugMenuOpenPage(Menu7BF0* menu, s32 index, char* title) {
 
 // .text:0x554 size:0x154
 s32 DebugSubmenuEnter(Menu7BF0* menu, u16 pressed) {
-    Task7BF0* task = lbl_803CC1B8;
+    Task7BF0* task = gCurrentTask;
 
     task->_15 = menu->_18[menu->_10]._24;
     if (task->_15 < 0) {

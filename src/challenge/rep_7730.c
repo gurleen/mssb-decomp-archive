@@ -17,7 +17,7 @@
 #include "challenge/rep_7978.h"
 #include "static/dvd_work.h"
 
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 
 extern void convertTextureHeader(void* tex);
 extern s32 SpaniLoad(void* entry, s32 arg1);
@@ -45,7 +45,7 @@ extern struct {
         /* 0x00 */ u8 _00[0x8];
         /* 0x08 */ AnimSet7730* _08;
     }* _38;
-} lbl_803C4BE0[20];
+} gSpaniBanks[20];
 
 typedef struct Sprite7730 {
     /* 0x00 */ u8 _00[0x48];
@@ -62,7 +62,7 @@ typedef struct Sprite7730 {
 extern struct {
     /* 0x00 */ Sprite7730* _00;
     /* 0x04 */ u8 _04[0x8 - 0x4];
-} lbl_80371C30[];
+} gSlotTable[];
 
 typedef struct SpriteTask7730 {
     /* 0x00 */ u8 _00[0x10];
@@ -119,7 +119,7 @@ extern void gOz_GXSetTexture(s32, s32, s32);
 extern void SetDisplayStateTexture(void* tex, s32, s32);
 extern void ActorObjectDrawAll(struct ModelTable7730* table, MtxPtr mtx);
 
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 
 typedef struct SprTask7730 {
     /* 0x00 */ void (*_00)(void);
@@ -642,7 +642,7 @@ static s32 lbl_1_bss_6BD8;
 
 // .text:0x00026AF8 size:0x84
 void SpriteViewerEnter(void) {
-    LoadTask7730* task = lbl_803CC1B8;
+    LoadTask7730* task = gCurrentTask;
 
     task->_1E = 0;
     task->_20 = 0;
@@ -653,7 +653,7 @@ void SpriteViewerEnter(void) {
         task->_1F++;
     }
     SpaniUnregisterAll();
-    ((LoadTask7730*)lbl_803CC1B8)->_00 = SpriteViewerPick;
+    ((LoadTask7730*)gCurrentTask)->_00 = SpriteViewerPick;
 }
 
 // .text:0x00026A34 size:0xC4
@@ -674,26 +674,26 @@ void SprSetupFlatColorDraw(void) {
 
 // .text:0x00026928 size:0x10C
 void SpriteViewerPick(void) {
-    LoadTask7730* task = lbl_803CC1B8;
+    LoadTask7730* task = gCurrentTask;
 
-    if (lbl_803C77B8[0].repeat & 2) {
+    if (gPadStates[0].repeat & 2) {
         task->_20++;
         if (task->_20 == task->_1F) {
             task->_20 = 0;
         }
-    } else if (lbl_803C77B8[0].repeat & 1) {
+    } else if (gPadStates[0].repeat & 1) {
         if (task->_20 == 0) {
             task->_20 = task->_1F;
         }
         task->_20--;
-    } else if (lbl_803C77B8[0].pressed & 0x100) {
+    } else if (gPadStates[0].pressed & 0x100) {
         task->_1E = 0;
-        ((LoadTask7730*)lbl_803CC1B8)->_00 = SpriteViewerLoad;
-    } else if (lbl_803C77B8[0].pressed & 0x200) {
-        HeapSetLow(lbl_80366158.moduleHeapLo);
-        ((LoadTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
+        ((LoadTask7730*)gCurrentTask)->_00 = SpriteViewerLoad;
+    } else if (gPadStates[0].pressed & 0x200) {
+        HeapSetLow(gSystem.moduleHeapLo);
+        ((LoadTask7730*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
-    } else if (lbl_803C77B8[0].pressed & 0x1000) {
+    } else if (gPadStates[0].pressed & 0x1000) {
         task->_00 = SpringChainScreenInit;
     }
     SprtSetLayer(4);
@@ -702,7 +702,7 @@ void SpriteViewerPick(void) {
 
 // .text:0x000267F4 size:0x134
 void SpriteViewerLoad(void) {
-    LoadTask7730* task = lbl_803CC1B8;
+    LoadTask7730* task = gCurrentTask;
     s32 id;
 
     switch (task->_1E) {
@@ -718,21 +718,21 @@ void SpriteViewerLoad(void) {
         if (id == -1) {
             OSPanic("spr.c", 245, "It is a number not registered. \n");
         }
-        task->_18 = lbl_803C4BE0[id]._38->_08->_00;
+        task->_18 = gSpaniBanks[id]._38->_08->_00;
         SlotTaskCreate(task->_14, lbl_1_data_10344);
         task->_21 = 0;
         task->_22 = 0;
         task->_24 = 0;
         task->_1A = 0;
         task->_1C = 0;
-        ((LoadTask7730*)lbl_803CC1B8)->_00 = SpriteViewerFrame;
+        ((LoadTask7730*)gCurrentTask)->_00 = SpriteViewerFrame;
         break;
     }
 }
 
 // .text:0x000267BC size:0x38
 void SpriteViewerHolderTask(void) {
-    if (((SprTask7730*)lbl_803CC1B8)->_10 != 0) {
+    if (((SprTask7730*)gCurrentTask)->_10 != 0) {
         fn_800B0A14_removeQueue();
     }
 }
@@ -744,7 +744,7 @@ void SpriteViewerHolderTask(void) {
 #pragma opt_propagation off
 #endif
 void SpriteViewerFrame(void) {
-    LoadTask7730* task = lbl_803CC1B8;
+    LoadTask7730* task = gCurrentTask;
     AnimKey7730 key;
     s32 i;
 
@@ -752,7 +752,7 @@ void SpriteViewerFrame(void) {
         switch (i) {
         case 0:
             if (i == task->_22) {
-                if (lbl_803C77B8[0].repeat & 2) {
+                if (gPadStates[0].repeat & 2) {
                     SlotTaskRelease(task->_14);
                     task->_21++;
                     if (task->_21 == task->_18) {
@@ -761,7 +761,7 @@ void SpriteViewerFrame(void) {
                     task->_24 = 0;
                     lbl_1_data_10344[0]._02 = task->_21;
                     SlotTaskCreate(task->_14, lbl_1_data_10344);
-                } else if (lbl_803C77B8[0].repeat & 1) {
+                } else if (gPadStates[0].repeat & 1) {
                     SlotTaskRelease(task->_14);
                     if (task->_21 == 0) {
                         task->_21 = task->_18;
@@ -770,106 +770,106 @@ void SpriteViewerFrame(void) {
                     task->_24 = 0;
                     lbl_1_data_10344[0]._02 = task->_21;
                     SlotTaskCreate(task->_14, lbl_1_data_10344);
-                } else if (lbl_803C77B8[0].pressed & 0x100) {
-                    lbl_80371C30[task->_14->_14]._00->_68 = 1;
-                } else if (lbl_803C77B8[0].pressed & 0x200) {
-                    lbl_80371C30[task->_14->_14]._00->_68 = 0;
-                } else if (lbl_803C77B8[0].pressed & 0x400) {
-                    lbl_80371C30[task->_14->_14]._00->_5C = 0;
+                } else if (gPadStates[0].pressed & 0x100) {
+                    gSlotTable[task->_14->_14]._00->_68 = 1;
+                } else if (gPadStates[0].pressed & 0x200) {
+                    gSlotTable[task->_14->_14]._00->_68 = 0;
+                } else if (gPadStates[0].pressed & 0x400) {
+                    gSlotTable[task->_14->_14]._00->_5C = 0;
                 }
             }
             break;
         case 1:
             if (i == task->_22) {
-                if (lbl_803C77B8[0].pressed & 0x100) {
+                if (gPadStates[0].pressed & 0x100) {
                     task->_23 = !task->_23;
                 }
                 if (task->_23 != 0) {
-                    lbl_80371C30[task->_14->_14]._00->_68 = 0;
+                    gSlotTable[task->_14->_14]._00->_68 = 0;
                 } else {
-                    lbl_80371C30[task->_14->_14]._00->_68 = 1;
+                    gSlotTable[task->_14->_14]._00->_68 = 1;
                 }
-                if (lbl_803C77B8[0].repeat & 2) {
+                if (gPadStates[0].repeat & 2) {
                     if (task->_23 != 0) {
-                        lbl_80371C30[task->_14->_14]._00->_68 = 1;
+                        gSlotTable[task->_14->_14]._00->_68 = 1;
                     }
-                } else if (lbl_803C77B8[0].repeat & 1) {
+                } else if (gPadStates[0].repeat & 1) {
                     if (task->_23 != 0) {
-                        lbl_80371C30[task->_14->_14]._00->_68 = 4;
+                        gSlotTable[task->_14->_14]._00->_68 = 4;
                     }
                 }
             }
             break;
         case 2:
             if (i == task->_22) {
-                if (lbl_803C77B8[0].repeat & 2) {
+                if (gPadStates[0].repeat & 2) {
                     task->_24++;
-                } else if (lbl_803C77B8[0].repeat & 1) {
+                } else if (gPadStates[0].repeat & 1) {
                     task->_24--;
                 }
             }
-            SpaniGetKey(lbl_803C4BE0[lbl_80371C30[task->_14->_14]._00->_66]._38, task->_21, 0, task->_24, &key);
+            SpaniGetKey(gSpaniBanks[gSlotTable[task->_14->_14]._00->_66]._38, task->_21, 0, task->_24, &key);
             break;
         case 3:
             if (i == task->_22) {
                 AnimFrame7730* frame;
 
-                if (lbl_803C77B8[0].repeat & 2) {
+                if (gPadStates[0].repeat & 2) {
                     key._06++;
-                } else if (lbl_803C77B8[0].repeat & 1) {
+                } else if (gPadStates[0].repeat & 1) {
                     key._06--;
                 }
-                frame = lbl_803C4BE0[lbl_80371C30[task->_14->_14]._00->_66]._38->_08->_08[task->_21];
+                frame = gSpaniBanks[gSlotTable[task->_14->_14]._00->_66]._38->_08->_08[task->_21];
                 frame->_0C->_0A = key._06;
             }
             break;
         case 4:
             if (i == task->_22) {
-                if (lbl_803C77B8[0].repeat & 0x800) {
+                if (gPadStates[0].repeat & 0x800) {
                     task->_1A = 0;
-                } else if (lbl_803C77B8[0].repeat & 0x400) {
+                } else if (gPadStates[0].repeat & 0x400) {
                     task->_1A = 320;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_1A += 8;
-                } else if (lbl_803C77B8[0].repeat & 1) {
+                } else if (gPadStates[0].repeat & 1) {
                     task->_1A -= 8;
                 }
                 lbl_1_data_10344[0]._04 = task->_1A;
-                lbl_80371C30[task->_14->_14]._00->_48 = task->_1A;
+                gSlotTable[task->_14->_14]._00->_48 = task->_1A;
             }
             break;
         case 5:
             if (i == task->_22) {
-                if (lbl_803C77B8[0].repeat & 0x800) {
+                if (gPadStates[0].repeat & 0x800) {
                     task->_1C = 0;
-                } else if (lbl_803C77B8[0].repeat & 0x400) {
+                } else if (gPadStates[0].repeat & 0x400) {
                     task->_1C = 224;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_1C += 8;
-                } else if (lbl_803C77B8[0].repeat & 1) {
+                } else if (gPadStates[0].repeat & 1) {
                     task->_1C -= 8;
                 }
                 lbl_1_data_10344[0]._08 = task->_1C;
-                lbl_80371C30[task->_14->_14]._00->_4C = task->_1C;
+                gSlotTable[task->_14->_14]._00->_4C = task->_1C;
             }
             break;
         }
     }
-    if (lbl_803C77B8[0].pressed & 4) {
+    if (gPadStates[0].pressed & 4) {
         task->_22++;
         if (task->_22 == 6) {
             task->_22 = 0;
         }
-    } else if (lbl_803C77B8[0].pressed & 8) {
+    } else if (gPadStates[0].pressed & 8) {
         if (task->_22 == 0) {
             task->_22 = 6;
         }
         task->_22--;
     }
-    if (lbl_803C77B8[0].pressed & 0x1000) {
+    if (gPadStates[0].pressed & 0x1000) {
         SlotTaskRelease(task->_14);
         task->_14->_10 = 1;
-        ((LoadTask7730*)lbl_803CC1B8)->_00 = SpriteViewerPick;
+        ((LoadTask7730*)gCurrentTask)->_00 = SpriteViewerPick;
         SpaniUnregisterAll();
     }
     {
@@ -893,7 +893,7 @@ void SpriteViewerFrame(void) {
             GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
             GXLoadPosMtxImm(m, GX_PNMTX0);
             GXSetCurrentMtx(GX_PNMTX0);
-            SetDisplayStateTexture(lbl_803C4BE0[lbl_80371C30[task->_14->_14]._00->_66]._34 + lbl_1_bss_6BDC * 32 + 4, 0, 0);
+            SetDisplayStateTexture(gSpaniBanks[gSlotTable[task->_14->_14]._00->_66]._34 + lbl_1_bss_6BDC * 32 + 4, 0, 0);
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3f32(-0.5f, -0.35f, -2.0f);
             GXTexCoord2s16(0, 0);
@@ -929,14 +929,14 @@ static inline void initChainParams(ChainTask7730* task) {
     lbl_1_bss_45868._0000._18 = dt;
     lbl_1_bss_45868._0000._1C = dt * dt;
     lbl_1_bss_45868._0000._24 = 1.0f / (2.0f * dt);
-    if (lbl_803C77B8[0].held & 0x40) {
+    if (gPadStates[0].held & 0x40) {
         lbl_1_bss_45868._0000._20 = 1;
     }
 }
 
 // The inlined callers multiply the final argument directly.
 static inline void SpringChainInitParams_copy(void) {
-    ChainTask7730* task = lbl_803CC1B8;
+    ChainTask7730* task = gCurrentTask;
 
     initChainParams(task);
     ChainInit(task->_2B, &lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, task->_24 * CHAIN_SCALE);
@@ -944,7 +944,7 @@ static inline void SpringChainInitParams_copy(void) {
 
 // .text:0x00025C68 size:0x330
 void SpringChainScreenInit(void) {
-    ChainTask7730* task = lbl_803CC1B8;
+    ChainTask7730* task = gCurrentTask;
     u32 color;
 
     color = 0;
@@ -964,19 +964,19 @@ void SpringChainScreenInit(void) {
     task->_26 = 100;
     task->_28 = 10;
     SpringChainInitParams_copy();
-    ((ChainTask7730*)lbl_803CC1B8)->_00 = SpringChainTuner;
+    ((ChainTask7730*)gCurrentTask)->_00 = SpringChainTuner;
     task->_2C = 0;
 }
 
 // .text:0x00025064 size:0xC04
 void SpringChainTuner(void) {
-    ChainTask7730* task = lbl_803CC1B8;
+    ChainTask7730* task = gCurrentTask;
     s32 i;
     u32 color;
     s32 big;
     s32 small;
 
-    if (lbl_803C77B8[0].held & 0x20) {
+    if (gPadStates[0].held & 0x20) {
         big = 4;
         small = 1;
     } else {
@@ -987,10 +987,10 @@ void SpringChainTuner(void) {
         switch (i) {
         case 0:
             if (i == task->_2C) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_2B--;
                     SpringChainInitParams_copy();
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_2B++;
                     SpringChainInitParams_copy();
                 }
@@ -998,9 +998,9 @@ void SpringChainTuner(void) {
             break;
         case 1:
             if (i == task->_2C) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_2A--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_2A++;
                 }
                 if (task->_2A == 0) {
@@ -1010,103 +1010,103 @@ void SpringChainTuner(void) {
             break;
         case 2:
             if (i == task->_2C) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_18 -= big;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_18 += big;
                 }
             }
             break;
         case 3:
             if (i == task->_2C) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_1C -= big;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_1C += big;
                 }
             }
             break;
         case 4:
             if (i == task->_2C) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_1A -= small;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_1A += small;
                 }
             }
             break;
         case 5:
             if (i == task->_2C) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_24 -= big;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_24 += big;
                 }
             }
             break;
         case 6:
             if (i == task->_2C) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_22--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_22++;
                 }
             }
             break;
         case 7:
             if (i == task->_2C) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_20 -= small;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_20 += small;
                 }
             }
             break;
         case 8:
             if (i == task->_2C) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_26 -= small;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_26 += small;
                 }
             }
             break;
         case 9:
             if (i == task->_2C) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_1E -= big;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_1E += big;
                 }
             }
             break;
         case 10:
             if (i == task->_2C) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_28 -= small;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_28 += small;
                 }
             }
             break;
         }
     }
-    if (lbl_803C77B8[0].repeat & 8) {
+    if (gPadStates[0].repeat & 8) {
         if (task->_2C == 0) {
             task->_2C = 11;
         }
         task->_2C--;
-    } else if (lbl_803C77B8[0].repeat & 4) {
+    } else if (gPadStates[0].repeat & 4) {
         task->_2C++;
         if (task->_2C == 11) {
             task->_2C = 0;
         }
-    } else if (lbl_803C77B8[0].pressed & 0x100) {
+    } else if (gPadStates[0].pressed & 0x100) {
         SpringChainInitParams_copy();
-    } else if (lbl_803C77B8[0].pressed & 0x200) {
+    } else if (gPadStates[0].pressed & 0x200) {
         color = 0x11775500;
         GXSetCopyClear(*(GXColor*)&color, 0xFFFFFF);
-        ((MenuTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
+        ((MenuTask7730*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
     }
     SpringChainStep();
@@ -1119,7 +1119,7 @@ void SpringChainTuner(void) {
 
 // .text:0x00024C4C size:0x418
 void SpringChainAccumulateForces(PhysNode7730* nodes, s32 count, Vec* external, f32 k, f32 damping, f32 rest, f32 drag) {
-    ChainTask7730* task = lbl_803CC1B8;
+    ChainTask7730* task = gCurrentTask;
     Vec d;
     Vec dv;
     Vec spring;
@@ -1200,7 +1200,7 @@ void SpringChainAccumulateForces(PhysNode7730* nodes, s32 count, Vec* external, 
 
 // .text:0x00024A8C size:0x1C0
 void SpringChainInitParams(void) {
-    ChainTask7730* task = lbl_803CC1B8;
+    ChainTask7730* task = gCurrentTask;
     f32 value;
     f32 scaled;
 
@@ -1248,38 +1248,38 @@ void DrawSpringChain(s32 count) {
 
 // .text:0x000247A0 size:0x11C
 void SpringChainStep(void) {
-    ChainTask7730* task = lbl_803CC1B8;
+    ChainTask7730* task = gCurrentTask;
     Vec force;
 
-    force.x = task->_22 * (lbl_803C77B8[0].sticks.stickX * lbl_1_bss_43F68[task->_2B - 1]._00);
-    force.y = task->_22 * (lbl_803C77B8[0].sticks.substickY * lbl_1_bss_43F68[task->_2B - 1]._00);
-    force.z = task->_22 * (lbl_803C77B8[0].sticks.stickY * lbl_1_bss_43F68[task->_2B - 1]._00);
+    force.x = task->_22 * (gPadStates[0].sticks.stickX * lbl_1_bss_43F68[task->_2B - 1]._00);
+    force.y = task->_22 * (gPadStates[0].sticks.substickY * lbl_1_bss_43F68[task->_2B - 1]._00);
+    force.z = task->_22 * (gPadStates[0].sticks.stickY * lbl_1_bss_43F68[task->_2B - 1]._00);
     ChainStep(&lbl_1_bss_45868, lbl_1_bss_43F68, task->_2B, &force);
 }
 
 // .text:0x00024778 size:0x28
 void SimTestEnter(void) {
-    ((MenuTask7730*)lbl_803CC1B8)->_14 = 0;
-    ((MenuTask7730*)lbl_803CC1B8)->_00 = SimTestMenu;
+    ((MenuTask7730*)gCurrentTask)->_14 = 0;
+    ((MenuTask7730*)gCurrentTask)->_00 = SimTestMenu;
 }
 
 // .text:0x000246AC size:0xCC
 void SimTestMenu(void) {
-    MenuTask7730* task = lbl_803CC1B8;
+    MenuTask7730* task = gCurrentTask;
 
-    if (lbl_803C77B8[0].repeat & 8) {
+    if (gPadStates[0].repeat & 8) {
         if (task->_14 == 0) {
             task->_14 = 4;
         }
         task->_14--;
-    } else if (lbl_803C77B8[0].repeat & 4) {
+    } else if (gPadStates[0].repeat & 4) {
         task->_14++;
         if (task->_14 == 4) {
             task->_14 = 0;
         }
-    } else if (lbl_803C77B8[0].pressed & 0x100) {
+    } else if (gPadStates[0].pressed & 0x100) {
         task->_00 = lbl_1_data_104A8[task->_14];
-    } else if (lbl_803C77B8[0].pressed & 0x200) {
+    } else if (gPadStates[0].pressed & 0x200) {
         task->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
     }
@@ -1287,7 +1287,7 @@ void SimTestMenu(void) {
 
 // .text:0x00024410 size:0x29C
 void WaveScreenInit(void) {
-    WaveTask7730* task = lbl_803CC1B8;
+    WaveTask7730* task = gCurrentTask;
     s32 i;
     s32 j;
     s32 idx;
@@ -1316,7 +1316,7 @@ void WaveScreenInit(void) {
         idx += rand() % 128;
         lbl_1_bss_76E0[0][idx] = 1.0f;
     }
-    ((WaveTask7730*)lbl_803CC1B8)->_00 = WaveDebugScreen;
+    ((WaveTask7730*)gCurrentTask)->_00 = WaveDebugScreen;
 }
 
 
@@ -1328,7 +1328,7 @@ void WaveScreenInit(void) {
 #pragma opt_dead_assignments off
 #endif
 void WaveDebugScreen(void) {
-    WaveTask7730* task = lbl_803CC1B8;
+    WaveTask7730* task = gCurrentTask;
 #ifdef __MWERKS__
     BOOL sameIndex;
     BOOL sameColumn;
@@ -1351,12 +1351,12 @@ void WaveDebugScreen(void) {
         switch (i) {
         case 0:
             if (i == task->_26) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     if (task->_27 == 2) {
                         task->_27 = 112;
                     }
                     task->_27--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     if (task->_27 == 112) {
                         task->_27 = 2;
                     }
@@ -1366,12 +1366,12 @@ void WaveDebugScreen(void) {
             break;
         case 1:
             if (i == task->_26) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     if (task->_28 == 2) {
                         task->_28 = 160;
                     }
                     task->_28--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     if (task->_28 == 160) {
                         task->_28 = 2;
                     }
@@ -1380,17 +1380,17 @@ void WaveDebugScreen(void) {
             }
             break;
         case 2:
-            if (i == task->_26 && (lbl_803C77B8[0].repeat & 3)) {
+            if (i == task->_26 && (gPadStates[0].repeat & 3)) {
                 task->_2A = !task->_2A;
             }
             break;
         case 3:
             if (i == task->_26) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     if (task->_14 > 1.0f) {
                         task->_14 -= 1.0f;
                     }
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     if (task->_14 < 512.0f) {
                         task->_14 += 1.0f;
                     }
@@ -1399,11 +1399,11 @@ void WaveDebugScreen(void) {
             break;
         case 4:
             if (i == task->_26) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     if (task->_18 > 1.0f) {
                         task->_18 -= 1.0f;
                     }
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     if (task->_18 < 512.0f) {
                         task->_18 += 1.0f;
                     }
@@ -1411,17 +1411,17 @@ void WaveDebugScreen(void) {
             }
             break;
         case 5:
-            if (i == task->_26 && (lbl_803C77B8[0].repeat & 3)) {
+            if (i == task->_26 && (gPadStates[0].repeat & 3)) {
                 task->_2B = !task->_2B;
             }
             break;
         case 6:
             if (i == task->_26) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     if (task->_1C > 0.0f) {
                         task->_1C -= 0.001f;
                     }
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     if (task->_1C < 1.0f) {
                         task->_1C += 0.001f;
                     }
@@ -1430,11 +1430,11 @@ void WaveDebugScreen(void) {
             break;
         case 7:
             if (i == task->_26) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     if (task->_20 > 0.0f) {
                         task->_20 -= 0.001f;
                     }
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     if (task->_20 < 1.0f) {
                         task->_20 += 0.001f;
                     }
@@ -1443,19 +1443,19 @@ void WaveDebugScreen(void) {
             break;
         }
     }
-    if (lbl_803C77B8[0].repeat & 8) {
+    if (gPadStates[0].repeat & 8) {
         if (task->_26 == 0) {
             task->_26 = 8;
         }
         task->_26--;
-    } else if (lbl_803C77B8[0].repeat & 4) {
+    } else if (gPadStates[0].repeat & 4) {
         task->_26++;
         if (task->_26 == 8) {
             task->_26 = 0;
         }
-    } else if (lbl_803C77B8[0].pressed & 0x200) {
-        ((WaveTask7730*)lbl_803CC1B8)->_00 = SimTestEnter;
-    } else if (lbl_803C77B8[0].repeat & 0x100) {
+    } else if (gPadStates[0].pressed & 0x200) {
+        ((WaveTask7730*)gCurrentTask)->_00 = SimTestEnter;
+    } else if (gPadStates[0].repeat & 0x100) {
         for (j = 0; j < 16; j++) {
             idx = (rand() % 32) * 128;
             idx += rand() % 128;
@@ -1814,14 +1814,14 @@ void ChainTestDefaults(RopeParams7730* params) {
 
 // .text:0x00022874 size:0x580
 s32 ChainTestParamInput(RopeParams7730* params) {
-    RopeParams7730* task = lbl_803CC1B8;
+    RopeParams7730* task = gCurrentTask;
     s32 step;
     s32 i;
     u8 count;
 
-    if (lbl_803C77B8[0].held & 0x20) {
+    if (gPadStates[0].held & 0x20) {
         step = 100;
-    } else if (lbl_803C77B8[0].analog.triggerRight >= 0x50) {
+    } else if (gPadStates[0].analog.triggerRight >= 0x50) {
         step = 1;
     } else {
         step = 10;
@@ -1830,9 +1830,9 @@ s32 ChainTestParamInput(RopeParams7730* params) {
         switch (i) {
         case 0:
             if (i == task->_25) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_20--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_20++;
                 }
                 if (task->_20 == 0) {
@@ -1843,9 +1843,9 @@ s32 ChainTestParamInput(RopeParams7730* params) {
         case 1:
             count = task->_21;
             if (i == task->_25) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_21--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_21++;
                 }
                 if (task->_21 < 2) {
@@ -1855,112 +1855,112 @@ s32 ChainTestParamInput(RopeParams7730* params) {
             break;
         case 2:
             if (i == task->_25) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     lbl_1_bss_6FB8._00 -= 0.001f * step;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     lbl_1_bss_6FB8._00 += 0.001f * step;
                 }
             }
             break;
         case 3:
             if (i == task->_25) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_18 -= 0.01f * step;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_18 += 0.01f * step;
                 }
             }
             break;
         case 4:
             if (i == task->_25) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     lbl_1_bss_6FB8._08 -= 0.01f * step;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     lbl_1_bss_6FB8._08 += 0.01f * step;
                 }
             }
             break;
         case 5:
             if (i == task->_25) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     lbl_1_bss_6FB8._0C -= 0.01f * step;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     lbl_1_bss_6FB8._0C += 0.01f * step;
                 }
             }
             break;
         case 6:
             if (i == task->_25) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     lbl_1_bss_6FB8._10 -= 0.01f * step;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     lbl_1_bss_6FB8._10 += 0.01f * step;
                 }
             }
             break;
         case 7:
             if (i == task->_25) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     lbl_1_bss_6FB8._14 -= 0.0001f * step;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     lbl_1_bss_6FB8._14 += 0.0001f * step;
                 }
             }
             break;
         case 8:
             if (i == task->_25) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_1C -= step;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_1C += step;
                 }
             }
             break;
         case 9:
-            if (i == task->_25 && (lbl_803C77B8[0].repeat & 3)) {
+            if (i == task->_25 && (gPadStates[0].repeat & 3)) {
                 task->_22 = !task->_22;
             }
             break;
         case 10:
-            if (i == task->_25 && (lbl_803C77B8[0].repeat & 3)) {
+            if (i == task->_25 && (gPadStates[0].repeat & 3)) {
                 task->_23 = !task->_23;
             }
             break;
         case 11:
             if (i == task->_25) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     lbl_1_data_104D0[0] -= 0.125;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     lbl_1_data_104D0[0] += 0.125;
                 }
             }
             break;
         case 12:
             if (i == task->_25) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     lbl_1_data_104D0[1] -= 0.125;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     lbl_1_data_104D0[1] += 0.125;
                 }
             }
             break;
         case 13:
             if (i == task->_25) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     lbl_1_data_104D0[2] -= 0.125;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     lbl_1_data_104D0[2] += 0.125;
                 }
             }
             break;
         }
     }
-    if (lbl_803C77B8[0].repeat & 8) {
+    if (gPadStates[0].repeat & 8) {
         if (task->_25 == 0) {
             task->_25 = 14;
         }
         task->_25--;
-    } else if (lbl_803C77B8[0].repeat & 4) {
+    } else if (gPadStates[0].repeat & 4) {
         task->_25++;
         if (task->_25 == 14) {
             task->_25 = 0;
@@ -1971,18 +1971,18 @@ s32 ChainTestParamInput(RopeParams7730* params) {
 
 // .text:0x00022644 size:0x230
 void ChainTestInit(void) {
-    SprTask7730* task = lbl_803CC1B8;
+    SprTask7730* task = gCurrentTask;
 
-    HeapSetLow(lbl_80366158.moduleHeapLo);
+    HeapSetLow(gSystem.moduleHeapLo);
     task->_25 = 0;
-    ChainTestDefaults(lbl_803CC1B8);
+    ChainTestDefaults(gCurrentTask);
     SimCamDefaults(lbl_1_bss_47010, &lbl_1_bss_43EE0._48, &lbl_1_bss_43EE0._3C);
-    ((SprTask7730*)lbl_803CC1B8)->_00 = ChainTestLoad;
+    ((SprTask7730*)gCurrentTask)->_00 = ChainTestLoad;
 }
 
 // .text:0x000225B8 size:0x8C
 void ChainTestLoad(void) {
-    SprTask7730* task = lbl_803CC1B8;
+    SprTask7730* task = gCurrentTask;
     SprTask7730* child;
 
     switch (task->_25) {
@@ -2002,32 +2002,32 @@ void ChainTestLoad(void) {
 
 // .text:0x00021CE8 size:0x8D0
 void SpringChainDebugScreen(void) {
-    RopeParams7730* task = lbl_803CC1B8;
+    RopeParams7730* task = gCurrentTask;
     Vec force;
     f32 scale;
 
-    if (ChainTestParamInput(task) || (lbl_803C77B8[0].pressed & 0x100)) {
+    if (ChainTestParamInput(task) || (gPadStates[0].pressed & 0x100)) {
         ChainTestRestart(task);
-    } else if (lbl_803C77B8[0].pressed & 0x200) {
-        ((SprTask7730*)lbl_803CC1B8)->_00 = SpringChainCameraScreen;
+    } else if (gPadStates[0].pressed & 0x200) {
+        ((SprTask7730*)gCurrentTask)->_00 = SpringChainCameraScreen;
     }
     if (task->_23 != 0) {
-        if (lbl_803C77B8[3].analog.triggerRight >= 0x50) {
+        if (gPadStates[3].analog.triggerRight >= 0x50) {
             scale = 0.0001f * task->_1C;
         } else {
             scale = 0.00001f * task->_1C;
         }
-        lbl_1_bss_6FE0[task->_21 - 1]._0C.x += lbl_803C77B8[3].sticks.stickX * scale;
-        lbl_1_bss_6FE0[task->_21 - 1]._0C.y += lbl_803C77B8[3].sticks.substickY * scale;
-        lbl_1_bss_6FE0[task->_21 - 1]._0C.z += lbl_803C77B8[3].sticks.stickY * scale;
+        lbl_1_bss_6FE0[task->_21 - 1]._0C.x += gPadStates[3].sticks.stickX * scale;
+        lbl_1_bss_6FE0[task->_21 - 1]._0C.y += gPadStates[3].sticks.substickY * scale;
+        lbl_1_bss_6FE0[task->_21 - 1]._0C.z += gPadStates[3].sticks.stickY * scale;
         memcpy(&lbl_1_bss_6FE0[task->_21 - 1]._18, &lbl_1_bss_6FE0[task->_21 - 1]._0C, sizeof(Vec));
         force.x = 0.0f;
         force.y = 0.0f;
         force.z = 0.0f;
     } else {
-        force.x = task->_1C * (lbl_803C77B8[3].sticks.stickX * lbl_1_bss_6FE0[task->_21 - 1]._00);
-        force.y = task->_1C * (lbl_803C77B8[3].sticks.substickY * lbl_1_bss_6FE0[task->_21 - 1]._00);
-        force.z = task->_1C * (lbl_803C77B8[3].sticks.stickY * lbl_1_bss_6FE0[task->_21 - 1]._00);
+        force.x = task->_1C * (gPadStates[3].sticks.stickX * lbl_1_bss_6FE0[task->_21 - 1]._00);
+        force.y = task->_1C * (gPadStates[3].sticks.substickY * lbl_1_bss_6FE0[task->_21 - 1]._00);
+        force.z = task->_1C * (gPadStates[3].sticks.stickY * lbl_1_bss_6FE0[task->_21 - 1]._00);
     }
     ChainStep(&lbl_1_bss_6FB8, lbl_1_bss_6FE0, task->_21, &force);
     SprSetupFlatColorDraw();
@@ -2040,36 +2040,36 @@ void SpringChainDebugScreen(void) {
 
 // .text:0x00021408 size:0x8E0
 void SpringChainCameraScreen(void) {
-    RopeParams7730* task = lbl_803CC1B8;
+    RopeParams7730* task = gCurrentTask;
     Vec force;
     f32 scale;
 
-    if (lbl_803C77B8[0].pressed & 0x1000) {
+    if (gPadStates[0].pressed & 0x1000) {
         task->_00 = SpringChainDebugScreen;
-    } else if (lbl_803C77B8[0].pressed & 0x100) {
+    } else if (gPadStates[0].pressed & 0x100) {
         ChainTestRestart(task);
-    } else if (lbl_803C77B8[0].pressed & 0x200) {
+    } else if (gPadStates[0].pressed & 0x200) {
         lbl_1_bss_6BE0 = NULL;
         task->_00 = SimTestEnter;
     }
     ViewerCamUpdate(&lbl_1_bss_43EE0);
     if (task->_23 != 0) {
-        if (lbl_803C77B8[3].analog.triggerRight >= 0x50) {
+        if (gPadStates[3].analog.triggerRight >= 0x50) {
             scale = 0.0001f * task->_1C;
         } else {
             scale = 0.00001f * task->_1C;
         }
-        lbl_1_bss_6FE0[task->_21 - 1]._0C.x += lbl_803C77B8[3].sticks.stickX * scale;
-        lbl_1_bss_6FE0[task->_21 - 1]._0C.y += lbl_803C77B8[3].sticks.substickY * scale;
-        lbl_1_bss_6FE0[task->_21 - 1]._0C.z += lbl_803C77B8[3].sticks.stickY * scale;
+        lbl_1_bss_6FE0[task->_21 - 1]._0C.x += gPadStates[3].sticks.stickX * scale;
+        lbl_1_bss_6FE0[task->_21 - 1]._0C.y += gPadStates[3].sticks.substickY * scale;
+        lbl_1_bss_6FE0[task->_21 - 1]._0C.z += gPadStates[3].sticks.stickY * scale;
         memcpy(&lbl_1_bss_6FE0[task->_21 - 1]._18, &lbl_1_bss_6FE0[task->_21 - 1]._0C, sizeof(Vec));
         force.x = 0.0f;
         force.y = 0.0f;
         force.z = 0.0f;
     } else {
-        force.x = task->_1C * (lbl_803C77B8[3].sticks.stickX * lbl_1_bss_6FE0[task->_21 - 1]._00);
-        force.y = task->_1C * (lbl_803C77B8[3].sticks.substickY * lbl_1_bss_6FE0[task->_21 - 1]._00);
-        force.z = task->_1C * (lbl_803C77B8[3].sticks.stickY * lbl_1_bss_6FE0[task->_21 - 1]._00);
+        force.x = task->_1C * (gPadStates[3].sticks.stickX * lbl_1_bss_6FE0[task->_21 - 1]._00);
+        force.y = task->_1C * (gPadStates[3].sticks.substickY * lbl_1_bss_6FE0[task->_21 - 1]._00);
+        force.z = task->_1C * (gPadStates[3].sticks.stickY * lbl_1_bss_6FE0[task->_21 - 1]._00);
     }
     ChainStep(&lbl_1_bss_6FB8, lbl_1_bss_6FE0, task->_21, &force);
     SprSetupFlatColorDraw();
@@ -2118,7 +2118,7 @@ void ChainTestRestart(RopeParams7730* params) {
     lbl_1_bss_6FB8._18 = dt;
     lbl_1_bss_6FB8._1C = dt * dt;
     lbl_1_bss_6FB8._24 = 1.0f / (2.0f * dt);
-    if (lbl_803C77B8[0].held & 0x400) {
+    if (gPadStates[0].held & 0x400) {
         lbl_1_bss_6FB8._20 = 1;
     }
     ChainInit(params->_21, &lbl_1_bss_6FB8, lbl_1_bss_6FE0, 0.2f, params->_18);
@@ -2156,17 +2156,17 @@ void DrawFloorGrid11(void) {
 
 // .text:0x00020F8C size:0xB4
 void ChainModelReadTask(void) {
-    SprTask7730* parent = ((SprTask7730*)lbl_803CC1B8)->_0C;
+    SprTask7730* parent = ((SprTask7730*)gCurrentTask)->_0C;
 
-    switch (((SprTask7730*)lbl_803CC1B8)->_10) {
+    switch (((SprTask7730*)gCurrentTask)->_10) {
     case 0:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             parent->_14 = ARAMTransfer(lbl_1_data_104F4, 0, 0, 0);
-            ((SprTask7730*)lbl_803CC1B8)->_10++;
+            ((SprTask7730*)gCurrentTask)->_10++;
         }
         break;
     case 1:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             parent->_10 = 1;
         }
         break;
@@ -2207,7 +2207,7 @@ void ChainModelStartLoad(void) {
 
 // .text:0x00020BD8 size:0x1F0
 void ChainModelLoadStep(void) {
-    SprTask7730* task = lbl_803CC1B8;
+    SprTask7730* task = gCurrentTask;
     SprTask7730* child;
 
     switch (task->_25) {
@@ -2348,7 +2348,7 @@ GXBool InitTexObjFromDesc(Tex7730* tex, GXTexObj* obj, GXTlutObj* tlutObj, GXTlu
 
 // .text:0x0002040C size:0x110
 void TexFillTestInit(void) {
-    GameTask7730* task = lbl_803CC1B8;
+    GameTask7730* task = gCurrentTask;
     Mtx m;
 
     task->_1C = 0;
@@ -2366,21 +2366,21 @@ void TexFillTestInit(void) {
     PerfMeterEnable(3);
     PerfMeterSelectCounter(0, 32);
     PerfMeterSelectCounter(1, 0);
-    HeapSetLow(lbl_80366158.moduleHeapLo);
-    ((GameTask7730*)lbl_803CC1B8)->_00 = TexFillTestLoad;
+    HeapSetLow(gSystem.moduleHeapLo);
+    ((GameTask7730*)gCurrentTask)->_00 = TexFillTestLoad;
 }
 
 // .text:0x000202A4 size:0x168
 void TexFillTestFrame(void) {
-    GameTask7730* task = lbl_803CC1B8;
+    GameTask7730* task = gCurrentTask;
     u32 color;
 
     PerfMeterDraw();
     lbl_1_data_10508[task->_20](task);
-    if (lbl_803C77B8[0].pressed & 0x200) {
+    if (gPadStates[0].pressed & 0x200) {
         color = 0x11775500;
         GXSetCopyClear(*(GXColor*)&color, 0xFFFFFF);
-        ((GameTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
+        ((GameTask7730*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
     }
     PerfMeterBeginFrame();
@@ -2392,7 +2392,7 @@ void TexFillTestFrame(void) {
 // .text:0x0002004C size:0x258
 void TexFillTestLoad(void) {
     u32 i;
-    GameTask7730* task = lbl_803CC1B8;
+    GameTask7730* task = gCurrentTask;
     s32 ids[9] = { 5, 6, 7, 8, 9, 13, 0x60, 0x61, 0x55 };
 
     switch (task->_21) {
@@ -2401,7 +2401,7 @@ void TexFillTestLoad(void) {
         task->_21++;
         break;
     case 1:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             task->_14 = task->_18 + *(s32*)(task->_18 + 0x14);
             convertTextureHeader(task->_14);
             for (i = 0; i < 8; i++) {
@@ -2411,7 +2411,7 @@ void TexFillTestLoad(void) {
                 }
             }
             task->_21 = 0;
-            ((GameTask7730*)lbl_803CC1B8)->_00 = TexFillTestFrame;
+            ((GameTask7730*)gCurrentTask)->_00 = TexFillTestFrame;
         }
         break;
     }
@@ -2425,7 +2425,7 @@ void TexFillTestTiledPage(GameTask7730* task) {
     s32 i;
 
     step = 1;
-    if (lbl_803C77B8[0].held & 0x20) {
+    if (gPadStates[0].held & 0x20) {
         step = 100;
     }
     for (i = 0; i < 6; i++) {
@@ -2433,12 +2433,12 @@ void TexFillTestTiledPage(GameTask7730* task) {
         switch (i) {
         case 0:
             if (i == sel) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     if (task->_20 == 0) {
                         task->_20 = 2;
                     }
                     task->_20--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_20++;
                     if (task->_20 == 2) {
                         task->_20 = 0;
@@ -2449,9 +2449,9 @@ void TexFillTestTiledPage(GameTask7730* task) {
         case 1:
             value = PerfMeterGetCounter(0);
             if (i == task->_21) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     value--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     value++;
                 }
                 PerfMeterSelectCounter(0, value);
@@ -2460,9 +2460,9 @@ void TexFillTestTiledPage(GameTask7730* task) {
         case 2:
             value = PerfMeterGetCounter(1);
             if (i == task->_21) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     value--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     value++;
                 }
                 PerfMeterSelectCounter(1, value);
@@ -2470,13 +2470,13 @@ void TexFillTestTiledPage(GameTask7730* task) {
             break;
         case 3:
             if (i == sel) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     if (task->_1C <= step) {
                         task->_1C = 0;
                     } else {
                         task->_1C -= step;
                     }
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_1C += step;
                     if (task->_1C > 0x1000) {
                         task->_1C = 0x1000;
@@ -2486,20 +2486,20 @@ void TexFillTestTiledPage(GameTask7730* task) {
             break;
         case 4:
             if (i == sel) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     task->_23--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_23++;
                 }
             }
             break;
         case 5:
             if (i == sel) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     if (task->_22 > 1) {
                         task->_22--;
                     }
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     if (task->_22 < 4) {
                         task->_22++;
                     }
@@ -2508,12 +2508,12 @@ void TexFillTestTiledPage(GameTask7730* task) {
             break;
         }
     }
-    if (lbl_803C77B8[0].repeat & 8) {
+    if (gPadStates[0].repeat & 8) {
         if (task->_21 == 0) {
             task->_21 = 6;
         }
         task->_21--;
-    } else if (lbl_803C77B8[0].repeat & 4) {
+    } else if (gPadStates[0].repeat & 4) {
         task->_21++;
         if (task->_21 == 6) {
             task->_21 = 0;
@@ -2641,12 +2641,12 @@ void TexFillTestStackedPage(GameTask7730* task) {
         switch (i) {
         case 0:
             if (i == sel) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     if (task->_20 == 0) {
                         task->_20 = 2;
                     }
                     task->_20--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_20++;
                     if (task->_20 == 2) {
                         task->_20 = 0;
@@ -2657,9 +2657,9 @@ void TexFillTestStackedPage(GameTask7730* task) {
         case 1:
             value = PerfMeterGetCounter(0);
             if (i == task->_21) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     value--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     value++;
                 }
                 PerfMeterSelectCounter(0, value);
@@ -2668,9 +2668,9 @@ void TexFillTestStackedPage(GameTask7730* task) {
         case 2:
             value = PerfMeterGetCounter(1);
             if (i == task->_21) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     value--;
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     value++;
                 }
                 PerfMeterSelectCounter(1, value);
@@ -2678,23 +2678,23 @@ void TexFillTestStackedPage(GameTask7730* task) {
             break;
         case 3:
             if (i == sel) {
-                if (lbl_803C77B8[0].repeat & 1) {
+                if (gPadStates[0].repeat & 1) {
                     if (task->_1C != 0) {
                         task->_1C--;
                     }
-                } else if (lbl_803C77B8[0].repeat & 2) {
+                } else if (gPadStates[0].repeat & 2) {
                     task->_1C++;
                 }
             }
             break;
         }
     }
-    if (lbl_803C77B8[0].repeat & 8) {
+    if (gPadStates[0].repeat & 8) {
         if (task->_21 == 0) {
             task->_21 = 4;
         }
         task->_21--;
-    } else if (lbl_803C77B8[0].repeat & 4) {
+    } else if (gPadStates[0].repeat & 4) {
         task->_21++;
         if (task->_21 == 4) {
             task->_21 = 0;
@@ -2705,16 +2705,16 @@ void TexFillTestStackedPage(GameTask7730* task) {
 // .text:0x0001F2D8 size:0x140
 void RodTestInit(void) {
     DebugCamInit(&lbl_1_bss_6D48);
-    ((CameraTask7730*)lbl_803CC1B8)->_00 = RodTestFrame;
-    ((CameraTask7730*)lbl_803CC1B8)->_2C = 0;
-    ((CameraTask7730*)lbl_803CC1B8)->_28 = 0;
-    ((CameraTask7730*)lbl_803CC1B8)->_14 = 2.0f;
-    ((CameraTask7730*)lbl_803CC1B8)->_18 = 0.2f;
-    ((CameraTask7730*)lbl_803CC1B8)->_1C = 0.2f;
-    ((CameraTask7730*)lbl_803CC1B8)->_20 = 1.0f;
-    ((CameraTask7730*)lbl_803CC1B8)->_24 = 1.0f;
+    ((CameraTask7730*)gCurrentTask)->_00 = RodTestFrame;
+    ((CameraTask7730*)gCurrentTask)->_2C = 0;
+    ((CameraTask7730*)gCurrentTask)->_28 = 0;
+    ((CameraTask7730*)gCurrentTask)->_14 = 2.0f;
+    ((CameraTask7730*)gCurrentTask)->_18 = 0.2f;
+    ((CameraTask7730*)gCurrentTask)->_1C = 0.2f;
+    ((CameraTask7730*)gCurrentTask)->_20 = 1.0f;
+    ((CameraTask7730*)gCurrentTask)->_24 = 1.0f;
     RodTestRebuild(&lbl_1_bss_6BF4);
-    ((CameraTask7730*)lbl_803CC1B8)->_10 = 0;
+    ((CameraTask7730*)gCurrentTask)->_10 = 0;
     lbl_1_bss_6BE4._0 = 0.0f;
     lbl_1_bss_6BE4._4.x = 0.0f;
     lbl_1_bss_6BE4._4.y = 0.0f;
@@ -2723,37 +2723,37 @@ void RodTestInit(void) {
 
 // .text:0x0001F23C size:0x9C
 void RodTestRebuild(Actor7730* actor) {
-    RodBodyInit(&lbl_1_bss_6BF4, ((CameraTask7730*)lbl_803CC1B8)->_14, ((CameraTask7730*)lbl_803CC1B8)->_18,
-                ((CameraTask7730*)lbl_803CC1B8)->_1C, ((CameraTask7730*)lbl_803CC1B8)->_20);
-    actor->_050 = -((CameraTask7730*)lbl_803CC1B8)->_24;
+    RodBodyInit(&lbl_1_bss_6BF4, ((CameraTask7730*)gCurrentTask)->_14, ((CameraTask7730*)gCurrentTask)->_18,
+                ((CameraTask7730*)gCurrentTask)->_1C, ((CameraTask7730*)gCurrentTask)->_20);
+    actor->_050 = -((CameraTask7730*)gCurrentTask)->_24;
     actor->_0E8.y += 2.0f;
-    ((CameraTask7730*)lbl_803CC1B8)->_2C &= ~2;
-    ((CameraTask7730*)lbl_803CC1B8)->_2C |= 2;
+    ((CameraTask7730*)gCurrentTask)->_2C &= ~2;
+    ((CameraTask7730*)gCurrentTask)->_2C |= 2;
 }
 
 // .text:0x0001F05C size:0x1E0
 void RodTestFrame(void) {
     CameraTask7730* task;
 
-    if (((CameraTask7730*)lbl_803CC1B8)->_2C & 1) {
-        ((CameraTask7730*)lbl_803CC1B8)->_10 = RodTestParamPage(((CameraTask7730*)lbl_803CC1B8)->_10, lbl_803C77B8[0].held,
-                                                          lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat);
+    if (((CameraTask7730*)gCurrentTask)->_2C & 1) {
+        ((CameraTask7730*)gCurrentTask)->_10 = RodTestParamPage(((CameraTask7730*)gCurrentTask)->_10, gPadStates[0].held,
+                                                          gPadStates[0].pressed, gPadStates[0].repeat);
     } else {
-        DebugCamUpdate(&lbl_1_bss_6D48, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat,
-                   &lbl_803C77B8[0].sticks.stickX);
+        DebugCamUpdate(&lbl_1_bss_6D48, gPadStates[0].held, gPadStates[0].pressed, gPadStates[0].repeat,
+                   &gPadStates[0].sticks.stickX);
     }
-    if (lbl_803C77B8[0].pressed & 0x200) {
-        task = lbl_803CC1B8;
+    if (gPadStates[0].pressed & 0x200) {
+        task = gCurrentTask;
         if (task->_2C & 1) {
             task->_00 = SimTestEnter;
         } else {
             task->_2C ^= 1;
         }
-    } else if (lbl_803C77B8[0].pressed & 0x1000) {
-        ((CameraTask7730*)lbl_803CC1B8)->_2C ^= 1;
+    } else if (gPadStates[0].pressed & 0x1000) {
+        ((CameraTask7730*)gCurrentTask)->_2C ^= 1;
     }
     DebugCamBuildMatrices(&lbl_1_bss_6D48);
-    task = lbl_803CC1B8;
+    task = gCurrentTask;
     switch (task->_28) {
     case 0:
         if (task->_2C & 4) {
@@ -2763,7 +2763,7 @@ void RodTestFrame(void) {
         BodyStepCollide(&lbl_1_bss_6BF4);
         break;
     }
-    task = lbl_803CC1B8;
+    task = gCurrentTask;
     if (task->_2C & 1) {
         RodTestDrawExtraPage(task->_10);
     }
@@ -2774,24 +2774,24 @@ void RodTestFrame(void) {
 void RodTestDraw(void) {
     DebugCamLoad(&lbl_1_bss_6D48, 0);
     DrawGroundGrid(20, 20, 1.0f);
-    if (((CameraTask7730*)lbl_803CC1B8)->_2C & 2) {
+    if (((CameraTask7730*)gCurrentTask)->_2C & 2) {
         DrawRodTestBody(&lbl_1_bss_6BF4);
     }
 }
 
 // .text:0x0001E90C size:0x6E8
 s16 RodTestParamPage(s16 sel, u16 held, u16 pressed, u16 repeat) {
-    f32 a = ((CameraTask7730*)lbl_803CC1B8)->_14;
-    f32 b = ((CameraTask7730*)lbl_803CC1B8)->_18;
-    f32 c = ((CameraTask7730*)lbl_803CC1B8)->_1C;
-    f32 d = ((CameraTask7730*)lbl_803CC1B8)->_20;
-    f32 e = ((CameraTask7730*)lbl_803CC1B8)->_24;
+    f32 a = ((CameraTask7730*)gCurrentTask)->_14;
+    f32 b = ((CameraTask7730*)gCurrentTask)->_18;
+    f32 c = ((CameraTask7730*)gCurrentTask)->_1C;
+    f32 d = ((CameraTask7730*)gCurrentTask)->_20;
+    f32 e = ((CameraTask7730*)gCurrentTask)->_24;
     s16 next;
     s32 count;
 
-    next = lbl_1_data_10668[((CameraTask7730*)lbl_803CC1B8)->_28](sel - 8, held, pressed, repeat) + 8;
+    next = lbl_1_data_10668[((CameraTask7730*)gCurrentTask)->_28](sel - 8, held, pressed, repeat) + 8;
     if (sel != next) {
-        count = lbl_1_data_10670[((CameraTask7730*)lbl_803CC1B8)->_28] + 8;
+        count = lbl_1_data_10670[((CameraTask7730*)gCurrentTask)->_28] + 8;
         sel = (next + count) % count;
     } else if (pressed & 0x100) {
         switch (sel) {
@@ -2801,14 +2801,14 @@ s16 RodTestParamPage(s16 sel, u16 held, u16 pressed, u16 repeat) {
             RodTestRebuild(&lbl_1_bss_6BF4);
             break;
         case 2:
-            ((CameraTask7730*)lbl_803CC1B8)->_2C ^= 4;
+            ((CameraTask7730*)gCurrentTask)->_2C ^= 4;
             break;        case 3:
             break;
         }
     } else if (repeat & 1) {
         switch (sel) {
         case 0:
-            ((CameraTask7730*)lbl_803CC1B8)->_28 = (((CameraTask7730*)lbl_803CC1B8)->_28 + 7) % 8;
+            ((CameraTask7730*)gCurrentTask)->_28 = (((CameraTask7730*)gCurrentTask)->_28 + 7) % 8;
             break;
         case 3:
             a = StepClampedValue(held, 1, a, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
@@ -2826,7 +2826,7 @@ s16 RodTestParamPage(s16 sel, u16 held, u16 pressed, u16 repeat) {
     } else if (repeat & 2) {
         switch (sel) {
         case 0:
-            ((CameraTask7730*)lbl_803CC1B8)->_28 = (((CameraTask7730*)lbl_803CC1B8)->_28 + 1) % 8;
+            ((CameraTask7730*)gCurrentTask)->_28 = (((CameraTask7730*)gCurrentTask)->_28 + 1) % 8;
             break;
         case 3:
             a = StepClampedValue(held, 0, a, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
@@ -2846,25 +2846,25 @@ s16 RodTestParamPage(s16 sel, u16 held, u16 pressed, u16 repeat) {
         }
     } else if (repeat & 8) {
         if (sel < 8) {
-            count = lbl_1_data_10670[((CameraTask7730*)lbl_803CC1B8)->_28];
+            count = lbl_1_data_10670[((CameraTask7730*)gCurrentTask)->_28];
             sel = (count + 8 + sel - 1) % (count + 8);
         }
     } else if (repeat & 4) {
         if (sel < 8) {
-            sel = (sel + 1) % (lbl_1_data_10670[((CameraTask7730*)lbl_803CC1B8)->_28] + 8);
+            sel = (sel + 1) % (lbl_1_data_10670[((CameraTask7730*)gCurrentTask)->_28] + 8);
         }
     }
-    ((CameraTask7730*)lbl_803CC1B8)->_14 = a;
-    ((CameraTask7730*)lbl_803CC1B8)->_18 = b;
-    ((CameraTask7730*)lbl_803CC1B8)->_1C = c;
-    ((CameraTask7730*)lbl_803CC1B8)->_20 = d;
-    ((CameraTask7730*)lbl_803CC1B8)->_24 = e;
+    ((CameraTask7730*)gCurrentTask)->_14 = a;
+    ((CameraTask7730*)gCurrentTask)->_18 = b;
+    ((CameraTask7730*)gCurrentTask)->_1C = c;
+    ((CameraTask7730*)gCurrentTask)->_20 = d;
+    ((CameraTask7730*)gCurrentTask)->_24 = e;
     return sel;
 }
 
 // .text:0x0001E8C0 size:0x4C
 void RodTestDrawExtraPage(s32 arg0) {
-    lbl_1_data_1066C[((SprTask7730*)lbl_803CC1B8)->_28](arg0 - 8);
+    lbl_1_data_1066C[((SprTask7730*)gCurrentTask)->_28](arg0 - 8);
 }
 
 // .text:0x0001E5D0 size:0x2F0
@@ -2893,7 +2893,7 @@ void DrawRodTestBody(Actor7730* actor) {
     GXColor4u8(0, 0, 0xFF, 0xFF);
     GXPosition3f32(v[1].x, v[1].y, v[1].z);
     GXColor4u8(0, 0, 0xFF, 0xFF);
-    if (((CameraTask7730*)lbl_803CC1B8)->_28 == 0) {
+    if (((CameraTask7730*)gCurrentTask)->_28 == 0) {
         PSVECSubtract(&actor->_000, &actor->_00C, &v[0]);
         PSVECScale(&v[0], lbl_1_bss_6BE4._0, &v[0]);
         PSVECAdd(&actor->_00C, &v[0], &v[0]);
@@ -3056,18 +3056,18 @@ f32 StepClampedValue(u16 buttons, s32 negate, f32 value, f32 step, f32 normal, f
 
 // .text:0x0001DCE4 size:0x64
 void TileAnimLoad(void) {
-    SprTask7730* task = lbl_803CC1B8;
+    SprTask7730* task = gCurrentTask;
 
     task->_14 = ARAMTransfer(lbl_1_data_10674, 0, 0, 0);
-    ((SprTask7730*)lbl_803CC1B8)->_00 = TileAnimInit;
+    ((SprTask7730*)gCurrentTask)->_00 = TileAnimInit;
 }
 
 // .text:0x0001DA54 size:0x290
 void TileAnimInit(void) {
-    AnimTask7730* task = lbl_803CC1B8;
+    AnimTask7730* task = gCurrentTask;
     u32 size;
 
-    if (lbl_803C6CF8.transfer.idle == 1) {
+    if (gDvdSys.transfer.idle == 1) {
         task->_18 = task->_14 + *(u32*)(task->_14 + 0x14);
         convertTextureHeader(task->_18);
         task->_28 = 2;
@@ -3098,8 +3098,8 @@ void TileAnimInit(void) {
                 size = ((task->_2C->width + 7) / 8 * 8) * ((task->_2C->height + 3) / 4 * 4);
                 break;
             default:
-                HeapSetLow(lbl_80366158.moduleHeapLo);
-                ((AnimTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
+                HeapSetLow(gSystem.moduleHeapLo);
+                ((AnimTask7730*)gCurrentTask)->_0C->_10 = 1;
                 fn_800B0A14_removeQueue();
                 return;
             }
@@ -3109,8 +3109,8 @@ void TileAnimInit(void) {
                 size = ((task->_2C->width + 7) / 8 * 8) * ((task->_2C->height + 7) / 8 * 8);
                 break;
             default:
-                HeapSetLow(lbl_80366158.moduleHeapLo);
-                ((AnimTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
+                HeapSetLow(gSystem.moduleHeapLo);
+                ((AnimTask7730*)gCurrentTask)->_0C->_10 = 1;
                 fn_800B0A14_removeQueue();
                 return;
             }
@@ -3119,17 +3119,17 @@ void TileAnimInit(void) {
         memcpy(task->_2C->image, ((Tex7730*)(task->_18 + 0x44))->image, size);
         DCStoreRangeNoSync(task->_2C->image, size);
         PPCSync();
-        ((AnimTask7730*)lbl_803CC1B8)->_00 = TileAnimFrame;
+        ((AnimTask7730*)gCurrentTask)->_00 = TileAnimFrame;
     }
 }
 
 // .text:0x0001D944 size:0x110
 void TileAnimFrame(void) {
-    AnimTask7730* task = lbl_803CC1B8;
+    AnimTask7730* task = gCurrentTask;
 
-    if (lbl_803C77B8[0].pressed & 0x200) {
-        HeapSetLow(lbl_80366158.moduleHeapLo);
-        ((AnimTask7730*)lbl_803CC1B8)->_0C->_10 = 1;
+    if (gPadStates[0].pressed & 0x200) {
+        HeapSetLow(gSystem.moduleHeapLo);
+        ((AnimTask7730*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         return;
     }
@@ -3137,13 +3137,13 @@ void TileAnimFrame(void) {
         task->_20 = task->_22;
         task->_1E = (task->_1E + 1) % task->_1C;
     }
-    lbl_1_data_107E4[lbl_803CBBC0]._0C = task->_18 + (task->_28 + task->_1E) * 32 + 4;
-    lbl_1_data_107E4[lbl_803CBBC0]._14 = task->_24;
-    lbl_1_data_107E4[lbl_803CBBC0]._16 = task->_26;
-    lbl_1_data_107E4[lbl_803CBBC0]._18 = 1;
-    lbl_1_data_107E4[lbl_803CBBC0]._10 = lbl_1_data_107C4;
-    lbl_1_data_107E4[lbl_803CBBC0]._08 = task->_2C;
-    GraphicAddToDrawList(0, &lbl_1_data_107E4[lbl_803CBBC0]);
+    lbl_1_data_107E4[gFrameBufferIndex]._0C = task->_18 + (task->_28 + task->_1E) * 32 + 4;
+    lbl_1_data_107E4[gFrameBufferIndex]._14 = task->_24;
+    lbl_1_data_107E4[gFrameBufferIndex]._16 = task->_26;
+    lbl_1_data_107E4[gFrameBufferIndex]._18 = 1;
+    lbl_1_data_107E4[gFrameBufferIndex]._10 = lbl_1_data_107C4;
+    lbl_1_data_107E4[gFrameBufferIndex]._08 = task->_2C;
+    GraphicAddToDrawList(0, &lbl_1_data_107E4[gFrameBufferIndex]);
 }
 
 // .text:0x0001D694 size:0x2B0
@@ -3188,7 +3188,7 @@ void TileImageBuild(void* src, Tex7730* tex, u8* map, s32 tileW, s32 tileH) {
     cols = tex->width / tileW;
     for (y = 0; y < rows; y++) {
         for (x = 0; x < cols; x++) {
-            if (x & lbl_803CBBC0) {
+            if (x & gFrameBufferIndex) {
                 CopyTexelBlock(src, tex, tileW * (map[y * cols + x] % cols), tileH * (map[y * cols + x] / cols), tileW,
                             tileH, x * tileW, y * tileH);
             }

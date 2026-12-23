@@ -98,9 +98,9 @@ typedef struct ModelLoadReq {
     /* 0x001E */ u8 _001E[0x20 - 0x1E];
 } ModelLoadReq; // size: 0x20
 
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 void DOSetLight(void*);
-extern ModelLoadReq* lbl_803CC1B8;
+extern ModelLoadReq* gCurrentTask;
 void ACTApplySkin(ModelNode* node);
 void LITAlloc(LITObj** light);
 void LITInitAttn(LITObj* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
@@ -203,7 +203,7 @@ AramEntry* lbl_803CB794 = lbl_800F71D8;
 JointPair lbl_803CB798[2] = { { 0x4A, 0x4B }, { 0xFFFF, 0 } };
 JointPair lbl_803CB7A0[2] = { { 0x2F, 0x34 }, { 0xFFFF, 0 } };
 AramEntry* lbl_803CB7A8 = lbl_800F5D98;
-void (*lbl_803CB7AC[2])(MtxPtr view, s32, u32) = { 0 };
+void (*gModelFrameCallbacks[2])(MtxPtr view, s32, u32) = { 0 };
 u8 lbl_803CB7B4[8] = { 0x13, 0x19, 0x14, 0x1A, 0x4A, 0x4B, 0x3C, 0x3D };
 f32 lbl_803CB7BC = 2.0f;
 u8 lbl_803CB7C0 = 0x20;
@@ -292,7 +292,7 @@ static inline int getActorJoint(ModelActor* actor, int i) {
 
 static inline Vec setSlotJoints(u16 slot, u16 a, u16 b) {
     Vec v;
-    ModelTable* table = lbl_8036E548._0060;
+    ModelTable* table = gModelSystem._0060;
     ModelNode* node = table->slots[slot].node;
 
     ACTGetBonePosition(node, node->joint, &v);
@@ -386,70 +386,70 @@ void ModelBuildSharedProps(void) {
 
     for (i = 0; i < 24; i++) {
         idx = i * 3;
-        layout = lbl_8036E548.files[idx + 0];
-        geo = lbl_8036E548.files[idx + 1];
-        tex = lbl_8036E548.files[idx + 2];
+        layout = gModelSystem.files[idx + 0];
+        geo = gModelSystem.files[idx + 1];
+        tex = gModelSystem.files[idx + 2];
         LoadActorLayout(layout);
         convertGeometryAndSknHeader(geo, NULL);
         haveActLayoutPointToGeoHeader(layout, geo);
         // Models 10 and 11 share a texture header.
         if (i == 11) {
-            tex = lbl_8036E548.files[32];
+            tex = gModelSystem.files[32];
         } else {
             convertTextureHeader(tex);
         }
         GEOSetTexPalette(geo, tex);
     }
-    ANIMGet(lbl_8036E548.files[72]);
-    AnimHdr_Relocate(lbl_8036E548.files[76]);
-    lbl_8036E548.anim0.hdr = lbl_8036E548.files[77];
-    AnimInst_Init(lbl_8036E548.files[76], &lbl_8036E548.anim0);
-    AnimInst_SetClip(&lbl_8036E548.anim0, 0, 0);
-    AnimHdr_Relocate(lbl_8036E548.files[78]);
-    lbl_8036E548.anim1.hdr = lbl_8036E548.files[79];
-    AnimInst_Init(lbl_8036E548.files[78], &lbl_8036E548.anim1);
-    AnimInst_SetClip(&lbl_8036E548.anim1, 0, 0);
+    ANIMGet(gModelSystem.files[72]);
+    AnimHdr_Relocate(gModelSystem.files[76]);
+    gModelSystem.anim0.hdr = gModelSystem.files[77];
+    AnimInst_Init(gModelSystem.files[76], &gModelSystem.anim0);
+    AnimInst_SetClip(&gModelSystem.anim0, 0, 0);
+    AnimHdr_Relocate(gModelSystem.files[78]);
+    gModelSystem.anim1.hdr = gModelSystem.files[79];
+    AnimInst_Init(gModelSystem.files[78], &gModelSystem.anim1);
+    AnimInst_SetClip(&gModelSystem.anim1, 0, 0);
 
     // The 25 slots use 24 models. Slots 0 and 14 share the first model.
-    lbl_8036E548._0064 = ActorObjectInitTable(25);
+    gModelSystem._0064 = ActorObjectInitTable(25);
     for (i = 0; i < 25; i++) {
         idx = lbl_800EEA58[i] * 3;
-        layout = lbl_8036E548.files[idx];
+        layout = gModelSystem.files[idx];
         if (lbl_800EEA58[i] < 16) {
-            ActorObjectCreate(lbl_8036E548._0064, i, i, layout, NULL, NULL);
+            ActorObjectCreate(gModelSystem._0064, i, i, layout, NULL, NULL);
         } else {
-            ActorObjectCreate(lbl_8036E548._0064, i, i, layout, lbl_8036E548.files[72], NULL);
-            slot = &lbl_8036E548._0064->slots[i];
+            ActorObjectCreate(gModelSystem._0064, i, i, layout, gModelSystem.files[72], NULL);
+            slot = &gModelSystem._0064->slots[i];
             setSlotAnimation(slot, slot->anim, 0, 0.0f);
             ACTSetAnimation((Actor*)slot->node, slot->anim, NULL, slot->seqNum, 0.0f, slot->_60);
             ACTSetAnimFlag(slot->node, 0);
         }
         type = lbl_800EEA58[i];
         if (type == 0 || type == 4 || (u8)(type - 7) <= 3 || (u8)(type - 12) <= 6 || type == 19) {
-            ActorObjectSetDrawArgs(&lbl_8036E548._0064->slots[i], 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1],
-                        lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
+            ActorObjectSetDrawArgs(&gModelSystem._0064->slots[i], 4, gModelSystem.lights[0], gModelSystem.lights[1],
+                        gModelSystem.lights[2], gModelSystem.lights[3]);
         } else {
-            ActorObjectSetDrawArgs(&lbl_8036E548._0064->slots[i], 0, 0, 0, 0);
+            ActorObjectSetDrawArgs(&gModelSystem._0064->slots[i], 0, 0, 0, 0);
         }
-        CTRLSetTranslation(&lbl_8036E548._0064->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
-        CTRLSetRotation(&lbl_8036E548._0064->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
+        CTRLSetTranslation(&gModelSystem._0064->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
+        CTRLSetRotation(&gModelSystem._0064->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
         if (i == 5) {
-            AnimHdr_Bind(lbl_8036E548.anim0.file, (struct Model*)&lbl_8036E548._0064->slots[i]);
+            AnimHdr_Bind(gModelSystem.anim0.file, (struct Model*)&gModelSystem._0064->slots[i]);
         } else if (i == 6) {
-            AnimHdr_Bind(lbl_8036E548.anim1.file, (struct Model*)&lbl_8036E548._0064->slots[i]);
+            AnimHdr_Bind(gModelSystem.anim1.file, (struct Model*)&gModelSystem._0064->slots[i]);
         }
     }
 
-    lbl_8036E548._2D90 = _OSAllocFromHeap(32, 25 * sizeof(ModelEntry28));
+    gModelSystem._2D90 = _OSAllocFromHeap(32, 25 * sizeof(ModelEntry28));
     for (i = 0; i < 25; i++) {
-        lbl_8036E548._2D90[i]._04 = 0.0f;
-        lbl_8036E548._2D90[i]._08 = 0.0f;
-        lbl_8036E548._2D90[i]._0C = 0.0f;
-        lbl_8036E548._2D90[i]._10 = 0.0f;
-        lbl_8036E548._2D90[i]._14 = 0.0f;
-        lbl_8036E548._2D90[i]._18 = 0.0f;
-        lbl_8036E548._2D90[i]._26 = 0;
-        lbl_8036E548._2D90[i].cb = NULL;
+        gModelSystem._2D90[i]._04 = 0.0f;
+        gModelSystem._2D90[i]._08 = 0.0f;
+        gModelSystem._2D90[i]._0C = 0.0f;
+        gModelSystem._2D90[i]._10 = 0.0f;
+        gModelSystem._2D90[i]._14 = 0.0f;
+        gModelSystem._2D90[i]._18 = 0.0f;
+        gModelSystem._2D90[i]._26 = 0;
+        gModelSystem._2D90[i].cb = NULL;
     }
 }
 
@@ -463,14 +463,14 @@ void ModelBuildMinigameProps(void) {
     void** files;
     s32 j;
 
-    lbl_8036E548._3078 = 30;
-    count = lbl_8036E548._3078;
-    files = lbl_8036E548._2DA0;
-    for (i = 0; i < ARRAY_SIZE(lbl_8036E548._2DA0); i++) {
-        files[i] = (u8*)lbl_8036E548._2D9C + lbl_8036E548._2D9C[i];
+    gModelSystem._3078 = 30;
+    count = gModelSystem._3078;
+    files = gModelSystem._2DA0;
+    for (i = 0; i < ARRAY_SIZE(gModelSystem._2DA0); i++) {
+        files[i] = (u8*)gModelSystem._2D9C + gModelSystem._2D9C[i];
     }
     // Each model uses one layout, geometry and texture triplet.
-    for (i = 0; i < ARRAY_SIZE(lbl_8036E548._2DA0) / 3; i++) {
+    for (i = 0; i < ARRAY_SIZE(gModelSystem._2DA0) / 3; i++) {
         layout = files[i * 3 + 0];
         geo = files[i * 3 + 1];
         tex = files[i * 3 + 2];
@@ -480,24 +480,24 @@ void ModelBuildMinigameProps(void) {
         convertTextureHeader(tex);
         GEOSetTexPalette(geo, tex);
     }
-    lbl_8036E548._0068 = ActorObjectInitTable(30);
+    gModelSystem._0068 = ActorObjectInitTable(30);
     for (i = 0; i < 30; i++) {
-        ActorObjectCreate(lbl_8036E548._0068, i, i, files[0], NULL, NULL);
-        ActorObjectSetDrawArgs(&lbl_8036E548._0068->slots[i], 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1],
-                    lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
-        CTRLSetTranslation(&lbl_8036E548._0068->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
-        CTRLSetRotation(&lbl_8036E548._0068->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
+        ActorObjectCreate(gModelSystem._0068, i, i, files[0], NULL, NULL);
+        ActorObjectSetDrawArgs(&gModelSystem._0068->slots[i], 4, gModelSystem.lights[0], gModelSystem.lights[1],
+                    gModelSystem.lights[2], gModelSystem.lights[3]);
+        CTRLSetTranslation(&gModelSystem._0068->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
+        CTRLSetRotation(&gModelSystem._0068->slots[i].ctrl, 0.0f, 0.0f, 0.0f);
     }
-    lbl_8036E548._2D94 = _OSAllocFromHeap(32, count * sizeof(ModelEntry28));
+    gModelSystem._2D94 = _OSAllocFromHeap(32, count * sizeof(ModelEntry28));
     for (j = 0; j < count; j++) {
-        lbl_8036E548._2D94[j]._04 = 0.0f;
-        lbl_8036E548._2D94[j]._08 = 0.0f;
-        lbl_8036E548._2D94[j]._0C = 0.0f;
-        lbl_8036E548._2D94[j]._10 = 0.0f;
-        lbl_8036E548._2D94[j]._14 = 0.0f;
-        lbl_8036E548._2D94[j]._18 = 0.0f;
-        lbl_8036E548._2D94[j]._26 = 0;
-        lbl_8036E548._2D94[j].cb = NULL;
+        gModelSystem._2D94[j]._04 = 0.0f;
+        gModelSystem._2D94[j]._08 = 0.0f;
+        gModelSystem._2D94[j]._0C = 0.0f;
+        gModelSystem._2D94[j]._10 = 0.0f;
+        gModelSystem._2D94[j]._14 = 0.0f;
+        gModelSystem._2D94[j]._18 = 0.0f;
+        gModelSystem._2D94[j]._26 = 0;
+        gModelSystem._2D94[j].cb = NULL;
     }
 }
 
@@ -506,7 +506,7 @@ void challengeMapMaybe(void) {
     int i;
 
     for (i = 0; i < 13; i++) {
-        ModelActor* a = &lbl_8036E548.actorData[i];
+        ModelActor* a = &gModelSystem.actorData[i];
         a->_25C = 0;
         a->_25D = 0;
         a->_4C = 0.5f;
@@ -529,20 +529,20 @@ void challengeMapMaybe(void) {
         a->_70 = -1;
     }
     for (i = 0; i < 13; i++) {
-        if (lbl_8036E548.actors[i] != NULL) {
-            lbl_8036E548.actors[i]->_25C = 1;
+        if (gModelSystem.actors[i] != NULL) {
+            gModelSystem.actors[i]->_25C = 1;
         }
     }
     for (i = 0; i < 25; i++) {
-        lbl_8036E548._2D90[i]._26 = 0;
-        lbl_8036E548._2D90[i]._04 = 0.0f;
-        lbl_8036E548._2D90[i]._08 = 0.0f;
-        lbl_8036E548._2D90[i]._0C = 0.0f;
-        lbl_8036E548._2D90[i]._10 = 0.0f;
-        lbl_8036E548._2D90[i]._14 = 0.0f;
-        lbl_8036E548._2D90[i]._18 = 0.0f;
+        gModelSystem._2D90[i]._26 = 0;
+        gModelSystem._2D90[i]._04 = 0.0f;
+        gModelSystem._2D90[i]._08 = 0.0f;
+        gModelSystem._2D90[i]._0C = 0.0f;
+        gModelSystem._2D90[i]._10 = 0.0f;
+        gModelSystem._2D90[i]._14 = 0.0f;
+        gModelSystem._2D90[i]._18 = 0.0f;
     }
-    lbl_8036E548._3078 = 0;
+    gModelSystem._3078 = 0;
 }
 
 // .text:0x8001F228 size:0x298
@@ -551,44 +551,44 @@ void ModelSystemReset(void) {
     s32 j;
     int k;
 
-    lbl_8036E548._307A = 0;
-    lbl_8036E548._04 = NULL;
-    lbl_8036E548._08 = NULL;
+    gModelSystem._307A = 0;
+    gModelSystem._04 = NULL;
+    gModelSystem._08 = NULL;
     for (i = 0; i < 21; i++) {
-        lbl_8036E548._0C[i] = NULL;
+        gModelSystem._0C[i] = NULL;
     }
-    lbl_8036E548._0060 = NULL;
-    lbl_8036E548._0064 = NULL;
-    lbl_8036E548._0068 = NULL;
-    lbl_8036E548._006C = NULL;
-    lbl_8036E548._70 = 0;
+    gModelSystem._0060 = NULL;
+    gModelSystem._0064 = NULL;
+    gModelSystem._0068 = NULL;
+    gModelSystem._006C = NULL;
+    gModelSystem._70 = 0;
     for (i = 0; i < 13; i++) {
-        lbl_8036E548.actorData[i]._25C = 0;
-        lbl_8036E548.actors[i] = NULL;
+        gModelSystem.actorData[i]._25C = 0;
+        gModelSystem.actors[i] = NULL;
     }
-    lbl_8036E548.files = NULL;
-    lbl_8036E548._2C88 = NULL;
-    lbl_8036E548._2C8C = NULL;
+    gModelSystem.files = NULL;
+    gModelSystem._2C88 = NULL;
+    gModelSystem._2C8C = NULL;
     // The four spans start five pointers apart and overlap inside rowPtrs.
     for (j = 0; j < 16; j++) {
-        lbl_8036E548.bufs[j] = NULL;
+        gModelSystem.bufs[j] = NULL;
         for (k = 0; k < 4; k++) {
-            void** row = &lbl_8036E548.rowPtrs[k * 5];
+            void** row = &gModelSystem.rowPtrs[k * 5];
             row[j] = NULL;
         }
     }
     for (j = 0; j < 13; j++) {
-        lbl_8036E548._2D6A[j] = -1;
+        gModelSystem._2D6A[j] = -1;
     }
-    lbl_8036E548._2D90 = NULL;
-    lbl_8036E548._2D94 = NULL;
-    lbl_8036E548._2D98 = NULL;
-    lbl_8036E548._2D9C = NULL;
-    lbl_8036E548._307C = 0;
-    lbl_8036E548._3085 = 0;
-    lbl_8036E548._308C = NULL;
-    lbl_8036E548._3087 = 0;
-    lbl_8036E548._3086 = 0;
+    gModelSystem._2D90 = NULL;
+    gModelSystem._2D94 = NULL;
+    gModelSystem._2D98 = NULL;
+    gModelSystem._2D9C = NULL;
+    gModelSystem._307C = 0;
+    gModelSystem._3085 = 0;
+    gModelSystem._308C = NULL;
+    gModelSystem._3087 = 0;
+    gModelSystem._3086 = 0;
     DrawShadows(0);
 }
 
@@ -600,12 +600,12 @@ void ModelRenderEnabledSlots(void) {
     } cursor;
     ModelSlot* slot;
 
-    if (lbl_8036E548._307A != 0 && lbl_8036E548._307A != 3) {
+    if (gModelSystem._307A != 0 && gModelSystem._307A != 3) {
         cursor.i = 0;
-        cursor.table = lbl_8036E548._0060;
+        cursor.table = gModelSystem._0060;
         for (; cursor.i < cursor.table->count; cursor.i++) {
-            if (lbl_8036E548.actors[cursor.i] != NULL) {
-                slot = &lbl_8036E548._0060->slots[lbl_8036E548.actors[cursor.i]->_255];
+            if (gModelSystem.actors[cursor.i] != NULL) {
+                slot = &gModelSystem._0060->slots[gModelSystem.actors[cursor.i]->_255];
                 if (slot->node != NULL && slot->_6C != 0) {
                     ACTApplySkin(slot->node);
                 }
@@ -615,15 +615,15 @@ void ModelRenderEnabledSlots(void) {
 }
 
 static inline void drawSceneCallback(s32 cam, s32 pass) {
-    if (lbl_803CB7AC[!lbl_803CBBC0] != NULL) {
-        lbl_803CB7AC[!lbl_803CBBC0](GetCameraSnapshot(cam)->view, pass, 1);
+    if (gModelFrameCallbacks[!gFrameBufferIndex] != NULL) {
+        gModelFrameCallbacks[!gFrameBufferIndex](GetCameraSnapshot(cam)->view, pass, 1);
     }
 }
 
 static inline void drawSceneCallbackLast(s32 cam) {
-    if (lbl_803CB7AC[!lbl_803CBBC0] != NULL) {
-        lbl_803CB7AC[!lbl_803CBBC0](GetCameraSnapshot(cam)->view, 1, 1);
-        lbl_803CB7AC[!lbl_803CBBC0] = NULL;
+    if (gModelFrameCallbacks[!gFrameBufferIndex] != NULL) {
+        gModelFrameCallbacks[!gFrameBufferIndex](GetCameraSnapshot(cam)->view, 1, 1);
+        gModelFrameCallbacks[!gFrameBufferIndex] = NULL;
     }
 }
 
@@ -634,11 +634,11 @@ static inline void drawExtraModels(void) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetCullMode(GX_CULL_BACK);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    for (i = 0; i < lbl_8036E548._0068->count; i++) {
-        slot = &lbl_8036E548._0068->slots[i];
-        if (slot->node != NULL && lbl_8036E548._0068->slots[i]._6C != 0) {
-            if (lbl_8036E548._2D94[i].cb != NULL) {
-                lbl_8036E548._2D94[i].cb(i);
+    for (i = 0; i < gModelSystem._0068->count; i++) {
+        slot = &gModelSystem._0068->slots[i];
+        if (slot->node != NULL && gModelSystem._0068->slots[i]._6C != 0) {
+            if (gModelSystem._2D94[i].cb != NULL) {
+                gModelSystem._2D94[i].cb(i);
             }
             ActorObjectDraw(slot, GetCameraSnapshot(0)->view);
         }
@@ -656,18 +656,18 @@ static inline void updateSceneLights(void) {
     int j;
 
     light = lbl_80367318;
-    if (lbl_8036E548._3085 != 0) {
+    if (gModelSystem._3085 != 0) {
         LITSetAmbientOverride(lbl_800F7478[g_d_GameSettings._54].ambient.a != 0, lbl_800F7478[g_d_GameSettings._54].ambient);
         for (j = 0; j < 4; j++) {
-            LITInitAttn(lbl_8036E548.lights[j], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-            LITInitPos(lbl_8036E548.lights[j], light[j].pos.x, light[j].pos.y, light[j].pos.z);
-            LITInitColor(lbl_8036E548.lights[j], light[j].color);
+            LITInitAttn(gModelSystem.lights[j], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+            LITInitPos(gModelSystem.lights[j], light[j].pos.x, light[j].pos.y, light[j].pos.z);
+            LITInitColor(gModelSystem.lights[j], light[j].color);
             dir.x = light[j].pos.x;
             dir.y = light[j].pos.y;
             dir.z = light[j].pos.z;
             PSVECNormalize(&dir, &dir);
-            LITInitDir(lbl_8036E548.lights[j], dir.x, dir.y, dir.z);
-            LITXForm(lbl_8036E548.lights[j], GetCameraSnapshot(0)->view);
+            LITInitDir(gModelSystem.lights[j], dir.x, dir.y, dir.z);
+            LITXForm(gModelSystem.lights[j], GetCameraSnapshot(0)->view);
         }
     }
 }
@@ -677,53 +677,53 @@ void ModelDrawAllViews(void) {
     s32 i;
 
     GXSetCurrentGXThread();
-    if (lbl_8036E548._307A != 0) {
+    if (gModelSystem._307A != 0) {
         updateSceneLights();
         i = GetNumScreenViews() - 1;
         do {
             SetCurrentCamera(i);
-            if (lbl_8036E548._307A == 3) {
+            if (gModelSystem._307A == 3) {
                 drawSceneCallback(i, 0);
                 drawSceneCallbackLast(i);
-                if (lbl_8036E548._3078 != 0) {
+                if (gModelSystem._3078 != 0) {
                     drawExtraModels();
                 }
-                if (lbl_8036E548._307E != 0) {
+                if (gModelSystem._307E != 0) {
                     drawMinigameOverlay();
                 }
-            } else if (lbl_8036E548._307A == 5) {
+            } else if (gModelSystem._307A == 5) {
                 DrawSlotViewsCopy();
-            } else if (lbl_8036E548._307A == 2) {
+            } else if (gModelSystem._307A == 2) {
                 GXSetZCompLoc(GX_FALSE);
-                ModelDrawEntry(lbl_8036E548._0060, i, GetCameraSnapshot(i)->view);
-            } else if (lbl_8036E548._307A == 4) {
-                ModelDrawEntry(lbl_8036E548._0060, i, GetCameraSnapshot(i)->view);
-                if (lbl_8036E548._3078 != 0) {
+                ModelDrawEntry(gModelSystem._0060, i, GetCameraSnapshot(i)->view);
+            } else if (gModelSystem._307A == 4) {
+                ModelDrawEntry(gModelSystem._0060, i, GetCameraSnapshot(i)->view);
+                if (gModelSystem._3078 != 0) {
                     drawExtraModels();
                 }
                 drawMinigameOverlay();
-            } else if (lbl_8036E548._307A != 0) {
+            } else if (gModelSystem._307A != 0) {
                 drawSceneCallback(i, 0);
-                if (lbl_8036E548._307C != 0) {
-                    ModelDrawEntry(lbl_8036E548._0060, i, GetCameraSnapshot(i)->view);
-                    ActorObjectDrawAll(lbl_8036E548._0064, GetCameraSnapshot(i)->view);
-                    if (lbl_8036E548._3078 != 0) {
+                if (gModelSystem._307C != 0) {
+                    ModelDrawEntry(gModelSystem._0060, i, GetCameraSnapshot(i)->view);
+                    ActorObjectDrawAll(gModelSystem._0064, GetCameraSnapshot(i)->view);
+                    if (gModelSystem._3078 != 0) {
                         drawExtraModels();
                     }
-                    if (lbl_8036E548._3074 != NULL) {
-                        lbl_8036E548._3074(GetCameraSnapshot(i)->view);
-                        lbl_8036E548._3074 = NULL;
+                    if (gModelSystem._3074 != NULL) {
+                        gModelSystem._3074(GetCameraSnapshot(i)->view);
+                        gModelSystem._3074 = NULL;
                     }
                 }
                 drawSceneCallbackLast(i);
-                if (lbl_8036E548._307E != 0) {
+                if (gModelSystem._307E != 0) {
                     drawMinigameOverlay();
                 }
             }
         } while (i-- != 0);
         GXSetScissor(0, 0, 640, 448);
     } else {
-        if (lbl_8036E548._3088 != 0 && lbl_8036E548._307E != 0) {
+        if (gModelSystem._3088 != 0 && gModelSystem._307E != 0) {
             drawSceneCallback(0, 0);
             drawSceneCallbackLast(0);
         }
@@ -743,10 +743,10 @@ void DrawSlotViewsCopy(void) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetCullMode(GX_CULL_BACK);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    for (i = 0; i < lbl_8036E548._0060->count; i++) {
-        actor = lbl_8036E548.actors[i];
+    for (i = 0; i < gModelSystem._0060->count; i++) {
+        actor = gModelSystem.actors[i];
         if (actor != NULL) {
-            slot = &lbl_8036E548._0060->slots[i];
+            slot = &gModelSystem._0060->slots[i];
             if (slot->node != NULL && slot->_6C != 0) {
                 x = actor->pos.x / 1280.0f;
                 y = actor->pos.y / 1280.0f;
@@ -760,13 +760,13 @@ void DrawSlotViewsCopy(void) {
 
 // .text:0x8001E474 size:0x14
 void ClearModelFrameCallbacks(void) {
-    lbl_803CB7AC[0] = NULL;
-    lbl_803CB7AC[1] = NULL;
+    gModelFrameCallbacks[0] = NULL;
+    gModelFrameCallbacks[1] = NULL;
 }
 
 // .text:0x8001E460 size:0x14
 void SetModelFrameCallback(void (*draw)(MtxPtr view, s32, u32)) {
-    lbl_803CB7AC[lbl_803CBBC0] = draw;
+    gModelFrameCallbacks[gFrameBufferIndex] = draw;
 }
 
 // .text:0x8001E0D8 size:0x388
@@ -784,9 +784,9 @@ void ModelDrawEntry(ModelTable* table, int lod, MtxPtr camera) {
     GXSetCullMode(GX_CULL_BACK);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     for (i = 0; i < table->count; i++) {
-        actor = lbl_8036E548.actors[i];
+        actor = gModelSystem.actors[i];
         if (actor != NULL && actor->_25D != 2) {
-            slot = &lbl_8036E548._0060->slots[actor->_255];
+            slot = &gModelSystem._0060->slots[actor->_255];
             if (slot->node != NULL && slot->_6C != 0) {
                 if (alpha != actor->_277) {
                     alpha = actor->_277;
@@ -888,9 +888,9 @@ void ModelListUpdateAnims(ModelTable* table) {
     u8 mask;
 
     for (i = 0; i < table->count; i++) {
-        actor = lbl_8036E548.actors[i];
+        actor = gModelSystem.actors[i];
         if (actor != NULL && actor->_25D != 0) {
-            slot = &lbl_8036E548._0060->slots[actor->_255];
+            slot = &gModelSystem._0060->slots[actor->_255];
             if (slot->node != NULL) {
                 if (slot->_58) {
                     ACTSetAnimation((Actor*)slot->node, slot->anim, NULL, slot->seqNum, 0.0f, slot->_60);
@@ -912,7 +912,7 @@ void ModelListUpdateAnims(ModelTable* table) {
                     view = GetCameraSnapshot(j)->view;
                     shift = j * 3;
                     mask = ~(3 << shift);
-                    if (lbl_8036E548._307A == 5) {
+                    if (gModelSystem._307A == 5) {
                         slot->node->flags = 1;
                     } else {
                         PSMTXTrans(m, actor->pos.x, actor->pos.y, actor->pos.z);
@@ -937,7 +937,7 @@ static inline void updateActorControl(ModelActor* actor) {
     AnimSub* sub;
     ModelSlot* slot;
 
-    slot = &lbl_8036E548._0060->slots[actor->_255];
+    slot = &gModelSystem._0060->slots[actor->_255];
     if (actor->_2C != NULL) {
         sub = &actor->_2C->state.sub;
     } else {
@@ -952,7 +952,7 @@ static inline void updateActorControl(ModelActor* actor) {
     }
     slot->_6C = actor->_25D;
     CTRLSetRotation(&slot->ctrl, 57.295776f * actor->_40.x, 57.295776f * actor->_40.y, 57.295776f * actor->_40.z);
-    scale = charSizeMultipliers[actor->_252][lbl_8036E548._307A == 5];
+    scale = charSizeMultipliers[actor->_252][gModelSystem._307A == 5];
     CTRLSetScale(&slot->ctrl, scale, scale, scale);
     if (lbl_803CBC3C[0] != 0) {
         slot->speed = 0.0f;
@@ -1009,11 +1009,11 @@ static inline void updateActorNodes(void) {
     ModelActor* actor;
 
     for (i = 0; i < 13; i++) {
-        actor = lbl_8036E548.actors[i];
+        actor = gModelSystem.actors[i];
         if (actor == NULL) {
             continue;
         }
-        slot = &lbl_8036E548._0060->slots[actor->_255];
+        slot = &gModelSystem._0060->slots[actor->_255];
         switch (actor->_252) {
         case 19:
             fn_8004B6EC(actor, slot);
@@ -1060,7 +1060,7 @@ static inline void applyActorAnimations(Vec* v, ModelActor* actor) {
     ModelPose* pose;
     ModelPose* pose2;
 
-    slot = &lbl_8036E548._0060->slots[actor->_255];
+    slot = &gModelSystem._0060->slots[actor->_255];
     if (!(slot->node->flags & 9)) {
         return;
     }
@@ -1079,16 +1079,16 @@ static inline void applyActorAnimations(Vec* v, ModelActor* actor) {
     pose = actor->_30;
     if (pose != NULL && pose->parts[0].state.hdr != NULL && pose->parts[1].state.hdr != NULL && pose->_CC != 0) {
         if (actor->_62 >= 58 && actor->_62 <= 60 && actor->_25B == 0) {
-            slot = &lbl_8036E548._013C->slots[pose->parts[0].modelSlot];
+            slot = &gModelSystem._013C->slots[pose->parts[0].modelSlot];
             AnimApplyKeys((struct Model*)slot, pose->parts[0].state.file, (struct AnimSub*)&pose->parts[1].state.sub, PickPoseAnimation(actor, 0));
             pose2 = actor->_30;
-            partSlot = &lbl_8036E548._013C->slots[pose2->parts[1].modelSlot];
+            partSlot = &gModelSystem._013C->slots[pose2->parts[1].modelSlot];
             AnimApplyKeys((struct Model*)partSlot, pose->parts[1].state.file, (struct AnimSub*)&pose2->parts[0].state.sub, PickPoseAnimation(actor, 1));
         } else {
-            slot = &lbl_8036E548._013C->slots[pose->parts[0].modelSlot];
+            slot = &gModelSystem._013C->slots[pose->parts[0].modelSlot];
             AnimApplyKeys((struct Model*)slot, pose->parts[0].state.file, (struct AnimSub*)&pose->parts[0].state.sub, PickPoseAnimation(actor, 1));
             pose2 = actor->_30;
-            partSlot = &lbl_8036E548._013C->slots[pose2->parts[1].modelSlot];
+            partSlot = &gModelSystem._013C->slots[pose2->parts[1].modelSlot];
             AnimApplyKeys((struct Model*)partSlot, pose2->parts[1].state.file, (struct AnimSub*)&pose2->parts[1].state.sub, PickPoseAnimation(actor, 0));
         }
     }
@@ -1105,17 +1105,17 @@ void ModelSystemUpdate(void) {
     ModelPose* pose;
     int j;
 
-    if (lbl_8036E548._307A != 0 && lbl_8036E548._307C != 0) {
-        if (lbl_80366158._28 != 0) {
+    if (gModelSystem._307A != 0 && gModelSystem._307C != 0) {
+        if (gSystem._28 != 0) {
             lbl_803CBC3C[0] = 1;
         }
         ModelSlotsDispatchEvents(&done);
         updateActorNodes();
-        for (j = 0; j < lbl_8036E548._0060->count; j++) {
-            lbl_8036E548._0060->slots[j]._6C = 0;
+        for (j = 0; j < gModelSystem._0060->count; j++) {
+            gModelSystem._0060->slots[j]._6C = 0;
         }
         for (i = 0; i < 13; i++) {
-            actor = lbl_8036E548.actors[i];
+            actor = gModelSystem.actors[i];
             if (actor == NULL) {
                 continue;
             }
@@ -1131,72 +1131,72 @@ void ModelSystemUpdate(void) {
                 }
             }
         }
-        ModelListUpdateAnims(lbl_8036E548._0060);
+        ModelListUpdateAnims(gModelSystem._0060);
         for (i = 0; i < 13; i++) {
-            model = lbl_8036E548.actors[i];
+            model = gModelSystem.actors[i];
             if (model == NULL || model->_25D == 0) {
                 continue;
             }
             applyActorAnimations(&v, model);
         }
-        if (lbl_8036E548._307A == 2) {
+        if (gModelSystem._307A == 2) {
             lbl_803CBC3C[0] = 0;
             return;
         }
         lbl_803CBC3C[0] = 0;
-        if (lbl_8036E548._2D90 != NULL) {
-            if (lbl_8036E548._2D90[5]._26 != 0) {
-                AnimCursor_Advance((struct AnimSub*)&lbl_8036E548.anim0.sub);
-                AnimApplyKeys((struct Model*)&lbl_8036E548._0064->slots[5], lbl_8036E548.anim0.file, (struct AnimSub*)&lbl_8036E548.anim0.sub, -1);
+        if (gModelSystem._2D90 != NULL) {
+            if (gModelSystem._2D90[5]._26 != 0) {
+                AnimCursor_Advance((struct AnimSub*)&gModelSystem.anim0.sub);
+                AnimApplyKeys((struct Model*)&gModelSystem._0064->slots[5], gModelSystem.anim0.file, (struct AnimSub*)&gModelSystem.anim0.sub, -1);
             }
-            if (lbl_8036E548._2D90[6]._26 != 0) {
-                AnimCursor_Advance((struct AnimSub*)&lbl_8036E548.anim1.sub);
-                AnimApplyKeys((struct Model*)&lbl_8036E548._0064->slots[6], lbl_8036E548.anim1.file, (struct AnimSub*)&lbl_8036E548.anim1.sub, -1);
+            if (gModelSystem._2D90[6]._26 != 0) {
+                AnimCursor_Advance((struct AnimSub*)&gModelSystem.anim1.sub);
+                AnimApplyKeys((struct Model*)&gModelSystem._0064->slots[6], gModelSystem.anim1.file, (struct AnimSub*)&gModelSystem.anim1.sub, -1);
             }
             for (i = 0; i < 25; i++) {
-                e = &lbl_8036E548._2D90[i];
+                e = &gModelSystem._2D90[i];
                 if (i == 4) {
                     e->_26 = 0;
-                    lbl_8036E548._0064->slots[i]._6C = e->_26;
+                    gModelSystem._0064->slots[i]._6C = e->_26;
                 }
-                lbl_8036E548._0064->slots[i]._6C = e->_26 & 1;
+                gModelSystem._0064->slots[i]._6C = e->_26 & 1;
                 if (e->_26 != 0) {
-                    CTRLSetTranslation(&lbl_8036E548._0064->slots[i].ctrl, e->_04, e->_08, e->_0C);
-                    CTRLSetRotation(&lbl_8036E548._0064->slots[i].ctrl, 57.295776f * e->_10, 57.295776f * e->_14, 57.295776f * e->_18);
+                    CTRLSetTranslation(&gModelSystem._0064->slots[i].ctrl, e->_04, e->_08, e->_0C);
+                    CTRLSetRotation(&gModelSystem._0064->slots[i].ctrl, 57.295776f * e->_10, 57.295776f * e->_14, 57.295776f * e->_18);
                 }
             }
-            ActorObjectUpdateAll(lbl_8036E548._0064, GetCameraSnapshot(0)->view);
+            ActorObjectUpdateAll(gModelSystem._0064, GetCameraSnapshot(0)->view);
         }
-        if (lbl_8036E548._3078 != 0) {
-            for (i = 0; i < lbl_8036E548._3078; i++) {
-                e = &lbl_8036E548._2D94[i];
-                lbl_8036E548._0068->slots[i]._6C = e->_26 & 1;
+        if (gModelSystem._3078 != 0) {
+            for (i = 0; i < gModelSystem._3078; i++) {
+                e = &gModelSystem._2D94[i];
+                gModelSystem._0068->slots[i]._6C = e->_26 & 1;
                 if (e->_26 != 0) {
-                    CTRLSetTranslation(&lbl_8036E548._0068->slots[i].ctrl, e->_04, e->_08, e->_0C);
-                    CTRLSetRotation(&lbl_8036E548._0068->slots[i].ctrl, 57.295776f * e->_10, 57.295776f * e->_14, 57.295776f * e->_18);
+                    CTRLSetTranslation(&gModelSystem._0068->slots[i].ctrl, e->_04, e->_08, e->_0C);
+                    CTRLSetRotation(&gModelSystem._0068->slots[i].ctrl, 57.295776f * e->_10, 57.295776f * e->_14, 57.295776f * e->_18);
                 }
             }
-            ActorObjectUpdateAll(lbl_8036E548._0068, GetCameraSnapshot(0)->view);
+            ActorObjectUpdateAll(gModelSystem._0068, GetCameraSnapshot(0)->view);
         }
-        if (lbl_8036E548._3070 != NULL) {
-            lbl_8036E548._3070(GetCameraSnapshot(0)->view);
-            lbl_8036E548._3070 = NULL;
+        if (gModelSystem._3070 != NULL) {
+            gModelSystem._3070(GetCameraSnapshot(0)->view);
+            gModelSystem._3070 = NULL;
         }
     }
 }
 
 static inline ModelNode* partModel(ModelPose* pose, int part) {
     if (part & 1) {
-        return lbl_8036E548._013C->slots[pose->parts[1].modelSlot].node;
+        return gModelSystem._013C->slots[pose->parts[1].modelSlot].node;
     } else {
-        return lbl_8036E548._013C->slots[pose->parts[0].modelSlot].node;
+        return gModelSystem._013C->slots[pose->parts[0].modelSlot].node;
     }
 }
 
 // .text:0x8001D180 size:0x154
 void ModelSetPartVisible(int idx, int part, BOOL restore) {
     ModelPose* pose;
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
     ModelNode** p;
     ModelNode* model;
     int n;
@@ -1206,7 +1206,7 @@ void ModelSetPartVisible(int idx, int part, BOOL restore) {
     int k;
 
     if (actor != NULL) {
-        joint = lbl_8036E548.actors[idx]->joints[lbl_803CB7B4[part]];
+        joint = gModelSystem.actors[idx]->joints[lbl_803CB7B4[part]];
     } else {
         joint = 0xFFFF;
     }
@@ -1245,26 +1245,26 @@ void ModelSetPartVisible(int idx, int part, BOOL restore) {
 
 // .text:0x8001D148 size:0x38
 void fn_8001D148(s32 idx, f32 x, f32 y, f32 z) {
-    CTRLSetScale(&lbl_8036E548._0064->slots[idx].ctrl, x, y, z);
+    CTRLSetScale(&gModelSystem._0064->slots[idx].ctrl, x, y, z);
 }
 
 // .text:0x8001D110 size:0x38
 void fn_8001D110(s32 idx, f32 x, f32 y, f32 z) {
-    CTRLSetScale(&lbl_8036E548._0068->slots[idx].ctrl, x, y, z);
+    CTRLSetScale(&gModelSystem._0068->slots[idx].ctrl, x, y, z);
 }
 
 // .text:0x8001D0D0 size:0x40
 void ModelSetScale(s32 idx, f32 scale) {
-    CTRLSetScale(&lbl_8036E548._0068->slots[idx].ctrl, scale, scale, scale);
+    CTRLSetScale(&gModelSystem._0068->slots[idx].ctrl, scale, scale, scale);
 }
 
 // .text:0x8001D074 size:0x5C
 void ModelSetCastShadow(s32 idx, BOOL on) {
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
     ModelNode* node;
 
     if (actor != NULL) {
-        node = lbl_8036E548._0060->slots[actor->_255].node;
+        node = gModelSystem._0060->slots[actor->_255].node;
         if (on) {
             node->flags |= 4;
         } else {
@@ -1278,10 +1278,10 @@ void ModelListBindLights(void) {
     int i;
 
     ModelAllocSceneLights();
-    if (lbl_8036E548._006C != NULL) {
-        for (i = 0; i < lbl_8036E548._006C->count; i++) {
-            ActorObjectSetDrawArgs(&lbl_8036E548._006C->slots[i], 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1],
-                        lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
+    if (gModelSystem._006C != NULL) {
+        for (i = 0; i < gModelSystem._006C->count; i++) {
+            ActorObjectSetDrawArgs(&gModelSystem._006C->slots[i], 4, gModelSystem.lights[0], gModelSystem.lights[1],
+                        gModelSystem.lights[2], gModelSystem.lights[3]);
         }
     }
 }
@@ -1292,7 +1292,7 @@ void ModelAllocSceneLights(void) {
     int id;
     int i;
 
-    lbl_8036E548._3085 = 4;
+    gModelSystem._3085 = 4;
     if (g_d_GameSettings.GameModeSelected == 7) {
         id = g_d_GameSettings.StadiumID + 7;
     } else {
@@ -1304,10 +1304,10 @@ void ModelAllocSceneLights(void) {
         LITSetAmbientOverride(1, lbl_800F7478[g_d_GameSettings._54].ambient);
     }
     for (i = 0; i < 4; i++) {
-        LITAlloc(&lbl_8036E548.lights[i]);
-        LITInitAttn(lbl_8036E548.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-        LITInitPos(lbl_8036E548.lights[i], lights[i].pos.x, lights[i].pos.y, lights[i].pos.z);
-        LITInitColor(lbl_8036E548.lights[i], lights[i].color);
+        LITAlloc(&gModelSystem.lights[i]);
+        LITInitAttn(gModelSystem.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+        LITInitPos(gModelSystem.lights[i], lights[i].pos.x, lights[i].pos.y, lights[i].pos.z);
+        LITInitColor(gModelSystem.lights[i], lights[i].color);
     }
 }
 
@@ -1358,7 +1358,7 @@ BOOL fn_8001C920(int id) {
     int idx;
 
     if (lbl_803CBC3C[1] == 0) {
-        if (lbl_803C6CF8.transfer.idle != 1) {
+        if (gDvdSys.transfer.idle != 1) {
             goto fail;
         }
         lbl_803CBC3C[1] = 1;
@@ -1369,12 +1369,12 @@ BOOL fn_8001C920(int id) {
         } else {
             idx = id * 19 + 5;
         }
-        ARAMTransfer(&lbl_803CB790[idx], lbl_8036E548._2CE4, 0, 0);
+        ARAMTransfer(&lbl_803CB790[idx], gModelSystem._2CE4, 0, 0);
         lbl_803CBC3C[1] = 2;
-    } else if (lbl_803CBC3C[1] == 2 && lbl_803C6CF8.transfer.idle == 1) {
-        ANIMGet(lbl_8036E548._2CE4);
-        if (lbl_8036E548.actors[0]->anims[3] == NULL) {
-            lbl_8036E548.actors[0]->anims[3] = lbl_8036E548._2CE4;
+    } else if (lbl_803CBC3C[1] == 2 && gDvdSys.transfer.idle == 1) {
+        ANIMGet(gModelSystem._2CE4);
+        if (gModelSystem.actors[0]->anims[3] == NULL) {
+            gModelSystem.actors[0]->anims[3] = gModelSystem._2CE4;
         }
         return TRUE;
     }
@@ -1392,10 +1392,10 @@ int fn_8001C67C_animation(int charId, int idx) {
     int n;
 
     if (lbl_803CBC3C[2] == 0) {
-        if (lbl_803C6CF8.transfer.idle != 1) {
+        if (gDvdSys.transfer.idle != 1) {
             return FALSE;
         }
-        slot = &lbl_8036E548._0064->slots[4];
+        slot = &gModelSystem._0064->slots[4];
         actor = (Actor*)slot->node;
         pipe = actor->boneArray[0]->animPipe;
         if (pipe != NULL && pipe->currentTrack != NULL) {
@@ -1416,10 +1416,10 @@ int fn_8001C67C_animation(int charId, int idx) {
             } else {
                 n = charId * 19 + 2;
             }
-            ARAMTransfer(&lbl_803CB790[n], lbl_8036E548.rows[0]._0C, 0, 0);
+            ARAMTransfer(&lbl_803CB790[n], gModelSystem.rows[0]._0C, 0, 0);
         } else {
-            if (charId == lbl_8036E548._2D50) {
-                memcpy(lbl_8036E548.bufs[0], lbl_8036E548._2D48, lbl_8036E548._2D4C);
+            if (charId == gModelSystem._2D50) {
+                memcpy(gModelSystem.bufs[0], gModelSystem._2D48, gModelSystem._2D4C);
                 goto load;
             }
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -1427,23 +1427,23 @@ int fn_8001C67C_animation(int charId, int idx) {
             } else {
                 n = charId * 19 + 2;
             }
-            ARAMTransfer(&lbl_803CB790[n], lbl_8036E548.bufs[0], 0, 0);
+            ARAMTransfer(&lbl_803CB790[n], gModelSystem.bufs[0], 0, 0);
         }
         lbl_803CBC3C[2] = 2;
-    } else if (lbl_803CBC3C[2] == 2 && lbl_803C6CF8.transfer.idle == 1) {
+    } else if (lbl_803CBC3C[2] == 2 && gDvdSys.transfer.idle == 1) {
         if (g_d_GameSettings.minigamesEnabled) {
-            ANIMGet(lbl_8036E548.rows[0]._0C);
-            if (lbl_8036E548.actors[idx]->anims[0] == NULL) {
-                lbl_8036E548.actors[idx]->anims[0] = lbl_8036E548.rows[0]._0C;
+            ANIMGet(gModelSystem.rows[0]._0C);
+            if (gModelSystem.actors[idx]->anims[0] == NULL) {
+                gModelSystem.actors[idx]->anims[0] = gModelSystem.rows[0]._0C;
             }
         } else {
         load:
-            ANIMGet(lbl_8036E548.bufs[0]);
-            if (lbl_8036E548.actors[idx]->anims[0] == NULL) {
-                lbl_8036E548.actors[idx]->anims[0] = lbl_8036E548.bufs[0];
+            ANIMGet(gModelSystem.bufs[0]);
+            if (gModelSystem.actors[idx]->anims[0] == NULL) {
+                gModelSystem.actors[idx]->anims[0] = gModelSystem.bufs[0];
             }
         }
-        lbl_8036E548._2D68 = charId;
+        gModelSystem._2D68 = charId;
         return TRUE;
     }
     lbl_803CBC3C[0] = 0;
@@ -1453,18 +1453,18 @@ int fn_8001C67C_animation(int charId, int idx) {
 // .text:0x8001C588 size:0xF4
 BOOL fn_8001C588(int id) {
     if (lbl_803CBC3C[3] == 0) {
-        if (lbl_803C6CF8.transfer.idle != 1) {
+        if (gDvdSys.transfer.idle != 1) {
             goto fail;
         }
         lbl_803CBC3C[3] = 1;
     }
     if (lbl_803CBC3C[3] == 1) {
-        ARAMTransfer(&lbl_803CB790[id * 19 + 6], lbl_8036E548._2CE8, 0, 0);
+        ARAMTransfer(&lbl_803CB790[id * 19 + 6], gModelSystem._2CE8, 0, 0);
         lbl_803CBC3C[3] = 2;
-    } else if (lbl_803CBC3C[3] == 2 && lbl_803C6CF8.transfer.idle == 1) {
-        ANIMGet(lbl_8036E548._2CE8);
-        if (lbl_8036E548.actors[1]->anims[4] == NULL) {
-            lbl_8036E548.actors[1]->anims[4] = lbl_8036E548._2CE8;
+    } else if (lbl_803CBC3C[3] == 2 && gDvdSys.transfer.idle == 1) {
+        ANIMGet(gModelSystem._2CE8);
+        if (gModelSystem.actors[1]->anims[4] == NULL) {
+            gModelSystem.actors[1]->anims[4] = gModelSystem._2CE8;
         }
         return TRUE;
     }
@@ -1478,20 +1478,20 @@ void ModelResetMotionState(void) {
     int i;
 
     for (i = 0; i < 13; i++) {
-        lbl_8036E548.actorData[i]._60 = -1;
-        lbl_8036E548.actorData[i]._62 = -1;
-        lbl_8036E548.actorData[i]._64 = -1;
-        lbl_8036E548.actorData[i]._66 = -1;
-        lbl_8036E548.actorData[i]._68 = 0;
-        lbl_8036E548.actorData[i]._6A = 0;
-        lbl_8036E548.actorData[i]._25E = 1;
-        lbl_8036E548.actorData[i].loop = 0;
-        lbl_8036E548.actorData[i].noRoot = 0;
-        lbl_8036E548.actorData[i]._268 = 0;
-        lbl_8036E548.actorData[i].blend = 0;
-        lbl_8036E548.actorData[i].nextBlend = 0;
-        lbl_8036E548.actorData[i].queuedBlend = 0;
-        lbl_8036E548.actorData[i]._26F = 0;
+        gModelSystem.actorData[i]._60 = -1;
+        gModelSystem.actorData[i]._62 = -1;
+        gModelSystem.actorData[i]._64 = -1;
+        gModelSystem.actorData[i]._66 = -1;
+        gModelSystem.actorData[i]._68 = 0;
+        gModelSystem.actorData[i]._6A = 0;
+        gModelSystem.actorData[i]._25E = 1;
+        gModelSystem.actorData[i].loop = 0;
+        gModelSystem.actorData[i].noRoot = 0;
+        gModelSystem.actorData[i]._268 = 0;
+        gModelSystem.actorData[i].blend = 0;
+        gModelSystem.actorData[i].nextBlend = 0;
+        gModelSystem.actorData[i].queuedBlend = 0;
+        gModelSystem.actorData[i]._26F = 0;
     }
 }
 
@@ -1505,17 +1505,17 @@ void ModelSlotsDispatchEvents(u32* done) {
 
     *done = 0;
     for (i = 0; i < 13; i++) {
-        actor = lbl_8036E548.actors[i];
+        actor = gModelSystem.actors[i];
         if (actor == NULL || actor->_25D == 0) {
             continue;
         }
-        if (actor->_6A < 600 && lbl_80366158._28 == 0 && lbl_803CBC3C[0] == 0 && actor->_26F == 0) {
+        if (actor->_6A < 600 && gSystem._28 == 0 && lbl_803CBC3C[0] == 0 && actor->_26F == 0) {
             actor->_6A++;
         }
         end = 1.0f;
-        joint = getActorJoint(lbl_8036E548.actors[i], 4);
+        joint = getActorJoint(gModelSystem.actors[i], 4);
         if (joint != 0xFFFF) {
-            end = ACTGetBoneAnimTimeLeft(lbl_8036E548._0060->slots[actor->_255].node, joint, lbl_8036E548._0060);
+            end = ACTGetBoneAnimTimeLeft(gModelSystem._0060->slots[actor->_255].node, joint, gModelSystem._0060);
         }
         actor->_68 = end / actor->_4C;
         if (actor->_70 >= 0) {
@@ -1557,7 +1557,7 @@ void ModelSlotsDispatchEvents(u32* done) {
             }
             actor->_25E = 0;
         } else {
-            frames = ACTGetAnimTime(lbl_8036E548._0060->slots[actor->_255].node, lbl_8036E548._0060);
+            frames = ACTGetAnimTime(gModelSystem._0060->slots[actor->_255].node, gModelSystem._0060);
         }
         if (lbl_803CBC3C[0] == 0) {
             ModelDispatchEvent(actor, actor->_62, StadiumImpactFxKind(g_d_GameSettings.StadiumID, actor->_275), frames);
@@ -1567,13 +1567,13 @@ void ModelSlotsDispatchEvents(u32* done) {
 
 // .text:0x8001BE50 size:0x3E4
 void fn_8001BE50(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8 blend) {
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
     ModelSlot* slot;
     int set;
     ANIMBank* bank;
     f32 speed = 0.0f;
     int seq;
-    if (lbl_8036E548.actors[idx] == NULL) {
+    if (gModelSystem.actors[idx] == NULL) {
         return;
     }
     slot = ModelGetActorRef(actor);
@@ -1584,7 +1584,7 @@ void fn_8001BE50(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8
         ACTSetBoneFlags(actor->models[0], getActorJoint(actor, 4), 0xD);
     } else {
         ACTSetBoneFlags(actor->models[0], getActorJoint(actor, 4), 1);
-        ACTSetBoneFlags(slot->node, lbl_8036E548.actors[idx] != NULL ? lbl_8036E548.actors[idx]->joints[4] : 0xFFFF, 1);
+        ACTSetBoneFlags(slot->node, gModelSystem.actors[idx] != NULL ? gModelSystem.actors[idx]->joints[4] : 0xFFFF, 1);
         fn_800B2B4C(slot->node, 0.125f);
         slot->node->_8C = 0.0f;
     }
@@ -1640,7 +1640,7 @@ void fn_8001BE50(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8
 
 // .text:0x8001BA44 size:0x40C
 void ModelPlayClip(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, u8 blend) {
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
     ModelSlot* slot;
     int set;
     ANIMBank* bank;
@@ -1655,10 +1655,10 @@ void ModelPlayClip(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, 
         speed = 1.0f / blend;
     }
     if (actor->_26C == 0) {
-        ACTSetBoneFlags(actor->models[0], getActorJoint(lbl_8036E548.actors[idx], 4), 0xD);
+        ACTSetBoneFlags(actor->models[0], getActorJoint(gModelSystem.actors[idx], 4), 0xD);
     } else {
-        ACTSetBoneFlags(actor->models[0], getActorJoint(lbl_8036E548.actors[idx], 4), 1);
-        ACTSetBoneFlags(slot->node, lbl_8036E548.actors[idx] != NULL ? lbl_8036E548.actors[idx]->joints[4] : 0xFFFF, 1);
+        ACTSetBoneFlags(actor->models[0], getActorJoint(gModelSystem.actors[idx], 4), 1);
+        ACTSetBoneFlags(slot->node, gModelSystem.actors[idx] != NULL ? gModelSystem.actors[idx]->joints[4] : 0xFFFF, 1);
         fn_800B2B4C(slot->node, 0.125f);
         slot->node->_8C = 0.0f;
     }
@@ -1727,7 +1727,7 @@ void ModelPlayClip(int idx, int anim, u8 loop, u8 noRoot, s16 frame, u8 mirror, 
 
 // .text:0x8001B990 size:0xB4
 void AnimateCharacter(s32 idx, int anim, int a, u8 mode, int b, int c, int d, int e) {
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
 
     if (actor == NULL) {
         return;
@@ -1752,13 +1752,13 @@ void AnimateCharacter(s32 idx, int anim, int a, u8 mode, int b, int c, int d, in
     }
     actor->_66 = -1;
     if ((anim >= 0x3F && anim < 0x4B) || (anim >= 0x4B && anim < 0x69)) {
-        lbl_8036E548.actors[idx]->_26D = 1;
+        gModelSystem.actors[idx]->_26D = 1;
     }
 }
 
 // .text:0x8001B918 size:0x78
 void QueueCharacterAnimation(s32 idx, int anim, int a, int b, int c, int d, int e) {
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
 
     actor->_66 = anim;
     actor->_6E = c;
@@ -1772,14 +1772,14 @@ void QueueCharacterAnimation(s32 idx, int anim, int a, int b, int c, int d, int 
         actor->queuedBlend = e;
     }
     if ((anim >= 0x3F && anim < 0x4B) || (anim >= 0x4B && anim < 0x69)) {
-        lbl_8036E548.actors[idx]->_26E = 1;
+        gModelSystem.actors[idx]->_26E = 1;
     }
 }
 
 // .text:0x8001B80C size:0x10C
 BOOL getAnimRelatedCoordinates(int idx, int joint, VecXYZ* out) {
     Vec v;
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
     ModelSlot* slot;
     int j;
 
@@ -1793,7 +1793,7 @@ BOOL getAnimRelatedCoordinates(int idx, int joint, VecXYZ* out) {
         out->z = 0.0f;
         return FALSE;
     }
-    slot = &lbl_8036E548._0060->slots[actor->_255];
+    slot = &gModelSystem._0060->slots[actor->_255];
     ACTGetBonePosition(slot->node, j, &v);
     out->x = v.x;
     out->y = v.y;
@@ -1806,7 +1806,7 @@ BOOL getAnimRelatedCoordinates(int idx, int joint, VecXYZ* out) {
 
 // .text:0x8001B728 size:0xE4
 BOOL ModelPartTransformPoint(int idx, int joint, Vec* out) {
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
     ModelSlot* slot;
     int j;
 
@@ -1817,7 +1817,7 @@ BOOL ModelPartTransformPoint(int idx, int joint, Vec* out) {
     if (j == 0xFFFF) {
         return FALSE;
     }
-    slot = &lbl_8036E548._0060->slots[actor->_255];
+    slot = &gModelSystem._0060->slots[actor->_255];
     ACTTransformByBoneMtx(slot->node, j, out);
     out->x = out->x + actor->pos.x;
     out->y = out->y + actor->pos.y;
@@ -1827,7 +1827,7 @@ BOOL ModelPartTransformPoint(int idx, int joint, Vec* out) {
 
 // .text:0x8001B5EC size:0x13C
 void fn_8001B5EC(int idx, BOOL alt) {
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
 
     if (actor != NULL) {
         int slot = actor->_255;
@@ -1841,7 +1841,7 @@ void fn_8001B5EC(int idx, BOOL alt) {
 
 // .text:0x8001B4D8 size:0x114
 void ModelApplyRootOffset(int idx, BOOL apply) {
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
     Vec d;
 
     if (actor != NULL) {
@@ -1859,7 +1859,7 @@ void ModelApplyRootOffset(int idx, BOOL apply) {
 // .text:0x8001B35C size:0x17C
 int fn_8001B35C(int idx, int side) {
     Vec v;
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
     ModelSlot* slot;
     int jointIdx = 1;
     int steps = 0;
@@ -1887,7 +1887,7 @@ int fn_8001B35C(int idx, int side) {
         if (j == 0xFFFF) {
             y = 0.0f;
         } else {
-            slot = &lbl_8036E548._0060->slots[actor->_255];
+            slot = &gModelSystem._0060->slots[actor->_255];
             ACTGetBonePosition(slot->node, j, &v);
             y = v.y;
             y += actor->pos.y;
@@ -1919,11 +1919,11 @@ int fn_8001B35C(int idx, int side) {
 
 // .text:0x8001B308 size:0x54
 void fn_8001B308(int idx, BOOL on) {
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
     ModelSlot* slot;
 
     if (actor != NULL) {
-        slot = &lbl_8036E548._0060->slots[actor->_255];
+        slot = &gModelSystem._0060->slots[actor->_255];
         if (!on) {
             slot->_68 = NULL;
         } else {
@@ -1934,7 +1934,7 @@ void fn_8001B308(int idx, BOOL on) {
 
 // .text:0x8001B2D0 size:0x38
 void ReplaySaveModelSlots(void) {
-    memcpy(lbl_8036C4FC, lbl_8036E548.actorData, sizeof(lbl_8036E548.actorData));
+    memcpy(lbl_8036C4FC, gModelSystem.actorData, sizeof(gModelSystem.actorData));
 }
 
 // .text:0x8001B224 size:0xAC
@@ -1942,9 +1942,9 @@ void ReplayRestoreModelSlots(void) {
     int i;
     ModelActor* actor;
 
-    memcpy(lbl_8036E548.actorData, lbl_8036C4FC, sizeof(lbl_8036E548.actorData));
+    memcpy(gModelSystem.actorData, lbl_8036C4FC, sizeof(gModelSystem.actorData));
     for (i = 0; i < 13; i++) {
-        actor = lbl_8036E548.actors[i];
+        actor = gModelSystem.actors[i];
         if (actor != NULL && (actor->_25D != 0 || i <= 8)) {
             fn_8001BE50(i, actor->_62, actor->loop, actor->noRoot, actor->_6A + 1, actor->mirror, 0);
         }
@@ -1953,12 +1953,12 @@ void ReplayRestoreModelSlots(void) {
 
 // .text:0x8001B214 size:0x10
 void ModelSetFrameHook(void (*callback)(void)) {
-    lbl_8036E548._308C = callback;
+    gModelSystem._308C = callback;
 }
 
 // .text:0x8001B200 size:0x14
 void ModelClearFrameHook(void) {
-    lbl_8036E548._308C = NULL;
+    gModelSystem._308C = NULL;
 }
 
 // .text:0x8001AF98 size:0x268
@@ -1975,8 +1975,8 @@ void ModelRenderShadowMap(void) {
     u32 height;
     BOOL alt = g_d_GameSettings.GameModeSelected == 6;
 
-    if (lbl_8036E548._3087 != 0 && GetShadowsOff() == 0) {
-        DrawShadows(lbl_8036E548._3086);
+    if (gModelSystem._3087 != 0 && GetShadowsOff() == 0) {
+        DrawShadows(gModelSystem._3086);
     } else {
         DrawShadows(0);
         return;
@@ -2002,11 +2002,11 @@ void ModelRenderShadowMap(void) {
         shadow.target = GetCameraSnapshot(0)->target;
         shadow.up = GetCameraSnapshot(0)->up;
         PSMTXCopy(GetCameraSnapshot(0)->view, shadow.view);
-        ShadowBeginPass(lbl_8036E548._0060, &shadow);
+        ShadowBeginPass(gModelSystem._0060, &shadow);
         ShadowSetDrawCallback(ModelDrawShadowDecal);
-        ShadowDrawCasters(lbl_8036E548._0060);
-        if (lbl_8036E548._308C != NULL) {
-            lbl_8036E548._308C();
+        ShadowDrawCasters(gModelSystem._0060);
+        if (gModelSystem._308C != NULL) {
+            gModelSystem._308C();
         }
         if (alt) {
             ShadowCaptureToUITexture();
@@ -2039,7 +2039,7 @@ void ModelDrawShadowDecal(void* model, MtxPtr view) {
     u8 c;
 
     alt = g_d_GameSettings.GameModeSelected == 6;
-    actor = &lbl_8036E548.actorData[((ModelSlot*)model)->actorIdx];
+    actor = &gModelSystem.actorData[((ModelSlot*)model)->actorIdx];
     if (actor->_25D == 3) {
         y = actor->pos.y;
         if (y < 0.0f) {
@@ -2108,36 +2108,36 @@ void fn_8001AAA4(void) {
     task = fn_800B0A5C_insertQueue(challengeMapRelated, 0);
     task->_14 = 0;
     task->_0C->_10 = 0;
-    lbl_8036E548._3082 = 0;
+    gModelSystem._3082 = 0;
     lbl_803CBBF0 = 0;
 }
 
 static inline void relocateWorkFiles(void) {
-    void** base = lbl_8036E548.files;
+    void** base = gModelSystem.files;
     s32 i;
 
     for (i = 0; i < 80; i++) {
-        lbl_8036E548.files[i] = (u8*)base + (u32)base[i];
+        gModelSystem.files[i] = (u8*)base + (u32)base[i];
     }
 }
 
 // .text:0x8001A6B0 size:0x3F4
 void challengeMapRelated(void) {
-    ModelLoadReq* req = lbl_803CC1B8;
+    ModelLoadReq* req = gCurrentTask;
     ModelLoadReq* task;
     Vec light;
     Vec dir;
     f32 len;
 
-    if (lbl_8036E548._3082 != 0) {
+    if (gModelSystem._3082 != 0) {
         return;
     }
     switch (req->_14) {
     case 0:
-        lbl_8036E548._2D77 = 0;
-        lbl_8036E548._2D7B = 0;
-        lbl_8036E548._2D7C = 0;
-        lbl_8036E548._2D7A = 0;
+        gModelSystem._2D77 = 0;
+        gModelSystem._2D7B = 0;
+        gModelSystem._2D7C = 0;
+        gModelSystem._2D7A = 0;
         req->_16 = 0;
         req->_18 = 0;
         req->_14 = 1;
@@ -2152,11 +2152,11 @@ void challengeMapRelated(void) {
         task->_14 = 0;
         task->_16 = 0;
         task->_17 = 0xFF;
-        lbl_8036E548._307B = 1;
+        gModelSystem._307B = 1;
         req->_14++;
         break;
     case 3:
-        if (lbl_8036E548._307B == 0) {
+        if (gModelSystem._307B == 0) {
             req->_14 = 6;
         }
         break;
@@ -2165,21 +2165,21 @@ void challengeMapRelated(void) {
         dir.y = -lbl_80367318[0].pos.y;
         dir.z = -lbl_80367318[0].pos.z;
         len = dolsqrtf2(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-        lbl_8036E548._3087 = 1;
+        gModelSystem._3087 = 1;
         dir.x /= len;
         dir.y /= len;
         dir.z /= len;
         SetShadowsOff(0);
-        lbl_8036E548._3086 = 1;
+        gModelSystem._3086 = 1;
         DrawShadows(1);
         light = dir;
         ShadowSetLightDir(0, &light);
         ShadowSetSetupCallback(ModelShadowDecalSetup);
         ShadowSetDrawCallback(ModelDrawShadowDecal);
         relocateWorkFiles();
-        lbl_8036E548._3082 = 0;
-        lbl_8036E548._307C = 0;
-        lbl_8036E548._307D = 0;
+        gModelSystem._3082 = 0;
+        gModelSystem._307C = 0;
+        gModelSystem._307D = 0;
         ModelBuildSharedProps();
         req->_14++;
         break;
@@ -2188,7 +2188,7 @@ void challengeMapRelated(void) {
         req->_14++;
         break;
     case 8:
-        lbl_8036E548._307C = 1;
+        gModelSystem._307C = 1;
         req->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         break;
@@ -2196,10 +2196,10 @@ void challengeMapRelated(void) {
 }
 
 static inline void initModelActorSlot(s32 slot) {
-    lbl_8036E548.actorData[slot]._255 = slot;
-    lbl_8036E548.actors[slot] = NULL;
-    lbl_8036E548._2D6A[slot] = -1;
-    lbl_8036E548.actorData[slot]._257 = -1;
+    gModelSystem.actorData[slot]._255 = slot;
+    gModelSystem.actors[slot] = NULL;
+    gModelSystem._2D6A[slot] = -1;
+    gModelSystem.actorData[slot]._257 = -1;
 }
 
 // Only the fifth flag is set here. The count for other flag combinations is inferred.
@@ -2250,7 +2250,7 @@ void SetupModelsAllSlots(int mode) {
     ModelAllocGameBuffers(mode);
     initFaceAnimBuffers(0, 0, 0, 0, 1);
     ModelAllocRosterBuffers(mode);
-    lbl_8036E548._013C = AllocSmallActorBuffers();
+    gModelSystem._013C = AllocSmallActorBuffers();
     SizeSharedModelBuffer(mode);
     AllocActorBuffers(13);
 
@@ -2263,10 +2263,10 @@ void SetupModelsAllSlots(int mode) {
     }
 
     for (k = 0; k < 9; k++) {
-        lbl_8036E548._2D7F[k] = -1;
+        gModelSystem._2D7F[k] = -1;
     }
     for (i = 0; i < 4; i++) {
-        lbl_8036E548._2D89[i] = -1;
+        gModelSystem._2D89[i] = -1;
     }
 }
 
@@ -2287,14 +2287,14 @@ void MinigameSetupLights(void* arg) {
         LITSetAmbientOverride(1, lbl_800F7478[g_d_GameSettings._54].ambient);
     }
     for (i = 0; i < 4; i++) {
-        LITAlloc(&lbl_8036E548.lights[i]);
-        LITInitAttn(lbl_8036E548.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-        LITInitPos(lbl_8036E548.lights[i], lights[i].pos.x, lights[i].pos.y, lights[i].pos.z);
-        LITInitColor(lbl_8036E548.lights[i], lights[i].color);
+        LITAlloc(&gModelSystem.lights[i]);
+        LITInitAttn(gModelSystem.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+        LITInitPos(gModelSystem.lights[i], lights[i].pos.x, lights[i].pos.y, lights[i].pos.z);
+        LITInitColor(gModelSystem.lights[i], lights[i].color);
     }
-    if (lbl_8036E548._006C != NULL) {
-        for (i = 0; i < lbl_8036E548._006C->count; i++) {
-            ActorObjectSetDrawArgs(&lbl_8036E548._006C->slots[i], 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1], lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
+    if (gModelSystem._006C != NULL) {
+        for (i = 0; i < gModelSystem._006C->count; i++) {
+            ActorObjectSetDrawArgs(&gModelSystem._006C->slots[i], 4, gModelSystem.lights[0], gModelSystem.lights[1], gModelSystem.lights[2], gModelSystem.lights[3]);
         }
     }
 }
@@ -2329,21 +2329,21 @@ static inline void initPlayerModels(int count) {
         lbl_80118220[j].charId = -1;
     }
     ModelAllocPlayerBuffers(count);
-    lbl_8036E548._013C = AllocSmallActorBuffers();
+    gModelSystem._013C = AllocSmallActorBuffers();
     for (j = 0; j < count; j++) {
         initModelActorSlot(j);
     }
     for (i = 0; i < 9; i++) {
-        lbl_8036E548._2D7F[i] = -1;
+        gModelSystem._2D7F[i] = -1;
     }
     for (j = 0; j < count; j++) {
-        lbl_8036E548._2D89[j] = -1;
+        gModelSystem._2D89[j] = -1;
     }
 }
 
 // .text:0x80019C00 size:0x65C
 void MinigameModelsLoadTask(void) {
-    ModelLoadReq* req = lbl_803CC1B8;
+    ModelLoadReq* req = gCurrentTask;
     ModelLoadReq* task;
     Vec light;
     Vec dir;
@@ -2354,9 +2354,9 @@ void MinigameModelsLoadTask(void) {
         ModelAllocMinigameBuffers();
         AllocActorBuffers(((g_d_GameSettings.GameModeSelected == 6) + 1) * 4);
         initPlayerModels(4);
-        lbl_8036E548._2D77 = 0;
-        lbl_8036E548._2D7B = 0;
-        lbl_8036E548._2D7C = 0;
+        gModelSystem._2D77 = 0;
+        gModelSystem._2D7B = 0;
+        gModelSystem._2D7C = 0;
         req->_14++;
         break;
     case 1:
@@ -2364,11 +2364,11 @@ void MinigameModelsLoadTask(void) {
         task->_14 = 0;
         task->_16 = 0;
         task->_17 = 0xFF;
-        lbl_8036E548._307B = 1;
+        gModelSystem._307B = 1;
         req->_14++;
         break;
     case 2:
-        if (lbl_8036E548._307B == 0) {
+        if (gModelSystem._307B == 0) {
             if (g_d_GameSettings.GameModeSelected == 6) {
                 req->_14++;
             } else {
@@ -2377,11 +2377,11 @@ void MinigameModelsLoadTask(void) {
         }
         break;
     case 3:
-        lbl_8036E548.rows[8].buf = ARAMTransfer(lbl_800EE930, NULL, 0, 0);
+        gModelSystem.rows[8].buf = ARAMTransfer(lbl_800EE930, NULL, 0, 0);
         req->_14++;
         break;
     case 4:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             req->_14++;
         }
         break;
@@ -2390,21 +2390,21 @@ void MinigameModelsLoadTask(void) {
         dir.y = -lbl_80367318[0].pos.y;
         dir.z = -lbl_80367318[0].pos.z;
         len = dolsqrtf2(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-        lbl_8036E548._3087 = 1;
+        gModelSystem._3087 = 1;
         dir.x /= len;
         dir.y /= len;
         dir.z /= len;
         SetShadowsOff(0);
-        lbl_8036E548._3086 = 1;
+        gModelSystem._3086 = 1;
         DrawShadows(1);
         light = dir;
         ShadowSetLightDir(0, &light);
         ShadowSetSetupCallback(ModelShadowDecalSetup);
         ShadowSetDrawCallback(ModelDrawShadowDecal);
         relocateWorkFiles();
-        lbl_8036E548._307C = 0;
-        lbl_8036E548._307D = 0;
-        lbl_8036E548._3082 = 0;
+        gModelSystem._307C = 0;
+        gModelSystem._307D = 0;
+        gModelSystem._3082 = 0;
         ModelBuildSharedProps();
         req->_14++;
         break;
@@ -2416,8 +2416,8 @@ void MinigameModelsLoadTask(void) {
         req->_14++;
         break;
     default:
-        lbl_8036E548._2D7D = 1;
-        lbl_8036E548._307C = 1;
+        gModelSystem._2D7D = 1;
+        gModelSystem._307C = 1;
         fn_800B0A14_removeQueue();
         break;
     }
@@ -2440,21 +2440,21 @@ void PracticeSetupLights(void* arg) {
         LITSetAmbientOverride(1, lbl_800F7478[g_d_GameSettings._54].ambient);
     }
     for (i = 0; i < 4; i++) {
-        LITAlloc(&lbl_8036E548.lights[i]);
-        LITInitAttn(lbl_8036E548.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-        LITInitPos(lbl_8036E548.lights[i], lights[i].pos.x, lights[i].pos.y, lights[i].pos.z);
-        LITInitColor(lbl_8036E548.lights[i], lights[i].color);
+        LITAlloc(&gModelSystem.lights[i]);
+        LITInitAttn(gModelSystem.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+        LITInitPos(gModelSystem.lights[i], lights[i].pos.x, lights[i].pos.y, lights[i].pos.z);
+        LITInitColor(gModelSystem.lights[i], lights[i].color);
     }
-    if (lbl_8036E548._006C != NULL) {
-        for (i = 0; i < lbl_8036E548._006C->count; i++) {
-            ActorObjectSetDrawArgs(&lbl_8036E548._006C->slots[i], 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1], lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
+    if (gModelSystem._006C != NULL) {
+        for (i = 0; i < gModelSystem._006C->count; i++) {
+            ActorObjectSetDrawArgs(&gModelSystem._006C->slots[i], 4, gModelSystem.lights[0], gModelSystem.lights[1], gModelSystem.lights[2], gModelSystem.lights[3]);
         }
     }
 }
 
 // .text:0x800196D8 size:0x388
 void PracticeModelsLoadTask(void) {
-    ModelLoadReq* req = lbl_803CC1B8;
+    ModelLoadReq* req = gCurrentTask;
     ModelLoadReq* task;
     Vec light;
     Vec dir;
@@ -2466,11 +2466,11 @@ void PracticeModelsLoadTask(void) {
         task->_14 = 0;
         task->_16 = 0;
         task->_17 = 0xFF;
-        lbl_8036E548._307B = 1;
+        gModelSystem._307B = 1;
         req->_14++;
         break;
     case 1:
-        if (lbl_8036E548._307B == 0) {
+        if (gModelSystem._307B == 0) {
             req->_14++;
         }
         break;
@@ -2479,28 +2479,28 @@ void PracticeModelsLoadTask(void) {
         dir.y = -lbl_80367318[0].pos.y;
         dir.z = -lbl_80367318[0].pos.z;
         len = dolsqrtf2(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-        lbl_8036E548._3087 = 1;
+        gModelSystem._3087 = 1;
         dir.x /= len;
         dir.y /= len;
         dir.z /= len;
         SetShadowsOff(0);
-        lbl_8036E548._3086 = 1;
+        gModelSystem._3086 = 1;
         DrawShadows(1);
         light = dir;
         ShadowSetLightDir(0, &light);
         ShadowSetSetupCallback(ModelShadowDecalSetup);
         ShadowSetDrawCallback(ModelDrawShadowDecal);
         relocateWorkFiles();
-        lbl_8036E548._307C = 0;
-        lbl_8036E548._307D = 0;
-        lbl_8036E548._3082 = 0;
+        gModelSystem._307C = 0;
+        gModelSystem._307D = 0;
+        gModelSystem._3082 = 0;
         ModelBuildSharedProps();
         req->_14++;
         break;
     default:
         challengeMapMaybe();
-        lbl_8036E548._2D7D = 1;
-        lbl_8036E548._307C = 1;
+        gModelSystem._2D7D = 1;
+        gModelSystem._307C = 1;
         fn_800B0A14_removeQueue();
         break;
     }
@@ -2604,69 +2604,69 @@ void SizeSharedModelBuffer(int mode) {
         }
     }
     max3 = (max3 + 31) & ~31;
-    lbl_8036E548._2C90 = max3;
+    gModelSystem._2C90 = max3;
     max4 = (max4 + 31) & ~31;
-    lbl_8036E548._2C94 = max4;
+    gModelSystem._2C94 = max4;
     max6 = (max6 + 31) & ~31;
-    lbl_8036E548._2C9C = max6;
+    gModelSystem._2C9C = max6;
     max7 = (max7 + 31) & ~31;
-    lbl_8036E548._2CA0 = max7;
+    gModelSystem._2CA0 = max7;
     max5 = (max5 + 31) & ~31;
-    lbl_8036E548._2C98 = max5;
+    gModelSystem._2C98 = max5;
     max8 = (max8 + 31) & ~31;
     if (mode == 2) {
         total = max3 + max4 * 4 + max5 * 8 + max8 + max6 + max7;
         total += max3;
-        lbl_8036E548._2C88 = _OSAllocFromHeap(32, total);
+        gModelSystem._2C88 = _OSAllocFromHeap(32, total);
     } else {
         total = max3 + max4 * 4 + max5 * 9 + max6 + max7;
         total += max3;
-        lbl_8036E548._2C88 = _OSAllocFromHeap(32, total);
+        gModelSystem._2C88 = _OSAllocFromHeap(32, total);
     }
-    lbl_8036E548._2D60 = total;
-    p = lbl_8036E548._2C88;
+    gModelSystem._2D60 = total;
+    p = gModelSystem._2C88;
     for (i = 16; i > 15; i--) {
-        lbl_8036E548.bufs[i - 1] = p;
+        gModelSystem.bufs[i - 1] = p;
         p += max7;
     }
     for (; i > 14; i--) {
-        lbl_8036E548.bufs[i - 1] = p;
+        gModelSystem.bufs[i - 1] = p;
         p += max6;
     }
     if (mode == 2) {
         for (; i > 6; i--) {
-            lbl_8036E548.bufs[i - 1] = p;
+            gModelSystem.bufs[i - 1] = p;
             p += max5;
         }
-        lbl_8036E548.bufs[--i] = p;
+        gModelSystem.bufs[--i] = p;
         p += max8;
     } else {
         for (; i > 5; i--) {
-            lbl_8036E548.bufs[i - 1] = p;
+            gModelSystem.bufs[i - 1] = p;
             p += max5;
         }
     }
     for (; i > 1; i--) {
-        lbl_8036E548.bufs[i - 1] = p;
+        gModelSystem.bufs[i - 1] = p;
         p += max4;
     }
     for (; i > 0; i--) {
-        lbl_8036E548.bufs[i - 1] = p;
+        gModelSystem.bufs[i - 1] = p;
         p += max3;
     }
-    lbl_8036E548._2D48 = p;
-    lbl_8036E548._2D4C = max3;
-    lbl_8036E548._2D50 = -1;
-    lbl_8036E548._2D52 = 0;
+    gModelSystem._2D48 = p;
+    gModelSystem._2D4C = max3;
+    gModelSystem._2D50 = -1;
+    gModelSystem._2D52 = 0;
     for (i = 0; i < 13; i++) {
-        lbl_8036E548.actorData[i].anims[0] = NULL;
-        lbl_8036E548.actorData[i].anims[3] = NULL;
-        lbl_8036E548.actorData[i].anims[4] = NULL;
-        lbl_8036E548.actorData[i].anims[1] = NULL;
-        lbl_8036E548.actorData[i].anims[2] = NULL;
-        lbl_8036E548.actorData[i].anims[5] = NULL;
+        gModelSystem.actorData[i].anims[0] = NULL;
+        gModelSystem.actorData[i].anims[3] = NULL;
+        gModelSystem.actorData[i].anims[4] = NULL;
+        gModelSystem.actorData[i].anims[1] = NULL;
+        gModelSystem.actorData[i].anims[2] = NULL;
+        gModelSystem.actorData[i].anims[5] = NULL;
     }
-    lbl_8036E548._2D68 = -1;
+    gModelSystem._2D68 = -1;
 }
 
 // .text:0x80018B74 size:0x278
@@ -2734,46 +2734,46 @@ void ModelAllocSharedBuffers(void) {
     sizeB = (sizeB + 0x1F) & ~0x1F;
     sizeC = (sizeC + 0x1F) & ~0x1F;
     sizeE = (sizeE + 0x1F) & ~0x1F;
-    lbl_8036E548._2C98 = sizeA;
+    gModelSystem._2C98 = sizeA;
     sizeD = (sizeD + 0x1F) & ~0x1F;
-    lbl_8036E548._2C94 = sizeB;
+    gModelSystem._2C94 = sizeB;
     // Only row zero stores the extra animation buffer.
     size = sizeD + (sizeA + sizeB + sizeC + sizeE) * 4;
-    lbl_8036E548._2C9C = sizeC;
-    lbl_8036E548._2C90 = sizeD;
-    lbl_8036E548.bufSize = sizeE;
-    lbl_8036E548._2D60 = size;
-    lbl_8036E548._2C88 = _OSAllocFromHeap(32, size);
-    p = lbl_8036E548._2C88;
+    gModelSystem._2C9C = sizeC;
+    gModelSystem._2C90 = sizeD;
+    gModelSystem.bufSize = sizeE;
+    gModelSystem._2D60 = size;
+    gModelSystem._2C88 = _OSAllocFromHeap(32, size);
+    p = gModelSystem._2C88;
     for (i = 0; i < 4; i++) {
-        lbl_8036E548.rows[i]._00 = p;
+        gModelSystem.rows[i]._00 = p;
         p += sizeA;
-        lbl_8036E548.rows[i]._04 = p;
+        gModelSystem.rows[i]._04 = p;
         p += sizeB;
-        lbl_8036E548.rows[i]._08 = p;
+        gModelSystem.rows[i]._08 = p;
         p += sizeC;
         if (i == 0) {
-            lbl_8036E548.rows[i]._0C = p;
+            gModelSystem.rows[i]._0C = p;
             p += sizeD;
         } else {
-            lbl_8036E548.rows[i]._0C = lbl_8036E548.rows[0]._0C;
+            gModelSystem.rows[i]._0C = gModelSystem.rows[0]._0C;
         }
-        lbl_8036E548.rows[i].buf = p;
+        gModelSystem.rows[i].buf = p;
         p += sizeE;
-        lbl_8036E548.actorData[i].anims[0] = NULL;
-        lbl_8036E548.actorData[i].anims[3] = NULL;
-        lbl_8036E548.actorData[i].anims[4] = NULL;
-        lbl_8036E548.actorData[i].anims[1] = NULL;
-        lbl_8036E548.actorData[i].anims[2] = NULL;
-        lbl_8036E548.actorData[i].anims[5] = NULL;
+        gModelSystem.actorData[i].anims[0] = NULL;
+        gModelSystem.actorData[i].anims[3] = NULL;
+        gModelSystem.actorData[i].anims[4] = NULL;
+        gModelSystem.actorData[i].anims[1] = NULL;
+        gModelSystem.actorData[i].anims[2] = NULL;
+        gModelSystem.actorData[i].anims[5] = NULL;
     }
-    lbl_8036E548._2D68 = -1;
+    gModelSystem._2D68 = -1;
 }
 
 // .text:0x80018B38 size:0x3C
 void ModelFreeSceneBuffer(void) {
-    HeapFreeLow(lbl_8036E548._2C88);
-    lbl_8036E548._2D68 = -1;
+    HeapFreeLow(gModelSystem._2C88);
+    gModelSystem._2D68 = -1;
 }
 
 // .text:0x800189E4 size:0x154
@@ -2791,47 +2791,47 @@ void ModelAllocMinigameAnimBuffer(void) {
         }
     }
     size = (max + 31) & ~31;
-    lbl_8036E548.bufSize = size;
+    gModelSystem.bufSize = size;
     buf = _OSAllocFromHeap(32, size * 4);
     p = buf + size;
-    lbl_8036E548._2D10 = p;
+    gModelSystem._2D10 = p;
     p += size;
-    lbl_8036E548._2D24 = p;
+    gModelSystem._2D24 = p;
     p += size;
-    lbl_8036E548._2C88 = buf;
-    lbl_8036E548._2CFC = buf;
-    lbl_8036E548.actorData[0].anims[5] = NULL;
-    lbl_8036E548.actorData[1].anims[5] = NULL;
-    lbl_8036E548.actorData[2].anims[5] = NULL;
-    lbl_8036E548._2D38 = p;
-    lbl_8036E548.actorData[3].anims[5] = NULL;
+    gModelSystem._2C88 = buf;
+    gModelSystem._2CFC = buf;
+    gModelSystem.actorData[0].anims[5] = NULL;
+    gModelSystem.actorData[1].anims[5] = NULL;
+    gModelSystem.actorData[2].anims[5] = NULL;
+    gModelSystem._2D38 = p;
+    gModelSystem.actorData[3].anims[5] = NULL;
 }
 
 // .text:0x800189B8 size:0x2C
 void ModelFreeSceneBufferOnly(void) {
-    HeapFreeLow(lbl_8036E548._2C88);
+    HeapFreeLow(gModelSystem._2C88);
 }
 
 // .text:0x800188C0 size:0xF8
 void ModelLoadSharedPropsTask(void) {
-    ModelLoadReq* req = lbl_803CC1B8;
+    ModelLoadReq* req = gCurrentTask;
 
     switch (req->_14) {
     case 0:
         if (g_d_GameSettings.GameModeSelected == 6) {
-            lbl_8036E548.files = ARAMTransfer(&lbl_800EE910[1], 0, 0, 0);
+            gModelSystem.files = ARAMTransfer(&lbl_800EE910[1], 0, 0, 0);
         } else {
-            lbl_8036E548.files = ARAMTransfer(&lbl_800EE910[0], 0, 0, 0);
+            gModelSystem.files = ARAMTransfer(&lbl_800EE910[0], 0, 0, 0);
         }
         req->_14++;
         break;
     case 1:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             req->_14++;
         }
         break;
     case 2:
-        lbl_8036E548._307B = 0;
+        gModelSystem._307B = 0;
         fn_800B0A14_removeQueue();
         break;
     }
@@ -2849,10 +2849,10 @@ void ModelAllocGameBuffers(int mode) {
 
     if (mode == 2) {
         p = _OSAllocFromHeap(32, 0x13E80);
-        lbl_8036E548._2C8C = p;
-        lbl_8036E548.actorData[0]._08 = p;
+        gModelSystem._2C8C = p;
+        gModelSystem.actorData[0]._08 = p;
         for (i = 1; i < 9; i++) {
-            lbl_8036E548.actorData[i]._08 = _OSAllocFromHeap(32, 0x12C40);
+            gModelSystem.actorData[i]._08 = _OSAllocFromHeap(32, 0x12C40);
         }
         for (k = 0; k < 54; k++) {
             size = lbl_803CB790[k * 19].size & 0x0FFFFFFF;
@@ -2863,17 +2863,17 @@ void ModelAllocGameBuffers(int mode) {
         maxA = (maxA + 31) & ~31;
         size = maxA * 4 + 0x13E80;
         p = _OSAllocFromHeap(32, size);
-        lbl_8036E548._2D64 = size;
-        lbl_8036E548.actorData[9]._08 = p;
+        gModelSystem._2D64 = size;
+        gModelSystem.actorData[9]._08 = p;
         for (k = 10; k < 13; k++) {
             p += maxA;
-            lbl_8036E548.actorData[k]._08 = p;
+            gModelSystem.actorData[k]._08 = p;
         }
         p += maxA;
-        lbl_8036E548._2D3C = p;
-        lbl_8036E548._2D40 = 0x13E80;
-        lbl_8036E548._2D44 = -1;
-        lbl_8036E548._2D46 = 0;
+        gModelSystem._2D3C = p;
+        gModelSystem._2D40 = 0x13E80;
+        gModelSystem._2D44 = -1;
+        gModelSystem._2D46 = 0;
     } else {
         if (mode == 0) {
             for (i = 0; i < 2; i++) {
@@ -2915,29 +2915,29 @@ void ModelAllocGameBuffers(int mode) {
         size += maxA;
         size += maxB;
         p = _OSAllocFromHeap(32, size);
-        lbl_8036E548._2C8C = p;
-        lbl_8036E548._2D64 = size;
+        gModelSystem._2C8C = p;
+        gModelSystem._2D64 = size;
         for (i = 0; i < 9; i++) {
-            lbl_8036E548.actorData[i]._08 = p;
+            gModelSystem.actorData[i]._08 = p;
             p += maxB;
         }
         for (k = 9; k < 13; k++) {
-            lbl_8036E548.actorData[k]._08 = p;
+            gModelSystem.actorData[k]._08 = p;
             p += maxA;
         }
-        lbl_8036E548._2D54 = p;
-        lbl_8036E548._2D58 = maxA;
-        lbl_8036E548._2D5C = -1;
-        lbl_8036E548._2D5E = 0;
+        gModelSystem._2D54 = p;
+        gModelSystem._2D58 = maxA;
+        gModelSystem._2D5C = -1;
+        gModelSystem._2D5E = 0;
         p += maxA;
-        lbl_8036E548._2D3C = p;
-        lbl_8036E548._2D40 = maxB;
-        lbl_8036E548._2D44 = -1;
-        lbl_8036E548._2D46 = 0;
+        gModelSystem._2D3C = p;
+        gModelSystem._2D40 = maxB;
+        gModelSystem._2D44 = -1;
+        gModelSystem._2D46 = 0;
     }
     for (i = 0; i < 13; i++) {
-        lbl_8036E548.actorData[i]._2C = NULL;
-        lbl_8036E548.actorData[i]._30 = NULL;
+        gModelSystem.actorData[i]._2C = NULL;
+        gModelSystem.actorData[i]._30 = NULL;
     }
 }
 
@@ -2966,41 +2966,41 @@ void ModelAllocMinigameBuffers(void) {
         }
     }
     sizeA = (maxA + 31) & ~31;
-    lbl_8036E548._2D64 = sizeA;
+    gModelSystem._2D64 = sizeA;
     sizeB = (maxB + 31) & ~31;
     if (g_d_GameSettings.GameModeSelected == 6) {
-        lbl_8036E548._2C8C = _OSAllocFromHeap(32, (sizeA + sizeB) * 4);
+        gModelSystem._2C8C = _OSAllocFromHeap(32, (sizeA + sizeB) * 4);
     } else {
-        lbl_8036E548._2C8C = _OSAllocFromHeap(32, sizeA * 4);
+        gModelSystem._2C8C = _OSAllocFromHeap(32, sizeA * 4);
     }
 
-    p = lbl_8036E548._2C8C;
+    p = gModelSystem._2C8C;
     i = 0;
     mode = g_d_GameSettings.GameModeSelected;
     if (mode == 6U) {
         for (; i < 4; i++) {
-            lbl_8036E548.actorData[i]._08 = p;
+            gModelSystem.actorData[i]._08 = p;
             p += sizeA;
-            lbl_8036E548.actorData[i]._2C = NULL;
-            lbl_8036E548.actorData[i]._30 = NULL;
-            lbl_8036E548.actorData[i]._0C = p;
+            gModelSystem.actorData[i]._2C = NULL;
+            gModelSystem.actorData[i]._30 = NULL;
+            gModelSystem.actorData[i]._0C = p;
             p += sizeB;
-            lbl_8036E548.actorData[i + 4]._2C = NULL;
-            lbl_8036E548.actorData[i + 4]._30 = NULL;
+            gModelSystem.actorData[i + 4]._2C = NULL;
+            gModelSystem.actorData[i + 4]._30 = NULL;
         }
     } else {
         for (; i < 4; i++) {
-            lbl_8036E548.actorData[i]._08 = p;
+            gModelSystem.actorData[i]._08 = p;
             p += sizeA;
-            lbl_8036E548.actorData[i]._2C = NULL;
-            lbl_8036E548.actorData[i]._30 = NULL;
+            gModelSystem.actorData[i]._2C = NULL;
+            gModelSystem.actorData[i]._30 = NULL;
         }
     }
 }
 
 // .text:0x80017DBC size:0x268
 void ModelSlotSetupHandBones(ModelActor* actor, s32 idx) {
-    ModelSlot* slot = &lbl_8036E548._0060->slots[idx];
+    ModelSlot* slot = &gModelSystem._0060->slots[idx];
     s32 id;
 
     id = actor->joints[19];
@@ -3084,7 +3084,7 @@ void fn_80017D28(ModelActor* src) {
     s32 idx = src->_255 + 4;
     ModelActor* actor;
 
-    actor = &lbl_8036E548.actorData[idx];
+    actor = &gModelSystem.actorData[idx];
     actor->_252 = src->_252;
     actor->_254 = src->_254;
     actor->_255 = idx;
@@ -3100,7 +3100,7 @@ void fn_80017D28(ModelActor* src) {
 // .text:0x80017814 size:0x514
 void ModelSlotBindResource(ModelActor* actor, s32 idx, s32 kind, void (*callback)(ModelSlot*)) {
     u32* base = (u32*)actor->_08;
-    ModelSlot* slot = &lbl_8036E548._0060->slots[idx];
+    ModelSlot* slot = &gModelSystem._0060->slots[idx];
     ActorLayout* layout;
     void* geo;
     void* skn;
@@ -3159,7 +3159,7 @@ void ModelSlotBindResource(ModelActor* actor, s32 idx, s32 kind, void (*callback
     if (id != 0xFFFF) {
         ACTSetBoneFlags(actor->models[0], id, 0xD);
     }
-    ActorObjectSetDrawArgs(slot, 4, lbl_8036E548.lights[0], lbl_8036E548.lights[1], lbl_8036E548.lights[2], lbl_8036E548.lights[3]);
+    ActorObjectSetDrawArgs(slot, 4, gModelSystem.lights[0], gModelSystem.lights[1], gModelSystem.lights[2], gModelSystem.lights[3]);
     CTRLSetTranslation(&slot->ctrl, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation(&slot->ctrl, 0.0f, 0.0f, 0.0f);
     slot->speed = 0.5f;
@@ -3277,23 +3277,23 @@ void ModelSlotBindResource(ModelActor* actor, s32 idx, s32 kind, void (*callback
 
 // .text:0x800177B4 size:0x60
 void ModelCharLoadTask(void) {
-    ModelLoadReq* req = lbl_803CC1B8;
+    ModelLoadReq* req = gCurrentTask;
 
     if (ModelCharLoadStep(&req->_14, req->_1C, req->_16, req->_19, req->_1A, req->_1B, req->_15, req->_1D) != 0) {
-        lbl_8036E548._2D77 = 2;
+        gModelSystem._2D77 = 2;
         fn_800B0A14_removeQueue();
     }
 }
 
 // .text:0x8001758C size:0x228
 s32 ModelCharLoadStep(u8* state, s32 idx, u8 kind, u8 team, u8 player, u8 arg5, u8 arg6, u8 arg7) {
-    ModelActor* actor = &lbl_8036E548.actorData[idx];
+    ModelActor* actor = &gModelSystem.actorData[idx];
     s32 entry;
     CharacterStats* roster;
 
     switch (*state) {
     case 0:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             actor->_25C = 1;
             actor->_256 = team;
             actor->_257 = player;
@@ -3309,12 +3309,12 @@ s32 ModelCharLoadStep(u8* state, s32 idx, u8 kind, u8 team, u8 player, u8 arg5, 
             if (arg7 == 0) {
                 entry++;
             }
-            if (actor->_278 && arg7 == 1 && lbl_8036E548._2D5C == kind) {
-                memcpy(actor->_08, lbl_8036E548._2D54, lbl_8036E548._2D58);
+            if (actor->_278 && arg7 == 1 && gModelSystem._2D5C == kind) {
+                memcpy(actor->_08, gModelSystem._2D54, gModelSystem._2D58);
                 goto load;
             }
-            if (arg6 >= 10 && arg6 <= 12 && arg7 == 0 && lbl_8036E548._2D44 == kind) {
-                memcpy(actor->_08, lbl_8036E548._2D3C, lbl_8036E548._2D40);
+            if (arg6 >= 10 && arg6 <= 12 && arg7 == 0 && gModelSystem._2D44 == kind) {
+                memcpy(actor->_08, gModelSystem._2D3C, gModelSystem._2D40);
                 goto load;
             }
             if (arg7 == 0 || LoadQueueRequest(actor->_252, actor->_08) == NULL) {
@@ -3324,7 +3324,7 @@ s32 ModelCharLoadStep(u8* state, s32 idx, u8 kind, u8 team, u8 player, u8 arg5, 
         }
         break;
     case 1:
-        if (lbl_803716B8._1E8 == 0 && lbl_803C6CF8.transfer.idle == 1) {
+        if (gLoadQueue._1E8 == 0 && gDvdSys.transfer.idle == 1) {
         load:
             ModelSlotBindResource(actor, actor->_255, arg6, ActorEntryApplyLight);
             return 1;
@@ -3336,7 +3336,7 @@ s32 ModelCharLoadStep(u8* state, s32 idx, u8 kind, u8 team, u8 player, u8 arg5, 
 
 // .text:0x80017340 size:0x24C
 BOOL ModelLoadRunnerAnimStep(int idx) {
-    ModelActor* actor = &lbl_8036E548.actorData[idx];
+    ModelActor* actor = &gModelSystem.actorData[idx];
     BOOL found[4];
     ModelActor* other;
     int j;
@@ -3344,7 +3344,7 @@ BOOL ModelLoadRunnerAnimStep(int idx) {
     int entry;
     int index;
 
-    if (lbl_8036E548._2D8D == 0) {
+    if (gModelSystem._2D8D == 0) {
         found[0] = FALSE;
         found[1] = FALSE;
         found[2] = FALSE;
@@ -3352,13 +3352,13 @@ BOOL ModelLoadRunnerAnimStep(int idx) {
         for (i = 0; i < 4; i++) {
             index = i + 9;
             for (j = 0; j < 4; j++) {
-                other = lbl_8036E548.actors[index];
+                other = gModelSystem.actors[index];
                 if (other != NULL) {
-                    if (actor->_252 == lbl_8036E548._2D89[j]) {
-                        actor->anims[1] = lbl_8036E548._2CB0[j];
+                    if (actor->_252 == gModelSystem._2D89[j]) {
+                        actor->anims[1] = gModelSystem._2CB0[j];
                         return TRUE;
                     }
-                    if (other->_252 == lbl_8036E548._2D89[j]) {
+                    if (other->_252 == gModelSystem._2D89[j]) {
                         found[j] = TRUE;
                         break;
                     }
@@ -3367,24 +3367,24 @@ BOOL ModelLoadRunnerAnimStep(int idx) {
         }
         for (j = 0; j < 4; j++) {
             if (!found[j]) {
-                lbl_8036E548._2D89[j] = -1;
+                gModelSystem._2D89[j] = -1;
             }
         }
         for (j = 0; j < 4; j++) {
-            if (lbl_8036E548._2D89[j] < 0) {
+            if (gModelSystem._2D89[j] < 0) {
                 break;
             }
         }
-        lbl_8036E548._2D89[j] = actor->_252;
-        actor->anims[1] = lbl_8036E548._2CB0[j];
+        gModelSystem._2D89[j] = actor->_252;
+        actor->anims[1] = gModelSystem._2CB0[j];
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             entry = actor->_252 * 19 + 11;
         } else {
             entry = actor->_252 * 19 + 3;
         }
         ARAMTransfer(&lbl_803CB790[entry], actor->anims[1], 0, 0);
-        lbl_8036E548._2D8D = 1;
-    } else if (lbl_803C6CF8.transfer.idle == 1) {
+        gModelSystem._2D8D = 1;
+    } else if (gDvdSys.transfer.idle == 1) {
         ANIMGet(actor->anims[1]);
         return TRUE;
     }
@@ -3405,38 +3405,38 @@ BOOL ModelStartCharLoad(int team, int player, int arg2, int slot, int arg4, int 
     } else {
         for (i = 0; i < 13; i++) {
             same = FALSE;
-            if (lbl_8036E548.actorData[i]._252 == inMemRoster[team][player].stats.CharID &&
-                lbl_8036E548.actorData[i]._25A == inMemRoster[team][player].stats.FieldingArm &&
-                lbl_8036E548.actorData[i]._25B == inMemRoster[team][player].stats.BattingStance &&
-                lbl_8036E548.actorData[i]._257 == (s8)player) {
+            if (gModelSystem.actorData[i]._252 == inMemRoster[team][player].stats.CharID &&
+                gModelSystem.actorData[i]._25A == inMemRoster[team][player].stats.FieldingArm &&
+                gModelSystem.actorData[i]._25B == inMemRoster[team][player].stats.BattingStance &&
+                gModelSystem.actorData[i]._257 == (s8)player) {
                 same = TRUE;
             }
-            if (lbl_8036E548.actorData[i]._256 == team && same && lbl_8036E548.actorData[i]._258 == arg2 && lbl_8036E548.actorData[i]._259 == arg4) {
-                lbl_8036E548._2D77 = 0;
-                lbl_8036E548._2D6A[i] = slot;
-                lbl_8036E548._2D79 = i;
-                actor = &lbl_8036E548.actorData[i];
-                lbl_8036E548.actorData[i]._254 = slot;
+            if (gModelSystem.actorData[i]._256 == team && same && gModelSystem.actorData[i]._258 == arg2 && gModelSystem.actorData[i]._259 == arg4) {
+                gModelSystem._2D77 = 0;
+                gModelSystem._2D6A[i] = slot;
+                gModelSystem._2D79 = i;
+                actor = &gModelSystem.actorData[i];
+                gModelSystem.actorData[i]._254 = slot;
                 for (j = 0; j < 13; j++) {
-                    if (lbl_8036E548.actors[j] == actor) {
-                        lbl_8036E548.actors[j] = NULL;
+                    if (gModelSystem.actors[j] == actor) {
+                        gModelSystem.actors[j] = NULL;
                         break;
                     }
                 }
-                lbl_8036E548.actors[slot] = actor;
+                gModelSystem.actors[slot] = actor;
                 return TRUE;
             }
         }
         req = fn_800B0A5C_insertQueue(ModelCharLoadTask, 0);
         if (slot >= 9) {
             for (i = 9; i < 13; i++) {
-                if (lbl_8036E548._2D6A[i] < 0) {
+                if (gModelSystem._2D6A[i] < 0) {
                     break;
                 }
             }
         } else {
             for (i = 0; i < 13; i++) {
-                if (lbl_8036E548._2D6A[i] < 0) {
+                if (gModelSystem._2D6A[i] < 0) {
                     break;
                 }
             }
@@ -3454,9 +3454,9 @@ BOOL ModelStartCharLoad(int team, int player, int arg2, int slot, int arg4, int 
     } else {
         req->_16 = arg5;
     }
-    lbl_8036E548._2D6A[i] = slot;
-    lbl_8036E548._2D77 = 1;
-    lbl_8036E548._2D79 = i;
+    gModelSystem._2D6A[i] = slot;
+    gModelSystem._2D77 = 1;
+    gModelSystem._2D79 = i;
     return FALSE;
 }
 
@@ -3466,22 +3466,22 @@ BOOL fn_80016F7C(void) {
     ModelActor* dst;
     int i;
 
-    if (lbl_8036E548._2D8E == 0) {
-        lbl_8036E548._2D8E = 1;
-        lbl_8036E548._2D8D = 0;
-        lbl_8036E548._2D88 = 0;
+    if (gModelSystem._2D8E == 0) {
+        gModelSystem._2D8E = 1;
+        gModelSystem._2D8D = 0;
+        gModelSystem._2D88 = 0;
     }
     while (TRUE) {
-        if (fn_80016B60(&lbl_8036E548.actorData[lbl_8036E548._2D88])) {
+        if (fn_80016B60(&gModelSystem.actorData[gModelSystem._2D88])) {
             if (g_d_GameSettings.GameModeSelected == 6) {
-                src = &lbl_8036E548.actorData[lbl_8036E548._2D88];
-                dst = &lbl_8036E548.actorData[lbl_8036E548._2D88 + 4];
+                src = &gModelSystem.actorData[gModelSystem._2D88];
+                dst = &gModelSystem.actorData[gModelSystem._2D88 + 4];
                 for (i = 0; i < 7; i++) {
                     dst->anims[i] = src->anims[i];
                 }
             }
-            lbl_8036E548._2D88++;
-            if (lbl_8036E548._2D88 >= 4) {
+            gModelSystem._2D88++;
+            if (gModelSystem._2D88 >= 4) {
                 return TRUE;
             }
         } else {
@@ -3494,25 +3494,25 @@ BOOL fn_80016F7C(void) {
 BOOL fn_80016B60(ModelActor* actor) {
     int entry;
 
-    if (lbl_8036E548._2D8D == 0) {
-        lbl_8036E548._2D8D = 1;
+    if (gModelSystem._2D8D == 0) {
+        gModelSystem._2D8D = 1;
     }
-    if (lbl_8036E548._2D8D == 1) {
-        actor->anims[2] = lbl_8036E548.rows[actor->_255]._00;
+    if (gModelSystem._2D8D == 1) {
+        actor->anims[2] = gModelSystem.rows[actor->_255]._00;
         if (g_d_GameSettings.GameModeSelected == 7) {
             entry = actor->_252 * 19 + 13;
         } else {
             entry = actor->_252 * 19 + 4;
         }
         ARAMTransfer(&lbl_803CB790[entry], actor->anims[2], 0, 0);
-        lbl_8036E548._2D8D = 2;
-    } else if (lbl_8036E548._2D8D == 2) {
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        gModelSystem._2D8D = 2;
+    } else if (gModelSystem._2D8D == 2) {
+        if (gDvdSys.transfer.idle == 1) {
             ANIMGet(actor->anims[2]);
-            lbl_8036E548._2D8D = 3;
+            gModelSystem._2D8D = 3;
         }
-    } else if (lbl_8036E548._2D8D == 3) {
-        actor->anims[1] = lbl_8036E548.rows[actor->_255]._04;
+    } else if (gModelSystem._2D8D == 3) {
+        actor->anims[1] = gModelSystem.rows[actor->_255]._04;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             entry = actor->_252 * 19 + 11;
         } else if (g_d_GameSettings.GameModeSelected == 6) {
@@ -3521,29 +3521,29 @@ BOOL fn_80016B60(ModelActor* actor) {
             entry = actor->_252 * 19 + 12;
         }
         ARAMTransfer(&lbl_803CB790[entry], actor->anims[1], 0, 0);
-        lbl_8036E548._2D8D = 4;
-    } else if (lbl_8036E548._2D8D == 4) {
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        gModelSystem._2D8D = 4;
+    } else if (gModelSystem._2D8D == 4) {
+        if (gDvdSys.transfer.idle == 1) {
             ANIMGet(actor->anims[1]);
-            lbl_8036E548._2D8D = 5;
+            gModelSystem._2D8D = 5;
         }
-    } else if (lbl_8036E548._2D8D == 5) {
-        actor->anims[3] = lbl_8036E548.rows[actor->_255]._08;
+    } else if (gModelSystem._2D8D == 5) {
+        actor->anims[3] = gModelSystem.rows[actor->_255]._08;
         if (g_d_GameSettings.minigamesEnabled != 0 || g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             entry = actor->_252 * 19 + 18;
         } else {
             entry = actor->_252 * 19 + 5;
         }
         ARAMTransfer(&lbl_803CB790[entry], actor->anims[3], 0, 0);
-        lbl_8036E548._2D8D = 6;
-    } else if (lbl_8036E548._2D8D == 6) {
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        gModelSystem._2D8D = 6;
+    } else if (gModelSystem._2D8D == 6) {
+        if (gDvdSys.transfer.idle == 1) {
             ANIMGet(actor->anims[3]);
-            actor->anims[0] = lbl_8036E548.rows[0]._0C;
-            lbl_8036E548._2D8D = 9;
+            actor->anims[0] = gModelSystem.rows[0]._0C;
+            gModelSystem._2D8D = 9;
         }
-    } else if (lbl_8036E548._2D8D == 7) {
-        actor->anims[0] = lbl_8036E548.rows[actor->_255]._0C;
+    } else if (gModelSystem._2D8D == 7) {
+        actor->anims[0] = gModelSystem.rows[actor->_255]._0C;
         if (g_d_GameSettings.GameModeSelected == 7) {
             entry = actor->_252 * 19 + 9;
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -3552,20 +3552,20 @@ BOOL fn_80016B60(ModelActor* actor) {
             entry = actor->_252 * 19 + 2;
         }
         ARAMTransfer(&lbl_803CB790[entry], actor->anims[0], 0, 0);
-        lbl_8036E548._2D8D = 8;
-    } else if (lbl_8036E548._2D8D == 8) {
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        gModelSystem._2D8D = 8;
+    } else if (gModelSystem._2D8D == 8) {
+        if (gDvdSys.transfer.idle == 1) {
             ANIMGet(actor->anims[0]);
-            lbl_8036E548._2D8D = 9;
+            gModelSystem._2D8D = 9;
         }
-    } else if (lbl_8036E548._2D8D == 9) {
-        actor->anims[5] = lbl_8036E548.rows[actor->_255].buf;
+    } else if (gModelSystem._2D8D == 9) {
+        actor->anims[5] = gModelSystem.rows[actor->_255].buf;
         ARAMTransfer(&lbl_803CB790[actor->_252 * 19 + 16], actor->anims[5], 0, 0);
-        lbl_8036E548._2D8D = 10;
-    } else if (lbl_8036E548._2D8D == 10) {
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        gModelSystem._2D8D = 10;
+    } else if (gModelSystem._2D8D == 10) {
+        if (gDvdSys.transfer.idle == 1) {
             ANIMGet(actor->anims[5]);
-            lbl_8036E548._2D8D = 0;
+            gModelSystem._2D8D = 0;
             return TRUE;
         }
     }
@@ -3573,14 +3573,14 @@ BOOL fn_80016B60(ModelActor* actor) {
 }
 
 static inline BOOL loadUmpireAnim(int idx) {
-    ModelActor* actor = &lbl_8036E548.actorData[idx];
+    ModelActor* actor = &gModelSystem.actorData[idx];
 
-    if (lbl_8036E548._2D8D == 0) {
-        lbl_8036E548._2D8D = 1;
-        lbl_8036E548._2D7F[idx] = actor->_252;
-        actor->anims[5] = lbl_8036E548.bufs[4];
+    if (gModelSystem._2D8D == 0) {
+        gModelSystem._2D8D = 1;
+        gModelSystem._2D7F[idx] = actor->_252;
+        actor->anims[5] = gModelSystem.bufs[4];
         ARAMTransfer(&lbl_803CB790[actor->_252 * 19 + 17], actor->anims[5], 0, 0);
-    } else if (lbl_803C6CF8.transfer.idle == 1) {
+    } else if (gDvdSys.transfer.idle == 1) {
         ANIMGet(actor->anims[5]);
         return TRUE;
     }
@@ -3588,22 +3588,22 @@ static inline BOOL loadUmpireAnim(int idx) {
 }
 
 static inline BOOL loadPlayerAnim(int idx) {
-    ModelActor* actor = &lbl_8036E548.actorData[idx];
+    ModelActor* actor = &gModelSystem.actorData[idx];
 
-    if (lbl_8036E548._2D8D == 0) {
-        lbl_8036E548._2D8D = 1;
-        lbl_8036E548._2D7F[idx] = actor->_252;
+    if (gModelSystem._2D8D == 0) {
+        gModelSystem._2D8D = 1;
+        gModelSystem._2D7F[idx] = actor->_252;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            actor->anims[5] = lbl_8036E548.bufs[0];
+            actor->anims[5] = gModelSystem.bufs[0];
             fn_80021BBC(actor->_252, actor->anims[5]);
         } else if (idx >= 9) {
-            actor->anims[5] = lbl_8036E548.bufs[0];
+            actor->anims[5] = gModelSystem.bufs[0];
             ARAMTransfer(&lbl_803CB790[actor->_252 * 19 + 16], actor->anims[5], 0, 0);
         } else {
-            actor->anims[5] = lbl_8036E548.rows[idx].buf;
+            actor->anims[5] = gModelSystem.rows[idx].buf;
             fn_80021BBC(actor->_252, actor->anims[5]);
         }
-    } else if (lbl_803C6CF8.transfer.idle == 1) {
+    } else if (gDvdSys.transfer.idle == 1) {
         ANIMGet(actor->anims[5]);
         return TRUE;
     }
@@ -3615,20 +3615,20 @@ static inline u8 loadFaceAnimWithOffset(u8 charId, int idx, int slot, u32* actor
     s16 id = lbl_800EEB18[charId];
 
     if (id == -1 || (*actorOffset = idx * sizeof(ModelActor),
-                     ((void**)lbl_8036E548.actorData[idx]._08)[4] == NULL)) {
-        lbl_8036E548.actorData[idx]._2C = NULL;
+                     ((void**)gModelSystem.actorData[idx]._08)[4] == NULL)) {
+        gModelSystem.actorData[idx]._2C = NULL;
         return TRUE;
     }
     if (lbl_803CBBFA == 0) {
         fn_80021ADC(id, lbl_80118220[slot].files);
         lbl_803CBBFA = 1;
     }
-    if (lbl_803C6CF8.transfer.idle == 1) {
+    if (gDvdSys.transfer.idle == 1) {
         lbl_80118220[slot].charId = charId;
         lbl_80118220[slot]._61 = idx;
         lbl_80118220[slot].state.hdr = (AnimHdr*)lbl_80118220[slot].files;
-        AnimInst_Init(((void**)lbl_8036E548.actorData[idx]._08)[4], &lbl_80118220[slot].state);
-        ((ModelActor*)((u8*)&lbl_8036E548.actorData + *actorOffset))->_2C = &lbl_80118220[slot];
+        AnimInst_Init(((void**)gModelSystem.actorData[idx]._08)[4], &lbl_80118220[slot].state);
+        ((ModelActor*)((u8*)&gModelSystem.actorData + *actorOffset))->_2C = &lbl_80118220[slot];
         lbl_803CBBFA = 0;
         return TRUE;
     }
@@ -3645,24 +3645,24 @@ static inline u8 loadFaceAnim(u8 charId, int idx) {
 BOOL ModelLoadPickedCharStep(int charId, int idx) {
     u32 actorOffset;
 
-    if (lbl_8036E548._2D77 == 6) {
+    if (gModelSystem._2D77 == 6) {
         return TRUE;
     }
-    if (lbl_8036E548._2D77 == 1) {
+    if (gModelSystem._2D77 == 1) {
         return FALSE;
     }
-    if (lbl_8036E548._2D77 == 2) {
-        lbl_8036E548.actors[idx] = &lbl_8036E548.actorData[idx];
-        lbl_8036E548._2D8D = 0;
-        lbl_8036E548._2D77 = 3;
+    if (gModelSystem._2D77 == 2) {
+        gModelSystem.actors[idx] = &gModelSystem.actorData[idx];
+        gModelSystem._2D8D = 0;
+        gModelSystem._2D77 = 3;
     }
-    if (lbl_8036E548._2D77 == 3) {
+    if (gModelSystem._2D77 == 3) {
         if (!loadPlayerAnim(idx)) {
             return FALSE;
         }
-        lbl_8036E548._2D77 = 4;
+        gModelSystem._2D77 = 4;
     }
-    if (lbl_8036E548._2D77 == 4) {
+    if (gModelSystem._2D77 == 4) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             if (!loadFaceAnimWithOffset(charId, idx, 0, &actorOffset)) {
                 return FALSE;
@@ -3670,14 +3670,14 @@ BOOL ModelLoadPickedCharStep(int charId, int idx) {
         } else if (!loadFaceAnim(charId, idx)) {
             return FALSE;
         }
-        lbl_8036E548._2D77 = 5;
+        gModelSystem._2D77 = 5;
     }
-    if (lbl_8036E548._2D77 == 5) {
+    if (gModelSystem._2D77 == 5) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            if (!LoadPlayerSlotModelBuffer(&lbl_8036E548.actorData[idx])) {
+            if (!LoadPlayerSlotModelBuffer(&gModelSystem.actorData[idx])) {
                 return FALSE;
             }
-        } else if (!LoadPlayerModelBuffers(&lbl_8036E548.actorData[idx])) {
+        } else if (!LoadPlayerModelBuffers(&gModelSystem.actorData[idx])) {
             return FALSE;
         }
         return TRUE;
@@ -3690,20 +3690,20 @@ BOOL ModelLoadPickedCharStep(int charId, int idx) {
 BOOL ModelLoadSingleCharStep(int charId, int idx, u8 flag, int player) {
     u32 actorOffset;
 
-    if (lbl_8036E548._2D77 == 6) {
+    if (gModelSystem._2D77 == 6) {
         return TRUE;
     }
-    if (lbl_8036E548._2D77 == 1) {
+    if (gModelSystem._2D77 == 1) {
         return FALSE;
     }
-    if (lbl_8036E548._2D77 == 2) {
-        lbl_8036E548.actors[idx] = &lbl_8036E548.actorData[idx];
-        lbl_8036E548.actors[idx]->_25A = flag;
-        lbl_8036E548.actors[idx]->_25B = flag;
-        lbl_8036E548._2D8D = 0;
-        lbl_8036E548._2D77 = 3;
+    if (gModelSystem._2D77 == 2) {
+        gModelSystem.actors[idx] = &gModelSystem.actorData[idx];
+        gModelSystem.actors[idx]->_25A = flag;
+        gModelSystem.actors[idx]->_25B = flag;
+        gModelSystem._2D8D = 0;
+        gModelSystem._2D77 = 3;
     }
-    if (lbl_8036E548._2D77 == 3) {
+    if (gModelSystem._2D77 == 3) {
         if (idx == 12) {
             if (!loadUmpireAnim(idx)) {
                 return FALSE;
@@ -3711,19 +3711,19 @@ BOOL ModelLoadSingleCharStep(int charId, int idx, u8 flag, int player) {
         } else if (!loadPlayerAnim(idx)) {
             return FALSE;
         }
-        lbl_8036E548._2D77 = 4;
+        gModelSystem._2D77 = 4;
     }
-    if (lbl_8036E548._2D77 == 4) {
+    if (gModelSystem._2D77 == 4) {
         if (!loadFaceAnimWithOffset(charId, idx, 0, &actorOffset)) {
             return FALSE;
         }
-        lbl_8036E548._2D77 = 5;
+        gModelSystem._2D77 = 5;
     }
-    if (lbl_8036E548._2D77 == 5) {
-        if (!LoadPlayerSlotModelBuffer(&lbl_8036E548.actorData[idx])) {
+    if (gModelSystem._2D77 == 5) {
+        if (!LoadPlayerSlotModelBuffer(&gModelSystem.actorData[idx])) {
             return FALSE;
         }
-        lbl_8036E548._2D77 = 0;
+        gModelSystem._2D77 = 0;
         return TRUE;
     }
     ModelStartCharLoad(0, player, 1, idx, 1, charId);
@@ -3747,7 +3747,7 @@ static inline u8 name(ModelActor* actor, u8 charId, int idx, arg) {             
         fn_80021ADC(id, lbl_80118220[slot].files);                              \
         lbl_803CBBFA = 1;                                                       \
     }                                                                           \
-    if (lbl_803C6CF8.transfer.idle == 1) {                                      \
+    if (gDvdSys.transfer.idle == 1) {                                      \
         sub = &lbl_80118220[slot];                                              \
         sub->charId = charId;                                                   \
         sub->_61 = idx;                                                         \
@@ -3835,7 +3835,7 @@ static inline u8 loadBenchFaceSlot(s32* slot) {
     if (lbl_803CBBF8 == 0) {
         return TRUE;
     }
-    if (findFaceAnimSlot(lbl_803CBBF0 + lbl_803CBC2C, lbl_8036E548.actors[lbl_803CBBF0 + lbl_803CBC2C], slot)) {
+    if (findFaceAnimSlot(lbl_803CBBF0 + lbl_803CBC2C, gModelSystem.actors[lbl_803CBBF0 + lbl_803CBC2C], slot)) {
         lbl_803CBBF0++;
     }
     if (lbl_803CBBF8 == lbl_803CBBF0) {
@@ -3852,7 +3852,7 @@ static inline u8 loadBenchFaces(ModelActor** active) {
     if (lbl_803CBBF8 == 0) {
         return TRUE;
     }
-    *active = lbl_8036E548.actors[lbl_803CBBF0 + lbl_803CBC2C];
+    *active = gModelSystem.actors[lbl_803CBBF0 + lbl_803CBC2C];
     idx = lbl_803CBBF0 + lbl_803CBC2C;
     if (findFaceAnim(*active, idx)) {
         lbl_803CBBF0++;
@@ -3865,7 +3865,7 @@ static inline u8 loadBenchFaces(ModelActor** active) {
 }
 
 static inline u8 loadBenchPoses(void) {
-    if (LoadPlayerSlotModelBuffer(lbl_8036E548.actors[lbl_803CBBF0])) {
+    if (LoadPlayerSlotModelBuffer(gModelSystem.actors[lbl_803CBBF0])) {
         lbl_803CBBF0++;
     }
     if (lbl_803CBBF0 == 9) {
@@ -3882,51 +3882,51 @@ BOOL ModelsLoadStep(int team) {
     int i;
     int j;
 
-    if (lbl_8036E548._2D77 == 1) {
+    if (gModelSystem._2D77 == 1) {
         return FALSE;
     }
-    if (lbl_8036E548._2D77 == 2) {
-        lbl_8036E548.actors[lbl_8036E548._2D7B] = &lbl_8036E548.actorData[lbl_8036E548._2D79];
-        lbl_8036E548._2D77 = 0;
-        lbl_8036E548._2D7B++;
+    if (gModelSystem._2D77 == 2) {
+        gModelSystem.actors[gModelSystem._2D7B] = &gModelSystem.actorData[gModelSystem._2D79];
+        gModelSystem._2D77 = 0;
+        gModelSystem._2D7B++;
     }
-    if (lbl_8036E548._2D7B == 9) {
-        lbl_8036E548._2D8E = 0;
-        lbl_8036E548._2D7B = 10;
+    if (gModelSystem._2D7B == 9) {
+        gModelSystem._2D8E = 0;
+        gModelSystem._2D7B = 10;
     }
-    if (lbl_8036E548._2D7C == 0) {
-        if (lbl_8036E548._2D7B == 10) {
+    if (gModelSystem._2D7C == 0) {
+        if (gModelSystem._2D7B == 10) {
             if (!fn_80015468(team)) {
                 return FALSE;
             }
-            lbl_8036E548._2D7B = 11;
+            gModelSystem._2D7B = 11;
         }
-        if (lbl_8036E548._2D7B == 11) {
+        if (gModelSystem._2D7B == 11) {
             if (!loadBenchFaceSlot(&slot)) {
                 return FALSE;
             }
-            lbl_8036E548._2D7B = 12;
+            gModelSystem._2D7B = 12;
         }
-        if (lbl_8036E548._2D7B == 12) {
+        if (gModelSystem._2D7B == 12) {
             if (!loadBenchPoses()) {
                 return FALSE;
             }
             return TRUE;
         }
     } else {
-        if (lbl_8036E548._2D7B == 10) {
+        if (gModelSystem._2D7B == 10) {
             if (!fn_80014A18(team)) {
                 return FALSE;
             }
-            lbl_8036E548._2D7B = 11;
+            gModelSystem._2D7B = 11;
         }
-        if (lbl_8036E548._2D7B == 11) {
+        if (gModelSystem._2D7B == 11) {
             if (!loadBenchFaces(&actor)) {
                 return FALSE;
             }
-            lbl_8036E548._2D7B = 12;
+            gModelSystem._2D7B = 12;
         }
-        if (lbl_8036E548._2D7B == 12) {
+        if (gModelSystem._2D7B == 12) {
             if (!loadBenchPoses()) {
                 return FALSE;
             }
@@ -3934,9 +3934,9 @@ BOOL ModelsLoadStep(int team) {
         }
     }
     for (i = 0; i < 9; i++) {
-        if (lbl_8036E548.actors[i] != NULL) {
+        if (gModelSystem.actors[i] != NULL) {
             for (j = 0; j < 9; j++) {
-                if (lbl_8036E548.actors[i]->_252 == inMemRoster[team][lbl_80354720[team][j].rosterIndex].stats.CharID) {
+                if (gModelSystem.actors[i]->_252 == inMemRoster[team][lbl_80354720[team][j].rosterIndex].stats.CharID) {
                     break;
                 }
             }
@@ -3946,32 +3946,32 @@ BOOL ModelsLoadStep(int team) {
         }
     }
     for (i = 0; i < 9; i++) {
-        if ((s8)lbl_8036E548._2D7B == lbl_80354720[team][i].position) {
+        if ((s8)gModelSystem._2D7B == lbl_80354720[team][i].position) {
             break;
         }
     }
-    if (ModelStartCharLoad(team, i, 0, lbl_8036E548._2D7B, 0, -1)) {
-        lbl_8036E548._2D77 = 2;
+    if (ModelStartCharLoad(team, i, 0, gModelSystem._2D7B, 0, -1)) {
+        gModelSystem._2D77 = 2;
     }
     return FALSE;
 }
 
 // .text:0x80015468 size:0x4E4
 BOOL fn_80015468(int team) {
-    if (lbl_8036E548._2D8E == 0) {
+    if (gModelSystem._2D8E == 0) {
         BOOL found[9];
         int j;
         int i;
         s32 k;
 
-        lbl_8036E548._2D8E = 1;
-        lbl_8036E548._2D88 = -1;
+        gModelSystem._2D8E = 1;
+        gModelSystem._2D88 = -1;
         for (k = 0; k < 9; k++) {
             found[k] = FALSE;
         }
         for (i = 0; i <= 8; i++) {
             for (j = 0; j < 9; j++) {
-                if (lbl_8036E548.actors[i] != NULL && lbl_8036E548.actors[i]->_252 == lbl_8036E548._2D7F[j]) {
+                if (gModelSystem.actors[i] != NULL && gModelSystem.actors[i]->_252 == gModelSystem._2D7F[j]) {
                     found[j] = TRUE;
                     break;
                 }
@@ -3979,25 +3979,25 @@ BOOL fn_80015468(int team) {
         }
         for (j = 0; j < 9; j++) {
             if (!found[j]) {
-                lbl_8036E548._2D7F[j] = -1;
+                gModelSystem._2D7F[j] = -1;
             }
         }
     }
-    if (lbl_8036E548._2D8E == 1) {
+    if (gModelSystem._2D8E == 1) {
         int j;
         int i;
 
         for (i = 0; i <= 8; i++) {
             for (j = 0; j < 9; j++) {
-                if (lbl_8036E548.actors[i]->_252 == lbl_8036E548._2D7F[j]) {
-                    lbl_8036E548.actors[i]->anims[2] = lbl_8036E548.bufs[j + 5];
+                if (gModelSystem.actors[i]->_252 == gModelSystem._2D7F[j]) {
+                    gModelSystem.actors[i]->anims[2] = gModelSystem.bufs[j + 5];
                     break;
                 }
             }
             if (j >= 9) {
-                lbl_8036E548._2D8D = 0;
-                lbl_8036E548._2D8E = 2;
-                lbl_8036E548._2D88 = i;
+                gModelSystem._2D8D = 0;
+                gModelSystem._2D8E = 2;
+                gModelSystem._2D88 = i;
                 break;
             }
         }
@@ -4005,8 +4005,8 @@ BOOL fn_80015468(int team) {
             return TRUE;
         }
     }
-    if (lbl_8036E548._2D8E == 2 && loadBenchAnim()) {
-        lbl_8036E548._2D8E = 1;
+    if (gModelSystem._2D8E == 2 && loadBenchAnim()) {
+        gModelSystem._2D8E = 1;
     }
     return FALSE;
 }
@@ -4015,66 +4015,66 @@ BOOL fn_80015468(int team) {
 BOOL ModelLoadRunnerStep(int team, int player, int idx) {
     BOOL result;
 
-    if (lbl_8036E548._2D77 == 1) {
+    if (gModelSystem._2D77 == 1) {
         return FALSE;
     }
-    if (lbl_8036E548._2D77 == 2) {
-        lbl_8036E548.actors[idx] = &lbl_8036E548.actorData[lbl_8036E548._2D79];
-        lbl_8036E548._2D8D = 0;
-        lbl_8036E548._2D77 = 3;
+    if (gModelSystem._2D77 == 2) {
+        gModelSystem.actors[idx] = &gModelSystem.actorData[gModelSystem._2D79];
+        gModelSystem._2D8D = 0;
+        gModelSystem._2D77 = 3;
     }
-    if (lbl_8036E548._2D77 == 3) {
-        if (ModelLoadRunnerAnimStep(lbl_8036E548._2D79)) {
-            if (lbl_8036E548._2D78 != 0 && lbl_8036E548.actors[idx]->_2C != NULL) {
-                if (lbl_8036E548.actors[idx]->_30 == NULL) {
-                    lbl_8036E548._2D77 = 5;
+    if (gModelSystem._2D77 == 3) {
+        if (ModelLoadRunnerAnimStep(gModelSystem._2D79)) {
+            if (gModelSystem._2D78 != 0 && gModelSystem.actors[idx]->_2C != NULL) {
+                if (gModelSystem.actors[idx]->_30 == NULL) {
+                    gModelSystem._2D77 = 5;
                     return FALSE;
                 }
-                lbl_8036E548._2D77 = 0;
+                gModelSystem._2D77 = 0;
                 return TRUE;
             }
             if (lbl_803CBC34[3] != 0) {
-                lbl_8036E548._2D77 = 4;
+                gModelSystem._2D77 = 4;
             } else if (lbl_803CBC34[4] != 0 && idx == 9) {
-                lbl_8036E548._2D77 = 4;
+                gModelSystem._2D77 = 4;
             } else {
-                lbl_8036E548._2D77 = 5;
+                gModelSystem._2D77 = 5;
             }
         } else {
             return FALSE;
         }
     }
-    if (lbl_8036E548._2D77 == 4) {
-        if (findFaceAnim(lbl_8036E548.actors[idx], idx)) {
-            if (lbl_8036E548._2D78 != 0 && lbl_8036E548.actors[idx]->_30 != NULL) {
-                lbl_8036E548._2D77 = 0;
+    if (gModelSystem._2D77 == 4) {
+        if (findFaceAnim(gModelSystem.actors[idx], idx)) {
+            if (gModelSystem._2D78 != 0 && gModelSystem.actors[idx]->_30 != NULL) {
+                gModelSystem._2D77 = 0;
                 return TRUE;
             }
-            lbl_8036E548._2D77 = 5;
+            gModelSystem._2D77 = 5;
         } else {
             return FALSE;
         }
     }
-    if (lbl_8036E548._2D77 == 5) {
-        if (LoadPlayerSlotModelBuffer(lbl_8036E548.actors[idx])) {
-            lbl_8036E548._2D77 = 0;
+    if (gModelSystem._2D77 == 5) {
+        if (LoadPlayerSlotModelBuffer(gModelSystem.actors[idx])) {
+            gModelSystem._2D77 = 0;
             return TRUE;
         }
         return FALSE;
     }
     if (idx == 9) {
-        lbl_8036E548._2D78 = ModelStartCharLoad(team, player, 1, idx, 1, -1);
+        gModelSystem._2D78 = ModelStartCharLoad(team, player, 1, idx, 1, -1);
     } else {
-        lbl_8036E548._2D78 = ModelStartCharLoad(team, player, 1, idx, 0, -1);
+        gModelSystem._2D78 = ModelStartCharLoad(team, player, 1, idx, 0, -1);
     }
-    result = lbl_8036E548._2D78;
-    if (lbl_8036E548._2D78 != 0) {
+    result = gModelSystem._2D78;
+    if (gModelSystem._2D78 != 0) {
         if (idx == 9) {
-            lbl_8036E548._2D77 = 2;
+            gModelSystem._2D77 = 2;
             return FALSE;
         }
-        if (lbl_8036E548.actors[idx]->_30 == NULL) {
-            lbl_8036E548._2D77 = 5;
+        if (gModelSystem.actors[idx]->_30 == NULL) {
+            gModelSystem._2D77 = 5;
             return FALSE;
         }
     }
@@ -4086,17 +4086,17 @@ BOOL fn_80014F40(int id) {
     if (id < 0) {
         return TRUE;
     }
-    if (lbl_8036E548._2D46 <= 1) {
+    if (gModelSystem._2D46 <= 1) {
         int idx = id * 19 + 1;
-        if ((s8)lbl_803C6CF8.transfer.idle != 1) {
-            lbl_8036E548._2D46 = 1;
+        if ((s8)gDvdSys.transfer.idle != 1) {
+            gModelSystem._2D46 = 1;
             return FALSE;
         }
-        ARAMTransfer(&lbl_803CB790[idx], lbl_8036E548._2D3C, 0, 0);
-        lbl_8036E548._2D46 = 2;
-    } else if (lbl_803C6CF8.transfer.idle == 1) {
-        lbl_8036E548._2D44 = id;
-        lbl_8036E548._2D46 = 0;
+        ARAMTransfer(&lbl_803CB790[idx], gModelSystem._2D3C, 0, 0);
+        gModelSystem._2D46 = 2;
+    } else if (gDvdSys.transfer.idle == 1) {
+        gModelSystem._2D44 = id;
+        gModelSystem._2D46 = 0;
         return TRUE;
     }
     return FALSE;
@@ -4107,19 +4107,19 @@ BOOL fn_80014E50(int id) {
     if (id < 0) {
         return TRUE;
     }
-    if (lbl_8036E548._2D5E <= 1) {
+    if (gModelSystem._2D5E <= 1) {
         int idx = id * 19;
-        if (lbl_803C6CF8.transfer.idle != 1) {
-            lbl_8036E548._2D5E = 1;
+        if (gDvdSys.transfer.idle != 1) {
+            gModelSystem._2D5E = 1;
             return FALSE;
         }
-        if (LoadQueueRequest(id, lbl_8036E548._2D54) == NULL) {
-            ARAMTransfer(&lbl_803CB790[idx], lbl_8036E548._2D54, 0, 0);
+        if (LoadQueueRequest(id, gModelSystem._2D54) == NULL) {
+            ARAMTransfer(&lbl_803CB790[idx], gModelSystem._2D54, 0, 0);
         }
-        lbl_8036E548._2D5E = 2;
-    } else if (lbl_803716B8._1E8 == 0 && lbl_803C6CF8.transfer.idle == 1) {
-        lbl_8036E548._2D5C = id;
-        lbl_8036E548._2D5E = 0;
+        gModelSystem._2D5E = 2;
+    } else if (gLoadQueue._1E8 == 0 && gDvdSys.transfer.idle == 1) {
+        gModelSystem._2D5C = id;
+        gModelSystem._2D5E = 0;
         return TRUE;
     }
     return FALSE;
@@ -4132,50 +4132,50 @@ BOOL fn_80014D4C(int id) {
     if (id < 0) {
         return TRUE;
     }
-    if (lbl_8036E548._2D50 == id) {
+    if (gModelSystem._2D50 == id) {
         return TRUE;
     }
-    if (lbl_8036E548._2D52 <= 1) {
+    if (gModelSystem._2D52 <= 1) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             idx = id * 19 + 10;
         } else {
             idx = id * 19 + 2;
         }
-        if (lbl_803C6CF8.transfer.idle != 1) {
-            lbl_8036E548._2D52 = 1;
+        if (gDvdSys.transfer.idle != 1) {
+            gModelSystem._2D52 = 1;
             return FALSE;
         }
-        ARAMTransfer(&lbl_803CB790[idx], lbl_8036E548._2D48, 0, 0);
-        lbl_8036E548._2D52 = 2;
-    } else if (lbl_803C6CF8.transfer.idle == 1) {
-        lbl_8036E548._2D50 = id;
-        lbl_8036E548._2D52 = 0;
+        ARAMTransfer(&lbl_803CB790[idx], gModelSystem._2D48, 0, 0);
+        gModelSystem._2D52 = 2;
+    } else if (gDvdSys.transfer.idle == 1) {
+        gModelSystem._2D50 = id;
+        gModelSystem._2D52 = 0;
         return TRUE;
     }
     return FALSE;
 }
 
 static inline BOOL loadBenchAnim(void) {
-    ModelActor* actor = &lbl_8036E548.actorData[lbl_8036E548.actors[lbl_8036E548._2D88]->_255];
+    ModelActor* actor = &gModelSystem.actorData[gModelSystem.actors[gModelSystem._2D88]->_255];
     int i;
 
-    if (lbl_8036E548._2D8D == 0) {
+    if (gModelSystem._2D8D == 0) {
         for (i = 0; i < 9; i++) {
-            if (lbl_8036E548._2D7F[i] < 0) {
+            if (gModelSystem._2D7F[i] < 0) {
                 break;
             }
         }
-        lbl_8036E548._2D7F[i] = actor->_252;
-        if (lbl_8036E548._2D7C == 0) {
-            actor->anims[2] = lbl_8036E548.bufs[i + 5];
+        gModelSystem._2D7F[i] = actor->_252;
+        if (gModelSystem._2D7C == 0) {
+            actor->anims[2] = gModelSystem.bufs[i + 5];
             ARAMTransfer(&lbl_803CB790[actor->_252 * 19 + 4], actor->anims[2], 0, 0);
         } else {
-            actor->anims[5] = lbl_8036E548.bufs[i + 5];
+            actor->anims[5] = gModelSystem.bufs[i + 5];
             ARAMTransfer(&lbl_803CB790[actor->_252 * 19 + 17], actor->anims[5], 0, 0);
         }
-        lbl_8036E548._2D8D = 1;
-    } else if (lbl_803C6CF8.transfer.idle == 1) {
-        if (lbl_8036E548._2D7C == 0) {
+        gModelSystem._2D8D = 1;
+    } else if (gDvdSys.transfer.idle == 1) {
+        if (gModelSystem._2D7C == 0) {
             ANIMGet(actor->anims[2]);
         } else {
             ANIMGet(actor->anims[5]);
@@ -4191,25 +4191,25 @@ BOOL fn_80014A18(int team) {
     int i;
     s32 k;
 
-    if (lbl_8036E548._2D8E == 0) {
-        lbl_8036E548._2D8E = 1;
-        lbl_8036E548._2D88 = -1;
+    if (gModelSystem._2D8E == 0) {
+        gModelSystem._2D8E = 1;
+        gModelSystem._2D88 = -1;
         for (k = 0; k < 9; k++) {
-            lbl_8036E548._2D7F[k] = -1;
+            gModelSystem._2D7F[k] = -1;
         }
     }
-    if (lbl_8036E548._2D8E == 1) {
+    if (gModelSystem._2D8E == 1) {
         for (i = 0; i <= 8; i++) {
             for (j = 0; j < 9; j++) {
-                if (lbl_8036E548.actors[i]->_252 == lbl_8036E548._2D7F[j]) {
-                    lbl_8036E548.actors[i]->anims[5] = lbl_8036E548.bufs[j + 5];
+                if (gModelSystem.actors[i]->_252 == gModelSystem._2D7F[j]) {
+                    gModelSystem.actors[i]->anims[5] = gModelSystem.bufs[j + 5];
                     break;
                 }
             }
             if (j >= 9) {
-                lbl_8036E548._2D8D = 0;
-                lbl_8036E548._2D8E = 2;
-                lbl_8036E548._2D88 = i;
+                gModelSystem._2D8D = 0;
+                gModelSystem._2D8E = 2;
+                gModelSystem._2D88 = i;
                 break;
             }
         }
@@ -4217,8 +4217,8 @@ BOOL fn_80014A18(int team) {
             return TRUE;
         }
     }
-    if (lbl_8036E548._2D8E == 2 && loadBenchAnim()) {
-        lbl_8036E548._2D8E = 1;
+    if (gModelSystem._2D8E == 2 && loadBenchAnim()) {
+        gModelSystem._2D8E = 1;
     }
     return FALSE;
 }
@@ -4228,7 +4228,7 @@ void ModelSlotInitAnimInst(s32 idx, void* file, void* hdr) {
     ModelActor* actor;
     ModelSub2C* sub;
 
-    if (idx < 0 || idx >= 13 || (actor = lbl_8036E548.actors[idx]) == NULL) {
+    if (idx < 0 || idx >= 13 || (actor = gModelSystem.actors[idx]) == NULL) {
         return;
     }
     sub = &lbl_80118220[idx];
@@ -4280,19 +4280,19 @@ void ModelAllocRosterBuffers(BOOL all) {
     size = (max + 31) & ~31;
     lbl_803CBC24 = _OSAllocFromHeap(32, size * 26);
     for (i = 0; i < 13; i++) {
-        lbl_8036E548.poses[i].parts[0].files = (void**)((u8*)lbl_803CBC24 + size * (i * 2));
-        lbl_8036E548.poses[i].parts[1].files = (void**)((u8*)lbl_803CBC24 + size * (i * 2 + 1));
+        gModelSystem.poses[i].parts[0].files = (void**)((u8*)lbl_803CBC24 + size * (i * 2));
+        gModelSystem.poses[i].parts[1].files = (void**)((u8*)lbl_803CBC24 + size * (i * 2 + 1));
     }
     for (i = 0; i < 13; i++) {
-        lbl_8036E548.poses[i]._CF = -1;
-        lbl_8036E548.poses[i]._D1 = -1;
-        lbl_8036E548.poses[i]._D0 = -1;
-        lbl_8036E548.poses[i]._CD = 0xFF;
-        lbl_8036E548.poses[i]._CE = 0xFF;
-        lbl_8036E548.poses[i].tex = NULL;
-        lbl_8036E548.poses[i]._CC = 0;
-        lbl_8036E548.poses[i].parts[0].modelSlot = i * 2;
-        lbl_8036E548.poses[i].parts[1].modelSlot = i * 2 + 1;
+        gModelSystem.poses[i]._CF = -1;
+        gModelSystem.poses[i]._D1 = -1;
+        gModelSystem.poses[i]._D0 = -1;
+        gModelSystem.poses[i]._CD = 0xFF;
+        gModelSystem.poses[i]._CE = 0xFF;
+        gModelSystem.poses[i].tex = NULL;
+        gModelSystem.poses[i]._CC = 0;
+        gModelSystem.poses[i].parts[0].modelSlot = i * 2;
+        gModelSystem.poses[i].parts[1].modelSlot = i * 2 + 1;
     }
 }
 
@@ -4318,24 +4318,24 @@ void ModelAllocPlayerBuffers(s32 count) {
     max = (max + 31) & ~31;
     lbl_803CBC24 = _OSAllocFromHeap(32, count * (max * 6));
     for (i = 0; i < count * 3; i++) {
-        lbl_8036E548.poses[i].parts[0].files = (void**)((u8*)lbl_803CBC24 + max * (i * 2));
-        lbl_8036E548.poses[i].parts[1].files = (void**)((u8*)lbl_803CBC24 + max * (i * 2 + 1));
+        gModelSystem.poses[i].parts[0].files = (void**)((u8*)lbl_803CBC24 + max * (i * 2));
+        gModelSystem.poses[i].parts[1].files = (void**)((u8*)lbl_803CBC24 + max * (i * 2 + 1));
     }
     for (i = 0; i < count * 3; i++) {
-        lbl_8036E548.poses[i]._D0 = -1;
-        lbl_8036E548.poses[i]._D1 = -1;
-        lbl_8036E548.poses[i]._CF = -1;
-        lbl_8036E548.poses[i]._CE = 0xFF;
-        lbl_8036E548.poses[i]._CD = 0xFF;
-        lbl_8036E548.poses[i].tex = NULL;
-        lbl_8036E548.poses[i]._CC = 0;
-        lbl_8036E548.poses[i].parts[0].modelSlot = i * 2;
-        lbl_8036E548.poses[i].parts[1].modelSlot = i * 2 + 1;
+        gModelSystem.poses[i]._D0 = -1;
+        gModelSystem.poses[i]._D1 = -1;
+        gModelSystem.poses[i]._CF = -1;
+        gModelSystem.poses[i]._CE = 0xFF;
+        gModelSystem.poses[i]._CD = 0xFF;
+        gModelSystem.poses[i].tex = NULL;
+        gModelSystem.poses[i]._CC = 0;
+        gModelSystem.poses[i].parts[0].modelSlot = i * 2;
+        gModelSystem.poses[i].parts[1].modelSlot = i * 2 + 1;
     }
 }
 
 static inline void restorePartDispObj(int idx, int part) {
-    ModelActor* actor = lbl_8036E548.actors[idx];
+    ModelActor* actor = gModelSystem.actors[idx];
     ModelPose* pose;
     ModelNode** p;
     ModelNode* model;
@@ -4346,7 +4346,7 @@ static inline void restorePartDispObj(int idx, int part) {
     int k;
 
     if (actor != NULL) {
-        joint = lbl_8036E548.actors[idx]->joints[lbl_803CB7B4[part]];
+        joint = gModelSystem.actors[idx]->joints[lbl_803CB7B4[part]];
     } else {
         joint = 0xFFFF;
     }
@@ -4400,14 +4400,14 @@ static inline void relocateFiles(ModelSub2C* sub) {
         void* geo;                                                          \
         ModelSlot* slot;                                                    \
                                                                             \
-        slot = &lbl_8036E548._013C->slots[(sub)->modelSlot];                \
+        slot = &gModelSystem._013C->slots[(sub)->modelSlot];                \
         layout = (sub)->files[(layoutIdx)];                                 \
         geo = (sub)->files[(idx)[1]];                                       \
         LoadActorLayout(layout);                                            \
         convertGeometryAndSknHeader(geo, NULL);                             \
         haveActLayoutPointToGeoHeader(layout, geo);                         \
         GEOSetTexPalette(geo, (tex));                                            \
-        SmallActorSlotInit(lbl_8036E548._013C, (sub)->modelSlot,                   \
+        SmallActorSlotInit(gModelSystem._013C, (sub)->modelSlot,                   \
                     (sub)->modelSlot, layout);                              \
         if ((sub)->files[2] != NULL) {                                      \
             AnimHdr_Relocate((sub)->files[(idx)[2]]);                            \
@@ -4423,7 +4423,7 @@ static inline u8 loadPosePart(ModelPose* pose, u8 other, BOOL first, BOOL has, v
     int type;
     u8 same = first == has;
 
-    if (lbl_803CBC0C == 0 && lbl_803C6CF8.transfer.idle == 1) {
+    if (lbl_803CBC0C == 0 && gDvdSys.transfer.idle == 1) {
         int base = 1 - other;
         if (first && other != pose->_CD) {
             type = 3 - other;
@@ -4440,7 +4440,7 @@ static inline u8 loadPosePart(ModelPose* pose, u8 other, BOOL first, BOOL has, v
         lbl_803CBC0C = 1;
         LoadQueueCharModelFiles(pose->_CF, type, lbl_803CBC1C->files);
     }
-    if (lbl_803716B8._1E8 == 0) {
+    if (gLoadQueue._1E8 == 0) {
         sub = lbl_803CBC1C;
         lbl_803CBC0C = 0;
         relocateFiles(sub);
@@ -4468,13 +4468,13 @@ u8 LoadPlayerSlotModelBuffer(ModelActor* actor) {
         lbl_803CBBFB = 1;
         tex = lbl_803CBC00 = *(void**)actor->_08;
         for (i = 0; i < 13; i++) {
-            if (lbl_8036E548.poses[i]._CF == team && lbl_8036E548.poses[i]._CD == actor->_25A &&
-                lbl_8036E548.poses[i]._CE == actor->_25B && lbl_8036E548.poses[i]._D0 == -1 &&
-                lbl_8036E548.poses[i].tex == tex &&
-                ((actor->_254 < 9 && lbl_8036E548.poses[i]._D1 < 9) ||
-                 (actor->_254 >= 9 && lbl_8036E548.poses[i]._D1 >= 9))) {
-                lbl_8036E548.poses[i]._D0 = idx;
-                actor->_30 = &lbl_8036E548.poses[i];
+            if (gModelSystem.poses[i]._CF == team && gModelSystem.poses[i]._CD == actor->_25A &&
+                gModelSystem.poses[i]._CE == actor->_25B && gModelSystem.poses[i]._D0 == -1 &&
+                gModelSystem.poses[i].tex == tex &&
+                ((actor->_254 < 9 && gModelSystem.poses[i]._D1 < 9) ||
+                 (actor->_254 >= 9 && gModelSystem.poses[i]._D1 >= 9))) {
+                gModelSystem.poses[i]._D0 = idx;
+                actor->_30 = &gModelSystem.poses[i];
                 actor->_30->_CC = 1;
                 restorePartDispObj(actor->_254, 0);
                 restorePartDispObj(actor->_254, 1);
@@ -4487,38 +4487,38 @@ u8 LoadPlayerSlotModelBuffer(ModelActor* actor) {
         }
         if (lbl_803CBBFC == 0 && lbl_803CBBFD == 0) {
             for (i = 0; i < 13; i++) {
-                if (lbl_8036E548.poses[i]._D0 == actor->_254 && lbl_8036E548.poses[i]._D0 < 9) {
-                    lbl_8036E548.poses[i]._D0 = -1;
+                if (gModelSystem.poses[i]._D0 == actor->_254 && gModelSystem.poses[i]._D0 < 9) {
+                    gModelSystem.poses[i]._D0 = -1;
                     break;
                 }
             }
             for (i = 0; i < 13; i++) {
-                if (lbl_8036E548.poses[i]._D0 == -1) {
-                    lbl_803CBC20 = &lbl_8036E548.poses[i];
+                if (gModelSystem.poses[i]._D0 == -1) {
+                    lbl_803CBC20 = &gModelSystem.poses[i];
                     lbl_803CBC20->tex = tex;
-                    lbl_8036E548.poses[i]._CF = team;
-                    lbl_8036E548.poses[i]._D1 = lbl_8036E548.poses[i]._D0;
-                    lbl_8036E548.poses[i]._D0 = idx;
-                    lbl_8036E548.poses[i]._CD = actor->_25A;
-                    lbl_8036E548.poses[i]._CE = actor->_25B;
+                    gModelSystem.poses[i]._CF = team;
+                    gModelSystem.poses[i]._D1 = gModelSystem.poses[i]._D0;
+                    gModelSystem.poses[i]._D0 = idx;
+                    gModelSystem.poses[i]._CD = actor->_25A;
+                    gModelSystem.poses[i]._CE = actor->_25B;
                     break;
                 }
             }
             if (i == 13) {
                 for (j = 0; j < 13; j++) {
-                    lbl_803CBC20 = &lbl_8036E548.poses[j];
+                    lbl_803CBC20 = &gModelSystem.poses[j];
                     for (k = 0; k < 13; k++) {
-                        if (lbl_8036E548.actors[k] != NULL && lbl_803CBC20->_CF == lbl_8036E548.actors[k]->_252) {
+                        if (gModelSystem.actors[k] != NULL && lbl_803CBC20->_CF == gModelSystem.actors[k]->_252) {
                             break;
                         }
                     }
                     if (k == 13) {
                         lbl_803CBC20->tex = lbl_803CBC00;
-                        lbl_8036E548.poses[j]._CF = team;
-                        lbl_8036E548.poses[j]._D1 = lbl_8036E548.poses[j]._D0;
-                        lbl_8036E548.poses[j]._D0 = idx;
-                        lbl_8036E548.poses[j]._CD = actor->_25A;
-                        lbl_8036E548.poses[j]._CE = actor->_25B;
+                        gModelSystem.poses[j]._CF = team;
+                        gModelSystem.poses[j]._D1 = gModelSystem.poses[j]._D0;
+                        gModelSystem.poses[j]._D0 = idx;
+                        gModelSystem.poses[j]._CD = actor->_25A;
+                        gModelSystem.poses[j]._CE = actor->_25B;
                         break;
                     }
                 }
@@ -4575,11 +4575,11 @@ u8 LoadPlayerModelBuffers(ModelActor* actor) {
     int slot;
 
     if (lbl_803CBC04 < 3) {
-        pose = &lbl_8036E548.poses[idx * 3];
+        pose = &gModelSystem.poses[idx * 3];
     } else if (lbl_803CBC04 < 6) {
-        pose = &lbl_8036E548.poses[idx * 3 + 1];
+        pose = &gModelSystem.poses[idx * 3 + 1];
     } else if (lbl_803CBC04 < 9) {
-        pose = &lbl_8036E548.poses[idx * 3 + 2];
+        pose = &gModelSystem.poses[idx * 3 + 2];
     }
     switch (lbl_803CBC04) {
     case 0:
@@ -4628,7 +4628,7 @@ u8 LoadPlayerModelBuffers(ModelActor* actor) {
         break;
     case 8:
         if (loadPosePart(pose, 1, FALSE, FALSE, lbl_803CBC08, lbl_803CB7C4)) {
-            actor->_30 = &lbl_8036E548.poses[idx * 3];
+            actor->_30 = &gModelSystem.poses[idx * 3];
             lbl_803CBC04 = 0;
             lbl_803CBC08 = NULL;
             return TRUE;
@@ -4666,7 +4666,7 @@ u8 LoadModel(ModelActor* actor) {
         OSPanic("model.c", 8938, " Character Parts Data None \n");
         return FALSE;
     }
-    if (lbl_803CBC14 == 0 && lbl_803C6CF8.transfer.idle == 1) {
+    if (lbl_803CBC14 == 0 && gDvdSys.transfer.idle == 1) {
         if (pose->_CD != 0) {
             lbl_803CBC10 = &pose->parts[1];
             LoadQueueCharModelFiles(actor->_30->_CF, 5, lbl_803CBC10->files);
@@ -4678,7 +4678,7 @@ u8 LoadModel(ModelActor* actor) {
         }
         lbl_803CBC14 = 1;
     }
-    if (lbl_803716B8._1E8 == 0) {
+    if (gLoadQueue._1E8 == 0) {
         setupLoadedPart(actor);
         restorePartDispObj(actor->_254, lbl_803CBC15);
         lbl_803CBC14 = 0;
@@ -4721,12 +4721,12 @@ BOOL SortPlayerAnimSets(ModelActor* actor, int set, int seq) {
     int k;
     int n;
 
-    stashPart(tmp, &lbl_8036E548.poses[idx * 3].parts[0]);
-    stashPart(tmp, &lbl_8036E548.poses[idx * 3].parts[1]);
-    stashPart(tmp, &lbl_8036E548.poses[idx * 3 + 1].parts[0]);
-    stashPart(tmp, &lbl_8036E548.poses[idx * 3 + 1].parts[1]);
-    stashPart(tmp, &lbl_8036E548.poses[idx * 3 + 2].parts[0]);
-    stashPart(tmp, &lbl_8036E548.poses[idx * 3 + 2].parts[1]);
+    stashPart(tmp, &gModelSystem.poses[idx * 3].parts[0]);
+    stashPart(tmp, &gModelSystem.poses[idx * 3].parts[1]);
+    stashPart(tmp, &gModelSystem.poses[idx * 3 + 1].parts[0]);
+    stashPart(tmp, &gModelSystem.poses[idx * 3 + 1].parts[1]);
+    stashPart(tmp, &gModelSystem.poses[idx * 3 + 2].parts[0]);
+    stashPart(tmp, &gModelSystem.poses[idx * 3 + 2].parts[1]);
     if ((u32)(set - 2) > 2) {
         if (actor->_25B) {
             a = 2;
@@ -4751,16 +4751,16 @@ BOOL SortPlayerAnimSets(ModelActor* actor, int set, int seq) {
         if (!used[k]) {
             switch (n) {
             case 0:
-                copyPart(&lbl_8036E548.poses[idx * 3 + 1].parts[0], &tmp[k]);
+                copyPart(&gModelSystem.poses[idx * 3 + 1].parts[0], &tmp[k]);
                 break;
             case 1:
-                copyPart(&lbl_8036E548.poses[idx * 3 + 1].parts[1], &tmp[k]);
+                copyPart(&gModelSystem.poses[idx * 3 + 1].parts[1], &tmp[k]);
                 break;
             case 2:
-                copyPart(&lbl_8036E548.poses[idx * 3 + 2].parts[0], &tmp[k]);
+                copyPart(&gModelSystem.poses[idx * 3 + 2].parts[0], &tmp[k]);
                 break;
             case 3:
-                copyPart(&lbl_8036E548.poses[idx * 3 + 2].parts[1], &tmp[k]);
+                copyPart(&gModelSystem.poses[idx * 3 + 2].parts[1], &tmp[k]);
                 break;
             }
             n++;
@@ -4779,27 +4779,27 @@ void ModelRelease(int idx) {
     ModelPose* pose;
     int i;
 
-    if (lbl_8036E548.actors[idx] != NULL) {
-        sub = lbl_8036E548.actors[idx]->_2C;
+    if (gModelSystem.actors[idx] != NULL) {
+        sub = gModelSystem.actors[idx]->_2C;
         if (sub != NULL) {
             sub->_61 = -1;
             sub->state.current = -2;
-            lbl_8036E548.actors[idx]->_2C = NULL;
+            gModelSystem.actors[idx]->_2C = NULL;
         }
-        pose = lbl_8036E548.actors[idx]->_30;
+        pose = gModelSystem.actors[idx]->_30;
         if (pose != NULL) {
             pose->_D1 = pose->_D0;
             pose->_D0 = -1;
             pose->parts[0].state.current = -2;
             pose->parts[1].state.current = -2;
-            lbl_8036E548.actors[idx]->_30 = NULL;
+            gModelSystem.actors[idx]->_30 = NULL;
         }
-        lbl_8036E548.actors[idx]->_25C = 0;
+        gModelSystem.actors[idx]->_25C = 0;
     }
-    lbl_8036E548.actors[idx] = NULL;
+    gModelSystem.actors[idx] = NULL;
     for (i = 0; i < 13; i++) {
-        if (lbl_8036E548._2D6A[i] == idx) {
-            lbl_8036E548._2D6A[i] = -1;
+        if (gModelSystem._2D6A[i] == idx) {
+            gModelSystem._2D6A[i] = -1;
         }
     }
 }
@@ -4809,20 +4809,20 @@ void ModelSlotReleaseAnims(s32 idx) {
     ModelSub2C* sub;
     ModelPose* pose;
 
-    if (lbl_8036E548.actors[idx] != NULL) {
-        sub = lbl_8036E548.actors[idx]->_2C;
+    if (gModelSystem.actors[idx] != NULL) {
+        sub = gModelSystem.actors[idx]->_2C;
         if (sub != NULL) {
             sub->_61 = -1;
             sub->state.current = -2;
-            lbl_8036E548.actors[idx]->_2C = NULL;
+            gModelSystem.actors[idx]->_2C = NULL;
         }
-        pose = lbl_8036E548.actors[idx]->_30;
+        pose = gModelSystem.actors[idx]->_30;
         if (pose != NULL) {
             pose->_D1 = pose->_D0;
             pose->_D0 = -1;
             pose->parts[0].state.current = -2;
             pose->parts[1].state.current = -2;
-            lbl_8036E548.actors[idx]->_30 = NULL;
+            gModelSystem.actors[idx]->_30 = NULL;
         }
     }
 }
@@ -4837,31 +4837,31 @@ void ModelReleaseExtraSlotAnims(void) {
 
     for (i = 0; i < 4; i++) {
         idx = i + 9;
-        if (lbl_8036E548.actors[idx] != NULL) {
-            sub = lbl_8036E548.actors[idx]->_2C;
-            if (sub != NULL && lbl_8036E548.actors[idx]->_254 == idx) {
+        if (gModelSystem.actors[idx] != NULL) {
+            sub = gModelSystem.actors[idx]->_2C;
+            if (sub != NULL && gModelSystem.actors[idx]->_254 == idx) {
                 sub->_61 = -1;
                 sub->state.current = -2;
-                lbl_8036E548.actors[idx]->_2C = NULL;
+                gModelSystem.actors[idx]->_2C = NULL;
             }
         }
-        if (lbl_8036E548.actors[idx] != NULL) {
-            pose = lbl_8036E548.actors[idx]->_30;
-            if (pose != NULL && lbl_8036E548.actors[idx]->_254 == idx) {
+        if (gModelSystem.actors[idx] != NULL) {
+            pose = gModelSystem.actors[idx]->_30;
+            if (pose != NULL && gModelSystem.actors[idx]->_254 == idx) {
                 pose->_D1 = pose->_D0;
                 pose->_D0 = -1;
                 pose->parts[0].state.current = -2;
                 pose->parts[1].state.current = -2;
-                lbl_8036E548.actors[idx]->_30 = NULL;
+                gModelSystem.actors[idx]->_30 = NULL;
             }
         }
-        if (lbl_8036E548.actors[idx] != NULL) {
-            lbl_8036E548.actors[idx]->_25C = 0;
-            lbl_8036E548.actors[idx] = NULL;
+        if (gModelSystem.actors[idx] != NULL) {
+            gModelSystem.actors[idx]->_25C = 0;
+            gModelSystem.actors[idx] = NULL;
         }
         for (j = 0; j < 13; j++) {
-            if (lbl_8036E548._2D6A[j] == idx) {
-                lbl_8036E548._2D6A[j] = -1;
+            if (gModelSystem._2D6A[j] == idx) {
+                gModelSystem._2D6A[j] = -1;
             }
         }
     }
@@ -4875,29 +4875,29 @@ void fn_8001196C(void) {
     int j;
 
     for (i = 0; i < 9; i++) {
-        if (lbl_8036E548.actors[i] != NULL) {
-            sub = lbl_8036E548.actors[i]->_2C;
-            if (sub != NULL && lbl_8036E548.actors[i]->_254 == i) {
+        if (gModelSystem.actors[i] != NULL) {
+            sub = gModelSystem.actors[i]->_2C;
+            if (sub != NULL && gModelSystem.actors[i]->_254 == i) {
                 sub->_61 = -1;
                 sub->state.current = -2;
-                lbl_8036E548.actors[i]->_2C = NULL;
+                gModelSystem.actors[i]->_2C = NULL;
             }
         }
-        if (lbl_8036E548.actors[i] != NULL) {
-            pose = lbl_8036E548.actors[i]->_30;
-            if (pose != NULL && lbl_8036E548.actors[i]->_254 == i) {
-                pose->_D1 = lbl_8036E548.actors[i]->_30->_D0;
+        if (gModelSystem.actors[i] != NULL) {
+            pose = gModelSystem.actors[i]->_30;
+            if (pose != NULL && gModelSystem.actors[i]->_254 == i) {
+                pose->_D1 = gModelSystem.actors[i]->_30->_D0;
                 pose->_D0 = -1;
                 pose->parts[0].state.current = -2;
                 pose->parts[1].state.current = -2;
-                lbl_8036E548.actors[i]->_30 = NULL;
+                gModelSystem.actors[i]->_30 = NULL;
             }
         }
-        lbl_8036E548.actors[i]->_25C = 0;
-        lbl_8036E548.actors[i] = NULL;
+        gModelSystem.actors[i]->_25C = 0;
+        gModelSystem.actors[i] = NULL;
         for (j = 0; j < 13; j++) {
-            if (lbl_8036E548._2D6A[j] == i) {
-                lbl_8036E548._2D6A[j] = -1;
+            if (gModelSystem._2D6A[j] == i) {
+                gModelSystem._2D6A[j] = -1;
             }
         }
     }
@@ -4962,7 +4962,7 @@ void ModelSlotSetTevHook(s8 idx, s32 value) {
     if (idx < 0 || idx >= 13) {
         return;
     }
-    actor = lbl_8036E548.actors[idx];
+    actor = gModelSystem.actors[idx];
     if (actor != NULL) {
         actor->_5C = value;
     }
@@ -4973,7 +4973,7 @@ void ModelSlotClearTevHook(s8 idx) {
     ModelActor* actor;
 
     if (idx >= 0 && idx < 13) {
-        actor = lbl_8036E548.actors[idx];
+        actor = gModelSystem.actors[idx];
         if (actor != NULL) {
             actor->_5C = 0;
         }
@@ -5001,9 +5001,9 @@ void fn_80011468(void) {
     int i;
 
     for (i = 0; i < 13; i++) {
-        actor = lbl_8036E548.actors[i];
+        actor = gModelSystem.actors[i];
         if (actor != NULL) {
-            slot = &lbl_8036E548._0060->slots[actor->_255];
+            slot = &gModelSystem._0060->slots[actor->_255];
             switch (actor->_252) {
             case 19:
                 fn_8004B6EC(actor, slot);
@@ -5055,8 +5055,8 @@ void ModelSetPlayerBoneGeo(int idx, int part) {
     if (idx < 0 || idx >= 13) {
         return;
     }
-    actor = lbl_8036E548.actors[idx];
-    if (actor == NULL || lbl_8036E548._0060 == NULL || lbl_8036E548._0064 == NULL) {
+    actor = gModelSystem.actors[idx];
+    if (actor == NULL || gModelSystem._0060 == NULL || gModelSystem._0064 == NULL) {
         return;
     }
     joint = actor->joints[36];
@@ -5066,12 +5066,12 @@ void ModelSetPlayerBoneGeo(int idx, int part) {
     if (part < 0 || part >= 5) {
         part = 4;
     }
-    slot = &lbl_8036E548._0060->slots[actor->_255];
+    slot = &gModelSystem._0060->slots[actor->_255];
     if (part == 4) {
         ACTSetBoneGeo(slot->node, joint, NULL, 0);
         return;
     }
-    src = lbl_8036E548._0064->slots[part + 21].node;
+    src = gModelSystem._0064->slots[part + 21].node;
     for (k = 0, n = src->numBones; k < n; k++) {
         if (src->bones[k]->dispObj != NULL) {
             ACTSetBoneGeo(slot->node, joint, src, k);
@@ -5089,9 +5089,9 @@ ModelActor* fn_800111FC(ModelActor* actor, BOOL alt) {
         return actor;
     }
     slot = actor->_255 % 4;
-    lbl_8036E548.actorData[slot + 4]._25D = 0;
-    lbl_8036E548.actorData[slot]._25D = 0;
-    target = lbl_8036E548.actors[slot] = &lbl_8036E548.actorData[slot + 4 * (alt != 0)];
+    gModelSystem.actorData[slot + 4]._25D = 0;
+    gModelSystem.actorData[slot]._25D = 0;
+    target = gModelSystem.actors[slot] = &gModelSystem.actorData[slot + 4 * (alt != 0)];
     if (target->_255 != actor->_255) {
         ModelPlayClip(slot, actor->_62, actor->loop, actor->noRoot, 0, actor->mirror, actor->blend);
         target->_64 = actor->_64;
@@ -5115,5 +5115,5 @@ ModelActor* fn_800111FC(ModelActor* actor, BOOL alt) {
 
 // .text:0x800111D8 size:0x24
 ModelSlot* ModelGetActorRef(ModelActor* actor) {
-    return &lbl_8036E548._0060->slots[actor->_255];
+    return &gModelSystem._0060->slots[actor->_255];
 }

@@ -61,7 +61,7 @@ extern Unk37A8Fielder g_Fielders[9];
 
 extern void DOClearTevHook(void);
 extern void DOSetTevHook(void* callback);
-extern u8 lbl_800EFBA4[0x10];
+extern u8 gSfxVolumes[0x10];
 extern Vec lbl_3_data_21B94[4];
 extern Vec lbl_3_data_21BC4[3][4];
 
@@ -97,7 +97,7 @@ extern u16 lbl_3_data_81FC[0x39];
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
     /* 0x2C50 */ struct UnkPlayer3880* _2C50[13];
-} lbl_8036E548;
+} gModelSystem;
 
 // No code references this table between repHeaderData and the three forward vectors.
 static const s32 lbl_3_rodata_37F8[4] = { 0, 1, 2, 3 };
@@ -335,7 +335,7 @@ void PiranhaPanicCheckTimeUp(void) {
         if (g_Minigame._17C4 == 0) {
             g_Minigame.turnOverStatus = 1;
             MinigameQueueBanner(3, 0);
-            sndFXStart(0x1BE, lbl_800EFBA4[7], 0x3F);
+            sndFXStart(0x1BE, gSfxVolumes[7], 0x3F);
         }
     } else {
         if (g_Minigame.turnOverStatus == 1) {
@@ -662,7 +662,7 @@ void PiranhaPanicMovePlayers(void) {
                 fielder->pos.z += fielder->_03C * lbl_3_data_21E24[14];
                 fielder->_050 -= lbl_3_data_21E24[16];
             }
-            PiranhaPanicSpawnPlayerFx(lbl_8036E548._2C50[player]);
+            PiranhaPanicSpawnPlayerFx(gModelSystem._2C50[player]);
         } else if (g_Minigame._1C9A_arr[player] == 2) {
             if (g_Minigame.turnOverStatus == 0) {
                 MG._1B3C[player]--;
@@ -1623,7 +1623,7 @@ void PiranhaPanicTexAnimate(void) {
     int i;
     u8* tex;
 
-    lbl_3_bss_B7E4 += (lbl_80366158._28 == 0);
+    lbl_3_bss_B7E4 += (gSystem._28 == 0);
     if ((lbl_3_bss_B7E4 & 1) == 0) {
         tex = GetTexel(0, 0, 4);
         value = *tex;
@@ -1652,7 +1652,7 @@ void PiranhaPanicTevHook(void* arg0, GXTevStageID* stage, GXTexCoordID* coord, G
     Mtx scale;
     Mtx trans;
 
-    lbl_3_bss_B7E4 += (lbl_80366158._28 == 0);
+    lbl_3_bss_B7E4 += (gSystem._28 == 0);
     if ((lbl_3_bss_B7E4 & 1) == 0) {
         tex = GetTexel(0, 0, 4);
         value = *tex;

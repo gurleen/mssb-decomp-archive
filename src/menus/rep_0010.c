@@ -37,7 +37,7 @@ typedef struct UnkTask0010 {
     /* 0x14 */ u16 _14;
 } UnkTask0010;
 
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 
 extern u32 lbl_2_bss_B644;
 
@@ -69,13 +69,13 @@ extern void LoadQueueFreeAram(void);
 void MenusStartPadLatchTasks(void) {
     fn_800B0A5C_insertQueue(MenuPadLatchTask, 0x1000);
     fn_800B0A5C_insertQueue(MenuPadLatchClearTask, 0xF000);
-    lbl_803CBBCC->substep = 0;
-    lbl_803CBBCC->step = 0;
+    gMenuState->substep = 0;
+    gMenuState->step = 0;
 }
 
 // .text:0x00000978 size:0x9C
 void MenusSelectEntryState(void) {
-    u8 mode = lbl_80366158._1D;
+    u8 mode = gSystem._1D;
 
     fn_800B0A5C_insertQueue(RunMenuState, 0x2000);
     switch (mode) {
@@ -94,38 +94,38 @@ void MenusSelectEntryState(void) {
         MenuSetState_menus(1);
         break;
     }
-    lbl_80366158._1D = 1;
+    gSystem._1D = 1;
 }
 
 // .text:0x00000940 size:0x38
 void fn_2_940(void) {
-    if (lbl_803CBBCC->phase == 5) {
+    if (gMenuState->phase == 5) {
         fn_800B0A14_removeQueue();
     }
 }
 
 // .text:0x00000794 size:0x1AC
 void MenusMainTask(void) {
-    UnkTask0010* task = lbl_803CC1B8;
+    UnkTask0010* task = gCurrentTask;
 
-    switch (lbl_803CBBCC->phase) {
+    switch (gMenuState->phase) {
     case 0:
         task->_10 = 0;
         MenusStartPadLatchTasks();
         fn_800B0A5C_insertQueue(fn_2_940, 0x100);
-        lbl_803CBBCC->phase++;
+        gMenuState->phase++;
         break;
     case 1:
-        lbl_803CBBCC->phase = 3;
+        gMenuState->phase = 3;
         break;
     case 3:
         MenusSelectEntryState();
-        lbl_803CBBCC->phase = 4;
+        gMenuState->phase = 4;
     case 4:
         if (task->_10 == 0) {
             break;
         }
-        lbl_803CBBCC->phase = 5;
+        gMenuState->phase = 5;
     case 5:
         task->_0C->_10 = task->_10;
         fn_800B0A14_removeQueue();
@@ -135,15 +135,15 @@ void MenusMainTask(void) {
 
 // .text:0x00000708 size:0x8C
 void MenusEntryTask(void) {
-    UnkTask0010* task = lbl_803CC1B8;
+    UnkTask0010* task = gCurrentTask;
 
     lbl_803CB750 += OSGetTick();
     fn_8004153C();
     PadSetStickThreshold(0x10, 0x1E);
-    lbl_803CBBCC->phase = 0;
+    gMenuState->phase = 0;
     task->_14 = 0;
     fn_800B0A5C_insertQueue(MenusMaskRefusedPads, 0x1000);
-    ((UnkTask0010*)lbl_803CC1B8)->_00 = MenusBootLoadTask;
+    ((UnkTask0010*)gCurrentTask)->_00 = MenusBootLoadTask;
 }
 
 // .text:0x00000664 size:0xA4
@@ -151,21 +151,21 @@ void MenusMaskRefusedPads(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (lbl_803C66B0.active[i] == 1 || lbl_8034E9A0.ports[i] == -1) {
-            lbl_8034E9A0.pads[i].held = 0;
-            lbl_8034E9A0.pads[i].pressed = 0;
-            lbl_8034E9A0.pads[i].repeat = 0;
+        if (gPadStep.active[i] == 1 || gGameSetup.ports[i] == -1) {
+            gGameSetup.pads[i].held = 0;
+            gGameSetup.pads[i].pressed = 0;
+            gGameSetup.pads[i].repeat = 0;
         } else {
-            lbl_8034E9A0.pads[i].held = lbl_803C77B8[lbl_8034E9A0.ports[i]].held;
-            lbl_8034E9A0.pads[i].pressed = lbl_803C77B8[lbl_8034E9A0.ports[i]].pressed;
-            lbl_8034E9A0.pads[i].repeat = lbl_803C77B8[lbl_8034E9A0.ports[i]].repeat;
+            gGameSetup.pads[i].held = gPadStates[gGameSetup.ports[i]].held;
+            gGameSetup.pads[i].pressed = gPadStates[gGameSetup.ports[i]].pressed;
+            gGameSetup.pads[i].repeat = gPadStates[gGameSetup.ports[i]].repeat;
         }
     }
 }
 
 // .text:0x00000554 size:0x110
 void MenusBootLoadTask(void) {
-    UnkTask0010* task = lbl_803CC1B8;
+    UnkTask0010* task = gCurrentTask;
 
     switch (task->_14) {
     case 0:
@@ -173,17 +173,17 @@ void MenusBootLoadTask(void) {
         QueueSoundFileLoad(2, MenusPushSoundGroup);
         task->_14 = 1;
     case 1:
-        if (((UnkTask0010*)lbl_803CC1B8)->_10 == 0) {
+        if (((UnkTask0010*)gCurrentTask)->_10 == 0) {
             break;
         }
         sndVolume(0x7F, 10, 0xFF);
         task->_14 = 2;
     case 2:
-        ARAMTransfer(lbl_2_data_C8, &lbl_8034E9A0, 1, 0);
+        ARAMTransfer(lbl_2_data_C8, &gGameSetup, 1, 0);
         task->_14 = 3;
         break;
     case 3:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             task->_00 = MenusMainTask;
             lbl_2_bss_4[0] = fn_800B0A5C_insertQueue(MenusLoadQueueTask, 0x8000);
         }
@@ -214,7 +214,7 @@ BOOL MenusLoadQueuePush(UnkQueue0010* queue, s8 command) {
 
 // .text:0x00000374 size:0x150
 void MenusLoadQueueTask(void) {
-    UnkQueue0010* queue = lbl_803CC1B8;
+    UnkQueue0010* queue = gCurrentTask;
 
     switch (queue->state) {
     case 0:
@@ -254,18 +254,18 @@ s32 MenuPadButtonToCode(u8 port, u8 kind, u16 mask) {
 
     switch (kind) {
     case 0:
-        buttons = lbl_803C77B8[port].held;
+        buttons = gPadStates[port].held;
         break;
     case 1:
-        buttons = lbl_803CBBCC->buttons[port];
+        buttons = gMenuState->buttons[port];
         break;
     case 2:
-        buttons = lbl_803C77B8[port].repeat;
+        buttons = gPadStates[port].repeat;
         break;
     }
     buttons &= mask;
     if (kind == 1) {
-        lbl_803CBBCC->consumed |= 1 << port;
+        gMenuState->consumed |= 1 << port;
     }
     if (buttons & PAD_BUTTON_A) {
         result = 4;
@@ -289,9 +289,9 @@ s32 MenuPadButtonToCode(u8 port, u8 kind, u16 mask) {
 
 // .text:0x00000160 size:0x48
 void MenuPadLatchTask(void) {
-    lbl_803CBBCC->buttons[0] |= lbl_803C77B8[0].pressed;
-    lbl_803CBBCC->buttons[1] |= lbl_803C77B8[1].pressed;
-    lbl_803CBBCC->consumed = 0;
+    gMenuState->buttons[0] |= gPadStates[0].pressed;
+    gMenuState->buttons[1] |= gPadStates[1].pressed;
+    gMenuState->consumed = 0;
 }
 
 // .text:0x00000110 size:0x50
@@ -299,15 +299,15 @@ void MenuPadLatchClearTask(void) {
     u8 i;
 
     for (i = 0; i < 2; i++) {
-        if (lbl_803CBBCC->consumed & (1 << i)) {
-            lbl_803CBBCC->buttons[i] = 0;
+        if (gMenuState->consumed & (1 << i)) {
+            gMenuState->buttons[i] = 0;
         }
     }
 }
 
 // .text:0x00000088 size:0x88
 void _prolog(void) {
-    lbl_803CBBCC = &lbl_800E877C;
+    gMenuState = &lbl_800E877C;
     lbl_800E877C.step = 0;
     GraphicAddToDrawList(0, &lbl_2_data_C0);
     fn_800B0A5C_insertQueue(MenusEntryTask, 0x8000);

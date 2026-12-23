@@ -20,7 +20,7 @@ typedef struct {
 extern Rep540Friction lbl_3_data_4388[7];
 extern Rep540Friction lbl_3_data_4414;
 extern f32 lbl_3_data_4428[7];
-extern VecXZ lbl_3_data_4444[5];
+extern VecXZ g_BaseCoords[5];
 extern f32 lbl_3_data_446C[2];
 extern f32 lbl_3_data_4474[4];
 extern VecXZ lbl_3_data_4484[6];

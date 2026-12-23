@@ -15,7 +15,7 @@ typedef struct GameHeap {
     /* 0x8 */ u8* hi;
 } GameHeap;
 
-extern GameHeap lbl_803C7898;
+extern GameHeap gHeap;
 
 void HeapFreeHigh(void* ptr);
 void* HeapAllocHigh(s32 align, u32 size);

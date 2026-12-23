@@ -45,7 +45,7 @@ typedef struct Draw00B0 {
 
 extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const Vec* target);
 
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 
 Vec lbl_1_data_200[2] = {
     { 0.21f, -3.0f, 17.26f },
@@ -500,5 +500,5 @@ void StageTestDrawCollision(void) {
 
 // .text:0x0000196C size:0x40
 void StageTestAddCollisionDraw(void) {
-    GraphicAddToDrawList(0, &lbl_1_data_298[lbl_803CBBC0]);
+    GraphicAddToDrawList(0, &lbl_1_data_298[gFrameBufferIndex]);
 }

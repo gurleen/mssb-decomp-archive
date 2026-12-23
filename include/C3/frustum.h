@@ -10,7 +10,7 @@ typedef struct Frustum {
     /* 0xA4 */ f32 farZ;
 } Frustum; // size: 0xA8
 
-extern Frustum lbl_803CB1FC[4];
+extern Frustum gCullViews[4];
 
 s32 QuadIntersectsBox(Vec* face, Vec* box);
 void CullViewSetFrustum(s32 index, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ, f32 focal);

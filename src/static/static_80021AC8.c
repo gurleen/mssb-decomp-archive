@@ -11,7 +11,7 @@ typedef struct AramTaskState {
     /* 0x12 */ u16 priority;
 } AramTaskState;
 
-extern AramTaskState* lbl_803CC1B8;
+extern AramTaskState* gCurrentTask;
 s32 lbl_8017E320[0x208];
 
 // ARAM file tables: one entry per sound, model and texture file
@@ -1978,49 +1978,49 @@ static inline SoundFile* SoundFileAt(s32 id) {
 }
 
 static inline BOOL AramPush(void* file, void* dst, s32 arg2, s32 arg3, AramCallback callback, void* user) {
-    s8 next = (lbl_803716B8.head + 1) % 18;
+    s8 next = (gLoadQueue.head + 1) % 18;
     AramRequest* req;
 
-    if (next == lbl_803716B8.tail || (dst == NULL && callback == NULL)) {
+    if (next == gLoadQueue.tail || (dst == NULL && callback == NULL)) {
         return FALSE;
     }
-    lbl_803716B8.busy = 1;
-    req = &lbl_803716B8.queue[lbl_803716B8.head];
+    gLoadQueue.busy = 1;
+    req = &gLoadQueue.queue[gLoadQueue.head];
     req->file = file;
     req->dst = dst;
     req->_08 = arg2;
     req->_0C = arg3;
     req->callback = callback;
     req->user = user;
-    lbl_803716B8.head = next;
+    gLoadQueue.head = next;
     return TRUE;
 }
 
 // .text:0x80022D58 size:0x54
 void ResetLoadQueue(void) {
-    lbl_803716B8.tail = 0;
-    lbl_803716B8.head = 0;
-    memset(&lbl_803716B8.current, 0, sizeof(AramRequest));
-    memset(lbl_803716B8.queue, 0, sizeof(lbl_803716B8.queue));
+    gLoadQueue.tail = 0;
+    gLoadQueue.head = 0;
+    memset(&gLoadQueue.current, 0, sizeof(AramRequest));
+    memset(gLoadQueue.queue, 0, sizeof(gLoadQueue.queue));
 }
 
 // .text:0x80022CB4 size:0xA4
 BOOL LoadQueuePush(void* file, void* dst, s32 arg2, s32 arg3, AramCallback callback, void* user) {
-    s8 next = (lbl_803716B8.head + 1) % 18;
+    s8 next = (gLoadQueue.head + 1) % 18;
     AramRequest* req;
 
-    if (next == lbl_803716B8.tail || (dst == NULL && callback == NULL)) {
+    if (next == gLoadQueue.tail || (dst == NULL && callback == NULL)) {
         return FALSE;
     }
-    lbl_803716B8.busy = 1;
-    req = &lbl_803716B8.queue[lbl_803716B8.head];
+    gLoadQueue.busy = 1;
+    req = &gLoadQueue.queue[gLoadQueue.head];
     req->file = file;
     req->dst = dst;
     req->_08 = arg2;
     req->_0C = arg3;
     req->callback = callback;
     req->user = user;
-    lbl_803716B8.head = next;
+    gLoadQueue.head = next;
     return TRUE;
 }
 
@@ -2028,23 +2028,23 @@ BOOL LoadQueuePush(void* file, void* dst, s32 arg2, s32 arg3, AramCallback callb
 BOOL LoadQueuePump(void) {
     AramRequest* req;
 
-    if (lbl_803716B8.busy == 0) {
+    if (gLoadQueue.busy == 0) {
         return TRUE;
     }
-    if (lbl_803C6CF8.transfer.idle != 1) {
+    if (gDvdSys.transfer.idle != 1) {
         return FALSE;
     }
-    if (lbl_803716B8.current.callback != NULL) {
-        lbl_803716B8.current.callback(lbl_803716B8.current.file, lbl_803716B8.current.dst, lbl_803716B8.current.user);
+    if (gLoadQueue.current.callback != NULL) {
+        gLoadQueue.current.callback(gLoadQueue.current.file, gLoadQueue.current.dst, gLoadQueue.current.user);
     }
-    if (lbl_803716B8.tail != lbl_803716B8.head) {
-        req = &lbl_803716B8.queue[lbl_803716B8.tail];
+    if (gLoadQueue.tail != gLoadQueue.head) {
+        req = &gLoadQueue.queue[gLoadQueue.tail];
         req->dst = ARAMTransfer(req->file, req->dst, req->_08, req->_0C);
-        lbl_803716B8.current = *req;
-        lbl_803716B8.tail = (lbl_803716B8.tail + 1) % 18;
+        gLoadQueue.current = *req;
+        gLoadQueue.tail = (gLoadQueue.tail + 1) % 18;
     } else {
-        lbl_803716B8.current.callback = NULL;
-        lbl_803716B8.busy = 0;
+        gLoadQueue.current.callback = NULL;
+        gLoadQueue.busy = 0;
         return TRUE;
     }
     return FALSE;
@@ -2052,10 +2052,10 @@ BOOL LoadQueuePump(void) {
 
 // .text:0x80022B14 size:0x54
 void fn_80022B14(void) {
-    if (lbl_803C6CF8.transfer.idle == 1) {
-        if (lbl_803716B8._1D0 != NULL) {
-            lbl_803716B8._1CC = lbl_803716B8._1D0;
-            lbl_803716B8._1D0 = NULL;
+    if (gDvdSys.transfer.idle == 1) {
+        if (gLoadQueue._1D0 != NULL) {
+            gLoadQueue._1CC = gLoadQueue._1D0;
+            gLoadQueue._1D0 = NULL;
         }
         fn_800B0A14_removeQueue();
     }
@@ -2063,30 +2063,30 @@ void fn_80022B14(void) {
 
 // .text:0x80022A24 size:0xF0
 BOOL fn_80022A24(s32 stadium, s32 part) {
-    if (lbl_803716B8._1D0 != NULL) {
+    if (gLoadQueue._1D0 != NULL) {
         DvdSysCancel();
     } else {
-        if (lbl_803C6CF8.transfer.idle != 1) {
+        if (gDvdSys.transfer.idle != 1) {
             return FALSE;
         }
-        if (lbl_803716B8._1CC != NULL) {
-            lbl_803716B8._1D0 = lbl_803716B8._1CC;
+        if (gLoadQueue._1CC != NULL) {
+            gLoadQueue._1D0 = gLoadQueue._1CC;
         } else {
-            lbl_803716B8._1D0 = (void*)AramStackAllocHigh(0xED440);
+            gLoadQueue._1D0 = (void*)AramStackAllocHigh(0xED440);
         }
     }
-    lbl_803716B8._1CC = NULL;
-    ARAMTransfer(&lbl_800EFBE8[stadium * 3 + part], lbl_803716B8._1D0, 2, 0);
-    fn_800B0A5C_insertQueue(fn_80022B14, lbl_803CC1B8->priority + 1);
+    gLoadQueue._1CC = NULL;
+    ARAMTransfer(&lbl_800EFBE8[stadium * 3 + part], gLoadQueue._1D0, 2, 0);
+    fn_800B0A5C_insertQueue(fn_80022B14, gCurrentTask->priority + 1);
     return TRUE;
 }
 
 // .text:0x800229CC size:0x58
 void LoadQueueFreeAram(void) {
-    if (lbl_803716B8._1D0 != NULL) {
+    if (gLoadQueue._1D0 != NULL) {
         DvdSysCancel();
-    } else if (lbl_803716B8._1CC != NULL) {
-        lbl_803716B8._1CC = NULL;
+    } else if (gLoadQueue._1CC != NULL) {
+        gLoadQueue._1CC = NULL;
     } else {
         return;
     }
@@ -2100,47 +2100,47 @@ void LoadQueueInit(void) {
     s32* buf;
     s32 file;
 
-    lbl_803716B8.aramBase = AramStackAllocLow(0x4D6600);
+    gLoadQueue.aramBase = AramStackAllocLow(0x4D6600);
     file = 0;
-    lbl_803716B8._1E9 = 1;
+    gLoadQueue._1E9 = 1;
     buf = lbl_8017E320;
     for (i = 0; i < 4; i++) {
-        lbl_803716B8.aramTables[i] = buf;
+        gLoadQueue.aramTables[i] = buf;
         buf += lbl_803CB7E0[i];
         for (j = 0; j < lbl_803CB7E0[i]; j++, file++) {
-            lbl_803716B8.aramTables[i][j] = lbl_803716B8.aramBase + lbl_800EFD38[file].aram;
+            gLoadQueue.aramTables[i][j] = gLoadQueue.aramBase + lbl_800EFD38[file].aram;
         }
     }
-    AramPush(&lbl_800F1D68, (void*)lbl_803716B8.aramBase, 2, 0, (AramCallback)LoadQueueResetFlags, NULL);
+    AramPush(&lbl_800F1D68, (void*)gLoadQueue.aramBase, 2, 0, (AramCallback)LoadQueueResetFlags, NULL);
 }
 
 // .text:0x800227A0 size:0x44
 void LoadQueueResetFlags(void) {
-    u8 flags = lbl_803716B8._1EA;
+    u8 flags = gLoadQueue._1EA;
 
-    lbl_803716B8._1E9 = 0;
-    lbl_803716B8._1EA = flags | 1;
-    lbl_803716B8._1EA |= 2;
-    lbl_803716B8._1EA |= 4;
-    lbl_803716B8._1EA |= 8;
+    gLoadQueue._1E9 = 0;
+    gLoadQueue._1EA = flags | 1;
+    gLoadQueue._1EA |= 2;
+    gLoadQueue._1EA |= 4;
+    gLoadQueue._1EA |= 8;
 }
 
 // .text:0x80022634 size:0x16C
 void LoadQueueStepTask(void) {
-    if (LoadQueuePump() && lbl_803716B8._1E8 == 0) {
+    if (LoadQueuePump() && gLoadQueue._1E8 == 0) {
         fn_800B0A14_removeQueue();
     }
 }
 
 // .text:0x80022620 size:0x14
 void LoadQueueClearBusy(void) {
-    lbl_803716B8._1E8 = 0;
+    gLoadQueue._1E8 = 0;
 }
 
 // .text:0x8002254C size:0xD4
 void LoadQueueChainFile(void* file, u8* data, s32 index) {
     data += *(s32*)data;
-    AramPush(&lbl_800EFD38[index], data, 3, lbl_803716B8._1D8[index], (AramCallback)LoadQueueClearBusy, NULL);
+    AramPush(&lbl_800EFD38[index], data, 3, gLoadQueue._1D8[index], (AramCallback)LoadQueueClearBusy, NULL);
 }
 
 // .text:0x8002244C size:0x100
@@ -2150,7 +2150,7 @@ void LoadQueueChainCharFile(void* file, u8* data, s32 id) {
 
     *(u32*)(data + 0xC) = size;
     data = (u8*)(size + (size_t)data);
-    AramPush(&lbl_800EFD38[lo + 54], data, 3, lbl_803716B8._1DC[lo], (AramCallback)LoadQueueClearBusy, NULL);
+    AramPush(&lbl_800EFD38[lo + 54], data, 3, gLoadQueue._1DC[lo], (AramCallback)LoadQueueClearBusy, NULL);
 }
 
 // .text:0x8002204C size:0x400
@@ -2164,18 +2164,18 @@ void* LoadQueueRequest(s32 player, void* dst) {
     if (dst == NULL) {
         dst = _OSAllocFromHeap(0x20, SoundFileAt(player)->size & 0x0FFFFFFF);
     }
-    if (lbl_803716B8._1EA & 1) {
+    if (gLoadQueue._1EA & 1) {
         file = lbl_800F73B8[player][0];
         next = lbl_800F73B8[player][1];
         if (next == -1) {
-            AramPush(&lbl_800EFD38[file], dst, 3, lbl_803716B8._1D8[file], (AramCallback)LoadQueueClearBusy, NULL);
+            AramPush(&lbl_800EFD38[file], dst, 3, gLoadQueue._1D8[file], (AramCallback)LoadQueueClearBusy, NULL);
         } else {
-            AramPush(&lbl_800EFD38[file], dst, 3, lbl_803716B8._1D8[file], (AramCallback)LoadQueueChainFile, (void*)next);
+            AramPush(&lbl_800EFD38[file], dst, 3, gLoadQueue._1D8[file], (AramCallback)LoadQueueChainFile, (void*)next);
         }
     } else {
         AramPush(&lbl_800F1D78[player * 19], dst, 0, 0, (AramCallback)LoadQueueClearBusy, NULL);
     }
-    lbl_803716B8._1E8 = 1;
+    gLoadQueue._1E8 = 1;
     fn_800B0A5C_insertQueue(LoadQueueStepTask, 0);
     LoadQueuePump();
     return dst;
@@ -2198,13 +2198,13 @@ void* LoadQueueCharModelFiles(s32 player, s32 part, void* dst) {
         dst = _OSAllocFromHeap(0x20, ALIGN32(SoundFileAt(body + 54)->size & 0x0FFFFFFF) +
                                          ALIGN32(SoundFileAt(head + 54)->size & 0x0FFFFFFF));
     }
-    if (lbl_803716B8._1EA & 2) {
-        AramPush(&lbl_800EFD38[body + 54], dst, 3, lbl_803716B8._1DC[body], (AramCallback)LoadQueueChainCharFile, (void*)((body << 16) | head));
+    if (gLoadQueue._1EA & 2) {
+        AramPush(&lbl_800EFD38[body + 54], dst, 3, gLoadQueue._1DC[body], (AramCallback)LoadQueueChainCharFile, (void*)((body << 16) | head));
     } else {
         player = part + player * 6;
         AramPush(&lbl_800F5D98[player], dst, 0, 0, (AramCallback)LoadQueueClearBusy, NULL);
     }
-    lbl_803716B8._1E8 = 1;
+    gLoadQueue._1E8 = 1;
     fn_800B0A5C_insertQueue(LoadQueueStepTask, 0);
     LoadQueuePump();
     return dst;
@@ -2218,8 +2218,8 @@ void* fn_80021BBC(s32 index, void* dst) {
     if (dst == NULL) {
         dst = _OSAllocFromHeap(0x20, SoundFileAt(index + 432)->size & 0x0FFFFFFF);
     }
-    if (lbl_803716B8._1EA & 2) {
-        ARAMTransfer(SoundFileAt(index + 432), dst, 3, lbl_803716B8._1E0[index]);
+    if (gLoadQueue._1EA & 2) {
+        ARAMTransfer(SoundFileAt(index + 432), dst, 3, gLoadQueue._1E0[index]);
     } else {
         ARAMTransfer(&lbl_800F1D78[index * 19 + 15], dst, 0, 0);
     }
@@ -2234,8 +2234,8 @@ void* fn_80021ADC(s32 index, void* dst) {
     if (dst == NULL) {
         dst = _OSAllocFromHeap(0x20, SoundFileAt(index + 486)->size & 0x0FFFFFFF);
     }
-    if (lbl_803716B8._1EA & 8) {
-        ARAMTransfer(SoundFileAt(index + 486), dst, 3, lbl_803716B8._1E4[index]);
+    if (gLoadQueue._1EA & 8) {
+        ARAMTransfer(SoundFileAt(index + 486), dst, 3, gLoadQueue._1E4[index]);
     } else {
         ARAMTransfer(&lbl_800F71D8[index], dst, 0, 0);
     }
@@ -2244,5 +2244,5 @@ void* fn_80021ADC(s32 index, void* dst) {
 
 // .text:0x80021AC8 size:0x14
 void fn_80021AC8(void) {
-    lbl_803716B8._55C = 0;
+    gLoadQueue._55C = 0;
 }

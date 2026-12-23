@@ -1240,8 +1240,8 @@ void fn_3_78AC4(void) {
         lbl_3_common_bss_32A94._27 = 2;
         if ((g_Runners[0].forceOutCd != 0 || g_Runners[0].runnerOnFieldOrOutOrScored != 1) &&
             g_Ball.AtBat_ContactResult != 3 && g_Ball.ballZoneAwayFromHome < 2 &&
-            EstimateTravelFrames(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z, lbl_3_data_4444[1].x,
-                       lbl_3_data_4444[1].z) + 75 < g_Runners[0].framesToNextBase) {
+            EstimateTravelFrames(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z, g_BaseCoords[1].x,
+                       g_BaseCoords[1].z) + 75 < g_Runners[0].framesToNextBase) {
             lbl_3_common_bss_32A94._27 = 1;
         }
     } else if (lbl_3_common_bss_32A94._27 == 0 && g_Ball.AtBat_ContactResult != 0 && g_Ball.ballState != 1 &&
@@ -2489,7 +2489,7 @@ done:
         ((g_d_GameSettings._10 == 0 && mvpTeam == 0) || (g_d_GameSettings._10 == 3 && mvpTeam == 1)) &&
         g_Scores._AA >= 5 && lbl_80353A90._104 == 1) {
         if (g_d_GameSettings.exhibitionMatchInd != 0) {
-            lbl_80354768._CF18[lbl_800E8558[lbl_80353A90.mvpCharID].baseId] = 1;
+            lbl_80354768._CF18[gCharInfoTable[lbl_80353A90.mvpCharID].baseId] = 1;
         }
         g_GameLogic._13D = 1;
     }

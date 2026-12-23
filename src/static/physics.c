@@ -61,7 +61,7 @@ extern struct {
     /* 0x0C38 */ Vec _C38;
     /* 0x0C44 */ u8 _0C44[0x2C50 - 0xC44];
     /* 0x2C50 */ PhysActor* fielders[13];
-} lbl_8036E548;
+} gModelSystem;
 
 typedef struct PhysTask {
     /* 0x00 */ void (*func)(void);
@@ -75,7 +75,7 @@ typedef struct PhysTask {
     /* 0x3E */ u8 fielder;
 } PhysTask;
 
-extern PhysTask* lbl_803CC1B8;
+extern PhysTask* gCurrentTask;
 
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*func)(void), u16 priority);
@@ -371,7 +371,7 @@ void RodUpdateHeld(PhysActor* actor, PhysModel* model, u8 index)
         child->mtx[2][3] = p.z;
         st->state++;
     } else {
-        PSMTXTrans(m, lbl_8036E548._C38.x, lbl_8036E548._C38.y, lbl_8036E548._C38.z);
+        PSMTXTrans(m, gModelSystem._C38.x, gModelSystem._C38.y, gModelSystem._C38.z);
         PSMTXInverse(m, m);
         RodStep(st, -0.12675f, 1.8f);
         child = model->bones[actor->bones[st->_80]];
@@ -883,7 +883,7 @@ void RodAttachToJoint(RigidBody* body, s32 fielder, void (*callback)(s32), u16 b
 {
     PhysTask* task;
 
-    if (lbl_8036E548.fielders[fielder] != NULL) {
+    if (gModelSystem.fielders[fielder] != NULL) {
         task = fn_800B0A5C_insertQueue(RodFollowJointTask, 0x6001);
         task->body = body;
         task->fielder = fielder;
@@ -899,11 +899,11 @@ void RodFollowJointTask(void)
     Mtx m;
     Vec pos;
     Quaternion q;
-    PhysTask* task = lbl_803CC1B8;
-    PhysActor* actor = lbl_8036E548.fielders[task->fielder];
+    PhysTask* task = gCurrentTask;
+    PhysActor* actor = gModelSystem.fielders[task->fielder];
     u16 bone = actor != NULL ? actor->bones[task->bone] : 0xFFFF;
 
-    PSMTXCopy(lbl_8036E548.slots[actor->slot].model->bones[bone]->mtx, m);
+    PSMTXCopy(gModelSystem.slots[actor->slot].model->bones[bone]->mtx, m);
     m[2][3] = 0.0f;
     m[1][3] = 0.0f;
     m[0][3] = 0.0f;
@@ -911,7 +911,7 @@ void RodFollowJointTask(void)
     getAnimRelatedCoordinates(task->fielder, task->bone, &pos);
     if (AnimCursor_KeyFlags(task->anim) & 0x10000000) {
         RodSyncToJoint(task->body, &pos, &q, &task->pos, &task->rot);
-        lbl_803CC1B8->func = RodFollowJointEnd;
+        gCurrentTask->func = RodFollowJointEnd;
         return;
     }
     memcpy(&task->pos, &pos, sizeof(Vec));

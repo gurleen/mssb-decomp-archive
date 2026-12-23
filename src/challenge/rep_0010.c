@@ -72,8 +72,8 @@ typedef struct Draw0010 {
     /* 0x14 */ GXColor _14;
 } Draw0010; // size: 0x18
 
-extern void* lbl_803CC1B8;
-extern u8 lbl_803CBBC0;
+extern void* gCurrentTask;
+extern u8 gFrameBufferIndex;
 
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void TaskPoolSetFunc(void (*callback)(void));
@@ -134,7 +134,7 @@ s32 lbl_1_bss_0;
 
 // .text:0x00001948 size:0x24
 void TestMenuWaitChild(void) {
-    Task0010* task = lbl_803CC1B8;
+    Task0010* task = gCurrentTask;
 
     if (task->_10 != 0) {
         task->_00 = TestMenuReset;
@@ -143,57 +143,57 @@ void TestMenuWaitChild(void) {
 
 // .text:0x000016A0 size:0x2A8
 void TestMenu(void) {
-    Task0010* task = lbl_803CC1B8;
+    Task0010* task = gCurrentTask;
 
-    if (lbl_803C77B8[0].repeat == PAD_BUTTON_UP) {
+    if (gPadStates[0].repeat == PAD_BUTTON_UP) {
         if (--task->_16 < 0) {
             task->_16 = 9;
         }
-    } else if (lbl_803C77B8[0].repeat == PAD_BUTTON_DOWN) {
+    } else if (gPadStates[0].repeat == PAD_BUTTON_DOWN) {
         if (++task->_16 >= 10) {
             task->_16 = 0;
         }
-    } else if (lbl_803C77B8[0].pressed == PAD_BUTTON_A) {
+    } else if (gPadStates[0].pressed == PAD_BUTTON_A) {
         switch ((u8)task->_16) {
         case 0:
             fn_800B0A5C_insertQueue(StageTestEnter, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
+            ((Task0010*)gCurrentTask)->_00 = TestMenuWaitChild;
             break;
         case 1:
             fn_800B0A5C_insertQueue(SpaniTestMenu, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
+            ((Task0010*)gCurrentTask)->_00 = TestMenuWaitChild;
             break;
         case 2:
             fn_800B0A5C_insertQueue(MotionViewerEnter, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
+            ((Task0010*)gCurrentTask)->_00 = TestMenuWaitChild;
             break;
         case 3:
             fn_800B0A5C_insertQueue(FxEditorEnter, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
+            ((Task0010*)gCurrentTask)->_00 = TestMenuWaitChild;
             break;
         case 4:
             fn_800B0A5C_insertQueue(ModelTestEnter, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
+            ((Task0010*)gCurrentTask)->_00 = TestMenuWaitChild;
             break;
         case 5:
             fn_800B0A5C_insertQueue(SpriteViewerEnter, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
+            ((Task0010*)gCurrentTask)->_00 = TestMenuWaitChild;
             break;
         case 6:
             fn_800B0A5C_insertQueue(SndTestEnter, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
+            ((Task0010*)gCurrentTask)->_00 = TestMenuWaitChild;
             break;
         case 7:
             fn_800B0A5C_insertQueue(SimTestEnter, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
+            ((Task0010*)gCurrentTask)->_00 = TestMenuWaitChild;
             break;
         case 8:
             fn_800B0A5C_insertQueue(MovieTestEnter, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
+            ((Task0010*)gCurrentTask)->_00 = TestMenuWaitChild;
             break;
         case 9:
             fn_800B0A5C_insertQueue(DebugScreenSetup, 10);
-            ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitChild;
+            ((Task0010*)gCurrentTask)->_00 = TestMenuWaitChild;
             break;
         case 10:
         case 11:
@@ -201,41 +201,41 @@ void TestMenu(void) {
         case 13:
             break;
         }
-    } else if (lbl_803C77B8[0].pressed == PAD_BUTTON_START) {
+    } else if (gPadStates[0].pressed == PAD_BUTTON_START) {
         task->_0C->_10 = 1;
-    } else if ((lbl_803C77B8[0].held & (PAD_BUTTON_B | PAD_BUTTON_Y)) == (PAD_BUTTON_B | PAD_BUTTON_Y)) {
+    } else if ((gPadStates[0].held & (PAD_BUTTON_B | PAD_BUTTON_Y)) == (PAD_BUTTON_B | PAD_BUTTON_Y)) {
         task->_00 = TestMenuStartStreamCheck;
     }
 }
 
 // .text:0x00001634 size:0x6C
 void BackdropQuadLoad(void) {
-    if (lbl_803C6CF8.transfer.idle == 1) {
-        ((LoadTask0010*)lbl_803CC1B8)->_14 = ARAMTransfer(lbl_1_data_0[3], 0, 0, 0);
-        ((LoadTask0010*)lbl_803CC1B8)->_00 = BackdropQuadConvert;
+    if (gDvdSys.transfer.idle == 1) {
+        ((LoadTask0010*)gCurrentTask)->_14 = ARAMTransfer(lbl_1_data_0[3], 0, 0, 0);
+        ((LoadTask0010*)gCurrentTask)->_00 = BackdropQuadConvert;
     }
 }
 
 // .text:0x000015CC size:0x68
 void BackdropQuadConvert(void) {
-    LoadTask0010* task = lbl_803CC1B8;
+    LoadTask0010* task = gCurrentTask;
 
-    if (lbl_803C6CF8.transfer.idle == 1) {
+    if (gDvdSys.transfer.idle == 1) {
         task->_18 = (u8*)task->_14 + *(u32*)task->_14;
         convertTextureHeader(task->_18);
-        ((LoadTask0010*)lbl_803CC1B8)->_00 = BackdropQuadTask;
+        ((LoadTask0010*)gCurrentTask)->_00 = BackdropQuadTask;
     }
 }
 
 // .text:0x00001538 size:0x94
 void BackdropQuadTask(void) {
-    LoadTask0010* task = lbl_803CC1B8;
+    LoadTask0010* task = gCurrentTask;
 
-    GraphicAddToDrawList(0, &lbl_1_data_70[lbl_803CBBC0]);
-    lbl_1_data_70[lbl_803CBBC0]._08 = task->_18;
-    lbl_1_data_70[lbl_803CBBC0]._0C = lbl_1_bss_0;
-    lbl_1_data_70[lbl_803CBBC0]._10 = lbl_1_data_A0;
-    lbl_1_data_70[lbl_803CBBC0]._14 = lbl_1_data_A4;
+    GraphicAddToDrawList(0, &lbl_1_data_70[gFrameBufferIndex]);
+    lbl_1_data_70[gFrameBufferIndex]._08 = task->_18;
+    lbl_1_data_70[gFrameBufferIndex]._0C = lbl_1_bss_0;
+    lbl_1_data_70[gFrameBufferIndex]._10 = lbl_1_data_A0;
+    lbl_1_data_70[gFrameBufferIndex]._14 = lbl_1_data_A4;
 }
 
 // .text:0x00001240 size:0x2F8
@@ -293,28 +293,28 @@ void DrawBackdropQuad(Draw0010* draw) {
 void TestMenuReset(void) {
     resetAllDrawingStructs();
     StartRootTasks();
-    HeapSetBounds(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
+    HeapSetBounds(gSystem.moduleHeapLo, gSystem.heapHi);
     GXSetCopyClear(lbl_1_data_A8, 0xFFFFFF);
-    ((Task0010*)lbl_803CC1B8)->_00 = TestMenu;
+    ((Task0010*)gCurrentTask)->_00 = TestMenu;
 }
 
 // .text:0x00001148 size:0x88
 void TestMenuStart(void) {
-    Task0010* task = lbl_803CC1B8;
+    Task0010* task = gCurrentTask;
 
     task->_16 = 0;
     task->_14 = 0;
     resetAllDrawingStructs();
     StartRootTasks();
-    HeapSetBounds(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
+    HeapSetBounds(gSystem.moduleHeapLo, gSystem.heapHi);
     GXSetCopyClear(lbl_1_data_A8, 0xFFFFFF);
-    ((Task0010*)lbl_803CC1B8)->_00 = TestMenu;
+    ((Task0010*)gCurrentTask)->_00 = TestMenu;
 }
 
 // .text:0x0000110C size:0x3C
 void _prolog(void) {
     TaskPoolSetFunc(TestMenuStart);
-    HeapSetBounds(lbl_80366158.moduleHeapLo, lbl_80366158.heapHi);
+    HeapSetBounds(gSystem.moduleHeapLo, gSystem.heapHi);
 }
 
 // .text:0x00001108 size:0x4
@@ -483,13 +483,13 @@ void TestMenuStartStreamCheck(void) {
     s32 zero = 0;
 
     ((Task0010*)fn_800B0A5C_insertQueue(FileStreamCheckTask, zero))->_10 = zero;
-    ((Task0010*)lbl_803CC1B8)->_00 = TestMenuWaitStreamCheck;
-    ((Task0010*)lbl_803CC1B8)->_10 = 0;
+    ((Task0010*)gCurrentTask)->_00 = TestMenuWaitStreamCheck;
+    ((Task0010*)gCurrentTask)->_10 = 0;
 }
 
 // .text:0x00000568 size:0x24
 void TestMenuWaitStreamCheck(void) {
-    Task0010* task = lbl_803CC1B8;
+    Task0010* task = gCurrentTask;
 
     if (task->_10 == 1) {
         task->_00 = TestMenu;
@@ -498,25 +498,25 @@ void TestMenuWaitStreamCheck(void) {
 
 // .text:0x000001E0 size:0x388
 void FileStreamCheckTask(void) {
-    ViewTask0010* task = lbl_803CC1B8;
+    ViewTask0010* task = gCurrentTask;
 
-    switch (((Task0010*)lbl_803CC1B8)->_10) {
+    switch (((Task0010*)gCurrentTask)->_10) {
     case 0:
         LoadFile(lbl_1_data_AC, &lbl_1_bss_4.stream, 0, NULL, 1);
-        ((Task0010*)lbl_803CC1B8)->_10++;
+        ((Task0010*)gCurrentTask)->_10++;
     case 1:
         if (StreamControl(1) != 0) {
-            ((Task0010*)lbl_803CC1B8)->_10++;
+            ((Task0010*)gCurrentTask)->_10++;
         }
         break;
     case 2:
-        if (lbl_803C77B8[0].repeat & PAD_BUTTON_A) {
+        if (gPadStates[0].repeat & PAD_BUTTON_A) {
             task->_14 = ARAMTransfer(lbl_800F1D78[task->_18], 0, 0, 0);
-            ((Task0010*)lbl_803CC1B8)->_10++;
+            ((Task0010*)gCurrentTask)->_10++;
         }
         break;
     case 3:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             switch (task->_18 % 19) {
             case 0:
                 RelocateModelRes(task->_14);
@@ -545,8 +545,8 @@ void FileStreamCheckTask(void) {
                 break;
             }
             HeapFreeLow(task->_14);
-            if (lbl_803C77B8[0].held & PAD_BUTTON_B) {
-                ((Task0010*)lbl_803CC1B8)->_10++;
+            if (gPadStates[0].held & PAD_BUTTON_B) {
+                ((Task0010*)gCurrentTask)->_10++;
             } else {
                 task->_14 = ARAMTransfer(lbl_800F1D78[++task->_18], 0, 0, 0);
             }
@@ -554,13 +554,13 @@ void FileStreamCheckTask(void) {
         break;
     case 4:
         if (StreamControl(3) != 0) {
-            ((Task0010*)lbl_803CC1B8)->_10++;
+            ((Task0010*)gCurrentTask)->_10++;
         }
         break;
     case 5:
         if (StreamGetState() == 0) {
             StreamRemove(&lbl_1_bss_4.stream);
-            ((Task0010*)lbl_803CC1B8)->_10++;
+            ((Task0010*)gCurrentTask)->_10++;
         }
         break;
     case 6:

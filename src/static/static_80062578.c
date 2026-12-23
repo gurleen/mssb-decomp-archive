@@ -8,13 +8,13 @@
 #include "Dolphin/os.h"
 
 extern u16 lbl_80108DF4[];
-extern u16 lbl_80108E38[];
+extern u16 gSoundEffectIds[];
 u8 lbl_80108B18[0x24] = {
     0x6E, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F,
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F,
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x00, 0x00,
 };
-u8 lbl_80108B3C[0x48] = {
+u8 gSoundEffectVolumes[0x48] = {
     0x4B, 0x7F, 0x46, 0x7F, 0x6B, 0x7F, 0x64, 0x6B, 0x75, 0x75, 0x7F, 0x5C,
     0x7F, 0x7F, 0x7F, 0x6B, 0x7F, 0x64, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F,
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x73, 0x7F, 0x7F, 0x7F, 0x7F,
@@ -25,39 +25,39 @@ u8 lbl_80108B3C[0x48] = {
 
 SoundBankLoad lbl_80108B84 = { 0x25, fn_8006282C, NULL };
 
-u8 lbl_803CB888 = 0x69;
-u8 lbl_803CB889 = 0x7D;
+u8 gLoopSound0Volume = 0x69;
+u8 gLoopSound1Volume = 0x7D;
 
 // .text:0x80062A94 size:0x150
 void LoopSound0Task(void) {
-    if (lbl_800EF808._398 != 0) {
-        if (lbl_803C6714.playing == 0) {
-            lbl_803C6714.voice = sndFXStartEx(0x1E4, lbl_803CB888, 0x3F, 0);
-            lbl_803C6714.playing = 1;
-            lbl_803C6714.stop = 0;
-            lbl_803C6714.fadeLen = 0;
-            lbl_803C6714.fadeCount = 0;
+    if (gSoundSystem._398 != 0) {
+        if (gLoopSounds.playing == 0) {
+            gLoopSounds.voice = sndFXStartEx(0x1E4, gLoopSound0Volume, 0x3F, 0);
+            gLoopSounds.playing = 1;
+            gLoopSounds.stop = 0;
+            gLoopSounds.fadeLen = 0;
+            gLoopSounds.fadeCount = 0;
         }
-        if (lbl_803C6714.fadeLen != 0) {
-            lbl_803C6714.fadeCount++;
-            if (lbl_803C6714.fadeCount >= lbl_803C6714.fadeLen) {
-                lbl_803C6714.stop = 1;
+        if (gLoopSounds.fadeLen != 0) {
+            gLoopSounds.fadeCount++;
+            if (gLoopSounds.fadeCount >= gLoopSounds.fadeLen) {
+                gLoopSounds.stop = 1;
             } else {
-                sndFXCtrl(lbl_803C6714.voice, 7, lbl_803CB888 - lbl_803CB888 * lbl_803C6714.fadeCount / lbl_803C6714.fadeLen);
+                sndFXCtrl(gLoopSounds.voice, 7, gLoopSound0Volume - gLoopSound0Volume * gLoopSounds.fadeCount / gLoopSounds.fadeLen);
             }
         }
-        if (lbl_803C6714.stop != 0) {
-            sndFXKeyOff(lbl_803C6714.voice);
-            lbl_803C6714.stop = 0;
-            lbl_803C6714.voice = 0;
-            lbl_803C6714.playing = 0;
+        if (gLoopSounds.stop != 0) {
+            sndFXKeyOff(gLoopSounds.voice);
+            gLoopSounds.stop = 0;
+            gLoopSounds.voice = 0;
+            gLoopSounds.playing = 0;
             fn_800B0A14_removeQueue();
         }
     } else {
-        sndFXKeyOff(lbl_803C6714.voice);
-        lbl_803C6714.voice = 0;
-        lbl_803C6714.stop = 0;
-        lbl_803C6714.playing = 0;
+        sndFXKeyOff(gLoopSounds.voice);
+        gLoopSounds.voice = 0;
+        gLoopSounds.stop = 0;
+        gLoopSounds.playing = 0;
         OSReport("sound end \n");
         fn_800B0A14_removeQueue();
     }
@@ -65,38 +65,38 @@ void LoopSound0Task(void) {
 
 // .text:0x80062A74 size:0x20
 void LoopSound0Stop(void) {
-    lbl_803C6714.stop = 1;
-    lbl_8034E9A0._48B3 = 1;
+    gLoopSounds.stop = 1;
+    gGameSetup._48B3 = 1;
 }
 
 // .text:0x80062A50 size:0x24
 void initializeUnknown(void) {
-    lbl_8034E9A0._48B3 = 0;
-    lbl_803C6714.voice = 0;
-    lbl_803C6714.stop = 0;
-    lbl_803C6714.playing = 0;
+    gGameSetup._48B3 = 0;
+    gLoopSounds.voice = 0;
+    gLoopSounds.stop = 0;
+    gLoopSounds.playing = 0;
 }
 
 // .text:0x8006295C size:0xF4
 void LoopSound1Task(void) {
-    if (lbl_800EF808._398 != 0) {
-        if (lbl_803C6714.playing2 == 0) {
-            lbl_803C6714.voice2 = sndFXStartEx(0, lbl_803CB889, 0x3F, 0);
-            lbl_803C6714.playing2 = 1;
-            lbl_803C6714.stop2 = 0;
+    if (gSoundSystem._398 != 0) {
+        if (gLoopSounds.playing2 == 0) {
+            gLoopSounds.voice2 = sndFXStartEx(0, gLoopSound1Volume, 0x3F, 0);
+            gLoopSounds.playing2 = 1;
+            gLoopSounds.stop2 = 0;
         }
-        if (lbl_803C6714.stop2 != 0) {
-            sndFXKeyOff(lbl_803C6714.voice2);
-            lbl_803C6714.voice2 = 0;
-            lbl_803C6714.stop2 = 0;
-            lbl_803C6714.playing2 = 0;
+        if (gLoopSounds.stop2 != 0) {
+            sndFXKeyOff(gLoopSounds.voice2);
+            gLoopSounds.voice2 = 0;
+            gLoopSounds.stop2 = 0;
+            gLoopSounds.playing2 = 0;
             fn_800B0A14_removeQueue();
         }
     } else {
-        sndFXKeyOff(lbl_803C6714.voice2);
-        lbl_803C6714.voice2 = 0;
-        lbl_803C6714.stop2 = 0;
-        lbl_803C6714.playing2 = 0;
+        sndFXKeyOff(gLoopSounds.voice2);
+        gLoopSounds.voice2 = 0;
+        gLoopSounds.stop2 = 0;
+        gLoopSounds.playing2 = 0;
         OSReport("sound end \n");
         fn_800B0A14_removeQueue();
     }
@@ -104,7 +104,7 @@ void LoopSound1Task(void) {
 
 // .text:0x80062948 size:0x14
 void LoopSound1Stop(void) {
-    lbl_803C6714.stop2 = 1;
+    gLoopSounds.stop2 = 1;
 }
 
 // .text:0x800628D4 size:0x74
@@ -112,7 +112,7 @@ s32 PlayCharSelectVoice(s32 charID) {
     SND_VOICEID voice;
     SND_FXID fid;
 
-    lbl_8034E9A0._48AE = 1;
+    gGameSetup._48AE = 1;
     fid = lbl_80108DF4[CharSoundGroupIndex(charID)];
     voice = sndFXStartEx(fid, lbl_80108B18[0], 0x3F, 0);
     sndFXCtrl(voice, 0x5B, 0);
@@ -121,29 +121,29 @@ s32 PlayCharSelectVoice(s32 charID) {
 
 // .text:0x80062890 size:0x44
 s32 StartSoundEffect(s32 id) {
-    return sndFXStartEx(lbl_80108E38[id], lbl_80108B3C[id], 0x3F, 0);
+    return sndFXStartEx(gSoundEffectIds[id], gSoundEffectVolumes[id], 0x3F, 0);
 }
 
 // .text:0x8006285C size:0x34
 BOOL fn_8006285C(u8* arg) {
-    PushSoundGroup(0x20, lbl_800EF808.groups[0x25]);
+    PushSoundGroup(0x20, gSoundSystem.groups[0x25]);
     return 0;
 }
 
 // .text:0x8006282C size:0x30
 void fn_8006282C(SoundBankLoad* load, SoundGroupData* data) {
-    PushSoundGroup(0x20, lbl_800EF808.groups[0x25]);
+    PushSoundGroup(0x20, gSoundSystem.groups[0x25]);
 }
 
 // .text:0x800627F8 size:0x34
 BOOL ChallengeMapPushSoundGroup(u8* arg) {
-    PushSoundGroup(0x31, lbl_800EF808.groups[0x26]);
+    PushSoundGroup(0x31, gSoundSystem.groups[0x26]);
     return 0;
 }
 
 // .text:0x800627C4 size:0x34
 BOOL CatalogPushSoundGroup(u8* arg) {
-    PushSoundGroup(0, lbl_800EF808.groups[4]);
+    PushSoundGroup(0, gSoundSystem.groups[4]);
     return 0;
 }
 
@@ -169,9 +169,9 @@ void fn_80062744(void) {
 // .text:0x800626EC size:0x58
 void fn_800626EC(s32 port) {
     if (g_d_GameSettings._10 == 0) {
-        lbl_803C66B0.active[0] = 1;
+        gPadStep.active[0] = 1;
     } else {
-        lbl_803C66B0.active[port] = 1;
+        gPadStep.active[port] = 1;
     }
     lbl_803C663C.depth[port]++;
 }
@@ -181,11 +181,11 @@ void PadUnlock(s32 port) {
     lbl_803C663C.depth[port]--;
     if (lbl_803C663C.depth[port] == 0) {
         if (g_d_GameSettings._10 == 0) {
-            lbl_803C66B0.active[0] = 0;
+            gPadStep.active[0] = 0;
         } else {
-            lbl_803C66B0.active[port] = 0;
+            gPadStep.active[port] = 0;
         }
-        lbl_803C66B0.step[port] = 0;
+        gPadStep.step[port] = 0;
     }
 }
 
@@ -195,12 +195,12 @@ void RequestMovie(s32 port, s32 step) {
     s32 state;
     s32 idx = g_d_GameSettings._10 == 0 ? 0 : port;
 
-    if (lbl_803C66B0.active[idx]) {
-        OSReport("パッド処理拒否中にムービー再生要求あり(%d) Step No %d \n", idx, lbl_803C66B0.step[idx]);
+    if (gPadStep.active[idx]) {
+        OSReport("パッド処理拒否中にムービー再生要求あり(%d) Step No %d \n", idx, gPadStep.step[idx]);
     }
-    lbl_803C66B0.step[port] = step;
+    gPadStep.step[port] = step;
     for (state = i = 0; i < 14; i++) {
-        lbl_803C66B0.rows[i].port[port] = state;
+        gPadStep.rows[i].port[port] = state;
     }
 }
 
@@ -208,7 +208,7 @@ void RequestMovie(s32 port, s32 step) {
 BOOL NoMovieRequested(void) {
     BOOL ret = FALSE;
 
-    if (lbl_803C66B0.step[0] == 0 && lbl_803C66B0.step[1] == 0) {
+    if (gPadStep.step[0] == 0 && gPadStep.step[1] == 0) {
         ret = TRUE;
     }
     return ret;

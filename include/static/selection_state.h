@@ -48,6 +48,6 @@ typedef struct TeamSelection {
 extern ModeCursors lbl_803C5EE0;
 extern ModeFlags lbl_803C5EF8;
 extern ModeSelect lbl_803C5F04;
-extern TeamSelection lbl_803C6724;
+extern TeamSelection gTeamPicks;
 
 #endif // !__STATIC_SELECTION_STATE_H_

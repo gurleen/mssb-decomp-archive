@@ -61,7 +61,7 @@ extern struct {
     /* 0x307A */ u8 _307A;
     /* 0x307B */ u8 _307B[0x3087 - 0x307B];
     /* 0x3087 */ u8 _3087;
-} lbl_8036E548;
+} gModelSystem;
 
 typedef struct {
     /* 0x000 */ f32 _000;
@@ -116,14 +116,14 @@ extern int fn_8004ACC4(int arg0);
 
 // .text:0x000E19E8 size:0x278 mapped:0x80720A7C
 void MinigameSceneUpdate(void) {
-    lbl_8036E548._3087 = 1;
+    gModelSystem._3087 = 1;
     if (g_GameLogic.gameStatus == 5 && g_GameLogic._125 == 5) {
         MinigamePropModelsCreate();
     }
     if (g_GameLogic.gameStatus == 0x1B) {
         return;
     }
-    if (lbl_8036E548._307A == 0) {
+    if (gModelSystem._307A == 0) {
         fn_3_E12F8();
     } else if ((u8)(g_GameLogic.gameStatus - 0x1C) <= 2 || g_GameLogic.gameStatus == 0x1F) {
         if (g_GameLogic.gameStatus == 0x1E) {
@@ -131,7 +131,7 @@ void MinigameSceneUpdate(void) {
         }
     } else if (g_GameLogic.gameStatus == 0x0E || g_GameLogic.gameStatus == 0x22 || g_GameLogic.gameStatus == 0x24 ||
                g_GameLogic.gameStatus == 0x26 || g_GameLogic.gameStatus == 0x27) {
-        lbl_8036E548._3087 = g_d_GameSettings.GameModeSelected != 6;
+        gModelSystem._3087 = g_d_GameSettings.GameModeSelected != 6;
         fn_3_E07DC();
         MinigamePropModelsResultUpdate();
     } else if (g_GameLogic.gameStatus == 4) {
@@ -187,8 +187,8 @@ void MinigamePlayerModelsUpdate(void) {
     }
 
     for (i = 0; i < 4; i++) {
-        if (lbl_8036E548._2C50[i] != NULL) {
-            lbl_8036E548._2C50[i]->_25D = 0;
+        if (gModelSystem._2C50[i] != NULL) {
+            gModelSystem._2C50[i]->_25D = 0;
         }
     }
 
@@ -199,8 +199,8 @@ void MinigamePlayerModelsUpdate(void) {
         }
         status = g_GameLogic.gameStatus;
         if (status == GAME_STATUS_INNING_TRANSITION) {
-            if (lbl_8036E548._2C50[character] != NULL) {
-                lbl_8036E548._2C50[character]->_25D = 0;
+            if (gModelSystem._2C50[character] != NULL) {
+                gModelSystem._2C50[character]->_25D = 0;
             }
             continue;
         }
@@ -210,7 +210,7 @@ void MinigamePlayerModelsUpdate(void) {
                 return;
             }
             f = fielderIdx;
-            actor = lbl_8036E548._2C50[character];
+            actor = gModelSystem._2C50[character];
             if (actor == NULL) {
                 continue;
             }
@@ -263,10 +263,10 @@ void MinigamePlayerModelsUpdate(void) {
                     continue;
                 }
             }
-            if (lbl_8036E548._2C50[character] == NULL) {
+            if (gModelSystem._2C50[character] == NULL) {
                 continue;
             }
-            player = fn_800111FC(lbl_8036E548._2C50[character], 0);
+            player = fn_800111FC(gModelSystem._2C50[character], 0);
             if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY &&
                 (g_d_GameSettings._33 == 0 || g_d_GameSettings._33 == 1 || g_d_GameSettings._33 == 2)) {
                 continue;
@@ -310,9 +310,9 @@ void fn_3_E1370(int arg0) {
 
     for (i = 0; i < 4; i++) {
         if (arg0 == 3) {
-            actor = lbl_8036E548._2C50[i];
+            actor = gModelSystem._2C50[i];
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-                actor = lbl_8036E548._2C50[9];
+                actor = gModelSystem._2C50[9];
                 if (i >= 1) {
                     return;
                 }
@@ -330,8 +330,8 @@ void fn_3_E12F8(void) {
     int i;
 
     for (i = 0; i < 4; i++) {
-        if (lbl_8036E548._2C50[i] != NULL) {
-            lbl_8036E548._2C50[i]->_25D = 0;
+        if (gModelSystem._2C50[i] != NULL) {
+            gModelSystem._2C50[i]->_25D = 0;
         }
     }
     fn_3_6A25C();
@@ -344,9 +344,9 @@ void MinigameCharSelectModelsUpdate(void) {
     Unk2940Actor* actor;
     VecXYZ* pos;
 
-    lbl_8036E548._2D68 = -1;
+    gModelSystem._2D68 = -1;
     for (i = 0; i < 4; i++) {
-        actor = lbl_8036E548._2C50[i];
+        actor = gModelSystem._2C50[i];
         if (actor == NULL) {
             continue;
         }
@@ -411,8 +411,8 @@ void fn_3_E07DC(void) {
     }
     if (g_GameLogic.gameStatus == 0xF || start) {
         for (i = 0; i < 4; i++) {
-            if (lbl_8036E548._2C50[i] != NULL) {
-                lbl_8036E548._2C50[i]->_25D = 0;
+            if (gModelSystem._2C50[i] != NULL) {
+                gModelSystem._2C50[i]->_25D = 0;
             }
         }
         return;
@@ -532,7 +532,7 @@ void fn_3_E07DC(void) {
         }
     }
     if (!g_d_GameSettings.minigamesEnabled) {
-        actor = &lbl_8036E548._2260;
+        actor = &gModelSystem._2260;
         for (stadium = 0; stadium < 6; stadium++) {
             if (g_d_GameSettings.StadiumID == lbl_3_data_18910[stadium]) {
                 break;
@@ -551,12 +551,12 @@ void fn_3_E07DC(void) {
     slot = 0;
     n = g_Minigame.miniGameNumberOfParticipants;
     for (i = 0; i < 4; i++) {
-        actor = lbl_8036E548._2C50[i];
+        actor = gModelSystem._2C50[i];
         if (actor == NULL) {
             continue;
         }
         actor->_25D = 0;
-        if (g_GameLogic.gameStatus == 0x22 && (lbl_3_common_bss_34C90._1D2 == 7 || g_GameLogic.framesOfExitingToMenu)) {
+        if (g_GameLogic.gameStatus == 0x22 && (g_PracticePauseMenu._1D2 == 7 || g_GameLogic.framesOfExitingToMenu)) {
             continue;
         }
         if (g_Minigame.minigameControlStruct.characterIndex[slot] != i) {
@@ -606,7 +606,7 @@ void ToyFieldPanelModelsInit(void) {
     int i;
 
     for (i = 0; i < 30; i++) {
-        obj = &lbl_8036E548._2D94[i];
+        obj = &gModelSystem._2D94[i];
         ModelSetScale(i, lbl_3_data_18D98[0]);
         obj->_14 = shortAngleToRad_Capped(rand() % 4096);
     }
@@ -618,7 +618,7 @@ void ToyFieldPanelModelsUpdate(void) {
     int i;
 
     for (i = 0; i < 30; i++) {
-        obj = &lbl_8036E548._2D94[i];
+        obj = &gModelSystem._2D94[i];
         if (g_Minigame.wallBall_coinsVisibleInd[i] == 0) {
             obj->_26 = 0;
         } else if (g_Minigame.wallBall_coinsVisibleFrameCounter[0] > lbl_3_data_18BB0[g_Minigame._199E][1] &&

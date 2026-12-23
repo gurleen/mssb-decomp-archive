@@ -88,7 +88,7 @@ extern struct {
     /* 0x006C */ StadiumActor1D58* _006C;
     /* 0x0070 */ u8 _0070[0x3088 - 0x70];
     /* 0x3088 */ u8 _3088;
-} lbl_8036E548;
+} gModelSystem;
 
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void* skn);
@@ -140,7 +140,7 @@ f32 lbl_3_data_11178[5] = { 18.0f, 90.0f, 162.0f, 234.0f, 306.0f };
 static u8 lbl_3_bss_9944[0xC];
 static void (*lbl_3_bss_9940)(void);
 static u8 lbl_3_bss_1940[0x8000] ATTRIBUTE_ALIGN(32);
-static Vec lbl_3_bss_1910[2];
+static Vec gBoundsMinMax[2];
 static StadiumObject1D58* lbl_3_bss_190C;
 static f32 lbl_3_bss_1908;
 static void* lbl_3_bss_1904;
@@ -155,7 +155,7 @@ void StadiumObjsInit(s32 stadium, void** files) {
     s32 i;
 
     ClearModelFrameCallbacks();
-    memset(&lbl_3_common_bss_350E4, 0, sizeof(lbl_3_common_bss_350E4));
+    memset(&g_StadiumObjState, 0, sizeof(g_StadiumObjState));
     StadiumSetDrawCallback(NULL);
     if (files != NULL) {
         for (i = 0; i < 4; i++) {
@@ -164,16 +164,16 @@ void StadiumObjsInit(s32 stadium, void** files) {
             LITInitAttn(light, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
             LITInitPos(light, data.pos.x, data.pos.y, data.pos.z);
             LITInitColor(light, data.color);
-            lbl_3_common_bss_350E4._20[i] = light;
+            g_StadiumObjState._20[i] = light;
         }
-        lbl_3_common_bss_350E4._38 = files;
-        lbl_3_common_bss_350E4._08 = NULL;
-        lbl_3_common_bss_350E4._0C = NULL;
+        g_StadiumObjState._38 = files;
+        g_StadiumObjState._08 = NULL;
+        g_StadiumObjState._0C = NULL;
         lbl_3_data_10AB0[stadium](files);
-        lbl_3_common_bss_350E4._14 = _OSAllocFromHeap(4, lbl_3_common_bss_350E4._30 * sizeof(StadiumSort1D58));
+        g_StadiumObjState._14 = _OSAllocFromHeap(4, g_StadiumObjState._30 * sizeof(StadiumSort1D58));
         ModelSetFrameHook(fn_3_B8298);
-        lbl_3_common_bss_350E4.randomSeed = rand();
-        lbl_8036E548._3088 = 1;
+        g_StadiumObjState.randomSeed = rand();
+        gModelSystem._3088 = 1;
         lbl_3_bss_1901 = 0;
     }
 }
@@ -247,34 +247,34 @@ void RelocateStadiumResources(u8* types, s32 count, void** files, s32* indices) 
 
 // .text:0x000B9BB4 size:0x1B4 mapped:0x806F8C48
 s32 StadiumLoadResource(s32 stadium) {
-    if (lbl_803C6CF8.transfer.idle == 1) {
+    if (gDvdSys.transfer.idle == 1) {
         switch (stadium) {
         case STADIUM_ID_MARIO_STADIUM:
-            lbl_8036E548._0008 = ARAMTransfer(&lbl_3_data_10ACC[0], 0, 0, 0);
+            gModelSystem._0008 = ARAMTransfer(&lbl_3_data_10ACC[0], 0, 0, 0);
             break;
         case STADIUM_ID_BOWSERS_CASTLE:
-            lbl_8036E548._0008 = ARAMTransfer(&lbl_3_data_10ACC[1], 0, 0, 0);
+            gModelSystem._0008 = ARAMTransfer(&lbl_3_data_10ACC[1], 0, 0, 0);
             break;
         case STADIUM_ID_WARIO_PALACE:
-            lbl_8036E548._0008 = ARAMTransfer(&lbl_3_data_10ACC[2], 0, 0, 0);
+            gModelSystem._0008 = ARAMTransfer(&lbl_3_data_10ACC[2], 0, 0, 0);
             break;
         case STADIUM_ID_YOHSI_PARK:
-            lbl_8036E548._0008 = ARAMTransfer(&lbl_3_data_10ACC[3], 0, 0, 0);
+            gModelSystem._0008 = ARAMTransfer(&lbl_3_data_10ACC[3], 0, 0, 0);
             break;
         case STADIUM_ID_PEACH_GARDEN:
-            lbl_8036E548._0008 = ARAMTransfer(&lbl_3_data_10ACC[4], 0, 0, 0);
+            gModelSystem._0008 = ARAMTransfer(&lbl_3_data_10ACC[4], 0, 0, 0);
             break;
         case STADIUM_ID_DK_JUNGLE:
-            lbl_8036E548._0008 = ARAMTransfer(&lbl_3_data_10ACC[5], 0, 0, 0);
+            gModelSystem._0008 = ARAMTransfer(&lbl_3_data_10ACC[5], 0, 0, 0);
             break;
         case STADIUM_ID_TOY_FIELD:
-            lbl_8036E548._0008 = ARAMTransfer(&lbl_3_data_10ACC[6], 0, 0, 0);
+            gModelSystem._0008 = ARAMTransfer(&lbl_3_data_10ACC[6], 0, 0, 0);
             break;
         default:
             return -1;
         }
         fn_800B0A5C_insertQueue(StadiumObjsLoadTask, 0);
-        lbl_3_common_bss_350E4._6A = 1;
+        g_StadiumObjState._6A = 1;
         return 1;
     }
     return 0;
@@ -282,9 +282,9 @@ s32 StadiumLoadResource(s32 stadium) {
 
 // .text:0x000B99E4 size:0x1D0 mapped:0x806F8A78
 void StadiumObjsLoadTask(void) {
-    if (lbl_803C6CF8.transfer.idle == 1) {
-        lbl_3_common_bss_350E4._6A = 0;
-        StadiumObjsInit(g_d_GameSettings.StadiumID, lbl_8036E548._0008);
+    if (gDvdSys.transfer.idle == 1) {
+        g_StadiumObjState._6A = 0;
+        StadiumObjsInit(g_d_GameSettings.StadiumID, gModelSystem._0008);
         fn_800B0A14_removeQueue();
     }
 }
@@ -365,43 +365,43 @@ void MinigameStadiumFree(void) {
     }
     if (g_d_GameSettings.minigamesEnabled) {
         ModelClearFrameHook();
-        if (lbl_3_common_bss_350E4._14 != NULL) {
-            HeapFreeLow(lbl_3_common_bss_350E4._14);
+        if (g_StadiumObjState._14 != NULL) {
+            HeapFreeLow(g_StadiumObjState._14);
         }
-        if (lbl_3_common_bss_350E4._48 != NULL) {
-            HeapFreeLow(lbl_3_common_bss_350E4._48);
+        if (g_StadiumObjState._48 != NULL) {
+            HeapFreeLow(g_StadiumObjState._48);
         }
-        if (lbl_3_common_bss_350E4._04 != NULL) {
-            HeapFreeLow(lbl_3_common_bss_350E4._04);
+        if (g_StadiumObjState._04 != NULL) {
+            HeapFreeLow(g_StadiumObjState._04);
         }
-        if (lbl_3_common_bss_350E4._00 != NULL) {
-            HeapFreeLow(lbl_3_common_bss_350E4._00);
+        if (g_StadiumObjState._00 != NULL) {
+            HeapFreeLow(g_StadiumObjState._00);
         }
-        if (lbl_8036E548._006C != NULL) {
-            for (i = lbl_3_common_bss_350E4._6D; i != 0; i--) {
-                fn_800B4278(lbl_8036E548._006C[i - 1]._34);
+        if (gModelSystem._006C != NULL) {
+            for (i = g_StadiumObjState._6D; i != 0; i--) {
+                fn_800B4278(gModelSystem._006C[i - 1]._34);
             }
-            HeapFreeLow(lbl_8036E548._006C);
-            lbl_8036E548._006C = NULL;
+            HeapFreeLow(gModelSystem._006C);
+            gModelSystem._006C = NULL;
         }
-        if (lbl_3_common_bss_350E4._34 != NULL) {
-            HeapFreeLow(lbl_3_common_bss_350E4._34);
+        if (g_StadiumObjState._34 != NULL) {
+            HeapFreeLow(g_StadiumObjState._34);
         }
         for (i = 4; i != 0; i--) {
-            if (lbl_3_common_bss_350E4._20[i - 1] != NULL) {
-                HeapFreeLow(lbl_3_common_bss_350E4._20[i - 1]);
+            if (g_StadiumObjState._20[i - 1] != NULL) {
+                HeapFreeLow(g_StadiumObjState._20[i - 1]);
             }
         }
-        if (lbl_3_common_bss_350E4._38 != NULL) {
-            HeapFreeLow(lbl_3_common_bss_350E4._38);
+        if (g_StadiumObjState._38 != NULL) {
+            HeapFreeLow(g_StadiumObjState._38);
         }
-        lbl_8036E548._3088 = 0;
+        gModelSystem._3088 = 0;
         TextureScrollTaskStop();
         fn_3_16E328();
         ClearCameraSetupHook();
         ClearModelFrameCallbacks();
         StadiumReleaseScratchTexture();
-        memset(&lbl_3_common_bss_350E4, 0, sizeof(lbl_3_common_bss_350E4));
+        memset(&g_StadiumObjState, 0, sizeof(g_StadiumObjState));
         lbl_3_bss_1901 = 1;
     }
 }
@@ -440,26 +440,26 @@ void StadiumObjsTick(void) {
         return;
     }
     if (g_GameLogic.gameStatus == 0) {
-        lbl_3_common_bss_350E4.randomSeed = rand();
+        g_StadiumObjState.randomSeed = rand();
     }
-    if (lbl_80366158._28 != 0) {
-        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && lbl_3_common_bss_350E4._1C != NULL) {
-            lbl_3_common_bss_350E4._1C();
+    if (gSystem._28 != 0) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_StadiumObjState._1C != NULL) {
+            g_StadiumObjState._1C();
         }
         return;
     }
-    if (lbl_3_common_bss_350E4._18 != NULL) {
-        lbl_3_common_bss_350E4._18();
+    if (g_StadiumObjState._18 != NULL) {
+        g_StadiumObjState._18();
     }
-    if (lbl_3_common_bss_350E4._1C != NULL) {
-        lbl_3_common_bss_350E4._1C();
+    if (g_StadiumObjState._1C != NULL) {
+        g_StadiumObjState._1C();
     }
     if (g_GameLogic.gameStatus == 0) {
         ClearAllContactSlots();
     }
-    for (i = 0; i < lbl_3_common_bss_350E4._30; i++) {
-        if (lbl_3_common_bss_350E4._00[i]._7C != NULL) {
-            lbl_3_common_bss_350E4._00[i]._7C(&lbl_3_common_bss_350E4._00[i]);
+    for (i = 0; i < g_StadiumObjState._30; i++) {
+        if (g_StadiumObjState._00[i]._7C != NULL) {
+            g_StadiumObjState._00[i]._7C(&g_StadiumObjState._00[i]);
         }
     }
 }
@@ -476,7 +476,7 @@ void fn_3_B93C4(void) {
 
 // .text:0x000B939C size:0x28 mapped:0x806F8430
 void StadiumObjSetSorted(void) {
-    lbl_3_common_bss_350E4._6C = g_GameLogic.gameStatus == 2;
+    g_StadiumObjState._6C = g_GameLogic.gameStatus == 2;
 }
 
 // .text:0x000B91C8 size:0x1D4 mapped:0x806F825C
@@ -487,8 +487,8 @@ StadiumObjectCollision* StadiumHazardGetMatrix(int stadium, s32 object, Mtx mtx)
         if (g_Ball.AtBat_ContactResult >= 2) {
             return NULL;
         }
-        CTRLBuildMatrix(&lbl_3_common_bss_350E4._00[object].control, mtx);
-        return lbl_3_common_bss_350E4._00[object]._78;
+        CTRLBuildMatrix(&g_StadiumObjState._00[object].control, mtx);
+        return g_StadiumObjState._00[object]._78;
     } else if (stadium == STADIUM_ID_YOHSI_PARK) {
         if (g_Ball.currentStarSwing2 == 11 | g_Ball.currentStarSwing2 == 12) {
             return NULL;
@@ -498,8 +498,8 @@ StadiumObjectCollision* StadiumHazardGetMatrix(int stadium, s32 object, Mtx mtx)
         if (g_Ball.AtBat_ContactResult >= 2 | g_Ball.currentStarSwing2 == 11 | g_Ball.currentStarSwing2 == 12) {
             return NULL;
         }
-        CTRLBuildMatrix(&lbl_3_common_bss_350E4._00[object].control, mtx);
-        return lbl_3_common_bss_350E4._00[object]._78;
+        CTRLBuildMatrix(&g_StadiumObjState._00[object].control, mtx);
+        return g_StadiumObjState._00[object]._78;
     } else if (stadium == STADIUM_ID_DK_JUNGLE) {
         if (g_Ball.AtBat_ContactResult >= 2) {
             return NULL;
@@ -508,42 +508,42 @@ StadiumObjectCollision* StadiumHazardGetMatrix(int stadium, s32 object, Mtx mtx)
     } else if (stadium == STADIUM_ID_TOY_FIELD) {
         return StaC6HazardMatrix(object, mtx);
     } else {
-        CTRLBuildMatrix(&lbl_3_common_bss_350E4._00[object].control, mtx);
-        return lbl_3_common_bss_350E4._00[object]._78;
+        CTRLBuildMatrix(&g_StadiumObjState._00[object].control, mtx);
+        return g_StadiumObjState._00[object]._78;
     }
 }
 
 // .text:0x000B916C size:0x5C mapped:0x806F8200
 void processStadiumObjectFunction(int stadium, s32 object, int type, struct _CollisionStruct* collision) {
-    if (object < lbl_3_common_bss_350E4._30) {
-        if (lbl_3_common_bss_350E4._00[object]._80 != NULL) {
-            lbl_3_common_bss_350E4._00[object]._80(object, type, collision);
+    if (object < g_StadiumObjState._30) {
+        if (g_StadiumObjState._00[object]._80 != NULL) {
+            g_StadiumObjState._00[object]._80(object, type, collision);
         }
     }
 }
 
 // .text:0x000B9124 size:0x48 mapped:0x806F81B8
 void StadiumObjsSnapshot(void) {
-    memcpy(lbl_3_common_bss_350E4._04, lbl_3_common_bss_350E4._00,
-           lbl_3_common_bss_350E4._30 * sizeof(StadiumObject1D58));
-    lbl_3_common_bss_350E4.savedRandomSeed = lbl_3_common_bss_350E4.randomSeed;
+    memcpy(g_StadiumObjState._04, g_StadiumObjState._00,
+           g_StadiumObjState._30 * sizeof(StadiumObject1D58));
+    g_StadiumObjState.savedRandomSeed = g_StadiumObjState.randomSeed;
 }
 
 // .text:0x000B908C size:0x98 mapped:0x806F8120
 void StadiumObjsSave(void) {
     if (lbl_3_bss_1904 == NULL) {
-        lbl_3_bss_1904 = _OSAllocFromHeap(0x20, lbl_3_common_bss_350E4._30 * sizeof(StadiumObject1D58));
-        memcpy(lbl_3_bss_1904, lbl_3_common_bss_350E4._00, lbl_3_common_bss_350E4._30 * sizeof(StadiumObject1D58));
+        lbl_3_bss_1904 = _OSAllocFromHeap(0x20, g_StadiumObjState._30 * sizeof(StadiumObject1D58));
+        memcpy(lbl_3_bss_1904, g_StadiumObjState._00, g_StadiumObjState._30 * sizeof(StadiumObject1D58));
     }
-    memcpy(lbl_3_common_bss_350E4._00, lbl_3_common_bss_350E4._04,
-           lbl_3_common_bss_350E4._30 * sizeof(StadiumObject1D58));
-    lbl_3_common_bss_350E4.randomSeed = lbl_3_common_bss_350E4.savedRandomSeed;
+    memcpy(g_StadiumObjState._00, g_StadiumObjState._04,
+           g_StadiumObjState._30 * sizeof(StadiumObject1D58));
+    g_StadiumObjState.randomSeed = g_StadiumObjState.savedRandomSeed;
 }
 
 // .text:0x000B902C size:0x60 mapped:0x806F80C0
 void StadiumObjsRestore(void) {
     if (lbl_3_bss_1904 != NULL) {
-        memcpy(lbl_3_common_bss_350E4._00, lbl_3_bss_1904, lbl_3_common_bss_350E4._30 * sizeof(StadiumObject1D58));
+        memcpy(g_StadiumObjState._00, lbl_3_bss_1904, g_StadiumObjState._30 * sizeof(StadiumObject1D58));
         HeapFreeLow(lbl_3_bss_1904);
         lbl_3_bss_1904 = NULL;
     }
@@ -558,13 +558,13 @@ void StadiumObjsPrepareFrame(Mtx view) {
     StadiumSort1D58* sort;
     s32 i;
 
-    if (lbl_3_common_bss_350E4._38 == NULL) {
+    if (g_StadiumObjState._38 == NULL) {
         return;
     }
     StadiumQueueFrameDraw(StadiumObjsDraw);
     SetModelFrameCallback(StadiumObjsDraw);
-    for (i = 0; i < lbl_3_common_bss_350E4._30; i++) {
-        obj = &lbl_3_common_bss_350E4._00[i];
+    for (i = 0; i < g_StadiumObjState._30; i++) {
+        obj = &g_StadiumObjState._00[i];
         if (!obj->_90_7 || obj->_74 == NULL) {
             continue;
         }
@@ -589,20 +589,20 @@ void StadiumObjsPrepareFrame(Mtx view) {
             PSMTXMultVec(m, &offset, &offset);
             AddShadowBoundsPoint(offset);
         }
-        if (obj->_8C != NULL && lbl_80366158._28 == 0 && obj->_93 != 0) {
+        if (obj->_8C != NULL && gSystem._28 == 0 && obj->_93 != 0) {
             AnimCursor_Advance(obj->_8C->_0C);
             AnimApplyKeys(obj->_74, obj->_8C->_2C, obj->_8C->_0C, -1);
         }
     }
     if (g_d_GameSettings.StadiumID == STADIUM_ID_WARIO_PALACE && g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        StaC2SortObjsByDepth(view, lbl_3_common_bss_350E4._14);
+        StaC2SortObjsByDepth(view, g_StadiumObjState._14);
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_DK_JUNGLE && g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        BuildSlotEntryList(view, lbl_3_common_bss_350E4._14);
+        BuildSlotEntryList(view, g_StadiumObjState._14);
     } else if (g_d_GameSettings.StadiumID == STADIUM_ID_TOY_FIELD) {
-        fn_3_E7388(view, lbl_3_common_bss_350E4._14);
+        fn_3_E7388(view, g_StadiumObjState._14);
     } else {
-        StadiumObjsDepthSort(view, lbl_3_common_bss_350E4._14);
-        if (lbl_3_common_bss_350E4._6C) {
+        StadiumObjsDepthSort(view, g_StadiumObjState._14);
+        if (g_StadiumObjState._6C) {
             Vec ball;
 
             if (g_GameLogic.gameStatus == 2) {
@@ -612,9 +612,9 @@ void StadiumObjsPrepareFrame(Mtx view) {
             }
             memcpy(&ball, &g_Ball.AtBat_Contact_BallPos, sizeof(Vec));
             PSMTXMultVec(view, &ball, &ball);
-            for (i = 0; i < lbl_3_common_bss_350E4._30; i++) {
-                sort = &lbl_3_common_bss_350E4._14[i];
-                if (!lbl_3_common_bss_350E4._00[sort->index]._90_7) {
+            for (i = 0; i < g_StadiumObjState._30; i++) {
+                sort = &g_StadiumObjState._14[i];
+                if (!g_StadiumObjState._00[sort->index]._90_7) {
                     continue;
                 }
                 if (sort->depth < 2.0f + ball.z) {
@@ -626,8 +626,8 @@ void StadiumObjsPrepareFrame(Mtx view) {
                 }
             }
         } else {
-            for (i = 0; i < lbl_3_common_bss_350E4._30; i++) {
-                lbl_3_common_bss_350E4._14[i].depth = 1.0f;
+            for (i = 0; i < g_StadiumObjState._30; i++) {
+                g_StadiumObjState._14[i].depth = 1.0f;
             }
         }
     }
@@ -648,28 +648,28 @@ void StadiumObjsDraw(MtxPtr view, s32 arg1, u32 arg2) {
 
     ambient2 = ambient = lbl_800F7478[g_d_GameSettings._54].ambient;
     lights = lbl_80367318;
-    if (lbl_8036E548._3088 == 0) {
+    if (gModelSystem._3088 == 0) {
         return;
     }
     GXSetCullMode(GX_CULL_BACK);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     for (i = 0; i < 4; i++) {
-        if (lbl_3_common_bss_350E4._20[i] != NULL) {
-            LITInitAttn(lbl_3_common_bss_350E4._20[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-            LITInitPos(lbl_3_common_bss_350E4._20[i], lights[i].pos.x, lights[i].pos.y, lights[i].pos.z);
-            LITInitColor(lbl_3_common_bss_350E4._20[i], lights[i].color);
+        if (g_StadiumObjState._20[i] != NULL) {
+            LITInitAttn(g_StadiumObjState._20[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+            LITInitPos(g_StadiumObjState._20[i], lights[i].pos.x, lights[i].pos.y, lights[i].pos.z);
+            LITInitColor(g_StadiumObjState._20[i], lights[i].color);
             dir.x = lights[i].pos.x;
             dir.y = lights[i].pos.y;
             dir.z = lights[i].pos.z;
             if (PSVECMag(&dir)) {
                 PSVECNormalize(&dir, &dir);
-                LITInitDir(lbl_3_common_bss_350E4._20[i], dir.x, dir.y, dir.z);
+                LITInitDir(g_StadiumObjState._20[i], dir.x, dir.y, dir.z);
             }
         }
     }
     GXSetProjection(fn_80052768_getCamera(GetCurrentCamera())->proj, GX_PERSPECTIVE);
-    for (i = 0; i < lbl_3_common_bss_350E4._30; i++) {
-        obj = &lbl_3_common_bss_350E4._00[lbl_3_common_bss_350E4._14[i].index];
+    for (i = 0; i < g_StadiumObjState._30; i++) {
+        obj = &g_StadiumObjState._00[g_StadiumObjState._14[i].index];
         if (!obj->_90_7 || obj->_74 == NULL || arg2 != obj->_98) {
             continue;
         }
@@ -678,17 +678,17 @@ void StadiumObjsDraw(MtxPtr view, s32 arg1, u32 arg2) {
         }
         PSMTXConcat(view, obj->_44, mv);
         if (obj->_90_5) {
-            ambient.a = obj->_92 * lbl_3_common_bss_350E4._14[i].depth;
+            ambient.a = obj->_92 * g_StadiumObjState._14[i].depth;
         } else {
             ambient.a = obj->_92;
         }
         LITSetAmbientOverride(1, ambient);
         for (j = 0; j < 4; j++) {
-            LITXForm(lbl_3_common_bss_350E4._20[j], view);
+            LITXForm(g_StadiumObjState._20[j], view);
         }
         CTRLBuildMatrix(&obj->control, m);
         PSMTXInverse(m, m);
-        lit = *lbl_3_common_bss_350E4._20[0];
+        lit = *g_StadiumObjState._20[0];
         PSMTXMultVecSR(m, &lit._58, &lit._58);
         DOSetLight(&lit);
         obj->_74->actor->_98 = obj->_93;
@@ -714,7 +714,7 @@ void StadiumObjsDraw(MtxPtr view, s32 arg1, u32 arg2) {
             obj->_88(obj);
         }
     }
-    DOSetLight(lbl_3_common_bss_350E4._20[0]);
+    DOSetLight(g_StadiumObjState._20[0]);
 }
 
 // .text:0x000B867C size:0x1AC mapped:0x806F7710
@@ -726,10 +726,10 @@ void StadiumObjsDepthSort(Mtx view, StadiumSort1D58* sort) {
     s32 m;
     s32 i;
 
-    if (lbl_3_common_bss_350E4._6C) {
+    if (g_StadiumObjState._6C) {
         n = 0;
-        obj = &lbl_3_common_bss_350E4._00[lbl_3_common_bss_350E4._30 - 1];
-        i = lbl_3_common_bss_350E4._30 - 1;
+        obj = &g_StadiumObjState._00[g_StadiumObjState._30 - 1];
+        i = g_StadiumObjState._30 - 1;
         do {
             if (!obj->_90_7) {
                 sort[n].depth = -512.0f;
@@ -738,9 +738,9 @@ void StadiumObjsDepthSort(Mtx view, StadiumSort1D58* sort) {
             }
             obj--;
         } while (i-- != 0);
-        obj = &lbl_3_common_bss_350E4._00[lbl_3_common_bss_350E4._30 - 1];
-        i = lbl_3_common_bss_350E4._30 - 1;
-        m = lbl_3_common_bss_350E4._30;
+        obj = &g_StadiumObjState._00[g_StadiumObjState._30 - 1];
+        i = g_StadiumObjState._30 - 1;
+        m = g_StadiumObjState._30;
         do {
             if (obj->_90_7) {
                 if (obj->_90_5) {
@@ -757,11 +757,11 @@ void StadiumObjsDepthSort(Mtx view, StadiumSort1D58* sort) {
             }
             obj--;
         } while (i-- != 0);
-        tmp = HeapAllocHigh(0x20, (lbl_3_common_bss_350E4._30 - m) * sizeof(StadiumSort1D58));
-        MergeSort(&sort[m], tmp, lbl_3_common_bss_350E4._30 - m, sizeof(StadiumSort1D58), StadiumDepthCompare);
+        tmp = HeapAllocHigh(0x20, (g_StadiumObjState._30 - m) * sizeof(StadiumSort1D58));
+        MergeSort(&sort[m], tmp, g_StadiumObjState._30 - m, sizeof(StadiumSort1D58), StadiumDepthCompare);
         HeapFreeHigh(tmp);
     } else {
-        for (i = 0; i < lbl_3_common_bss_350E4._30; i++) {
+        for (i = 0; i < g_StadiumObjState._30; i++) {
             sort[i].index = i;
         }
     }
@@ -780,24 +780,24 @@ s32 StadiumDepthCompare(const void* a, const void* b) {
 
 // .text:0x000B85DC size:0x7C mapped:0x806F7670
 void StadiumObjGetBounds(s32 area, Vec* min, Vec* max) {
-    memcpy(min, &lbl_3_common_bss_350E4._48[area * 2], sizeof(Vec));
-    memcpy(max, &lbl_3_common_bss_350E4._48[area * 2 + 1], sizeof(Vec));
+    memcpy(min, &g_StadiumObjState._48[area * 2], sizeof(Vec));
+    memcpy(max, &g_StadiumObjState._48[area * 2 + 1], sizeof(Vec));
 }
 
 // .text:0x000B85A8 size:0x34 mapped:0x806F763C
 u32 StadiumObjGetIndexRange(s32 area, s32** objects) {
-    *objects = &lbl_3_common_bss_350E4._44[lbl_3_common_bss_350E4._40[area]];
-    return lbl_3_common_bss_350E4._3C[area];
+    *objects = &g_StadiumObjState._44[g_StadiumObjState._40[area]];
+    return g_StadiumObjState._3C[area];
 }
 
 // .text:0x000B8574 size:0x34 mapped:0x806F7608
 void BoundsReset(void) {
-    lbl_3_bss_1910[0].x = 10000.0f;
-    lbl_3_bss_1910[0].y = 10000.0f;
-    lbl_3_bss_1910[0].z = 10000.0f;
-    lbl_3_bss_1910[1].x = -10000.0f;
-    lbl_3_bss_1910[1].y = -10000.0f;
-    lbl_3_bss_1910[1].z = -10000.0f;
+    gBoundsMinMax[0].x = 10000.0f;
+    gBoundsMinMax[0].y = 10000.0f;
+    gBoundsMinMax[0].z = 10000.0f;
+    gBoundsMinMax[1].x = -10000.0f;
+    gBoundsMinMax[1].y = -10000.0f;
+    gBoundsMinMax[1].z = -10000.0f;
 }
 
 // .text:0x000B8464 size:0x110 mapped:0x806F74F8
@@ -817,23 +817,23 @@ void BoundsAddModel(Mtx mtx, StadiumObjectCollision* collision) {
         do {
             PSMTXMultVec(mtx, &((CollisionTriangle*)group)->trianglePoint, &v);
             group = (TriangleGroup*)((CollisionTriangle*)group + 1);
-            if (lbl_3_bss_1910[0].x > v.x) {
-                lbl_3_bss_1910[0].x = v.x;
+            if (gBoundsMinMax[0].x > v.x) {
+                gBoundsMinMax[0].x = v.x;
             }
-            if (lbl_3_bss_1910[0].y > v.y) {
-                lbl_3_bss_1910[0].y = v.y;
+            if (gBoundsMinMax[0].y > v.y) {
+                gBoundsMinMax[0].y = v.y;
             }
-            if (lbl_3_bss_1910[0].z > v.z) {
-                lbl_3_bss_1910[0].z = v.z;
+            if (gBoundsMinMax[0].z > v.z) {
+                gBoundsMinMax[0].z = v.z;
             }
-            if (lbl_3_bss_1910[1].x < v.x) {
-                lbl_3_bss_1910[1].x = v.x;
+            if (gBoundsMinMax[1].x < v.x) {
+                gBoundsMinMax[1].x = v.x;
             }
-            if (lbl_3_bss_1910[1].y < v.y) {
-                lbl_3_bss_1910[1].y = v.y;
+            if (gBoundsMinMax[1].y < v.y) {
+                gBoundsMinMax[1].y = v.y;
             }
-            if (lbl_3_bss_1910[1].z < v.z) {
-                lbl_3_bss_1910[1].z = v.z;
+            if (gBoundsMinMax[1].z < v.z) {
+                gBoundsMinMax[1].z = v.z;
             }
         } while (--n);
     }
@@ -841,8 +841,8 @@ void BoundsAddModel(Mtx mtx, StadiumObjectCollision* collision) {
 
 // .text:0x000B8414 size:0x50 mapped:0x806F74A8
 void BoundsGet(Vec* min, Vec* max) {
-    memcpy(min, &lbl_3_bss_1910[0], sizeof(Vec));
-    memcpy(max, &lbl_3_bss_1910[1], sizeof(Vec));
+    memcpy(min, &gBoundsMinMax[0], sizeof(Vec));
+    memcpy(max, &gBoundsMinMax[1], sizeof(Vec));
 }
 
 // .text:0x000B8298 size:0x17C mapped:0x806F732C
@@ -855,8 +855,8 @@ void fn_3_B8298(void) {
         fn_8003A548(fn_3_B80D0);
         break;
     }
-    for (i = 0; i < lbl_3_common_bss_350E4._30; i++) {
-        obj = &lbl_3_common_bss_350E4._00[i];
+    for (i = 0; i < g_StadiumObjState._30; i++) {
+        obj = &g_StadiumObjState._00[i];
         if (obj->_90_7 && obj->_74 != NULL && obj->_9A != 0) {
             StadiumSetDecalCtrl(obj);
             StadiumObjDrawDecalSkin(obj->_74, GetShadowState()->_14->_40);
@@ -933,6 +933,6 @@ s16 RandomIntBelow(s16 range) {
     if (range < 0) {
         range *= -1;
     }
-    lbl_3_common_bss_350E4.randomSeed = (lbl_3_common_bss_350E4.randomSeed * 5 + 1) % 32768;
-    return lbl_3_common_bss_350E4.randomSeed % range;
+    g_StadiumObjState.randomSeed = (g_StadiumObjState.randomSeed * 5 + 1) % 32768;
+    return g_StadiumObjState.randomSeed % range;
 }

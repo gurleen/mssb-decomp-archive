@@ -59,7 +59,7 @@ typedef struct {
     /* 0x5 */ s8 target;
 } Unk36D8Target;
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 gSfxVolumes[0x10];
 extern u16 lbl_3_data_81FC[0x39];
 extern u8 lbl_3_data_21278[2];
 extern u8 lbl_3_data_2127C[8][5];
@@ -342,7 +342,7 @@ void ChainChompSprintCheckTimeUp(void) {
     if (g_Minigame.turnOverStatus == 0) {
         if (g_Minigame._17C4 == 0) {
             MinigameQueueBanner(3, 0);
-            sndFXStart(0x1BE, lbl_800EFBA4[7], 0x3F);
+            sndFXStart(0x1BE, gSfxVolumes[7], 0x3F);
             ChainChompSprintItemFxFree();
             ChainChompSprintSaveScores();
             ModelClearAllTevHooks();

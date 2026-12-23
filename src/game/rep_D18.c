@@ -58,7 +58,7 @@ extern struct {
     /* 0x307E */ u8 _307E;
     /* 0x307F */ u8 _307F[0x3088 - 0x307F];
     /* 0x3088 */ u8 _3088;
-} lbl_8036E548;
+} gModelSystem;
 
 extern struct {
     /* 0x00 */ u8 _00[0xAA];
@@ -84,12 +84,12 @@ typedef struct UnkTaskD18 {
     /* 0x10 */ s16 _10;
 } UnkTaskD18;
 
-extern UnkTaskD18* lbl_803CC1B8;
+extern UnkTaskD18* gCurrentTask;
 
 extern struct {
     /* 0x000 */ u8 _000[0x3B0];
     /* 0x3B0 */ u8 _3B0;
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
 extern void* ARAMTransfer(AramEntryD18* entry, int arg1, int arg2, u32 aram);
 extern void changeScene(u8, s16);
@@ -224,11 +224,11 @@ int GameEndSaveStep(int arg) {
         if (arg == 1 && g_Minigame._1A3C == 0 && g_Minigame._1A44 == 0 && g_Minigame._1A45 == 0 && g_Minigame._1A43 == 0) {
             return 1;
         }
-        McardTaskStart(lbl_80366158._27, 0, 0, 1, 0, 4, 5, 0, 0);
+        McardTaskStart(gSystem._27, 0, 0, 1, 0, 4, 5, 0, 0);
         g_GameLogic.endGameStage++;
         break;
     case 1:
-        if (lbl_803CC1B8->_10 == 1 || lbl_803CC1B8->_10 == 11 || lbl_803CC1B8->_10 == 12 || lbl_803CC1B8->_10 == 7) {
+        if (gCurrentTask->_10 == 1 || gCurrentTask->_10 == 11 || gCurrentTask->_10 == 12 || gCurrentTask->_10 == 7) {
             g_GameLogic.endGameStage++;
         }
         break;
@@ -241,8 +241,8 @@ int GameEndSaveStep(int arg) {
 // .text:0x0005B0C4 size:0x15C mapped:0x8069A158
 void GameUpdatePause(void) {
     g_d_GameSettings.FrameCountWhileNotAtMainMenu++;
-    lbl_80366158._28 = 0;
-    lbl_80366158._28 = 0;
+    gSystem._28 = 0;
+    gSystem._28 = 0;
     CameraScriptHoldsPause();
     if (g_UnkSimulation_31AC0.delaySimulation != 0) {
         if (g_UnkSimulation_31AC0.delayFrames == 0) {
@@ -255,12 +255,12 @@ void GameUpdatePause(void) {
     run:
         if (g_GameLogic.PauseSimulationFrameCount != 0) {
             if (--g_GameLogic.PauseSimulationFrameCount != 0) {
-                lbl_80366158._28 = 1;
+                gSystem._28 = 1;
             } else {
-                lbl_80366158._28 = 0;
+                gSystem._28 = 0;
             }
         }
-        if (lbl_80366158._28 == 0) {
+        if (gSystem._28 == 0) {
             lbl_3_data_228._00++;
             GameFrameTick();
         }
@@ -286,25 +286,25 @@ void GameSceneBeginLoad(void) {
     g_GameLogic.framesOfExitingToMenu = 0;
     g_UnkSimulation_31AC0.loadingState = 0;
     g_UnkSimulation_31AC0._09 = 0;
-    lbl_8036E548._307E = 0;
+    gModelSystem._307E = 0;
     g_d_GameSettings.minigamesEnabled = 0;
     g_d_GameSettings._13 = 0;
     g_d_GameSettings.someChallengeModeFlag = 0;
-    lbl_8036E548._307A = 0;
-    lbl_8036E548._006C = 0;
-    lbl_8036E548._307C = 0;
-    lbl_8036E548._307D = 0;
-    lbl_3_common_bss_32724._A4 = 0;
+    gModelSystem._307A = 0;
+    gModelSystem._006C = 0;
+    gModelSystem._307C = 0;
+    gModelSystem._307D = 0;
+    gGameScene._A4 = 0;
     g_d_GameSettings._55 = 0;
     g_d_GameSettings.challengeMinigame_baseCoinsEarned = 0;
     g_d_GameSettings.bJMatchRelated = 0;
-    lbl_8036E548._2D44 = -1;
-    lbl_8036E548._2D50 = -1;
-    lbl_8036E548._2D5C = -1;
+    gModelSystem._2D44 = -1;
+    gModelSystem._2D50 = -1;
+    gModelSystem._2D5C = -1;
     g_GameLogic.teams[0] = g_d_GameSettings.PlayerPorts[0];
     g_GameLogic.teams[1] = g_d_GameSettings.PlayerPorts[1] % 4;
-    g_GameLogic.logo[0].ID = (u8)lbl_8034E9A0.logos[g_d_GameSettings.home_AwaySetting];
-    g_GameLogic.logo[1].ID = (u8)lbl_8034E9A0.logos[g_d_GameSettings.home_AwaySetting ^ 1];
+    g_GameLogic.logo[0].ID = (u8)gGameSetup.logos[g_d_GameSettings.home_AwaySetting];
+    g_GameLogic.logo[1].ID = (u8)gGameSetup.logos[g_d_GameSettings.home_AwaySetting ^ 1];
     g_GameLogic.logo[0].variationID = g_GameLogic.logo[0].ID % 4;
     g_GameLogic.logo[1].variationID = g_GameLogic.logo[1].ID % 4;
     g_GameLogic.logo[0].captain = g_GameLogic.logo[0].ID / 4;
@@ -317,13 +317,13 @@ void GameSceneBeginLoad(void) {
     g_Minigame.GameMode_MiniGame = 0;
     sndVolume(127, 10, 255);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD || g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-        lbl_8036E548._2D7D = 0;
-        lbl_3_common_bss_32724._D7 = 0;
-        lbl_803CC1B8->callback = MinigameSceneLoadTask;
+        gModelSystem._2D7D = 0;
+        gGameScene._D7 = 0;
+        gCurrentTask->callback = MinigameSceneLoadTask;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-        lbl_803CC1B8->callback = PracticeSceneLoadTask;
+        gCurrentTask->callback = PracticeSceneLoadTask;
     } else {
-        lbl_803CC1B8->callback = GameSceneLoadTask;
+        gCurrentTask->callback = GameSceneLoadTask;
     }
 }
 
@@ -341,7 +341,7 @@ void GameSceneFinishLoad(void) {
     g_Minigame._19AB = 0;
     GameSceneInitRuntime();
     MusicInitForScene();
-    lbl_803CC1B8->callback = GameUpdatePause;
+    gCurrentTask->callback = GameUpdatePause;
 }
 
 // .text:0x0005ACA0 size:0x16C mapped:0x80699D34
@@ -381,11 +381,11 @@ void GameFrameTick(void) {
         PlayMotionUpdate();
     }
     StadiumEffectsTick();
-    if (lbl_8036E548._3088 != 0) {
+    if (gModelSystem._3088 != 0) {
         StadiumObjsTick();
     }
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && lbl_80366158._2A == 0) {
-        lbl_80366158._2A = 1;
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && gSystem._2A == 0) {
+        gSystem._2A = 1;
     }
 }
 
@@ -395,7 +395,7 @@ void GameInitMatchState(void) {
     int home;
     u8 mode;
 
-    lbl_80366158._28 = 0;
+    gSystem._28 = 0;
     lbl_3_data_228._00 = 0;
     lbl_3_data_228._04 = 0;
     g_UnkSimulation_31AC0.randomState = g_d_GameSettings.FrameCountWhileNotAtMainMenu;
@@ -518,7 +518,7 @@ void GameExitCleanup(void) {
             g_d_GameSettings.home_AwaySetting ^= 1;
         }
         ResetStadiumEffects();
-        lbl_3_common_bss_32724._96 = 1;
+        gGameScene._96 = 1;
         if (g_d_GameSettings.minigamesEnabled) {
             FreeCharSoundGroups();
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
@@ -545,9 +545,9 @@ void GameExitCleanup(void) {
         break;
     case 30:
         if (g_GameLogic._128 != 0) {
-            lbl_80366158._1C = 2;
+            gSystem._1C = 2;
         } else {
-            lbl_80366158._1C = 1;
+            gSystem._1C = 1;
         }
         g_d_GameSettings.minigamesEnabled = 0;
         break;
@@ -591,18 +591,18 @@ static inline s16 getSlotCharID(u8 slot) {
 
 // .text:0x0005A28C size:0x3F8 mapped:0x80699320
 void GameSceneLoadTask(void) {
-    UnkTaskD18* task = lbl_803CC1B8;
+    UnkTaskD18* task = gCurrentTask;
     s16 group;
 
     switch (g_UnkSimulation_31AC0.loadingState) {
     case 0:
-        lbl_8037169C._1B = calledWhenStartingMatch();
+        gScreenFade._1B = calledWhenStartingMatch();
         g_UnkSimulation_31AC0.loadingState++;
     case 1:
-        lbl_3_common_bss_32724._A4 = 0;
+        gGameScene._A4 = 0;
         if (fn_80020218() != 0) {
-            if (ScreenFadeLoadTexture(lbl_8037169C._1B) != 0) {
-                lbl_3_common_bss_32724._A4 = 1;
+            if (ScreenFadeLoadTexture(gScreenFade._1B) != 0) {
+                gGameScene._A4 = 1;
                 g_UnkSimulation_31AC0.loadingState++;
             }
         } else {
@@ -621,17 +621,17 @@ void GameSceneLoadTask(void) {
         }
         break;
     case 4:
-        group = CharSoundGroupIndex(getSlotCharID(lbl_800EF808._39A));
+        group = CharSoundGroupIndex(getSlotCharID(gSoundSystem._39A));
         QueueSoundFileLoad(group + 5, PushCharVoiceSoundGroup);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 5:
         if (task->_10 != 0) {
-            if (lbl_800EF808._39A != 17) {
-                lbl_800EF808._39A++;
+            if (gSoundSystem._39A != 17) {
+                gSoundSystem._39A++;
                 g_UnkSimulation_31AC0.loadingState = 4;
             } else {
-                lbl_800EF808._39A = 0;
+                gSoundSystem._39A = 0;
                 task->_10 = 0;
                 g_UnkSimulation_31AC0.loadingState++;
             }
@@ -683,11 +683,11 @@ void GameSceneLoadTask(void) {
         g_UnkSimulation_31AC0.loadingState = 17;
         break;
     case 17:
-        lbl_3_common_bss_34C58._00 = (u32)ARAMTransfer(&lbl_3_data_3D60, 0, 0, 0);
+        gMusicState._00 = (u32)ARAMTransfer(&lbl_3_data_3D60, 0, 0, 0);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 18:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             MusicFixupBgmTable();
             g_UnkSimulation_31AC0.loadingState++;
         }
@@ -703,12 +703,12 @@ void GameSceneLoadTask(void) {
 // which need their own statics before the base and branches match (92%).
 // .text:0x00059F40 size:0x34C mapped:0x80698FD4
 void MinigameSceneLoadTask(void) {
-    UnkTaskD18* task = lbl_803CC1B8;
+    UnkTaskD18* task = gCurrentTask;
 
     switch (g_UnkSimulation_31AC0.loadingState) {
     case 0:
         task->_10 = 0;
-        lbl_3_common_bss_32724._D8 = 0;
+        gGameScene._D8 = 0;
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 1:
@@ -726,23 +726,23 @@ void MinigameSceneLoadTask(void) {
         }
         break;
     case 3:
-        lbl_3_common_bss_34C58._00 = (u32)ARAMTransfer(&lbl_3_data_3D60, 0, 0, 0);
+        gMusicState._00 = (u32)ARAMTransfer(&lbl_3_data_3D60, 0, 0, 0);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 4:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             MusicFixupBgmTable();
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 5:
         ModelListBindLights();
-        lbl_8036E548._2D7D = 0;
-        MinigameSetupLights(&lbl_8036E548);
+        gModelSystem._2D7D = 0;
+        MinigameSetupLights(&gModelSystem);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 6:
-        if (lbl_8036E548._2D7D != 0) {
+        if (gModelSystem._2D7D != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
@@ -752,7 +752,7 @@ void MinigameSceneLoadTask(void) {
         }
         break;
     case 8:
-        if (lbl_3_common_bss_35154._3B0 == 0) {
+        if (gStadiumFx._3B0 == 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
@@ -766,18 +766,18 @@ void MinigameSceneLoadTask(void) {
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 11:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             CameraAllocBuffers();
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 12:
-        lbl_80366B18.fonts[6] = ARAMTransfer(&lbl_3_data_4160[2], 0, 1, 0);
+        gText.fonts[6] = ARAMTransfer(&lbl_3_data_4160[2], 0, 1, 0);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 13:
-        if (lbl_803C6CF8.transfer.idle == 1) {
-            FixupOffsetTable(lbl_80366B18.fonts[6]);
+        if (gDvdSys.transfer.idle == 1) {
+            FixupOffsetTable(gText.fonts[6]);
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
@@ -813,7 +813,7 @@ void MinigameSceneLoadTask(void) {
 
 // .text:0x00059C2C size:0x314 mapped:0x80698CC0
 void PracticeSceneLoadTask(void) {
-    UnkTaskD18* task = lbl_803CC1B8;
+    UnkTaskD18* task = gCurrentTask;
 
     switch (g_UnkSimulation_31AC0.loadingState) {
     case 0:
@@ -863,19 +863,19 @@ void PracticeSceneLoadTask(void) {
         }
         break;
     case 9:
-        lbl_3_common_bss_34C58._00 = (u32)ARAMTransfer(&lbl_3_data_3D70, 0, 0, 0);
+        gMusicState._00 = (u32)ARAMTransfer(&lbl_3_data_3D70, 0, 0, 0);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 10:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             MusicFixupBgmTable();
-            lbl_3_common_bss_34C58._2C = 0;
+            gMusicState._2C = 0;
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
     case 11:
         if (fn_3_90928() != 0) {
-            lbl_3_common_bss_34C58._2C = 0;
+            gMusicState._2C = 0;
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
@@ -883,12 +883,12 @@ void PracticeSceneLoadTask(void) {
         ModelListBindLights();
         PracticeSetupTeams();
         SetupModelsAllSlots(2);
-        lbl_8036E548._2D7D = 0;
-        PracticeSetupLights(&lbl_8036E548);
+        gModelSystem._2D7D = 0;
+        PracticeSetupLights(&gModelSystem);
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 13:
-        if (lbl_8036E548._2D7D != 0) {
+        if (gModelSystem._2D7D != 0) {
             g_UnkSimulation_31AC0.loadingState++;
         }
         break;
@@ -902,7 +902,7 @@ void PracticeSceneLoadTask(void) {
         g_UnkSimulation_31AC0.loadingState++;
         break;
     case 16:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             CameraAllocBuffers();
             g_UnkSimulation_31AC0.loadingState++;
         }

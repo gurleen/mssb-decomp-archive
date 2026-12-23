@@ -27,7 +27,7 @@ typedef struct CameraCtrl {
 #endif
 } CameraCtrl;
 
-extern CameraSet lbl_803C639C;
+extern CameraSet gCameras;
 extern CameraCtrl lbl_803C60BC;
 
 s32 GetCurrentCamera(void);

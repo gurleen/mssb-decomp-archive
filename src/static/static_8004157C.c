@@ -10,21 +10,21 @@
 extern f32 starMissionMenu(s16 charId);
 extern f32 fn_8006CA9C(void);
 
-extern s16 lbl_80108EDC[9][5];
+extern s16 gCharVariantGroups[9][5];
 extern s8 lbl_80108FF8[10][5];
 
 static inline BOOL HasEmptySlot(void) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        if (lbl_803C6724.character[1][i] == 0x36) {
+        if (gTeamPicks.character[1][i] == 0x36) {
             return TRUE;
         }
     }
     return FALSE;
 }
 
-u16 lbl_803CBCC0;
+u16 gWaitFrames;
 
 // .text:0x8004207C size:0x51C
 static inline u8 ScaleStat(f32 scale, u8 value) {
@@ -139,27 +139,27 @@ void FillEmptyRosterSlots(void) {
     u8 count = 0;
 
     for (i = 0; i < 9; i++) {
-        if (lbl_803C6724.character[1][i] == 0x36) {
+        if (gTeamPicks.character[1][i] == 0x36) {
             found = 1;
         }
     }
     if (found) {
         for (i = 0; i < 9; i++) {
             for (j = 1; j < 5; j++) {
-                id = GetCharVariant(lbl_803C6724.character[1][i], j);
+                id = GetCharVariant(gTeamPicks.character[1][i], j);
                 if (id == -1) {
                     break;
                 }
                 for (k = 0; k < 9; k++) {
-                    if (lbl_803C6724.character[1][k] == 0x36 && id != -1) {
+                    if (gTeamPicks.character[1][k] == 0x36 && id != -1) {
                         for (m = 0; m < 9; m++) {
-                            if (lbl_803C6724.character[1][m] == id) {
+                            if (gTeamPicks.character[1][m] == id) {
                                 count++;
                             }
                         }
                         if (count < 2) {
-                            lbl_803C6724.character[1][k] = id;
-                            lbl_8034E9A0._4757[id] = 1;
+                            gTeamPicks.character[1][k] = id;
+                            gGameSetup._4757[id] = 1;
                         }
                         count = 0;
                         break;
@@ -176,7 +176,7 @@ void FillEmptyRosterSlots(void) {
             if (starMissionCompletionTracker.characters[i].recruitmentStatus == 2) {
                 id = GetCharVariant(i, j);
                 for (k = 0; k < 9; k++) {
-                    if (id == lbl_803C6724.character[1][k]) {
+                    if (id == gTeamPicks.character[1][k]) {
                         j++;
                         if (j > 5) {
                             j = 1;
@@ -187,7 +187,7 @@ void FillEmptyRosterSlots(void) {
                 }
                 if (id != -1) {
                     for (m = 0; m < 9; m++) {
-                        if (id == lbl_80108EDC[m][0]) {
+                        if (id == gCharVariantGroups[m][0]) {
                             id = -1;
                         }
                     }
@@ -203,9 +203,9 @@ void FillEmptyRosterSlots(void) {
             start = 0;
         } else {
             for (k = 0; k < 9; k++) {
-                if (lbl_803C6724.character[1][k] == 0x36) {
-                    lbl_803C6724.character[1][k] = id;
-                    lbl_8034E9A0._4757[id] = 1;
+                if (gTeamPicks.character[1][k] == 0x36) {
+                    gTeamPicks.character[1][k] = id;
+                    gGameSetup._4757[id] = 1;
                     goto loop2;
                 }
             }
@@ -215,11 +215,11 @@ void FillEmptyRosterSlots(void) {
         }
     loop3:
         for (i = start; i < 0x36; i++) {
-            if (starMissionCompletionTracker.characters[i].recruitmentStatus == 1 && lbl_8034E9A0._4757[i] == 0) {
+            if (starMissionCompletionTracker.characters[i].recruitmentStatus == 1 && gGameSetup._4757[i] == 0) {
                 for (m = 0; m < 10; m++) {
                     if (i == lbl_80108FF8[m][0]) {
                         if (m < 7) {
-                            if (lbl_8034E9A0._4757[lbl_80108FF8[m][0]] == 0) {
+                            if (gGameSetup._4757[lbl_80108FF8[m][0]] == 0) {
                                 id = GetCharVariant(i, 0);
                             } else {
                                 id = -1;
@@ -241,9 +241,9 @@ void FillEmptyRosterSlots(void) {
         }
         if (i != 0x36) {
             for (k = 0; k < 9; k++) {
-                if (lbl_803C6724.character[1][k] == 0x36) {
-                    lbl_803C6724.character[1][k] = id;
-                    lbl_8034E9A0._4757[id] = 1;
+                if (gTeamPicks.character[1][k] == 0x36) {
+                    gTeamPicks.character[1][k] = id;
+                    gGameSetup._4757[id] = 1;
                     goto loop3;
                 }
             }
@@ -254,20 +254,20 @@ void FillEmptyRosterSlots(void) {
         count = 0;
         for (i = count; i < 9; i++) {
             for (j = 1; j < 5; j++) {
-                id = GetCharVariant(lbl_803C6724.character[1][i], j);
+                id = GetCharVariant(gTeamPicks.character[1][i], j);
                 if (id == -1) {
                     break;
                 }
                 for (k = 0; k < 9; k++) {
-                    if (lbl_803C6724.character[1][k] == 0x36 && id != -1) {
+                    if (gTeamPicks.character[1][k] == 0x36 && id != -1) {
                         for (m = 0; m < 9; m++) {
-                            if (lbl_803C6724.character[1][m] == id) {
+                            if (gTeamPicks.character[1][m] == id) {
                                 count++;
                             }
                         }
                         if (count < 4) {
-                            lbl_803C6724.character[1][k] = id;
-                            lbl_8034E9A0._4757[id] = 1;
+                            gTeamPicks.character[1][k] = id;
+                            gGameSetup._4757[id] = 1;
                         }
                         count = 0;
                         break;
@@ -278,20 +278,20 @@ void FillEmptyRosterSlots(void) {
     }
 copy:
     for (i = 0; i < 9; i++) {
-        id = lbl_803C6724.character[1][i];
-        copyRosterEntry(&inMemRoster[1][i], &lbl_8034E9A0.chars[id / 9][id % 9]);
+        id = gTeamPicks.character[1][i];
+        copyRosterEntry(&inMemRoster[1][i], &gGameSetup.chars[id / 9][id % 9]);
     }
 }
 
 // .text:0x800415A0 size:0x8
 void SetWaitFrames(u16 frames) {
-    lbl_803CBCC0 = frames;
+    gWaitFrames = frames;
 }
 
 // .text:0x8004157C size:0x24
 u16 TickWaitFrames(void) {
-    if (lbl_803CBCC0 != 0) {
-        lbl_803CBCC0--;
+    if (gWaitFrames != 0) {
+        gWaitFrames--;
         return 1;
     }
     return 0;

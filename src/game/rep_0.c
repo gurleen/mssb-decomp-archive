@@ -25,7 +25,7 @@ typedef struct {
 
 extern struct {
     /* 0x00 */ void (*callback)(void);
-}* lbl_803CC1B8;
+}* gCurrentTask;
 
 extern void* ARAMTransfer(UnkAramEntry0* entry, int arg1, int arg2, u32 aram);
 extern void EffectsReset(void);
@@ -67,49 +67,49 @@ void _epilog(void) {
 // .text:0x00000258 size:0x20C mapped:0x8063F2EC
 void fn_3_258(void) {
     if (lbl_3_bss_10.menuState == 0) {
-        if ((lbl_803C77B8[0].repeat & PAD_BUTTON_UP) && lbl_3_bss_10.option != 0) {
+        if ((gPadStates[0].repeat & PAD_BUTTON_UP) && lbl_3_bss_10.option != 0) {
             lbl_3_bss_10.option--;
         }
-        if ((lbl_803C77B8[0].repeat & PAD_BUTTON_DOWN) && lbl_3_bss_10.option < 1) {
+        if ((gPadStates[0].repeat & PAD_BUTTON_DOWN) && lbl_3_bss_10.option < 1) {
             lbl_3_bss_10.option++;
         }
-        if (lbl_803C77B8[0].repeat & PAD_BUTTON_A) {
+        if (gPadStates[0].repeat & PAD_BUTTON_A) {
             lbl_3_bss_10.menuState = 1;
         }
     } else if (lbl_3_bss_10.menuState == 1 && lbl_3_bss_10.option == 0) {
-        if ((lbl_803C77B8[0].repeat & PAD_BUTTON_UP) && lbl_3_bss_10._2 != 0) {
+        if ((gPadStates[0].repeat & PAD_BUTTON_UP) && lbl_3_bss_10._2 != 0) {
             lbl_3_bss_10._2--;
         }
-        if ((lbl_803C77B8[0].repeat & PAD_BUTTON_DOWN) && lbl_3_bss_10._2 < 3) {
+        if ((gPadStates[0].repeat & PAD_BUTTON_DOWN) && lbl_3_bss_10._2 < 3) {
             lbl_3_bss_10._2++;
         }
-        if (lbl_803C77B8[0].repeat & PAD_BUTTON_A) {
+        if (gPadStates[0].repeat & PAD_BUTTON_A) {
             lbl_3_bss_10.menuState = 3;
         }
-        if (lbl_803C77B8[0].repeat & PAD_BUTTON_B) {
+        if (gPadStates[0].repeat & PAD_BUTTON_B) {
             lbl_3_bss_10.menuState = 0;
         }
     } else if (lbl_3_bss_10.menuState == 1 && lbl_3_bss_10.option == 1) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
-        lbl_803CC1B8->callback = maybeProcessTeamData;
+        gCurrentTask->callback = maybeProcessTeamData;
     } else if (lbl_3_bss_10.menuState == 2) {
     } else if (lbl_3_bss_10.menuState == 3) {
-        if ((lbl_803C77B8[0].repeat & PAD_BUTTON_LEFT) && g_d_GameSettings.StadiumID != 0) {
+        if ((gPadStates[0].repeat & PAD_BUTTON_LEFT) && g_d_GameSettings.StadiumID != 0) {
             g_d_GameSettings.StadiumID--;
         }
-        if ((lbl_803C77B8[0].repeat & PAD_BUTTON_RIGHT) && g_d_GameSettings.StadiumID < 10) {
+        if ((gPadStates[0].repeat & PAD_BUTTON_RIGHT) && g_d_GameSettings.StadiumID < 10) {
             g_d_GameSettings.StadiumID++;
         }
-        if (lbl_803C77B8[0].repeat & PAD_BUTTON_A) {
+        if (gPadStates[0].repeat & PAD_BUTTON_A) {
             lbl_3_bss_10.menuState = 4;
         }
-        if (lbl_803C77B8[0].repeat & PAD_BUTTON_B) {
+        if (gPadStates[0].repeat & PAD_BUTTON_B) {
             lbl_3_bss_10.menuState = 1;
         }
     } else if (lbl_3_bss_10.menuState == 4) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_EXHIBITION_GAME;
         g_d_GameSettings._10 = lbl_3_bss_10._2;
-        lbl_803CC1B8->callback = maybeProcessTeamData;
+        gCurrentTask->callback = maybeProcessTeamData;
     }
 }
 
@@ -129,7 +129,7 @@ void maybeProcessTeamData(void) {
         lbl_3_bss_10.loadState++;
         break;
     case 1:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             lbl_3_bss_10.loadState++;
         }
         break;

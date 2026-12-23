@@ -185,9 +185,9 @@ extern struct {
     /* 0x307E */ u8 _307E;
     /* 0x307F */ u8 _307F[0x3088 - 0x307F];
     /* 0x3088 */ u8 _3088;
-} lbl_8036E548;
+} gModelSystem;
 
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 extern void GraphicAddToDrawList(s32, void*);
 extern void fn_800B0A14_removeQueue(void);
 extern void ActorObjectUpdateBones(StaC5Model* model);
@@ -277,7 +277,7 @@ extern struct {
     /* 0x66 */ u8 _66[0x6C - 0x66];
     /* 0x6C */ u8 _6C;
     /* 0x6D */ u8 _6D;
-} lbl_3_common_bss_350E4;
+} g_StadiumObjState;
 
 typedef struct {
     /* 0x00 */ Vec pos;
@@ -478,14 +478,14 @@ static inline void spawnDrawEffect(StaC5Draw* draw) {
 }
 
 static inline StaC5Model* getModel(u8 idx) {
-    return &lbl_8036E548._6C->models[idx];
+    return &gModelSystem._6C->models[idx];
 }
 
 static inline void linkBallToPitcher(StaC5Ball* ball, s32 i) {
     if (g_d_GameSettings.GameModeSelected == 7) {
         ball->_A0 = NULL;
     } else {
-        ball->_A0 = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21D + i];
+        ball->_A0 = &g_StadiumObjState._00[lbl_3_bss_B21D + i];
         ball->_A0->_BCp = &ball->_C0;
     }
 }
@@ -530,14 +530,14 @@ void StaC5Setup(void** files) {
 #endif
     count = 0;
     end = FALSE;
-    lbl_3_common_bss_350E4._18 = StadiumObjSetSorted;
-    lbl_3_common_bss_350E4._1C = StadiumSoundUpdate;
+    g_StadiumObjState._18 = StadiumObjSetSorted;
+    g_StadiumObjState._1C = StadiumSoundUpdate;
     lbl_3_bss_B15C = 1;
     if (g_d_GameSettings.GameModeSelected != 7) {
         StadiumSetFreeHook(StaC5OnFree);
     }
     lbl_3_bss_AEE8 = 0;
-    indices = lbl_3_common_bss_350E4._34 = _OSAllocFromHeap(4, 18 * sizeof(s32));
+    indices = g_StadiumObjState._34 = _OSAllocFromHeap(4, 18 * sizeof(s32));
     RelocateStadiumResources(lbl_3_data_1BA34, 18, files, indices);
     lbl_3_bss_B560[0] = files[0];
 
@@ -557,8 +557,8 @@ void StaC5Setup(void** files) {
     }
     total += n2;
     numModels = total;
-    lbl_8036E548._6C = ActorObjectInitTable((u8)(numModels + 4));
-    lbl_3_common_bss_350E4._6D = numModels + 4;
+    gModelSystem._6C = ActorObjectInitTable((u8)(numModels + 4));
+    g_StadiumObjState._6D = numModels + 4;
     j = 0;
     lbl_3_bss_B219 = i = 0;
 #ifdef __MWERKS__
@@ -569,58 +569,58 @@ void StaC5Setup(void** files) {
     }
 #endif
     for (; i < (u8)n1; j++, i++) {
-        ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[1]], NULL, 0);
-        AnimCtrlSetBank(&lbl_8036E548._6C->models[j], files[indices[1] + 2]);
+        ActorObjectCreate(gModelSystem._6C, j, j, files[indices[1]], NULL, 0);
+        AnimCtrlSetBank(&gModelSystem._6C->models[j], files[indices[1] + 2]);
     }
     lbl_3_bss_B218 = j;
     pitcherModel = j;
-    ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[2]], NULL, 0);
-    AnimCtrlSetBank(&lbl_8036E548._6C->models[j], files[indices[2] + 2]);
+    ActorObjectCreate(gModelSystem._6C, j, j, files[indices[2]], NULL, 0);
+    AnimCtrlSetBank(&gModelSystem._6C->models[j], files[indices[2] + 2]);
 #ifdef __MWERKS__
-    ((StaC5Model*)((u8*)lbl_8036E548._6C + (u32)j * sizeof(StaC5Model) +
+    ((StaC5Model*)((u8*)gModelSystem._6C + (u32)j * sizeof(StaC5Model) +
                    OFFSET_OF(StaC5ModelTable, models)))->_5B = 2;
 #else
     getModel(j)->_5B = 2;
 #endif
-    ACTSetAnimFlag(lbl_8036E548._6C->models[j]._00, lbl_8036E548._6C->models[j]._5B & 1);
+    ACTSetAnimFlag(gModelSystem._6C->models[j]._00, gModelSystem._6C->models[j]._5B & 1);
     ballModel = j + 1;
-    ActorObjectCreate(lbl_8036E548._6C, (u8)(j + 1), (u8)(j + 1), files[indices[3]], NULL, 0);
+    ActorObjectCreate(gModelSystem._6C, (u8)(j + 1), (u8)(j + 1), files[indices[3]], NULL, 0);
     j += 2;
     fieldModel = j;
     for (i = 0; i < (u8)n2; j++, i++) {
-        ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[4]], NULL, (s32)files[indices[4] + 2]);
-        StadiumAllocNodeExtras((struct StadiumModel1D58*)&lbl_8036E548._6C->models[j]);
+        ActorObjectCreate(gModelSystem._6C, j, j, files[indices[4]], NULL, (s32)files[indices[4] + 2]);
+        StadiumAllocNodeExtras((struct StadiumModel1D58*)&gModelSystem._6C->models[j]);
     }
-    ActorObjectCreate(lbl_8036E548._6C, j, j, files[indices[5]], NULL, 0);
+    ActorObjectCreate(gModelSystem._6C, j, j, files[indices[5]], NULL, 0);
     extraModel = j + 1;
-    ActorObjectCreate(lbl_8036E548._6C, extraModel, extraModel, files[indices[6]], NULL, 0);
-    ActorObjectCreate(lbl_8036E548._6C, (u8)(j + 2), (u8)(j + 2), files[indices[7]], NULL, 0);
-    lbl_3_bss_B55C = &lbl_8036E548._6C->models[(u8)(j + 2)];
-    ActorObjectCreate(lbl_8036E548._6C, (u8)(j + 3), (u8)(j + 3), files[indices[8]], NULL, 0);
+    ActorObjectCreate(gModelSystem._6C, extraModel, extraModel, files[indices[6]], NULL, 0);
+    ActorObjectCreate(gModelSystem._6C, (u8)(j + 2), (u8)(j + 2), files[indices[7]], NULL, 0);
+    lbl_3_bss_B55C = &gModelSystem._6C->models[(u8)(j + 2)];
+    ActorObjectCreate(gModelSystem._6C, (u8)(j + 3), (u8)(j + 3), files[indices[8]], NULL, 0);
     lbl_3_bss_B154[0] = files[indices[16]];
     lbl_3_bss_B154[1] = files[indices[17]];
     for (i = 0; i < (u8)(numModels + 4); i++) {
-        ActorObjectSetDrawArgs(&lbl_8036E548._6C->models[i], 4, lbl_3_common_bss_350E4._20, lbl_3_common_bss_350E4._24,
-                    lbl_3_common_bss_350E4._28, lbl_3_common_bss_350E4._2C);
+        ActorObjectSetDrawArgs(&gModelSystem._6C->models[i], 4, g_StadiumObjState._20, g_StadiumObjState._24,
+                    g_StadiumObjState._28, g_StadiumObjState._2C);
     }
     AnimHdr_Relocate(files[indices[14]]);
-    AnimHdr_Bind(files[indices[14]], &lbl_8036E548._6C->models[extraModel]);
+    AnimHdr_Bind(files[indices[14]], &gModelSystem._6C->models[extraModel]);
     lbl_3_bss_B1BC._00 = files[indices[15]];
     AnimInst_Init(files[indices[14]], &lbl_3_bss_B1BC);
     AnimInst_SetClip(&lbl_3_bss_B1BC, 0, 0);
     lbl_3_bss_B1BC._10 = 0.3f;
     AnimHdr_Relocate(files[indices[12]]);
-    AnimHdr_Bind(files[indices[12]], &lbl_8036E548._6C->models[j]);
+    AnimHdr_Bind(files[indices[12]], &gModelSystem._6C->models[j]);
     lbl_3_bss_B160._00 = files[indices[13]];
     AnimInst_Init(files[indices[12]], &lbl_3_bss_B160);
     AnimInst_SetClip(&lbl_3_bss_B160, 0, 0);
 
-    lbl_3_common_bss_350E4._30 = 25;
-    lbl_3_common_bss_350E4._00 = _OSAllocFromHeap(0x20, 25 * sizeof(StaC5Draw));
-    memset(lbl_3_common_bss_350E4._00, 0, 25 * sizeof(StaC5Draw));
-    lbl_3_common_bss_350E4._04 = _OSAllocFromHeap(0x20, 25 * sizeof(StaC5Draw));
-    memset(lbl_3_common_bss_350E4._04, 0, 25 * sizeof(StaC5Draw));
-    draw = lbl_3_common_bss_350E4._00;
+    g_StadiumObjState._30 = 25;
+    g_StadiumObjState._00 = _OSAllocFromHeap(0x20, 25 * sizeof(StaC5Draw));
+    memset(g_StadiumObjState._00, 0, 25 * sizeof(StaC5Draw));
+    g_StadiumObjState._04 = _OSAllocFromHeap(0x20, 25 * sizeof(StaC5Draw));
+    memset(g_StadiumObjState._04, 0, 25 * sizeof(StaC5Draw));
+    draw = g_StadiumObjState._00;
     entry = draw;
 
     if (g_d_GameSettings.GameModeSelected != 7) {
@@ -642,7 +642,7 @@ void StaC5Setup(void** files) {
                 break;
             }
             entry->_9D = 0;
-            table = lbl_8036E548._6C;
+            table = gModelSystem._6C;
             draw->_74 = &table->models[i + idx];
 #ifdef __MWERKS__
             {
@@ -695,7 +695,7 @@ void StaC5Setup(void** files) {
         entry->_C5 = count;
         linkBallToPitcher((StaC5Ball*)entry, ballIndex);
         entry->_C4 = 0;
-        draw->_74 = &lbl_8036E548._6C->models[ballModel];
+        draw->_74 = &gModelSystem._6C->models[ballModel];
         draw->_78 = files[indices[10]];
         draw->_7C = StaC5BezierObjTick;
         draw->_80 = StaC5BallPathChanged;
@@ -730,7 +730,7 @@ void StaC5Setup(void** files) {
                 break;
             }
             entry->_9D = 2;
-            draw->_74 = &lbl_8036E548._6C->models[i + fieldModel];
+            draw->_74 = &gModelSystem._6C->models[i + fieldModel];
             draw->_78 = files[indices[11]];
             draw->_7C = StaC5RollingObjTick;
             draw->_80 = StaC5PropBallHit;
@@ -753,7 +753,7 @@ void StaC5Setup(void** files) {
     }
 
     entry->_9D = 3;
-    draw->_74 = &lbl_8036E548._6C->models[j];
+    draw->_74 = &gModelSystem._6C->models[j];
     draw->_78 = NULL;
     draw->_7C = NULL;
     draw->_80 = NULL;
@@ -772,7 +772,7 @@ void StaC5Setup(void** files) {
 
     lbl_3_bss_B21A = count + 1;
     draw[1]._9D = 4;
-    draw[1]._74 = &lbl_8036E548._6C->models[extraModel];
+    draw[1]._74 = &gModelSystem._6C->models[extraModel];
     draw[1]._78 = NULL;
     draw[1]._7C = NULL;
     draw[1]._80 = NULL;
@@ -792,7 +792,7 @@ void StaC5Setup(void** files) {
     fn_800B0A5C_insertQueue(StaC5ScreenWarpTask, 5);
 
     draw[2]._9D = 5;
-    draw[2]._74 = &lbl_8036E548._6C->models[(u8)(j + 3)];
+    draw[2]._74 = &gModelSystem._6C->models[(u8)(j + 3)];
     draw[2]._78 = NULL;
     draw[2]._7C = NULL;
     draw[2]._80 = NULL;
@@ -815,8 +815,8 @@ void StaC5Setup(void** files) {
     draw += 3;
     entry = draw;
     count += 3;
-    if (lbl_3_common_bss_350E4._30 > count) {
-        for (i = count; i < lbl_3_common_bss_350E4._30; i++) {
+    if (g_StadiumObjState._30 > count) {
+        for (i = count; i < g_StadiumObjState._30; i++) {
             entry->_9D = 0;
             draw->_74 = NULL;
             draw->_78 = NULL;
@@ -836,7 +836,7 @@ void StaC5Setup(void** files) {
         }
     }
 
-    lbl_3_common_bss_350E4._48 = NULL;
+    g_StadiumObjState._48 = NULL;
     if (g_d_GameSettings.GameModeSelected != 7) {
         RebuildSlotGroups();
     }
@@ -874,15 +874,15 @@ void RebuildSlotGroups(void) {
     s32 n;
     u32 size;
 
-    size = (lbl_3_common_bss_350E4._30 * sizeof(u16)) + (lbl_3_common_bss_350E4._30 * sizeof(u32)) +
-           (lbl_3_common_bss_350E4._30 * sizeof(s32)) + (lbl_3_common_bss_350E4._30 * sizeof(Vec) * 2);
-    if (lbl_3_common_bss_350E4._48 == NULL) {
-        lbl_3_common_bss_350E4._48 = _OSAllocFromHeap(4, size);
-        lbl_3_common_bss_350E4._3C = (u32*)(lbl_3_common_bss_350E4._48 + lbl_3_common_bss_350E4._30 * 2);
-        lbl_3_common_bss_350E4._44 = (u32*)(lbl_3_common_bss_350E4._3C + lbl_3_common_bss_350E4._30);
-        lbl_3_common_bss_350E4._40 = (u16*)(lbl_3_common_bss_350E4._44 + lbl_3_common_bss_350E4._30);
+    size = (g_StadiumObjState._30 * sizeof(u16)) + (g_StadiumObjState._30 * sizeof(u32)) +
+           (g_StadiumObjState._30 * sizeof(s32)) + (g_StadiumObjState._30 * sizeof(Vec) * 2);
+    if (g_StadiumObjState._48 == NULL) {
+        g_StadiumObjState._48 = _OSAllocFromHeap(4, size);
+        g_StadiumObjState._3C = (u32*)(g_StadiumObjState._48 + g_StadiumObjState._30 * 2);
+        g_StadiumObjState._44 = (u32*)(g_StadiumObjState._3C + g_StadiumObjState._30);
+        g_StadiumObjState._40 = (u16*)(g_StadiumObjState._44 + g_StadiumObjState._30);
     }
-    memset(lbl_3_common_bss_350E4._48, 0, size);
+    memset(g_StadiumObjState._48, 0, size);
     n = 0;
     if (lbl_3_bss_B21E) {
         AddOffsetSlotGroup(&n);
@@ -893,7 +893,7 @@ void RebuildSlotGroups(void) {
     if (lbl_3_bss_B21C) {
         AddSlotGroups(&n);
     }
-    lbl_3_common_bss_350E4._64 = n;
+    g_StadiumObjState._64 = n;
 }
 
 // .text:0x000F6A94 size:0x1CC mapped:0x80735B28
@@ -904,13 +904,13 @@ void AddOffsetSlotGroup(s32* n) {
     s32 i;
     s32 index;
 
-    index = lbl_3_common_bss_350E4._40[*n] = lbl_3_common_bss_350E4._40[*n - 1] + lbl_3_common_bss_350E4._3C[*n - 1];
+    index = g_StadiumObjState._40[*n] = g_StadiumObjState._40[*n - 1] + g_StadiumObjState._3C[*n - 1];
     for (i = 0; i < lbl_3_bss_B21E; i++, index++) {
-        lbl_3_common_bss_350E4._44[index] = lbl_3_bss_B21D + i;
-        lbl_3_common_bss_350E4._3C[*n]++;
+        g_StadiumObjState._44[index] = lbl_3_bss_B21D + i;
+        g_StadiumObjState._3C[*n]++;
     }
     BoundsReset();
-    collision = lbl_3_common_bss_350E4._00[lbl_3_bss_B21D]._78;
+    collision = g_StadiumObjState._00[lbl_3_bss_B21D]._78;
     control.type = 0;
     CTRLSetTranslation(&control, -50.0f, 0.0f, 40.0f);
     CTRLBuildMatrix(&control, m);
@@ -919,8 +919,8 @@ void AddOffsetSlotGroup(s32* n) {
     CTRLSetTranslation(&control, 50.0f, -20.0f, 95.0f);
     CTRLBuildMatrix(&control, m);
     BoundsAddModel(m, collision);
-    if (lbl_3_common_bss_350E4._3C[*n] != 0) {
-        BoundsGet(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
+    if (g_StadiumObjState._3C[*n] != 0) {
+        BoundsGet(&g_StadiumObjState._48[*n * 2], &g_StadiumObjState._48[*n * 2 + 1]);
         (*n)++;
     }
 }
@@ -936,11 +936,11 @@ void AddPlacedSlotGroups(s32* n) {
     u16 start;
 
     for (i = 0; i < lbl_3_bss_B220; i++) {
-        start = lbl_3_common_bss_350E4._40[*n] = lbl_3_common_bss_350E4._40[*n - 1] + lbl_3_common_bss_350E4._3C[*n - 1];
+        start = g_StadiumObjState._40[*n] = g_StadiumObjState._40[*n - 1] + g_StadiumObjState._3C[*n - 1];
         idx = lbl_3_bss_B21F + i;
-        lbl_3_common_bss_350E4._44[start] = idx;
-        lbl_3_common_bss_350E4._3C[*n]++;
-        draw = &lbl_3_common_bss_350E4._00[idx];
+        g_StadiumObjState._44[start] = idx;
+        g_StadiumObjState._3C[*n]++;
+        draw = &g_StadiumObjState._00[idx];
         collision = draw->_78;
         control.type = 0;
         CTRLSetTranslation(&control, lbl_3_data_1B884[draw->_9C].pos.x, -lbl_3_data_1B884[draw->_9C].pos.y,
@@ -949,7 +949,7 @@ void AddPlacedSlotGroups(s32* n) {
         CTRLBuildMatrix(&control, m);
         BoundsReset();
         BoundsAddModel(m, collision);
-        BoundsGet(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
+        BoundsGet(&g_StadiumObjState._48[*n * 2], &g_StadiumObjState._48[*n * 2 + 1]);
         (*n)++;
     }
 }
@@ -971,11 +971,11 @@ void AddSlotGroups(s32* n) {
 
     BoundsReset();
     for (i = 0; i < lbl_3_bss_B21C; i++) {
-        start = lbl_3_common_bss_350E4._40[*n] = lbl_3_common_bss_350E4._40[*n - 1] + lbl_3_common_bss_350E4._3C[*n - 1];
+        start = g_StadiumObjState._40[*n] = g_StadiumObjState._40[*n - 1] + g_StadiumObjState._3C[*n - 1];
         idx = lbl_3_bss_B21B + i;
-        lbl_3_common_bss_350E4._44[start] = idx;
-        lbl_3_common_bss_350E4._3C[*n]++;
-        draw = &lbl_3_common_bss_350E4._00[idx];
+        g_StadiumObjState._44[start] = idx;
+        g_StadiumObjState._3C[*n]++;
+        draw = &g_StadiumObjState._00[idx];
         minX = maxX = lbl_3_data_1B824[draw->_9C][0][0];
         minZ = maxZ = lbl_3_data_1B824[draw->_9C][0][1];
         for (j = 1; j < 4; j++) {
@@ -992,14 +992,14 @@ void AddSlotGroups(s32* n) {
                 maxZ = c[1];
             }
         }
-        collision = lbl_3_common_bss_350E4._00[lbl_3_bss_B21B]._78;
+        collision = g_StadiumObjState._00[lbl_3_bss_B21B]._78;
         CTRLSetTranslation(&control, minX, 0.0f, maxZ);
         CTRLBuildMatrix(&control, m);
         BoundsAddModel(m, collision);
         CTRLSetTranslation(&control, maxX, -5.0f, minZ);
         CTRLBuildMatrix(&control, m);
         BoundsAddModel(m, collision);
-        BoundsGet(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
+        BoundsGet(&g_StadiumObjState._48[*n * 2], &g_StadiumObjState._48[*n * 2 + 1]);
         (*n)++;
         BoundsReset();
     }
@@ -1013,38 +1013,38 @@ void StaC5AddObjBoundsGroup(s32* n) {
     struct StadiumObjectCollision* collision;
     u16 start;
 
-    draw = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21A];
-    start = lbl_3_common_bss_350E4._40[*n] = lbl_3_common_bss_350E4._40[*n - 1] + lbl_3_common_bss_350E4._3C[*n - 1];
-    lbl_3_common_bss_350E4._44[start] = lbl_3_bss_B21A;
-    lbl_3_common_bss_350E4._3C[*n]++;
+    draw = &g_StadiumObjState._00[lbl_3_bss_B21A];
+    start = g_StadiumObjState._40[*n] = g_StadiumObjState._40[*n - 1] + g_StadiumObjState._3C[*n - 1];
+    g_StadiumObjState._44[start] = lbl_3_bss_B21A;
+    g_StadiumObjState._3C[*n]++;
     collision = draw->_78;
     control.type = 0;
     CTRLBuildMatrix(&control, m);
     BoundsAddModel(m, collision);
-    BoundsGet(&lbl_3_common_bss_350E4._48[*n * 2], &lbl_3_common_bss_350E4._48[*n * 2 + 1]);
+    BoundsGet(&g_StadiumObjState._48[*n * 2], &g_StadiumObjState._48[*n * 2 + 1]);
     (*n)++;
 }
 
 // .text:0x000F6504 size:0xC4 mapped:0x80735598
 struct StadiumObjectCollision* StaC5HazardMatrix(s32 idx, MtxPtr mtx) {
-    if (lbl_3_common_bss_350E4._00[idx]._9D == 2) {
-        if (lbl_3_common_bss_350E4._00[idx]._C6 < 3 && g_Ball.ballState != BALL_STATE_HELD) {
-            CTRLBuildMatrix(&lbl_3_common_bss_350E4._00[idx].control, mtx);
+    if (g_StadiumObjState._00[idx]._9D == 2) {
+        if (g_StadiumObjState._00[idx]._C6 < 3 && g_Ball.ballState != BALL_STATE_HELD) {
+            CTRLBuildMatrix(&g_StadiumObjState._00[idx].control, mtx);
         } else {
             return NULL;
         }
-    } else if (lbl_3_common_bss_350E4._00[idx]._9D == 0) {
-        if ((u8)lbl_3_common_bss_350E4._00[idx]._C1 == 2) {
+    } else if (g_StadiumObjState._00[idx]._9D == 0) {
+        if ((u8)g_StadiumObjState._00[idx]._C1 == 2) {
             return NULL;
         }
         if (g_Ball.AtBat_ContactResult >= 2) {
             return NULL;
         }
-        CTRLBuildMatrix(&lbl_3_common_bss_350E4._00[idx].control, mtx);
+        CTRLBuildMatrix(&g_StadiumObjState._00[idx].control, mtx);
     } else {
-        CTRLBuildMatrix(&lbl_3_common_bss_350E4._00[idx].control, mtx);
+        CTRLBuildMatrix(&g_StadiumObjState._00[idx].control, mtx);
     }
-    return lbl_3_common_bss_350E4._00[idx]._78;
+    return g_StadiumObjState._00[idx]._78;
 }
 
 // .text:0x000F6084 size:0x480 mapped:0x80735118
@@ -1066,10 +1066,10 @@ void BuildSlotEntryList(MtxPtr view, StadiumSort1D58* sort) {
     u32 a;
     u32 b;
 
-    if (lbl_3_common_bss_350E4._6C) {
+    if (g_StadiumObjState._6C) {
         n = 0;
-        obj = &lbl_3_common_bss_350E4._00[lbl_3_common_bss_350E4._30 - 1];
-        i = lbl_3_common_bss_350E4._30 - 1;
+        obj = &g_StadiumObjState._00[g_StadiumObjState._30 - 1];
+        i = g_StadiumObjState._30 - 1;
         do {
             if (!obj->_90_7) {
                 sort[n].depth = -512.0f;
@@ -1078,16 +1078,16 @@ void BuildSlotEntryList(MtxPtr view, StadiumSort1D58* sort) {
             }
             obj--;
         } while (i-- != 0);
-        obj = &lbl_3_common_bss_350E4._00[lbl_3_common_bss_350E4._30 - 1];
-        i = lbl_3_common_bss_350E4._30 - 1;
-        m = lbl_3_common_bss_350E4._30 - 1;
+        obj = &g_StadiumObjState._00[g_StadiumObjState._30 - 1];
+        i = g_StadiumObjState._30 - 1;
+        m = g_StadiumObjState._30 - 1;
         // StaC5Setup leaves the last slots inactive, so the first pass
         // assigns draw before the type check can use it.
         do {
             if (obj->_90_7) {
                 if (draw->_9D == 4) {
-                    sort[lbl_3_common_bss_350E4._30 - 1].depth = -1.0f;
-                    sort[lbl_3_common_bss_350E4._30 - 1].index = i;
+                    sort[g_StadiumObjState._30 - 1].depth = -1.0f;
+                    sort[g_StadiumObjState._30 - 1].index = i;
                 } else if (obj->_90_5) {
                     CTRLGetTranslation(&obj->control, &pos.x, &pos.y, &pos.z);
                     PSMTXMultVec(view, &pos, &pos);
@@ -1102,16 +1102,16 @@ void BuildSlotEntryList(MtxPtr view, StadiumSort1D58* sort) {
             }
             draw = --obj;
         } while (i-- != 0);
-        buf = HeapAllocHigh(0x20, (lbl_3_common_bss_350E4._30 - m) * sizeof(StadiumSort1D58));
-        MergeSort(&sort[m], buf, lbl_3_common_bss_350E4._30 - m, sizeof(StadiumSort1D58), StaC5DepthCompare);
+        buf = HeapAllocHigh(0x20, (g_StadiumObjState._30 - m) * sizeof(StadiumSort1D58));
+        MergeSort(&sort[m], buf, g_StadiumObjState._30 - m, sizeof(StadiumSort1D58), StaC5DepthCompare);
         HeapFreeHigh(buf);
         for (i = 0; i < lbl_3_bss_B220; i++) {
-            ball = (StaC5Ball*)&lbl_3_common_bss_350E4._00[lbl_3_bss_B21F + i];
+            ball = (StaC5Ball*)&g_StadiumObjState._00[lbl_3_bss_B21F + i];
             a = StaC5FindObjByKey(ball->_C5);
 #ifdef __MWERKS__
             // Keep the sort table in a separate register for the inlined partner lookup.
             {
-                StadiumSort1D58* list = lbl_3_common_bss_350E4._14;
+                StadiumSort1D58* list = g_StadiumObjState._14;
                 (void)list;
             }
 #endif
@@ -1125,8 +1125,8 @@ void BuildSlotEntryList(MtxPtr view, StadiumSort1D58* sort) {
         }
         FadeSlotEntriesByDepth(view);
     } else {
-        obj = lbl_3_common_bss_350E4._00;
-        for (i = 0; i < lbl_3_common_bss_350E4._30; i++) {
+        obj = g_StadiumObjState._00;
+        for (i = 0; i < g_StadiumObjState._30; i++) {
             CTRLGetTranslation(&obj->control, &pos.x, &pos.y, &pos.z);
             sort[i].depth = 1.0f;
             sort[i].index = i;
@@ -1146,9 +1146,9 @@ void FadeSlotEntriesByDepth(MtxPtr mtx) {
 
     memcpy(&pos, &g_Ball.AtBat_Contact_BallPos, sizeof(Vec));
     PSMTXMultVec(mtx, &pos, &pos);
-    for (i = 0; i < lbl_3_common_bss_350E4._30; i++) {
-        sort = &lbl_3_common_bss_350E4._14[i];
-        draw = &lbl_3_common_bss_350E4._00[sort->index];
+    for (i = 0; i < g_StadiumObjState._30; i++) {
+        sort = &g_StadiumObjState._14[i];
+        draw = &g_StadiumObjState._00[sort->index];
         if (draw->_90_7) {
             if (draw->_9D == 1) {
                 sort->depth = 1.0f;
@@ -1188,9 +1188,9 @@ s32 StaC5CompareU32(const void* a, const void* b) {
 // .text:0x000F5E78 size:0x84 mapped:0x80734F0C
 s32 StaC5FindObjByKey(u8 id) {
     u32 i;
-    StadiumSort1D58* sort = &lbl_3_common_bss_350E4._14[lbl_3_common_bss_350E4._30];
+    StadiumSort1D58* sort = &g_StadiumObjState._14[g_StadiumObjState._30];
 
-    for (i = lbl_3_common_bss_350E4._30; i != 0; i--) {
+    for (i = g_StadiumObjState._30; i != 0; i--) {
         if (id == sort[-1].index) {
             return i - 1;
         }
@@ -1383,11 +1383,11 @@ void StaC5PickObjForBall(void) {
             step += 100 / lbl_3_bss_B220;
             n++;
         }
-        draw = &lbl_3_common_bss_350E4._00[n + lbl_3_bss_B21F];
+        draw = &g_StadiumObjState._00[n + lbl_3_bss_B21F];
     } else if (dir.x < 0.0f) {
-        draw = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21F];
+        draw = &g_StadiumObjState._00[lbl_3_bss_B21F];
     } else {
-        draw = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21F + 1];
+        draw = &g_StadiumObjState._00[lbl_3_bss_B21F + 1];
     }
     t = angle / 45.0f;
     if (speed > 90.0 * (1.0 - t) + 73.0f * t) {
@@ -1577,7 +1577,7 @@ void StaC5BezierObjReset(StaC5Draw* draw) {
     fn_3_F3AE0(draw);
     draw->_C1 = 0;
     draw->_90_7 = 1;
-    draw->_74 = &lbl_8036E548._6C->models[lbl_3_bss_B219 + draw->_9C];
+    draw->_74 = &gModelSystem._6C->models[lbl_3_bss_B219 + draw->_9C];
     draw->_C4 = 0;
     draw->_99 = 1;
 }
@@ -1733,7 +1733,7 @@ void MoveBallAlongBezier(StaC5Draw* draw) {
     StaC5ObjSetPose(draw, pos.x, pos.y, pos.z, -angle);
     if (draw->_A0.y < 0.5 && draw->_B8 <= 0.0f) {
         for (i = 0; i < lbl_3_bss_B21C; i++) {
-            other = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21B + i];
+            other = &g_StadiumObjState._00[lbl_3_bss_B21B + i];
             if (other->_C6 < 3) {
                 fn_3_F2724(draw, other);
             }
@@ -1834,7 +1834,7 @@ void StaC5KnockFielder(StaC5Draw* draw, s8 idx) {
     FielderStartKnockback(idx, angle);
     IsPointInView(&draw->_A0);
     for (i = 0; i < lbl_3_bss_B21C; i++) {
-        other = &lbl_3_common_bss_350E4._00[lbl_3_bss_B21B + i];
+        other = &g_StadiumObjState._00[lbl_3_bss_B21B + i];
         if (other->_C6 == 3 && other->_C1 == idx) {
             other->_B8 = 0.017453292f * (-other->_AC - 180.0f);
             other->_C6 = 4;
@@ -1976,7 +1976,7 @@ void StaC5BezierObjUpdate(StaC5Draw* draw) {
 
 // .text:0x000F18A4 size:0x98 mapped:0x80730938
 void fn_3_F18A4(StaC5Draw* draw) {
-    StaC5Model* model = &lbl_8036E548._6C->models[lbl_3_bss_B218];
+    StaC5Model* model = &gModelSystem._6C->models[lbl_3_bss_B218];
 
     draw->_74 = model;
     model->_5C = 0.0f;
@@ -2208,7 +2208,7 @@ void StaC5RollingObjFollowFielder(StaC5Draw* draw) {
     f32 angle;
     u32 i;
 
-    player = lbl_8036E548._2C50[draw->_C1];
+    player = gModelSystem._2C50[draw->_C1];
     fielder = &g_Fielders[draw->_C1];
     if (StaC5PointInQuad(fielder->pos, draw->_C5)) {
         draw->_C6 = 1;
@@ -2244,7 +2244,7 @@ void StaC5RollingObjFollowFielder(StaC5Draw* draw) {
         StaC5ClearBoneCtrlFlags(draw);
         for (i = 0; i < lbl_3_bss_B21C; i++) {
             if (i != draw->_9C) {
-                other = &lbl_3_common_bss_350E4._00[i + lbl_3_bss_B21B];
+                other = &g_StadiumObjState._00[i + lbl_3_bss_B21B];
                 if (other->_C6 == 3 && other->_C1 == draw->_C1) {
                     draw->_C0++;
                 }
@@ -2276,7 +2276,7 @@ void fn_3_F0184(void) {
         return;
     }
     for (i = 0; i < lbl_3_bss_B21C; i++) {
-        draw = &lbl_3_common_bss_350E4._00[i + lbl_3_bss_B21B];
+        draw = &g_StadiumObjState._00[i + lbl_3_bss_B21B];
         if (draw != NULL && draw->_C6 == 3) {
             fn_3_EFB54(draw);
         }
@@ -2302,13 +2302,13 @@ void fn_3_EFB54(StaC5Draw* draw) {
     f32 radius;
     f32 yaw;
 
-    player = lbl_8036E548._2C50[draw->_C1];
+    player = gModelSystem._2C50[draw->_C1];
     if (player == NULL) {
         return;
     }
     if (player->_255 != draw->_C3) {
         for (i = 0; i < 9; i++) {
-            player = lbl_8036E548._2C50[i];
+            player = gModelSystem._2C50[i];
             if (player != NULL && draw->_C3 == player->_255) {
                 draw->_C1 = player->_254;
                 break;
@@ -2582,7 +2582,7 @@ void fn_3_EF218(void) {
 
 // .text:0x000EEFD4 size:0x244 mapped:0x8072E068
 void StaC5PropBallHit(s32 idx) {
-    StaC5Draw* draw = &lbl_3_common_bss_350E4._00[idx];
+    StaC5Draw* draw = &g_StadiumObjState._00[idx];
     Vec dir;
     Vec ref = { 1.0f, 0.0f, 0.0f };
     Vec pos;
@@ -2623,13 +2623,13 @@ void fn_3_EEFA4(void) {
 
 // .text:0x000EEF24 size:0x80 mapped:0x8072DFB8
 void StaC5ScreenWarpTask(void) {
-    if (!lbl_8036E548._3088) {
+    if (!gModelSystem._3088) {
         fn_800B0A14_removeQueue();
-    } else if (lbl_8036E548._307E) {
+    } else if (gModelSystem._307E) {
         ActorObjectUpdateBones(lbl_3_bss_B55C);
         StaC5ScreenWarpDrift();
         StaC5NoiseTextureUpdate();
-        GraphicAddToDrawList(1, &lbl_3_data_1BA5C[lbl_803CBBC0]);
+        GraphicAddToDrawList(1, &lbl_3_data_1BA5C[gFrameBufferIndex]);
     }
 }
 

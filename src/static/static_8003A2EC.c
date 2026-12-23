@@ -572,7 +572,7 @@ static u32 lbl_800FAD60[0x10] = {
     0x4D617269, 0x6F205375, 0x70657273, 0x74617220, 0x42617365, 0x62616C6C, 0x00000000, 0x00000000,
 };
 
-extern MenuTask* lbl_803CC1B8;
+extern MenuTask* gCurrentTask;
 
 extern void TextClearAllSlots(MenuTask* task);
 extern void fn_800B0A14_removeQueue(void);
@@ -589,7 +589,7 @@ const char lbl_800E6910[] = "MarioBaseball";
 SaveFile lbl_802D4B00;
 MenuSlot lbl_802D4AE0[4];
 ARQRequest lbl_802D4AC0;
-DecalSystem lbl_802D3D80;
+DecalSystem gDecals;
 
 DecalColor lbl_803CB828 = { 0 };
 f32 lbl_803CB82C = -0.001f;
@@ -598,7 +598,7 @@ u16 lbl_803CB830[4] = { '$', '$', '$', 0 };
 u32 lbl_803CBCBC;
 s32 lbl_803CBCB8;
 u8 lbl_803CBCB4;
-s32 lbl_803CBCB0;
+s32 gShadowsOff;
 u8 lbl_803CBCAC;
 void (*lbl_803CBCA8)(void);
 
@@ -662,8 +662,8 @@ void SaveApplyToGame(u8 mask, u8 slot) {
 
     if (mask & 5) {
         SetSoundOutputModeFromOS(save->header._4C);
-        lbl_800EF808._398 = save->header._4D;
-        lbl_80366158.rumble = save->header._4E;
+        gSoundSystem._398 = save->header._4D;
+        gSystem.rumble = save->header._4E;
         memcpy(lbl_80361B20, save->header._4F, sizeof(save->header._4F));
         memcpy(&lbl_803616CC, save->header._148, sizeof(save->header._148));
         g_d_GameSettings._12 = save->header._59C;
@@ -699,26 +699,26 @@ s32 SaveVerifyChecksums(void* buf, u32 size, s32 mask) {
     s32 i;
     u16 sum;
 
-    lbl_803C50E8.badBlocks = 0;
+    gSaveState.badBlocks = 0;
     for (i = 0; i < 4; i++) {
         bit = 1 << i;
         if (mask & bit) {
             if (i == 0) {
                 sum = MCCalcCrc16(header, sizeof(save->header));
                 if (sum != save->headerSum) {
-                    lbl_803C50E8.badBlocks = bit;
+                    gSaveState.badBlocks = bit;
                     break;
                 }
             } else {
                 block = &save->blocks[i - 1];
                 sum = MCCalcCrc16(block->data, sizeof(block->data));
                 if (sum != block->sum) {
-                    lbl_803C50E8.badBlocks |= bit;
+                    gSaveState.badBlocks |= bit;
                 }
             }
         }
     }
-    if (lbl_803C50E8.badBlocks != 0) {
+    if (gSaveState.badBlocks != 0) {
         return 0xB;
     }
     return 0x11;
@@ -794,12 +794,12 @@ static inline u32 BadSizeMask(SaveFile* save, MenuTask* task) {
 
 // .text:0x80040C14 size:0x3CC
 void McardLoadFileTask(void) {
-    MenuTask* task = lbl_803CC1B8;
+    MenuTask* task = gCurrentTask;
     McardRequest req;
     MenuSlot* slot;
     MenuTask* parent;
 
-    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
+    switch (CardResultCode(gMcardSlots.slots[task->_17].probe)) {
     case 0:
     case 4:
         task->_1D = 1;
@@ -822,11 +822,11 @@ void McardLoadFileTask(void) {
         task->_14++;
         return;
     case 1:
-        if (lbl_803CC1B8->_10 != 0) {
+        if (gCurrentTask->_10 != 0) {
             if (task->_1D) {
                 task->_1C = 9;
             } else {
-                switch (lbl_803C7838.error) {
+                switch (gMcardSlots.error) {
                 case 17:
                     if (BadSizeMask(&lbl_802D4B00, task) == 0) {
                         task->_1C = 1;
@@ -855,7 +855,7 @@ void McardLoadFileTask(void) {
         }
         return;
     case 2:
-        parent = lbl_803CC1B8->parent;
+        parent = gCurrentTask->parent;
         parent->_10 = task->_1C;
         TextClearAllSlots(parent);
         fn_800B0A14_removeQueue();
@@ -866,7 +866,7 @@ void McardLoadFileTask(void) {
 // .text:0x8004053C size:0x6D8
 void McardFindFileTask(void) {
     u8 msg = 0;
-    MenuTask* task = lbl_803CC1B8;
+    MenuTask* task = gCurrentTask;
     MenuTask* child;
     MenuTask* parent;
     MenuSlot* slot;
@@ -876,7 +876,7 @@ void McardFindFileTask(void) {
     u8 a18;
     u8 a1A;
 
-    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
+    switch (CardResultCode(gMcardSlots.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -888,7 +888,7 @@ void McardFindFileTask(void) {
     switch (task->_14) {
     case 0:
         task->_1D = 0;
-        OpenMessageBox(&lbl_803C50E8, task->_15, 0, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 0, 0, 0);
         SetWaitFrames(100);
         task->_14++;
         return;
@@ -925,12 +925,12 @@ void McardFindFileTask(void) {
         task->_14++;
         return;
     case 6:
-        if (lbl_803CC1B8->_10 != 0) {
+        if (gCurrentTask->_10 != 0) {
             if (task->_1D) {
                 task->_14 = 3;
                 return;
             }
-            switch (lbl_803C7838.error) {
+            switch (gMcardSlots.error) {
             case 0:
                 task->_14 = 3;
                 return;
@@ -968,7 +968,7 @@ void McardFindFileTask(void) {
         }
         break;
     case 7:
-        switch (lbl_803C7838.error) {
+        switch (gMcardSlots.error) {
         case 1:
             msg = task->_1A == 0 ? 6 : 21;
             break;
@@ -996,19 +996,19 @@ void McardFindFileTask(void) {
             }
             break;
         }
-        OpenMessageBox(&lbl_803C50E8, task->_15, msg, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, msg, 0, 0);
         SetWaitFrames(100);
         task->_14++;
         return;
     case 8:
         if (TickWaitFrames() == 0) {
             if (task->_1D) {
-                lbl_803C50E8._46 = 1;
+                gSaveState._46 = 1;
                 task->_14 = 3;
                 return;
             }
-            if (lbl_803C50E8.msg == 5 || lbl_803C50E8.msg == 6) {
-                switch (lbl_803C50E8.result) {
+            if (gSaveState.msg == 5 || gSaveState.msg == 6) {
+                switch (gSaveState.result) {
                 case 1:
                 case 2:
                     task->_14 = 12;
@@ -1020,7 +1020,7 @@ void McardFindFileTask(void) {
                     return;
                 }
             } else {
-                switch (lbl_803C50E8.result) {
+                switch (gSaveState.result) {
                 case 1:
                 case 2:
                     task->_14 = 0;
@@ -1043,7 +1043,7 @@ void McardFindFileTask(void) {
             task->_14 = 3;
             return;
         }
-        OpenMessageBox(&lbl_803C50E8, task->_15, 5, 1, 0);
+        OpenMessageBox(&gSaveState, task->_15, 5, 1, 0);
         task->_14 = 11;
         return;
     case 10:
@@ -1051,16 +1051,16 @@ void McardFindFileTask(void) {
             task->_14 = 3;
             return;
         }
-        OpenMessageBox(&lbl_803C50E8, task->_15, 6, 1, 0);
+        OpenMessageBox(&gSaveState, task->_15, 6, 1, 0);
         task->_14 = 11;
         return;
     case 11:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 3;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 12;
@@ -1086,11 +1086,11 @@ void McardFindFileTask(void) {
         child->_18 = a18;
         child->_1A = a1A;
         child->_1D = 0;
-        lbl_803CC1B8->_10 = 0;
+        gCurrentTask->_10 = 0;
         task->_14++;
         return;
     case 13:
-        switch (lbl_803CC1B8->_10) {
+        switch (gCurrentTask->_10) {
         case 1:
             task->_14 = 14;
             task->_1C = 13;
@@ -1118,7 +1118,7 @@ void McardFindFileTask(void) {
         }
         break;
     case 14:
-        parent = lbl_803CC1B8->parent;
+        parent = gCurrentTask->parent;
         parent->_10 = task->_1C;
         TextClearAllSlots(parent);
         fn_800B0A14_removeQueue();
@@ -1127,7 +1127,7 @@ void McardFindFileTask(void) {
 }
 
 static inline void KeepSlot(u8 chan) {
-    McardSlot* card = &lbl_803C7838.slots[chan];
+    McardSlot* card = &gMcardSlots.slots[chan];
     MenuSlot* slot = &lbl_802D4AE0[chan];
 
     *slot = card->serial;
@@ -1140,9 +1140,9 @@ static inline void ClearSlot(u8 chan) {
 }
 
 static inline void WriteSaveHeader(SaveFile* const save) {
-    save->header._4C = lbl_800EF808.channelMode;
-    save->header._4D = lbl_800EF808._398;
-    save->header._4E = lbl_80366158.rumble;
+    save->header._4C = gSoundSystem.channelMode;
+    save->header._4D = gSoundSystem._398;
+    save->header._4E = gSystem.rumble;
     memcpy(save->header._4F, lbl_80361B20, sizeof(save->header._4F));
     memcpy(save->header._148, &lbl_803616CC, sizeof(save->header._148));
     save->header._59C = g_d_GameSettings._12;
@@ -1216,7 +1216,7 @@ static inline void QueueCardCheck(u8 a15, u8 a16, u8 a17, u8 a1A, u8 a1B, u8 a21
     child->_1B = a1B;
     child->_1D = 0;
     child->_21 = a21;
-    lbl_803CC1B8->_10 = 0;
+    gCurrentTask->_10 = 0;
 }
 
 static inline void QueueCardSave(u8 a15, u8 a16, u8 a17, u8 a1A, u8 a1B) {
@@ -1230,17 +1230,17 @@ static inline void QueueCardSave(u8 a15, u8 a16, u8 a17, u8 a1A, u8 a1B) {
     child->_1A = a1A;
     child->_1B = a1B;
     child->_1D = 0;
-    lbl_803CC1B8->_10 = 0;
+    gCurrentTask->_10 = 0;
 }
 
 // .text:0x8003F2B8 size:0x1284
 void McardLoadFlowTask(void) {
-    MenuTask* task = lbl_803CC1B8;
+    MenuTask* task = gCurrentTask;
     MenuTask* child;
     MenuTask* parent;
     MenuSlot* slot;
 
-    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
+    switch (CardResultCode(gMcardSlots.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -1251,18 +1251,18 @@ void McardLoadFlowTask(void) {
     }
     switch (task->_14) {
     case 0:
-        if (lbl_803C50E8._47) {
+        if (gSaveState._47) {
             task->_14 = 34;
             task->_1C = 11;
             return;
         }
-        if (lbl_803C50E8._00) {
+        if (gSaveState._00) {
             task->_14 = 34;
             task->_1C = 1;
             return;
         }
         MCStart();
-        lbl_80366158._20 = 1;
+        gSystem._20 = 1;
         task->_14 = 1;
         return;
     case 1:
@@ -1271,9 +1271,9 @@ void McardLoadFlowTask(void) {
         task->_14++;
         return;
     case 2:
-        if (lbl_803CC1B8->_10 != 0) {
+        if (gCurrentTask->_10 != 0) {
             task->_1D = 0;
-            switch (lbl_803CC1B8->_10) {
+            switch (gCurrentTask->_10) {
             case 1:
                 KeepSlot(task->_17);
                 task->_14 = 11;
@@ -1298,7 +1298,7 @@ void McardLoadFlowTask(void) {
                 task->_14 = 1;
                 return;
             case 9:
-                lbl_803C50E8._44 = 1;
+                gSaveState._44 = 1;
                 task->_14 = 5;
                 return;
             }
@@ -1308,13 +1308,13 @@ void McardLoadFlowTask(void) {
         ClearSlot(task->_17);
         task->_1C = 10;
         task->_14++;
-        OpenMessageBox(&lbl_803C50E8, task->_15, 2, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 2, 0, 0);
         return;
     case 4:
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
-            lbl_803C50E8._47 = 1;
+            gSaveState._47 = 1;
             task->_14 = 33;
             task->_1C = 11;
             return;
@@ -1325,9 +1325,9 @@ void McardLoadFlowTask(void) {
         }
         break;
     case 5:
-        if (lbl_803C50E8._44) {
+        if (gSaveState._44) {
             ClearSlot(task->_17);
-            OpenMessageBox(&lbl_803C50E8, task->_15, 1, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 1, 0, 0);
             task->_1D = 0;
             task->_1E = 0;
             task->_14++;
@@ -1335,7 +1335,7 @@ void McardLoadFlowTask(void) {
         }
         break;
     case 6:
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 1;
@@ -1355,19 +1355,19 @@ void McardLoadFlowTask(void) {
         }
         break;
     case 8:
-        if (lbl_803CC1B8->_10 != 0) {
-            switch (lbl_803C7838.error) {
+        if (gCurrentTask->_10 != 0) {
+            switch (gMcardSlots.error) {
             case 0:
             case 8:
             case 16:
                 task->_14 = 5;
                 return;
             case 5:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 15, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 15, 0, 0);
                 task->_14 = 9;
                 return;
             case 6:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 14, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 14, 0, 0);
                 task->_14 = 9;
                 return;
             case 17:
@@ -1382,14 +1382,14 @@ void McardLoadFlowTask(void) {
         break;
     case 9:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
-            lbl_80366158._21 = 1;
+            gSystem._21 = 1;
             task->_14 = 10;
             return;
         case 3:
@@ -1404,22 +1404,22 @@ void McardLoadFlowTask(void) {
             return;
         }
         task->_14++;
-        OpenMessageBox(&lbl_803C50E8, task->_15, 11, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 11, 0, 0);
         return;
     case 12:
         if (task->_1D) {
-            lbl_803C50E8._09 = 1;
-            if (lbl_803CC1B8->_10 != 0) {
-                lbl_803C50E8._46 = 1;
-                lbl_803C50E8._09 = 0;
+            gSaveState._09 = 1;
+            if (gCurrentTask->_10 != 0) {
+                gSaveState._46 = 1;
+                gSaveState._09 = 0;
                 task->_14 = 5;
                 return;
             }
         } else if (task->_1E) {
-            switch (lbl_803C50E8.result) {
+            switch (gSaveState.result) {
             case 1:
             case 2:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 0, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 0, 0, 0);
                 task->_14 = 7;
                 SetWaitFrames(50);
                 return;
@@ -1429,14 +1429,14 @@ void McardLoadFlowTask(void) {
                 return;
             }
         } else {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 5;
             return;
         }
         break;
     case 13:
         if (TickWaitFrames() == 0) {
-            lbl_80366158._20 = 0;
+            gSystem._20 = 0;
             {
                 SaveFile* const save = &lbl_802D4B00;
 
@@ -1448,9 +1448,9 @@ void McardLoadFlowTask(void) {
         }
         break;
     case 14:
-        if (lbl_803CC1B8->_10 != 0) {
+        if (gCurrentTask->_10 != 0) {
             task->_1D = 0;
-            switch (lbl_803CC1B8->_10) {
+            switch (gCurrentTask->_10) {
             case 1:
                 task->_14 = 33;
                 task->_1C = 1;
@@ -1459,29 +1459,29 @@ void McardLoadFlowTask(void) {
                 task->_14 = 3;
                 break;
             case 5:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 69, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 69, 0, 0);
                 task->_14 = 15;
                 break;
             case 2:
             case 3:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 68, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 68, 0, 0);
                 task->_14 = 15;
                 break;
             case 9:
                 task->_14 = 5;
                 break;
             }
-            lbl_80366158._20 = 1;
+            gSystem._20 = 1;
             return;
         }
         break;
     case 15:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 1;
@@ -1497,7 +1497,7 @@ void McardLoadFlowTask(void) {
             task->_14 = 5;
             return;
         }
-        OpenMessageBox(&lbl_803C50E8, task->_15, task->_1A == 0 ? 16 : 34, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, task->_1A == 0 ? 16 : 34, 0, 0);
         SetWaitFrames(180);
         task->_14++;
         return;
@@ -1513,13 +1513,13 @@ void McardLoadFlowTask(void) {
             child->_1D = 0;
             child->_20 = task->_20;
             child->_1B = task->_1B;
-            lbl_803CC1B8->_10 = 0;
+            gCurrentTask->_10 = 0;
             task->_14++;
             return;
         }
         break;
     case 18:
-        switch (lbl_803CC1B8->_10) {
+        switch (gCurrentTask->_10) {
         case 1:
             if (IsSaveValid() == 0) {
                 task->_14 = 20;
@@ -1534,13 +1534,13 @@ void McardLoadFlowTask(void) {
             task->_14 = 20;
             break;
         case 5:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 17, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 17, 0, 0);
             task->_14 = 32;
             break;
         case 9:
             ClearSlot(task->_17);
         case 8:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 17, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 17, 0, 0);
             task->_14 = 32;
             break;
         }
@@ -1548,27 +1548,27 @@ void McardLoadFlowTask(void) {
         return;
     case 19:
         if (task->_1D) {
-            if (lbl_803CC1B8->_10 != 0) {
+            if (gCurrentTask->_10 != 0) {
                 task->_14 = 1;
                 ClearSlot(task->_17);
                 return;
             }
-        } else if (lbl_803CC1B8->_10 != 0) {
+        } else if (gCurrentTask->_10 != 0) {
             task->_14 = 1;
             ClearSlot(task->_17);
             return;
         }
         break;
     case 20:
-        OpenMessageBox(&lbl_803C50E8, task->_15, 39, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 39, 0, 0);
         task->_14 = 21;
     case 21:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 22;
@@ -1580,23 +1580,23 @@ void McardLoadFlowTask(void) {
         }
         break;
     case 22:
-        if (lbl_803C50E8._44) {
+        if (gSaveState._44) {
             if (task->_1D) {
                 task->_14 = 5;
                 return;
             }
-            OpenMessageBox(&lbl_803C50E8, task->_15, 40, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 40, 0, 0);
             task->_14 = 23;
             return;
         }
         break;
     case 23:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 24;
@@ -1614,25 +1614,25 @@ void McardLoadFlowTask(void) {
         task->_14 = 25;
         return;
     case 25:
-        if (lbl_803CC1B8->_10 != 0 && lbl_803C50E8._44) {
+        if (gCurrentTask->_10 != 0 && gSaveState._44) {
             task->_14 = 13;
             return;
         }
         break;
     case 26:
-        OpenMessageBox(&lbl_803C50E8, task->_15, 57, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 57, 0, 0);
         task->_14 = 27;
         return;
     case 27:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 58, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 58, 0, 0);
             SetWaitFrames(100);
             task->_14 = 28;
             return;
@@ -1658,20 +1658,20 @@ void McardLoadFlowTask(void) {
             child->_21 = 5;
             lbl_802D4AE0[0] = 0;
             child->_1F = 2;
-            lbl_803CC1B8->_10 = 0;
+            gCurrentTask->_10 = 0;
             task->_14 = 29;
             return;
         }
         break;
     case 29:
-        if (lbl_803CC1B8->_10 != 0) {
-            switch (lbl_803CC1B8->_10) {
+        if (gCurrentTask->_10 != 0) {
+            switch (gCurrentTask->_10) {
             case 1:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 59, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 59, 0, 0);
                 task->_14 = 30;
                 return;
             default:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 60, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 60, 0, 0);
                 task->_14 = 31;
                 return;
             }
@@ -1679,11 +1679,11 @@ void McardLoadFlowTask(void) {
         break;
     case 30:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_1C = 1;
@@ -1693,11 +1693,11 @@ void McardLoadFlowTask(void) {
         break;
     case 31:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 3;
@@ -1706,11 +1706,11 @@ void McardLoadFlowTask(void) {
         break;
     case 32:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 5;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 1;
@@ -1722,16 +1722,16 @@ void McardLoadFlowTask(void) {
         }
         break;
     case 33:
-        MessageBoxClaim(&lbl_803C50E8);
+        MessageBoxClaim(&gSaveState);
         MCStop();
         task->_14++;
         return;
     case 34:
-        if (lbl_803C50E8._49) {
-            lbl_803C50E8._48 = 1;
-            OpenMessageBox(&lbl_803C50E8, task->_15, 77, 0, 0);
+        if (gSaveState._49) {
+            gSaveState._48 = 1;
+            OpenMessageBox(&gSaveState, task->_15, 77, 0, 0);
         }
-        parent = lbl_803CC1B8->parent;
+        parent = gCurrentTask->parent;
         parent->_10 = task->_1C;
         TextClearAllSlots(parent);
         fn_800B0A14_removeQueue();
@@ -1752,20 +1752,20 @@ void McardStartLoadFlow(void) {
     task->_1B = 7;
     task->_1D = 0;
     task->_21 = 0;
-    lbl_803CC1B8->_10 = 0;
+    gCurrentTask->_10 = 0;
     lbl_802D4AE0[1] = 0;
     lbl_802D4AE0[0] = 0;
 }
 
 // .text:0x8003E8D8 size:0x964
 void fn_8003E8D8(void) {
-    MenuTask* task = lbl_803CC1B8;
+    MenuTask* task = gCurrentTask;
     MenuTask* child;
     MenuTask* parent;
     MenuSlot* slot;
     McardSlot* chan;
 
-    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
+    switch (CardResultCode(gMcardSlots.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -1776,7 +1776,7 @@ void fn_8003E8D8(void) {
     }
     switch (task->_14) {
     case 0:
-        if (lbl_803C50E8._47) {
+        if (gSaveState._47) {
             task->_14 = 18;
             task->_1C = 11;
             return;
@@ -1788,7 +1788,7 @@ void fn_8003E8D8(void) {
         task->_14 = 4;
         return;
     case 2:
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             slot = &lbl_802D4AE0[task->_17];
@@ -1808,24 +1808,24 @@ void fn_8003E8D8(void) {
         task->_14++;
         return;
     case 5:
-        if (lbl_803CC1B8->_10 != 0) {
+        if (gCurrentTask->_10 != 0) {
             task->_1D = 0;
-            switch (lbl_803CC1B8->_10) {
+            switch (gCurrentTask->_10) {
             case 1:
-                chan = &lbl_803C7838.slots[task->_17];
+                chan = &gMcardSlots.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
                 *slot = chan->serial;
-                OpenMessageBox(&lbl_803C50E8, task->_15, 30, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 30, 0, 0);
                 task->_14 = 12;
                 return;
             case 6:
-                chan = &lbl_803C7838.slots[task->_17];
+                chan = &gMcardSlots.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
                 *slot = chan->serial;
                 task->_14 = 8;
                 return;
             case 10:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 33, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 33, 0, 0);
                 task->_14 = 12;
                 task->_1C = 12;
                 slot = &lbl_802D4AE0[task->_17];
@@ -1834,7 +1834,7 @@ void fn_8003E8D8(void) {
             case 7:
                 task->_14 = 18;
                 task->_1C = 12;
-                chan = &lbl_803C7838.slots[task->_17];
+                chan = &gMcardSlots.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
                 *slot = chan->serial;
                 return;
@@ -1851,7 +1851,7 @@ void fn_8003E8D8(void) {
         }
         break;
     case 6:
-        OpenMessageBox(&lbl_803C50E8, task->_15, 1, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 1, 0, 0);
         task->_1D = 0;
         task->_1E = 0;
         slot = &lbl_802D4AE0[task->_17];
@@ -1860,11 +1860,11 @@ void fn_8003E8D8(void) {
         return;
     case 7:
         if (task->_1E) {
-            if (lbl_803CC1B8->_10 != 0) {
+            if (gCurrentTask->_10 != 0) {
                 task->_14 = 1;
                 return;
             }
-        } else if (lbl_803CC1B8->_10 != 0) {
+        } else if (gCurrentTask->_10 != 0) {
             task->_14 = 18;
             task->_1C = 12;
             return;
@@ -1875,7 +1875,7 @@ void fn_8003E8D8(void) {
             task->_14 = 6;
             return;
         }
-        OpenMessageBox(&lbl_803C50E8, task->_15, 34, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 34, 0, 0);
         SetWaitFrames(180);
         task->_14++;
         return;
@@ -1891,16 +1891,16 @@ void fn_8003E8D8(void) {
             child->_1D = 0;
             child->_20 = task->_20;
             child->_1B = task->_1B;
-            lbl_803CC1B8->_10 = 0;
+            gCurrentTask->_10 = 0;
             task->_14++;
             return;
         }
         break;
     case 10:
-        switch (lbl_803CC1B8->_10) {
+        switch (gCurrentTask->_10) {
         case 1:
             if ((task->_1B & 2) && lbl_802D4B00.header._46[task->_20] == 0) {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 30, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 30, 0, 0);
                 task->_14 = 15;
                 task->_1C = 12;
                 return;
@@ -1910,40 +1910,40 @@ void fn_8003E8D8(void) {
             task->_14 = 17;
             return;
         case 9:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 33, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 33, 0, 0);
             task->_1D = 1;
             task->_14 = 12;
             slot = &lbl_802D4AE0[task->_17];
             *slot = 0;
             return;
         case 8:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 19, 0, 0);
-            chan = &lbl_803C7838.slots[task->_17];
+            OpenMessageBox(&gSaveState, task->_15, 19, 0, 0);
+            chan = &gMcardSlots.slots[task->_17];
             slot = &lbl_802D4AE0[task->_17];
             *slot = chan->serial;
             task->_14 = 12;
             return;
         case 2:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 33, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 33, 0, 0);
             task->_14 = 12;
             slot = &lbl_802D4AE0[task->_17];
             *slot = 0;
             return;
         case 4:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 37, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 37, 0, 0);
             task->_14 = 14;
             return;
         }
         break;
     case 11:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 6;
             slot = &lbl_802D4AE0[task->_17];
             *slot = 0;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 1;
@@ -1958,7 +1958,7 @@ void fn_8003E8D8(void) {
     case 13:
         if (task->_1D) {
             if (task->_1E) {
-                switch (lbl_803C50E8.result) {
+                switch (gSaveState.result) {
                 case 1:
                 case 2:
                     task->_14 = 1;
@@ -1967,7 +1967,7 @@ void fn_8003E8D8(void) {
                     return;
                 }
             } else {
-                switch (lbl_803C50E8.result) {
+                switch (gSaveState.result) {
                 case 1:
                 case 2:
                     task->_14 = 18;
@@ -1976,7 +1976,7 @@ void fn_8003E8D8(void) {
                 }
             }
         } else {
-            switch (lbl_803C50E8.result) {
+            switch (gSaveState.result) {
             case 1:
             case 2:
                 task->_14 = 18;
@@ -1986,10 +1986,10 @@ void fn_8003E8D8(void) {
         }
         break;
     case 14:
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 33, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 33, 0, 0);
             task->_14 = 12;
             return;
         }
@@ -2000,15 +2000,15 @@ void fn_8003E8D8(void) {
     case 16:
         if (task->_1D) {
             if (task->_1E) {
-                if (lbl_803CC1B8->_10 != 0) {
+                if (gCurrentTask->_10 != 0) {
                     task->_14 = 1;
                     return;
                 }
-            } else if (lbl_803CC1B8->_10 != 0) {
+            } else if (gCurrentTask->_10 != 0) {
                 task->_14 = 18;
                 return;
             }
-        } else if (lbl_803CC1B8->_10 != 0) {
+        } else if (gCurrentTask->_10 != 0) {
             task->_14 = 18;
             return;
         }
@@ -2024,11 +2024,11 @@ void fn_8003E8D8(void) {
         task->_14++;
         return;
     case 19:
-        if (lbl_803C50E8._49) {
-            lbl_803C50E8._48 = 1;
-            OpenMessageBox(&lbl_803C50E8, task->_15, 77, 0, 0);
+        if (gSaveState._49) {
+            gSaveState._48 = 1;
+            OpenMessageBox(&gSaveState, task->_15, 77, 0, 0);
         }
-        parent = lbl_803CC1B8->parent;
+        parent = gCurrentTask->parent;
         parent->_10 = task->_1C;
         TextClearAllSlots(parent);
         fn_800B0A14_removeQueue();
@@ -2067,7 +2067,7 @@ static inline void ClearBlock(u8 slot) {
 }
 
 static inline void AskRetry(MenuTask* task) {
-    switch (lbl_803C50E8.result) {
+    switch (gSaveState.result) {
     case 1:
     case 2:
         task->_14 = 8;
@@ -2075,11 +2075,11 @@ static inline void AskRetry(MenuTask* task) {
     case 3:
     case 4:
         task->_14 = 45;
-        if (lbl_803C50E8._52 == 3) {
+        if (gSaveState._52 == 3) {
             task->_1C = 1;
             return;
         }
-        if (task->_1A == 4 || lbl_803C50E8._52 == 2) {
+        if (task->_1A == 4 || gSaveState._52 == 2) {
             task->_1C = 11;
             return;
         }
@@ -2091,7 +2091,7 @@ static inline void AskRetry(MenuTask* task) {
 static inline void RetryOrQuit(MenuTask* task) {
     if (task->_1D) {
         if (task->_1E) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 1;
             return;
         }
@@ -2103,7 +2103,7 @@ static inline void RetryOrQuit(MenuTask* task) {
 
 // .text:0x8003C00C size:0x28CC
 void McardSaveFlowTask(void) {
-    MenuTask* task = lbl_803CC1B8;
+    MenuTask* task = gCurrentTask;
     McardRequest req;
     OSCalendarTime time;
     MenuTask* child;
@@ -2111,7 +2111,7 @@ void McardSaveFlowTask(void) {
     MenuSlot* slot;
     s32 msg;
 
-    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
+    switch (CardResultCode(gMcardSlots.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -2122,19 +2122,19 @@ void McardSaveFlowTask(void) {
     }
     switch (task->_14) {
     case 0:
-        if (lbl_803C50E8._47) {
+        if (gSaveState._47) {
             task->_14 = 45;
             task->_1C = 11;
             return;
         }
         MCStart();
-        lbl_80366158._20 = 1;
+        gSystem._20 = 1;
         task->_14 = 1;
         return;
     case 1:
         if (task->_1A == 1) {
-            if (lbl_803C50E8._52 == 1 || lbl_803C50E8._52 == 3) {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 27, 0, 0);
+            if (gSaveState._52 == 1 || gSaveState._52 == 3) {
+                OpenMessageBox(&gSaveState, task->_15, 27, 0, 0);
             }
             task->_14++;
             return;
@@ -2144,8 +2144,8 @@ void McardSaveFlowTask(void) {
         return;
     case 2:
         if (task->_1A == 1) {
-            if (lbl_803C50E8._52 == 1 || lbl_803C50E8._52 == 3) {
-                switch (lbl_803C50E8.result) {
+            if (gSaveState._52 == 1 || gSaveState._52 == 3) {
+                switch (gSaveState.result) {
                 case 2:
                     task->_14 = 8;
                     ClearSlot(task->_17);
@@ -2164,11 +2164,11 @@ void McardSaveFlowTask(void) {
         }
         break;
     case 3:
-        OpenMessageBox(&lbl_803C50E8, task->_15, lbl_803CB830[task->_1F + 3], 1, 0);
+        OpenMessageBox(&gSaveState, task->_15, lbl_803CB830[task->_1F + 3], 1, 0);
         task->_14++;
         return;
     case 4:
-        switch (lbl_803CC1B8->_10) {
+        switch (gCurrentTask->_10) {
         case 2:
             task->_14 = 45;
             task->_1C = 11;
@@ -2181,10 +2181,10 @@ void McardSaveFlowTask(void) {
         break;
     case 5:
         msg = 0;
-        lbl_80366158._20 = 1;
+        gSystem._20 = 1;
         if (task->_1A == 4 && task->_21 != 4) {
             msg = 18;
-        } else if (lbl_803C50E8._52 != 1) {
+        } else if (gSaveState._52 != 1) {
             switch (task->_21) {
             case 0:
                 msg = 29;
@@ -2203,7 +2203,7 @@ void McardSaveFlowTask(void) {
                 break;
             }
         }
-        OpenMessageBox(&lbl_803C50E8, task->_15, msg, 1, 0);
+        OpenMessageBox(&gSaveState, task->_15, msg, 1, 0);
         if (task->_21 == 2 || task->_21 == 3) {
             task->_14 = 7;
             return;
@@ -2211,15 +2211,15 @@ void McardSaveFlowTask(void) {
         task->_14++;
         return;
     case 6:
-        if (lbl_803C50E8._52 == 1) {
+        if (gSaveState._52 == 1) {
             task->_14 = 45;
             task->_1C = 1;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 2:
             task->_14 = 45;
-            if (lbl_803C50E8._52 == 3) {
+            if (gSaveState._52 == 3) {
                 task->_1C = 1;
                 return;
             }
@@ -2227,7 +2227,7 @@ void McardSaveFlowTask(void) {
             return;
         case 3:
         case 4:
-            if (lbl_803C50E8._52 == 2) {
+            if (gSaveState._52 == 2) {
                 task->_14 = 45;
             } else {
                 task->_14 = 1;
@@ -2237,13 +2237,13 @@ void McardSaveFlowTask(void) {
         }
         break;
     case 7:
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 2:
             task->_14 = 8;
             return;
         case 3:
         case 4:
-            if (lbl_803C50E8._52 == 2) {
+            if (gSaveState._52 == 2) {
                 task->_14 = 45;
             } else {
                 task->_14 = 1;
@@ -2257,9 +2257,9 @@ void McardSaveFlowTask(void) {
         task->_14++;
         return;
     case 9:
-        if (lbl_803CC1B8->_10 != 0) {
+        if (gCurrentTask->_10 != 0) {
             task->_1D = 0;
-            switch (lbl_803CC1B8->_10) {
+            switch (gCurrentTask->_10) {
             case 1:
                 KeepSlot(task->_17);
                 task->_14 = 10;
@@ -2279,12 +2279,12 @@ void McardSaveFlowTask(void) {
                 task->_14 = 5;
                 return;
             case 7:
-                if (lbl_803C50E8._52 == 2) {
+                if (gSaveState._52 == 2) {
                     task->_14 = 45;
                     task->_1C = 7;
                     return;
                 }
-                if (lbl_803C50E8._52 == 4 || lbl_803C50E8._52 == 5) {
+                if (gSaveState._52 == 4 || gSaveState._52 == 5) {
                     task->_14 = 45;
                     task->_1C = 11;
                     return;
@@ -2301,7 +2301,7 @@ void McardSaveFlowTask(void) {
                 return;
             case 11:
                 task->_14 = 45;
-                if (task->_1A == 4 || lbl_803C50E8._52 == 2) {
+                if (task->_1A == 4 || gSaveState._52 == 2) {
                     task->_1C = 11;
                     return;
                 }
@@ -2315,22 +2315,22 @@ void McardSaveFlowTask(void) {
         task->_14++;
         return;
     case 11:
-        if (lbl_803CC1B8->_10 != 0) {
-            switch (lbl_803C7838.error) {
+        if (gCurrentTask->_10 != 0) {
+            switch (gMcardSlots.error) {
             case 0:
                 ClearSlot(task->_17);
                 task->_14 = 12;
                 break;
             case 5:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 64, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 64, 0, 0);
                 task->_14 = 37;
                 break;
             case 6:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 63, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 63, 0, 0);
                 task->_14 = 39;
                 break;
             case 16:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 19, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 19, 0, 0);
                 KeepSlot(task->_17);
                 task->_14 = 37;
                 break;
@@ -2339,7 +2339,7 @@ void McardSaveFlowTask(void) {
                 task->_14 = 18;
                 break;
             case 1:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 21, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 21, 0, 0);
                 task->_14 = 37;
                 break;
             case 8:
@@ -2357,7 +2357,7 @@ void McardSaveFlowTask(void) {
                     msg = 23;
                     break;
                 }
-                OpenMessageBox(&lbl_803C50E8, task->_15, msg, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, msg, 0, 0);
                 task->_14 = 37;
                 break;
             }
@@ -2366,22 +2366,22 @@ void McardSaveFlowTask(void) {
         }
         break;
     case 12:
-        lbl_80366158._20 = 1;
-        OpenMessageBox(&lbl_803C50E8, task->_15, 1, 0, 0);
+        gSystem._20 = 1;
+        OpenMessageBox(&gSaveState, task->_15, 1, 0, 0);
         task->_1D = 0;
         task->_1E = 0;
         ClearSlot(task->_17);
         task->_14++;
         return;
     case 13:
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 8;
             return;
         case 3:
         case 4:
-            if (task->_1A == 4 || lbl_803C50E8._52 == 2) {
+            if (task->_1A == 4 || gSaveState._52 == 2) {
                 task->_1C = 11;
             } else {
                 task->_1C = 12;
@@ -2392,7 +2392,7 @@ void McardSaveFlowTask(void) {
         break;
     case 14:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 12;
             return;
         }
@@ -2400,11 +2400,11 @@ void McardSaveFlowTask(void) {
         return;
     case 15:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 12;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 16;
@@ -2419,22 +2419,22 @@ void McardSaveFlowTask(void) {
         SaveFile* const save = &lbl_802D4B00;
 
         PackSave(save);
-        lbl_80366158._20 = 0;
+        gSystem._20 = 0;
         StoreSave(save, task->_1B, task->_20);
         QueueCardSave(task->_15, task->_16, task->_17, task->_1A, task->_1B);
-        OpenMessageBox(&lbl_803C50E8, task->_15, 22, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 22, 0, 0);
         task->_14++;
         return;
     }
     case 17:
-        if (lbl_803CC1B8->_10 != 0) {
-            lbl_803C50E8._46 = 1;
+        if (gCurrentTask->_10 != 0) {
+            gSaveState._46 = 1;
             task->_1D = 0;
-            switch (lbl_803CC1B8->_10) {
+            switch (gCurrentTask->_10) {
             case 1:
                 task->_14 = 45;
                 task->_1C = 1;
-                OpenMessageBox(&lbl_803C50E8, task->_15, 24, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 24, 0, 0);
                 return;
             case 8:
                 task->_1C = 8;
@@ -2443,7 +2443,7 @@ void McardSaveFlowTask(void) {
             case 2:
             case 3:
                 ClearSlot(task->_17);
-                OpenMessageBox(&lbl_803C50E8, task->_16, 68, 0, 0);
+                OpenMessageBox(&gSaveState, task->_16, 68, 0, 0);
                 task->_14 = 7;
                 return;
             case 9:
@@ -2455,20 +2455,20 @@ void McardSaveFlowTask(void) {
         break;
     case 18:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 12;
             return;
         }
-        OpenMessageBox(&lbl_803C50E8, task->_15, 62, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 62, 0, 0);
         task->_14++;
         return;
     case 19:
         if (task->_1D) {
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 12;
             return;
         }
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 20;
@@ -2484,7 +2484,7 @@ void McardSaveFlowTask(void) {
     case 21:
         if (lbl_803CBCB8 == 0) {
             if (task->_1D) {
-                lbl_803C50E8._46 = 1;
+                gSaveState._46 = 1;
                 task->_14 = 12;
                 return;
             }
@@ -2495,18 +2495,18 @@ void McardSaveFlowTask(void) {
 
                 StoreSave(save, task->_1B, task->_20);
             }
-            lbl_80366158._20 = 0;
+            gSystem._20 = 0;
             QueueCardSave(task->_15, task->_16, task->_17, task->_1A, task->_1B);
-            OpenMessageBox(&lbl_803C50E8, task->_15, 12, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 12, 0, 0);
             task->_14++;
             return;
         }
         break;
     case 22:
-        if (lbl_803CC1B8->_10 == 0) {
+        if (gCurrentTask->_10 == 0) {
             break;
         }
-        if (lbl_803C7838.error == 17) {
+        if (gMcardSlots.error == 17) {
             task->_14 = 24;
         } else {
             task->_14 = 23;
@@ -2522,7 +2522,7 @@ void McardSaveFlowTask(void) {
         if (lbl_803CBCB8 != 0) {
             break;
         }
-        if (lbl_803C7838.error != 17) {
+        if (gMcardSlots.error != 17) {
             SaveApplyToGame(7, 3);
         }
         if (lbl_803CBCBC != 0) {
@@ -2532,26 +2532,26 @@ void McardSaveFlowTask(void) {
         task->_14 = 25;
     case 25:
         task->_1D = 0;
-        switch (lbl_803CC1B8->_10) {
+        switch (gCurrentTask->_10) {
         case 1:
-            lbl_803C50E8._46 = 1;
+            gSaveState._46 = 1;
             task->_14 = 43;
             task->_1C = 1;
             return;
         case 5:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 69, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 69, 0, 0);
             task->_14 = 26;
             return;
         case 9:
         default:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 68, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 68, 0, 0);
             ClearSlot(task->_17);
             task->_14 = 26;
             return;
         }
         break;
     case 26:
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 8;
@@ -2562,12 +2562,12 @@ void McardSaveFlowTask(void) {
                 task->_14 = 5;
                 return;
             }
-            if (lbl_803C50E8._52 == 3) {
+            if (gSaveState._52 == 3) {
                 task->_1C = 1;
                 task->_14 = 45;
                 return;
             }
-            if (task->_1A == 4 || lbl_803C50E8._52 == 2) {
+            if (task->_1A == 4 || gSaveState._52 == 2) {
                 task->_1C = 11;
             } else {
                 task->_1C = 12;
@@ -2587,10 +2587,10 @@ void McardSaveFlowTask(void) {
         child->_1D = 0;
         child->_20 = task->_20;
         child->_1B = task->_1B;
-        lbl_803CC1B8->_10 = 0;
+        gCurrentTask->_10 = 0;
         task->_14++;
     case 28:
-        switch (lbl_803CC1B8->_10) {
+        switch (gCurrentTask->_10) {
         case 1:
             if (task->_1B & 2) {
                 if (lbl_802D4B00.header._46[task->_20] != 0) {
@@ -2604,9 +2604,9 @@ void McardSaveFlowTask(void) {
             return;
         case 9:
             if (task->_1A != 5) {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 23, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 23, 0, 0);
             } else {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 48, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 48, 0, 0);
             }
             SetWaitFrames(50);
             task->_14 = 37;
@@ -2614,16 +2614,16 @@ void McardSaveFlowTask(void) {
             return;
         case 8:
             KeepSlot(task->_17);
-            OpenMessageBox(&lbl_803C50E8, task->_15, 19, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 19, 0, 0);
             task->_14 = 37;
             return;
         case 2:
             if (task->_21 == 2) {
-                lbl_803C50E8.result = 2;
+                gSaveState.result = 2;
             } else if (task->_1A != 5) {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 23, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 23, 0, 0);
             } else {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 48, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 48, 0, 0);
             }
             SetWaitFrames(50);
             task->_14 = 37;
@@ -2636,7 +2636,7 @@ void McardSaveFlowTask(void) {
     case 29:
         if (task->_1A != 4) {
             if (task->_1D) {
-                lbl_803C50E8._46 = 1;
+                gSaveState._46 = 1;
                 task->_14 = 12;
                 return;
             }
@@ -2647,13 +2647,13 @@ void McardSaveFlowTask(void) {
         return;
     case 30:
         if (task->_1D) {
-            if (lbl_803C50E8.result != 0) {
-                lbl_803C50E8._46 = 1;
+            if (gSaveState.result != 0) {
+                gSaveState._46 = 1;
                 task->_14 = 12;
                 return;
             }
         } else {
-            switch (lbl_803C50E8.result) {
+            switch (gSaveState.result) {
             case 2:
                 task->_14 = 31;
                 return;
@@ -2666,12 +2666,12 @@ void McardSaveFlowTask(void) {
         }
         break;
     case 31:
-        lbl_80366158._20 = 0;
+        gSystem._20 = 0;
         if (task->_1D) {
             if (task->_1A != 5) {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 23, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 23, 0, 0);
             } else {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 48, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 48, 0, 0);
             }
             SetWaitFrames(50);
             ClearSlot(task->_17);
@@ -2680,13 +2680,13 @@ void McardSaveFlowTask(void) {
         }
         switch (task->_21) {
         case 3:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 50, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 50, 0, 0);
             break;
         case 2:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 44, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 44, 0, 0);
             break;
         default:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 22, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 22, 0, 0);
             break;
         }
         if (task->_1A == 4) {
@@ -2710,7 +2710,7 @@ void McardSaveFlowTask(void) {
     case 33:
         if (lbl_803CBCB8 == 0 && TickWaitFrames() == 0) {
             if (task->_1D) {
-                lbl_803C50E8._46 = 1;
+                gSaveState._46 = 1;
                 task->_14 = 12;
                 return;
             }
@@ -2740,10 +2740,10 @@ void McardSaveFlowTask(void) {
         }
         break;
     case 34:
-        if (lbl_803CC1B8->_10 == 0) {
+        if (gCurrentTask->_10 == 0) {
             break;
         }
-        if (lbl_803C7838.error == 17) {
+        if (gMcardSlots.error == 17) {
             task->_14 = 36;
         } else {
             task->_14 = 35;
@@ -2759,7 +2759,7 @@ void McardSaveFlowTask(void) {
         if (lbl_803CBCB8 != 0) {
             break;
         }
-        if (lbl_803C7838.error != 17) {
+        if (gMcardSlots.error != 17) {
             SaveApplyToGame(7, 3);
         }
         if (lbl_803CBCBC != 0) {
@@ -2771,7 +2771,7 @@ void McardSaveFlowTask(void) {
 
             StoreSave(save, 7, 3);
         }
-        switch (lbl_803C7838.error) {
+        switch (gMcardSlots.error) {
         case 17:
             task->_1C = 1;
             task->_14 = 43;
@@ -2788,22 +2788,22 @@ void McardSaveFlowTask(void) {
         case 3:
         case 13:
             if (task->_21 == 2) {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 71, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 71, 0, 0);
             } else if (task->_1A != 5) {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 70, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 70, 0, 0);
             } else {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 72, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 72, 0, 0);
             }
             SetWaitFrames(50);
             task->_14 = 37;
             return;
         default:
             if (task->_21 == 2) {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 43, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 43, 0, 0);
             } else if (task->_1A != 5) {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 23, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 23, 0, 0);
             } else {
-                OpenMessageBox(&lbl_803C50E8, task->_15, 48, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 48, 0, 0);
             }
             task->_14 = 37;
             SetWaitFrames(50);
@@ -2814,7 +2814,7 @@ void McardSaveFlowTask(void) {
         task->_1E = 0;
         task->_14++;
     case 38:
-        lbl_80366158._20 = 1;
+        gSystem._20 = 1;
         if (TickWaitFrames() == 0) {
             RetryOrQuit(task);
         }
@@ -2830,11 +2830,11 @@ void McardSaveFlowTask(void) {
             task->_14 = 27;
             return;
         }
-        OpenMessageBox(&lbl_803C50E8, task->_15, 54, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 54, 0, 0);
         task->_14 = 42;
         return;
     case 42:
-        switch (lbl_803C50E8.result) {
+        switch (gSaveState.result) {
         case 1:
         case 2:
             task->_14 = 5;
@@ -2844,25 +2844,25 @@ void McardSaveFlowTask(void) {
     case 43:
         switch (task->_21) {
         case 3:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 51, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 51, 0, 0);
             break;
         case 2:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 45, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 45, 0, 0);
             break;
         case 5:
-            lbl_803C50E8.result = 2;
+            gSaveState.result = 2;
             break;
         case 4:
         default:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 24, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 24, 0, 0);
             break;
         }
         SetWaitFrames(50);
-        lbl_80366158._20 = 1;
+        gSystem._20 = 1;
         task->_14++;
         return;
     case 44:
-        if (TickWaitFrames() == 0 && lbl_803C50E8.result != 0) {
+        if (TickWaitFrames() == 0 && gSaveState.result != 0) {
             task->_14++;
             return;
         }
@@ -2872,13 +2872,13 @@ void McardSaveFlowTask(void) {
         task->_14++;
         return;
     case 46:
-        lbl_80366158._20 = 1;
-        if (lbl_803C50E8._44) {
-            if (lbl_803C50E8._49) {
-                lbl_803C50E8._48 = 1;
-                OpenMessageBox(&lbl_803C50E8, task->_15, 77, 0, 0);
+        gSystem._20 = 1;
+        if (gSaveState._44) {
+            if (gSaveState._49) {
+                gSaveState._48 = 1;
+                OpenMessageBox(&gSaveState, task->_15, 77, 0, 0);
             }
-            parent = lbl_803CC1B8->parent;
+            parent = gCurrentTask->parent;
             parent->_10 = task->_1C;
             TextClearAllSlots(parent);
             fn_800B0A14_removeQueue();
@@ -2906,16 +2906,16 @@ void McardTaskStart(u8 arg0, u8 arg1, u8 slot, u8 arg3, u8 arg4, u8 arg5, u8 arg
     task->_21 = arg8;
     *entry = 0;
     task->_1F = 2;
-    lbl_803CC1B8->_10 = 0;
+    gCurrentTask->_10 = 0;
 }
 
 // .text:0x8003BB90 size:0x3C4
 void McardFormatTask(void) {
-    MenuTask* task = lbl_803CC1B8;
+    MenuTask* task = gCurrentTask;
     MenuSlot* slot;
     MenuTask* parent;
 
-    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
+    switch (CardResultCode(gMcardSlots.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -2926,7 +2926,7 @@ void McardFormatTask(void) {
     }
     switch (task->_14) {
     case 0:
-        OpenMessageBox(&lbl_803C50E8, task->_15, 8, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 8, 0, 0);
         task->_1D = 0;
         SetWaitFrames(50);
         task->_14++;
@@ -2946,9 +2946,9 @@ void McardFormatTask(void) {
         }
         break;
     case 2:
-        if (lbl_803CC1B8->_10 != 0) {
-            if (lbl_803C7838.error == 17) {
-                parent = lbl_803CC1B8->parent;
+        if (gCurrentTask->_10 != 0) {
+            if (gMcardSlots.error == 17) {
+                parent = gCurrentTask->parent;
                 parent->_10 = 1;
                 TextClearAllSlots(parent);
                 fn_800B0A14_removeQueue();
@@ -2957,7 +2957,7 @@ void McardFormatTask(void) {
                 if (task->_1D) {
                     task->_1C = 9;
                 } else {
-                    switch (lbl_803C7838.error) {
+                    switch (gMcardSlots.error) {
                     case 13:
                         task->_1C = 5;
                         task->_14 = 4;
@@ -2979,17 +2979,17 @@ void McardFormatTask(void) {
         }
         break;
     case 3:
-        OpenMessageBox(&lbl_803C50E8, task->_15, 10, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 10, 0, 0);
         task->_14 = 5;
         return;
     case 4:
-        OpenMessageBox(&lbl_803C50E8, task->_15, 9, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 9, 0, 0);
         task->_14 = 5;
         return;
     case 5:
         if (task->_1D) {
             if (task->_1E) {
-                switch (lbl_803C50E8.result) {
+                switch (gSaveState.result) {
                 case 1:
                 case 2:
                     task->_1C = 7;
@@ -3002,7 +3002,7 @@ void McardFormatTask(void) {
                     break;
                 }
             } else {
-                switch (lbl_803C50E8.result) {
+                switch (gSaveState.result) {
                 case 1:
                 case 2:
                     task->_1C = 7;
@@ -3016,7 +3016,7 @@ void McardFormatTask(void) {
                 }
             }
         } else {
-            switch (lbl_803C50E8.result) {
+            switch (gSaveState.result) {
             case 1:
             case 2:
                 task->_1C = 7;
@@ -3031,7 +3031,7 @@ void McardFormatTask(void) {
         }
         break;
     case 6:
-        parent = lbl_803CC1B8->parent;
+        parent = gCurrentTask->parent;
         parent->_10 = task->_1C;
         TextClearAllSlots(parent);
         fn_800B0A14_removeQueue();
@@ -3041,13 +3041,13 @@ void McardFormatTask(void) {
 
 // .text:0x8003B5B0 size:0x5E0
 void McardSpaceCheckTask(void) {
-    MenuTask* task = lbl_803CC1B8;
+    MenuTask* task = gCurrentTask;
     McardRequest req;
     OSCalendarTime time;
     MenuSlot* slot;
     MenuTask* parent;
 
-    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
+    switch (CardResultCode(gMcardSlots.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -3066,18 +3066,18 @@ void McardSpaceCheckTask(void) {
         task->_14++;
         return;
     case 2:
-        if (lbl_803CC1B8->_10 != 0) {
+        if (gCurrentTask->_10 != 0) {
             if (task->_1D) {
                 task->_14 = 10;
                 return;
             }
-            switch (lbl_803C7838.error) {
+            switch (gMcardSlots.error) {
             case 5:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 14, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 14, 0, 0);
                 task->_14++;
                 return;
             case 6:
-                OpenMessageBox(&lbl_803C50E8, task->_15, 15, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 15, 0, 0);
                 task->_14++;
                 return;
             case 16:
@@ -3098,15 +3098,15 @@ void McardSpaceCheckTask(void) {
         break;
     case 3:
         if (task->_1D) {
-            if (lbl_803C50E8.result) {
+            if (gSaveState.result) {
                 task->_14 = 16;
                 task->_1C = 9;
                 return;
             }
         } else {
-            switch (lbl_803C50E8.result) {
+            switch (gSaveState.result) {
             case 2:
-                lbl_80366158._21 = 1;
+                gSystem._21 = 1;
                 task->_14 = 4;
                 return;
             case 1:
@@ -3123,7 +3123,7 @@ void McardSpaceCheckTask(void) {
             task->_14 = 10;
             return;
         }
-        OpenMessageBox(&lbl_803C50E8, task->_15, 12, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 12, 0, 0);
         SetWaitFrames(50);
         task->_14++;
         return;
@@ -3148,8 +3148,8 @@ void McardSpaceCheckTask(void) {
         }
         break;
     case 7:
-        if (lbl_803CC1B8->_10 != 0) {
-            switch (lbl_803C7838.error) {
+        if (gCurrentTask->_10 != 0) {
+            switch (gMcardSlots.error) {
             case 17:
                 if (task->_1A == 0) {
                     task->_14 = 16;
@@ -3173,11 +3173,11 @@ void McardSpaceCheckTask(void) {
         }
         break;
     case 8:
-        OpenMessageBox(&lbl_803C50E8, task->_15, 24, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 24, 0, 0);
         task->_14++;
         return;
     case 9:
-        if (lbl_803CC1B8->_10 != 0) {
+        if (gCurrentTask->_10 != 0) {
             task->_14 = 16;
             task->_1C = 1;
             return;
@@ -3197,24 +3197,24 @@ void McardSpaceCheckTask(void) {
             task->_1C = 9;
             return;
         }
-        OpenMessageBox(&lbl_803C50E8, task->_15, 19, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 19, 0, 0);
         task->_14++;
         return;
     case 15:
         if (task->_1D) {
-            if (lbl_803CC1B8->_10 != 0) {
+            if (gCurrentTask->_10 != 0) {
                 task->_14 = 16;
                 task->_1C = 9;
                 return;
             }
-        } else if (lbl_803CC1B8->_10 != 0) {
+        } else if (gCurrentTask->_10 != 0) {
             task->_14 = 16;
             task->_1C = 8;
             return;
         }
         break;
     case 16:
-        parent = lbl_803CC1B8->parent;
+        parent = gCurrentTask->parent;
         parent->_10 = task->_1C;
         TextClearAllSlots(parent);
         fn_800B0A14_removeQueue();
@@ -3224,13 +3224,13 @@ void McardSpaceCheckTask(void) {
 
 // .text:0x8003AECC size:0x6E4
 void fn_8003AECC(void) {
-    MenuTask* task = lbl_803CC1B8;
+    MenuTask* task = gCurrentTask;
     MenuTask* child;
     MenuTask* parent;
     MenuSlot* slot;
     McardSlot* chan;
 
-    switch (CardResultCode(lbl_803C7838.slots[task->_17].probe)) {
+    switch (CardResultCode(gMcardSlots.slots[task->_17].probe)) {
     case 4:
     case 17:
         task->_1E = 1;
@@ -3250,18 +3250,18 @@ void fn_8003AECC(void) {
         task->_14++;
         return;
     case 2:
-        if (lbl_803CC1B8->_10 != 0) {
+        if (gCurrentTask->_10 != 0) {
             task->_1D = 0;
-            switch (lbl_803CC1B8->_10) {
+            switch (gCurrentTask->_10) {
             case 1:
-                chan = &lbl_803C7838.slots[task->_17];
+                chan = &gMcardSlots.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
                 *slot = chan->serial;
-                OpenMessageBox(&lbl_803C50E8, task->_15, 30, 0, 0);
+                OpenMessageBox(&gSaveState, task->_15, 30, 0, 0);
                 task->_14 = 8;
                 return;
             case 6:
-                chan = &lbl_803C7838.slots[task->_17];
+                chan = &gMcardSlots.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
                 *slot = chan->serial;
                 task->_14 = 5;
@@ -3275,7 +3275,7 @@ void fn_8003AECC(void) {
             case 7:
                 task->_14 = 13;
                 task->_1C = 12;
-                chan = &lbl_803C7838.slots[task->_17];
+                chan = &gMcardSlots.slots[task->_17];
                 slot = &lbl_802D4AE0[task->_17];
                 *slot = chan->serial;
                 return;
@@ -3288,7 +3288,7 @@ void fn_8003AECC(void) {
         }
         break;
     case 3:
-        OpenMessageBox(&lbl_803C50E8, task->_15, 1, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 1, 0, 0);
         SetWaitFrames(70);
         task->_1D = 0;
         task->_1E = 0;
@@ -3298,12 +3298,12 @@ void fn_8003AECC(void) {
         return;
     case 4:
         if (task->_1E) {
-            if (lbl_803CC1B8->_10 != 0) {
+            if (gCurrentTask->_10 != 0) {
                 task->_14 = 13;
                 task->_1C = 2;
                 return;
             }
-        } else if (lbl_803CC1B8->_10 != 0) {
+        } else if (gCurrentTask->_10 != 0) {
             task->_14 = 13;
             task->_1C = 2;
             return;
@@ -3314,7 +3314,7 @@ void fn_8003AECC(void) {
             task->_14 = 3;
             return;
         }
-        OpenMessageBox(&lbl_803C50E8, task->_15, 16, 0, 0);
+        OpenMessageBox(&gSaveState, task->_15, 16, 0, 0);
         SetWaitFrames(180);
         task->_14++;
         return;
@@ -3330,20 +3330,20 @@ void fn_8003AECC(void) {
             child->_1D = 0;
             child->_20 = task->_20;
             child->_1B = task->_1B;
-            lbl_803CC1B8->_10 = 0;
+            gCurrentTask->_10 = 0;
             task->_14++;
             return;
         }
         break;
     case 7:
-        switch (lbl_803CC1B8->_10) {
+        switch (gCurrentTask->_10) {
         case 1:
             SaveApplyToGame(task->_1B, task->_20);
             task->_1C = 1;
             task->_14 = 12;
             return;
         case 9:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 33, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 33, 0, 0);
             SetWaitFrames(70);
             task->_1D = 1;
             task->_14 = 8;
@@ -3352,14 +3352,14 @@ void fn_8003AECC(void) {
             return;
         case 2:
         case 8:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 33, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 33, 0, 0);
             SetWaitFrames(70);
             task->_14 = 8;
             slot = &lbl_802D4AE0[task->_17];
             *slot = 0;
             return;
         case 4:
-            OpenMessageBox(&lbl_803C50E8, task->_15, 37, 0, 0);
+            OpenMessageBox(&gSaveState, task->_15, 37, 0, 0);
             SetWaitFrames(70);
             task->_14 = 8;
             return;
@@ -3375,13 +3375,13 @@ void fn_8003AECC(void) {
     case 9:
         if (task->_1D) {
             if (task->_1E) {
-                if (lbl_803CC1B8->_10 != 0) {
+                if (gCurrentTask->_10 != 0) {
                     task->_14 = 1;
                     slot = &lbl_802D4AE0[task->_17];
                     *slot = 0;
                     return;
                 }
-            } else if (lbl_803CC1B8->_10 != 0) {
+            } else if (gCurrentTask->_10 != 0) {
                 task->_14 = 13;
                 task->_1C = 12;
                 return;
@@ -3398,15 +3398,15 @@ void fn_8003AECC(void) {
     case 11:
         if (task->_1D) {
             if (task->_1E) {
-                if (lbl_803CC1B8->_10 != 0) {
+                if (gCurrentTask->_10 != 0) {
                     task->_14 = 13;
                     return;
                 }
-            } else if (lbl_803CC1B8->_10 != 0) {
+            } else if (gCurrentTask->_10 != 0) {
                 task->_14 = 13;
                 return;
             }
-        } else if (lbl_803CC1B8->_10 != 0) {
+        } else if (gCurrentTask->_10 != 0) {
             task->_14 = 13;
             return;
         }
@@ -3419,7 +3419,7 @@ void fn_8003AECC(void) {
         task->_14++;
         return;
     case 14:
-        parent = lbl_803CC1B8->parent;
+        parent = gCurrentTask->parent;
         parent->_10 = task->_1C;
         TextClearAllSlots(parent);
         fn_800B0A14_removeQueue();
@@ -3584,10 +3584,10 @@ void DrawDecalModel(Model* model, MtxPtr view, s32 arg2) {
 
 // .text:0x8003A85C size:0x44
 void InitDecals(u8 enabled) {
-    lbl_802D3D80.enabled = enabled;
-    lbl_802D3D80.head = 0;
-    lbl_802D3D80.tail = 0;
-    memset(lbl_802D3D80.texMode, 0, sizeof(lbl_802D3D80.texMode));
+    gDecals.enabled = enabled;
+    gDecals.head = 0;
+    gDecals.tail = 0;
+    memset(gDecals.texMode, 0, sizeof(gDecals.texMode));
 }
 
 // .text:0x8003A848 size:0x14
@@ -3600,47 +3600,47 @@ void fn_8003A848(u8 r, u8 g, u8 b) {
 // .text:0x8003A6B0 size:0x198
 void SetDecalTexture(s32 i, TextureDesc* tex, f32 width, f32 height) {
     if (tex->tlut != NULL) {
-        lbl_802D3D80.texMode[i] = 2;
-        GXInitTexObjCI(&lbl_802D3D80.texObj[i], tex->image, tex->width, tex->height, (GXCITexFmt)tex->format,
+        gDecals.texMode[i] = 2;
+        GXInitTexObjCI(&gDecals.texObj[i], tex->image, tex->width, tex->height, (GXCITexFmt)tex->format,
                        (GXTexWrapMode)tex->wrapS, (GXTexWrapMode)tex->wrapT, GX_FALSE, i);
-        GXInitTlutObj(&lbl_802D3D80.tlut[i], tex->tlut, (GXTlutFmt)tex->tlutFormat, tex->tlutCount);
+        GXInitTlutObj(&gDecals.tlut[i], tex->tlut, (GXTlutFmt)tex->tlutFormat, tex->tlutCount);
     } else {
-        lbl_802D3D80.texMode[i] = 1;
-        GXInitTexObj(&lbl_802D3D80.texObj[i], tex->image, tex->width, tex->height, (GXTexFmt)tex->format,
+        gDecals.texMode[i] = 1;
+        GXInitTexObj(&gDecals.texObj[i], tex->image, tex->width, tex->height, (GXTexFmt)tex->format,
                      (GXTexWrapMode)tex->wrapS, (GXTexWrapMode)tex->wrapT, GX_FALSE);
     }
-    GXInitTexObjLOD(&lbl_802D3D80.texObj[i], (GXTexFilter)tex->minFilter, (GXTexFilter)tex->magFilter, tex->minLOD,
+    GXInitTexObjLOD(&gDecals.texObj[i], (GXTexFilter)tex->minFilter, (GXTexFilter)tex->magFilter, tex->minLOD,
                     tex->maxLOD, tex->lodBias, GX_FALSE, GX_FALSE, GX_ANISO_1);
     SetDecalSize(i, width, height);
 }
 
 // .text:0x8003A688 size:0x28
 void SetDecalSize(s32 i, f32 width, f32 height) {
-    lbl_802D3D80.halfSize[i][0] = width / 2.0f;
-    lbl_802D3D80.halfSize[i][1] = height / 2.0f;
+    gDecals.halfSize[i][0] = width / 2.0f;
+    gDecals.halfSize[i][1] = height / 2.0f;
 }
 
 // .text:0x8003A550 size:0x138
 void AddDecal(s32 tex, Vec* pos, Vec* dir, u8 arg3) {
     s32 next;
-    u16 head = lbl_802D3D80.head;
+    u16 head = gDecals.head;
     f32 x;
 
-    if (lbl_802D3D80.enabled) {
-        lbl_802D3D80.decals[head].tex = tex;
-        lbl_802D3D80.decals[head].pos = *pos;
-        PSVECNormalize(dir, &lbl_802D3D80.decals[head].dir);
-        PSVECScale(&lbl_802D3D80.decals[head].dir, lbl_802D3D80.halfSize[tex][0], &lbl_802D3D80.decals[head].side);
-        x = -lbl_802D3D80.decals[head].side.z;
-        lbl_802D3D80.decals[head].side.z = lbl_802D3D80.decals[head].side.x;
-        lbl_802D3D80.decals[head].side.x = x;
-        PSVECScale(&lbl_802D3D80.decals[head].dir, lbl_802D3D80.halfSize[tex][1], &lbl_802D3D80.decals[head].dir);
-        lbl_802D3D80.decals[head].dir.y = lbl_803CB82C;
-        lbl_802D3D80.decals[head].alpha = 0xFF;
-        lbl_802D3D80.decals[head]._26 = arg3;
+    if (gDecals.enabled) {
+        gDecals.decals[head].tex = tex;
+        gDecals.decals[head].pos = *pos;
+        PSVECNormalize(dir, &gDecals.decals[head].dir);
+        PSVECScale(&gDecals.decals[head].dir, gDecals.halfSize[tex][0], &gDecals.decals[head].side);
+        x = -gDecals.decals[head].side.z;
+        gDecals.decals[head].side.z = gDecals.decals[head].side.x;
+        gDecals.decals[head].side.x = x;
+        PSVECScale(&gDecals.decals[head].dir, gDecals.halfSize[tex][1], &gDecals.decals[head].dir);
+        gDecals.decals[head].dir.y = lbl_803CB82C;
+        gDecals.decals[head].alpha = 0xFF;
+        gDecals.decals[head]._26 = arg3;
         next = (head + 1) % 64;
-        lbl_802D3D80.head = next;
-        lbl_802D3D80.tail = (lbl_802D3D80.tail + ((u16)next == lbl_802D3D80.tail)) % 64;
+        gDecals.head = next;
+        gDecals.tail = (gDecals.tail + ((u16)next == gDecals.tail)) % 64;
     }
 }
 
@@ -3651,12 +3651,12 @@ void fn_8003A548(void (*value)(void)) {
 
 // .text:0x8003A540 size:0x8
 void SetShadowsOff(s32 value) {
-    lbl_803CBCB0 = value;
+    gShadowsOff = value;
 }
 
 // .text:0x8003A538 size:0x8
 s32 GetShadowsOff(void) {
-    return lbl_803CBCB0;
+    return gShadowsOff;
 }
 
 // .text:0x8003A4C8 size:0x70

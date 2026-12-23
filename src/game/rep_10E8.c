@@ -34,13 +34,13 @@ void ControlsReadPads(void) {
     for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         g_Controls[i]._0E = 0;
         buttons = g_Controls[i].buttonInput;
-        g_Controls[i].buttonInput = lbl_803C77B8[i].held;
-        g_Controls[i].newButtonInput = lbl_803C77B8[i].pressed;
-        g_Controls[i].repeatButtonInput = lbl_803C77B8[i].repeat;
-        g_Controls[i].right_left = lbl_803C77B8[i].sticks.stickX;
-        g_Controls[i].up_down = lbl_803C77B8[i].sticks.stickY;
-        g_Controls[i].leftTriggerDistance = lbl_803C77B8[i].analog.triggerLeft;
-        g_Controls[i].rightTriggerDistance = lbl_803C77B8[i].analog.triggerRight;
+        g_Controls[i].buttonInput = gPadStates[i].held;
+        g_Controls[i].newButtonInput = gPadStates[i].pressed;
+        g_Controls[i].repeatButtonInput = gPadStates[i].repeat;
+        g_Controls[i].right_left = gPadStates[i].sticks.stickX;
+        g_Controls[i].up_down = gPadStates[i].sticks.stickY;
+        g_Controls[i].leftTriggerDistance = gPadStates[i].analog.triggerLeft;
+        g_Controls[i].rightTriggerDistance = gPadStates[i].analog.triggerRight;
         if ((g_Controls[i].newButtonInput & INPUT_TRIGGER_L) && (buttons & INPUT_TRIGGER_L)) {
             g_Controls[i].newButtonInput &= 0xFFBF;
         }
@@ -197,7 +197,7 @@ int FindPadPressed(int mode, int buttons) {
 void RumblePlayer(int player, int effect) {
     int i;
 
-    if (!lbl_80366158.rumble) {
+    if (!gSystem.rumble) {
         return;
     }
     if (g_Stats.replayInd) {

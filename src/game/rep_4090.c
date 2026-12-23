@@ -69,7 +69,7 @@ typedef struct {
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
     /* 0x2C50 */ UnkPlayer4090* _2C50[13];
-} lbl_8036E548;
+} gModelSystem;
 
 typedef struct {
     /* 0x00 */ Vec pos;
@@ -132,7 +132,7 @@ bool fn_3_16D4D8(u8 player, f32 height) {
     Vec pos = { 0.0f, 0.0f, 0.0f };
     f32 bottom;
 
-    if (lbl_8036E548._2C50[player]->_276 & 6) {
+    if (gModelSystem._2C50[player]->_276 & 6) {
         return TRUE;
     }
     ModelPartTransformPoint(player, 35, &pos);

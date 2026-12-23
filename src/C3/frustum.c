@@ -91,25 +91,25 @@ s32 QuadIntersectsBox(Vec* face, Vec* box) {
 void CullViewSetFrustum(s32 index, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ, f32 focal) {
     f32 inv;
 
-    lbl_803CB1FC[index].nearZ = nearZ;
-    lbl_803CB1FC[index].farZ = farZ;
+    gCullViews[index].nearZ = nearZ;
+    gCullViews[index].farZ = farZ;
 
-    lbl_803CB1FC[index].projection[0][0] = 2.0f * focal / (right - left);
-    lbl_803CB1FC[index].projection[0][1] = 0.0f;
-    lbl_803CB1FC[index].projection[0][2] = 0.0f;
-    lbl_803CB1FC[index].projection[0][3] = 0.0f;
-    lbl_803CB1FC[index].projection[1][0] = 0.0f;
-    lbl_803CB1FC[index].projection[1][1] = 2.0f * focal / (bottom - top);
-    lbl_803CB1FC[index].projection[1][2] = 0.0f;
-    lbl_803CB1FC[index].projection[1][3] = 0.0f;
-    lbl_803CB1FC[index].projection[2][0] = 0.0f;
-    lbl_803CB1FC[index].projection[2][1] = 0.0f;
-    lbl_803CB1FC[index].projection[2][2] = (farZ + nearZ) / (farZ - nearZ);
-    lbl_803CB1FC[index].projection[2][3] = -2.0f * (farZ * nearZ) / (farZ - nearZ);
-    lbl_803CB1FC[index].projection[3][0] = 0.0f;
-    lbl_803CB1FC[index].projection[3][1] = 0.0f;
-    lbl_803CB1FC[index].projection[3][2] = 1.0f;
-    lbl_803CB1FC[index].projection[3][3] = 0.0f;
+    gCullViews[index].projection[0][0] = 2.0f * focal / (right - left);
+    gCullViews[index].projection[0][1] = 0.0f;
+    gCullViews[index].projection[0][2] = 0.0f;
+    gCullViews[index].projection[0][3] = 0.0f;
+    gCullViews[index].projection[1][0] = 0.0f;
+    gCullViews[index].projection[1][1] = 2.0f * focal / (bottom - top);
+    gCullViews[index].projection[1][2] = 0.0f;
+    gCullViews[index].projection[1][3] = 0.0f;
+    gCullViews[index].projection[2][0] = 0.0f;
+    gCullViews[index].projection[2][1] = 0.0f;
+    gCullViews[index].projection[2][2] = (farZ + nearZ) / (farZ - nearZ);
+    gCullViews[index].projection[2][3] = -2.0f * (farZ * nearZ) / (farZ - nearZ);
+    gCullViews[index].projection[3][0] = 0.0f;
+    gCullViews[index].projection[3][1] = 0.0f;
+    gCullViews[index].projection[3][2] = 1.0f;
+    gCullViews[index].projection[3][3] = 0.0f;
 
     inv = 1.0f / focal;
     left *= inv;
@@ -117,18 +117,18 @@ void CullViewSetFrustum(s32 index, f32 top, f32 bottom, f32 left, f32 right, f32
     top *= inv;
     bottom *= inv;
 
-    lbl_803CB1FC[index].corners[0].x = lbl_803CB1FC[index].corners[4].x = left * farZ;
-    lbl_803CB1FC[index].corners[3].x = lbl_803CB1FC[index].corners[7].x = left * nearZ;
-    lbl_803CB1FC[index].corners[1].x = lbl_803CB1FC[index].corners[5].x = right * farZ;
-    lbl_803CB1FC[index].corners[2].x = lbl_803CB1FC[index].corners[6].x = right * nearZ;
-    lbl_803CB1FC[index].corners[0].y = lbl_803CB1FC[index].corners[1].y = top * farZ;
-    lbl_803CB1FC[index].corners[2].y = lbl_803CB1FC[index].corners[3].y = top * nearZ;
-    lbl_803CB1FC[index].corners[4].y = lbl_803CB1FC[index].corners[5].y = bottom * farZ;
-    lbl_803CB1FC[index].corners[6].y = lbl_803CB1FC[index].corners[7].y = bottom * nearZ;
-    lbl_803CB1FC[index].corners[0].z = lbl_803CB1FC[index].corners[1].z =
-        lbl_803CB1FC[index].corners[4].z = lbl_803CB1FC[index].corners[5].z = farZ;
-    lbl_803CB1FC[index].corners[2].z = lbl_803CB1FC[index].corners[3].z =
-        lbl_803CB1FC[index].corners[6].z = lbl_803CB1FC[index].corners[7].z = nearZ;
+    gCullViews[index].corners[0].x = gCullViews[index].corners[4].x = left * farZ;
+    gCullViews[index].corners[3].x = gCullViews[index].corners[7].x = left * nearZ;
+    gCullViews[index].corners[1].x = gCullViews[index].corners[5].x = right * farZ;
+    gCullViews[index].corners[2].x = gCullViews[index].corners[6].x = right * nearZ;
+    gCullViews[index].corners[0].y = gCullViews[index].corners[1].y = top * farZ;
+    gCullViews[index].corners[2].y = gCullViews[index].corners[3].y = top * nearZ;
+    gCullViews[index].corners[4].y = gCullViews[index].corners[5].y = bottom * farZ;
+    gCullViews[index].corners[6].y = gCullViews[index].corners[7].y = bottom * nearZ;
+    gCullViews[index].corners[0].z = gCullViews[index].corners[1].z =
+        gCullViews[index].corners[4].z = gCullViews[index].corners[5].z = farZ;
+    gCullViews[index].corners[2].z = gCullViews[index].corners[3].z =
+        gCullViews[index].corners[6].z = gCullViews[index].corners[7].z = nearZ;
 }
 
 // Check both sets of faces. A box edge can pierce a frustum face and vice versa.
@@ -144,10 +144,10 @@ static inline s32 testFrustumFaces(Vec* eye, s32 index) {
     idx = faces;
     combined = 0;
     do {
-        face[0] = lbl_803CB1FC[index].corners[(*idx)[0]];
-        face[1] = lbl_803CB1FC[index].corners[(*idx)[1]];
-        face[2] = lbl_803CB1FC[index].corners[(*idx)[2]];
-        face[3] = lbl_803CB1FC[index].corners[(*idx)[3]];
+        face[0] = gCullViews[index].corners[(*idx)[0]];
+        face[1] = gCullViews[index].corners[(*idx)[1]];
+        face[2] = gCullViews[index].corners[(*idx)[2]];
+        face[3] = gCullViews[index].corners[(*idx)[3]];
         idx++;
         result = QuadIntersectsBox(face, eye);
         if (result > 0) {
@@ -168,7 +168,7 @@ static inline s32 testFrustumFaces(Vec* eye, s32 index) {
         face[2] = eye[(*idx)[2]];
         face[3] = eye[(*idx)[3]];
         idx++;
-        result = QuadIntersectsBox(face, lbl_803CB1FC[index].corners);
+        result = QuadIntersectsBox(face, gCullViews[index].corners);
         if (result > 0) {
             return 1;
         }
@@ -192,7 +192,7 @@ s32 CullViewTestBox(s32 index, Vec* corners, Mtx mtx) {
     u8 any;
 
     PSMTXMultVecArray(mtx, corners, eye, 8);
-    f = &lbl_803CB1FC[index];
+    f = &gCullViews[index];
     PSMTX44MultVecArray(f->projection, eye, screen, 8);
     // Use eye-space depth before the perspective divide. The other four planes use projected x and y.
     nearZ = f->nearZ;

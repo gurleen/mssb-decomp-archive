@@ -28,7 +28,7 @@ typedef struct FadeTask {
     /* 0x1C */ s8 charID;
 } FadeTask;
 
-extern FadeTask* lbl_803CC1B8;
+extern FadeTask* gCurrentTask;
 extern f32 ACTGetAnimTime(s32 anim);
 
 s16 lbl_800FEB08[5][4] = {
@@ -108,12 +108,12 @@ void fn_8005240C(FadeActor* actor, FadeAnim* anim) {
 
 // .text:0x800521B0 size:0x25C
 void FadeTaskUpdate(void) {
-    FadeActor* actor = lbl_803CC1B8->actor;
-    FadeAnim* anim = lbl_803CC1B8->anim;
+    FadeActor* actor = gCurrentTask->actor;
+    FadeAnim* anim = gCurrentTask->anim;
     f32 frame;
     s32 kind;
 
-    if (!actor->_25C || actor->charID != lbl_803CC1B8->charID) {
+    if (!actor->_25C || actor->charID != gCurrentTask->charID) {
         fn_800B0A14_removeQueue();
         return;
     }

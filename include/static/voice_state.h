@@ -56,7 +56,7 @@ typedef struct VoiceState {
 #endif
 } VoiceState;
 
-extern VoiceState lbl_803C5F74;
-extern CrowdState lbl_803C6028;
+extern VoiceState gMessageWindow;
+extern CrowdState gCharSelectGrid;
 
 #endif // !__STATIC_VOICE_STATE_H_

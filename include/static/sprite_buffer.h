@@ -51,6 +51,6 @@ typedef struct SpriteBuffer {
     /* 0x8C */ u8 _8C[0x90 - 0x8C];
 } SpriteBuffer; // size: 0x90
 
-extern SpriteBuffer lbl_80366188;
+extern SpriteBuffer gSpriteQuad;
 
 #endif // !__STATIC_SPRITE_BUFFER_H_

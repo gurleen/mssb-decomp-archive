@@ -32,9 +32,9 @@ extern struct {
     /* 0x467 */ u8 _467[0x479 - 0x467];
     /* 0x479 */ u8 _479;
     /* 0x47A */ u16 _47A[2];
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
-extern UnkTask3D50* lbl_803CC1B8;
+extern UnkTask3D50* gCurrentTask;
 
 // The status of the character's mission i in the current game: counts up, -1 once completed
 #define MISSION_STATUS(id, i) starMissionCompletionTracker.characters[id].inGameMissionTracker[i].starMissionStatus
@@ -79,10 +79,10 @@ void StarMissionCheckMinigameResult(void) {
     MissionGoal* def;
 
     player = g_d_GameSettings._35;
-    id = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]].baseId;
-    set = lbl_800E8558[g_Minigame.minigameControlStruct._4[player]].set;
+    id = gCharInfoTable[g_Minigame.minigameControlStruct._4[player]].baseId;
+    set = gCharInfoTable[g_Minigame.minigameControlStruct._4[player]].set;
     for (i = 0; i < 10; i++) {
-        def = &lbl_80109AE8[set][i];
+        def = &gStarMissionDefs[set][i];
         if (MISSION_STATUS(id, i) == -2) {
             continue;
         }
@@ -158,7 +158,7 @@ void StarMissionCheckMinigameResult(void) {
                 target = 0;
                 for (j = 0; j < 4; j++) {
                     if (g_Minigame.minigameControlStruct.characterIndex[j] >= 0 && j != player &&
-                        def->target == lbl_800E8558[g_Minigame.minigameControlStruct._4[j]].set) {
+                        def->target == gCharInfoTable[g_Minigame.minigameControlStruct._4[j]].set) {
                         target++;
                         if (g_Minigame.minigameControlStruct._1C[player] <
                             g_Minigame.minigameControlStruct._1C[j]) {
@@ -196,15 +196,15 @@ void StarMissionCheckEvent(int event, int value, int flag) {
     u8 set;
     u8 id;
 
-    id = lbl_800E8558[g_Minigame.minigameControlStruct._4[g_d_GameSettings._35]].baseId;
-    set = lbl_800E8558[g_Minigame.minigameControlStruct._4[g_d_GameSettings._35]].set;
+    id = gCharInfoTable[g_Minigame.minigameControlStruct._4[g_d_GameSettings._35]].baseId;
+    set = gCharInfoTable[g_Minigame.minigameControlStruct._4[g_d_GameSettings._35]].set;
     switch (event) {
         case 0:
             for (i = 0; i < 10; i++) {
                 if (MISSION_STATUS(id, i) >= 0) {
-                    switch (lbl_80109AE8[set][i].type) {
+                    switch (gStarMissionDefs[set][i].type) {
                         case 50:
-                            if (value >= lbl_80109AE8[set][i].target) {
+                            if (value >= gStarMissionDefs[set][i].target) {
                                 found = TRUE;
                                 goto done;
                             }
@@ -216,11 +216,11 @@ void StarMissionCheckEvent(int event, int value, int flag) {
         case 1:
             for (i = 0; i < 10; i++) {
                 if (MISSION_STATUS(id, i) >= 0) {
-                    switch (lbl_80109AE8[set][i].type) {
+                    switch (gStarMissionDefs[set][i].type) {
                         case 51:
                             if (flag) {
                                 MISSION_STATUS(id, i)++;
-                                if (MISSION_STATUS(id, i) >= lbl_80109AE8[set][i].target) {
+                                if (MISSION_STATUS(id, i) >= gStarMissionDefs[set][i].target) {
                                     found = TRUE;
                                     goto done;
                                 }
@@ -235,11 +235,11 @@ void StarMissionCheckEvent(int event, int value, int flag) {
         case 2:
             for (i = 0; i < 10; i++) {
                 if (MISSION_STATUS(id, i) >= 0) {
-                    switch (lbl_80109AE8[set][i].type) {
+                    switch (gStarMissionDefs[set][i].type) {
                         case 52:
                             if (flag >= 15) {
                                 MISSION_STATUS(id, i)++;
-                                if (MISSION_STATUS(id, i) >= lbl_80109AE8[set][i].target) {
+                                if (MISSION_STATUS(id, i) >= gStarMissionDefs[set][i].target) {
                                     found = TRUE;
                                     goto done;
                                 }
@@ -252,11 +252,11 @@ void StarMissionCheckEvent(int event, int value, int flag) {
         case 3:
             for (i = 0; i < 10; i++) {
                 if (MISSION_STATUS(id, i) >= 0) {
-                    switch (lbl_80109AE8[set][i].type) {
+                    switch (gStarMissionDefs[set][i].type) {
                         case 53:
                             if (value == 2) {
                                 MISSION_STATUS(id, i)++;
-                                if (MISSION_STATUS(id, i) >= lbl_80109AE8[set][i].target) {
+                                if (MISSION_STATUS(id, i) >= gStarMissionDefs[set][i].target) {
                                     found = TRUE;
                                     goto done;
                                 }
@@ -269,11 +269,11 @@ void StarMissionCheckEvent(int event, int value, int flag) {
         case 5:
             for (i = 0; i < 10; i++) {
                 if (MISSION_STATUS(id, i) >= 0) {
-                    switch (lbl_80109AE8[set][i].type) {
+                    switch (gStarMissionDefs[set][i].type) {
                         case 55:
                             if (value == 4) {
                                 MISSION_STATUS(id, i)++;
-                                if (MISSION_STATUS(id, i) >= lbl_80109AE8[set][i].target) {
+                                if (MISSION_STATUS(id, i) >= gStarMissionDefs[set][i].target) {
                                     found = TRUE;
                                     goto done;
                                 }
@@ -286,10 +286,10 @@ void StarMissionCheckEvent(int event, int value, int flag) {
         case 6:
             for (i = 0; i < 10; i++) {
                 if (MISSION_STATUS(id, i) >= 0) {
-                    switch (lbl_80109AE8[set][i].type) {
+                    switch (gStarMissionDefs[set][i].type) {
                         case 56:
                             MISSION_STATUS(id, i)++;
-                            if (MISSION_STATUS(id, i) >= lbl_80109AE8[set][i].target) {
+                            if (MISSION_STATUS(id, i) >= gStarMissionDefs[set][i].target) {
                                 found = TRUE;
                                 goto done;
                             }
@@ -301,9 +301,9 @@ void StarMissionCheckEvent(int event, int value, int flag) {
         case 7:
             for (i = 0; i < 10; i++) {
                 if (MISSION_STATUS(id, i) >= 0) {
-                    switch (lbl_80109AE8[set][i].type) {
+                    switch (gStarMissionDefs[set][i].type) {
                         case 57:
-                            if (value == lbl_80109AE8[set][i].target) {
+                            if (value == gStarMissionDefs[set][i].target) {
                                 found = TRUE;
                                 goto done;
                             }
@@ -323,14 +323,14 @@ done:
 void fn_3_160814(s32 type) {
     s32* times;
 
-    if (lbl_3_common_bss_35154._464 == 0) {
-        lbl_3_bss_B9B8 = fn_800B0A5C_insertQueue(fn_3_160578, lbl_803CC1B8->_12 + 1);
+    if (gStadiumFx._464 == 0) {
+        lbl_3_bss_B9B8 = fn_800B0A5C_insertQueue(fn_3_160578, gCurrentTask->_12 + 1);
         lbl_3_bss_B9B8->_14 = type == 4;
         times = lbl_3_data_283F0[lbl_3_bss_B9B8->_14];
         lbl_3_bss_B9B8->_15 = 0;
         lbl_3_bss_B9B8->_16 = times[0];
         lbl_3_bss_B9B8->_17 = 0;
-        lbl_3_common_bss_35154._47A[lbl_3_bss_B9B8->_14 != 0] = lbl_3_data_28410[lbl_3_bss_B9B8->_14];
+        gStadiumFx._47A[lbl_3_bss_B9B8->_14 != 0] = lbl_3_data_28410[lbl_3_bss_B9B8->_14];
     }
 }
 
@@ -338,19 +338,19 @@ void fn_3_160814(s32 type) {
 void fn_3_160578(void) {
     Vec pos;
     Vec diff;
-    UnkTask3D50* task = lbl_803CC1B8;
+    UnkTask3D50* task = gCurrentTask;
     s32 idx;
 
-    if (g_d_GameSettings._55 || lbl_3_common_bss_35154._479) {
+    if (g_d_GameSettings._55 || gStadiumFx._479) {
         fn_800B0A14_removeQueue();
         return;
     }
-    if (lbl_3_common_bss_35154._466 == 0) {
+    if (gStadiumFx._466 == 0) {
         lbl_3_bss_B9B8 = NULL;
         fn_800B0A14_removeQueue();
         return;
     }
-    if (lbl_80366158._28 != 0) {
+    if (gSystem._28 != 0) {
         return;
     }
     if (task->_15 == 0 && g_Ball.warioWaluGarlicIsActive) {
@@ -372,25 +372,25 @@ void fn_3_160578(void) {
     if (task->_14) {
         idx += 4;
     }
-    PSVECSubtract(&lbl_3_common_bss_35154._44C, &lbl_3_common_bss_35154._440, &diff);
+    PSVECSubtract(&gStadiumFx._44C, &gStadiumFx._440, &diff);
     if (PSVECMag(&diff)) {
-        lbl_3_data_281F0[idx]._00 = lbl_3_common_bss_35154._004;
-        fn_8002C2D0(&lbl_3_common_bss_35154._440, &diff, &lbl_3_data_281F0[idx]);
+        lbl_3_data_281F0[idx]._00 = gStadiumFx._004;
+        fn_8002C2D0(&gStadiumFx._440, &diff, &lbl_3_data_281F0[idx]);
     }
     pos.x = g_Ball.warioStarHitCoords[2].x;
     pos.y = -g_Ball.warioStarHitCoords[2].y;
     pos.z = g_Ball.warioStarHitCoords[2].z;
     if (idx % 4 == 3) {
-        PSVECSubtract(&lbl_3_common_bss_35154._458, &pos, &diff);
+        PSVECSubtract(&gStadiumFx._458, &pos, &diff);
         if (PSVECMag(&diff)) {
-            if (g_Ball.framesUntilBallHitsGround == lbl_3_common_bss_35154._47A[task->_14 != 0]) {
+            if (g_Ball.framesUntilBallHitsGround == gStadiumFx._47A[task->_14 != 0]) {
                 idx--;
             }
             fn_8002C2D0(&pos, &diff, &lbl_3_data_281F0[idx]);
         }
     }
     if (task->_15 == 2) {
-        memcpy(&lbl_3_common_bss_35154._458, &pos, sizeof(Vec));
+        memcpy(&gStadiumFx._458, &pos, sizeof(Vec));
     }
     task->_17 = task->_16;
     if (task->_16 != 0) {

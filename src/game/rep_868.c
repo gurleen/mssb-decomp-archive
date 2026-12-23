@@ -37,10 +37,10 @@ void AiInitForMatch(void) {
     g_AiLogic._46 = g_GameLogic.AIDifficulty0Special3Weak[0] * 255 / 4;
     g_AiLogic._47 = g_GameLogic.AIDifficulty0Special3Weak[1] * 255 / 4;
     fn_3_20AE0();
-    lbl_3_common_bss_34C90._202[0] = 0;
-    lbl_3_common_bss_34C90._202[1] = 0;
-    lbl_3_common_bss_34C90._21C[0] = 0;
-    lbl_3_common_bss_34C90._21C[1] = 0;
+    g_PracticePauseMenu._202[0] = 0;
+    g_PracticePauseMenu._202[1] = 0;
+    g_PracticePauseMenu._21C[0] = 0;
+    g_PracticePauseMenu._21C[1] = 0;
     if (g_GameLogic._13E[g_GameLogic.homeTeamInd]) {
         g_GameLogic.runnerAIInd[0] = 1;
     }
@@ -58,14 +58,14 @@ void fn_3_1E178(void) {
 
     AiResetLastPitchMemory();
     for (i = 0; i < 10; i++) {
-        lbl_3_common_bss_34C90._168[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][0] =
+        g_PracticePauseMenu._168[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][0] =
             g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][0];
-        lbl_3_common_bss_34C90._168[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][1] =
+        g_PracticePauseMenu._168[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][1] =
             g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][1];
     }
     for (t = 0; t < 2; t++) {
         for (j = 0; j < 9; j++) {
-            lbl_3_common_bss_34C90._20A[t][j] = lbl_80354720[t][j].present;
+            g_PracticePauseMenu._20A[t][j] = lbl_80354720[t][j].present;
         }
     }
 }
@@ -152,7 +152,7 @@ void fn_3_1DC30(void) {
         change = FALSE;
         change |= fn_3_1DB5C();
         if (change) {
-            lbl_3_common_bss_34C90._202[g_GameLogic.teamFielding] = 1;
+            g_PracticePauseMenu._202[g_GameLogic.teamFielding] = 1;
         }
     }
 }
@@ -162,11 +162,11 @@ BOOL fn_3_1DB5C(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        lbl_3_common_bss_34C90.changes[g_GameLogic.teamFielding][i].newRoster =
-            lbl_3_common_bss_34C90.changes[g_GameLogic.teamFielding][i].roster =
+        g_PracticePauseMenu.changes[g_GameLogic.teamFielding][i].newRoster =
+            g_PracticePauseMenu.changes[g_GameLogic.teamFielding][i].roster =
                 g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][i][0];
-        lbl_3_common_bss_34C90.changes[g_GameLogic.teamFielding][i].newPosition =
-            lbl_3_common_bss_34C90.changes[g_GameLogic.teamFielding][i].position =
+        g_PracticePauseMenu.changes[g_GameLogic.teamFielding][i].newPosition =
+            g_PracticePauseMenu.changes[g_GameLogic.teamFielding][i].position =
                 g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][i][1];
     }
     return fn_3_1D86C();
@@ -180,7 +180,7 @@ BOOL fn_3_1D86C(void) {
     } candidates[10];
     s32 team = g_GameLogic.teamFielding;
     s32 count;
-    s32 pitcher = lbl_3_common_bss_34C90.changes[team][0].roster;
+    s32 pitcher = g_PracticePauseMenu.changes[team][0].roster;
     s32 id;
     s32 position;
     s32 i;
@@ -236,15 +236,15 @@ BOOL fn_3_1D86C(void) {
 found:
     // Slots 1 through 9 cover the entire lineup, including the replacement pitcher.
     for (i = 1; i < 10; i++) {
-        if (id == lbl_3_common_bss_34C90.changes[team][i].roster) {
-            position = lbl_3_common_bss_34C90.changes[team][i].position;
-            lbl_3_common_bss_34C90.changes[team][i].newPosition = 0;
-            lbl_3_common_bss_34C90.changes[team][0].newRoster = id;
+        if (id == g_PracticePauseMenu.changes[team][i].roster) {
+            position = g_PracticePauseMenu.changes[team][i].position;
+            g_PracticePauseMenu.changes[team][i].newPosition = 0;
+            g_PracticePauseMenu.changes[team][0].newRoster = id;
         }
     }
     for (i = 1; i < 10; i++) {
-        if (pitcher == lbl_3_common_bss_34C90.changes[team][i].roster) {
-            lbl_3_common_bss_34C90.changes[team][i].newPosition = position;
+        if (pitcher == g_PracticePauseMenu.changes[team][i].roster) {
+            g_PracticePauseMenu.changes[team][i].newPosition = position;
         }
     }
     return TRUE;

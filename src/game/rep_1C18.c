@@ -22,9 +22,9 @@ extern struct {
     /* 0x2D7C */ u8 _2D7C;
     /* 0x2D7D */ u8 _2D7D[0x307A - 0x2D7D];
     /* 0x307A */ u8 _307A;
-} lbl_8036E548;
+} gModelSystem;
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 gSfxVolumes[0x10];
 
 // In rep_1B20's .data range
 extern u8 lbl_3_data_FAC4[8];
@@ -72,7 +72,7 @@ void PracticeMenuTick(void) {
 void SetPracticeType(int type) {
     g_Practice.practiceType_1 = type;
     g_Practice.practiceState = 0;
-    lbl_3_common_bss_34C90._1D2 = 0;
+    g_PracticePauseMenu._1D2 = 0;
     g_Practice.practiceMenu_framesOnCurrMenuScreen = 0;
     g_Practice.framesInCurrTransitionState = 0;
 }
@@ -83,9 +83,9 @@ void PracticeMenuRestartMusic(void) {
     case 1:
         SoundSetVolumeMode(-1);
         g_Practice.returnToPracticeMenuState = 2;
-        lbl_3_common_bss_34C58._2C = 0;
-        lbl_3_common_bss_34C58._2A = 1;
-        lbl_3_common_bss_34C58._24 = 1;
+        gMusicState._2C = 0;
+        gMusicState._2A = 1;
+        gMusicState._24 = 1;
     case 2:
         g_Practice.returnToPracticeMenuState = 3;
         break;
@@ -111,7 +111,7 @@ void PracticeTopMenuStep(void) {
         g_Practice._1DA = 0;
         break;
     case 1:
-        if (lbl_8036E548._2D7B >= 10) {
+        if (gModelSystem._2D7B >= 10) {
             SetPracticeState(2);
         }
         break;
@@ -134,7 +134,7 @@ void PracticeTopMenuStep(void) {
         }
         break;
     case 6:
-        if (lbl_3_common_bss_32724._BB == 0) {
+        if (gGameScene._BB == 0) {
             switch (g_Practice.practiceType_2) {
             case 0:
                 SetPracticeType(1);
@@ -155,7 +155,7 @@ void PracticeTopMenuStep(void) {
         }
         break;
     case 7:
-        switch (ExitMenuPollYesNo(g_Controls[lbl_80366158._27].newButtonInput)) {
+        switch (ExitMenuPollYesNo(g_Controls[gSystem._27].newButtonInput)) {
         case 1:
             if (g_Practice._1B1 != 0) {
                 MessageWindowClose();
@@ -177,11 +177,11 @@ void PracticeTopMenuStep(void) {
                     changeScene(4, 6);
                     g_Practice._1B1 = 0;
                 }
-            } else if (lbl_8037169C._13 != 0) {
+            } else if (gScreenFade._13 != 0) {
                 LoopSound0Stop();
                 MessageWindowClose();
                 SetSecondaryGameMode(17);
-                lbl_8036E548._307A = 0;
+                gModelSystem._307A = 0;
             }
         }
         break;
@@ -195,32 +195,32 @@ void PracticeTopMenuStep(void) {
 void PracticeTopMenuInput(void) {
     InputStruct* input = &g_Controls[g_Practice.homeAway];
 
-    if (lbl_3_common_bss_32724._BB == 0) {
+    if (gGameScene._BB == 0) {
         if (input->newButtonInput & 0x100) {
             SetPracticeState(5);
-            sndFXStartEx(440, lbl_800EFBA4[1], 63, 0);
+            sndFXStartEx(440, gSfxVolumes[1], 63, 0);
         } else if (input->newButtonInput & 0x200) {
             ResetExitMenuTimer();
             SetPracticeState(7);
-            sndFXStartEx(441, lbl_800EFBA4[2], 63, 0);
+            sndFXStartEx(441, gSfxVolumes[2], 63, 0);
         } else if (input->repeatButtonInput & 1) {
             if (g_Practice.practiceType != 0) {
                 g_Practice.practiceType--;
             } else {
                 g_Practice.practiceType = 4;
             }
-            lbl_3_common_bss_32724._BD = 1;
-            sndFXStartEx(439, lbl_800EFBA4[0], 63, 0);
+            gGameScene._BD = 1;
+            sndFXStartEx(439, gSfxVolumes[0], 63, 0);
         } else if (input->repeatButtonInput & 2) {
             if (++g_Practice.practiceType >= 5) {
                 g_Practice.practiceType = 0;
             }
-            lbl_3_common_bss_32724._BD = 2;
-            sndFXStartEx(439, lbl_800EFBA4[0], 63, 0);
+            gGameScene._BD = 2;
+            sndFXStartEx(439, gSfxVolumes[0], 63, 0);
         }
     }
     g_Practice.practiceType_2 = lbl_3_data_FAC4[g_Practice.practiceType];
-    lbl_3_common_bss_32724._B9 = g_Practice.practiceType;
+    gGameScene._B9 = g_Practice.practiceType;
 }
 
 // .text:0x000B51E4 size:0x4B0 mapped:0x806F4278
@@ -228,9 +228,9 @@ void PracticeLevelMenuStep(void) {
     switch (g_Practice.practiceState) {
     case 0:
         g_Practice._19D = 0;
-        lbl_8036E548._2D77 = 0;
-        lbl_8036E548._2D7B = 0;
-        lbl_8036E548._2D7C = 0;
+        gModelSystem._2D77 = 0;
+        gModelSystem._2D7B = 0;
+        gModelSystem._2D7C = 0;
         PracticeSetupTeams();
         if (g_Practice.practiceType_2 == 0) {
             RosterSetCharacter(0, 0, 0, -1);
@@ -268,7 +268,7 @@ void PracticeLevelMenuStep(void) {
                 if (g_Practice.practiceType_2 != 4) {
                     changeScene(3, 6);
                 }
-            } else if (lbl_8037169C._13 != 0 || g_Practice.practiceType_2 == 4) {
+            } else if (gScreenFade._13 != 0 || g_Practice.practiceType_2 == 4) {
                 switch (g_Practice.practiceType_2) {
                 case 0:
                     SetSecondaryGameMode(11);
@@ -324,23 +324,23 @@ void PracticeLevelMenuInput(void) {
 
     if (input->newButtonInput & 0x100) {
         g_Practice.practiceLevel = lbl_3_data_FACC[g_Practice.practiceType_2][g_Practice.subMenuCursor + 1];
-        sndFXStartEx(440, lbl_800EFBA4[1], 63, 0);
+        sndFXStartEx(440, gSfxVolumes[1], 63, 0);
         SetPracticeState(3);
     } else if (input->newButtonInput & 0x200) {
         SetPracticeState(5);
-        sndFXStartEx(441, lbl_800EFBA4[2], 63, 0);
+        sndFXStartEx(441, gSfxVolumes[2], 63, 0);
     } else if (input->repeatButtonInput & 8) {
         if (g_Practice.subMenuCursor != 0) {
             g_Practice.subMenuCursor--;
         } else {
             g_Practice.subMenuCursor = count - 1;
         }
-        sndFXStartEx(439, lbl_800EFBA4[0], 63, 0);
+        sndFXStartEx(439, gSfxVolumes[0], 63, 0);
     } else if (input->repeatButtonInput & 4) {
         if (++g_Practice.subMenuCursor >= count) {
             g_Practice.subMenuCursor = 0;
         }
-        sndFXStartEx(439, lbl_800EFBA4[0], 63, 0);
+        sndFXStartEx(439, gSfxVolumes[0], 63, 0);
     }
 }
 
@@ -368,12 +368,12 @@ void CharacterSelectStep(void) {
             g_Minigame._19E8[i]._1 = 0;
             g_Minigame._19D2[i] = 20;
             {
-                CharacterStats* stats = &lbl_8034E9A0.characters[g_Minigame._19E8[i]._0];
+                CharacterStats* stats = &gGameSetup.characters[g_Minigame._19E8[i]._0];
                 g_Minigame.battingHandedness[i] = stats->stats.BattingStance + stats->stats.FieldingArm * 2;
             }
         }
-        lbl_8036E548._2D77 = 0;
-        lbl_8036E548._307A = 5;
+        gModelSystem._2D77 = 0;
+        gModelSystem._307A = 5;
         g_Minigame._1A0C = -1;
         g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
         g_Practice._1D9 = 0;
@@ -389,8 +389,8 @@ void CharacterSelectStep(void) {
                 CharSelectMoveCursor(g_Practice.homeAway, g_Controls[g_Practice.homeAway].buttonInput,
                             g_Controls[g_Practice.homeAway].newButtonInput, g_Controls[g_Practice.homeAway].repeatButtonInput, 0);
             g_Minigame.battingHandedness[g_Practice.homeAway] =
-                lbl_8034E9A0.characters[g_Minigame._19E8[g_Practice.homeAway]._0].stats.BattingStance +
-                lbl_8034E9A0.characters[g_Minigame._19E8[g_Practice.homeAway]._0].stats.FieldingArm * 2;
+                gGameSetup.characters[g_Minigame._19E8[g_Practice.homeAway]._0].stats.BattingStance +
+                gGameSetup.characters[g_Minigame._19E8[g_Practice.homeAway]._0].stats.FieldingArm * 2;
         }
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy > 30) {
             g_Minigame._19DE = 0;
@@ -400,14 +400,14 @@ void CharacterSelectStep(void) {
     case 2:
         PracticeCharSelectInput();
         RosterSetCharacter(0, 0, g_Minigame._19E8[g_Practice.homeAway]._0, g_Minigame.battingHandedness[g_Practice.homeAway]);
-        lbl_3_common_bss_34C58._2C = 0;
+        gMusicState._2C = 0;
         break;
     case 3:
         if (PracticeLoadCharSounds()) {
             if (g_GameLogic.FrameCountOfCurrentAtBat_Copy >= 90) {
                 changeScene(3, 6);
             }
-            if (lbl_8037169C._13 != 0) {
+            if (gScreenFade._13 != 0) {
                 g_Practice.practiceState++;
             }
         }
@@ -456,7 +456,7 @@ void PracticeCharSelectInput(void) {
             g_Minigame._19D2[i] = 0xFFFF;
         }
         if ((g_Controls[i].newButtonInput & 0x100) && g_Minigame._19E8[i]._0 >= 0 && g_Minigame._19E8[i]._6 == 0) {
-            if (lbl_803C6028._7F[i] < 0 && g_Minigame._19E8[i]._0 == g_Minigame._19E8[i]._2 &&
+            if (gCharSelectGrid._7F[i] < 0 && g_Minigame._19E8[i]._0 == g_Minigame._19E8[i]._2 &&
                 g_Minigame._19E8[i]._4 == g_Minigame._19E8[i]._5 && g_Minigame._19E8[i]._7 != 0 && g_Minigame._19E8[i]._8 != 0) {
                 g_Minigame._19E8[i]._1 = 1;
                 CharSelectSetCellOwner(i, g_Minigame._19E8[i]._0, 1);
@@ -467,7 +467,7 @@ void PracticeCharSelectInput(void) {
         } else if (g_Controls[i].newButtonInput & 0x200) {
             g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
             g_Practice.practiceState = 5;
-            sndFXStartEx(441, lbl_800EFBA4[2], 63, 0);
+            sndFXStartEx(441, gSfxVolumes[2], 63, 0);
             return;
         } else {
             prev = g_Minigame._19E8[i]._0;
@@ -477,8 +477,8 @@ void PracticeCharSelectInput(void) {
                 if (prev != g_Minigame._19E8[i]._0) {
                     g_Minigame._19D2[i] = 0;
                     g_Minigame.battingHandedness[i] =
-                        lbl_8034E9A0.characters[g_Minigame._19E8[i]._0].stats.BattingStance +
-                        lbl_8034E9A0.characters[g_Minigame._19E8[i]._0].stats.FieldingArm * 2;
+                        gGameSetup.characters[g_Minigame._19E8[i]._0].stats.BattingStance +
+                        gGameSetup.characters[g_Minigame._19E8[i]._0].stats.FieldingArm * 2;
                 }
                 g_Minigame._19E8[i]._6 = 0;
             } else {
@@ -492,7 +492,7 @@ void PracticeCharSelectInput(void) {
             if (g_Minigame.battingHandedness[i] > 3) {
                 g_Minigame.battingHandedness[i] = 0;
             }
-            sndFXStartEx(439, lbl_800EFBA4[0], 63, 0);
+            sndFXStartEx(439, gSfxVolumes[0], 63, 0);
         }
     }
 }

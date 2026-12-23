@@ -226,7 +226,7 @@ void setDefaultInMemBatter(void) {
         g_Batter.framesSinceStartOfSwing = 0;
     }
 
-    lbl_3_common_bss_34C58._2B = 0;
+    gMusicState._2B = 0;
 }
 
 // .text:0x00014388 size:0xCC mapped:0x8065341c
@@ -366,7 +366,7 @@ void batterHumanControlled(void) {
                         if (g_Batter.chargeUp >= 1.0f) {
                             // do nothing
                         } else {
-                            sndFXKeyOff(lbl_3_common_bss_34C58._1C);
+                            sndFXKeyOff(gMusicState._1C);
                         }
                     } else {
                         g_Batter.hitGeneralType = BAT_CONTACT_TYPE_SLAP;
@@ -611,7 +611,7 @@ void ifSwing(void) {
 
         g_Batter.framesSinceStartOfSwing++;
         g_Batter.Stored_Frame_SwingContact_SinceMiss = g_Batter.framesSinceStartOfSwing;
-        sndFXKeyOff(lbl_3_common_bss_34C58._1C);
+        sndFXKeyOff(gMusicState._1C);
         if (g_Batter.framesSinceStartOfSwing == swingSoundFrame[g_Batter.hitGeneralType][1]) {
             if (g_Batter.hitGeneralType) {
                 playSoundEffect(0x169);
@@ -647,7 +647,7 @@ void ifSwing(void) {
                 }
 
                 if (g_GameLogic.PauseSimulationFrameCount) {
-                    lbl_80366158._28 = TRUE;
+                    gSystem._28 = TRUE;
                 }
 
                 starSwingSpendStars();
@@ -958,7 +958,7 @@ void calculateHitVariables(void) {
         calculateBuntHorizontalPower();
         g_Ball.maybeBuntInd = 1;
         g_Batter.captainStarSwingActivated = CAPTAIN_STAR_TYPE_NONE;
-        lbl_3_common_bss_34C58._2B = 1;
+        gMusicState._2B = 1;
     } else {
         calculateBallHorizontalAngleHit();
         calculateVerticalAngle();
@@ -971,7 +971,7 @@ void calculateHitVariables(void) {
             g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower;
             g_Ball.hardHitIndicator = TRUE;
         }
-        lbl_3_common_bss_34C58._2B = 1;
+        gMusicState._2B = 1;
     }
     calculateBallVelocityAcceleration();
 

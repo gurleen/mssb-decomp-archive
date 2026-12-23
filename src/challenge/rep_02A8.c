@@ -35,7 +35,7 @@ typedef struct List02A8 {
     /* 0x10 */ s32 _10;
 } List02A8;
 
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 
 static u16 lbl_1_data_FC0[0x3CC] = {
     0x1B1A, 0x1918, 0x1716, 0x1514, 0x1312, 0x1110, 0x0F0E, 0x0D0C,
@@ -377,13 +377,13 @@ static inline s32 ListVisible02A8(List02A8* list) {
 
 // .text:0x0000C2A4 size:0x38
 void SndTestExit(void) {
-    ((Task02A8*)lbl_803CC1B8)->_0C->_10 = 1;
+    ((Task02A8*)gCurrentTask)->_0C->_10 = 1;
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x0000C188 size:0x11C
 void SndVoiceTestLoad(void) {
-    Task02A8* task = lbl_803CC1B8;
+    Task02A8* task = gCurrentTask;
 
     switch (lbl_1_bss_2FDD) {
     case 0:
@@ -411,15 +411,15 @@ void SndVoiceTestLoad(void) {
 
 // .text:0x0000BFB0 size:0x1D8
 void SndVoiceTest(void) {
-    u16 trg = lbl_803C77B8[0].pressed;
-    u16 rep = lbl_803C77B8[0].repeat;
+    u16 trg = gPadStates[0].pressed;
+    u16 rep = gPadStates[0].repeat;
     s16 n;
 
     if (trg & 0x100) {
         SndTestStartVoice((u16)(lbl_1_bss_3056 % 13 + lbl_1_data_17C4[lbl_1_bss_3056 / 13]));
     } else if (trg & 0x1200) {
         SndTestPopGroups();
-        ((Task02A8*)lbl_803CC1B8)->_00 = SndTestMenu;
+        ((Task02A8*)gCurrentTask)->_00 = SndTestMenu;
     } else if (rep & 1) {
         if (rep & 0x800) {
             lbl_1_bss_3056 -= 10;
@@ -457,7 +457,7 @@ void SndTestStopVoice(s16 vid) {
 
 // .text:0x0000BDD8 size:0x11C
 void SndVoiceTest2Load(void) {
-    Task02A8* task = lbl_803CC1B8;
+    Task02A8* task = gCurrentTask;
 
     switch (lbl_1_bss_2FDE) {
     case 0:
@@ -485,15 +485,15 @@ void SndVoiceTest2Load(void) {
 
 // .text:0x0000BC00 size:0x1D8
 void SndVoiceTest2(void) {
-    u16 trg = lbl_803C77B8[0].pressed;
-    u16 rep = lbl_803C77B8[0].repeat;
+    u16 trg = gPadStates[0].pressed;
+    u16 rep = gPadStates[0].repeat;
     s16 n;
 
     if (trg & 0x100) {
         SndTestStartVoice((u16)(lbl_1_bss_3054 % 13 + lbl_1_data_17E8[lbl_1_bss_3054 / 13]));
     } else if (trg & 0x1200) {
         SndTestPopGroups();
-        ((Task02A8*)lbl_803CC1B8)->_00 = SndTestMenu;
+        ((Task02A8*)gCurrentTask)->_00 = SndTestMenu;
     } else if (rep & 1) {
         if (rep & 0x800) {
             lbl_1_bss_3054 -= 10;
@@ -517,7 +517,7 @@ void SndVoiceTest2(void) {
 
 // .text:0x0000BA64 size:0x19C
 void SndSeTestLoad(void) {
-    Task02A8* task = lbl_803CC1B8;
+    Task02A8* task = gCurrentTask;
 
     switch (lbl_1_bss_2FDF) {
     case 0:
@@ -565,8 +565,8 @@ void SndSeTestLoad(void) {
 
 // .text:0x0000B5B8 size:0x4AC
 void SndSeTest(void) {
-    u16 rep = lbl_803C77B8[0].repeat;
-    u16 trg = lbl_803C77B8[0].pressed;
+    u16 rep = gPadStates[0].repeat;
+    u16 trg = gPadStates[0].pressed;
     s16 n;
     s32 fx;
 
@@ -590,11 +590,11 @@ void SndSeTest(void) {
             } else if (lbl_1_bss_2FE1 == 3) {
                 lbl_1_bss_3044 = StartSoundEffect(lbl_1_bss_2FE6);
             }
-        } else if (lbl_803C77B8[0].pressed & 0x1200) {
+        } else if (gPadStates[0].pressed & 0x1200) {
             SndTestPopGroups();
-            HeapFreeLow(lbl_800EF808.challengeGroups[0x29]);
-            HeapFreeLow(lbl_800EF808.challengeGroups[1]);
-            ((Task02A8*)lbl_803CC1B8)->_00 = SndTestMenu;
+            HeapFreeLow(gSoundSystem.challengeGroups[0x29]);
+            HeapFreeLow(gSoundSystem.challengeGroups[1]);
+            ((Task02A8*)gCurrentTask)->_00 = SndTestMenu;
         } else if (rep & 1) {
             if (lbl_1_bss_2FE1 == 0) {
                 if (rep & 0x800) {
@@ -655,7 +655,7 @@ void SndSeTest(void) {
 
 // .text:0x0000B4A4 size:0x114
 void SndSurroundTestLoad(void) {
-    Task02A8* task = lbl_803CC1B8;
+    Task02A8* task = gCurrentTask;
 
     switch (lbl_1_bss_2FE8) {
     case 0:
@@ -665,7 +665,7 @@ void SndSurroundTestLoad(void) {
         break;
     case 1:
         if (task->_10 != 0) {
-            lbl_800EF808.outputMode = 2;
+            gSoundSystem.outputMode = 2;
             sndOutputMode(2);
             task->_10 = 0;
             lbl_1_bss_2FE8++;
@@ -681,14 +681,14 @@ void SndSurroundTestLoad(void) {
 
 // Loads a sound group into its slot of the bank table; the slot is computed by the caller
 static inline void LoadGroup02A8(u16 group, s32 slot) {
-    PushSoundGroup(group, lbl_800EF808.challengeGroups[slot]);
+    PushSoundGroup(group, gSoundSystem.challengeGroups[slot]);
 }
 
 // .text:0x0000A95C size:0xB48
 void SndSurroundTest(void) {
-    u16 hold = lbl_803C77B8[0].held;
-    u16 trg = lbl_803C77B8[0].pressed;
-    u16 rep = lbl_803C77B8[0].repeat;
+    u16 hold = gPadStates[0].held;
+    u16 trg = gPadStates[0].pressed;
+    u16 rep = gPadStates[0].repeat;
     u16 fx;
     s32 i;
 
@@ -726,7 +726,7 @@ void SndSurroundTest(void) {
     } else if (trg & 0x1200) {
         lbl_1_common_bss_49994.active = 0;
         SndTestPopGroups();
-        ((Task02A8*)lbl_803CC1B8)->_00 = SndTestMenu;
+        ((Task02A8*)gCurrentTask)->_00 = SndTestMenu;
     } else if (hold & 0x800) {
         if (rep & 1) {
             switch (lbl_1_bss_2FEC) {
@@ -983,14 +983,14 @@ s32 SndVoiceTest2PushGroup(u8* arg0) {
 
 // .text:0x0000A880 size:0x34
 s32 SndSeTestPushGroup(u8* arg0) {
-    PushSoundGroup(0x1C, lbl_800EF808.challengeGroups[1]);
+    PushSoundGroup(0x1C, gSoundSystem.challengeGroups[1]);
     return 0;
 }
 
 // .text:0x0000A838 size:0x48
 s32 SndTrainingSeTestPushGroups(u8* arg0) {
-    PushSoundGroup(0x1C, lbl_800EF808.challengeGroups[3]);
-    PushSoundGroup(0x36, lbl_800EF808.challengeGroups[3]);
+    PushSoundGroup(0x1C, gSoundSystem.challengeGroups[3]);
+    PushSoundGroup(0x36, gSoundSystem.challengeGroups[3]);
     return 0;
 }
 
@@ -1002,13 +1002,13 @@ s32 SndSurroundTestPushGroup(u8* arg0) {
 
 // .text:0x0000A7B0 size:0x34
 s32 fn_1_A7B0(u8* arg0) {
-    PushSoundGroup(0x33, lbl_800EF808.challengeGroups[49]);
+    PushSoundGroup(0x33, gSoundSystem.challengeGroups[49]);
     return 0;
 }
 
 // .text:0x0000A77C size:0x34
 s32 SndSeTestPushExtraGroup(u8* arg0) {
-    PushSoundGroup(0x31, lbl_800EF808.challengeGroups[41]);
+    PushSoundGroup(0x31, gSoundSystem.challengeGroups[41]);
     return 0;
 }
 
@@ -1016,7 +1016,7 @@ s32 SndSeTestPushExtraGroup(u8* arg0) {
 BOOL SndTestPopGroups(void) {
     s8 i;
 
-    for (i = (s8)lbl_800EF808.groupCount - 1; i > 0; i--) {
+    for (i = (s8)gSoundSystem.groupCount - 1; i > 0; i--) {
         if (!PopSoundGroup()) {
             return FALSE;
         }
@@ -1030,7 +1030,7 @@ void fn_1_A714(void) {
 
 // .text:0x0000A634 size:0xE0
 void SndTrainingSeTestLoad(void) {
-    Task02A8* task = lbl_803CC1B8;
+    Task02A8* task = gCurrentTask;
 
     switch (lbl_1_bss_2FEE) {
     case 0:
@@ -1053,8 +1053,8 @@ void SndTrainingSeTestLoad(void) {
 
 // .text:0x0000A464 size:0x1D0
 void SndTrainingSeTest(void) {
-    u16 trg = lbl_803C77B8[0].pressed;
-    u16 rep = lbl_803C77B8[0].repeat;
+    u16 trg = gPadStates[0].pressed;
+    u16 rep = gPadStates[0].repeat;
     s16 n;
 
     if (trg & 0x100) {
@@ -1062,8 +1062,8 @@ void SndTrainingSeTest(void) {
         lbl_1_data_1CA8 = SndTestStartVoice(lbl_1_data_1CA4);
     } else if (trg & 0x1200) {
         SndTestPopGroups();
-        HeapFreeLow(lbl_800EF808.challengeGroups[3]);
-        ((Task02A8*)lbl_803CC1B8)->_00 = SndTestMenu;
+        HeapFreeLow(gSoundSystem.challengeGroups[3]);
+        ((Task02A8*)gCurrentTask)->_00 = SndTestMenu;
     } else if (rep & 1) {
         if (rep & 0x800) {
             lbl_1_data_1CA4 -= 10;
@@ -1087,20 +1087,20 @@ void SndTrainingSeTest(void) {
 
 // .text:0x0000A348 size:0x11C
 void SndTestMenu(void) {
-    u16 rep = lbl_803C77B8[0].repeat;
-    u16 trg = lbl_803C77B8[0].pressed;
+    u16 rep = gPadStates[0].repeat;
+    u16 trg = gPadStates[0].pressed;
 
     if (rep & 8) {
         lbl_1_common_bss_49A78._00 = (lbl_1_common_bss_49A78._00 + 4) % 5;
     } else if (rep & 4) {
         lbl_1_common_bss_49A78._00 = (lbl_1_common_bss_49A78._00 + 6) % 5;
     } else if (trg & 0x100) {
-        ((Task02A8*)lbl_803CC1B8)->_00 = lbl_1_data_1C8C[lbl_1_common_bss_49A78._00];
+        ((Task02A8*)gCurrentTask)->_00 = lbl_1_data_1C8C[lbl_1_common_bss_49A78._00];
         lbl_1_common_bss_49A78._01 = 0;
     } else if (trg & 0x1200) {
         lbl_1_bss_2FDA = 0;
         lbl_1_bss_2FD9 = 0;
-        ((Task02A8*)lbl_803CC1B8)->_00 = SndTestExit;
+        ((Task02A8*)gCurrentTask)->_00 = SndTestExit;
     }
 }
 
@@ -1114,7 +1114,7 @@ void SndTestEnter(void) {
         lbl_1_bss_2FDA++;
         break;
     case 2:
-        ((Task02A8*)lbl_803CC1B8)->_00 = SndTestReset;
+        ((Task02A8*)gCurrentTask)->_00 = SndTestReset;
         break;
     }
 }
@@ -1127,7 +1127,7 @@ void SndTestReset(void) {
         lbl_1_common_bss_49A78._24[i] = -1;
     }
     lbl_1_common_bss_49A78._0C = -1;
-    ((Task02A8*)lbl_803CC1B8)->_00 = SndTestMenu;
+    ((Task02A8*)gCurrentTask)->_00 = SndTestMenu;
 }
 
 // .text:0x0000A210 size:0x40
@@ -1233,23 +1233,23 @@ void ListCursorMove(List02A8* list, s32 dir) {
 
 // .text:0x00009F04 size:0x120
 void SndTestLoadTask(void) {
-    Task02A8* task = lbl_803CC1B8;
+    Task02A8* task = gCurrentTask;
 
     switch (task->_18) {
     case 0:
-        lbl_800EF808.challengeGroups[task->_19] = ARAMTransfer(&lbl_1_data_196C[task->_19], NULL, 1, 0);
+        gSoundSystem.challengeGroups[task->_19] = ARAMTransfer(&lbl_1_data_196C[task->_19], NULL, 1, 0);
         task->_18 = 1;
         break;
     case 1:
-        if (lbl_803C6CF8.transfer.idle != 1) {
+        if (gDvdSys.transfer.idle != 1) {
             break;
         }
-        FixupRelocHeader(lbl_800EF808.challengeGroups[task->_19]);
+        FixupRelocHeader(gSoundSystem.challengeGroups[task->_19]);
         task->_18 = 2;
         task->_1A = 0;
     case 2:
         if (task->_14(&task->_1A) == 0) {
-            SoundFileTrimBuffer(&lbl_800EF808.challengeGroups[task->_19]);
+            SoundFileTrimBuffer(&gSoundSystem.challengeGroups[task->_19]);
             task->_0C->_10 = 1;
             fn_800B0A14_removeQueue();
         }
@@ -1264,5 +1264,5 @@ void SndTestStartLoad(s32 index, s32 (*callback)(u8* arg0)) {
     task->_18 = 0;
     task->_19 = index;
     task->_14 = callback;
-    ((Task02A8*)lbl_803CC1B8)->_10 = 0;
+    ((Task02A8*)gCurrentTask)->_10 = 0;
 }

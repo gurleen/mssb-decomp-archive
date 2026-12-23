@@ -3,7 +3,7 @@
 #include "static/text_state.h"
 
 // MWCC emits .bss in reverse declaration order.
-TextState lbl_80366B18;
+TextState gText;
 u16 lbl_80366218[0x480];
-SpriteBuffer lbl_80366188;
-SceneGlobals lbl_80366158;
+SpriteBuffer gSpriteQuad;
+SceneGlobals gSystem;

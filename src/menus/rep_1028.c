@@ -83,7 +83,7 @@ typedef struct Tracker1028 {
     /* 0x44F2 */ u8 _44F2;
 } Tracker1028;
 
-// A model in the array at 0x34 of lbl_8036E548._68
+// A model in the array at 0x34 of gModelSystem._68
 typedef struct Model1028 {
     /* 0x00 */ void* _00;
     /* 0x04 */ s32 _04;
@@ -105,7 +105,7 @@ typedef struct ModelSet1028 {
     /* 0x34 */ Model1028 _34[1];
 } ModelSet1028;
 
-// One of the entries at lbl_8036E548._2D94, one per item
+// One of the entries at gModelSystem._2D94, one per item
 typedef struct Shadow1028 {
     /* 0x00 */ Item1028IndexFn _00;
     /* 0x04 */ Vec _04;
@@ -133,10 +133,10 @@ extern struct {
     /* 0x197740 */ s16 _197740;
     /* 0x197742 */ u8 _197742[0x197863 - 0x197742];
     /* 0x197863 */ s8 _197863;
-} *lbl_2_bss_1A824C;
+} *gMenuScene;
 
 // Points to starMissionCompletionTracker
-extern Tracker1028* lbl_2_bss_1A8248;
+extern Tracker1028* gMissionTracker;
 
 typedef struct {
     /* 0x00 */ u8 _00[0x10];
@@ -145,7 +145,7 @@ typedef struct {
     /* 0x28 */ s8 _28;
 } MenuTask1028;
 
-extern MenuTask1028* lbl_803CC1B8;
+extern MenuTask1028* gCurrentTask;
 
 extern void LITSetAmbientOverride(s32 arg0, GXColor color);
 extern f32 ACTGetAnimTimeLeft(void* actor);
@@ -251,7 +251,7 @@ f32 lbl_2_bss_B640;
 
 // .text:0x00092654 size:0x28
 void SetMapPropState(s32 index, u8 type) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     item->_AB = type;
     item->_90 = 0;
 }
@@ -259,14 +259,14 @@ void SetMapPropState(s32 index, u8 type) {
 // .text:0x0009257C size:0xD8
 void UpdateMapProps(void) {
     s32 i;
-    if (lbl_2_bss_1A8248->_44F2 == 1 || lbl_2_bss_1A8248->_44F2 == 2 || lbl_2_bss_1A8248->_44F2 == 3) {
+    if (gMissionTracker->_44F2 == 1 || gMissionTracker->_44F2 == 2 || gMissionTracker->_44F2 == 3) {
         return;
     }
     for (i = 0; i < 29; i++) {
-        RunMapProp(&lbl_2_bss_1A8248->_21E0[i]);
+        RunMapProp(&gMissionTracker->_21E0[i]);
     }
-    if (lbl_2_bss_1A824C->_1972C0 != 0) {
-        lbl_2_bss_1A824C->_1972C0 = 0;
+    if (gMenuScene->_1972C0 != 0) {
+        gMenuScene->_1972C0 = 0;
         fn_800B0A14_removeQueue();
     }
 }
@@ -505,7 +505,7 @@ void fn_2_911E0(Item1028* item) { lbl_2_data_30864[item->_90](item); }
 
 // .text:0x00091058 size:0x188
 void MapPropBounceStart(Item1028* item) {
-    Tracker1028* tracker = lbl_2_bss_1A8248;
+    Tracker1028* tracker = gMissionTracker;
     MenuModelSetVisible(item->_78, 1);
     MapPropSetAnim16(item->_78, 1);
     MapPropSetAmbientMode(item->_78, 0);
@@ -522,7 +522,7 @@ void MapPropBounceStart(Item1028* item) {
 
 // .text:0x00090EC4 size:0x194
 void MapPropBounce(Item1028* item) {
-    MenuTask1028* task = lbl_803CC1B8;
+    MenuTask1028* task = gCurrentTask;
     MenuTask1028* sub;
     Mtx mtx;
     Vec step;
@@ -536,12 +536,12 @@ void MapPropBounce(Item1028* item) {
     item->_00.z -= step.z;
     if (item->_00.y >= 0.0f) {
         ChallengeAddCoins(lbl_2_data_38BC[0]);
-        if (lbl_2_bss_1A8248->_43BE < 999) {
+        if (gMissionTracker->_43BE < 999) {
             sub = fn_800B0A5C_insertQueue(ChallengeCoinCountUpTask, 2);
             sub->_28 = 0;
             task->_10 = 0;
         } else {
-            lbl_2_bss_1A824C->_197740 = 1;
+            gMenuScene->_197740 = 1;
         }
         item->_90 = 2;
     }
@@ -701,7 +701,7 @@ void MapPropsClear(void) {
     Item1028* item;
     s32 i;
     for (i = 0; i < 29; i++) {
-        item = &lbl_2_bss_1A8248->_21E0[i];
+        item = &gMissionTracker->_21E0[i];
         memset(item, 0, sizeof(Item1028));
         item->_78 = i;
         item->_7C = i;
@@ -729,7 +729,7 @@ void InitMapProps(void) {
     Item1028* item;
     s32 i;
     for (i = 0; i < 29; i++) {
-        item = &lbl_2_bss_1A8248->_21E0[i];
+        item = &gMissionTracker->_21E0[i];
         item->_78 = i;
         item->_7C = i;
         item->_84 = 0.0f;
@@ -753,7 +753,7 @@ void InitMapProps(void) {
 
 // .text:0x00090428 size:0x80
 void PlaceMapProp(s32 index) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     memcpy(item, &lbl_2_data_3198[index]._00, sizeof(Vec));
     item->_30 = 0.0f;
     item->_28 = lbl_2_data_3198[index]._0C;
@@ -761,7 +761,7 @@ void PlaceMapProp(s32 index) {
 
 // .text:0x000903A8 size:0x80
 void MapPropResetPos(s32 index) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     memcpy(item, &lbl_2_data_369C[index]._00, sizeof(Vec));
     item->_30 = 0.0f;
     item->_28 = lbl_2_data_369C[index]._0C;
@@ -769,7 +769,7 @@ void MapPropResetPos(s32 index) {
 
 // .text:0x0009033C size:0x6C
 void SetMapPropPos(s32 index, Vec* pos, f32 arg2) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     memcpy(item, pos, sizeof(Vec));
     item->_28 = arg2;
     item->_30 = 0.0f;
@@ -778,28 +778,28 @@ void SetMapPropPos(s32 index, Vec* pos, f32 arg2) {
 
 // .text:0x0009007C size:0x2C0
 void MapPropDebugPadMove(void) {
-    s32 index = lbl_2_bss_1A824C->_1972BE;
+    s32 index = gMenuScene->_1972BE;
     MapPropPadMove(index);
     MapPropStepForward(index);
 }
 
 // .text:0x0008FE9C size:0x1E0
 void MapPropPadMove(s32 index) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     Vec pos;
     Vec diff;
     memcpy(&pos, item, sizeof(Vec));
     PSVECSubtract(&pos, &lbl_2_data_308F4, &diff);
     diff.x *= -1.0f;
     diff.z *= -1.0f;
-    pos.x += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickX / 768.0f;
-    pos.z += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickY / 768.0f;
+    pos.x += gPadStates[gMenuScene->_197863].sticks.stickX / 768.0f;
+    pos.z += gPadStates[gMenuScene->_197863].sticks.stickY / 768.0f;
     if (diff.x != 0.0f || diff.z != 0.0f) {
         lbl_2_bss_B640 = MenuAtan2Safe(diff.z, diff.x);
     }
-    if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & 0x40) {
+    if (gPadStates[gMenuScene->_197863].repeat & 0x40) {
         pos.y -= 0.05f;
-    } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & 0x20) {
+    } else if (gPadStates[gMenuScene->_197863].repeat & 0x20) {
         pos.y += 0.05f;
     }
     memcpy(&lbl_2_data_308F4, item, sizeof(Vec));
@@ -811,7 +811,7 @@ void MapPropPadMove(s32 index) {
 
 // .text:0x0008FDB0 size:0xEC
 void MapPropStepForward(s32 index) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     Mtx mtx;
     Vec step;
     if (!(item->_30 <= 0.0f)) {
@@ -841,7 +841,7 @@ void MapPropsSyncModels(void) {
     for (i = 0; i < lbl_2_bss_340140->_3078; i++) {
         if (lbl_2_bss_340140->_2D94 != NULL) {
             shadow = &lbl_2_bss_340140->_2D94[i];
-            item = &lbl_2_bss_1A8248->_21E0[i];
+            item = &gMissionTracker->_21E0[i];
             memcpy(&shadow->_04, item, sizeof(Vec));
             shadow->_14 = item->_28;
             shadow->_26 = item->_AA;
@@ -1067,25 +1067,25 @@ f32 MapPropGetAnimTimeLeft(s32 index) {
 
 // .text:0x0008F758 size:0x1C
 void MapPropSetAnimRestartMode(s32 index, u8 value) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     item->_A8 = value;
 }
 
 // .text:0x0008F73C size:0x1C
 void fn_2_8F73C(s32 index, u8 value) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     item->_B4 = value;
 }
 
 // .text:0x0008F720 size:0x1C
 u8 fn_2_8F720(s32 index) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     return item->_B4;
 }
 
 // .text:0x0008F6D0 size:0x50
 void MapPropSetAmbientMode(s32 index, s32 kind) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     Shadow1028* shadows = getShadows();
     if (shadows != NULL) {
         item->_A6 = 0;
@@ -1109,7 +1109,7 @@ void MapPropAmbientOverrideOn(s32 index) {
 
 // .text:0x0008F528 size:0x118
 void MapPropAmbientFadeInFixed(s32 index) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     GXColor color = lbl_800F7478[0].ambient;
     s32 alpha;
     switch (item->_A6) {
@@ -1137,7 +1137,7 @@ void MapPropAmbientFadeInFixed(s32 index) {
 
 // .text:0x0008F3D4 size:0x154
 void MapPropAmbientFadeOut(s32 index) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     GXColor color = lbl_800F7478[0].ambient;
     s32 alpha;
     switch (item->_A6) {
@@ -1171,7 +1171,7 @@ void MapPropAmbientFadeOut(s32 index) {
 
 // .text:0x0008F27C size:0x158
 void MapPropAmbientFadeInShow(s32 index) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     GXColor color = lbl_800F7478[0].ambient;
     s32 alpha;
     switch (item->_A6) {
@@ -1203,7 +1203,7 @@ void MapPropAmbientFadeInShow(s32 index) {
 
 // .text:0x0008F0F4 size:0x188
 void MapPropAmbientFadeOutRelease(s32 index) {
-    Item1028* item = &lbl_2_bss_1A8248->_21E0[index];
+    Item1028* item = &gMissionTracker->_21E0[index];
     GXColor color = lbl_800F7478[0].ambient;
     s32 alpha;
     switch (item->_A6) {

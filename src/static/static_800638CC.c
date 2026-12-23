@@ -52,7 +52,7 @@ static struct {
     /* 0x120 */ u8 _120[8];
 } lbl_802E4BC0;
 
-extern MbFielders lbl_8036E548;
+extern MbFielders gModelSystem;
 extern s32 lbl_803CBD0C;
 
 extern BOOL ModelPartTransformPoint(s32 fielder, s32 bone, Vec* out);
@@ -130,7 +130,7 @@ s32 ContactTestPlayer(s8 fielder, Vec* pos, Vec* prev) {
     f32 spread;
     f32 depth;
 
-    f = lbl_8036E548.fielders[fielder];
+    f = gModelSystem.fielders[fielder];
     t = &lbl_802E4BC0.tracks[fielder];
     ret = 0;
     for (i = 0; i < 3; i++) {

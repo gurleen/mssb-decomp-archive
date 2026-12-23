@@ -77,7 +77,7 @@ SprtProj* lbl_803CBB40 = lbl_802FE918;
 GDCurrentDL* lbl_803CC1E4;
 s32 lbl_803CC1E0;
 u32* lbl_803CC1D8[2];
-s32 lbl_803CC1D4;
+s32 gSprtLayer;
 s32 lbl_803CC1D0;
 s32 lbl_803CC1CC;
 s32 lbl_803CC1C8;
@@ -101,7 +101,7 @@ static inline void SetProjection(SprtProj* proj, Mtx44 m, s32 type) {
 static inline void ReserveSprite(s32 size) {
     size -= lbl_803CC1C0->end - lbl_803CC1C0->pDisplayListData;
     if (size > 0) {
-        if (AllocateSprite(lbl_803CC1D4, size) > 0) {
+        if (AllocateSprite(gSprtLayer, size) > 0) {
             OSPanic("sprt.c", 415, "SPRITE BUFFER OVERFLOW\n");
         }
     }
@@ -254,12 +254,12 @@ void SprtInitLayers(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32*
         front += n;
         back += n;
     }
-    lbl_803CC1D4 = lbl_803CBB30;
+    gSprtLayer = lbl_803CBB30;
     lbl_803CC1E4 = &lbl_803006F8[SPRT_BANK_SIZE * lbl_803CC1C4];
-    SetLayerPointers(lbl_803CC1D4);
+    SetLayerPointers(gSprtLayer);
     lbl_803CC1C0->end = lbl_803CC1E4[0].begin + lbl_803CC1E0;
-    while (lbl_803CC1D4 != 0) {
-        lbl_803CC1D4--;
+    while (gSprtLayer != 0) {
+        gSprtLayer--;
         lbl_803CC1C0--;
         lbl_803CBB34--;
         lbl_803CBB38--;
@@ -316,13 +316,13 @@ void SprtFlushFrame(void) {
             }
             lbl_803CC1C0++;
         }
-        lbl_803CC1D4 = lbl_803CBB30;
+        gSprtLayer = lbl_803CBB30;
         lbl_803CC1C4 ^= 1;
         lbl_803CC1E4 = &lbl_803006F8[SPRT_BANK_SIZE * lbl_803CC1C4];
-        SetLayerPointers(lbl_803CC1D4);
+        SetLayerPointers(gSprtLayer);
         lbl_803CC1C0->end = lbl_803CC1E4[0].begin + lbl_803CC1E0;
-        while (lbl_803CC1D4 != 0) {
-            lbl_803CC1D4--;
+        while (gSprtLayer != 0) {
+            gSprtLayer--;
             lbl_803CC1C0--;
             lbl_803CBB34--;
             lbl_803CBB38--;
@@ -334,9 +334,9 @@ void SprtFlushFrame(void) {
             lbl_803CBB34->_80 = -1;
             memcpy(lbl_803CBB38, lbl_803CBB34, sizeof(SprtState));
             if (lbl_803CC1D8[lbl_803CC1C4] != NULL) {
-                lbl_803CC1C0->length = lbl_803CC1D8[lbl_803CC1C4][lbl_803CC1D4];
+                lbl_803CC1C0->length = lbl_803CC1D8[lbl_803CC1C4][gSprtLayer];
                 lbl_803CC1C0->begin = lbl_803CC1C0->end - lbl_803CC1C0->length;
-                if (lbl_803CC1D4 != 0) {
+                if (gSprtLayer != 0) {
                     lbl_803CC1C0[-1].end = lbl_803CC1C0->begin;
                 }
             }
@@ -348,7 +348,7 @@ void SprtFlushFrame(void) {
 
 // .text:0x800B24D4 size:0x48
 void SprtSetLayer(s32 index) {
-    lbl_803CC1D4 = index;
+    gSprtLayer = index;
     SetLayerPointers(index);
 }
 

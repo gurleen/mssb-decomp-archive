@@ -278,9 +278,9 @@ typedef struct TexFile0730 {
 } TexFile0730;
 
 extern TexFile0730 lbl_2_bss_1034C;
-extern MenuSubTable* lbl_2_bss_1A8230;
-extern MenuMainTable* lbl_2_bss_1A8234;
-extern MenuWork* lbl_2_bss_1A824C;
-extern MenuWork lbl_2_bss_1A8250;
+extern MenuSubTable* gMenuGrid2;
+extern MenuMainTable* gMenuGrid;
+extern MenuWork* gMenuScene;
+extern MenuWork gMenuSceneBuf;
 
 #endif // !__MENUS_WORK_H_

@@ -100,10 +100,10 @@ extern void minigamesSetSomePointers2(void);
 extern void ClearCameraSetupHook(void);
 extern void ModelSlotClearTevHook(s8);
 extern void ModelClearAllTevHooks(void);
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 extern u16 lbl_3_data_81FC[0x39];
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 gSfxVolumes[0x10];
 extern u8 lbl_3_data_21278[2];
 extern u8 lbl_3_data_2127C[8][5];
 extern u8 lbl_3_data_21984[8];
@@ -185,8 +185,8 @@ void StarDashTick(void) {
         fn_3_13B9C4();
         break;
     }
-    if (lbl_3_common_bss_34C58._30 != 0) {
-        lbl_3_common_bss_34C58._30--;
+    if (gMusicState._30 != 0) {
+        gMusicState._30--;
     }
 }
 
@@ -222,7 +222,7 @@ void StarDashLoad(void) {
         g_Minigame.pointsReqToWin_challenge = 0;
         g_Minigame.minigamePlayerSelectedOrder = -1;
         g_Minigame.rosterID = -1;
-        lbl_3_common_bss_34C58._30 = 0;
+        gMusicState._30 = 0;
         if (!g_Minigame.multiPlayerInd) {
             g_Minigame._17C4 = lbl_3_data_21984[g_Minigame.soloMinigameDifficulty] * 60;
             strength = lbl_3_data_2127C[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
@@ -396,7 +396,7 @@ void StarDashTimeUpStep(void) {
         if (g_Minigame._17C4 == 0) {
             g_Minigame.turnOverStatus = 1;
             MinigameQueueBanner(3, 0);
-            sndFXStart(0x1BE, lbl_800EFBA4[7], 0x3F);
+            sndFXStart(0x1BE, gSfxVolumes[7], 0x3F);
         }
     } else {
         if (g_Minigame.turnOverStatus == 1) {
@@ -828,9 +828,9 @@ void StarDashStarsUpdate(void) {
             g_Minigame.wallBall_coinVelocity[i].x = 0.0f;
             g_Minigame.wallBall_coinVelocity[i].y = RandomF32_Game_Range(lbl_3_data_219B8[0], lbl_3_data_219B8[1]);
             g_Minigame.wallBall_coinsVisibleFrameCounter[i] = 0;
-            if (lbl_3_common_bss_34C58._30 == 0) {
+            if (gMusicState._30 == 0) {
                 PlayMinigameSE(0x2E9);
-                lbl_3_common_bss_34C58._30 = lbl_3_data_88DC[1];
+                gMusicState._30 = lbl_3_data_88DC[1];
             }
         }
     }
@@ -985,7 +985,7 @@ void StarDashBigObjUpdate(void) {
             g_Minigame.wallBall_coinsVisibleFrameCounter[coin] = 0;
         }
         PlayMinigameSE(0x30A);
-        lbl_3_common_bss_34C58._30 = lbl_3_data_88DC[1];
+        gMusicState._30 = lbl_3_data_88DC[1];
         bag->active = FALSE;
     }
 }
@@ -1790,8 +1790,8 @@ void StarDashPlayerCollide(void) {
         seg.dst.y = 1.0f;
         seg.dst.z = fielder->pos.z;
         if ((type = checkCollision(&seg, &col, 0, FALSE) & 0x7F) == 2 || type == 3 || type == 7 || type == 8 || type == 5) {
-            dx = lbl_3_data_4444[4].x - fielder->pos.x;
-            dz = lbl_3_data_4444[4].x - fielder->pos.z;
+            dx = g_BaseCoords[4].x - fielder->pos.x;
+            dz = g_BaseCoords[4].x - fielder->pos.z;
             dist = dolsqrtf2(dx * dx + dz * dz);
             if (0.0f == dist) {
                 fielder->pos.x = lbl_3_data_2198C[i][0];
@@ -2526,7 +2526,7 @@ void StarDashAiUpdate(void) {
         quadrant = StarDashAiQuadrant(px, pz);
         switch (ai->cpu[i]._6) {
         case 0:
-            if (lbl_803CBBC0 != 0 && g_FieldingLogic._000[i]._08 <= lbl_3_data_21B28[strength] &&
+            if (gFrameBufferIndex != 0 && g_FieldingLogic._000[i]._08 <= lbl_3_data_21B28[strength] &&
                 (g_Minigame._1D72 == 0 || i == g_Minigame._1D6D || fn_3_135520(px, pz, 5.0f) == 0)) {
                 g_Minigame._1D7C[character].buttonInput = g_Minigame._1D7C[character].newButtonInput |= 0x200;
             }
@@ -2694,7 +2694,7 @@ void StarDashHazardTexAnimate(void) {
     int value;
     int i;
 
-    lbl_3_bss_B704 += (lbl_80366158._28 == 0);
+    lbl_3_bss_B704 += (gSystem._28 == 0);
     if ((lbl_3_bss_B704 & 1) == 0) {
         value = lbl_3_bss_B740[TexelOffset4x4(0, 0, 4, 4)];
         value += lbl_3_data_26580 * 2;
@@ -2718,7 +2718,7 @@ void StarDashHazardTevHook(void* arg0, GXTevStageID* stage, GXTexCoordID* coord,
     int value;
     int i;
 
-    lbl_3_bss_B704 += (lbl_80366158._28 == 0);
+    lbl_3_bss_B704 += (gSystem._28 == 0);
     if ((lbl_3_bss_B704 & 1) == 0) {
         value = lbl_3_bss_B740[TexelOffset4x4(0, 0, 4, 4)];
         value += lbl_3_data_26580 * 2;

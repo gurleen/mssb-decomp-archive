@@ -45,13 +45,13 @@ static inline int currentBatterRosterIndex(void) {
 void PracticeFreeSetup(void) {
     switch (g_Practice.practiceState) {
     case 0:
-        lbl_8036E548._2D77 = 0;
-        lbl_8036E548._2D7B = 0;
-        lbl_8036E548._2D7C = 0;
-        lbl_3_common_bss_32724._9C = 0;
+        gModelSystem._2D77 = 0;
+        gModelSystem._2D7B = 0;
+        gModelSystem._2D7C = 0;
+        gGameScene._9C = 0;
         g_Practice._1D9 = 0;
         g_Practice._1C7 = 0;
-        lbl_8036E548._307D = 0;
+        gModelSystem._307D = 0;
         PracticeFreeSetupRoster();
         PracticeFreeInitTeams();
         ModelRelease(9);

@@ -35,7 +35,7 @@ extern struct {
 extern struct {
     /* 0x000 */ u8 _000[0xE56];
     /* 0xE56 */ s8 _E56;
-} lbl_8036E548;
+} gModelSystem;
 
 extern u8 lbl_800FE930[2][6];
 extern u8 lbl_800FE5D4[12];
@@ -116,18 +116,18 @@ void CaptainSelectStep(void) {
     s32 j;
     s32 ok;
 
-    switch (lbl_803CBBCC->substep) {
+    switch (gMenuState->substep) {
     case 0:
-        if (lbl_803CBBCC->previousStep == 12 && g_d_GameSettings.GameModeSelected == 5 && lbl_803C66B0.active[0] != 0) {
+        if (gMenuState->previousStep == 12 && g_d_GameSettings.GameModeSelected == 5 && gPadStep.active[0] != 0) {
             break;
         }
         CaptainSelectInit();
-        lbl_803CBBCC->substep++;
+        gMenuState->substep++;
     case 1:
-        lbl_803CBBCC->substep = 2;
+        gMenuState->substep = 2;
         CaptainSelectSetup();
         CaptainSelectShowPanel();
-        if (lbl_803CBBCC->previousStep == 5 || (lbl_803CBBCC->previousStep == 12 && g_d_GameSettings.GameModeSelected == 5)) {
+        if (gMenuState->previousStep == 5 || (gMenuState->previousStep == 12 && g_d_GameSettings.GameModeSelected == 5)) {
             CaptainSelectResetPicks();
         }
         changeScene(1, 6);
@@ -139,7 +139,7 @@ void CaptainSelectStep(void) {
         break;
     case 4:
         if (g_d_GameSettings.GameModeSelected != 5) {
-            if (!lbl_2_bss_100B8._40[0] || !lbl_2_bss_100B8._40[1] || lbl_803C66B0.active[0] != 0 || lbl_803C66B0.active[1] != 0) {
+            if (!lbl_2_bss_100B8._40[0] || !lbl_2_bss_100B8._40[1] || gPadStep.active[0] != 0 || gPadStep.active[1] != 0) {
                 break;
             }
             RequestMovie(0, 7);
@@ -150,16 +150,16 @@ void CaptainSelectStep(void) {
             }
             lbl_2_bss_100B4[0] = 1;
             lbl_803CBCD8._5 = 1;
-            lbl_8034E9A0._48B1 = 1;
+            gGameSetup._48B1 = 1;
             changeScene(3, 6);
         }
-        lbl_803CBBCC->substep = 5;
+        gMenuState->substep = 5;
         break;
     case 5:
         if (lbl_2_bss_100B4[1] != 0) {
             break;
         }
-        if (lbl_803297E0.pause._27) {
+        if (gPauseMenu.pause._27) {
             if (g_d_GameSettings.GameModeSelected == 5) {
                 ok = fn_8004D93C(0);
             } else {
@@ -178,47 +178,47 @@ void CaptainSelectStep(void) {
                 break;
             }
         }
-        lbl_803CBBCC->substep = 6;
+        gMenuState->substep = 6;
     case 6:
         if (g_d_GameSettings.GameModeSelected != 5 && NoMovieRequested() == 0) {
             break;
         }
-        if (lbl_803C66B0.active[0] != 0 || lbl_803C66B0.active[1] != 0) {
+        if (gPadStep.active[0] != 0 || gPadStep.active[1] != 0) {
             break;
         }
-        if (lbl_803297E0.pause._27) {
+        if (gPauseMenu.pause._27) {
             MenuResetModelSystem();
-            lbl_8034E9A0._48AD = 1;
-            lbl_803C66B0.mode = 0;
-            memset(lbl_803C66B0.rows[0].port, 0, sizeof(lbl_803C66B0.rows[0].port));
-            lbl_8034E9A0._4755 = 3;
+            gGameSetup._48AD = 1;
+            gPadStep.mode = 0;
+            memset(gPadStep.rows[0].port, 0, sizeof(gPadStep.rows[0].port));
+            gGameSetup._4755 = 3;
             LoopSound0Stop();
             PopSoundGroupsToBase();
             SpaniUnregister(15);
             SpaniUnregister(18);
             SpaniUnregister(9);
             SpaniUnregister(6);
-            lbl_8034E9A0._48AF = 1;
-            lbl_8034E9A0._48B1 = 1;
-            lbl_8034E978._26 = 1;
-            lbl_803297E0.pause._27 = 0;
+            gGameSetup._48AF = 1;
+            gGameSetup._48B1 = 1;
+            gScreenBanner._26 = 1;
+            gPauseMenu.pause._27 = 0;
             MenuSetState_menus(4);
             break;
         }
-        lbl_8034E9A0._48AD = 1;
-        lbl_803C66B0.mode = 0;
-        memset(lbl_803C66B0.rows[0].port, 0, sizeof(lbl_803C66B0.rows[0].port));
-        lbl_8034E9A0._4755 = 3;
+        gGameSetup._48AD = 1;
+        gPadStep.mode = 0;
+        memset(gPadStep.rows[0].port, 0, sizeof(gPadStep.rows[0].port));
+        gGameSetup._4755 = 3;
         if (g_d_GameSettings.GameModeSelected != 5) {
-            lbl_8034E9A0._472A = 0;
-            HeapSetLow(lbl_8034E9A0._46E8);
+            gGameSetup._472A = 0;
+            HeapSetLow(gGameSetup._46E8);
             MenuResetModelSystem();
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 9; j++) {
                     if (j == 0) {
-                        lbl_803C6724.character[i][j] = lbl_8034E9A0.captains[i];
+                        gTeamPicks.character[i][j] = gGameSetup.captains[i];
                     } else {
-                        lbl_803C6724.character[i][j] = -1;
+                        gTeamPicks.character[i][j] = -1;
                     }
                 }
             }
@@ -228,26 +228,26 @@ void CaptainSelectStep(void) {
             MenuSetState_menus(10);
             break;
         }
-        lbl_8034E9A0._48AF = 1;
+        gGameSetup._48AF = 1;
         GameSetPlayerPorts();
-        if (lbl_8036E548._E56 != lbl_8034E9A0.captains[0]) {
+        if (gModelSystem._E56 != gGameSetup.captains[0]) {
             lbl_2_bss_100B8._14[0] = 1;
         }
         CaptainSelectCopyPicksToRoster();
         changeScene(4, 6);
-        lbl_8034E978._26 = 1;
-        lbl_8034E9A0._48B2 = 1;
-        lbl_8034E9A0._48AF = 1;
-        HeapSetLow(lbl_8034E9A0._46E8);
+        gScreenBanner._26 = 1;
+        gGameSetup._48B2 = 1;
+        gGameSetup._48AF = 1;
+        HeapSetLow(gGameSetup._46E8);
         MenuResetModelSystem();
         LoopSound0Stop();
         SpaniFree(15);
         SpaniFree(18);
         SpaniFree(9);
         SpaniFree(6);
-        HeapSetBounds(lbl_8034E9A0._46F0, lbl_8034E9A0._46F4);
+        HeapSetBounds(gGameSetup._46F0, gGameSetup._46F4);
         PopSoundGroupsToBase();
-        HeapFreeLow(lbl_800EF808.groups[0x25]);
+        HeapFreeLow(gSoundSystem.groups[0x25]);
         lbl_800E877C._30 = 0;
         lbl_800E877C._32 = 0;
         MenuSetState_menus(16);
@@ -258,7 +258,7 @@ void CaptainSelectStep(void) {
         }
         lbl_2_bss_100B8._40[0] = 1;
         lbl_2_bss_100B8._40[1] = 1;
-        if (lbl_803C66B0.active[0] != 0 || lbl_803C66B0.active[1] != 0) {
+        if (gPadStep.active[0] != 0 || gPadStep.active[1] != 0) {
             break;
         }
         if (g_d_GameSettings.GameModeSelected == 5) {
@@ -269,29 +269,29 @@ void CaptainSelectStep(void) {
         if (ok == 0) {
             break;
         }
-        lbl_803CBBCC->substep = 9;
+        gMenuState->substep = 9;
     case 9:
         if (g_d_GameSettings.GameModeSelected == 5) {
-            if (lbl_803C50E8._47) {
-                lbl_8034E978._26 = 1;
+            if (gSaveState._47) {
+                gScreenBanner._26 = 1;
             }
             lbl_803CBCD8._5 = 1;
-            lbl_8034E9A0._48B1 = 1;
-            HeapSetLow(lbl_8034E9A0._46E8);
+            gGameSetup._48B1 = 1;
+            HeapSetLow(gGameSetup._46E8);
             MenuSetState_menus(12);
             break;
         }
-        lbl_8034E978._26 = 1;
+        gScreenBanner._26 = 1;
         fn_80021AC4();
         CaptainSelectResetPadStep();
         MenuSetState_menus(5);
         break;
     case 10:
         fn_800B0A5C_insertQueue(MessageWindowCreate, 0x3000);
-        lbl_803CBBCC->substep = 11;
+        gMenuState->substep = 11;
         break;
     case 11:
-        switch (MessageWindowPollYesNo(lbl_8034E9A0.pads[lbl_8034E9A0.ports[lbl_803CBD24._4]].pressed)) {
+        switch (MessageWindowPollYesNo(gGameSetup.pads[gGameSetup.ports[lbl_803CBD24._4]].pressed)) {
         case 0:
             break;
         case 1:
@@ -308,15 +308,15 @@ void CaptainSelectStep(void) {
             lbl_2_bss_100B8._40[1] = 1;
             lbl_2_bss_100B8._40[0] = 1;
             changeScene(15, 6);
-            lbl_803CBBCC->substep = 5;
+            gMenuState->substep = 5;
             break;
         case 2:
             MessageWindowRequestClose();
             break;
         case 4:
             lbl_803CBD24._4 = 0;
-            lbl_803CBBCC->substep = 2;
-            lbl_803297E0.pause._27 = 0;
+            gMenuState->substep = 2;
+            gPauseMenu.pause._27 = 0;
             break;
         }
         break;
@@ -325,29 +325,29 @@ void CaptainSelectStep(void) {
 
 // .text:0x00012CD8 size:0x2B0
 void CaptainSelectSetup(void) {
-    if (lbl_803CBBCC->previousStep == 5) {
+    if (gMenuState->previousStep == 5) {
         lbl_2_bss_F410._10[0] = 0;
         lbl_2_bss_F410._10[1] = 1;
     }
-    lbl_8034E9A0._48AD = 0;
+    gGameSetup._48AD = 0;
     if (g_d_GameSettings.GameModeSelected == 5) {
         g_d_GameSettings._10 = 0;
         lbl_2_bss_100B8._2D = 1;
     } else {
         lbl_2_bss_100B8._2D = 2;
     }
-    lbl_803C66B0.mode = 1;
-    lbl_8034E9A0._4755 = 0;
+    gPadStep.mode = 1;
+    gGameSetup._4755 = 0;
     CaptainSelectSaveHeapBounds();
     TeamSelectModelsStartLoadTask();
     if (g_d_GameSettings.GameModeSelected == 5) {
         TeamSelectFindCaptain();
     }
     if (g_d_GameSettings.GameModeSelected == 5) {
-        fn_8004D990(lbl_8034E9A0.ports[0], 0, lbl_80361B20._F4);
+        fn_8004D990(gGameSetup.ports[0], 0, lbl_80361B20._F4);
         fn_8004D460(0, lbl_2_bss_F410._10[0]);
     }
-    lbl_8034E9A0.setupFlags[1] = 1;
+    gGameSetup.setupFlags[1] = 1;
 }
 
 // .text:0x00012C34 size:0xA4
@@ -400,17 +400,17 @@ void CaptainSelectPollPads(void) {
 void CaptainSelectCheckDone(void) {
     if (lbl_2_bss_100B8._10[2]) {
         lbl_2_bss_100B8._10[2] = 0;
-        PlayCharSelectVoice(lbl_8034E9A0.captains[0]);
+        PlayCharSelectVoice(gGameSetup.captains[0]);
     }
     if (lbl_2_bss_100B8._10[3]) {
         lbl_2_bss_100B8._10[3] = 0;
-        PlayCharSelectVoice(lbl_8034E9A0.captains[1]);
+        PlayCharSelectVoice(gGameSetup.captains[1]);
     }
     if (lbl_2_bss_100B8._10[0] && lbl_2_bss_100B8._10[1]) {
         if (g_d_GameSettings.GameModeSelected != 5) {
             lbl_2_bss_100B4[0] = 1;
         }
-        lbl_803CBBCC->substep = 4;
+        gMenuState->substep = 4;
         if (g_d_GameSettings._10 == 0) {
             lbl_2_bss_100B8._10[1] = 0;
             lbl_2_bss_100B8._10[3] = 0;
@@ -436,14 +436,14 @@ void CaptainSelectClearPickState(void) {
 
 // .text:0x000129AC size:0x24
 void CaptainSelectSaveHeapBounds(void) {
-    lbl_8034E9A0._46E8 = lbl_803C7898.lo;
-    lbl_8034E9A0._46EC = lbl_803C7898.hi;
+    gGameSetup._46E8 = gHeap.lo;
+    gGameSetup._46EC = gHeap.hi;
 }
 
 // .text:0x00012988 size:0x24
 void ModeSelectSaveHeapBounds(void) {
-    lbl_8034E9A0._46F0 = lbl_803C7898.lo;
-    lbl_8034E9A0._46F4 = lbl_803C7898.hi;
+    gGameSetup._46F0 = gHeap.lo;
+    gGameSetup._46F4 = gHeap.hi;
 }
 
 // .text:0x000123CC size:0x5BC
@@ -452,19 +452,19 @@ void CaptainSelectInit(void) {
     s32 j;
     s32 prev;
 
-    memset(lbl_8034E9A0._4757, 0, sizeof(lbl_8034E9A0._4757));
-    lbl_8034E9A0.stars[1] = 0;
-    lbl_8034E9A0.stars[0] = 0;
+    memset(gGameSetup._4757, 0, sizeof(gGameSetup._4757));
+    gGameSetup.stars[1] = 0;
+    gGameSetup.stars[0] = 0;
     if (g_d_GameSettings.GameModeSelected == 5) {
         lbl_803C5EA4._36 = 1;
         lbl_803C5EA4._37 = lbl_803C5EA4._38;
         lbl_803C5EA4._38 = 5;
     }
-    if (lbl_803CBBCC->previousStep == 5 || (lbl_803CBBCC->previousStep == 12 && g_d_GameSettings.GameModeSelected == 5)) {
+    if (gMenuState->previousStep == 5 || (gMenuState->previousStep == 12 && g_d_GameSettings.GameModeSelected == 5)) {
         CaptainSelectClearPickState();
-        lbl_8034E9A0._472A = 0xFF;
-        lbl_8034E9A0.captains[1] = -1;
-        lbl_8034E9A0.captains[0] = -1;
+        gGameSetup._472A = 0xFF;
+        gGameSetup.captains[1] = -1;
+        gGameSetup.captains[0] = -1;
         CaptainSelectResetPicks();
         switch (lbl_2_bss_100B8._20) {
         case 0:
@@ -473,14 +473,14 @@ void CaptainSelectInit(void) {
         case 2:
         case 3:
         case 4:
-            lbl_8034E9A0._4729 = 0;
+            gGameSetup._4729 = 0;
             g_d_GameSettings._10 = 0;
             lbl_803C5EA4._05 = 0;
             break;
         }
         memset(&lbl_2_bss_100B8, 0, sizeof(lbl_2_bss_100B8));
-        lbl_803C6724._00[1] = 0;
-        lbl_803C6724._00[0] = 0;
+        gTeamPicks._00[1] = 0;
+        gTeamPicks._00[0] = 0;
         if (g_d_GameSettings.GameModeSelected != 5) {
             RequestMovie(0, 1);
             RequestMovie(1, 1);
@@ -490,8 +490,8 @@ void CaptainSelectInit(void) {
             RequestMovie(0, 1);
             lbl_803CBBC4.step = 1;
         }
-        lbl_803C66B0.teamForPort[0] = 0;
-        lbl_803C66B0.teamForPort[1] = 1;
+        gPadStep.teamForPort[0] = 0;
+        gPadStep.teamForPort[1] = 1;
         lbl_2_bss_F410._10[0] = 0;
         lbl_2_bss_F410._10[1] = 1;
         fn_2_16A48(0, 1);
@@ -506,7 +506,7 @@ void CaptainSelectInit(void) {
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 12; j++) {
-                if (lbl_8034E9A0.captains[i] == lbl_800FE5D4[j]) {
+                if (gGameSetup.captains[i] == lbl_800FE5D4[j]) {
                     lbl_2_bss_F410._10[i] = j;
                     break;
                 }
@@ -524,18 +524,18 @@ void CaptainSelectInit(void) {
         if (g_d_GameSettings._10 == 0 && g_d_GameSettings.GameModeSelected != 5) {
             lbl_2_bss_100B8._10[0] = 1;
             lbl_2_bss_100B8._10[2] = 1;
-            lbl_803C66B0.teamForPort[0] = 1;
-            CaptainSelectSetCellOwner(lbl_8034E9A0.ports[0], lbl_8034E9A0.captains[0], 1);
+            gPadStep.teamForPort[0] = 1;
+            CaptainSelectSetCellOwner(gGameSetup.ports[0], gGameSetup.captains[0], 1);
         } else if (g_d_GameSettings.GameModeSelected == 5) {
             lbl_2_bss_100B8._10[0] = 0;
             lbl_2_bss_100B8._10[2] = 0;
-            lbl_803C66B0.teamForPort[0] = 0;
+            gPadStep.teamForPort[0] = 0;
         }
         RequestMovie(0, 8);
         RequestMovie(1, 8);
     }
     lbl_2_bss_100B4[0] = 0;
-    lbl_8034E9A0._472A = 0xFF;
+    gGameSetup._472A = 0xFF;
 }
 
 // .text:0x00012238 size:0x194
@@ -555,9 +555,9 @@ void TeamSelectFindCaptain(void) {
         OSPanic("teamselect.c", 1113, " Captain Not Found ");
     }
     for (i = 0; i < 9; i++) {
-        lbl_803C6724.character[0][i] = lbl_8034E9A0.lineups[captain][0][i];
+        gTeamPicks.character[0][i] = gGameSetup.lineups[captain][0][i];
         starMissionCompletionTracker.slots[i].position = i;
-        lbl_803C6724.position[0][i] = i;
+        gTeamPicks.position[0][i] = i;
     }
     TeamComputeNameIndex(0);
 }
@@ -568,32 +568,32 @@ void CaptainSelectAssignPorts(void) {
 
     memset(ports, 2, 4);
     if (g_d_GameSettings._10 == 0) {
-        ports[lbl_8034E9A0.ports[0]] = 1;
-        if (lbl_8034E9A0.ports[0] == 0) {
+        ports[gGameSetup.ports[0]] = 1;
+        if (gGameSetup.ports[0] == 0) {
             ports[1] = 2;
         } else {
             ports[0] = 2;
         }
     } else {
-        ports[lbl_8034E9A0.ports[1]] = 1;
-        ports[lbl_8034E9A0.ports[0]] = 1;
+        ports[gGameSetup.ports[1]] = 1;
+        ports[gGameSetup.ports[0]] = 1;
     }
     fn_8004EEF4(ports[0], ports[1], ports[2], ports[3], 1);
 }
 
 // .text:0x000120D0 size:0x9C
 void CaptainSelectResetPadStep(void) {
-    lbl_8034E9A0._48AD = 1;
-    lbl_8034E9A0._4755 = 3;
-    lbl_803C66B0.mode = 0;
-    lbl_803C66B0.teamForPort[1] = 0;
-    lbl_803C66B0.teamForPort[0] = 0;
-    lbl_8034E9A0._472A = 0xFF;
-    lbl_8034E9A0._48AF = 1;
-    lbl_8034E9A0._48B1 = 1;
-    memset(lbl_803C66B0.rows[0].port, 0, sizeof(lbl_803C66B0.rows[0].port));
-    lbl_8034E978._26 = 1;
-    HeapSetLow(lbl_8034E9A0._46E8);
+    gGameSetup._48AD = 1;
+    gGameSetup._4755 = 3;
+    gPadStep.mode = 0;
+    gPadStep.teamForPort[1] = 0;
+    gPadStep.teamForPort[0] = 0;
+    gGameSetup._472A = 0xFF;
+    gGameSetup._48AF = 1;
+    gGameSetup._48B1 = 1;
+    memset(gPadStep.rows[0].port, 0, sizeof(gPadStep.rows[0].port));
+    gScreenBanner._26 = 1;
+    HeapSetLow(gGameSetup._46E8);
     g_d_GameSettings._10 = 0;
 }
 
@@ -603,8 +603,8 @@ void CaptainSelectCopyPicksToRoster(void) {
     s8 id;
 
     for (i = 0; i < 9; i++) {
-        id = lbl_803C6724.character[0][i];
-        copyRosterEntry(&inMemRoster[0][i], &lbl_8034E9A0.chars[id / 9][id % 9]);
+        id = gTeamPicks.character[0][i];
+        copyRosterEntry(&inMemRoster[0][i], &gGameSetup.chars[id / 9][id % 9]);
         lbl_80354720[0][i].position = i;
         lbl_80354720[0][i].battingSlot = i;
         lbl_80354720[0][i].rosterIndex = i;

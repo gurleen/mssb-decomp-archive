@@ -8,7 +8,7 @@ wasm.memory.grow(1);
 const memory = new DataView(wasm.memory.buffer);
 const script = wasm.__heap_base.value;
 const practice = wasm.g_Practice.value;
-const scene = wasm.lbl_80366158.value + 0x28;
+const scene = wasm.gSystem.value + 0x28;
 const controls = wasm.g_Controls.value;
 const state = new Uint8Array(wasm.memory.buffer, practice, 0x1f0);
 let checked = 0;

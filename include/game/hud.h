@@ -29,7 +29,7 @@ typedef struct {
     /* 0x4 */ u16 icons[7];
 } PauseOptions; // size: 0x12
 
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 
 extern SpaniDesc lbl_3_data_D648[11];
 extern SpaniDesc lbl_3_data_D7A8[2];

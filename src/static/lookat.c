@@ -43,7 +43,7 @@ extern struct {
     /* 0x0064 */ u8 _0064[0xC04 - 0x64];
     /* 0x0C04 */ LookActor players[13];
     /* 0x2C50 */ LookActor* fielders[13];
-} lbl_8036E548;
+} gModelSystem;
 
 extern void ACTBuildBoneMatrices(LookModel* model, LookBone* bone);
 
@@ -57,7 +57,7 @@ void TurnBoneToPoint(s32 index, Vec* target)
     Vec axis;
     Quaternion q;
     Quaternion q2;
-    LookActor* fielder = lbl_8036E548.fielders[index];
+    LookActor* fielder = gModelSystem.fielders[index];
     LookActor* actor;
     LookModelRef* ref;
     LookModel* model;
@@ -70,10 +70,10 @@ void TurnBoneToPoint(s32 index, Vec* target)
 
     if (fielder != NULL) {
         actor = fielder;
-        ref = &lbl_8036E548.slots[fielder->slot].ref;
+        ref = &gModelSystem.slots[fielder->slot].ref;
     } else {
-        actor = &lbl_8036E548.players[index];
-        ref = &lbl_8036E548.slots[index].ref;
+        actor = &gModelSystem.players[index];
+        ref = &gModelSystem.slots[index].ref;
     }
     model = ref->model;
     boneIndex = actor->headBone;

@@ -19,7 +19,7 @@ typedef struct MenuTask0898 {
     /* 0x28 */ s8 _28;
 } MenuTask0898;
 
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 
 extern struct {
     /* 0x000000 */ u8 _000000[0x197684];
@@ -49,7 +49,7 @@ extern struct {
     /* 0x1978C7 */ s8 _1978C7[20];
     /* 0x1978DB */ s8 _1978DB[20];
     /* 0x1978EF */ s8 _1978EF;
-} *lbl_2_bss_1A824C;
+} *gMenuScene;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x16BE];
@@ -77,7 +77,7 @@ extern struct {
     /* 0x44F1 */ u8 _44F1[0x44FE - 0x44F1];
     /* 0x44FE */ s8 _44FE[6];
     /* 0x4504 */ s8 _4504;
-} *lbl_2_bss_1A8248;
+} *gMissionTracker;
 
 extern struct {
     /* 0x000000 */ u8 _000000[0x16264B];
@@ -92,7 +92,7 @@ extern struct {
     /* 0x16283A */ u8 _16283A[0x162871 - 0x16283A];
     /* 0x162871 */ u8 _162871;
     /* 0x162872 */ u8 _162872;
-} *lbl_2_bss_1A8234;
+} *gMenuGrid;
 
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
@@ -499,7 +499,7 @@ void ChallengeShopSnapshotOwned(void) {
     s32 i;
 
     for (i = 0; i < 20; i++) {
-        lbl_2_bss_1A824C->_1978C7[i] = lbl_2_bss_1A8248->_43C2[i];
+        gMenuScene->_1978C7[i] = gMissionTracker->_43C2[i];
     }
 }
 
@@ -509,25 +509,25 @@ void ChallengeShopBuildOwnedList(void) {
     s32 count;
 
     for (i = 0; i < 20; i++) {
-        lbl_2_bss_1A824C->_1978DB[i] = 0;
+        gMenuScene->_1978DB[i] = 0;
     }
     count = 0;
     for (i = 0; i < 20; i++) {
-        if (lbl_2_bss_1A824C->_1978C7[i] == 0 && lbl_2_bss_1A8248->_43C2[i] == 1 && lbl_2_data_36EC[i] == 1) {
-            lbl_2_bss_1A824C->_1978DB[count++] = i;
+        if (gMenuScene->_1978C7[i] == 0 && gMissionTracker->_43C2[i] == 1 && lbl_2_data_36EC[i] == 1) {
+            gMenuScene->_1978DB[count++] = i;
         }
     }
-    lbl_2_bss_1A824C->_1978EF = count;
+    gMenuScene->_1978EF = count;
 }
 
 // .text:0x00042474 size:0x1C
 void fn_2_42474(void) {
-    lbl_2_bss_1A824C->_1976E4 = 120;
+    gMenuScene->_1976E4 = 120;
 }
 
 // .text:0x00042388 size:0xEC
 void MenuScriptTask(void) {
-    MenuTask0898* task = lbl_803CC1B8;
+    MenuTask0898* task = gCurrentTask;
 
     switch (task->_28) {
     case 0:
@@ -545,8 +545,8 @@ void MenuScriptTask(void) {
         task->_28 = 0;
         break;
     }
-    if (lbl_2_bss_1A824C->_19783F == 1) {
-        ((MenuTask0898*)lbl_803CC1B8)->_0C->_10 = 1;
+    if (gMenuScene->_19783F == 1) {
+        ((MenuTask0898*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
     }
@@ -554,536 +554,536 @@ void MenuScriptTask(void) {
 
 // .text:0x000422FC size:0x8C
 void MenuScriptLoad(s32 index) {
-    lbl_2_bss_1A824C->_197694 = 0;
-    lbl_2_bss_1A824C->_19768C = 0;
-    lbl_2_bss_1A824C->_197690 = 0;
+    gMenuScene->_197694 = 0;
+    gMenuScene->_19768C = 0;
+    gMenuScene->_197690 = 0;
     memcpy(lbl_2_bss_15B8, lbl_2_data_12C0C[index], sizeof(lbl_2_bss_15B8));
-    lbl_2_bss_1A824C->_197684 = lbl_2_bss_15B8;
+    gMenuScene->_197684 = lbl_2_bss_15B8;
 }
 
 // .text:0x00042270 size:0x8C
 void MenuScriptLoadBuffer(s32 index) {
-    lbl_2_bss_1A824C->_197694 = 0;
-    lbl_2_bss_1A824C->_19768C = 0;
-    lbl_2_bss_1A824C->_197690 = 0;
+    gMenuScene->_197694 = 0;
+    gMenuScene->_19768C = 0;
+    gMenuScene->_197690 = 0;
     memcpy(lbl_2_bss_15B8, lbl_2_data_12CE8[index], sizeof(lbl_2_bss_15B8));
-    lbl_2_bss_1A824C->_197684 = lbl_2_bss_15B8;
+    gMenuScene->_197684 = lbl_2_bss_15B8;
 }
 
 // .text:0x00040CB8 size:0x15B8
 s32 MenuScriptStep(void) {
-    MenuTask0898* task = lbl_803CC1B8;
+    MenuTask0898* task = gCurrentTask;
     MenuTask0898* child;
     s32 id;
 
-    if (lbl_2_bss_1A824C->_19768C != 0) {
-        lbl_2_bss_1A824C->_19768C--;
+    if (gMenuScene->_19768C != 0) {
+        gMenuScene->_19768C--;
         return 0;
     }
     while (1) {
-        switch (*lbl_2_bss_1A824C->_197684) {
+        switch (*gMenuScene->_197684) {
         case 0x1:
-            lbl_2_bss_1A824C->_197694 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197694 = 0;
+            gMenuScene->_197684++;
             continue;
         case 0x2:
-            lbl_2_bss_1A824C->_197694 = 1;
+            gMenuScene->_197694 = 1;
             return 1;
         case 0x3:
-            lbl_2_bss_1A824C->_19768C = lbl_2_bss_1A824C->_197684[1];
-            lbl_2_bss_1A824C->_197684 += 2;
+            gMenuScene->_19768C = gMenuScene->_197684[1];
+            gMenuScene->_197684 += 2;
             break;
         case 0x5:
-            StartMenuDialogScript(lbl_2_bss_1A824C->_197684[1]);
+            StartMenuDialogScript(gMenuScene->_197684[1]);
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684 += 2;
+            gMenuScene->_197684 += 2;
             continue;
         case 0x1B:
-            if (lbl_2_bss_1A8248->_44EF == 0) {
-                if (!(lbl_2_bss_1A8248->_4427 & (1 << lbl_2_bss_1A8248->_441E))) {
-                    id = lbl_2_bss_1A8248->_441E + lbl_2_bss_1A8248->_441C * 6 + 75;
-                } else if (!(lbl_2_bss_1A8248->_4426 & (1 << lbl_2_bss_1A8248->_441E))) {
-                    id = lbl_2_bss_1A8248->_441E + lbl_2_bss_1A8248->_441C * 6 + 147;
-                } else if (lbl_2_bss_1A8248->_44FE[lbl_2_bss_1A8248->_441E] == 0) {
-                    id = lbl_2_bss_1A8248->_441E + lbl_2_bss_1A8248->_441C * 6 + 3;
+            if (gMissionTracker->_44EF == 0) {
+                if (!(gMissionTracker->_4427 & (1 << gMissionTracker->_441E))) {
+                    id = gMissionTracker->_441E + gMissionTracker->_441C * 6 + 75;
+                } else if (!(gMissionTracker->_4426 & (1 << gMissionTracker->_441E))) {
+                    id = gMissionTracker->_441E + gMissionTracker->_441C * 6 + 147;
+                } else if (gMissionTracker->_44FE[gMissionTracker->_441E] == 0) {
+                    id = gMissionTracker->_441E + gMissionTracker->_441C * 6 + 3;
                 } else {
-                    id = lbl_2_bss_1A8248->_441E + lbl_2_bss_1A8248->_441C * 6 + 147;
+                    id = gMissionTracker->_441E + gMissionTracker->_441C * 6 + 147;
                 }
-            } else if (lbl_2_bss_1A8248->_44F0 == 0) {
+            } else if (gMissionTracker->_44F0 == 0) {
                 id = 556;
             } else {
                 id = 557;
             }
             StartMenuDialogScript(id);
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x1C:
-            if (MapNodeCharNotOnTeam(lbl_2_bss_1A8248->_16C2) == 1) {
-                id = lbl_2_bss_1A8248->_441E + lbl_2_bss_1A8248->_441C * 6 + 292;
+            if (MapNodeCharNotOnTeam(gMissionTracker->_16C2) == 1) {
+                id = gMissionTracker->_441E + gMissionTracker->_441C * 6 + 292;
             } else {
-                id = lbl_2_bss_1A8248->_441E + lbl_2_bss_1A8248->_441C * 6 + 328;
+                id = gMissionTracker->_441E + gMissionTracker->_441C * 6 + 328;
             }
             StartMenuDialogScript(id);
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x48:
-            if (lbl_2_bss_1A8248->_44EF == 0) {
-                id = lbl_2_bss_1A8248->_441E + lbl_2_bss_1A8248->_441C * 6 + 400;
+            if (gMissionTracker->_44EF == 0) {
+                id = gMissionTracker->_441E + gMissionTracker->_441C * 6 + 400;
             } else {
                 id = 562;
             }
             StartMenuDialogScript(id);
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x1D:
-            if (lbl_2_bss_1A8248->_44EF == 0) {
-                id = lbl_2_bss_1A8248->_441E + lbl_2_bss_1A8248->_441C * 6 + 364;
+            if (gMissionTracker->_44EF == 0) {
+                id = gMissionTracker->_441E + gMissionTracker->_441C * 6 + 364;
             } else {
                 id = 561;
             }
             StartMenuDialogScript(id);
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x1E:
-            if (lbl_2_bss_1A8248->_4504 == 0) {
-                id = lbl_2_bss_1A8248->_441C + lbl_2_bss_1A8248->_442C * 6 + 436;
+            if (gMissionTracker->_4504 == 0) {
+                id = gMissionTracker->_441C + gMissionTracker->_442C * 6 + 436;
             } else {
-                id = lbl_2_bss_1A8248->_441C + lbl_2_bss_1A8248->_442D * 6 + 460;
+                id = gMissionTracker->_441C + gMissionTracker->_442D * 6 + 460;
             }
             StartMenuDialogScript(id);
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x1F:
-            StartMenuDialogScript((lbl_2_bss_1A8248->_441C + lbl_2_bss_1A8248->_442C * 6 + 484));
+            StartMenuDialogScript((gMissionTracker->_441C + gMissionTracker->_442C * 6 + 484));
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x20:
-            StartMenuDialogScript((lbl_2_bss_1A8248->_441C + lbl_2_bss_1A8248->_442D * 6 + 508));
+            StartMenuDialogScript((gMissionTracker->_441C + gMissionTracker->_442D * 6 + 508));
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x49:
-            StartMenuDialogScript((lbl_2_bss_1A8248->_441C + lbl_2_bss_1A8248->_442E * 6 + 532));
+            StartMenuDialogScript((gMissionTracker->_441C + gMissionTracker->_442E * 6 + 532));
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x6:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x7:
-            lbl_2_bss_1A824C->_19783D = 1;
+            gMenuScene->_19783D = 1;
             if (lbl_2_bss_1A823C->_30 == 4) {
                 SetMapWalkerState(0, 0xC);
-                lbl_2_bss_1A8248->_16C0 = lbl_2_bss_1A8248->_16BE;
+                gMissionTracker->_16C0 = gMissionTracker->_16BE;
             } else {
                 MapWalkerSetEvent(0, 1);
             }
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x8:
             if (MapWalkerTakeEvent(0) == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x9:
             child = fn_800B0A5C_insertQueue(ChallengeMapNodeCharRevealPropsTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0xA:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0xF:
             child = fn_800B0A5C_insertQueue(ChallengeMapNodeCharRevealTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x10:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0xB:
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0xC:
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             break;
         case 0xD:
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0xE:
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             break;
         case 0x21:
-            if (lbl_2_bss_1A8248->_43BE < 0x3E7) {
+            if (gMissionTracker->_43BE < 0x3E7) {
                 child = fn_800B0A5C_insertQueue(ChallengeCoinCountUpTask, 2);
             child->_28 = 0;
                 task->_10 = 0;
             } else {
-                lbl_2_bss_1A824C->_197740 = 1;
+                gMenuScene->_197740 = 1;
                 task->_10 = 1;
             }
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x22:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x23:
-            if (lbl_2_bss_1A8248->_43BE > 0) {
+            if (gMissionTracker->_43BE > 0) {
                 child = fn_800B0A5C_insertQueue(ChallengeCoinCountDownTask, 2);
             child->_28 = 0;
                 task->_10 = 0;
             } else {
-                lbl_2_bss_1A824C->_197740 = 1;
+                gMenuScene->_197740 = 1;
                 task->_10 = 1;
             }
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x24:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x25:
             child = fn_800B0A5C_insertQueue(fn_2_3F55C, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x26:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x27:
             child = fn_800B0A5C_insertQueue(fn_2_3F44C, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x28:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x11:
             child = fn_800B0A5C_insertQueue(fn_2_3FDE0, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x12:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x13:
             SetMapWalkerState(1, 0xE);
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x14:
             if (MapWalkerTakeEvent(1) == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x6B:
-            if (lbl_2_bss_1A824C->_197740 == 1) {
-                lbl_2_bss_1A824C->_197740 = 0;
-                lbl_2_bss_1A824C->_197684++;
+            if (gMenuScene->_197740 == 1) {
+                gMenuScene->_197740 = 0;
+                gMenuScene->_197684++;
             }
             break;
         case 0x15:
             SetMapWalkerState(0, 2);
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x16:
             if (MapWalkerTakeEvent(0) == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x17:
             child = fn_800B0A5C_insertQueue(MenuDialogSpeakersShowTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197688 = *lbl_2_bss_1A824C->_197684;
-            *lbl_2_bss_1A824C->_197684 = 0x18;
+            gMenuScene->_197688 = *gMenuScene->_197684;
+            *gMenuScene->_197684 = 0x18;
             continue;
         case 0x18:
             if (task->_10 == 1) {
-                *lbl_2_bss_1A824C->_197684 = lbl_2_bss_1A824C->_197688;
-                lbl_2_bss_1A824C->_197684++;
+                *gMenuScene->_197684 = gMenuScene->_197688;
+                gMenuScene->_197684++;
             }
             break;
         case 0x19:
-            lbl_2_bss_1A824C->_197844 = 2;
-            lbl_2_bss_1A8234->_162871 = 1;
-            lbl_2_bss_1A8234->_162872 = 1;
+            gMenuScene->_197844 = 2;
+            gMenuGrid->_162871 = 1;
+            gMenuGrid->_162872 = 1;
             child = fn_800B0A5C_insertQueue(MenuDialogSpeakersHideTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197688 = *lbl_2_bss_1A824C->_197684;
-            *lbl_2_bss_1A824C->_197684 = 0x1A;
+            gMenuScene->_197688 = *gMenuScene->_197684;
+            *gMenuScene->_197684 = 0x1A;
             continue;
         case 0x1A:
             if (task->_10 == 1) {
-                *lbl_2_bss_1A824C->_197684 = lbl_2_bss_1A824C->_197688;
-                lbl_2_bss_1A824C->_197684++;
+                *gMenuScene->_197684 = gMenuScene->_197688;
+                gMenuScene->_197684++;
             }
             break;
         case 0x29:
             child = fn_800B0A5C_insertQueue(ChallengeMapRevealPropTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197688 = *lbl_2_bss_1A824C->_197684;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197688 = *gMenuScene->_197684;
+            gMenuScene->_197684++;
             continue;
         case 0x2A:
             if (task->_10 == 1) {
-                *lbl_2_bss_1A824C->_197684 = lbl_2_bss_1A824C->_197688;
-                lbl_2_bss_1A824C->_197684++;
+                *gMenuScene->_197684 = gMenuScene->_197688;
+                gMenuScene->_197684++;
             }
             break;
         case 0x2B:
             child = fn_800B0A5C_insertQueue(fn_2_3EA44, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x2C:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x2D:
             child = fn_800B0A5C_insertQueue(fn_2_3E7EC, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x2E:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x2F:
             child = fn_800B0A5C_insertQueue(fn_2_3E918, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x30:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x31:
             child = fn_800B0A5C_insertQueue(fn_2_3F188, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x32:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x33:
             child = fn_800B0A5C_insertQueue(fn_2_3F004, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x34:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x35:
             child = fn_800B0A5C_insertQueue(fn_2_3EEF0, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x36:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x37:
             child = fn_800B0A5C_insertQueue(fn_2_3EDD8, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x38:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x39:
             child = fn_800B0A5C_insertQueue(fn_2_3ECC0, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x3A:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x3B:
             child = fn_800B0A5C_insertQueue(fn_2_3EBA8, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x3C:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x3D:
             child = fn_800B0A5C_insertQueue(fn_2_408BC, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x3E:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x3F:
-            lbl_2_bss_1A824C->_19774C = lbl_2_bss_1A824C->_197684[1];
-            lbl_2_bss_1A8234->_16264E = 1;
-            lbl_2_bss_1A824C->_197684 += 2;
+            gMenuScene->_19774C = gMenuScene->_197684[1];
+            gMenuGrid->_16264E = 1;
+            gMenuScene->_197684 += 2;
             continue;
         case 0x41:
-            lbl_2_bss_1A824C->_19774C = lbl_2_bss_1A824C->_197684[1];
-            lbl_2_bss_1A8234->_16264F = 1;
-            lbl_2_bss_1A824C->_197684 += 2;
+            gMenuScene->_19774C = gMenuScene->_197684[1];
+            gMenuGrid->_16264F = 1;
+            gMenuScene->_197684 += 2;
             continue;
         case 0x40:
-            lbl_2_bss_1A8234->_162838 = 1;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuGrid->_162838 = 1;
+            gMenuScene->_197684++;
             continue;
         case 0x55:
-            lbl_2_bss_1A8234->_162839 = 1;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuGrid->_162839 = 1;
+            gMenuScene->_197684++;
             continue;
         case 0x42:
-            lbl_2_bss_1A824C->_197859 = 0;
-            lbl_2_bss_1A824C->_197857 = lbl_2_bss_1A824C->_197684[1];
-            lbl_2_bss_1A8234->_16264B = 1;
+            gMenuScene->_197859 = 0;
+            gMenuScene->_197857 = gMenuScene->_197684[1];
+            gMenuGrid->_16264B = 1;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684 += 2;
+            gMenuScene->_197684 += 2;
             continue;
         case 0x43:
-            if (lbl_2_bss_1A824C->_197859 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+            if (gMenuScene->_197859 == 1) {
+                gMenuScene->_197684++;
             }
             break;
         case 0x44:
-            if (lbl_2_bss_1A824C->_19774E == lbl_2_bss_1A824C->_197684[1]) {
-                lbl_2_bss_1A824C->_197684 += 2;
+            if (gMenuScene->_19774E == gMenuScene->_197684[1]) {
+                gMenuScene->_197684 += 2;
             }
             break;
         case 0x45:
-            lbl_2_bss_1A8234->_16264D = 1;
+            gMenuGrid->_16264D = 1;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x46:
             child = fn_800B0A5C_insertQueue(fn_2_3BA40, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x47:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x4A:
             SetMapWalkerState(0, 3);
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x4B:
             SetMapWalkerState(0, 3);
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x4C:
             SetMapWalkerState(0, 3);
-            SetMapWalkerState(lbl_2_bss_1A8248->_441E, 7);
-            lbl_2_bss_1A824C->_197684++;
+            SetMapWalkerState(gMissionTracker->_441E, 7);
+            gMenuScene->_197684++;
             continue;
         case 0x4D:
             SetMapWalkerState(0, 3);
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x4E:
             child = fn_800B0A5C_insertQueue(fn_2_3C3EC, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x4F:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x50:
             child = fn_800B0A5C_insertQueue(MapCamFocusNextNodeTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x51:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x52:
             child = fn_800B0A5C_insertQueue(MapCamFocusPlayerTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x53:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x54:
-            StartMenuDialogScript( (lbl_2_bss_1A8248->_441C + 0x23A));
+            StartMenuDialogScript( (gMissionTracker->_441C + 0x23A));
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x56:
             child = fn_800B0A5C_insertQueue(ChallengeMapRouteCutsceneTask, 2);
             child->_28 = 0;
             child->_16 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x57:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x60:
@@ -1091,105 +1091,105 @@ s32 MenuScriptStep(void) {
             child->_28 = 0;
             child->_16 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x61:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x58:
             child = fn_800B0A5C_insertQueue(fn_2_3D5C4, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x59:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x5A:
             child = fn_800B0A5C_insertQueue(MenuScriptWaitButtonTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x5B:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x5E:
             child = fn_800B0A5C_insertQueue(ChallengeShopTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x5F:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x62:
             child = fn_800B0A5C_insertQueue(MapWarpEnterTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x63:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x64:
             child = fn_800B0A5C_insertQueue(MapWarpEnterTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x65:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x66:
             child = fn_800B0A5C_insertQueue(MapWarpPropsAppearTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x67:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x68:
             child = fn_800B0A5C_insertQueue(ChallengeTeamRosterScreenTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x69:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         case 0x6A:
             StarMissionEvalCoinGoals();
             StarMissionEvalGoals();
             StarMissionUpdateUnlocks();
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x6C:
             child = fn_800B0A5C_insertQueue(ChallengeMapClearPickedCharTask, 2);
             child->_28 = 0;
             task->_10 = 0;
-            lbl_2_bss_1A824C->_197684++;
+            gMenuScene->_197684++;
             continue;
         case 0x6D:
             if (task->_10 == 1) {
-                lbl_2_bss_1A824C->_197684++;
+                gMenuScene->_197684++;
             }
             break;
         }

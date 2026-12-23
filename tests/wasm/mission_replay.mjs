@@ -49,7 +49,7 @@ function check(test) {
     const settings = first.g_d_GameSettings.value;
     mem[settings + 7] = test.mode;
     mem[settings + 0x37] = test.level;
-    mem.writeInt32LE(test.captain, first.lbl_8034E9A0.value + 0x46e4);
+    mem.writeInt32LE(test.captain, first.gGameSetup.value + 0x46e4);
     translate(test.input, first).copy(state(first));
     const snapshot = Buffer.from(mem);
     const expected = translate(test.expected, first);

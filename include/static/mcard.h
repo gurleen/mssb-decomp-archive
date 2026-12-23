@@ -42,7 +42,7 @@ typedef struct McardRequest {
     /* 0x18 */ s32 _18;
 } McardRequest;
 
-extern McardState lbl_803C7838;
+extern McardState gMcardSlots;
 
 void MCStartDelete(u8 chan, u8 async, u64 serial);
 void MCDeleteMountTask(void);

@@ -494,7 +494,7 @@ extern struct {
     /* 0x1D */ u8 _1D;
 } lbl_803C5090;
 
-extern LightFlashTask* lbl_803CC1B8;
+extern LightFlashTask* gCurrentTask;
 extern s32 lbl_803CBD0C;
 extern s32 GetCurrentCamera(void);
 extern MtxPtr GetCameraSnapshot(s32 index);
@@ -502,7 +502,7 @@ extern void SetFogNone(void);
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
     /* 0x2C50 */ void* _2C50[13];
-} lbl_8036E548;
+} gModelSystem;
 extern BOOL getAnimRelatedCoordinates(int player, int joint, Vec* out);
 extern void fn_800B0A14_removeQueue(void);
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
@@ -535,21 +535,21 @@ f32 lbl_803CB804 = 10.0f;
 s32 lbl_803CB808 = 1;
 f32 lbl_803CB80C = 10.0f;
 
-EmitterList lbl_803CBC84;
-Emitter* lbl_803CBC80;
+EmitterList gParticleGroups;
+Emitter* gParticleGroupFree;
 s32 lbl_803CBC7C;
 u8 lbl_803CBC78;
-Particle* lbl_803CBC74;
+Particle* gParticleNodeFree;
 LightFlashTask* lbl_803CBC70;
 
 static Emitter lbl_801F8040[16];
 static Particle lbl_80180040[0x1400];
-static Vec lbl_80180010[4];
-static Mtx lbl_8017FFE0 ATTRIBUTE_ALIGN(32);
-static Mtx lbl_8017FFA8;
-static Mtx lbl_8017FF78;
+static Vec gParticleQuad[4];
+static Mtx gParticleView ATTRIBUTE_ALIGN(32);
+static Mtx gParticleViewInv;
+static Mtx gParticleBillboard;
 static u8 lbl_8017FD6C[0x20C];
-static f32 lbl_8017ED68[0x401];
+static f32 gCosTable[0x401];
 static Vec lbl_8017EC90[18];
 static u32 lbl_8017EC48[18];
 static f32 lbl_8017EC00[18];
@@ -561,14 +561,14 @@ static inline void initParticles(void)
     for (i = 0; i < 0x13FF; i++) {
         lbl_80180040[i].next = &lbl_80180040[i + 1];
     }
-    lbl_803CBC74 = lbl_80180040;
+    gParticleNodeFree = lbl_80180040;
 }
 
 static inline void initCosTable(void)
 {
     s32 i;
     for (i = 0; i < 0x401; i++) {
-        lbl_8017ED68[i] = cos(3.141592654 * i / 1025.0);
+        gCosTable[i] = cos(3.141592654 * i / 1025.0);
     }
 }
 
@@ -634,15 +634,15 @@ void minigamesSetSomePointers2(void)
     for (i = 0; i < 0x13FF; i++) {
         lbl_80180040[i].next = &lbl_80180040[i + 1];
     }
-    lbl_803CBC74 = lbl_80180040;
+    gParticleNodeFree = lbl_80180040;
     lbl_803CBC78 = 0;
-    lbl_803CBC84.prev = NULL;
-    lbl_803CBC84.next = NULL;
+    gParticleGroups.prev = NULL;
+    gParticleGroups.next = NULL;
     memset(lbl_801F8040, 0, sizeof(lbl_801F8040));
     for (i = 0; i < 15; i++) {
         lbl_801F8040[i].next = &lbl_801F8040[i + 1];
     }
-    lbl_803CBC80 = lbl_801F8040;
+    gParticleGroupFree = lbl_801F8040;
     initCosTable();
     lbl_803CBC7C = 0;
 }
@@ -657,16 +657,16 @@ void minigamesGXStuff(void)
 
     if (lbl_803CBC78 != 0) {
         lbl_803CBC78 = 0;
-        e = lbl_803CBC84.next;
+        e = gParticleGroups.next;
         while (e != NULL) {
             dead = e;
             e = e->next;
             ParticleGroupFree(dead);
         }
-        lbl_803CBC84.next = NULL;
+        gParticleGroups.next = NULL;
         return;
     }
-    if (lbl_803CBC84.next == NULL) {
+    if (gParticleGroups.next == NULL) {
         return;
     }
     GXClearVtxDesc();
@@ -691,10 +691,10 @@ void minigamesGXStuff(void)
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetProjection(GetCameraSnapshot(GetCurrentCamera()), GX_PERSPECTIVE);
-    GXLoadPosMtxImm(lbl_8017FFE0, GX_PNMTX0);
+    GXLoadPosMtxImm(gParticleView, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     SetFogNone();
-    e = lbl_803CBC84.next;
+    e = gParticleGroups.next;
     while (e != NULL) {
         if (e->update != NULL) {
             finished = e->update(e);
@@ -717,13 +717,13 @@ void minigamesSetSomePointers(void)
     lbl_803CBC78 = 1;
     initParticles();
     lbl_803CBC78 = 0;
-    lbl_803CBC84.prev = NULL;
-    lbl_803CBC84.next = NULL;
+    gParticleGroups.prev = NULL;
+    gParticleGroups.next = NULL;
     memset(lbl_801F8040, 0, sizeof(lbl_801F8040));
     for (i = 0; i < 15; i++) {
         lbl_801F8040[i].next = &lbl_801F8040[i + 1];
     }
-    lbl_803CBC80 = lbl_801F8040;
+    gParticleGroupFree = lbl_801F8040;
     initCosTable();
     lbl_803CBC7C = 0;
 }
@@ -731,25 +731,25 @@ void minigamesSetSomePointers(void)
 // .text:0x8003414C size:0xD4
 void ParticleSetView(Mtx m)
 {
-    PSMTXCopy(m, lbl_8017FFE0);
-    ViewMtxBillboard(m, lbl_8017FFA8);
-    PSMTXCopy(lbl_8017FFA8, lbl_8017FF78);
-    lbl_8017FF78[2][3] = 0.0f;
-    lbl_8017FF78[1][3] = 0.0f;
-    lbl_8017FF78[0][3] = 0.0f;
+    PSMTXCopy(m, gParticleView);
+    ViewMtxBillboard(m, gParticleViewInv);
+    PSMTXCopy(gParticleViewInv, gParticleBillboard);
+    gParticleBillboard[2][3] = 0.0f;
+    gParticleBillboard[1][3] = 0.0f;
+    gParticleBillboard[0][3] = 0.0f;
     ParticleSetQuadSize(1.0f, 1.0f);
 }
 
 // .text:0x80034120 size:0x2C
 void ParticleGetView(Mtx m)
 {
-    PSMTXCopy(lbl_8017FFE0, m);
+    PSMTXCopy(gParticleView, m);
 }
 
 // .text:0x800340F4 size:0x2C
 void ParticleGetBillboard(Mtx m)
 {
-    PSMTXCopy(lbl_8017FF78, m);
+    PSMTXCopy(gParticleBillboard, m);
 }
 
 // .text:0x8003403C size:0xB8
@@ -757,20 +757,20 @@ void ParticleSetQuadSize(f32 w, f32 h)
 {
     s32 i;
 
-    lbl_80180010[0].x = 0.5f * -w;
-    lbl_80180010[0].y = 0.5f * -h;
-    lbl_80180010[0].z = 0.0f;
-    lbl_80180010[1].x = 0.5f * w;
-    lbl_80180010[1].y = 0.5f * -h;
-    lbl_80180010[1].z = 0.0f;
-    lbl_80180010[2].x = 0.5f * w;
-    lbl_80180010[2].y = 0.5f * h;
-    lbl_80180010[2].z = 0.0f;
-    lbl_80180010[3].x = 0.5f * -w;
-    lbl_80180010[3].y = 0.5f * h;
-    lbl_80180010[3].z = 0.0f;
+    gParticleQuad[0].x = 0.5f * -w;
+    gParticleQuad[0].y = 0.5f * -h;
+    gParticleQuad[0].z = 0.0f;
+    gParticleQuad[1].x = 0.5f * w;
+    gParticleQuad[1].y = 0.5f * -h;
+    gParticleQuad[1].z = 0.0f;
+    gParticleQuad[2].x = 0.5f * w;
+    gParticleQuad[2].y = 0.5f * h;
+    gParticleQuad[2].z = 0.0f;
+    gParticleQuad[3].x = 0.5f * -w;
+    gParticleQuad[3].y = 0.5f * h;
+    gParticleQuad[3].z = 0.0f;
     for (i = 0; i < 4; i++) {
-        PSMTXMultVec(lbl_8017FF78, &lbl_80180010[i], &lbl_80180010[i]);
+        PSMTXMultVec(gParticleBillboard, &gParticleQuad[i], &gParticleQuad[i]);
     }
 }
 
@@ -781,22 +781,22 @@ void ParticleSetQuadSizeRot(f32 w, f32 h, f32 angle)
     Mtx rot;
     s32 i;
 
-    lbl_80180010[0].x = 0.5f * -w;
-    lbl_80180010[0].y = 0.5f * -h;
-    lbl_80180010[0].z = 0.0f;
-    lbl_80180010[1].x = 0.5f * w;
-    lbl_80180010[1].y = 0.5f * -h;
-    lbl_80180010[1].z = 0.0f;
-    lbl_80180010[2].x = 0.5f * w;
-    lbl_80180010[2].y = 0.5f * h;
-    lbl_80180010[2].z = 0.0f;
-    lbl_80180010[3].x = 0.5f * -w;
-    lbl_80180010[3].y = 0.5f * h;
-    lbl_80180010[3].z = 0.0f;
+    gParticleQuad[0].x = 0.5f * -w;
+    gParticleQuad[0].y = 0.5f * -h;
+    gParticleQuad[0].z = 0.0f;
+    gParticleQuad[1].x = 0.5f * w;
+    gParticleQuad[1].y = 0.5f * -h;
+    gParticleQuad[1].z = 0.0f;
+    gParticleQuad[2].x = 0.5f * w;
+    gParticleQuad[2].y = 0.5f * h;
+    gParticleQuad[2].z = 0.0f;
+    gParticleQuad[3].x = 0.5f * -w;
+    gParticleQuad[3].y = 0.5f * h;
+    gParticleQuad[3].z = 0.0f;
     PSMTXRotRad(rot, 'z', 0.017453292f * angle);
-    PSMTXConcat(lbl_8017FF78, rot, m);
+    PSMTXConcat(gParticleBillboard, rot, m);
     for (i = 0; i < 4; i++) {
-        PSMTXMultVec(m, &lbl_80180010[i], &lbl_80180010[i]);
+        PSMTXMultVec(m, &gParticleQuad[i], &gParticleQuad[i]);
     }
 }
 
@@ -808,7 +808,7 @@ void ParticleDrawQuad(Particle* p, TexFile* file)
     ParticleSetTexture(file, p->_4D, GX_CLAMP, GX_CLAMP);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (i = 0; i < 4; i++) {
-        GXPosition3f32(p->pos.x + lbl_80180010[i].x, p->pos.y + lbl_80180010[i].y, p->pos.z + lbl_80180010[i].z);
+        GXPosition3f32(p->pos.x + gParticleQuad[i].x, p->pos.y + gParticleQuad[i].y, p->pos.z + gParticleQuad[i].z);
         GXColor1u32(p->_40);
         GXTexCoord2f32(lbl_800F7860[p->_4E + i][0], lbl_800F7860[p->_4E + i][1]);
     }
@@ -842,14 +842,14 @@ void ParticleSetTexture(TexFile* file, s32 index, GXTexWrapMode wrapS, GXTexWrap
 // .text:0x80033A24 size:0x134
 Emitter* ParticleGroupCreate(BOOL (*update)(void*), u8 priority, s32 kind, s32 n, BOOL all, u8 id)
 {
-    Emitter* e = ParticleNodesAlloc(lbl_803CBC80, n, all);
+    Emitter* e = ParticleNodesAlloc(gParticleGroupFree, n, all);
     Emitter* prev;
 
     if (e == NULL) {
         return NULL;
     }
-    prev = (Emitter*)&lbl_803CBC84;
-    lbl_803CBC80 = lbl_803CBC80->next;
+    prev = (Emitter*)&gParticleGroups;
+    gParticleGroupFree = gParticleGroupFree->next;
     e->update = update;
     e->priority = priority;
     e->id = id;
@@ -873,7 +873,7 @@ Emitter* ParticleGroupCreate(BOOL (*update)(void*), u8 priority, s32 kind, s32 n
 Emitter* ParticleGroupFindKind(Emitter* e, u8 id)
 {
     if (e == NULL) {
-        e = (Emitter*)&lbl_803CBC84;
+        e = (Emitter*)&gParticleGroups;
     }
     while ((e = e->next) != NULL) {
         if (e->id == id) {
@@ -898,15 +898,15 @@ void ParticleGroupFree(Emitter* e)
     e->update = NULL;
     ParticleNodesFree(e->particles);
     e->prev = NULL;
-    e->next = lbl_803CBC80;
-    lbl_803CBC80 = e;
+    e->next = gParticleGroupFree;
+    gParticleGroupFree = e;
 }
 
 // .text:0x80033928 size:0x3C
 BOOL ParticleGroupKindActive(u8 id)
 {
     Emitter* e;
-    for (e = lbl_803CBC84.next; e != NULL; e = e->next) {
+    for (e = gParticleGroups.next; e != NULL; e = e->next) {
         if (e->id == id) {
             return TRUE;
         }
@@ -917,7 +917,7 @@ BOOL ParticleGroupKindActive(u8 id)
 // .text:0x8003385C size:0xCC
 void pitchingMachinePitching(u8 id)
 {
-    Emitter* e = lbl_803CBC84.next;
+    Emitter* e = gParticleGroups.next;
     while (e != NULL) {
         Emitter* found = (e->id == id) ? e : NULL;
         e = e->next;
@@ -931,7 +931,7 @@ void pitchingMachinePitching(u8 id)
 Emitter* ParticleNodesAlloc(Emitter* e, s32 n, BOOL all)
 {
     s32 count = 0;
-    Particle* p = lbl_803CBC74;
+    Particle* p = gParticleNodeFree;
     Particle* last = NULL;
 
     if (e != NULL) {
@@ -946,8 +946,8 @@ Emitter* ParticleNodesAlloc(Emitter* e, s32 n, BOOL all)
         }
         e->count = count;
         if (count != 0) {
-            e->particles = lbl_803CBC74;
-            lbl_803CBC74 = p;
+            e->particles = gParticleNodeFree;
+            gParticleNodeFree = p;
             if (last != NULL) {
                 last->next = NULL;
             }
@@ -966,8 +966,8 @@ void ParticleNodesFree(Particle* list)
         p = p->next;
     }
     if (p != NULL) {
-        p->next = lbl_803CBC74;
-        lbl_803CBC74 = list;
+        p->next = gParticleNodeFree;
+        gParticleNodeFree = list;
     }
 }
 
@@ -986,12 +986,12 @@ void ParticleListSortDepth(Emitter* e)
     for (p = e->particles; p != NULL && e->count > i; p = p->next, i++) {
         q = p->next;
         if (p->_48 <= 0 && p->_4A != 0) {
-            PSMTXMultVec(lbl_8017FFE0, &p->pos, &v);
+            PSMTXMultVec(gParticleView, &p->pos, &v);
             bestZ = v.z;
             best = NULL;
             for (; q != NULL; q = q->next) {
                 if (q->_48 <= 0 && q->_4A != 0) {
-                    PSMTXMultVec(lbl_8017FFE0, &q->pos, &w);
+                    PSMTXMultVec(gParticleView, &q->pos, &w);
                     if (bestZ > w.z) {
                         best = q;
                         bestZ = w.z;
@@ -1023,7 +1023,7 @@ f32 FastSin(s32 angle)
     if (i >= 0x401) {
         i = 0x800 - i;
     }
-    return lbl_8017ED68[i];
+    return gCosTable[i];
 }
 
 // .text:0x800335BC size:0x30
@@ -1037,7 +1037,7 @@ f32 FastCos(s32 angle)
     if (i >= 0x401) {
         i = 0x800 - i;
     }
-    return lbl_8017ED68[i];
+    return gCosTable[i];
 }
 
 // .text:0x800332B8 size:0x304
@@ -1073,7 +1073,7 @@ void ParticleRandomDirection(Vec* dirIn, Vec* out, f32 yawMin, f32 yawMax, f32 p
     if (i >= 0x401) {
         i = 0x800 - i;
     }
-    out->z = out->x * lbl_8017ED68[i];
+    out->z = out->x * gCosTable[i];
     if (pitch < 0) {
         pitch = -(u32)pitch;
     }
@@ -1081,7 +1081,7 @@ void ParticleRandomDirection(Vec* dirIn, Vec* out, f32 yawMin, f32 yawMax, f32 p
     if (pitch >= 0x401) {
         pitch = 0x800 - pitch;
     }
-    out->x *= lbl_8017ED68[pitch];
+    out->x *= gCosTable[pitch];
     if (dirIn != NULL && PSVECMag(dirIn)) {
         q.w = acos(PSVECDotProduct(&up, dirIn));
         PSVECCrossProduct(&up, dirIn, &axis);
@@ -1175,9 +1175,9 @@ BOOL SprayParticlesUpdate(void* arg)
     PSMTXQuat(m, &q);
     do {
         if (p->delay > 0) {
-            p->delay -= (lbl_80366158._28 == 0);
+            p->delay -= (gSystem._28 == 0);
         } else if (p->remaining != 0) {
-            if (lbl_80366158._28 == 0) {
+            if (gSystem._28 == 0) {
                 p->force[2] = 0.0f;
                 p->force[0] = 0.0f;
                 p->force[1] = 0.16344418f * p->mass;
@@ -1205,7 +1205,7 @@ BOOL SprayParticlesUpdate(void* arg)
             if (i >= 0x401) {
                 i = 0x800 - i;
             }
-            c1 = lbl_8017ED68[i];
+            c1 = gCosTable[i];
             sineIndex = a + 0x600;
             if (sineIndex < 0) {
                 sineIndex = -sineIndex;
@@ -1214,7 +1214,7 @@ BOOL SprayParticlesUpdate(void* arg)
             if (sineIndex >= 0x401) {
                 sineIndex = 0x800 - sineIndex;
             }
-            c2 = lbl_8017ED68[sineIndex];
+            c2 = gCosTable[sineIndex];
             r = rand();
             speed = e->_30 / 60.0f * ((rand() & 0xF) + 90) / 100.0f;
             speed /= 0.001f;
@@ -1230,7 +1230,7 @@ BOOL SprayParticlesUpdate(void* arg)
             if (i >= 0x401) {
                 i = 0x800 - i;
             }
-            v.x = speed * c1 * lbl_8017ED68[i];
+            v.x = speed * c1 * gCosTable[i];
             v.y = -speed * c2;
             v.z = speed * c1 * FastSin(r);
             v.y += 0.16344418f;
@@ -1269,19 +1269,19 @@ void ParticleSpawnJointBeam(u16 joint, s32 player, s32 other, StreakParams* dir)
     Particle* p;
     u32 i;
 
-    if (player < 0 || player >= 13 || lbl_8036E548._2C50[player] == NULL) {
+    if (player < 0 || player >= 13 || gModelSystem._2C50[player] == NULL) {
         return;
     }
     getAnimRelatedCoordinates(player, joint, &pos);
-    if (other >= 0 && other < 13 && lbl_8036E548._2C50[other] != NULL) {
+    if (other >= 0 && other < 13 && gModelSystem._2C50[other] != NULL) {
         getAnimRelatedCoordinates(other, joint, &v);
         PSVECSubtract(&v, &pos, &v);
         PSVECScale(&v, 0.5f, &v);
         PSVECAdd(&pos, &v, &pos);
     }
-    v.x = lbl_8017FFE0[0][3];
-    v.y = lbl_8017FFE0[1][3];
-    v.z = lbl_8017FFE0[2][3];
+    v.x = gParticleView[0][3];
+    v.y = gParticleView[1][3];
+    v.z = gParticleView[2][3];
     colors[0] = (lbl_800F787C.r << 24) | (lbl_800F787C.g << 16) | (lbl_800F787C.b << 8) | 0xFF;
     for (i = 1; i < 32; i++) {
         colors[i] = colors[0];
@@ -1398,7 +1398,7 @@ static inline Particle* sortParticlesByDepth(Particle* list, s32 n)
                 break;
             }
             ent->p = p;
-            PSMTXMultVec(lbl_8017FFE0, &p->pos, &v);
+            PSMTXMultVec(gParticleView, &p->pos, &v);
             i++;
             ent->z = v.z;
             ent++;
@@ -1471,7 +1471,7 @@ void SwirlParticlesSpawn(Emitter* e, Vec* pos, EffectParams* params)
         if (j >= 0x401) {
             j = 0x800 - j;
         }
-        s = lbl_8017ED68[j];
+        s = gCosTable[j];
         c = FastCos(angle);
         p->pos.x = pos->x;
         p->pos.y = pos->y;
@@ -1525,7 +1525,7 @@ BOOL SwirlParticlesUpdate(void* arg)
     Vec a;
     Vec b;
 
-    GXLoadPosMtxImm(lbl_8017FFE0, GX_PNMTX0);
+    GXLoadPosMtxImm(gParticleView, GX_PNMTX0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, e->state);
     blend = -1;
     count = e->count;
@@ -1554,18 +1554,18 @@ BOOL SwirlParticlesUpdate(void* arg)
                 ofs = -r;
             }
             ofs *= p->_34;
-            lbl_80180010[0].x = -p->_1C * p->_38 / 2.0f;
-            lbl_80180010[0].y = ofs - p->_1C * p->_3C / 2.0f;
-            lbl_80180010[0].z = 0.0f;
-            lbl_80180010[1].x = -p->_1C * p->_3C / 2.0f;
-            lbl_80180010[1].y = p->_1C * p->_38 / 2.0f + ofs;
-            lbl_80180010[1].z = 0.0f;
-            lbl_80180010[2].x = p->_1C * p->_38 / 2.0f;
-            lbl_80180010[2].y = p->_1C * p->_3C / 2.0f + ofs;
-            lbl_80180010[2].z = 0.0f;
-            lbl_80180010[3].x = p->_1C * p->_3C / 2.0f;
-            lbl_80180010[3].y = ofs - p->_1C * p->_38 / 2.0f;
-            lbl_80180010[3].z = 0.0f;
+            gParticleQuad[0].x = -p->_1C * p->_38 / 2.0f;
+            gParticleQuad[0].y = ofs - p->_1C * p->_3C / 2.0f;
+            gParticleQuad[0].z = 0.0f;
+            gParticleQuad[1].x = -p->_1C * p->_3C / 2.0f;
+            gParticleQuad[1].y = p->_1C * p->_38 / 2.0f + ofs;
+            gParticleQuad[1].z = 0.0f;
+            gParticleQuad[2].x = p->_1C * p->_38 / 2.0f;
+            gParticleQuad[2].y = p->_1C * p->_3C / 2.0f + ofs;
+            gParticleQuad[2].z = 0.0f;
+            gParticleQuad[3].x = p->_1C * p->_3C / 2.0f;
+            gParticleQuad[3].y = ofs - p->_1C * p->_38 / 2.0f;
+            gParticleQuad[3].z = 0.0f;
         } else {
             a.x = p->_38 / 2.0f;
             a.y = p->_3C / 2.0f;
@@ -1576,37 +1576,37 @@ BOOL SwirlParticlesUpdate(void* arg)
             PSVECAdd(&a, &b, &b);
             PSVECNormalize(&b, &b);
             PSVECScale(&b, p->_34, &b);
-            lbl_80180010[0].x = b.x - p->_1C * p->_38 / 2.0f;
-            lbl_80180010[0].y = b.y - p->_1C * p->_3C / 2.0f;
-            lbl_80180010[0].z = 0.0f;
-            lbl_80180010[1].x = b.x - p->_1C * p->_3C / 2.0f;
-            lbl_80180010[1].y = p->_1C * p->_38 / 2.0f + b.y;
-            lbl_80180010[1].z = 0.0f;
-            lbl_80180010[2].x = p->_1C * p->_38 / 2.0f + b.x;
-            lbl_80180010[2].y = p->_1C * p->_3C / 2.0f + b.y;
-            lbl_80180010[2].z = 0.0f;
-            lbl_80180010[3].x = p->_1C * p->_3C / 2.0f + b.x;
-            lbl_80180010[3].y = b.y - p->_1C * p->_38 / 2.0f;
-            lbl_80180010[3].z = 0.0f;
+            gParticleQuad[0].x = b.x - p->_1C * p->_38 / 2.0f;
+            gParticleQuad[0].y = b.y - p->_1C * p->_3C / 2.0f;
+            gParticleQuad[0].z = 0.0f;
+            gParticleQuad[1].x = b.x - p->_1C * p->_3C / 2.0f;
+            gParticleQuad[1].y = p->_1C * p->_38 / 2.0f + b.y;
+            gParticleQuad[1].z = 0.0f;
+            gParticleQuad[2].x = p->_1C * p->_38 / 2.0f + b.x;
+            gParticleQuad[2].y = p->_1C * p->_3C / 2.0f + b.y;
+            gParticleQuad[2].z = 0.0f;
+            gParticleQuad[3].x = p->_1C * p->_3C / 2.0f + b.x;
+            gParticleQuad[3].y = b.y - p->_1C * p->_38 / 2.0f;
+            gParticleQuad[3].z = 0.0f;
         }
         if (p->_2C <= p->remaining) {
-            if (lbl_80366158._28 == 0) {
+            if (gSystem._28 == 0) {
                 p->_1C *= p->_20;
             }
             alpha = p->_30 * (p->delay - p->remaining) / (p->delay - p->_2C);
         } else {
-            if (lbl_80366158._28 == 0) {
+            if (gSystem._28 == 0) {
                 p->_1C *= p->_24;
             }
             alpha = p->_30 * p->remaining / p->_2C;
         }
         for (i = 0; i < 4; i++) {
-            PSMTXMultVec(lbl_8017FF78, &lbl_80180010[i], &lbl_80180010[i]);
+            PSMTXMultVec(gParticleBillboard, &gParticleQuad[i], &gParticleQuad[i]);
         }
         ParticleDrawQuad((Particle*)p, (TexFile*)e->_10);
         if (alpha < 0) {
             p->remaining = 0;
-        } else if (lbl_80366158._28 == 0) {
+        } else if (gSystem._28 == 0) {
             p->pos.x += p->vel.x;
             p->pos.y += p->vel.y;
             p->pos.z += p->vel.z;
@@ -1821,8 +1821,8 @@ void ParticleGroupFanConeScaled(Emitter* e, Vec* pos, Vec* dir, Vec* back, Effec
         p->vel.y = back->y * params->_0C[1];
         p->vel.z = back->z * params->_0C[1];
         PSVECAdd(pos, &n, &n);
-        PSMTXMultVec(lbl_8017FFE0, pos, &a);
-        PSMTXMultVec(lbl_8017FFE0, &n, &n);
+        PSMTXMultVec(gParticleView, pos, &a);
+        PSMTXMultVec(gParticleView, &n, &n);
         if (a.z != n.z) {
             if (n.z != 0.0f) {
                 n.x *= a.z / n.z;
@@ -1979,7 +1979,7 @@ BOOL SpawnTrailPoint(Vec* pos, s32 key)
     Emitter* e = ParticleGroupFindKind(NULL, 6);
     Particle* p;
 
-    if (e != NULL && lbl_80366158._28 == 0) {
+    if (e != NULL && gSystem._28 == 0) {
         for (p = e->particles; p != NULL; p = p->next) {
             if (p->_20 == key) {
                 memcpy(&p->pos, pos, sizeof(Vec));
@@ -2072,7 +2072,7 @@ BOOL TrailListDraw(void* arg)
         GXPosition3f32(p->start.x - d.x + d.z, p->start.y, p->start.z - d.z - d.x);
         GXColor1u32(p->rgba);
         GXTexCoord2f32(1.0f, 1.0f);
-        p->_4A -= (lbl_80366158._28 == 0);
+        p->_4A -= (gSystem._28 == 0);
         if (p->_4A == 0) {
             prev->next = p->next;
             if (tail != NULL) {
@@ -2105,7 +2105,7 @@ BOOL BeamParticlesUpdate(void* arg)
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
-        p->_4A -= (p->_4A > 0) & (lbl_80366158._28 == 0);
+        p->_4A -= (p->_4A > 0) & (gSystem._28 == 0);
         if (p->_4A > p->_20) {
             p->color[3] = p->_18 * (p->_1C - p->_4A) / p->_20;
         } else {
@@ -2130,8 +2130,8 @@ BOOL SparkParticlesUpdate(void* arg)
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
-        if (lbl_80366158._28 == 0) {
-            p->_4A -= (p->_4A > 0) & (lbl_80366158._28 == 0);
+        if (gSystem._28 == 0) {
+            p->_4A -= (p->_4A > 0) & (gSystem._28 == 0);
             p->color[3] -= p->_18 / p->_1C;
             p->_38 = p->_3C = (p->_14 - p->_10) * ((f32)(p->_1C - p->_4A) / (f32)p->_1C) + p->_10;
         }
@@ -2209,7 +2209,7 @@ void SpawnSpark(Vec* start, Vec* end, DriftParams* params)
                 if (i >= 0x401) {
                     i = 0x800 - i;
                 }
-                w = size * lbl_8017ED68[i];
+                w = size * gCosTable[i];
                 h = size * FastSin(a);
                 p->w = w;
                 p->h = h;
@@ -2275,9 +2275,9 @@ BOOL SparkListDraw(void* arg)
         if (p->remaining != 0) {
             alive++;
             if (p->delay != 0) {
-                p->delay -= (lbl_80366158._28 == 0);
+                p->delay -= (gSystem._28 == 0);
             } else {
-                PSMTXMultVec(lbl_8017FFE0, (Vec*)p->pos, &v);
+                PSMTXMultVec(gParticleView, (Vec*)p->pos, &v);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(v.x - p->w, v.y - p->h, v.z);
                 GXColor1u32(p->rgba);
@@ -2291,7 +2291,7 @@ BOOL SparkListDraw(void* arg)
                 GXPosition3f32(v.x - p->h, v.y + p->w, v.z);
                 GXColor1u32(p->rgba);
                 GXTexCoord2f32(uv[(p->texCoords >> 6) & 3][0], uv[(p->texCoords >> 6) & 3][1]);
-                if (lbl_80366158._28 == 0) {
+                if (gSystem._28 == 0) {
                     p->remaining--;
                     stepDrift(p);
                     if (p->remaining <= e->fadeAge && (u8)p->dcolor[3] == 0) {
@@ -2302,7 +2302,7 @@ BOOL SparkListDraw(void* arg)
         }
         p = (DriftParticle*)p->next;
     } while (p != NULL);
-    GXLoadPosMtxImm(lbl_8017FFE0, GX_PNMTX0);
+    GXLoadPosMtxImm(gParticleView, GX_PNMTX0);
     return alive == 0;
 }
 
@@ -2418,7 +2418,7 @@ void SpawnOrbit(Vec* start, Vec* end, ArcParams* params)
                 i = 0x800 - i;
             }
             h = w = size;
-            w *= lbl_8017ED68[i];
+            w *= gCosTable[i];
             h *= FastSin(a);
             p->w = w;
             p->h = h;
@@ -2460,7 +2460,7 @@ static inline f32 arcEase(u16 t, u16 dur)
         if (i >= 0x401) {
             i = 0x800 - i;
         }
-        frac = (1.0f - lbl_8017ED68[i]) / 2;
+        frac = (1.0f - gCosTable[i]) / 2;
     }
     return whole + frac;
 }
@@ -2506,7 +2506,7 @@ BOOL OrbitListDraw(void* arg)
     GXSetCullMode(GX_CULL_NONE);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
-    if (lbl_80366158._28 == 0 && e->_40 != 0) {
+    if (gSystem._28 == 0 && e->_40 != 0) {
         e->_40--;
     }
     do {
@@ -2520,26 +2520,26 @@ BOOL OrbitListDraw(void* arg)
             total = p->dur[0] + dur1 + dur2;
             elapsed = total - (p->t[0] + p->t[1] + p->t[2]);
             if (p->delay != 0) {
-                p->delay -= (lbl_80366158._28 == 0);
+                p->delay -= (gSystem._28 == 0);
             } else {
                 if (p->t[0] != 0) {
                     s = 1.0f - arcEase(p->t[0], p->dur[0]);
                     PSVECAdd(&e->_30, &p->pos, &a);
                     PSVECScale(&a, p->posScale * s, &v);
                     PSVECScale(&p->vel, p->velScale * s, &b);
-                    p->t[0] -= (lbl_80366158._28 == 0);
+                    p->t[0] -= (gSystem._28 == 0);
                 } else if (p->t[1] != 0) {
                     s = arcEase(p->t[1], dur1);
                     PSVECAdd(&e->_30, &p->pos, &a);
                     PSVECScale(&a, 1.0 - s + p->posScale * s, &v);
                     PSVECScale(&p->vel, p->velScale * s, &b);
-                    p->t[1] -= (lbl_80366158._28 == 0);
+                    p->t[1] -= (gSystem._28 == 0);
                 } else {
                     s = arcEase(p->t[2], dur2);
                     PSVECAdd(&e->_30, &p->pos, &a);
                     memcpy(&v, &a, sizeof(Vec));
                     PSVECScale(&p->vel, p->velScaleEnd * (1.0f - s), &b);
-                    p->t[2] -= (lbl_80366158._28 == 0);
+                    p->t[2] -= (gSystem._28 == 0);
                 }
                 if ((u16)(total - elapsed) < p->fade) {
                     p->color[3] = (u16)(total - elapsed) * 255 / p->fade;
@@ -2551,7 +2551,7 @@ BOOL OrbitListDraw(void* arg)
                 }
                 PSVECAdd(&e->_18, &v, &v);
                 PSVECAdd(&v, &b, &v);
-                PSMTXMultVec(lbl_8017FFE0, &v, &v);
+                PSMTXMultVec(gParticleView, &v, &v);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(v.x - p->w, v.y - p->h, v.z);
                 GXColor1u32(p->rgba);
@@ -2569,7 +2569,7 @@ BOOL OrbitListDraw(void* arg)
         }
         p = (ArcParticle*)p->next;
     } while (p != NULL);
-    GXLoadPosMtxImm(lbl_8017FFE0, GX_PNMTX0);
+    GXLoadPosMtxImm(gParticleView, GX_PNMTX0);
     return alive == 0;
 }
 
@@ -3102,7 +3102,7 @@ BOOL BeamSystemDraw(void* arg)
     GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
-    PSMTXMultVec(lbl_8017FFE0, &e->_18, &target);
+    PSMTXMultVec(gParticleView, &e->_18, &target);
     file = (TexFile*)e->_10;
     p = (StreakParticle*)e->particles;
     index = p->tex;
@@ -3129,7 +3129,7 @@ BOOL BeamSystemDraw(void* arg)
             PSVECAdd(&p->pos, &p->vel, &p->pos);
             p->color[3] = p->alpha * p->remaining / p->life;
             if (target.z <= -1.0f) {
-                PSMTXMultVec(lbl_8017FFE0, &p->pos, &v);
+                PSMTXMultVec(gParticleView, &p->pos, &v);
                 axes[0].z = v.z;
                 axes[0].x = target.x * v.z / target.z;
                 axes[0].y = target.y * v.z / target.z;
@@ -3165,7 +3165,7 @@ BOOL BeamSystemDraw(void* arg)
             alive--;
         }
     }
-    GXLoadPosMtxImm(lbl_8017FFE0, GX_PNMTX0);
+    GXLoadPosMtxImm(gParticleView, GX_PNMTX0);
     return alive == 0;
 }
 
@@ -3311,7 +3311,7 @@ BOOL SpinParticlesUpdate(void* arg)
     dead = NULL;
     do {
         if (p->delay != 0) {
-            p->delay -= (lbl_80366158._28 == 0);
+            p->delay -= (gSystem._28 == 0);
         } else if (p->life > 0) {
             index = p->tex;
             if (index != lastTex) {
@@ -3349,7 +3349,7 @@ BOOL SpinParticlesUpdate(void* arg)
                     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
                 }
             }
-            if (lbl_80366158._28 == 0) {
+            if (gSystem._28 == 0) {
                 PSVECAdd(&p->vel, &p->accel, &p->vel);
                 PSVECAdd(&p->pos, &p->vel, &p->pos);
                 if (p->pos.y >= -p->size) {
@@ -3372,14 +3372,14 @@ BOOL SpinParticlesUpdate(void* arg)
                     p->color[3] = a;
                 }
             }
-            PSMTXMultVec(lbl_8017FFE0, &p->pos, &v);
+            PSMTXMultVec(gParticleView, &p->pos, &v);
             s = p->size / 2;
             ang = 2048.0f * p->phase;
             i = __abs(ang) & 0x7FF;
             if (i >= 0x401) {
                 i = 0x800 - i;
             }
-            c = s * lbl_8017ED68[i];
+            c = s * gCosTable[i];
             sineIndex = ang + 0x600;
             if (sineIndex < 0) {
                 sineIndex = -sineIndex;
@@ -3388,7 +3388,7 @@ BOOL SpinParticlesUpdate(void* arg)
             if (sineIndex >= 0x401) {
                 sineIndex = 0x800 - sineIndex;
             }
-            s *= lbl_8017ED68[sineIndex];
+            s *= gCosTable[sineIndex];
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3f32(v.x + c, v.y + s, v.z);
             GXColor1u32(p->_34);
@@ -3402,7 +3402,7 @@ BOOL SpinParticlesUpdate(void* arg)
             GXPosition3f32(v.x - s, v.y + c, v.z);
             GXColor1u32(p->_34);
             GXTexCoord2f32(1.0f, 0.0f);
-            p->life -= (lbl_80366158._28 == 0);
+            p->life -= (gSystem._28 == 0);
         }
         if (p->life == 0) {
             prev->next = p->next;
@@ -3422,7 +3422,7 @@ BOOL SpinParticlesUpdate(void* arg)
     if (dead != NULL) {
         ParticleNodesFree(dead);
     }
-    GXLoadPosMtxImm(lbl_8017FFE0, GX_PNMTX0);
+    GXLoadPosMtxImm(gParticleView, GX_PNMTX0);
     return e->count == 0;
 }
 
@@ -3616,7 +3616,7 @@ void SpawnStreak(Vec* start, Vec* end, RibbonParams* params, RibbonShape* shape,
 // .text:0x8002852C size:0xFC
 void fn_8002852C(void)
 {
-    LightFlashTask* task = lbl_803CC1B8;
+    LightFlashTask* task = gCurrentTask;
 
     if (--task->timer == 0) {
         lbl_803CBC70 = 0;
@@ -3688,15 +3688,15 @@ BOOL StreakParticlesUpdate(void* arg)
     }
     do {
         if (p->_50 > 0) {
-            if (lbl_80366158._28 == 0) {
+            if (gSystem._28 == 0) {
                 PSVECScale(&p->vel, p->grav, &pos);
                 PSVECAdd(&p->vel, &pos, &p->vel);
                 p->vel.y += p->drag;
             }
-            PSMTXMultVec(lbl_8017FFE0, &p->vel, &v);
-            v.x -= lbl_8017FFE0[0][3];
-            v.y -= lbl_8017FFE0[1][3];
-            v.z -= lbl_8017FFE0[2][3];
+            PSMTXMultVec(gParticleView, &p->vel, &v);
+            v.x -= gParticleView[0][3];
+            v.y -= gParticleView[1][3];
+            v.z -= gParticleView[2][3];
             vertical = fabs(v.x) < fabs(v.y);
             n = p->filled;
             pt = lbl_8017EC90;
@@ -3718,14 +3718,14 @@ BOOL StreakParticlesUpdate(void* arg)
                         memcpy(&pos, &l->pts[(p->linkHead - k + 7) % 7], sizeof(Vec));
                     }
                 }
-                PSMTXMultVec(lbl_8017FFE0, &pos, pt);
+                PSMTXMultVec(gParticleView, &pos, pt);
                 pt++;
                 color.c[3] = p->color[3] * (p->filled - 1 - n) / p->filled;
                 *col++ = color.rgba;
                 *wid++ = w * (p->filled - 1 - n) / p->filled;
             }
             PSVECAdd(&pos, &p->vel, &pos);
-            PSMTXMultVec(lbl_8017FFE0, &pos, &v);
+            PSMTXMultVec(gParticleView, &pos, &v);
             pt = lbl_8017EC90;
             col = lbl_8017EC48;
             wid = lbl_8017EC00;
@@ -3781,7 +3781,7 @@ BOOL StreakParticlesUpdate(void* arg)
             GXPosition3f32(v.x + half, v.y - half, v.z);
             GXColor1u32(p->rgba);
             GXTexCoord2f32(1.0f, 0.0f);
-            if (spawn && e->_4F == i % e->_4E && lbl_80366158._28 == 0) {
+            if (spawn && e->_4F == i % e->_4E && gSystem._28 == 0) {
                 PSVECScale(&p->vel, -1.0f, &v);
                 color.c[3] = 0;
                 color.c[0] = e->_55 + e->_56 * p->color[0] / 255;
@@ -3794,7 +3794,7 @@ BOOL StreakParticlesUpdate(void* arg)
                     em->state = 0;
                 }
             }
-            if (lbl_80366158._28 == 0) {
+            if (gSystem._28 == 0) {
                 for (k = 0; k < e->_50; k++) {
                     if (pos.x >= e->_18[k * 6 + 0] && pos.y >= e->_18[k * 6 + 1] && pos.z >= e->_18[k * 6 + 2] &&
                         pos.x <= e->_18[k * 6 + 3] && pos.y <= e->_18[k * 6 + 4] && pos.z <= e->_18[k * 6 + 5]) {
@@ -3818,7 +3818,7 @@ BOOL StreakParticlesUpdate(void* arg)
         i++;
         p = (RibbonParticle*)p->tail->next;
     } while (p != NULL);
-    GXLoadPosMtxImm(lbl_8017FFE0, GX_PNMTX0);
+    GXLoadPosMtxImm(gParticleView, GX_PNMTX0);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     return alive == 0;
 }
@@ -3958,15 +3958,15 @@ BOOL SprayGroupDraw(void* arg)
         c.z = be->dir->z;
         do {
             if (p->_24 > 0) {
-                p->_24 -= (lbl_80366158._28 == 0);
+                p->_24 -= (gSystem._28 == 0);
             } else if (p->_20 > 0) {
-                if (lbl_80366158._28 == 0) {
+                if (gSystem._28 == 0) {
                     p->_10 += p->_14;
                     PSVECSubtract(&p->pos, &c, &d);
                     PSVECScale(&d, p->_10, &d);
                     PSVECAdd(&c, &d, &p->pos);
                 }
-                PSMTXMultVec(lbl_8017FFE0, &p->pos, &d);
+                PSMTXMultVec(gParticleView, &p->pos, &d);
                 if (p->_20 > p->_22 - p->_26) {
                     alpha = p->_2A * (p->_22 - p->_20) / p->_26;
                 } else if (p->_28 != 0) {
@@ -3991,13 +3991,13 @@ BOOL SprayGroupDraw(void* arg)
                 GXPosition3f32(d.x + p->_18, d.y - p->_18, d.z);
                 GXColor1u32(p->_1C);
                 GXTexCoord2f32(1.0f, 0.0f);
-                p->_20 -= (lbl_80366158._28 == 0);
+                p->_20 -= (gSystem._28 == 0);
             } else {
                 done++;
             }
             p = p->next;
         } while (p != NULL);
-        GXLoadPosMtxImm(lbl_8017FFE0, GX_PNMTX0);
+        GXLoadPosMtxImm(gParticleView, GX_PNMTX0);
     }
     return done == e->count || be->_1C == 0.0f;
 }

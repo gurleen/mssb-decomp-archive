@@ -7,7 +7,7 @@
 // MWCC emits these globals in reverse order.
 UnkBss37400 lbl_3_common_bss_37400;
 MiniGameStruct g_Minigame;
-Unk1E08State lbl_3_common_bss_35154;
-StadiumState lbl_3_common_bss_350E4;
+Unk1E08State gStadiumFx;
+StadiumState g_StadiumObjState;
 PracticeStruct g_Practice;
-GamePauseState lbl_3_common_bss_34C90;
+GamePauseState g_PracticePauseMenu;

@@ -44,8 +44,8 @@ typedef struct SceneTask {
     /* 0x1E */ s16 _1E;
 } SceneTask;
 
-extern SceneSlot lbl_80371C30[];
-extern SceneTask* lbl_803CC1B8;
+extern SceneSlot gSlotTable[];
+extern SceneTask* gCurrentTask;
 void SlotObjPatchLayerCell(struct SpaniTask* task, s32 id, s32 part, s32 kind, s32 value);
 void SlotTaskRelease(struct SpaniTask* task);
 void SlotTaskCreate(struct SpaniTask* task, struct SpaniDesc* desc);
@@ -154,30 +154,30 @@ static inline SoundFile* SceneFileAt(s32 id) {
 
 // .text:0x80021064 size:0x124
 void ResetFadeTask(void) {
-    SceneTask* task = lbl_803CC1B8;
+    SceneTask* task = gCurrentTask;
 
     SlotTaskCreate((struct SpaniTask*)task, (struct SpaniDesc*)lbl_800EF3B0);
-    lbl_80371C30[task->slot].sprite->flags &= ~2;
-    lbl_80371C30[task->slot + 1].sprite->flags &= ~2;
-    lbl_80371C30[task->slot + 2].sprite->flags &= ~2;
-    lbl_80371C30[task->slot + 3].sprite->flags &= ~2;
-    lbl_80371C30[task->slot + 4].sprite->flags &= ~2;
-    lbl_8037169C._0E = 0;
-    lbl_8037169C.scene = 0;
-    lbl_8037169C.next = 0;
-    lbl_8037169C._13 = 0;
-    lbl_8037169C._12 = 0;
-    lbl_8037169C._16 = 0;
-    lbl_8037169C._17 = 0;
-    lbl_8037169C.tex = NULL;
-    lbl_8037169C.step = 0;
-    lbl_8037169C._1A = 0;
-    lbl_8037169C._1B = 0xFF;
+    gSlotTable[task->slot].sprite->flags &= ~2;
+    gSlotTable[task->slot + 1].sprite->flags &= ~2;
+    gSlotTable[task->slot + 2].sprite->flags &= ~2;
+    gSlotTable[task->slot + 3].sprite->flags &= ~2;
+    gSlotTable[task->slot + 4].sprite->flags &= ~2;
+    gScreenFade._0E = 0;
+    gScreenFade.scene = 0;
+    gScreenFade.next = 0;
+    gScreenFade._13 = 0;
+    gScreenFade._12 = 0;
+    gScreenFade._16 = 0;
+    gScreenFade._17 = 0;
+    gScreenFade.tex = NULL;
+    gScreenFade.step = 0;
+    gScreenFade._1A = 0;
+    gScreenFade._1B = 0xFF;
     task->_1C = 0;
     task->_1E = 0;
     task->_18 = 0;
     task->_1A = 0;
-    lbl_803CC1B8->func = ScreenFadeTask;
+    gCurrentTask->func = ScreenFadeTask;
 }
 
 // .text:0x800206FC size:0x968
@@ -186,279 +186,279 @@ void ScreenFadeTask(void) {
     u8 prev;
     s32 i;
 
-    prev = lbl_8037169C.scene;
-    task = lbl_803CC1B8;
-    lbl_8037169C._13 = 0;
+    prev = gScreenFade.scene;
+    task = gCurrentTask;
+    gScreenFade._13 = 0;
     if (prev == 0) {
-        if (lbl_8037169C.next == 3) {
-            if (lbl_8037169C._0C == 0) {
-                lbl_8037169C.scene = 2;
+        if (gScreenFade.next == 3) {
+            if (gScreenFade._0C == 0) {
+                gScreenFade.scene = 2;
             } else {
-                lbl_8037169C.duration = lbl_8037169C._0C;
-                lbl_8037169C.scene = 3;
+                gScreenFade.duration = gScreenFade._0C;
+                gScreenFade.scene = 3;
                 task->_18 = 0;
             }
-        } else if (lbl_8037169C.next == 4) {
-            if (lbl_8037169C._0C == 0) {
-                lbl_8037169C.scene = 5;
+        } else if (gScreenFade.next == 4) {
+            if (gScreenFade._0C == 0) {
+                gScreenFade.scene = 5;
             } else {
-                lbl_8037169C.duration = lbl_8037169C._0C;
-                lbl_8037169C.scene = 4;
+                gScreenFade.duration = gScreenFade._0C;
+                gScreenFade.scene = 4;
                 task->_18 = 0;
-                lbl_80371C30[task->slot + 1].sprite->_64 = lbl_803CB7C8[rand() % 2];
-                lbl_80371C30[task->slot + 1].sprite->_5C = 0;
+                gSlotTable[task->slot + 1].sprite->_64 = lbl_803CB7C8[rand() % 2];
+                gSlotTable[task->slot + 1].sprite->_5C = 0;
             }
-        } else if (lbl_8037169C.next == 7) {
-            if (lbl_8037169C._0C == 0) {
-                lbl_8037169C.scene = 8;
+        } else if (gScreenFade.next == 7) {
+            if (gScreenFade._0C == 0) {
+                gScreenFade.scene = 8;
             } else {
-                lbl_8037169C.scene = 7;
-                lbl_8037169C.duration = lbl_8037169C._0C;
+                gScreenFade.scene = 7;
+                gScreenFade.duration = gScreenFade._0C;
                 task->_18 = 0;
                 fn_800B0A5C_insertQueue(ScreenFadeCreateSprite, 2);
             }
-        } else if (lbl_8037169C.next == 9) {
-            if (lbl_8037169C._0C == 0) {
-                lbl_8037169C.scene = 8;
+        } else if (gScreenFade.next == 9) {
+            if (gScreenFade._0C == 0) {
+                gScreenFade.scene = 8;
             } else {
-                lbl_8037169C.scene = 9;
+                gScreenFade.scene = 9;
                 fn_800B0A5C_insertQueue(ScreenFadeCreateSprite, 2);
             }
-        } else if (lbl_8037169C.next == 10) {
-            if (lbl_8037169C._0C == 0) {
-                lbl_8037169C.scene = 11;
+        } else if (gScreenFade.next == 10) {
+            if (gScreenFade._0C == 0) {
+                gScreenFade.scene = 11;
             } else {
-                lbl_8037169C.duration = lbl_8037169C._0C;
-                lbl_8037169C.scene = 10;
+                gScreenFade.duration = gScreenFade._0C;
+                gScreenFade.scene = 10;
                 task->_18 = 0;
             }
-        } else if (lbl_8037169C.next == 12) {
-            if (lbl_8037169C._0C == 0) {
-                lbl_8037169C.scene = 11;
+        } else if (gScreenFade.next == 12) {
+            if (gScreenFade._0C == 0) {
+                gScreenFade.scene = 11;
             } else {
-                lbl_8037169C.scene = 12;
-                lbl_80371C30[task->slot + 2].sprite->_5C = 0;
+                gScreenFade.scene = 12;
+                gSlotTable[task->slot + 2].sprite->_5C = 0;
             }
-        } else if (lbl_8037169C.next == 13) {
-            if (lbl_8037169C._0C == 0) {
-                lbl_8037169C.scene = 14;
+        } else if (gScreenFade.next == 13) {
+            if (gScreenFade._0C == 0) {
+                gScreenFade.scene = 14;
             } else {
-                lbl_8037169C.duration = lbl_8037169C._0C;
-                lbl_8037169C.scene = 13;
+                gScreenFade.duration = gScreenFade._0C;
+                gScreenFade.scene = 13;
                 task->_18 = 0;
             }
-        } else if (lbl_8037169C.next == 15) {
-            if (lbl_8037169C._0C == 0) {
-                lbl_8037169C.scene = 14;
+        } else if (gScreenFade.next == 15) {
+            if (gScreenFade._0C == 0) {
+                gScreenFade.scene = 14;
             } else {
-                lbl_8037169C.duration = lbl_8037169C._0C;
-                lbl_8037169C.scene = 15;
+                gScreenFade.duration = gScreenFade._0C;
+                gScreenFade.scene = 15;
             }
             task->_1C = TextCreateForObject(&task->text, 4, 0, 0, 0x92, 0);
-            lbl_80371C30[task->slot + 4].sprite->flags |= 2;
-            lbl_80371C30[task->slot + 4].sprite->color &= 0xFFFFFF00;
-            lbl_80366B18.boxes[task->_1C].alignX = 1;
-            lbl_80366B18.boxes[task->_1C].alignY = 1;
+            gSlotTable[task->slot + 4].sprite->flags |= 2;
+            gSlotTable[task->slot + 4].sprite->color &= 0xFFFFFF00;
+            gText.boxes[task->_1C].alignX = 1;
+            gText.boxes[task->_1C].alignY = 1;
         }
     }
-    switch (lbl_8037169C.scene) {
+    switch (gScreenFade.scene) {
     case 3:
         task->_18++;
-        if (lbl_8037169C.duration <= task->_18) {
-            lbl_8037169C.scene = 2;
-            lbl_8037169C._0E = 0xFF;
+        if (gScreenFade.duration <= task->_18) {
+            gScreenFade.scene = 2;
+            gScreenFade._0E = 0xFF;
         } else {
-            lbl_8037169C._0E = (task->_18 * 0xFF) / lbl_8037169C.duration;
+            gScreenFade._0E = (task->_18 * 0xFF) / gScreenFade.duration;
         }
         break;
     case 2:
-        lbl_8037169C._0E = 0xFF;
-        if (lbl_8037169C.next == 1) {
-            if (lbl_8037169C._0C == 0) {
-                lbl_8037169C.scene = 0;
+        gScreenFade._0E = 0xFF;
+        if (gScreenFade.next == 1) {
+            if (gScreenFade._0C == 0) {
+                gScreenFade.scene = 0;
             } else {
-                lbl_8037169C.duration = lbl_8037169C._0C;
-                lbl_8037169C.scene = 1;
+                gScreenFade.duration = gScreenFade._0C;
+                gScreenFade.scene = 1;
                 task->_18 = 0;
             }
         }
-        lbl_8037169C._13 = 1;
+        gScreenFade._13 = 1;
         break;
     case 1:
         task->_18++;
-        if (lbl_8037169C.duration <= task->_18) {
-            lbl_8037169C._12 = 1;
-            lbl_8037169C.scene = 0;
+        if (gScreenFade.duration <= task->_18) {
+            gScreenFade._12 = 1;
+            gScreenFade.scene = 0;
         } else {
-            lbl_8037169C._0E = 0xFF - (task->_18 * 0xFF) / lbl_8037169C.duration;
+            gScreenFade._0E = 0xFF - (task->_18 * 0xFF) / gScreenFade.duration;
         }
         break;
     case 4:
         task->_18++;
-        if (lbl_8037169C.duration <= task->_18) {
-            lbl_8037169C.scene = 5;
+        if (gScreenFade.duration <= task->_18) {
+            gScreenFade.scene = 5;
         } else {
-            lbl_8037169C._0E = (task->_18 * 0xFF) / lbl_8037169C.duration;
+            gScreenFade._0E = (task->_18 * 0xFF) / gScreenFade.duration;
         }
         break;
     case 5:
-        lbl_8037169C._0E = 0xFF;
-        if (lbl_8037169C.next == 6) {
-            if (lbl_8037169C._0C == 0) {
-                lbl_8037169C.scene = 0;
+        gScreenFade._0E = 0xFF;
+        if (gScreenFade.next == 6) {
+            if (gScreenFade._0C == 0) {
+                gScreenFade.scene = 0;
             } else {
-                lbl_8037169C.duration = lbl_8037169C._0C;
-                lbl_8037169C.scene = 6;
+                gScreenFade.duration = gScreenFade._0C;
+                gScreenFade.scene = 6;
                 task->_18 = 0;
             }
         }
-        lbl_8037169C._13 = 1;
+        gScreenFade._13 = 1;
         break;
     case 6:
         task->_18++;
-        if (lbl_8037169C.duration <= task->_18) {
-            lbl_8037169C._12 = 1;
-            lbl_8037169C.scene = 0;
+        if (gScreenFade.duration <= task->_18) {
+            gScreenFade._12 = 1;
+            gScreenFade.scene = 0;
         } else {
-            lbl_8037169C._0E = 0xFF - (task->_18 * 0xFF) / lbl_8037169C.duration;
+            gScreenFade._0E = 0xFF - (task->_18 * 0xFF) / gScreenFade.duration;
         }
         break;
     case 12:
-        lbl_80371C30[task->slot + 2].sprite->_68 = 1;
-        lbl_8037169C.scene = 11;
+        gSlotTable[task->slot + 2].sprite->_68 = 1;
+        gScreenFade.scene = 11;
         break;
     case 11:
-        lbl_8037169C._0E = 0xFF;
-        if (lbl_8037169C.next == 10) {
-            lbl_8037169C.scene = 10;
-            lbl_8037169C.duration = 6;
+        gScreenFade._0E = 0xFF;
+        if (gScreenFade.next == 10) {
+            gScreenFade.scene = 10;
+            gScreenFade.duration = 6;
             task->_18 = 0;
         }
-        if ((lbl_80371C30[task->slot + 2].sprite->_5C >> 16) >= 10) {
-            lbl_8037169C._13 = 1;
+        if ((gSlotTable[task->slot + 2].sprite->_5C >> 16) >= 10) {
+            gScreenFade._13 = 1;
         }
         break;
     case 10:
         task->_18++;
-        if (lbl_8037169C.duration <= task->_18) {
-            lbl_8037169C._12 = 1;
-            lbl_8037169C.scene = 0;
+        if (gScreenFade.duration <= task->_18) {
+            gScreenFade._12 = 1;
+            gScreenFade.scene = 0;
         } else {
-            lbl_8037169C._0E = 0xFF - (task->_18 * 0xFF) / lbl_8037169C.duration;
+            gScreenFade._0E = 0xFF - (task->_18 * 0xFF) / gScreenFade.duration;
         }
         break;
     case 15:
         task->_18++;
-        if (lbl_8037169C.duration <= task->_18) {
-            lbl_8037169C.scene = 14;
+        if (gScreenFade.duration <= task->_18) {
+            gScreenFade.scene = 14;
         } else {
-            lbl_8037169C._0E = (task->_18 * 0xFF) / lbl_8037169C.duration;
+            gScreenFade._0E = (task->_18 * 0xFF) / gScreenFade.duration;
         }
         break;
     case 14:
-        lbl_8037169C._0E = 0xFF;
-        if (lbl_8037169C.next == 13) {
-            if (lbl_8037169C._0C == 0) {
-                lbl_8037169C.scene = 0;
+        gScreenFade._0E = 0xFF;
+        if (gScreenFade.next == 13) {
+            if (gScreenFade._0C == 0) {
+                gScreenFade.scene = 0;
             } else {
-                lbl_8037169C.duration = lbl_8037169C._0C;
-                lbl_8037169C.scene = 13;
+                gScreenFade.duration = gScreenFade._0C;
+                gScreenFade.scene = 13;
                 task->_18 = 0;
             }
         }
-        lbl_8037169C._13 = 1;
+        gScreenFade._13 = 1;
         break;
     case 13:
         task->_18++;
-        if (lbl_8037169C.duration <= task->_18) {
-            lbl_8037169C._12 = 1;
-            lbl_8037169C.scene = 0;
-            lbl_8037169C.step = 0;
+        if (gScreenFade.duration <= task->_18) {
+            gScreenFade._12 = 1;
+            gScreenFade.scene = 0;
+            gScreenFade.step = 0;
             TextClearSlot(task->_1C);
             TextReleaseTaskRefs(&task->text);
         } else {
-            lbl_8037169C._0E = 0xFF - (task->_18 * 0xFF) / lbl_8037169C.duration;
+            gScreenFade._0E = 0xFF - (task->_18 * 0xFF) / gScreenFade.duration;
         }
         break;
     }
-    if (lbl_8037169C.scene >= 1 && lbl_8037169C.scene <= 3) {
-        lbl_8037169C._12 = 0;
-        lbl_80371C30[task->slot].sprite->flags |= 2;
-        lbl_80371C30[task->slot].sprite->color = (lbl_80371C30[task->slot].sprite->color & 0xFFFFFF00) | lbl_8037169C._0E;
+    if (gScreenFade.scene >= 1 && gScreenFade.scene <= 3) {
+        gScreenFade._12 = 0;
+        gSlotTable[task->slot].sprite->flags |= 2;
+        gSlotTable[task->slot].sprite->color = (gSlotTable[task->slot].sprite->color & 0xFFFFFF00) | gScreenFade._0E;
     } else {
-        lbl_80371C30[task->slot].sprite->flags &= ~2;
+        gSlotTable[task->slot].sprite->flags &= ~2;
     }
-    if (lbl_8037169C.scene >= 4 && lbl_8037169C.scene <= 6) {
-        lbl_8037169C._12 = 0;
-        lbl_80371C30[task->slot + 1].sprite->flags |= 2;
-        lbl_80371C30[task->slot + 1].sprite->color = (lbl_80371C30[task->slot + 1].sprite->color & 0xFFFFFF00) | lbl_8037169C._0E;
+    if (gScreenFade.scene >= 4 && gScreenFade.scene <= 6) {
+        gScreenFade._12 = 0;
+        gSlotTable[task->slot + 1].sprite->flags |= 2;
+        gSlotTable[task->slot + 1].sprite->color = (gSlotTable[task->slot + 1].sprite->color & 0xFFFFFF00) | gScreenFade._0E;
     } else {
-        lbl_80371C30[task->slot + 1].sprite->flags &= ~2;
+        gSlotTable[task->slot + 1].sprite->flags &= ~2;
     }
-    if (lbl_8037169C.scene >= 10 && lbl_8037169C.scene <= 12) {
-        lbl_8037169C._12 = 0;
-        lbl_80371C30[task->slot + 2].sprite->flags |= 2;
+    if (gScreenFade.scene >= 10 && gScreenFade.scene <= 12) {
+        gScreenFade._12 = 0;
+        gSlotTable[task->slot + 2].sprite->flags |= 2;
         for (i = 2; i <= 13; i++) {
-            SlotObjPatchLayerCell((struct SpaniTask*)task, 2, i, 0x13, lbl_800EF4B0[lbl_8037169C._14]);
+            SlotObjPatchLayerCell((struct SpaniTask*)task, 2, i, 0x13, lbl_800EF4B0[gScreenFade._14]);
         }
     } else {
-        lbl_80371C30[task->slot + 2].sprite->flags &= ~2;
+        gSlotTable[task->slot + 2].sprite->flags &= ~2;
     }
-    if (lbl_8037169C.scene >= 13 && lbl_8037169C.scene <= 15) {
-        lbl_8037169C._12 = 0;
-        lbl_80371C30[task->slot + 3].sprite->flags |= 2;
-        lbl_80371C30[task->slot + 3].sprite->color = (lbl_80371C30[task->slot + 3].sprite->color & 0xFFFFFF00) | lbl_8037169C._0E;
+    if (gScreenFade.scene >= 13 && gScreenFade.scene <= 15) {
+        gScreenFade._12 = 0;
+        gSlotTable[task->slot + 3].sprite->flags |= 2;
+        gSlotTable[task->slot + 3].sprite->color = (gSlotTable[task->slot + 3].sprite->color & 0xFFFFFF00) | gScreenFade._0E;
         ScreenFadeDraw(task);
     } else {
-        lbl_80371C30[task->slot + 3].sprite->flags &= ~2;
-        lbl_80371C30[task->slot + 4].sprite->flags &= ~2;
+        gSlotTable[task->slot + 3].sprite->flags &= ~2;
+        gSlotTable[task->slot + 4].sprite->flags &= ~2;
     }
-    if (lbl_8037169C.next == 1) {
-        if (lbl_8037169C.scene != 3 && prev != 3) {
+    if (gScreenFade.next == 1) {
+        if (gScreenFade.scene != 3 && prev != 3) {
             goto clear;
         }
         return;
     }
-    if (lbl_8037169C.next == 3) {
-        if (lbl_8037169C.scene != 1 && prev != 1) {
+    if (gScreenFade.next == 3) {
+        if (gScreenFade.scene != 1 && prev != 1) {
             goto clear;
         }
         return;
     }
 clear:
-    lbl_8037169C.next = 0;
+    gScreenFade.next = 0;
 }
 
 // .text:0x80020624 size:0xD8
 void ScreenFadeCreateSprite(void) {
-    SceneTask* task = lbl_803CC1B8;
+    SceneTask* task = gCurrentTask;
 
-    if (lbl_8037169C._16 != 0) {
+    if (gScreenFade._16 != 0) {
         fn_800B0A14_removeQueue();
         return;
     }
     SlotTaskCreate((struct SpaniTask*)task, (struct SpaniDesc*)lbl_800EF470);
-    if (lbl_8037169C.scene == 7) {
-        lbl_80371C30[task->slot].sprite->_68 = 1;
-        lbl_80371C30[task->slot].sprite->_5C = 0;
+    if (gScreenFade.scene == 7) {
+        gSlotTable[task->slot].sprite->_68 = 1;
+        gSlotTable[task->slot].sprite->_5C = 0;
     }
-    lbl_80371C30[task->slot].sprite->flags |= 2;
-    lbl_8037169C._16 = 1;
-    lbl_803CC1B8->func = ScreenFadeEnd;
+    gSlotTable[task->slot].sprite->flags |= 2;
+    gScreenFade._16 = 1;
+    gCurrentTask->func = ScreenFadeEnd;
 }
 
 // .text:0x8002059C size:0x88
 void ScreenFadeEnd(void) {
-    SceneTask* task = lbl_803CC1B8;
+    SceneTask* task = gCurrentTask;
 
-    if (lbl_8037169C.scene == 7 && lbl_80371C30[task->slot].sprite->_69 == 2) {
-        lbl_8037169C._12 = 1;
-        lbl_8037169C.scene = 0;
+    if (gScreenFade.scene == 7 && gSlotTable[task->slot].sprite->_69 == 2) {
+        gScreenFade._12 = 1;
+        gScreenFade.scene = 0;
     } else {
-        lbl_8037169C._12 = 0;
+        gScreenFade._12 = 0;
         return;
     }
-    lbl_8037169C._16 = 0;
+    gScreenFade._16 = 0;
     SlotTaskRelease((struct SpaniTask*)task);
     fn_800B0A14_removeQueue();
 }
@@ -466,50 +466,50 @@ void ScreenFadeEnd(void) {
 // .text:0x800204CC size:0xD0
 void changeScene(u8 scene, s16 arg1) {
     if (scene == 7) {
-        lbl_8037169C._0C = arg1;
-        lbl_8037169C.scene = 7;
+        gScreenFade._0C = arg1;
+        gScreenFade.scene = 7;
         fn_800B0A5C_insertQueue(ScreenFadeCreateSprite, 2);
         return;
     }
     if (scene == 1 || scene == 6 || scene == 13) {
-        if (lbl_8037169C.scene >= 4 && lbl_8037169C.scene <= 6) {
+        if (gScreenFade.scene >= 4 && gScreenFade.scene <= 6) {
             scene = 6;
-        } else if (lbl_8037169C.scene >= 10 && lbl_8037169C.scene <= 12) {
+        } else if (gScreenFade.scene >= 10 && gScreenFade.scene <= 12) {
             scene = 10;
-        } else if (lbl_8037169C.scene >= 13 && lbl_8037169C.scene <= 15) {
+        } else if (gScreenFade.scene >= 13 && gScreenFade.scene <= 15) {
             scene = 13;
         } else {
             scene = 1;
         }
     }
-    lbl_8037169C.next = scene;
-    lbl_8037169C._0C = arg1;
+    gScreenFade.next = scene;
+    gScreenFade._0C = arg1;
 }
 
 // .text:0x800203E0 size:0xEC
 void changeSceneQuick(u8 scene, s8 arg1) {
     if (arg1 >= 0) {
-        lbl_8037169C._14 = arg1;
+        gScreenFade._14 = arg1;
     }
     if (scene == 7) {
-        lbl_8037169C.scene = 7;
-        lbl_8037169C._0C = 1;
+        gScreenFade.scene = 7;
+        gScreenFade._0C = 1;
         fn_800B0A5C_insertQueue(ScreenFadeCreateSprite, 2);
         return;
     }
     if (scene == 1 || scene == 6 || scene == 13) {
-        if (lbl_8037169C.scene >= 4 && lbl_8037169C.scene <= 6) {
+        if (gScreenFade.scene >= 4 && gScreenFade.scene <= 6) {
             scene = 6;
-        } else if (lbl_8037169C.scene >= 10 && lbl_8037169C.scene <= 12) {
+        } else if (gScreenFade.scene >= 10 && gScreenFade.scene <= 12) {
             scene = 10;
-        } else if (lbl_8037169C.scene >= 13 && lbl_8037169C.scene <= 15) {
+        } else if (gScreenFade.scene >= 13 && gScreenFade.scene <= 15) {
             scene = 13;
         } else {
             scene = 1;
         }
     }
-    lbl_8037169C.next = scene;
-    lbl_8037169C._0C = 1;
+    gScreenFade.next = scene;
+    gScreenFade._0C = 1;
 }
 
 // .text:0x80020388 size:0x58
@@ -521,20 +521,20 @@ BOOL ScreenFadeLoadStadiumSprite(void) {
 BOOL ScreenFadeLoadTexture(s32 id) {
     SoundFile* file;
 
-    if (lbl_8037169C.step == 0) {
+    if (gScreenFade.step == 0) {
         file = SceneFileAt(id + 45);
-        lbl_8037169C.tex = HeapAllocHigh(0x20, file->size & 0x0FFFFFFF);
-        ARAMTransfer(file, lbl_8037169C.tex, 1, 0);
-        lbl_8037169C._18 = id;
-        lbl_8037169C._1A = 0;
-        lbl_8037169C.step++;
-    } else if (lbl_8037169C.step == 1) {
-        if (lbl_803C6CF8.transfer.idle != 1) {
+        gScreenFade.tex = HeapAllocHigh(0x20, file->size & 0x0FFFFFFF);
+        ARAMTransfer(file, gScreenFade.tex, 1, 0);
+        gScreenFade._18 = id;
+        gScreenFade._1A = 0;
+        gScreenFade.step++;
+    } else if (gScreenFade.step == 1) {
+        if (gDvdSys.transfer.idle != 1) {
             return FALSE;
         }
-        convertTextureHeader(lbl_8037169C.tex);
-        lbl_8037169C.image = (u8*)lbl_8037169C.tex + (*(u16*)((u8*)lbl_8037169C.tex + 0x20) << 5) + 4;
-        lbl_8037169C.step = 2;
+        convertTextureHeader(gScreenFade.tex);
+        gScreenFade.image = (u8*)gScreenFade.tex + (*(u16*)((u8*)gScreenFade.tex + 0x20) << 5) + 4;
+        gScreenFade.step = 2;
         return TRUE;
     }
     return FALSE;
@@ -542,12 +542,12 @@ BOOL ScreenFadeLoadTexture(s32 id) {
 
 // .text:0x8002024C size:0x2C
 void ScreenFadeFreeTexture(void) {
-    HeapFreeHigh(lbl_8037169C.tex);
+    HeapFreeHigh(gScreenFade.tex);
 }
 
 // .text:0x80020218 size:0x34
 BOOL fn_80020218(void) {
-    if (lbl_8037169C.scene == 13 || lbl_8037169C.scene == 14 || lbl_8037169C.scene == 15) {
+    if (gScreenFade.scene == 13 || gScreenFade.scene == 14 || gScreenFade.scene == 15) {
         return TRUE;
     }
     return FALSE;
@@ -576,7 +576,7 @@ s16 calledWhenStartingMatch(void) {
     n = 0;
     total = 0;
     for (; i < 17; i++) {
-        if ((lbl_800E86BC[i].stadium < 0 || g_d_GameSettings.StadiumID == lbl_800E86BC[i].stadium) && lbl_8037169C._1B != i) {
+        if ((lbl_800E86BC[i].stadium < 0 || g_d_GameSettings.StadiumID == lbl_800E86BC[i].stadium) && gScreenFade._1B != i) {
             if (g_d_GameSettings._00 & (1 << i)) {
                 list[n].weight = lbl_800E86BC[i].weightSeen;
             } else {
@@ -613,21 +613,21 @@ void ScreenFadeDraw(SceneTask* task) {
     u32 color;
     SceneSprite* sprite;
 
-    if (lbl_8037169C.step < 2) {
+    if (gScreenFade.step < 2) {
         return;
     }
-    if (lbl_8037169C.scene == 13) {
-        lbl_8037169C._1A = lbl_8037169C._0E;
+    if (gScreenFade.scene == 13) {
+        gScreenFade._1A = gScreenFade._0E;
     } else {
-        alpha = lbl_8037169C._1A + 16;
+        alpha = gScreenFade._1A + 16;
         if (alpha > 255) {
             alpha = 255;
         }
-        lbl_8037169C._1A = alpha;
+        gScreenFade._1A = alpha;
     }
-    sprite = lbl_80371C30[task->slot + 4].sprite;
-    sprite->color = lbl_8037169C._1A | (sprite->color & 0xFFFFFF00);
-    TextSetString(task->_1C, 0, lbl_8037169C._18 + 0x92);
+    sprite = gSlotTable[task->slot + 4].sprite;
+    sprite->color = gScreenFade._1A | (sprite->color & 0xFFFFFF00);
+    TextSetString(task->_1C, 0, gScreenFade._18 + 0x92);
     SprtSetBlendMode(1);
     PSMTXTrans(trans, -320.0f, -224.0f, 0.0f);
     scale = lbl_803CBBE0 / lbl_803CBBDC;
@@ -647,7 +647,7 @@ void ScreenFadeDraw(SceneTask* task) {
     PSMTXMultVec(m, &quad[2].pos, &quad[2].pos);
     PSMTXMultVec(m, &quad[3].pos, &quad[3].pos);
     z = -lbl_803CBBE0;
-    color = lbl_8037169C._1A - 0x100;
+    color = gScreenFade._1A - 0x100;
     vtx[0].pos.x = quad[0].pos.x;
     vtx[0].pos.y = quad[0].pos.y;
     vtx[1].pos.x = quad[2].pos.x;
@@ -662,5 +662,5 @@ void ScreenFadeDraw(SceneTask* task) {
     vtx[2].st[0] = vtx[3].st[0] = 0x400;
     vtx[0].st[1] = vtx[3].st[1] = 0;
     vtx[1].st[1] = vtx[2].st[1] = 0x400;
-    DrawSprite_TexObj(vtx, lbl_8037169C.image);
+    DrawSprite_TexObj(vtx, gScreenFade.image);
 }

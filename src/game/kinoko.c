@@ -10,7 +10,7 @@
 #include "string.h"
 #include "static/sub.h"
 
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 
 extern void ModelSlotSetTevHook(s8, void*);
 extern s32 GetCurrentCamera(void);
@@ -200,7 +200,7 @@ void KinokoRibbonsTask(void) {
         memset(&lbl_3_data_28928, 0, sizeof(lbl_3_data_28928));
         return;
     }
-    if (lbl_80366158._28 == 0) {
+    if (gSystem._28 == 0) {
         lbl_3_data_28928._19D4++;
         dst = &lbl_3_data_28928.ribbons[0][24];
         for (i = 24; i != 0; i--, dst--) {
@@ -278,7 +278,7 @@ void KinokoRibbonsTask(void) {
     KinokoRibbonEmitQuads(lbl_3_data_28928.ribbons[3], &count);
     KinokoRibbonEmitQuads(lbl_3_data_28928.ribbons[4], &count);
     KinokoRibbonEmitQuads(lbl_3_data_28928.ribbons[5], &count);
-    GraphicAddToDrawList(1, &lbl_3_data_2A320[lbl_803CBBC0]);
+    GraphicAddToDrawList(1, &lbl_3_data_2A320[gFrameBufferIndex]);
 }
 
 // .text:0x00169E70 size:0x20C mapped:0x807A8F04
@@ -494,7 +494,7 @@ void KinokoTexAnimate(void) {
     int value;
     int i;
 
-    lbl_3_bss_BA08 += (lbl_80366158._28 == 0);
+    lbl_3_bss_BA08 += (gSystem._28 == 0);
     if ((lbl_3_bss_BA08 & 1) == 0) {
         value = lbl_3_bss_BA00[TexelOffset4x4(0, 0, 4, 4)];
         value += lbl_3_data_2A330 * 2;
@@ -518,7 +518,7 @@ void KinokoTevHook(void* arg0, GXTevStageID* stage, GXTexCoordID* coord, GXTexMa
     int value;
     int i;
 
-    lbl_3_bss_BA08 += (lbl_80366158._28 == 0);
+    lbl_3_bss_BA08 += (gSystem._28 == 0);
     if ((lbl_3_bss_BA08 & 1) == 0) {
         value = lbl_3_bss_BA00[TexelOffset4x4(0, 0, 4, 4)];
         value += lbl_3_data_2A330 * 2;

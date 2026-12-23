@@ -13,7 +13,7 @@ typedef struct MenuTask05F0 {
     /* 0x10 */ s16 _10;
 } MenuTask05F0;
 
-extern MenuTask05F0* lbl_803CC1B8;
+extern MenuTask05F0* gCurrentTask;
 
 // Debug menu labels and tables that no code in the module reads
 char lbl_2_data_2B78[2][0x20] = { "BAT FIRST", "BAT LAST" };
@@ -38,7 +38,7 @@ s32 lbl_2_bss_1598;
 
 // .text:0x0001A1B4 size:0xF8
 void ReturnFromGameStep(void) {
-    MenuTask05F0* task = lbl_803CC1B8;
+    MenuTask05F0* task = gCurrentTask;
 
     switch (lbl_2_bss_1598) {
     case 0:

@@ -13,7 +13,7 @@
 extern OSThread* GXGetCurrentGXThread(void);
 extern void GraphicSetNtscOverscan(void);
 
-s32 lbl_803CBC60;
+s32 gProgressiveScan;
 
 // 4x4 white RGB5A3 texture, the default for SetDisplayStateTexture
 u16 lbl_800F76E0[16] ATTRIBUTE_ALIGN(32) = {
@@ -112,14 +112,14 @@ int challengeStarRelatedInd(int character, int mission)
     u8 def;
     s16 flags;
 
-    def = lbl_800E8558[character].set;
+    def = gCharInfoTable[character].set;
     status = starMissionCompletionTracker.characters[character].inGameMissionTracker[mission].starMissionStatus;
 
     if (status == -2) {
         return 1;
     }
     if (g_d_GameSettings.GameModeSelected == 5 && status == -1) {
-        flags = lbl_80109AE8[def][mission].flags;
+        flags = gStarMissionDefs[def][mission].flags;
         if (flags & 1) {
             return 0;
         }
@@ -136,7 +136,7 @@ int challengeStarRelatedInd(int character, int mission)
                 return 0;
             }
         }
-        if ((flags & 0x800) && starMissionCompletionTracker._44EF == 0 && starMissionCompletionTracker._44F0 == 0 && lbl_8034E9A0.captains[1] != 9) {
+        if ((flags & 0x800) && starMissionCompletionTracker._44EF == 0 && starMissionCompletionTracker._44F0 == 0 && gGameSetup.captains[1] != 9) {
             return 0;
         }
         return 1;
@@ -451,13 +451,13 @@ BOOL RingBufferPeekOldest(VecRing* ring, Vec* out)
 // .text:0x80023D44 size:0x8
 void SetProgressiveScanFlag(s32 progressive)
 {
-    lbl_803CBC60 = progressive;
+    gProgressiveScan = progressive;
 }
 
 // .text:0x80023D3C size:0x8
 s32 GetProgressiveScan(void)
 {
-    return lbl_803CBC60;
+    return gProgressiveScan;
 }
 
 // .text:0x80023CF4 size:0x48
@@ -469,5 +469,5 @@ void SetProgressiveScan(s32 progressive)
     } else {
         OSSetProgressiveMode(FALSE);
     }
-    lbl_803CBC60 = progressive;
+    gProgressiveScan = progressive;
 }

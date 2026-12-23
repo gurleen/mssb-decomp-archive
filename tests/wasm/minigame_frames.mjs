@@ -8,7 +8,7 @@ wasm.memory.grow(1);
 const memory = Buffer.from(wasm.memory.buffer);
 const table = wasm.__heap_base.value;
 const frames = table + 0x8500;
-memory.writeUInt32LE(table, wasm.lbl_8036E548.value + 0x68);
+memory.writeUInt32LE(table, wasm.gModelSystem.value + 0x68);
 
 for (const [name, actor, links, selector, value, expected] of cases) {
     memory.fill(0, table, frames);

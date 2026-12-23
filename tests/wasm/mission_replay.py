@@ -16,7 +16,7 @@ UPDATES = ("ChallengeAwardRecruits", "starMissionRelated2", "challengeDrawStarsO
 COUNTS = ("ChallengeCountOwned", "ChallengeCountActive", "fn_8006CA9C")
 BY_CHARACTER = ("ChallengeCharOwned", "StarMissionCountDone", "challengeRelated",
                 "determineIfMissionDescriptionIsShown", "starMissionMenu")
-GLOBALS = ("starMissionCompletionTracker", "g_d_GameSettings", "lbl_8034E9A0", "lbl_801094E4")
+GLOBALS = ("starMissionCompletionTracker", "g_d_GameSettings", "gGameSetup", "lbl_801094E4")
 
 
 def encode(state):
@@ -35,7 +35,7 @@ def scenario(game, level, team, seed):
     mode = 0 if seed == 15 else 5
     cpu.mem_write(addr["g_d_GameSettings"] + 7, bytes([mode]))
     cpu.mem_write(addr["g_d_GameSettings"] + 0x37, bytes([level]))
-    cpu.mem_write(addr["lbl_8034E9A0"] + 0x46E4, struct.pack(">I", captain))
+    cpu.mem_write(addr["gGameSetup"] + 0x46E4, struct.pack(">I", captain))
 
     state = bytearray(0x4508)
     state[0x4415] = level

@@ -50,7 +50,7 @@ Rep540Friction lbl_3_data_4414 = { 0.35f, 0.45f, 0.5f, 0.45f, 0.5f };
 
 f32 lbl_3_data_4428[7] = { 0.3f, 0.3f, 0.3f, 0.3f, 0.3f, 0.3f, 0.75f };
 
-VecXZ lbl_3_data_4444[5] = {
+VecXZ g_BaseCoords[5] = {
     { 0.05f, 0.25f },
     { 18.95f, 19.4f },
     { 0.1f, 39.0f },

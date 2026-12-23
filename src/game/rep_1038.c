@@ -55,7 +55,7 @@ void GameSceneFrameUpdate(void) {
     if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU &&
         g_Practice.practiceType_1 == 6) {
         fn_3_6C000();
-    } else if (status != GAME_STATUS_GAME_START_MOVIE && lbl_8036E548._307A != 0) {
+    } else if (status != GAME_STATUS_GAME_START_MOVIE && gModelSystem._307A != 0) {
         if (lbl_3_common_bss_1323C->active != 0) {
             fn_3_6BEA4();
         } else if ((status == GAME_STATUS_PAUSED || status == GAME_STATUS_0xC ||
@@ -87,17 +87,17 @@ void GameSceneFrameUpdate(void) {
 
 // .text:0x0006C150 size:0x88 mapped:0x806AB1E4
 void GameSceneInitRuntime(void) {
-    lbl_3_common_bss_32724._9E = -1;
-    lbl_3_common_bss_32724._A0 = -1;
-    lbl_3_common_bss_32724._A2 = -1;
+    gGameScene._9E = -1;
+    gGameScene._A0 = -1;
+    gGameScene._A2 = -1;
     fn_3_6916C();
     fn_3_674E0();
     GameScene_ClearFlags();
     if (g_d_GameSettings.minigamesEnabled) {
-        lbl_8036E548._307E = 0;
+        gModelSystem._307E = 0;
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
-        lbl_8036E548._307A = 1;
-        lbl_8036E548._307E = 1;
+        gModelSystem._307A = 1;
+        gModelSystem._307E = 1;
     }
 }
 
@@ -109,16 +109,16 @@ void ClearThreeOutCallFlag(void) {
 // .text:0x0006C108 size:0x34 mapped:0x806AB19C
 void fn_3_6C108(void) {
     fn_3_B93C8(1);
-    lbl_3_common_bss_32724._AE = 0;
+    gGameScene._AE = 0;
 }
 
 // .text:0x0006C0E0 size:0x28 mapped:0x806AB174
 void GameSceneClearPlayState(void) {
-    lbl_3_common_bss_32724._90 = -1;
-    lbl_3_common_bss_32724._92 = 0;
-    lbl_3_common_bss_32724._A9 = 0;
-    lbl_3_common_bss_32724._D3 = 0;
-    lbl_3_common_bss_32724._B5 = 0;
+    gGameScene._90 = -1;
+    gGameScene._92 = 0;
+    gGameScene._A9 = 0;
+    gGameScene._D3 = 0;
+    gGameScene._B5 = 0;
 }
 
 // .text:0x0006C000 size:0xE0 mapped:0x806AB094
@@ -126,14 +126,14 @@ void fn_3_6C000(void) {
     int i;
     ModelActor* actor;
 
-    lbl_8036E548._2D68 = -1;
+    gModelSystem._2D68 = -1;
     for (i = 0; i < 13; i++) {
-        if (lbl_8036E548.actors[i] != NULL) {
-            lbl_8036E548.actors[i]->_25D = 0;
+        if (gModelSystem.actors[i] != NULL) {
+            gModelSystem.actors[i]->_25D = 0;
         }
     }
     if (g_Practice.practiceState != PRACTICE_STATE_6 && g_Practice.practiceState > PRACTICE_STATE_1) {
-        actor = lbl_8036E548.actors[9];
+        actor = gModelSystem.actors[9];
         if (actor == NULL) {
             return;
         }
@@ -163,7 +163,7 @@ void fn_3_6BEA4(void) {
         if (lbl_3_common_bss_1323C->cues[i] < 0) {
             continue;
         }
-        actor = lbl_8036E548.actors[i];
+        actor = gModelSystem.actors[i];
         if (actor == NULL) {
             continue;
         }
@@ -196,17 +196,17 @@ void fn_3_6BEA4(void) {
 BOOL LoadFieldingTeamModels(void) {
     s32 i, team;
 
-    if (lbl_3_common_bss_32724._9B == 0) {
+    if (gGameScene._9B == 0) {
         fn_8001196C();
-        lbl_8036E548._2D77 = 0;
-        lbl_8036E548._2D7B = 0;
-        lbl_8036E548._2D7C = 0;
-        lbl_3_common_bss_32724._9B = 1;
+        gModelSystem._2D77 = 0;
+        gModelSystem._2D7B = 0;
+        gModelSystem._2D7C = 0;
+        gGameScene._9B = 1;
         if (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME) {
-            lbl_8036E548._2D7C = 1;
+            gModelSystem._2D7C = 1;
             for (team = 0; team < 2; team++) {
                 for (i = 0; i < 9; i++) {
-                    if (lbl_800E8558[inMemRoster[team][i].stats.CharID].set == 25) {
+                    if (gCharInfoTable[inMemRoster[team][i].stats.CharID].set == 25) {
                         inMemRoster[team][i].stats.FieldingArm = 0;
                         inMemRoster[team][i].stats.BattingStance = BATTING_HAND_LEFT;
                     }
@@ -228,26 +228,26 @@ BOOL LoadRunnerModels(void) {
     s32 player;
     u8 mode;
 
-    if (lbl_3_common_bss_32724._9A == 0) {
-        lbl_8036E548._2D7A = 0;
-        lbl_8036E548._2D77 = 0;
-        lbl_3_common_bss_32724._9A = 1;
+    if (gGameScene._9A == 0) {
+        gModelSystem._2D7A = 0;
+        gModelSystem._2D77 = 0;
+        gGameScene._9A = 1;
     }
     do {
-        idx = 3 - lbl_8036E548._2D7A;
+        idx = 3 - gModelSystem._2D7A;
         roster = g_Runners[idx].rosterID;
         if (roster >= 0 && ModelLoadRunnerStep(g_GameLogic.teamBatting, roster, idx + 9) == 0) {
             return FALSE;
         }
-        lbl_8036E548._2D7A++;
-    } while (lbl_8036E548._2D7A < 4);
+        gModelSystem._2D7A++;
+    } while (gModelSystem._2D7A < 4);
 
     mode = g_d_GameSettings.GameModeSelected;
     if (mode == GAME_TYPE_EXHIBITION_GAME || mode == GAME_TYPE_DEMO || mode == GAME_TYPE_CHALLENGE ||
         (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING)) {
-        lbl_3_common_bss_32724._9E = g_Runners[0].charID;
+        gGameScene._9E = g_Runners[0].charID;
     } else if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
-        lbl_3_common_bss_32724._9E = lbl_3_data_FAA8[0][g_Practice.rosterID];
+        gGameScene._9E = lbl_3_data_FAA8[0][g_Practice.rosterID];
     }
 
     if (mode == GAME_TYPE_EXHIBITION_GAME || mode == GAME_TYPE_DEMO || mode == GAME_TYPE_CHALLENGE ||
@@ -257,11 +257,11 @@ BOOL LoadRunnerModels(void) {
             next = 1;
         }
         player = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][next][0];
-        lbl_3_common_bss_32724._A0 = inMemRoster[g_GameLogic.teamBatting][player].stats.CharID;
+        gGameScene._A0 = inMemRoster[g_GameLogic.teamBatting][player].stats.CharID;
     } else if (mode == GAME_TYPE_PRACTICE && g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING) {
         next = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
         player = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][next][0];
-        lbl_3_common_bss_32724._A0 = inMemRoster[g_GameLogic.teamBatting][player].stats.CharID;
+        gGameScene._A0 = inMemRoster[g_GameLogic.teamBatting][player].stats.CharID;
     }
 
     if (mode == GAME_TYPE_EXHIBITION_GAME || mode == GAME_TYPE_CHALLENGE || mode == GAME_TYPE_DEMO) {
@@ -270,7 +270,7 @@ BOOL LoadRunnerModels(void) {
             next = 1;
         }
         player = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][next][0];
-        lbl_3_common_bss_32724._A2 = inMemRoster[g_GameLogic.teamBatting][player].stats.CharID;
+        gGameScene._A2 = inMemRoster[g_GameLogic.teamBatting][player].stats.CharID;
     }
     return TRUE;
 }
@@ -309,7 +309,7 @@ void ReleaseRunnerModels(void) {
             g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING && i == 9) {
             continue;
         }
-        lbl_8036E548.actors[i] = NULL;
+        gModelSystem.actors[i] = NULL;
     }
 }
 
@@ -341,7 +341,7 @@ void ModelsUpdateShadowModes(void) {
         }
     }
     for (i = 0; i < 13; i++) {
-        actor = lbl_8036E548.actors[i];
+        actor = gModelSystem.actors[i];
         if (actor == NULL || ModelGetActorRef(actor)->node == NULL) {
             continue;
         }
@@ -377,11 +377,11 @@ void ModelsUpdateShadowModes(void) {
 
 // .text:0x0006B5D8 size:0x9C mapped:0x806AA66C
 BOOL LoadMvpModel(void) {
-    switch (lbl_3_common_bss_32724._9A) {
+    switch (gGameScene._9A) {
     case 0:
-        lbl_8036E548._2D77 = 0;
-        lbl_3_common_bss_34C58._2C = 0;
-        lbl_3_common_bss_32724._9A++;
+        gModelSystem._2D77 = 0;
+        gMusicState._2C = 0;
+        gGameScene._9A++;
         break;
     case 1:
         if (ModelLoadSingleCharStep(lbl_80353A90.mvpCharID, 9, 0, 0)) {
@@ -396,17 +396,17 @@ BOOL LoadMvpModel(void) {
 BOOL LoadChampionshipModels(void) {
     s32 i;
 
-    if (lbl_3_common_bss_32724._9A == 0) {
+    if (gGameScene._9A == 0) {
         ModelReleaseExtraSlotAnims();
-        lbl_8036E548._2D77 = 0;
-        lbl_3_common_bss_32724._9A = 1;
+        gModelSystem._2D77 = 0;
+        gGameScene._9A = 1;
     }
-    if (ModelLoadSingleCharStep(lbl_8034E9A0.captains[g_d_GameSettings.humanTeamNumber], 12, 1,
-                    lbl_8034E9A0.captainSlots[g_d_GameSettings.humanTeamNumber])) {
+    if (ModelLoadSingleCharStep(gGameSetup.captains[g_d_GameSettings.humanTeamNumber], 12, 1,
+                    gGameSetup.captainSlots[g_d_GameSettings.humanTeamNumber])) {
         for (i = 0; i < 9; i++) {
-            if (lbl_8036E548.actors[i]->_252 == lbl_8034E9A0.captains[g_d_GameSettings.humanTeamNumber]) {
-                lbl_8036E548.actors[i] = &lbl_8036E548.actorData[12];
-                lbl_8036E548.actors[12] = NULL;
+            if (gModelSystem.actors[i]->_252 == gGameSetup.captains[g_d_GameSettings.humanTeamNumber]) {
+                gModelSystem.actors[i] = &gModelSystem.actorData[12];
+                gModelSystem.actors[12] = NULL;
                 break;
             }
         }

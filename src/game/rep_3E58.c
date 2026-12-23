@@ -49,7 +49,7 @@ typedef struct {
 extern struct {
     /* 0x000 */ u8 _000[0x479];
     /* 0x479 */ u8 _479;
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
 typedef struct {
     /* 0x00 */ u8 _00[4];
@@ -60,10 +60,10 @@ typedef struct {
 extern struct {
     /* 0x0000 */ u8 _0000[0x2D90];
     /* 0x2D90 */ UnkMarker3E58* _2D90;
-} lbl_8036E548;
+} gModelSystem;
 
 extern u32 lbl_803CBD0C;
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 
 UnkParticle3E58 lbl_3_data_28508 = {
     0, 0x20, 1, 0x24,
@@ -134,11 +134,11 @@ void SpawnObjEffectTask(UnkPlayer3E58* player, s8 type) {
 
 // .text:0x001680D4 size:0x1D8 mapped:0x807A7168
 void fn_3_1680D4(void) {
-    UnkTask3E58* task = lbl_803CC1B8;
+    UnkTask3E58* task = gCurrentTask;
     UnkPlayer3E58* player;
     s8 id;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
     } else if (g_GameLogic.gameStatus != 2) {
         fn_800B0A14_removeQueue();
@@ -155,11 +155,11 @@ void fn_3_1680D4(void) {
 
 // .text:0x00167F14 size:0x1C0 mapped:0x807A6FA8
 void fn_3_167F14(void) {
-    UnkTask3E58* task = lbl_803CC1B8;
+    UnkTask3E58* task = gCurrentTask;
     UnkPlayer3E58* player;
     s8 id;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
     } else if (g_GameLogic.gameStatus != 2) {
         fn_800B0A14_removeQueue();
@@ -175,11 +175,11 @@ void fn_3_167F14(void) {
 
 // .text:0x00167D4C size:0x1C8 mapped:0x807A6DE0
 void fn_3_167D4C(void) {
-    UnkTask3E58* task = lbl_803CC1B8;
+    UnkTask3E58* task = gCurrentTask;
     UnkPlayer3E58* player;
     s8 id;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
     } else if (g_GameLogic.gameStatus != 2) {
         fn_800B0A14_removeQueue();
@@ -195,7 +195,7 @@ void fn_3_167D4C(void) {
 
 // .text:0x00167CC4 size:0x88 mapped:0x807A6D58
 void fn_3_167CC4(void) {
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
     } else if (g_GameLogic.gameStatus != 2) {
         fn_800B0A14_removeQueue();
@@ -208,13 +208,13 @@ void fn_3_167CC4(void) {
 
 // .text:0x001678A8 size:0x41C mapped:0x807A693C
 void fn_3_1678A8(void) {
-    UnkTask3E58* task = lbl_803CC1B8;
+    UnkTask3E58* task = gCurrentTask;
     UnkParticle3E58 particle;
     u32 i;
     f32 angle;
     f32 speed;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
     } else if (g_GameLogic.gameStatus != 2) {
         fn_800B0A14_removeQueue();
@@ -262,12 +262,12 @@ void fn_3_1678A8(void) {
 
 // .text:0x001674D0 size:0x3D8 mapped:0x807A6564
 void fn_3_1674D0(void) {
-    UnkTask3E58* task = lbl_803CC1B8;
+    UnkTask3E58* task = gCurrentTask;
     UnkParticle3E58 particle;
     Mtx inv;
     u32 i;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
     } else if (g_GameLogic.gameStatus != 2) {
         fn_800B0A14_removeQueue();
@@ -312,7 +312,7 @@ void fn_3_1674D0(void) {
 
 // .text:0x00167178 size:0x358 mapped:0x807A620C
 void fn_3_167178(void) {
-    UnkTask3E58* task = lbl_803CC1B8;
+    UnkTask3E58* task = gCurrentTask;
     UnkParticle3E58 particle;
     Mtx inv;
     Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -321,7 +321,7 @@ void fn_3_167178(void) {
     f32 angle;
     f32 speed;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
     } else if (g_GameLogic.gameStatus != 2) {
         fn_800B0A14_removeQueue();
@@ -354,11 +354,11 @@ void fn_3_167178(void) {
 
 // .text:0x00166FCC size:0x1AC mapped:0x807A6060
 void ObjEffectTask(void) {
-    UnkTask3E58* task = lbl_803CC1B8;
+    UnkTask3E58* task = gCurrentTask;
     UnkPlayer3E58* player;
     s8 id;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
     } else if (g_GameLogic.gameStatus != 2) {
         fn_800B0A14_removeQueue();
@@ -374,11 +374,11 @@ void ObjEffectTask(void) {
 
 // .text:0x00166E04 size:0x1C8 mapped:0x807A5E98
 void fn_3_166E04(void) {
-    UnkTask3E58* task = lbl_803CC1B8;
+    UnkTask3E58* task = gCurrentTask;
     UnkPlayer3E58* player;
     s8 id;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
     } else if (g_GameLogic.gameStatus != 2) {
         fn_800B0A14_removeQueue();
@@ -393,9 +393,9 @@ void fn_3_166E04(void) {
 
 // .text:0x00166D40 size:0xC4 mapped:0x807A5DD4
 void fn_3_166D40(void) {
-    UnkTask3E58* task = lbl_803CC1B8;
+    UnkTask3E58* task = gCurrentTask;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
     } else if (g_GameLogic.gameStatus != 2) {
         fn_800B0A14_removeQueue();
@@ -444,25 +444,25 @@ void CatchEffectSpawnFlow(void) {
 
     switch (g_Ball.currentStarSwing) {
     case 5:
-        marker = &lbl_8036E548._2D90[7];
+        marker = &gModelSystem._2D90[7];
         break;
     case 6:
-        marker = &lbl_8036E548._2D90[7];
+        marker = &gModelSystem._2D90[7];
         break;
     case 7:
-        marker = &lbl_8036E548._2D90[10];
+        marker = &gModelSystem._2D90[10];
         break;
     case 8:
-        marker = &lbl_8036E548._2D90[11];
+        marker = &gModelSystem._2D90[11];
         break;
     case 9:
-        marker = &lbl_8036E548._2D90[8];
+        marker = &gModelSystem._2D90[8];
         break;
     case 10:
-        marker = &lbl_8036E548._2D90[9];
+        marker = &gModelSystem._2D90[9];
         break;
     default:
-        marker = &lbl_8036E548._2D90[0];
+        marker = &gModelSystem._2D90[0];
         break;
     }
 
@@ -484,7 +484,7 @@ void SpawnCatchEffect(void) {
 
 // .text:0x0016689C size:0xD0 mapped:0x807A5930
 void CatchEffectTask(void) {
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
     } else if (g_GameLogic.gameStatus != 2 || g_GameLogic.framesOfExitingToMenu != 0 || g_Ball.fielderWBallIndex < 0) {
         fn_800B0A14_removeQueue();

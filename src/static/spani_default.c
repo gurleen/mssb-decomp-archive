@@ -49,15 +49,15 @@ Mtx lbl_800F7940 = { { 0.00156250002f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.00156250002
 Mtx lbl_800F7970 = { { 0.200390622f, 0.0f, 0.0f, 0.0f }, { 0.0f, 0.200390622f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.200390622f, -256.5f } };
 
 SpaniObj* lbl_803CBC9C;
-s32 lbl_803CBC98;
-void* lbl_803CBC94;
-u8 lbl_803CBC91;
-u8 lbl_803CBC90;
+s32 gSpaniDrawStart;
+void* gSpaniLoadEntry;
+u8 gSpaniLoadSlot;
+u8 gSpaniLoadState;
 
-s32 lbl_803CB810 = -1;
-s32 lbl_803CB814 = SPANI_OBJECT_COUNT;
+s32 gSpaniLoadId = -1;
+s32 gSpaniDrawEnd = SPANI_OBJECT_COUNT;
 
-s16 lbl_8023D6C0[SPANI_OBJECT_COUNT];
+s16 gSpaniBankIds[SPANI_OBJECT_COUNT];
 u8 lbl_801F86C0[0x45000];
 Mtx44 lbl_801F8680;
 Mtx44 lbl_801F8640;
@@ -95,14 +95,14 @@ void SpaniInit(void) {
         fn_800B0D38(i, 2);
     }
     for (i = 0; i < SPANI_OBJECT_COUNT; i++) {
-        lbl_8023D6C0[i] = -1;
+        gSpaniBankIds[i] = -1;
     }
     lbl_803CBBE4 = 0;
     lbl_803CBBE0 = 2.0f;
     lbl_803CBBDC = 1280.0f;
-    memset(lbl_8039C3E0, 0, sizeof(lbl_8039C3E0));
-    lbl_80366188.callback = NULL;
-    lbl_80366188.nestCallback = NULL;
+    memset(gSlotRecs, 0, sizeof(gSlotRecs));
+    gSpriteQuad.callback = NULL;
+    gSpriteQuad.nestCallback = NULL;
 }
 
 // .text:0x800369DC size:0x60 mapped:0x800369DC
@@ -128,7 +128,7 @@ u16 SpaniKeyAtFrame(s32 id, s32 anim, u16 frame) {
     if (i == -1) {
         OSPanic("spani_default.c", 298, "It is a number not registered. \n");
     }
-    a = ((AnimTrack**)lbl_803C4BE0[i].file->tracks)[anim + 2];
+    a = ((AnimTrack**)gSpaniBanks[i].file->tracks)[anim + 2];
     k = a->count;
     pp = &a->frames[--k];
     do {
@@ -148,7 +148,7 @@ u16 SpaniKeyAtFrame(s32 id, s32 anim, u16 frame) {
 
 // Read the active animation once before looking up the track in its SAB file.
 static inline s32 getActiveAnim(s32 index) {
-    const volatile SpaniObj* objects = lbl_8039C3E0;
+    const volatile SpaniObj* objects = gSlotRecs;
 
     return objects[index]._64;
 }
@@ -166,7 +166,7 @@ void SpaniSetKeyValue(s32 id, s32 index, u16 value, u32 sel) {
     if (i == -1) {
         OSPanic("spani_default.c", 350, "It is a number not registered. \n");
     }
-    a = ((AnimTrack**)lbl_803C4BE0[i].file->tracks)[getActiveAnim(index) + 2];
+    a = ((AnimTrack**)gSpaniBanks[i].file->tracks)[getActiveAnim(index) + 2];
     k = a->count;
     pp = &a->frames[--k];
     do {
@@ -207,16 +207,16 @@ void fn_8003656C(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
     AnimFrame* p;
     SabInfo* data;
 
-    obj = lbl_80371C30[task->_14 + id].obj;
+    obj = gSlotTable[task->_14 + id].obj;
     anim = obj->_64;
     n = obj->_66;
-    sab = lbl_803C4BE0[n].file;
-    if (SpaniGetKey(lbl_803C4BE0[n].file, kind, 0, value, (u32*)&info) != 0) {
+    sab = gSpaniBanks[n].file;
+    if (SpaniGetKey(gSpaniBanks[n].file, kind, 0, value, (u32*)&info) != 0) {
         v = info._1C;
     } else {
         v = 0;
     }
-    track = ((AnimTrack**)lbl_803C4BE0[n].file->tracks)[anim + 2];
+    track = ((AnimTrack**)gSpaniBanks[n].file->tracks)[anim + 2];
     p = getTrackFrame(track, part);
     data = ((SabPart*)p)->info;
     SpaniSetKeyField(sab, p, (u8*)&v, (u8*)&data->_1C - (u8*)data, sizeof(v));
@@ -226,22 +226,22 @@ void fn_8003656C(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
 void SlotObjPatchLayerCell(SpaniTask* task, s32 id, s32 part, s32 kind, s32 value) {
     SabInfo info;
     u16 v;
-    SpaniObj* obj = lbl_80371C30[task->_14 + id].obj;
+    SpaniObj* obj = gSlotTable[task->_14 + id].obj;
     u16 anim = obj->_64;
     u8 n = obj->_66;
     AnimTrack* track;
     AnimFrame* p;
     SabInfo* data;
 
-    if (SpaniGetKey(lbl_803C4BE0[n].file, kind, 0, value, (u32*)&info) != 0) {
+    if (SpaniGetKey(gSpaniBanks[n].file, kind, 0, value, (u32*)&info) != 0) {
         v = info._06;
     } else {
         v = 0;
     }
-    track = ((AnimTrack**)lbl_803C4BE0[n].file->tracks)[anim + 2];
+    track = ((AnimTrack**)gSpaniBanks[n].file->tracks)[anim + 2];
     p = getTrackFrame(track, part);
     data = ((SabPart*)p)->info;
-    SpaniSetKeyField(lbl_803C4BE0[n].file, p, (u8*)&v, (u8*)&data->_06 - (u8*)data, sizeof(v));
+    SpaniSetKeyField(gSpaniBanks[n].file, p, (u8*)&v, (u8*)&data->_06 - (u8*)data, sizeof(v));
 }
 
 #ifdef __MWERKS__
@@ -254,13 +254,13 @@ void SlotObjSetLayerCell(SpaniTask* task, s32 id, u32 part, s32 kind, s32 value)
     u16 v;
 
     if (part < 10) {
-        SpaniObj* obj = lbl_80371C30[task->_14 + id].obj;
-        if (SpaniGetKey(lbl_803C4BE0[obj->_66].file, kind, 0, value, (u32*)&info) != 0) {
+        SpaniObj* obj = gSlotTable[task->_14 + id].obj;
+        if (SpaniGetKey(gSpaniBanks[obj->_66].file, kind, 0, value, (u32*)&info) != 0) {
             v = info._06;
         } else {
             v = 0;
         }
-        lbl_80371C30[task->_14 + id].obj->_AC[part] = v;
+        gSlotTable[task->_14 + id].obj->_AC[part] = v;
     }
 }
 
@@ -269,16 +269,16 @@ void SlotObjClearLayerCells(SpaniTask* task, s32 id) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        lbl_80371C30[task->_14 + id].obj->_AC[i] = 0xFFFF;
+        gSlotTable[task->_14 + id].obj->_AC[i] = 0xFFFF;
     }
 }
 
 // .text:0x80036270 size:0x80 mapped:0x80036270
 void fn_80036270(SpaniTask* task, s32 id, s32 arg2, s32 arg3, s16* x, s16* y) {
     SabInfo info;
-    SpaniObj* obj = lbl_80371C30[task->_14 + id].obj;
+    SpaniObj* obj = gSlotTable[task->_14 + id].obj;
 
-    SpaniGetKey(lbl_803C4BE0[obj->_66].file, obj->_64, arg2, arg3, (u32*)&info);
+    SpaniGetKey(gSpaniBanks[obj->_66].file, obj->_64, arg2, arg3, (u32*)&info);
     *x = info.x;
     *y = info.y;
 }
@@ -286,24 +286,24 @@ void fn_80036270(SpaniTask* task, s32 id, s32 arg2, s32 arg3, s16* x, s16* y) {
 // .text:0x80036214 size:0x5C mapped:0x80036214
 s32 SlotObjGetKeyValue(SpaniTask* task, s32 id, s32 arg2, s32 arg3) {
     SabInfo info;
-    SpaniObj* obj = lbl_80371C30[task->_14 + id].obj;
+    SpaniObj* obj = gSlotTable[task->_14 + id].obj;
 
-    SpaniGetKey(lbl_803C4BE0[obj->_66].file, obj->_64, arg2, arg3, (u32*)&info);
+    SpaniGetKey(gSpaniBanks[obj->_66].file, obj->_64, arg2, arg3, (u32*)&info);
     return info._1C;
 }
 
 // .text:0x80036134 size:0xE0 mapped:0x80036134
 void fn_80036134(SpaniTask* task, s32 id, s32 arg2, s32 id2) {
     SabInfo info;
-    SpaniObj* obj = lbl_80371C30[task->_14 + id].obj;
+    SpaniObj* obj = gSlotTable[task->_14 + id].obj;
     s16 x;
     s16 y;
 
-    SpaniGetKey(lbl_803C4BE0[obj->_66].file, obj->_64, arg2, obj->_5C >> 16, (u32*)&info);
+    SpaniGetKey(gSpaniBanks[obj->_66].file, obj->_64, arg2, obj->_5C >> 16, (u32*)&info);
     x = info.x;
     y = info.y;
-    lbl_80371C30[task->_14 + id2].obj->_48.x = x;
-    lbl_80371C30[task->_14 + id2].obj->_48.y = y;
+    gSlotTable[task->_14 + id2].obj->_48.x = x;
+    gSlotTable[task->_14 + id2].obj->_48.y = y;
 }
 
 // .text:0x80035F20 size:0x214 mapped:0x80035F20
@@ -319,7 +319,7 @@ SabInfo* SpaniFindKey(s32 id, s32 index, u16 frame, s16 sel) {
     if (i == -1) {
         OSPanic("spani_default.c", 796, "It is a number not registered. \n");
     }
-    a = ((AnimTrack**)lbl_803C4BE0[i].file->tracks)[getActiveAnim(index) + 2];
+    a = ((AnimTrack**)gSpaniBanks[i].file->tracks)[getActiveAnim(index) + 2];
     k = a->count;
     pp = &a->frames[--k];
     if (sel == -1) {
@@ -359,15 +359,15 @@ found:
 
 // .text:0x80035EEC size:0x34 mapped:0x80035EEC
 void SlotRecClampFrame(u32 frame, s32 index) {
-    if (lbl_8039C3E0[index]._5C > (frame << 16)) {
-        lbl_8039C3E0[index]._5C = frame << 16;
-        lbl_8039C3E0[index]._68 = 0;
+    if (gSlotRecs[index]._5C > (frame << 16)) {
+        gSlotRecs[index]._5C = frame << 16;
+        gSlotRecs[index]._68 = 0;
     }
 }
 
 // .text:0x80035ED0 size:0x1C mapped:0x80035ED0
 void SlotRecFree(s32 index) {
-    lbl_8039C3E0[index]._54 = 0;
+    gSlotRecs[index]._54 = 0;
 }
 
 // .text:0x80035DD4 size:0xFC mapped:0x80035DD4
@@ -375,7 +375,7 @@ s32 SpaniFindBank(s32 id) {
     s32 i;
 
     for (i = 0; i < SPANI_OBJECT_COUNT; i++) {
-        if (id == lbl_8023D6C0[i]) {
+        if (id == gSpaniBankIds[i]) {
             return i;
         }
     }
@@ -387,11 +387,11 @@ void SpaniUnregister(s32 id) {
     s32 i = SpaniFindBank(id);
 
     if (i != -1) {
-        lbl_8023D6C0[i] = -1;
-        lbl_803C4BE0[i].data = NULL;
-        lbl_803C4BE0[i].texture = NULL;
-        lbl_803C4BE0[i].file = NULL;
-        PSMTXIdentity(lbl_803C4BE0[i].mtx);
+        gSpaniBankIds[i] = -1;
+        gSpaniBanks[i].data = NULL;
+        gSpaniBanks[i].texture = NULL;
+        gSpaniBanks[i].file = NULL;
+        PSMTXIdentity(gSpaniBanks[i].mtx);
     }
 }
 
@@ -400,12 +400,12 @@ void SpaniFree(s32 id) {
     s32 i = SpaniFindBank(id);
 
     if (i != -1) {
-        lbl_8023D6C0[i] = -1;
-        HeapFreeLow(lbl_803C4BE0[i].data);
-        lbl_803C4BE0[i].data = NULL;
-        lbl_803C4BE0[i].texture = NULL;
-        lbl_803C4BE0[i].file = NULL;
-        PSMTXIdentity(lbl_803C4BE0[i].mtx);
+        gSpaniBankIds[i] = -1;
+        HeapFreeLow(gSpaniBanks[i].data);
+        gSpaniBanks[i].data = NULL;
+        gSpaniBanks[i].texture = NULL;
+        gSpaniBanks[i].file = NULL;
+        PSMTXIdentity(gSpaniBanks[i].mtx);
     }
 }
 
@@ -424,7 +424,7 @@ static inline s8 findFreeSab(void) {
     u8 i = 0;
 
     do {
-        if (lbl_803C4BE0[i].data == NULL) {
+        if (gSpaniBanks[i].data == NULL) {
             return i;
         }
     } while (++i < SAB_ENTRY_COUNT);
@@ -437,35 +437,35 @@ BOOL SpaniLoad(void* entry, u8 id) {
     u32* file;
     s32 i;
 
-    if (lbl_803CBC90 == 2) {
-        lbl_803CBC90 = 0;
-        lbl_803CBC94 = NULL;
-        lbl_803CB810 = -1;
+    if (gSpaniLoadState == 2) {
+        gSpaniLoadState = 0;
+        gSpaniLoadEntry = NULL;
+        gSpaniLoadId = -1;
     }
-    switch (lbl_803CBC90) {
+    switch (gSpaniLoadState) {
     case 0:
-        lbl_803CBC91 = findFreeSab();
-        if (lbl_803CBC91 == -1) {
-            OSReport(" SabNo = %d not to add  \n", lbl_803CBC91);
+        gSpaniLoadSlot = findFreeSab();
+        if (gSpaniLoadSlot == -1) {
+            OSReport(" SabNo = %d not to add  \n", gSpaniLoadSlot);
             OSPanic("spani_default.c", 1114, "gasSpani No Empty \n");
         }
-        lbl_8023D6C0[lbl_803CBC91] = id;
+        gSpaniBankIds[gSpaniLoadSlot] = id;
         file = ARAMTransfer(entry, 0, 0, 0);
-        lbl_803C4BE0[lbl_803CBC91].data = file;
-        lbl_803CBC94 = entry;
-        lbl_803CB810 = id;
-        lbl_803CBC90++;
+        gSpaniBanks[gSpaniLoadSlot].data = file;
+        gSpaniLoadEntry = entry;
+        gSpaniLoadId = id;
+        gSpaniLoadState++;
         break;
     case 1:
-        if (lbl_803C6CF8.transfer.idle == 1) {
-            i = lbl_803CBC91;
-            file = lbl_803C4BE0[i].data;
-            lbl_803C4BE0[i].texture = (TexFile*)((u8*)file + file[0]);
-            lbl_803C4BE0[i].file = (SabFile*)((u8*)file + file[1]);
-            convertTextureHeader(lbl_803C4BE0[i].texture);
-            FixupFileOffsets((struct RelocHeader*)lbl_803C4BE0[i].file);
+        if (gDvdSys.transfer.idle == 1) {
+            i = gSpaniLoadSlot;
+            file = gSpaniBanks[i].data;
+            gSpaniBanks[i].texture = (TexFile*)((u8*)file + file[0]);
+            gSpaniBanks[i].file = (SabFile*)((u8*)file + file[1]);
+            convertTextureHeader(gSpaniBanks[i].texture);
+            FixupFileOffsets((struct RelocHeader*)gSpaniBanks[i].file);
             done = TRUE;
-            lbl_803CBC90++;
+            gSpaniLoadState++;
         }
         break;
     }
@@ -480,12 +480,12 @@ void SpaniRegister(SabFile* sab, void* tex, s32 id) {
         OSReport(" SabNo = %d not to add  \n", i);
         OSPanic("spani_default.c", 1180, "gasSpani No Empty \n");
     }
-    lbl_8023D6C0[i] = id;
-    lbl_803C4BE0[i].data = sab;
-    lbl_803C4BE0[i].texture = tex;
-    lbl_803C4BE0[i].file = sab;
-    convertTextureHeader(lbl_803C4BE0[i].texture);
-    FixupFileOffsets((struct RelocHeader*)lbl_803C4BE0[i].file);
+    gSpaniBankIds[i] = id;
+    gSpaniBanks[i].data = sab;
+    gSpaniBanks[i].texture = tex;
+    gSpaniBanks[i].file = sab;
+    convertTextureHeader(gSpaniBanks[i].texture);
+    FixupFileOffsets((struct RelocHeader*)gSpaniBanks[i].file);
 }
 
 // .text:0x800356B8 size:0x98 mapped:0x800356B8
@@ -493,16 +493,16 @@ void SlotTableInit(void) {
     s32 i;
 
     for (i = 0; i < SPANI_OBJECT_COUNT; i++) {
-        lbl_8039C3E0[i].parent = NULL;
-        lbl_8039C3E0[i].next = NULL;
-        lbl_8039C3E0[i].child = NULL;
-        lbl_8039C3E0[i]._54 = 0;
-        PSMTXIdentity(lbl_8039C3E0[i].mtx);
-        lbl_80371C30[i].obj = NULL;
-        lbl_80371C30[i].task = NULL;
+        gSlotRecs[i].parent = NULL;
+        gSlotRecs[i].next = NULL;
+        gSlotRecs[i].child = NULL;
+        gSlotRecs[i]._54 = 0;
+        PSMTXIdentity(gSlotRecs[i].mtx);
+        gSlotTable[i].obj = NULL;
+        gSlotTable[i].task = NULL;
     }
     TextInit();
-    lbl_803C5F74._00 = 0;
+    gMessageWindow._00 = 0;
 }
 
 #ifdef __MWERKS__
@@ -525,24 +525,24 @@ void SpaniDrawAll(void) {
     AnimTrack* track;
     SabInfo* data;
 
-    if (lbl_803C77B8[0].held & 0x1000) {
-        if (lbl_803C77B8[3].repeat & 1) {
-            if (lbl_803CB814 > lbl_803CBC98) {
-                lbl_803CB814--;
+    if (gPadStates[0].held & 0x1000) {
+        if (gPadStates[3].repeat & 1) {
+            if (gSpaniDrawEnd > gSpaniDrawStart) {
+                gSpaniDrawEnd--;
             }
-        } else if ((lbl_803C77B8[3].repeat & 2) && lbl_803CB814 < SPANI_OBJECT_COUNT) {
-            lbl_803CB814++;
+        } else if ((gPadStates[3].repeat & 2) && gSpaniDrawEnd < SPANI_OBJECT_COUNT) {
+            gSpaniDrawEnd++;
         }
-        if (lbl_803C77B8[3].repeat & 4) {
-            if (lbl_803CBC98 > 0) {
-                lbl_803CBC98--;
+        if (gPadStates[3].repeat & 4) {
+            if (gSpaniDrawStart > 0) {
+                gSpaniDrawStart--;
             }
-        } else if ((lbl_803C77B8[3].repeat & 8) && lbl_803CBC98 < lbl_803CB814) {
-            lbl_803CBC98++;
+        } else if ((gPadStates[3].repeat & 8) && gSpaniDrawStart < gSpaniDrawEnd) {
+            gSpaniDrawStart++;
         }
     }
     SwapSpriteQuadWord88(fn_80034BCC);
-    for (i = lbl_803CBC98, o = &lbl_8039C3E0[i]; i < lbl_803CB814; o++, i++) {
+    for (i = gSpaniDrawStart, o = &gSlotRecs[i]; i < gSpaniDrawEnd; o++, i++) {
         if (o->_54 == 0) {
             continue;
         }
@@ -596,8 +596,8 @@ void SpaniDrawAll(void) {
             o->_74 = o->color;
         } else {
             if (o->parent == NULL) {
-                o->_3C.x -= (s32)(lbl_803C4BE0[o->_66].file->width / 2U);
-                o->_3C.y -= (s32)(lbl_803C4BE0[o->_66].file->height / 2U);
+                o->_3C.x -= (s32)(gSpaniBanks[o->_66].file->width / 2U);
+                o->_3C.y -= (s32)(gSpaniBanks[o->_66].file->height / 2U);
                 o->_74 = o->color;
                 PSMTXIdentity(o->_78);
             }
@@ -609,7 +609,7 @@ void SpaniDrawAll(void) {
         lbl_803CBBE4 = o->_70;
         for (j = 0; j < 10; j++) {
             if (o->_AC[j] != 0xFFFF) {
-                sab = lbl_803C4BE0[o->_66].file;
+                sab = gSpaniBanks[o->_66].file;
                 track = ((AnimTrack**)sab->tracks)[o->_64 + 2];
                 p = getTrackFrame(track, j);
                 data = ((SabPart*)p)->info;
@@ -623,7 +623,7 @@ void SpaniDrawAll(void) {
         }
         lbl_803CBC9C = o;
         if (!(o->_54 & 4)) {
-            o->_69 = fn_8000D838(&o->_5C, lbl_803C4BE0[o->_66].file, o->_64, m, 0, color, &out, lbl_803C4BE0[o->_66].texture);
+            o->_69 = fn_8000D838(&o->_5C, gSpaniBanks[o->_66].file, o->_64, m, 0, color, &out, gSpaniBanks[o->_66].texture);
         }
         o->_A8 = 0;
         if (o->_68 == 1) {
@@ -671,13 +671,13 @@ SpaniObj* SlotObjCreate(SpaniDesc* desc) {
     SpaniObj* o;
 
     for (i = 0; i < SPANI_OBJECT_COUNT; i++) {
-        if (lbl_8039C3E0[i]._54 == 0) {
+        if (gSlotRecs[i]._54 == 0) {
             for (j = 0; j < SPANI_OBJECT_COUNT; j++) {
-                if (desc->_14 == lbl_8023D6C0[j]) {
+                if (desc->_14 == gSpaniBankIds[j]) {
                     break;
                 }
             }
-            o = &lbl_8039C3E0[i];
+            o = &gSlotRecs[i];
             o->_54 = 1;
             if (desc->_00 == 1) {
                 o->_54 |= 4;
@@ -724,9 +724,9 @@ void SlotTaskCreate(SpaniTask* task, SpaniDesc* desc) {
     SpaniObj* o;
 
     for (i = 0; i < SPANI_OBJECT_COUNT; i++) {
-        if (lbl_80371C30[i].obj == NULL) {
+        if (gSlotTable[i].obj == NULL) {
             task->_14 = i;
-            base = &lbl_80371C30[i];
+            base = &gSlotTable[i];
             base->task = task;
             break;
         }
@@ -738,8 +738,8 @@ void SlotTaskCreate(SpaniTask* task, SpaniDesc* desc) {
         if (current->_00 == 3) {
             break;
         }
-        lbl_80371C30[slot].obj = SlotObjCreate(current);
-        o = lbl_80371C30[slot].obj;
+        gSlotTable[slot].obj = SlotObjCreate(current);
+        o = gSlotTable[slot].obj;
         if (current->_12 == 0xFF || n == 0) {
             o->parent = NULL;
         } else {
@@ -762,21 +762,21 @@ void SlotTaskRelease(SpaniTask* task) {
     s32 j;
 
     for (i = 0; i < task->_16; i++) {
-        o = lbl_80371C30[first + i].obj;
+        o = gSlotTable[first + i].obj;
         if (o != NULL) {
             o->_54 = 0;
         }
     }
     for (j = first, i += first; i < SPANI_OBJECT_COUNT; i++, j++) {
-        lbl_80371C30[j].obj = lbl_80371C30[i].obj;
-        lbl_80371C30[j].task = lbl_80371C30[i].task;
-        if (lbl_80371C30[j].task != NULL) {
-            lbl_80371C30[j].task->_14 = j;
+        gSlotTable[j].obj = gSlotTable[i].obj;
+        gSlotTable[j].task = gSlotTable[i].task;
+        if (gSlotTable[j].task != NULL) {
+            gSlotTable[j].task->_14 = j;
         }
     }
     for (; j < SPANI_OBJECT_COUNT; j++) {
-        lbl_80371C30[j].obj = NULL;
-        lbl_80371C30[j].task = NULL;
+        gSlotTable[j].obj = NULL;
+        gSlotTable[j].task = NULL;
     }
 }
 

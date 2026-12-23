@@ -21,54 +21,54 @@ extern void makeLookAtMatrix(Mtx m, const Vec* camPos, const Vec* camUp, const V
 
 // .text:0x000021D8 size:0x18
 void MenuCamSetEyePreset(s32 arg0) {
-    lbl_2_bss_1A824C->_197849 = arg0;
+    gMenuScene->_197849 = arg0;
 }
 
 // .text:0x00002060 size:0x178
 void MenuCamLoadSpringPreset(s32 index) {
-    lbl_2_bss_1A824C->_197668._00 = lbl_2_data_3BB0[index]._00;
-    lbl_2_bss_1A824C->_197668._04 = lbl_2_data_3BB0[index]._04;
-    lbl_2_bss_1A824C->_197668._08 = lbl_2_data_3BB0[index]._08;
-    lbl_2_bss_1A824C->_197668._0C = lbl_2_data_3BB0[index]._0C;
-    lbl_2_bss_1A824C->_197668._10 = lbl_2_data_3BB0[index]._10;
-    lbl_2_bss_1A824C->_197668._14 = lbl_2_data_3BB0[index]._14;
-    lbl_2_bss_1A824C->_197620.x = lbl_2_bss_1A81D4.withZoom.pos.x;
-    lbl_2_bss_1A824C->_197620.y = lbl_2_bss_1A81D4.withZoom.pos.y;
-    lbl_2_bss_1A824C->_197620.z = lbl_2_bss_1A81D4.withZoom.pos.z;
-    lbl_2_bss_1A824C->_19762C.x = lbl_2_bss_1A81D4.withZoom.pos.x + 0.00001f;
-    lbl_2_bss_1A824C->_19762C.y = lbl_2_bss_1A81D4.withZoom.pos.y + 0.00001f;
-    lbl_2_bss_1A824C->_19762C.z = lbl_2_bss_1A81D4.withZoom.pos.z + 0.00001f;
-    lbl_2_bss_1A824C->_197638.x = lbl_2_bss_1A81D4.withZoom.target.x + 0.00001f;
-    lbl_2_bss_1A824C->_197638.y = lbl_2_bss_1A81D4.withZoom.target.y + 0.00001f;
-    lbl_2_bss_1A824C->_197638.z = lbl_2_bss_1A81D4.withZoom.target.z + 0.00001f;
-    lbl_2_bss_1A824C->_197644.x = lbl_2_bss_1A81D4.withZoom.target.x + 0.00002f;
-    lbl_2_bss_1A824C->_197644.y = lbl_2_bss_1A81D4.withZoom.target.y + 0.00002f;
-    lbl_2_bss_1A824C->_197644.z = lbl_2_bss_1A81D4.withZoom.target.z + 0.00002f;
+    gMenuScene->_197668._00 = lbl_2_data_3BB0[index]._00;
+    gMenuScene->_197668._04 = lbl_2_data_3BB0[index]._04;
+    gMenuScene->_197668._08 = lbl_2_data_3BB0[index]._08;
+    gMenuScene->_197668._0C = lbl_2_data_3BB0[index]._0C;
+    gMenuScene->_197668._10 = lbl_2_data_3BB0[index]._10;
+    gMenuScene->_197668._14 = lbl_2_data_3BB0[index]._14;
+    gMenuScene->_197620.x = lbl_2_bss_1A81D4.withZoom.pos.x;
+    gMenuScene->_197620.y = lbl_2_bss_1A81D4.withZoom.pos.y;
+    gMenuScene->_197620.z = lbl_2_bss_1A81D4.withZoom.pos.z;
+    gMenuScene->_19762C.x = lbl_2_bss_1A81D4.withZoom.pos.x + 0.00001f;
+    gMenuScene->_19762C.y = lbl_2_bss_1A81D4.withZoom.pos.y + 0.00001f;
+    gMenuScene->_19762C.z = lbl_2_bss_1A81D4.withZoom.pos.z + 0.00001f;
+    gMenuScene->_197638.x = lbl_2_bss_1A81D4.withZoom.target.x + 0.00001f;
+    gMenuScene->_197638.y = lbl_2_bss_1A81D4.withZoom.target.y + 0.00001f;
+    gMenuScene->_197638.z = lbl_2_bss_1A81D4.withZoom.target.z + 0.00001f;
+    gMenuScene->_197644.x = lbl_2_bss_1A81D4.withZoom.target.x + 0.00002f;
+    gMenuScene->_197644.y = lbl_2_bss_1A81D4.withZoom.target.y + 0.00002f;
+    gMenuScene->_197644.z = lbl_2_bss_1A81D4.withZoom.target.z + 0.00002f;
 }
 
 // .text:0x00001FB8 size:0xA8
 void MenuCamLoadPreset(s32 index) {
-    lbl_2_bss_1A824C->_197668._00 = lbl_2_data_3BB0[index]._00;
-    lbl_2_bss_1A824C->_197668._04 = lbl_2_data_3BB0[index]._04;
-    lbl_2_bss_1A824C->_197668._08 = lbl_2_data_3BB0[index]._08;
-    lbl_2_bss_1A824C->_197668._0C = lbl_2_data_3BB0[index]._0C;
-    lbl_2_bss_1A824C->_197668._10 = lbl_2_data_3BB0[index]._10;
-    lbl_2_bss_1A824C->_197668._14 = lbl_2_data_3BB0[index]._14;
+    gMenuScene->_197668._00 = lbl_2_data_3BB0[index]._00;
+    gMenuScene->_197668._04 = lbl_2_data_3BB0[index]._04;
+    gMenuScene->_197668._08 = lbl_2_data_3BB0[index]._08;
+    gMenuScene->_197668._0C = lbl_2_data_3BB0[index]._0C;
+    gMenuScene->_197668._10 = lbl_2_data_3BB0[index]._10;
+    gMenuScene->_197668._14 = lbl_2_data_3BB0[index]._14;
     if (index == 0) {
-        lbl_2_bss_1A824C->_197855 = 0;
+        gMenuScene->_197855 = 0;
     } else {
-        lbl_2_bss_1A824C->_197855 = 1;
+        gMenuScene->_197855 = 1;
     }
 }
 
 // .text:0x00001FA0 size:0x18
 void MenuCamSetFollowTarget(s32 arg0) {
-    lbl_2_bss_1A824C->_19774A = arg0;
+    gMenuScene->_19774A = arg0;
 }
 
 // .text:0x00001F88 size:0x18
 void MenuCamSetFollowMode(s32 arg0) {
-    lbl_2_bss_1A824C->_197856 = arg0;
+    gMenuScene->_197856 = arg0;
 }
 
 // .text:0x000015E8 size:0x9A0
@@ -81,17 +81,17 @@ void MenuCamUpdate(void) {
     u8 idx;
 
     camera = &lbl_2_bss_1A81D4.withZoom;
-    idx = lbl_2_bss_1A824C->_197849;
-    if (lbl_2_bss_1A824C->_197856 == 1) {
+    idx = gMenuScene->_197849;
+    if (gMenuScene->_197856 == 1) {
         memcpy(&v, &lbl_2_data_38E0[idx].pos, sizeof(Vec));
-        MapWalkerGetWorldPos(lbl_2_bss_1A824C->_19774A, &offset);
+        MapWalkerGetWorldPos(gMenuScene->_19774A, &offset);
         PSVECAdd(&offset, &v, &v);
         memcpy(&camera->pos, &v, sizeof(Vec));
     } else {
         memcpy(&v, &lbl_2_data_38E0[idx].pos, sizeof(Vec));
         memcpy(&camera->pos, &v, sizeof(Vec));
     }
-    if (lbl_2_bss_1A824C->_197848 == 0) {
+    if (gMenuScene->_197848 == 0) {
         if (camera->pos.x <= -10.0f) {
             camera->pos.x = -10.0f;
         }
@@ -104,49 +104,49 @@ void MenuCamUpdate(void) {
         if (camera->pos.z >= -22.0f) {
             camera->pos.z = -22.0f;
         }
-        memcpy(&lbl_2_bss_1A824C->_197650, &camera->pos, sizeof(Vec));
+        memcpy(&gMenuScene->_197650, &camera->pos, sizeof(Vec));
     }
-    memcpy(&lbl_2_bss_1A824C->_197608, &camera->pos, sizeof(Vec));
-    lbl_2_bss_1A824C->_197620.x = lbl_2_bss_1A824C->_197608.x;
-    lbl_2_bss_1A824C->_197620.y = lbl_2_bss_1A824C->_197608.y;
-    lbl_2_bss_1A824C->_197620.z = lbl_2_bss_1A824C->_197608.z;
-    lbl_2_bss_1A824C->_19762C.x = lbl_2_bss_1A824C->_197608.x + 0.00001f;
-    lbl_2_bss_1A824C->_19762C.y = lbl_2_bss_1A824C->_197608.y + 0.00001f;
-    lbl_2_bss_1A824C->_19762C.z = lbl_2_bss_1A824C->_197608.z + 0.00001f;
-    if (lbl_2_bss_1A824C->_19774A != -1) {
-        MapWalkerGetWorldPos(lbl_2_bss_1A824C->_19774A, &target);
+    memcpy(&gMenuScene->_197608, &camera->pos, sizeof(Vec));
+    gMenuScene->_197620.x = gMenuScene->_197608.x;
+    gMenuScene->_197620.y = gMenuScene->_197608.y;
+    gMenuScene->_197620.z = gMenuScene->_197608.z;
+    gMenuScene->_19762C.x = gMenuScene->_197608.x + 0.00001f;
+    gMenuScene->_19762C.y = gMenuScene->_197608.y + 0.00001f;
+    gMenuScene->_19762C.z = gMenuScene->_197608.z + 0.00001f;
+    if (gMenuScene->_19774A != -1) {
+        MapWalkerGetWorldPos(gMenuScene->_19774A, &target);
     } else {
         memcpy(&target, &lbl_2_data_38E0[idx].target, sizeof(Vec));
     }
-    memcpy(&lbl_2_bss_1A824C->_19765C, &target, sizeof(Vec));
-    if (lbl_2_bss_1A824C->_197848 == 0) {
+    memcpy(&gMenuScene->_19765C, &target, sizeof(Vec));
+    if (gMenuScene->_197848 == 0) {
         if (target.x <= -10.0f) {
             target.x = -10.0f;
         } else if (target.x >= 11.0f) {
             target.x = 11.0f;
         } else {
-            lbl_2_bss_1A824C->_19765C.x = target.x;
+            gMenuScene->_19765C.x = target.x;
         }
         if (target.z <= -24.0f) {
             target.z = -24.0f;
         } else if (target.z >= 8.0f) {
             target.z = 8.0f;
         } else {
-            lbl_2_bss_1A824C->_19765C.z = target.z;
+            gMenuScene->_19765C.z = target.z;
         }
     }
-    memcpy(&lbl_2_bss_1A824C->_197614, &target, sizeof(Vec));
-    lbl_2_bss_1A824C->_197638.x = lbl_2_bss_1A824C->_197614.x + 0.00001f;
-    lbl_2_bss_1A824C->_197638.y = lbl_2_bss_1A824C->_197614.y + 0.00001f;
-    lbl_2_bss_1A824C->_197638.z = lbl_2_bss_1A824C->_197614.z + 0.00001f;
-    lbl_2_bss_1A824C->_197644.x = lbl_2_bss_1A824C->_197614.x + 0.00002f;
-    lbl_2_bss_1A824C->_197644.y = lbl_2_bss_1A824C->_197614.y + 0.00002f;
-    lbl_2_bss_1A824C->_197644.z = lbl_2_bss_1A824C->_197614.z + 0.00002f;
+    memcpy(&gMenuScene->_197614, &target, sizeof(Vec));
+    gMenuScene->_197638.x = gMenuScene->_197614.x + 0.00001f;
+    gMenuScene->_197638.y = gMenuScene->_197614.y + 0.00001f;
+    gMenuScene->_197638.z = gMenuScene->_197614.z + 0.00001f;
+    gMenuScene->_197644.x = gMenuScene->_197614.x + 0.00002f;
+    gMenuScene->_197644.y = gMenuScene->_197614.y + 0.00002f;
+    gMenuScene->_197644.z = gMenuScene->_197614.z + 0.00002f;
     MenuCamSpringToTarget(&camera->pos, &target);
-    memcpy(&lbl_2_bss_1A824C->_197614, &target, sizeof(Vec));
+    memcpy(&gMenuScene->_197614, &target, sizeof(Vec));
     MenuCamSpringStepPos();
-    memcpy(&camera->pos, &lbl_2_bss_1A824C->_197608, sizeof(Vec));
-    memcpy(&camera->target, &lbl_2_bss_1A824C->_197614, sizeof(Vec));
+    memcpy(&camera->pos, &gMenuScene->_197608, sizeof(Vec));
+    memcpy(&camera->target, &gMenuScene->_197614, sizeof(Vec));
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     CullViewSetFrustum(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
@@ -159,7 +159,7 @@ void MenuCamUpdate(void) {
 
 // .text:0x0000157C size:0x6C
 void MenuPadCamUpdate(MenuZoomView* camera) {
-    switch (lbl_2_bss_1A824C->_197845) {
+    switch (gMenuScene->_197845) {
     case 0:
         MenuPadCamPreset(camera);
         break;
@@ -184,7 +184,7 @@ void MenuPadCamPreset(MenuZoomView* camera) {
     f32 sinY;
     s32 idx;
 
-    idx = lbl_2_bss_1A824C->_197849;
+    idx = gMenuScene->_197849;
     camera->_30 = lbl_2_data_38E0[idx]._18;
     camera->_32 = lbl_2_data_38E0[idx]._1C;
     camera->_34 = 0.0f;
@@ -204,16 +204,16 @@ void MenuPadCamPreset(MenuZoomView* camera) {
     camera->target.x += camera->pos.x;
     camera->target.y += camera->pos.y;
     camera->target.z += camera->pos.z;
-    if (lbl_2_bss_1A824C->_197856 == 1) {
+    if (gMenuScene->_197856 == 1) {
         memcpy(&v, &lbl_2_data_38E0[idx].pos, sizeof(Vec));
-        MapWalkerGetWorldPos(lbl_2_bss_1A824C->_19774A, &offset);
+        MapWalkerGetWorldPos(gMenuScene->_19774A, &offset);
         PSVECAdd(&offset, &v, &v);
         memcpy(&camera->pos, &v, sizeof(Vec));
     } else {
         memcpy(&v, &lbl_2_data_38E0[idx].pos, sizeof(Vec));
         memcpy(&camera->pos, &v, sizeof(Vec));
     }
-    if (lbl_2_bss_1A824C->_197848 == 0) {
+    if (gMenuScene->_197848 == 0) {
         if (camera->pos.x <= -10.0f) {
             camera->pos.x = -10.0f;
         }
@@ -227,34 +227,34 @@ void MenuPadCamPreset(MenuZoomView* camera) {
             camera->pos.z = -22.0f;
         }
     }
-    memcpy(&lbl_2_bss_1A824C->_197608, &camera->pos, sizeof(Vec));
-    if (lbl_2_bss_1A824C->_19774A != -1) {
-        MapWalkerGetWorldPos(lbl_2_bss_1A824C->_19774A, &target);
+    memcpy(&gMenuScene->_197608, &camera->pos, sizeof(Vec));
+    if (gMenuScene->_19774A != -1) {
+        MapWalkerGetWorldPos(gMenuScene->_19774A, &target);
     } else {
         memcpy(&target, &lbl_2_data_38E0[idx].target, sizeof(Vec));
     }
-    if (lbl_2_bss_1A824C->_197848 == 0) {
+    if (gMenuScene->_197848 == 0) {
         if (target.x <= -10.0f) {
             target.x = -10.0f;
         } else if (target.x >= 11.0f) {
             target.x = 11.0f;
         } else {
-            lbl_2_bss_1A824C->_19765C.x = target.x;
+            gMenuScene->_19765C.x = target.x;
         }
         if (target.z <= -24.0f) {
             target.z = -24.0f;
         } else if (target.z >= 8.0f) {
             target.z = 8.0f;
         } else {
-            lbl_2_bss_1A824C->_19765C.z = target.z;
+            gMenuScene->_19765C.z = target.z;
         }
     }
-    memcpy(&lbl_2_bss_1A824C->_197614, &target, sizeof(Vec));
+    memcpy(&gMenuScene->_197614, &target, sizeof(Vec));
     MenuCamSpringToTarget(&camera->pos, &target);
-    memcpy(&lbl_2_bss_1A824C->_197614, &target, sizeof(Vec));
+    memcpy(&gMenuScene->_197614, &target, sizeof(Vec));
     MenuCamSpringStepPos();
-    memcpy(&camera->pos, &lbl_2_bss_1A824C->_197608, sizeof(Vec));
-    memcpy(&camera->target, &lbl_2_bss_1A824C->_197614, sizeof(Vec));
+    memcpy(&camera->pos, &gMenuScene->_197608, sizeof(Vec));
+    memcpy(&camera->target, &gMenuScene->_197614, sizeof(Vec));
     camera->zoom = lbl_2_data_38E0[idx]._20;
     makeLookAtMatrix(camera->mtx, &camera->pos, &up, &camera->target);
 }
@@ -270,17 +270,17 @@ void MenuPadCamFree(MenuZoomView* camera) {
     f32 cosY;
     f32 sinY;
 
-    if (!(lbl_803C77B8[lbl_2_bss_1A824C->_197863].held & PAD_TRIGGER_Z)) {
-        camera->_30 -= lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.substickY;
-        camera->_32 += lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.substickX;
-        camera->_34 = lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickX / -256.0f;
-        camera->_38 = lbl_803C77B8[lbl_2_bss_1A824C->_197863].sticks.stickY / 256.0f;
-        camera->pos.y += lbl_803C77B8[lbl_2_bss_1A824C->_197863].analog.triggerRight / 1024.0f;
-        camera->pos.y -= lbl_803C77B8[lbl_2_bss_1A824C->_197863].analog.triggerLeft / 1024.0f;
+    if (!(gPadStates[gMenuScene->_197863].held & PAD_TRIGGER_Z)) {
+        camera->_30 -= gPadStates[gMenuScene->_197863].sticks.substickY;
+        camera->_32 += gPadStates[gMenuScene->_197863].sticks.substickX;
+        camera->_34 = gPadStates[gMenuScene->_197863].sticks.stickX / -256.0f;
+        camera->_38 = gPadStates[gMenuScene->_197863].sticks.stickY / 256.0f;
+        camera->pos.y += gPadStates[gMenuScene->_197863].analog.triggerRight / 1024.0f;
+        camera->pos.y -= gPadStates[gMenuScene->_197863].analog.triggerLeft / 1024.0f;
     }
-    if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & PAD_BUTTON_Y) {
+    if (gPadStates[gMenuScene->_197863].repeat & PAD_BUTTON_Y) {
         camera->zoom -= 0.01f;
-    } else if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].repeat & PAD_BUTTON_X) {
+    } else if (gPadStates[gMenuScene->_197863].repeat & PAD_BUTTON_X) {
         camera->zoom += 0.01f;
     }
     angles.x = camera->_30;
@@ -309,30 +309,30 @@ void MenuCamSpringStepPos(void) {
     Vec prevTarget;
     Vec pos;
 
-    if (lbl_2_bss_1A824C->_197855 != 0) {
-        pos.x = lbl_2_bss_1A824C->_197608.x;
-        pos.y = lbl_2_bss_1A824C->_197608.y;
-        pos.z = lbl_2_bss_1A824C->_197608.z;
-        prevPos.x = lbl_2_bss_1A824C->_19762C.x;
-        prevPos.y = lbl_2_bss_1A824C->_19762C.y;
-        prevPos.z = lbl_2_bss_1A824C->_19762C.z;
+    if (gMenuScene->_197855 != 0) {
+        pos.x = gMenuScene->_197608.x;
+        pos.y = gMenuScene->_197608.y;
+        pos.z = gMenuScene->_197608.z;
+        prevPos.x = gMenuScene->_19762C.x;
+        prevPos.y = gMenuScene->_19762C.y;
+        prevPos.z = gMenuScene->_19762C.z;
         cur.x = pos.x;
         cur.y = pos.y;
         cur.z = pos.z;
-        prevTarget.x = lbl_2_bss_1A824C->_197620.x;
-        prevTarget.y = lbl_2_bss_1A824C->_197620.y;
-        prevTarget.z = lbl_2_bss_1A824C->_197620.z;
-        result = fn_2_9267C(prevPos, cur, prevTarget, 0.01f, lbl_2_bss_1A824C->_197668._00,
-                            lbl_2_bss_1A824C->_197668._04, lbl_2_bss_1A824C->_197668._08);
-        lbl_2_bss_1A824C->_197608.x = result.x;
-        lbl_2_bss_1A824C->_197608.y = result.y;
-        lbl_2_bss_1A824C->_197608.z = result.z;
-        lbl_2_bss_1A824C->_19762C.x = result.x;
-        lbl_2_bss_1A824C->_19762C.y = result.y;
-        lbl_2_bss_1A824C->_19762C.z = result.z;
-        lbl_2_bss_1A824C->_197620.x = pos.x;
-        lbl_2_bss_1A824C->_197620.y = pos.y;
-        lbl_2_bss_1A824C->_197620.z = pos.z;
+        prevTarget.x = gMenuScene->_197620.x;
+        prevTarget.y = gMenuScene->_197620.y;
+        prevTarget.z = gMenuScene->_197620.z;
+        result = fn_2_9267C(prevPos, cur, prevTarget, 0.01f, gMenuScene->_197668._00,
+                            gMenuScene->_197668._04, gMenuScene->_197668._08);
+        gMenuScene->_197608.x = result.x;
+        gMenuScene->_197608.y = result.y;
+        gMenuScene->_197608.z = result.z;
+        gMenuScene->_19762C.x = result.x;
+        gMenuScene->_19762C.y = result.y;
+        gMenuScene->_19762C.z = result.z;
+        gMenuScene->_197620.x = pos.x;
+        gMenuScene->_197620.y = pos.y;
+        gMenuScene->_197620.z = pos.z;
     }
 }
 
@@ -343,26 +343,26 @@ void MenuCamSpringStepAngles(Vec* arg0, Vec* pos) {
     Vec cur;
     Vec prevTarget;
 
-    if (lbl_2_bss_1A824C->_197855 != 0) {
+    if (gMenuScene->_197855 != 0) {
         pos->x = MenuWrapAnglePi(pos->x);
         pos->y = MenuWrapAnglePi(pos->y);
-        prevPos.x = lbl_2_bss_1A824C->_197644.x;
-        prevPos.y = lbl_2_bss_1A824C->_197644.y;
-        prevPos.z = lbl_2_bss_1A824C->_197644.z;
+        prevPos.x = gMenuScene->_197644.x;
+        prevPos.y = gMenuScene->_197644.y;
+        prevPos.z = gMenuScene->_197644.z;
         cur.x = pos->x;
         cur.y = pos->y;
         cur.z = 0.0f;
-        prevTarget.x = lbl_2_bss_1A824C->_197638.x;
-        prevTarget.y = lbl_2_bss_1A824C->_197638.y;
-        prevTarget.z = lbl_2_bss_1A824C->_197638.z;
-        result = fn_2_9267C(prevPos, cur, prevTarget, 0.01f, lbl_2_bss_1A824C->_197668._0C,
-                            lbl_2_bss_1A824C->_197668._10, lbl_2_bss_1A824C->_197668._14);
-        lbl_2_bss_1A824C->_197638.x = pos->x;
-        lbl_2_bss_1A824C->_197638.y = pos->y;
-        lbl_2_bss_1A824C->_197638.z = 0.0f;
-        lbl_2_bss_1A824C->_197644.x = result.x;
-        lbl_2_bss_1A824C->_197644.y = result.y;
-        lbl_2_bss_1A824C->_197644.z = result.z;
+        prevTarget.x = gMenuScene->_197638.x;
+        prevTarget.y = gMenuScene->_197638.y;
+        prevTarget.z = gMenuScene->_197638.z;
+        result = fn_2_9267C(prevPos, cur, prevTarget, 0.01f, gMenuScene->_197668._0C,
+                            gMenuScene->_197668._10, gMenuScene->_197668._14);
+        gMenuScene->_197638.x = pos->x;
+        gMenuScene->_197638.y = pos->y;
+        gMenuScene->_197638.z = 0.0f;
+        gMenuScene->_197644.x = result.x;
+        gMenuScene->_197644.y = result.y;
+        gMenuScene->_197644.z = result.z;
         pos->x = result.x;
         pos->y = result.y;
     }
@@ -376,23 +376,23 @@ void MenuCamSpringToTarget(Vec* arg0, Vec* pos) {
     Vec prevTarget;
     Vec unused;
 
-    if (lbl_2_bss_1A824C->_197855 != 0) {
+    if (gMenuScene->_197855 != 0) {
         memcpy(&unused, pos, sizeof(Vec));
-        prevPos.x = lbl_2_bss_1A824C->_197644.x;
-        prevPos.y = lbl_2_bss_1A824C->_197644.y;
-        prevPos.z = lbl_2_bss_1A824C->_197644.z;
+        prevPos.x = gMenuScene->_197644.x;
+        prevPos.y = gMenuScene->_197644.y;
+        prevPos.z = gMenuScene->_197644.z;
         memcpy(&cur, pos, sizeof(Vec));
-        prevTarget.x = lbl_2_bss_1A824C->_197638.x;
-        prevTarget.y = lbl_2_bss_1A824C->_197638.y;
-        prevTarget.z = lbl_2_bss_1A824C->_197638.z;
-        result = fn_2_9267C(prevPos, cur, prevTarget, 0.01f, lbl_2_bss_1A824C->_197668._0C,
-                            lbl_2_bss_1A824C->_197668._10, lbl_2_bss_1A824C->_197668._14);
-        lbl_2_bss_1A824C->_197638.x = pos->x;
-        lbl_2_bss_1A824C->_197638.y = pos->y;
-        lbl_2_bss_1A824C->_197638.z = pos->z;
-        lbl_2_bss_1A824C->_197644.x = result.x;
-        lbl_2_bss_1A824C->_197644.y = result.y;
-        lbl_2_bss_1A824C->_197644.z = result.z;
+        prevTarget.x = gMenuScene->_197638.x;
+        prevTarget.y = gMenuScene->_197638.y;
+        prevTarget.z = gMenuScene->_197638.z;
+        result = fn_2_9267C(prevPos, cur, prevTarget, 0.01f, gMenuScene->_197668._0C,
+                            gMenuScene->_197668._10, gMenuScene->_197668._14);
+        gMenuScene->_197638.x = pos->x;
+        gMenuScene->_197638.y = pos->y;
+        gMenuScene->_197638.z = pos->z;
+        gMenuScene->_197644.x = result.x;
+        gMenuScene->_197644.y = result.y;
+        gMenuScene->_197644.z = result.z;
         pos->x = result.x;
         pos->y = result.y;
         pos->z = result.z;

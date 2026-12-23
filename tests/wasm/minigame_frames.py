@@ -21,7 +21,7 @@ def cases(game):
     write = game.cpu.mem_write
     table = 0x81000000
     frames = table + 0x8500
-    write(game.address["lbl_8036E548"] + 0x68, struct.pack(">I", table))
+    write(game.address["gModelSystem"] + 0x68, struct.pack(">I", table))
     for name, first, count, offset, stride, size in GROUPS:
         for i in range(count):
             actor = first + i
@@ -49,7 +49,7 @@ def cases(game):
 def main():
     game = GameCube()
     game.load_game()
-    exports = [row[0] for row in GROUPS] + ["lbl_8036E548", "g_Minigame", "__heap_base"]
+    exports = [row[0] for row in GROUPS] + ["gModelSystem", "g_Minigame", "__heap_base"]
     with TemporaryDirectory() as folder:
         sources = [("../game/rep_3310", "../game/mode_state"), "model_work"]
         module = compile_wasm(Path(folder), sources, exports)

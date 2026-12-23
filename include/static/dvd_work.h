@@ -51,6 +51,6 @@ typedef struct DvdSys {
     /* 0x723 */ u8 streamEnd;
 } DvdSys; // size: 0x728
 
-extern DvdSys lbl_803C6CF8;
+extern DvdSys gDvdSys;
 
 #endif // __STATIC_DVD_WORK_H_

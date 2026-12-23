@@ -260,13 +260,13 @@ typedef struct Obj0F60 {
 } Obj0F60;
 
 extern Game0F60* lbl_2_bss_340140;
-extern Game0F60 lbl_8036E548;
-extern Tracker0F60* lbl_2_bss_1A8248;
-extern void* lbl_803CC1B8;
+extern Game0F60 gModelSystem;
+extern Tracker0F60* gMissionTracker;
+extern void* gCurrentTask;
 extern u8 lbl_800F5D98[];
 extern u8 lbl_800F71D8[];
 extern u8 lbl_803CBC3C;
-extern Save0F60* lbl_2_bss_1A824C;
+extern Save0F60* gMenuScene;
 
 extern void ActorObjectCreate(ModelTable0F60* table, u16 first, u16 last, void* model, void* anim, s32 arg5);
 extern void ActorObjectSetDrawArgs(Model0F60* model, s32 count, ...);
@@ -397,11 +397,11 @@ f32 lbl_2_bss_B2B8;
 
 // .text:0x0008EA80 size:0x2CC
 void MapModelsLoadTask(void) {
-    MenuTask0F60* task = lbl_803CC1B8;
+    MenuTask0F60* task = gCurrentTask;
 
     switch (task->_28) {
     case 0:
-        lbl_2_bss_340140 = &lbl_8036E548;
+        lbl_2_bss_340140 = &gModelSystem;
         lbl_2_bss_3401BC = &lbl_2_bss_3401C0;
         task->_14 = 0;
         MenuSaveHeapBounds();
@@ -412,12 +412,12 @@ void MapModelsLoadTask(void) {
         task->_28 = 1;
         break;
     case 1:
-        lbl_2_bss_340140->_0C04[task->_14]._008 = (u32*)ARAMTransfer(&lbl_2_data_2F990[lbl_2_bss_1A8248->_441C], 0, 0, 0);
+        lbl_2_bss_340140->_0C04[task->_14]._008 = (u32*)ARAMTransfer(&lbl_2_data_2F990[gMissionTracker->_441C], 0, 0, 0);
         task->_14++;
         task->_28 = 2;
         break;
     case 2:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             task->_28 = 3;
         }
         break;
@@ -427,8 +427,8 @@ void MapModelsLoadTask(void) {
         task->_28 = 4;
         break;
     case 4:
-        if (lbl_803C6CF8.transfer.idle == 1) {
-            if (task->_14 == lbl_2_bss_1A824C->_197746) {
+        if (gDvdSys.transfer.idle == 1) {
+            if (task->_14 == gMenuScene->_197746) {
                 task->_28 = 5;
             } else {
                 task->_28 = 3;
@@ -449,7 +449,7 @@ void MapModelsLoadTask(void) {
         MenuCamLoadPreset(1);
         MenuCamUpdate();
         lbl_2_bss_340140->_307A = 2;
-        ((MenuTask0F60*)lbl_803CC1B8)->_0C->_10 = 1;
+        ((MenuTask0F60*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
         break;
@@ -458,11 +458,11 @@ void MapModelsLoadTask(void) {
 
 // .text:0x0008E8A4 size:0x1DC
 void CatalogModelLoadTask(void) {
-    MenuTask0F60* task = lbl_803CC1B8;
+    MenuTask0F60* task = gCurrentTask;
 
     switch (task->_28) {
     case 0:
-        lbl_2_bss_340140 = &lbl_8036E548;
+        lbl_2_bss_340140 = &gModelSystem;
         task->_14 = 0;
         MenuSaveHeapBounds();
         ResetCameras();
@@ -477,7 +477,7 @@ void CatalogModelLoadTask(void) {
         task->_28 = 2;
         break;
     case 2:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             task->_28 = 5;
         }
         break;
@@ -487,7 +487,7 @@ void CatalogModelLoadTask(void) {
         break;
     case 6:
         lbl_2_bss_340140->_307A = 2;
-        ((MenuTask0F60*)lbl_803CC1B8)->_0C->_10 = 1;
+        ((MenuTask0F60*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
         break;
@@ -496,11 +496,11 @@ void CatalogModelLoadTask(void) {
 
 // .text:0x0008E6A4 size:0x200
 void RecordCharModelLoadTask(void) {
-    MenuTask0F60* task = lbl_803CC1B8;
+    MenuTask0F60* task = gCurrentTask;
 
     switch (task->_28) {
     case 0:
-        lbl_2_bss_340140 = &lbl_8036E548;
+        lbl_2_bss_340140 = &gModelSystem;
         task->_14 = 0;
         MenuSaveHeapBounds();
         ResetCameras();
@@ -515,7 +515,7 @@ void RecordCharModelLoadTask(void) {
         task->_28 = 2;
         break;
     case 2:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             task->_28 = 5;
         }
         break;
@@ -525,7 +525,7 @@ void RecordCharModelLoadTask(void) {
         break;
     case 6:
         lbl_2_bss_340140->_307A = 2;
-        ((MenuTask0F60*)lbl_803CC1B8)->_0C->_10 = 1;
+        ((MenuTask0F60*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
         break;
@@ -534,11 +534,11 @@ void RecordCharModelLoadTask(void) {
 
 // .text:0x0008E478 size:0x22C
 void MapModelsLoadTaskStep(void) {
-    MenuTask0F60* task = lbl_803CC1B8;
+    MenuTask0F60* task = gCurrentTask;
 
     switch (task->_28) {
     case 0:
-        lbl_2_bss_340140 = &lbl_8036E548;
+        lbl_2_bss_340140 = &gModelSystem;
         task->_14 = 0;
         task->_28 = 1;
         break;
@@ -548,7 +548,7 @@ void MapModelsLoadTaskStep(void) {
         task->_28 = 2;
         break;
     case 2:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             task->_28 = 5;
         }
         break;
@@ -560,9 +560,9 @@ void MapModelsLoadTaskStep(void) {
         MenuModelsInitTable29();
         MenuModelsClearStates();
         ResetCameras();
-        lbl_2_bss_1A824C->_1978F3 = 1;
+        gMenuScene->_1978F3 = 1;
         lbl_2_bss_340140->_307A = 4;
-        ((MenuTask0F60*)lbl_803CC1B8)->_0C->_10 = 1;
+        ((MenuTask0F60*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
         break;
@@ -571,11 +571,11 @@ void MapModelsLoadTaskStep(void) {
 
 // .text:0x0008DFB0 size:0x4C8
 void RecordTrophyModelsLoadTask(void) {
-    MenuTask0F60* task = lbl_803CC1B8;
+    MenuTask0F60* task = gCurrentTask;
 
     switch (task->_28) {
     case 0:
-        lbl_2_bss_340140 = &lbl_8036E548;
+        lbl_2_bss_340140 = &gModelSystem;
         task->_14 = 0;
         MenuSaveHeapBounds();
         ResetCameras();
@@ -584,13 +584,13 @@ void RecordTrophyModelsLoadTask(void) {
         task->_28 = 1;
         break;
     case 1:
-        lbl_2_bss_1A824C->_197746 = 0;
+        gMenuScene->_197746 = 0;
         lbl_2_bss_340140->_2D9C = ARAMTransfer(&lbl_2_data_2FE58.entry, 0, 0, 0);
         task->_14++;
         task->_28 = 2;
         break;
     case 2:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             task->_28 = 5;
         }
         break;
@@ -616,7 +616,7 @@ void RecordTrophyModelsLoadTask(void) {
         break;
     case 10:
         lbl_2_bss_340140->_307A = 3;
-        ((MenuTask0F60*)lbl_803CC1B8)->_0C->_10 = 1;
+        ((MenuTask0F60*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
         break;
@@ -637,17 +637,17 @@ void MenuModelAllocBuffers(void) {
         }
     }
     size = (max + 0x1F) & ~0x1F;
-    lbl_2_bss_340140->_2C8C = _OSAllocFromHeap(0x20, size * lbl_2_bss_1A824C->_197746);
-    for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
+    lbl_2_bss_340140->_2C8C = _OSAllocFromHeap(0x20, size * gMenuScene->_197746);
+    for (i = 0; i < gMenuScene->_197746; i++) {
         lbl_2_bss_340140->_0C04[i]._008 = (u32*)(lbl_2_bss_340140->_2C8C + i * size);
     }
 
     MenuModelAllocBuf8Pool();
 
-    AllocActorBuffers(lbl_2_bss_1A824C->_197746);
-    ModelAllocPlayerBuffers(lbl_2_bss_1A824C->_197746);
+    AllocActorBuffers(gMenuScene->_197746);
+    ModelAllocPlayerBuffers(gMenuScene->_197746);
     lbl_2_bss_340140->_013C = AllocSmallActorBuffers();
-    for (j = 0; j < lbl_2_bss_1A824C->_197746; j++) {
+    for (j = 0; j < gMenuScene->_197746; j++) {
         lbl_2_bss_340140->_0C04[j]._255 = j;
         lbl_2_bss_340140->_2C50[j] = NULL;
         lbl_2_bss_340140->_2D6A[j] = -1;
@@ -675,8 +675,8 @@ void MenuModelAllocBuf0Pool(void) {
         }
     }
     size = (max + 0x1F) & ~0x1F;
-    lbl_2_bss_340140->_2C8C = _OSAllocFromHeap(0x20, size * lbl_2_bss_1A824C->_197746);
-    for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
+    lbl_2_bss_340140->_2C8C = _OSAllocFromHeap(0x20, size * gMenuScene->_197746);
+    for (i = 0; i < gMenuScene->_197746; i++) {
         lbl_2_bss_340140->_0C04[i]._008 = (u32*)(lbl_2_bss_340140->_2C8C + i * size);
     }
 }
@@ -687,15 +687,15 @@ void MenuModelAllocBuf8Pool(void) {
     s32 i;
     u32 size;
 
-    for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
+    for (i = 0; i < gMenuScene->_197746; i++) {
         if (max < (lbl_2_data_2F990[i]._4 & 0x0FFFFFFF)) {
             max = lbl_2_data_2F990[i]._4 & 0x0FFFFFFF;
         }
     }
     size = (max + 0x1F) & ~0x1F;
     lbl_2_bss_340140->_2C90 = size;
-    lbl_2_bss_340140->_2C88 = _OSAllocFromHeap(0x20, size * lbl_2_bss_1A824C->_197746);
-    for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
+    lbl_2_bss_340140->_2C88 = _OSAllocFromHeap(0x20, size * gMenuScene->_197746);
+    for (i = 0; i < gMenuScene->_197746; i++) {
         lbl_2_bss_340140->_0C04[i]._010 = NULL;
     }
 }
@@ -704,8 +704,8 @@ void MenuModelAllocBuf8Pool(void) {
 void MenuModelsBuildAll(s32 mode) {
     s32 i;
 
-    for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
-        lbl_2_bss_340140->_2C50[i] = &lbl_8036E548._0C04[i];
+    for (i = 0; i < gMenuScene->_197746; i++) {
+        lbl_2_bss_340140->_2C50[i] = &gModelSystem._0C04[i];
         lbl_2_bss_340140->_2C50[i]->_254 = lbl_2_bss_340140->_2C50[i]->_255 = i;
         switch (mode) {
         case 0:
@@ -715,7 +715,7 @@ void MenuModelsBuildAll(s32 mode) {
             lbl_2_bss_340140->_2C50[i]->_252 = 0x1C;
             break;
         case 2:
-            lbl_2_bss_340140->_2C50[i]->_252 = lbl_800E869C[lbl_2_bss_1A824C->_197706];
+            lbl_2_bss_340140->_2C50[i]->_252 = lbl_800E869C[gMenuScene->_197706];
             break;
         }
         MenuModelBuildChar(i);
@@ -947,16 +947,16 @@ void MenuModelsUpdateMotions(void) {
     f32 frames;
     s32 anim;
 
-    for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
+    for (i = 0; i < gMenuScene->_197746; i++) {
         p = lbl_2_bss_340140->_2C50[i];
         if (p == NULL || p->_25D == 0) {
             continue;
         }
-        if (p->_06A < 600 && lbl_80366158._28 == 0 && lbl_803CBC3C == 0 && p->_26F == 0) {
+        if (p->_06A < 600 && gSystem._28 == 0 && lbl_803CBC3C == 0 && p->_26F == 0) {
             p->_06A++;
         }
         frames = 1.0f;
-        anim = lbl_8036E548._2C50[i] != NULL ? lbl_8036E548._2C50[i]->_16A : 0xFFFF;
+        anim = gModelSystem._2C50[i] != NULL ? gModelSystem._2C50[i]->_16A : 0xFFFF;
         if (anim != 0xFFFF) {
             frames = ACTGetBoneAnimTimeLeft(ModelGetActorRef(p)->_00, anim);
         }
@@ -1015,10 +1015,10 @@ void MenuModelSetMotion(s32 idx, s32 anim, u8 arg2, s32 arg3, s16 arg4, s32 arg5
         rate = 1.0f / arg6;
     }
     if (p->_26C == 0) {
-        ACTSetBoneFlags(p->_000, lbl_8036E548._2C50[idx] != NULL ? lbl_8036E548._2C50[idx]->_16A : 0xFFFF, 0xD);
+        ACTSetBoneFlags(p->_000, gModelSystem._2C50[idx] != NULL ? gModelSystem._2C50[idx]->_16A : 0xFFFF, 0xD);
     } else {
-        ACTSetBoneFlags(p->_000, lbl_8036E548._2C50[idx] != NULL ? lbl_8036E548._2C50[idx]->_16A : 0xFFFF, 1);
-        ACTSetBoneFlags(ref->_00, lbl_8036E548._2C50[idx] != NULL ? lbl_8036E548._2C50[idx]->_16A : 0xFFFF, 1);
+        ACTSetBoneFlags(p->_000, gModelSystem._2C50[idx] != NULL ? gModelSystem._2C50[idx]->_16A : 0xFFFF, 1);
+        ACTSetBoneFlags(ref->_00, gModelSystem._2C50[idx] != NULL ? gModelSystem._2C50[idx]->_16A : 0xFFFF, 1);
         fn_800B2B4C(ref->_00, 0.125f);
         ref->_00->_8C = 0.0f;
     }
@@ -1095,7 +1095,7 @@ void fn_2_8CCAC(s32 idx, s32 arg1) {
 
 // .text:0x0008CC88 size:0x24
 s32 fn_2_8CC88(s32 idx) {
-    return lbl_8036E548._2C50[idx]->_068 == 0;
+    return gModelSystem._2C50[idx]->_068 == 0;
 }
 
 // .text:0x0008C910 size:0x378

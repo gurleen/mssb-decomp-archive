@@ -99,7 +99,7 @@ typedef struct Fireball7A28 {
     /* 0x24 */ s32 _24[8];
 } Fireball7A28; // size: 0x44
 
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 
 extern void* ARAMTransfer(void* entry, int arg1, int arg2, u32 aram);
 extern void convertTextureHeader(void* tex);
@@ -194,10 +194,10 @@ static MenuItem7A28 lbl_1_data_111A0[7] = {
 
 // .text:0xCA0 size:0xF4
 void FxEditorEnter(void) {
-    Task7A28* task = lbl_803CC1B8;
+    Task7A28* task = gCurrentTask;
 
     task->_10 = 0;
-    HeapSetLow(lbl_80366158.moduleHeapLo);
+    HeapSetLow(gSystem.moduleHeapLo);
     task->_14 = _OSAllocFromHeap(0x20, sizeof(Camera7978));
     DebugCamInit(task->_14);
     task->_1C = _OSAllocFromHeap(0x20, sizeof(Menu7A28));
@@ -212,23 +212,23 @@ void FxEditorEnter(void) {
     task->_36 = 0;
     task->_37 = 0;
     task->_34 = 0;
-    ((Task7A28*)lbl_803CC1B8)->_00 = FxEditorLoad;
+    ((Task7A28*)gCurrentTask)->_00 = FxEditorLoad;
 }
 
 // .text:0xBB8 size:0xE8
 void FxEditorLoad(void) {
-    Task7A28* task = lbl_803CC1B8;
+    Task7A28* task = gCurrentTask;
 
     switch (task->_10) {
     case 0:
         task->_10++;
         task->_18 = ARAMTransfer(lbl_1_data_108F8, 0, 0, 0);
     case 1:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             task->_18 = (u8*)task->_18 + *(s32*)task->_18;
             convertTextureHeader(task->_18);
             FxEditorSetTexFile(task->_18);
-            ((Task7A28*)lbl_803CC1B8)->_00 = FxEditorFrame;
+            ((Task7A28*)gCurrentTask)->_00 = FxEditorFrame;
         }
         break;
     }
@@ -236,7 +236,7 @@ void FxEditorLoad(void) {
 
 // .text:0x938 size:0x280
 void FxEditorFrame(void) {
-    Task7A28* task = lbl_803CC1B8;
+    Task7A28* task = gCurrentTask;
 
     FxEditorUpdate();
     DebugCamBuildMatrices(task->_14);
@@ -245,8 +245,8 @@ void FxEditorFrame(void) {
 
 // .text:0x8F0 size:0x48
 void FxEditorExit(void) {
-    HeapSetLow(lbl_80366158.moduleHeapLo);
-    ((Task7A28*)lbl_803CC1B8)->_0C->_10 = 1;
+    HeapSetLow(gSystem.moduleHeapLo);
+    ((Task7A28*)gCurrentTask)->_0C->_10 = 1;
     fn_800B0A14_removeQueue();
 }
 
@@ -254,24 +254,24 @@ void FxEditorExit(void) {
 void FxEditorUpdate(void) {
     s8 stick[6];
 
-    if (((Task7A28*)lbl_803CC1B8)->_34 & 1) {
-        lbl_1_data_108E8[((Task7A28*)lbl_803CC1B8)->_36]();
+    if (((Task7A28*)gCurrentTask)->_34 & 1) {
+        lbl_1_data_108E8[((Task7A28*)gCurrentTask)->_36]();
     } else {
-        memcpy(stick, &lbl_803C77B8[0].sticks.stickX, 6);
+        memcpy(stick, &gPadStates[0].sticks.stickX, 6);
         stick[0] = -stick[0];
-        stick[4] = lbl_803C77B8[0].analog.triggerRight;
-        stick[5] = lbl_803C77B8[0].analog.triggerLeft;
-        DebugCamUpdate(((Task7A28*)lbl_803CC1B8)->_14, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat,
+        stick[4] = gPadStates[0].analog.triggerRight;
+        stick[5] = gPadStates[0].analog.triggerLeft;
+        DebugCamUpdate(((Task7A28*)gCurrentTask)->_14, gPadStates[0].held, gPadStates[0].pressed, gPadStates[0].repeat,
                    stick);
     }
-    if (lbl_803C77B8[0].pressed & PAD_BUTTON_START) {
-        ((Task7A28*)lbl_803CC1B8)->_34 ^= 1;
+    if (gPadStates[0].pressed & PAD_BUTTON_START) {
+        ((Task7A28*)gCurrentTask)->_34 ^= 1;
     }
 }
 
 // .text:0x658 size:0x1B4
 void FxEditorDrawEmitter(void) {
-    Task7A28* task = lbl_803CC1B8;
+    Task7A28* task = gCurrentTask;
     Mtx m;
     Vec tip;
 
@@ -304,16 +304,16 @@ void FxEditorDrawEmitter(void) {
 
 // .text:0x574 size:0xE4
 void FxEditorModeMenu(void) {
-    Task7A28* task = lbl_803CC1B8;
+    Task7A28* task = gCurrentTask;
 
-    if (lbl_803C77B8[0].repeat & PAD_BUTTON_UP) {
+    if (gPadStates[0].repeat & PAD_BUTTON_UP) {
         task->_37 = (task->_37 + 1) % 2;
-    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_DOWN) {
+    } else if (gPadStates[0].repeat & PAD_BUTTON_DOWN) {
         task->_37 = (task->_37 + 1) % 2;
-    } else if (lbl_803C77B8[0].pressed & PAD_BUTTON_A) {
+    } else if (gPadStates[0].pressed & PAD_BUTTON_A) {
         task->_36 = task->_37 + 1;
         task->_37 = 0;
-    } else if (lbl_803C77B8[0].pressed & PAD_BUTTON_B) {
+    } else if (gPadStates[0].pressed & PAD_BUTTON_B) {
         FxEditorExit();
     }
 }
@@ -323,21 +323,21 @@ void fn_1_27AD0(void) {}
 
 // .text:0x16C size:0x404
 void FxEditorParamMenu(void) {
-    Task7A28* task = lbl_803CC1B8;
+    Task7A28* task = gCurrentTask;
 
     if (task->_34 & 8) {
-        DebugValueMenuInput(task->_1C, lbl_803C77B8[0].held, lbl_803C77B8[0].pressed, lbl_803C77B8[0].repeat, lbl_803C77B8[0].analog.triggerRight);
-        if (lbl_803C77B8[0].held & PAD_BUTTON_A) {
-            ((Task7A28*)lbl_803CC1B8)->_34 &= ~2;
-            ((Task7A28*)lbl_803CC1B8)->_34 |= 2;
-        } else if (lbl_803C77B8[0].pressed & PAD_BUTTON_B) {
-            ((Task7A28*)lbl_803CC1B8)->_34 ^= 8;
+        DebugValueMenuInput(task->_1C, gPadStates[0].held, gPadStates[0].pressed, gPadStates[0].repeat, gPadStates[0].analog.triggerRight);
+        if (gPadStates[0].held & PAD_BUTTON_A) {
+            ((Task7A28*)gCurrentTask)->_34 &= ~2;
+            ((Task7A28*)gCurrentTask)->_34 |= 2;
+        } else if (gPadStates[0].pressed & PAD_BUTTON_B) {
+            ((Task7A28*)gCurrentTask)->_34 ^= 8;
         }
-    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_UP) {
+    } else if (gPadStates[0].repeat & PAD_BUTTON_UP) {
         task->_37 = (task->_37 + 6) % 7;
-    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_DOWN) {
+    } else if (gPadStates[0].repeat & PAD_BUTTON_DOWN) {
         task->_37 = (task->_37 + 1) % 7;
-    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_LEFT) {
+    } else if (gPadStates[0].repeat & PAD_BUTTON_LEFT) {
         switch (task->_37) {
         case 0:
             task->_34 ^= 4;
@@ -349,7 +349,7 @@ void FxEditorParamMenu(void) {
             task->_2C -= task->_2C > 1.0f;
             break;
         }
-    } else if (lbl_803C77B8[0].repeat & PAD_BUTTON_RIGHT) {
+    } else if (gPadStates[0].repeat & PAD_BUTTON_RIGHT) {
         switch (task->_37) {
         case 0:
             task->_34 ^= 4;
@@ -361,7 +361,7 @@ void FxEditorParamMenu(void) {
             task->_2C += 1.0f;
             break;
         }
-    } else if (lbl_803C77B8[0].held & PAD_BUTTON_A) {
+    } else if (gPadStates[0].held & PAD_BUTTON_A) {
         task->_1C->_0C = 0;
         task->_1C->_10 = 0;
         task->_1C->_04 = 0;
@@ -369,27 +369,27 @@ void FxEditorParamMenu(void) {
         case 3:
             task->_1C->_00 = "Fire 0";
             task->_1C->_18 = lbl_1_data_10A3C;
-            ((Task7A28*)lbl_803CC1B8)->_34 ^= 8;
+            ((Task7A28*)gCurrentTask)->_34 ^= 8;
             break;
         case 4:
             task->_1C->_00 = "Fire 1";
             task->_1C->_18 = lbl_1_data_10CD0;
-            ((Task7A28*)lbl_803CC1B8)->_34 ^= 8;
+            ((Task7A28*)gCurrentTask)->_34 ^= 8;
             break;
         case 5:
             task->_1C->_00 = "Smoke";
             task->_1C->_18 = lbl_1_data_10F38;
-            ((Task7A28*)lbl_803CC1B8)->_34 ^= 8;
+            ((Task7A28*)gCurrentTask)->_34 ^= 8;
             break;
         case 6:
             task->_1C->_00 = "Fireball";
             task->_1C->_18 = lbl_1_data_111A0;
-            ((Task7A28*)lbl_803CC1B8)->_34 ^= 8;
+            ((Task7A28*)gCurrentTask)->_34 ^= 8;
             break;
         default:
             task->_1C->_18 = NULL;
-            ((Task7A28*)lbl_803CC1B8)->_34 &= ~2;
-            ((Task7A28*)lbl_803CC1B8)->_34 |= 2;
+            ((Task7A28*)gCurrentTask)->_34 &= ~2;
+            ((Task7A28*)gCurrentTask)->_34 |= 2;
             break;
         }
         if (task->_1C->_18 != NULL) {
@@ -397,7 +397,7 @@ void FxEditorParamMenu(void) {
                 task->_1C->_04++;
             }
         }
-    } else if (lbl_803C77B8[0].pressed & PAD_BUTTON_B) {
+    } else if (gPadStates[0].pressed & PAD_BUTTON_B) {
         task->_36 = 0;
         task->_37 = 0;
     }
@@ -405,7 +405,7 @@ void FxEditorParamMenu(void) {
 
 // .text:0x34 size:0x138
 void FxEditorSpawn(void) {
-    Task7A28* task = lbl_803CC1B8;
+    Task7A28* task = gCurrentTask;
     Vec dir;
     Vec back = { 0.0f, 0.0f, 0.0f };
     s32 i;
@@ -420,9 +420,9 @@ void FxEditorSpawn(void) {
         SpawnParticleLine(&task->_20, &dir, &lbl_1_data_109F8);
         PSVECNormalize(&dir, &dir);
         ParticleSpawnSwirl(&task->_20, &dir, &back, &lbl_1_data_10908[0], 5);
-        ((Task7A28*)lbl_803CC1B8)->_34 ^= 2;
+        ((Task7A28*)gCurrentTask)->_34 ^= 2;
     }
-    if (((Task7A28*)lbl_803CC1B8)->_34 & 8) {
+    if (((Task7A28*)gCurrentTask)->_34 & 8) {
         DebugValueMenuDraw(task->_1C, 1, 1);
     }
 }

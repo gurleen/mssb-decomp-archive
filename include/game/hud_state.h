@@ -88,6 +88,6 @@ typedef struct {
     /* 0xDC */ u8 _DC;
 } GameHudState; // size: 0xE0
 
-extern GameHudState lbl_3_common_bss_32724;
+extern GameHudState gGameScene;
 
 #endif // !__GAME_HUD_STATE_H_

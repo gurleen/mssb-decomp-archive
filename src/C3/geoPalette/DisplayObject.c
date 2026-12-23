@@ -26,19 +26,19 @@ static const GXColor sShadowColor = { 0, 0, 0, 0x80 };
 u32 lbl_803CBB58 = 1;
 
 // .sbss, declared from the highest address down
-GXColor lbl_803CC224;
-u8 lbl_803CC220;
+GXColor gAmbientOverride;
+u8 gAmbientOverrideOn;
 u32 lbl_803CC21C;
 f32 lbl_803CC218;
 u8 lbl_803CC210[8];
-DOShadowCallback lbl_803CC20C;
+DOShadowCallback gDOLightMapHook;
 Mtx* lbl_803CC208;
 Mtx* lbl_803CC204;
-DOTevCallback lbl_803CC200;
+DOTevCallback gDOTevHook;
 f32 lbl_803CC1FC;
 f32 lbl_803CC1F8;
-DOEnvCallback lbl_803CC1F4;
-Light* lbl_803CC1F0;
+DOEnvCallback gDOEnvHook;
+Light* gDOLight;
 
 static inline u32 GetQuantizeSize(u8 quantizeInfo) {
     switch ((u8)(quantizeInfo >> 4)) {
@@ -57,12 +57,12 @@ static inline u32 GetQuantizeSize(u8 quantizeInfo) {
 
 // .text:0x800B993C size:0xC
 void DOClearTevHook(void) {
-    lbl_803CC200 = NULL;
+    gDOTevHook = NULL;
 }
 
 // .text:0x800B9948 size:0x8
 void DOSetTevHook(DOTevCallback arg0) {
-    lbl_803CC200 = arg0;
+    gDOTevHook = arg0;
 }
 
 // .text:0x800B9950 size:0x1C
@@ -77,7 +77,7 @@ void fn_800B9950(u32 flags, f32 arg1, f32 arg2) {
 
 // .text:0x800B996C size:0x8
 void DOSetEnvHook(DOEnvCallback arg0) {
-    lbl_803CC1F4 = arg0;
+    gDOEnvHook = arg0;
 }
 
 // .text:0x800B9974 size:0x50
@@ -118,7 +118,7 @@ void DOSetShineOverride(u32 arg0, f32 arg1) {
 
 // .text:0x800B9AA8 size:0x8
 void DOSetLight(Light* light) {
-    lbl_803CC1F0 = light;
+    gDOLight = light;
 }
 
 // .text:0x800B9AB0 size:0x3F8
@@ -189,13 +189,13 @@ s32 fn_800B9AB0(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXTevSta
     }
     GXSetTevAlphaIn(*stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alphaArg);
     GXSetTevAlphaOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    if (lbl_803CC1F4 != NULL) {
+    if (gDOEnvHook != NULL) {
         (*coord)++;
         GXLoadTexMtxImm(sp70, GX_TEXMTX0 + (*map + 1) * 3, GX_MTX3x4);
         GXLoadTexMtxImm(sp10, GX_PTTEXMTX0 + (*map + 1) * 3, GX_MTX3x4);
         GXSetTexCoordGen2(*coord, GX_TG_MTX3X4, src, GX_TEXMTX0 + (*map + 1) * 3, GX_TRUE, GX_PTTEXMTX0 + (*map + 1) * 3);
         (*map)++;
-        lbl_803CC1F4(*stage, 0, 1, *coord, *map);
+        gDOEnvHook(*stage, 0, 1, *coord, *map);
     }
     (*stage)++;
     (*coord)++;
@@ -226,7 +226,7 @@ s32 DOSetupEnvMapTev(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXT
     if (lbl_803CBB58 == 0) {
         return -1;
     }
-    if (dispObj == NULL || dispObj->lightingData == NULL || lbl_803CC1F0 == NULL || state == NULL) {
+    if (dispObj == NULL || dispObj->lightingData == NULL || gDOLight == NULL || state == NULL) {
         return -1;
     }
     PSMTXIdentity(sp64);
@@ -234,7 +234,7 @@ s32 DOSetupEnvMapTev(u32 mode, struct DODisplayObj* dispObj, DOState* state, GXT
     PSMTXConcat(camera, dispObj->worldMatrix, spF4);
     PSMTXInverse(spF4, spC4);
     PSMTXTranspose(spC4, spF4);
-    PSMTXMultVecSR(camera, &lbl_803CC1F0->direction, &dir);
+    PSMTXMultVecSR(camera, &gDOLight->direction, &dir);
     dot = PSVECDotProduct(&dir, &up);
     if (dot == -1.0f) {
         PSMTXScale(sp64, 0.0f, 0.0f, 0.0f);
@@ -656,7 +656,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
         if (fn_800B9AB0(mode, dispObj, state, &stage, &coord, &map, &chan, camera) == 0) {
             numTexGens++;
             numStages++;
-            if (lbl_803CC1F4 != NULL) {
+            if (gDOEnvHook != NULL) {
                 numTexGens++;
             }
         }
@@ -722,8 +722,8 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
     }
     if (dispObj->projTexObj != NULL && ShadowIsEnabled() && (state->flags & GetShadowState()->_4C)) {
         PSMTXConcat(GetShadowLightMtx(ShadowIsEnabled() - 1), dispObj->worldMatrix, sp38);
-        if (lbl_803CC20C != NULL) {
-            lbl_803CC20C(sp38, &stage, &coord, &map, &numStages, &numTexGens);
+        if (gDOLightMapHook != NULL) {
+            gDOLightMapHook(sp38, &stage, &coord, &map, &numStages, &numTexGens);
         } else {
             GXSetTevOrder(stage, coord, map, GX_COLOR0A0);
             GXSetTevColorIn(stage, GX_CC_CPREV, GX_CC_ZERO, GX_CC_TEXC, GX_CC_ZERO);
@@ -746,8 +746,8 @@ void Custom_SetState(struct DODisplayObj* dispObj, DOState* state, MtxPtr camera
     } else {
         GXSetFog(lbl_80111700.type, lbl_80111700.startz, lbl_80111700.endz, lbl_80111700.nearz, lbl_80111700.farz, lbl_80111700.color);
     }
-    if (lbl_803CC200 != NULL) {
-        lbl_803CC200(dispObj, &stage, &coord, &map, &numStages, &numTexGens, camera);
+    if (gDOTevHook != NULL) {
+        gDOTevHook(dispObj, &stage, &coord, &map, &numStages, &numTexGens, camera);
     }
     GXSetNumTexGens(numTexGens);
     if (numStages != 0) {
@@ -1327,7 +1327,7 @@ void GEOSetTexPalette(DODisplayDataPtr pal, TEXPalettePtr tex) {
 
 // .text:0x800BD1E8 size:0x8
 void DOSetLightMapHook(DOShadowCallback arg0) {
-    lbl_803CC20C = arg0;
+    gDOLightMapHook = arg0;
 }
 
 // .text:0x800BD1F0 size:0x8
@@ -1368,23 +1368,23 @@ void GQRSetup5(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType) {
 
 // .text:0x800BD2B0 size:0x1C
 u8 LITGetAmbientOverride(GXColor* color) {
-    if (lbl_803CC220) {
-        *color = lbl_803CC224;
+    if (gAmbientOverrideOn) {
+        *color = gAmbientOverride;
     }
-    return lbl_803CC220;
+    return gAmbientOverrideOn;
 }
 
 // .text:0x800BD2CC size:0x10
 void LITSetAmbientOverride(u8 enable, GXColor color) {
-    lbl_803CC220 = enable;
-    lbl_803CC224 = color;
+    gAmbientOverrideOn = enable;
+    gAmbientOverride = color;
 }
 
 // .text:0x800BD2DC size:0x24
 void LITClearAmbientOverride(void) {
-    lbl_803CC220 = 0;
-    lbl_803CC224.r = 0;
-    lbl_803CC224.b = 0;
-    lbl_803CC224.g = 0;
-    lbl_803CC224.a = 255;
+    gAmbientOverrideOn = 0;
+    gAmbientOverride.r = 0;
+    gAmbientOverride.b = 0;
+    gAmbientOverride.g = 0;
+    gAmbientOverride.a = 255;
 }

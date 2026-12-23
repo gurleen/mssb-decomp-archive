@@ -18,16 +18,16 @@ from harness import GameCube, compile_wasm
 REGIONS = [
     ("g_d_GameSettings", 7, 1, 1),
     ("g_d_GameSettings", 0x10, 1, 1),
-    ("lbl_8034E9A0", 0x46E0, 8, 4),
-    ("lbl_8034E9A0", 0x46F8, 4, 1),
-    ("lbl_8034E9A0", 0x4756, 56, 1),
-    ("lbl_803C6724", 0, 0x5C, 1),
-    ("lbl_803C66B0", 0x55, 8, 1),
-    ("lbl_2_bss_F468", 0, 0x10, 4),
-    ("lbl_2_bss_F468", 0x10, 0x58, 1),
+    ("gGameSetup", 0x46E0, 8, 4),
+    ("gGameSetup", 0x46F8, 4, 1),
+    ("gGameSetup", 0x4756, 56, 1),
+    ("gTeamPicks", 0, 0x5C, 1),
+    ("gPadStep", 0x55, 8, 1),
+    ("gTeamSelectMenu", 0, 0x10, 4),
+    ("gTeamSelectMenu", 0x10, 0x58, 1),
     ("lbl_2_bss_100B8", 0x2E, 2, 1),
     ("lbl_2_bss_100B4", 0, 2, 1),
-    ("lbl_800EFBA4", 3, 1, 1),
+    ("gSfxVolumes", 3, 1, 1),
     ("scene", 4, 2, 2),
 ]
 CALLS = {"RequestMovie": 2, "sndFXStartEx": 4, "CharSelectSetCellOwner": 3,
@@ -48,8 +48,8 @@ def scenarios():
 def cases(game):
     cpu, symbols = game.cpu, game.address
     symbols["scene"] = 0x81600000
-    cpu.mem_write(symbols["lbl_803CBBCC"], struct.pack(">I", symbols["scene"]))
-    sound = bytes(cpu.mem_read(symbols["lbl_800EFBA4"] + 3, 1))
+    cpu.mem_write(symbols["gMenuState"], struct.pack(">I", symbols["scene"]))
+    sound = bytes(cpu.mem_read(symbols["gSfxVolumes"] + 3, 1))
     events = []
 
     def callback(cpu, address, size, name):
@@ -105,10 +105,10 @@ def cases(game):
             assert changed == (roster not in (None, 255))
             single_removals[port] += changed
             if roster == 54:
-                assert cpu.mem_read(symbols["lbl_8034E9A0"] + 0x478D, 1)[0] == 0
+                assert cpu.mem_read(symbols["gGameSetup"] + 0x478D, 1)[0] == 0
         elif changed:
             resets[port] += 1
-            start = symbols["lbl_8034E9A0"] + 0x4756
+            start = symbols["gGameSetup"] + 0x4756
             assert cpu.mem_read(start, 1)[0] == (0 if roster in (0, 2) else 0xA5)
             assert cpu.mem_read(start + 55, 1)[0] == (0 if roster in (1, 2) else 0x5A)
         yield port, initial, snapshot(), events.copy()

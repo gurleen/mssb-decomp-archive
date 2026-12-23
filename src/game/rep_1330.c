@@ -28,7 +28,7 @@ typedef struct {
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C74];
     /* 0x2C74 */ Unk1330Actor* _2C74;
-} lbl_8036E548;
+} gModelSystem;
 
 static inline BOOL ReplayCheckSkip(void);
 void ReplaySaveModelSlots(void);
@@ -61,7 +61,7 @@ void ReplayTick(void) {
             return;
         }
         if (stats->_39 == 4) {
-            if (lbl_8037169C._13 != 0) {
+            if (gScreenFade._13 != 0) {
                 stats->_39 = 0;
                 ReplayRestoreState(TRUE);
             }
@@ -173,8 +173,8 @@ void ReplaySnapshotPlay(void) {
     g_Stats._3F[1] = g_GameLogic.teams[1];
     ReplayRecordPads();
     ReplaySaveModelSlots();
-    if (lbl_8036E548._2C74 != NULL) {
-        g_Stats._34 = lbl_8036E548._2C74->_68;
+    if (gModelSystem._2C74 != NULL) {
+        g_Stats._34 = gModelSystem._2C74->_68;
     }
     StadiumObjsSnapshot();
     fn_3_15D90();
@@ -237,13 +237,13 @@ void ReplayBeginPlayback(BOOL keepCopies) {
     ReplayRecordedFrame();
     CameraEnterAtBatScene();
     CrowdVoiceStop();
-    lbl_3_common_bss_32724._C8 = 0;
+    gGameScene._C8 = 0;
     ReplayRestoreModelSlots();
     StadiumObjsSave();
     for (i = 0; i < 13; i++) {
         CutsceneSetActorFlag(i, 1);
     }
-    lbl_3_common_bss_34C58._34 = 0;
+    gMusicState._34 = 0;
 }
 
 // .text:0x0007C7AC size:0x22C mapped:0x806BB840
@@ -338,10 +338,10 @@ void ReplayRestoreState(BOOL arg0) {
         }
     }
     SetNumScreenViews(1);
-    lbl_3_common_bss_34C58._2A = 1;
-    lbl_3_common_bss_34C58._24 = 1;
+    gMusicState._2A = 1;
+    gMusicState._24 = 1;
     QueueStreamStop();
-    lbl_3_common_bss_34C58._33 = 2;
+    gMusicState._33 = 2;
     SetScreenWipeFade(0);
     ResetStadiumEffects();
     SpawnStadiumEffects();

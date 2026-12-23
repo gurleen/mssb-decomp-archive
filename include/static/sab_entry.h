@@ -13,6 +13,6 @@ typedef struct SabEntry {
     /* 0x38 */ SabFile* file;
 } SabEntry; // size: 0x3C
 
-extern SabEntry lbl_803C4BE0[SAB_ENTRY_COUNT];
+extern SabEntry gSpaniBanks[SAB_ENTRY_COUNT];
 
 #endif // !__STATIC_SAB_ENTRY_H_

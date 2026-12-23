@@ -16,7 +16,7 @@ typedef struct StadiumObjectCollision {
 extern struct {
     /* 0x00 */ u8 _00[0x64];
     /* 0x64 */ s16 numAreas;
-} lbl_3_common_bss_350E4;
+} g_StadiumObjState;
 
 Vec lbl_3_data_1F8 = { 0.0f, 1.0f, 0.0f };
 Vec lbl_3_data_204 = { 0.0f, 0.0f, 0.0f };
@@ -200,8 +200,8 @@ BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStru
     u32 i;
     u32 n;
 
-    memset(outside, 1, lbl_3_common_bss_350E4.numAreas);
-    area = lbl_3_common_bss_350E4.numAreas;
+    memset(outside, 1, g_StadiumObjState.numAreas);
+    area = g_StadiumObjState.numAreas;
     flag = outside;
     allOutside = TRUE;
     while (area--) {
@@ -227,7 +227,7 @@ BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStru
     col.collisionDistance = col.distance = dolsqrtf2(PSVECSquareDistance(&inVec->dst, &inVec->src));
     col.collisionType = BALL_COLLISION_TYPE_NONE;
 
-    i = lbl_3_common_bss_350E4.numAreas;
+    i = g_StadiumObjState.numAreas;
     flag = outside;
     while (i--) {
         if (*flag++ != 0) {

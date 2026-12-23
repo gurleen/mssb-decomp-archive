@@ -10,7 +10,7 @@
 extern struct {
     /* 0x0000 */ u8 _0000[0x3088];
     /* 0x3088 */ u8 _3088;
-} lbl_8036E548;
+} gModelSystem;
 
 extern struct {
     /* 0x00 */ s32 _00;
@@ -19,7 +19,7 @@ extern struct {
     /* 0x2A */ s16 _2A;
 } g_Scores;
 
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 
 f32 lbl_3_data_2A448[4][3] = {
     { 0.0f, 0.0f, 101.785f },
@@ -86,7 +86,7 @@ void fn_3_16E2FC(u16* arg0, s32 arg1) {
 
 // .text:0x0016E1EC size:0x110 mapped:0x807AD280
 void fn_3_16E1EC(void) {
-    if (lbl_3_bss_D6EC | !lbl_8036E548._3088 | !lbl_3_bss_D6E4) {
+    if (lbl_3_bss_D6EC | !gModelSystem._3088 | !lbl_3_bss_D6E4) {
         lbl_3_bss_D6E4 = NULL;
         lbl_3_bss_D6E8 = -1;
         lbl_3_bss_D6EC = 0;
@@ -95,7 +95,7 @@ void fn_3_16E1EC(void) {
     if ((g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_END) & (g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_LAP)) {
         fn_3_16E1A0();
     }
-    GraphicAddToDrawList(1, &lbl_3_data_2A498[lbl_803CBBC0]);
+    GraphicAddToDrawList(1, &lbl_3_data_2A498[gFrameBufferIndex]);
 }
 
 // .text:0x0016E1A0 size:0x4C mapped:0x807AD234

@@ -18,7 +18,7 @@ def cases(game):
     model, destination = 0x81600000, 0x81601000
     lists = [0x81602000 + i * 0x100 for i in range(4)]
     timers = [0x81603000, 0x81603100]
-    world = symbols["lbl_8036E548"]
+    world = symbols["gModelSystem"]
     actor = world + 0xC04
     cancel = symbols["lbl_1_bss_30B8"]
     events = []

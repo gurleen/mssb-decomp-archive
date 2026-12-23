@@ -35,6 +35,6 @@ typedef struct PadState {
     /* 0x1C */ u8 _1C[4];
 } PadState; // size: 0x20
 
-extern PadState lbl_803C77B8[4];
+extern PadState gPadStates[4];
 
 #endif // !__STATIC_PAD_STATE_H_

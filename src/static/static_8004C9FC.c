@@ -51,14 +51,14 @@ typedef struct CrowdTask {
     /* 0x1C */ u16 _1C;
 } CrowdTask;
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 gSfxVolumes[0x10];
 extern s32 sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 
 extern struct {
     /* 0x0 */ CrowdObj* obj;
     /* 0x4 */ void* task;
-} lbl_80371C30[];
-extern CrowdTask* lbl_803CC1B8;
+} gSlotTable[];
+extern CrowdTask* gCurrentTask;
 extern void fn_800B0A14_removeQueue(void);
 extern s32 TextCreateForObject(CrowdTask* task, s32 kind, u16 anim, s32 voice, u16 arg4, s32 arg5);
 extern void TextSetNumberArgs(u16 id, s16 a, s16 b, s16 c, s16 d);
@@ -415,51 +415,51 @@ s32 lbl_803CB878[2] = { -1, 0 };
 
 // The object in a spani task's slot
 static inline CrowdObj* getSlotObj(CrowdTask* task, s32 id) {
-    return lbl_80371C30[task->_14 + id].obj;
+    return gSlotTable[task->_14 + id].obj;
 }
 
 // .text:0x80052188 size:0x28
 void CharSelectGridReset(void) {
-    lbl_803C6028._8E = 0;
-    lbl_803C6028._8F = 0;
-    lbl_803C6028._90 = 0;
-    lbl_803C6028._7C = 0;
-    lbl_803C6028._7D = 0;
-    lbl_803C6028._7E = 0;
+    gCharSelectGrid._8E = 0;
+    gCharSelectGrid._8F = 0;
+    gCharSelectGrid._90 = 0;
+    gCharSelectGrid._7C = 0;
+    gCharSelectGrid._7D = 0;
+    gCharSelectGrid._7E = 0;
 }
 
 // .text:0x80051D00 size:0x488
 void CharSelectGridBuildSprites(void) {
-    CrowdTask* task = lbl_803CC1B8;
+    CrowdTask* task = gCurrentTask;
     s32 i;
     s32 k;
     s32 id;
     s8 who;
 
-    if (lbl_803C6028._8E == 1) {
+    if (gCharSelectGrid._8E == 1) {
         return;
     }
     SlotTaskCreate(task, lbl_800FCA60);
-    if (lbl_803C6028._8F == 1) {
-        lbl_80371C30[task->_14 + 2].obj->_64 = 0x14;
+    if (gCharSelectGrid._8F == 1) {
+        gSlotTable[task->_14 + 2].obj->_64 = 0x14;
     }
-    lbl_80371C30[task->_14 + 1].obj->_5C = 0x320000;
+    gSlotTable[task->_14 + 1].obj->_5C = 0x320000;
     for (i = 0; i < 36; i++) {
         if (lbl_800FDE84[i] == 0xFF) {
-            lbl_80371C30[task->_14 + 47 + i].obj->_54 &= ~2;
-            lbl_80371C30[task->_14 + 3 + i].obj->_54 &= ~2;
+            gSlotTable[task->_14 + 47 + i].obj->_54 &= ~2;
+            gSlotTable[task->_14 + 3 + i].obj->_54 &= ~2;
         } else {
             id = lbl_800FDE84[i];
-            if (lbl_803C6028._4C[i] != 0) {
+            if (gCharSelectGrid._4C[i] != 0) {
                 id = 54;
             }
             SlotObjSetLayerCell(task, i + 47, 1, 25, id);
-            lbl_80371C30[task->_14 + 47 + i].obj->_72 = lbl_800FDE60[i];
-            if (lbl_803C6028._8F == 1) {
+            gSlotTable[task->_14 + 47 + i].obj->_72 = lbl_800FDE60[i];
+            if (gCharSelectGrid._8F == 1) {
                 for (k = 0; k < 12; k++) {
                     if (lbl_800E854C[k] == id) {
-                        lbl_80371C30[task->_14 + 47 + i].obj->_5C = 0x50000;
-                        lbl_80371C30[task->_14 + 47 + i].obj->_68 = 0;
+                        gSlotTable[task->_14 + 47 + i].obj->_5C = 0x50000;
+                        gSlotTable[task->_14 + 47 + i].obj->_68 = 0;
                         break;
                     }
                 }
@@ -467,25 +467,25 @@ void CharSelectGridBuildSprites(void) {
             if (id < 54) {
                 if (g_d_GameSettings.exhibitionMatchInd == 0) {
                     if (starMissionCompletionTracker._43D6[id] != 0) {
-                        lbl_80371C30[task->_14 + 83 + i].obj->_54 |= 2;
+                        gSlotTable[task->_14 + 83 + i].obj->_54 |= 2;
                     }
                 } else if (lbl_80361B20[id] != 0) {
-                    lbl_80371C30[task->_14 + 83 + i].obj->_54 |= 2;
+                    gSlotTable[task->_14 + 83 + i].obj->_54 |= 2;
                 }
             }
         }
-        lbl_80371C30[task->_14 + 119 + i].obj->_54 &= ~2;
-        lbl_80371C30[task->_14 + 119 + i].obj->_72 = lbl_800FDE60[i];
-        if (lbl_803C6028._28[i] >= 0) {
-            lbl_80371C30[task->_14 + 47 + i].obj->_5C = 0x190000;
-            lbl_80371C30[task->_14 + 47 + i].obj->_68 = 0;
-            lbl_80371C30[task->_14 + 3 + i].obj->_5C = 0x190000;
-            lbl_80371C30[task->_14 + 3 + i].obj->_68 = 0;
-            lbl_80371C30[task->_14 + 119 + i].obj->_54 |= 2;
-            lbl_80371C30[task->_14 + 119 + i].obj->_5C = 0x190000;
-            lbl_80371C30[task->_14 + 119 + i].obj->_68 = 0;
-            who = lbl_803C6028._28[i];
-            if (lbl_803C6028._74[who] != 0) {
+        gSlotTable[task->_14 + 119 + i].obj->_54 &= ~2;
+        gSlotTable[task->_14 + 119 + i].obj->_72 = lbl_800FDE60[i];
+        if (gCharSelectGrid._28[i] >= 0) {
+            gSlotTable[task->_14 + 47 + i].obj->_5C = 0x190000;
+            gSlotTable[task->_14 + 47 + i].obj->_68 = 0;
+            gSlotTable[task->_14 + 3 + i].obj->_5C = 0x190000;
+            gSlotTable[task->_14 + 3 + i].obj->_68 = 0;
+            gSlotTable[task->_14 + 119 + i].obj->_54 |= 2;
+            gSlotTable[task->_14 + 119 + i].obj->_5C = 0x190000;
+            gSlotTable[task->_14 + 119 + i].obj->_68 = 0;
+            who = gCharSelectGrid._28[i];
+            if (gCharSelectGrid._74[who] != 0) {
                 SlotObjSetLayerCell(task, i + 119, 1, 26, who + 4);
             } else {
                 SlotObjSetLayerCell(task, i + 119, 1, 26, who);
@@ -493,17 +493,17 @@ void CharSelectGridBuildSprites(void) {
         }
     }
     for (i = 0; i < 4; i++) {
-        lbl_80371C30[task->_14 + 43 + i].obj->_5C = i << 16;
-        if (lbl_803C6028._74[i] != 0) {
+        gSlotTable[task->_14 + 43 + i].obj->_5C = i << 16;
+        if (gCharSelectGrid._74[i] != 0) {
             SlotObjSetLayerCell(task, i + 155, 1, 26, i + 4);
         } else {
             SlotObjSetLayerCell(task, i + 155, 1, 26, i);
         }
     }
-    lbl_803C6028._7C = 0;
-    lbl_803C6028._92 = 0;
+    gCharSelectGrid._7C = 0;
+    gCharSelectGrid._92 = 0;
     task->_1C = 0;
-    lbl_803CC1B8->_00 = CharSelectGridTask;
+    gCurrentTask->_00 = CharSelectGridTask;
 }
 
 // .text:0x8005138C size:0x974
@@ -519,9 +519,9 @@ void CharSelectGridTask(void) {
     s32 c;
     s8 who;
 
-    lbl_803C6028._92 = 0;
-    slotBase = (task = lbl_803CC1B8)->_14;
-    obj = lbl_80371C30[slotBase + 2].obj;
+    gCharSelectGrid._92 = 0;
+    slotBase = (task = gCurrentTask)->_14;
+    obj = gSlotTable[slotBase + 2].obj;
     frame = obj->_5C >> 16;
     if (task->_1C == 0) {
         if (frame >= 20) {
@@ -529,16 +529,16 @@ void CharSelectGridTask(void) {
             task->_1C = 1;
         }
     } else if (task->_1C == 1) {
-        lbl_803C6028._92 = 1;
-        if (lbl_803C6028._7C == 3) {
+        gCharSelectGrid._92 = 1;
+        if (gCharSelectGrid._7C == 3) {
             goto finish;
-        } else if (lbl_803C6028._7C == 1) {
+        } else if (gCharSelectGrid._7C == 1) {
             obj->_64 = 0x13;
             getSlotObj(task, 2)->_5C = 0x140000;
             getSlotObj(task, 2)->_68 = 4;
-            lbl_80371C30[task->_14 + 1].obj->_68 = 1;
+            gSlotTable[task->_14 + 1].obj->_68 = 1;
             task->_1C = 2;
-        } else if (lbl_803C6028._7C == 4) {
+        } else if (gCharSelectGrid._7C == 4) {
             obj->_64 = 0x14;
             getSlotObj(task, 2)->_5C = 0x140000;
             getSlotObj(task, 2)->_68 = 4;
@@ -549,14 +549,14 @@ void CharSelectGridTask(void) {
             goto finish;
         }
     } else if (task->_1C == 3) {
-        obj = lbl_80371C30[slotBase + 1].obj;
+        obj = gSlotTable[slotBase + 1].obj;
         if ((obj->_5C >> 16) >= 50) {
             obj->_68 = 0;
         }
         if ((getSlotObj(task, 2)->_5C >> 16) == 0) {
-            lbl_803C6028._7C = 2;
+            gCharSelectGrid._7C = 2;
         }
-        if (lbl_803C6028._8E != 0) {
+        if (gCharSelectGrid._8E != 0) {
             goto finish;
         }
     }
@@ -569,40 +569,40 @@ void CharSelectGridTask(void) {
                 continue;
             }
             if (task->_1C == 0) {
-                obj = lbl_80371C30[task->_14 + a].obj;
+                obj = gSlotTable[task->_14 + a].obj;
                 if ((obj->_5C >> 16) >= 5) {
                     obj->_68 = 0;
                 }
-            } else if (lbl_803C6028._28[i] >= 0) {
-                lbl_80371C30[task->_14 + a].obj->_68 = 1;
-                lbl_80371C30[task->_14 + b].obj->_68 = 1;
-                lbl_80371C30[task->_14 + c].obj->_54 |= 2;
-                obj = lbl_80371C30[task->_14 + c].obj;
+            } else if (gCharSelectGrid._28[i] >= 0) {
+                gSlotTable[task->_14 + a].obj->_68 = 1;
+                gSlotTable[task->_14 + b].obj->_68 = 1;
+                gSlotTable[task->_14 + c].obj->_54 |= 2;
+                obj = gSlotTable[task->_14 + c].obj;
                 if ((obj->_5C >> 16) <= 12) {
                     obj->_5C = 0xC0000;
-                    lbl_80371C30[task->_14 + c].obj->_68 = 1;
+                    gSlotTable[task->_14 + c].obj->_68 = 1;
                     for (j = 0; j < 4; j++) {
-                        if (lbl_803C6028._78[j] != 0 && lbl_803C6028._18[j] == i) {
-                            lbl_80371C30[task->_14 + j + 155].obj->_5C = 0;
+                        if (gCharSelectGrid._78[j] != 0 && gCharSelectGrid._18[j] == i) {
+                            gSlotTable[task->_14 + j + 155].obj->_5C = 0;
                         }
                     }
                 }
-                who = lbl_803C6028._28[i];
-                if (lbl_803C6028._74[who] != 0) {
+                who = gCharSelectGrid._28[i];
+                if (gCharSelectGrid._74[who] != 0) {
                     SlotObjSetLayerCell(task, c, 1, 26, who + 4);
                 } else {
                     SlotObjSetLayerCell(task, c, 1, 26, who);
                 }
             } else {
-                obj = lbl_80371C30[task->_14 + c].obj;
+                obj = gSlotTable[task->_14 + c].obj;
                 if ((obj->_5C >> 16) > 12) {
                     obj->_68 = 4;
                 } else {
                     obj->_54 &= ~2;
                 }
                 for (j = 0; j < 4; j++) {
-                    if (lbl_803C6028._78[j] != 0 && lbl_803C6028._18[j] == i) {
-                        obj = lbl_80371C30[task->_14 + a].obj;
+                    if (gCharSelectGrid._78[j] != 0 && gCharSelectGrid._18[j] == i) {
+                        obj = gSlotTable[task->_14 + a].obj;
                         if ((obj->_5C >> 16) < 15) {
                             obj->_68 = 1;
                         } else if ((obj->_5C >> 16) > 15) {
@@ -610,25 +610,25 @@ void CharSelectGridTask(void) {
                         } else {
                             obj->_68 = 0;
                         }
-                        obj = lbl_80371C30[task->_14 + b].obj;
+                        obj = gSlotTable[task->_14 + b].obj;
                         if ((obj->_5C >> 16) < 10) {
                             obj->_68 = 1;
                         } else {
                             obj->_68 = 0;
                         }
-                        obj = lbl_80371C30[task->_14 + b].obj;
+                        obj = gSlotTable[task->_14 + b].obj;
                         obj->_58 = (obj->_58 & 0xFF) | 0xFFFFFF00;
                         break;
                     }
                 }
                 if (j >= 4) {
-                    obj = lbl_80371C30[task->_14 + a].obj;
+                    obj = gSlotTable[task->_14 + a].obj;
                     if ((obj->_5C >> 16) > 5) {
                         obj->_68 = 4;
                     } else {
                         obj->_68 = 0;
                     }
-                    obj = lbl_80371C30[task->_14 + b].obj;
+                    obj = gSlotTable[task->_14 + b].obj;
                     if ((obj->_5C >> 16) != 0) {
                         obj->_68 = 4;
                     } else {
@@ -646,41 +646,41 @@ void CharSelectGridTask(void) {
         }
     }
     for (i = 0; i < 4; i++) {
-        if (lbl_803C6028._78[i] != 0 && task->_1C <= 1) {
-            if (lbl_803C6028._74[i] != 0) {
+        if (gCharSelectGrid._78[i] != 0 && task->_1C <= 1) {
+            if (gCharSelectGrid._74[i] != 0) {
                 SlotObjSetLayerCell(task, i + 155, 1, 26, i + 4);
             } else {
                 SlotObjSetLayerCell(task, i + 155, 1, 26, i);
             }
-            lbl_80371C30[task->_14 + i + 43].obj->_54 |= 2;
-            lbl_80371C30[task->_14 + i + 39].obj->_54 |= 2;
-            lbl_80371C30[task->_14 + i + 155].obj->_54 |= 2;
-            lbl_80371C30[task->_14 + i + 43].obj->_72 = lbl_800FDE60[lbl_803C6028._18[i]];
-            lbl_80371C30[task->_14 + i + 39].obj->_72 = lbl_800FDE60[lbl_803C6028._18[i]];
-            lbl_80371C30[task->_14 + i + 155].obj->_72 = lbl_800FDE60[lbl_803C6028._18[i]];
-            obj = lbl_80371C30[task->_14 + i + 155].obj;
+            gSlotTable[task->_14 + i + 43].obj->_54 |= 2;
+            gSlotTable[task->_14 + i + 39].obj->_54 |= 2;
+            gSlotTable[task->_14 + i + 155].obj->_54 |= 2;
+            gSlotTable[task->_14 + i + 43].obj->_72 = lbl_800FDE60[gCharSelectGrid._18[i]];
+            gSlotTable[task->_14 + i + 39].obj->_72 = lbl_800FDE60[gCharSelectGrid._18[i]];
+            gSlotTable[task->_14 + i + 155].obj->_72 = lbl_800FDE60[gCharSelectGrid._18[i]];
+            obj = gSlotTable[task->_14 + i + 155].obj;
             if ((obj->_5C >> 16) < 12) {
                 obj->_68 = 1;
             } else {
                 obj->_68 = 0;
-                lbl_80371C30[task->_14 + i + 155].obj->_5C = 0xC0000;
+                gSlotTable[task->_14 + i + 155].obj->_5C = 0xC0000;
             }
         } else {
-            lbl_80371C30[task->_14 + i + 43].obj->_54 &= ~2;
-            lbl_80371C30[task->_14 + i + 39].obj->_54 &= ~2;
-            lbl_80371C30[task->_14 + i + 155].obj->_54 &= ~2;
-            lbl_80371C30[task->_14 + i + 155].obj->_5C = 0;
+            gSlotTable[task->_14 + i + 43].obj->_54 &= ~2;
+            gSlotTable[task->_14 + i + 39].obj->_54 &= ~2;
+            gSlotTable[task->_14 + i + 155].obj->_54 &= ~2;
+            gSlotTable[task->_14 + i + 155].obj->_5C = 0;
         }
     }
     for (j = 0; j < 4; j++) {
-        if (lbl_803C6028._78[j] != 0) {
-            lbl_803C6028._78[j]--;
+        if (gCharSelectGrid._78[j] != 0) {
+            gCharSelectGrid._78[j]--;
         }
     }
     return;
 finish:
-    lbl_803C6028._8F = 0;
-    lbl_803C6028._7C = 2;
+    gCharSelectGrid._8F = 0;
+    gCharSelectGrid._7C = 2;
     SlotTaskRelease(task);
     fn_800B0A14_removeQueue();
 }
@@ -689,78 +689,78 @@ finish:
 void CharSelectGridOpen(s32 a, s32 b, s32 c, s32 d, s32 mode, s32 open) {
     s32 i;
 
-    lbl_803C6028._91 = open;
+    gCharSelectGrid._91 = open;
     for (i = 0; i < 36; i++) {
-        lbl_803C6028._4C[i] = 0;
+        gCharSelectGrid._4C[i] = 0;
     }
     if (open) {
         for (i = 0; i < 36; i++) {
             if (lbl_800FDE84[i] != 0xFF && !fn_80024C04(lbl_800FDE84[i])) {
-                lbl_803C6028._4C[i] = 1;
+                gCharSelectGrid._4C[i] = 1;
             }
         }
     }
     for (i = 0; i < 4; i++) {
-        lbl_803C6028._78[i] = 0;
-        lbl_803C6028._18[i] = -1;
-        lbl_803C6028._74[i] = 0;
+        gCharSelectGrid._78[i] = 0;
+        gCharSelectGrid._18[i] = -1;
+        gCharSelectGrid._74[i] = 0;
         if (mode) {
-            lbl_803C6028._7F[i] = -1;
+            gCharSelectGrid._7F[i] = -1;
         } else {
-            lbl_803C6028._7F[i] = -2;
+            gCharSelectGrid._7F[i] = -2;
         }
     }
     for (i = 0; i < 9; i++) {
-        lbl_803C6028._83[i] = 0;
+        gCharSelectGrid._83[i] = 0;
     }
     if (a) {
-        lbl_803C6028._18[0] = 0;
+        gCharSelectGrid._18[0] = 0;
         if (a == 2) {
-            lbl_803C6028._74[0] = 1;
+            gCharSelectGrid._74[0] = 1;
         }
     }
     if (b) {
-        lbl_803C6028._18[1] = 1;
+        gCharSelectGrid._18[1] = 1;
         if (b == 2) {
-            lbl_803C6028._74[1] = 1;
+            gCharSelectGrid._74[1] = 1;
         }
     }
     if (c) {
-        lbl_803C6028._18[2] = 3;
+        gCharSelectGrid._18[2] = 3;
         if (c == 2) {
-            lbl_803C6028._74[2] = 1;
+            gCharSelectGrid._74[2] = 1;
         }
     }
     if (d) {
-        lbl_803C6028._18[3] = 4;
+        gCharSelectGrid._18[3] = 4;
         if (d == 2) {
-            lbl_803C6028._74[3] = 1;
+            gCharSelectGrid._74[3] = 1;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (lbl_803C6028._18[i] >= 0) {
-            lbl_803C6028._20[i] = lbl_800FDE84[lbl_803C6028._18[i]];
+        if (gCharSelectGrid._18[i] >= 0) {
+            gCharSelectGrid._20[i] = lbl_800FDE84[gCharSelectGrid._18[i]];
         }
     }
     for (i = 0; i < 36; i++) {
-        lbl_803C6028._28[i] = -1;
+        gCharSelectGrid._28[i] = -1;
     }
 }
 
 // .text:0x80050F78 size:0x70
 s32 CharSelectGridClose(s32 mode) {
-    if (lbl_803C6028._7C == 0) {
+    if (gCharSelectGrid._7C == 0) {
         if (mode == 2) {
-            lbl_803C6028._7C = 4;
-            lbl_803C6028._90 = 1;
+            gCharSelectGrid._7C = 4;
+            gCharSelectGrid._90 = 1;
         } else if (mode != 0) {
-            lbl_803C6028._7C = 3;
+            gCharSelectGrid._7C = 3;
         } else {
-            lbl_803C6028._7C = 1;
+            gCharSelectGrid._7C = 1;
         }
     }
-    if (lbl_803C6028._7C == 2) {
-        lbl_803C6028._7C = 0;
+    if (gCharSelectGrid._7C == 2) {
+        gCharSelectGrid._7C = 0;
         return 1;
     }
     return 0;
@@ -778,13 +778,13 @@ s16 CharSelectMoveCursor(s32 player, u16 held, u16 trig, u16 rep, s32 solo) {
     s16 slot;
 
     count = 36;
-    lbl_803C6028._78[player] = 3;
+    gCharSelectGrid._78[player] = 3;
     for (i = 0; i < 36; i++) {
         taken[i] = -1;
-        if (lbl_803C6028._4C[i] != 0 && lbl_803C6028._7F[player] >= 0) {
+        if (gCharSelectGrid._4C[i] != 0 && gCharSelectGrid._7F[player] >= 0) {
             count--;
             taken[i] = 0;
-        } else if (lbl_803C6028._28[i] >= 0 && lbl_803C6028._7F[player] >= 0) {
+        } else if (gCharSelectGrid._28[i] >= 0 && gCharSelectGrid._7F[player] >= 0) {
             count--;
             taken[i] = 0;
         } else if (lbl_800FDE84[i] == 0xFF) {
@@ -792,7 +792,7 @@ s16 CharSelectMoveCursor(s32 player, u16 held, u16 trig, u16 rep, s32 solo) {
             taken[i] = 5;
         } else if (solo != 1) {
             for (j = 0; j < 4; j++) {
-                if (j != player && lbl_803C6028._18[j] == i && lbl_803C6028._78[j] != 0) {
+                if (j != player && gCharSelectGrid._18[j] == i && gCharSelectGrid._78[j] != 0) {
                     count--;
                     taken[i] = j + 1;
                     break;
@@ -800,65 +800,65 @@ s16 CharSelectMoveCursor(s32 player, u16 held, u16 trig, u16 rep, s32 solo) {
             }
         }
     }
-    if (lbl_803C6028._7F[player] >= 0) {
-        lbl_803C6028._7F[player]--;
-        if (lbl_803C6028._7F[player] & 1) {
+    if (gCharSelectGrid._7F[player] >= 0) {
+        gCharSelectGrid._7F[player]--;
+        if (gCharSelectGrid._7F[player] & 1) {
             r = rand() % count;
             for (i = 0; i < 36; i++) {
                 if (taken[i] < 0) {
                     if (r == 0) {
-                        lbl_803C6028._18[player] = i;
+                        gCharSelectGrid._18[player] = i;
                         break;
                     }
                     r--;
                 }
             }
         }
-    } else if ((trig & 0x20) && lbl_803C6028._7F[player] == -1) {
-        lbl_803C6028._7F[player] = 30;
+    } else if ((trig & 0x20) && gCharSelectGrid._7F[player] == -1) {
+        gCharSelectGrid._7F[player] = 30;
     } else if (rep & 2) {
-        col = lbl_803C6028._18[player] % 12;
-        j = lbl_803C6028._18[player] / 12 * 12;
+        col = gCharSelectGrid._18[player] % 12;
+        j = gCharSelectGrid._18[player] / 12 * 12;
         for (i = 0; i < 12; i++) {
             col++;
             if (col >= 12) {
                 col = 0;
             }
             if (taken[col + j] < 0) {
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
                 break;
             }
         }
-        lbl_803C6028._18[player] = col + j;
+        gCharSelectGrid._18[player] = col + j;
     } else if (rep & 1) {
-        col = lbl_803C6028._18[player] % 12;
-        j = lbl_803C6028._18[player] / 12 * 12;
+        col = gCharSelectGrid._18[player] % 12;
+        j = gCharSelectGrid._18[player] / 12 * 12;
         for (i = 0; i < 12; i++) {
             col--;
             if (col < 0) {
                 col = 11;
             }
             if (taken[col + j] < 0) {
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
                 break;
             }
         }
-        lbl_803C6028._18[player] = col + j;
+        gCharSelectGrid._18[player] = col + j;
     } else if (rep & 4) {
-        j = (lbl_803C6028._18[player] / 12 + 1) % 3;
-        col = lbl_803C6028._18[player] % 12;
+        j = (gCharSelectGrid._18[player] / 12 + 1) % 3;
+        col = gCharSelectGrid._18[player] % 12;
         for (k = 0; k < 12; k++) {
             if (taken[j * 12 + lbl_800FDEB8[col][k]] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            lbl_803C6028._18[player] = j * 12 + lbl_800FDEB8[col][k];
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            gCharSelectGrid._18[player] = j * 12 + lbl_800FDEB8[col][k];
+            sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
         }
     } else if (rep & 8) {
-        j = lbl_803C6028._18[player] / 12;
-        col = lbl_803C6028._18[player] % 12;
+        j = gCharSelectGrid._18[player] / 12;
+        col = gCharSelectGrid._18[player] % 12;
         if (--j < 0) {
             j = 2;
         }
@@ -868,51 +868,51 @@ s16 CharSelectMoveCursor(s32 player, u16 held, u16 trig, u16 rep, s32 solo) {
             }
         }
         if (k < 12) {
-            lbl_803C6028._18[player] = j * 12 + lbl_800FDEB8[col][k];
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            gCharSelectGrid._18[player] = j * 12 + lbl_800FDEB8[col][k];
+            sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
         }
     }
-    slot = lbl_803C6028._18[player];
-    if (lbl_803C6028._28[slot] >= 0) {
+    slot = gCharSelectGrid._18[player];
+    if (gCharSelectGrid._28[slot] >= 0) {
         return -1;
     }
-    if (lbl_803C6028._4C[slot] != 0) {
+    if (gCharSelectGrid._4C[slot] != 0) {
         return -1;
     }
-    lbl_803C6028._20[player] = lbl_800FDE84[slot];
+    gCharSelectGrid._20[player] = lbl_800FDE84[slot];
     if (trig & 0x40) {
         for (i = 0; i < 9; i++) {
-            if (lbl_803C6028._20[player] == lbl_800FE93C[i][0]) {
-                lbl_803C6028._83[i]++;
-                if (lbl_803C6028._83[i] >= 5) {
-                    lbl_803C6028._83[i] = 0;
-                } else if (lbl_800FE93C[i][lbl_803C6028._83[i]] == 0xFF) {
-                    lbl_803C6028._83[i] = 0;
+            if (gCharSelectGrid._20[player] == lbl_800FE93C[i][0]) {
+                gCharSelectGrid._83[i]++;
+                if (gCharSelectGrid._83[i] >= 5) {
+                    gCharSelectGrid._83[i] = 0;
+                } else if (lbl_800FE93C[i][gCharSelectGrid._83[i]] == 0xFF) {
+                    gCharSelectGrid._83[i] = 0;
                 }
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
             }
         }
     }
     for (i = 0; i < 9; i++) {
-        if (lbl_803C6028._20[player] == lbl_800FE93C[i][0]) {
-            lbl_803C6028._20[player] = lbl_800FE93C[i][lbl_803C6028._83[i]];
+        if (gCharSelectGrid._20[player] == lbl_800FE93C[i][0]) {
+            gCharSelectGrid._20[player] = lbl_800FE93C[i][gCharSelectGrid._83[i]];
         }
     }
-    return lbl_803C6028._20[player];
+    return gCharSelectGrid._20[player];
 }
 
 // .text:0x800506E8 size:0x78
 void CharSelectSetCellOwner(s8 v, s32 kind, s32 on) {
     s32 i;
-    s32 id = lbl_800E8558[kind].baseId;
+    s32 id = gCharInfoTable[kind].baseId;
 
     for (i = 0; i < 36; i++) {
         if (lbl_800FDE84[i] == id) {
             if (on) {
-                lbl_803C6028._28[i] = v;
+                gCharSelectGrid._28[i] = v;
                 return;
             }
-            lbl_803C6028._28[i] = -1;
+            gCharSelectGrid._28[i] = -1;
             return;
         }
     }
@@ -935,15 +935,15 @@ void CharSelectSetCursors(s32 search, s32 a, s32 b, s32 c, s32 d, s32 force) {
     kinds[2] = c;
     kinds[3] = d;
     for (j = 0; j < 4; j++) {
-        if (lbl_803C6028._18[j] >= 0 && kinds[j] >= 0) {
+        if (gCharSelectGrid._18[j] >= 0 && kinds[j] >= 0) {
             if (search == 0) {
-                lbl_803C6028._18[j] = kinds[j];
+                gCharSelectGrid._18[j] = kinds[j];
             } else {
-                id = lbl_800E8558[kinds[j]].baseId;
+                id = gCharInfoTable[kinds[j]].baseId;
                 order = lbl_800FDE84;
                 for (i = 0; i < 36; i++) {
                     if (id == *order) {
-                        lbl_803C6028._18[j] = i;
+                        gCharSelectGrid._18[j] = i;
                         break;
                     }
                     order++;
@@ -954,18 +954,18 @@ void CharSelectSetCursors(s32 search, s32 a, s32 b, s32 c, s32 d, s32 force) {
     if (a == -3 || b == -3 || c == -3 || d == -3) {
         for (i = 0, n = 36; i < 36; i++) {
             seat[i] = 1;
-            if (lbl_803C6028._28[i] >= 0) {
+            if (gCharSelectGrid._28[i] >= 0) {
                 n--;
                 seat[i] = 0;
             } else if (lbl_800FDE84[i] == 0xFF) {
                 n--;
                 seat[i] = 0;
-            } else if (lbl_800E8558[lbl_800FDE84[i]]._4 == 0) {
+            } else if (gCharInfoTable[lbl_800FDE84[i]]._4 == 0) {
                 n--;
                 seat[i] = 0;
             } else {
                 for (k = 0; k < 4; k++) {
-                    if (lbl_803C6028._18[k] == i && (lbl_803C6028._78[k] != 0 || force != 0)) {
+                    if (gCharSelectGrid._18[k] == i && (gCharSelectGrid._78[k] != 0 || force != 0)) {
                         n--;
                         seat[i] = 0;
                         break;
@@ -979,8 +979,8 @@ void CharSelectSetCursors(s32 search, s32 a, s32 b, s32 c, s32 d, s32 force) {
                 for (i = 0; i < 36; i++) {
                     if (seat[i] != 0) {
                         if (r == 0) {
-                            lbl_803C6028._18[j] = i;
-                            lbl_803C6028._78[j] = 3;
+                            gCharSelectGrid._18[j] = i;
+                            gCharSelectGrid._78[j] = 3;
                             n--;
                             seat[i] = 0;
                             break;
@@ -994,10 +994,10 @@ void CharSelectSetCursors(s32 search, s32 a, s32 b, s32 c, s32 d, s32 force) {
     if (a <= -2 || b <= -2 || c <= -2 || d <= -2) {
         for (i = 0, n = 36; i < 36; i++) {
             seat[i] = -1;
-            if (lbl_803C6028._4C[i] != 0) {
+            if (gCharSelectGrid._4C[i] != 0) {
                 n--;
                 seat[i] = 0;
-            } else if (lbl_803C6028._28[i] >= 0) {
+            } else if (gCharSelectGrid._28[i] >= 0) {
                 n--;
                 seat[i] = 0;
             } else if (lbl_800FDE84[i] == 0xFF) {
@@ -1005,7 +1005,7 @@ void CharSelectSetCursors(s32 search, s32 a, s32 b, s32 c, s32 d, s32 force) {
                 seat[i] = 5;
             } else {
                 for (k = 0; k < 4; k++) {
-                    if (lbl_803C6028._18[k] == i && lbl_803C6028._78[k] != 0) {
+                    if (gCharSelectGrid._18[k] == i && gCharSelectGrid._78[k] != 0) {
                         n--;
                         seat[i] = k + 1;
                         break;
@@ -1019,7 +1019,7 @@ void CharSelectSetCursors(s32 search, s32 a, s32 b, s32 c, s32 d, s32 force) {
                 for (i = 0; i < 36; i++) {
                     if (seat[i] < 0) {
                         if (r == 0) {
-                            lbl_803C6028._18[j] = i;
+                            gCharSelectGrid._18[j] = i;
                             n--;
                             break;
                         }
@@ -1035,7 +1035,7 @@ void CharSelectSetCursors(s32 search, s32 a, s32 b, s32 c, s32 d, s32 force) {
 s32 fn_8004FDE8(s32 from, s32 to) {
     s32 cand[8];
     s32 seat[36];
-    s16* slots = lbl_803C6028._18;
+    s16* slots = gCharSelectGrid._18;
     s32 i;
     s32 j;
     s32 n;
@@ -1046,15 +1046,15 @@ s32 fn_8004FDE8(s32 from, s32 to) {
     }
     for (i = 0; i < 36; i++) {
         seat[i] = -1;
-        if (lbl_803C6028._4C[i] != 0) {
+        if (gCharSelectGrid._4C[i] != 0) {
             seat[i] = 0;
-        } else if (lbl_803C6028._28[i] >= 0) {
+        } else if (gCharSelectGrid._28[i] >= 0) {
             seat[i] = 0;
         } else if (lbl_800FDE84[i] == 0xFF) {
             seat[i] = 5;
         } else {
             for (j = 0; j < 4; j++) {
-                if (lbl_803C6028._18[j] == i && lbl_803C6028._78[j] != 0) {
+                if (gCharSelectGrid._18[j] == i && gCharSelectGrid._78[j] != 0) {
                     seat[i] = j + 1;
                     break;
                 }
@@ -1102,7 +1102,7 @@ void CharSelectGridMarkTaken(s32 id) {
 
     for (i = 0; i < 36; i++) {
         if (lbl_800FDE84[i] == id) {
-            lbl_803C6028._4C[i] = 1;
+            gCharSelectGrid._4C[i] = 1;
             return;
         }
     }
@@ -1110,9 +1110,9 @@ void CharSelectGridMarkTaken(s32 id) {
 
 // .text:0x8004FD64 size:0x3C
 s32 CharSelectGridPick(s32 i) {
-    s16 slot = lbl_803C6028._18[i];
+    s16 slot = gCharSelectGrid._18[i];
 
-    if (lbl_803C6028._4C[slot] != 0) {
+    if (gCharSelectGrid._4C[slot] != 0) {
         return -1;
     }
     return lbl_800FDE84[slot];
@@ -1125,43 +1125,43 @@ void CaptainSelectBuildGrid(void) {
     s32 k;
     s8 who;
 
-    SlotTaskCreate(task = lbl_803CC1B8, lbl_800FDF48);
-    if (lbl_803C6028._90 != 0) {
-        lbl_80371C30[task->_14 + 2].obj->_5C = 0x370000;
-        lbl_80371C30[task->_14 + 2].obj->_68 = 4;
+    SlotTaskCreate(task = gCurrentTask, lbl_800FDF48);
+    if (gCharSelectGrid._90 != 0) {
+        gSlotTable[task->_14 + 2].obj->_5C = 0x370000;
+        gSlotTable[task->_14 + 2].obj->_68 = 4;
     }
-    if (lbl_803C6028._90 != 0) {
-        lbl_80371C30[task->_14 + 1].obj->_5C = 0x320000;
-        lbl_80371C30[task->_14 + 1].obj->_68 = 4;
+    if (gCharSelectGrid._90 != 0) {
+        gSlotTable[task->_14 + 1].obj->_5C = 0x320000;
+        gSlotTable[task->_14 + 1].obj->_68 = 4;
     } else {
-        lbl_80371C30[task->_14 + 1].obj->_5C = 0;
-        lbl_80371C30[task->_14 + 1].obj->_68 = 1;
+        gSlotTable[task->_14 + 1].obj->_5C = 0;
+        gSlotTable[task->_14 + 1].obj->_68 = 1;
     }
     for (i = 0; i < 12; i++) {
         SlotObjSetLayerCell(task, i + 23, 1, 25, lbl_800FE5D4[i]);
-        lbl_80371C30[task->_14 + 23 + i].obj->_72 = lbl_800FE5C8[i];
-        if (lbl_803C6028._90 != 0) {
+        gSlotTable[task->_14 + 23 + i].obj->_72 = lbl_800FE5C8[i];
+        if (gCharSelectGrid._90 != 0) {
             for (k = 0; k < 12; k++) {
                 if (lbl_800E854C[k] == lbl_800FE5D4[i]) {
-                    lbl_80371C30[task->_14 + 23 + i].obj->_5C = 0x50000;
-                    lbl_80371C30[task->_14 + 23 + i].obj->_68 = 0;
+                    gSlotTable[task->_14 + 23 + i].obj->_5C = 0x50000;
+                    gSlotTable[task->_14 + 23 + i].obj->_68 = 0;
                     break;
                 }
             }
         }
-        lbl_80371C30[task->_14 + 35 + i].obj->_54 &= ~2;
-        lbl_80371C30[task->_14 + 35 + i].obj->_72 = lbl_800FE5C8[i];
-        lbl_80371C30[task->_14 + 3 + i].obj->_72 = lbl_800FE5C8[i];
-        if (lbl_803C6028._28[i] >= 0) {
-            lbl_80371C30[task->_14 + 23 + i].obj->_5C = 0x190000;
-            lbl_80371C30[task->_14 + 23 + i].obj->_68 = 0;
-            lbl_80371C30[task->_14 + 3 + i].obj->_5C = 0x190000;
-            lbl_80371C30[task->_14 + 3 + i].obj->_68 = 0;
-            lbl_80371C30[task->_14 + 35 + i].obj->_54 |= 2;
-            lbl_80371C30[task->_14 + 35 + i].obj->_5C = 0x190000;
-            lbl_80371C30[task->_14 + 35 + i].obj->_68 = 0;
-            who = lbl_803C6028._28[i];
-            if (lbl_803C6028._74[who] != 0) {
+        gSlotTable[task->_14 + 35 + i].obj->_54 &= ~2;
+        gSlotTable[task->_14 + 35 + i].obj->_72 = lbl_800FE5C8[i];
+        gSlotTable[task->_14 + 3 + i].obj->_72 = lbl_800FE5C8[i];
+        if (gCharSelectGrid._28[i] >= 0) {
+            gSlotTable[task->_14 + 23 + i].obj->_5C = 0x190000;
+            gSlotTable[task->_14 + 23 + i].obj->_68 = 0;
+            gSlotTable[task->_14 + 3 + i].obj->_5C = 0x190000;
+            gSlotTable[task->_14 + 3 + i].obj->_68 = 0;
+            gSlotTable[task->_14 + 35 + i].obj->_54 |= 2;
+            gSlotTable[task->_14 + 35 + i].obj->_5C = 0x190000;
+            gSlotTable[task->_14 + 35 + i].obj->_68 = 0;
+            who = gCharSelectGrid._28[i];
+            if (gCharSelectGrid._74[who] != 0) {
                 SlotObjSetLayerCell(task, i + 35, 1, 26, who + 4);
             } else {
                 SlotObjSetLayerCell(task, i + 35, 1, 26, who);
@@ -1169,18 +1169,18 @@ void CaptainSelectBuildGrid(void) {
         }
     }
     for (i = 0; i < 4; i++) {
-        lbl_80371C30[task->_14 + 19 + i].obj->_5C = i << 16;
-        if (lbl_803C6028._74[i] != 0) {
+        gSlotTable[task->_14 + 19 + i].obj->_5C = i << 16;
+        if (gCharSelectGrid._74[i] != 0) {
             SlotObjSetLayerCell(task, i + 47, 1, 26, i + 4);
         } else {
             SlotObjSetLayerCell(task, i + 47, 1, 26, i);
         }
     }
-    lbl_803C6028._7D = 0;
-    lbl_803C6028._92 = 0;
+    gCharSelectGrid._7D = 0;
+    gCharSelectGrid._92 = 0;
     task->_1C = 0;
-    lbl_803C6028._8E = 1;
-    lbl_803CC1B8->_00 = CaptainSelectGridTask;
+    gCharSelectGrid._8E = 1;
+    gCurrentTask->_00 = CaptainSelectGridTask;
 }
 
 // .text:0x8004F10C size:0x858
@@ -1197,36 +1197,36 @@ void CaptainSelectGridTask(void) {
     s32 c;
     s8 who;
 
-    lbl_803C6028._92 = 0;
-    slotBase = (task = lbl_803CC1B8)->_14;
-    obj = lbl_80371C30[slotBase + 2].obj;
-    frame = lbl_80371C30[slotBase + 2].obj->_5C >> 16;
+    gCharSelectGrid._92 = 0;
+    slotBase = (task = gCurrentTask)->_14;
+    obj = gSlotTable[slotBase + 2].obj;
+    frame = gSlotTable[slotBase + 2].obj->_5C >> 16;
     if (task->_1C == 0) {
         done = 0;
         if (frame == 15) {
             obj->_68 = 0;
             done = 1;
         }
-        obj = lbl_80371C30[task->_14 + 1].obj;
+        obj = gSlotTable[task->_14 + 1].obj;
         if ((obj->_5C >> 16) == 15) {
             obj->_68 = 0;
             done++;
         }
         if (done == 2) {
             task->_1C = 1;
-            lbl_803C6028._90 = 0;
+            gCharSelectGrid._90 = 0;
         }
     } else if (task->_1C == 1) {
-        lbl_803C6028._92 = 1;
-        if (lbl_803C6028._7D == 3) {
+        gCharSelectGrid._92 = 1;
+        if (gCharSelectGrid._7D == 3) {
             goto finish;
-        } else if (lbl_803C6028._7D == 1) {
+        } else if (gCharSelectGrid._7D == 1) {
             obj->_68 = 4;
-            lbl_80371C30[task->_14 + 1].obj->_68 = 4;
+            gSlotTable[task->_14 + 1].obj->_68 = 4;
             task->_1C = 2;
-        } else if (lbl_803C6028._7D == 4) {
+        } else if (gCharSelectGrid._7D == 4) {
             obj->_68 = 1;
-            lbl_80371C30[task->_14 + 1].obj->_68 = 1;
+            gSlotTable[task->_14 + 1].obj->_68 = 1;
             task->_1C = 3;
         }
     } else if (task->_1C == 2) {
@@ -1234,8 +1234,8 @@ void CaptainSelectGridTask(void) {
             goto finish;
         }
     } else if (task->_1C == 3) {
-        lbl_803C6028._7D = 2;
-        if (lbl_803C6028._8E == 2) {
+        gCharSelectGrid._7D = 2;
+        if (gCharSelectGrid._8E == 2) {
             goto finish;
         }
         done = 0;
@@ -1243,13 +1243,13 @@ void CaptainSelectGridTask(void) {
             obj->_68 = 0;
             done = 1;
         }
-        obj = lbl_80371C30[task->_14 + 1].obj;
+        obj = gSlotTable[task->_14 + 1].obj;
         if ((obj->_5C >> 16) >= 50) {
             obj->_68 = 0;
             done++;
         }
         if (done >= 2) {
-            lbl_803C6028._8E = 2;
+            gCharSelectGrid._8E = 2;
         }
     }
     if (task->_1C != 3) {
@@ -1258,40 +1258,40 @@ void CaptainSelectGridTask(void) {
             b = i + 3;
             c = i + 35;
             if (task->_1C == 0) {
-                obj = lbl_80371C30[task->_14 + a].obj;
+                obj = gSlotTable[task->_14 + a].obj;
                 if ((obj->_5C >> 16) >= 5) {
                     obj->_68 = 0;
                 }
-            } else if (lbl_803C6028._28[i] >= 0) {
-                lbl_80371C30[task->_14 + a].obj->_68 = 1;
-                lbl_80371C30[task->_14 + b].obj->_68 = 1;
-                lbl_80371C30[task->_14 + c].obj->_54 |= 2;
-                obj = lbl_80371C30[task->_14 + c].obj;
+            } else if (gCharSelectGrid._28[i] >= 0) {
+                gSlotTable[task->_14 + a].obj->_68 = 1;
+                gSlotTable[task->_14 + b].obj->_68 = 1;
+                gSlotTable[task->_14 + c].obj->_54 |= 2;
+                obj = gSlotTable[task->_14 + c].obj;
                 if ((obj->_5C >> 16) <= 12) {
                     obj->_5C = 0xC0000;
-                    lbl_80371C30[task->_14 + c].obj->_68 = 1;
+                    gSlotTable[task->_14 + c].obj->_68 = 1;
                     for (j = 0; j < 4; j++) {
-                        if (lbl_803C6028._78[j] != 0 && lbl_803C6028._18[j] == i) {
-                            lbl_80371C30[task->_14 + j + 47].obj->_5C = 0;
+                        if (gCharSelectGrid._78[j] != 0 && gCharSelectGrid._18[j] == i) {
+                            gSlotTable[task->_14 + j + 47].obj->_5C = 0;
                         }
                     }
                 }
-                who = lbl_803C6028._28[i];
-                if (lbl_803C6028._74[who] != 0) {
+                who = gCharSelectGrid._28[i];
+                if (gCharSelectGrid._74[who] != 0) {
                     SlotObjSetLayerCell(task, c, 1, 26, who + 4);
                 } else {
                     SlotObjSetLayerCell(task, c, 1, 26, who);
                 }
             } else {
-                obj = lbl_80371C30[task->_14 + c].obj;
+                obj = gSlotTable[task->_14 + c].obj;
                 if ((obj->_5C >> 16) > 12) {
                     obj->_68 = 4;
                 } else {
                     obj->_54 &= ~2;
                 }
                 for (j = 0; j < 4; j++) {
-                    if (lbl_803C6028._78[j] != 0 && lbl_803C6028._18[j] == i) {
-                        obj = lbl_80371C30[task->_14 + a].obj;
+                    if (gCharSelectGrid._78[j] != 0 && gCharSelectGrid._18[j] == i) {
+                        obj = gSlotTable[task->_14 + a].obj;
                         if ((obj->_5C >> 16) < 15) {
                             obj->_68 = 1;
                         } else if ((obj->_5C >> 16) > 15) {
@@ -1299,25 +1299,25 @@ void CaptainSelectGridTask(void) {
                         } else {
                             obj->_68 = 0;
                         }
-                        obj = lbl_80371C30[task->_14 + b].obj;
+                        obj = gSlotTable[task->_14 + b].obj;
                         if ((obj->_5C >> 16) < 10) {
                             obj->_68 = 1;
                         } else {
                             obj->_68 = 0;
                         }
-                        obj = lbl_80371C30[task->_14 + b].obj;
+                        obj = gSlotTable[task->_14 + b].obj;
                         obj->_58 = (obj->_58 & 0xFF) | 0xFFFFFF00;
                         break;
                     }
                 }
                 if (j >= 4) {
-                    obj = lbl_80371C30[task->_14 + a].obj;
+                    obj = gSlotTable[task->_14 + a].obj;
                     if ((obj->_5C >> 16) > 5) {
                         obj->_68 = 4;
                     } else {
                         obj->_68 = 0;
                     }
-                    obj = lbl_80371C30[task->_14 + b].obj;
+                    obj = gSlotTable[task->_14 + b].obj;
                     if ((obj->_5C >> 16) != 0) {
                         obj->_68 = 4;
                     } else {
@@ -1328,48 +1328,48 @@ void CaptainSelectGridTask(void) {
         }
     }
     for (i = 0; i < 4; i++) {
-        if (lbl_803C6028._78[i] != 0 && task->_1C == 1) {
-            if (lbl_803C6028._74[i] != 0) {
+        if (gCharSelectGrid._78[i] != 0 && task->_1C == 1) {
+            if (gCharSelectGrid._74[i] != 0) {
                 SlotObjSetLayerCell(task, i + 47, 1, 26, i + 4);
             } else {
                 SlotObjSetLayerCell(task, i + 47, 1, 26, i);
             }
-            lbl_80371C30[task->_14 + i + 19].obj->_54 |= 2;
-            lbl_80371C30[task->_14 + i + 15].obj->_54 |= 2;
-            lbl_80371C30[task->_14 + i + 47].obj->_54 |= 2;
-            lbl_80371C30[task->_14 + i + 19].obj->_72 = lbl_800FE5C8[lbl_803C6028._18[i]];
-            lbl_80371C30[task->_14 + i + 15].obj->_72 = lbl_800FE5C8[lbl_803C6028._18[i]];
-            lbl_80371C30[task->_14 + i + 47].obj->_72 = lbl_800FE5C8[lbl_803C6028._18[i]];
-            obj = lbl_80371C30[task->_14 + i + 47].obj;
+            gSlotTable[task->_14 + i + 19].obj->_54 |= 2;
+            gSlotTable[task->_14 + i + 15].obj->_54 |= 2;
+            gSlotTable[task->_14 + i + 47].obj->_54 |= 2;
+            gSlotTable[task->_14 + i + 19].obj->_72 = lbl_800FE5C8[gCharSelectGrid._18[i]];
+            gSlotTable[task->_14 + i + 15].obj->_72 = lbl_800FE5C8[gCharSelectGrid._18[i]];
+            gSlotTable[task->_14 + i + 47].obj->_72 = lbl_800FE5C8[gCharSelectGrid._18[i]];
+            obj = gSlotTable[task->_14 + i + 47].obj;
             if ((obj->_5C >> 16) < 12) {
                 obj->_68 = 1;
             } else {
                 obj->_68 = 0;
-                lbl_80371C30[task->_14 + i + 47].obj->_5C = 0xC0000;
+                gSlotTable[task->_14 + i + 47].obj->_5C = 0xC0000;
             }
         } else {
-            lbl_80371C30[task->_14 + i + 19].obj->_54 &= ~2;
-            lbl_80371C30[task->_14 + i + 15].obj->_54 &= ~2;
-            lbl_80371C30[task->_14 + i + 47].obj->_54 &= ~2;
-            lbl_80371C30[task->_14 + i + 47].obj->_5C = 0;
+            gSlotTable[task->_14 + i + 19].obj->_54 &= ~2;
+            gSlotTable[task->_14 + i + 15].obj->_54 &= ~2;
+            gSlotTable[task->_14 + i + 47].obj->_54 &= ~2;
+            gSlotTable[task->_14 + i + 47].obj->_5C = 0;
         }
     }
     for (j = 0; j < 4; j++) {
-        if (lbl_803C6028._78[j] != 0) {
-            lbl_803C6028._78[j]--;
+        if (gCharSelectGrid._78[j] != 0) {
+            gCharSelectGrid._78[j]--;
         }
     }
     return;
 finish:
-    lbl_803C6028._7D = 2;
-    lbl_803C6028._8E = 0;
+    gCharSelectGrid._7D = 2;
+    gCharSelectGrid._8E = 0;
     SlotTaskRelease(task);
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x8004EEF4 size:0x218
 void fn_8004EEF4(s32 a, s32 b, s32 c, s32 d, s32 mode) {
-    CrowdState* cs = &lbl_803C6028;
+    CrowdState* cs = &gCharSelectGrid;
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -1385,16 +1385,16 @@ void fn_8004EEF4(s32 a, s32 b, s32 c, s32 d, s32 mode) {
         cs->_83[i] = 0;
     }
     if (a) {
-        lbl_803C6028._18[0] = 0;
+        gCharSelectGrid._18[0] = 0;
     }
     if (b) {
-        lbl_803C6028._18[1] = 1;
+        gCharSelectGrid._18[1] = 1;
     }
     if (c) {
-        lbl_803C6028._18[2] = 1;
+        gCharSelectGrid._18[2] = 1;
     }
     if (d) {
-        lbl_803C6028._18[3] = 1;
+        gCharSelectGrid._18[3] = 1;
     }
     for (i = 0; i < 4; i++) {
         if (cs->_18[i] >= 0) {
@@ -1408,18 +1408,18 @@ void fn_8004EEF4(s32 a, s32 b, s32 c, s32 d, s32 mode) {
 
 // .text:0x8004EE84 size:0x70
 s32 fn_8004EE84(s32 mode) {
-    if (lbl_803C6028._7D == 0) {
+    if (gCharSelectGrid._7D == 0) {
         if (mode == 2) {
-            lbl_803C6028._7D = 4;
-            lbl_803C6028._8F = 1;
+            gCharSelectGrid._7D = 4;
+            gCharSelectGrid._8F = 1;
         } else if (mode != 0) {
-            lbl_803C6028._7D = 3;
+            gCharSelectGrid._7D = 3;
         } else {
-            lbl_803C6028._7D = 1;
+            gCharSelectGrid._7D = 1;
         }
     }
-    if (lbl_803C6028._7D == 2) {
-        lbl_803C6028._7D = 0;
+    if (gCharSelectGrid._7D == 2) {
+        gCharSelectGrid._7D = 0;
         return 1;
     }
     return 0;
@@ -1435,15 +1435,15 @@ s16 CaptainSelectMoveCursor(s32 player, u16 held, u16 trig, u16 rep) {
     s32 row;
     s32 col;
 
-    lbl_803C6028._78[player] = 3;
+    gCharSelectGrid._78[player] = 3;
     for (i = 0, count = 12; i < 12; i++) {
         taken[i] = -1;
-        if (lbl_803C6028._28[i] >= 0) {
+        if (gCharSelectGrid._28[i] >= 0) {
             count--;
             taken[i] = 0;
         } else {
             for (k = 0; k < 4; k++) {
-                if (k != player && lbl_803C6028._18[k] == i && lbl_803C6028._78[k] != 0) {
+                if (k != player && gCharSelectGrid._18[k] == i && gCharSelectGrid._78[k] != 0) {
                     count--;
                     taken[i] = k + 1;
                     break;
@@ -1451,25 +1451,25 @@ s16 CaptainSelectMoveCursor(s32 player, u16 held, u16 trig, u16 rep) {
             }
         }
     }
-    if (lbl_803C6028._7F[player] >= 0) {
-        lbl_803C6028._7F[player]--;
-        if (lbl_803C6028._7F[player] & 1) {
+    if (gCharSelectGrid._7F[player] >= 0) {
+        gCharSelectGrid._7F[player]--;
+        if (gCharSelectGrid._7F[player] & 1) {
             r = rand() % count;
             for (i = 0; i < 12; i++) {
                 if (taken[i] < 0) {
                     if (r == 0) {
-                        lbl_803C6028._18[player] = i;
+                        gCharSelectGrid._18[player] = i;
                         break;
                     }
                     r--;
                 }
             }
         }
-    } else if ((trig & 0x20) && lbl_803C6028._7F[player] == -1) {
-        lbl_803C6028._7F[player] = 30;
+    } else if ((trig & 0x20) && gCharSelectGrid._7F[player] == -1) {
+        gCharSelectGrid._7F[player] = 30;
     } else if (rep & 2) {
-        col = lbl_803C6028._18[player] % 6;
-        row = lbl_803C6028._18[player] / 6 * 6;
+        col = gCharSelectGrid._18[player] % 6;
+        row = gCharSelectGrid._18[player] / 6 * 6;
         for (i = 0; i < 6; i++) {
             col++;
             if (col >= 6) {
@@ -1479,11 +1479,11 @@ s16 CaptainSelectMoveCursor(s32 player, u16 held, u16 trig, u16 rep) {
                 break;
             }
         }
-        lbl_803C6028._18[player] = col + row;
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        gCharSelectGrid._18[player] = col + row;
+        sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
     } else if (rep & 1) {
-        col = lbl_803C6028._18[player] % 6;
-        row = lbl_803C6028._18[player] / 6 * 6;
+        col = gCharSelectGrid._18[player] % 6;
+        row = gCharSelectGrid._18[player] / 6 * 6;
         for (i = 0; i < 6; i++) {
             col--;
             if (col < 0) {
@@ -1493,23 +1493,23 @@ s16 CaptainSelectMoveCursor(s32 player, u16 held, u16 trig, u16 rep) {
                 break;
             }
         }
-        lbl_803C6028._18[player] = col + row;
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        gCharSelectGrid._18[player] = col + row;
+        sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
     } else if (rep & 4) {
-        row = (lbl_803C6028._18[player] / 6 + 1) % 2;
-        col = lbl_803C6028._18[player] % 6;
+        row = (gCharSelectGrid._18[player] / 6 + 1) % 2;
+        col = gCharSelectGrid._18[player] % 6;
         for (k = 0; k < 12; k++) {
             if (taken[row * 6 + lbl_800FE5E0[col][k]] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            lbl_803C6028._18[player] = row * 6 + lbl_800FE5E0[col][k];
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            gCharSelectGrid._18[player] = row * 6 + lbl_800FE5E0[col][k];
+            sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
         }
     } else if (rep & 8) {
-        row = lbl_803C6028._18[player] / 6;
-        col = lbl_803C6028._18[player] % 6;
+        row = gCharSelectGrid._18[player] / 6;
+        col = gCharSelectGrid._18[player] % 6;
         if (--row < 0) {
             row = 1;
         }
@@ -1519,44 +1519,44 @@ s16 CaptainSelectMoveCursor(s32 player, u16 held, u16 trig, u16 rep) {
             }
         }
         if (k < 12) {
-            lbl_803C6028._18[player] = row * 6 + lbl_800FE5E0[col][k];
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            gCharSelectGrid._18[player] = row * 6 + lbl_800FE5E0[col][k];
+            sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
         }
     }
-    lbl_803C6028._20[player] = lbl_800FE5D4[lbl_803C6028._18[player]];
+    gCharSelectGrid._20[player] = lbl_800FE5D4[gCharSelectGrid._18[player]];
     if (trig & 0x40) {
         for (i = 0; i < 9; i++) {
-            if (lbl_803C6028._20[player] == lbl_800FE93C[i][0]) {
-                lbl_803C6028._83[i]++;
-                if (lbl_803C6028._83[i] >= 5) {
-                    lbl_803C6028._83[i] = 0;
-                } else if (lbl_800FE93C[i][lbl_803C6028._83[i]] == 0xFF) {
-                    lbl_803C6028._83[i] = 0;
+            if (gCharSelectGrid._20[player] == lbl_800FE93C[i][0]) {
+                gCharSelectGrid._83[i]++;
+                if (gCharSelectGrid._83[i] >= 5) {
+                    gCharSelectGrid._83[i] = 0;
+                } else if (lbl_800FE93C[i][gCharSelectGrid._83[i]] == 0xFF) {
+                    gCharSelectGrid._83[i] = 0;
                 }
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
             }
         }
     }
     for (i = 0; i < 9; i++) {
-        if (lbl_803C6028._20[player] == lbl_800FE93C[i][0]) {
-            lbl_803C6028._20[player] = lbl_800FE93C[i][lbl_803C6028._83[i]];
+        if (gCharSelectGrid._20[player] == lbl_800FE93C[i][0]) {
+            gCharSelectGrid._20[player] = lbl_800FE93C[i][gCharSelectGrid._83[i]];
         }
     }
-    return lbl_803C6028._20[player];
+    return gCharSelectGrid._20[player];
 }
 
 // .text:0x8004E5B4 size:0x78
 void CaptainSelectSetCellOwner(s8 v, s32 kind, s32 on) {
     s32 i;
-    s32 id = lbl_800E8558[kind].baseId;
+    s32 id = gCharInfoTable[kind].baseId;
 
     for (i = 0; i < 36; i++) {
         if (lbl_800FE5D4[i] == id) {
             if (on) {
-                lbl_803C6028._28[i] = v;
+                gCharSelectGrid._28[i] = v;
                 return;
             }
-            lbl_803C6028._28[i] = -1;
+            gCharSelectGrid._28[i] = -1;
             return;
         }
     }
@@ -1575,15 +1575,15 @@ void CaptainSelectSetCursors(s32 search, s32 a, s32 b, s32 c, s32 d) {
     kinds[2] = c;
     kinds[3] = d;
     for (j = 0; j < 4; j++) {
-        if (lbl_803C6028._18[j] >= 0 && kinds[j] >= 0) {
+        if (gCharSelectGrid._18[j] >= 0 && kinds[j] >= 0) {
             if (search == 0) {
-                lbl_803C6028._18[j] = kinds[j];
+                gCharSelectGrid._18[j] = kinds[j];
             } else {
-                id = lbl_800E8558[kinds[j]].baseId;
+                id = gCharInfoTable[kinds[j]].baseId;
                 order = lbl_800FE5D4;
                 for (i = 0; i < 36; i++) {
                     if (id == *order) {
-                        lbl_803C6028._18[j] = i;
+                        gCharSelectGrid._18[j] = i;
                         break;
                     }
                     order++;
@@ -1596,33 +1596,33 @@ void CaptainSelectSetCursors(s32 search, s32 a, s32 b, s32 c, s32 d) {
 // .text:0x8004E2EC size:0x218
 void CaptainSelectBuildPortrait(void) {
     CrowdTask* task;
-    s32 sel = lbl_803C6028._8C;
+    s32 sel = gCharSelectGrid._8C;
     s32 i;
 
     lbl_800FE604[2]._02 = lbl_803CB870[sel];
-    SlotTaskCreate(task = lbl_803CC1B8, lbl_800FE604);
+    SlotTaskCreate(task = gCurrentTask, lbl_800FE604);
     for (i = 0; i < 6; i++) {
         if (i == 5 && sel == 0) {
             continue;
         }
         SlotObjSetLayerCell(task, i + 11, 1, 25, lbl_800FE930[sel][i]);
-        lbl_80371C30[task->_14 + 11 + i].obj->_72 = lbl_800FE924[sel][i];
-        lbl_80371C30[task->_14 + 17 + i].obj->_54 &= ~2;
-        lbl_80371C30[task->_14 + 17 + i].obj->_72 = lbl_800FE924[sel][i];
-        SlotObjSetLayerCell(task, i + 17, 1, 26, lbl_803C6028._8D);
-        lbl_80371C30[task->_14 + 3 + i].obj->_72 = lbl_800FE924[sel][i];
+        gSlotTable[task->_14 + 11 + i].obj->_72 = lbl_800FE924[sel][i];
+        gSlotTable[task->_14 + 17 + i].obj->_54 &= ~2;
+        gSlotTable[task->_14 + 17 + i].obj->_72 = lbl_800FE924[sel][i];
+        SlotObjSetLayerCell(task, i + 17, 1, 26, gCharSelectGrid._8D);
+        gSlotTable[task->_14 + 3 + i].obj->_72 = lbl_800FE924[sel][i];
     }
-    getSlotObj(task, 10)->_5C = lbl_803C6028._8D << 16;
-    SlotObjSetLayerCell(task, 23, 1, 26, lbl_803C6028._8D);
+    getSlotObj(task, 10)->_5C = gCharSelectGrid._8D << 16;
+    SlotObjSetLayerCell(task, 23, 1, 26, gCharSelectGrid._8D);
     if (sel == 0) {
         getSlotObj(task, 8)->_54 &= ~2;
         getSlotObj(task, 16)->_54 &= ~2;
         getSlotObj(task, 22)->_54 &= ~2;
     }
-    lbl_803C6028._7E = 0;
-    lbl_803C6028._92 = 0;
+    gCharSelectGrid._7E = 0;
+    gCharSelectGrid._92 = 0;
     task->_1C = 0;
-    lbl_803CC1B8->_00 = CaptainSelectPortraitTask;
+    gCurrentTask->_00 = CaptainSelectPortraitTask;
 }
 
 // .text:0x8004DB90 size:0x75C
@@ -1637,8 +1637,8 @@ void CaptainSelectPortraitTask(void) {
     s32 c;
     u32 color;
 
-    lbl_803C6028._92 = 0;
-    obj = getSlotObj(task = lbl_803CC1B8, 2);
+    gCharSelectGrid._92 = 0;
+    obj = getSlotObj(task = gCurrentTask, 2);
     frame = getSlotObj(task, 2)->_5C >> 16;
     if (task->_1C == 0) {
         if (frame == 30) {
@@ -1646,12 +1646,12 @@ void CaptainSelectPortraitTask(void) {
             task->_1C = 1;
         }
     } else if (task->_1C == 1) {
-        lbl_803C6028._92 = 1;
-        if (lbl_803C6028._7E == 3) {
+        gCharSelectGrid._92 = 1;
+        if (gCharSelectGrid._7E == 3) {
             goto finish;
-        } else if (lbl_803C6028._7E == 1) {
+        } else if (gCharSelectGrid._7E == 1) {
             obj->_68 = 4;
-            lbl_80371C30[task->_14 + 1].obj->_68 = 4;
+            gSlotTable[task->_14 + 1].obj->_68 = 4;
             task->_1C = 2;
         }
     } else if (task->_1C == 2) {
@@ -1661,45 +1661,45 @@ void CaptainSelectPortraitTask(void) {
     }
     if (task->_1C != 3) {
         for (i = 0; i < 6; i++) {
-            if (lbl_803C6028._8C == 0 && i == 5) {
+            if (gCharSelectGrid._8C == 0 && i == 5) {
                 break;
             }
             a = i + 11;
             b = i + 3;
             c = i + 17;
             if (task->_1C == 0) {
-                obj = lbl_80371C30[task->_14 + a].obj;
+                obj = gSlotTable[task->_14 + a].obj;
                 if ((obj->_5C >> 16) >= 5) {
                     obj->_68 = 0;
                 }
-            } else if (lbl_803C6028._28[i] >= 0) {
-                lbl_80371C30[task->_14 + a].obj->_68 = 1;
-                color = SlotObjGetKeyValue(task, 0, 0, lbl_803C6028._8D);
-                obj = lbl_80371C30[task->_14 + 3 + i].obj;
+            } else if (gCharSelectGrid._28[i] >= 0) {
+                gSlotTable[task->_14 + a].obj->_68 = 1;
+                color = SlotObjGetKeyValue(task, 0, 0, gCharSelectGrid._8D);
+                obj = gSlotTable[task->_14 + 3 + i].obj;
                 obj->_58 = (color & 0xFFFFFF00) | (obj->_58 & 0xFF);
-                lbl_80371C30[task->_14 + b].obj->_68 = 1;
-                lbl_80371C30[task->_14 + c].obj->_54 |= 2;
-                obj = lbl_80371C30[task->_14 + c].obj;
+                gSlotTable[task->_14 + b].obj->_68 = 1;
+                gSlotTable[task->_14 + c].obj->_54 |= 2;
+                obj = gSlotTable[task->_14 + c].obj;
                 if ((obj->_5C >> 16) <= 12) {
                     obj->_5C = 0xC0000;
-                    lbl_80371C30[task->_14 + c].obj->_68 = 1;
+                    gSlotTable[task->_14 + c].obj->_68 = 1;
                     for (j = 0; j < 4; j++) {
-                        if (lbl_803C6028._78[lbl_803C6028._8D] != 0 && lbl_803C6028._18[j] == i) {
-                            lbl_80371C30[task->_14 + j + 23].obj->_5C = 0;
+                        if (gCharSelectGrid._78[gCharSelectGrid._8D] != 0 && gCharSelectGrid._18[j] == i) {
+                            gSlotTable[task->_14 + j + 23].obj->_5C = 0;
                         }
                     }
                 }
-                SlotObjSetLayerCell(task, c, 1, 26, lbl_803C6028._28[i]);
+                SlotObjSetLayerCell(task, c, 1, 26, gCharSelectGrid._28[i]);
             } else {
-                obj = lbl_80371C30[task->_14 + c].obj;
+                obj = gSlotTable[task->_14 + c].obj;
                 if ((obj->_5C >> 16) > 12) {
                     obj->_68 = 4;
                 } else {
                     obj->_54 &= ~2;
                 }
                 for (j = 0; j < 4; j++) {
-                    if (lbl_803C6028._78[lbl_803C6028._8D] != 0 && lbl_803C6028._18[lbl_803C6028._8D] == i) {
-                        obj = lbl_80371C30[task->_14 + a].obj;
+                    if (gCharSelectGrid._78[gCharSelectGrid._8D] != 0 && gCharSelectGrid._18[gCharSelectGrid._8D] == i) {
+                        obj = gSlotTable[task->_14 + a].obj;
                         if ((obj->_5C >> 16) < 15) {
                             obj->_68 = 1;
                         } else if ((obj->_5C >> 16) > 15) {
@@ -1707,25 +1707,25 @@ void CaptainSelectPortraitTask(void) {
                         } else {
                             obj->_68 = 0;
                         }
-                        obj = lbl_80371C30[task->_14 + b].obj;
+                        obj = gSlotTable[task->_14 + b].obj;
                         if ((obj->_5C >> 16) < 10) {
                             obj->_68 = 1;
                         } else {
                             obj->_68 = 0;
                         }
-                        obj = lbl_80371C30[task->_14 + b].obj;
+                        obj = gSlotTable[task->_14 + b].obj;
                         obj->_58 = (obj->_58 & 0xFF) | 0xFFFFFF00;
                         break;
                     }
                 }
                 if (j >= 4) {
-                    obj = lbl_80371C30[task->_14 + a].obj;
+                    obj = gSlotTable[task->_14 + a].obj;
                     if ((obj->_5C >> 16) > 5) {
                         obj->_68 = 4;
                     } else {
                         obj->_68 = 0;
                     }
-                    obj = lbl_80371C30[task->_14 + b].obj;
+                    obj = gSlotTable[task->_14 + b].obj;
                     if ((obj->_5C >> 16) != 0) {
                         obj->_68 = 4;
                     } else {
@@ -1735,41 +1735,41 @@ void CaptainSelectPortraitTask(void) {
             }
         }
     }
-    if (lbl_803C6028._78[lbl_803C6028._8D] != 0 && task->_1C == 1) {
-        lbl_80371C30[task->_14 + 10].obj->_54 |= 2;
-        lbl_80371C30[task->_14 + 9].obj->_54 |= 2;
-        lbl_80371C30[task->_14 + 23].obj->_54 |= 2;
-        lbl_80371C30[task->_14 + 10].obj->_72 = lbl_800FE924[lbl_803C6028._8C][lbl_803C6028._18[lbl_803C6028._8D]];
-        lbl_80371C30[task->_14 + 9].obj->_72 = lbl_800FE924[lbl_803C6028._8C][lbl_803C6028._18[lbl_803C6028._8D]];
-        lbl_80371C30[task->_14 + 23].obj->_72 = lbl_800FE924[lbl_803C6028._8C][lbl_803C6028._18[lbl_803C6028._8D]];
-        obj = lbl_80371C30[task->_14 + 23].obj;
+    if (gCharSelectGrid._78[gCharSelectGrid._8D] != 0 && task->_1C == 1) {
+        gSlotTable[task->_14 + 10].obj->_54 |= 2;
+        gSlotTable[task->_14 + 9].obj->_54 |= 2;
+        gSlotTable[task->_14 + 23].obj->_54 |= 2;
+        gSlotTable[task->_14 + 10].obj->_72 = lbl_800FE924[gCharSelectGrid._8C][gCharSelectGrid._18[gCharSelectGrid._8D]];
+        gSlotTable[task->_14 + 9].obj->_72 = lbl_800FE924[gCharSelectGrid._8C][gCharSelectGrid._18[gCharSelectGrid._8D]];
+        gSlotTable[task->_14 + 23].obj->_72 = lbl_800FE924[gCharSelectGrid._8C][gCharSelectGrid._18[gCharSelectGrid._8D]];
+        obj = gSlotTable[task->_14 + 23].obj;
         if ((obj->_5C >> 16) < 12) {
             obj->_68 = 1;
         } else {
             obj->_68 = 0;
-            lbl_80371C30[task->_14 + 23].obj->_5C = 0xC0000;
+            gSlotTable[task->_14 + 23].obj->_5C = 0xC0000;
         }
     } else {
-        lbl_80371C30[task->_14 + 10].obj->_54 &= ~2;
-        lbl_80371C30[task->_14 + 9].obj->_54 &= ~2;
-        lbl_80371C30[task->_14 + 23].obj->_54 &= ~2;
-        lbl_80371C30[task->_14 + 23].obj->_5C = 0;
+        gSlotTable[task->_14 + 10].obj->_54 &= ~2;
+        gSlotTable[task->_14 + 9].obj->_54 &= ~2;
+        gSlotTable[task->_14 + 23].obj->_54 &= ~2;
+        gSlotTable[task->_14 + 23].obj->_5C = 0;
     }
     for (j = 0; j < 4; j++) {
-        if (lbl_803C6028._78[j] != 0) {
-            lbl_803C6028._78[j]--;
+        if (gCharSelectGrid._78[j] != 0) {
+            gCharSelectGrid._78[j]--;
         }
     }
     return;
 finish:
-    lbl_803C6028._7E = 2;
+    gCharSelectGrid._7E = 2;
     SlotTaskRelease(task);
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x8004D990 size:0x200
 void fn_8004D990(s8 v, s32 mode, u8 sel) {
-    CrowdState* cs = &lbl_803C6028;
+    CrowdState* cs = &gCharSelectGrid;
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -1784,12 +1784,12 @@ void fn_8004D990(s8 v, s32 mode, u8 sel) {
     for (i = 0; i < 9; i++) {
         cs->_83[i] = 0;
     }
-    lbl_803C6028._18[0] = 0;
-    lbl_803C6028._8D = v;
-    lbl_803C6028._8C = sel;
+    gCharSelectGrid._18[0] = 0;
+    gCharSelectGrid._8D = v;
+    gCharSelectGrid._8C = sel;
     for (i = 0; i < 4; i++) {
         if (cs->_18[i] >= 0) {
-            cs->_20[i] = lbl_800FE930[lbl_803C6028._8C][cs->_18[i]];
+            cs->_20[i] = lbl_800FE930[gCharSelectGrid._8C][cs->_18[i]];
         }
     }
     for (i = 0; i < 36; i++) {
@@ -1799,15 +1799,15 @@ void fn_8004D990(s8 v, s32 mode, u8 sel) {
 
 // .text:0x8004D93C size:0x54
 s32 fn_8004D93C(s32 mode) {
-    if (lbl_803C6028._7E == 0) {
+    if (gCharSelectGrid._7E == 0) {
         if (mode != 0) {
-            lbl_803C6028._7E = 3;
+            gCharSelectGrid._7E = 3;
         } else {
-            lbl_803C6028._7E = 1;
+            gCharSelectGrid._7E = 1;
         }
     }
-    if (lbl_803C6028._7E == 2) {
-        lbl_803C6028._7E = 0;
+    if (gCharSelectGrid._7E == 2) {
+        gCharSelectGrid._7E = 0;
         return 1;
     }
     return 0;
@@ -1821,31 +1821,31 @@ s16 CaptainSelectStepCursor(s32 player, s32 trig, u16 rep) {
     s32 r;
 
     count = 5;
-    if (lbl_803C6028._8C != 0) {
+    if (gCharSelectGrid._8C != 0) {
         count = 6;
     }
-    lbl_803C6028._78[0] = 3;
+    gCharSelectGrid._78[0] = 3;
     for (i = 0; i < 36; i++) {
         taken[i] = -1;
     }
-    if (lbl_803C6028._7F[0] >= 0) {
-        lbl_803C6028._7F[0]--;
-        if (lbl_803C6028._7F[0] & 1) {
+    if (gCharSelectGrid._7F[0] >= 0) {
+        gCharSelectGrid._7F[0]--;
+        if (gCharSelectGrid._7F[0] & 1) {
             r = rand() % count;
             for (i = 0; i < 12; i++) {
                 if (taken[i] < 0) {
                     if (r == 0) {
-                        lbl_803C6028._18[0] = i;
+                        gCharSelectGrid._18[0] = i;
                         break;
                     }
                     r--;
                 }
             }
         }
-    } else if ((trig & 0x20) && lbl_803C6028._7F[0] == -1) {
-        lbl_803C6028._7F[0] = 30;
+    } else if ((trig & 0x20) && gCharSelectGrid._7F[0] == -1) {
+        gCharSelectGrid._7F[0] = 30;
     } else if (rep & 2) {
-        CrowdState* cs = &lbl_803C6028;
+        CrowdState* cs = &gCharSelectGrid;
 
         do {
             if (cs->_18[0] == count - 1) {
@@ -1854,9 +1854,9 @@ s16 CaptainSelectStepCursor(s32 player, s32 trig, u16 rep) {
                 cs->_18[0]++;
             }
         } while (taken[cs->_18[0]] >= 0);
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
     } else if (rep & 1) {
-        CrowdState* cs = &lbl_803C6028;
+        CrowdState* cs = &gCharSelectGrid;
 
         do {
             if (cs->_18[0] == 0) {
@@ -1865,43 +1865,43 @@ s16 CaptainSelectStepCursor(s32 player, s32 trig, u16 rep) {
                 cs->_18[0]--;
             }
         } while (taken[cs->_18[0]] >= 0);
-        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
     }
-    lbl_803C6028._20[0] = lbl_800FE930[lbl_803C6028._8C][lbl_803C6028._18[0]];
+    gCharSelectGrid._20[0] = lbl_800FE930[gCharSelectGrid._8C][gCharSelectGrid._18[0]];
     if (trig & 0x40) {
         for (i = 0; i < 9; i++) {
-            if (lbl_803C6028._20[0] == lbl_800FE93C[i][0]) {
-                lbl_803C6028._83[i]++;
-                if (lbl_803C6028._83[i] >= 5) {
-                    lbl_803C6028._83[i] = 0;
-                } else if (lbl_800FE93C[i][lbl_803C6028._83[i]] == 0xFF) {
-                    lbl_803C6028._83[i] = 0;
+            if (gCharSelectGrid._20[0] == lbl_800FE93C[i][0]) {
+                gCharSelectGrid._83[i]++;
+                if (gCharSelectGrid._83[i] >= 5) {
+                    gCharSelectGrid._83[i] = 0;
+                } else if (lbl_800FE93C[i][gCharSelectGrid._83[i]] == 0xFF) {
+                    gCharSelectGrid._83[i] = 0;
                 }
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
             }
         }
     }
     for (i = 0; i < 9; i++) {
-        if (lbl_803C6028._20[0] == lbl_800FE93C[i][0]) {
-            lbl_803C6028._20[0] = lbl_800FE93C[i][lbl_803C6028._83[i]];
+        if (gCharSelectGrid._20[0] == lbl_800FE93C[i][0]) {
+            gCharSelectGrid._20[0] = lbl_800FE93C[i][gCharSelectGrid._83[i]];
         }
     }
-    return lbl_803C6028._20[0];
+    return gCharSelectGrid._20[0];
 }
 
 // .text:0x8004D4F0 size:0x8C
 void fn_8004D4F0(s8 v, s32 kind, s32 on) {
     s32 i;
-    s32 id = lbl_800E8558[kind].baseId;
-    u8* order = lbl_800FE930[lbl_803C6028._8C];
+    s32 id = gCharInfoTable[kind].baseId;
+    u8* order = lbl_800FE930[gCharSelectGrid._8C];
 
     for (i = 0; i < 36; i++) {
         if (id == *order) {
             if (on) {
-                lbl_803C6028._28[i] = v;
+                gCharSelectGrid._28[i] = v;
                 return;
             }
-            lbl_803C6028._28[i] = -1;
+            gCharSelectGrid._28[i] = -1;
             return;
         }
         order++;
@@ -1918,15 +1918,15 @@ void fn_8004D460(s32 search, s32 kind) {
 
     kinds[0] = kind;
     for (j = 0; j < 1; j++) {
-        if (lbl_803C6028._18[j] >= 0 && kinds[j] >= 0) {
+        if (gCharSelectGrid._18[j] >= 0 && kinds[j] >= 0) {
             if (search == 0) {
-                lbl_803C6028._18[j] = kinds[j];
+                gCharSelectGrid._18[j] = kinds[j];
             } else {
-                id = lbl_800E8558[kinds[j]].baseId;
-                order = lbl_800FE930[lbl_803C6028._8C];
+                id = gCharInfoTable[kinds[j]].baseId;
+                order = lbl_800FE930[gCharSelectGrid._8C];
                 for (i = 0; i < 36; i++) {
                     if (id == *order) {
-                        lbl_803C6028._18[j] = i;
+                        gCharSelectGrid._18[j] = i;
                         break;
                     }
                     order++;
@@ -1938,89 +1938,89 @@ void fn_8004D460(s32 search, s32 kind) {
 
 // .text:0x8004D0F0 size:0x370
 void MessageWindowCreate(void) {
-    CrowdTask* task = lbl_803CC1B8;
+    CrowdTask* task = gCurrentTask;
 
-    if (lbl_803C5F74._00 != 0) {
+    if (gMessageWindow._00 != 0) {
         fn_800B0A14_removeQueue();
         return;
     }
-    lbl_803C5F74._00 = 1;
+    gMessageWindow._00 = 1;
     SlotTaskCreate(task, lbl_800FE96C);
-    if (lbl_803C5F74._04 == 0) {
-        lbl_80371C30[task->_14].obj->_54 &= ~2;
+    if (gMessageWindow._04 == 0) {
+        gSlotTable[task->_14].obj->_54 &= ~2;
     }
-    lbl_80371C30[task->_14 + 1].obj->_64 = lbl_800FEAAC[lbl_803C5F74._01][0];
-    lbl_80371C30[task->_14 + 2].obj->_64 = lbl_800FEAAC[lbl_803C5F74._01][1];
-    lbl_80371C30[task->_14 + 8].obj->_5C = lbl_800FEAAC[lbl_803C5F74._01][2] << 16;
-    lbl_80371C30[task->_14 + 2].obj->_72 = lbl_800FEAF0[lbl_803C5F74._01][0];
-    lbl_80371C30[task->_14 + 3].obj->_72 = lbl_800FEAF0[lbl_803C5F74._01][1];
-    lbl_80371C30[task->_14 + 8].obj->_72 = lbl_800FEAF0[lbl_803C5F74._01][0];
-    if (lbl_803C5F74._1E == 1) {
-        lbl_80371C30[task->_14 + 3].obj->_64 = 0xE3;
+    gSlotTable[task->_14 + 1].obj->_64 = lbl_800FEAAC[gMessageWindow._01][0];
+    gSlotTable[task->_14 + 2].obj->_64 = lbl_800FEAAC[gMessageWindow._01][1];
+    gSlotTable[task->_14 + 8].obj->_5C = lbl_800FEAAC[gMessageWindow._01][2] << 16;
+    gSlotTable[task->_14 + 2].obj->_72 = lbl_800FEAF0[gMessageWindow._01][0];
+    gSlotTable[task->_14 + 3].obj->_72 = lbl_800FEAF0[gMessageWindow._01][1];
+    gSlotTable[task->_14 + 8].obj->_72 = lbl_800FEAF0[gMessageWindow._01][0];
+    if (gMessageWindow._1E == 1) {
+        gSlotTable[task->_14 + 3].obj->_64 = 0xE3;
     }
-    if (lbl_803C5F74._02 == 1) {
-        lbl_80371C30[task->_14 + 3].obj->_5C = 0xF0000;
-        lbl_80371C30[task->_14 + 3].obj->_68 = 4;
+    if (gMessageWindow._02 == 1) {
+        gSlotTable[task->_14 + 3].obj->_5C = 0xF0000;
+        gSlotTable[task->_14 + 3].obj->_68 = 4;
     }
-    if (lbl_803C5F74._01 == 7 || lbl_803C5F74._01 == 10) {
-        lbl_80371C30[task->_14 + 3].obj->_54 &= ~2;
+    if (gMessageWindow._01 == 7 || gMessageWindow._01 == 10) {
+        gSlotTable[task->_14 + 3].obj->_54 &= ~2;
     }
-    if (lbl_803C5F74._01 != 9) {
-        lbl_80371C30[task->_14 + 4].obj->_54 &= ~2;
-        lbl_80371C30[task->_14 + 5].obj->_54 &= ~2;
+    if (gMessageWindow._01 != 9) {
+        gSlotTable[task->_14 + 4].obj->_54 &= ~2;
+        gSlotTable[task->_14 + 5].obj->_54 &= ~2;
     } else {
-        SlotObjSetLayerCell(task, 4, 1, 0xCD, lbl_803C5F74._02);
-        lbl_80371C30[task->_14 + 3].obj->_54 &= ~2;
+        SlotObjSetLayerCell(task, 4, 1, 0xCD, gMessageWindow._02);
+        gSlotTable[task->_14 + 3].obj->_54 &= ~2;
     }
-    if (lbl_803C5F74._01 != 10) {
-        lbl_80371C30[task->_14 + 6].obj->_54 &= ~2;
-        lbl_803C5F74._1D = 0;
+    if (gMessageWindow._01 != 10) {
+        gSlotTable[task->_14 + 6].obj->_54 &= ~2;
+        gMessageWindow._1D = 0;
     } else {
-        lbl_803C5F74._1D = 1;
+        gMessageWindow._1D = 1;
     }
-    if (lbl_803C5F74._1D != 0) {
-        sndFXStartEx(0x1C2, lbl_800EFBA4[11], 0x3F, 0);
+    if (gMessageWindow._1D != 0) {
+        sndFXStartEx(0x1C2, gSfxVolumes[11], 0x3F, 0);
     } else {
-        if (lbl_803C5F74._01 == 0 || lbl_803C5F74._01 == 1 || lbl_803C5F74._01 == 2 || lbl_803C5F74._01 == 3 || lbl_803C5F74._01 == 4 || lbl_803C5F74._01 == 5 || lbl_803C5F74._01 == 6) {
-            sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
+        if (gMessageWindow._01 == 0 || gMessageWindow._01 == 1 || gMessageWindow._01 == 2 || gMessageWindow._01 == 3 || gMessageWindow._01 == 4 || gMessageWindow._01 == 5 || gMessageWindow._01 == 6) {
+            sndFXStartEx(0x1BF, gSfxVolumes[8], 0x3F, 0);
         }
     }
     task->_18 = 0;
     task->_1A = 0;
-    lbl_803CC1B8->_00 = MessageWindowTask;
+    gCurrentTask->_00 = MessageWindowTask;
 }
 
 // .text:0x8004CCC0 size:0x430
 void MessageWindowTask(void) {
-    CrowdTask* task = lbl_803CC1B8;
+    CrowdTask* task = gCurrentTask;
     CrowdObj* obj;
     u32 frame;
     s32 done;
     u16 id;
 
-    if (lbl_803C5F74._03 == 0) {
-        lbl_803C5F74._03 = 1;
-        if (lbl_803C5F74._1A >= 0) {
-            id = lbl_803C5F74._16 = TextCreateForObject(task, 8, lbl_800FEAAC[lbl_803C5F74._01][2], lbl_803C5F74._1A, lbl_803C5F74._18, 0);
-            lbl_80366B18.boxes[id].alignX = 1;
-            lbl_80366B18.boxes[id].alignY = 1;
-            if (lbl_803C5F74._1B != 0) {
-                TextSetNumberArgs(id, lbl_803C5F74._06, lbl_803C5F74._08, lbl_803C5F74._0A, lbl_803C5F74._0C);
+    if (gMessageWindow._03 == 0) {
+        gMessageWindow._03 = 1;
+        if (gMessageWindow._1A >= 0) {
+            id = gMessageWindow._16 = TextCreateForObject(task, 8, lbl_800FEAAC[gMessageWindow._01][2], gMessageWindow._1A, gMessageWindow._18, 0);
+            gText.boxes[id].alignX = 1;
+            gText.boxes[id].alignY = 1;
+            if (gMessageWindow._1B != 0) {
+                TextSetNumberArgs(id, gMessageWindow._06, gMessageWindow._08, gMessageWindow._0A, gMessageWindow._0C);
             }
-            if (lbl_803C5F74._1C != 0) {
-                TextSetStringArgs(lbl_803C5F74._16, lbl_803C5F74._0E, lbl_803C5F74._10, lbl_803C5F74._12, lbl_803C5F74._14);
+            if (gMessageWindow._1C != 0) {
+                TextSetStringArgs(gMessageWindow._16, gMessageWindow._0E, gMessageWindow._10, gMessageWindow._12, gMessageWindow._14);
             }
         }
-    } else if (lbl_803C5F74._03 == 1) {
+    } else if (gMessageWindow._03 == 1) {
         done = 0;
-        if (lbl_803C5F74._01 == 7 || lbl_803C5F74._01 == 8 || lbl_803C5F74._01 == 10) {
-            if ((s32)(lbl_80371C30[task->_14 + 1].obj->_5C >> 16) >= 3) {
+        if (gMessageWindow._01 == 7 || gMessageWindow._01 == 8 || gMessageWindow._01 == 10) {
+            if ((s32)(gSlotTable[task->_14 + 1].obj->_5C >> 16) >= 3) {
                 done |= 1;
             }
         } else {
-            obj = lbl_80371C30[task->_14 + 3].obj;
+            obj = gSlotTable[task->_14 + 3].obj;
             frame = obj->_5C >> 16;
-            if (lbl_803C5F74._02 == 0) {
+            if (gMessageWindow._02 == 0) {
                 if ((s32)frame >= 5) {
                     done |= 1;
                     obj->_68 = 0;
@@ -2031,13 +2031,13 @@ void MessageWindowTask(void) {
             }
         }
         if (done == 1) {
-            lbl_803C5F74._03 = 2;
+            gMessageWindow._03 = 2;
         }
-    } else if (lbl_803C5F74._03 == 2) {
-        if (lbl_803C5F74._01 != 7 && lbl_803C5F74._01 != 8 && lbl_803C5F74._01 != 10) {
-            obj = lbl_80371C30[task->_14 + 3].obj;
+    } else if (gMessageWindow._03 == 2) {
+        if (gMessageWindow._01 != 7 && gMessageWindow._01 != 8 && gMessageWindow._01 != 10) {
+            obj = gSlotTable[task->_14 + 3].obj;
             frame = obj->_5C >> 16;
-            if (lbl_803C5F74._02 == 0) {
+            if (gMessageWindow._02 == 0) {
                 if ((s32)frame <= 5) {
                     obj->_68 = 0;
                 } else {
@@ -2049,21 +2049,21 @@ void MessageWindowTask(void) {
                 obj->_68 = 1;
             }
         }
-    } else if (lbl_803C5F74._03 == 3) {
-        if (lbl_803C5F74._04 != 0) {
-            lbl_80371C30[task->_14].obj->_68 = 4;
+    } else if (gMessageWindow._03 == 3) {
+        if (gMessageWindow._04 != 0) {
+            gSlotTable[task->_14].obj->_68 = 4;
         }
-        lbl_80371C30[task->_14 + 1].obj->_68 = 4;
-        if (lbl_803C5F74._01 == 7 || lbl_803C5F74._01 == 8 || lbl_803C5F74._01 == 10 || lbl_803C5F74._01 == 9) {
+        gSlotTable[task->_14 + 1].obj->_68 = 4;
+        if (gMessageWindow._01 == 7 || gMessageWindow._01 == 8 || gMessageWindow._01 == 10 || gMessageWindow._01 == 9) {
             done = 0;
-            if ((s32)(lbl_80371C30[task->_14 + 1].obj->_5C >> 16) <= 0) {
+            if ((s32)(gSlotTable[task->_14 + 1].obj->_5C >> 16) <= 0) {
                 done |= 1;
             }
         } else {
             done = 0;
-            obj = lbl_80371C30[task->_14 + 3].obj;
+            obj = gSlotTable[task->_14 + 3].obj;
             frame = obj->_5C >> 16;
-            if (lbl_803C5F74._02 == 0) {
+            if (gMessageWindow._02 == 0) {
                 obj->_68 = 4;
                 if ((s32)frame <= 0) {
                     done |= 1;
@@ -2078,31 +2078,31 @@ void MessageWindowTask(void) {
         if (done == 1) {
             goto finish;
         }
-    } else if (lbl_803C5F74._03 == 4) {
+    } else if (gMessageWindow._03 == 4) {
         goto finish;
     }
-    if (lbl_803C5F74._1D != 0) {
-        lbl_80371C30[task->_14 + 6].obj->_54 |= 2;
-        lbl_80371C30[task->_14 + 6].obj->_68 = 1;
+    if (gMessageWindow._1D != 0) {
+        gSlotTable[task->_14 + 6].obj->_54 |= 2;
+        gSlotTable[task->_14 + 6].obj->_68 = 1;
     } else {
-        lbl_80371C30[task->_14 + 6].obj->_54 &= ~2;
+        gSlotTable[task->_14 + 6].obj->_54 &= ~2;
     }
     return;
 finish:
-    if (lbl_803C5F74._1A >= 0) {
-        TextClearSlot(lbl_803C5F74._16);
+    if (gMessageWindow._1A >= 0) {
+        TextClearSlot(gMessageWindow._16);
         TextReleaseTaskRefs(task);
     }
-    lbl_803C5F74._03 = 4;
-    lbl_803C5F74._00 = 0;
+    gMessageWindow._03 = 4;
+    gMessageWindow._00 = 0;
     SlotTaskRelease(task);
     fn_800B0A14_removeQueue();
-    lbl_80366158._20 = 1;
+    gSystem._20 = 1;
 }
 
 // .text:0x8004CC4C size:0x74
 void MessageWindowOpen(s32 a, s32 b, s32 c, s32 d, u16 e) {
-    VoiceState* v = &lbl_803C5F74;
+    VoiceState* v = &gMessageWindow;
 
     if (v->_00 != 0) {
         return;
@@ -2132,24 +2132,24 @@ void MessageWindowOpen(s32 a, s32 b, s32 c, s32 d, u16 e) {
 
 // .text:0x8004CC2C size:0x20
 void MessageWindowRequestClose(void) {
-    if (lbl_803C5F74._03 != 4) {
-        lbl_803C5F74._03 = 3;
+    if (gMessageWindow._03 != 4) {
+        gMessageWindow._03 = 3;
     }
 }
 
 // .text:0x8004CC18 size:0x14
 void MessageWindowClose(void) {
-    lbl_803C5F74._03 = 4;
+    gMessageWindow._03 = 4;
 }
 
 // .text:0x8004CA6C size:0x1AC
 s32 MessageWindowPollYesNo(u16 buttons) {
     BOOL expired;
 
-    if (lbl_803C5F74._03 == 4) {
-        return (lbl_803C5F74._02 == 0) ? 3 : 4;
+    if (gMessageWindow._03 == 4) {
+        return (gMessageWindow._02 == 0) ? 3 : 4;
     }
-    if (lbl_803C5F74._03 == 2) {
+    if (gMessageWindow._03 == 2) {
         if (buttons) {
             lbl_803CB874 = lbl_803CB878[0];
         }
@@ -2162,26 +2162,26 @@ s32 MessageWindowPollYesNo(u16 buttons) {
         }
         if (buttons & 0x100) {
             if (!expired) {
-                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                sndFXStartEx(0x1B8, gSfxVolumes[1], 0x3F, 0);
             }
-            if (lbl_803C5F74._02 == 0) {
+            if (gMessageWindow._02 == 0) {
                 return 1;
             }
             return 2;
         }
         if (buttons & 0x200) {
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-            if (lbl_803C5F74._02 == 0) {
-                lbl_803C5F74._02 = 1;
+            sndFXStartEx(0x1B9, gSfxVolumes[2], 0x3F, 0);
+            if (gMessageWindow._02 == 0) {
+                gMessageWindow._02 = 1;
             } else {
                 return 2;
             }
-        } else if ((buttons & 1) && lbl_803C5F74._02 == 1) {
-            lbl_803C5F74._02 = 0;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if ((buttons & 2) && lbl_803C5F74._02 == 0) {
-            lbl_803C5F74._02 = 1;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        } else if ((buttons & 1) && gMessageWindow._02 == 1) {
+            gMessageWindow._02 = 0;
+            sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
+        } else if ((buttons & 2) && gMessageWindow._02 == 0) {
+            gMessageWindow._02 = 1;
+            sndFXStartEx(0x1B7, gSfxVolumes[0], 0x3F, 0);
         }
     }
     return 0;
@@ -2189,16 +2189,16 @@ s32 MessageWindowPollYesNo(u16 buttons) {
 
 // .text:0x8004CA48 size:0x24
 void MessageWindowSetStringArgs(s16 a, s16 b, s16 c, s16 d) {
-    lbl_803C5F74._1C = 1;
-    lbl_803C5F74._0E = a;
-    lbl_803C5F74._10 = b;
-    lbl_803C5F74._12 = c;
-    lbl_803C5F74._14 = d;
+    gMessageWindow._1C = 1;
+    gMessageWindow._0E = a;
+    gMessageWindow._10 = b;
+    gMessageWindow._12 = c;
+    gMessageWindow._14 = d;
 }
 
 // .text:0x8004CA14 size:0x34
 void MessageWindowSetText(s32 arg1, s32 arg2) {
-    TextSetString(lbl_803C5F74._16, arg1, arg2);
+    TextSetString(gMessageWindow._16, arg1, arg2);
 }
 
 // .text:0x8004CA08 size:0xC

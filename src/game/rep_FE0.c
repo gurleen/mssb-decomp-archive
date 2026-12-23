@@ -49,10 +49,10 @@ void fn_3_6B144(void) {
     }
 
     for (i = 0; i < 9; i++) {
-        if (lbl_8036E548.actors[i] == NULL) {
+        if (gModelSystem.actors[i] == NULL) {
             continue;
         }
-        actor = lbl_8036E548.actors[i];
+        actor = gModelSystem.actors[i];
         actor->_25D = 0;
         actor->_275 = g_Fielders[i]._1E6;
         if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
@@ -175,8 +175,8 @@ void fn_3_6AEE0(void) {
     int i;
 
     for (i = 0; i < 9; i++) {
-        if (lbl_8036E548.actors[i] != NULL) {
-            lbl_8036E548.actors[i]->_25D = 0;
+        if (gModelSystem.actors[i] != NULL) {
+            gModelSystem.actors[i]->_25D = 0;
         }
     }
 }

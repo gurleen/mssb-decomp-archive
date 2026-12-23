@@ -36,6 +36,6 @@ typedef struct {
     /* 0x6D */ u8 _6D;
 } StadiumState; // size: 0x70
 
-extern StadiumState lbl_3_common_bss_350E4;
+extern StadiumState g_StadiumObjState;
 
 #endif // !__GAME_STADIUM_STATE_H_

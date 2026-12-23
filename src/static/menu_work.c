@@ -11,7 +11,7 @@ __declspec(export)
 #endif
 u8 lbl_803C5284[0xC20]; // no known references after the two roster entries
 CharacterStats lbl_803C5144[TEAMS_PER_GAME];
-MsgWindow lbl_803C50E8;
+MsgWindow gSaveState;
 GXTlutObj lbl_803C50DC;
 #ifdef __MWERKS__
 // The linker also counts the palette in the first common allocation.

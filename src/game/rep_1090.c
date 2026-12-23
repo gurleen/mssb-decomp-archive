@@ -34,7 +34,7 @@ extern struct {
         /* 0x00 */ u8 _00[0xC6];
         /* 0xC6 */ u8 _C6;
     }* _2D90;
-} lbl_8036E548;
+} gModelSystem;
 
 u8 lbl_3_data_6EF0[4] = { 0, 1, 0, 1 };
 
@@ -47,7 +47,7 @@ void fn_3_6C4D0(void) {
     int i;
     s8 id;
 
-    if (lbl_8036E548._2D77) {
+    if (gModelSystem._2D77) {
         fn_3_6C454();
         return;
     }
@@ -65,7 +65,7 @@ void fn_3_6C4D0(void) {
         return;
     }
     for (i = 0; i < 4; i++) {
-        actor = lbl_8036E548._2C50[i + 9];
+        actor = gModelSystem._2C50[i + 9];
         if (actor == NULL) {
             continue;
         }
@@ -124,8 +124,8 @@ void fn_3_6C454(void) {
     int i;
 
     for (i = 0; i < 4; i++) {
-        if (lbl_8036E548._2C50[i + 9] != NULL) {
-            lbl_8036E548._2C50[i + 9]->_25D = 0;
+        if (gModelSystem._2C50[i + 9] != NULL) {
+            gModelSystem._2C50[i + 9]->_25D = 0;
         }
     }
     fn_3_6A25C();
@@ -134,8 +134,8 @@ void fn_3_6C454(void) {
 
 // .text:0x0006C42C size:0x28 mapped:0x806AB4C0
 void fn_3_6C42C(void) {
-    lbl_8036E548._2D90->_C6 = 0;
-    lbl_3_common_bss_32724._90 = -1;
+    gModelSystem._2D90->_C6 = 0;
+    gGameScene._90 = -1;
 }
 
 // .text:0x0006C428 size:0x4 mapped:0x806AB4BC
@@ -143,5 +143,5 @@ void fn_3_6C428(void) {}
 
 // .text:0x0006C410 size:0x18 mapped:0x806AB4A4
 void fn_3_6C410(void) {
-    lbl_8036E548._2D90->_C6 = 0;
+    gModelSystem._2D90->_C6 = 0;
 }

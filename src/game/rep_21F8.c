@@ -117,7 +117,7 @@ static f32 lbl_3_data_17B84[4] = { 4.0f, 2.0f, 1.0f, 0.9f };
 extern struct {
     /* 0x000 */ u8 _000[0x4];
     /* 0x004 */ void* _004[1];
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
 static u8 lbl_3_bss_9F34;
 static f32 lbl_3_bss_9F30;
@@ -187,7 +187,7 @@ BOOL fn_3_C937C(void) {
                lbl_3_data_17B84[lbl_3_bss_9F20]);
     PSMTXConcat(m, scale, m);
     lbl_3_data_17B04[lbl_3_bss_9F20].time = lbl_3_bss_9F30;
-    lbl_3_data_17B04[lbl_3_bss_9F20]._04 = lbl_3_common_bss_35154._004;
+    lbl_3_data_17B04[lbl_3_bss_9F20]._04 = gStadiumFx._004;
     if (lbl_3_data_17B80) {
         GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     }

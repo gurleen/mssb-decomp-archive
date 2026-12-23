@@ -52,7 +52,7 @@ typedef struct MenuLineupState {
     /* 0x067 */ u8 _67;
 } MenuLineupState; // size: 0x68
 
-extern MenuLineupState lbl_2_bss_F468;
+extern MenuLineupState gTeamSelectMenu;
 extern u8 lbl_2_bss_100B4[2];
 
 #endif

@@ -118,43 +118,43 @@ void fn_8000EC0C(SpriteDesc* spr, TexFile* tex, Mtx mtx, SpriteVerts* verts, s32
     quad[6] = quad[2];
     quad[7] = quad[5];
     AddVec2iToQuad(quad, mtx, verts->offsets);
-    lbl_80366188._7E = 0;
-    lbl_80366188.sprite = spr;
-    lbl_80366188.v[0].color = verts->colors[0];
-    lbl_80366188.v[1].color = verts->colors[1];
-    lbl_80366188.v[2].color = verts->colors[2];
-    lbl_80366188.v[3].color = verts->colors[3];
+    gSpriteQuad._7E = 0;
+    gSpriteQuad.sprite = spr;
+    gSpriteQuad.v[0].color = verts->colors[0];
+    gSpriteQuad.v[1].color = verts->colors[1];
+    gSpriteQuad.v[2].color = verts->colors[2];
+    gSpriteQuad.v[3].color = verts->colors[3];
     if (spr->flipX && spr->flipY) {
-        setVertexPos(&lbl_80366188.v[0], &quad[12]);
-        setVertexPos(&lbl_80366188.v[1], &quad[4]);
-        setVertexPos(&lbl_80366188.v[2], &quad[0]);
-        setVertexPos(&lbl_80366188.v[3], &quad[8]);
+        setVertexPos(&gSpriteQuad.v[0], &quad[12]);
+        setVertexPos(&gSpriteQuad.v[1], &quad[4]);
+        setVertexPos(&gSpriteQuad.v[2], &quad[0]);
+        setVertexPos(&gSpriteQuad.v[3], &quad[8]);
     } else if (spr->flipX) {
-        setVertexPos(&lbl_80366188.v[0], &quad[4]);
-        setVertexPos(&lbl_80366188.v[1], &quad[12]);
-        setVertexPos(&lbl_80366188.v[2], &quad[8]);
-        setVertexPos(&lbl_80366188.v[3], &quad[0]);
+        setVertexPos(&gSpriteQuad.v[0], &quad[4]);
+        setVertexPos(&gSpriteQuad.v[1], &quad[12]);
+        setVertexPos(&gSpriteQuad.v[2], &quad[8]);
+        setVertexPos(&gSpriteQuad.v[3], &quad[0]);
     } else if (spr->flipY) {
-        setVertexPos(&lbl_80366188.v[0], &quad[8]);
-        setVertexPos(&lbl_80366188.v[1], &quad[0]);
-        setVertexPos(&lbl_80366188.v[2], &quad[4]);
-        setVertexPos(&lbl_80366188.v[3], &quad[12]);
+        setVertexPos(&gSpriteQuad.v[0], &quad[8]);
+        setVertexPos(&gSpriteQuad.v[1], &quad[0]);
+        setVertexPos(&gSpriteQuad.v[2], &quad[4]);
+        setVertexPos(&gSpriteQuad.v[3], &quad[12]);
     } else {
-        setVertexPos(&lbl_80366188.v[0], &quad[0]);
-        setVertexPos(&lbl_80366188.v[1], &quad[8]);
-        setVertexPos(&lbl_80366188.v[2], &quad[12]);
-        setVertexPos(&lbl_80366188.v[3], &quad[4]);
+        setVertexPos(&gSpriteQuad.v[0], &quad[0]);
+        setVertexPos(&gSpriteQuad.v[1], &quad[8]);
+        setVertexPos(&gSpriteQuad.v[2], &quad[12]);
+        setVertexPos(&gSpriteQuad.v[3], &quad[4]);
     }
-    lbl_80366188.v[0].u = 0;
-    lbl_80366188.v[0].v = 0;
-    lbl_80366188.v[1].u = 0;
-    lbl_80366188.v[1].v = 1;
-    lbl_80366188.v[2].u = 1;
-    lbl_80366188.v[2].v = 1;
-    lbl_80366188.v[3].u = 1;
-    lbl_80366188.v[3].v = 0;
-    lbl_80366188.tex = tex;
-    lbl_80366188.flag = arg4 | spr->_b4;
+    gSpriteQuad.v[0].u = 0;
+    gSpriteQuad.v[0].v = 0;
+    gSpriteQuad.v[1].u = 0;
+    gSpriteQuad.v[1].v = 1;
+    gSpriteQuad.v[2].u = 1;
+    gSpriteQuad.v[2].v = 1;
+    gSpriteQuad.v[3].u = 1;
+    gSpriteQuad.v[3].v = 0;
+    gSpriteQuad.tex = tex;
+    gSpriteQuad.flag = arg4 | spr->_b4;
 }
 
 // .text:0x8000E900 size:0x30C
@@ -175,42 +175,42 @@ void SetSpriteRect(SpriteRect* spr, TexFile* tex, Mtx mtx, SpriteVerts* verts, s
     quad[6] = quad[2];
     quad[7] = quad[5];
     AddVec2iToQuad(quad, mtx, verts->offsets);
-    lbl_80366188._7E = 0;
-    lbl_80366188.v[0].color = verts->colors[0];
-    lbl_80366188.v[1].color = verts->colors[1];
-    lbl_80366188.v[2].color = verts->colors[2];
-    lbl_80366188.v[3].color = verts->colors[3];
+    gSpriteQuad._7E = 0;
+    gSpriteQuad.v[0].color = verts->colors[0];
+    gSpriteQuad.v[1].color = verts->colors[1];
+    gSpriteQuad.v[2].color = verts->colors[2];
+    gSpriteQuad.v[3].color = verts->colors[3];
     if (spr->flipX && spr->flipY) {
-        setVertexPos(&lbl_80366188.v[0], &quad[12]);
-        setVertexPos(&lbl_80366188.v[1], &quad[4]);
-        setVertexPos(&lbl_80366188.v[2], &quad[0]);
-        setVertexPos(&lbl_80366188.v[3], &quad[8]);
+        setVertexPos(&gSpriteQuad.v[0], &quad[12]);
+        setVertexPos(&gSpriteQuad.v[1], &quad[4]);
+        setVertexPos(&gSpriteQuad.v[2], &quad[0]);
+        setVertexPos(&gSpriteQuad.v[3], &quad[8]);
     } else if (spr->flipX) {
-        setVertexPos(&lbl_80366188.v[0], &quad[4]);
-        setVertexPos(&lbl_80366188.v[1], &quad[12]);
-        setVertexPos(&lbl_80366188.v[2], &quad[8]);
-        setVertexPos(&lbl_80366188.v[3], &quad[0]);
+        setVertexPos(&gSpriteQuad.v[0], &quad[4]);
+        setVertexPos(&gSpriteQuad.v[1], &quad[12]);
+        setVertexPos(&gSpriteQuad.v[2], &quad[8]);
+        setVertexPos(&gSpriteQuad.v[3], &quad[0]);
     } else if (spr->flipY) {
-        setVertexPos(&lbl_80366188.v[0], &quad[8]);
-        setVertexPos(&lbl_80366188.v[1], &quad[0]);
-        setVertexPos(&lbl_80366188.v[2], &quad[4]);
-        setVertexPos(&lbl_80366188.v[3], &quad[12]);
+        setVertexPos(&gSpriteQuad.v[0], &quad[8]);
+        setVertexPos(&gSpriteQuad.v[1], &quad[0]);
+        setVertexPos(&gSpriteQuad.v[2], &quad[4]);
+        setVertexPos(&gSpriteQuad.v[3], &quad[12]);
     } else {
-        setVertexPos(&lbl_80366188.v[0], &quad[0]);
-        setVertexPos(&lbl_80366188.v[1], &quad[8]);
-        setVertexPos(&lbl_80366188.v[2], &quad[12]);
-        setVertexPos(&lbl_80366188.v[3], &quad[4]);
+        setVertexPos(&gSpriteQuad.v[0], &quad[0]);
+        setVertexPos(&gSpriteQuad.v[1], &quad[8]);
+        setVertexPos(&gSpriteQuad.v[2], &quad[12]);
+        setVertexPos(&gSpriteQuad.v[3], &quad[4]);
     }
-    lbl_80366188.v[0].u = 0;
-    lbl_80366188.v[0].v = 0;
-    lbl_80366188.v[1].u = 0;
-    lbl_80366188.v[1].v = 0x400;
-    lbl_80366188.v[2].u = 0x400;
-    lbl_80366188.v[2].v = 0x400;
-    lbl_80366188.v[3].u = 0x400;
-    lbl_80366188.v[3].v = 0;
-    lbl_80366188.tex = tex;
-    lbl_80366188.flag = arg4 | spr->_b5;
+    gSpriteQuad.v[0].u = 0;
+    gSpriteQuad.v[0].v = 0;
+    gSpriteQuad.v[1].u = 0;
+    gSpriteQuad.v[1].v = 0x400;
+    gSpriteQuad.v[2].u = 0x400;
+    gSpriteQuad.v[2].v = 0x400;
+    gSpriteQuad.v[3].u = 0x400;
+    gSpriteQuad.v[3].v = 0;
+    gSpriteQuad.tex = tex;
+    gSpriteQuad.flag = arg4 | spr->_b5;
 }
 
 // .text:0x8000E7BC size:0x144
@@ -226,30 +226,30 @@ void fn_8000E7BC(SpriteDesc* spr, Mtx mtx, SpriteVerts* verts, s32 arg3) {
     quad[4] = 0.0f;
     quad[5] = 256.0f;
     AddVec2iToQuad(quad, mtx, verts->offsets);
-    lbl_80366188._7E = 0;
-    lbl_80366188.sprite = spr;
-    lbl_80366188.v[0].color = verts->colors[0];
-    lbl_80366188.v[0].x = quad[0];
-    lbl_80366188.v[0].y = quad[1];
-    lbl_80366188.v[0].z = quad[2];
-    lbl_80366188.v[1].x = quad[4];
-    lbl_80366188.v[1].y = quad[5];
-    lbl_80366188.v[1].z = quad[6];
-    lbl_80366188.v[2].x = quad[12];
-    lbl_80366188.v[2].y = quad[13];
-    lbl_80366188.v[2].z = quad[14];
-    lbl_80366188.v[3].x = quad[8];
-    lbl_80366188.v[3].y = quad[9];
-    lbl_80366188.v[3].z = quad[10];
-    lbl_80366188.flag = spr->_b4 | (arg3 | (spr->type == 2));
-    if (lbl_80366188.flag) {
-        lbl_80366188.v[1].color = verts->colors[3];
-        lbl_80366188.v[2].color = verts->colors[2];
-        lbl_80366188.v[3].color = verts->colors[1];
+    gSpriteQuad._7E = 0;
+    gSpriteQuad.sprite = spr;
+    gSpriteQuad.v[0].color = verts->colors[0];
+    gSpriteQuad.v[0].x = quad[0];
+    gSpriteQuad.v[0].y = quad[1];
+    gSpriteQuad.v[0].z = quad[2];
+    gSpriteQuad.v[1].x = quad[4];
+    gSpriteQuad.v[1].y = quad[5];
+    gSpriteQuad.v[1].z = quad[6];
+    gSpriteQuad.v[2].x = quad[12];
+    gSpriteQuad.v[2].y = quad[13];
+    gSpriteQuad.v[2].z = quad[14];
+    gSpriteQuad.v[3].x = quad[8];
+    gSpriteQuad.v[3].y = quad[9];
+    gSpriteQuad.v[3].z = quad[10];
+    gSpriteQuad.flag = spr->_b4 | (arg3 | (spr->type == 2));
+    if (gSpriteQuad.flag) {
+        gSpriteQuad.v[1].color = verts->colors[3];
+        gSpriteQuad.v[2].color = verts->colors[2];
+        gSpriteQuad.v[3].color = verts->colors[1];
     } else {
-        lbl_80366188.v[1].color = verts->colors[0];
-        lbl_80366188.v[2].color = verts->colors[0];
-        lbl_80366188.v[3].color = verts->colors[0];
+        gSpriteQuad.v[1].color = verts->colors[0];
+        gSpriteQuad.v[2].color = verts->colors[0];
+        gSpriteQuad.v[3].color = verts->colors[0];
     }
 }
 
@@ -749,7 +749,7 @@ s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
     }
     idx--;
     lp = (SpriteLayer**)&track->frames[idx];
-    lbl_80366188._7F = 0;
+    gSpriteQuad._7F = 0;
     do {
         layer = *lp--;
         j = layer->count;
@@ -815,30 +815,30 @@ s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                 case 2:
                     fn_8000E7BC(e, m, &verts, flags);
                     t = TRUE;
-                    if (lbl_80366188.callback != NULL && e->_b2) {
-                        t = lbl_80366188.callback(&lbl_80366188);
+                    if (gSpriteQuad.callback != NULL && e->_b2) {
+                        t = gSpriteQuad.callback(&gSpriteQuad);
                     }
                     if (t) {
-                        DrawSpriteQuad(&lbl_80366188);
+                        DrawSpriteQuad(&gSpriteQuad);
                     }
                     break;
                 case 3:
                     t = TRUE;
-                    if (lbl_80366188.callback != NULL && e->_b2) {
-                        lbl_80366188.sprite = e;
-                        lbl_80366188.tex = NULL;
-                        lbl_80366188.flag = 1;
-                        lbl_80366188._7E = 1;
-                        memcpy(lbl_80366188.shape.mtx, m, sizeof(Mtx));
-                        lbl_80366188.shape.color0 = verts.colors[0];
-                        lbl_80366188.shape.color1 = verts.colors[1];
-                        lbl_80366188.shape._50 = e->_14;
-                        lbl_80366188.shape._52 = e->_16;
-                        lbl_80366188.shape.radius = 128.0f;
-                        lbl_80366188.shape._44 = verts._30;
-                        lbl_80366188.shape._54 = verts._34;
-                        lbl_80366188.shape._55 = verts._36;
-                        t = lbl_80366188.callback(&lbl_80366188);
+                    if (gSpriteQuad.callback != NULL && e->_b2) {
+                        gSpriteQuad.sprite = e;
+                        gSpriteQuad.tex = NULL;
+                        gSpriteQuad.flag = 1;
+                        gSpriteQuad._7E = 1;
+                        memcpy(gSpriteQuad.shape.mtx, m, sizeof(Mtx));
+                        gSpriteQuad.shape.color0 = verts.colors[0];
+                        gSpriteQuad.shape.color1 = verts.colors[1];
+                        gSpriteQuad.shape._50 = e->_14;
+                        gSpriteQuad.shape._52 = e->_16;
+                        gSpriteQuad.shape.radius = 128.0f;
+                        gSpriteQuad.shape._44 = verts._30;
+                        gSpriteQuad.shape._54 = verts._34;
+                        gSpriteQuad.shape._55 = verts._36;
+                        t = gSpriteQuad.callback(&gSpriteQuad);
                     }
                     if (t) {
                         if (verts._30 == 0.0f) {
@@ -851,11 +851,11 @@ s32 fn_8000D164(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                 case 4:
                     fn_8000EC0C(e, tex, m, &verts, flags);
                     t = TRUE;
-                    if (lbl_80366188.callback != NULL && e->_b2) {
-                        t = lbl_80366188.callback(&lbl_80366188);
+                    if (gSpriteQuad.callback != NULL && e->_b2) {
+                        t = gSpriteQuad.callback(&gSpriteQuad);
                     }
                     if (t) {
-                        DrawSprite_TexObj(&lbl_80366188, lbl_803CBBD8);
+                        DrawSprite_TexObj(&gSpriteQuad, lbl_803CBBD8);
                     }
                     break;
                 case 5:
@@ -1150,7 +1150,7 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
     }
     idx--;
     lp = &track->frames[idx];
-    lbl_80366188._7F = 0;
+    gSpriteQuad._7F = 0;
     do {
         v = &verts;
         layer = *lp--;
@@ -1305,49 +1305,49 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                     quad[4] = 0.0f;
                     quad[5] = 256.0f;
                     AddVec2iToQuad(quad, m, v->offsets);
-                    lbl_80366188._7E = 0;
-                    lbl_80366188.v[0].x = quad[0];
-                    lbl_80366188.v[0].y = quad[1];
-                    lbl_80366188.v[0].z = quad[2];
-                    lbl_80366188.v[1].x = quad[4];
-                    lbl_80366188.v[1].y = quad[5];
-                    lbl_80366188.v[1].z = quad[6];
-                    lbl_80366188.v[2].x = quad[12];
-                    lbl_80366188.v[2].y = quad[13];
-                    lbl_80366188.v[2].z = quad[14];
-                    lbl_80366188.v[3].x = quad[8];
-                    lbl_80366188.v[3].y = quad[9];
-                    lbl_80366188.v[3].z = quad[10];
-                    lbl_80366188.flag = flags | cur->_08_b5;
-                    lbl_80366188.v[0].color = v->colors[0];
-                    lbl_80366188.v[1].color = v->colors[3];
-                    lbl_80366188.v[2].color = v->colors[2];
-                    lbl_80366188.v[3].color = v->colors[1];
+                    gSpriteQuad._7E = 0;
+                    gSpriteQuad.v[0].x = quad[0];
+                    gSpriteQuad.v[0].y = quad[1];
+                    gSpriteQuad.v[0].z = quad[2];
+                    gSpriteQuad.v[1].x = quad[4];
+                    gSpriteQuad.v[1].y = quad[5];
+                    gSpriteQuad.v[1].z = quad[6];
+                    gSpriteQuad.v[2].x = quad[12];
+                    gSpriteQuad.v[2].y = quad[13];
+                    gSpriteQuad.v[2].z = quad[14];
+                    gSpriteQuad.v[3].x = quad[8];
+                    gSpriteQuad.v[3].y = quad[9];
+                    gSpriteQuad.v[3].z = quad[10];
+                    gSpriteQuad.flag = flags | cur->_08_b5;
+                    gSpriteQuad.v[0].color = v->colors[0];
+                    gSpriteQuad.v[1].color = v->colors[3];
+                    gSpriteQuad.v[2].color = v->colors[2];
+                    gSpriteQuad.v[3].color = v->colors[1];
                     t = TRUE;
-                    if (cur->_08_b3 && lbl_80366188.callback != NULL) {
-                        t = lbl_80366188.callback(&lbl_80366188);
+                    if (cur->_08_b3 && gSpriteQuad.callback != NULL) {
+                        t = gSpriteQuad.callback(&gSpriteQuad);
                     }
                     if (t) {
-                        DrawSpriteQuad(&lbl_80366188);
+                        DrawSpriteQuad(&gSpriteQuad);
                     }
                     break;
                 }
                 case 2:
                     t = TRUE;
-                    if (cur->_08_b3 && lbl_80366188.callback != NULL) {
-                        lbl_80366188.tex = NULL;
-                        lbl_80366188.flag = 1;
-                        lbl_80366188._7E = 1;
-                        memcpy(lbl_80366188.shape.mtx, m, sizeof(Mtx));
-                        lbl_80366188.shape.color0 = v->colors[0];
-                        lbl_80366188.shape.color1 = v->colors[1];
-                        lbl_80366188.shape._50 = cur->_10;
-                        lbl_80366188.shape._52 = cur->_12;
-                        lbl_80366188.shape.radius = 128.0f;
-                        lbl_80366188.shape._44 = v->_30;
-                        lbl_80366188.shape._54 = v->_34;
-                        lbl_80366188.shape._55 = v->_36;
-                        t = lbl_80366188.callback(&lbl_80366188);
+                    if (cur->_08_b3 && gSpriteQuad.callback != NULL) {
+                        gSpriteQuad.tex = NULL;
+                        gSpriteQuad.flag = 1;
+                        gSpriteQuad._7E = 1;
+                        memcpy(gSpriteQuad.shape.mtx, m, sizeof(Mtx));
+                        gSpriteQuad.shape.color0 = v->colors[0];
+                        gSpriteQuad.shape.color1 = v->colors[1];
+                        gSpriteQuad.shape._50 = cur->_10;
+                        gSpriteQuad.shape._52 = cur->_12;
+                        gSpriteQuad.shape.radius = 128.0f;
+                        gSpriteQuad.shape._44 = v->_30;
+                        gSpriteQuad.shape._54 = v->_34;
+                        gSpriteQuad.shape._55 = v->_36;
+                        t = gSpriteQuad.callback(&gSpriteQuad);
                     }
                     if (t) {
                         if (v->_30 == 0.0f) {
@@ -1363,11 +1363,11 @@ s32 fn_8000C194(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                 case 7:
                     SetSpriteRect((SpriteRect*)cur, tex, m, v, flags);
                     t = TRUE;
-                    if (cur->_08_b3 && lbl_80366188.callback != NULL) {
-                        t = lbl_80366188.callback(&lbl_80366188);
+                    if (cur->_08_b3 && gSpriteQuad.callback != NULL) {
+                        t = gSpriteQuad.callback(&gSpriteQuad);
                     }
                     if (t) {
-                        DrawSprite_TexObj(&lbl_80366188, lbl_803CBBD8);
+                        DrawSprite_TexObj(&gSpriteQuad, lbl_803CBBD8);
                     }
                     break;
                 case 3:
@@ -1447,7 +1447,7 @@ s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
     }
     idx--;
     lp = &track->frames[idx];
-    lbl_80366188._7F = 0;
+    gSpriteQuad._7F = 0;
     if (nest != NULL) {
         nest->layer = 0;
     }
@@ -1568,11 +1568,11 @@ s32 fn_8000BA3C(u32* time, SabFile* file, s32 idx, Mtx mtx, s32 flags, u32 color
                 case 5:
                 case 6:
                 case 7:
-                    if (nest != NULL && lbl_80366188.nestCallback != NULL) {
-                        lbl_80366188.nest = nest;
-                        lbl_80366188.mtx = m;
-                        lbl_80366188.color = verts.colors[0];
-                        lbl_80366188.nestCallback(&lbl_80366188);
+                    if (nest != NULL && gSpriteQuad.nestCallback != NULL) {
+                        gSpriteQuad.nest = nest;
+                        gSpriteQuad.mtx = m;
+                        gSpriteQuad.color = verts.colors[0];
+                        gSpriteQuad.nestCallback(&gSpriteQuad);
                     }
                     if (keys[0].type == 3) {
                         t = now - (frame << 16);

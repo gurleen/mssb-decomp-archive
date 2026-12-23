@@ -14,7 +14,7 @@ CHECK = "CheckHitByPitch"
 STATE = ("g_Batter", "g_Pitcher", "g_GameLogic", "g_Practice", "g_Minigame")
 # Element width and count. Compare float bit patterns as well as the integer tables.
 TABLES = {
-    "lbl_800E8558": (1, 54 * 6),
+    "gCharInfoTable": (1, 54 * 6),
     "BatterHitbox": (4, 54 * 9),
     "lbl_3_data_7690": (1, 54 * 2),
     "lbl_3_data_76FC": (1, 32 * 3),
@@ -43,7 +43,7 @@ def cases(game):
     write = game.cpu.mem_write
     batter, pitcher, logic, practice, minigame = (game.address[key] for key in STATE)
     for char_id, hand in product(range(54), range(2)):
-        group = read(game.address["lbl_800E8558"] + 6 * char_id + 2, 1)[0]
+        group = read(game.address["gCharInfoTable"] + 6 * char_id + 2, 1)[0]
         front, right, left = read(game.address["lbl_3_data_76FC"] + 3 * group, 3)
         # Sample just inside and just outside each edge, including fractional
         # negative centimeters which truncate toward zero on the console.

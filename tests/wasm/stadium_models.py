@@ -85,7 +85,7 @@ def cases(game):
     for name in stubs:
         cpu.hook_add(UC_HOOK_CODE, hook, name, begin=addr[name], end=addr[name])
 
-    state = addr["lbl_3_common_bss_350E4"]
+    state = addr["g_StadiumObjState"]
     # Three obstacle bounds are defined. Every ball needs a corresponding
     # pitcher outside mode 7. Each file group has a model and two companions.
     for mode, pitchers, obstacles, shift in product((0, 7), range(6), range(4), (0, 7)):

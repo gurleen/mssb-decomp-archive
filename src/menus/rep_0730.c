@@ -35,14 +35,14 @@ typedef struct MenuTask0730 {
     /* 0x28 */ s8 _28;
 } MenuTask0730;
 
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 
-extern StarMissionCompletionTracker* lbl_2_bss_1A8248;
+extern StarMissionCompletionTracker* gMissionTracker;
 extern void* lbl_2_bss_1A8238;
 extern void* lbl_2_bss_1A8244;
 extern void* lbl_2_bss_340140;
 
-extern u8 lbl_8036E548[];
+extern u8 gModelSystem[];
 
 extern void* fn_800B0A5C_insertQueue(void (*)(void), s32);
 extern void ModelSystemReset(void);
@@ -78,7 +78,7 @@ void fn_2_1C244(void) {
 
     for (i = 0; i < 70; i++) {
         for (j = 0; j < 864; j++) {
-            if (i >= 35 && j >= 100 && lbl_2_bss_1A8234->items[i][j].fn != NULL) {
+            if (i >= 35 && j >= 100 && gMenuGrid->items[i][j].fn != NULL) {
                 return;
             }
         }
@@ -94,40 +94,40 @@ void fn_2_1C21C(void) {
 
 // .text:0x0001C0D4 size:0x148
 void fn_2_1C0D4(void) {
-    TeamSetup* data = &lbl_8034E9A0;
+    TeamSetup* data = &gGameSetup;
     s32 i;
 
     lbl_2_bss_1A823C->_34 = 1;
-    memset(&lbl_2_bss_1A8250, 0, sizeof(lbl_2_bss_1A8250));
+    memset(&gMenuSceneBuf, 0, sizeof(gMenuSceneBuf));
     for (i = 0; i < 8; i++) {
-        lbl_2_bss_1A824C->_197756[i] = -1;
+        gMenuScene->_197756[i] = -1;
     }
     MenuClearGridCells();
-    lbl_2_bss_1A8248->_44F2 = 0;
-    lbl_2_bss_1A824C->_1976D6 = 0;
-    lbl_2_bss_1A824C->_197833 = 0;
-    lbl_2_bss_1A8234->_162992 = 0;
-    lbl_2_bss_1A824C->_197838 = 0;
-    lbl_2_bss_1A824C->_197835 = 0;
+    gMissionTracker->_44F2 = 0;
+    gMenuScene->_1976D6 = 0;
+    gMenuScene->_197833 = 0;
+    gMenuGrid->_162992 = 0;
+    gMenuScene->_197838 = 0;
+    gMenuScene->_197835 = 0;
     g_d_GameSettings.StadiumID = 0;
-    lbl_2_bss_1A824C->_197863 = data->ports[0];
-    lbl_2_bss_1A824C->_197848 = 0;
+    gMenuScene->_197863 = data->ports[0];
+    gMenuScene->_197848 = 0;
 }
 
 // .text:0x0001BFD0 size:0x104
 void MapSceneRelease(void) {
     StreamSlotRemove(10);
-    lbl_2_bss_1A824C->_1972BC = 1;
-    lbl_2_bss_1A824C->selection._02 = 1;
-    lbl_2_bss_1A824C->_1976D6 = 0;
-    lbl_2_bss_1A8248->_44F2 = 0;
-    if (lbl_2_bss_1A824C->_197864 == 0) {
+    gMenuScene->_1972BC = 1;
+    gMenuScene->selection._02 = 1;
+    gMenuScene->_1976D6 = 0;
+    gMissionTracker->_44F2 = 0;
+    if (gMenuScene->_197864 == 0) {
         MenuRestoreHeapBounds();
     }
     ModelSystemReset();
     PopSoundGroupsToBase();
-    HeapFreeLow(lbl_800EF808.groups[0x26]);
-    if (lbl_2_bss_1A8248->_44F4 != 0) {
+    HeapFreeLow(gSoundSystem.groups[0x26]);
+    if (gMissionTracker->_44F4 != 0) {
         MenuFreeSpani18();
         MenuFreeSpaniC();
         MenuFreeSpani15();
@@ -135,9 +135,9 @@ void MapSceneRelease(void) {
         MenuFreeSpani15();
     }
     MenuFreeSpani8();
-    if (lbl_80366B18.fonts[4] != NULL) {
-        HeapFreeLow(lbl_80366B18.fonts[4]);
-        lbl_80366B18.fonts[4] = NULL;
+    if (gText.fonts[4] != NULL) {
+        HeapFreeLow(gText.fonts[4]);
+        gText.fonts[4] = NULL;
     }
     lbl_2_bss_1A823C->_34 = 0;
 }
@@ -145,10 +145,10 @@ void MapSceneRelease(void) {
 // .text:0x0001BF50 size:0x80
 void fn_2_1BF50(void) {
     StreamSlotRemove(13);
-    lbl_2_bss_1A824C->_1972BC = 1;
-    lbl_2_bss_1A824C->selection._02 = 1;
-    lbl_2_bss_1A824C->_1976D6 = 0;
-    lbl_2_bss_1A8248->_44F2 = 0;
+    gMenuScene->_1972BC = 1;
+    gMenuScene->selection._02 = 1;
+    gMenuScene->_1976D6 = 0;
+    gMissionTracker->_44F2 = 0;
     MenuFreeSpani17();
     lbl_2_bss_1A823C->_34 = 0;
 }
@@ -160,17 +160,17 @@ void ChallengeMapEnterStep(void) {
     MenuTask0730* task;
     MenuTask0730* sub;
 
-    task = lbl_803CC1B8;
+    task = gCurrentTask;
     settings = &g_d_GameSettings;
-    data = &lbl_8034E9A0;
-    lbl_2_bss_1A824C = &lbl_2_bss_1A8250;
-    lbl_2_bss_1A8248 = &starMissionCompletionTracker;
+    data = &gGameSetup;
+    gMenuScene = &gMenuSceneBuf;
+    gMissionTracker = &starMissionCompletionTracker;
     lbl_2_bss_1A8238 = starMissionCompletionTracker._1610;
     lbl_2_bss_1A8244 = (void*)lbl_80361B20;
     lbl_2_bss_1A823C = &lbl_800E877C;
-    lbl_2_bss_1A8234 = &lbl_2_bss_1A8250.main;
-    lbl_2_bss_1A8230 = &lbl_2_bss_1A8250.sub;
-    lbl_2_bss_340140 = (void*)lbl_8036E548;
+    gMenuGrid = &gMenuSceneBuf.main;
+    gMenuGrid2 = &gMenuSceneBuf.sub;
+    lbl_2_bss_340140 = (void*)gModelSystem;
     switch (lbl_2_bss_1A823C->_32) {
     case 0:
         fn_8006C488();
@@ -191,13 +191,13 @@ void ChallengeMapEnterStep(void) {
         lbl_2_bss_1A823C->_32 = 4;
         break;
     case 4:
-        lbl_2_bss_1A8248->_44F4 = fn_2_1A420();
-        if (lbl_2_bss_1A8248->_44F4 == 0) {
+        gMissionTracker->_44F4 = fn_2_1A420();
+        if (gMissionTracker->_44F4 == 0) {
             lbl_2_bss_1A823C->_32 = 12;
         } else {
             GXSetCopyClear(lbl_2_data_4BA8._0, 0xFFFFFF);
             changeScene(1, 6);
-            if (lbl_2_bss_1A8248->_4415 >= 3) {
+            if (gMissionTracker->_4415 >= 3) {
                 if (ChallengeMapLoadPanels() == 1) {
                     lbl_2_bss_1A823C->_32 = 5;
                 }
@@ -218,8 +218,8 @@ void ChallengeMapEnterStep(void) {
         }
         break;
     case 7:
-        lbl_2_bss_1A8234->_162992 = 0;
-        lbl_2_bss_1A8230->_32A86 = 0;
+        gMenuGrid->_162992 = 0;
+        gMenuGrid2->_32A86 = 0;
         MenuClearGridCells();
         MapEnterSpawnGrid();
         lbl_2_bss_1A823C->_32 = 8;
@@ -248,7 +248,7 @@ void ChallengeMapEnterStep(void) {
         }
         break;
     case 12:
-        if (lbl_2_bss_1A8248->_44F4 == 0) {
+        if (gMissionTracker->_44F4 == 0) {
             sub = fn_800B0A5C_insertQueue(ChallengeMapEnterLoadNewTask, 2);
             sub->_28 = 0;
             task->_10 = 0;
@@ -278,10 +278,10 @@ void ChallengeMapEnterStep(void) {
     case 18:
         switch (lbl_2_bss_1A823C->_30) {
         case 0:
-            lbl_2_bss_1A8248->_441C = ChallengeCaptainToMap(data->captains[0]);
-            lbl_2_bss_1A8248->_441D = lbl_803CB8F0[lbl_2_bss_1A8248->_441C];
-            if (lbl_2_bss_1A8248->_1606 == 0) {
-                lbl_2_bss_1A8248->_1605 = 0;
+            gMissionTracker->_441C = ChallengeCaptainToMap(data->captains[0]);
+            gMissionTracker->_441D = lbl_803CB8F0[gMissionTracker->_441C];
+            if (gMissionTracker->_1606 == 0) {
+                gMissionTracker->_1605 = 0;
                 ChallengeNewGameInit();
                 StarMissionRecheckGoals();
             } else {
@@ -307,11 +307,11 @@ void ChallengeMapEnterStep(void) {
         case 5:
         case 6:
         case 7:
-            lbl_2_bss_1A8248->_44F2 = 0;
+            gMissionTracker->_44F2 = 0;
             lbl_2_bss_1A823C->_32 = 23;
             break;
         case 8:
-            lbl_2_bss_1A8248->_44F2 = 0;
+            gMissionTracker->_44F2 = 0;
             lbl_2_bss_1A823C->_32 = 23;
             break;
         }
@@ -322,7 +322,7 @@ void ChallengeMapEnterStep(void) {
         }
         break;
     case 20:
-        lbl_2_bss_1A824C->_197746 = 7;
+        gMenuScene->_197746 = 7;
         sub = fn_800B0A5C_insertQueue(MapModelsLoadPhase, 2);
         sub->_28 = 0;
         task->_10 = 0;
@@ -342,18 +342,18 @@ void ChallengeMapEnterStep(void) {
     case 23:
         if (task->_10 == 1) {
             task->_10 = 0;
-            ((MenuTask0730*)lbl_803CC1B8)->_00 = ChallengeMapSequencer;
+            ((MenuTask0730*)gCurrentTask)->_00 = ChallengeMapSequencer;
             lbl_2_bss_1A823C->_32 = 0;
         }
         break;
     }
     settings->FrameCountWhileNotAtMainMenu++;
-    lbl_2_bss_1A824C->_1976C0++;
+    gMenuScene->_1976C0++;
 }
 
 // .text:0x0001B6CC size:0xE8
 void ChallengeMapEnterLoadNewTask(void) {
-    MenuTask0730* task = lbl_803CC1B8;
+    MenuTask0730* task = gCurrentTask;
     MenuTask0730* sub;
 
     switch (task->_28) {
@@ -388,7 +388,7 @@ void ChallengeMapEnterLoadNewTask(void) {
 
 // .text:0x0001B5C0 size:0x10C
 void ChallengeMapEnterLoadResumeTask(void) {
-    MenuTask0730* task = lbl_803CC1B8;
+    MenuTask0730* task = gCurrentTask;
     MenuTask0730* sub;
 
     switch (task->_28) {
@@ -433,7 +433,7 @@ void ChallengeMapEnterLoadResumeTask(void) {
 
 // .text:0x0001B52C size:0x94
 void ChallengeMapLoadPanelsTask(void) {
-    MenuTask0730* task = lbl_803CC1B8;
+    MenuTask0730* task = gCurrentTask;
 
     switch (task->_28) {
     case 0:
@@ -454,13 +454,13 @@ void ChallengeMapLoadPanelsTask(void) {
 
 // .text:0x0001B314 size:0x218
 void MapModelsLoadPhase(void) {
-    MenuTask0730* task = lbl_803CC1B8;
+    MenuTask0730* task = gCurrentTask;
     MenuTask0730* sub;
     s32 i;
 
     switch (task->_28) {
     case 0:
-        lbl_2_bss_1A824C->_197746 = 7;
+        gMenuScene->_197746 = 7;
         sub = fn_800B0A5C_insertQueue(MapModelsLoadTask, 2);
         sub->_28 = 0;
         task->_10 = 0;
@@ -483,7 +483,7 @@ void MapModelsLoadPhase(void) {
         }
         break;
     case 4:
-        for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
+        for (i = 0; i < gMenuScene->_197746; i++) {
             fn_2_8CCAC(i, 1);
             MenuCharSetMotion(i, 1);
         }
@@ -494,7 +494,7 @@ void MapModelsLoadPhase(void) {
         task->_28 = 6;
         break;
     case 6:
-        for (i = 0; i < lbl_2_bss_1A824C->_197746; i++) {
+        for (i = 0; i < gMenuScene->_197746; i++) {
             fn_2_8CCAC(i, 0);
         }
         MenuUpdateModels();
@@ -532,7 +532,7 @@ void MapModelsLoadPhase(void) {
 
 // .text:0x0001B1BC size:0x158
 void MapTexturesLoadTask(void) {
-    MenuTask0730* task = lbl_803CC1B8;
+    MenuTask0730* task = gCurrentTask;
     u32* file;
     void* tex;
     s32 i;
@@ -544,7 +544,7 @@ void MapTexturesLoadTask(void) {
         task->_28 = 1;
         break;
     case 1:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             task->_28 = 2;
         }
         break;
@@ -576,7 +576,7 @@ void MenuGridResetAllCells(void) {
 
     for (i = 0; i < 70; i++) {
         for (j = 0; j < 864; j++) {
-            entry = &lbl_2_bss_1A8234->items[i][j];
+            entry = &gMenuGrid->items[i][j];
             entry->_04 = 0;
             entry->_06 = 0;
             entry->_10 = 0;
@@ -591,7 +591,7 @@ void MenuGridResetAllCells(void) {
     }
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 864; j++) {
-            entry = &lbl_2_bss_1A8230->items[i][j];
+            entry = &gMenuGrid2->items[i][j];
             entry->_04 = 0;
             entry->_06 = 0;
             entry->_10 = 0;
@@ -604,192 +604,192 @@ void MenuGridResetAllCells(void) {
             entry->fn = NULL;
         }
     }
-    lbl_2_bss_1A824C->_195424 = 0;
-    lbl_2_bss_1A824C->_195428 = 0;
-    memset(lbl_2_bss_1A824C->_19542C, 0, sizeof(lbl_2_bss_1A824C->_19542C));
-    memset(&lbl_2_bss_1A824C->_1972BC, 0, sizeof(lbl_2_bss_1A824C->_1972BC));
-    memset(&lbl_2_bss_1A824C->selection, 0, sizeof(lbl_2_bss_1A824C->selection));
-    lbl_2_bss_1A824C->_197608.x = 0.0f;
-    lbl_2_bss_1A824C->_197614.x = 0.0f;
-    lbl_2_bss_1A824C->_197620.x = 0.0f;
-    lbl_2_bss_1A824C->_19762C.x = 0.0f;
-    lbl_2_bss_1A824C->_197638.x = 0.0f;
-    lbl_2_bss_1A824C->_197644.x = 0.0f;
-    lbl_2_bss_1A824C->_197608.y = 0.0f;
-    lbl_2_bss_1A824C->_197614.y = 0.0f;
-    lbl_2_bss_1A824C->_197620.y = 0.0f;
-    lbl_2_bss_1A824C->_19762C.y = 0.0f;
-    lbl_2_bss_1A824C->_197638.y = 0.0f;
-    lbl_2_bss_1A824C->_197644.y = 0.0f;
-    lbl_2_bss_1A824C->_197608.z = 0.0f;
-    lbl_2_bss_1A824C->_197614.z = 0.0f;
-    lbl_2_bss_1A824C->_197620.z = 0.0f;
-    lbl_2_bss_1A824C->_19762C.z = 0.0f;
-    lbl_2_bss_1A824C->_197638.z = 0.0f;
-    lbl_2_bss_1A824C->_197644.z = 0.0f;
-    lbl_2_bss_1A824C->_197668._00 = 0.0f;
-    lbl_2_bss_1A824C->_197668._04 = 0.0f;
-    lbl_2_bss_1A824C->_197668._08 = 0.0f;
-    lbl_2_bss_1A824C->_197668._0C = 0.0f;
-    lbl_2_bss_1A824C->_197668._10 = 0.0f;
-    lbl_2_bss_1A824C->_197668._14 = 0.0f;
-    lbl_2_bss_1A824C->_197680 = 0.0f;
-    lbl_2_bss_1A824C->_197684 = 0;
-    lbl_2_bss_1A824C->_197688 = 0;
-    lbl_2_bss_1A824C->_19768C = 0;
-    lbl_2_bss_1A824C->_197690 = 0;
-    lbl_2_bss_1A824C->_197694 = 0;
-    lbl_2_bss_1A824C->_197698 = 0;
-    lbl_2_bss_1A824C->_19769C = 0;
-    lbl_2_bss_1A824C->_1976A0 = 0;
-    lbl_2_bss_1A824C->_1976A4 = 0;
-    lbl_2_bss_1A824C->_1976A8 = 0;
-    lbl_2_bss_1A824C->_1976B0 = 0;
-    lbl_2_bss_1A824C->_1976B4 = 0;
-    lbl_2_bss_1A824C->_1976B8 = 0;
-    lbl_2_bss_1A824C->_1976BC = 0;
-    lbl_2_bss_1A824C->_1976C4 = 0;
-    lbl_2_bss_1A824C->_1976C6 = 0;
-    lbl_2_bss_1A824C->_1976C8 = 0;
-    lbl_2_bss_1A824C->_1976CA = 0;
-    lbl_2_bss_1A824C->_1976CC = 0;
-    lbl_2_bss_1A824C->_1976CE = 0;
-    lbl_2_bss_1A824C->_1976D0 = 0;
-    lbl_2_bss_1A824C->_1976D2 = 0;
-    lbl_2_bss_1A824C->_1976D4 = 0;
-    lbl_2_bss_1A824C->_1976D6 = 0;
-    lbl_2_bss_1A824C->_1976D8 = 0;
-    lbl_2_bss_1A824C->_1976DA = 0;
-    lbl_2_bss_1A824C->_1976DC = 0;
-    lbl_2_bss_1A824C->_1976E0 = 0;
-    lbl_2_bss_1A824C->_1976E2 = 0;
-    lbl_2_bss_1A824C->_1976E4 = 0;
-    lbl_2_bss_1A824C->_1976E6 = 0;
-    lbl_2_bss_1A824C->_1976E8 = 0;
-    lbl_2_bss_1A824C->_1976EC = 0;
-    lbl_2_bss_1A824C->_1976EA = 0;
-    lbl_2_bss_1A824C->_1976F0 = 0;
-    lbl_2_bss_1A824C->_1976EE = 0;
-    lbl_2_bss_1A824C->_1976F2 = 0;
-    lbl_2_bss_1A824C->_1976F4 = 0;
-    lbl_2_bss_1A824C->_1976F6 = 0;
-    lbl_2_bss_1A824C->_1976F8 = 0;
-    lbl_2_bss_1A824C->_1976FA = 0;
-    lbl_2_bss_1A824C->_1976FC = 0;
-    lbl_2_bss_1A824C->_1976FE = 0;
-    lbl_2_bss_1A824C->_197700 = 0;
-    lbl_2_bss_1A824C->_197702 = 0;
-    lbl_2_bss_1A824C->_197704 = 0;
-    lbl_2_bss_1A824C->_197706 = 0;
-    lbl_2_bss_1A824C->_197708 = 0;
-    lbl_2_bss_1A824C->_19770A = 0;
-    lbl_2_bss_1A824C->_19772E = 0;
-    lbl_2_bss_1A824C->_197730 = 0;
-    lbl_2_bss_1A824C->_197732 = 0;
-    lbl_2_bss_1A824C->_197734 = 0;
-    lbl_2_bss_1A824C->_197736 = 0;
-    lbl_2_bss_1A824C->_19773C = 0;
-    lbl_2_bss_1A824C->_19773E = 0;
-    lbl_2_bss_1A824C->_197746 = 0;
-    lbl_2_bss_1A824C->_197748 = 0;
-    lbl_2_bss_1A824C->_19774A = 0;
-    lbl_2_bss_1A824C->_19774C = 0;
-    lbl_2_bss_1A824C->_19774E = 0;
-    lbl_2_bss_1A824C->_197750 = 0;
-    lbl_2_bss_1A824C->_197752 = 0;
-    lbl_2_bss_1A824C->_197754 = 0;
-    lbl_2_bss_1A824C->_197756[0] = 0;
-    lbl_2_bss_1A824C->_197756[1] = 0;
-    lbl_2_bss_1A824C->_197756[2] = 0;
-    lbl_2_bss_1A824C->_197756[3] = 0;
-    lbl_2_bss_1A824C->_197756[4] = 0;
-    lbl_2_bss_1A824C->_197756[5] = 0;
-    lbl_2_bss_1A824C->_197756[6] = 0;
-    lbl_2_bss_1A824C->_197756[7] = 0;
-    lbl_2_bss_1A824C->_197766 = 0;
-    lbl_2_bss_1A824C->_197768 = 0;
-    lbl_2_bss_1A824C->_19776A = 0;
-    lbl_2_bss_1A824C->_19776C = 0;
-    lbl_2_bss_1A824C->_19776E = 0;
-    lbl_2_bss_1A824C->_197770 = 0;
-    lbl_2_bss_1A824C->_197772 = 0;
-    lbl_2_bss_1A824C->_197774 = 0;
-    lbl_2_bss_1A824C->_197776 = 0;
-    lbl_2_bss_1A824C->_197778 = 0;
-    lbl_2_bss_1A824C->_19777A = 0;
-    lbl_2_bss_1A824C->_19777C = 0;
-    lbl_2_bss_1A824C->_19777E = 0;
-    lbl_2_bss_1A824C->_197780 = 0;
-    lbl_2_bss_1A824C->_197782 = 0;
-    lbl_2_bss_1A824C->_197784 = 0;
-    lbl_2_bss_1A824C->_197786 = 0;
-    lbl_2_bss_1A824C->_197788 = 0;
-    lbl_2_bss_1A824C->_19778A = 0;
-    lbl_2_bss_1A824C->_19778C = 0;
-    lbl_2_bss_1A824C->_19778E = 0;
-    lbl_2_bss_1A824C->_197792 = 0;
-    lbl_2_bss_1A824C->_197794 = 0;
-    lbl_2_bss_1A824C->_197790 = 0;
-    lbl_2_bss_1A824C->_197796 = 0;
-    lbl_2_bss_1A824C->_197798 = 0;
-    lbl_2_bss_1A824C->_197822 = 0;
-    lbl_2_bss_1A824C->_197823 = 0;
-    lbl_2_bss_1A824C->_197824 = 0;
-    lbl_2_bss_1A824C->_197825 = 0;
-    lbl_2_bss_1A824C->_197826 = 0;
-    lbl_2_bss_1A824C->_197827 = 0;
-    lbl_2_bss_1A824C->_197828 = 0;
-    lbl_2_bss_1A824C->_19782A = 0;
-    lbl_2_bss_1A824C->_19782B = 0;
-    lbl_2_bss_1A824C->_19782C = 0;
-    lbl_2_bss_1A824C->_19782D = 0;
-    lbl_2_bss_1A824C->_19782E = 0;
-    lbl_2_bss_1A824C->_19782F = 0;
-    lbl_2_bss_1A824C->_197830 = 0;
-    lbl_2_bss_1A824C->_197831 = 0;
-    lbl_2_bss_1A824C->_197832 = 0;
-    lbl_2_bss_1A824C->_197833 = 0;
-    lbl_2_bss_1A824C->_197834 = 0;
-    lbl_2_bss_1A824C->_197835 = 0;
-    lbl_2_bss_1A824C->_197836 = 0;
-    lbl_2_bss_1A824C->_197837 = 0;
-    lbl_2_bss_1A824C->_197838 = 0;
-    lbl_2_bss_1A824C->_197839 = 0;
-    lbl_2_bss_1A824C->_19783A = 0;
-    lbl_2_bss_1A824C->_19783B = 0;
-    lbl_2_bss_1A824C->_19783C = 0;
-    lbl_2_bss_1A824C->_19783D = 0;
-    lbl_2_bss_1A824C->_19783E = 0;
-    lbl_2_bss_1A824C->_19783F = 0;
-    lbl_2_bss_1A824C->_197840 = 0;
-    lbl_2_bss_1A824C->_197841 = 0;
-    lbl_2_bss_1A824C->_197842 = 0;
-    lbl_2_bss_1A824C->_197843 = 0;
-    lbl_2_bss_1A824C->_197844 = 0;
-    lbl_2_bss_1A824C->_197845 = 0;
-    lbl_2_bss_1A824C->_197846 = 0;
-    lbl_2_bss_1A824C->_197847 = 0;
-    lbl_2_bss_1A824C->_197848 = 0;
-    lbl_2_bss_1A824C->_197849 = 0;
-    lbl_2_bss_1A824C->_19784A = 0;
-    lbl_2_bss_1A824C->_19784B = 0;
-    lbl_2_bss_1A824C->_19784C = 0;
-    lbl_2_bss_1A824C->_19784D = 0;
-    lbl_2_bss_1A824C->_19784E = 0;
-    lbl_2_bss_1A824C->_19784F = 0;
-    lbl_2_bss_1A824C->_197850 = 0;
-    lbl_2_bss_1A824C->_197851 = 0;
-    lbl_2_bss_1A824C->_197852 = 0;
-    lbl_2_bss_1A824C->_197853 = 0;
-    lbl_2_bss_1A824C->_197854 = 0;
-    lbl_2_bss_1A824C->_197855 = 0;
-    lbl_2_bss_1A824C->_197856 = 0;
-    lbl_2_bss_1A824C->_197857 = 0;
-    lbl_2_bss_1A824C->_197858 = 0;
-    lbl_2_bss_1A824C->_197859 = 0;
-    lbl_2_bss_1A824C->_19785A = 0;
-    lbl_2_bss_1A824C->_19785B = 0;
-    lbl_2_bss_1A824C->_19785C = 0;
+    gMenuScene->_195424 = 0;
+    gMenuScene->_195428 = 0;
+    memset(gMenuScene->_19542C, 0, sizeof(gMenuScene->_19542C));
+    memset(&gMenuScene->_1972BC, 0, sizeof(gMenuScene->_1972BC));
+    memset(&gMenuScene->selection, 0, sizeof(gMenuScene->selection));
+    gMenuScene->_197608.x = 0.0f;
+    gMenuScene->_197614.x = 0.0f;
+    gMenuScene->_197620.x = 0.0f;
+    gMenuScene->_19762C.x = 0.0f;
+    gMenuScene->_197638.x = 0.0f;
+    gMenuScene->_197644.x = 0.0f;
+    gMenuScene->_197608.y = 0.0f;
+    gMenuScene->_197614.y = 0.0f;
+    gMenuScene->_197620.y = 0.0f;
+    gMenuScene->_19762C.y = 0.0f;
+    gMenuScene->_197638.y = 0.0f;
+    gMenuScene->_197644.y = 0.0f;
+    gMenuScene->_197608.z = 0.0f;
+    gMenuScene->_197614.z = 0.0f;
+    gMenuScene->_197620.z = 0.0f;
+    gMenuScene->_19762C.z = 0.0f;
+    gMenuScene->_197638.z = 0.0f;
+    gMenuScene->_197644.z = 0.0f;
+    gMenuScene->_197668._00 = 0.0f;
+    gMenuScene->_197668._04 = 0.0f;
+    gMenuScene->_197668._08 = 0.0f;
+    gMenuScene->_197668._0C = 0.0f;
+    gMenuScene->_197668._10 = 0.0f;
+    gMenuScene->_197668._14 = 0.0f;
+    gMenuScene->_197680 = 0.0f;
+    gMenuScene->_197684 = 0;
+    gMenuScene->_197688 = 0;
+    gMenuScene->_19768C = 0;
+    gMenuScene->_197690 = 0;
+    gMenuScene->_197694 = 0;
+    gMenuScene->_197698 = 0;
+    gMenuScene->_19769C = 0;
+    gMenuScene->_1976A0 = 0;
+    gMenuScene->_1976A4 = 0;
+    gMenuScene->_1976A8 = 0;
+    gMenuScene->_1976B0 = 0;
+    gMenuScene->_1976B4 = 0;
+    gMenuScene->_1976B8 = 0;
+    gMenuScene->_1976BC = 0;
+    gMenuScene->_1976C4 = 0;
+    gMenuScene->_1976C6 = 0;
+    gMenuScene->_1976C8 = 0;
+    gMenuScene->_1976CA = 0;
+    gMenuScene->_1976CC = 0;
+    gMenuScene->_1976CE = 0;
+    gMenuScene->_1976D0 = 0;
+    gMenuScene->_1976D2 = 0;
+    gMenuScene->_1976D4 = 0;
+    gMenuScene->_1976D6 = 0;
+    gMenuScene->_1976D8 = 0;
+    gMenuScene->_1976DA = 0;
+    gMenuScene->_1976DC = 0;
+    gMenuScene->_1976E0 = 0;
+    gMenuScene->_1976E2 = 0;
+    gMenuScene->_1976E4 = 0;
+    gMenuScene->_1976E6 = 0;
+    gMenuScene->_1976E8 = 0;
+    gMenuScene->_1976EC = 0;
+    gMenuScene->_1976EA = 0;
+    gMenuScene->_1976F0 = 0;
+    gMenuScene->_1976EE = 0;
+    gMenuScene->_1976F2 = 0;
+    gMenuScene->_1976F4 = 0;
+    gMenuScene->_1976F6 = 0;
+    gMenuScene->_1976F8 = 0;
+    gMenuScene->_1976FA = 0;
+    gMenuScene->_1976FC = 0;
+    gMenuScene->_1976FE = 0;
+    gMenuScene->_197700 = 0;
+    gMenuScene->_197702 = 0;
+    gMenuScene->_197704 = 0;
+    gMenuScene->_197706 = 0;
+    gMenuScene->_197708 = 0;
+    gMenuScene->_19770A = 0;
+    gMenuScene->_19772E = 0;
+    gMenuScene->_197730 = 0;
+    gMenuScene->_197732 = 0;
+    gMenuScene->_197734 = 0;
+    gMenuScene->_197736 = 0;
+    gMenuScene->_19773C = 0;
+    gMenuScene->_19773E = 0;
+    gMenuScene->_197746 = 0;
+    gMenuScene->_197748 = 0;
+    gMenuScene->_19774A = 0;
+    gMenuScene->_19774C = 0;
+    gMenuScene->_19774E = 0;
+    gMenuScene->_197750 = 0;
+    gMenuScene->_197752 = 0;
+    gMenuScene->_197754 = 0;
+    gMenuScene->_197756[0] = 0;
+    gMenuScene->_197756[1] = 0;
+    gMenuScene->_197756[2] = 0;
+    gMenuScene->_197756[3] = 0;
+    gMenuScene->_197756[4] = 0;
+    gMenuScene->_197756[5] = 0;
+    gMenuScene->_197756[6] = 0;
+    gMenuScene->_197756[7] = 0;
+    gMenuScene->_197766 = 0;
+    gMenuScene->_197768 = 0;
+    gMenuScene->_19776A = 0;
+    gMenuScene->_19776C = 0;
+    gMenuScene->_19776E = 0;
+    gMenuScene->_197770 = 0;
+    gMenuScene->_197772 = 0;
+    gMenuScene->_197774 = 0;
+    gMenuScene->_197776 = 0;
+    gMenuScene->_197778 = 0;
+    gMenuScene->_19777A = 0;
+    gMenuScene->_19777C = 0;
+    gMenuScene->_19777E = 0;
+    gMenuScene->_197780 = 0;
+    gMenuScene->_197782 = 0;
+    gMenuScene->_197784 = 0;
+    gMenuScene->_197786 = 0;
+    gMenuScene->_197788 = 0;
+    gMenuScene->_19778A = 0;
+    gMenuScene->_19778C = 0;
+    gMenuScene->_19778E = 0;
+    gMenuScene->_197792 = 0;
+    gMenuScene->_197794 = 0;
+    gMenuScene->_197790 = 0;
+    gMenuScene->_197796 = 0;
+    gMenuScene->_197798 = 0;
+    gMenuScene->_197822 = 0;
+    gMenuScene->_197823 = 0;
+    gMenuScene->_197824 = 0;
+    gMenuScene->_197825 = 0;
+    gMenuScene->_197826 = 0;
+    gMenuScene->_197827 = 0;
+    gMenuScene->_197828 = 0;
+    gMenuScene->_19782A = 0;
+    gMenuScene->_19782B = 0;
+    gMenuScene->_19782C = 0;
+    gMenuScene->_19782D = 0;
+    gMenuScene->_19782E = 0;
+    gMenuScene->_19782F = 0;
+    gMenuScene->_197830 = 0;
+    gMenuScene->_197831 = 0;
+    gMenuScene->_197832 = 0;
+    gMenuScene->_197833 = 0;
+    gMenuScene->_197834 = 0;
+    gMenuScene->_197835 = 0;
+    gMenuScene->_197836 = 0;
+    gMenuScene->_197837 = 0;
+    gMenuScene->_197838 = 0;
+    gMenuScene->_197839 = 0;
+    gMenuScene->_19783A = 0;
+    gMenuScene->_19783B = 0;
+    gMenuScene->_19783C = 0;
+    gMenuScene->_19783D = 0;
+    gMenuScene->_19783E = 0;
+    gMenuScene->_19783F = 0;
+    gMenuScene->_197840 = 0;
+    gMenuScene->_197841 = 0;
+    gMenuScene->_197842 = 0;
+    gMenuScene->_197843 = 0;
+    gMenuScene->_197844 = 0;
+    gMenuScene->_197845 = 0;
+    gMenuScene->_197846 = 0;
+    gMenuScene->_197847 = 0;
+    gMenuScene->_197848 = 0;
+    gMenuScene->_197849 = 0;
+    gMenuScene->_19784A = 0;
+    gMenuScene->_19784B = 0;
+    gMenuScene->_19784C = 0;
+    gMenuScene->_19784D = 0;
+    gMenuScene->_19784E = 0;
+    gMenuScene->_19784F = 0;
+    gMenuScene->_197850 = 0;
+    gMenuScene->_197851 = 0;
+    gMenuScene->_197852 = 0;
+    gMenuScene->_197853 = 0;
+    gMenuScene->_197854 = 0;
+    gMenuScene->_197855 = 0;
+    gMenuScene->_197856 = 0;
+    gMenuScene->_197857 = 0;
+    gMenuScene->_197858 = 0;
+    gMenuScene->_197859 = 0;
+    gMenuScene->_19785A = 0;
+    gMenuScene->_19785B = 0;
+    gMenuScene->_19785C = 0;
 }
 
 // .text:0x0001A420 size:0xA8
@@ -798,12 +798,12 @@ s32 fn_2_1A420(void) {
 
     if (lbl_2_bss_1A823C->_30 == 3) {
         ChallengeResultTallyScores();
-        if (lbl_2_bss_1A824C->_197843 == 0) {
-            if (lbl_2_bss_1A8248->_441C == 5) {
+        if (gMenuScene->_197843 == 0) {
+            if (gMissionTracker->_441C == 5) {
                 if (fn_2_46D00() != 0) {
                     flag = 1;
                 }
-            } else if (lbl_2_bss_1A8248->_4426 & 0x20) {
+            } else if (gMissionTracker->_4426 & 0x20) {
                 flag = 1;
             }
         }
@@ -813,27 +813,27 @@ s32 fn_2_1A420(void) {
 
 // .text:0x0001A2AC size:0x174
 void fn_2_1A2AC(void) {
-    MenuTask0730* task = lbl_803CC1B8;
+    MenuTask0730* task = gCurrentTask;
 
     switch (task->_28) {
     case 0:
-        lbl_2_bss_1A824C->_19783E = 0;
+        gMenuScene->_19783E = 0;
         changeScene(1, 6);
         task->_28 = 1;
         break;
     case 1:
-        if (lbl_8037169C._12) {
+        if (gScreenFade._12) {
             task->_28 = 2;
         }
         break;
     case 2:
-        if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & 0x100) {
+        if (gPadStates[gMenuScene->_197863].pressed & 0x100) {
             changeScene(3, 6);
             task->_28 = 3;
         }
         break;
     case 3:
-        if (lbl_8037169C._13) {
+        if (gScreenFade._13) {
             task->_28 = 4;
         }
         break;
@@ -843,8 +843,8 @@ void fn_2_1A2AC(void) {
         task->_28 = 0;
         break;
     }
-    if (lbl_2_bss_1A824C->_19783F == 1) {
-        ((MenuTask0730*)lbl_803CC1B8)->_0C->_10 = 1;
+    if (gMenuScene->_19783F == 1) {
+        ((MenuTask0730*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
     }

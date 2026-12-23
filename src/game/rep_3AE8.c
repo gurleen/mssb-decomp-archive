@@ -13,7 +13,7 @@ extern struct {
     /* 0x004 */ s32 _004;
     /* 0x008 */ u8 _008[0x464 - 0x8];
     /* 0x464 */ s16 _464;
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
 // .data outside this unit's split
 static DriftParams lbl_3_data_26F78[2] = {
@@ -104,7 +104,7 @@ void PitchFxSpawn(BOOL which) {
 
     switch (state) {
     case 0:
-        if (lbl_3_common_bss_35154._464 == 0) {
+        if (gStadiumFx._464 == 0) {
             limit = lbl_3_data_26F78[which]._38[0] / 100000.0f;
             memcpy(&pos, &g_Pitcher.ballCurrentPosition, sizeof(Vec));
             memcpy(&vel, &g_Pitcher.ballVelocity, sizeof(Vec));
@@ -119,11 +119,11 @@ void PitchFxSpawn(BOOL which) {
             vel.y = -g_Pitcher.ballCurrentPosition.y;
             vel.z = g_Pitcher.ballCurrentPosition.z;
             if (which) {
-                lbl_3_data_27120.file = lbl_3_common_bss_35154._004;
+                lbl_3_data_27120.file = gStadiumFx._004;
                 lbl_3_data_27120.frames = lbl_3_data_26F78[which].life;
                 SpawnOrbit(&vel, &pos, &lbl_3_data_27120);
             } else {
-                lbl_3_data_26F78[which].file = lbl_3_common_bss_35154._004;
+                lbl_3_data_26F78[which].file = gStadiumFx._004;
                 SpawnSpark(&vel, &pos, &lbl_3_data_26F78[which]);
             }
         }
@@ -131,7 +131,7 @@ void PitchFxSpawn(BOOL which) {
     case 1:
     case 2:
         if (which) {
-            lbl_3_data_2709C.file = lbl_3_common_bss_35154._004;
+            lbl_3_data_2709C.file = gStadiumFx._004;
             memcpy(&pos, &g_Ball.AtBat_Contact_BallPos, sizeof(Vec));
             i = 0;
             while (g_Ball.physicsSubstruct.futureCoordsAndDist[i + 1].pos.y >=
@@ -148,7 +148,7 @@ void PitchFxSpawn(BOOL which) {
             vel.y = -vel.y;
             SpawnOrbit(&pos, &vel, &lbl_3_data_2709C);
         } else {
-            lbl_3_data_27008[which].file = lbl_3_common_bss_35154._004;
+            lbl_3_data_27008[which].file = gStadiumFx._004;
             i = 0;
             min = lbl_3_data_27008[which]._38[0] / 100000.0f / 100.0f;
             range = lbl_3_data_27008[which]._38[1] / 100000.0f / 100.0f - min;

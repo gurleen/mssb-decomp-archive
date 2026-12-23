@@ -82,7 +82,7 @@ typedef struct TextState {
     /* 0x7FF */ u8 _7FF;
 } TextState; // size: 0x800
 
-extern TextState lbl_80366B18;
+extern TextState gText;
 extern u16 lbl_80366218[0x480];
 
 void FixupOffsetTable(RelocTable* table);

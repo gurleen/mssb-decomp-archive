@@ -99,7 +99,7 @@ void fn_8004BEB0(void* actor, s32 a, s32 b, f32 t) {
     Control ctrl;
     EffectOffset* ofs;
 
-    if (lbl_80366158._28 == 1) {
+    if (gSystem._28 == 1) {
         return;
     }
     if (t < lbl_800FBCA8[p->_252] || t > lbl_800FBD14[p->_252]) {

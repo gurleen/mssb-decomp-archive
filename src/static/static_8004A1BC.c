@@ -33,8 +33,8 @@ typedef struct MsgTask {
     /* 0x1B */ u8 _1B;
 } MsgTask;
 
-extern MsgTask* lbl_803CC1B8;
-extern u8 lbl_800EFBA4[16];
+extern MsgTask* gCurrentTask;
+extern u8 gSfxVolumes[16];
 
 extern void* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 extern void fn_800B0A14_removeQueue(void);
@@ -43,7 +43,7 @@ extern void fn_800569C8(void);
 extern void PopSoundGroupsToBase(void);
 
 u32 lbl_800FB5B0[4] = { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 };
-MsgEntry lbl_800FB5C0[0x4E] = {
+MsgEntry gMessageBoxDefs[0x4E] = {
     { 0xA8, 3, 10, 0, 0 },
     { 0xA9, 1, 5, 0, 1 },
     { 0xAA, 1, 4, 1, 0 },
@@ -126,20 +126,20 @@ MsgEntry lbl_800FB5C0[0x4E] = {
 
 // .text:0x8004A9E0 size:0x1F8
 void MessageBoxOkCancelTask(void) {
-    MsgTask* task = lbl_803CC1B8;
+    MsgTask* task = gCurrentTask;
     u8 port = task->window->port;
-    u16 pressed = lbl_803C77B8[port].pressed;
+    u16 pressed = gPadStates[port].pressed;
 
-    lbl_803CBBCC->consumed |= 1 << port;
+    gMenuState->consumed |= 1 << port;
     switch (task->state) {
     case 0:
         task->timer = 15;
         task->state++;
         break;
     case 1:
-        MessageWindowOpen(lbl_803C50E8._4C, 1, lbl_803C50E8._4E, lbl_803C50E8._4D, lbl_803C50E8._50);
-        if (lbl_803C50E8._4F != 0) {
-            lbl_803C5F74._1E = 1;
+        MessageWindowOpen(gSaveState._4C, 1, gSaveState._4E, gSaveState._4D, gSaveState._50);
+        if (gSaveState._4F != 0) {
+            gMessageWindow._1E = 1;
         }
         fn_800B0A5C_insertQueue(MessageWindowCreate, 0x3000);
         task->state++;
@@ -154,11 +154,11 @@ void MessageBoxOkCancelTask(void) {
         break;
     case 3:
         if (pressed & 0x100) {
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            sndFXStartEx(0x1B8, gSfxVolumes[1], 0x3F, 0);
             task->state++;
             task->result = 1;
         } else if (pressed & 0x200) {
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            sndFXStartEx(0x1B9, gSfxVolumes[2], 0x3F, 0);
             task->state++;
             task->result = 4;
         }
@@ -171,7 +171,7 @@ void MessageBoxOkCancelTask(void) {
         if (task->timer != 0) {
             task->timer--;
         } else {
-            lbl_803CC1B8->parent->_10 = task->result;
+            gCurrentTask->parent->_10 = task->result;
             fn_800B0A14_removeQueue();
         }
         break;
@@ -180,30 +180,30 @@ void MessageBoxOkCancelTask(void) {
 
 // .text:0x8004A7D0 size:0x210
 void MessageBoxYesNoTask(void) {
-    MsgTask* task = lbl_803CC1B8;
+    MsgTask* task = gCurrentTask;
     u8 port = task->window->port;
-    u16 pressed = lbl_803C77B8[port].pressed;
+    u16 pressed = gPadStates[port].pressed;
 
-    lbl_803CBBCC->consumed |= 1 << port;
+    gMenuState->consumed |= 1 << port;
     switch (task->state) {
     case 0:
-        lbl_803C50E8._44 = 0;
-        lbl_803C50E8.result = 0;
-        lbl_803C50E8._46 = 0;
+        gSaveState._44 = 0;
+        gSaveState.result = 0;
+        gSaveState._46 = 0;
         task->state++;
         break;
     case 1:
-        MessageWindowOpen(lbl_803C50E8._4C, 1, lbl_803C50E8._4E, lbl_803C50E8._4D, lbl_803C50E8._50);
-        if (lbl_803C50E8._4F != 0) {
-            lbl_803C5F74._1E = 1;
+        MessageWindowOpen(gSaveState._4C, 1, gSaveState._4E, gSaveState._4D, gSaveState._50);
+        if (gSaveState._4F != 0) {
+            gMessageWindow._1E = 1;
         }
         fn_800B0A5C_insertQueue(MessageWindowCreate, 0x3000);
         task->state++;
         break;
     case 2:
-        if (lbl_803C50E8._46 != 0) {
+        if (gSaveState._46 != 0) {
             MessageWindowClose();
-            lbl_803C50E8._46 = 0;
+            gSaveState._46 = 0;
             task->result = 0;
             task->state = 3;
         } else {
@@ -236,8 +236,8 @@ void MessageBoxYesNoTask(void) {
         task->state++;
         break;
     case 5:
-        lbl_803C50E8._44 = 1;
-        lbl_803C50E8.result = task->result;
+        gSaveState._44 = 1;
+        gSaveState.result = task->result;
         fn_800B0A14_removeQueue();
         task->_1B = 0;
         task->state = 0;
@@ -247,22 +247,22 @@ void MessageBoxYesNoTask(void) {
 
 // .text:0x8004A5B8 size:0x218
 void MessageBoxTask(void) {
-    MsgTask* task = lbl_803CC1B8;
+    MsgTask* task = gCurrentTask;
     u8 port = task->window->port;
-    u32 pressed = lbl_803C77B8[port].pressed & 0x100;
+    u32 pressed = gPadStates[port].pressed & 0x100;
 
-    lbl_803CBBCC->consumed |= 1 << port;
+    gMenuState->consumed |= 1 << port;
     switch (task->state) {
     case 0:
-        lbl_803C50E8._44 = 0;
-        lbl_803C50E8.result = 0;
-        lbl_803C50E8._46 = 0;
+        gSaveState._44 = 0;
+        gSaveState.result = 0;
+        gSaveState._46 = 0;
         task->state++;
         break;
     case 1:
-        MessageWindowOpen(lbl_803C50E8._4C, 1, lbl_803C50E8._4E, lbl_803C50E8._4D, lbl_803C50E8._50);
-        if (lbl_803C50E8._4F != 0) {
-            lbl_803C5F74._1E = 1;
+        MessageWindowOpen(gSaveState._4C, 1, gSaveState._4E, gSaveState._4D, gSaveState._50);
+        if (gSaveState._4F != 0) {
+            gMessageWindow._1E = 1;
         }
         fn_800B0A5C_insertQueue(MessageWindowCreate, 0x3000);
         task->state = 3;
@@ -272,9 +272,9 @@ void MessageBoxTask(void) {
         task->result = 0;
         break;
     case 3:
-        if (lbl_803C50E8._46 != 0) {
+        if (gSaveState._46 != 0) {
             MessageWindowClose();
-            lbl_803C50E8._46 = 0;
+            gSaveState._46 = 0;
             task->result = 0;
             task->state = 5;
         } else {
@@ -304,8 +304,8 @@ void MessageBoxTask(void) {
         task->state++;
         break;
     case 5:
-        lbl_803C50E8._44 = 1;
-        lbl_803C50E8.result = task->result;
+        gSaveState._44 = 1;
+        gSaveState.result = task->result;
         fn_800B0A14_removeQueue();
         task->_1B = 0;
         task->state = 0;
@@ -321,39 +321,39 @@ s32 OpenMessageBox(MsgWindow* window, u8 arg1, u8 msg, u8 arg3, u8 arg4) {
     window->_40 = arg1;
     window->_41 = arg3;
     window->_3E = 1;
-    if (lbl_800FB5C0[msg]._03 == 10) {
-        if (lbl_803C50E8._49 != 0) {
-            if (lbl_803C50E8._48 != 0) {
+    if (gMessageBoxDefs[msg]._03 == 10) {
+        if (gSaveState._49 != 0) {
+            if (gSaveState._48 != 0) {
                 MessageWindowClose();
-                lbl_803C50E8._48 = 0;
-                lbl_803C50E8._49 = 0;
-            } else if (lbl_803C50E8._4A != lbl_800FB5C0[msg].id) {
-                lbl_803C50E8._4A = lbl_800FB5C0[msg].id;
-                MessageWindowSetText(0, lbl_800FB5C0[msg].id);
+                gSaveState._48 = 0;
+                gSaveState._49 = 0;
+            } else if (gSaveState._4A != gMessageBoxDefs[msg].id) {
+                gSaveState._4A = gMessageBoxDefs[msg].id;
+                MessageWindowSetText(0, gMessageBoxDefs[msg].id);
             }
         } else {
-            MessageWindowOpen(lbl_800FB5C0[msg]._03, 1, lbl_800FB5C0[msg]._04, arg4, lbl_800FB5C0[msg].id);
-            if (lbl_800FB5C0[msg]._05 != 0) {
-                lbl_803C5F74._1E = 1;
+            MessageWindowOpen(gMessageBoxDefs[msg]._03, 1, gMessageBoxDefs[msg]._04, arg4, gMessageBoxDefs[msg].id);
+            if (gMessageBoxDefs[msg]._05 != 0) {
+                gMessageWindow._1E = 1;
             }
             fn_800B0A5C_insertQueue(MessageWindowCreate, 0x3000);
-            lbl_803C50E8._48 = 0;
-            lbl_803C50E8._49 = 1;
-            lbl_803C50E8._4A = lbl_800FB5C0[msg].id;
+            gSaveState._48 = 0;
+            gSaveState._49 = 1;
+            gSaveState._4A = gMessageBoxDefs[msg].id;
         }
     } else {
-        if (lbl_803C50E8._49 != 0) {
+        if (gSaveState._49 != 0) {
             MessageWindowClose();
-            lbl_803C50E8._49 = 0;
-            lbl_803C50E8._48 = 0;
+            gSaveState._49 = 0;
+            gSaveState._48 = 0;
         }
-        lbl_803C50E8._4C = lbl_800FB5C0[msg]._03;
-        lbl_803C50E8._50 = lbl_800FB5C0[msg].id;
-        lbl_803C50E8._4E = lbl_800FB5C0[msg]._04;
-        lbl_803C50E8._4F = lbl_800FB5C0[msg]._05;
-        lbl_803C50E8._4D = arg4;
-        lbl_803C50E8.result = 0;
-        switch (lbl_800FB5C0[msg].kind) {
+        gSaveState._4C = gMessageBoxDefs[msg]._03;
+        gSaveState._50 = gMessageBoxDefs[msg].id;
+        gSaveState._4E = gMessageBoxDefs[msg]._04;
+        gSaveState._4F = gMessageBoxDefs[msg]._05;
+        gSaveState._4D = arg4;
+        gSaveState.result = 0;
+        switch (gMessageBoxDefs[msg].kind) {
         case 0:
             task = fn_800B0A5C_insertQueue(MessageBoxOkCancelTask, 0x8000);
             task->_1B = 1;
@@ -391,11 +391,11 @@ s32 MessageBoxClaim(MsgWindow* window) {
 
 // .text:0x8004A2BC size:0x6C
 void fn_8004A2BC(void) {
-    switch (lbl_803CBBCC->substep) {
+    switch (gMenuState->substep) {
     case 0:
         fn_800B0A5C_insertQueue(fn_8004A1BC, 0x2000);
         lbl_803C5F04._2C = 0;
-        lbl_803CBBCC->substep++;
+        gMenuState->substep++;
         break;
     case 1:
         break;
@@ -411,7 +411,7 @@ void fn_8004A1BC(void) {
         fn_80049C80();
         break;
     case 1:
-        if (lbl_803C66B0.step[0] == 0) {
+        if (gPadStep.step[0] == 0) {
             lbl_803C5F04._30++;
         }
         break;

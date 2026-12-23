@@ -68,6 +68,6 @@ typedef struct TeamSetup {
     /* 0x48B5 */ u8 _48B5[0x48C0 - 0x48B5];
 } TeamSetup; // size: 0x48C0
 
-extern TeamSetup lbl_8034E9A0;
+extern TeamSetup gGameSetup;
 
 #endif // !__STATIC_TEAM_SETUP_H_

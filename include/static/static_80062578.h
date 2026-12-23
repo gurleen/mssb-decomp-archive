@@ -40,8 +40,8 @@ typedef struct PadLockCounts {
 } PadLockCounts;
 
 extern PadLockCounts lbl_803C663C;
-extern PadLock lbl_803C66B0;
-extern LoopSounds lbl_803C6714;
+extern PadLock gPadStep;
+extern LoopSounds gLoopSounds;
 
 BOOL NoMovieRequested(void);
 void RequestMovie(s32 port, s32 step);

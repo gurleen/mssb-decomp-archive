@@ -48,10 +48,10 @@ BOOL IsFoulGround(f32 x, f32 z) {
 
 // .text:0x000B7DD8 size:0x38 mapped:0x806F6E6C
 BOOL IsBeyondBasepaths(f32 x, f32 z) {
-    if (z > x + lbl_3_data_4444[2].z) {
+    if (z > x + g_BaseCoords[2].z) {
         return TRUE;
     }
-    return z > -x + lbl_3_data_4444[2].z;
+    return z > -x + g_BaseCoords[2].z;
 }
 
 // .text:0x000B7D6C size:0x6C mapped:0x806F6E00

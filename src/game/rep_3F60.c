@@ -86,15 +86,15 @@ extern struct {
     /* 0x020 */ UnkAnim3F60 _020[1];
     /* 0x07C */ u8 _07C[0x479 - 0x7C];
     /* 0x479 */ u8 _479;
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
     /* 0x2C50 */ UnkPlayer3F60* _2C50[13];
-} lbl_8036E548;
+} gModelSystem;
 
-extern u8 lbl_803CBBC0;
-extern UnkTask3F60* lbl_803CC1B8;
+extern u8 gFrameBufferIndex;
+extern UnkTask3F60* gCurrentTask;
 
 extern s32 GetCurrentCamera(void);
 extern camera_803c639c_s* GetCameraSnapshot(s32);
@@ -171,7 +171,7 @@ void fn_3_1690C0(void) {
     int i;
 
     memset(lbl_3_data_28908, 0, sizeof(lbl_3_data_28908));
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
         return;
     }
@@ -186,8 +186,8 @@ void fn_3_1690C0(void) {
 void fn_3_168FA0(s32 idx, BOOL arg1) {
     UnkTask3F60* task;
 
-    if (lbl_8036E548._2C50[idx] != NULL) {
-        task = fn_800B0A5C_insertQueue(fn_3_168DFC, lbl_803CC1B8->_12 + 1);
+    if (gModelSystem._2C50[idx] != NULL) {
+        task = fn_800B0A5C_insertQueue(fn_3_168DFC, gCurrentTask->_12 + 1);
         task->_29 = idx;
         task->_24 = 0;
         task->_20 = (f32)lbl_3_data_28680._34 / 100000.0f;
@@ -206,11 +206,11 @@ void fn_3_168FA0(s32 idx, BOOL arg1) {
 
 // .text:0x00168DFC size:0x1A4 mapped:0x807A7E90
 void fn_3_168DFC(void) {
-    UnkTask3F60* task = lbl_803CC1B8;
+    UnkTask3F60* task = gCurrentTask;
     UnkDraw3F60* draw;
     UnkPlayer3F60* player;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
         return;
     }
@@ -219,8 +219,8 @@ void fn_3_168DFC(void) {
         return;
     }
     lbl_3_data_28908[task->_29] = 1;
-    player = lbl_8036E548._2C50[task->_29];
-    draw = &lbl_3_data_286C8[task->_29][lbl_803CBBC0];
+    player = gModelSystem._2C50[task->_29];
+    draw = &lbl_3_data_286C8[task->_29][gFrameBufferIndex];
     draw->_04 = fn_3_168A6C;
     draw->_18 = task->_24;
     draw->_08.x = task->_14.x;
@@ -230,11 +230,11 @@ void fn_3_168DFC(void) {
     draw->_1C = task->_28;
     draw->_1E = task->_2B;
     draw->_1D = task->_2A;
-    if (lbl_80366158._28 == 0) {
+    if (gSystem._28 == 0) {
         task->_24++;
     }
     GraphicAddToDrawList(0, draw);
-    if (task->_24 >= lbl_3_common_bss_35154._020[task->_2B]._18) {
+    if (task->_24 >= gStadiumFx._020[task->_2B]._18) {
         fn_800B0A14_removeQueue();
     }
 }
@@ -245,7 +245,7 @@ void fn_3_168CD8(UnkPlayer3F60* player, u16 arg1, s32 arg2, f32 frame) {
     UnkTask3F60* task;
 
     if (frame == (f32)lbl_3_data_28680._38 / 100000.0f && player != NULL) {
-        task = fn_800B0A5C_insertQueue(fn_3_168DFC, lbl_803CC1B8->_12 + 1);
+        task = fn_800B0A5C_insertQueue(fn_3_168DFC, gCurrentTask->_12 + 1);
         task->_29 = idx;
         task->_24 = 0;
         task->_20 = (f32)lbl_3_data_28680._3C / 100000.0f;
@@ -265,9 +265,9 @@ void fn_3_168A6C(UnkDraw3F60* draw) {
     Mtx m;
     Mtx tmp;
 
-    model = &lbl_3_common_bss_35154._010->_34[draw->_1C];
-    anim = &lbl_3_common_bss_35154._020[draw->_1E];
-    animData = lbl_3_common_bss_35154._020[draw->_1E]._20;
+    model = &gStadiumFx._010->_34[draw->_1C];
+    anim = &gStadiumFx._020[draw->_1E];
+    animData = gStadiumFx._020[draw->_1E]._20;
     view = GetCameraSnapshot(GetCurrentCamera())->view;
     PSMTXTrans(m, (f32)lbl_3_data_28680._04[draw->_1D][0] / 100000.0f,
                (f32)lbl_3_data_28680._04[draw->_1D][1] / 100000.0f,
@@ -302,7 +302,7 @@ void fn_3_16892C(UnkPlayer3F60* player, u16 arg1, s32 arg2, f32 frame) {
     if (frame == (f32)lbl_3_data_28680._40 / 100000.0f && !(lbl_3_data_28914[idx] & 1)) {
         lbl_3_data_28914[idx] |= 1;
         if (player != NULL) {
-            task = fn_800B0A5C_insertQueue(fn_3_168704, lbl_803CC1B8->_12 + 1);
+            task = fn_800B0A5C_insertQueue(fn_3_168704, gCurrentTask->_12 + 1);
             task->_29 = idx;
             task->_24 = 0;
             task->_20 = (f32)lbl_3_data_28680._44 / 100000.0f;
@@ -318,16 +318,16 @@ void fn_3_16892C(UnkPlayer3F60* player, u16 arg1, s32 arg2, f32 frame) {
 
 // .text:0x00168704 size:0x228 mapped:0x807A7798
 void fn_3_168704(void) {
-    UnkTask3F60* task = lbl_803CC1B8;
+    UnkTask3F60* task = gCurrentTask;
     UnkDraw3F60* draw;
     UnkPlayer3F60* player;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || gStadiumFx._479 != 0) {
         fn_800B0A14_removeQueue();
         return;
     }
     if (lbl_3_data_28908[task->_29] != 0) {
-        if (lbl_80366158._28 != 0) {
+        if (gSystem._28 != 0) {
             lbl_3_data_28914[task->_29] &= ~1;
         }
         fn_800B0A14_removeQueue();
@@ -339,8 +339,8 @@ void fn_3_168704(void) {
         return;
     }
     lbl_3_data_28908[task->_29] = 1;
-    player = lbl_8036E548._2C50[task->_29];
-    draw = &lbl_3_data_286C8[task->_29][lbl_803CBBC0];
+    player = gModelSystem._2C50[task->_29];
+    draw = &lbl_3_data_286C8[task->_29][gFrameBufferIndex];
     draw->_04 = fn_3_168414;
     draw->_18 = task->_24;
     getAnimRelatedCoordinates(task->_29, lbl_3_data_28922, &draw->_08);
@@ -350,7 +350,7 @@ void fn_3_168704(void) {
     draw->_1E = task->_2B;
     draw->_1F = task->_2C;
     draw->_1D = task->_2A;
-    if (lbl_80366158._28 == 0) {
+    if (gSystem._28 == 0) {
         task->_24++;
     }
     GraphicAddToDrawList(0, draw);
@@ -368,11 +368,11 @@ void fn_3_168414(UnkDraw3F60* draw) {
     Mtx tmp;
     int i;
 
-    model = &lbl_3_common_bss_35154._010->_34[draw->_1C];
-    anims[0] = &lbl_3_common_bss_35154._020[draw->_1E];
-    anims[1] = &lbl_3_common_bss_35154._020[draw->_1F];
-    animData[0] = lbl_3_common_bss_35154._020[draw->_1E]._20;
-    animData[1] = lbl_3_common_bss_35154._020[draw->_1F]._20;
+    model = &gStadiumFx._010->_34[draw->_1C];
+    anims[0] = &gStadiumFx._020[draw->_1E];
+    anims[1] = &gStadiumFx._020[draw->_1F];
+    animData[0] = gStadiumFx._020[draw->_1E]._20;
+    animData[1] = gStadiumFx._020[draw->_1F]._20;
     view = GetCameraSnapshot(GetCurrentCamera())->view;
     PSMTXTrans(m, (f32)lbl_3_data_28680._04[draw->_1D][0] / 100000.0f,
                (f32)lbl_3_data_28680._04[draw->_1D][1] / 100000.0f,

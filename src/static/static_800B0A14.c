@@ -2,12 +2,12 @@
 
 extern void PrepFilesToBeLoaded(void* arg);
 
-QueueTask lbl_80111300 = { PrepFilesToBeLoaded };
+QueueTask gRootTask = { PrepFilesToBeLoaded };
 
-QueueTask* lbl_803CC1B8;
-volatile u16 lbl_803CC1B4;
-u16 lbl_803CC1B2;
-u16 lbl_803CC1B0;
+QueueTask* gCurrentTask;
+volatile u16 gTaskAllocCursor;
+u16 gTaskCount;
+u16 gActiveTaskList;
 
 // .text:0x800B0CB8 size:0x70
 void RunDrawScripts_with_stack_variables(void) {
@@ -15,11 +15,11 @@ void RunDrawScripts_with_stack_variables(void) {
     s32 frameArgs[5];
     QueueTask* task;
 
-    lbl_803CC1B8 = &lbl_80111300;
-    lbl_80111300.func(rootArgs);
-    task = &lbl_803C7A24[lbl_803CC1B0 * 2];
+    gCurrentTask = &gRootTask;
+    gRootTask.func(rootArgs);
+    task = &gTaskPool[gActiveTaskList * 2];
     do {
-        lbl_803CC1B8 = task;
+        gCurrentTask = task;
         task->func(frameArgs);
         task = task->next;
     } while (task != NULL);
@@ -37,7 +37,7 @@ void TaskPoolSetFunc(void (*func)(void*)) {
     if (func == NULL) {
         func = nop_function;
     }
-    task = lbl_803C7A24;
+    task = gTaskPool;
     i = 3;
     do {
         task->func = func;
@@ -48,12 +48,12 @@ void TaskPoolSetFunc(void (*func)(void*)) {
 static inline void initQueueSentinels(QueueTask* head, QueueTask* tail) {
     head->prev = NULL;
     head->next = tail;
-    head->parent = &lbl_80111300;
+    head->parent = &gRootTask;
     head->_10 = 0;
     head->priority = 0;
     tail->prev = head;
     tail->next = NULL;
-    tail->parent = &lbl_80111300;
+    tail->parent = &gRootTask;
     tail->_10 = 0;
     tail->priority = 0xFFFF;
 }
@@ -63,21 +63,21 @@ void resetAllDrawingStructs(void) {
     s32 i;
     QueueTask* task;
 
-    task = lbl_803C7A24;
+    task = gTaskPool;
     i = 3;
     do {
         initQueueSentinels(task, task + 1);
         task += 2;
     } while (--i);
-    task = &lbl_803C7A24[6];
+    task = &gTaskPool[6];
     i = 64 - 6;
     do {
         task->func = NULL;
         task++;
     } while (--i);
-    lbl_803CC1B2 = 0;
-    lbl_803CC1B0 = 0;
-    lbl_803CC1B4 = 5;
+    gTaskCount = 0;
+    gActiveTaskList = 0;
+    gTaskAllocCursor = 5;
 }
 
 // .text:0x800B0B2C size:0xBC
@@ -86,7 +86,7 @@ void resetAllDrawingStructs_tonop(void) {
     QueueTask* task;
 
     resetAllDrawingStructs();
-    task = lbl_803C7A24;
+    task = gTaskPool;
     i = 6;
     do {
         task->func = nop_function;
@@ -103,24 +103,24 @@ QueueTask* fn_800B0A5C_insertQueue(void (*func)(void*), u16 priority) {
 
     // Each scan step writes both the incremented and the wrapped cursor.
     do {
-        slot = ++lbl_803CC1B4 & 63;
-        lbl_803CC1B4 = slot;
-    } while (lbl_803C7A24[slot].func != NULL);
-    next = &lbl_803C7A24[lbl_803CC1B0 * 2];
+        slot = ++gTaskAllocCursor & 63;
+        gTaskAllocCursor = slot;
+    } while (gTaskPool[slot].func != NULL);
+    next = &gTaskPool[gActiveTaskList * 2];
     do {
         next = next->next;
     } while (next->priority < priority);
-    task = &lbl_803C7A24[slot];
+    task = &gTaskPool[slot];
     prev = next->prev;
     next->prev = task;
     prev->next = task;
     task->func = func;
     task->prev = prev;
     task->next = next;
-    task->parent = lbl_803CC1B8;
+    task->parent = gCurrentTask;
     task->_10 = 0;
     task->priority = priority;
-    lbl_803CC1B2++;
+    gTaskCount++;
     task->_14 = 0;
     task->_18[0] = task->_18[1] = 0;
     task->_18[2] = task->_18[3] = 0;
@@ -132,12 +132,12 @@ QueueTask* fn_800B0A5C_insertQueue(void (*func)(void*), u16 priority) {
 
 // .text:0x800B0A14 size:0x48
 void fn_800B0A14_removeQueue(void) {
-    if (lbl_803CC1B2 != 0) {
-        QueueTask* prev = lbl_803CC1B8->prev;
+    if (gTaskCount != 0) {
+        QueueTask* prev = gCurrentTask->prev;
 
-        prev->next = lbl_803CC1B8->next;
-        lbl_803CC1B8->next->prev = lbl_803CC1B8->prev;
-        lbl_803CC1B8->func = NULL;
-        lbl_803CC1B2--;
+        prev->next = gCurrentTask->next;
+        gCurrentTask->next->prev = gCurrentTask->prev;
+        gCurrentTask->func = NULL;
+        gTaskCount--;
     }
 }

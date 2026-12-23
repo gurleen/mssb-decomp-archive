@@ -40,7 +40,7 @@ extern struct {
         /* 0x2C50 */ struct UnkPlayer3E58* _2C50[13];
         /* 0x2C50 */ UnkAC8Actor* actors[13];
     };
-} lbl_8036E548;
+} gModelSystem;
 
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
@@ -108,9 +108,9 @@ static inline void setBaseZone(UnkAC8Fielder* f) {
     if (f->_000 < -25.0f) {
         return;
     }
-    if (f->_008 > lbl_3_data_4444[1].z) {
-        lo = lbl_3_data_4444[2].z - 2.0f;
-        hi = 4.0f + lbl_3_data_4444[2].z;
+    if (f->_008 > g_BaseCoords[1].z) {
+        lo = g_BaseCoords[2].z - 2.0f;
+        hi = 4.0f + g_BaseCoords[2].z;
         if (f->_000 > 0.0f) {
             if (f->_008 > -f->_000 + lo && f->_008 < -f->_000 + hi) {
                 f->_1DE = 2;
@@ -119,8 +119,8 @@ static inline void setBaseZone(UnkAC8Fielder* f) {
             f->_1DE = 3;
         }
     } else {
-        lo = lbl_3_data_4444[0].z - 4.0f;
-        hi = 2.0f + lbl_3_data_4444[0].z;
+        lo = g_BaseCoords[0].z - 4.0f;
+        hi = 2.0f + g_BaseCoords[0].z;
         if (f->_000 > 0.0f) {
             if (f->_008 > f->_000 + lo && f->_008 < f->_000 + hi) {
                 f->_1DE = 1;
@@ -312,13 +312,13 @@ void FielderGetDefaultPosition(s32 pos, f32* x, f32* z) {
         if (g_Runners[1].runnerOnFieldOrOutOrScored != 0 && g_Runners[1].furthestBaseForcedToGoToOnWalk != 0 &&
             g_Ball.pitchHangtimeCounter > 0 && g_Pitcher.framesUntilUnhittable < 15) {
             if (g_Batter.batterHand == 0 && pos == 3) {
-                *x = lbl_3_data_4444[2].x;
-                *z = lbl_3_data_4444[2].z;
+                *x = g_BaseCoords[2].x;
+                *z = g_BaseCoords[2].z;
                 return;
             }
             if (g_Batter.batterHand != 0 && pos == 5) {
-                *x = lbl_3_data_4444[2].x;
-                *z = lbl_3_data_4444[2].z;
+                *x = g_BaseCoords[2].x;
+                *z = g_BaseCoords[2].z;
                 return;
             }
         }
@@ -1006,9 +1006,9 @@ void FielderUpdatePlayerControlled(s32 fielder) {
     f->_070 = dolsqrtf2(f->_000 * f->_000 + f->_008 * f->_008);
     f->_0A8[0] = f->_070;
     for (i = 1; i < 4; i++) {
-        f->_0A8[i] = dolsqrtf2(SQ(lbl_3_data_4444[i].x - f->_000) + SQ(lbl_3_data_4444[i].z - f->_008));
+        f->_0A8[i] = dolsqrtf2(SQ(g_BaseCoords[i].x - f->_000) + SQ(g_BaseCoords[i].z - f->_008));
     }
-    f->_0B8 = dolsqrtf2(SQ(lbl_3_data_4444[4].x - f->_000) + SQ(lbl_3_data_4444[4].z - f->_008));
+    f->_0B8 = dolsqrtf2(SQ(g_BaseCoords[4].x - f->_000) + SQ(g_BaseCoords[4].z - f->_008));
     f->_1F8 = GetFieldZone(f->_000, f->_008);
     f->_078 = f->_074;
     f->_074 = dolsqrtf2(SQ(g_Ball.AtBat_Contact_BallPos.x - f->_000) + SQ(g_Ball.AtBat_Contact_BallPos.z - f->_008));
@@ -1274,9 +1274,9 @@ void fn_3_555AC(s32 fielder) {
     if (f->_000 < -25.0f) {
         return;
     }
-    if (f->_008 > lbl_3_data_4444[1].z) {
-        lo = lbl_3_data_4444[2].z - 2.0f;
-        hi = 4.0f + lbl_3_data_4444[2].z;
+    if (f->_008 > g_BaseCoords[1].z) {
+        lo = g_BaseCoords[2].z - 2.0f;
+        hi = 4.0f + g_BaseCoords[2].z;
         if (f->_000 > 0.0f) {
             if (f->_008 > -f->_000 + lo && f->_008 < -f->_000 + hi) {
                 f->_1DE = 2;
@@ -1285,8 +1285,8 @@ void fn_3_555AC(s32 fielder) {
             f->_1DE = 3;
         }
     } else {
-        lo = lbl_3_data_4444[0].z - 4.0f;
-        hi = 2.0f + lbl_3_data_4444[0].z;
+        lo = g_BaseCoords[0].z - 4.0f;
+        hi = 2.0f + g_BaseCoords[0].z;
         if (f->_000 > 0.0f) {
             if (f->_008 > f->_000 + lo && f->_008 < f->_000 + hi) {
                 f->_1DE = 1;
@@ -1356,8 +1356,8 @@ void fn_3_54B58(s32 fielder) {
     }
     if (f->_1FD[0] && f->_1F9 == 0) {
         if (f->_211) {
-            dx = lbl_3_data_4444[(f->_214 + 3) & 3].x - lbl_3_data_4444[f->_214].x;
-            dz = lbl_3_data_4444[(f->_214 + 3) & 3].z - lbl_3_data_4444[f->_214].z;
+            dx = g_BaseCoords[(f->_214 + 3) & 3].x - g_BaseCoords[f->_214].x;
+            dz = g_BaseCoords[(f->_214 + 3) & 3].z - g_BaseCoords[f->_214].z;
             f->_048 = atan2(dz, dx);
             return;
         }
@@ -1376,7 +1376,7 @@ void fn_3_54B58(s32 fielder) {
             toBall = atan2(dz, dx);
         }
     }
-    toHome = atan2(lbl_3_data_4444[4].z - f->_008, lbl_3_data_4444[4].x - f->_000);
+    toHome = atan2(g_BaseCoords[4].z - f->_008, g_BaseCoords[4].x - f->_000);
     if (f->_050 >= 0.01f) {
         if (f->_030 == 0.0f && f->_034 == 0.0f) {
             moveDir = f->_048;
@@ -1508,8 +1508,8 @@ void fn_3_54900(s32 fielder) {
     f32 z;
 
     if (f->_1F5 >= 0) {
-        x = lbl_3_data_4444[4].x;
-        z = lbl_3_data_4444[4].z;
+        x = g_BaseCoords[4].x;
+        z = g_BaseCoords[4].z;
     } else {
         if (g_RunningLogic._10 == 0) {
             f->_04C = f->_048;
@@ -1521,36 +1521,36 @@ void fn_3_54900(s32 fielder) {
         }
         switch (runners) {
         case 0x1:
-            x = lbl_3_data_4444[1].x;
-            z = lbl_3_data_4444[1].z;
+            x = g_BaseCoords[1].x;
+            z = g_BaseCoords[1].z;
             break;
         case 0x10:
-            x = 0.7f * lbl_3_data_4444[2].x + 0.3f * lbl_3_data_4444[1].x;
-            z = 0.7f * lbl_3_data_4444[2].z + 0.3f * lbl_3_data_4444[1].z;
+            x = 0.7f * g_BaseCoords[2].x + 0.3f * g_BaseCoords[1].x;
+            z = 0.7f * g_BaseCoords[2].z + 0.3f * g_BaseCoords[1].z;
             break;
         case 0x100:
-            x = 0.7f * lbl_3_data_4444[3].x + 0.3f * lbl_3_data_4444[2].x;
-            z = 0.7f * lbl_3_data_4444[3].z + 0.3f * lbl_3_data_4444[2].z;
+            x = 0.7f * g_BaseCoords[3].x + 0.3f * g_BaseCoords[2].x;
+            z = 0.7f * g_BaseCoords[3].z + 0.3f * g_BaseCoords[2].z;
             break;
         case 0x11:
-            x = 0.5f * (lbl_3_data_4444[1].x + lbl_3_data_4444[2].x);
-            z = 0.5f * (lbl_3_data_4444[1].z + lbl_3_data_4444[2].z);
+            x = 0.5f * (g_BaseCoords[1].x + g_BaseCoords[2].x);
+            z = 0.5f * (g_BaseCoords[1].z + g_BaseCoords[2].z);
             break;
         case 0x110:
-            x = 0.5f * (lbl_3_data_4444[2].x + lbl_3_data_4444[3].x);
-            z = 0.5f * (lbl_3_data_4444[2].z + lbl_3_data_4444[3].z);
+            x = 0.5f * (g_BaseCoords[2].x + g_BaseCoords[3].x);
+            z = 0.5f * (g_BaseCoords[2].z + g_BaseCoords[3].z);
             break;
         case 0x111:
-            x = 0.3f * lbl_3_data_4444[3].x + 0.7f * lbl_3_data_4444[2].x;
-            z = 0.3f * lbl_3_data_4444[3].z + 0.7f * lbl_3_data_4444[2].z;
+            x = 0.3f * g_BaseCoords[3].x + 0.7f * g_BaseCoords[2].x;
+            z = 0.3f * g_BaseCoords[3].z + 0.7f * g_BaseCoords[2].z;
             break;
         case 0x101:
-            x = lbl_3_data_4444[4].x;
-            z = lbl_3_data_4444[4].z;
+            x = g_BaseCoords[4].x;
+            z = g_BaseCoords[4].z;
             break;
         default:
-            x = lbl_3_data_4444[0].x;
-            z = lbl_3_data_4444[0].z;
+            x = g_BaseCoords[0].x;
+            z = g_BaseCoords[0].z;
             break;
         }
     }
@@ -1792,8 +1792,8 @@ void FielderUpdateBaseCover(s32 fielder) {
     s32 i;
 
     if (f->_18C >= 0 && f->_18C <= 3) {
-        dx = lbl_3_data_4444[f->_18C].x - f->_000;
-        dz = lbl_3_data_4444[f->_18C].z - f->_008;
+        dx = g_BaseCoords[f->_18C].x - f->_000;
+        dz = g_BaseCoords[f->_18C].z - f->_008;
         dx2 = dx * dx;
         dz2 = dz * dz;
         dist = dolsqrtf2(dx2 + dz2);
@@ -1813,8 +1813,8 @@ void FielderUpdateBaseCover(s32 fielder) {
         }
     } else if (g_Ball.fielderWBallIndex == fielder) {
         for (i = 0; i < 4; i++) {
-            dx = lbl_3_data_4444[i].x - f->_000;
-            dz = lbl_3_data_4444[i].z - f->_008;
+            dx = g_BaseCoords[i].x - f->_000;
+            dz = g_BaseCoords[i].z - f->_008;
             dx2 = dx * dx;
             dz2 = dz * dz;
             dist = dolsqrtf2(dx2 + dz2);
@@ -1829,8 +1829,8 @@ void FielderUpdateBaseCover(s32 fielder) {
         }
     }
     if (f->_1F5 >= 0) {
-        dx = lbl_3_data_4444[f->_1F5].x - f->_000;
-        dz = lbl_3_data_4444[f->_1F5].z - f->_008;
+        dx = g_BaseCoords[f->_1F5].x - f->_000;
+        dz = g_BaseCoords[f->_1F5].z - f->_008;
         dx2 = dx * dx;
         dz2 = dz * dz;
         dist = dolsqrtf2(dx2 + dz2);
@@ -1858,12 +1858,12 @@ void FielderUpdateBaseCover(s32 fielder) {
 // .text:0x00053130 size:0x5FC mapped:0x806921C4
 s32 FielderIsMovementBlocked(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
-    UnkAC8Actor* actor = lbl_8036E548.actors[9];
+    UnkAC8Actor* actor = gModelSystem.actors[9];
     s32 idx;
 
     if (g_d_GameSettings.minigamesEnabled) {
         idx = g_Minigame.minigameControlStruct._28[fielder - 2];
-        actor = lbl_8036E548.actors[idx];
+        actor = gModelSystem.actors[idx];
     }
     if (f->_1D3 == 12 && actor != NULL && actor->_62 >= 17 && actor->_62 <= 28) {
         return 2;
@@ -2386,7 +2386,7 @@ s32 fn_3_5164C(s32 fielder, struct _VecXYZ* out) {
         z = z + h;
         x = -z;
     }
-    c = lbl_3_data_4444[2].z;
+    c = g_BaseCoords[2].z;
     d = z - c;
     if (!(d > x) && !(d > (nx = -x))) {
         if (x > 0.0f) {
@@ -2403,7 +2403,7 @@ s32 fn_3_5164C(s32 fielder, struct _VecXYZ* out) {
             z = x + c;
         }
     }
-    if (z <= lbl_3_data_4444[2].x) {
+    if (z <= g_BaseCoords[2].x) {
         return 1;
     }
     out->x = x;
@@ -2853,7 +2853,7 @@ void fn_3_4FB34(s32 fielder) {
                 arrive = f->_186 + 20 +
                          EstimateTravelFrames(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
                                     g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z,
-                                    lbl_3_data_4444[1].x, lbl_3_data_4444[1].z);
+                                    g_BaseCoords[1].x, g_BaseCoords[1].z);
                 if (g_RunningLogic._0E - 20 > arrive) {
                     g_FieldingLogic._0F2 |= 1 << fielder;
                 }
@@ -2954,7 +2954,7 @@ void fn_3_4F504(s32 fielder) {
         arrive = f->_186 + 60 +
                  EstimateTravelFrames(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
                             g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z,
-                            lbl_3_data_4444[1].x, lbl_3_data_4444[1].z);
+                            g_BaseCoords[1].x, g_BaseCoords[1].z);
         if (g_RunningLogic._0E + 30 > arrive) {
             g_FieldingLogic._0F2 |= 1 << fielder;
         }
@@ -3052,7 +3052,7 @@ void fn_3_4EFC8(s32 fielder, BOOL flag) {
         arrive = f->_186 + 60 +
                  EstimateTravelFrames(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
                             g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z,
-                            lbl_3_data_4444[1].x, lbl_3_data_4444[1].z);
+                            g_BaseCoords[1].x, g_BaseCoords[1].z);
         if (g_RunningLogic._0E + 30 > arrive) {
             g_FieldingLogic._0F2 |= 1 << fielder;
         }
@@ -3462,15 +3462,15 @@ void FielderStateCoverBase(s32 fielder) {
                     if (f->_1D8[0] == 1) {
                         fn_3_4CFB0();
                     } else {
-                        SetFielderTarget(fielder, lbl_3_data_4444[base].x, lbl_3_data_4444[base].z);
+                        SetFielderTarget(fielder, g_BaseCoords[base].x, g_BaseCoords[base].z);
                     }
                     FielderMoveStep(fielder);
                 } else if (g_FieldingLogic._101[base] == 1) {
                     if (f->_0A8[base] > lbl_3_data_4780[f->_1C9]) {
-                        dx = lbl_3_data_4444[base].x - f->_000;
-                        dz = lbl_3_data_4444[base].z - f->_008;
-                        f->_014 = lbl_3_data_4444[base].x;
-                        f->_01C = lbl_3_data_4444[f->_18C].z;
+                        dx = g_BaseCoords[base].x - f->_000;
+                        dz = g_BaseCoords[base].z - f->_008;
+                        f->_014 = g_BaseCoords[base].x;
+                        f->_01C = g_BaseCoords[f->_18C].z;
                         f->_030 = 0.03f * dx / f->_0A8[f->_18C];
                         f->_034 = 0.03f * dz / f->_0A8[f->_18C];
                         f->_050 = 0.03f;
@@ -3478,11 +3478,11 @@ void FielderStateCoverBase(s32 fielder) {
                         f->_000 += f->_030;
                         f->_008 += f->_034;
                     } else {
-                        dz = lbl_3_data_4444[base].z - f->_008;
-                        dx = lbl_3_data_4444[base].x - f->_000;
+                        dz = g_BaseCoords[base].z - f->_008;
+                        dx = g_BaseCoords[base].x - f->_000;
                         if (dolsqrtf2(dx * dx + dz * dz) < 0.1f) {
-                            f->_000 = lbl_3_data_4444[f->_18C].x;
-                            f->_008 = lbl_3_data_4444[f->_18C].z;
+                            f->_000 = g_BaseCoords[f->_18C].x;
+                            f->_008 = g_BaseCoords[f->_18C].z;
                             FielderStopMoving(fielder);
                         } else {
                             f->_030 = dx / 5.0f;
@@ -3514,24 +3514,24 @@ void fn_3_4CFB0(void) {
     f32 d;
 
     if (g_Fielders[0]._18C == 1) {
-        d = lbl_3_data_4444[1].x - g_Fielders[0]._000;
+        d = g_BaseCoords[1].x - g_Fielders[0]._000;
         if (d > 15.0f) {
             d = 15.0f;
         }
         d /= 3.0f;
-        x = lbl_3_data_4444[1].x;
-        z = lbl_3_data_4444[1].z - d;
+        x = g_BaseCoords[1].x;
+        z = g_BaseCoords[1].z - d;
     } else if (g_Fielders[0]._18C == 3) {
-        d = g_Fielders[0]._000 - lbl_3_data_4444[3].x;
+        d = g_Fielders[0]._000 - g_BaseCoords[3].x;
         if (d > 15.0f) {
             d = 15.0f;
         }
         d /= 3.0f;
-        x = lbl_3_data_4444[3].x;
-        z = lbl_3_data_4444[3].z - d;
+        x = g_BaseCoords[3].x;
+        z = g_BaseCoords[3].z - d;
     } else {
-        x = lbl_3_data_4444[g_Fielders[0]._18C].x;
-        z = lbl_3_data_4444[g_Fielders[0]._18C].z;
+        x = g_BaseCoords[g_Fielders[0]._18C].x;
+        z = g_BaseCoords[g_Fielders[0]._18C].z;
     }
     SetFielderTarget(0, x, z);
 }
@@ -3553,7 +3553,7 @@ void AssignBaseCoverage(void) {
         g_Fielders[2]._18C = 1;
         FielderSetState(2, 1);
         g_FieldingLogic._0D0[1] = 2;
-    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[2]._186].pos.z < lbl_3_data_4444[1].z) {
+    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[2]._186].pos.z < g_BaseCoords[1].z) {
         g_Fielders[3]._18C = 1;
         FielderSetState(3, 1);
         g_FieldingLogic._0D0[1] = 3;
@@ -3567,7 +3567,7 @@ void AssignBaseCoverage(void) {
         g_Fielders[4]._18C = 3;
         FielderSetState(4, 1);
         g_FieldingLogic._0D0[3] = 4;
-    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[4]._186].pos.z < lbl_3_data_4444[3].z) {
+    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[4]._186].pos.z < g_BaseCoords[3].z) {
         g_Fielders[5]._18C = 3;
         FielderSetState(5, 1);
         g_FieldingLogic._0D0[3] = 5;
@@ -3683,15 +3683,15 @@ void fn_3_4BA0C(void) {
                 }
             }
             if (players[0] != -1) {
-                distances[0] = dolsqrtf2(SQ(g_Fielders[players[0]]._000 - lbl_3_data_4444[base].x) +
-                                         SQ(g_Fielders[players[0]]._008 - lbl_3_data_4444[base].z));
+                distances[0] = dolsqrtf2(SQ(g_Fielders[players[0]]._000 - g_BaseCoords[base].x) +
+                                         SQ(g_Fielders[players[0]]._008 - g_BaseCoords[base].z));
                 if (players[1] >= 0) {
-                    distances[1] = dolsqrtf2(SQ(g_Fielders[players[1]]._000 - lbl_3_data_4444[base].x) +
-                                             SQ(g_Fielders[players[1]]._008 - lbl_3_data_4444[base].z));
+                    distances[1] = dolsqrtf2(SQ(g_Fielders[players[1]]._000 - g_BaseCoords[base].x) +
+                                             SQ(g_Fielders[players[1]]._008 - g_BaseCoords[base].z));
                 }
                 if (players[2] >= 0) {
-                    distances[2] = dolsqrtf2(SQ(g_Fielders[players[2]]._000 - lbl_3_data_4444[base].x) +
-                                             SQ(g_Fielders[players[2]]._008 - lbl_3_data_4444[base].z));
+                    distances[2] = dolsqrtf2(SQ(g_Fielders[players[2]]._000 - g_BaseCoords[base].x) +
+                                             SQ(g_Fielders[players[2]]._008 - g_BaseCoords[base].z));
                 }
                 if (distances[0] < distances[1]) {
                     if (distances[0] < distances[2]) {
@@ -3854,13 +3854,13 @@ void fn_3_4B128(s32 fielder) {
             angle = Atan2Angle(g_Ball.throwDestination.x - g_Ball.AtBat_Contact_BallPos.x,
                                 g_Ball.throwDestination.z - g_Ball.AtBat_Contact_BallPos.z);
             getComponentsFromSAng(angle, &cx, &cz);
-            x = 20.0f * cx + lbl_3_data_4444[g_FieldingLogic._0C4].x;
-            z = 20.0f * cz + lbl_3_data_4444[g_FieldingLogic._0C4].z;
+            x = 20.0f * cx + g_BaseCoords[g_FieldingLogic._0C4].x;
+            z = 20.0f * cz + g_BaseCoords[g_FieldingLogic._0C4].z;
             angle = Atan2Angle(x, z);
             if (angle <= 0x800 &&
                 ((angle < 0x300 && fielder == 8) || (angle > 0x500 && fielder == 6) ||
                  (angle < 0x400 && (fielder == 7 || fielder == 8)) || (angle >= 0x400 && (fielder == 7 || fielder == 6)))) {
-                if (z < lbl_3_data_4444[1].z) {
+                if (z < g_BaseCoords[1].z) {
                     if (x < 0.0f) {
                         x = -35.0f;
                     } else {
@@ -4571,8 +4571,8 @@ BOOL fn_3_46E08(s32 fielder, f32* x, f32* z) {
         estimateBallSpot(&ballX, &ballZ);
     }
 
-    baseX = lbl_3_data_4444[f->_18E].x;
-    baseZ = lbl_3_data_4444[f->_18E].z;
+    baseX = g_BaseCoords[f->_18E].x;
+    baseZ = g_BaseCoords[f->_18E].z;
     switch (f->_18E) {
     case 0:
         *x = 4.0f * (ballX / 9.0f);
@@ -4610,8 +4610,8 @@ BOOL fn_3_46E08(s32 fielder, f32* x, f32* z) {
     }
 
     for (i = 1; i < 4; i++) {
-        if (*z > lbl_3_data_4444[i].z - 5.0f && *z < 5.0f + lbl_3_data_4444[i].z) {
-            if (*x > lbl_3_data_4444[i].x - 5.0f && *x < 5.0f + lbl_3_data_4444[i].x) {
+        if (*z > g_BaseCoords[i].z - 5.0f && *z < 5.0f + g_BaseCoords[i].z) {
+            if (*x > g_BaseCoords[i].x - 5.0f && *x < 5.0f + g_BaseCoords[i].x) {
                 nearBase = TRUE;
             }
         }
@@ -5886,7 +5886,7 @@ void fn_3_3F760(void) {
                 if (framesAheadOfPitcher(&g_Fielders[3]) < 120) {
                     FielderSetState(3, 3);
                 }
-            } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[2]._186].pos.z < lbl_3_data_4444[1].z) {
+            } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[2]._186].pos.z < g_BaseCoords[1].z) {
                 if (framesAheadOfPitcher(&g_Fielders[2]) < 80) {
                     FielderSetState(2, 3);
                 }
@@ -5901,7 +5901,7 @@ void fn_3_3F760(void) {
             if (framesAheadOfPitcher(&g_Fielders[5]) < 120) {
                 FielderSetState(5, 3);
             }
-        } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[4]._186].pos.z < lbl_3_data_4444[1].z) {
+        } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[4]._186].pos.z < g_BaseCoords[1].z) {
             if ((g_Runners[2].runnerOnFieldOrOutOrScored != 1 || g_Fielders[4]._186 <= 0) &&
                 framesAheadOfPitcher(&g_Fielders[4]) < 80) {
                 FielderSetState(4, 3);
@@ -6178,14 +6178,14 @@ void WalkPlayerToSpot(s32 fielder) {
         if (f->_000 < 0.0f) {
             offX = -2.0f;
         }
-        if (f->_008 < lbl_3_data_4444[4].z) {
+        if (f->_008 < g_BaseCoords[4].z) {
             offZ = -2.0f;
         }
         if (g_FieldingLogic.playerAtMoundCutoffLocation && f->_050 <= 0.03f) {
             FielderStopMoving(fielder);
             return;
         }
-        SetFielderTarget(fielder, lbl_3_data_4444[4].x + offX, lbl_3_data_4444[4].z + offZ);
+        SetFielderTarget(fielder, g_BaseCoords[4].x + offX, g_BaseCoords[4].z + offZ);
         FielderMoveStep(fielder);
         if (f->_068 < 3.0f) {
             g_FieldingLogic.playerAtMoundCutoffLocation = 1;
@@ -6532,7 +6532,7 @@ BOOL fn_3_3C270(s32 fielder) {
     f->_1D7 = 2;
     FielderSetState(fielder, 0xE);
     f->_1D6 = 0xB;
-    SetFielderTarget(fielder, lbl_3_data_4444[4].x, lbl_3_data_4444[4].z);
+    SetFielderTarget(fielder, g_BaseCoords[4].x, g_BaseCoords[4].z);
     return TRUE;
 }
 
@@ -7011,9 +7011,9 @@ void MoveControlledFielder(s32 fielder) {
                 speed = f->_050;
                 if (g_Ball.fielderWBallIndex == fielder && checkFieldingStat(g_GameLogic.teamFielding, f->_178, 11)) {
                     speed *= lbl_3_data_46F0;
-                    lbl_8036E548.actors[ch]->_27A = 1;
+                    gModelSystem.actors[ch]->_27A = 1;
                     if (f->_1A0 == 1) {
-                        SpawnObjEffectTask(lbl_8036E548._2C50[ch], 11);
+                        SpawnObjEffectTask(gModelSystem._2C50[ch], 11);
                     }
                 }
                 f->_030 = speed * (f32)cos(f->_064);
@@ -7106,9 +7106,9 @@ void FielderUpdateRunSpeed(s32 fielder) {
     }
     if (g_Ball.fielderWBallIndex == fielder && checkFieldingStat(g_GameLogic.teamFielding, f->_178, 11)) {
         f->_050 *= lbl_3_data_46F0;
-        lbl_8036E548.actors[ch]->_27A = 1;
+        gModelSystem.actors[ch]->_27A = 1;
         if (f->_1A0 == 1) {
-            SpawnObjEffectTask(lbl_8036E548._2C50[ch], 11);
+            SpawnObjEffectTask(gModelSystem._2C50[ch], 11);
         }
     }
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
@@ -9144,7 +9144,7 @@ void fn_3_323A4(void) {
             } else {
                 goto secondBaseman;
             }
-        } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[2]._186].pos.z < lbl_3_data_4444[1].z) {
+        } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[2]._186].pos.z < g_BaseCoords[1].z) {
             if (g_Fielders[0]._186 - g_Fielders[2]._186 < 80) {
                 g_FieldingLogic._0B2 = 2;
             } else {
@@ -9162,7 +9162,7 @@ void fn_3_323A4(void) {
         } else {
             goto shortstop;
         }
-    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[4]._186].pos.z < lbl_3_data_4444[1].z) {
+    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[4]._186].pos.z < g_BaseCoords[1].z) {
         if ((g_Runners[2].runnerOnFieldOrOutOrScored != 1 || g_Fielders[4]._186 <= 0) &&
             g_Fielders[0]._186 - g_Fielders[4]._186 < 80) {
             g_FieldingLogic._0B2 = 4;
@@ -9401,7 +9401,7 @@ void FieldersUpdateHeadings(void) {
             }
         }
         if (f->_050 > 0.0f) {
-            if (lbl_3_common_bss_34C90._1D5 == 0) {
+            if (g_PracticePauseMenu._1D5 == 0) {
                 f->_048 = atan2(f->_034, f->_030);
             }
         } else if (g_Pitcher.pitchTotalTimeCounter <= 0 && g_Runners[1].runnerOnFieldOrOutOrScored == 1 && i == 2 &&
@@ -9433,7 +9433,7 @@ void FieldersUpdateHeadings(void) {
 void fn_3_30D74(void) {
     s32 i;
 
-    if (lbl_3_common_bss_34C90._1D5 == 0) {
+    if (g_PracticePauseMenu._1D5 == 0) {
         fn_3_30A58();
         for (i = 2; i < 9; i++) {
             UnkAC8Fielder* f = &g_Fielders[i];
@@ -9889,7 +9889,7 @@ void FielderInitDive(s32 fielder) {
     f->_1AE = (frames + 1) + (frames + 1) + extra;
     f->_204 = 0;
     if (type != 0) {
-        SpawnObjEffectTask(lbl_8036E548._2C50[ch], 6);
+        SpawnObjEffectTask(gModelSystem._2C50[ch], 6);
     }
 }
 
@@ -10128,7 +10128,7 @@ void fn_3_2E41C(void) {
     s32 i;
     s32 j;
 
-    if (lbl_3_common_bss_34C90._1D5 != 0) {
+    if (g_PracticePauseMenu._1D5 != 0) {
         return;
     }
     if (g_Minigame.GameMode_MiniGame == 2) {
@@ -10579,7 +10579,7 @@ void FielderCheckBallContact(s32 fielder) {
         f->_1EE = 0;
     }
     if (f->_258 <= 1 && checkFieldingStat(g_GameLogic.teamFielding, f->_178, 7)) {
-        SpawnObjEffectTask(lbl_8036E548._2C50[player], 7);
+        SpawnObjEffectTask(gModelSystem._2C50[player], 7);
         playSoundEffect(0x1A8);
     }
 }
@@ -10904,7 +10904,7 @@ BOOL FielderCheckCatchThrow(s32 fielder) {
         return FALSE;
     }
     if (g_FieldingLogic._0C4 <= 3) {
-        if (DistToBallPath(lbl_3_data_4444[g_FieldingLogic._0C4].x, lbl_3_data_4444[g_FieldingLogic._0C4].z) < f->_0E8) {
+        if (DistToBallPath(g_BaseCoords[g_FieldingLogic._0C4].x, g_BaseCoords[g_FieldingLogic._0C4].z) < f->_0E8) {
             i = frames - 1;
             if (i <= 2) {
                 return FALSE;
@@ -11038,7 +11038,7 @@ BOOL fn_3_2A69C(s32 fielder) {
     if (f->_252 == 2) {
         return FALSE;
     }
-    if (DistToBallPath(lbl_3_data_4444[base].x, lbl_3_data_4444[base].z) < f->_0E8) {
+    if (DistToBallPath(g_BaseCoords[base].x, g_BaseCoords[base].z) < f->_0E8) {
         if (f->_1F5 == base) {
             return FALSE;
         }
@@ -11075,8 +11075,8 @@ BOOL fn_3_2A69C(s32 fielder) {
             }
         } else {
             FielderBeginCatchAction(fielder, 8, g_Ball.framesUntilThrowReachesDest, 1, 0);
-            vz = lbl_3_data_4444[base].z - f->_008;
-            vx = lbl_3_data_4444[base].x - f->_000;
+            vz = g_BaseCoords[base].z - f->_008;
+            vx = g_BaseCoords[base].x - f->_000;
             dist = dolsqrtf2(vx * vx + vz * vz);
             vx = 1.1f * (f->_058 * (vx / dist));
             vz = 1.1f * (f->_058 * (vz / dist));
@@ -11114,7 +11114,7 @@ s32 fn_3_2A288(s32 fielder) {
             if (f->_1CB[0] == 2) {
                 if (fn_3_28224(fielder)) {
                     g_FieldingLogic._08C->_2 = 0;
-                    SpawnObjEffectTask(lbl_8036E548._2C50[player], 1);
+                    SpawnObjEffectTask(gModelSystem._2C50[player], 1);
                     return 1;
                 }
             } else if (f->_1CB[0] == 1) {
@@ -11125,7 +11125,7 @@ s32 fn_3_2A288(s32 fielder) {
             } else if (f->_1CB[0] == 3) {
                 if (fn_3_30214(fielder)) {
                     g_FieldingLogic._08C->_2 = 0;
-                    SpawnObjEffectTask(lbl_8036E548._2C50[player], 2);
+                    SpawnObjEffectTask(gModelSystem._2C50[player], 2);
                     return 1;
                 }
             }
@@ -11330,14 +11330,14 @@ catch_at:
     f->_224 = dz * scale + f->_008;
     f->_140 = game_atan2(dx, dz);
     if (dive) {
-        SpawnObjEffectTask(lbl_8036E548._2C50[player], 3);
+        SpawnObjEffectTask(gModelSystem._2C50[player], 3);
         playSoundEffect(0x1A8);
     } else if (stat8) {
-        SpawnObjEffectTask(lbl_8036E548._2C50[player], 8);
+        SpawnObjEffectTask(gModelSystem._2C50[player], 8);
         playSoundEffect(0x1A8);
     } else if (stat9) {
         f->_265 = 1;
-        SpawnObjEffectTask(lbl_8036E548._2C50[player], 8);
+        SpawnObjEffectTask(gModelSystem._2C50[player], 8);
         playSoundEffect(0x1A8);
     }
     laser = 0;
@@ -11969,7 +11969,7 @@ void FielderCatchBall(s32 fielder) {
     if (g_Ball.currentStarSwing) {
         g_Ball.currentStarSwing = 0;
     }
-    if (lbl_800E8558[f->_17A].set == 0x19) {
+    if (gCharInfoTable[f->_17A].set == 0x19) {
         SpawnCatchEffect();
     }
     PlaySfxPanned(0x16C, g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
@@ -11998,7 +11998,7 @@ void FielderRollBobble(s32 fielder) {
         return;
     }
     if (checkFieldingStat(g_GameLogic.teamFielding, f->_178, 10)) {
-        SpawnObjEffectTask(lbl_8036E548._2C50[ch], 10);
+        SpawnObjEffectTask(gModelSystem._2C50[ch], 10);
         playSoundEffect(0x1A8);
         return;
     }

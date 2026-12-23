@@ -20,7 +20,7 @@ void fn_8006C488(void) {
 
 // .text:0x8006C444 size:0x44
 void fn_8006C444(void* arg0, void* arg1, void* arg2) {
-    if (lbl_80366158._28 != 1 && lbl_803CBD3C != NULL) {
+    if (gSystem._28 != 1 && lbl_803CBD3C != NULL) {
         lbl_803CBD3C(arg0, arg1, arg2);
     }
 }
@@ -32,7 +32,7 @@ void fn_8006C43C(StatCallback callback) {
 
 // .text:0x8006C3F8 size:0x44
 void fn_8006C3F8(void* arg0, void* arg1, void* arg2) {
-    if (lbl_80366158._28 != 1 && lbl_803CBD38 != NULL) {
+    if (gSystem._28 != 1 && lbl_803CBD38 != NULL) {
         lbl_803CBD38(arg0, arg1, arg2);
     }
 }

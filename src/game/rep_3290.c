@@ -50,7 +50,7 @@ extern struct {
     /* 0xAA */ u8 _AA;
 } g_Scores;
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 gSfxVolumes[0x10];
 
 extern VecXZ lbl_3_data_21500[4];
 extern VecXYZ lbl_3_data_21520[2][7];
@@ -199,7 +199,7 @@ void WallBallLoad(void) {
 
 // .text:0x00115BDC size:0x48 mapped:0x80754C70
 void WallBallIntro(void) {
-    sndFXStartEx(0x1BD, lbl_800EFBA4[6], 0x3F, 0);
+    sndFXStartEx(0x1BD, gSfxVolumes[6], 0x3F, 0);
     WallBallPlaceFielders(TRUE);
     SetGameStatus(6);
 }
@@ -313,7 +313,7 @@ void WallBallTurnFade(void) {
         }
         break;
     case 2:
-        if (lbl_8037169C._13) {
+        if (gScreenFade._13) {
             CameraScriptStop();
             CameraScriptClearFov();
             g_GameLogic._125 = 3;
@@ -460,7 +460,7 @@ void WallBallFinishPlay(void) {
         }
         WallBallOwnedFxClear();
         if (g_Scores._00 > g_Scores._AA) {
-            sndFXStartEx(0x1BE, lbl_800EFBA4[7], 0x3F, 0);
+            sndFXStartEx(0x1BE, gSfxVolumes[7], 0x3F, 0);
             SetGameStatus(0xF);
         } else {
             g_Minigame.wallBallGameState = 0;

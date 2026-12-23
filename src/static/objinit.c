@@ -206,11 +206,11 @@ static inline u8* GetDisplayObj(ObjDisplay** obj, ObjPalette* pal, u16 id, u8* m
 extern struct {
     /* 0x00 */ u8 _00[0x60];
     /* 0x60 */ void* _60;
-} lbl_8036E548;
+} gModelSystem;
 
-void* lbl_8017EBB0[20];
-void* lbl_8017EB40[28];
-u32 lbl_803CBC5C;
+void* gActorBuffers[20];
+void* gSmallActorBuffers[28];
+u32 gActorBufferSize;
 u32 lbl_803CBC58;
 
 
@@ -218,24 +218,24 @@ u32 lbl_803CBC58;
 void AllocActorBuffers(s32 count) {
     s32 i;
 
-    lbl_8017EBB0[0] = _OSAllocFromHeap(0x20, count * 0x86A0);
+    gActorBuffers[0] = _OSAllocFromHeap(0x20, count * 0x86A0);
     i = 1;
     do {
-        lbl_8017EBB0[i] = (u8*)lbl_8017EBB0[i - 1] + 0x86A0;
+        gActorBuffers[i] = (u8*)gActorBuffers[i - 1] + 0x86A0;
         i++;
     } while (i < count);
-    lbl_803CBC5C = 0x86A0;
-    lbl_8036E548._60 = ActorObjectInitTable(13);
+    gActorBufferSize = 0x86A0;
+    gModelSystem._60 = ActorObjectInitTable(13);
 }
 
 // .text:0x80023AA4 size:0x60
 void* AllocSmallActorBuffers(void) {
     u32 i;
 
-    lbl_8017EB40[0] = _OSAllocFromHeap(0x20, 28 * 0x1BC0);
+    gSmallActorBuffers[0] = _OSAllocFromHeap(0x20, 28 * 0x1BC0);
     i = 1;
     do {
-        lbl_8017EB40[i] = (u8*)lbl_8017EB40[i - 1] + 0x1BC0;
+        gSmallActorBuffers[i] = (u8*)gSmallActorBuffers[i - 1] + 0x1BC0;
         i++;
     } while (i < 28);
     return ActorObjectInitTable(28);
@@ -245,9 +245,9 @@ void* AllocSmallActorBuffers(void) {
 void ActorSlotInit(ObjInst* inst, u16 slot, s16 id, ObjLayout* layout, void* anim, void* skin) {
     int bufferIndex = slot;
 
-    memset(lbl_8017EBB0[bufferIndex], 0, lbl_803CBC5C);
+    memset(gActorBuffers[bufferIndex], 0, gActorBufferSize);
     layout->actorID = id;
-    inst->actor = f_InitActorWithLayout(layout, lbl_8017EBB0[slot]);
+    inst->actor = f_InitActorWithLayout(layout, gActorBuffers[slot]);
     ACTSetSkinFile(inst->actor, skin);
     inst->_0E = 0;
     inst->_54 = 1.0f;
@@ -280,9 +280,9 @@ void ActorSlotInit(ObjInst* inst, u16 slot, s16 id, ObjLayout* layout, void* ani
 
 // .text:0x800238E0 size:0xBC
 void SmallActorSlotInit(ObjGroup* group, u16 slot, s16 id, ObjLayout* layout) {
-    memset(lbl_8017EB40[slot], 0, lbl_803CBC58);
+    memset(gSmallActorBuffers[slot], 0, lbl_803CBC58);
     layout->actorID = id;
-    group->insts[slot].actor = f_InitActorWithLayout(layout, lbl_8017EB40[slot]);
+    group->insts[slot].actor = f_InitActorWithLayout(layout, gSmallActorBuffers[slot]);
     group->insts[slot]._0E = 0;
     group->insts[slot]._54 = 1.0f;
     group->insts[slot]._64 = 0;

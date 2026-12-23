@@ -40,9 +40,9 @@ extern struct {
     /* 0x00 */ u8 _00[0x5];
     /* 0x05 */ u8 _05;
     /* 0x06 */ u8 _06[0x10 - 0x6];
-} lbl_80110080;
+} gPadConfig;
 
-extern MainTask* lbl_803CC1B8;
+extern MainTask* gCurrentTask;
 // Frame, menu and sprite state shared across module changes.
 struct TexFile* lbl_803CBBE8;
 u8 lbl_803CBBE4;
@@ -51,11 +51,11 @@ f32 lbl_803CBBDC;
 struct TexImage* lbl_803CBBD8;
 s32 lbl_803CBBD4;
 s32 lbl_803CBBD0;
-MenuSceneState* lbl_803CBBCC;
+MenuSceneState* gMenuState;
 MenuSceneTransition lbl_803CBBC4 ATTRIBUTE_ALIGN(4);
 u8 lbl_803CBBC2;
 u8 lbl_803CBBC1;
-u8 lbl_803CBBC0;
+u8 gFrameBufferIndex;
 extern void SetupMusyX(void);
 extern void* ARAMTransfer(AramEntry* entry, s32 arg1, s32 arg2, u32 aram);
 extern void TaskPoolSetFunc(void (*func)(void));
@@ -159,40 +159,40 @@ void LoadDllTask(void) {
     OSModuleHeader* module;
     AramEntry* entry;
 
-    lbl_80366158._26 = 0;
-    task = lbl_803CC1B8;
-    lbl_80366158._25 = 0;
+    gSystem._26 = 0;
+    task = gCurrentTask;
+    gSystem._25 = 0;
     switch (task->_18) {
     case 0:
         g_d_GameSettings._06 = 0;
-        HeapSetBounds(lbl_80366158.heapLo, lbl_80366158.heapHi);
+        HeapSetBounds(gSystem.heapLo, gSystem.heapHi);
         SetupMusyX();
-        lbl_803C6CF8.entryNum = lbl_803CBBD0;
-        lbl_80366B18._780 = ARAMTransfer(&lbl_800E8AD8[0], 0, 0, 0);
+        gDvdSys.entryNum = lbl_803CBBD0;
+        gText._780 = ARAMTransfer(&lbl_800E8AD8[0], 0, 0, 0);
         task->_18 = 1;
         break;
     case 1:
-        if (lbl_803C6CF8.transfer.idle == 1) {
-            lbl_80366B18.icons = ARAMTransfer(&lbl_800E8AD8[2], 0, 1, 0);
+        if (gDvdSys.transfer.idle == 1) {
+            gText.icons = ARAMTransfer(&lbl_800E8AD8[2], 0, 1, 0);
             task->_18 = 2;
         }
         break;
     case 2:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             TextLoadTextures();
-            lbl_80366B18.fonts[0] = ARAMTransfer(&lbl_800E8AD8[1], 0, 1, 0);
+            gText.fonts[0] = ARAMTransfer(&lbl_800E8AD8[1], 0, 1, 0);
             task->_18 = 3;
         }
         break;
     case 3:
-        if (lbl_803C6CF8.transfer.idle == 1) {
-            FixupOffsetTable(lbl_80366B18.fonts[0]);
+        if (gDvdSys.transfer.idle == 1) {
+            FixupOffsetTable(gText.fonts[0]);
             fn_80010FA0();
             task->_18 = 4;
         }
         break;
     case 4:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             task->_18 = 5;
         }
         break;
@@ -215,9 +215,9 @@ void LoadDllTask(void) {
         if (task->_10 == 0) {
             break;
         }
-        lbl_80366158.heapLo = lbl_803C7898.lo;
-        if ((lbl_80366158.resetCode & 1) && (lbl_80366158.resetCode & 0x80000000)) {
-            SetProgressiveScan((lbl_80366158.resetCode >> 1) & 1);
+        gSystem.heapLo = gHeap.lo;
+        if ((gSystem.resetCode & 1) && (gSystem.resetCode & 0x80000000)) {
+            SetProgressiveScan((gSystem.resetCode >> 1) & 1);
             result = FALSE;
         } else if (VIGetDTVStatus() == 0) {
             SetProgressiveScanFlag(0);
@@ -225,40 +225,40 @@ void LoadDllTask(void) {
         } else {
             result = FALSE;
             if (OSGetProgressiveMode() == 1 ||
-                ((lbl_803C77B8[0].held | lbl_803C77B8[1].held | lbl_803C77B8[2].held | lbl_803C77B8[3].held) & 0x200)) {
+                ((gPadStates[0].held | gPadStates[1].held | gPadStates[2].held | gPadStates[3].held) & 0x200)) {
                 result = TRUE;
             }
         }
         if (result) {
-            lbl_80366158._1D = 0;
+            gSystem._1D = 0;
         } else {
-            lbl_80366158._1D = 9;
+            gSystem._1D = 9;
         }
-        if ((lbl_80366158.resetCode & 1) && (lbl_80366158.resetCode & 0x80000000)) {
-            lbl_80366158._29 = 1;
+        if ((gSystem.resetCode & 1) && (gSystem.resetCode & 0x80000000)) {
+            gSystem._29 = 1;
         } else {
-            lbl_80366158._29 = 0;
+            gSystem._29 = 0;
         }
-        HeapSetHigh(lbl_80366158.heapHi);
+        HeapSetHigh(gSystem.heapHi);
         ResetLoadQueue();
         LoadQueueInit();
         StartRootTasks();
     case 8:
         g_d_GameSettings._06 = 1;
-        HeapSetLow(lbl_80366158.heapLo);
-        lbl_803C6CF8.entryNum = lbl_803CBBD4;
+        HeapSetLow(gSystem.heapLo);
+        gDvdSys.entryNum = lbl_803CBBD4;
         task->module = ARAMTransfer(&lbl_800E8AA8[0], 0, 0, 0);
         task->size = lbl_800E8AA8[0]._04 & 0x0FFFFFFF;
         OSReport(lbl_800E6588, 0, task->module);
         task->_18 = 9;
         break;
     case 9:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             module = task->module;
-            lbl_803C6CF8.entryNum = lbl_803CBBD0;
+            gDvdSys.entryNum = lbl_803CBBD0;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
             ICInvalidateRange(task->module, task->size);
-            lbl_80366158.moduleHeapLo = lbl_803C7898.lo;
+            gSystem.moduleHeapLo = gHeap.lo;
             ((void (*)(void))module->prolog)();
             task->_10 = 0;
             OSReport(lbl_800E65A0);
@@ -282,22 +282,22 @@ void LoadDllTask(void) {
         break;
     case 11:
         g_d_GameSettings._06 = 2;
-        HeapSetLow(lbl_80366158.heapLo);
-        lbl_803C6CF8.entryNum = lbl_803CBBD4;
+        HeapSetLow(gSystem.heapLo);
+        gDvdSys.entryNum = lbl_803CBBD4;
         entry = &lbl_800E8AA8[1];
         task->module = ARAMTransfer(entry, 0, 0, 0);
         task->size = entry->_04 & 0x0FFFFFFF;
         OSReport(lbl_800E6588, 1, task->module);
         task->_18 = 12;
-        lbl_80366158._1C = 0;
+        gSystem._1C = 0;
         break;
     case 12:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             module = task->module;
-            lbl_803C6CF8.entryNum = lbl_803CBBD0;
+            gDvdSys.entryNum = lbl_803CBBD0;
             OSLink(&module->info, _OSAllocFromHeap(0x20, module->bssSize));
             ICInvalidateRange(task->module, task->size);
-            lbl_80366158.moduleHeapLo = lbl_803C7898.lo;
+            gSystem.moduleHeapLo = gHeap.lo;
             ((void (*)(void))module->prolog)();
             task->_10 = 0;
             OSReport(lbl_800E65A0);
@@ -305,13 +305,13 @@ void LoadDllTask(void) {
         }
         break;
     case 13:
-        if (lbl_80366158._1C != 0) {
+        if (gSystem._1C != 0) {
             DrawShadows(0);
             sndSilence();
         }
         task->_18 = 14;
     case 14:
-        if (lbl_80366158._1C != 0 && StreamControl(3)) {
+        if (gSystem._1C != 0 && StreamControl(3)) {
             StreamRemove(StreamGetCurrent());
             PopSoundGroupsToBase();
             resetAllDrawingStructs();
@@ -322,22 +322,22 @@ void LoadDllTask(void) {
             task->_18 = 8;
             g_d_GameSettings.miniGameStadiumIndicator = 0;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
-                lbl_80366158._1D = 7;
-                lbl_80366158._29 = 2;
+                gSystem._1D = 7;
+                gSystem._29 = 2;
             } else if (!g_d_GameSettings.exhibitionMatchInd) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && !g_d_GameSettings.bJMatchInd) {
-                    lbl_80366158._1D = 1;
+                    gSystem._1D = 1;
                 } else {
                     g_d_GameSettings.GameModeSelected = GAME_TYPE_CHALLENGE;
                 }
             } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ||
                        g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES ||
                        g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-                lbl_80366158._1D = 1;
-            } else if (lbl_80366158._1C == 1) {
-                lbl_80366158._1D = 1;
+                gSystem._1D = 1;
+            } else if (gSystem._1C == 1) {
+                gSystem._1D = 1;
             } else {
-                lbl_80366158._1D = 1;
+                gSystem._1D = 1;
             }
         }
         break;
@@ -348,15 +348,15 @@ void LoadDllTask(void) {
 void PrepFilesToBeLoaded(void) {
     MainTask* task;
 
-    lbl_80366158.heapLo = lbl_803C7420.heapLo;
-    task = lbl_803CC1B8;
-    lbl_80366158.heapHi = lbl_803C7420.heapHi;
+    gSystem.heapLo = gGraphic.heapLo;
+    task = gCurrentTask;
+    gSystem.heapHi = gGraphic.heapHi;
     lbl_803CBBD4 = ConvertPathToEntryNum(&lbl_800E8EE8);
     lbl_803CBBD0 = ConvertPathToEntryNum(&lbl_800E8EF8);
     task->_18 = 0;
-    lbl_803CC1B8->func = LoadDllTask;
+    gCurrentTask->func = LoadDllTask;
     OSReport(lbl_800E6568, lbl_803CBBD4);
     OSReport(lbl_800E6578, lbl_803CBBD0);
-    lbl_80110080._05 = 4;
-    lbl_80366158._1D = 1;
+    gPadConfig._05 = 4;
+    gSystem._1D = 1;
 }

@@ -100,7 +100,7 @@ extern struct {
     /* 0x0004 */ StadiumFile* _0004;
     /* 0x0008 */ u8 _0008[0x307E - 0x8];
     /* 0x307E */ u8 _307E;
-} lbl_8036E548;
+} gModelSystem;
 
 extern struct {
     /* 0x00 */ f32 _00;
@@ -123,14 +123,14 @@ extern struct {
     /* 0x00 */ u8 _00[0x8];
     /* 0x08 */ StadiumTiles* _08;
     /* 0x0C */ StadiumTiles* _0C;
-} lbl_3_common_bss_350E4;
+} g_StadiumObjState;
 
 extern struct {
     /* 0x000 */ u8 _000[0x3B4];
     /* 0x3B4 */ void* _3B4;
     /* 0x3B8 */ u8 _3B8[0x3E0 - 0x3B8];
     /* 0x3E0 */ u8 _3E0;
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
 extern struct {
     /* 0x00 */ s32 _00;
@@ -141,7 +141,7 @@ extern struct {
     /* 0xAD */ u8 _AD;
 } g_Scores;
 
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 
 extern u32 CheckDvdError(void);
 extern int CopyTexelBlock(void* src, StadiumTex* dst, s32 srcX, s32 srcY, s32 w, s32 h, s32 dstX, s32 dstY);
@@ -339,7 +339,7 @@ void StadiumFileLoad(StadiumFile* file) {
 
     data = (u8*)file + file->_28;
     convertTextureHeader(data);
-    lbl_3_common_bss_35154._3B4 = data + 4;
+    gStadiumFx._3B4 = data + 4;
     StadiumSunSetup(g_d_GameSettings.StadiumID, g_d_GameSettings.miniGameStadiumIndicator);
 
     if (file->collision2 != 0) {
@@ -358,12 +358,12 @@ void StadiumFileLoad(StadiumFile* file) {
 
 // .text:0x00005E60 size:0x60 mapped:0x80644EF4
 void StadiumFileFree(void) {
-    StadiumFile* file = lbl_8036E548._0004;
+    StadiumFile* file = gModelSystem._0004;
 
     SpaniUnregister(5);
     FreeResidentPalette((u8*)file + file->geo1);
     FreeResidentPalette((u8*)file + file->geo0);
-    HeapFreeLow(lbl_8036E548._0004);
+    HeapFreeLow(gModelSystem._0004);
 }
 
 // .text:0x00005C68 size:0x1F8 mapped:0x80644CFC
@@ -452,10 +452,10 @@ void DrawStadiumSky(void) {
         light = &g_UNK_StadiumDetails.env.lights[2];
         break;
     }
-    if (lbl_8036E548._307E == 0) {
+    if (gModelSystem._307E == 0) {
         return;
     }
-    if (lbl_3_common_bss_35154._3E0 = g_GameLogic.sceneID != 1) {
+    if (gStadiumFx._3E0 = g_GameLogic.sceneID != 1) {
         StadiumSunUpdate(fn_80052768_getCamera(0)->view);
     }
     StadiumObjsPrepareFrame(fn_80052768_getCamera(0)->view);
@@ -465,65 +465,65 @@ void DrawStadiumSky(void) {
     }
 
     if (GetNumScreenViews() >= 2) {
-        task = &g_UNK_StadiumDetails._2A8[lbl_803CBBC0];
+        task = &g_UNK_StadiumDetails._2A8[gFrameBufferIndex];
         task->_6C = 1;
         PSMTXCopy(GetCameraSnapshot(1)->view, task->_38);
         GraphicAddToDrawList(0, task);
-        GraphicAddToDrawList(0, &lbl_3_data_960[1][lbl_803CBBC0]);
-        task = &g_UNK_StadiumDetails._1C8[lbl_803CBBC0];
+        GraphicAddToDrawList(0, &lbl_3_data_960[1][gFrameBufferIndex]);
+        task = &g_UNK_StadiumDetails._1C8[gFrameBufferIndex];
         task->_6C = 1;
         PSMTXRotRad(task->_08, 'Y', g_UNK_StadiumDetails.rotation);
         PSMTXCopy(GetCameraSnapshot(1)->view, task->_38);
         if (g_GameLogic.secondaryGameMode != 3) {
             GraphicAddToDrawList(0, task);
         }
-        GraphicAddToDrawList(0, &lbl_3_data_9B0[1][lbl_803CBBC0]);
+        GraphicAddToDrawList(0, &lbl_3_data_9B0[1][gFrameBufferIndex]);
     }
     if (GetNumScreenViews() > 2) {
         for (i = 0; i < 0; i++) {
-            task = &g_UNK_StadiumDetails._548[i][lbl_803CBBC0];
+            task = &g_UNK_StadiumDetails._548[i][gFrameBufferIndex];
             task->_6C = i + 2;
             PSMTXCopy(GetCameraSnapshot(i + 2)->view, task->_38);
             GraphicAddToDrawList(0, task);
-            GraphicAddToDrawList(0, &lbl_3_data_960[i + 2][lbl_803CBBC0]);
-            task = &g_UNK_StadiumDetails._388[i][lbl_803CBBC0];
+            GraphicAddToDrawList(0, &lbl_3_data_960[i + 2][gFrameBufferIndex]);
+            task = &g_UNK_StadiumDetails._388[i][gFrameBufferIndex];
             task->_6C = i + 2;
             PSMTXRotRad(task->_08, 'Y', g_UNK_StadiumDetails.rotation);
             PSMTXCopy(GetCameraSnapshot(i + 2)->view, task->_38);
             if (g_GameLogic.secondaryGameMode != 3) {
                 GraphicAddToDrawList(0, task);
             }
-            GraphicAddToDrawList(0, &lbl_3_data_9B0[i + 2][lbl_803CBBC0]);
+            GraphicAddToDrawList(0, &lbl_3_data_9B0[i + 2][gFrameBufferIndex]);
         }
     }
-    task = &g_UNK_StadiumDetails._0E8[lbl_803CBBC0];
+    task = &g_UNK_StadiumDetails._0E8[gFrameBufferIndex];
     task->_6C = 0;
     PSMTXCopy(GetCameraSnapshot(0)->view, task->_38);
     GraphicAddToDrawList(0, task);
-    GraphicAddToDrawList(0, &lbl_3_data_960[0][lbl_803CBBC0]);
-    GraphicAddToDrawList(0, &lbl_3_data_7DC[lbl_803CBBC0]);
-    task = &g_UNK_StadiumDetails._008[lbl_803CBBC0];
+    GraphicAddToDrawList(0, &lbl_3_data_960[0][gFrameBufferIndex]);
+    GraphicAddToDrawList(0, &lbl_3_data_7DC[gFrameBufferIndex]);
+    task = &g_UNK_StadiumDetails._008[gFrameBufferIndex];
     task->_6C = 0;
     PSMTXRotRad(task->_08, 'Y', g_UNK_StadiumDetails.rotation);
     PSMTXCopy(GetCameraSnapshot(0)->view, task->_38);
     GraphicAddToDrawList(0, task);
-    GraphicAddToDrawList(0, &lbl_3_data_9B0[0][lbl_803CBBC0]);
+    GraphicAddToDrawList(0, &lbl_3_data_9B0[0][gFrameBufferIndex]);
 
     switch (g_d_GameSettings.StadiumID) {
     case 0:
     case 4:
         if (g_d_GameSettings.GameModeSelected != 2) {
-            lbl_3_data_93C[lbl_803CBBC0].tiles[0] = lbl_3_common_bss_350E4._08;
-            lbl_3_data_93C[lbl_803CBBC0].tiles[1] = lbl_3_common_bss_350E4._0C;
+            lbl_3_data_93C[gFrameBufferIndex].tiles[0] = g_StadiumObjState._08;
+            lbl_3_data_93C[gFrameBufferIndex].tiles[1] = g_StadiumObjState._0C;
             break;
         }
     default:
-        lbl_3_data_93C[lbl_803CBBC0].tiles[0] = NULL;
-        lbl_3_data_93C[lbl_803CBBC0].tiles[1] = NULL;
+        lbl_3_data_93C[gFrameBufferIndex].tiles[0] = NULL;
+        lbl_3_data_93C[gFrameBufferIndex].tiles[1] = NULL;
         break;
     }
-    GraphicAddToDrawList(0, &lbl_3_data_93C[lbl_803CBBC0]);
-    if (lbl_3_common_bss_35154._3E0) {
+    GraphicAddToDrawList(0, &lbl_3_data_93C[gFrameBufferIndex]);
+    if (gStadiumFx._3E0) {
         StadiumDrawLensFlares();
     }
 
@@ -596,7 +596,7 @@ void fn_3_53E0(u16* text, s16* u, s16* v, s16* w, s16* h, s16* page) {
 
 // .text:0x00004F90 size:0x450 mapped:0x80644024
 void DrawBoxedNumber(GXTexObj* obj, s16 x, s16 y, s16 value, u8 digits, GXColor c1, GXColor c2, u8 flag) {
-    u16** glyphs = lbl_80366B18.fonts[0]->strings;
+    u16** glyphs = gText.fonts[0]->strings;
     s16 count;
     s16 digit;
     s16 num;
@@ -951,7 +951,7 @@ void fn_3_3904(s16 x, s16 y, s32 id, GXColor c1, GXColor c2, u8 flag) {
     u16* text;
     s16 left;
 
-    text = lbl_80366B18.fonts[0]->strings[id];
+    text = gText.fonts[0]->strings[id];
     left = x;
     while (TRUE) {
         code = *text++;
@@ -999,20 +999,20 @@ void fn_3_3904(s16 x, s16 y, s32 id, GXColor c1, GXColor c2, u8 flag) {
 
 // .text:0x000038E8 size:0x1C mapped:0x8064297C
 void StadiumQueueFrameDraw(void (*draw)(MtxPtr view, s32, u32)) {
-    lbl_3_data_A10[lbl_803CBBC0] = draw;
+    lbl_3_data_A10[gFrameBufferIndex] = draw;
 }
 
 // .text:0x00003818 size:0xD0 mapped:0x806428AC
 void StadiumRunFrameDraw(DrawTask1C0* task) {
     s32 i;
 
-    if (lbl_3_data_A10[!lbl_803CBBC0] != NULL) {
+    if (lbl_3_data_A10[!gFrameBufferIndex] != NULL) {
         i = GetNumScreenViews() - 1;
         do {
             SetCurrentCamera(i);
-            lbl_3_data_A10[!lbl_803CBBC0](GetCameraSnapshot(i)->view, 0, 0);
+            lbl_3_data_A10[!gFrameBufferIndex](GetCameraSnapshot(i)->view, 0, 0);
         } while (i--);
-        lbl_3_data_A10[!lbl_803CBBC0] = NULL;
+        lbl_3_data_A10[!gFrameBufferIndex] = NULL;
     }
 }
 

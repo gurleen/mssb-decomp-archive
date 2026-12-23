@@ -31,15 +31,15 @@ void StepRemovedPanic(void) {
 
 // .text:0x000011D8 size:0x44
 void RunMenuState(void) {
-    lbl_2_data_138[lbl_803CBBCC->step]();
+    lbl_2_data_138[gMenuState->step]();
 }
 
 // .text:0x000011A0 size:0x38
 void MenuSetState_menus(s32 step) {
-    lbl_803CBBCC->previousStep = lbl_803CBBCC->step;
-    lbl_803CBBCC->previousSubstep = lbl_803CBBCC->substep;
-    lbl_803CBBCC->step = step;
-    lbl_803CBBCC->substep = 0;
+    gMenuState->previousStep = gMenuState->step;
+    gMenuState->previousSubstep = gMenuState->substep;
+    gMenuState->step = step;
+    gMenuState->substep = 0;
 }
 
 // .text:0x0000119C size:0x4
@@ -48,12 +48,12 @@ void fn_2_119C(void) {
 
 // .text:0x00001164 size:0x38
 void MenuChildTaskFinish(void) {
-    lbl_803CC1B8->parent->_10 = 1;
+    gCurrentTask->parent->_10 = 1;
     fn_800B0A14_removeQueue();
 }
 
 // .text:0x00001130 size:0x34
 void MenuChildTaskFinishWith(s32 result) {
-    lbl_803CC1B8->parent->_10 = result;
+    gCurrentTask->parent->_10 = result;
     fn_800B0A14_removeQueue();
 }

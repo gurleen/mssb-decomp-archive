@@ -42,7 +42,7 @@ SpaniDesc lbl_800FEB30[34] = {
     { 3 },
 };
 
-MenuScreen lbl_800FEF70[93] = {
+MenuScreen gScreenBannerTable[93] = {
     /* 0x00 */ { 0, 0, 0, 0, 2, 241, 245, 1 },
     /* 0x01 */ { 0, 1, 0, 0, 3, 245, 252, 1 },
     /* 0x02 */ { 0, 1, 0, 0, 3, 437, 446, 1 },

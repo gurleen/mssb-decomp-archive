@@ -38,7 +38,7 @@ extern struct {
 extern struct {
     /* 0x0000 */ u8 _0000[0x307D];
     /* 0x307D */ u8 _307D;
-} lbl_8036E548;
+} gModelSystem;
 
 extern u8 lbl_803CBC3C[];
 
@@ -100,7 +100,7 @@ void PracticeFieldingSetup(void) {
 
     switch (g_Practice.practiceState) {
     case 0:
-        lbl_8036E548._307D = 0;
+        gModelSystem._307D = 0;
         setInMemPitcherConstants(0);
         ResetRunnersToBases();
         for (i = 0; i < 9; i++) {
@@ -110,8 +110,8 @@ void PracticeFieldingSetup(void) {
         setInMemRunnerConstants(0, 0);
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        lbl_3_common_bss_32724._9A = 0;
-        lbl_3_common_bss_32724._9C = 0;
+        gGameScene._9A = 0;
+        gGameScene._9C = 0;
         lbl_803CBC3C[2] = 0;
         g_Practice.aIEnabled = 1;
         g_Practice.practiceBatterHandedness = 1;
@@ -485,7 +485,7 @@ void PracticeBattingEnter(void) {
 void PracticeBattingSetup(void) {
     switch (g_Practice.practiceState) {
     case 0:
-        lbl_8036E548._307D = 0;
+        gModelSystem._307D = 0;
         ResetRunnersToBases();
         if (g_Practice.practiceType_2 == 4) {
             RosterSetCharacter(1, 0, g_Minigame._19E8[g_Practice.homeAway]._0, g_Minigame.battingHandedness[g_Practice.homeAway]);
@@ -499,8 +499,8 @@ void PracticeBattingSetup(void) {
         }
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        lbl_3_common_bss_32724._9A = 0;
-        lbl_3_common_bss_32724._9C = 0;
+        gGameScene._9A = 0;
+        gGameScene._9C = 0;
         lbl_803CBC3C[2] = 0;
         g_Practice._1D9 = 0;
         ModelRelease(9);
@@ -671,9 +671,9 @@ void PracticeBattingNewPlay(void) {
     changeScene(1, 6);
     SetGameStatus(1);
     GameSceneClearPlayState();
-    if (lbl_3_common_bss_34C58._2A != 0) {
-        lbl_3_common_bss_34C58._2A = 2;
-        lbl_3_common_bss_34C58._24 = 120;
+    if (gMusicState._2A != 0) {
+        gMusicState._2A = 2;
+        gMusicState._24 = 120;
     }
 }
 
@@ -772,8 +772,8 @@ void PracticeBattingCheckPlayEnd(void) {
         } else {
             endFrame = 45;
         }
-        lbl_3_common_bss_34C58._2A = 1;
-        lbl_3_common_bss_34C58._24 = 30;
+        gMusicState._2A = 1;
+        gMusicState._24 = 30;
     } else if (g_Ball.framesSinceHit > 180) {
         endFrame = 120;
     }

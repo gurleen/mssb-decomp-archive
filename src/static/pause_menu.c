@@ -13,7 +13,7 @@
 // With common symbols enabled, MWLD adds the sizes of all 16 following
 // records to the first allocation. See docs/common_bss.md.
 __declspec(export) u8 lbl_80336798[
-    sizeof(lbl_8034E478) + sizeof(lbl_8034E978) + sizeof(lbl_8034E9A0) +
+    sizeof(lbl_8034E478) + sizeof(gScreenBanner) + sizeof(gGameSetup) +
     sizeof(lbl_80353260) + sizeof(lbl_803532A8) + sizeof(lbl_803535C8) +
     sizeof(lbl_803537E4) + sizeof(lbl_80353A90) + sizeof(lbl_80353B98) +
     sizeof(inMemRoster) + sizeof(lbl_80354720) + sizeof(lbl_80354768) +
@@ -26,4 +26,4 @@ __declspec(export) u8 lbl_80336798[
 __declspec(export)
 #endif
 u8 lbl_80336788[0x10];
-PauseState lbl_803297E0;
+PauseState gPauseMenu;

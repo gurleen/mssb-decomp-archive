@@ -152,7 +152,7 @@ typedef struct {
     /* 0x22 */ s16 _22;
 } Unk3090Task;
 
-extern Unk3090Task* lbl_803CC1B8;
+extern Unk3090Task* gCurrentTask;
 
 extern s32 lbl_3_data_3B4C[];
 
@@ -940,7 +940,7 @@ s32 lbl_3_data_20CE4[65] = {
 };
 s32 lbl_3_data_20DE8[4] = { 1, 7, 0, 2 };
 s32 lbl_3_data_20DF8[5] = { 1, 65, 97, 97, 2 };
-static s32* lbl_3_data_20E0C[110] = {
+static s32* gCameraScripts[110] = {
     lbl_3_data_1C0B0, lbl_3_data_1C0FC, lbl_3_data_1C130, lbl_3_data_1C160,
     lbl_3_data_1C188, lbl_3_data_1C204, lbl_3_data_1C250, lbl_3_data_1C27C,
     lbl_3_data_1C2A8, lbl_3_data_1C314, lbl_3_data_1C380, lbl_3_data_1C3EC,
@@ -1074,7 +1074,7 @@ void CameraTrackTargetPos(Vec* out) {
     if (id < 9 && id >= 0) {
         memcpy(out, &g_Fielders[id]._000, sizeof(Vec));
         if (g_Fielders[id]._178 != -1) {
-            if (lbl_8036E548.actors[id] != NULL) {
+            if (gModelSystem.actors[id] != NULL) {
                 if (stats->replayInd != 0 && stats->_3C == 7) {
                     memset(out, 0, sizeof(Vec));
                     getAnimRelatedCoordinates(id, 4, (VecXYZ*)out);
@@ -1121,7 +1121,7 @@ void CameraTrackTargetPos(Vec* out) {
         runner = &g_Runners[id - 9];
         memcpy(out, &runner->position, sizeof(Vec));
         if (runner->rosterID != -1) {
-            if (lbl_8036E548.actors[id] != NULL) {
+            if (gModelSystem.actors[id] != NULL) {
                 if (lbl_3_common_bss_DE94._0000->_0938 == -1) {
                     lbl_3_common_bss_DE94._0000->_0938 = lbl_3_data_3B4C[runner->charID];
                     lbl_3_common_bss_DE94._0000->_0950 = 0;
@@ -1165,7 +1165,7 @@ void CameraTrackTargetPos(Vec* out) {
 
 // .text:0x0010617C size:0xF4 mapped:0x80745210
 BOOL CameraGetPlayerBonePos(int player, int bone, Vec* out) {
-    ModelActor* model = lbl_8036E548.actors[player];
+    ModelActor* model = gModelSystem.actors[player];
     Vec pos;
 
     if (model == NULL) {
@@ -2368,10 +2368,10 @@ void CameraTrackUpdate(void) {
 BOOL CameraScriptHoldsPause(void) {
     if (lbl_3_common_bss_DE94._0000->_09AB == 1) {
         if (lbl_3_common_bss_DE94._0000->_0014 != 0) {
-            lbl_80366158._28 = 1;
+            gSystem._28 = 1;
             return FALSE;
         }
-        lbl_80366158._28 = 0;
+        gSystem._28 = 0;
         return TRUE;
     }
     return TRUE;
@@ -2400,9 +2400,9 @@ static inline s32 findCaptain(const GameControlsStruct* logic, const GameInitVar
     const ModelActor* actor;
     s32 result = 0;
     s32 i;
-    const u8* scan = (const u8*)&lbl_8036E548;
+    const u8* scan = (const u8*)&gModelSystem;
 
-    for (i = 0; i < 9; scan += sizeof(lbl_8036E548.actors[0]), i++) {
+    for (i = 0; i < 9; scan += sizeof(gModelSystem.actors[0]), i++) {
         actor = *(ModelActor* const*)(scan + OFFSET_OF(ModelWork, actors));
         if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == actor->_257) {
             result = returnKind ? actor->_252 : i;
@@ -2413,10 +2413,10 @@ static inline s32 findCaptain(const GameControlsStruct* logic, const GameInitVar
 
 // .text:0x000FDB30 size:0x24E8 mapped:0x8073CBC4
 BOOL CameraScriptRun(void) {
-    Unk3090Task* task = lbl_803CC1B8;
+    Unk3090Task* task = gCurrentTask;
     GameInitVariables* settings = &g_d_GameSettings;
     GameControlsStruct* logic = &g_GameLogic;
-    GameHudState* sound = &lbl_3_common_bss_32724;
+    GameHudState* sound = &gGameScene;
     lbl_3_common_bss_DE94_s2* cam = lbl_3_common_bss_DE94._0000;
     s32 stage = starMissionCompletionTracker._441C;
     int level = starMissionCompletionTracker._4415;
@@ -2734,14 +2734,14 @@ BOOL CameraScriptRun(void) {
             break;
         case 29:
             if (lbl_3_common_bss_DE94._0000->_099F == 3) {
-                cam->_0000 = lbl_3_data_20E0C[cam->_0000[1]];
+                cam->_0000 = gCameraScripts[cam->_0000[1]];
             } else {
                 cam->_0000 += 2;
             }
             continue;
         case 0x20:
             if (lbl_3_common_bss_DE94._0000->_0962 != 0) {
-                cam->_0000 = lbl_3_data_20E0C[cam->_0000[1]];
+                cam->_0000 = gCameraScripts[cam->_0000[1]];
             } else {
                 cam->_0000 += 2;
             }
@@ -2812,7 +2812,7 @@ BOOL CameraScriptRun(void) {
             lbl_3_common_bss_1323C->_27F = 2;
             point = &lbl_3_data_1F18C[cam->_0000[1]];
             idx = point->_10;
-            model = lbl_8036E548.actors[idx];
+            model = gModelSystem.actors[idx];
             lbl_3_common_bss_1323C->actors[idx]._28 = 0;
             lbl_3_common_bss_1323C->actors[idx]._29 = 1;
             lbl_3_common_bss_1323C->actors[idx]._14 = lbl_3_data_1F1F0[model->_252];
@@ -2823,7 +2823,7 @@ BOOL CameraScriptRun(void) {
             lbl_3_common_bss_1323C->_27F = 3;
             point = &lbl_3_data_1F18C[cam->_0000[1]];
             idx = point->_10;
-            model = lbl_8036E548.actors[idx];
+            model = gModelSystem.actors[idx];
             if (model != NULL) {
                 lbl_3_common_bss_1323C->actors[idx]._28 = 0;
                 lbl_3_common_bss_1323C->actors[idx]._29 = 1;
@@ -2840,7 +2840,7 @@ BOOL CameraScriptRun(void) {
             cam->_0000 += 2;
             continue;
         case 0x2D:
-            cam->_0000 = lbl_3_data_20E0C[cam->_0000[1]];
+            cam->_0000 = gCameraScripts[cam->_0000[1]];
             continue;
         case 0x2E:
             lbl_3_common_bss_DE94._0000->_0934 = random_fn_3_9EE24(0x10000);
@@ -3013,8 +3013,8 @@ BOOL CameraScriptRun(void) {
             g_pCamera->_120[1]._09AE = 1;
             g_pCamera->_120[1]._0118 = 0;
             g_pCamera->_120[1]._0944 = 0;
-            g_pCamera->_120[1]._0000 = lbl_3_data_20E0C[arg2];
-            g_pCamera->_120[0]._0000 = lbl_3_data_20E0C[arg];
+            g_pCamera->_120[1]._0000 = gCameraScripts[arg2];
+            g_pCamera->_120[0]._0000 = gCameraScripts[arg];
             g_pCamera->_28A9 = 1;
             break;
         case 0x43:
@@ -3036,7 +3036,7 @@ BOOL CameraScriptRun(void) {
         case 0x45:
             CameraScriptAdvanceFrame();
             arg = cam->_0000[1];
-            if (lbl_8036E548.actors[arg] == NULL) {
+            if (gModelSystem.actors[arg] == NULL) {
                 cam->_0000 += 2;
                 continue;
             }
@@ -3048,13 +3048,13 @@ BOOL CameraScriptRun(void) {
             break;
         case 0x47:
             if (g_Ball.landingSpotZoneAwayFromHome <= 1) {
-                cam->_0000 = lbl_3_data_20E0C[cam->_0000[1]];
+                cam->_0000 = gCameraScripts[cam->_0000[1]];
             } else {
                 cam->_0000 += 2;
             }
             continue;
         case 0x48:
-            model = lbl_8036E548.actors[lbl_3_data_1E434[cam->_0000[1]]._14];
+            model = gModelSystem.actors[lbl_3_data_1E434[cam->_0000[1]]._14];
             if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == model->_257) {
                 CutsceneSpawnActor(cam->_0000[1], FALSE);
                 cam->_0000 += 3;
@@ -3189,7 +3189,7 @@ BOOL CameraScriptRun(void) {
             cam->_0000 += 1;
             continue;
         case 0x60:
-            if (lbl_8037169C._13) {
+            if (gScreenFade._13) {
                 cam->_0000 += 1;
             }
             break;
@@ -3229,7 +3229,7 @@ BOOL CameraScriptRun(void) {
 
 // .text:0x000FDA1C size:0x114 mapped:0x8073CAB0
 void CutsceneLoadModelTask(void) {
-    Unk3090Task* task = lbl_803CC1B8;
+    Unk3090Task* task = gCurrentTask;
     ModelActor* model;
     Unk3090Queue* queue;
     struct Unk3090Fielder* fielder;
@@ -3239,7 +3239,7 @@ void CutsceneLoadModelTask(void) {
         task->_22 = 1;
         break;
     case 1:
-        model = lbl_8036E548.actors[task->_1E];
+        model = gModelSystem.actors[task->_1E];
         fielder = &g_Fielders[task->_1E];
         if (fielder->_218 == 0) {
             if (task->_1E < 9) {
@@ -3576,7 +3576,7 @@ void CameraScriptStart(int id) {
     cam->_0008 = 0;
     cam->_0014 = 0;
     lbl_3_common_bss_DE94._0000->_092C = id;
-    lbl_3_common_bss_DE94._0000->_0000 = lbl_3_data_20E0C[id];
+    lbl_3_common_bss_DE94._0000->_0000 = gCameraScripts[id];
     lbl_3_common_bss_DE94._0000->_09AE = 1;
     lbl_3_common_bss_DE94._0000->_0118 = 0;
     lbl_3_common_bss_DE94._0000->_0944 = 0;

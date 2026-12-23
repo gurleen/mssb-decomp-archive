@@ -28,7 +28,7 @@ typedef struct {
     /* 0x22 */ s16 _22;
 } Unk9B0Task;
 
-extern Unk9B0Task* lbl_803CC1B8;
+extern Unk9B0Task* gCurrentTask;
 
 extern void fn_800B0A14_removeQueue(Unk9B0Queue* queue);
 
@@ -39,7 +39,7 @@ void CutsceneSetActorFlag(s32 arg0, s32 arg1) {
 
 // .text:0x00021BDC size:0xA0 mapped:0x80660C70
 void fn_3_21BDC(void) {
-    Unk9B0Task* task = lbl_803CC1B8;
+    Unk9B0Task* task = gCurrentTask;
     Unk9B0Queue* queue;
 
     switch (task->_22) {
@@ -63,9 +63,9 @@ void fn_3_21BDC(void) {
 
 // .text:0x00021AA8 size:0x134 mapped:0x80660B3C
 void fn_3_21AA8(void) {
-    Unk9B0Task* task = lbl_803CC1B8;
+    Unk9B0Task* task = gCurrentTask;
     InMemRunnerType* runner = g_Runners;
-    ModelActor* model = lbl_8036E548.actors[9];
+    ModelActor* model = gModelSystem.actors[9];
     Unk9B0Queue* queue;
 
     switch (task->_22) {
@@ -92,7 +92,7 @@ void fn_3_21AA8(void) {
     case 3:
         CameraShakeStop();
         lbl_3_common_bss_1323C->_27E = 0;
-        queue = lbl_803CC1B8->_0C;
+        queue = gCurrentTask->_0C;
         queue->_10 = 1;
         fn_800B0A14_removeQueue(queue);
         task->_22 = 0;
@@ -108,7 +108,7 @@ void fn_3_219CC(void) {
     const GameInitVariables* settings = &g_d_GameSettings;
 
     for (i = 0; i < 9; i++) {
-        ModelActor* model = lbl_8036E548.actors[i];
+        ModelActor* model = gModelSystem.actors[i];
         Unk9B0Fielder* f = &g_Fielders[i];
 
         if (logic->Team_CaptainRosterLoc[settings->humanTeamNumber] == model->_257) {

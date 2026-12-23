@@ -17,7 +17,7 @@ def cases(game):
     cpu, addr = game.cpu, game.address
     actor, task = 0x81604000, 0x81604800
     texture = addr["lbl_3_bss_9D40"]
-    flags = addr["lbl_3_common_bss_35154"] + 0x477
+    flags = addr["gStadiumFx"] + 0x477
     events = []
 
     # Unicorn does not implement paired singles. Leave the scalar FPR saves in place.
@@ -59,8 +59,8 @@ def cases(game):
         up = edge[(i // 8) % 8] if i < 512 else rng.uniform(0, 150)
         down = rng.uniform(0, 100)
         selected = addr["lbl_3_data_17260"] + slot * 32
-        cpu.mem_write(addr["lbl_80366158"] + 40, bytes([mode == 1]))
-        cpu.mem_write(addr["lbl_8036E548"] + 0x2C50 + actor_id * 4, struct.pack(">I", 0 if mode == 2 else actor))
+        cpu.mem_write(addr["gSystem"] + 40, bytes([mode == 1]))
+        cpu.mem_write(addr["gModelSystem"] + 0x2C50 + actor_id * 4, struct.pack(">I", 0 if mode == 2 else actor))
         cpu.mem_write(addr["lbl_3_data_17260"], b"\xff" * 64)
         cpu.mem_write(selected, struct.pack(">hh24xf", -1 if mode == 3 else actor_id, timer, -1))
         cpu.mem_write(flags + slot, bytes([flagged]))

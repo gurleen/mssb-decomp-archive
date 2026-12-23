@@ -30,7 +30,7 @@ typedef struct MenuSceneTransition {
 } MenuSceneTransition;
 
 extern MenuSceneTransition lbl_803CBBC4;
-extern MenuSceneState* lbl_803CBBCC;
+extern MenuSceneState* gMenuState;
 extern MenuSceneState lbl_800E877C;
 extern MenuSceneState* lbl_2_bss_1A823C;
 

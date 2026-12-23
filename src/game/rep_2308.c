@@ -71,7 +71,7 @@ typedef struct {
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
     /* 0x2C50 */ Unk2308Player* _2C50[13];
-} lbl_8036E548;
+} gModelSystem;
 
 extern struct {
     /* 0x000 */ u8 _000[0x10];
@@ -84,10 +84,10 @@ extern struct {
     /* 0x428 */ Vec _428;
     /* 0x434 */ u8 _434[0x467 - 0x434];
     /* 0x467 */ s8 _467;
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
-extern Unk2308Task* lbl_803CC1B8;
-extern u8 lbl_803CBBC0;
+extern Unk2308Task* gCurrentTask;
+extern u8 gFrameBufferIndex;
 
 extern void ACTSetAnimation(Unk2308Actor* actor, void* animBank, char* sequenceName, u16 seqNum, f32 time, f32 speed);
 extern int AnimCursor_Advance(Unk2308Anim*);
@@ -117,7 +117,7 @@ void StadiumFxStarSwingClaimGuarded(s32 idx, u8 starPitchType) {
          g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
         StadiumFxStarSwingClaimSlot(idx);
     }
-    lbl_3_common_bss_35154._467 = starPitchType;
+    gStadiumFx._467 = starPitchType;
 }
 
 // .text:0x000CB284 size:0xC0 mapped:0x8070A318
@@ -125,11 +125,11 @@ void StadiumFxStarSwingUpdateGuarded(s32 idx, s32 windup, f32 proportion) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES ||
         (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY &&
          g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
-        if (lbl_3_common_bss_35154._467 && windup == 35) {
-            lbl_3_common_bss_35154._428.x = lbl_8036E548._2C50[idx]->_34.x;
-            lbl_3_common_bss_35154._428.y = -lbl_8036E548._2C50[idx]->_34.y;
-            lbl_3_common_bss_35154._428.z = lbl_8036E548._2C50[idx]->_34.z;
-            lbl_3_common_bss_35154._3AC |= 0x10;
+        if (gStadiumFx._467 && windup == 35) {
+            gStadiumFx._428.x = gModelSystem._2C50[idx]->_34.x;
+            gStadiumFx._428.y = -gModelSystem._2C50[idx]->_34.y;
+            gStadiumFx._428.z = gModelSystem._2C50[idx]->_34.z;
+            gStadiumFx._3AC |= 0x10;
         }
         StadiumFxStarSwingUpdate(idx, 100.0f * proportion, 100.0f, windup == 30);
     }
@@ -150,11 +150,11 @@ void fn_3_CB1B0(s32 idx, u8 starPitchType, s32 windup) {
          (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY &&
           g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) &&
         windup == 35) {
-        lbl_3_common_bss_35154._467 = starPitchType;
-        lbl_3_common_bss_35154._428.x = lbl_8036E548._2C50[idx]->_34.x;
-        lbl_3_common_bss_35154._428.y = -lbl_8036E548._2C50[idx]->_34.y;
-        lbl_3_common_bss_35154._428.z = lbl_8036E548._2C50[idx]->_34.z;
-        lbl_3_common_bss_35154._3AC |= 0x10;
+        gStadiumFx._467 = starPitchType;
+        gStadiumFx._428.x = gModelSystem._2C50[idx]->_34.x;
+        gStadiumFx._428.y = -gModelSystem._2C50[idx]->_34.y;
+        gStadiumFx._428.z = gModelSystem._2C50[idx]->_34.z;
+        gStadiumFx._3AC |= 0x10;
     }
 }
 
@@ -212,17 +212,17 @@ void ChargePitchFxStart(void) {
 
 // .text:0x000CAE00 size:0x19C mapped:0x80709E94
 void ChargePitchFxTask(void) {
-    Unk2308Task* task = lbl_803CC1B8;
-    Unk2308Player* player = lbl_8036E548._2C50[task->_33];
+    Unk2308Task* task = gCurrentTask;
+    Unk2308Player* player = gModelSystem._2C50[task->_33];
 
     if (task->_34 == 0 && player != NULL) {
-        GraphicAddToDrawList(0, &lbl_3_data_17D18[task->_32][lbl_803CBBC0]);
-        lbl_3_data_17D18[task->_32][lbl_803CBBC0]._24 = task->_30;
-        lbl_3_data_17D18[task->_32][lbl_803CBBC0]._08.x = task->_14.x;
-        lbl_3_data_17D18[task->_32][lbl_803CBBC0]._08.y = task->_14.y;
-        lbl_3_data_17D18[task->_32][lbl_803CBBC0]._08.z = task->_14.z;
-        lbl_3_data_17D18[task->_32][lbl_803CBBC0]._14 = task->_20;
-        if (lbl_80366158._28 == 0) {
+        GraphicAddToDrawList(0, &lbl_3_data_17D18[task->_32][gFrameBufferIndex]);
+        lbl_3_data_17D18[task->_32][gFrameBufferIndex]._24 = task->_30;
+        lbl_3_data_17D18[task->_32][gFrameBufferIndex]._08.x = task->_14.x;
+        lbl_3_data_17D18[task->_32][gFrameBufferIndex]._08.y = task->_14.y;
+        lbl_3_data_17D18[task->_32][gFrameBufferIndex]._08.z = task->_14.z;
+        lbl_3_data_17D18[task->_32][gFrameBufferIndex]._14 = task->_20;
+        if (gSystem._28 == 0) {
             task->_30++;
         }
     } else {
@@ -230,7 +230,7 @@ void ChargePitchFxTask(void) {
         fn_800B0A14_removeQueue();
     }
 
-    if (task->_30 >= lbl_3_common_bss_35154._0D8[0]._18) {
+    if (task->_30 >= gStadiumFx._0D8[0]._18) {
         lbl_3_data_17D10[task->_32] = NULL;
         fn_800B0A14_removeQueue();
     }
@@ -246,13 +246,13 @@ void ChargePitchFxDraw(Unk2308Draw* draw) {
     s32 i;
 
     scale = lbl_3_data_17D08[0] / 100000.0f;
-    model = &lbl_3_common_bss_35154._010->_C4;
-    ids[0] = lbl_3_common_bss_35154._0D8[0]._20;
-    anims[0] = &lbl_3_common_bss_35154._0D8[0];
-    ids[1] = lbl_3_common_bss_35154._0D8[1]._20;
-    anims[1] = &lbl_3_common_bss_35154._0D8[1];
-    ids[2] = lbl_3_common_bss_35154._0D8[2]._20;
-    anims[2] = &lbl_3_common_bss_35154._0D8[2];
+    model = &gStadiumFx._010->_C4;
+    ids[0] = gStadiumFx._0D8[0]._20;
+    anims[0] = &gStadiumFx._0D8[0];
+    ids[1] = gStadiumFx._0D8[1]._20;
+    anims[1] = &gStadiumFx._0D8[1];
+    ids[2] = gStadiumFx._0D8[2]._20;
+    anims[2] = &gStadiumFx._0D8[2];
 
     PSMTXQuat(mtx, &draw->_14);
     PSMTXScaleApply(mtx, mtx, scale, scale, scale);

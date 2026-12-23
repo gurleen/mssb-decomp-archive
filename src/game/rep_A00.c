@@ -48,7 +48,7 @@ typedef struct {
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C50];
     /* 0x2C50 */ UnkA00Actor* _2C50[13];
-} lbl_8036E548;
+} gModelSystem;
 
 typedef struct {
     /* 0x000 */ Vec _000;
@@ -118,7 +118,7 @@ typedef struct {
     /* 0x22 */ u16 _22;
 } UnkA00Task;
 
-extern UnkA00Task* lbl_803CC1B8;
+extern UnkA00Task* gCurrentTask;
 
 extern struct {
     /* 0x00 */ f32 _00;
@@ -446,7 +446,7 @@ void CutsceneSpawnActor(int id, BOOL queue) {
 
     lbl_3_common_bss_1323C->cues[idx] = id;
     if (idx <= 8) {
-        actor = lbl_8036E548._2C50[idx];
+        actor = gModelSystem._2C50[idx];
         if (cue->_19 == 0) {
             memcpy(&g_Fielders[idx]._000, &cue->_00, sizeof(Vec));
             if (actor != NULL) {
@@ -466,7 +466,7 @@ void CutsceneSpawnActor(int id, BOOL queue) {
         lbl_3_common_bss_1323C->_261[idx] = 1;
         lbl_3_common_bss_1323C->_26E[idx] = 1;
     } else if (idx <= 12) {
-        actor = lbl_8036E548._2C50[idx];
+        actor = gModelSystem._2C50[idx];
         if (idx == 10) {
             if (actor == NULL) {
                 return;
@@ -545,7 +545,7 @@ void CutsceneUpdateActors(void) {
     Vec offset;
 
     for (i = 0; i < 13; i++) {
-        actor = lbl_8036E548._2C50[i];
+        actor = gModelSystem._2C50[i];
         if (actor == NULL) {
             continue;
         }
@@ -625,7 +625,7 @@ void GameTickBatterCelebration(void) {
 
     switch (logic->_125) {
     case 0:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             g_pCamera->_AAA = 1;
             g_pCamera->_AAE = 2;
             fn_800B0A5C_insertQueue(fn_3_21DE4, 6);
@@ -687,9 +687,9 @@ void GameTickBatterCelebration(void) {
         }
         break;
     }
-    actor = lbl_8036E548._2C50[9];
+    actor = gModelSystem._2C50[9];
     if (actor->_062 == 0x3A &&
-        actor->_06A == lbl_3_data_7F7C.bySet[lbl_800E8558[g_Batter.charID].set][2]) {
+        actor->_06A == lbl_3_data_7F7C.bySet[gCharInfoTable[g_Batter.charID].set][2]) {
         PlayCharVoice(g_Batter.charID, 0);
     }
 }
@@ -703,7 +703,7 @@ void GameTickHomerunEnd(void) {
 
     switch (logic->_125) {
     case 0:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             changeScene(1, 6);
             logic->_125 = 1;
             g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
@@ -753,9 +753,9 @@ void GameTickHomerunEnd(void) {
         }
         break;
     }
-    actor = lbl_8036E548._2C50[9];
+    actor = gModelSystem._2C50[9];
     if (actor->_062 == 0x3C &&
-        actor->_06A == lbl_3_data_7F7C.bySet[lbl_800E8558[g_Batter.charID].set][0]) {
+        actor->_06A == lbl_3_data_7F7C.bySet[gCharInfoTable[g_Batter.charID].set][0]) {
         PlayCharVoice(g_Batter.charID, 0);
     }
 }
@@ -763,14 +763,14 @@ void GameTickHomerunEnd(void) {
 // .text:0x00023890 size:0x45C mapped:0x80662924
 void GameTickHomerunLap(void) {
     int i;
-    UnkA00Task* task = lbl_803CC1B8;
+    UnkA00Task* task = gCurrentTask;
     GameControlsStruct* logic = &g_GameLogic;
     GameInitVariables* settings = &g_d_GameSettings;
     UnkA00Task* fade;
 
     switch (logic->_125) {
     case 0:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             g_pCamera->_AAA = 1;
             g_pCamera->_AAE = 2;
             fn_800B0A5C_insertQueue(fn_3_21DE4, 6);
@@ -800,12 +800,12 @@ void GameTickHomerunLap(void) {
         }
         if (FindPadPressed(1, 0x1100) && lbl_3_common_bss_1323C->_23C < lbl_3_common_bss_1323C->_23E - 31 &&
             settings->GameModeSelected != GAME_TYPE_DEMO && g_GameLogic.FrameCountOfCurrentAtBat_Copy > 60 &&
-            lbl_3_common_bss_32724._B1 == 0) {
+            gGameScene._B1 == 0) {
             lbl_3_common_bss_1323C->_27C = 1;
             lbl_3_common_bss_1323C->_23C = lbl_3_common_bss_1323C->_23E - 31;
         }
         if (lbl_3_common_bss_1323C->_23C == lbl_3_common_bss_1323C->_23E - 31) {
-            lbl_3_common_bss_32724._B1 = 1;
+            gGameScene._B1 = 1;
         }
         if (lbl_3_common_bss_1323C->_23C == lbl_3_common_bss_1323C->_23E) {
             logic->_125 = 5;
@@ -851,7 +851,7 @@ void GameTickStarChanceVs(void) {
 
     switch (logic->_125) {
     case 0:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             if (g_GameLogic.playOverInd == 0 && !fn_3_21F14()) {
                 lbl_3_common_bss_1323C->active = 0;
                 changeScene(1, 6);
@@ -919,7 +919,7 @@ void fn_3_230D4(void) {
 
     switch (logic->_125) {
     case 0:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             changeScene(1, 6);
             CutsceneEnd();
             CameraScriptStop();
@@ -973,9 +973,9 @@ void GameTickChampionship(void) {
 
     switch (logic->_125) {
     case 0:
-        if (lbl_803C6CF8.transfer.idle == 1) {
+        if (gDvdSys.transfer.idle == 1) {
             ParticleFreeKind25();
-            lbl_3_common_bss_32724._9A = 0;
+            gGameScene._9A = 0;
             logic->_125 = 1;
         }
         break;
@@ -1013,20 +1013,20 @@ void GameTickChampionship(void) {
             if (lbl_3_common_bss_1323C->_280 == 1 && g_GameLogic.FrameCountOfCurrentAtBat_Copy > 60) {
                 lbl_3_common_bss_1323C->_23C = lbl_3_common_bss_1323C->_23E - 92;
                 changeScene(3, 0x5A);
-                lbl_3_common_bss_34C58._2A = 1;
-                lbl_3_common_bss_34C58._24 = 0x5A;
+                gMusicState._2A = 1;
+                gMusicState._24 = 0x5A;
             }
         } else if (lbl_3_common_bss_1323C->_23C == lbl_3_common_bss_1323C->_23E - 91) {
             changeScene(3, 0x5A);
-            lbl_3_common_bss_34C58._2A = 1;
-            lbl_3_common_bss_34C58._24 = 0x5A;
+            gMusicState._2A = 1;
+            gMusicState._24 = 0x5A;
         }
         if (lbl_3_common_bss_1323C->_23C == lbl_3_common_bss_1323C->_23E) {
             logic->_125 = 4;
         }
         break;
     case 4:
-        if (lbl_8037169C._13) {
+        if (gScreenFade._13) {
             CutsceneEnd();
             CameraScriptStop();
             CameraScriptClearFov();
@@ -1040,7 +1040,7 @@ void GameTickChampionship(void) {
     }
     team = lbl_3_common_bss_37400._40;
     charID = inMemRoster[team][g_GameLogic.Team_CaptainRosterLoc[team]].stats.CharID;
-    if (lbl_3_common_bss_1323C->_23C == lbl_3_data_7F7C.bySet[lbl_800E8558[charID].set][3]) {
+    if (lbl_3_common_bss_1323C->_23C == lbl_3_data_7F7C.bySet[gCharInfoTable[charID].set][3]) {
         PlayCharVoice(charID, 7);
     }
 }
@@ -1141,7 +1141,7 @@ void CutsceneResetForHalfInning(void) {
 
 // .text:0x0002281C size:0x34 mapped:0x806618B0
 BOOL fn_3_2281C(int i) {
-    UnkA00Actor* actor = lbl_8036E548._2C50[i];
+    UnkA00Actor* actor = gModelSystem._2C50[i];
 
     if (actor == NULL) {
         return TRUE;
@@ -1158,10 +1158,10 @@ BOOL fn_3_2273C(int unused) {
 
     for (i = 0; i < 9; i++) {
         if (g_Fielders[i]._218 == 0) {
-            if (lbl_8036E548._2C50[i] == NULL) {
+            if (gModelSystem._2C50[i] == NULL) {
                 return TRUE;
             }
-            if (lbl_8036E548._2C50[i]->_068 == 0) {
+            if (gModelSystem._2C50[i]->_068 == 0) {
                 return TRUE;
             }
         }
@@ -1321,8 +1321,8 @@ BOOL fn_3_21F14(void) {
                     g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] == g_Pitcher.charID) {
                     lbl_3_data_2398[p->_260]._3C = 1;
                 }
-                lbl_3_common_bss_32724._AE = 1;
-                lbl_3_common_bss_32724._AF = g_Pitcher.rosterID;
+                gGameScene._AE = 1;
+                gGameScene._AF = g_Pitcher.rosterID;
             }
         }
         p->_27B = lbl_3_data_2398[p->_260]._30;
@@ -1333,7 +1333,7 @@ BOOL fn_3_21F14(void) {
 
 // .text:0x00021DE4 size:0x130 mapped:0x80660E78
 void fn_3_21DE4(void) {
-    UnkA00Task* task = lbl_803CC1B8;
+    UnkA00Task* task = gCurrentTask;
 
     switch (lbl_3_bss_9C) {
     case 0:
@@ -1374,7 +1374,7 @@ void fn_3_21DE4(void) {
 
 // .text:0x00021C90 size:0x154 mapped:0x80660D24
 void fn_3_21C90(void) {
-    UnkA00Task* task = lbl_803CC1B8;
+    UnkA00Task* task = gCurrentTask;
 
     switch (lbl_3_bss_A0[0]) {
     case 0:

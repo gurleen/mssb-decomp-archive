@@ -20,14 +20,14 @@ HANDLERS = {2: "fn_800494CC", 3: "fn_80049220"}
 # State read or written by the two handlers. Keep the large, unrelated roster out of each snapshot.
 REGIONS = {
     "settings": ("g_d_GameSettings", 0, 0x58),
-    "ports": ("lbl_8034E9A0", 0x46F8, 4),
-    "pads": ("lbl_8034E9A0", 0x472C, 12),
-    "flags": ("lbl_8034E9A0", 0x48B0, 4),
-    "screen": ("lbl_8034E978", 0, 0x28),
+    "ports": ("gGameSetup", 0x46F8, 4),
+    "pads": ("gGameSetup", 0x472C, 12),
+    "flags": ("gGameSetup", 0x48B0, 4),
+    "screen": ("gScreenBanner", 0, 0x28),
     "cursors": ("lbl_803C5EE0", 0, 0x16),
     "menu": ("lbl_803C5F04", 0, 0x70),
-    "lock": ("lbl_803C66B0", 0, 0x64),
-    "sounds": ("lbl_803C6714", 0, 0x10),
+    "lock": ("gPadStep", 0, 0x64),
+    "sounds": ("gLoopSounds", 0, 0x10),
     "back": ("lbl_803CBCF0", 0, 4),
 }
 BUTTONS = (0, 1, 2, 4, 8, 12, 0x20, 0x40, 0x100, 0x200, 0x300, 0x208)

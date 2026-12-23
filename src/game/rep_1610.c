@@ -27,8 +27,8 @@ typedef struct {
     /* 0x04 */ u8 _04[0x8 - 0x4];
 } UnkSpriteRef1610; // size: 0x8
 
-extern UnkSpriteRef1610 lbl_80371C30[];
-extern void* lbl_803CC1B8;
+extern UnkSpriteRef1610 gSlotTable[];
+extern void* gCurrentTask;
 
 extern SpaniDesc lbl_3_data_D5B8[4];
 
@@ -39,32 +39,32 @@ extern void fn_800B0A14_removeQueue(void);
 
 // .text:0x000912B4 size:0x188 mapped:0x806D0348
 void HudOutsCreate(void) {
-    UnkTask1610* task = lbl_803CC1B8;
+    UnkTask1610* task = gCurrentTask;
     s32 i;
 
     SlotTaskCreate(task, lbl_3_data_D5B8);
     task->_1C = 9;
     for (i = 1; i < 3; i++) {
-        lbl_80371C30[task->_14 + i]._00->_5C = (i - 1) << 16;
+        gSlotTable[task->_14 + i]._00->_5C = (i - 1) << 16;
     }
 
     HudOutsRefresh(task);
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         for (i = 0; i < 3; i++) {
-            lbl_80371C30[task->_14 + i]._00->_4C = 56.0f;
+            gSlotTable[task->_14 + i]._00->_4C = 56.0f;
         }
     }
     task->_18 = 0;
-    ((UnkTask1610*)lbl_803CC1B8)->_00 = HudOutsUpdate;
+    ((UnkTask1610*)gCurrentTask)->_00 = HudOutsUpdate;
 }
 
 // .text:0x000911A8 size:0x10C mapped:0x806D023C
 void HudOutsUpdate(void) {
-    UnkTask1610* task = lbl_803CC1B8;
+    UnkTask1610* task = gCurrentTask;
 
-    if (lbl_3_common_bss_32724._96 != 0 || g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
-        lbl_3_common_bss_32724._97 = 0;
+    if (gGameScene._96 != 0 || g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
+        gGameScene._97 = 0;
         SlotTaskRelease(task);
         fn_800B0A14_removeQueue();
         return;

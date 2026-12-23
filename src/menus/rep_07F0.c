@@ -52,17 +52,17 @@ extern struct {
     /* 0x162839 */ u8 _162839;
     /* 0x16283A */ u8 _16283A[0x162992 - 0x16283A];
     /* 0x162992 */ u8 _162992;
-} *lbl_2_bss_1A8234;
+} *gMenuGrid;
 
 extern struct {
     /* 0x00000 */ u8 _00000[0x32A86];
     /* 0x32A86 */ u8 _32A86;
-} *lbl_2_bss_1A8230;
+} *gMenuGrid2;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0x441C];
     /* 0x441C */ u8 _441C;
-} *lbl_2_bss_1A8248;
+} *gMissionTracker;
 
 extern struct {
     /* 0x000000 */ u8 _000000[0x1976B0];
@@ -78,10 +78,10 @@ extern struct {
     /* 0x19783F */ u8 _19783F;
     /* 0x197840 */ u8 _197840[0x197863 - 0x197840];
     /* 0x197863 */ s8 _197863;
-} *lbl_2_bss_1A824C;
+} *gMenuScene;
 
 extern s32 lbl_803CB858[2];
-extern void* lbl_803CC1B8;
+extern void* gCurrentTask;
 
 extern void fn_800B0A14_removeQueue(void);
 extern void SetActiveMovie(void* arg0);
@@ -174,7 +174,7 @@ void fn_2_37D70(void) {}
 
 // .text:0x000379D0 size:0x3A0
 void MenuMoviePlayTask(void) {
-    UnkTask07F0* task = lbl_803CC1B8;
+    UnkTask07F0* task = gCurrentTask;
     UnkTask07F0* child;
     u8 busy;
 
@@ -188,11 +188,11 @@ void MenuMoviePlayTask(void) {
         GXSetCopyClear(lbl_2_data_12270, 0xFFFFFF);
         changeScene(1, 6);
         MenuSceneSelectTextFile(4);
-        lbl_2_bss_1A8234->_162992 = 0;
-        lbl_2_bss_1A8230->_32A86 = 0;
+        gMenuGrid->_162992 = 0;
+        gMenuGrid2->_32A86 = 0;
         MenuClearGridCells();
         MovieSpawnGrid();
-        lbl_2_bss_1A824C->_1976E4 = 360;
+        gMenuScene->_1976E4 = 360;
         lbl_2_bss_15A0._00 = 0;
         task->_28 = 2;
         break;
@@ -200,7 +200,7 @@ void MenuMoviePlayTask(void) {
         task->_28 = 3;
         break;
     case 3:
-        if (lbl_8037169C._12) {
+        if (gScreenFade._12) {
             child = fn_800B0A5C_insertQueue(MenuMovieLoadTask, 2);
             child->_28 = 0;
             task->_10 = 0;
@@ -211,15 +211,15 @@ void MenuMoviePlayTask(void) {
         if (task->_10 != 0) {
             if (lbl_2_bss_15A0._00) {
                 changeScene(3, 6);
-                lbl_2_bss_1A8234->_162838 = 1;
-                lbl_2_bss_1A8234->_162839 = 1;
-                lbl_2_bss_1A8234->_162835 = 1;
-                lbl_2_bss_1A8234->_162837 = 1;
+                gMenuGrid->_162838 = 1;
+                gMenuGrid->_162839 = 1;
+                gMenuGrid->_162835 = 1;
+                gMenuGrid->_162837 = 1;
                 task->_28 = 7;
                 break;
             }
             PlayStreamTrack(11);
-            if (lbl_2_bss_1A8248->_441C == 5) {
+            if (gMissionTracker->_441C == 5) {
                 MenuScriptLoad(1);
             } else {
                 MenuScriptLoad(0);
@@ -233,16 +233,16 @@ void MenuMoviePlayTask(void) {
     case 5:
         busy = StreamFadeInStep(0x78, 0x7F);
         if (task->_10 == 1) {
-            lbl_2_bss_1A824C->_19783F = 0;
+            gMenuScene->_19783F = 0;
             changeScene(3, 6);
-            lbl_2_bss_1A8234->_162838 = 1;
-            lbl_2_bss_1A8234->_162839 = 1;
-            lbl_2_bss_1A8234->_162835 = 1;
-            lbl_2_bss_1A8234->_162837 = 1;
+            gMenuGrid->_162838 = 1;
+            gMenuGrid->_162839 = 1;
+            gMenuGrid->_162835 = 1;
+            gMenuGrid->_162837 = 1;
             task->_28 = 6;
         }
-        if ((lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & PAD_BUTTON_START) && busy == 0) {
-            lbl_2_bss_1A824C->_19783F = 1;
+        if ((gPadStates[gMenuScene->_197863].pressed & PAD_BUTTON_START) && busy == 0) {
+            gMenuScene->_19783F = 1;
         }
         break;
     case 6:
@@ -251,17 +251,17 @@ void MenuMoviePlayTask(void) {
         }
         break;
     case 7:
-        if (lbl_8037169C._13) {
+        if (gScreenFade._13) {
             StreamCommandSync(3);
             GXSetCopyClear(lbl_2_data_12270, 0xFFFFFF);
-            lbl_2_bss_1A8234->_162992 = 1;
-            lbl_2_bss_1A8230->_32A86 = 1;
+            gMenuGrid->_162992 = 1;
+            gMenuGrid2->_32A86 = 1;
             task->_28 = 8;
         }
         break;
     case 8:
         fn_2_4E8E0();
-        ((UnkTask07F0*)lbl_803CC1B8)->_0C->_10 = 1;
+        ((UnkTask07F0*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
         break;
@@ -271,15 +271,15 @@ void MenuMoviePlayTask(void) {
 // .text:0x00037630 size:0x3A0
 void MenuMovieLoadTask(void) {
     UnkWork07F0* work = &lbl_2_bss_15A0;
-    UnkTask07F0* task = lbl_803CC1B8;
+    UnkTask07F0* task = gCurrentTask;
     u32 size;
 
     switch (task->_28) {
     case 0:
-        lbl_2_bss_1A824C->_1976B0 = 0;
-        lbl_2_bss_1A824C->_1976B4 = 0;
-        lbl_2_bss_1A824C->_1976B8 = 0;
-        lbl_2_bss_1A824C->_1976BC = 0;
+        gMenuScene->_1976B0 = 0;
+        gMenuScene->_1976B4 = 0;
+        gMenuScene->_1976B8 = 0;
+        gMenuScene->_1976BC = 0;
         MenuSaveHeapBounds();
         work->_10 = _OSAllocFromHeap(0x20, 0x1C0);
         memset(work->_10, 0, 0x1C0);
@@ -304,30 +304,30 @@ void MenuMovieLoadTask(void) {
         }
         break;
     case 3:
-        if (lbl_803C77B8[lbl_2_bss_1A824C->_197863].pressed & PAD_BUTTON_START) {
+        if (gPadStates[gMenuScene->_197863].pressed & PAD_BUTTON_START) {
             work->_00 = 1;
             MovieStop(work->_10);
             task->_28++;
             break;
         }
-        lbl_2_bss_1A824C->_1976B4++;
+        gMenuScene->_1976B4++;
         MovieUpdateFrameTask();
         if (MovieThreadsIdle() == 1) {
-            lbl_2_bss_1A824C->_1976B0++;
-            if (lbl_2_bss_1A824C->_1976B0 == lbl_2_data_34E0[lbl_2_bss_1A8248->_441C == 5][lbl_2_bss_1A824C->_1976B8]._00 &&
-                lbl_2_bss_1A824C->_1976BC == 0 &&
-                lbl_2_data_34E0[lbl_2_bss_1A8248->_441C == 5][lbl_2_bss_1A824C->_1976B8]._00 != -1)
+            gMenuScene->_1976B0++;
+            if (gMenuScene->_1976B0 == lbl_2_data_34E0[gMissionTracker->_441C == 5][gMenuScene->_1976B8]._00 &&
+                gMenuScene->_1976BC == 0 &&
+                lbl_2_data_34E0[gMissionTracker->_441C == 5][gMenuScene->_1976B8]._00 != -1)
             {
-                lbl_2_bss_1A824C->_19774C = lbl_2_data_34E0[lbl_2_bss_1A8248->_441C == 5][lbl_2_bss_1A824C->_1976B8]._08;
-                lbl_2_bss_1A824C->_1976BC = 1;
-                lbl_2_bss_1A8234->_16264E = 1;
-            } else if (lbl_2_bss_1A824C->_1976B0 == lbl_2_data_34E0[lbl_2_bss_1A8248->_441C == 5][lbl_2_bss_1A824C->_1976B8]._04 &&
-                       lbl_2_bss_1A824C->_1976BC == 1 &&
-                       lbl_2_data_34E0[lbl_2_bss_1A8248->_441C == 5][lbl_2_bss_1A824C->_1976B8]._00 != -1)
+                gMenuScene->_19774C = lbl_2_data_34E0[gMissionTracker->_441C == 5][gMenuScene->_1976B8]._08;
+                gMenuScene->_1976BC = 1;
+                gMenuGrid->_16264E = 1;
+            } else if (gMenuScene->_1976B0 == lbl_2_data_34E0[gMissionTracker->_441C == 5][gMenuScene->_1976B8]._04 &&
+                       gMenuScene->_1976BC == 1 &&
+                       lbl_2_data_34E0[gMissionTracker->_441C == 5][gMenuScene->_1976B8]._00 != -1)
             {
-                lbl_2_bss_1A8234->_162838 = 1;
-                lbl_2_bss_1A824C->_1976B8++;
-                lbl_2_bss_1A824C->_1976BC = 0;
+                gMenuGrid->_162838 = 1;
+                gMenuScene->_1976B8++;
+                gMenuScene->_1976BC = 0;
             }
         }
         if (MovieIsStopped(work->_10)) {
@@ -344,7 +344,7 @@ void MenuMovieLoadTask(void) {
         break;
     case 5:
         MenuRestoreHeapBounds();
-        ((UnkTask07F0*)lbl_803CC1B8)->_0C->_10 = 1;
+        ((UnkTask07F0*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
         break;
@@ -354,7 +354,7 @@ void MenuMovieLoadTask(void) {
 // .text:0x00037460 size:0x1D0
 void MenuMovieOpenTask(void) {
     UnkWork07F0* work = &lbl_2_bss_15A0;
-    UnkTask07F0* task = lbl_803CC1B8;
+    UnkTask07F0* task = gCurrentTask;
     u32 size;
 
     switch (task->_28) {
@@ -398,7 +398,7 @@ void MenuMovieOpenTask(void) {
         break;
     case 5:
         MenuRestoreHeapBounds();
-        ((UnkTask07F0*)lbl_803CC1B8)->_0C->_10 = 1;
+        ((UnkTask07F0*)gCurrentTask)->_0C->_10 = 1;
         fn_800B0A14_removeQueue();
         task->_28 = 0;
         break;

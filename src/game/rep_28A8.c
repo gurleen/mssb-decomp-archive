@@ -78,9 +78,9 @@ extern struct {
     /* 0x307A */ u8 _307A;
     /* 0x307B */ u8 _307B[0x307E - 0x307B];
     /* 0x307E */ u8 _307E;
-} lbl_8036E548;
+} gModelSystem;
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 gSfxVolumes[0x10];
 extern u16 lbl_3_data_81DC[16];
 extern u8 lbl_3_data_8404[6][15][2];
 extern u8 lbl_3_data_84B8[30][2];
@@ -264,14 +264,14 @@ void ToyFieldTick(void) {
         break;
     case GAME_STATUS_HOW_TO_PLAY_SCREEN:
         lbl_803CBC3C[0] = 1;
-        if (lbl_3_common_bss_34C90._012 < 0x7FFE) {
-            lbl_3_common_bss_34C90._012++;
+        if (g_PracticePauseMenu._012 < 0x7FFE) {
+            g_PracticePauseMenu._012++;
         } else {
-            lbl_3_common_bss_34C90._012 = 0x7FFF;
+            g_PracticePauseMenu._012 = 0x7FFF;
         }
-        lbl_3_common_bss_34C90._004 = g_Controls[lbl_3_common_bss_34C90._000].buttonInput;
-        lbl_3_common_bss_34C90._006 = g_Controls[lbl_3_common_bss_34C90._000].newButtonInput;
-        lbl_3_common_bss_34C90._008 = g_Controls[lbl_3_common_bss_34C90._000].repeatButtonInput;
+        g_PracticePauseMenu._004 = g_Controls[g_PracticePauseMenu._000].buttonInput;
+        g_PracticePauseMenu._006 = g_Controls[g_PracticePauseMenu._000].newButtonInput;
+        g_PracticePauseMenu._008 = g_Controls[g_PracticePauseMenu._000].repeatButtonInput;
         fn_3_ACAF8();
         break;
     }
@@ -288,8 +288,8 @@ void ToyFieldTick(void) {
             g_Minigame.miniGameCurrentPoints[i] = 0;
         }
     }
-    if (lbl_3_common_bss_34C58._30) {
-        lbl_3_common_bss_34C58._30--;
+    if (gMusicState._30) {
+        gMusicState._30--;
     }
     MinigameRankPlayers();
 }
@@ -327,7 +327,7 @@ void ToyFieldEnter(void) {
         g_Minigame.minigameControlStruct.cpuControlled[i] = 0;
     }
     g_Minigame.miniGameNumberOfParticipants = 0;
-    lbl_3_common_bss_34C58._30 = 0;
+    gMusicState._30 = 0;
     ToyFieldInitMatch();
     if (!g_d_GameSettings.exhibitionMatchInd) {
         g_Minigame._190A = 1;
@@ -437,9 +437,9 @@ void ToyFieldGameStartStep(void) {
         if (!g_d_GameSettings.exhibitionMatchInd) {
             g_Minigame.toyField_selectedTurns = lbl_3_data_189A4[5];
         }
-        lbl_8036E548._307E = 1;
-        lbl_8036E548._2D8E = 0;
-        lbl_8036E548._307A = 3;
+        gModelSystem._307E = 1;
+        gModelSystem._2D8E = 0;
+        gModelSystem._307A = 3;
         if (g_Minigame._190A) {
             g_GameLogic._125 = 1;
         } else {
@@ -466,7 +466,7 @@ void ToyFieldGameStartStep(void) {
             } else {
                 g_GameLogic._125 = 4;
             }
-            lbl_3_common_bss_34C58._2C = 0;
+            gMusicState._2C = 0;
         }
         break;
     case 4:
@@ -475,13 +475,13 @@ void ToyFieldGameStartStep(void) {
         }
         break;
     case 6:
-        if (lbl_8037169C._12 && (g_GameLogic.FrameCountOfCurrentPitch >= 240 || CameraMovieIsDone()) && FindPadPressed(1, 0x1300)) {
+        if (gScreenFade._12 && (g_GameLogic.FrameCountOfCurrentPitch >= 240 || CameraMovieIsDone()) && FindPadPressed(1, 0x1300)) {
             g_GameLogic._125 = 7;
         }
         break;
     case 7:
         changeScene(3, 6);
-        if (lbl_8037169C._13) {
+        if (gScreenFade._13) {
             CameraScriptStop();
             CameraScriptClearFov();
             g_GameLogic._125 = 8;
@@ -491,7 +491,7 @@ void ToyFieldGameStartStep(void) {
         fn_3_E1964();
         g_Minigame._1A38 = 0;
         g_Minigame._19A2 = 0;
-        lbl_8036E548._307A = 1;
+        gModelSystem._307A = 1;
         SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
         break;
     }
@@ -508,7 +508,7 @@ void ToyFieldNextInning(void) {
     g_Scores._AC = GetInningStage(++g_Scores._00);
     g_Strikes.outs = 0;
     g_Strikes.storedOuts = 0;
-    lbl_3_common_bss_32724._D5 = 1;
+    gGameScene._D5 = 1;
     g_Minigame.turnNumberWithinRound = 0;
     g_Minigame._190D = 3;
     g_Minigame.panelHitInd = 0;
@@ -739,7 +739,7 @@ void ToyFieldPlayInit(void) {
     g_Strikes.outs = 0;
     g_Strikes.storedOuts = 0;
     g_Ball.totalFramesAtPlay = 0;
-    lbl_3_common_bss_34C90._1D5 = 0;
+    g_PracticePauseMenu._1D5 = 0;
     g_Scores._C5 = 0;
     g_Minigame.turnOverStatus = 0;
     g_Minigame.pointsTargetReachedInd = 0;
@@ -816,7 +816,7 @@ void fn_3_DE610(void) {
     g_Minigame._19A5 = 1;
     if ((g_Minigame.rosterID != g_Minigame._19C6 || g_Minigame.minigameControlStruct._1C[g_Minigame.rosterID] == 1) &&
         g_Minigame.toyField_turnNumber >= g_Minigame.toyField_selectedTurns) {
-        lbl_3_common_bss_34C90._1D2 = 0;
+        g_PracticePauseMenu._1D2 = 0;
         SetGameStatus(GAME_STATUS_MVP_END_GAME);
     } else if (g_Minigame.toyField_turnNumber < g_Minigame.toyField_selectedTurns && g_Minigame.toyField_turnNumber % 10 == 0) {
         SetGameStatus(GAME_STATUS_INNING_TRANSITION);
@@ -883,10 +883,10 @@ void ToyFieldAwardPoints(int type) {
 
 // .text:0x000DDFA0 size:0x368 mapped:0x8071D034
 void ToyFieldAtBat(void) {
-    if (g_Pitcher.pitchTotalTimeCounter <= 0 && !lbl_3_common_bss_34C90._1D5) {
+    if (g_Pitcher.pitchTotalTimeCounter <= 0 && !g_PracticePauseMenu._1D5) {
         ToyFieldCheckPausePressed();
     }
-    if (lbl_3_common_bss_34C90._1D5) {
+    if (g_PracticePauseMenu._1D5) {
         fn_3_DCED0();
     } else {
         PitcherUpdate();
@@ -1019,7 +1019,7 @@ void ToyFieldLiveBallCountdown(void) {
                     g_Minigame._1914_arr[i] = 0;
                 }
             }
-            if (lbl_800EF808._398 == 1) {
+            if (gSoundSystem._398 == 1) {
                 playStadiumSound(0x1A);
             }
         }
@@ -1127,7 +1127,7 @@ void ToyFieldInningTransition(void) {
         }
         break;
     case 2:
-        if (lbl_8037169C._13) {
+        if (gScreenFade._13) {
             CameraScriptStop();
             CameraScriptClearFov();
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
@@ -1162,13 +1162,13 @@ void ToyFieldEndOfGameStep(void) {
         }
         break;
     case 3:
-        lbl_3_common_bss_34C90._1D1 = 0;
-        lbl_3_common_bss_34C90._1D2 = 0;
+        g_PracticePauseMenu._1D1 = 0;
+        g_PracticePauseMenu._1D2 = 0;
         SetGameStatus(0x22);
         break;
     case 4:
         changeScene(4, 6);
-        if (lbl_8037169C._13) {
+        if (gScreenFade._13) {
             g_GameLogic._125 = 10;
         }
         break;
@@ -1190,8 +1190,8 @@ void ToyFieldCheckPausePressed(void) {
     for (i = 0; i < g_Minigame.miniGameNumberOfParticipants; i++) {
         if (g_Minigame.minigameControlStruct.characterIndex[i] >= 0 && !g_Minigame.minigameControlStruct.cpuControlled[i] &&
             (g_Controls[g_Minigame.minigameControlStruct.characterIndex[i]].newButtonInput & INPUT_BUTTON_START)) {
-            lbl_3_common_bss_34C90._1D5 = 1;
-            lbl_3_common_bss_34C90._000 = g_Minigame.minigameControlStruct.characterIndex[i];
+            g_PracticePauseMenu._1D5 = 1;
+            g_PracticePauseMenu._000 = g_Minigame.minigameControlStruct.characterIndex[i];
             PauseMenuSetState(0);
             QueuePlayCall(14, 0);
             break;
@@ -1201,13 +1201,13 @@ void ToyFieldCheckPausePressed(void) {
 
 // .text:0x000DCED0 size:0x74 mapped:0x8071BF64
 void fn_3_DCED0(void) {
-    if (lbl_3_common_bss_34C90._00C < 0x7FFE) {
-        lbl_3_common_bss_34C90._00C++;
+    if (g_PracticePauseMenu._00C < 0x7FFE) {
+        g_PracticePauseMenu._00C++;
     } else {
-        lbl_3_common_bss_34C90._00C = 0x7FFF;
+        g_PracticePauseMenu._00C = 0x7FFF;
     }
     lbl_803CBC3C[0] = 1;
-    if (lbl_3_common_bss_34C90._00C > 60) {
+    if (g_PracticePauseMenu._00C > 60) {
         PauseMenuSetState(1);
         SetGameStatus(GAME_STATUS_PAUSED);
     } else {
@@ -1217,57 +1217,57 @@ void fn_3_DCED0(void) {
 
 // .text:0x000DCC80 size:0x250 mapped:0x8071BD14
 void ToyFieldPauseStep(void) {
-    if (lbl_3_common_bss_34C90._00C < 0x7FFE) {
-        lbl_3_common_bss_34C90._00C++;
+    if (g_PracticePauseMenu._00C < 0x7FFE) {
+        g_PracticePauseMenu._00C++;
     } else {
-        lbl_3_common_bss_34C90._00C = 0x7FFF;
+        g_PracticePauseMenu._00C = 0x7FFF;
     }
-    if (lbl_3_common_bss_34C90._012 < 0x7FFE) {
-        lbl_3_common_bss_34C90._012++;
+    if (g_PracticePauseMenu._012 < 0x7FFE) {
+        g_PracticePauseMenu._012++;
     } else {
-        lbl_3_common_bss_34C90._012 = 0x7FFF;
+        g_PracticePauseMenu._012 = 0x7FFF;
     }
     lbl_803CBC3C[0] = 1;
-    lbl_3_common_bss_34C90._004 = g_Controls[lbl_3_common_bss_34C90._000].buttonInput;
-    lbl_3_common_bss_34C90._006 = g_Controls[lbl_3_common_bss_34C90._000].newButtonInput;
-    lbl_3_common_bss_34C90._008 = g_Controls[lbl_3_common_bss_34C90._000].repeatButtonInput;
-    switch (lbl_3_common_bss_34C90._1D2) {
+    g_PracticePauseMenu._004 = g_Controls[g_PracticePauseMenu._000].buttonInput;
+    g_PracticePauseMenu._006 = g_Controls[g_PracticePauseMenu._000].newButtonInput;
+    g_PracticePauseMenu._008 = g_Controls[g_PracticePauseMenu._000].repeatButtonInput;
+    switch (g_PracticePauseMenu._1D2) {
     case 0:
-        lbl_3_common_bss_34C90._1DA = 0;
-        lbl_3_common_bss_34C90._1D5 = 0;
-        lbl_3_common_bss_34C90._1D0 = 0x11;
-        lbl_3_common_bss_34C90._1D2 = 1;
+        g_PracticePauseMenu._1DA = 0;
+        g_PracticePauseMenu._1D5 = 0;
+        g_PracticePauseMenu._1D0 = 0x11;
+        g_PracticePauseMenu._1D2 = 1;
         break;
     case 1:
-        lbl_3_common_bss_34C90._012 = 0;
-        lbl_3_common_bss_34C90._1D2 = 2;
+        g_PracticePauseMenu._012 = 0;
+        g_PracticePauseMenu._1D2 = 2;
         break;
     case 2:
-        if (lbl_3_common_bss_34C90._012 >= 20) {
-            lbl_3_common_bss_34C90._1D2 = 3;
+        if (g_PracticePauseMenu._012 >= 20) {
+            g_PracticePauseMenu._1D2 = 3;
         }
         break;
     case 3:
         ToyFieldPauseInput();
-        lbl_3_common_bss_34C90._012 = 0;
+        g_PracticePauseMenu._012 = 0;
         break;
     case 4:
-        lbl_3_common_bss_34C90._1D9 = 1;
-        lbl_3_common_bss_34C90._1D2 = 5;
+        g_PracticePauseMenu._1D9 = 1;
+        g_PracticePauseMenu._1D2 = 5;
         break;
     case 5:
-        if (lbl_3_common_bss_34C90._1D9 == 3) {
+        if (g_PracticePauseMenu._1D9 == 3) {
             SetGameStatus(GAME_STATUS_AT_BAT);
         }
         break;
     case 6:
-        lbl_3_common_bss_34C90._1D9 = 1;
-        lbl_3_common_bss_34C90._1D2 = 7;
+        g_PracticePauseMenu._1D9 = 1;
+        g_PracticePauseMenu._1D2 = 7;
         break;
     case 7:
-        if (lbl_3_common_bss_34C90._1D9 == 3) {
-            lbl_3_common_bss_34C90._220 = 2;
-            lbl_3_common_bss_34C90._1D2 = 0;
+        if (g_PracticePauseMenu._1D9 == 3) {
+            g_PracticePauseMenu._220 = 2;
+            g_PracticePauseMenu._1D2 = 0;
             SetGameStatus(GAME_STATUS_HOW_TO_PLAY_SCREEN);
         }
         break;
@@ -1275,13 +1275,13 @@ void ToyFieldPauseStep(void) {
         MinigamePauseHowToPlay();
         break;
     case 9:
-        switch (ExitMenuPollYesNo(lbl_3_common_bss_34C90._006)) {
+        switch (ExitMenuPollYesNo(g_PracticePauseMenu._006)) {
         case 1:
             g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
-            lbl_3_common_bss_34C90._1D2 = 10;
+            g_PracticePauseMenu._1D2 = 10;
             break;
         case 2:
-            lbl_3_common_bss_34C90._1D2 = 3;
+            g_PracticePauseMenu._1D2 = 3;
             break;
         }
         break;
@@ -1289,8 +1289,8 @@ void ToyFieldPauseStep(void) {
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy > 45) {
             changeScene(4, 6);
         }
-        if (lbl_8037169C._13) {
-            lbl_3_common_bss_34C90._1D9 = 2;
+        if (gScreenFade._13) {
+            g_PracticePauseMenu._1D9 = 2;
             g_d_GameSettings._13 = 1;
             MessageWindowClose();
             g_GameLogic.framesOfExitingToMenu = 1;
@@ -1301,45 +1301,45 @@ void ToyFieldPauseStep(void) {
 
 // .text:0x000DCA68 size:0x218 mapped:0x8071BAFC
 void ToyFieldPauseInput(void) {
-    if (lbl_3_common_bss_34C90._006 & PAD_BUTTON_START) {
-        lbl_3_common_bss_34C90._1D2 = 4;
-        sndFXStart(0x1B8, lbl_800EFBA4[1], 0x3F);
-    } else if (lbl_3_common_bss_34C90._006 & PAD_BUTTON_A) {
-        if (lbl_3_common_bss_34C90._1DA == 0) {
-            lbl_3_common_bss_34C90._1D2 = 4;
-            sndFXStart(0x1B8, lbl_800EFBA4[1], 0x3F);
-        } else if (lbl_3_common_bss_34C90._1DA == 1) {
-            lbl_3_common_bss_34C90._1D2 = 8;
-            lbl_3_common_bss_34C90._1D4 = 0;
-            sndFXStart(0x1B8, lbl_800EFBA4[1], 0x3F);
-        } else if (lbl_3_common_bss_34C90._1DA == 2) {
-            lbl_3_common_bss_34C90._1D2 = 6;
-            sndFXStart(0x1B8, lbl_800EFBA4[1], 0x3F);
-        } else if (lbl_3_common_bss_34C90._1DA == 3) {
+    if (g_PracticePauseMenu._006 & PAD_BUTTON_START) {
+        g_PracticePauseMenu._1D2 = 4;
+        sndFXStart(0x1B8, gSfxVolumes[1], 0x3F);
+    } else if (g_PracticePauseMenu._006 & PAD_BUTTON_A) {
+        if (g_PracticePauseMenu._1DA == 0) {
+            g_PracticePauseMenu._1D2 = 4;
+            sndFXStart(0x1B8, gSfxVolumes[1], 0x3F);
+        } else if (g_PracticePauseMenu._1DA == 1) {
+            g_PracticePauseMenu._1D2 = 8;
+            g_PracticePauseMenu._1D4 = 0;
+            sndFXStart(0x1B8, gSfxVolumes[1], 0x3F);
+        } else if (g_PracticePauseMenu._1DA == 2) {
+            g_PracticePauseMenu._1D2 = 6;
+            sndFXStart(0x1B8, gSfxVolumes[1], 0x3F);
+        } else if (g_PracticePauseMenu._1DA == 3) {
             ResetExitMenuTimer();
-            lbl_3_common_bss_34C90._1D2 = 9;
-            sndFXStart(0x1B8, lbl_800EFBA4[1], 0x3F);
+            g_PracticePauseMenu._1D2 = 9;
+            sndFXStart(0x1B8, gSfxVolumes[1], 0x3F);
         }
-    } else if (lbl_3_common_bss_34C90._006 & PAD_BUTTON_B) {
-        if (lbl_3_common_bss_34C90._1DA != 0) {
-            lbl_3_common_bss_34C90._1DA = 0;
+    } else if (g_PracticePauseMenu._006 & PAD_BUTTON_B) {
+        if (g_PracticePauseMenu._1DA != 0) {
+            g_PracticePauseMenu._1DA = 0;
         } else {
-            lbl_3_common_bss_34C90._1D2 = 4;
+            g_PracticePauseMenu._1D2 = 4;
         }
-        sndFXStart(0x1B9, lbl_800EFBA4[2], 0x3F);
-    } else if (lbl_3_common_bss_34C90._008 & PAD_BUTTON_UP) {
-        if (lbl_3_common_bss_34C90._1DA > 0) {
-            lbl_3_common_bss_34C90._1DA--;
+        sndFXStart(0x1B9, gSfxVolumes[2], 0x3F);
+    } else if (g_PracticePauseMenu._008 & PAD_BUTTON_UP) {
+        if (g_PracticePauseMenu._1DA > 0) {
+            g_PracticePauseMenu._1DA--;
         } else {
-            lbl_3_common_bss_34C90._1DA = 3;
+            g_PracticePauseMenu._1DA = 3;
         }
-        sndFXStart(0x1B7, lbl_800EFBA4[0], 0x3F);
-    } else if (lbl_3_common_bss_34C90._008 & PAD_BUTTON_DOWN) {
-        lbl_3_common_bss_34C90._1DA++;
-        if (lbl_3_common_bss_34C90._1DA >= 4) {
-            lbl_3_common_bss_34C90._1DA = 0;
+        sndFXStart(0x1B7, gSfxVolumes[0], 0x3F);
+    } else if (g_PracticePauseMenu._008 & PAD_BUTTON_DOWN) {
+        g_PracticePauseMenu._1DA++;
+        if (g_PracticePauseMenu._1DA >= 4) {
+            g_PracticePauseMenu._1DA = 0;
         }
-        sndFXStart(0x1B7, lbl_800EFBA4[0], 0x3F);
+        sndFXStart(0x1B7, gSfxVolumes[0], 0x3F);
     }
 }
 
@@ -1347,47 +1347,47 @@ void ToyFieldPauseInput(void) {
 void ToyFieldPostMenuStep(void) {
     BOOL started;
 
-    if (lbl_3_common_bss_34C90._012 < 0x7FFE) {
-        lbl_3_common_bss_34C90._012++;
+    if (g_PracticePauseMenu._012 < 0x7FFE) {
+        g_PracticePauseMenu._012++;
     } else {
-        lbl_3_common_bss_34C90._012 = 0x7FFF;
+        g_PracticePauseMenu._012 = 0x7FFF;
     }
-    switch (lbl_3_common_bss_34C90._1D2) {
+    switch (g_PracticePauseMenu._1D2) {
     case 0:
-        lbl_3_common_bss_34C90._1DA = 0;
-        lbl_3_common_bss_34C90._1D0 = 0x12;
-        lbl_3_common_bss_34C90._1D2 = 1;
+        g_PracticePauseMenu._1DA = 0;
+        g_PracticePauseMenu._1D0 = 0x12;
+        g_PracticePauseMenu._1D2 = 1;
         break;
     case 1:
-        lbl_3_common_bss_34C90._012 = 0;
-        lbl_3_common_bss_34C90._1D2 = 2;
+        g_PracticePauseMenu._012 = 0;
+        g_PracticePauseMenu._1D2 = 2;
         break;
     case 2:
-        if (lbl_3_common_bss_34C90._012 >= 20) {
-            lbl_3_common_bss_34C90._1D2 = 3;
+        if (g_PracticePauseMenu._012 >= 20) {
+            g_PracticePauseMenu._1D2 = 3;
         }
         break;
     case 3:
         ToyFieldPostMenuInput();
-        lbl_3_common_bss_34C90._012 = 0;
+        g_PracticePauseMenu._012 = 0;
         break;
     case 4:
-        if (lbl_3_common_bss_34C90._012 >= 20) {
+        if (g_PracticePauseMenu._012 >= 20) {
             changeScene(3, 6);
         }
-        if (lbl_8037169C._13) {
-            lbl_3_common_bss_34C90._1D2 = 5;
+        if (gScreenFade._13) {
+            g_PracticePauseMenu._1D2 = 5;
         }
         break;
     case 5:
-        lbl_8036E548._307A = 0;
-        lbl_3_common_bss_34C90._1D9 = 2;
+        gModelSystem._307A = 0;
+        g_PracticePauseMenu._1D9 = 2;
         started = FALSE;
-        if (lbl_3_common_bss_34C90._1DA == 0) {
+        if (g_PracticePauseMenu._1DA == 0) {
             SetGameStatus(GAME_STATUS_GAME_START_MOVIE);
             g_Minigame._1A38 = 1;
             started = TRUE;
-        } else if (lbl_3_common_bss_34C90._1DA == 1) {
+        } else if (g_PracticePauseMenu._1DA == 1) {
             g_Minigame._19DF = 30;
             SetGameStatus(GAME_STATUS_TOY_STADIUM_LOAD);
             started = TRUE;
@@ -1396,21 +1396,21 @@ void ToyFieldPostMenuStep(void) {
             ToyFieldInitMatch();
             fn_3_15F998();
             ParticleFreeKind25();
-            if (lbl_3_common_bss_34C90._1DA == 1) {
+            if (g_PracticePauseMenu._1DA == 1) {
                 MinigameFreeScene();
             }
         }
         break;
     case 9:
-        switch (ExitMenuPollYesNo(g_Controls[lbl_3_common_bss_34C90._000].newButtonInput)) {
+        switch (ExitMenuPollYesNo(g_Controls[g_PracticePauseMenu._000].newButtonInput)) {
         case 1:
             fn_3_15F998();
             ParticleFreeKind25();
             g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
-            lbl_3_common_bss_34C90._1D2 = 10;
+            g_PracticePauseMenu._1D2 = 10;
             break;
         case 2:
-            lbl_3_common_bss_34C90._1D2 = 3;
+            g_PracticePauseMenu._1D2 = 3;
             break;
         }
         break;
@@ -1418,8 +1418,8 @@ void ToyFieldPostMenuStep(void) {
         if (g_GameLogic.FrameCountOfCurrentAtBat_Copy > 45) {
             changeScene(4, 6);
         }
-        if (lbl_8037169C._13) {
-            lbl_3_common_bss_34C90._1D9 = 2;
+        if (gScreenFade._13) {
+            g_PracticePauseMenu._1D9 = 2;
             MessageWindowClose();
             g_GameLogic.framesOfExitingToMenu = 1;
         }
@@ -1432,27 +1432,27 @@ void ToyFieldPostMenuInput(void) {
     int pad;
 
     if ((pad = FindPadPressed(1, 0x100)) != 0) {
-        lbl_3_common_bss_34C90._000 = pad - 1;
-        if (lbl_3_common_bss_34C90._1DA == 2) {
+        g_PracticePauseMenu._000 = pad - 1;
+        if (g_PracticePauseMenu._1DA == 2) {
             ResetExitMenuTimer();
-            lbl_3_common_bss_34C90._1D2 = 9;
+            g_PracticePauseMenu._1D2 = 9;
         } else {
-            lbl_3_common_bss_34C90._1D2 = 4;
+            g_PracticePauseMenu._1D2 = 4;
         }
-        sndFXStart(0x1B8, lbl_800EFBA4[1], 0x3F);
+        sndFXStart(0x1B8, gSfxVolumes[1], 0x3F);
     } else if (FindPadPressed(1, 8)) {
-        if (lbl_3_common_bss_34C90._1DA != 0) {
-            lbl_3_common_bss_34C90._1DA--;
+        if (g_PracticePauseMenu._1DA != 0) {
+            g_PracticePauseMenu._1DA--;
         } else {
-            lbl_3_common_bss_34C90._1DA = 2;
+            g_PracticePauseMenu._1DA = 2;
         }
-        sndFXStart(0x1B7, lbl_800EFBA4[0], 0x3F);
+        sndFXStart(0x1B7, gSfxVolumes[0], 0x3F);
     } else if (FindPadPressed(1, 4)) {
-        lbl_3_common_bss_34C90._1DA++;
-        if (lbl_3_common_bss_34C90._1DA >= 3) {
-            lbl_3_common_bss_34C90._1DA = 0;
+        g_PracticePauseMenu._1DA++;
+        if (g_PracticePauseMenu._1DA >= 3) {
+            g_PracticePauseMenu._1DA = 0;
         }
-        sndFXStart(0x1B7, lbl_800EFBA4[0], 0x3F);
+        sndFXStart(0x1B7, gSfxVolumes[0], 0x3F);
     }
 }
 
@@ -1848,9 +1848,9 @@ void UpdatePellets(void) {
                     if (--g_Minigame._1939 == 0 && !g_Minigame.turnOverStatus) {
                         g_Minigame.turnOverStatus = 1;
                     }
-                    if (!lbl_3_common_bss_34C58._30) {
+                    if (!gMusicState._30) {
                         playStadiumSound(0xC);
-                        lbl_3_common_bss_34C58._30 = lbl_3_data_88DC[0];
+                        gMusicState._30 = lbl_3_data_88DC[0];
                     }
                 }
             }
@@ -2115,7 +2115,7 @@ void fn_3_D8A10(void) {
                 g_Minigame._1914_arr[i] = 0;
             }
         }
-        if (lbl_800EF808._398 == 1) {
+        if (gSoundSystem._398 == 1) {
             playStadiumSound(0x1A);
         }
     }

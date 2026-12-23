@@ -33,9 +33,9 @@ extern struct {
     /* 0x004 */ u8* _004;
     /* 0x008 */ u8 _008[0x440 - 0x8];
     /* 0x440 */ Vec _440;
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
-extern u8 lbl_803CBBC0;
+extern u8 gFrameBufferIndex;
 
 extern void gOz_GXSetTexture(s32, s32, s32);
 extern void SetDisplayStateTexture(void*, s32, s32);
@@ -59,11 +59,11 @@ void FxAdditiveQuadQueue(void) {
     s32 state;
     s32 i;
 
-    count = &lbl_3_data_271A8[lbl_803CBBC0];
-    quad = &lbl_3_data_271AC[(*count)++][lbl_803CBBC0];
+    count = &lbl_3_data_271A8[gFrameBufferIndex];
+    quad = &lbl_3_data_271AC[(*count)++][gFrameBufferIndex];
     quad->count = count;
     MtxToProjectionv(GetCameraSnapshot(0), quad->proj, 0);
-    PSMTXTrans(quad->mtx, lbl_3_common_bss_35154._440.x, lbl_3_common_bss_35154._440.y, lbl_3_common_bss_35154._440.z);
+    PSMTXTrans(quad->mtx, gStadiumFx._440.x, gStadiumFx._440.y, gStadiumFx._440.z);
     PSMTXConcat(GetCameraSnapshot(0)->_40, quad->mtx, quad->mtx);
 
     if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
@@ -95,7 +95,7 @@ void FxAdditiveQuadDraw(UnkQuad3B70* quad) {
     gOz_GXSetTexture(0, 0, 0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
-    SetDisplayStateTexture(lbl_3_common_bss_35154._004 + 0x2E4, 0, 0);
+    SetDisplayStateTexture(gStadiumFx._004 + 0x2E4, 0, 0);
     GXSetProjectionv(quad->proj);
     GXLoadPosMtxImm(quad->mtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);

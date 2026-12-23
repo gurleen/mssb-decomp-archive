@@ -36,7 +36,7 @@ extern struct {
     /* 0xAA */ u8 _AA;
 } g_Scores;
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 gSfxVolumes[0x10];
 extern u8 lbl_803CBC3C[];
 
 extern s16 lbl_3_data_18C48[10];
@@ -165,7 +165,7 @@ void BarrelBatterLoad(void) {
 
 // .text:0x0013207C size:0x40 mapped:0x80771110
 void BarrelBatterIntro(void) {
-    sndFXStart(0x1BD, lbl_800EFBA4[6], 0x3F);
+    sndFXStart(0x1BD, gSfxVolumes[6], 0x3F);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
 
@@ -212,7 +212,7 @@ void BarrelBatterNextBatter(void) {
         }
         break;
     default:
-        lbl_3_common_bss_32724._B6 = 1;
+        gGameScene._B6 = 1;
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }
@@ -267,7 +267,7 @@ void BarrelBatterEndTurn(void) {
         g_GameLogic._125++;
         break;
     case 3:
-        if (lbl_8037169C._13) {
+        if (gScreenFade._13) {
             if (g_Minigame.multiPlayerInd) {
                 if (g_Minigame.turnNumberWithinRound < g_Minigame.miniGameNumberOfParticipants) {
                     SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
@@ -281,7 +281,7 @@ void BarrelBatterEndTurn(void) {
                 BarrelBatterSlotsSavePos();
             }
             BarrelBatterBarrelFxFreeAll();
-            lbl_3_common_bss_32724._B7 = 1;
+            gGameScene._B7 = 1;
         }
         break;
     }
@@ -320,7 +320,7 @@ void BarrelBatterTurnFade(void) {
         }
         break;
     case 2:
-        if (lbl_8037169C._13) {
+        if (gScreenFade._13) {
             CameraScriptStop();
             CameraScriptClearFov();
             g_GameLogic._125 = 3;
@@ -405,7 +405,7 @@ void BarrelBatterAtBatEndCheck(void) {
          (g_Minigame.multiPlayerInd && g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
           g_Scores._00 >= g_Scores._AA)) &&
         !g_Minigame._1A37 && g_GameLogic.CountdownUntilFade == 1) {
-        sndFXStart(0x1BE, lbl_800EFBA4[7], 0x3F);
+        sndFXStart(0x1BE, gSfxVolumes[7], 0x3F);
     }
 }
 
@@ -459,7 +459,7 @@ void BarrelBatterEndPlayCheck(void) {
          (g_Minigame.multiPlayerInd && g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
           g_Scores._00 >= g_Scores._AA)) &&
         !g_Minigame._1A37 && g_GameLogic.CountdownUntilFade == 1) {
-        sndFXStart(0x1BE, lbl_800EFBA4[7], 0x3F);
+        sndFXStart(0x1BE, gSfxVolumes[7], 0x3F);
     }
 }
 

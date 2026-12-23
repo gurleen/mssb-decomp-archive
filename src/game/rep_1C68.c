@@ -33,7 +33,7 @@ extern struct {
     /* 0x2D7B */ u8 _2D7B;
     /* 0x2D7C */ u8 _2D7C[0x307D - 0x2D7C];
     /* 0x307D */ u8 _307D;
-} lbl_8036E548;
+} gModelSystem;
 
 extern struct {
     /* 0x0000 */ u8 _0000[0xCF4E];
@@ -91,13 +91,13 @@ void PracticeRunningSetup(void) {
     case 0:
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        lbl_8036E548._307D = 0;
+        gModelSystem._307D = 0;
         g_Practice._1AB[0] = lbl_3_data_FC08[g_Practice.practiceLevel][0];
         g_Practice._1AB[1] = lbl_3_data_FC08[g_Practice.practiceLevel][1];
         g_Practice._1AB[2] = lbl_3_data_FC08[g_Practice.practiceLevel][2];
         g_Practice._1AB[3] = lbl_3_data_FC08[g_Practice.practiceLevel][3];
         PracticePlaceRunners();
-        lbl_3_common_bss_32724._9A = 0;
+        gGameScene._9A = 0;
         lbl_803CBC3C[2] = 0;
         g_Practice._1D9 = 0;
         SetPracticeState(1);
@@ -323,10 +323,10 @@ void PracticePitchingSetup(void) {
         }
         g_GameLogic.currentBatterPerTeam[0] = 1;
         g_GameLogic.currentBatterPerTeam[1] = 1;
-        lbl_8036E548._307D = 1;
-        lbl_3_common_bss_32724._9C = 0;
-        lbl_8036E548._2D77 = 0;
-        lbl_8036E548._2D7B = 0;
+        gModelSystem._307D = 1;
+        gGameScene._9C = 0;
+        gModelSystem._2D77 = 0;
+        gModelSystem._2D7B = 0;
         g_Practice._1D9 = 0;
         if (g_Practice.practiceType_2 == 4) {
             SetPracticeState(1);

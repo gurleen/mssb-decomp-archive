@@ -182,12 +182,12 @@ extern struct {
     /* 0x0068 */ UnkActor3880* _0068;
     /* 0x006C */ u8 _006C[0x2C50 - 0x6C];
     /* 0x2C50 */ UnkPlayer3880* _2C50[13];
-} lbl_8036E548;
+} gModelSystem;
 
 extern struct {
     /* 0x00 */ u8 _00[0x4];
     /* 0x04 */ s32 _004;
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
 // g_Minigame holds 40 of these from 0xA8 in Piranha Panic
 typedef struct {
@@ -326,8 +326,8 @@ BOOL fn_3_157AC4(Emitter3880* emitter) {
     p->pos.y = g_Minigame._1AE4 + offset.y + p->_3C * lbl_3_data_266A8[1];
     p->pos.z = g_Minigame._1AE8 + offset.z;
     ParticleSetQuadSize(p->_38, p->_3C);
-    ParticleDrawQuad(emitter->particles, lbl_3_common_bss_32724.textures[0]);
-    if (lbl_80366158._28 == 0) {
+    ParticleDrawQuad(emitter->particles, gGameScene.textures[0]);
+    if (gSystem._28 == 0) {
         self->frame++;
     }
     if (g_Minigame._1A40 != 0) {
@@ -386,14 +386,14 @@ BOOL PiranhaPanicLineFxUpdate(Emitter3880* emitter) {
                 PSVECSubtract(point, &pos, &dir);
                 if (PSVECMag(&dir)) {
                     lbl_3_data_266B0[0]._00 = lbl_3_data_266B0[1]._00 = lbl_3_data_266B0[2]._00 =
-                        lbl_3_common_bss_32724.textures[2];
-                    lbl_3_data_267A0.file = lbl_3_common_bss_35154._004;
+                        gGameScene.textures[2];
+                    lbl_3_data_267A0.file = gStadiumFx._004;
                     if (piranha->kind <= 3 && piranha->kind >= 0) {
                         ids = lbl_3_data_267E4[piranha->kind];
                         lbl_3_data_266B0[0]._04 = ids[0];
                         lbl_3_data_266B0[1]._04 = ids[1];
                         SpawnParticleLine(&pos, &dir, &lbl_3_data_267A0);
-                        if (lbl_80366158._28 == 0) {
+                        if (gSystem._28 == 0) {
                             ParticleSpawnIntoKind(&pos, &dir, &lbl_3_data_266B0[1], 41);
                             ParticleSpawnIntoKind(&pos, &dir, &lbl_3_data_266B0[2], 41);
                             PSVECNormalize(&dir, &dir);
@@ -457,7 +457,7 @@ void PiranhaPanicSpawnPlayerFx(UnkPlayer3880* player) {
     dir.y = 0.0f;
     dir.z = 1.0f;
     PSMTXMultVec(mtx, &dir, &dir);
-    lbl_3_data_268E4[0]->_00 = lbl_3_data_268E4[1]->_00 = lbl_3_data_268E4[2]->_00 = lbl_3_common_bss_32724.textures[2];
+    lbl_3_data_268E4[0]->_00 = lbl_3_data_268E4[1]->_00 = lbl_3_data_268E4[2]->_00 = gGameScene.textures[2];
     lbl_3_data_268E4[0]->_04 = lbl_3_data_268E4[1]->_04 = lbl_3_data_267E4[player->_254][1];
     ParticleSpawnIntoKind(&pos, &dir, lbl_3_data_268E4[0], 41);
     ParticleSpawnIntoKind(&pos, &dir, lbl_3_data_268E4[1], 41);
@@ -545,7 +545,7 @@ void fn_3_156D04(u32 index, f32 x, f32 y, f32 z) {
                 GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
                 if (lbl_3_bss_B858 != 0) {
                     FxDrawTexturedQuad(quad, 0xFFFFFFFF,
-                                &lbl_3_common_bss_32724.textures[1]->tex[lbl_3_common_bss_32724.textures[1]->tex[0]._1C]);
+                                &gGameScene.textures[1]->tex[gGameScene.textures[1]->tex[0]._1C]);
                 }
                 if (i >= 4) {
                     w = (7 - i) / 4.0f + 1.0f;
@@ -564,7 +564,7 @@ void fn_3_156D04(u32 index, f32 x, f32 y, f32 z) {
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
                 n = i + 10;
                 FxDrawTexturedQuad(quad, *color,
-                            &lbl_3_common_bss_32724.textures[2]->tex[lbl_3_common_bss_32724.textures[2]->tex[n]._1C]);
+                            &gGameScene.textures[2]->tex[gGameScene.textures[2]->tex[n]._1C]);
                 break;
             }
         } while (i-- != 0);
@@ -680,7 +680,7 @@ void fn_3_156548(u32 index, f32 x, f32 y, f32 z) {
                 quad[3].z = d.z;
                 SprtSetBlendMode(3);
                 DrawSpriteQuadVerts(quad, 0xFFFFFFFF,
-                            &lbl_3_common_bss_32724.textures[1]->tex[lbl_3_common_bss_32724.textures[1]->tex[0]._1C]);
+                            &gGameScene.textures[1]->tex[gGameScene.textures[1]->tex[0]._1C]);
                 if (i >= 4) {
                     w = size * (7 - i) / 4.0f + size;
                 } else {
@@ -698,7 +698,7 @@ void fn_3_156548(u32 index, f32 x, f32 y, f32 z) {
                 SprtSetBlendMode(2);
                 n = i + 1;
                 DrawSpriteQuadVerts(quad, 0xFFFFFFFF,
-                            &lbl_3_common_bss_32724.textures[1]->tex[lbl_3_common_bss_32724.textures[1]->tex[n]._1C]);
+                            &gGameScene.textures[1]->tex[gGameScene.textures[1]->tex[n]._1C]);
                 break;
             }
         } while (i-- != 0);
@@ -766,7 +766,7 @@ void fn_3_155C28(Emitter3880* emitter) {
     u32 i;
 
     p = emitter->particles;
-    emitter->_10 = lbl_3_common_bss_32724.textures[2];
+    emitter->_10 = gGameScene.textures[2];
     i = 0;
     do {
         p->_48 = (u8)i++;
@@ -817,7 +817,7 @@ BOOL ParticleChargePitchDraw(Emitter3880* emitter) {
     s32 alpha;
     s32 grey;
 
-    if (lbl_80366158._28 != 0) {
+    if (gSystem._28 != 0) {
         return FALSE;
     }
     ParticleListSortDepth(emitter);
@@ -922,7 +922,7 @@ void PiranhaPanicObjFxFillNodes(Emitter3880* emitter, s16 id, Vec* pos, Vec* rot
     { int d; d = 1; }
     { int d; d = 1; }
     { int d; d = 1; }
-    emitter->_10 = lbl_3_common_bss_32724.textures[2];
+    emitter->_10 = gGameScene.textures[2];
     do {
         p->id = id;
         p->origin = pos;
@@ -944,7 +944,7 @@ BOOL PiranhaPanicObjFxUpdate(Emitter3880* emitter) {
     s32 grey;
     Vec deg;
 
-    if (lbl_80366158._28 != 0) {
+    if (gSystem._28 != 0) {
         return FALSE;
     }
     if (emitter->particles == NULL) {
@@ -1100,7 +1100,7 @@ void ChainChompSprintItemFxFillNodes(Emitter3880* emitter, u8 index, u8 kind, Ve
     { int d; d = 1; }
     { int d; d = 1; }
     { int d; d = 1; }
-    emitter->_10 = lbl_3_common_bss_32724.textures[2];
+    emitter->_10 = gGameScene.textures[2];
     do {
         if (p->_4A == 0) {
             flag = i != 0;
@@ -1488,7 +1488,7 @@ BOOL ChainChompSprintItemFxUpdate(Emitter3880* emitter) {
     Particle3880* p;
     f32 height;
 
-    if (lbl_80366158._28 != 0) {
+    if (gSystem._28 != 0) {
         return FALSE;
     }
     ParticleListSortDepth(emitter);
@@ -1594,7 +1594,7 @@ void ChainChompSprintItemFxFlyToTarget(Emitter3880* emitter, Particle3880* p) {
     f32 dist;
 
     ChainChompSprintItemFxDrawQuad(p, emitter);
-    if (lbl_80366158._28 == 0) {
+    if (gSystem._28 == 0) {
         PSVECAdd(&p->pos, &p->vel, &p->pos);
         memcpy(&pull, &p->pos, sizeof(Vec));
         pull.x = lbl_3_data_26C1C[p->_44][0] - pull.x;
@@ -1693,7 +1693,7 @@ void WallBallOwnedFxFillNodes(ModelEmitter3880* emitter, UnkModelRef3880* models
     u32 i = 0;
     s16 k = 0;
 
-    emitter->base._10 = lbl_3_common_bss_32724.textures[2];
+    emitter->base._10 = gGameScene.textures[2];
     emitter->models = models;
     memcpy(&emitter->pos, pos, sizeof(Vec));
     p = emitter->base.particles;
@@ -1769,7 +1769,7 @@ BOOL WallBallOwnedFxUpdate(Emitter3880* emitter) {
     ModelEmitter3880* self = (ModelEmitter3880*)emitter;
     Particle3880* p;
 
-    if (lbl_80366158._28 != 0) {
+    if (gSystem._28 != 0) {
         return FALSE;
     }
     if (self->models->_6C == 0) {
@@ -1913,7 +1913,7 @@ void StarDashFxInitNodes(Emitter3880* emitter) {
     Particle3880* p;
     u32 i;
 
-    emitter->_10 = lbl_3_common_bss_32724.textures[2];
+    emitter->_10 = gGameScene.textures[2];
     i = 0;
     p = emitter->particles;
     do {
@@ -2155,7 +2155,7 @@ void FxSmokeFillNodes(Emitter3880* emitter, Vec* pos) {
     { int d; d = 1; }
     { int d; d = 1; }
     { int d; d = 1; }
-    emitter->_10 = lbl_3_common_bss_32724.textures[2];
+    emitter->_10 = gGameScene.textures[2];
     do {
         p->_4D = lbl_3_data_26CD0[0];
         p->_4E = 0;
@@ -2299,7 +2299,7 @@ void BarrelBatterBarrelFxCreate(s8 barrel) {
 void BarrelBatterBarrelFxInitNodes(Emitter3880* emitter) {
     Particle3880* p;
 
-    emitter->_10 = lbl_3_common_bss_32724.textures[2];
+    emitter->_10 = gGameScene.textures[2];
     p = emitter->particles;
     do {
         p->_46 = 0;
@@ -2361,7 +2361,7 @@ void BarrelBatterBarrelFxPlaceAtBarrel(Particle3880* p) {
 
 // .text:0x0014D2C0 size:0x58 mapped:0x8078C354
 void BarrelBatterBarrelFxFollowBone(Particle3880* p) {
-    UnkActor3880* actor = &lbl_8036E548._0068[p->_45 + 16];
+    UnkActor3880* actor = &gModelSystem._0068[p->_45 + 16];
     UnkModel3880* model = actor->_34->_18[p->_46];
 
     p->pos.x = (*model->_EC)[0][3];
@@ -2373,7 +2373,7 @@ void BarrelBatterBarrelFxFollowBone(Particle3880* p) {
 BOOL BarrelBatterBarrelFxUpdate(Emitter3880* emitter) {
     Particle3880* p;
 
-    if (lbl_80366158._28 != 0) {
+    if (gSystem._28 != 0) {
         return FALSE;
     }
     ParticleListSortDepth(emitter);
@@ -2523,7 +2523,7 @@ void fn_3_14C830(void) {
 void ChainChompSprintChompFxInitNode(Emitter3880* emitter) {
     Particle3880* p;
 
-    emitter->_10 = lbl_3_common_bss_32724.textures[2];
+    emitter->_10 = gGameScene.textures[2];
     p = emitter->particles;
     p->_4D = lbl_3_data_26D5C[0];
     p->_4E = 0;
@@ -2540,7 +2540,7 @@ BOOL ChainChompSprintChompFxUpdate(Emitter3880* emitter) {
     s32 step;
     f32 grow;
 
-    if (lbl_80366158._28 != 0) {
+    if (gSystem._28 != 0) {
         return FALSE;
     }
     p = emitter->particles;
@@ -2636,7 +2636,7 @@ void WallBallPosFxFillNodes(Emitter3880* emitter, Vec* pos, u8 big) {
     f64 delta;
     f32 radius = 2.0f;
 
-    emitter->_10 = lbl_3_common_bss_32724.textures[2];
+    emitter->_10 = gGameScene.textures[2];
     count = 0;
     p = emitter->particles;
     cfg = big ? lbl_3_data_26DC4 : lbl_3_data_26D88;
@@ -2681,7 +2681,7 @@ BOOL WallBallPosFxUpdate(Emitter3880* emitter) {
     s32 step;
     f32 grow;
 
-    if (lbl_80366158._28 != 0) {
+    if (gSystem._28 != 0) {
         return FALSE;
     }
     p = emitter->particles = ZSortList(emitter->particles, emitter->count);
@@ -2784,7 +2784,7 @@ void BarrelBatterChargeFxInit(PathEmitter3880* emitter, u32 duration, Vec* pos) 
     s32 i = 0;
 
     emitter->_18 = *pos;
-    emitter->base._10 = lbl_3_common_bss_32724.textures[2];
+    emitter->base._10 = gGameScene.textures[2];
     emitter->_34 = duration;
     emitter->_36 = duration;
     PSVECSubtract(&lbl_3_data_26E00[0], &lbl_3_data_26E00[1], &diff);
@@ -2858,14 +2858,14 @@ BOOL BarrelBatterChargeFxUpdate(Emitter3880* emitter) {
     s32 alpha;
     f32 grow;
 
-    if (lbl_80366158._28 != 0) {
+    if (gSystem._28 != 0) {
         return FALSE;
     }
     ParticleListSortDepth(&self->base);
     p = self->base.particles;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
-    if (lbl_80366158._28 == 0) {
+    if (gSystem._28 == 0) {
         BarrelBatterChargeFxMove(self);
         self->_36--;
     }
@@ -2938,7 +2938,7 @@ void BarrelBatterBurstFxFillNodes(Emitter3880* emitter, Vec* pos) {
     u32 i;
     f32 angle;
 
-    emitter->_10 = lbl_3_common_bss_32724.textures[2];
+    emitter->_10 = gGameScene.textures[2];
     p = emitter->particles;
     i = 0;
     do {
@@ -2975,7 +2975,7 @@ BOOL BarrelBatterBurstFxUpdate(Emitter3880* emitter) {
     s32 step;
     f32 grow;
 
-    if (lbl_80366158._28 != 0) {
+    if (gSystem._28 != 0) {
         return FALSE;
     }
     ParticleListSortDepth(emitter);
@@ -3089,7 +3089,7 @@ void fn_3_149340(PlayerEmitter3880* emitter) {
 void fn_3_148FD0(PlayerEmitter3880* emitter, Particle3880* p) {
     u8 base = lbl_3_data_26E7C[6];
     u8 span = 0xFF - lbl_3_data_26E7C[6];
-    UnkPlayer3880* player = lbl_8036E548._2C50[emitter->player];
+    UnkPlayer3880* player = gModelSystem._2C50[emitter->player];
     f32 angle;
     s32 range;
 
@@ -3127,7 +3127,7 @@ void fn_3_148EF0(Particle3880* p, f32 angle) {
 BOOL fn_3_14841C(Emitter3880* emitter) {
     PlayerEmitter3880* self = (PlayerEmitter3880*)emitter;
     Particle3880* p = self->base.particles;
-    UnkPlayer3880* player = lbl_8036E548._2C50[self->player];
+    UnkPlayer3880* player = gModelSystem._2C50[self->player];
 
     fn_3_147F94();
     do {
@@ -3181,7 +3181,7 @@ void fn_3_148254(PlayerEmitter3880* emitter, Particle3880* p) {
     Control control;
     f32 halfW = p->_38 / 2;
     f32 halfH = p->_3C / 2;
-    UnkPlayer3880* player = lbl_8036E548._2C50[emitter->player];
+    UnkPlayer3880* player = gModelSystem._2C50[emitter->player];
 
     lbl_3_bss_B860[0].x = -halfW;
     lbl_3_bss_B860[0].y = -halfH;
@@ -3341,7 +3341,7 @@ void ThrownBallTrailInit(Emitter3880* emitter, Vec* pos) {
         pos->y *= -1.0f;
     }
     frame = 0;
-    emitter->_10 = lbl_3_common_bss_32724.textures[2];
+    emitter->_10 = gGameScene.textures[2];
     p = emitter->particles;
     do {
         if (i < count) {

@@ -40,6 +40,6 @@ typedef struct AramQueue {
     /* 0x55C */ u32 _55C;
 } AramQueue; // size: 0x560
 
-extern AramQueue lbl_803716B8;
+extern AramQueue gLoadQueue;
 
 #endif // !__STATIC_ARAM_QUEUE_H_

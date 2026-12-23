@@ -39,7 +39,7 @@ extern struct {
     /* 0xAA */ u8 _AA;
 } g_Scores;
 
-extern u8 lbl_800EFBA4[0x10];
+extern u8 gSfxVolumes[0x10];
 extern u8 lbl_803CBC3C[];
 
 extern s16 lbl_3_data_18C48[10];
@@ -294,7 +294,7 @@ void BobombDerbyLoad(void) {
 
 // .text:0x001125D0 size:0x40 mapped:0x80751664
 void BobombDerbyIntro(void) {
-    sndFXStart(0x1BD, lbl_800EFBA4[6], 0x3F);
+    sndFXStart(0x1BD, gSfxVolumes[6], 0x3F);
     SetGameStatus(GAME_STATUS_TRANSITION_TO_MINIGAME_START);
 }
 
@@ -337,7 +337,7 @@ void BobombDerbyNextBatter(void) {
         }
         break;
     default:
-        lbl_3_common_bss_32724._B6 = 1;
+        gGameScene._B6 = 1;
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
     }
@@ -415,7 +415,7 @@ void BobombDerbyEndTurn(void) {
     } else {
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     }
-    lbl_3_common_bss_32724._B7 = 1;
+    gGameScene._B7 = 1;
 }
 
 // .text:0x001120E0 size:0x48 mapped:0x80751174
@@ -453,7 +453,7 @@ void BobombDerbyTurnFade(void) {
         }
         break;
     case 2:
-        if (lbl_8037169C._13) {
+        if (gScreenFade._13) {
             CameraScriptStop();
             CameraScriptClearFov();
             g_GameLogic._125 = 3;
@@ -495,7 +495,7 @@ void fn_3_111AC4(void) {
          (g_Minigame.multiPlayerInd && g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
           g_Scores._00 >= g_Scores._AA)) &&
         !g_Minigame._1A37 && g_GameLogic.CountdownUntilFade == 0x43) {
-        sndFXStart(0x1BE, lbl_800EFBA4[7], 0x3F);
+        sndFXStart(0x1BE, gSfxVolumes[7], 0x3F);
     }
     if (g_GameLogic.CountdownUntilFade == 7) {
         changeScene(3, 6);
@@ -626,7 +626,7 @@ void BobombDerbyScoreHit(void) {
              (g_Minigame.multiPlayerInd && g_Minigame.turnNumberWithinRound + 1 >= g_Minigame.miniGameNumberOfParticipants &&
               g_Scores._00 >= g_Scores._AA)) &&
             !g_Minigame._1A37 && g_GameLogic.CountdownUntilFade == 0x43) {
-            sndFXStart(0x1BE, lbl_800EFBA4[7], 0x3F);
+            sndFXStart(0x1BE, gSfxVolumes[7], 0x3F);
         }
         if (g_GameLogic.CountdownUntilFade == 7) {
             changeScene(3, 6);

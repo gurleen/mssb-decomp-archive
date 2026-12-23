@@ -10,8 +10,8 @@
 
 // .text:0x0009143C size:0xE4 mapped:0x806D04D0
 void HudSpawnLiveBallElements(void) {
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && lbl_3_common_bss_32724._97 == 0) {
-        lbl_3_common_bss_32724._97 = 1;
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && gGameScene._97 == 0) {
+        gGameScene._97 = 1;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
             fn_800B0A5C_insertQueue(HudOutsCreate, 2);
         }
@@ -19,11 +19,11 @@ void HudSpawnLiveBallElements(void) {
             fn_800B0A5C_insertQueue(MinigameHudEdgeMarkersCreate, 2);
         }
     }
-    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && lbl_3_common_bss_32724._99 != 0) {
-        if (lbl_3_common_bss_32724._98 == 0) {
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && gGameScene._99 != 0) {
+        if (gGameScene._98 == 0) {
             fn_800B0A5C_insertQueue(fn_3_93D5C, 2);
         } else {
-            lbl_3_common_bss_32724._98 = 2;
+            gGameScene._98 = 2;
         }
     }
 }

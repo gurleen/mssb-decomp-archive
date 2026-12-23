@@ -1931,7 +1931,7 @@ typedef struct {
     /* 0x34 */ u8 _34;
 } GameVoiceState; // size: 0x38
 
-extern GameVoiceState lbl_3_common_bss_34C58;
+extern GameVoiceState gMusicState;
 
 typedef struct {
     /* 0x0 */ s16 _00;

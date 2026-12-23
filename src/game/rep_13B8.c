@@ -55,7 +55,7 @@ extern Unk13B8Fielder g_Fielders[9];
 extern struct {
     /* 0x0000 */ u8 _0000[0x2C74];
     /* 0x2C74 */ struct UnkPlayer3E58* _2C74[4];
-} lbl_8036E548;
+} gModelSystem;
 
 extern f32 lbl_3_data_218BC[18];
 extern s16 lbl_3_data_21904[12];
@@ -1193,7 +1193,7 @@ void fn_3_8679C(void) {
         if (i == 1 && g_Ball.AtBat_ContactResult != 3 && g_FieldingLogic._108 == 0 && g_FieldingLogic._107 == 0 &&
             r->fractionalBasesRan <= 1.2f && g_Ball.framesSinceHit >= 1) {
             if (g_Ball.AtBat_ContactResult == 0 && g_Ball.framesUntilBallHitsGround < 120 &&
-                VEC_DISTANCE_XZ(&lbl_3_data_4444[1], &g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot) < 10.0f) {
+                VEC_DISTANCE_XZ(&g_BaseCoords[1], &g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot) < 10.0f) {
             } else if (g_Batter.hitTrajectory != 3 && g_Runners[0].runnerOnFieldOrOutOrScored != 2) {
                 r->restrictedMovementCodes |= 2;
                 if (r->runningDirectionCode == 3 && r->tagUpInd != 0) {
@@ -1589,8 +1589,8 @@ int fn_3_85A70(int runner) {
     if (current == g_FieldingLogic._0DC && (g_FieldingLogic._0CC == next || g_FieldingLogic._0CC == 9)) {
         return 1;
     }
-    toNext = FielderFramesToReach(g_Ball.fielderWBallIndex, lbl_3_data_4444[next].x, lbl_3_data_4444[next].z);
-    toCurrent = FielderFramesToReach(g_Ball.fielderWBallIndex, lbl_3_data_4444[current].x, lbl_3_data_4444[current].z);
+    toNext = FielderFramesToReach(g_Ball.fielderWBallIndex, g_BaseCoords[next].x, g_BaseCoords[next].z);
+    toCurrent = FielderFramesToReach(g_Ball.fielderWBallIndex, g_BaseCoords[current].x, g_BaseCoords[current].z);
     framesNext = r->framesToNextBase;
     framesPrev = r->framesToPreviousBase;
     if (g_FieldingLogic._0CC == 9) {
@@ -1710,7 +1710,7 @@ void fn_3_85744(int runner) {
 static inline int landingFramesToBase(int base) {
     return g_Ball.framesUntilBallHitsGround +
            EstimateTravelFrames(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z,
-                      lbl_3_data_4444[base].x, lbl_3_data_4444[base].z);
+                      g_BaseCoords[base].x, g_BaseCoords[base].z);
 }
 
 // .text:0x00085074 size:0x6D0 mapped:0x806C4108
@@ -1760,7 +1760,7 @@ int fn_3_85074(int runner, int risk) {
         }
     }
     if (runner == 2 && risk <= 1) {
-        if (VEC_DISTANCE_XZ(&lbl_3_data_4444[3], &g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot) > 70.0f &&
+        if (VEC_DISTANCE_XZ(&g_BaseCoords[3], &g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot) > 70.0f &&
             g_Ball.ballAngleFromHome < 0x48C) {
             return -1;
         }
@@ -1803,7 +1803,7 @@ int fn_3_85074(int runner, int risk) {
     }
     if (runner != 0) {
         frames = EstimateTravelFrames(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z,
-                            lbl_3_data_4444[current].x, lbl_3_data_4444[current].z);
+                            g_BaseCoords[current].x, g_BaseCoords[current].z);
         if (g_Ball.framesUntilBallHitsGround < 45) {
             margin = r->framesToPreviousBase + 30;
         } else {
@@ -1837,11 +1837,11 @@ int fn_3_85074(int runner, int risk) {
 }
 
 // .text:0x00084AD0 size:0x5A4 mapped:0x806C3B64
-// Written out in fn_3_84AD0, the base's &lbl_3_data_4444[i].z is kept for its later call; inline, it is not
+// Written out in fn_3_84AD0, the base's &g_BaseCoords[i].z is kept for its later call; inline, it is not
 static inline int ballFramesToBase(int frame, int base) {
     return EstimateTravelFrames(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
-                      g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z, lbl_3_data_4444[base].x,
-                      lbl_3_data_4444[base].z);
+                      g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z, g_BaseCoords[base].x,
+                      g_BaseCoords[base].z);
 }
 
 int fn_3_84AD0(int runner, int frame) {
@@ -1915,8 +1915,8 @@ int fn_3_84AD0(int runner, int frame) {
         }
         if (best < 3.0f && g_Fielders[closest]._70 > g_Ball.ballDistanceFromHome &&
             (r->runningDirectionCode == 3 || r->runningDirectionCode == 2)) {
-            if (EstimateTravelFrames(g_Fielders[closest]._000, g_Fielders[closest]._000, lbl_3_data_4444[r->currentBase].x,
-                           lbl_3_data_4444[r->currentBase].z) < r->framesToPreviousBase - 20) {
+            if (EstimateTravelFrames(g_Fielders[closest]._000, g_Fielders[closest]._000, g_BaseCoords[r->currentBase].x,
+                           g_BaseCoords[r->currentBase].z) < r->framesToPreviousBase - 20) {
                 return -1;
             }
         }
@@ -1995,8 +1995,8 @@ int fn_3_846C8(int runner) {
             return result;
         }
     }
-    toNext = fn_3_A6ABC(lbl_3_data_4444[next].x, lbl_3_data_4444[next].z);
-    toCurrent = fn_3_A6ABC(lbl_3_data_4444[current].x, lbl_3_data_4444[current].z);
+    toNext = fn_3_A6ABC(g_BaseCoords[next].x, g_BaseCoords[next].z);
+    toCurrent = fn_3_A6ABC(g_BaseCoords[current].x, g_BaseCoords[current].z);
     if (g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.awayTeamBattingInd_battingTeam] >= 3) {
         toNext -= 30;
     } else {
@@ -2114,7 +2114,7 @@ int fn_3_842E4(int runner) {
     }
     if (g_FieldingLogic._0C4 == 6) {
         frames = throwFrames + EstimateTravelFrames(g_Fielders[g_FieldingLogic._0BE]._14.x, g_Fielders[g_FieldingLogic._0BE]._14.z,
-                                          lbl_3_data_4444[next].x, lbl_3_data_4444[next].z);
+                                          g_BaseCoords[next].x, g_BaseCoords[next].z);
         frames += 30;
         if (next == 0) {
             frames += 15;
@@ -2137,7 +2137,7 @@ int fn_3_842E4(int runner) {
             s32 previousFrames;
 
             frames = throwFrames + EstimateTravelFrames(g_Fielders[g_FieldingLogic._0BE]._14.x, g_Fielders[g_FieldingLogic._0BE]._14.z,
-                                              lbl_3_data_4444[current].x, lbl_3_data_4444[current].z);
+                                              g_BaseCoords[current].x, g_BaseCoords[current].z);
             previousFrames = r->framesToPreviousBase;
             frames += 20;
             return (frames < previousFrames) - 2;
@@ -2156,8 +2156,8 @@ int fn_3_841C0(int runner, int frame) {
         return 1;
     }
     frames = frame + EstimateTravelFrames(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
-                        g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z, lbl_3_data_4444[r->nextBase].x,
-                        lbl_3_data_4444[r->nextBase].z);
+                        g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z, g_BaseCoords[r->nextBase].x,
+                        g_BaseCoords[r->nextBase].z);
     frames += 45;
     if (g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.awayTeamBattingInd_battingTeam] >= 3) {
         frames -= 30;
@@ -2503,7 +2503,7 @@ void RunnerUpdateSpeed(int runner) {
     f32 baseFraction;
     int capped;
 
-    if (lbl_3_common_bss_34C90._1D5 != 0) {
+    if (g_PracticePauseMenu._1D5 != 0) {
         return;
     }
     r->groundVelocity[3] = r->groundVelocity[2];
@@ -3637,10 +3637,10 @@ int RunnerCheckBodyCheck(int runner) {
                         RumblePlayer(g_GameLogic.teamBatting, 2);
                     }
                 }
-                SpawnObjEffectTask(lbl_8036E548._2C74[runner], 12);
+                SpawnObjEffectTask(gModelSystem._2C74[runner], 12);
                 PlayCharVoice(r->charID, 10);
                 playSoundEffect(0x19C);
-                CameraRequestShake(4, 0, lbl_3_data_4444[r->baseRunningTowards].x, 0.0f, lbl_3_data_4444[r->baseRunningTowards].z);
+                CameraRequestShake(4, 0, g_BaseCoords[r->baseRunningTowards].x, 0.0f, g_BaseCoords[r->baseRunningTowards].z);
             }
         }
     } else {
@@ -3725,7 +3725,7 @@ int fn_3_7ECFC(int runner) {
         cutBack = 1;
     } else {
         if (g_FieldingLogic._0C4 >= 0) {
-            throwDist = VEC_DISTANCE_XZ(&lbl_3_data_4444[r->baseRunningTowards], &g_Ball.throwTarget) +
+            throwDist = VEC_DISTANCE_XZ(&g_BaseCoords[r->baseRunningTowards], &g_Ball.throwTarget) +
                         VEC_DISTANCE_XZ(&g_Ball.AtBat_Contact_BallPos, &g_Ball.throwTarget);
         }
         if (r->distanceFromBall < 15.0f) {

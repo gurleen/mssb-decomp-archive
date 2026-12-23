@@ -15,7 +15,7 @@ extern struct {
     /* 0x008 */ u8 _008[0x440 - 0x8];
     /* 0x440 */ Vec _440;
     /* 0x44C */ Vec _44C;
-} lbl_3_common_bss_35154;
+} gStadiumFx;
 
 extern void fn_8002C2D0(Vec* pos, Vec* dir, Unk3C28Trail* trail);
 
@@ -36,11 +36,11 @@ void fn_3_15F574(void) {
         state = g_Ball.framesSinceHit > 0;
     }
 
-    PSVECSubtract(&lbl_3_common_bss_35154._44C, &lbl_3_common_bss_35154._440, &dir);
+    PSVECSubtract(&gStadiumFx._44C, &gStadiumFx._440, &dir);
     if (PSVECMag(&dir)) {
-        lbl_3_data_27C98[state]._00 = lbl_3_common_bss_35154._004;
-        if (lbl_80366158._28 == 0) {
-            fn_8002C2D0(&lbl_3_common_bss_35154._440, &dir, &lbl_3_data_27C98[state]);
+        lbl_3_data_27C98[state]._00 = gStadiumFx._004;
+        if (gSystem._28 == 0) {
+            fn_8002C2D0(&gStadiumFx._440, &dir, &lbl_3_data_27C98[state]);
         }
     }
 }

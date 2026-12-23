@@ -17,7 +17,7 @@ typedef struct CharacterEntry {
 extern f32 charSizeMultipliers[54][2];
 extern f32 lbl_800E84B0[13][3];
 extern u8 lbl_800E854C[12];
-extern CharacterEntry lbl_800E8558[54];
+extern CharacterEntry gCharInfoTable[54];
 extern u8 lbl_800E869C[]; // 32 entries, see RecordDebugMenuTask
 extern s8 lbl_800E86F0[12];
 extern u8 lbl_803CB748[6];
